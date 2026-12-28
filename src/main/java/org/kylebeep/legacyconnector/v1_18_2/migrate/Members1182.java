@@ -75,7 +75,7 @@ public final class Members1182 {
     public static PaintingVariant paintingVariant(ResourceKey<PaintingVariant> key) {
         RegistryAccess access = serverAccess();
         if (access != null) {
-            Optional<PaintingVariant> value = access.registryOrThrow(Registries.PAINTING_VARIANT).getOptional(key);
+            Optional<PaintingVariant> value = access.lookupOrThrow(Registries.PAINTING_VARIANT).getOptional(key);
             if (value.isPresent()) return value.get();
         }
         return vanilla().lookupOrThrow(Registries.PAINTING_VARIANT).getOrThrow(key).value();
@@ -89,7 +89,7 @@ public final class Members1182 {
     /** {@code painting.motive = variant}: the entry of the painting's level that is that variant (by value: data entries are records). */
     public static void setPaintingMotive(Painting painting, PaintingVariant variant) {
         if (variant == null) return;
-        Registry<PaintingVariant> registry = painting.level().registryAccess().registryOrThrow(Registries.PAINTING_VARIANT);
+        Registry<PaintingVariant> registry = painting.level().registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT);
         Holder<PaintingVariant> holder = paintingHolder(registry, variant);
         if (holder != null) {
             painting.setVariant(holder);
@@ -103,14 +103,14 @@ public final class Members1182 {
     /** The world's entry of a variant (null: it has none). A mod's own variant from its registry event is not in the world, which has a copy with the picture's id. */
     static Holder<PaintingVariant> paintingHolder(Registry<PaintingVariant> registry, PaintingVariant variant) {
         var own = org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.idOf(Registries.PAINTING_VARIANT, variant);
-        return own != null && registry.containsKey(own) ? registry.getHolderOrThrow(ResourceKey.create(Registries.PAINTING_VARIANT, own)) : holderOf(registry, variant);
+        return own != null && registry.containsKey(own) ? registry.getOrThrow(ResourceKey.create(Registries.PAINTING_VARIANT, own)) : holderOf(registry, variant);
     }
 
     private static <T> Holder<T> holderOf(Registry<T> registry, T value) {
         Optional<ResourceKey<T>> key = registry.getResourceKey(value);
-        if (key.isPresent()) return registry.getHolderOrThrow(key.get());
+        if (key.isPresent()) return registry.getOrThrow(key.get());
         for (var entry : registry.entrySet()) {
-            if (entry.getValue().equals(value)) return registry.getHolderOrThrow(entry.getKey());
+            if (entry.getValue().equals(value)) return registry.getOrThrow(entry.getKey());
         }
         return null;
     }

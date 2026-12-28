@@ -46,7 +46,7 @@ class DataRegistries1192Test {
             var network = entry.getClass().getDeclaredMethod("networkCodec");
             data.setAccessible(true);
             network.setAccessible(true);
-            seen.add(((net.minecraft.resources.RegistryDataLoader.RegistryData<?>) data.invoke(entry)).key().location() + " " + (network.invoke(entry) != null));
+            seen.add(((net.minecraft.resources.RegistryDataLoader.RegistryData<?>) data.invoke(entry)).key().identifier() + " " + (network.invoke(entry) != null));
         }
         assertEquals(List.of("test:synced true", "test:server false"), seen);
         assertEquals(true, FullySyncedRegistries1201.sendInFull(key("synced")), "the client must not read the pack's files with the wire codec");
@@ -56,6 +56,6 @@ class DataRegistries1192Test {
 
     @Test
     void aStructureSetFieldIsTheHolderOfItsKey() {
-        assertEquals("minecraft:pillager_outposts", DataRegistries1192.structureSet("PILLAGER_OUTPOSTS").unwrapKey().orElseThrow().location().toString());
+        assertEquals("minecraft:pillager_outposts", DataRegistries1192.structureSet("PILLAGER_OUTPOSTS").unwrapKey().orElseThrow().identifier().toString());
     }
 }

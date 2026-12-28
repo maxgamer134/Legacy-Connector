@@ -37,7 +37,7 @@ public final class OldTradeCosts {
         var wanted = DataComponentPredicate.builder();
         for (var e : stack.getComponentsPatch().entrySet()) e.getValue().ifPresent(value -> expect(wanted, e.getKey(), value));
         if (rule != 0) wanted.expect(CompatComponents.TRADE_RULE, rule);
-        return new ItemCost(stack.getItemHolder(), Math.max(1, stack.getCount()), wanted.build());
+        return new ItemCost(stack.typeHolder(), Math.max(1, stack.getCount()), wanted.build());
     }
 
     @SuppressWarnings("unchecked")
@@ -47,7 +47,7 @@ public final class OldTradeCosts {
 
     /** Whether an old trade takes the stack; {@code own} is the game's answer, which stands for every other trade. */
     public static boolean takes(ItemCost cost, ItemStack given, boolean own) {
-        var rule = cost.components().asPatch().get(CompatComponents.TRADE_RULE);
+        var rule = cost.components().asPatch().getPatch(CompatComponents.TRADE_RULE);
         if (rule == null || rule.isEmpty() || given.isEmpty()) return own;
         ItemStack price = cost.itemStack();
         if (rule.get() == ANY_KIND) return given.is(price.getItem()) || legacyItem(given) == legacyItem(price);

@@ -205,7 +205,7 @@ public final class DynamicBucketModel1182 implements IModelGeometry1182<DynamicB
             }
             int abgr = abgr(IClientFluidTypeExtensions.of(fluid).getTintColor());
             List<BakedQuad> out = new ArrayList<>(quads.size());
-            for (BakedQuad quad : quads) out.add(quad.getTintIndex() == FLUID_TINT_INDEX ? recolour(quad, abgr) : quad);
+            for (BakedQuad quad : quads) out.add(quad.materialInfo().tintIndex() == FLUID_TINT_INDEX ? recolour(quad, abgr) : quad);
             List<BakedQuad> result = List.copyOf(out);
             synchronized (cache) {
                 cacheSource[slot] = quads;
@@ -219,7 +219,7 @@ public final class DynamicBucketModel1182 implements IModelGeometry1182<DynamicB
             int[] vertices = quad.getVertices().clone();
             int stride = vertices.length / 4;
             for (int v = 0; v < 4; v++) vertices[v * stride + 3] = abgr;
-            return new BakedQuad(vertices, -1, quad.getDirection(), quad.getSprite(), quad.isShade(), quad.hasAmbientOcclusion());
+            return new BakedQuad(vertices, -1, quad.direction(), quad.materialInfo().sprite(), quad.materialInfo().shade(), quad.materialInfo().ambientOcclusion());
         }
 
         private static int abgr(int argb) {

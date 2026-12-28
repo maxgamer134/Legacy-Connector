@@ -169,7 +169,7 @@ public final class WorldTypeEditors {
 
     private static Identifier idOf(WorldCreationUiState state) {
         var preset = state.getWorldType().preset();
-        return preset == null ? null : preset.unwrapKey().map(ResourceKey::location).orElse(null);
+        return preset == null ? null : preset.unwrapKey().map(ResourceKey::identifier).orElse(null);
     }
 
     /** The world of this screen is about to be made: its type hears of it, and its settings go with the save. */

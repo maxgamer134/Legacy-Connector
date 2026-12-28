@@ -91,11 +91,11 @@ public final class OldCommands1122 {
             NBTTag data = parse(tag);
             if (data == null) return id + " " + tag;
             CompoundTag old = data.tag();
-            if (id.equals("minecraft:item_frame") && old.contains("Facing", 99)) // numbered as the horizontal ones then
-                old.putByte("Facing", (byte) Direction.from2DDataValue(old.getInt("Facing")).get3DDataValue());
+            if (id.equals("minecraft:item_frame") && org.kylebeep.legacyconnector.core.OldNbt.contains(old, "Facing", 99)) // numbered as the horizontal ones then
+                old.putByte("Facing", (byte) Direction.from2DDataValue(old.getIntOr("Facing", 0)).get3DDataValue());
             old.putString("id", id);
             CompoundTag now = PlacedData1122.entity(old);
-            String found = now.getString("id");
+            String found = now.getStringOr("id", "");
             now.remove("id");
             return now.isEmpty() ? found : found + " " + now;
         }
@@ -112,7 +112,7 @@ public final class OldCommands1122 {
         @Override
         public String item(String name, int damage, String tag) {
             var stack = stack(name, damage, tag);
-            return stack.isEmpty() ? null : new ItemInput(stack.getItemHolder(), stack.getComponentsPatch()).serialize(MigrateContext.registries());
+            return stack.isEmpty() ? null : new ItemInput(stack.typeHolder(), stack.getComponentsPatch()).serialize(MigrateContext.registries());
         }
 
         @Override

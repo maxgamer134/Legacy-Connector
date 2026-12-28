@@ -10,11 +10,11 @@ import org.junit.jupiter.api.Test;
 class LegacyIds1201Test {
     @Test
     void worldgenKeysParseTheNamespaceAsIn1201() {
-        assertEquals(Identifier.fromNamespaceAndPath("mymod", "ore/gem_upper"), WorldgenKeys1201.placedFeature("mymod:ore/gem_upper").location());
+        assertEquals(Identifier.fromNamespaceAndPath("mymod", "ore/gem_upper"), WorldgenKeys1201.placedFeature("mymod:ore/gem_upper").identifier());
         assertEquals(Registries.PLACED_FEATURE, WorldgenKeys1201.placedFeature("x").registryKey());
-        assertEquals(Identifier.withDefaultNamespace("ore_iron"), WorldgenKeys1201.configuredFeature("ore_iron").location());
+        assertEquals(Identifier.withDefaultNamespace("ore_iron"), WorldgenKeys1201.configuredFeature("ore_iron").identifier());
         assertEquals(Registries.CONFIGURED_FEATURE, WorldgenKeys1201.configuredFeature("x").registryKey());
-        assertEquals(Identifier.fromNamespaceAndPath("mymod", "village/start"), WorldgenKeys1201.templatePool("mymod:village/start").location());
+        assertEquals(Identifier.fromNamespaceAndPath("mymod", "village/start"), WorldgenKeys1201.templatePool("mymod:village/start").identifier());
         assertEquals(Registries.TEMPLATE_POOL, WorldgenKeys1201.templatePool("x").registryKey());
     }
 

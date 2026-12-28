@@ -110,8 +110,8 @@ class OpenContainerB173Test {
             view.readNbt(saved);
             BlockEntityViewsB173.flush();
             var now = tile.saveWithoutMetadata(net.minecraft.core.RegistryAccess.EMPTY);
-            assertEquals(90, now.getShort("BurnTime"));
-            assertEquals(40, now.getShort("CookTime"));
+            assertEquals(90, now.getShortOr("BurnTime", (short) 0));
+            assertEquals(40, now.getShortOr("CookTime", (short) 0));
             tile.setItem(0, new ItemStack(Items.GOLD_ORE));
             org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaOps.setInt(tile,
                     net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity.class, "cookingProgress", 40);

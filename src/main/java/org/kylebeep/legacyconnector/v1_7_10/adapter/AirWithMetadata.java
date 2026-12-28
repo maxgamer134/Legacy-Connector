@@ -26,7 +26,7 @@ public final class AirWithMetadata extends AirBlock {
     private static AirWithMetadata block;
 
     private AirWithMetadata() {
-        super(BlockBehaviour.Properties.of().replaceable().noCollission().noLootTable().air());
+        super(BlockBehaviour.Properties.of().replaceable().noCollision().noLootTable().air());
     }
 
     @Override

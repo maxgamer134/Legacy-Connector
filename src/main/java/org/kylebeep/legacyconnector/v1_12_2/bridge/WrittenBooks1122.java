@@ -30,8 +30,8 @@ public final class WrittenBooks1122 {
     public static CompoundTag mergePending(CompoundTag seen, CompoundTag pending, CompoundTag nativeData) {
         var merged = nativeData == null ? new CompoundTag() : nativeData.copy();
         var keys = new java.util.HashSet<String>();
-        if (seen != null) keys.addAll(seen.getAllKeys());
-        if (pending != null) keys.addAll(pending.getAllKeys());
+        if (seen != null) keys.addAll(seen.keySet());
+        if (pending != null) keys.addAll(pending.keySet());
         for (String key : keys) {
             var old = seen == null ? null : seen.get(key);
             var changed = pending == null ? null : pending.get(key);
@@ -51,9 +51,9 @@ public final class WrittenBooks1122 {
     }
 
     public static boolean hasLegacyBook(CompoundTag tag) {
-        if (tag == null || !tag.contains("title", 8) || !tag.contains("author", 8) || !tag.contains("pages", 9)) return false;
+        if (tag == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "title", 8) || !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "author", 8) || !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "pages", 9)) return false;
         var pages = (ListTag) tag.get("pages");
-        return pages.isEmpty() || pages.getElementType() == 8;
+        return pages.isEmpty() || org.kylebeep.legacyconnector.core.OldNbt.elementType(pages) == 8;
     }
 
     /** A missing required key is a removal; a present but invalid value is not. */
@@ -64,11 +64,11 @@ public final class WrittenBooks1122 {
     /** Keep the original NBT intact for legacy callers. Invalid or incomplete books remain unchanged. */
     public static boolean toModern(CompoundTag tag, ItemStack out) {
         if (!out.is(Items.WRITTEN_BOOK) || !hasLegacyBook(tag)) return false;
-        var pages = tag.getList("pages", 8);
+        var pages = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "pages", 8);
         var existing = out.get(DataComponents.WRITTEN_BOOK_CONTENT);
         List<Filterable<Component>> contents = new ArrayList<>(pages.size());
         for (int i = 0; i < pages.size(); i++) {
-            String json = pages.getString(i);
+            String json = org.kylebeep.legacyconnector.core.OldNbt.string(pages, i);
             Component page;
             // a page a mod wrote as plain text (Thaumcraft's dream journal) shows as that text, as in 1.12
             if (!json.startsWith("{") && !json.startsWith("[") && !json.startsWith("\"")) {
@@ -92,10 +92,10 @@ public final class WrittenBooks1122 {
             var previous = existing != null && i < existing.pages().size() ? existing.pages().get(i) : null;
             contents.add(previous != null && previous.raw().equals(page) ? previous : Filterable.passThrough(page));
         }
-        String title = tag.getString("title");
+        String title = tag.getStringOr("title", "");
         // Preserve the original legacy values on invalid data: silently truncating the title
         // or clamping the generation would lose information on a native-to-legacy round trip.
-        int generation = tag.getInt("generation");
+        int generation = tag.getIntOr("generation", 0);
         if (title.length() > WrittenBookContent.TITLE_MAX_LENGTH || generation < 0
                 || generation > WrittenBookContent.MAX_GENERATION) {
             if (WARNED_INVALID.compareAndSet(false, true))
@@ -104,8 +104,8 @@ public final class WrittenBooks1122 {
         }
         var filteredTitle = existing != null && existing.title().raw().equals(title)
                 ? existing.title() : Filterable.passThrough(title);
-        var candidate = new WrittenBookContent(filteredTitle, tag.getString("author"),
-                generation, List.copyOf(contents), tag.getBoolean("resolved"));
+        var candidate = new WrittenBookContent(filteredTitle, tag.getStringOr("author", ""),
+                generation, List.copyOf(contents), tag.getBooleanOr("resolved", false));
         // Retain filtered modern variants when the legacy-visible values did not change.
         if (existing != null && sameVisibleContent(existing, candidate)) return true;
         try {

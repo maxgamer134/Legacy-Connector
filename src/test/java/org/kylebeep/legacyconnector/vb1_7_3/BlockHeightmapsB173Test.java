@@ -32,9 +32,9 @@ class BlockHeightmapsB173Test {
     }
     @Test void staleSavedRawMapsRecalculateFromNativePredicatesAndSecondPassIsUnchanged(){
         var chunk=chunk();var solid=LegacyBlockSolidityB173Test.state(Material.SOIL,true,1,true);
-        chunk.setBlockState(new BlockPos(0,80,0),solid,false);
-        chunk.setBlockState(new BlockPos(1,75,0),LegacyBlockSolidityB173Test.state(Material.WOOD,false,.5F,false),false);
-        chunk.setBlockState(new BlockPos(2,78,0),Blocks.WATER.defaultBlockState(),false);
+        chunk.setBlockState(new BlockPos(0,80,0), solid, false ? 64 : 0);
+        chunk.setBlockState(new BlockPos(1,75,0), LegacyBlockSolidityB173Test.state(Material.WOOD,false,.5F,false), false ? 64 : 0);
+        chunk.setBlockState(new BlockPos(2,78,0), Blocks.WATER.defaultBlockState(), false ? 64 : 0);
         var types=EnumSet.of(Heightmap.Types.MOTION_BLOCKING,Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,Heightmap.Types.OCEAN_FLOOR);
         for(var type:types){
             var map=chunk.getOrCreateHeightmapUnprimed(type);Arrays.fill(map.getRawData(),0);
@@ -51,8 +51,8 @@ class BlockHeightmapsB173Test {
     }
     @Test void vanillaAndNonmovingBetaPalettesDoNotTouchExistingMaps(){
         for(boolean beta:new boolean[]{false,true}){
-            var chunk=chunk();chunk.setBlockState(new BlockPos(0,80,0),beta
-                    ?LegacyBlockSolidityB173Test.state(Material.PLANT,true,1,false):Blocks.STONE.defaultBlockState(),false);
+            var chunk=chunk();chunk.setBlockState(new BlockPos(0,80,0), beta
+                    ?LegacyBlockSolidityB173Test.state(Material.PLANT,true,1,false):Blocks.STONE.defaultBlockState(), false ? 64 : 0);
             var map=chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.MOTION_BLOCKING);Arrays.fill(map.getRawData(),0);var before=map.getRawData().clone();
             chunk.setUnsaved(false);assertFalse(BlockHeightmapsB173.refresh(chunk));assertArrayEquals(before,map.getRawData());assertFalse(chunk.isUnsaved());
         }

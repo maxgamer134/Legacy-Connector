@@ -34,7 +34,7 @@ public class FaceBakery {
             return new net.minecraft.client.renderer.block.dispatch.ModelState() {
                 @Override
                 public com.mojang.math.Transformation getRotation() {
-                    return modern.getRotation();
+                    return modern.transformation();
                 }
 
                 @Override

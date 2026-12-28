@@ -77,7 +77,7 @@ public final class IdMappings1201 {
     public static Map<Identifier, Map<Identifier, IdMappingEvent.IdRemapping>> changes(Map<Identifier, RegistrySnapshot> server) {
         Map<Identifier, Map<Identifier, IdMappingEvent.IdRemapping>> out = new HashMap<>();
         server.forEach((name, snapshot) -> {
-            Registry<?> registry = BuiltInRegistries.REGISTRY.get(name);
+            Registry<?> registry = BuiltInRegistries.REGISTRY.getValue(name);
             if (registry == null) return;
             out.put(name, changed(registry, snapshot.getIds()));
         });
@@ -90,7 +90,7 @@ public final class IdMappings1201 {
         for (Int2ObjectMap.Entry<Identifier> e : ids.int2ObjectEntrySet()) {
             Identifier key = e.getValue();
             if (!registry.containsKey(key)) continue;
-            int now = registry.getId(registry.get(key));
+            int now = registry.getId(registry.getValue(key));
             if (now != e.getIntKey()) changed.put(key, new IdMappingEvent.IdRemapping(now, e.getIntKey()));
         }
         return changed;

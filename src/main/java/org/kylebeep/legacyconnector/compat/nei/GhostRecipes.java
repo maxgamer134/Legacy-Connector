@@ -35,7 +35,7 @@ public final class GhostRecipes {
         if (recipe == null || slot.hasItem()) return;
         ItemStack ghost = at(recipe, slot.x, slot.y);
         if (ghost == null) return;
-        graphics.renderFakeItem(ItemStack.mcc$toModern(ghost), slot.x, slot.y);
+        graphics.fakeItem(ItemStack.mcc$toModern(ghost), slot.x, slot.y);
         // the colour of a slot over it, as the recipe book fades its ghosts
         graphics.fill(RenderType.guiGhostRecipeOverlay(), slot.x, slot.y, slot.x + 16, slot.y + 16, 0x808B8B8B);
     }

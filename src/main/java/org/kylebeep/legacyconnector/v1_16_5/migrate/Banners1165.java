@@ -16,10 +16,10 @@ public final class Banners1165 {
     public static BannerPattern[] values() {
         try {
             net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-            if (server != null) return server.registryAccess().registryOrThrow(Registries.BANNER_PATTERN).stream().toArray(BannerPattern[]::new);
+            if (server != null) return server.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN).stream().toArray(BannerPattern[]::new);
             if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
                 RegistryAccess access = BannersClient1165.levelRegistries();   // client-only holder: never loaded on a dedicated server
-                if (access != null) return access.registryOrThrow(Registries.BANNER_PATTERN).stream().toArray(BannerPattern[]::new);
+                if (access != null) return access.lookupOrThrow(Registries.BANNER_PATTERN).stream().toArray(BannerPattern[]::new);
             }
         } catch (RuntimeException | LinkageError ignored) {
             // no registry yet: the built-in ones below
@@ -40,7 +40,7 @@ public final class Banners1165 {
             for (java.lang.reflect.Field f : net.minecraft.world.level.block.entity.BannerPatterns.class.getFields()) {
                 if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != net.minecraft.resources.ResourceKey.class) continue;
                 try {
-                    Identifier id = ((net.minecraft.resources.ResourceKey<?>) f.get(null)).location();
+                    Identifier id = ((net.minecraft.resources.ResourceKey<?>) f.get(null)).identifier();
                     out.add(new BannerPattern(id, "block.minecraft.banner." + id.toShortLanguageKey()));
                 } catch (IllegalAccessException ignored) {
                     // public constants only

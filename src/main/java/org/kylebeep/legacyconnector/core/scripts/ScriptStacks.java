@@ -73,7 +73,7 @@ public final class ScriptStacks {
             ListTag t = new ListTag();
             for (Object o : l) {
                 Tag x = toNbt(o);
-                if (x != null && (t.isEmpty() || t.getElementType() == x.getId())) t.add(x);
+                if (x != null && (t.isEmpty() || org.kylebeep.legacyconnector.core.OldNbt.elementType(t) == x.getId())) t.add(x);
             }
             return t;
         }
@@ -99,7 +99,7 @@ public final class ScriptStacks {
     public static Object fromNbt(Tag t) {
         if (t instanceof CompoundTag c) {
             Map<String, Object> out = new java.util.LinkedHashMap<>();
-            for (String key : c.getAllKeys()) out.put(key, fromNbt(c.get(key)));
+            for (String key : c.keySet()) out.put(key, fromNbt(c.get(key)));
             return out;
         }
         if (t instanceof net.minecraft.nbt.CollectionTag<?> l) {
@@ -107,7 +107,7 @@ public final class ScriptStacks {
             for (Tag x : l) out.add(fromNbt(x));
             return out;
         }
-        if (t instanceof StringTag s) return s.getAsString();
+        if (t instanceof StringTag s) return org.kylebeep.legacyconnector.core.OldNbt.string(s);
         if (t instanceof ByteTag b) return b.getAsByte();
         if (t instanceof ShortTag s) return s.getAsShort();
         if (t instanceof IntTag i) return i.getAsInt();
@@ -188,7 +188,7 @@ public final class ScriptStacks {
         if (out == null || out.isEmpty() || out.is(Items.BARRIER)) {
             String id = ItemLookup.modernId(name, meta, version);
             Identifier key = id == null ? null : Identifier.tryParse(id);
-            Item item = key == null ? Items.AIR : BuiltInRegistries.ITEM.get(key);
+            Item item = key == null ? Items.AIR : BuiltInRegistries.ITEM.getValue(key);
             if (item == Items.AIR) return null;
             out = new ItemStack(item);
             if (!nbt.isEmpty()) out.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
@@ -202,8 +202,8 @@ public final class ScriptStacks {
         if (!set(out, DataComponents.CUSTOM_NAME) && !set(out, DataComponents.LORE))
             org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.displayToModern(nbt, out);
         try {
-            if (nbt.contains("ench", Tag.TAG_LIST) && !set(out, DataComponents.ENCHANTMENTS)
-                    || nbt.contains("StoredEnchantments", Tag.TAG_LIST) && !set(out, DataComponents.STORED_ENCHANTMENTS))
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(nbt, "ench", Tag.TAG_LIST) && !set(out, DataComponents.ENCHANTMENTS)
+                    || org.kylebeep.legacyconnector.core.OldNbt.contains(nbt, "StoredEnchantments", Tag.TAG_LIST) && !set(out, DataComponents.STORED_ENCHANTMENTS))
                 org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.anyToModern(nbt, out);
         } catch (RuntimeException | LinkageError e) {
             // no legacy enchantment registry of that version (no such mods loaded): the vanilla ids below
@@ -217,16 +217,16 @@ public final class ScriptStacks {
      * component by name: the recipe is read later, with the world's registries. Only lists of vanilla ids, all of them known.
      */
     private static boolean enchantmentsByName(CompoundTag data, String key, DataComponentType<?> type, JsonObject result, JsonObject match) {
-        if (!data.contains(key, Tag.TAG_LIST)) return false;
-        ListTag list = data.getList(key, Tag.TAG_COMPOUND);
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(data, key, Tag.TAG_LIST)) return false;
+        ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(data, key, Tag.TAG_COMPOUND);
         JsonObject levels = new JsonObject();
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag e = list.getCompound(i);
-            String name = e.contains("id", Tag.TAG_STRING) ? e.getString("id") : VANILLA_ENCHANTMENTS.get((int) e.getShort("id"));
+            CompoundTag e = list.getCompoundOrEmpty(i);
+            String name = org.kylebeep.legacyconnector.core.OldNbt.contains(e, "id", Tag.TAG_STRING) ? e.getStringOr("id", "") : VANILLA_ENCHANTMENTS.get((int) e.getShortOr("id", (short) 0));
             if (name == null) return false;
             String id = name.indexOf(':') < 0 ? "minecraft:" + name : name;
             if (!id.startsWith("minecraft:") || !VANILLA_ENCHANTMENTS.containsValue(id.substring("minecraft:".length()))) return false;
-            int level = e.getShort("lvl");
+            int level = e.getShortOr("lvl", (short) 0);
             if (level > 0) levels.addProperty(id, level);
         }
         if (levels.isEmpty()) return false;
@@ -245,22 +245,22 @@ public final class ScriptStacks {
      * is never half converted; otherwise it stays in the custom data.
      */
     private static void vanillaEnchantments(CompoundTag nbt, ItemStack out, String key, DataComponentType<net.minecraft.world.item.enchantment.ItemEnchantments> type) {
-        if (!nbt.contains(key, Tag.TAG_LIST)) return;
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(nbt, key, Tag.TAG_LIST)) return;
         // a conversion that ran may still have written an empty list (its legacy registry knew none of the ids)
         var current = out.get(type);
         if (current != null && !current.isEmpty()) return;
-        var registry = access().registry(net.minecraft.core.registries.Registries.ENCHANTMENT).orElse(null);
+        var registry = access().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT).orElse(null);
         if (registry == null) return;
-        ListTag list = nbt.getList(key, Tag.TAG_COMPOUND);
+        ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(nbt, key, Tag.TAG_COMPOUND);
         var result = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag e = list.getCompound(i);
-            String name = e.contains("id", Tag.TAG_STRING) ? e.getString("id") : VANILLA_ENCHANTMENTS.get((int) e.getShort("id"));
+            CompoundTag e = list.getCompoundOrEmpty(i);
+            String name = org.kylebeep.legacyconnector.core.OldNbt.contains(e, "id", Tag.TAG_STRING) ? e.getStringOr("id", "") : VANILLA_ENCHANTMENTS.get((int) e.getShortOr("id", (short) 0));
             Identifier id = name == null ? null : Identifier.tryParse(name.indexOf(':') < 0 ? "minecraft:" + name : name);
             var holder = id == null ? java.util.Optional.<net.minecraft.core.Holder.Reference<net.minecraft.world.item.enchantment.Enchantment>>empty()
-                    : registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id));
+                    : registry.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id));
             if (holder.isEmpty()) return;
-            int level = e.getShort("lvl");
+            int level = e.getShortOr("lvl", (short) 0);
             if (level > 0) result.set(holder.get(), level);
         }
         out.set(type, result.toImmutable());
@@ -271,7 +271,7 @@ public final class ScriptStacks {
      * {@code has} cannot tell whether the tag's names or enchantments were converted.
      */
     static boolean set(ItemStack stack, DataComponentType<?> type) {
-        var value = stack.getComponentsPatch().get(type);
+        var value = stack.getComponentsPatch().getPatch(type);
         return value != null && value.isPresent();
     }
 
@@ -306,7 +306,7 @@ public final class ScriptStacks {
         if (data != null) {
             // what became components above is matched as those components; the rest of the tag must be in the ingredient's custom data
             if (set(stack, DataComponents.CUSTOM_NAME) || set(stack, DataComponents.LORE)) {
-                CompoundTag display = data.getCompound("display").copy();
+                CompoundTag display = data.getCompoundOrEmpty("display").copy();
                 if (set(stack, DataComponents.CUSTOM_NAME)) display.remove("Name");
                 if (set(stack, DataComponents.LORE)) display.remove("Lore");
                 if (display.isEmpty()) data.remove("display");
@@ -368,7 +368,7 @@ public final class ScriptStacks {
         }
         if (f == null || f == Fluids.EMPTY) {
             Identifier id = Identifier.tryParse(liquid.indexOf(':') < 0 ? "minecraft:" + liquid.toLowerCase(Locale.ROOT) : liquid);
-            if (id != null && BuiltInRegistries.FLUID.containsKey(id)) f = BuiltInRegistries.FLUID.get(id);
+            if (id != null && BuiltInRegistries.FLUID.containsKey(id)) f = BuiltInRegistries.FLUID.getValue(id);
         }
         if (f == null || f == Fluids.EMPTY) return null;
         return BuiltInRegistries.FLUID.getKey(f).toString();

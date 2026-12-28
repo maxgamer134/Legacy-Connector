@@ -58,7 +58,7 @@ public final class Fields1165 {
     public static UniformInt foliageOffset(FoliagePlacer placer) {
         IntProvider offset = (IntProvider) OFFSET.get(placer);
         if (offset == null || offset instanceof UniformInt) return (UniformInt) offset;
-        return UniformInt.of(offset.getMinValue(), offset.getMaxValue());
+        return UniformInt.of(offset.minInclusive(), offset.maxInclusive());
     }
 
     /**

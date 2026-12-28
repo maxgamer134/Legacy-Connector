@@ -24,22 +24,22 @@ public final class LegacySpawnerData {
      */
     public static CompoundTag completeTemplate(CompoundTag fixed, int fromVersion) {
         if (fixed == null || fromVersion >= SPAWNER_DATA_VERSION) return fixed;
-        ListTag blocks = fixed.getList("blocks", Tag.TAG_COMPOUND);
+        ListTag blocks = org.kylebeep.legacyconnector.core.OldNbt.list(fixed, "blocks", Tag.TAG_COMPOUND);
         for (int i = 0; i < blocks.size(); i++) {
-            CompoundTag block = blocks.getCompound(i);
-            if (block.contains("nbt", Tag.TAG_COMPOUND)) completeSpawner(block.getCompound("nbt"));
+            CompoundTag block = blocks.getCompoundOrEmpty(i);
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(block, "nbt", Tag.TAG_COMPOUND)) completeSpawner(block.getCompoundOrEmpty("nbt"));
         }
-        ListTag entities = fixed.getList("entities", Tag.TAG_COMPOUND);
+        ListTag entities = org.kylebeep.legacyconnector.core.OldNbt.list(fixed, "entities", Tag.TAG_COMPOUND);
         for (int i = 0; i < entities.size(); i++) {
-            CompoundTag entity = entities.getCompound(i);
-            if (entity.contains("nbt", Tag.TAG_COMPOUND)) completeSpawner(entity.getCompound("nbt"));   // spawner minecarts carry the same keys
+            CompoundTag entity = entities.getCompoundOrEmpty(i);
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(entity, "nbt", Tag.TAG_COMPOUND)) completeSpawner(entity.getCompoundOrEmpty("nbt"));   // spawner minecarts carry the same keys
         }
         return fixed;
     }
 
     /** A spawner's data as the game reads it: the tag itself, or a changed copy when a mod wrote it in the old shape (the mod's tag stays as it is). */
     public static CompoundTag present(CompoundTag spawner) {
-        if (spawner == null || !spawner.contains("SpawnData", Tag.TAG_COMPOUND) && !spawner.contains("SpawnPotentials", Tag.TAG_LIST)) return spawner;
+        if (spawner == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(spawner, "SpawnData", Tag.TAG_COMPOUND) && !org.kylebeep.legacyconnector.core.OldNbt.contains(spawner, "SpawnPotentials", Tag.TAG_LIST)) return spawner;
         CompoundTag copy = spawner.copy();
         return completeSpawner(copy) ? copy : spawner;
     }
@@ -47,29 +47,29 @@ public final class LegacySpawnerData {
     /** One spawner's data (a block entity or a spawner minecart): the 1.18 shape, as {@code SpawnerDataFix} makes it. Answers whether it changed. */
     public static boolean completeSpawner(CompoundTag spawner) {
         boolean changed = false;
-        if (spawner.contains("SpawnData", Tag.TAG_COMPOUND)) {
-            CompoundTag data = spawner.getCompound("SpawnData");
-            if (!data.contains("entity") && data.contains("id", Tag.TAG_STRING)) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(spawner, "SpawnData", Tag.TAG_COMPOUND)) {
+            CompoundTag data = spawner.getCompoundOrEmpty("SpawnData");
+            if (!data.contains("entity") && org.kylebeep.legacyconnector.core.OldNbt.contains(data, "id", Tag.TAG_STRING)) {
                 CompoundTag wrapped = new CompoundTag();
                 wrapped.put("entity", data);
                 spawner.put("SpawnData", wrapped);
                 changed = true;
             }
         }
-        if (spawner.contains("SpawnPotentials", Tag.TAG_LIST)) {
-            ListTag potentials = spawner.getList("SpawnPotentials", Tag.TAG_COMPOUND);
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(spawner, "SpawnPotentials", Tag.TAG_LIST)) {
+            ListTag potentials = org.kylebeep.legacyconnector.core.OldNbt.list(spawner, "SpawnPotentials", Tag.TAG_COMPOUND);
             ListTag out = new ListTag();
             boolean old = false;
             for (int i = 0; i < potentials.size(); i++) {
-                CompoundTag entry = potentials.getCompound(i);
-                if (entry.contains("data") || !entry.contains("Entity", Tag.TAG_COMPOUND)) {
+                CompoundTag entry = potentials.getCompoundOrEmpty(i);
+                if (entry.contains("data") || !org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "Entity", Tag.TAG_COMPOUND)) {
                     out.add(entry);
                     continue;
                 }
                 old = true;
                 CompoundTag rest = entry.copy();
-                int weight = rest.contains("Weight", Tag.TAG_ANY_NUMERIC) ? rest.getInt("Weight") : 1;
-                CompoundTag entity = rest.getCompound("Entity");
+                int weight = org.kylebeep.legacyconnector.core.OldNbt.contains(rest, "Weight", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? rest.getIntOr("Weight", 0) : 1;
+                CompoundTag entity = rest.getCompoundOrEmpty("Entity");
                 rest.remove("Weight");
                 rest.remove("Entity");
                 rest.put("entity", entity);

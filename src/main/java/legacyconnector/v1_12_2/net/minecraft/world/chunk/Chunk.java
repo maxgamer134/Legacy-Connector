@@ -184,7 +184,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     /** The same for any chunk. Its sections are read directly: a chunk still being generated is walked from its highest filled section down. */
     public static int mcc$lightHeight(World world, net.minecraft.world.level.chunk.ChunkAccess chunk, int bx, int bz) {
         if (chunk instanceof net.minecraft.world.level.chunk.ImposterProtoChunk full) chunk = full.getWrapped();
-        int min = chunk.getMinBuildHeight(), x = bx & 15, z = bz & 15;
+        int min = chunk.getMinY(), x = bx & 15, z = bz & 15;
         int y = (chunk instanceof net.minecraft.world.level.chunk.LevelChunk
                 ? chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) + 1 : mcc$aboveFilled(chunk)) - 1;
         net.minecraft.core.BlockPos.MutableBlockPos p = null;
@@ -206,7 +206,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     /** The first y above the highest section holding blocks: a chunk still being generated may have no height maps, and making them writes into it. */
     public static int mcc$aboveFilled(net.minecraft.world.level.chunk.ChunkAccess chunk) {
         int top = chunk.getHighestFilledSectionIndex();
-        return top < 0 ? chunk.getMinBuildHeight() : chunk.getSectionYFromSectionIndex(top) + 1 << 4;
+        return top < 0 ? chunk.getMinY() : chunk.getSectionYFromSectionIndex(top) + 1 << 4;
     }
 
     public int getLowestHeight() {
@@ -332,8 +332,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
         if (world != null && World.mcc$oreViewActive()) {
             return world.mcc$chunkWriteState(legacyAbsolute(pos.getX(), pos.getY(), pos.getZ()), state, 2) ? old : null;
         }
-        var previous = access.setBlockState(absolute(pos.getX(), pos.getY(), pos.getZ()),
-                org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state), false);
+        var previous = access.setBlockState(absolute(pos.getX(), pos.getY(), pos.getZ()), org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state), false ? 64 : 0);
         return previous == null ? null : old;
     }
 
@@ -521,7 +520,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             }
             if (top == 0) top = org.kylebeep.legacyconnector.core.worldgen.WorldFloor.NO_BLOCK;
         } else {
-            int min = access.getMinBuildHeight();
+            int min = access.getMinY();
             boolean mapped = access instanceof net.minecraft.world.level.chunk.LevelChunk;
             top = mapped ? access.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, bx, bz) + 1 : mcc$aboveFilled(access);
             var p = new net.minecraft.core.BlockPos.MutableBlockPos(access.getPos().getMinBlockX() + bx, 0, access.getPos().getMinBlockZ() + bz);
@@ -591,7 +590,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             var server = access instanceof net.minecraft.world.level.chunk.LevelChunk chunk && chunk.getLevel() instanceof net.minecraft.server.level.ServerLevel sl ? sl : null;
             for (int i = 0; i < 16; i++) {
                 for (int j = 0; j < 16; j++) {
-                    int y = Math.max(access.getMinBuildHeight(), Math.min(access.getMaxBuildHeight() - 1, mcc$lightHeight(access, i, j)));
+                    int y = Math.max(access.getMinY(), Math.min((access.getMaxY() + 1) - 1, mcc$lightHeight(access, i, j)));
                     var holder = access.getNoiseBiome(((x << 4) + i) >> 2, y >> 2, ((z << 4) + j) >> 2);
                     var legacy = server == null ? null : org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.exact(server, holder, (x << 4) + i, (z << 4) + j);
                     if (legacy == null) legacy = org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.legacy(holder);

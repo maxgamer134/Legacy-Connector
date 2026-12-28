@@ -60,7 +60,7 @@ public final class JsonBake1122 {
         if (whole == null || whole.isIdentity()) return BlockModelRotation.X0_Y0;
         var matrix = legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation.blockCornerToCenter(whole).mcc$joml();
         for (BlockModelRotation quarter : BlockModelRotation.values()) {
-            if (quarter.getRotation().getMatrix().equals(matrix, 1.0E-4F)) return quarter;
+            if (quarter.transformation().getMatrixCopy().equals(matrix, 1.0E-4F)) return quarter;
         }
         var transform = new com.mojang.math.Transformation(matrix);
         return new net.minecraft.client.renderer.block.dispatch.ModelState() {

@@ -35,7 +35,7 @@ public abstract class ServerLevelOwnTime1152Mixin {
         ServerLevelData own = tickTime ? null : legacyconnector$own();
         if (own == null) return;
         own.setGameTime(own.getGameTime() + 1L);
-        if (own.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) own.setDayTime(own.getDayTime() + 1L);
+        if (own.getGameRules().get(GameRules.ADVANCE_TIME)) own.setDayTime(own.getDayTime() + 1L);
     }
 
     @Inject(method = "setDayTime", at = @At("HEAD"), cancellable = true)

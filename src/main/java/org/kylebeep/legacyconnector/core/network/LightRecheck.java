@@ -71,7 +71,7 @@ public final class LightRecheck {
         for (var it = pending.entrySet().iterator(); it.hasNext(); ) {
             var entry = it.next();
             if (entry.getValue() > now && entry.getValue() <= now + DELAY) continue;
-            due.computeIfAbsent(new ChunkPos(entry.getKey()), k -> new ArrayList<>()).add(entry.getKey());
+            due.computeIfAbsent(ChunkPos.containing(entry.getKey()), k -> new ArrayList<>()).add(entry.getKey());
             it.remove();
         }
         due.forEach((chunk, positions) -> PacketDistributor.sendToPlayersTrackingChunk(level, chunk,

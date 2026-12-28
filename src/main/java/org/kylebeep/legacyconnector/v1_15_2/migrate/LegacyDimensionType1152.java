@@ -72,7 +72,7 @@ public class LegacyDimensionType1152 {
         if (t != null) return t;
         synchronized (BY_KEY) {
             t = BY_KEY.get(key);
-            if (t == null) t = register(key, NEXT_ID.getAndIncrement(), "_" + key.location().getPath());
+            if (t == null) t = register(key, NEXT_ID.getAndIncrement(), "_" + key.identifier().getPath());
             return t;
         }
     }
@@ -110,7 +110,7 @@ public class LegacyDimensionType1152 {
 
     /** Forge 1.15: the registry name of the type (the dimension's id). */
     public Identifier getRegistryName() {
-        return key.location();
+        return key.identifier();
     }
 
     /** Forge 1.15: true for the three vanilla dimensions. */
@@ -202,7 +202,7 @@ public class LegacyDimensionType1152 {
     }
 
     public static Identifier getName(LegacyDimensionType1152 type) {
-        return type == null ? null : type.key.location();
+        return type == null ? null : type.key.identifier();
     }
 
     /** 1.15: every registered type (here: the server's levels, or the vanilla three without a server). */
@@ -220,6 +220,6 @@ public class LegacyDimensionType1152 {
 
     @Override
     public String toString() {
-        return key.location().toString();
+        return key.identifier().toString();
     }
 }

@@ -105,7 +105,7 @@ public final class OldLand {
          */
         public Column column(int x, int z) {
             if (BUSY.get() != null || LegacyModLocks.holdsAny()) return null;
-            long key = ChunkPos.asLong(x >> 4, z >> 4);
+            long key = ChunkPos.pack(x >> 4, z >> 4);
             Column[] found;
             synchronized (chunks) {
                 found = chunks.getAndMoveToLast(key);
@@ -124,10 +124,10 @@ public final class OldLand {
         public OptionalInt answer(LevelHeightAccessor level, int x, int z, MutableObject<NoiseColumn> column, Predicate<BlockState> stop) {
             var shaped = column(x, z);
             if (shaped == null) return null;
-            if (column != null) column.setValue(new NoiseColumn(level.getMinBuildHeight(), shaped.all()));
+            if (column != null) column.setValue(new NoiseColumn(level.getMinY(), shaped.all()));
             if (stop == null) return OptionalInt.empty();
             var top = shaped.top(stop);
-            return top.isPresent() ? OptionalInt.of(level.getMinBuildHeight() + top.getAsInt()) : top;
+            return top.isPresent() ? OptionalInt.of(level.getMinY() + top.getAsInt()) : top;
         }
 
         private Column[] make(int cx, int cz) {
@@ -147,7 +147,7 @@ public final class OldLand {
     }
 
     private static BlockState[][] read(ChunkAccess chunk) {
-        int height = chunk.getHeight(), bottom = chunk.getMinBuildHeight(), bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ();
+        int height = chunk.getHeight(), bottom = chunk.getMinY(), bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ();
         var out = new BlockState[256][height];
         var pos = new BlockPos.MutableBlockPos();
         for (int c = 0; c < 256; c++) for (int y = 0; y < height; y++) out[c][y] = chunk.getBlockState(pos.set(bx + (c & 15), bottom + y, bz + (c >> 4)));

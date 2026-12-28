@@ -54,7 +54,7 @@ class RegistryBiomeIds1165Test {
         int mod = LegacyBiomeIds1165.registryGetId(registry, hill);
         assertTrue(mod >= 174, "a mod biome's number follows 1.16's: " + mod);
         assertSame(hill, LegacyBiomeIds1165.registryById(registry, mod));
-        assertEquals(mod, LegacyBiomeIds1165.id(modKey.location()), "the numbering the layer's 1.16 layers read");
+        assertEquals(mod, LegacyBiomeIds1165.id(modKey.identifier()), "the numbering the layer's 1.16 layers read");
     }
 
     @Test

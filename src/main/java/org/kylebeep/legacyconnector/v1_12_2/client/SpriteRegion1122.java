@@ -58,7 +58,7 @@ public final class SpriteRegion1122 extends net.minecraft.client.renderer.textur
                 for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
                     int argb = pixels[frame][y * width + x];
                     int abgr = argb & 0xff00ff00 | (argb & 0xff) << 16 | (argb >>> 16 & 0xff);
-                    image.setPixelRGBA(x, frame * height + y, abgr);
+                    image.setPixelABGR(x, frame * height + y, abgr);
                 }
             }
             var contents = new SpriteContents(Sprites1122.modernName(source.getIconName()), new FrameSize(width, height), image, ResourceMetadata.EMPTY);

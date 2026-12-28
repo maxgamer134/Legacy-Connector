@@ -51,13 +51,13 @@ public final class DimensionRegistry1152 extends MappedRegistry<LegacyDimensionT
     }
 
     @Override
-    public LegacyDimensionType1152 get(Identifier name) {
+    public LegacyDimensionType1152 getValue(Identifier name) {
         return LegacyDimensionType1152.getByName(name);
     }
 
     @Override
     public boolean containsKey(Identifier name) {
-        return get(name) != null;
+        return getValue(name) != null;
     }
 
     @Override

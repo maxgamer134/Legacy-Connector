@@ -21,8 +21,8 @@ public final class WorldFolders {
             Path level = new File(new File(saves, folder), "level.dat").toPath();
             if (!Files.exists(level)) return;
             CompoundTag root = NbtIo.readCompressed(level, NbtAccounter.unlimitedHeap());
-            if (!root.contains("Data", net.minecraft.nbt.Tag.TAG_COMPOUND)) return;
-            root.getCompound("Data").putString("LevelName", shown);
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(root, "Data", net.minecraft.nbt.Tag.TAG_COMPOUND)) return;
+            root.getCompoundOrEmpty("Data").putString("LevelName", shown);
             NbtIo.writeCompressed(root, level);
         } catch (IOException | RuntimeException e) {
             // the name stays

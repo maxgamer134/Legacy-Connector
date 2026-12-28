@@ -42,7 +42,7 @@ public final class DataRegistries1192 {
     /** {@code DataPackRegistriesHooks.addRegistryCodec(data)}: kept for NeoForge's event, which comes after every mod's constructor. */
     public static void addRegistryCodec(RegistryData<?> data) {
         synchronized (ADDED) {
-            if (sent) throw new IllegalStateException("Data pack registry " + data.key().location() + " added after the registry event");
+            if (sent) throw new IllegalStateException("Data pack registry " + data.key().identifier() + " added after the registry event");
             ADDED.add(data);
         }
     }

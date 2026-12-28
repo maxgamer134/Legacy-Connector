@@ -387,13 +387,13 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (legacy == null) return super.hurt(source, amount);
+        if (legacy == null) return super.hurtOrSimulate(source, amount);
         if (LegacyHookState.ownFireDamage(legacy, source, amount)) return false;
         boolean hit = legacy.attackEntityFrom(legacyconnector.v1_7_10.net.minecraft.util.DamageSource.mcc$wrap(source), amount);
         // /kill: 1.7.10's command killed only its sender, so mods filter damage without expecting it; the modern command reaches every
         // entity through this damage type, which vanilla lets past invulnerability. A mob whose own filter refused it dies the vanilla way.
         if (!hit && isAlive() && !level().isClientSide() && source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) {
-            return super.hurt(source, amount);
+            return super.hurtOrSimulate(source, amount);
         }
         return hit;
     }
@@ -410,7 +410,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         hitBy = source;
         hitAmount = amount;
         try {
-            return super.hurt(source, amount);
+            return super.hurtOrSimulate(source, amount);
         } finally {
             hitBy = before;
             hitAmount = beforeAmount;
@@ -1176,7 +1176,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
      */
     @Override
     public void checkDespawn() {
-        if (!(legacy instanceof EntityLiving l) || level().isClientSide) {
+        if (!(legacy instanceof EntityLiving l) || level().isClientSide()) {
             super.checkDespawn();
             return;
         }
@@ -1211,7 +1211,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         if (legacy == null || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         // the animal first, then the game's own saddle or dye in the hand: the modern items do not know a mod's pig and sheep
         return org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldUse.run(legacy, level(), () -> legacy.interactFirst(wrap(player))
-                || legacy instanceof EntityLivingBase l && AnimalItems1710.interact(player.getItemInHand(hand), wrap(player), l)) ? InteractionResult.sidedSuccess(level().isClientSide()) : InteractionResult.PASS;
+                || legacy instanceof EntityLivingBase l && AnimalItems1710.interact(player.getItemInHand(hand), wrap(player), l)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     @Override

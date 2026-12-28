@@ -4,7 +4,7 @@ package legacyconnector.v1_12_2.net.minecraft.nbt;
 public class JsonToNBT {
     public static NBTTagCompound getTagFromJson(String text) throws NBTException {
         try {
-            return new NBTTagCompound(net.minecraft.nbt.TagParser.parseTag(text));
+            return new NBTTagCompound(net.minecraft.nbt.TagParser.parseCompoundFully(text));
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             throw new NBTException(e.getMessage());
         }

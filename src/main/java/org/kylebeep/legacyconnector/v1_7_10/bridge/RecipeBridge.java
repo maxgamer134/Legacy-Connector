@@ -726,7 +726,7 @@ public final class RecipeBridge {
             org.kylebeep.legacyconnector.v1_6_4.bridge.VanillaReplacements.widen(ids);
             // a mod ore's deepslate variant is that ore: recipes take it
             for (String id : new ArrayList<>(ids)) {
-                var ore = BuiltInRegistries.ITEM.get(Identifier.parse(id));
+                var ore = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
                 var twin = TwinOreItems1710.twinItem(ore);
                 if (twin == null) twin = org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.deepslateOreItem(ore);
                 if (twin != null) ids.add(BuiltInRegistries.ITEM.getKey(twin).toString());

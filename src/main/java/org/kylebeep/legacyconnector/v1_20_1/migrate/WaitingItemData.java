@@ -33,7 +33,7 @@ final class WaitingItemData {
 
     private static boolean inCustom(ItemStack stack, CustomData data) {
         if (data == null) return false;
-        CompoundTag tag = data.getUnsafe();
+        CompoundTag tag = data.tag;
         if (tag.isEmpty()) return false;
         return tag.contains("Enchantments") || tag.contains("StoredEnchantments") || tag.contains("Trim")
                 || tag.get(BLOCK_ENTITY) instanceof CompoundTag be && be.contains(PATTERNS) && ItemTagKeys.isBanner(stack);

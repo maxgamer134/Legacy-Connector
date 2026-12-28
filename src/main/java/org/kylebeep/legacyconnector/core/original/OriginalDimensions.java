@@ -34,7 +34,7 @@ public final class OriginalDimensions {
                 Path old = root.resolve(name).normalize();
                 if (old.startsWith(root.normalize()) && !old.equals(root.normalize()) && Files.isDirectory(old.resolve("region"))) return old;
             } catch (RuntimeException | LinkageError e) {
-                LoggerFactory.getLogger("LegacyConnector/OriginalWorld").error("The old folder of dimension {} cannot be found", dimension.location(), e);
+                LoggerFactory.getLogger("LegacyConnector/OriginalWorld").error("The old folder of dimension {} cannot be found", dimension.identifier(), e);
             }
         }
         return modern;
@@ -59,16 +59,16 @@ public final class OriginalDimensions {
 
     /** A player as the old game saved it, before the game's upgrade, which knows no number but vanilla's and would put it in the overworld. */
     static void mark(CompoundTag player) {
-        if (!player.contains("Dimension", Tag.TAG_ANY_NUMERIC)) return;
-        int id = player.getInt("Dimension");
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(player, "Dimension", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return;
+        int id = player.getIntOr("Dimension", 0);
         String key = id >= -1 && id <= 1 ? null : key(id);
         if (key != null) player.putString(MARK, key);
     }
 
     /** A player upgraded and about to be placed: back into the mod's dimension. */
     public static CompoundTag apply(CompoundTag player) {
-        if (player.contains(MARK, Tag.TAG_STRING)) {
-            player.putString("Dimension", player.getString(MARK));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(player, MARK, Tag.TAG_STRING)) {
+            player.putString("Dimension", player.getStringOr(MARK, ""));
             player.remove(MARK);
         }
         return player;

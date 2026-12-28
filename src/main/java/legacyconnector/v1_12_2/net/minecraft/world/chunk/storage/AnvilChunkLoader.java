@@ -128,8 +128,8 @@ public class AnvilChunkLoader implements IChunkLoader {
         Entity entity = createEntityFromNBT(compound, worldIn);
         if (entity == null) return null;
         if (entity.mcc$entity != null) {
-            entity.mcc$entity.moveTo(x, y, z, entity.mcc$entity.getYRot(), entity.mcc$entity.getXRot());
-            for (var passenger : entity.mcc$entity.getIndirectPassengers()) passenger.moveTo(x, y, z, passenger.getYRot(), passenger.getXRot());
+            entity.mcc$entity.snapTo(x, y, z, entity.mcc$entity.getYRot(), entity.mcc$entity.getXRot());
+            for (var passenger : entity.mcc$entity.getIndirectPassengers()) passenger.snapTo(x, y, z, passenger.getYRot(), passenger.getXRot());
         }
         if (attemptSpawn) spawnEntity(entity, worldIn);
         return entity;

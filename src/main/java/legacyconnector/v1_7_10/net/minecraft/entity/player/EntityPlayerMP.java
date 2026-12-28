@@ -31,7 +31,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
     public static legacyconnector.v1_7_10.net.minecraft.server.management.ItemInWorldManager mcc$get$theItemInWorldManager(EntityPlayerMP p) {
         if (p.mcc$manager == null) {
             p.mcc$manager = new legacyconnector.v1_7_10.net.minecraft.server.management.ItemInWorldManager(
-                    legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(p.mcc$serverPlayer().serverLevel()), p.mcc$serverPlayer());
+                    legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(p.mcc$serverPlayer().level()), p.mcc$serverPlayer());
         }
         return p.mcc$manager;
     }
@@ -113,7 +113,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
     }
 
     public WorldServer getServerForPlayer() {
-        return (WorldServer) WorldServer.mcc$wrap(mcc$serverPlayer().serverLevel());
+        return (WorldServer) WorldServer.mcc$wrap(mcc$serverPlayer().level());
     }
 
     public String getPlayerIP() {

@@ -50,7 +50,7 @@ public final class NamedTag1171<T> implements Tag1171.Named<T> {
 
     @SuppressWarnings("unchecked")
     Registry<T> registry() {
-        return (Registry<T>) BuiltInRegistries.REGISTRY.get(key.registry().location());
+        return (Registry<T>) BuiltInRegistries.REGISTRY.getValue(key.registry().identifier());
     }
 
     @Override
@@ -58,7 +58,7 @@ public final class NamedTag1171<T> implements Tag1171.Named<T> {
         Registry<T> r = registry();
         if (r == null || value == null) return false;
         // not bound yet (recipes parse before 1.21.1 binds the reload's tags): the tag this reload loaded
-        if (r.getTag(key).isEmpty()) {
+        if (r.get(key).isEmpty()) {
             Boolean pending = PendingTags1171.contains(key.registry(), key.location(), value);
             if (pending != null) return pending;
         }
@@ -73,7 +73,7 @@ public final class NamedTag1171<T> implements Tag1171.Named<T> {
     public List<T> getValues() {
         Registry<T> r = registry();
         if (r == null) return List.of();
-        var bound = r.getTag(key);
+        var bound = r.get(key);
         if (bound.isPresent()) return bound.get().stream().map(Holder::value).toList();
         var pending = PendingTags1171.of(key.registry()).get(key.location());
         return pending == null ? List.of() : pending.stream().filter(Holder::isBound).map(Holder::value).toList();
@@ -83,7 +83,7 @@ public final class NamedTag1171<T> implements Tag1171.Named<T> {
     @Override
     public boolean isDefaulted() {
         Registry<T> r = registry();
-        return r == null || r.getTag(key).isEmpty() && !PendingTags1171.of(key.registry()).containsKey(key.location());
+        return r == null || r.get(key).isEmpty() && !PendingTags1171.of(key.registry()).containsKey(key.location());
     }
 
     @Override
@@ -98,6 +98,6 @@ public final class NamedTag1171<T> implements Tag1171.Named<T> {
 
     @Override
     public String toString() {
-        return "NamedTag[" + key.registry().location() + " / " + key.location() + "]";
+        return "NamedTag[" + key.registry().identifier() + " / " + key.location() + "]";
     }
 }

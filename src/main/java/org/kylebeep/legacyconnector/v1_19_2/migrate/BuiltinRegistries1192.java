@@ -123,15 +123,15 @@ public final class BuiltinRegistries1192 {
      */
     static Registry<?> rootExtra(Identifier id) {
         if (id == null || BuiltInRegistries.REGISTRY.containsKey(id)) return null;
-        if (id.equals(Registries.ENCHANTMENT.location())) return org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat.enchantmentRegistry();
-        if (id.equals(Registries.PAINTING_VARIANT.location())) return org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.paintingVariants();
-        if (id.equals(Registries.BANNER_PATTERN.location())) return org.kylebeep.legacyconnector.v1_20_1.migrate.Round4Compat.bannerPatternRegistry();
+        if (id.equals(Registries.ENCHANTMENT.identifier())) return org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat.enchantmentRegistry();
+        if (id.equals(Registries.PAINTING_VARIANT.identifier())) return org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.paintingVariants();
+        if (id.equals(Registries.BANNER_PATTERN.identifier())) return org.kylebeep.legacyconnector.v1_20_1.migrate.Round4Compat.bannerPatternRegistry();
         ResourceKey<? extends Registry<?>> key = dataDriven().get(id);
         if (key != null) return standIn(key);
         RegistryAccess world = worldAccess();
         if (world != null) {
             @SuppressWarnings({"unchecked", "rawtypes"})
-            Optional<? extends Registry<?>> found = world.registry((ResourceKey) ResourceKey.createRegistryKey(id));
+            Optional<? extends Registry<?>> found = world.lookup((ResourceKey) ResourceKey.createRegistryKey(id));
             if (found.isPresent()) return found.get();
         }
         return null;
@@ -145,9 +145,9 @@ public final class BuiltinRegistries1192 {
         if (m == null) {
             Map<Identifier, ResourceKey<? extends Registry<?>>> out = new java.util.LinkedHashMap<>();
             for (var list : List.of(net.minecraft.resources.RegistryDataLoader.WORLDGEN_REGISTRIES, net.minecraft.resources.RegistryDataLoader.DIMENSION_REGISTRIES)) {
-                for (var data : list) out.put(data.key().location(), data.key());
+                for (var data : list) out.put(data.key().identifier(), data.key());
             }
-            for (ResourceKey<? extends Registry<?>> key : KEYS.values()) out.putIfAbsent(key.location(), key);
+            for (ResourceKey<? extends Registry<?>> key : KEYS.values()) out.putIfAbsent(key.identifier(), key);
             dataDriven = m = java.util.Collections.unmodifiableMap(out);
         }
         return m;
@@ -162,7 +162,7 @@ public final class BuiltinRegistries1192 {
             if (name.equals("toString") && method.getParameterCount() == 0) return "LegacyBuiltinRegistries[root]";
             if (args != null && args.length == 1 && (name.equals("get") || name.equals("getOptional") || name.equals("containsKey"))) {
                 Identifier id = args[0] instanceof Identifier rl ? rl
-                        : args[0] instanceof ResourceKey<?> k && k.registry().equals(Registries.ROOT_REGISTRY_NAME) ? k.location() : null;
+                        : args[0] instanceof ResourceKey<?> k && k.registry().equals(Registries.ROOT_REGISTRY_NAME) ? k.identifier() : null;
                 Registry<?> extra = rootExtra(id);
                 if (extra != null) {
                     if (name.equals("containsKey")) return Boolean.TRUE;
@@ -201,7 +201,7 @@ public final class BuiltinRegistries1192 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static <T> Holder<T> register(Registry<T> registry, ResourceKey<T> key, T value) {
         // a 1.16 biome built in code: its depth and scale (recorded by its builder) now have an id, for the approximated 1.16 terrain
-        org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.named(key.location(), value);
+        org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.named(key.identifier(), value);
         if (registry instanceof WritableRegistry<T> writable) {
             try {
                 return writable.register(key, value, RegistrationInfo.BUILT_IN);
@@ -210,17 +210,17 @@ public final class BuiltinRegistries1192 {
                 // Forge's registries were open while mods constructed; NeoForge's are frozen until their RegisterEvent: the entry goes in there, and the
                 // holder binds when it does. After that event (EvilCraft registers its structure piece type once its structure type is registered,
                 // after the piece registry's event) waiting would leave the entry unbound for good, so the registry takes it now
-                if (!legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper.deferIfPending(registry.key(), key.location(), value)) {
-                    org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.registerLate(registry, key.location(), value);
-                    return registry.getHolderOrThrow(key);
+                if (!legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper.deferIfPending(registry.key(), key.identifier(), value)) {
+                    org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.registerLate(registry, key.identifier(), value);
+                    return registry.getOrThrow(key);
                 }
-                return net.neoforged.neoforge.registries.DeferredHolder.create((ResourceKey) registry.key(), key.location());
+                return net.neoforged.neoforge.registries.DeferredHolder.create((ResourceKey) registry.key(), key.identifier());
             }
         }
         if (KEYS.containsValue(registry.key())) return register((Registry<T>) standIn(registry.key()), key, value);
         // a registry of the world (data driven in 1.21.1, read only once loaded): the object becomes a file of the layer's data pack, which the
         // world's registry reads on the next reload, as a 1.21.1 mod ships it
-        WorldgenData1192.other(registry.key(), key.location(), value);
+        WorldgenData1192.other(registry.key(), key.identifier(), value);
         return Holder.direct(value);
     }
 
@@ -230,7 +230,7 @@ public final class BuiltinRegistries1192 {
         if (!KEYS.containsValue(key) || value == null) return Optional.empty();
         MappedRegistry<T> local = local((ResourceKey) key);
         synchronized (local) {
-            return local.getResourceKey(value).flatMap(local::getHolder).map(h -> (Holder<T>) h);
+            return local.getResourceKey(value).flatMap(local::get).map(h -> (Holder<T>) h);
         }
     }
 
@@ -250,7 +250,7 @@ public final class BuiltinRegistries1192 {
     static Registry<?> registeredWith(HolderOwner<?> owner) {
         for (Registry<?> r : standIns().values()) {
             MappedRegistry<Object> local = local(r.key());
-            if (local.holderOwner() == owner) return local;
+            if (local == owner) return local;
         }
         return null;
     }
@@ -302,7 +302,7 @@ public final class BuiltinRegistries1192 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Object getBeforeWorld(ResourceKey<? extends Registry<?>> key, Identifier id) {
         if (id == null || !KEYS.containsValue(key)) return null;
-        Object own = local(key).get(id);
+        Object own = local(key).getValue(id);
         if (own != null) return own;
         if (!Boolean.TRUE.equals(containsBeforeWorld(key, id))) return null;
         var lookup = vanilla.lookup((ResourceKey) key);
@@ -371,17 +371,17 @@ public final class BuiltinRegistries1192 {
             @Override
             public Optional<Holder.Reference<T>> get(ResourceKey<T> id) {
                 synchronized (local) {
-                    Optional<Holder.Reference<T>> registered = local.getHolder(id);
+                    Optional<Holder.Reference<T>> registered = local.get(id);
                     if (registered.isPresent() && registered.get().isBound()) return registered;
                 }
-                Holder.Reference<T> reference = Holder.Reference.createStandAlone(local.holderOwner(), id);
+                Holder.Reference<T> reference = Holder.Reference.createStandAlone(local, id);
                 bindVanilla(reference, key, id);
                 return Optional.of(reference);
             }
 
             @Override
             public Optional<HolderSet.Named<T>> get(TagKey<T> tag) {
-                return Optional.of(HolderSet.emptyNamed(local.holderOwner(), tag));
+                return Optional.of(HolderSet.emptyNamed(local, tag));
             }
         };
     }
@@ -399,7 +399,7 @@ public final class BuiltinRegistries1192 {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static <T> void bindVanilla(Holder.Reference<T> reference, ResourceKey<? extends Registry<? extends T>> registry, ResourceKey<T> id) {
-        if (id.location() == null || !id.location().getNamespace().equals("minecraft") || vanillaDataFailed) return;
+        if (id.identifier() == null || !id.identifier().getNamespace().equals("minecraft") || vanillaDataFailed) return;
         try {
             net.minecraft.core.HolderLookup.Provider data = vanillaLookup();
             Optional<? extends net.minecraft.core.HolderLookup.RegistryLookup<T>> lookup = data.lookup((ResourceKey) registry);
@@ -451,7 +451,7 @@ public final class BuiltinRegistries1192 {
                 Pools1192.handedOut(pool, id);
             return value;
         } catch (RuntimeException | LinkageError e) {
-            LOG.debug("1.19.2 {} {}: the game's own entry could not be read before a world", registry.location(), id, e);
+            LOG.debug("1.19.2 {} {}: the game's own entry could not be read before a world", registry.identifier(), id, e);
             return null;
         }
     }
@@ -480,7 +480,7 @@ public final class BuiltinRegistries1192 {
         return BOOTSTRAP_NAMES.computeIfAbsent(data, d -> new ConcurrentHashMap<>()).computeIfAbsent(registry, r -> {
             Map<Object, Identifier> names = new java.util.IdentityHashMap<>();
             Optional<net.minecraft.core.HolderLookup.RegistryLookup<Object>> lookup = data.lookup((ResourceKey) registry);
-            lookup.ifPresent(l -> l.listElements().filter(Holder.Reference::isBound).forEach(h -> names.put(h.value(), h.key().location())));
+            lookup.ifPresent(l -> l.listElements().filter(Holder.Reference::isBound).forEach(h -> names.put(h.value(), h.key().identifier())));
             return names;
         }).get(value);
     }
@@ -497,7 +497,7 @@ public final class BuiltinRegistries1192 {
         if (id != null) return id;
         RegistryAccess world = worldAccess();
         if (world == null) return null;
-        Optional<Registry<Object>> entries = world.registry((ResourceKey) registry);
+        Optional<Registry<Object>> entries = world.lookup((ResourceKey) registry);
         return entries.map(r -> r.getKey(value)).orElse(null);
     }
 
@@ -512,10 +512,10 @@ public final class BuiltinRegistries1192 {
             public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
                 if (KEYS.containsValue(key)) {
                     MappedRegistry<T> local = local((ResourceKey) key);
-                    return Optional.of(new RegistryOps.RegistryInfo<>(local.holderOwner(), referenceLookup(key), Lifecycle.stable()));
+                    return Optional.of(new RegistryOps.RegistryInfo<>(local, referenceLookup(key), Lifecycle.stable()));
                 }
-                Registry<T> builtIn = (Registry<T>) BuiltInRegistries.REGISTRY.get((ResourceKey) key);
-                return builtIn == null ? Optional.empty() : Optional.of(RegistryOps.RegistryInfo.fromRegistryLookup(builtIn.asLookup()));
+                Registry<T> builtIn = (Registry<T>) BuiltInRegistries.REGISTRY.getValue((ResourceKey) key);
+                return builtIn == null ? Optional.empty() : Optional.of(RegistryOps.RegistryInfo.fromRegistryLookup(builtIn));
             }
         });
     }
@@ -527,7 +527,7 @@ public final class BuiltinRegistries1192 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static <T> HolderGetter<T> lookupOf(Registry<T> registry) {
         if (KEYS.containsValue(registry.key())) return referenceLookup((ResourceKey) registry.key());
-        return registry.asLookup();
+        return registry;
     }
 
     /** The lookup of another registry next to {@code beside}: from the same world when {@code beside} is a world registry, else the stand-in's references. */
@@ -580,7 +580,7 @@ public final class BuiltinRegistries1192 {
                     if (method.getParameterCount() == 0) return System.identityHashCode(proxy);
                     break;
                 case "toString":
-                    if (method.getParameterCount() == 0) return "LegacyBuiltinRegistry[" + key.location() + "]";
+                    if (method.getParameterCount() == 0) return "LegacyBuiltinRegistry[" + key.identifier() + "]";
                     break;
                 case "register":
                     if (method.getParameterCount() == 3 && args[0] instanceof ResourceKey<?> id) return register((ResourceKey<Object>) id, args[1]);
@@ -591,7 +591,7 @@ public final class BuiltinRegistries1192 {
             Object target = local;
             RegistryAccess world = worldAccess();
             if (world != null) {
-                Optional<? extends Registry<?>> registry = world.registry(key);
+                Optional<? extends Registry<?>> registry = world.lookup(key);
                 if (registry.isPresent()) target = registry.get();
             }
             if (target == local && args != null) {
@@ -614,7 +614,7 @@ public final class BuiltinRegistries1192 {
             if (target == local && key.equals(Registries.TEMPLATE_POOL) && args != null && args.length == 1 && (method.getName().equals("get") && out == null
                     || method.getName().equals("getOptional") && out instanceof Optional<?> o && o.isEmpty())) {
                 // one of the game's own entries read before a world exists (1.18.2/1.19.2 built them in code): the game's bootstrap value
-                Identifier id = args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location()
+                Identifier id = args[0] instanceof ResourceKey<?> k && k.registry().equals(key.identifier()) ? k.identifier()
                         : args[0] instanceof Identifier rl ? rl : null;
                 Object vanilla = vanillaValue(key, id);
                 if (vanilla != null) return method.getName().equals("get") ? vanilla : Optional.of(vanilla);
@@ -641,12 +641,12 @@ public final class BuiltinRegistries1192 {
         @SuppressWarnings({"unchecked", "rawtypes"})
         private Object referenceBeforeWorld(Method method, Object[] args) {
             if (!method.getName().equals("getHolderOrThrow") || args.length != 1 || !(args[0] instanceof ResourceKey<?> id)
-                    || !id.registry().equals(key.location())) return null;
+                    || !id.registry().equals(key.identifier())) return null;
             synchronized (local) {
                 if (local.containsKey((ResourceKey) id)) return null;
             }
-            LOG.debug("1.19.2 {} {} read by key before it is registered: a reference by id", key.location(), id.location());
-            return Holder.Reference.createStandAlone(local.holderOwner(), (ResourceKey) id);
+            LOG.debug("1.19.2 {} {} read by key before it is registered: a reference by id", key.identifier(), id.identifier());
+            return Holder.Reference.createStandAlone(local, (ResourceKey) id);
         }
 
         /** The {@link Registry} methods that go through all entries. */
@@ -668,7 +668,7 @@ public final class BuiltinRegistries1192 {
                 synchronized (local) {
                     replaced = local.containsKey(k);
                 }
-                Object value = replaced ? null : vanillaValue(key, id.location());
+                Object value = replaced ? null : vanillaValue(key, id.identifier());
                 if (value != null) all.register(k, value, RegistrationInfo.BUILT_IN);
             }
             synchronized (local) {
@@ -690,7 +690,7 @@ public final class BuiltinRegistries1192 {
             if (!key.equals(Registries.BIOME) && !key.equals(Registries.NOISE_SETTINGS) || args.length != 1) return null;
             String name = method.getName();
             if (!name.equals("get") && !name.equals("getOrThrow") && !name.equals("getOptional") && !name.equals("getValue")) return null;
-            Identifier id = args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location()
+            Identifier id = args[0] instanceof ResourceKey<?> k && k.registry().equals(key.identifier()) ? k.identifier()
                     : args[0] instanceof Identifier rl ? rl : null;
             if (id == null || !id.getNamespace().equals("minecraft")) return null;
             synchronized (local) {
@@ -723,7 +723,7 @@ public final class BuiltinRegistries1192 {
         @SuppressWarnings({"unchecked", "rawtypes"})
         private Object vanillaPoolBeforeWorld(Method method, Object[] args) {
             if (!key.equals(net.minecraft.core.registries.Registries.TEMPLATE_POOL) || !method.getName().equals("get") || args.length != 1) return null;
-            Identifier id = args[0] instanceof Identifier rl ? rl : args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location() : null;
+            Identifier id = args[0] instanceof Identifier rl ? rl : args[0] instanceof ResourceKey<?> k && k.registry().equals(key.identifier()) ? k.identifier() : null;
             if (id == null || !id.getNamespace().equals("minecraft") || !method.getReturnType().isAssignableFrom(net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.class)) return null;
             synchronized (local) {
                 if (local.containsKey(id)) return null;
@@ -740,7 +740,7 @@ public final class BuiltinRegistries1192 {
         private void makePending(Object[] args) {
             for (Object arg : args) {
                 ResourceKey<?> id = null;
-                if (arg instanceof ResourceKey<?> k && k.registry().equals(key.location())) id = k;
+                if (arg instanceof ResourceKey<?> k && k.registry().equals(key.identifier())) id = k;
                 else if (arg instanceof Identifier rl) id = ResourceKey.create((ResourceKey) key, rl);
                 if (id == null) continue;
                 boolean present;
@@ -754,7 +754,7 @@ public final class BuiltinRegistries1192 {
         private Holder.Reference<Object> register(ResourceKey<Object> id, Object value) {
             // whichever way a mod registers its biome (Forge 36 to 40's RegistryEvent.Register<Biome> writes into this registry directly), what 1.16
             // kept in it (surface builder, depth and scale, category, structures) is known by the biome's id from here on
-            org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.named(id.location(), value);
+            org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.named(id.identifier(), value);
             synchronized (local) {
                 return registerLocked(id, value);
             }
@@ -762,15 +762,15 @@ public final class BuiltinRegistries1192 {
 
         private Holder.Reference<Object> registerLocked(ResourceKey<Object> id, Object value) {
             if (value instanceof ConfiguredFeature<?, ?> feature && key.equals(Registries.CONFIGURED_FEATURE)) {
-                WorldgenData1192.configured(id.location().toString(), feature);
+                WorldgenData1192.configured(id.identifier().toString(), feature);
             } else if (value instanceof PlacedFeature feature && key.equals(Registries.PLACED_FEATURE)) {
-                WorldgenData1192.placed(id.location().toString(), feature);
+                WorldgenData1192.placed(id.identifier().toString(), feature);
             } else {
-                WorldgenData1192.other(key, id.location(), value);
+                WorldgenData1192.other(key, id.identifier(), value);
             }
-            var existing = local.getHolder(id);
+            var existing = local.get(id);
             if (existing.isPresent() && existing.get().isBound()) {
-                LOG.warn("1.19.2 {} {} was registered twice; the first registration is kept for the code, the last one for data", key.location(), id.location());
+                LOG.warn("1.19.2 {} {} was registered twice; the first registration is kept for the code, the last one for data", key.identifier(), id.identifier());
                 return existing.get();
             }
             try {
@@ -779,7 +779,7 @@ public final class BuiltinRegistries1192 {
                 // the same object under a second id (MappedRegistry refuses duplicate values): the data file is written all the same, and the holder
                 // is the object's first one. A holder of a registry of its own is "not valid in current registry set" where data names it (a biome
                 // naming a 1.16 BOP carver lost the whole biome), so that is only the fallback
-                var first = local.getResourceKey(value).flatMap(local::getHolder);
+                var first = local.getResourceKey(value).flatMap(local::get);
                 if (first.isPresent()) return first.get();
                 return new MappedRegistry<>(key, Lifecycle.stable()).register(id, value, RegistrationInfo.BUILT_IN);
             }
@@ -904,7 +904,7 @@ public final class BuiltinRegistries1192 {
         net.neoforged.fml.ModContainer container = net.neoforged.fml.ModLoadingContext.get().getActiveContainer();
         net.neoforged.bus.api.IEventBus bus = container == null ? null : container.getEventBus();
         if (bus == null) {
-            LOG.warn("Legacy Connector: registry {} made outside a mod's construction is not added to the game", key.location());
+            LOG.warn("Legacy Connector: registry {} made outside a mod's construction is not added to the game", key.identifier());
         } else {
             bus.addListener(net.neoforged.neoforge.registries.NewRegistryEvent.class,
                     (java.util.function.Consumer<net.neoforged.neoforge.registries.NewRegistryEvent>) event -> event.register(registry));
@@ -939,7 +939,7 @@ public final class BuiltinRegistries1192 {
         }
         net.neoforged.fml.ModContainer container = net.neoforged.fml.ModLoadingContext.get().getActiveContainer();
         net.neoforged.bus.api.IEventBus bus = container == null ? null : container.getEventBus();
-        if (bus == null) LOG.warn("Legacy Connector: registry {} made outside a mod's construction is not added to the game", key.location());
+        if (bus == null) LOG.warn("Legacy Connector: registry {} made outside a mod's construction is not added to the game", key.identifier());
         else bus.addListener(net.neoforged.neoforge.registries.NewRegistryEvent.class,
                 (java.util.function.Consumer<net.neoforged.neoforge.registries.NewRegistryEvent>) event -> event.register(registry));
         return registry;
@@ -962,7 +962,7 @@ public final class BuiltinRegistries1192 {
     private static <T, R extends Registry<T>> R late(ResourceKey<?> key, R made) {
         Registry<?> had = LATE.putIfAbsent(key, made);
         if (had != null) return (R) had;
-        LOG.info("Legacy Connector: registry {} was made after NeoForge's NewRegistryEvent: it is the mod's own registry, not synced to clients", key.location());
+        LOG.info("Legacy Connector: registry {} was made after NeoForge's NewRegistryEvent: it is the mod's own registry, not synced to clients", key.identifier());
         return made;
     }
 
@@ -977,7 +977,7 @@ public final class BuiltinRegistries1192 {
      * {@code HolderOwner}, the registry's (a mod's own Reference subclass, as Phosphophyllite's fluid stack holder, keeps its super call).
      */
     public static net.minecraft.core.HolderOwner<?> referenceOwner(net.minecraft.core.Registry<?> registry) {
-        return registry == null ? null : registry.holderOwner();
+        return registry == null ? null : registry;
     }
 
     /**
@@ -1005,7 +1005,7 @@ public final class BuiltinRegistries1192 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static <T> HolderSet<T> tag(ResourceKey<? extends Registry<T>> registry, net.minecraft.tags.TagKey<T> tag) {
         if (!KEYS.containsValue(registry)) {
-            Registry<T> builtIn = (Registry<T>) BuiltInRegistries.REGISTRY.get((ResourceKey) registry);
+            Registry<T> builtIn = (Registry<T>) BuiltInRegistries.REGISTRY.getValue((ResourceKey) registry);
             if (builtIn != null) return builtIn.getOrCreateTag(tag);
         }
         return (HolderSet<T>) referenceLookup((ResourceKey) registry).getOrThrow(tag);

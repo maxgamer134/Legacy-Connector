@@ -68,7 +68,7 @@ class ZenFunctionsTest {
         ItemStack sword = f.recipe("1.12.2/test.zs#1", new ItemStack(Items.DIAMOND_SWORD),
                 Map.of("s", withData(new ItemStack(Items.STICK), "charge", 5)), null);
         assertEquals(Items.DIAMOND_SWORD, sword.getItem());
-        assertEquals(5, sword.get(DataComponents.CUSTOM_DATA).copyTag().getInt("power"));
+        assertEquals(5, sword.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("power", 0));
         // null from the function: no result
         assertNull(f.recipe("1.12.2/test.zs#1", new ItemStack(Items.DIAMOND_SWORD), Map.of("s", new ItemStack(Items.STICK)), null));
 

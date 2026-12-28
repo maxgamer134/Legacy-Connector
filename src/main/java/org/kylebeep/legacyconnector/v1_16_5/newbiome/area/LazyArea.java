@@ -18,7 +18,7 @@ public final class LazyArea implements Area {
 
     @Override
     public int get(int x, int z) {
-        long key = ChunkPos.asLong(x, z);
+        long key = ChunkPos.pack(x, z);
         synchronized (this.cache) {
             int cached = this.cache.get(key);
             if (cached != Integer.MIN_VALUE) return cached;

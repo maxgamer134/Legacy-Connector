@@ -211,7 +211,7 @@ public final class LegacyToasts1122 {
 
     public static void drawTutorialIcon(String icon, int x, int y) {
         var gui = RenderContext.gui();
-        if (gui != null) tutorialIcon(icon).render(gui, x, y);
+        if (gui != null) tutorialIcon(icon).extractRenderState(gui, x, y);
     }
 
     /** A modern toast of another mod in a mod's own stack (a modded toast to that stack's rules). */

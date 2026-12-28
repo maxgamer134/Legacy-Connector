@@ -41,12 +41,12 @@ class PoolSubclassName1192Test {
         Identifier id = Identifier.withDefaultNamespace("village/plains/houses");
         @SuppressWarnings("unchecked")
         var registry = (net.minecraft.core.Registry<StructureTemplatePool>) BuiltinRegistries1192.registry("TEMPLATE_POOL");
-        StructureTemplatePool old = registry.get(id);
+        StructureTemplatePool old = registry.getValue(id);
         org.junit.jupiter.api.Assertions.assertNotNull(old, "the game's pool is answered");
         assertEquals(id, Pools1192.getName(old));
         org.junit.jupiter.api.Assertions.assertTrue(old.getShuffledTemplates(net.minecraft.util.RandomSource.create(0)).isEmpty(), "no elements of its own");
-        org.junit.jupiter.api.Assertions.assertSame(old, registry.get(id), "one per id");
-        org.junit.jupiter.api.Assertions.assertNull(registry.get(Identifier.fromNamespaceAndPath("examplemod", "nothing")), "only the game's pools");
+        org.junit.jupiter.api.Assertions.assertSame(old, registry.getValue(id), "one per id");
+        org.junit.jupiter.api.Assertions.assertNull(registry.getValue(Identifier.fromNamespaceAndPath("examplemod", "nothing")), "only the game's pools");
 
         StructureTemplatePool copy = Pools1192.newPool(id, Pools1192.getName(old), List.of());
         var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.TEMPLATE_POOL, Pools1192.getName(old));
@@ -59,6 +59,6 @@ class PoolSubclassName1192Test {
     @Test
     void aPoolWithoutAKnownNameIsNeverNull() {
         StructureTemplatePool pool = new StructureTemplatePool(Pools1192.fallbackHolder(Identifier.withDefaultNamespace("empty")), List.of());
-        assertEquals(net.minecraft.data.worldgen.Pools.EMPTY.location(), Pools1192.getName(pool));
+        assertEquals(net.minecraft.data.worldgen.Pools.EMPTY.identifier(), Pools1192.getName(pool));
     }
 }

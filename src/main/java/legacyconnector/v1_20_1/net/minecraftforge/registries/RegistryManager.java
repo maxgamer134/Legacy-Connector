@@ -64,7 +64,7 @@ public final class RegistryManager {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <V> ForgeRegistry<V> getRegistry(Identifier key) {
-        var reg = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key);
+        var reg = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(key);
         if (reg == null && key != null && ENCHANTMENT.equals(key.toString())) {
             // a registry Forge kept static and 1.21.1 made data-driven (enchantments): the legacy registry that ForgeRegistries.ENCHANTMENTS reads, whose
             // lookups also answer the world's entries (and stand-ins before a world exists)
@@ -84,7 +84,7 @@ public final class RegistryManager {
     private static final String BIOME = "minecraft:worldgen/biome";
 
     public <V> ForgeRegistry<V> getRegistry(ResourceKey<? extends net.minecraft.core.Registry<V>> key) {
-        return getRegistry(key.location());
+        return getRegistry(key.identifier());
     }
 
     public <V> Identifier getName(IForgeRegistry<V> registry) {

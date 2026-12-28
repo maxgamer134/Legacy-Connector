@@ -139,7 +139,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             graphics.pose().popPose();
             sidePanels.end();
         }
-        if (failed || !modTooltip(graphics, mouseX, mouseY) && !screenTooltip(graphics, mouseX, mouseY)) renderTooltip(graphics, mouseX, mouseY);
+        if (failed || !modTooltip(graphics, mouseX, mouseY) && !screenTooltip(graphics, mouseX, mouseY)) extractTooltip(graphics, mouseX, mouseY);
         laterTooltips.draw(graphics);
     }
 
@@ -242,8 +242,8 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     }
 
     @Override
-    protected void renderTooltip(GuiGraphicsExtractor graphics, int x, int y) {
-        if (!deferTooltip) org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot.showing(() -> super.renderTooltip(graphics, x, y));
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
+        if (!deferTooltip) org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot.showing(() -> super.extractTooltip(graphics, x, y));
     }
 
     @Override
@@ -258,7 +258,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (legacy == null || failed) return;
         // The foreground layer (text, tooltips such as Forestry's) was drawn over the slots; modern items would hide it at z 0.
         graphics.pose().pushPose();

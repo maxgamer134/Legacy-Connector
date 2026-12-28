@@ -35,9 +35,9 @@ class DirtySectionsTest {
         DirtySections.add(waiting, -1, -1, 1, 1, 0, 3);
         DirtySections.add(waiting, 1, 1, 2, 2, -4, 1);
         assertEquals(12, waiting.size());
-        assertEquals(DirtySections.span(-4, 3), waiting.get(ChunkPos.asLong(1, 1)));
-        assertEquals(DirtySections.span(0, 3), waiting.get(ChunkPos.asLong(-1, -1)));
-        assertEquals(DirtySections.span(-4, 1), waiting.get(ChunkPos.asLong(2, 2)));
+        assertEquals(DirtySections.span(-4, 3), waiting.get(ChunkPos.pack(1, 1)));
+        assertEquals(DirtySections.span(0, 3), waiting.get(ChunkPos.pack(-1, -1)));
+        assertEquals(DirtySections.span(-4, 1), waiting.get(ChunkPos.pack(2, 2)));
     }
 
     @Test
@@ -67,7 +67,7 @@ class DirtySectionsTest {
         DirtySections.add(waiting, 0, 0, 3, 0, 0, 1);
         long[] next = new long[1];
         assertEquals(1, DirtySections.nearest(waiting, 5, 0, 3, c -> true, next));
-        assertArrayEquals(new long[] {ChunkPos.asLong(3, 0)}, next);
+        assertArrayEquals(new long[] {ChunkPos.pack(3, 0)}, next);
         assertEquals(2, waiting.size());
     }
 }

@@ -23,7 +23,7 @@ class VanillaMobFields1710Test {
     }
 
     private static <T extends net.minecraft.world.entity.Entity> T made(EntityType<T> type) throws ReflectiveOperationException {
-        return type.create(BlocksLevel.of(Map.of()).withWorldData());
+        return type.create(BlocksLevel.of(Map.of()).withWorldData(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
     }
 
     @Test

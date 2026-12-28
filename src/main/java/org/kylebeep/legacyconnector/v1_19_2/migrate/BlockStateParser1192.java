@@ -37,7 +37,7 @@ public class BlockStateParser1192 {
     }
 
     public BlockStateParser1192 parse(boolean allowNbt) throws CommandSyntaxException {
-        var lookup = BuiltInRegistries.BLOCK.asLookup();
+        var lookup = BuiltInRegistries.BLOCK;
         if (forTesting && reader.canRead() && reader.peek() == '#') {
             reader.skip();
             tag = TagKey.create(Registries.BLOCK, Identifier.read(reader));

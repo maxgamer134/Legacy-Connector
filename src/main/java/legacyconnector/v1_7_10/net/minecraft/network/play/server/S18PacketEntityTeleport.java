@@ -81,7 +81,7 @@ public class S18PacketEntityTeleport extends Packet {
 
     @Override
     public void mcc$send(net.minecraft.server.level.ServerPlayer player) {
-        var e = player.serverLevel().getEntity(field_149458_a);
+        var e = player.level().getEntity(field_149458_a);
         net.minecraft.network.FriendlyByteBuf buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
         buf.writeVarInt(field_149458_a);
         buf.writeDouble(field_149456_b / 32.0D);

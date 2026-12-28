@@ -397,9 +397,9 @@ public final class MixinTargetCompat {
         if (original instanceof net.minecraft.world.ItemInteractionResult o && o.result() == result) return original;
         if (!(result instanceof net.minecraft.world.InteractionResult r)) return original;
         return switch (r) {
-            case SUCCESS, SUCCESS_NO_ITEM_USED -> net.minecraft.world.ItemInteractionResult.SUCCESS;
+            case SUCCESS, SUCCESS -> net.minecraft.world.ItemInteractionResult.SUCCESS;
             case CONSUME -> net.minecraft.world.ItemInteractionResult.CONSUME;
-            case CONSUME_PARTIAL -> net.minecraft.world.ItemInteractionResult.CONSUME_PARTIAL;
+            case CONSUME -> net.minecraft.world.ItemInteractionResult.CONSUME_PARTIAL;
             case PASS -> net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
             case FAIL -> net.minecraft.world.ItemInteractionResult.FAIL;
         };
@@ -465,7 +465,7 @@ public final class MixinTargetCompat {
      */
     public static net.minecraft.core.Registry<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noiseRegistry(net.minecraft.world.level.levelgen.RandomState randomState) {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server == null ? null : server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.NOISE);
+        return server == null ? null : server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.NOISE);
     }
 
     public static long worldSeed(net.minecraft.world.level.levelgen.RandomState randomState) {
@@ -914,7 +914,7 @@ public final class MixinTargetCompat {
                         : new net.minecraft.world.level.portal.DimensionTransition(to, at, entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(), sound);
             }
             case WORLD_SPAWN -> {
-                net.minecraft.core.BlockPos top = to.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, to.getSharedSpawnPos());
+                net.minecraft.core.BlockPos top = to.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, to.getRespawnData().pos());
                 return new net.minecraft.world.level.portal.DimensionTransition(to, new net.minecraft.world.phys.Vec3(top.getX() + 0.5, top.getY(), top.getZ() + 0.5),
                         entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(), sound);
             }
@@ -1140,7 +1140,7 @@ public final class MixinTargetCompat {
     private static Object withTextures(Object original, net.minecraft.resources.Identifier cape, net.minecraft.resources.Identifier elytra, boolean setCape, boolean setElytra) {
         net.minecraft.world.entity.player.PlayerSkin s = skin(original);
         if (s == null) return null;
-        return new net.minecraft.world.entity.player.PlayerSkin(s.texture(), s.textureUrl(), setCape ? cape : s.capeTexture(), setElytra ? elytra : s.elytraTexture(), s.model(), s.secure());
+        return new net.minecraft.world.entity.player.PlayerSkin(s.body().texturePath(), s.textureUrl(), setCape ? cape : s.capeTexture(), setElytra ? elytra : s.elytraTexture(), s.model(), s.secure());
     }
 
     /** The value a getter hook leaves ({@code TargetRemap.Entry.getter}): {@code converted} when it answered and that has a place, else the game's. */
@@ -1149,7 +1149,7 @@ public final class MixinTargetCompat {
     }
 
     public static Object textureOfSkin(Object skin) {
-        return skin(skin) == null ? null : skin(skin).texture();
+        return skin(skin) == null ? null : skin(skin).body().texturePath();
     }
 
     public static Object skinWithTexture(Object texture, Object original) {
@@ -1166,7 +1166,7 @@ public final class MixinTargetCompat {
     /** Another name than those two (a mod's own player renderer) is the default model: 1.21.1 has no others. */
     public static Object skinWithModelName(Object name, Object original) {
         net.minecraft.world.entity.player.PlayerSkin s = skin(original);
-        return s == null || !(name instanceof String n) ? null : new net.minecraft.world.entity.player.PlayerSkin(s.texture(), s.textureUrl(), s.capeTexture(),
+        return s == null || !(name instanceof String n) ? null : new net.minecraft.world.entity.player.PlayerSkin(s.body().texturePath(), s.textureUrl(), s.capeTexture(),
                 s.elytraTexture(), net.minecraft.world.entity.player.PlayerSkin.Model.byName(n), s.secure());
     }
 
@@ -1384,7 +1384,7 @@ public final class MixinTargetCompat {
 
     /** 1.20.1 {@code setLootTable(ResourceLocation, long)} took the table's location; 1.21.1 {@code setLootTable(ResourceKey)} its key (null kept). */
     public static net.minecraft.resources.Identifier lootTableLocation(net.minecraft.resources.ResourceKey<?> key) {
-        return key == null ? null : key.location();
+        return key == null ? null : key.identifier();
     }
 
     /**
@@ -1630,9 +1630,9 @@ public final class MixinTargetCompat {
     public static Object resultToItemResult(Object result, Object original) {
         if (!(result instanceof net.minecraft.world.InteractionResult r)) return null;
         return switch (r) {
-            case SUCCESS, SUCCESS_NO_ITEM_USED -> net.minecraft.world.ItemInteractionResult.SUCCESS;
+            case SUCCESS, SUCCESS -> net.minecraft.world.ItemInteractionResult.SUCCESS;
             case CONSUME -> net.minecraft.world.ItemInteractionResult.CONSUME;
-            case CONSUME_PARTIAL -> net.minecraft.world.ItemInteractionResult.CONSUME_PARTIAL;
+            case CONSUME -> net.minecraft.world.ItemInteractionResult.CONSUME_PARTIAL;
             case FAIL -> net.minecraft.world.ItemInteractionResult.FAIL;
             case PASS -> net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         };
@@ -1693,13 +1693,13 @@ public final class MixinTargetCompat {
 
     /** The effect 1.19.2's {@code calculateFallDamage} asked for. */
     public static net.minecraft.world.effect.MobEffect jumpEffect() {
-        return net.minecraft.world.effect.MobEffects.JUMP.value();
+        return net.minecraft.world.effect.MobEffects.JUMP_BOOST.value();
     }
 
     /** The safe fall distance with the levels of the effect a hook answered in place of the entity's own jump boost, which the attribute holds. */
     public static double safeFallFor(net.minecraft.world.effect.MobEffectInstance answered, net.minecraft.world.entity.LivingEntity entity,
             net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute) {
-        return safeFall(entity.getAttributeValue(attribute), levels(answered), levels(entity.getEffect(net.minecraft.world.effect.MobEffects.JUMP)));
+        return safeFall(entity.getAttributeValue(attribute), levels(answered), levels(entity.getEffect(net.minecraft.world.effect.MobEffects.JUMP_BOOST)));
     }
 
     static double safeFall(double attribute, int answered, int own) {

@@ -107,7 +107,7 @@ public abstract class MobSpawnerBaseLogic {
         activatingRangeFromPlayer = v[5];
         spawnRange = v[6];
         mobRotation = mcc$spawner.getSpin();
-        prevMobRotation = mcc$spawner.getoSpin();
+        prevMobRotation = mcc$spawner.getOSpin();
     }
 
     private net.minecraft.world.level.Level mcc$level() {
@@ -217,7 +217,7 @@ public abstract class MobSpawnerBaseLogic {
         mcc$default();
         mcc$push();
         var tag = org.kylebeep.legacyconnector.v1_12_2.bridge.SpawnerNbt1122.toLegacy(mcc$spawner.save(new net.minecraft.nbt.CompoundTag()));
-        for (String key : tag.getAllKeys()) compound.mcc$modern().put(key, tag.get(key).copy());
+        for (String key : tag.keySet()) compound.mcc$modern().put(key, tag.get(key).copy());
         return compound;
     }
 
@@ -253,9 +253,9 @@ public abstract class MobSpawnerBaseLogic {
         var next = mcc$spawner.nextSpawnData;
         if (next == null) return;
         var target = next.getEntityToSpawn();
-        for (String key : java.util.List.copyOf(target.getAllKeys())) if (!"id".equals(key)) target.remove(key);
+        for (String key : java.util.List.copyOf(target.keySet())) if (!"id".equals(key)) target.remove(key);
         var data = org.kylebeep.legacyconnector.v1_12_2.bridge.SpawnerNbt1122.entity(p_184993_1_.getNbt().mcc$modern());
-        for (String key : data.getAllKeys()) if (!"id".equals(key)) target.put(key, data.get(key).copy());
+        for (String key : data.keySet()) if (!"id".equals(key)) target.put(key, data.get(key).copy());
     }
 
     /** 1.8's entry of a spawner's list: the entity's old name and its data ({@link WeightedSpawnerEntity} since 1.9). */

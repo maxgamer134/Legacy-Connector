@@ -40,7 +40,7 @@ public final class RegistryViews1152 {
             return new AbstractSet<>() {
                 @Override
                 public Iterator<Map.Entry<Identifier, T>> iterator() {
-                    return Iterators.transform(Iterators.unmodifiableIterator(registry.entrySet().iterator()), e -> Map.entry(e.getKey().location(), e.getValue()));
+                    return Iterators.transform(Iterators.unmodifiableIterator(registry.entrySet().iterator()), e -> Map.entry(e.getKey().identifier(), e.getValue()));
                 }
 
                 @Override

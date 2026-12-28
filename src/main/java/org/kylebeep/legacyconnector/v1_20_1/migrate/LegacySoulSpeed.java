@@ -32,7 +32,7 @@ public final class LegacySoulSpeed {
 
     /** Whether the enchantment is the vanilla soul speed one, the one 1.20.1's methods stood for. */
     public static boolean isSoulSpeed(Enchantment enchantment, ServerLevel level) {
-        return level.registryAccess().registry(Registries.ENCHANTMENT).map(r -> r.get(Enchantments.SOUL_SPEED) == enchantment).orElse(false);
+        return level.registryAccess().lookup(Registries.ENCHANTMENT).map(r -> r.getValue(Enchantments.SOUL_SPEED) == enchantment).orElse(false);
     }
 
     /** Whether the enchantment's location effects are skipped for this entity: its class's methods stand for them. */

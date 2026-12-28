@@ -295,20 +295,20 @@ public final class Structures1171 {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         RegistryAccess access = server.registryAccess();
-        Registry<Biome> registry = access.registryOrThrow(Registries.BIOME);
+        Registry<Biome> registry = access.lookupOrThrow(Registries.BIOME);
         if (resolvedFor != registry) {
             RESOLVED.clear();
             resolvedFor = registry;
         }
         HolderSet<Biome> known = RESOLVED.get(structure);
         if (known != null) return known;
-        Identifier key = access.registryOrThrow(Registries.STRUCTURE).getKey(structure);
+        Identifier key = access.lookupOrThrow(Registries.STRUCTURE).getKey(structure);
         java.util.Optional<HolderSet.Named<Biome>> started = key == null ? java.util.Optional.empty()
-                : registry.getTag(net.minecraft.tags.TagKey.create(Registries.BIOME, key.withPrefix("has_structure/")));
+                : registry.get(net.minecraft.tags.TagKey.create(Registries.BIOME, key.withPrefix("has_structure/")));
         if (ids == null && started.isEmpty()) return null;
         java.util.LinkedHashSet<Holder<Biome>> holders = new java.util.LinkedHashSet<>();
         started.ifPresent(t -> t.forEach(holders::add));
-        if (ids != null) for (Identifier id : ids) registry.getHolder(ResourceKey.create(Registries.BIOME, id)).ifPresent(holders::add);
+        if (ids != null) for (Identifier id : ids) registry.get(ResourceKey.create(Registries.BIOME, id)).ifPresent(holders::add);
         HolderSet<Biome> set = HolderSet.direct(new ArrayList<>(holders));
         RESOLVED.put(structure, set);
         return set;
@@ -365,9 +365,9 @@ public final class Structures1171 {
     /** 1.17's {@code level.findNearestMapFeature(feature, pos, radius, skipKnown)}: the nearest structure of that feature. */
     public static BlockPos findNearest(ServerLevel level, StructureFeature1171<?> feature, BlockPos pos, int radius, boolean skipKnown) {
         if (!level.getServer().getWorldData().worldGenOptions().generateStructures()) return null; // as ServerLevel.findNearestMapFeature did
-        Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         List<Holder<Structure>> of = new ArrayList<>();
-        registry.holders().forEach(h -> {
+        registry.listElements().forEach(h -> {
             if (isOf(h, feature)) of.add(h);
         });
         if (of.isEmpty()) return null;

@@ -188,7 +188,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     public void setLevel(net.minecraft.world.level.Level level) {
         if (this.level != null && this.level != level) CLIENT_HOSTS.remove(this.level, this);
         super.setLevel(level);
-        if (level != null && level.isClientSide) CLIENT_HOSTS.add(level, this);
+        if (level != null && level.isClientSide()) CLIENT_HOSTS.add(level, this);
         if (legacy != null) legacy.setWorld(WorldBridge1122.wrap(level));
         if (hosted != null) hosted.setLevel(level);
     }
@@ -531,10 +531,10 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         TileEntity te = legacy();
         if (te == null) return;
         var pos = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
-        NBTTagCompound data = tag.contains("mcc$packet") ? new NBTTagCompound(tag.getCompound("mcc$packet")) : null;
+        NBTTagCompound data = tag.contains("mcc$packet") ? new NBTTagCompound(tag.getCompoundOrEmpty("mcc$packet")) : null;
         try {
             te.mcc$take(legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(net),
-                    new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity(pos, tag.getInt("mcc$type"), data));
+                    new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity(pos, tag.getIntOr("mcc$type", 0), data));
         } catch (RuntimeException | LinkageError e) {
             // a mod's packet handler throwing must not disconnect the player
             if (DELIVERY_FAILURES.incrementAndGet() <= 10) LOG.warn("{} failed to handle its update packet", te.getClass().getName(), e);
@@ -552,7 +552,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         if (tag.contains("hosted") && level != null) {
             if (legacy == null) legacy();
-            if (hosted != null) hosted.deliver(tag.getCompound("hosted"), registries);
+            if (hosted != null) hosted.deliver(tag.getCompoundOrEmpty("hosted"), registries);
             return;
         }
         if (!tag.contains("legacy") || level == null) {
@@ -564,13 +564,13 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
             super.handleUpdateTag(tag, registries);
             return;
         }
-        deliverUpdateTag(tag.getCompound("legacy").copy(), 0);
+        deliverUpdateTag(tag.getCompoundOrEmpty("legacy").copy(), 0);
     }
 
     private void deliverUpdateTag(CompoundTag data, int tries) {
         if (level == null || isRemoved()) return;
-        if (level.isClientSide && level.getBlockEntity(worldPosition) != this && tries < 400) {
-            net.minecraft.client.Minecraft.getInstance().tell(() -> deliverUpdateTag(data, tries + 1));
+        if (level.isClientSide() && level.getBlockEntity(worldPosition) != this && tries < 400) {
+            net.minecraft.client.Minecraft.getInstance().schedule(() -> deliverUpdateTag(data, tries + 1));
             return;
         }
         TileEntity te = legacy();
@@ -587,26 +587,26 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         super.loadAdditional(tag, registries);
         if (tag.contains("hosted")) {
             // another version's tile this block made: its data goes back to it, or waits until the block makes it again
-            if (hosted != null) hosted.load(tag.getCompound("hosted"), registries);
-            else hostedPending = tag.getCompound("hosted");
+            if (hosted != null) hosted.load(tag.getCompoundOrEmpty("hosted"), registries);
+            else hostedPending = tag.getCompoundOrEmpty("hosted");
             return;
         }
         CompoundTag flat = tag.contains("legacy") ? null : flatLegacyTag(tag);
         if (tag.contains("legacy") || flat != null) {
             // a tag in the 1.12 shape (fields of the tile entity at the top level: /setblock ...{color:5}, /data merge, a structure template, an item's
             // BlockEntityTag) is the legacy tile entity's own data; the layer's saves keep it under "legacy"
-            pending = flat != null ? flat : tag.getCompound("legacy");
+            pending = flat != null ? flat : tag.getCompoundOrEmpty("legacy");
             // Saved at another position (Create contraptions and Sable/Create Aeronautics sub-levels load a moved block's tag into a new
             // block entity, fixing only the modern x/y/z): readFromNBT must see where the tile entity is now.
-            if (pending.contains("x") && (pending.getInt("x") != worldPosition.getX() || pending.getInt("y") != worldPosition.getY()
-                    || pending.getInt("z") != worldPosition.getZ())) {
+            if (pending.contains("x") && (pending.getIntOr("x", 0) != worldPosition.getX() || pending.getIntOr("y", 0) != worldPosition.getY()
+                    || pending.getIntOr("z", 0) != worldPosition.getZ())) {
                 pending = pending.copy();
                 pending.putInt("x", worldPosition.getX());
                 pending.putInt("y", worldPosition.getY());
                 pending.putInt("z", worldPosition.getZ());
             }
             lastGood = pending;
-            String kept = tag.getString(org.kylebeep.legacyconnector.v1_12_2.bridge.TileTurns1122.KEY);
+            String kept = tag.getStringOr(org.kylebeep.legacyconnector.v1_12_2.bridge.TileTurns1122.KEY, "");
             turns = kept.isEmpty() ? null : kept;
             if (readInPlace(pending)) {
                 pending = null;
@@ -623,7 +623,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
 
     /** The tag as the legacy tile entity's data when it holds fields of its own, else null. */
     private static CompoundTag flatLegacyTag(CompoundTag tag) {
-        for (String key : tag.getAllKeys()) {
+        for (String key : tag.keySet()) {
             if (!MODERN_KEYS.contains(key)) return tag.copy();
         }
         return null;

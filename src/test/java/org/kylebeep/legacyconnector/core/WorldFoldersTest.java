@@ -33,9 +33,9 @@ class WorldFoldersTest {
     void onlyTheShownNameChanges() throws IOException {
         Path world = world("one");
         WorldFolders.rename(dir.resolve("saves").toFile(), "one", "Home");
-        CompoundTag data = NbtIo.readCompressed(world.resolve("level.dat"), NbtAccounter.unlimitedHeap()).getCompound("Data");
-        assertEquals("Home", data.getString("LevelName"));
-        assertEquals(1, data.getInt("GameType"));
+        CompoundTag data = NbtIo.readCompressed(world.resolve("level.dat"), NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("Data");
+        assertEquals("Home", data.getStringOr("LevelName", ""));
+        assertEquals(1, data.getIntOr("GameType", 0));
         WorldFolders.rename(dir.resolve("saves").toFile(), "none", "Home");
         assertFalse(Files.exists(dir.resolve("saves").resolve("none")));
     }

@@ -191,11 +191,11 @@ public final class LegacyDimensions {
      */
     public static ResourceKey<Level> alias(ResourceKey<Level> key) {
         if (key == null) return null;
-        Integer id = plainIdOf(key.location());
+        Integer id = plainIdOf(key.identifier());
         // a named dimension's old plain key is an alias too (a world saved before the dimension had a name); unknown ids give null
         if (id == null || !DimensionManager.mcc$registered(id)) return null;
         ResourceKey<Level> current = levelKey(id);
-        return current.location().equals(key.location()) ? null : current;
+        return current.identifier().equals(key.identifier()) ? null : current;
     }
 
     /**
@@ -267,7 +267,7 @@ public final class LegacyDimensions {
 
     /** Whether the level is a placeholder ({@link #placeholderId}) whose provider cannot be built: mods must not see it at all. */
     public static boolean emptyPlaceholder(net.minecraft.server.level.ServerLevel level) {
-        Integer id = idOf(level.dimension().location());
+        Integer id = idOf(level.dimension().identifier());
         if (id == null || !placeholderId(id)) return false;
         try {
             var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
@@ -291,11 +291,11 @@ public final class LegacyDimensions {
 
     /** The provider object of a level: the mod's class for mod dimensions, the game's own class otherwise. */
     public static WorldProvider newProvider(Level level) {
-        Integer id = idOf(level.dimension().location());
+        Integer id = idOf(level.dimension().identifier());
         // a level that exists under a named dimension's old plain key (a save loading both keys) is that dimension: idOf does not know a
         // named dimension by its number, but the level must get the mod's provider, not the plain one (its terrain came out as the overworld's)
         if (id == null) {
-            Integer plain = plainIdOf(level.dimension().location());
+            Integer plain = plainIdOf(level.dimension().identifier());
             if (plain != null && DimensionManager.mcc$registered(plain)) id = plain;
         }
         if (id == null && level.dimension() == Level.END && ReplacedEnd.provider() != null) id = 1;

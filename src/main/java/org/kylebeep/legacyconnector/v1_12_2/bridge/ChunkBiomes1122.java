@@ -82,13 +82,13 @@ public final class ChunkBiomes1122 {
     }
 
     private static boolean write(ServerLevel level, LevelChunk chunk, int[] cells) {
-        var registry = level.registryAccess().registryOrThrow(Registries.BIOME);
+        var registry = level.registryAccess().lookupOrThrow(Registries.BIOME);
         List<Holder<net.minecraft.world.level.biome.Biome>> holders = new ArrayList<>(16);
         boolean any = false;
         for (int id : cells) {
             Biome legacy = id < 0 ? null : Biome.getBiomeForId(id);
             var holder = legacy == null ? null
-                    : registry.getHolder(ResourceKey.create(Registries.BIOME, BiomeBridge1122.modernId(legacy))).orElse(null);
+                    : registry.get(ResourceKey.create(Registries.BIOME, BiomeBridge1122.modernId(legacy))).orElse(null);
             holders.add(holder);
             any |= holder != null;
         }

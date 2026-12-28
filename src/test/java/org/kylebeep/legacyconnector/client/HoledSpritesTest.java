@@ -43,7 +43,7 @@ class HoledSpritesTest {
     /** A sprite of 2 x 2 texels; {@code colours} row by row, frame below frame. */
     private static SpriteContents texels(String name, int... colours) {
         NativeImage image = new NativeImage(2, colours.length / 2, false);
-        for (int i = 0; i < colours.length; i++) image.setPixelRGBA(i % 2, i / 2, colours[i]);
+        for (int i = 0; i < colours.length; i++) image.setPixelABGR(i % 2, i / 2, colours[i]);
         return new SpriteContents(id(name), new FrameSize(2, 2), image, ResourceMetadata.EMPTY);
     }
 
@@ -58,10 +58,10 @@ class HoledSpritesTest {
         assertEquals(4, out.size());
         SpriteContents copy = out.get(3);
         assertEquals("legacyconnector:holed/minecraft/glass", copy.name().toString());
-        int[] seen = {copy.getOriginalImage().getPixelRGBA(0, 0), copy.getOriginalImage().getPixelRGBA(1, 0)};
+        int[] seen = {copy.getOriginalImage().getPixelABGR(0, 0), copy.getOriginalImage().getPixelABGR(1, 0)};
         assertEquals(0x00FFFFFF, seen[0], "0.4 was discarded");
         assertEquals(EDGE, seen[1], "0.64 was drawn");
-        assertEquals(GLASS, glass.getOriginalImage().getPixelRGBA(0, 0), "stained glass itself is not written to");
+        assertEquals(GLASS, glass.getOriginalImage().getPixelABGR(0, 0), "stained glass itself is not written to");
         List<SpriteContents> plain = List.of(stone);
         assertSame(plain, HoledSprites.withCopies(plain, name -> true));
     }
@@ -70,18 +70,18 @@ class HoledSpritesTest {
     void everyFrameOfAnAnimationHasItsHoles() {
         SpriteContents copy = HoledSprites.withCopies(List.of(texels("flicker", FULL, FULL, FULL, FULL, GLASS, FULL, FULL, FULL)), name -> true).get(1);
         assertEquals(4, copy.getOriginalImage().getHeight());
-        assertEquals(0, copy.getOriginalImage().getPixelRGBA(0, 2) >>> 24);
+        assertEquals(0, copy.getOriginalImage().getPixelABGR(0, 2) >>> 24);
     }
 
     @Test
     void theHolesDoNotBleedIntoTheSmallerVersions() {
         SpriteContents copy = HoledSprites.withCopies(List.of(texels("pane", GLASS, FULL, FULL, FULL), texels("plate", GLASS, GLASS, GLASS, GLASS)), name -> true).get(2);
         copy.increaseMipLevel(1);
-        int small = copy.byMipLevel[1].getPixelRGBA(0, 0);
+        int small = copy.byMipLevel[1].getPixelABGR(0, 0);
         for (int shift = 0; shift < 24; shift += 8) assertTrue((small >> shift & 0xFF) <= (FULL >> shift & 0xFF), "not lighter than the texels that are drawn");
         SpriteContents plate = HoledSprites.withCopies(List.of(texels("plate", GLASS, GLASS, GLASS, GLASS)), name -> true).get(1);
         plate.increaseMipLevel(1);
-        assertEquals(0, plate.byMipLevel[1].getPixelRGBA(0, 0) >>> 24, "a hole stays a hole");
+        assertEquals(0, plate.byMipLevel[1].getPixelABGR(0, 0) >>> 24, "a hole stays a hole");
     }
 
     private static final class Sprite extends TextureAtlasSprite {
@@ -106,14 +106,14 @@ class HoledSpritesTest {
         var pair = new HoledSprites.Pair(sprite, copy);
         float middle = (sprite.getU0() + sprite.getU1()) / 2;
         BakedQuad now = pair.swap(quad(sprite, sprite.getU0(), middle));
-        assertSame(copy, now.getSprite(), "Sodium animates the sprite the face names");
+        assertSame(copy, now.materialInfo().sprite(), "Sodium animates the sprite the face names");
         assertEquals(copy.getU0(), Float.intBitsToFloat(now.getVertices()[4]), 1e-6F);
         assertEquals((copy.getU0() + copy.getU1()) / 2, Float.intBitsToFloat(now.getVertices()[3 * 8 + 4]), 1e-6F);
         assertEquals(copy.getV1(), Float.intBitsToFloat(now.getVertices()[3 * 8 + 5]), 1e-6F);
         assertEquals(-1, now.getVertices()[3], "the vertex's own alpha stays");
-        assertEquals(7, now.getTintIndex());
+        assertEquals(7, now.materialInfo().tintIndex());
         assertNull(pair.swap(quad(sprite, sprite.getU0(), 1F)), "a face across other sprites");
         assertNull(pair.swap(quad(sprite, sprite.getU1(), sprite.getU1())), "a face of one point, which is the next sprite's");
-        assertSame(copy, pair.swap(quad(sprite, sprite.getU0(), sprite.getU0())).getSprite(), "and one of this sprite's");
+        assertSame(copy, pair.swap(quad(sprite, sprite.getU0(), sprite.getU0())).materialInfo().sprite(), "and one of this sprite's");
     }
 }

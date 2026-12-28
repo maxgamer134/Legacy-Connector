@@ -43,7 +43,7 @@ public final class ArrivalUnstick {
             for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) {
                 var dim = p.level().dimension();
                 var before = LAST.put(p.getUUID(), dim);
-                if (before != null && !before.equals(dim) && "legacyconnector".equals(dim.location().getNamespace())) {
+                if (before != null && !before.equals(dim) && "legacyconnector".equals(dim.identifier().getNamespace())) {
                     synchronized (PENDING) {
                         PENDING.add(new Pending(p));
                     }
@@ -95,12 +95,12 @@ public final class ArrivalUnstick {
         if (player.isSpectator() || player.getAbilities().flying) return;
         if (!player.isInWall()) return;
         BlockPos start = player.blockPosition();
-        int top = level.getMaxBuildHeight() - 2;
+        int top = (level.getMaxY() + 1) - 2;
         for (int y = start.getY(); y < top; y++) {
             BlockPos feet = new BlockPos(start.getX(), y, start.getZ());
             if (free(level, feet) && free(level, feet.above()) && solidBelow(level, feet)) {
                 player.teleportTo(level, player.getX(), y, player.getZ(), player.getYRot(), player.getXRot());
-                LOG.info("{} arrived inside blocks in {} at y={}; moved to y={}", player.getGameProfile().getName(), level.dimension().location(), start.getY(), y);
+                LOG.info("{} arrived inside blocks in {} at y={}; moved to y={}", player.getGameProfile().getName(), level.dimension().identifier(), start.getY(), y);
                 return;
             }
         }

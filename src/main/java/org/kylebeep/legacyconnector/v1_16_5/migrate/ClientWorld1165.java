@@ -44,9 +44,9 @@ public final class ClientWorld1165 {
     public static Holder<DimensionType> dimensionHolder(ClientPacketListener connection, DimensionType type) {
         if (connection != null && type != null) {
             try {
-                var registry = connection.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
+                var registry = connection.registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE);
                 var key = registry.getResourceKey(type);
-                if (key.isPresent()) return registry.getHolderOrThrow(key.get());
+                if (key.isPresent()) return registry.getOrThrow(key.get());
             } catch (RuntimeException ignored) {
                 // a connection without registries yet: the type itself
             }

@@ -35,7 +35,7 @@ public final class MisplacedTag1201 {
         if (stack.isComponentsPatchEmpty() || stack.isEmpty()) return;
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null || data.isEmpty()) return;
-        CompoundTag custom = data.getUnsafe();
+        CompoundTag custom = data.tag;
         if (!custom.contains(MARK) && !(misplaced(stack, custom) && hosted.test(namespace(stack)))) return;
         try {
             CompoundTag all = ItemStackNbt.getTagCopy(stack, MigrateContext.provider());
@@ -43,7 +43,7 @@ public final class MisplacedTag1201 {
             all.remove(MARK);
             CompoundTag own = custom.copy();
             own.remove(MARK);
-            for (String key : custom.getAllKeys()) if (isOld(stack, key)) own.remove(key);
+            for (String key : custom.keySet()) if (isOld(stack, key)) own.remove(key);
             if (own.isEmpty()) stack.remove(DataComponents.CUSTOM_DATA);
             else stack.set(DataComponents.CUSTOM_DATA, CustomData.of(own));
             LiveItemTag.replace(stack, all);
@@ -61,7 +61,7 @@ public final class MisplacedTag1201 {
     }
 
     private static boolean misplaced(ItemStack stack, CompoundTag custom) {
-        for (String key : custom.getAllKeys()) if (isOld(stack, key)) return true;
+        for (String key : custom.keySet()) if (isOld(stack, key)) return true;
         return false;
     }
 
@@ -82,14 +82,14 @@ public final class MisplacedTag1201 {
     static CustomData placed(ItemStack stack, CustomData component, Predicate<String> hosted) {
         if (!component.isEmpty()) return component;
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null || !(data.getUnsafe().get(BLOCK_ENTITY) instanceof CompoundTag tag) || tag.isEmpty() || !hosted.test(namespace(stack))) return component;
+        if (data == null || !(data.tag.get(BLOCK_ENTITY) instanceof CompoundTag tag) || tag.isEmpty() || !hosted.test(namespace(stack))) return component;
         return CustomData.of(tag);
     }
 
     /** The {@code Items} a destroyed shulker box item held in its block entity data; null when there are none. */
     public static Iterable<ItemStack> destroyedContents(ItemStack stack) {
         CompoundTag tag = ItemStackNbt.blockEntityTag(stack);
-        if (tag == null || !tag.contains("Items", Tag.TAG_LIST)) return null;
-        return ItemStackNbt.containerOf(tag.getList("Items", Tag.TAG_COMPOUND)).nonEmptyItemsCopy();
+        if (tag == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Items", Tag.TAG_LIST)) return null;
+        return ItemStackNbt.containerOf(org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Items", Tag.TAG_COMPOUND)).nonEmptyItemsCopy();
     }
 }

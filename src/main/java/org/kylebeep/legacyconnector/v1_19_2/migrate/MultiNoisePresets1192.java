@@ -59,7 +59,7 @@ public final class MultiNoisePresets1192 {
         public <T> Climate.ParameterList<T> apply(Function<ResourceKey<Biome>, T> valueGetter) {
             var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server == null) throw new IllegalStateException("a 1.18.2 / 1.19.2 multi-noise preset reads the biome registry, which exists only in a running world");
-            Climate.ParameterList<Holder<Biome>> list = parameters.apply(server.registryAccess().registryOrThrow(Registries.BIOME));
+            Climate.ParameterList<Holder<Biome>> list = parameters.apply(server.registryAccess().lookupOrThrow(Registries.BIOME));
             ImmutableList.Builder<Pair<Climate.ParameterPoint, T>> values = ImmutableList.builder();
             for (Pair<Climate.ParameterPoint, Holder<Biome>> value : list.values()) {
                 values.add(Pair.of(value.getFirst(), valueGetter.apply(value.getSecond().unwrapKey().orElseThrow())));

@@ -15,7 +15,7 @@ public final class PlayerDeathGraceB173 {
     /** Ticks the death spot keeps ticking (Beta's unload was slower than this). */
     static final int GRACE_TICKS = 100;
     private static final double RANGE = 48;
-    private static final TicketType<ChunkPos> TICKET = TicketType.create("legacyconnector_b173_death", Comparator.comparingLong(ChunkPos::toLong), GRACE_TICKS);
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("legacyconnector_b173_death", Comparator.comparingLong(ChunkPos::pack), GRACE_TICKS);
     private PlayerDeathGraceB173() {}
 
     static void hold(ServerPlayer player) {

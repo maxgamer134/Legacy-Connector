@@ -14,14 +14,14 @@ class ScheduledTaskOrder1122Test {
         List<String> order = new ArrayList<>();
         ReceiverOrderTest.Loop loop = new ReceiverOrderTest.Loop();
         IThreadListener listener = IThreadListener.mcc$of(loop);
-        loop.tell(() -> {
+        loop.schedule(() -> {
             listener.addScheduledTask(() -> {
                 order.add("task");
                 listener.addScheduledTask(() -> order.add("queued by the task"));
             });
             order.add("rest of the handler");
         });
-        loop.tell(() -> order.add("next packet"));
+        loop.schedule(() -> order.add("next packet"));
         loop.runQueued();
         assertEquals(List.of("task", "queued by the task", "rest of the handler", "next packet"), order);
     }

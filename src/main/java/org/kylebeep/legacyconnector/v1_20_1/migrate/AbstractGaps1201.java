@@ -287,7 +287,7 @@ public final class AbstractGaps1201 {
 
     /** {@code ContainerEntity.setLootTable(ResourceKey)}: 1.20.1 chest vehicles held the table's location. */
     public static Identifier lootTableLocation(ResourceKey<?> key) {
-        return key == null ? null : key.location();
+        return key == null ? null : key.identifier();
     }
 
     // ------------------------------------------------------------------ recipes

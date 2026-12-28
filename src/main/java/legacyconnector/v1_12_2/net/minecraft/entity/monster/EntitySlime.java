@@ -91,7 +91,7 @@ public class EntitySlime extends legacyconnector.v1_12_2.net.minecraft.entity.En
             return super.getCanSpawnHere();
         }
         if (rand.nextInt(10) != 0) return false;
-        var chunk = new net.minecraft.world.level.ChunkPos(pos);
+        var chunk = net.minecraft.world.level.ChunkPos.containing(pos);
         boolean slimeChunk = net.minecraft.world.level.levelgen.WorldgenRandom.seedSlimeChunk(chunk.x, chunk.z, level.getSeed(), 987234911L).nextInt(10) == 0;
         return slimeChunk && y < 40.0D && super.getCanSpawnHere();
     }

@@ -23,10 +23,10 @@ public final class LegacyB173ItemEntity extends net.minecraft.world.entity.item.
     @Override public Entity legacy(){return state==null?null:state.original;}
     @Override public Entity prepareRenderView(float partial){return state.render(entityData.get(ORIGINAL_CLASS),entityData.get(ORIGINAL_STATE),partial);}
     public void applyTrackedRenderData(){state.render(entityData.get(ORIGINAL_CLASS),entityData.get(ORIGINAL_STATE),0);}
-    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key){super.onSyncedDataUpdated(key);if(state!=null&&level().isClientSide&&(key==ORIGINAL_CLASS||key==ORIGINAL_STATE))applyTrackedRenderData();}
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key){super.onSyncedDataUpdated(key);if(state!=null&&level().isClientSide()&&(key==ORIGINAL_CLASS||key==ORIGINAL_STATE))applyTrackedRenderData();}
     /** Pickup particles call ItemEntity.copy(); retain the host required by this entity type's renderer. */
     @Override public LegacyB173ItemEntity copy(){
-        var copy=(LegacyB173ItemEntity)java.util.Objects.requireNonNull(getType().create(level()));
+        var copy=(LegacyB173ItemEntity)java.util.Objects.requireNonNull(getType().create(level(), net.minecraft.world.entity.EntitySpawnReason.LOAD));
         copy.setItem(getItem().copy());copy.copyPosition(this);
         EntityFieldsB173.itemAge(copy,EntityFieldsB173.itemAge(this));copy.lifespan=lifespan;
         copy.entityData.set(ORIGINAL_CLASS,entityData.get(ORIGINAL_CLASS));
@@ -48,7 +48,7 @@ public final class LegacyB173ItemEntity extends net.minecraft.world.entity.item.
     @Override public int originalTickCount(){return state.originalTicks;}
     @Override public int baseTickCount(){return state.baseTicks;}
     @Override public void tick(){
-        if(level().isClientSide)return;
+        if(level().isClientSide())return;
         if(legacy()==null){discard();return;}
         xo=getX();yo=getY();zo=getZ();yRotO=getYRot();xRotO=getXRot();
         state.tick();publishRenderState();
@@ -66,16 +66,16 @@ public final class LegacyB173ItemEntity extends net.minecraft.world.entity.item.
         state.callback(()->legacy().onStruckByLightning((legacyconnector.vb1_7_3.net.minecraft.entity.LightningEntity)EntityViewsB173.wrap(bolt)));
     }
     @Override public boolean hurt(DamageSource source,float amount){
-        if(legacy()==null||level().isClientSide)return false;
+        if(legacy()==null||level().isClientSide())return false;
         DamageSource previous=retainedDamage;retainedDamage=source;boolean[] result={false};
         try{state.callback(()->result[0]=legacy().mcc$fire(source,amount)||legacy().damage(EntityViewsB173.wrap(source.getEntity()),(int)Math.ceil(amount)));return result[0];}
         finally{retainedDamage=previous;}
     }
     @Override public boolean baseDamage(Entity attacker,int amount){
-        state.flush();boolean result=super.hurt(retainedDamage!=null?retainedDamage:damageSources().generic(),amount);state.sync();return result;
+        state.flush();boolean result=super.hurtOrSimulate(retainedDamage!=null?retainedDamage:damageSources().generic(),amount);state.sync();return result;
     }
     @Override public void baseMarkDead(){discard();}
-    @Override public void playerTouch(net.minecraft.world.entity.player.Player player){if(!level().isClientSide)state.pickup(player);}
+    @Override public void playerTouch(net.minecraft.world.entity.player.Player player){if(!level().isClientSide())state.pickup(player);}
     @Override public void addAdditionalSaveData(CompoundTag tag){state.save(tag);}
     @Override public void readAdditionalSaveData(CompoundTag tag){state.load(tag);publishRenderState();}
 }

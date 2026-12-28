@@ -132,14 +132,14 @@ public class TileEntityRendererDispatcher {
 
     /** Phantom fields {@code playerYaw} and {@code playerPitch} of 1.2.5's dispatcher: the view's angles, read from the modern camera. */
     public static float mcc$get$playerYaw(TileEntityRendererDispatcher d) {
-        return net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getYRot();
+        return net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().yRot();
     }
 
     public static void mcc$set$playerYaw(TileEntityRendererDispatcher d, float v) {
     }
 
     public static float mcc$get$playerPitch(TileEntityRendererDispatcher d) {
-        return net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getXRot();
+        return net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().xRot();
     }
 
     public static void mcc$set$playerPitch(TileEntityRendererDispatcher d, float v) {

@@ -24,7 +24,7 @@ public final class GravityEntitiesB173 {
 
     public static boolean spawn(World world, Entity legacy) {
         Level level = world.mcc$level();
-        if (level == null || level.isClientSide || legacy.mcc$modern != null) return false;
+        if (level == null || level.isClientSide() || legacy.mcc$modern != null) return false;
         var host = host(level, legacy);
         legacy.mcc$modern = host;
         boolean added = false;

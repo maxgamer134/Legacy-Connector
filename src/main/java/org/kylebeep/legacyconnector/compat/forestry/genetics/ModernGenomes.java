@@ -462,10 +462,10 @@ public final class ModernGenomes {
     public static List suitableBiomes(IBee bee) {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) return new ArrayList<>();
-        Registry<Biome> biomes = server.registryAccess().registryOrThrow(Registries.BIOME);
+        Registry<Biome> biomes = server.registryAccess().lookupOrThrow(Registries.BIOME);
         List out = new ArrayList<>();
         for (Holder.Reference<Biome> h : toModern(bee).getSuitableBiomes(biomes)) {
-            var legacy = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomes.byModernId(h.key().location());
+            var legacy = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomes.byModernId(h.key().identifier());
             if (legacy != null) out.add(legacy);
         }
         return out;

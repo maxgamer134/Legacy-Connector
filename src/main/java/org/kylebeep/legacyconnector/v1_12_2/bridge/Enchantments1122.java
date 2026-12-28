@@ -316,7 +316,7 @@ public final class Enchantments1122 {
         legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureAttribute kind = null;
         for (var e : tool.getTagEnchantments().entrySet()) {
             var key = e.getKey().unwrapKey().orElse(null);
-            if (key == null || ofGame(key.location().getNamespace(), key.location().getPath())) continue;
+            if (key == null || ofGame(key.identifier().getNamespace(), key.identifier().getPath())) continue;
             try {
                 Enchantment legacy = org.kylebeep.legacyconnector.v1_12_2.adapter.ItemCallbacks1122.legacyEnchantment(e.getKey());
                 if (legacy == null) continue;
@@ -326,7 +326,7 @@ public final class Enchantments1122 {
                 }
                 bonus += legacy.calcDamageByCreature(e.getIntValue(), kind);
             } catch (RuntimeException | LinkageError ex) {
-                if (FAILED.add(key.location())) LOG.warn("{} failed while adding its melee damage: {}", key.location(), ex.toString());
+                if (FAILED.add(key.identifier())) LOG.warn("{} failed while adding its melee damage: {}", key.identifier(), ex.toString());
             }
         }
         return bonus;
@@ -409,9 +409,9 @@ public final class Enchantments1122 {
     /** The name a 1.12.2 mod's enchantment gives itself ({@code getTranslatedName(level)} of its own) for the tooltip; null when it leaves that to the game. */
     public static net.minecraft.network.chat.Component ownName(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> holder, int level) {
         var key = holder.unwrapKey().orElse(null);
-        if (key == null || "minecraft".equals(key.location().getNamespace())) return null;
+        if (key == null || "minecraft".equals(key.identifier().getNamespace())) return null;
         try {
-            int number = StoredEnchantments1122.NAMES.legacy(key.location());
+            int number = StoredEnchantments1122.NAMES.legacy(key.identifier());
             Enchantment e = number < 0 ? null : Enchantment.getEnchantmentByID(number);
             if (e == null || !org.kylebeep.legacyconnector.v1_7_10.bridge.Enchantments1710.overridesTranslatedName(e.getClass())) return null;
             return org.kylebeep.legacyconnector.v1_7_10.bridge.Enchantments1710.tooltipName(e.getTranslatedName(level));

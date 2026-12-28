@@ -89,8 +89,8 @@ public final class LegacyFluidTag {
 
     /** The stack of a tank's tag: in the tag itself, or under {@code Fluid} (NeoForge's form, which earlier builds of the layer saved). */
     public static FluidStack readTank(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag != null && tag.contains("Fluid", Tag.TAG_COMPOUND) && !tag.contains("FluidName", Tag.TAG_STRING)) {
-            return FluidStack.parseOptional(registries, tag.getCompound("Fluid"));
+        if (tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Fluid", Tag.TAG_COMPOUND) && !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "FluidName", Tag.TAG_STRING)) {
+            return FluidStack.parseOptional(registries, tag.getCompoundOrEmpty("Fluid"));
         }
         return read(tag, registries);
     }
@@ -113,18 +113,18 @@ public final class LegacyFluidTag {
     /** {@code FluidStack.loadFluidStackFromNBT(tag)}: silently empty for a tag that holds no fluid. */
     public static FluidStack read(CompoundTag tag, HolderLookup.Provider registries) {
         if (tag == null) return FluidStack.EMPTY;
-        if (!tag.contains("FluidName", Tag.TAG_STRING)) {
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "FluidName", Tag.TAG_STRING)) {
             // the id of a block entity's own tag is no fluid
-            return tag.contains("amount", Tag.TAG_ANY_NUMERIC) && fluid(tag.getString("id")) != Fluids.EMPTY ? FluidStack.parseOptional(registries, tag) : FluidStack.EMPTY;
+            return org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "amount", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && fluid(tag.getStringOr("id", "")) != Fluids.EMPTY ? FluidStack.parseOptional(registries, tag) : FluidStack.EMPTY;
         }
-        Fluid fluid = fluid(tag.getString("FluidName"));
-        int amount = tag.getInt("Amount");
+        Fluid fluid = fluid(tag.getStringOr("FluidName", ""));
+        int amount = tag.getIntOr("Amount", 0);
         if (fluid == Fluids.EMPTY || amount <= 0) return FluidStack.EMPTY;
         FluidStack stack = new FluidStack(fluid, amount);
-        if (tag.contains(COMPONENTS, Tag.TAG_COMPOUND)) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, COMPONENTS, Tag.TAG_COMPOUND)) {
             DataComponentPatch.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get(COMPONENTS)).ifSuccess(stack::applyComponents);
         }
-        if (tag.contains("Tag", Tag.TAG_COMPOUND)) stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag.getCompound("Tag")));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Tag", Tag.TAG_COMPOUND)) stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag.getCompoundOrEmpty("Tag")));
         return stack;
     }
 

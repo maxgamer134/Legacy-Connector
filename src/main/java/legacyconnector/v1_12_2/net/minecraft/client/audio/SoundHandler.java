@@ -40,7 +40,7 @@ public class SoundHandler implements legacyconnector.v1_12_2.net.minecraft.clien
     public void addListener(ISoundEventListener listener) {
         if (listener == null) return;
         net.minecraft.client.sounds.SoundEventListener modern = (sound, accessor, range) -> {
-            var id = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.legacySoundId(sound.getLocation());
+            var id = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.legacySoundId(sound.getIdentifier());
             var location = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), id.getPath());
             listener.soundPlay(org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.legacy(sound), SoundEventAccessor.mcc$of(location, accessor));
         };

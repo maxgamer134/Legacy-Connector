@@ -152,8 +152,8 @@ public class GuiMerchant extends GuiContainer {
             for (int k = 0; k < 3; k++) {
                 if (stacks[k] == null || stacks[k].isEmpty()) continue;
                 var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stacks[k]);
-                gui.renderItem(modern, xs[k], j + 24);
-                gui.renderItemDecorations(font, modern, xs[k], j + 24);
+                gui.item(modern, xs[k], j + 24);
+                gui.itemDecorations(font, modern, xs[k], j + 24);
             }
             for (int k = 0; k < 3; k++) {
                 if (stacks[k] != null && !stacks[k].isEmpty() && isPointInRegion(xs[k] - guiLeft, 24, 16, 16, mouseX, mouseY)) renderToolTip(stacks[k], mouseX, mouseY);

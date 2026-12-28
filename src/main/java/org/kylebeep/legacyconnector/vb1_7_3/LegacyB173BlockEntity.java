@@ -56,7 +56,7 @@ public class LegacyB173BlockEntity extends net.minecraft.world.level.block.entit
             try {
                 if (pending != null) {
                     legacy = BlockEntity.createFromNbt(NbtB173.fromModern(pending));
-                    if (legacy == null && BlockEntity.mcc$classOf(pending.getString("id")) != null) {
+                    if (legacy == null && BlockEntity.mcc$classOf(pending.getStringOr("id", "")) != null) {
                         unreadable = true;
                         return null;
                     }
@@ -82,7 +82,7 @@ public class LegacyB173BlockEntity extends net.minecraft.world.level.block.entit
 
     /** Beta's client ticked its tile entities, which finished what {@code readFromNBT} deferred (a pipe's items wait in a load list for the next tick). */
     private void settleOnClient() {
-        if (legacy == null || level == null || !level.isClientSide || ContentB173.tileEntityRenderer(legacy.getClass()) == null || !ticks(legacy.getClass())) return;
+        if (legacy == null || level == null || !level.isClientSide() || ContentB173.tileEntityRenderer(legacy.getClass()) == null || !ticks(legacy.getClass())) return;
         try {
             legacy.world = World.mcc$wrap(level);
             legacy.x = worldPosition.getX(); legacy.y = worldPosition.getY(); legacy.z = worldPosition.getZ();
@@ -189,7 +189,7 @@ public class LegacyB173BlockEntity extends net.minecraft.world.level.block.entit
 
     /** In Beta single player the client drew the very tile entity the server ticked; here the client has its own copy, so a changed state is sent. */
     private void syncToClients(BlockEntity te) {
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
         // a block that picks its face textures from the world (a machine's front, lit while it runs) is sent when what it picks changes
         var host = worldTextured();
         if (host != null) {
@@ -243,17 +243,17 @@ public class LegacyB173BlockEntity extends net.minecraft.world.level.block.entit
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (!tag.contains("legacy")) return;
-        CompoundTag nbt = tag.getCompound("legacy");
+        CompoundTag nbt = tag.getCompoundOrEmpty("legacy");
         lastGood = nbt;
         BlockEntity te = legacy;
         // a tile entity drawn by its own renderer is made again from each update: loading in place would keep what has left it (items in a pipe)
-        boolean redrawn = te != null && level != null && level.isClientSide && ContentB173.tileEntityRenderer(te.getClass()) != null;
-        if (!redrawn && te != null && nbt.getString("id").equals(BlockEntity.mcc$idOf(te.getClass()))) {
+        boolean redrawn = te != null && level != null && level.isClientSide() && ContentB173.tileEntityRenderer(te.getClass()) != null;
+        if (!redrawn && te != null && nbt.getStringOr("id", "").equals(BlockEntity.mcc$idOf(te.getClass()))) {
             // a client update for the tile entity it already has: read into it, so screens keep their object
             try {
                 te.readNbt(NbtB173.fromModern(nbt));
                 attach();
-                if (level != null && level.isClientSide && (worldTextured() != null || meshedFromTile())) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
+                if (level != null && level.isClientSide() && (worldTextured() != null || meshedFromTile())) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
                 return;
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("b1.7.3 client update of {} at {} could not be read in place: {}", te.getClass().getName(), worldPosition, e.toString());
@@ -263,7 +263,7 @@ public class LegacyB173BlockEntity extends net.minecraft.world.level.block.entit
         unreadable = false;
         pending = nbt;
         // the section may have been meshed before this data came (a block drawn by its mod's renderer from its tile entity's state)
-        if (level != null && level.isClientSide && meshedFromTile()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
+        if (level != null && level.isClientSide() && meshedFromTile()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
     }
 
     /** A block whose world model the mod's own renderer draws (RedPower's wires read their tile entity), so new tile data changes its mesh. */

@@ -58,7 +58,7 @@ class CornerLight1122DrawTest {
         @Override public BlockState getBlockState(BlockPos pos) { return pos.equals(AT) ? cube : Blocks.AIR.defaultBlockState(); }
         @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
         @Override public int getHeight() { return 384; }
-        @Override public int getMinBuildHeight() { return -64; }
+        @Override public int getMinY() { return -64; }
     }
 
     /** Keeps the faces as they are written, with the light of their first corner. */

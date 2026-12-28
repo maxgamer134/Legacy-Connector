@@ -32,10 +32,10 @@ public final class Structures1122 {
             String name) {
         List<String> ids = NAMES.get(name);
         if (ids == null) return null;
-        var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         List<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> out = new java.util.ArrayList<>();
         for (String id : ids) {
-            registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, Identifier.withDefaultNamespace(id)))
+            registry.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, Identifier.withDefaultNamespace(id)))
                     .ifPresent(out::add);
         }
         return out.isEmpty() ? null : net.minecraft.core.HolderSet.direct(out);

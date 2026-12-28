@@ -84,7 +84,7 @@ public final class ScreenCalls1165 {
             // what the game's method does (1.21.1), should the method not be reachable
             graphics.pose().pushPose();
             graphics.pose().translate(0.0F, 0.0F, 232.0F);
-            graphics.renderItem(stack, x, y);
+            graphics.item(stack, x, y);
             graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x, y, altText);
             graphics.pose().popPose();
         }

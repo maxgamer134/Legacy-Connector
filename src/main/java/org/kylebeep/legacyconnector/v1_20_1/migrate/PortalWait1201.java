@@ -36,6 +36,6 @@ public final class PortalWait1201 {
         if (!(entity instanceof Player player)) return 0;
         boolean creative = player.getAbilities().invulnerable;
         if (level == null) return creative ? 1 : 80;
-        return Math.max(1, level.getGameRules().getInt(creative ? GameRules.RULE_PLAYERS_NETHER_PORTAL_CREATIVE_DELAY : GameRules.RULE_PLAYERS_NETHER_PORTAL_DEFAULT_DELAY));
+        return Math.max(1, org.kylebeep.legacyconnector.core.OldRules.of(level).get(creative ? GameRules.RULE_PLAYERS_NETHER_PORTAL_CREATIVE_DELAY : GameRules.RULE_PLAYERS_NETHER_PORTAL_DEFAULT_DELAY));
     }
 }

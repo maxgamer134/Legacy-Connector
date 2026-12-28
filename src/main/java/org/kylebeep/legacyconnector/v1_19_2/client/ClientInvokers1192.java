@@ -38,8 +38,8 @@ public final class ClientInvokers1192 {
     /** As {@link #debugDrawChart(net.minecraft.client.gui.components.DebugScreenOverlay, PoseStack, org.kylebeep.legacyconnector.v1_20_1.migrate.FrameTimer1201, int, int, boolean)}, 1.20.1's form. */
     public static void debugDrawChart(net.minecraft.client.gui.components.DebugScreenOverlay overlay, net.minecraft.client.gui.GuiGraphicsExtractor graphics,
             org.kylebeep.legacyconnector.v1_20_1.migrate.FrameTimer1201 timer, int x, int width, boolean left) {
-        if (timer != null && timer.server()) overlay.tpsChart.drawChart(graphics, x, overlay.tpsChart.getWidth(width));
-        else overlay.fpsChart.drawChart(graphics, x, overlay.fpsChart.getWidth(width));
+        if (timer != null && timer.server()) overlay.tpsChart.extractRenderState(graphics, x, overlay.tpsChart.getWidth(width));
+        else overlay.fpsChart.extractRenderState(graphics, x, overlay.fpsChart.getWidth(width));
     }
 
     /**

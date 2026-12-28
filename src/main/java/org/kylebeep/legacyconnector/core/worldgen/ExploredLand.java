@@ -40,7 +40,7 @@ public final class ExploredLand {
     }
 
     boolean has(int x, int z) {
-        BitSet region = regions.get(ChunkPos.asLong(x >> 5, z >> 5));
+        BitSet region = regions.get(ChunkPos.pack(x >> 5, z >> 5));
         return region != null && region.get((z & 31) << 5 | x & 31);
     }
 
@@ -51,7 +51,7 @@ public final class ExploredLand {
     /** How much of the old ground a quart position gets: 0 at a chunk of the explored land, 1 from {@link #RANGE} chunks on. */
     double part(int x, int z) {
         if (regions.isEmpty()) return 1;
-        long key = ChunkPos.asLong(x >> 2, z >> 2);
+        long key = ChunkPos.pack(x >> 2, z >> 2);
         float[] chunk = parts.get(key);
         if (chunk == null) {
             if (parts.size() >= KEPT) parts.clear();
@@ -62,7 +62,7 @@ public final class ExploredLand {
 
     private float[] chunk(int cx, int cz) {
         boolean near = false;
-        for (int rx = cx - RANGE >> 5; rx <= cx + RANGE >> 5; rx++) for (int rz = cz - RANGE >> 5; rz <= cz + RANGE >> 5; rz++) near |= regions.containsKey(ChunkPos.asLong(rx, rz));
+        for (int rx = cx - RANGE >> 5; rx <= cx + RANGE >> 5; rx++) for (int rz = cz - RANGE >> 5; rz <= cz + RANGE >> 5; rz++) near |= regions.containsKey(ChunkPos.pack(rx, rz));
         if (!near) return FAR;
         double[] nearest = new double[16];
         java.util.Arrays.fill(nearest, Double.MAX_VALUE);
@@ -96,7 +96,7 @@ public final class ExploredLand {
     /** Whether the world was created with the old biomes' land. {@code created}: it is being created with it now, which is noted for good. */
     static boolean begunWithIt(Path world, boolean created) throws IOException {
         CompoundTag all = read(world);
-        if (all.getBoolean(BEGUN)) return true;
+        if (all.getBooleanOr(BEGUN, false)) return true;
         if (!created) return false;
         all.putBoolean(BEGUN, true);
         write(world, all);
@@ -105,12 +105,12 @@ public final class ExploredLand {
 
     /** The old ground is on in this dimension. {@code world}: the world's folder; {@code folder}: the dimension's. */
     static ExploredLand enter(Path world, String dimension, Path folder) throws IOException {
-        CompoundTag all = read(world), own = all.getCompound(dimension);
-        Map<Long, BitSet> explored = regions(own.getCompound("explored")), now = scan(folder);
+        CompoundTag all = read(world), own = all.getCompoundOrEmpty(dimension);
+        Map<Long, BitSet> explored = regions(own.getCompoundOrEmpty("explored")), now = scan(folder);
         boolean changed = keep(explored, now);
         if (!all.contains(dimension) || own.contains("left")) {
             changed = true;
-            Map<Long, BitSet> left = regions(own.getCompound("left"));
+            Map<Long, BitSet> left = regions(own.getCompoundOrEmpty("left"));
             now.forEach((region, chunks) -> {
                 if (left.containsKey(region)) chunks.andNot(left.get(region));
                 if (!chunks.isEmpty()) explored.computeIfAbsent(region, r -> new BitSet()).or(chunks);
@@ -128,11 +128,11 @@ public final class ExploredLand {
     static void leave(Path world, String dimension, Path folder) throws IOException {
         CompoundTag all = read(world);
         if (!all.contains(dimension)) return;
-        CompoundTag own = all.getCompound(dimension);
+        CompoundTag own = all.getCompoundOrEmpty(dimension);
         Map<Long, BitSet> left = scan(folder);
         if (own.contains("left")) {
             Map<Long, BitSet> now = left;
-            left = regions(own.getCompound("left"));
+            left = regions(own.getCompoundOrEmpty("left"));
             if (!keep(left, now)) return;
         }
         own.put("left", tag(left));
@@ -172,9 +172,9 @@ public final class ExploredLand {
 
     private static Map<Long, BitSet> regions(CompoundTag tag) {
         Map<Long, BitSet> out = new HashMap<>();
-        for (String name : tag.getAllKeys()) {
+        for (String name : tag.keySet()) {
             int gap = name.indexOf(' ');
-            out.put(ChunkPos.asLong(Integer.parseInt(name.substring(0, gap)), Integer.parseInt(name.substring(gap + 1))), BitSet.valueOf(tag.getLongArray(name)));
+            out.put(ChunkPos.pack(Integer.parseInt(name.substring(0, gap)), Integer.parseInt(name.substring(gap + 1))), BitSet.valueOf(tag.getLongArray(name).orElseGet(() -> new long[0])));
         }
         return out;
     }
@@ -192,7 +192,7 @@ public final class ExploredLand {
                 try (var in = new DataInputStream(Files.newInputStream(file))) {
                     var table = java.nio.ByteBuffer.wrap(in.readNBytes(4096)).asIntBuffer();
                     for (int i = 0; i < 1024; i++) if (table.get(i) != 0) chunks.set(i);
-                    if (!chunks.isEmpty()) out.put(ChunkPos.asLong(Integer.parseInt(name[1]), Integer.parseInt(name[2])), chunks);
+                    if (!chunks.isEmpty()) out.put(ChunkPos.pack(Integer.parseInt(name[1]), Integer.parseInt(name[2])), chunks);
                 } catch (NumberFormatException e) {
                     // not the game's file
                 }

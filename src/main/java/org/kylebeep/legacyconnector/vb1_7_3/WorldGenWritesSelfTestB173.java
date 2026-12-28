@@ -49,7 +49,7 @@ public final class WorldGenWritesSelfTestB173 {
         var chest=(net.minecraft.world.level.block.entity.ChestBlockEntity)level.getBlockEntity(new BlockPos(x,y,z));require(chest!=null,"deferred native chest exists");
         require(chest.getItem(5).is(net.minecraft.world.item.Items.GOLD_INGOT)&&chest.getItem(5).getCount()==6,"deferred original chest loot survived attachment");
         var spawner=(net.minecraft.world.level.block.entity.SpawnerBlockEntity)level.getBlockEntity(new BlockPos(x+1,y,z));require(spawner!=null,"deferred native spawner exists");
-        var nbt=spawner.saveWithFullMetadata(level.registryAccess());require("minecraft:pig".equals(nbt.getCompound("SpawnData").getCompound("entity").getString("id")),"deferred native spawner retains original entity name");
+        var nbt=spawner.saveWithFullMetadata(level.registryAccess());require("minecraft:pig".equals(nbt.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").getStringOr("id", "")),"deferred native spawner retains original entity name");
         require(level.getBlockState(new BlockPos(x+2,y,z)).is(net.minecraft.world.level.block.Blocks.LIME_WOOL),"deferred absolute metadata state became native block");
         return "passed: native region chest loot, cross-boundary original chest replacement, native spawner SpawnData, absolute metadata writes";
     }

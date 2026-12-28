@@ -158,14 +158,14 @@ public final class CoremodLightmap1122 {
         if (!LIGHTMAP.active() && !LIGHTMAP_DONE.active()) return;
         try {
             int[] colours = new int[256];
-            for (int sky = 0; sky < 16; sky++) for (int block = 0; block < 16; block++) colours[sky * 16 + block] = argb(pixels.getPixelRGBA(block, sky));
+            for (int sky = 0; sky < 16; sky++) for (int block = 0; block < 16; block++) colours[sky * 16 + block] = argb(pixels.getPixelABGR(block, sky));
             int[] before = colours.clone();
             if (LIGHTMAP.active() && LIGHTMAP.replace(null, colours) instanceof int[] answer && answer.length == 256) colours = answer;
             if (LIGHTMAP_DONE.active()) {
                 var renderer = Minecraft.getInstance().gameRenderer;
                 LIGHTMAP_DONE.fire(colours, flicker, renderer.getDarkenWorldAmount(1.0F), renderer.getDarkenWorldAmount(0.0F));
             }
-            for (int i = 0; i < 256; i++) if (colours[i] != before[i]) pixels.setPixelRGBA(i & 15, i >> 4, abgr(colours[i]));
+            for (int i = 0; i < 256; i++) if (colours[i] != before[i]) pixels.setPixelABGR(i & 15, i >> 4, abgr(colours[i]));
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("running a coremod hook on the lightmap", e);
         }
@@ -193,9 +193,9 @@ public final class CoremodLightmap1122 {
             if (r == 1.0F && g == 1.0F && b == 1.0F) return;
             for (int sky = 0; sky < 16; sky++) {
                 for (int block = 0; block < 16; block++) {
-                    int abgr = pixels.getPixelRGBA(block, sky);
+                    int abgr = pixels.getPixelABGR(block, sky);
                     int red = channel(abgr & 0xFF, r), green = channel(abgr >> 8 & 0xFF, g), blue = channel(abgr >> 16 & 0xFF, b);
-                    pixels.setPixelRGBA(block, sky, abgr & 0xFF000000 | blue << 16 | green << 8 | red);
+                    pixels.setPixelABGR(block, sky, abgr & 0xFF000000 | blue << 16 | green << 8 | red);
                 }
             }
         } catch (RuntimeException | LinkageError e) {

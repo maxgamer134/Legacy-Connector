@@ -92,7 +92,7 @@ public final class Maps1122 {
 
     /** Draws the terrain around the holder into a mod's map, a few columns a tick, with the modern map item's scan. */
     public static void scan(Level level, Entity viewer, MapData data) {
-        if (level.isClientSide || !(viewer instanceof net.minecraft.world.entity.player.Player)
+        if (level.isClientSide() || !(viewer instanceof net.minecraft.world.entity.player.Player)
                 || legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(level.dimension()) != data.dimension
                 || !(net.minecraft.world.item.Items.FILLED_MAP instanceof net.minecraft.world.item.MapItem item)) return;
         MapItemSavedData modern = SCRATCH.get(data);

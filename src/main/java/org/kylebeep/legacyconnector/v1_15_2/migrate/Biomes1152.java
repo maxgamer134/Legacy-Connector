@@ -89,7 +89,7 @@ public final class Biomes1152 {
         Identifier id = idOfField(name);
         MinecraftServer server = server();
         if (server != null) {
-            Biome biome = server.registryAccess().registryOrThrow(Registries.BIOME).get(id);
+            Biome biome = server.registryAccess().lookupOrThrow(Registries.BIOME).getValue(id);
             if (biome != null) return biome;
         }
         return (Biome) org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.vanillaValue(Registries.BIOME, id);
@@ -98,7 +98,7 @@ public final class Biomes1152 {
     /** {@code Biome.EXPLORABLE_BIOMES}: the overworld's biomes, the set "Adventuring Time" asks for (1.21.1 reads it from the overworld's preset). */
     public static java.util.Set<Biome> explorable() {
         java.util.Set<Biome> out = new java.util.LinkedHashSet<>();
-        net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD.usedBiomes().map(key -> registry().get(key.location()))
+        net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD.usedBiomes().map(key -> registry().getValue(key.identifier()))
                 .filter(java.util.Objects::nonNull).forEach(out::add);
         return out;
     }
@@ -126,7 +126,7 @@ public final class Biomes1152 {
     /** A 1.15 jar's {@code Registry.BIOME} (a static registry then): the world's biome registry, else the game's own biomes. */
     public static Registry<Biome> registry() {
         MinecraftServer server = server();
-        if (server != null) return server.registryAccess().registryOrThrow(Registries.BIOME);
+        if (server != null) return server.registryAccess().lookupOrThrow(Registries.BIOME);
         Registry<Biome> r = vanilla;
         if (r == null) {
             synchronized (Biomes1152.class) {
@@ -157,7 +157,7 @@ public final class Biomes1152 {
         public net.minecraft.core.Holder.Reference<Biome> register(net.minecraft.resources.ResourceKey<Biome> key, Biome biome, net.minecraft.core.RegistrationInfo info) {
             if (org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.vanillaName(biome) == null
                     && org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.idOf(Registries.BIOME, biome) == null) {
-                org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.registerData(Registries.BIOME, key.location(), biome);
+                org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.registerData(Registries.BIOME, key.identifier(), biome);
             }
             return super.register(key, biome, info);
         }
@@ -168,8 +168,8 @@ public final class Biomes1152 {
         for (java.lang.reflect.Field f : net.minecraft.world.level.biome.Biomes.class.getFields()) {
             try {
                 if (!(f.get(null) instanceof net.minecraft.resources.ResourceKey<?> key)) continue;
-                Object biome = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.vanillaValue(Registries.BIOME, key.location());
-                if (biome instanceof Biome b && !registry.containsKey(key.location())) Registry.register(registry, key.location(), b);
+                Object biome = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.vanillaValue(Registries.BIOME, key.identifier());
+                if (biome instanceof Biome b && !registry.containsKey(key.identifier())) Registry.register(registry, key.identifier(), b);
             } catch (ReflectiveOperationException | RuntimeException e) {
                 LOG.debug("1.15 biome list: {} skipped", f.getName(), e);
             }
@@ -186,7 +186,7 @@ public final class Biomes1152 {
 
     private static Identifier id(Biome biome) {
         MinecraftServer server = server();
-        Identifier id = server == null ? null : server.registryAccess().registryOrThrow(Registries.BIOME).getKey(biome);
+        Identifier id = server == null ? null : server.registryAccess().lookupOrThrow(Registries.BIOME).getKey(biome);
         if (id == null) id = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.vanillaName(biome);
         if (id == null) id = org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.idOf(Registries.BIOME, biome);
         if (id == null && beforeWorld != null) id = beforeWorld.getKey(biome);
@@ -216,7 +216,7 @@ public final class Biomes1152 {
      */
     public static Biome getBiome(net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos) {
         var holder = level.getBiome(pos);
-        LegacyBiome1152 own = own(holder.unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null));
+        LegacyBiome1152 own = own(holder.unwrapKey().map(net.minecraft.resources.ResourceKey::identifier).orElse(null));
         return own != null ? own : holder.value();
     }
 
@@ -225,7 +225,7 @@ public final class Biomes1152 {
         MinecraftServer server = server();
         if (server == null || !(biome instanceof LegacyBiome1152)) return biome;
         Identifier id = id(biome);
-        Biome found = id == null ? null : server.registryAccess().registryOrThrow(Registries.BIOME).get(id);
+        Biome found = id == null ? null : server.registryAccess().lookupOrThrow(Registries.BIOME).getValue(id);
         return found == null ? biome : found;
     }
 
@@ -250,7 +250,7 @@ public final class Biomes1152 {
 
     /** 1.15's {@code biome.getFlowerFeatures()}. */
     public static List<ConfiguredFeature<?, ?>> getFlowerFeatures(Biome biome) {
-        return inWorld(biome).getGenerationSettings().getFlowerFeatures();
+        return inWorld(biome).getGenerationSettings().getBoneMealFeatures();
     }
 
     /** 1.15's {@code biome.getSurfaceBuilder()}. */
@@ -478,8 +478,8 @@ public final class Biomes1152 {
         for (ConfiguredStructureFeature1171<?> s : STRUCTURES.getOrDefault(id, Set.of())) if (s.feature == structure) return true;
         MinecraftServer server = server();
         if (server == null) return false;
-        var holder = server.registryAccess().registryOrThrow(Registries.BIOME).wrapAsHolder(inWorld(biome));
-        for (var s : server.registryAccess().registryOrThrow(Registries.STRUCTURE)) {
+        var holder = server.registryAccess().lookupOrThrow(Registries.BIOME).wrapAsHolder(inWorld(biome));
+        for (var s : server.registryAccess().lookupOrThrow(Registries.STRUCTURE)) {
             if (s instanceof ConfiguredStructureFeature1171<?> c && c.feature == structure && s.biomes().contains(holder)) return true;
         }
         return false;
@@ -603,7 +603,7 @@ public final class Biomes1152 {
     public static java.util.Set<Biome> ofType(org.kylebeep.legacyconnector.v1_18_2.world.BiomeDictionary1182.Type type) {
         java.util.Set<Biome> out = new java.util.LinkedHashSet<>();
         for (net.minecraft.resources.ResourceKey<Biome> key : org.kylebeep.legacyconnector.v1_18_2.world.BiomeDictionary1182.getBiomes(type)) {
-            Biome biome = registry().get(key.location());
+            Biome biome = registry().getValue(key.identifier());
             if (biome != null) out.add(biome);
         }
         return out;

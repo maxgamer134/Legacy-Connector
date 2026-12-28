@@ -248,7 +248,7 @@ public final class DeepLayer1710 {
             if (UNKNOWN.add(id)) LOG.warn("Deep layer feature for {} has no registered legacy world generator (stale data?): skipped", id);
             return false;
         }
-        int shift = Math.max(bottomY, level.getMinBuildHeight());
+        int shift = Math.max(bottomY, level.getMinY());
         if (shift >= 0 || !runs(g)) return false;
         World world = World.mcc$wrap(level);
         Random random = new Random();
@@ -268,7 +268,7 @@ public final class DeepLayer1710 {
      * legacy y=0 at the dimension's bottom.
      */
     static void runUncovered(WorldGenLevel level, World world, int chunkX, int chunkZ, long chunkSeed, boolean modDimension) {
-        int bottom = level.getMinBuildHeight();
+        int bottom = level.getMinY();
         if (bottom >= 0 || !LegacyConfig.deepLayerEnabled()) return;
         List<Generator> gens = generators();
         Random random = new Random();

@@ -157,7 +157,7 @@ public final class ModernScreens1122 {
             if (wanted == null) return;
             for (var entry : all) {
                 var key = entry.preset().unwrapKey();
-                if (key.isPresent() && key.get().location().equals(wanted)) {
+                if (key.isPresent() && key.get().identifier().equals(wanted)) {
                     String settings = chunkProviderSettingsJson; // set along with the type: only the button emptied them
                     state.setWorldType(entry);
                     chunkProviderSettingsJson = settings;

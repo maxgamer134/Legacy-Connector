@@ -89,7 +89,7 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         ResourceKey<?> key = registry.key();
         Registry<?> game;
         try {
-            game = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key.location());
+            game = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(key.identifier());
         } catch (RuntimeException | LinkageError e) {
             game = null;
         }
@@ -134,14 +134,14 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
     public Registry<V> mcc$registry() {
         if (fixed != null) return fixed;
         @SuppressWarnings("unchecked")
-        Registry<V> builtin = (Registry<V>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key.location());
+        Registry<V> builtin = (Registry<V>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(key.identifier());
         if (builtin != null) return builtin; // a registry of the layer or of a mod (static, not data driven)
         var server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.registryAccess().registryOrThrow(key);
+        if (server != null) return server.registryAccess().lookupOrThrow(key);
         // a client joined to a server: the registries that server sent (biomes)
         Registry<V> joined = org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.joinedRegistry(key);
         if (joined != null) return joined;
-        throw new IllegalStateException("The registry " + key.location() + " is data driven and no world is loaded yet");
+        throw new IllegalStateException("The registry " + key.identifier() + " is data driven and no world is loaded yet");
     }
 
     /** Handles of one registry are equal (mods key maps by registry handle: SuperMartijn642 corelib's {@code Registries.fromUnderlying}; RegisterEvent.getForgeRegistry creates a new handle per call). */
@@ -197,7 +197,7 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         if (list == null) return;
         event.register((ResourceKey) event.getRegistryKey(), helper -> {
             for (Object[] e : list) {
-                if (event.getRegistry().containsKey((Identifier) e[0]) && event.getRegistry().get((Identifier) e[0]) == e[1]) continue;
+                if (event.getRegistry().containsKey((Identifier) e[0]) && event.getRegistry().getValue((Identifier) e[0]) == e[1]) continue;
                 if (legacyconnector.v1_20_1.ForgeApi1201.vanillaOverride(event.getRegistry(), (Identifier) e[0], e[1])) continue;
                 helper.register((Identifier) e[0], e[1]);
             }
@@ -237,7 +237,7 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         @Override
         public boolean isKnownTagName(TagKey<V> name) {
             Registry<V> r = registryOrNull();
-            return r != null && r.getTag(name).isPresent();
+            return r != null && r.get(name).isPresent();
         }
 
         @Override
@@ -248,7 +248,7 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         @Override
         public Stream<TagKey<V>> getTagNames() {
             Registry<V> r = registryOrNull();
-            return r == null ? Stream.empty() : r.getTagNames();
+            return r == null ? Stream.empty() : r.listTagIds();
         }
 
         @Override
@@ -283,7 +283,7 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         private Stream<V> values() {
             Registry<V> r = registryOrNull();
             if (r == null) return Stream.empty();
-            Stream<V> raw = r.getTag(tag).map(HolderSet.Named::stream).orElseGet(Stream::empty).map(Holder::value);
+            Stream<V> raw = r.get(tag).map(HolderSet.Named::stream).orElseGet(Stream::empty).map(Holder::value);
             return view == null ? raw : raw.map(ForgeRegistryWrapper.this::mcc$legacy).filter(java.util.Objects::nonNull);
         }
 
@@ -306,7 +306,7 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         @Override
         public boolean isBound() {
             Registry<V> r = registryOrNull();
-            return r != null && r.getTag(tag).isPresent();
+            return r != null && r.get(tag).isPresent();
         }
 
         @Override

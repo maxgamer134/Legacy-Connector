@@ -76,7 +76,7 @@ public final class Images1165 {
             }
             images.position(1).width(w.get(0)).height(h.get(0)).pixels(large);
             images.position(0);
-            GLFW.glfwSetWindowIcon(window.getWindow(), images);
+            GLFW.glfwSetWindowIcon(window.handle(), images);
             STBImage.stbi_image_free(small);
             STBImage.stbi_image_free(large);
         } catch (IOException e) {

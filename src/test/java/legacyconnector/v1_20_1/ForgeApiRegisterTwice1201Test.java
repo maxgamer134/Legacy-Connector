@@ -32,7 +32,7 @@ class ForgeApiRegisterTwice1201Test {
         // a DeferredRegister entry and a RegisterEvent handler of one mod, both registering the same object
         ForgeApi1201.registerEventValue(event, KEY, id, () -> thing);
         ForgeApi1201.registerEventHelper(event, KEY, helper -> ((RegisterEvent.RegisterHelper<Object>) helper).register(id, thing));
-        assertSame(thing, registry.get(id));
+        assertSame(thing, registry.getValue(id));
         assertEquals(1, registry.size());
     }
 
@@ -61,13 +61,13 @@ class ForgeApiRegisterTwice1201Test {
         ForgeApi1201.registerEventValue(event, KEY, id, () -> vanilla);
         int vanillaId = registry.getId(vanilla);
         ForgeApi1201.registerEventValue(event, KEY, id, () -> override);
-        assertSame(override, registry.get(id));
+        assertSame(override, registry.getValue(id));
         assertEquals(vanillaId, registry.getId(override));
         ForgeApi1201.registerEventValue(event, KEY, id, () -> later);
-        assertSame(later, registry.get(id));
+        assertSame(later, registry.getValue(id));
         assertEquals(vanillaId, registry.getId(later));
-        assertSame(later, registry.getHolderOrThrow(ResourceKey.create(KEY, id)).value());
-        assertEquals(id, vanillaHolder.key().location());
+        assertSame(later, registry.getOrThrow(ResourceKey.create(KEY, id)).value());
+        assertEquals(id, vanillaHolder.key().identifier());
         assertEquals(1, registry.size());
         registry.freeze();
     }
@@ -81,10 +81,10 @@ class ForgeApiRegisterTwice1201Test {
         Object vanilla = new Object();
         Object override = new Object();
         ForgeApi1201.registerEventValue(event, KEY, id, () -> vanilla);
-        var holder = registry.getHolderOrThrow(ResourceKey.create(KEY, id));
+        var holder = registry.getOrThrow(ResourceKey.create(KEY, id));
         ForgeApi1201.registerEventValue(event, KEY, id, () -> override);
         assertSame(override, holder.value());
-        assertSame(holder, registry.getHolderOrThrow(ResourceKey.create(KEY, id)));
+        assertSame(holder, registry.getOrThrow(ResourceKey.create(KEY, id)));
         assertEquals(0, registry.getId(override));
         assertEquals(1, registry.size());
         registry.freeze();

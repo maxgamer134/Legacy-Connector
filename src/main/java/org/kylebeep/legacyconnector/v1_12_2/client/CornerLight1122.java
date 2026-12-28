@@ -75,7 +75,7 @@ public final class CornerLight1122 {
             for (int i = 0; i < quads.size(); i++) {
                 BakedQuad quad = quads.get(i);
                 QuadLighter lighter;
-                if (smooth && quad.hasAmbientOcclusion()) {
+                if (smooth && quad.materialInfo().ambientOcclusion()) {
                     if (even == null) (even = SMOOTH.get()).setup(level, pos, state);
                     lighter = even;
                 } else {
@@ -100,14 +100,14 @@ public final class CornerLight1122 {
     }
 
     private static boolean differs(BakedQuad quad, boolean smooth) {
-        return slanted(quad) || smooth && quad.hasAmbientOcclusion() && (setBack(quad) || !cornersInOrder(quad));
+        return slanted(quad) || smooth && quad.materialInfo().ambientOcclusion() && (setBack(quad) || !cornersInOrder(quad));
     }
 
     /** Whether a straight face lies inside the cube (the sides of a pipe): Forge took its light between the two places it lies between, the game takes one. */
     static boolean setBack(BakedQuad quad) {
         int[] v = quad.getVertices();
         if (v.length < INTS * 4) return false;
-        Direction side = quad.getDirection();
+        Direction side = quad.direction();
         return Math.abs(at(v, 0, side.getAxis().ordinal()) - (side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0)) > SAME_PLACE;
     }
 
@@ -115,7 +115,7 @@ public final class CornerLight1122 {
     static boolean cornersInOrder(BakedQuad quad) {
         int[] v = quad.getVertices();
         if (v.length < INTS * 4) return true;
-        FaceInfo order = FaceInfo.fromFacing(quad.getDirection());
+        FaceInfo order = FaceInfo.fromFacing(quad.direction());
         for (int axis = 0; axis < 3; axis++) {
             float a = at(v, 0, axis), b = at(v, 1, axis), c = at(v, 2, axis), d = at(v, 3, axis);
             float min = Math.min(Math.min(a, b), Math.min(c, d)), max = Math.max(Math.max(a, b), Math.max(c, d));
@@ -133,7 +133,7 @@ public final class CornerLight1122 {
     static boolean slanted(BakedQuad quad) {
         int[] v = quad.getVertices();
         if (v.length < INTS * 4) return false;
-        Direction side = quad.getDirection();
+        Direction side = quad.direction();
         int shift = side.getAxis().ordinal() * 8, sign = side.getAxisDirection().getStep();
         if ((v[NORMAL] & 0xFFFFFF) == 0) return slantedPlane(v, side);
         for (int i = 0; i < 4; i++) {

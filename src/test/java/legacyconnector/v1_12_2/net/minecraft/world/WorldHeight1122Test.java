@@ -60,8 +60,8 @@ class WorldHeight1122Test {
         biomes.freeze();
         var proto = new ProtoChunk(new net.minecraft.world.level.ChunkPos(0, 0), UpgradeData.EMPTY, LevelHeightAccessor.create(0, 256), biomes, null);
         var p = new net.minecraft.core.BlockPos.MutableBlockPos(3, 0, 5);
-        for (int y = 0; y <= 70; y++) proto.setBlockState(p.setY(y), Blocks.STONE.defaultBlockState(), false);
-        for (int i = 0; i < above.length; i++) proto.setBlockState(p.setY(71 + i), above[i], false);
+        for (int y = 0; y <= 70; y++) proto.setBlockState(p.setY(y), Blocks.STONE.defaultBlockState(), false ? 64 : 0);
+        for (int i = 0; i < above.length; i++) proto.setBlockState(p.setY(71 + i), above[i], false ? 64 : 0);
         var access = (LevelAccessor) Proxy.newProxyInstance(LevelAccessor.class.getClassLoader(), new Class<?>[] {LevelAccessor.class},
                 (proxy, method, args) -> switch (method.getName()) {
                     case "getBlockState" -> proto.getBlockState((net.minecraft.core.BlockPos) args[0]);
@@ -127,15 +127,15 @@ class WorldHeight1122Test {
         var chunk = column.chunk().mcc$access();
         var p = new net.minecraft.core.BlockPos.MutableBlockPos(3, 0, 5);
         column.is(71, "before");
-        chunk.setBlockState(p.setY(90), Blocks.OAK_LEAVES.defaultBlockState(), false);
+        chunk.setBlockState(p.setY(90), Blocks.OAK_LEAVES.defaultBlockState(), false ? 64 : 0);
         column.is(91, "leaves put above");
-        chunk.setBlockState(p.setY(90), Blocks.GLASS.defaultBlockState(), false);
+        chunk.setBlockState(p.setY(90), Blocks.GLASS.defaultBlockState(), false ? 64 : 0);
         column.is(71, "turned to glass");
-        chunk.setBlockState(p.setY(70), Blocks.AIR.defaultBlockState(), false);
+        chunk.setBlockState(p.setY(70), Blocks.AIR.defaultBlockState(), false ? 64 : 0);
         column.is(70, "the ground dug away");
-        chunk.setBlockState(p.setY(90), Blocks.AIR.defaultBlockState(), false);
+        chunk.setBlockState(p.setY(90), Blocks.AIR.defaultBlockState(), false ? 64 : 0);
         column.is(70, "the glass gone");
-        for (int y = 48; y < 70; y++) chunk.setBlockState(p.setY(y), Blocks.AIR.defaultBlockState(), false);
+        for (int y = 48; y < 70; y++) chunk.setBlockState(p.setY(y), Blocks.AIR.defaultBlockState(), false ? 64 : 0);
         column.is(48, "a hole through whole sections");
         chunk.getSection(chunk.getSectionIndex(130)).setBlockState(3, 130 & 15, 5, Blocks.STONE.defaultBlockState(), false);
         assertEquals(131, column.chunk().getHeightValue(3, 5), "written past the chunk's height maps");

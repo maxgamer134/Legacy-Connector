@@ -115,7 +115,7 @@ public final class JigsawPlacement1182 {
             java.util.Random random, net.minecraft.world.level.LevelHeightAccessor level) {
         JigsawPlacement.addPieces(Generators1182.randomState(generator), maxDepth, false, generator, templates, level,
                 org.kylebeep.legacyconnector.v1_18_2.migrate.Random1182.source(random),
-                registries.registryOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL), start, pieces,
+                registries.lookupOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL), start, pieces,
                 net.minecraft.world.phys.shapes.Shapes.INFINITY, PoolAliasLookup.EMPTY, LiquidSettings.APPLY_WATERLOGGING);
     }
 }

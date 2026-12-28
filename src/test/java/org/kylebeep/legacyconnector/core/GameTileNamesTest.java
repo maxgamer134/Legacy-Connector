@@ -101,13 +101,13 @@ class GameTileNamesTest {
         var view = TileViews1122.view(null, furnace);
         view.readFromNBT(tag);
         var saved = furnace.saveWithoutMetadata(net.minecraft.core.RegistryAccess.EMPTY);
-        assertEquals(90, saved.getShort("BurnTime"));
-        assertEquals(40, saved.getShort("CookTime"));
-        assertEquals(200, saved.getShort("CookTimeTotal"));
+        assertEquals(90, saved.getShortOr("BurnTime", (short) 0));
+        assertEquals(40, saved.getShortOr("CookTime", (short) 0));
+        assertEquals(200, saved.getShortOr("CookTimeTotal", (short) 0));
         assertTrue(furnace.getItem(2).isEmpty()); // 1.12.2 loaded into empty slots
         assertEquals("Smelter", furnace.getCustomName().getString());
         view.readFromNBT(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound());
-        assertEquals(90, furnace.saveWithoutMetadata(net.minecraft.core.RegistryAccess.EMPTY).getShort("BurnTime"));
+        assertEquals(90, furnace.saveWithoutMetadata(net.minecraft.core.RegistryAccess.EMPTY).getShortOr("BurnTime", (short) 0));
     }
 
     @Test
@@ -151,8 +151,8 @@ class GameTileNamesTest {
 
     private static void assertTimes(net.minecraft.world.level.block.entity.FurnaceBlockEntity furnace, int burn, int cook) {
         var saved = furnace.saveWithoutMetadata(net.minecraft.core.RegistryAccess.EMPTY);
-        assertEquals(burn, saved.getShort("BurnTime"));
-        assertEquals(cook, saved.getShort("CookTime"));
+        assertEquals(burn, saved.getShortOr("BurnTime", (short) 0));
+        assertEquals(cook, saved.getShortOr("CookTime", (short) 0));
     }
 
     /** Mods of 1.8 to 1.10.2 carry the ids 1.11 renamed. */

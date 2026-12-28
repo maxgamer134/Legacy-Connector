@@ -51,13 +51,13 @@ public abstract class NetherCappedSurfaceBuilder1165 extends SurfaceBuilder1165 
                 for (int i = 0; i < ceilingDepth; ++i) {
                     pos.move(Direction.UP);
                     if (!chunk.getBlockState(pos).is(defaultBlock.getBlock())) break;
-                    chunk.setBlockState(pos, ceiling, false);
+                    chunk.setBlockState(pos, ceiling, false ? 64 : 0);
                 }
                 pos.set(lx, y, lz);
             }
             if ((above.isAir() || above == defaultFluid) && state.is(defaultBlock.getBlock())) {
                 for (int i = 0; i < floorDepth && chunk.getBlockState(pos).is(defaultBlock.getBlock()); ++i) {
-                    chunk.setBlockState(pos, patch && y >= patchLevel - 4 && y <= patchLevel + 1 ? getPatchBlockState() : floor, false);
+                    chunk.setBlockState(pos, patch && y >= patchLevel - 4 && y <= patchLevel + 1 ? getPatchBlockState() : floor, false ? 64 : 0);
                     pos.move(Direction.DOWN);
                 }
             }

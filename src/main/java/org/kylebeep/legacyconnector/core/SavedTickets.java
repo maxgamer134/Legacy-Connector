@@ -34,7 +34,7 @@ public final class SavedTickets extends SavedData {
     private SavedTickets(CompoundTag loaded, Supplier<ListTag> live) {
         this.loaded = loaded;
         this.live = live;
-        this.shared = loaded != null && loaded.getBoolean(FROM_SHARED);
+        this.shared = loaded != null && loaded.getBooleanOr(FROM_SHARED, false);
     }
 
     /** {@code version}'s mod {@code mod} takes back the tickets saved under its id. */
@@ -64,7 +64,7 @@ public final class SavedTickets extends SavedData {
 
     /** Whether the tickets read back were saved with their chunks in the vanilla forced chunk list (asked before {@link #take}). */
     public boolean inVanillaList() {
-        return loaded != null && !loaded.getBoolean(NATIVE);
+        return loaded != null && !loaded.getBooleanOr(NATIVE, false);
     }
 
     /** The saved tickets of {@code version}'s mods, once; the mods of every version have registered their callbacks by now. */
@@ -72,13 +72,13 @@ public final class SavedTickets extends SavedData {
         CompoundTag tag = loaded;
         loaded = null;
         if (tag == null) return new ListTag();
-        ListTag all = tag.getList("tickets", Tag.TAG_COMPOUND);
+        ListTag all = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "tickets", Tag.TAG_COMPOUND);
         if (!shared) return all;
-        if (tag.getBoolean(NATIVE)) return version.equals(MARKED) ? all : new ListTag();
+        if (tag.getBooleanOr(NATIVE, false)) return version.equals(MARKED) ? all : new ListTag();
         ListTag out = new ListTag();
         for (int i = 0; i < all.size(); i++) {
-            CompoundTag ticket = all.getCompound(i);
-            if (version.equals(ownerOf(ticket.getString("mod")))) out.add(ticket);
+            CompoundTag ticket = all.getCompoundOrEmpty(i);
+            if (version.equals(ownerOf(ticket.getStringOr("mod", "")))) out.add(ticket);
         }
         return out;
     }

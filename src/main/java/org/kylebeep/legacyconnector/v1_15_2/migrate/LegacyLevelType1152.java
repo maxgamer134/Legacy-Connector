@@ -56,7 +56,7 @@ public class LegacyLevelType1152 {
     /** The type of the world {@code level} belongs to. A client knows only whether the world is flat, as the server tells it no more. */
     public static LegacyLevelType1152 of(Level level) {
         if (level == null) return NORMAL;
-        if (level.isClientSide) return level.getLevelData().getClass().getName().endsWith("ClientLevelData") && ClientOnly.flat(level) ? FLAT : NORMAL;
+        if (level.isClientSide()) return level.getLevelData().getClass().getName().endsWith("ClientLevelData") && ClientOnly.flat(level) ? FLAT : NORMAL;
         return level.getServer() == null ? NORMAL : of(level.getServer().overworld().getChunkSource().getGenerator());
     }
 
@@ -80,7 +80,7 @@ public class LegacyLevelType1152 {
     private static final class ClientOnly {
         static boolean flat(Level level) {
             // the horizon of a flat world is its floor
-            return level instanceof net.minecraft.client.multiplayer.ClientLevel c && c.getLevelData().getHorizonHeight(c) <= c.getMinBuildHeight();
+            return level instanceof net.minecraft.client.multiplayer.ClientLevel c && c.getLevelData().getHorizonHeight(c) <= c.getMinY();
         }
     }
 

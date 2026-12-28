@@ -75,7 +75,7 @@ public final class UnloadingChunk {
             post.run();
             return;
         }
-        during(level, going.getPos().toLong(), going, saved, post);
+        during(level, going.getPos().pack(), going, saved, post);
     }
 
     static void during(Object ofLevel, long at, Object unloading, boolean saved, Runnable post) {
@@ -120,7 +120,7 @@ public final class UnloadingChunk {
 
     /** Before a legacy mod sets a block: one set in the chunk whose data is made already is lost, and the log names the mod once. */
     static void wrote(LevelAccessor ofLevel, BlockPos at) {
-        if (!inEvent() || event != LATE || level != ofLevel || pos != ChunkPos.asLong(at)) return;
+        if (!inEvent() || event != LATE || level != ofLevel || pos != ChunkPos.pack(at)) return;
         String mod = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(frames -> frames.map(f -> DegradedOwners.ofMod(f.getDeclaringClass()))
                 .filter(m -> m != null).findFirst().orElse("A legacy mod"));
         if (TOLD.add(mod)) {

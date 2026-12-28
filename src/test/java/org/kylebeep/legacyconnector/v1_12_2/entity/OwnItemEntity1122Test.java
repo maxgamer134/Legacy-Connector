@@ -90,13 +90,13 @@ class OwnItemEntity1122Test {
         assertEquals(List.of("update"), legacy.calls);
         assertEquals(0, host.getAge(), "the modern item's own tick does not run beside it");
         legacy.calls.clear();
-        assertFalse(host.hurt(new DamageSource(types.getOrThrow(DamageTypes.CACTUS)), 1.0F));
+        assertFalse(host.hurtOrSimulate(new DamageSource(types.getOrThrow(DamageTypes.CACTUS)), 1.0F));
         assertEquals(List.of("attack"), legacy.calls);
         legacy.calls.clear();
         var tag = new CompoundTag();
         host.addAdditionalSaveData(tag);
         assertEquals(List.of("write"), legacy.calls);
-        assertEquals(4, tag.getShort("Health"));
+        assertEquals(4, tag.getShortOr("Health", (short) 0));
 
         var loaded = item(1);
         var again = host(loaded);

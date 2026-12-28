@@ -73,7 +73,7 @@ public final class VillagerTradeFields1201 {
 
     /** {@code SuspiciousStewForEmerald.effect} (1.21.1: a list of effects; the first one). */
     public static MobEffect stewEffect(Object trade) {
-        return read(STEW_EFFECTS, trade) instanceof SuspiciousStewEffects e && !e.effects().isEmpty() ? e.effects().get(0).effect().value() : MobEffects.MOVEMENT_SPEED.value();
+        return read(STEW_EFFECTS, trade) instanceof SuspiciousStewEffects e && !e.effects().isEmpty() ? e.effects().get(0).effect().value() : MobEffects.SPEED.value();
     }
 
     /** {@code SuspiciousStewForEmerald.duration} (1.21.1: the first effect's duration). */

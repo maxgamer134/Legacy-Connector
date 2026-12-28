@@ -185,7 +185,7 @@ public final class SecondWorldView {
         Matrix4f projection = new Matrix4f().setPerspective((float) Math.toRadians(fov),
                 (float) target.width / (float) Math.max(1, target.height), 0.05F, far * 4.0F);
         Matrix4f rotation = new Matrix4f().rotation(view.rotation().conjugate(new org.joml.Quaternionf()));
-        var position = view.getPosition();
+        var position = view.position();
 
         // what the main view holds now
         var savedTarget = mc.getMainRenderTarget();
@@ -255,7 +255,7 @@ public final class SecondWorldView {
                     + (org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER_BINDING) == target.frameBufferId)
                     + " projection " + RenderSystem.getProjectionMatrix().equals(projection, 1.0E-5F)
                     + " modelViewIdentity " + isIdentity(RenderSystem.getModelViewMatrix())
-                    + " camera " + position + " yaw " + view.getYRot() + " pitch " + view.getXRot()
+                    + " camera " + position + " yaw " + view.yRot() + " pitch " + view.xRot()
                     + " entity " + camera.position() + " eye " + camera.getEyeHeight() + firstOnScreen(lr, position, rotation, projection, target) + " probe" + PROBE;
             if (!own.isEmpty()) {
                 var frustum = lr.cullingFrustum;
@@ -392,7 +392,7 @@ public final class SecondWorldView {
                 bes++;
                 if (net.neoforged.neoforge.client.ClientHooks.isBlockEntityRendererVisible(dispatcher, be, lr.cullingFrustum)) inFrustum++;
                 var renderer = dispatcher.getRenderer(be);
-                if (renderer != null && renderer.shouldRender(be, view.getPosition())) inRange++;
+                if (renderer != null && renderer.shouldRender(be, view.position())) inRange++;
                 if (names.length() < 120) names.append(' ').append(be.getBlockPos().toShortString());
             }
         }

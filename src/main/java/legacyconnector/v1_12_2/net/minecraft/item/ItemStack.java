@@ -245,8 +245,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     private static void mcc$become(net.minecraft.nbt.CompoundTag held, net.minecraft.nbt.CompoundTag content) {
-        for (String k : new java.util.ArrayList<>(held.getAllKeys())) if (!content.contains(k)) held.remove(k);
-        for (String k : content.getAllKeys()) {
+        for (String k : new java.util.ArrayList<>(held.keySet())) if (!content.contains(k)) held.remove(k);
+        for (String k : content.keySet()) {
             net.minecraft.nbt.Tag was = held.get(k), now = content.get(k);
             if (java.util.Objects.equals(was, now)) continue;
             if (was instanceof net.minecraft.nbt.CompoundTag a && now instanceof net.minecraft.nbt.CompoundTag c) mcc$become(a, c);
@@ -258,8 +258,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     private static net.minecraft.nbt.CompoundTag mcc$merge(net.minecraft.nbt.CompoundTag before, net.minecraft.nbt.CompoundTag now, net.minecraft.nbt.CompoundTag current) {
         net.minecraft.nbt.CompoundTag merged = current == null ? new net.minecraft.nbt.CompoundTag() : current.copy();
         java.util.Set<String> keys = new java.util.HashSet<>();
-        if (before != null) keys.addAll(before.getAllKeys());
-        if (now != null) keys.addAll(now.getAllKeys());
+        if (before != null) keys.addAll(before.keySet());
+        if (now != null) keys.addAll(now.keySet());
         for (String k : keys) {
             net.minecraft.nbt.Tag was = before == null ? null : before.get(k), mine = now == null ? null : now.get(k);
             if (java.util.Objects.equals(was, mine)) continue;
@@ -308,7 +308,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
             if (mcc$storedPending) {
                 var pending = now == null ? new net.minecraft.nbt.CompoundTag() : now.copy();
                 String key = org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.keyFor(b);
-                if (!pending.contains(key, 9)) pending.put(key, new net.minecraft.nbt.ListTag());
+                if (!org.kylebeep.legacyconnector.core.OldNbt.contains(pending, key, 9)) pending.put(key, new net.minecraft.nbt.ListTag());
                 mcc$storedPending = !org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.anyToModern(pending, b);
                 if (!mcc$storedPending) {
                     org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.dropExpressed(b);
@@ -328,13 +328,13 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (current != mcc$seenData) {
             // the stack's data changed since this view read it (modern code, another view): only the keys the legacy code changed go over
             // it, as the 1.7.10 view does; writing the whole stale tag put old values back (rerolled affixes, lost charges)
-            written = mcc$merge(before == null ? null : parts.strip(b, before), written, current == null ? null : parts.strip(b, current.getUnsafe()));
+            written = mcc$merge(before == null ? null : parts.strip(b, before), written, current == null ? null : parts.strip(b, current.tag));
             // the enchantments are in their component, not in the data: the list stays as this view has it
             String key = org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.keyFor(b);
             if (now != null && now.contains(key)) written.put(key, now.get(key).copy());
             else written.remove(key);
         }
-        parts.write(b, now == null ? none : now, parts.values(b, before == null ? none : before), null, current == null ? null : current.getUnsafe(), written);
+        parts.write(b, now == null ? none : now, parts.values(b, before == null ? none : before), null, current == null ? null : current.tag, written);
         // the copy of a later item's components that its legacy tag carries is not the item's data
         var carried = written.get(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS);
         written.remove(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS);
@@ -361,7 +361,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
             b.remove(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
         String enchKey = org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.keyFor(b);
         if (!java.util.Objects.equals(before == null ? null : before.get(enchKey), now == null ? null : now.get(enchKey))) {
-            if (now == null || !now.contains(enchKey, 9)) {
+            if (now == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(now, enchKey, 9)) {
                 now = now == null ? new net.minecraft.nbt.CompoundTag() : now.copy();
                 now.put(enchKey, new net.minecraft.nbt.ListTag());
             }
@@ -381,7 +381,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         var parts = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemTags1122.PARTS;
         String key = org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.keyFor(b);
         if (mcc$seenPatch == null || !b.getComponentsPatch().equals(mcc$seenPatch) || b.is(net.minecraft.world.item.Items.WRITTEN_BOOK)
-                || current != null && (parts.any(current.getUnsafe()) || current.contains(key)) || !java.util.Objects.equals(before.get(key), now.get(key))
+                || current != null && (parts.any(current.tag) || current.contains(key)) || !java.util.Objects.equals(before.get(key), now.get(key))
                 || now.contains(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.COMPONENTS) || !parts.same(before, now)) return false;
         var written = parts.strip(b, now);
         if (now.contains(key)) {
@@ -599,9 +599,9 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (display != null && display.hasKey("Name", 8)) return null;
         net.minecraft.network.chat.Component name = null;
         if (mcc$backing != null) {
-            if (mcc$backing.getComponentsPatch().get(net.minecraft.core.component.DataComponents.CUSTOM_NAME) != null) name = mcc$backing.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+            if (mcc$backing.getComponentsPatch().getPatch(net.minecraft.core.component.DataComponents.CUSTOM_NAME) != null) name = mcc$backing.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
         } else if (mcc$modernExtra != null) {
-            var held = mcc$modernExtra.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+            var held = mcc$modernExtra.getPatch(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
             if (held != null && held.isPresent()) name = held.get();
         }
         return name == null ? null : name.getString();
@@ -623,7 +623,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (mcc$backing != null) {
             mcc$backing.remove(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
             mcc$commit();
-        } else if (mcc$modernExtra != null && mcc$modernExtra.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME) != null) {
+        } else if (mcc$modernExtra != null && mcc$modernExtra.getPatch(net.minecraft.core.component.DataComponents.CUSTOM_NAME) != null) {
             var b = net.minecraft.core.component.DataComponentPatch.builder();
             for (var e : mcc$modernExtra.entrySet()) {
                 if (e.getKey() == net.minecraft.core.component.DataComponents.CUSTOM_NAME) continue;

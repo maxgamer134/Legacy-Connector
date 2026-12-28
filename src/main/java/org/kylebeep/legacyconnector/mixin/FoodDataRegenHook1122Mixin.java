@@ -22,6 +22,6 @@ public abstract class FoodDataRegenHook1122Mixin {
     private boolean legacyconnector$coremodNaturalRegeneration(GameRules rules, GameRules.Key<GameRules.BooleanValue> key, Operation<Boolean> original,
             @Local(argsOnly = true) Player player) {
         boolean value = original.call(rules, key);
-        return CoremodSitesMore1122.NATURAL_REGENERATION.listed() && key == GameRules.RULE_NATURAL_REGENERATION ? CoremodSitesMore1122.naturalRegeneration(player, value) : value;
+        return CoremodSitesMore1122.NATURAL_REGENERATION.listed() && key == GameRules.NATURAL_HEALTH_REGENERATION ? CoremodSitesMore1122.naturalRegeneration(player, value) : value;
     }
 }

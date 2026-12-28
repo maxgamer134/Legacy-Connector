@@ -49,8 +49,8 @@ public final class ForgeTagHandler1165 {
     public static Set<Identifier> getCustomTagTypeNames() {
         Set<Identifier> out = new java.util.LinkedHashSet<>();
         net.minecraft.core.registries.BuiltInRegistries.REGISTRY.forEach(r -> {
-            Identifier id = r.key().location();
-            if (!VANILLA_TAG_TYPES.contains(id) && r.getTagNames().findAny().isPresent()) out.add(id);
+            Identifier id = r.key().identifier();
+            if (!VANILLA_TAG_TYPES.contains(id) && r.listTagIds().findAny().isPresent()) out.add(id);
         });
         return out;
     }

@@ -101,7 +101,7 @@ public final class EnchantmentTags {
     public static boolean waiting(ItemStack stack) {
         var data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return false;
-        for (String key : KEYS) if (data.getUnsafe().get(key) instanceof ListTag list && !list.isEmpty()) return true;
+        for (String key : KEYS) if (data.tag.get(key) instanceof ListTag list && !list.isEmpty()) return true;
         return false;
     }
 
@@ -141,7 +141,7 @@ public final class EnchantmentTags {
     /** Whether the component holds an enchantment the lists cannot name. */
     static boolean unnamed(ItemEnchantments enchantments) {
         for (var holder : enchantments.keySet()) {
-            if (!EnchantmentLists.named(holder.unwrapKey().map(ResourceKey::location).orElse(null), NAMES)) return true;
+            if (!EnchantmentLists.named(holder.unwrapKey().map(ResourceKey::identifier).orElse(null), NAMES)) return true;
         }
         return false;
     }
@@ -150,10 +150,10 @@ public final class EnchantmentTags {
     static DataComponentPatch onlyUnnamed(DataComponentPatch patch) {
         DataComponentPatch out = patch;
         for (String key : KEYS) {
-            var held = patch.get(type(key));
+            var held = patch.getPatch(type(key));
             if (held == null || held.isEmpty()) continue;
             var rest = new ItemEnchantments.Mutable(held.get());
-            rest.removeIf(h -> EnchantmentLists.named(h.unwrapKey().map(ResourceKey::location).orElse(null), NAMES));
+            rest.removeIf(h -> EnchantmentLists.named(h.unwrapKey().map(ResourceKey::identifier).orElse(null), NAMES));
             DataComponentPatch.Builder b = DataComponentPatch.builder();
             for (var e : out.entrySet()) if (e.getKey() != type(key)) ComponentCarrier.set(b, e.getKey(), e.getValue().orElseThrow());
             b.set(type(key), rest.toImmutable());
@@ -163,7 +163,7 @@ public final class EnchantmentTags {
     }
 
     public static boolean holds(DataComponentPatch patch, String key) {
-        var held = patch.get(type(key));
+        var held = patch.getPatch(type(key));
         return held != null && held.isPresent();
     }
 }

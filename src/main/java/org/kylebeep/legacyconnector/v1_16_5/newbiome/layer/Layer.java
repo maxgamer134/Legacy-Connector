@@ -27,10 +27,10 @@ public class Layer {
     public Biome get(Registry<Biome> registry, int x, int z) {
         int id = this.area.get(x, z);
         ResourceKey<Biome> key = LegacyBiomeIds1165.key(id);
-        Biome biome = key == null ? null : registry.get(key);
+        Biome biome = key == null ? null : registry.getValue(key);
         if (biome != null) return biome;
         if (REPORTED.add(id)) LOGGER.error("Unknown biome id {} from a 1.16 biome layer (key {}); the ocean takes its place", id, key);
-        Biome ocean = registry.get(net.minecraft.world.level.biome.Biomes.OCEAN);
+        Biome ocean = registry.getValue(net.minecraft.world.level.biome.Biomes.OCEAN);
         return ocean != null ? ocean : registry.byId(0);
     }
 

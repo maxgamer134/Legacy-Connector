@@ -224,7 +224,7 @@ public final class Registry1182 {
         if (releaseAfterItems != null) for (ResourceKey<? extends Registry<?>> held : releaseAfterItems) postLegacy(held, modIds);
         // Forge 36/40 sorted the events after blocks and items by registry name: minecraft:worldgen/biome came before every other worldgen registry
         // (carvers, features, structure features, tree decorators...), whose handlers may read the mod's biomes (a structure's biome set)
-        if (key.location().getPath().startsWith("worldgen/") && !key.equals(Registries.BIOME)) postBiomesOnce(modIds);
+        if (key.identifier().getPath().startsWith("worldgen/") && !key.equals(Registries.BIOME)) postBiomesOnce(modIds);
         if (paintingsDueBefore(key, itemsPosted)) postPaintingsOnce(modIds);
         // the layer's registries for Forge 36/37 worldgen registries 1.21.1 lacks: their legacy event at their Forge name's place
         for (ResourceKey<? extends Registry<?>> early : dueBefore(key)) postWhole(early, modIds);
@@ -271,7 +271,7 @@ public final class Registry1182 {
     /** The registries of {@link #FORGE_NAMES} not posted yet whose Forge name sorts before {@code key}'s, in Forge's order; they count as posted now. */
     static List<ResourceKey<? extends Registry<?>>> dueBefore(ResourceKey<? extends Registry<?>> key) {
         if (FORGE_NAMES.containsKey(key)) return List.of();
-        String name = key.location().toString();
+        String name = key.identifier().toString();
         List<ResourceKey<? extends Registry<?>>> due = new ArrayList<>();
         synchronized (HELD) {
             for (Map.Entry<ResourceKey<? extends Registry<?>>, String> e : FORGE_NAMES.entrySet()) {
@@ -319,14 +319,14 @@ public final class Registry1182 {
         ResourceKey key = WORLD_TYPES;
         net.minecraft.core.MappedRegistry<Object> own = new net.minecraft.core.MappedRegistry<>(key, com.mojang.serialization.Lifecycle.stable());
         ForgeRegistryWrapper registry = new ForgeRegistryWrapper(own);
-        Buses1182.postEach(modIds, () -> new RegistryEvent.Register(key.location(), org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182.class, registry),
+        Buses1182.postEach(modIds, () -> new RegistryEvent.Register(key.identifier(), org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182.class, registry),
                 "RegistryEvent.Register<ForgeWorldPreset>");
         if (own.size() == 0) return;
         // each type becomes a data world preset in #minecraft:normal, its generator built by the type's factory per world seed
         java.util.Map<net.minecraft.resources.Identifier, org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182> types =
                 new java.util.LinkedHashMap<>();
         for (Object id : own.keySet()) {
-            if (own.get((net.minecraft.resources.Identifier) id) instanceof org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182 p) {
+            if (own.getValue((net.minecraft.resources.Identifier) id) instanceof org.kylebeep.legacyconnector.v1_18_2.world.ForgeWorldPreset1182 p) {
                 types.put((net.minecraft.resources.Identifier) id, p);
             }
         }
@@ -336,7 +336,7 @@ public final class Registry1182 {
 
     /** Whether the painting event's place in Forge's order (after the items, by its name then, {@code minecraft:motive}) comes before {@code key}'s. */
     static boolean paintingsDueBefore(ResourceKey<? extends Registry<?>> key, boolean afterItems) {
-        return afterItems && !key.equals(Registries.ITEM) && key.location().toString().compareTo("minecraft:motive") > 0;
+        return afterItems && !key.equals(Registries.ITEM) && key.identifier().toString().compareTo("minecraft:motive") > 0;
     }
 
     private static boolean paintingsPosted;
@@ -377,7 +377,7 @@ public final class Registry1182 {
         Registry standIn = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.registry("BIOME");
         ForgeRegistryWrapper registry = new ForgeRegistryWrapper(standIn);
         int before = standIn.size();
-        Buses1182.postEach(modIds, () -> new RegistryEvent.Register(Registries.BIOME.location(), net.minecraft.world.level.biome.Biome.class, registry),
+        Buses1182.postEach(modIds, () -> new RegistryEvent.Register(Registries.BIOME.identifier(), net.minecraft.world.level.biome.Biome.class, registry),
                 "RegistryEvent.Register<Biome>");
         int added = standIn.size() - before;
         if (added > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.18.2").info("1.18.2 biomes registered at their registry event: {} (written as data)", added);
@@ -396,8 +396,8 @@ public final class Registry1182 {
         } catch (RuntimeException | LinkageError e) {
             mod = "?";
         }
-        if (mod == null || "minecraft".equals(mod) || !UNTYPED_NOTED.add(mod + " " + key.location())) return;
-        String registry = key.location().toString();
+        if (mod == null || "minecraft".equals(mod) || !UNTYPED_NOTED.add(mod + " " + key.identifier())) return;
+        String registry = key.identifier().toString();
         org.kylebeep.legacyconnector.core.degraded.Degraded.note(org.kylebeep.legacyconnector.core.degraded.Degraded.Category.LEGACY_CALL, mod,
                 "untyped registry " + registry, "registry " + registry + " has no 1.18.2 registry event in the layer: entries the mod files for it"
                         + " by its entry class (getRegistrySuperType answered Object) may never be registered");
@@ -443,11 +443,11 @@ public final class Registry1182 {
     private static void postLegacy(ResourceKey<? extends Registry<?>> key, Collection<String> modIds, net.neoforged.bus.api.EventPriority[] phases) {
         Class<?> type = typeOf(key);
         ForgeRegistryWrapper registry = new ForgeRegistryWrapper(key);
-        IN_LEGACY_EVENT.add(key.location());
+        IN_LEGACY_EVENT.add(key.identifier());
         try {
-            Buses1182.postEach(modIds, () -> new RegistryEvent.Register(key.location(), type, registry), "RegistryEvent.Register<" + type.getSimpleName() + ">", phases);
+            Buses1182.postEach(modIds, () -> new RegistryEvent.Register(key.identifier(), type, registry), "RegistryEvent.Register<" + type.getSimpleName() + ">", phases);
         } finally {
-            IN_LEGACY_EVENT.remove(key.location());
+            IN_LEGACY_EVENT.remove(key.identifier());
         }
     }
 
@@ -464,17 +464,17 @@ public final class Registry1182 {
         ForgeRegistryWrapper registry = new ForgeRegistryWrapper(key);
         if (MOD_REGISTRIES.contains(key)) {
             // a registry a mod made fills only through its own event handler: an empty one after the event is the first thing a report needs
-            Registry<?> built = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get((ResourceKey) key);
+            Registry<?> built = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue((ResourceKey) key);
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.18.2").info("Legacy mod registry {} ({}): {} entries after its RegistryEvent.Register",
-                    key.location(), type.getSimpleName(), built == null ? "no registry" : built.size());
+                    key.identifier(), type.getSimpleName(), built == null ? "no registry" : built.size());
         }
         if (!AFTER_DISPATCH.isEmpty()) {
-            RegistryEvent.Register done = new RegistryEvent.Register(key.location(), type, registry);
+            RegistryEvent.Register done = new RegistryEvent.Register(key.identifier(), type, registry);
             for (java.util.function.Consumer<Object> c : AFTER_DISPATCH) {
                 try {
                     c.accept(done);
                 } catch (RuntimeException | LinkageError ex) {
-                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.18.2").warn("After-dispatch hook failed for {}", key.location(), ex);
+                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.18.2").warn("After-dispatch hook failed for {}", key.identifier(), ex);
                 }
             }
         }

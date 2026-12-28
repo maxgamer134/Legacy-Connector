@@ -562,8 +562,8 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
     }
 
     @Override
-    public boolean isRepairable(ItemStack stack) {
-        return super.isRepairable(stack) && cb().combinable();
+    public boolean isCombineRepairable(ItemStack stack) {
+        return super.isCombineRepairable(stack) && cb().combinable();
     }
 
     @Override

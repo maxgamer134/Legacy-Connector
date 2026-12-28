@@ -66,7 +66,7 @@ public final class ScriptLootModifier extends LootModifier {
         else if (!remove.isEmpty()) loot.removeIf(s -> remove.contains(BuiltInRegistries.ITEM.getKey(s.getItem())));
         for (Drop d : add) {
             if (context.getRandom().nextFloat() >= d.chance()) continue;
-            Item item = BuiltInRegistries.ITEM.get(d.item());
+            Item item = BuiltInRegistries.ITEM.getValue(d.item());
             if (item == Items.AIR) continue;
             int count = d.min() + (d.max() > d.min() ? context.getRandom().nextInt(d.max() - d.min() + 1) : 0);
             if (count > 0) loot.add(new ItemStack(item, count));

@@ -15,11 +15,11 @@ public final class TagBuilders1182 {
     private TagBuilders1182() {}
 
     public static JsonObject serializeToJson(TagBuilder builder) {
-        TagFile file = new TagFile(builder.build(), builder.isReplace());
+        TagFile file = new TagFile(builder.build(), builder.shouldReplace());
         JsonElement json = TagFile.CODEC.encodeStart(JsonOps.INSTANCE, file).getOrThrow();
         JsonObject out = json.isJsonObject() ? json.getAsJsonObject() : new JsonObject();
         // 1.18.2 always wrote the flag; 1.21.1's codec leaves out a false one
-        if (!out.has("replace")) out.addProperty("replace", builder.isReplace());
+        if (!out.has("replace")) out.addProperty("replace", builder.shouldReplace());
         return out;
     }
 }

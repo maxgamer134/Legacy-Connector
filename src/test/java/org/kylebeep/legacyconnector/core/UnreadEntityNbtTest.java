@@ -20,15 +20,15 @@ class UnreadEntityNbtTest {
         var next = new CompoundTag();
         next.putInt("Air", 300);
         assertTrue(first.write(next));
-        assertEquals(41, next.getCompound(UnreadEntityNbt.KEY).getInt("Owned"));
-        assertFalse(next.getCompound(UnreadEntityNbt.KEY).contains("Passengers"));
+        assertEquals(41, next.getCompoundOrEmpty(UnreadEntityNbt.KEY).getIntOr("Owned", 0));
+        assertFalse(next.getCompoundOrEmpty(UnreadEntityNbt.KEY).contains("Passengers"));
         assertFalse(next.contains("Owned"), "nothing of the old data comes back among the entity's own keys");
 
         var second = new UnreadEntityNbt();
         int[] read = new int[2];
         second.read(next, t -> {
-            read[0] = t.getInt("Owned");
-            read[1] = t.getInt("Air");
+            read[0] = t.getIntOr("Owned", 0);
+            read[1] = t.getIntOr("Air", 0);
         }, e -> fail(e));
         assertArrayEquals(new int[] {41, 300}, read);
         assertFalse(second.write(new CompoundTag()));

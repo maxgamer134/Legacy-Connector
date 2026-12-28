@@ -100,7 +100,7 @@ public class LegacyBiomeSource1122 extends BiomeSource implements org.kylebeep.l
         Map<Identifier, Holder<Biome>> map = byKey;
         if (map == null) {
             final Map<Identifier, Holder<Biome>> target = new HashMap<>();
-            for (Holder<Biome> h : biomes) h.unwrapKey().ifPresent(k -> target.put(k.location(), h));
+            for (Holder<Biome> h : biomes) h.unwrapKey().ifPresent(k -> target.put(k.identifier(), h));
             target.putAll(late);
             byKey = map = target;
         }

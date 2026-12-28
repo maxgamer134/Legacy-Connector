@@ -30,7 +30,7 @@ public class LegacyWritableRegistry1192<T> extends MappedRegistry<T> {
         if (!overridesOldRegister()) return super.register(key, value, info);
         Holder<T> holder = register(key, value, info.lifecycle());
         if (holder instanceof Holder.Reference<T> reference) return reference;
-        return Holder.Reference.createStandAlone(holderOwner(), key);
+        return Holder.Reference.createStandAlone(this, key);
     }
 
     private Boolean overrides;

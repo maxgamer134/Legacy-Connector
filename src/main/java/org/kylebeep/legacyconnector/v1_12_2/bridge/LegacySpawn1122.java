@@ -46,7 +46,7 @@ public final class LegacySpawn1122 {
             if (spot == null) spot = LegacySpawn1710.playerSpot(level, player);
             return spot != null ? spot : ModDimensions1152.playerSpot(level, player);
         } catch (RuntimeException | LinkageError e) {
-            LOG.warn("The spawn place a mod gives players in {} failed; the game's own is used: {}", level.dimension().location(), e.toString());
+            LOG.warn("The spawn place a mod gives players in {} failed; the game's own is used: {}", level.dimension().identifier(), e.toString());
             return null;
         }
     }

@@ -18,7 +18,7 @@ public final class DimensionLooks1710 {
 
     /** The provider of a mod's dimension; null for the game's own dimensions. */
     private static WorldProvider provider(Level level) {
-        return LegacyDimensions.idOf(level.dimension().location()) == null ? null : World.mcc$get$provider(World.mcc$wrap(level));
+        return LegacyDimensions.idOf(level.dimension().identifier()) == null ? null : World.mcc$get$provider(World.mcc$wrap(level));
     }
 
     /** {@code shouldMapSpin}: whether a map's marker for this entity turns at random, by default in every dimension with a negative number. */
@@ -50,8 +50,8 @@ public final class DimensionLooks1710 {
     }
 
     private static <T> T failed(Level level, String what, Throwable e) {
-        if (FAILED.add(level.dimension().location() + what)) {
-            LoggerFactory.getLogger("LegacyConnector/Dimensions").warn("1.7.10 dimension {} failed in {}", level.dimension().location(), what, e);
+        if (FAILED.add(level.dimension().identifier() + what)) {
+            LoggerFactory.getLogger("LegacyConnector/Dimensions").warn("1.7.10 dimension {} failed in {}", level.dimension().identifier(), what, e);
         }
         return null;
     }

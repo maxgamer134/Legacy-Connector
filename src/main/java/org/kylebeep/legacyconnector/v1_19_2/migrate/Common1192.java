@@ -57,7 +57,7 @@ public final class Common1192 {
 
     /** {@code NbtUtils.readBlockState(tag)}: 1.19.3 added the block lookup; the game's block registry, as 1.19.2 read it. */
     public static BlockState readBlockState(CompoundTag tag) {
-        return NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag);
+        return NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag);
     }
 
     /** {@code new TranslatableContents(key)}: no fallback, no arguments. */
@@ -148,21 +148,21 @@ public final class Common1192 {
 
     /** {@code BlockStateParser.parseForBlock(Registry<Block>, reader, allowNbt)}: the registry's lookup. */
     public static BlockStateParser.BlockResult parseForBlock(Registry<Block> blocks, StringReader reader, boolean allowNbt) throws CommandSyntaxException {
-        return BlockStateParser.parseForBlock(blocks.asLookup(), reader, allowNbt);
+        return BlockStateParser.parseForBlock(blocks, reader, allowNbt);
     }
 
     public static BlockStateParser.BlockResult parseForBlock(Registry<Block> blocks, String input, boolean allowNbt) throws CommandSyntaxException {
-        return BlockStateParser.parseForBlock(blocks.asLookup(), input, allowNbt);
+        return BlockStateParser.parseForBlock(blocks, input, allowNbt);
     }
 
     public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(Registry<Block> blocks, StringReader reader, boolean allowNbt)
             throws CommandSyntaxException {
-        return BlockStateParser.parseForTesting(blocks.asLookup(), reader, allowNbt);
+        return BlockStateParser.parseForTesting(blocks, reader, allowNbt);
     }
 
     public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(Registry<Block> blocks, String input, boolean allowNbt)
             throws CommandSyntaxException {
-        return BlockStateParser.parseForTesting(blocks.asLookup(), input, allowNbt);
+        return BlockStateParser.parseForTesting(blocks, input, allowNbt);
     }
 
     /** {@code new CommandBuildContext(registryAccess)}: every feature enabled, as 1.19.2 had no feature flags. */
@@ -220,7 +220,7 @@ public final class Common1192 {
             IllegalStateException frozen) {
         var log = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201");
         String why;
-        if (!translatedNamespace(key.location().getNamespace())) {
+        if (!translatedNamespace(key.identifier().getNamespace())) {
             why = "its namespace is not a translated mod's";
         } else if (!ownsRegistries(Thread.currentThread())) {
             why = "it was made on " + Thread.currentThread().getName() + ", not on the thread that owns the registries";
@@ -231,9 +231,9 @@ public final class Common1192 {
             try {
                 mapped.unfreeze();
                 Holder<T> holder = mapped.register(key, value, info);
-                log.warn("1.19.2 registry {} was made after the registries were frozen; it was added to the root registry late", key.location());
+                log.warn("1.19.2 registry {} was made after the registries were frozen; it was added to the root registry late", key.identifier());
                 org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.WORKAROUND,
-                        key.location(), "registry made after the registries were frozen, added to the root registry late");
+                        key.identifier(), "registry made after the registries were frozen, added to the root registry late");
                 return holder;
             } catch (RuntimeException e) {
                 frozen.addSuppressed(e);
@@ -242,14 +242,14 @@ public final class Common1192 {
                 try {
                     mapped.freeze();
                 } catch (RuntimeException e) {
-                    log.warn("Refreezing the root registry after adding {} failed", key.location(), e);
+                    log.warn("Refreezing the root registry after adding {} failed", key.identifier(), e);
                 }
             }
         }
         log.warn("1.19.2 registry {} is made after the registries were frozen and stays the mod's own ({}); other mods cannot look it up",
-                key.location(), why, frozen);
+                key.identifier(), why, frozen);
         org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.DROPPED_DATA,
-                key.location(), "registry made after the registries were frozen, not in the root registry (" + why + ")");
+                key.identifier(), "registry made after the registries were frozen, not in the root registry (" + why + ")");
         return Holder.direct(value);
     }
 
@@ -261,7 +261,7 @@ public final class Common1192 {
 
     /** {@code StructureTemplatePool.getFallback()}: the fallback pool's id (a holder since 1.19.3); {@code minecraft:empty} for an unregistered one. */
     public static Identifier poolFallback(StructureTemplatePool pool) {
-        return pool.getFallback().unwrapKey().map(ResourceKey::location).orElse(Identifier.withDefaultNamespace("empty"));
+        return pool.getFallback().unwrapKey().map(ResourceKey::identifier).orElse(Identifier.withDefaultNamespace("empty"));
     }
 
     /**
@@ -276,7 +276,7 @@ public final class Common1192 {
 
     /** {@code StructureTemplate.load(tag)}: the game's block registry, as 1.19.2 read it. */
     public static void loadTemplate(StructureTemplate template, CompoundTag tag) {
-        template.load(BuiltInRegistries.BLOCK.asLookup(), tag);
+        template.load(BuiltInRegistries.BLOCK, tag);
     }
 
     // --- ATM8 client gaps

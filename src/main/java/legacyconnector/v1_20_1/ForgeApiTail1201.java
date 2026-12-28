@@ -60,8 +60,8 @@ public final class ForgeApiTail1201 {
 
     /** The level of the looting enchantment on the killer's equipment (1.20.1 {@code EnchantmentHelper.getMobLooting}: the main hand). */
     private static int lootingEnchantment(LivingEntity killer) {
-        return killer.level().registryAccess().registry(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                .flatMap(r -> r.getHolder(net.minecraft.world.item.enchantment.Enchantments.LOOTING))
+        return killer.level().registryAccess().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .flatMap(r -> r.get(net.minecraft.world.item.enchantment.Enchantments.LOOTING))
                 .map(h -> net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(h, killer)).orElse(0);
     }
 
@@ -398,8 +398,8 @@ public final class ForgeApiTail1201 {
 
     static net.minecraft.resources.Identifier hostRegistryName(net.minecraft.resources.Identifier registryName) {
         // enchantments: the layer's registry of legacy enchantments, as for a holder made by key (registrationKey); Registrate makes its holders by name
-        if (registryName.equals(net.minecraft.core.registries.Registries.ENCHANTMENT.location()))
-            return org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.KEY.location();
+        if (registryName.equals(net.minecraft.core.registries.Registries.ENCHANTMENT.identifier()))
+            return org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.KEY.identifier();
         if (registryName.getNamespace().equals("forge")) {
             net.minecraft.resources.Identifier neo = net.minecraft.resources.Identifier.fromNamespaceAndPath("neoforge", registryName.getPath());
             if (neoForgeRegistryNames().contains(neo)) return neo;
@@ -417,7 +417,7 @@ public final class ForgeApiTail1201 {
         for (java.lang.reflect.Field f : net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.class.getFields()) {
             if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != net.minecraft.resources.ResourceKey.class) continue;
             try {
-                names.add(((net.minecraft.resources.ResourceKey<?>) f.get(null)).location());
+                names.add(((net.minecraft.resources.ResourceKey<?>) f.get(null)).identifier());
             } catch (ReflectiveOperationException ignored) {
             }
         }
@@ -520,7 +520,7 @@ public final class ForgeApiTail1201 {
         var event = new legacyconnector.v1_20_1.net.minecraftforge.event.entity.player.SleepingTimeCheckEvent(player, sleepingLocation);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
         var result = event.getResult();
-        return result == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DEFAULT ? !player.level().isDay()
+        return result == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.DEFAULT ? !player.level().isBrightOutside()
                 : result == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW;
     }
 
@@ -562,7 +562,7 @@ public final class ForgeApiTail1201 {
     /** {@code BuiltInLootTables.all()}: a set of locations in 1.20.1, of resource keys in 1.21.1 (the same erased type, so a mod's lambda failed with a ClassCastException). */
     public static java.util.Set<net.minecraft.resources.Identifier> builtInLootTableIds() {
         java.util.Set<net.minecraft.resources.Identifier> out = new java.util.LinkedHashSet<>();
-        for (var key : net.minecraft.world.level.storage.loot.BuiltInLootTables.all()) out.add(key.location());
+        for (var key : net.minecraft.world.level.storage.loot.BuiltInLootTables.all()) out.add(key.identifier());
         return out;
     }
 
@@ -683,7 +683,7 @@ public final class ForgeApiTail1201 {
             com.mojang.serialization.Codec<T> networkCodec) {
         if (networkCodec != null) org.kylebeep.legacyconnector.v1_20_1.migrate.FullySyncedRegistries1201.add(key);
         event.dataPackRegistry(key, codec, networkCodec);
-        DATA_PACK_REGISTRY_LOG.info("Data-pack registry {} added by a legacy 1.20.1 mod (codec {}, synced {})", key.location(),
+        DATA_PACK_REGISTRY_LOG.info("Data-pack registry {} added by a legacy 1.20.1 mod (codec {}, synced {})", key.identifier(),
                 codec == null ? "missing" : "set", networkCodec != null);
     }
 

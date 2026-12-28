@@ -54,7 +54,7 @@ class Cures1201Test {
 
     @Test
     void anInstanceTakesOtherItems() {
-        MobEffectInstance speed = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20);
+        MobEffectInstance speed = new MobEffectInstance(MobEffects.SPEED, 20);
         ItemStack milk = new ItemStack(Items.MILK_BUCKET), honeycomb = new ItemStack(Items.HONEYCOMB);
         assertTrue(Cures1201.isCurative(speed, milk));
         assertFalse(Cures1201.isCurative(speed, honeycomb));

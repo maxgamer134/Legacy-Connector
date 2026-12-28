@@ -43,7 +43,7 @@ class WorldgenTail1165Test {
         tag.putString("id", "minecraft:zombie");
         Misc1165.setSpawnTag(data, tag);
         assertSame(held, data.entityToSpawn());
-        assertEquals("minecraft:zombie", data.entityToSpawn().getString("id"));
+        assertEquals("minecraft:zombie", data.entityToSpawn().getStringOr("id", ""));
         assertFalse(data.entityToSpawn().contains("Old"));
     }
 

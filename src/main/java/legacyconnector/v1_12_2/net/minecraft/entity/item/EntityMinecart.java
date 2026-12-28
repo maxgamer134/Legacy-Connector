@@ -170,7 +170,7 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
     @Override
     public boolean attackEntityFrom(DamageSource source, float amount) {
         if (!mcc$hosted() || mcc$cart() != null) return super.attackEntityFrom(source, amount);
-        if (mcc$entity.level().isClientSide || mcc$get$isDead(this)) return true;
+        if (mcc$entity.level().isClientSide() || mcc$get$isDead(this)) return true;
         if (isEntityInvulnerable(source)) return false;
         setRollingDirection(-getRollingDirection());
         setRollingAmplitude(10);
@@ -194,7 +194,7 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
             return;
         }
         setDead();
-        if (mcc$entity != null && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS)) {
+        if (mcc$entity != null && org.kylebeep.legacyconnector.core.OldRules.of(mcc$entity.level()).get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) {
             var stack = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getByNameOrId("minecraft:minecart"));
             if (hasCustomName()) stack.setStackDisplayName(getCustomNameTag());
             entityDropItem(stack, 0.0F);

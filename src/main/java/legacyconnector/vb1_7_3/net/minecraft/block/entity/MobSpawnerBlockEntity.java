@@ -11,7 +11,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     public String getSpawnedEntityId(){
         if(spawnedEntityId!=null)return spawnedEntityId;
         if(!(mcc$host instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity spawner)||spawner.getLevel()==null)return "Pig";
-        String id=spawner.saveWithoutMetadata(spawner.getLevel().registryAccess()).getCompound("SpawnData").getCompound("entity").getString("id");
+        String id=spawner.saveWithoutMetadata(spawner.getLevel().registryAccess()).getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").getStringOr("id", "");
         for(var info:org.kylebeep.legacyconnector.vb1_7_3.AnimalsB173.all())if(net.minecraft.world.entity.EntityType.getKey(info.type()).toString().equals(id))return info.registration().name();
         for(var info:org.kylebeep.legacyconnector.vb1_7_3.MobsB173.all())if(net.minecraft.world.entity.EntityType.getKey(info.type()).toString().equals(id))return info.registration().name();
         String name=org.kylebeep.legacyconnector.vb1_7_3.NativeEntityNamesB173.name(id);
@@ -30,7 +30,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
             return;
         }
         if(org.kylebeep.legacyconnector.vb1_7_3.WorldGenWritesB173.generation()){
-            var lookup=level.registryAccess();var nbt=spawner.saveWithFullMetadata(lookup);var data=nbt.getCompound("SpawnData");var entity=data.getCompound("entity");entity.putString("id",net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());data.put("entity",entity);nbt.put("SpawnData",data);
+            var lookup=level.registryAccess();var nbt=spawner.saveWithFullMetadata(lookup);var data=nbt.getCompoundOrEmpty("SpawnData");var entity=data.getCompoundOrEmpty("entity");entity.putString("id",net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());data.put("entity",entity);nbt.put("SpawnData",data);
             // Native SpawnerBlockEntity.loadAdditional passes its full Level into an updating callback.
             // BaseSpawner accepts null explicitly, preserving spawn parameters without requesting a generating chunk.
             spawner.getSpawner().load(null,spawner.getBlockPos(),nbt);

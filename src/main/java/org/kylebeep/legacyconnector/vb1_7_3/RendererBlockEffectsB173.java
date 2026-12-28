@@ -30,7 +30,7 @@ public final class RendererBlockEffectsB173 {
     }
     /** Caller owns the host callback transaction, including synchronization, field flushing and publication. */
     public static void render(LegacyB173Animal host){
-        if(host.level().isClientSide)throw new IllegalStateException("Renderer simulation effects require an authoritative level");
+        if(host.level().isClientSide())throw new IllegalStateException("Renderer simulation effects require an authoritative level");
         var view=host.legacy();var info=RenderersB173.info(view.getClass());if(info==null||!EFFECTS.get(info.renderer().getClass()))return;
         try(var minecraft=legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$context(World.mcc$wrap(host.level()),view);var views=EntityViewsB173.callbackScope()){
             LivingEntity camera=view;var player=view.world.getClosestPlayer(view,-1D);if(player!=null)camera=player;

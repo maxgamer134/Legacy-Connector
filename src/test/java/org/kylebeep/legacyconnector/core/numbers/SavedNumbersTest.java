@@ -130,16 +130,16 @@ class SavedNumbersTest {
         lane.with("a:x", "b:y");
         lane.growing = Map.of("shown", Map.of("a:x", 4096));
         CompoundTag first = save("one", false);
-        assertEquals(java.util.Set.of("a:x"), shown(first.getCompound(SavedNumbers.KEY)));
+        assertEquals(java.util.Set.of("a:x"), shown(first.getCompoundOrEmpty(SavedNumbers.KEY)));
         lane.growing = Map.of("shown", Map.of("a:x", 4096, "b:y", 4097));
-        assertEquals(java.util.Set.of("a:x", "b:y"), shown(save("one", true).getCompound(SavedNumbers.KEY)));
-        assertEquals(java.util.Set.of("a:x"), shown(first.getCompound(SavedNumbers.KEY)), "what another thread may still be writing stays as it was");
+        assertEquals(java.util.Set.of("a:x", "b:y"), shown(save("one", true).getCompoundOrEmpty(SavedNumbers.KEY)));
+        assertEquals(java.util.Set.of("a:x"), shown(first.getCompoundOrEmpty(SavedNumbers.KEY)), "what another thread may still be writing stays as it was");
         assertEquals(java.util.Set.of("a:x", "b:y"), shown(SavedNumbers.toSend()));
-        assertTrue(first.getCompound(SavedNumbers.KEY).getCompound("1.7.10").contains("item"));
+        assertTrue(first.getCompoundOrEmpty(SavedNumbers.KEY).getCompoundOrEmpty("1.7.10").contains("item"));
     }
 
     private static java.util.Set<String> shown(CompoundTag tables) {
-        return tables.getCompound("1.7.10").getCompound("shown").getCompound("numbers").getAllKeys();
+        return tables.getCompoundOrEmpty("1.7.10").getCompoundOrEmpty("shown").getCompoundOrEmpty("numbers").keySet();
     }
 
     @Test
@@ -180,7 +180,7 @@ class SavedNumbersTest {
         open("one");
         assertEquals(StringTag.valueOf("broken"), save("one", true).get(SavedNumbers.UNREADABLE), "the next time as well");
         CompoundTag bad = NbtIo.readCompressed(file("one"), net.minecraft.nbt.NbtAccounter.unlimitedHeap());
-        bad.getCompound(SavedNumbers.KEY).getCompound("1.7.10").getCompound("item").getCompound("numbers").putString("a:x", "?");
+        bad.getCompoundOrEmpty(SavedNumbers.KEY).getCompoundOrEmpty("1.7.10").getCompoundOrEmpty("item").getCompoundOrEmpty("numbers").putString("a:x", "?");
         SavedNumbers.onLevelRead(bad, file("one"));
         CompoundTag both = written(true);
         SavedNumbers.onLevelWrite(both, file("one"));

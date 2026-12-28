@@ -69,7 +69,7 @@ public final class LegacyAttenuation implements TickableSoundInstance {
     public static void register(IEventBus gameBus) {
         gameBus.addListener((PlaySoundEvent e) -> {
             SoundInstance sound = e.getSound();
-            if (sound == null || !(sound instanceof LegacyAttenuation || legacyNamespace(sound.getLocation()))) return;
+            if (sound == null || !(sound instanceof LegacyAttenuation || legacyNamespace(sound.getIdentifier()))) return;
             SoundInstance played = wrap(sound);
             e.setSound(mergeSameTick(played) ? null : played);
         });
@@ -100,7 +100,7 @@ public final class LegacyAttenuation implements TickableSoundInstance {
     static boolean mergeSameTick(SoundInstance sound, int tick) {
         SoundInstance inner = sound instanceof LegacyAttenuation w ? w.inner : sound;
         if (inner.isLooping() || inner instanceof TickableSoundInstance) return false;
-        String key = inner.getLocation() + "|" + inner.getSource() + "|" + inner.isRelative() + "|" + Math.round(inner.getX() * 8) + ","
+        String key = inner.getIdentifier() + "|" + inner.getSource() + "|" + inner.isRelative() + "|" + Math.round(inner.getX() * 8) + ","
                 + Math.round(inner.getY() * 8) + "," + Math.round(inner.getZ() * 8);
         synchronized (THIS_TICK) {
             if (tick != thisTick) {
@@ -179,7 +179,7 @@ public final class LegacyAttenuation implements TickableSoundInstance {
         try {
             var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
             if (!camera.isInitialized()) return 1.0F;
-            listener = camera.getPosition();
+            listener = camera.position();
         } catch (RuntimeException e) {
             return 1.0F;
         }
@@ -239,8 +239,8 @@ public final class LegacyAttenuation implements TickableSoundInstance {
     }
 
     @Override
-    public Identifier getLocation() {
-        return inner.getLocation();
+    public Identifier getIdentifier() {
+        return inner.getIdentifier();
     }
 
     @Override

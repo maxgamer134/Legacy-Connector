@@ -70,16 +70,16 @@ class MissingContentTest {
         CompoundTag saved = MissingContent.write(Map.of("1.7.10", lane));
         MissingContent.read(saved, Map.of("1.7.10", lane));
         assertEquals(List.of("lcTest:Tool", "lctest:lost", "lctest:golem"), lane.asked, "one question per legacy name, none for an item the mod still has");
-        assertSame(Items.STICK, BuiltInRegistries.ITEM.get(id("lctest:tool")));
-        assertSame(Items.BONE, BuiltInRegistries.ITEM.get(id("lctest:tool_1")));
+        assertSame(Items.STICK, BuiltInRegistries.ITEM.getValue(id("lctest:tool")));
+        assertSame(Items.BONE, BuiltInRegistries.ITEM.getValue(id("lctest:tool_1")));
         assertSame(EntityType.IRON_GOLEM, EntityType.byString("lctest:golem").orElseThrow(), "saved entities are read by this");
 
         CompoundTag again = MissingContent.write(Map.of("1.7.10", lane));
         MissingContent.onServerStopped();
-        assertSame(Items.AIR, BuiltInRegistries.ITEM.get(id("lctest:tool")), "the next world starts without them");
-        again.getCompound("names").getCompound("1.7.10").put("item", new ListTag());
+        assertSame(Items.AIR, BuiltInRegistries.ITEM.getValue(id("lctest:tool")), "the next world starts without them");
+        again.getCompoundOrEmpty("names").getCompoundOrEmpty("1.7.10").put("item", new ListTag());
         MissingContent.read(again, Map.of("1.7.10", lane));
-        assertSame(Items.BONE, BuiltInRegistries.ITEM.get(id("lctest:tool_1")), "the world keeps its aliases");
+        assertSame(Items.BONE, BuiltInRegistries.ITEM.getValue(id("lctest:tool_1")), "the world keeps its aliases");
         MissingContent.onServerStopped();
         MissingContent.resetNames();
         assertFalse(BuiltInRegistries.ITEM.containsKey(id("lctest:tool_1")));

@@ -104,28 +104,28 @@ public record OriginalIds(Map<Integer, String> blocks, Map<Integer, String> item
         Map<Integer, String> potions = new LinkedHashMap<>(), enchantments = new LinkedHashMap<>();
         boolean numbered, on1122;
         int converter = CONVERTER;
-        if (root.contains(KEY, Tag.TAG_COMPOUND)) {
-            CompoundTag kept = root.getCompound(KEY);
-            load(kept.getCompound("blocks"), blocks);
-            load(kept.getCompound("items"), items);
-            load(kept.getCompound("biomes"), biomes);
-            load(kept.getCompound("potions"), potions);
-            load(kept.getCompound("enchantments"), enchantments);
-            numbered = kept.getBoolean("numbered");
-            on1122 = kept.contains("on1122") ? kept.getBoolean("on1122") : !numbered;
-            converter = kept.getInt("converter");
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(root, KEY, Tag.TAG_COMPOUND)) {
+            CompoundTag kept = root.getCompoundOrEmpty(KEY);
+            load(kept.getCompoundOrEmpty("blocks"), blocks);
+            load(kept.getCompoundOrEmpty("items"), items);
+            load(kept.getCompoundOrEmpty("biomes"), biomes);
+            load(kept.getCompoundOrEmpty("potions"), potions);
+            load(kept.getCompoundOrEmpty("enchantments"), enchantments);
+            numbered = kept.getBooleanOr("numbered", false);
+            on1122 = kept.contains("on1122") ? kept.getBooleanOr("on1122", false) : !numbered;
+            converter = kept.getIntOr("converter", 0);
         } else {
-            if (!root.contains("FML", Tag.TAG_COMPOUND)) return null;
-            CompoundTag data = root.getCompound("Data"); // 1.7.10 wrote no DataVersion
-            if (data.contains("DataVersion", Tag.TAG_ANY_NUMERIC) && data.getInt("DataVersion") > LAST_VERSION) return null;
-            CompoundTag fml = root.getCompound("FML");
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(root, "FML", Tag.TAG_COMPOUND)) return null;
+            CompoundTag data = root.getCompoundOrEmpty("Data"); // 1.7.10 wrote no DataVersion
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(data, "DataVersion", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && data.getIntOr("DataVersion", 0) > LAST_VERSION) return null;
+            CompoundTag fml = root.getCompoundOrEmpty("FML");
             // 1.7.x: one list, the name behind a character that says block or item
-            ListTag list = fml.getList("ItemData", Tag.TAG_COMPOUND);
+            ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(fml, "ItemData", Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
-                String key = list.getCompound(i).getString("K");
+                String key = list.getCompoundOrEmpty(i).getStringOr("K", "");
                 if (key.length() < 2) continue;
                 Map<Integer, String> into = key.charAt(0) == 1 ? blocks : key.charAt(0) == 2 ? items : null;
-                if (into != null) into.put(list.getCompound(i).getInt("V"), key.substring(1));
+                if (into != null) into.put(list.getCompoundOrEmpty(i).getIntOr("V", 0), key.substring(1));
             }
             numbered = !list.isEmpty();
             on1122 = !numbered || forge11(fml);
@@ -140,8 +140,8 @@ public record OriginalIds(Map<Integer, String> blocks, Map<Integer, String> item
     }
 
     private static void registry(CompoundTag fml, String registry, Map<Integer, String> into) {
-        ListTag list = fml.getCompound("Registries").getCompound(registry).getList("ids", Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) into.put(list.getCompound(i).getInt("V"), list.getCompound(i).getString("K"));
+        ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(fml.getCompoundOrEmpty("Registries").getCompoundOrEmpty(registry), "ids", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) into.put(list.getCompoundOrEmpty(i).getIntOr("V", 0), list.getCompoundOrEmpty(i).getStringOr("K", ""));
     }
 
     private CompoundTag save() {
@@ -166,10 +166,10 @@ public record OriginalIds(Map<Integer, String> blocks, Map<Integer, String> item
     }
 
     private static boolean forge11(CompoundTag fml) {
-        ListTag mods = fml.getList("ModList", Tag.TAG_COMPOUND);
+        ListTag mods = org.kylebeep.legacyconnector.core.OldNbt.list(fml, "ModList", Tag.TAG_COMPOUND);
         for (int i = 0; i < mods.size(); i++) {
-            CompoundTag mod = mods.getCompound(i);
-            if (mod.getString("ModId").equals("Forge")) return mod.getString("ModVersion").startsWith("11.");
+            CompoundTag mod = mods.getCompoundOrEmpty(i);
+            if (mod.getStringOr("ModId", "").equals("Forge")) return mod.getStringOr("ModVersion", "").startsWith("11.");
         }
         return false;
     }
@@ -181,7 +181,7 @@ public record OriginalIds(Map<Integer, String> blocks, Map<Integer, String> item
     }
 
     private static void load(CompoundTag saved, Map<Integer, String> into) {
-        for (String name : saved.getAllKeys()) into.put(saved.getInt(name), name);
+        for (String name : saved.keySet()) into.put(saved.getIntOr(name, 0), name);
     }
 
     /** Whether the name is a mod's: the game's own things are converted by the game. */

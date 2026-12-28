@@ -397,7 +397,7 @@ public final class VanillaSwap1710 {
      * block with a tile entity, as in Forge.
      */
     public static void addedFirst(BlockSwap s, Level level, BlockPos pos, BlockState state) {
-        if (!s.added || !s.placedBy || level.isClientSide || !level.captureBlockSnapshots) return;
+        if (!s.added || !s.placedBy || level.isClientSide() || !level.captureBlockSnapshots) return;
         BlockState old = null;
         for (var snapshot : level.capturedBlockSnapshots) if (snapshot.getPos().equals(pos)) old = snapshot.getState();
         if (old == null || same(s, old)) return;
@@ -488,18 +488,18 @@ public final class VanillaSwap1710 {
         boolean used = activate(s, level, pos, player, hit, () -> {
             of[0] = vanilla.get();
             if (of[0] == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
-                plain(s.replacement, "onBlockActivated", () -> of[0] = state.useWithoutItem(level, player, hit).consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide) : of[0]);
+                plain(s.replacement, "onBlockActivated", () -> of[0] = state.useWithoutItem(level, player, hit).consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide()) : of[0]);
             }
             return of[0].consumesAction();
         });
         if (!used) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-        return of[0] != null && of[0].consumesAction() ? of[0] : ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return of[0] != null && of[0].consumesAction() ? of[0] : ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 
     /** A right click asked for without an item (code of other mods; the game's own click went through {@link #useItemOn}), or null as there. */
     public static InteractionResult useWithoutItem(BlockSwap s, Level level, BlockPos pos, Player player, BlockHitResult hit, Supplier<InteractionResult> vanilla) {
         if (!s.activated || takePlain(s, "onBlockActivated")) return null;
-        return activate(s, level, pos, player, hit, () -> vanilla.get().consumesAction()) ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
+        return activate(s, level, pos, player, hit, () -> vanilla.get().consumesAction()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     private static boolean activate(BlockSwap s, Level level, BlockPos pos, Player player, BlockHitResult hit, Supplier<Object> vanilla) {

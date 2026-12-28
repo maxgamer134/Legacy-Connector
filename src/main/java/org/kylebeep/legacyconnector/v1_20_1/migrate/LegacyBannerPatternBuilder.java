@@ -16,7 +16,7 @@ public class LegacyBannerPatternBuilder {
 
     public LegacyBannerPatternBuilder addPattern(ResourceKey<BannerPattern> pattern, DyeColor color) {
         CompoundTag tag = new CompoundTag();
-        tag.put("Pattern", StringTag.valueOf(pattern.location().toString()));
+        tag.put("Pattern", StringTag.valueOf(pattern.identifier().toString()));
         tag.putInt("Color", color.getId());
         patterns.add(tag);
         return this;

@@ -64,7 +64,7 @@ public final class StacksB173 {
         if (stack.mcc$nativeSnapshot() == null) return;
         var saved = new net.minecraft.nbt.CompoundTag();
         saved.putInt("legacy_id", stack.itemId);
-        saved.put("stack", toModern(stack).saveOptional(registries()));
+        saved.put("stack", org.kylebeep.legacyconnector.core.OldStacks.saveOptional(toModern(stack), registries()));
         // Beta NBT has no int/long array tags. Store native NBT bytes so component data stays lossless.
         try {
             var bytes = new java.io.ByteArrayOutputStream();
@@ -81,8 +81,8 @@ public final class StacksB173 {
             if (bytes.length > 2_097_152) throw new IllegalArgumentException("Native stack component tag exceeds limit");
             var saved = net.minecraft.nbt.NbtIo.read(new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes)),
                     net.minecraft.nbt.NbtAccounter.create(2_097_152));
-            if (saved.getInt("legacy_id") != stack.itemId) return;
-            ItemStack modern = ItemStack.parseOptional(registries(), saved.getCompound("stack"));
+            if (saved.getIntOr("legacy_id", 0) != stack.itemId) return;
+            ItemStack modern = org.kylebeep.legacyconnector.core.OldStacks.parseOptional(registries(), saved.getCompoundOrEmpty("stack"));
             if (modern.isEmpty()) return;
             var origin = toLegacy(modern);
             if (origin == null || origin.itemId != stack.itemId) return;
@@ -151,7 +151,7 @@ public final class StacksB173 {
         } else if (modern.isDamageableItem()) {
             damage = modern.getDamageValue();
         } else if ((modern.getItem() instanceof LegacyB173Item||modern.getItem() instanceof LegacyB173ArmorItem) && modern.has(DataComponents.CUSTOM_DATA)) {
-            damage = modern.get(DataComponents.CUSTOM_DATA).copyTag().getInt("b173_meta");
+            damage = modern.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("b173_meta", 0);
         }
         var legacy = new legacyconnector.vb1_7_3.net.minecraft.item.ItemStack(hit[0], modern.getCount(), damage);
         legacy.mcc$nativeSnapshot(modern);

@@ -18,9 +18,9 @@ public final class LegacyPlayerGameType {
 
     /** Applies {@code playerGameType} of {@code tag} to {@code entity} when it is a server player and the tag has one. */
     public static void apply(Entity entity, CompoundTag tag) {
-        if (!(entity instanceof ServerPlayer player) || tag == null || !tag.contains("playerGameType", Tag.TAG_ANY_NUMERIC)) return;
+        if (!(entity instanceof ServerPlayer player) || tag == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "playerGameType", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return;
         GameType forced = player.server == null ? null : player.server.getForcedGameType();
-        GameType type = forced != null ? forced : GameType.byId(tag.getInt("playerGameType"));
+        GameType type = forced != null ? forced : GameType.byId(tag.getIntOr("playerGameType", 0));
         if (!player.setGameMode(type)) {
             // the same mode (or a refused change): setGameType still reset the abilities to the mode's own
             player.gameMode.getGameModeForPlayer().updatePlayerAbilities(player.getAbilities());

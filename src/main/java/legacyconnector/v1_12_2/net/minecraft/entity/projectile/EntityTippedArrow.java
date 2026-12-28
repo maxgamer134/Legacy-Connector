@@ -49,7 +49,7 @@ public class EntityTippedArrow extends EntityArrow {
             if (!tipped && !modern.is(net.minecraft.world.item.Items.ARROW)) return;
             var item = tipped ? modern.copyWithCount(1) : new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW);
             if (net.minecraft.world.item.ItemStack.matches(item, a.getPickupItemStackOrigin())) return;
-            mcc$reload(saved -> saved.put("item", item.save(a.registryAccess())));
+            mcc$reload(saved -> saved.put("item", org.kylebeep.legacyconnector.core.OldStacks.save(item, a.registryAccess())));
             return;
         }
         if (modern.is(net.minecraft.world.item.Items.TIPPED_ARROW)) {
@@ -131,7 +131,7 @@ public class EntityTippedArrow extends EntityArrow {
         if (mcc$modernArrow() == null) return;
         boolean plain = customPotionEffects.isEmpty() && (potion == null || potion == legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.EMPTY);
         var item = plain ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW) : mcc$tipped();
-        mcc$reload(saved -> saved.put("item", item.save(mcc$entity.registryAccess())));
+        mcc$reload(saved -> saved.put("item", org.kylebeep.legacyconnector.core.OldStacks.save(item, mcc$entity.registryAccess())));
     }
 
     private legacyconnector.v1_12_2.net.minecraft.potion.PotionType potion = legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.EMPTY;

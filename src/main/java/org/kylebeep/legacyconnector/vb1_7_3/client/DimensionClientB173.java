@@ -56,7 +56,7 @@ public final class DimensionClientB173 {
         var player=minecraft.player;if(player==null||minecraft.level==null||minecraft.isPaused())return;
         // Native portals and nausea own these same fields. Leave their state and their sounds entirely native.
         if(player.getActivePortalLocalTransition()!=net.minecraft.world.level.block.Portal.Transition.NONE
-                ||player.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION)){
+                ||player.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA)){
             exposure=0;contactTick=Integer.MIN_VALUE;return;
         }
         if(contactTick==player.tickCount&&cooldown==0){

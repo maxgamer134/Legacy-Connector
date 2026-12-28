@@ -74,9 +74,9 @@ public class LegacyHarvestDrops1132 extends BlockEvent {
         int fortune = 0;
         boolean silk = false;
         if (!e.getTool().isEmpty()) {
-            var enchantments = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
-            fortune = e.getTool().getEnchantmentLevel(enchantments.getHolderOrThrow(Enchantments.FORTUNE));
-            silk = e.getTool().getEnchantmentLevel(enchantments.getHolderOrThrow(Enchantments.SILK_TOUCH)) > 0;
+            var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            fortune = e.getTool().getEnchantmentLevel(enchantments.getOrThrow(Enchantments.FORTUNE));
+            silk = e.getTool().getEnchantmentLevel(enchantments.getOrThrow(Enchantments.SILK_TOUCH)) > 0;
         }
         ObjectArrayList<ItemStack> before = new ObjectArrayList<>();
         for (ItemEntity entity : e.getDrops()) before.add(entity.getItem().copy());

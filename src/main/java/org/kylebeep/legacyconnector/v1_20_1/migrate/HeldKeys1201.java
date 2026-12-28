@@ -25,7 +25,7 @@ public final class HeldKeys1201 {
     /** Loaded on a client only. */
     private static final class Client {
         static long window() {
-            return Minecraft.getInstance().getWindow().getWindow();
+            return Minecraft.getInstance().getWindow().handle();
         }
 
         static boolean isKeyDown(long window, int key) {

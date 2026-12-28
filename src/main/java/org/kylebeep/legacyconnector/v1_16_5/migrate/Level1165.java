@@ -202,7 +202,7 @@ public final class Level1165 {
             BlockState state = be.getBlockState();
             if (!tickerAllowed(be)) continue;
             var fromBlock = state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock eb ? eb.getTicker(level, state, be.getType()) : null;
-            if (be instanceof TickableBlockEntity1165 || BlockEntity1165.tickerFor(fromBlock, be, level.isClientSide) != null) {
+            if (be instanceof TickableBlockEntity1165 || BlockEntity1165.tickerFor(fromBlock, be, level.isClientSide()) != null) {
                 out.snapshot(List.of(be));
             }
         }

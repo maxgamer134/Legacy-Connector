@@ -46,28 +46,28 @@ public final class BackportBoxes {
     }
 
     private static Block block(int colour) {
-        return BuiltInRegistries.BLOCK.get(Identifier.withDefaultNamespace(BackportSwitches.box(colour)));
+        return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(BackportSwitches.box(colour)));
     }
 
     // ------------------------------------------------------------------ saved worlds
 
     /** The game's box for a saved tile entity, or null for a metal one, which stays. */
     static BlockState state(CompoundTag tile) {
-        if (tile == null || !on() || tile.getByte("Type") != 0) return null;
-        return block(tile.getByte("Color")).defaultBlockState().setValue(ShulkerBoxBlock.FACING, Direction.from3DDataValue(tile.getByte("Facing")));
+        if (tile == null || !on() || tile.getByteOr("Type", (byte) 0) != 0) return null;
+        return block(tile.getByteOr("Color", (byte) 0)).defaultBlockState().setValue(ShulkerBoxBlock.FACING, Direction.from3DDataValue(tile.getByteOr("Facing", (byte) 0)));
     }
 
     /** The game's item for a saved box with this tag, or null for a metal one. */
     static Identifier item(CompoundTag data) {
-        return on() && data.getByte("Type") == 0 ? BuiltInRegistries.ITEM.getKey(block(data.getByte("Color")).asItem()) : null;
+        return on() && data.getByteOr("Type", (byte) 0) == 0 ? BuiltInRegistries.ITEM.getKey(block(data.getByteOr("Color", (byte) 0)).asItem()) : null;
     }
 
     /** The contents of a box in the inventory go from the mod's tag to the game's component. */
     static void contents(CompoundTag components, CompoundTag data, HolderLookup.Provider registries) {
-        ListTag old = BackportTiles.items(data.getList("Items", Tag.TAG_COMPOUND), registries), out = new ListTag();
+        ListTag old = BackportTiles.items(org.kylebeep.legacyconnector.core.OldNbt.list(data, "Items", Tag.TAG_COMPOUND), registries), out = new ListTag();
         for (int i = 0; i < old.size(); i++) {
-            CompoundTag item = old.getCompound(i), slot = new CompoundTag();
-            slot.putInt("slot", item.getByte("Slot"));
+            CompoundTag item = old.getCompoundOrEmpty(i), slot = new CompoundTag();
+            slot.putInt("slot", item.getByteOr("Slot", (byte) 0));
             item.remove("Slot");
             slot.put("item", item);
             out.add(slot);
@@ -80,7 +80,7 @@ public final class BackportBoxes {
 
     /** Whether this is the mod's plain box, which nothing hands out any more. */
     public static boolean plain(net.minecraft.world.item.ItemStack stack) {
-        return on() && modBox(stack.getItem()) && data(stack).getByte("Type") == 0;
+        return on() && modBox(stack.getItem()) && data(stack).getByteOr("Type", (byte) 0) == 0;
     }
 
     private static CompoundTag data(net.minecraft.world.item.ItemStack stack) {
@@ -89,7 +89,7 @@ public final class BackportBoxes {
 
     /** What a recipe makes: the game's box in place of the mod's plain one. */
     public static net.minecraft.world.item.ItemStack result(net.minecraft.world.item.ItemStack stack) {
-        return plain(stack) ? new net.minecraft.world.item.ItemStack(block(data(stack).getByte("Color")), stack.getCount()) : stack;
+        return plain(stack) ? new net.minecraft.world.item.ItemStack(block(data(stack).getByteOr("Color", (byte) 0)), stack.getCount()) : stack;
     }
 
     private static boolean modBox(Item item) {
@@ -119,7 +119,7 @@ public final class BackportBoxes {
             if (!player.getAbilities().instabuild) player.getMainHandItem().shrink(1);
         }
         e.setCanceled(true);
-        e.setCancellationResult(InteractionResult.sidedSuccess(e.getLevel().isClientSide()));
+        e.setCancellationResult(InteractionResult.SUCCESS);
     }
 
     private static boolean upgrade(ServerLevel level, BlockPos pos, Player player, int type) {
@@ -130,7 +130,7 @@ public final class BackportBoxes {
         net.minecraft.world.item.ItemStack[] items = new net.minecraft.world.item.ItemStack[box.getContainerSize()];
         for (int i = 0; i < items.length; i++) items[i] = box.getItem(i).copy();
         box.clearContent();
-        level.setBlock(pos, BuiltInRegistries.BLOCK.get(ID).defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(pos, BuiltInRegistries.BLOCK.getValue(ID).defaultBlockState(), Block.UPDATE_ALL);
         World world = World.mcc$wrap(level);
         TileEntity tile = world.getTileEntity(pos.getX(), pos.getY(), pos.getZ());
         if (!(tile instanceof IInventory inventory)) {

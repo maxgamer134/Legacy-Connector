@@ -65,7 +65,7 @@ public class GuiPlayerTabOverlay extends Gui {
             modernBoard = level.getScoreboard();
         }
         try {
-            tab().render(gui, width, modernBoard, scoreObjectiveIn == null ? null : scoreObjectiveIn.mcc$modern());
+            tab().extractRenderState(gui, width, modernBoard, scoreObjectiveIn == null ? null : scoreObjectiveIn.mcc$modern());
         } catch (RuntimeException e) {
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("drawing the player list", e);
         }

@@ -142,14 +142,14 @@ public abstract class LegacyBiomeSource1152 extends BiomeSource {
         }
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) return found;
-        Registry<Biome> registry = server.registryAccess().registryOrThrow(Registries.BIOME);
+        Registry<Biome> registry = server.registryAccess().lookupOrThrow(Registries.BIOME);
         Set<String> mods = new HashSet<>();
         for (Biome biome : found) {
             var id = registry.getKey(biome);
             if (id != null && !id.getNamespace().equals("minecraft")) mods.add(id.getNamespace());
         }
         List<Biome> out = new ArrayList<>(found);
-        for (var entry : registry.entrySet()) if (mods.contains(entry.getKey().location().getNamespace()) && !found.contains(entry.getValue())) out.add(entry.getValue());
+        for (var entry : registry.entrySet()) if (mods.contains(entry.getKey().identifier().getNamespace()) && !found.contains(entry.getValue())) out.add(entry.getValue());
         return out;
     }
 

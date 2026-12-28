@@ -43,8 +43,8 @@ public class PacketDistributor<T> {
     /** To the server; what a mod of 1.18.2 or older sends while a click runs goes after the game's own packet, as in its version ({@code AfterClick}). */
     public static void toServer(CustomPacketPayload payload) {
         if (payload instanceof RawChannels.WireBytes wire && org.kylebeep.legacyconnector.core.AfterClick.packetFirst(version(wire.channel()))
-                && org.kylebeep.legacyconnector.core.AfterClick.later(() -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(payload))) return;
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(payload);
+                && org.kylebeep.legacyconnector.core.AfterClick.later(() -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(payload))) return;
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(payload);
     }
 
     private static String version(net.minecraft.resources.Identifier channel) {
@@ -119,9 +119,9 @@ public class PacketDistributor<T> {
             TargetPoint t = (TargetPoint) arg;
             server.getPlayerList().broadcast(t.excluded, t.x, t.y, t.z, t.r, t.dim, packet);
         } else if (this == TRACKING_ENTITY && arg instanceof Entity e && e.level() instanceof ServerLevel level) {
-            level.getChunkSource().broadcast(e, packet);
+            level.getChunkSource().sendToTrackingPlayers(e, packet);
         } else if (this == TRACKING_ENTITY_AND_SELF && arg instanceof Entity e && e.level() instanceof ServerLevel level) {
-            level.getChunkSource().broadcastAndSend(e, packet);
+            level.getChunkSource().sendToTrackingPlayersAndSelf(e, packet);
         } else if (this == TRACKING_CHUNK && arg instanceof LevelChunk chunk && chunk.getLevel() instanceof ServerLevel level) {
             level.getChunkSource().chunkMap.getPlayers(chunk.getPos(), false).forEach(p -> p.connection.send(packet));
         }

@@ -27,7 +27,7 @@ class InterpolationData1165Test {
     /** Two 2x2 frames stacked (red, then blue), each shown 4 ticks, interpolated. */
     private static SpriteContents twoFrames() {
         NativeImage image = new NativeImage(2, 4, false);
-        for (int y = 0; y < 4; y++) for (int x = 0; x < 2; x++) image.setPixelRGBA(x, y, y < 2 ? RED : BLUE);
+        for (int y = 0; y < 4; y++) for (int x = 0; x < 2; x++) image.setPixelABGR(x, y, y < 2 ? RED : BLUE);
         AnimationMetadataSection animation = new AnimationMetadataSection(List.of(new AnimationFrame(0, 4), new AnimationFrame(1, 4)), 2, 2, 4, true);
         return Sprites1165.contents(new SpriteInfo1165(NAME, 2, 2, animation), 0, image);
     }
@@ -41,14 +41,14 @@ class InterpolationData1165Test {
             Sprites1165.setFrame(sprite, 0);
             Sprites1165.setSubFrame(sprite, 2);
             assertTrue(data.blend());
-            int pixel = data.activeFrame[0].getPixelRGBA(1, 1);
+            int pixel = data.activeFrame[0].getPixelABGR(1, 1);
             assertEquals(0xFF, pixel >>> 24, "alpha of the current frame");
             assertEquals(127, pixel & 0xFF, "red half");
             assertEquals(127, pixel >> 16 & 0xFF, "blue half");
 
             Sprites1165.setSubFrame(sprite, 0);
             assertTrue(data.blend());
-            assertEquals(RED, data.activeFrame[0].getPixelRGBA(0, 0), "start of the frame: the current frame alone");
+            assertEquals(RED, data.activeFrame[0].getPixelABGR(0, 0), "start of the frame: the current frame alone");
         } finally {
             data.close();
             contents.close();
@@ -69,7 +69,7 @@ class InterpolationData1165Test {
             Sprites1165.setFrame(sprite, 1); // the last frame blends into the first
             Sprites1165.setSubFrame(sprite, 1);
             assertTrue(data.blend());
-            assertEquals(191, data.activeFrame[0].getPixelRGBA(0, 0) & 0xFF, "three quarters of the current (red) frame, from the subclass's pixels");
+            assertEquals(191, data.activeFrame[0].getPixelABGR(0, 0) & 0xFF, "three quarters of the current (red) frame, from the subclass's pixels");
         } finally {
             data.close();
             contents.close();

@@ -21,7 +21,7 @@ class SoundNames1122Test {
         var sound = new SoundEvent(new ResourceLocation("soundnames", "soundnames.beast_ambient"));
         sound.setRegistryName(new ResourceLocation("soundnames", "beast_ambient"));
         var played = Sounds1122.modern(sound);
-        assertEquals("soundnames:soundnames.beast_ambient", played.getLocation().toString());
+        assertEquals("soundnames:soundnames.beast_ambient", played.location().toString());
         assertSame(sound, Sounds1122.legacy(played), "a mod compares with its own constant");
     }
 
@@ -29,6 +29,6 @@ class SoundNames1122Test {
     void aSoundRegisteredUnderItsOwnNameStaysAsItWas() {
         var sound = new SoundEvent(new ResourceLocation("soundnames", "hum"));
         sound.setRegistryName(new ResourceLocation("soundnames", "hum"));
-        assertEquals("soundnames:hum", Sounds1122.modern(sound).getLocation().toString());
+        assertEquals("soundnames:hum", Sounds1122.modern(sound).location().toString());
     }
 }

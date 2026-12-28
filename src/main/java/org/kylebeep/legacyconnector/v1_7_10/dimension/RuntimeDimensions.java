@@ -76,12 +76,12 @@ public final class RuntimeDimensions {
             // a provider that needs its dimension's data to be built (Mystcraft's): an overworld-like sky
         }
         var registries = server.registryAccess();
-        Holder<DimensionType> type = registries.registryOrThrow(Registries.DIMENSION_TYPE)
-                .getHolderOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, sky ? TYPE_SKY : TYPE_NO_SKY));
-        var biomeRegistry = registries.registryOrThrow(Registries.BIOME);
+        Holder<DimensionType> type = registries.lookupOrThrow(Registries.DIMENSION_TYPE)
+                .getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, sky ? TYPE_SKY : TYPE_NO_SKY));
+        var biomeRegistry = registries.lookupOrThrow(Registries.BIOME);
         List<Holder<Biome>> biomes = new ArrayList<>();
         for (String biome : LegacyBiomeSource.allBiomeIds()) {
-            biomeRegistry.getHolder(ResourceKey.create(Registries.BIOME, Identifier.parse(biome))).ifPresent(biomes::add);
+            biomeRegistry.get(ResourceKey.create(Registries.BIOME, Identifier.parse(biome))).ifPresent(biomes::add);
         }
         var generator = new LegacyChunkGenerator(id, new LegacyBiomeSource(id, HolderSet.direct(biomes)));
         ServerLevel level = RuntimeLevels.add(server, key, new LevelStem(type, generator));
@@ -102,17 +102,17 @@ public final class RuntimeDimensions {
         if (existing != null) return existing;
         try {
             var registries = server.registryAccess();
-            Holder<DimensionType> type = registries.registryOrThrow(Registries.DIMENSION_TYPE)
-                    .getHolderOrThrow(net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD);
-            Holder<Biome> biome = registries.registryOrThrow(Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.THE_VOID);
+            Holder<DimensionType> type = registries.lookupOrThrow(Registries.DIMENSION_TYPE)
+                    .getOrThrow(net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD);
+            Holder<Biome> biome = registries.lookupOrThrow(Registries.BIOME).getOrThrow(net.minecraft.world.level.biome.Biomes.THE_VOID);
             // no layers, decoration off (no biome features, also none a biome modifier adds), an empty structure set list
             var settings = new net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings(
                     java.util.Optional.of(HolderSet.direct(List.<Holder<net.minecraft.world.level.levelgen.structure.StructureSet>>of())), biome, List.of());
             ServerLevel level = RuntimeLevels.add(server, key, new LevelStem(type, new net.minecraft.world.level.levelgen.FlatLevelSource(settings)));
-            LOG.info("Created the void level {} for the self tests", key.location());
+            LOG.info("Created the void level {} for the self tests", key.identifier());
             return level;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            LOG.error("Could not create the void level {} for the self tests", key.location(), e);
+            LOG.error("Could not create the void level {} for the self tests", key.identifier(), e);
             return null;
         }
     }

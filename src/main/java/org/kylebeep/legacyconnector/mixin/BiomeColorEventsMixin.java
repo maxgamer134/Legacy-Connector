@@ -29,7 +29,7 @@ public abstract class BiomeColorEventsMixin {
     }
 
     private boolean legacyconnector$darkened() {
-        return ((Biome) (Object) this).getSpecialEffects().getGrassColorModifier() == BiomeSpecialEffects.GrassColorModifier.DARK_FOREST;
+        return ((Biome) (Object) this).getSpecialEffects().grassColorModifier() == BiomeSpecialEffects.GrassColorModifier.DARK_FOREST;
     }
 
     @Inject(method = "getFoliageColor()I", at = @At("RETURN"), cancellable = true, require = 0)

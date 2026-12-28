@@ -29,6 +29,6 @@ public final class ItemUseFrame {
     }
 
     private static int younger(LivingEntity user) {
-        return drawing && user.level().isClientSide && user.isUsingItem() && user.getUseItemRemainingTicks() > 0 && user.getTicksUsingItem() == 0 ? 1 : 0;
+        return drawing && user.level().isClientSide() && user.isUsingItem() && user.getUseItemRemainingTicks() > 0 && user.getTicksUsingItem() == 0 ? 1 : 0;
     }
 }

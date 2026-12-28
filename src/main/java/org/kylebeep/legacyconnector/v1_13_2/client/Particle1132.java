@@ -138,10 +138,10 @@ public abstract class Particle1132 extends TextureSheetParticle {
     public void render(VertexConsumer to, Camera from, float partialTicks) {
         consumer = to;
         camera = from;
-        float yaw = from.getYRot() * Mth.DEG_TO_RAD, pitch = from.getXRot() * Mth.DEG_TO_RAD;
+        float yaw = from.yRot() * Mth.DEG_TO_RAD, pitch = from.xRot() * Mth.DEG_TO_RAD;
         float x = Mth.cos(yaw), z = Mth.sin(yaw);
         try {
-            render(Particles1144.wrap(to), from.getEntity(), partialTicks, x, Mth.cos(pitch), z, -z * Mth.sin(pitch), x * Mth.sin(pitch));
+            render(Particles1144.wrap(to), from.entity(), partialTicks, x, Mth.cos(pitch), z, -z * Mth.sin(pitch), x * Mth.sin(pitch));
         } finally {
             consumer = null;
             camera = null;

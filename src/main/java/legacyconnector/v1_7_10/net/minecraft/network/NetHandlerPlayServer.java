@@ -294,7 +294,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_7_10.net.minecra
             // a legacy packet has none, so a client's pending break was never acknowledged and its blocks stopped updating (#311)
             Runnable dig = () -> {
                 sp.resetLastActionTime();
-                sp.gameMode.handleBlockBreakAction(pos, action, face, sp.level().getMaxBuildHeight(), 0);
+                sp.gameMode.handleBlockBreakAction(pos, action, face, (sp.level().getMaxY() + 1), 0);
             };
             if (sp.server.isSameThread()) dig.run();
             else sp.server.execute(dig);
@@ -315,19 +315,19 @@ public class NetHandlerPlayServer implements legacyconnector.v1_7_10.net.minecra
             if (stack != null) manager.tryUseItem(playerEntity, world, stack);
         } else {
             net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(x, y, z);
-            if (y >= sp.serverLevel().getMaxBuildHeight() - 1 && (side == 1 || y >= sp.serverLevel().getMaxBuildHeight())) {
-                sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable("build.tooHigh", sp.serverLevel().getMaxBuildHeight())
+            if (y >= (sp.level().getMaxY() + 1) - 1 && (side == 1 || y >= (sp.level().getMaxY() + 1))) {
+                sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable("build.tooHigh", (sp.level().getMaxY() + 1))
                         .withStyle(net.minecraft.ChatFormatting.RED));
             } else {
                 double reach = manager.getBlockReachDistance() + 1.0D;
-                if (sp.distanceToSqr(x + 0.5D, y + 0.5D, z + 0.5D) < reach * reach && sp.serverLevel().mayInteract(sp, pos)) {
+                if (sp.distanceToSqr(x + 0.5D, y + 0.5D, z + 0.5D) < reach * reach && sp.level().mayInteract(sp, pos)) {
                     manager.activateBlockOrUseItem(playerEntity, world, stack, x, y, z, side, packet.getPlacedBlockOffsetX(),
                             packet.getPlacedBlockOffsetY(), packet.getPlacedBlockOffsetZ());
                 }
             }
-            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(sp.serverLevel(), pos));
+            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(sp.level(), pos));
             net.minecraft.core.BlockPos other = pos.relative(net.minecraft.core.Direction.from3DDataValue(side));
-            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(sp.serverLevel(), other));
+            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(sp.level(), other));
         }
         sp.containerMenu.broadcastChanges();
     }

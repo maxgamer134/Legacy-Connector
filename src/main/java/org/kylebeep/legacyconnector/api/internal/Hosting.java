@@ -86,13 +86,13 @@ public final class Hosting {
 
     public static int bottomY(Object world) {
         if (world instanceof legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess access) return BuildHeight.bottom(access);
-        if (world instanceof Level level) return level.getMinBuildHeight();
+        if (world instanceof Level level) return level.getMinY();
         return 0;
     }
 
     public static int topY(Object world) {
         if (world instanceof legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess access) return BuildHeight.top(access);
-        if (world instanceof Level level) return level.getMaxBuildHeight();
+        if (world instanceof Level level) return (level.getMaxY() + 1);
         return 256;
     }
 

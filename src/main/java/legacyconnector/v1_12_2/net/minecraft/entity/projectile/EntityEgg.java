@@ -34,10 +34,10 @@ public class EntityEgg extends EntityThrowable {
             if (rand.nextInt(8) == 0) {
                 int n = rand.nextInt(32) == 0 ? 4 : 1;
                 for (int i = 0; i < n; ++i) {
-                    var chicken = net.minecraft.world.entity.EntityType.CHICKEN.create(mcc$entity.level());
+                    var chicken = net.minecraft.world.entity.EntityType.CHICKEN.create(mcc$entity.level(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
                     if (chicken == null) continue;
                     chicken.setAge(-24000);
-                    chicken.moveTo(mcc$x(), mcc$y(), mcc$z(), mcc$get$rotationYaw(this), 0.0F);
+                    chicken.snapTo(mcc$x(), mcc$y(), mcc$z(), mcc$get$rotationYaw(this), 0.0F);
                     mcc$entity.level().addFreshEntity(chicken);
                 }
             }

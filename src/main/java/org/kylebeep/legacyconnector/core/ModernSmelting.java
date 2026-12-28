@@ -175,7 +175,7 @@ public final class ModernSmelting {
         if (id == null) return null;
         Identifier rl = Identifier.tryParse(id);
         if (rl == null) return null;
-        Item item = BuiltInRegistries.ITEM.get(rl);
+        Item item = BuiltInRegistries.ITEM.getValue(rl);
         return item == Items.AIR ? null : item;
     }
 

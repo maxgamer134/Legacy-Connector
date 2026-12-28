@@ -106,7 +106,7 @@ public class EntityDragon extends legacyconnector.v1_12_2.net.minecraft.entity.E
     public static void mcc$set$target(EntityDragon e, legacyconnector.v1_12_2.net.minecraft.entity.Entity target) {
         e.mcc$target = target;
         var m = e.mcc$self();
-        if (m == null || e.mcc$hosted() || m.level().isClientSide) return;
+        if (m == null || e.mcc$hosted() || m.level().isClientSide()) return;
         var strafe = net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase.STRAFE_PLAYER;
         if (target != null && target.mcc$modern() instanceof net.minecraft.world.entity.LivingEntity living) {
             m.getPhaseManager().setPhase(strafe);

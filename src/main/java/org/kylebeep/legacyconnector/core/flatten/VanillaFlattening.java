@@ -91,7 +91,7 @@ public final class VanillaFlattening {
     }
 
     private static int dataVersion() {
-        return SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+        return SharedConstants.getCurrentVersion().dataVersion().version();
     }
 
     /**
@@ -218,7 +218,7 @@ public final class VanillaFlattening {
                 String text = line.substring(tab + 1);
                 BlockState s = parsed.get(text);
                 if (s == null) {
-                    s = net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), text, false).blockState();
+                    s = net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, text, false).blockState();
                     parsed.put(text, s);
                 }
                 read[key] = s;
@@ -254,7 +254,7 @@ public final class VanillaFlattening {
             Dynamic<Tag> input = (Dynamic<Tag>) (Dynamic<?>) new Dynamic<>(NbtOps.INSTANCE, flattened.convert(NbtOps.INSTANCE).getValue());
             Dynamic<Tag> out = DataFixers.getDataFixer().update(References.BLOCK_STATE, input, FLATTENED_BLOCK_VERSION, dataVersion());
             if (!(out.getValue() instanceof CompoundTag tag)) return null;
-            return NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag);
+            return NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag);
         } catch (RuntimeException e) {
             if (FixerGuard.abandoned(e)) throw e; // the next key could wait for it for ever
             return null;
@@ -265,9 +265,9 @@ public final class VanillaFlattening {
     static BlockState withoutFixers(Dynamic<?> flattened) {
         if (!(flattened.convert(NbtOps.INSTANCE).getValue() instanceof CompoundTag old)) return null;
         CompoundTag tag = old.copy();
-        String name = tag.getString("Name");
+        String name = tag.getStringOr("Name", "");
         tag.putString("Name", LATER_BLOCK_NAMES.getOrDefault(name, LATER_NAMES.getOrDefault(name, name)));
-        return NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag);
+        return NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag);
     }
 
     /** Modern state for a 1.7.10/1.12.2 vanilla block id and metadata. */

@@ -35,13 +35,13 @@ class WriteRegistryId1182Test {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         Misc1182.writeRegistryId(buf, entry);
         FriendlyByteBuf copy = new FriendlyByteBuf(buf.copy());
-        assertEquals(registry, copy.readResourceLocation().toString());
+        assertEquals(registry, copy.readIdentifier().toString());
         return legacyconnector.v1_20_1.ForgeApi1201.readRegistryIdAny(buf);
     }
 
     @Test
     void anEntryOfAPlainRegistryIsNotTakenForADefaultedOne() {
-        MobEffect speed = MobEffects.MOVEMENT_SPEED.value();
+        MobEffect speed = MobEffects.SPEED.value();
         assertSame(speed, roundTrip(speed, "minecraft:mob_effect"));
     }
 

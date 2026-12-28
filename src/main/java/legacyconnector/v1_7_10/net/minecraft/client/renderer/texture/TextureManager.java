@@ -209,7 +209,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
             for (int y = 0; y < h; y++) {
                 for (int x = 0; x < w; x++) {
                     int c = argb[y * w + x];
-                    nat.setPixelRGBA(x, y, (c & 0xFF00FF00) | ((c >> 16) & 0xFF) | ((c & 0xFF) << 16));
+                    nat.setPixelABGR(x, y, (c & 0xFF00FF00) | ((c >> 16) & 0xFF) | ((c & 0xFF) << 16));
                 }
             }
             nat.upload(0, 0, 0, false);

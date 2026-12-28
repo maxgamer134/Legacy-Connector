@@ -87,8 +87,8 @@ public final class WorldTypeGenerator1165 extends SeededChunkGenerator {
         Object type = Registries1165.worldType(worldType);
         if (registries != null && type instanceof ForgeWorldType1165 forge) {
             try {
-                Registry<Biome> biomes = registries.registryOrThrow(Registries.BIOME);
-                Registry<NoiseGeneratorSettings> settings = registries.registryOrThrow(Registries.NOISE_SETTINGS);
+                Registry<Biome> biomes = registries.lookupOrThrow(Registries.BIOME);
+                Registry<NoiseGeneratorSettings> settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS);
                 built = forge.createChunkGenerator(biomes, settings, seed, "");
                 if (built != null) LOG.info("World type {}: the mod's generator {} for seed {}", worldType, built.getClass().getName(), seed);
             } catch (RuntimeException | LinkageError e) {

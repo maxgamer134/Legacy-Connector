@@ -78,7 +78,7 @@ public record LegacySpawnListModifier(List<Identifier> biomes, List<Identifier> 
     }
 
     private boolean covers(Holder<Biome> biome) {
-        Identifier id = biome.unwrapKey().map(k -> k.location()).orElse(null);
+        Identifier id = biome.unwrapKey().map(k -> k.identifier()).orElse(null);
         if (id == null) return false;
         if (biomes.contains(id)) return true;
         if (id.getNamespace().equals("minecraft")) return false;

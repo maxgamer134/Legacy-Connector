@@ -273,7 +273,7 @@ public final class TinkersStatics1710 {
                 }
                 if (fluid == null || get.invoke(null, row[0]) != null) continue;
                 String blockId = row[4] != null ? (String) row[4] : "minecraft:iron_block";
-                var block = BuiltInRegistries.BLOCK.get(Identifier.parse(blockId));
+                var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(blockId));
                 Object legacyBlock = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyBlock(block.defaultBlockState());
                 register.invoke(null, row[0], legacyBlock, 0, row[2], fluid, row[3]);
                 count++;

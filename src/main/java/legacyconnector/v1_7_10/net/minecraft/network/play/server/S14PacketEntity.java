@@ -68,7 +68,7 @@ public class S14PacketEntity extends Packet {
     }
 
     private boolean mcc$onGround(net.minecraft.server.level.ServerPlayer player) {
-        var e = player.serverLevel().getEntity(field_149074_a);
+        var e = player.level().getEntity(field_149074_a);
         return e != null && e.onGround();
     }
 

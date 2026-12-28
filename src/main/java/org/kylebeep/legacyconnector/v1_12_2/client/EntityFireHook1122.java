@@ -26,7 +26,7 @@ public final class EntityFireHook1122 {
         if (!CoremodSites1122.ENTITY_FIRE.active() || failures > 5) return false;
         var legacy = EntityBridge1122.wrap(entity);
         if (legacy == null) return false;
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 origin = WorldFrame1122.origin(partialTick);
         double x = Mth.lerp(partialTick, entity.xOld, entity.getX()) - origin.x;
         double y = Mth.lerp(partialTick, entity.yOld, entity.getY()) - origin.y;

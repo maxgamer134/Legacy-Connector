@@ -133,8 +133,8 @@ final class ItemCallbacksB173 {
         var level=context.getLevel();boolean capturing=level.captureBlockSnapshots;level.captureBlockSnapshots=false;
         try (var views=EntityViewsB173.callbackScope();var minecraft=actorScope(world,view)) {
             boolean used = callback.run(held, view, world, pos.getX(), pos.getY(), pos.getZ(), context.getClickedFace().get3DDataValue());
-            if (!context.getLevel().isClientSide) view.writeBack();
-            return used ? InteractionResult.sidedSuccess(context.getLevel().isClientSide) : InteractionResult.PASS;
+            if (!context.getLevel().isClientSide()) view.writeBack();
+            return used ? InteractionResult.SUCCESS : InteractionResult.PASS;
         } catch (RuntimeException | LinkageError e) {
             failed(name, e);
             return InteractionResult.FAIL;
@@ -153,8 +153,8 @@ final class ItemCallbacksB173 {
             var result = legacy.use(held, world, view);
             // Returning a new stack replaces the held item; otherwise retain direct inventory edits by the mod.
             if (result != held) view.inventory.main[slot] = result;
-            if (!level.isClientSide) view.writeBack();
-            return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+            if (!level.isClientSide()) view.writeBack();
+            return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
         } catch (RuntimeException | LinkageError e) {
             failed("use", e);
             return InteractionResultHolder.fail(player.getItemInHand(hand));
@@ -204,7 +204,7 @@ final class ItemCallbacksB173 {
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, net.minecraft.world.entity.LivingEntity target,
             InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || !usesEntity) return InteractionResult.PASS;
-        if (player.level().isClientSide) return InteractionResult.SUCCESS;
+        if (player.level().isClientSide()) return InteractionResult.SUCCESS;
         var held = StacksB173.toLegacy(stack);
         if (held == null) return InteractionResult.PASS;
         var actor = (PlayerViewB173)EntityViewsB173.wrap(player);
@@ -230,13 +230,13 @@ final class ItemCallbacksB173 {
 
     public boolean mineBlock(ItemStack stack, Level level, net.minecraft.world.level.block.state.BlockState state,
             net.minecraft.core.BlockPos pos, net.minecraft.world.entity.LivingEntity miner) {
-        if (level.isClientSide) return false;
+        if (level.isClientSide()) return false;
         return wear(stack, miner, null, state, pos);
     }
 
 
     public boolean hurtEnemy(ItemStack stack, net.minecraft.world.entity.LivingEntity target, net.minecraft.world.entity.LivingEntity attacker) {
-        if (attacker.level().isClientSide) return false;
+        if (attacker.level().isClientSide()) return false;
         return wear(stack, attacker, target, null, null);
     }
 

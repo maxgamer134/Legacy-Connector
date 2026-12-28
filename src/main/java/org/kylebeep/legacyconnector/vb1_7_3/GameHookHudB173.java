@@ -42,7 +42,7 @@ public final class GameHookHudB173 {
         tag.putBoolean("depthTest",style.depthTest());tag.putBoolean("depthWrite",style.depthWrite());tag.putInt("depthFunc",style.depthFunc());putMatrix(tag,"textureMatrix",style.textureMatrix());return tag;
     }
     private static void putMatrix(CompoundTag tag,String name,Matrix4f matrix){var list=new ListTag();for(float value:matrix.get(new float[16]))list.add(FloatTag.valueOf(value));tag.put(name,list);}
-    public static Matrix4f matrix(CompoundTag tag,String name){var list=tag.getList(name,Tag.TAG_FLOAT);if(list.size()!=16)return new Matrix4f();float[] values=new float[16];for(int i=0;i<16;i++)values[i]=list.getFloat(i);return new Matrix4f().set(values);}
+    public static Matrix4f matrix(CompoundTag tag,String name){var list=org.kylebeep.legacyconnector.core.OldNbt.list(tag, name,Tag.TAG_FLOAT);if(list.size()!=16)return new Matrix4f();float[] values=new float[16];for(int i=0;i<16;i++)values[i]=list.getFloatOr(i, 0.0F);return new Matrix4f().set(values);}
     private static final class Capture implements GuiDrawB173.Sink {
         final ListTag commands=new ListTag();final int[] metrics;final Map<Integer,String> paths=new HashMap<>();boolean overflow;
         Capture(int[] metrics){this.metrics=metrics;}

@@ -94,7 +94,7 @@ public final class VanillaModelIcons {
         if (model == null || model == Minecraft.getInstance().getModelManager().getMissingModel()) return null;
         java.util.List<net.minecraft.client.renderer.texture.TextureAtlasSprite> layers = new java.util.ArrayList<>();
         for (BakedQuad q : model.getQuads(null, null, RandomSource.create(42L), ModelData.EMPTY, null)) {
-            if (!layers.contains(q.getSprite())) layers.add(q.getSprite());
+            if (!layers.contains(q.materialInfo().sprite())) layers.add(q.materialInfo().sprite());
         }
         var sprite = layers.isEmpty() ? model.getParticleIcon(ModelData.EMPTY) : layers.get(Math.min(pass, layers.size() - 1));
         String id = sprite == null ? null : sprite.contents().name().toString();
@@ -119,7 +119,7 @@ public final class VanillaModelIcons {
         }
         java.util.List<net.minecraft.client.renderer.texture.TextureAtlasSprite> layers = new java.util.ArrayList<>();
         for (BakedQuad q : model.getQuads(null, null, RandomSource.create(42L), ModelData.EMPTY, null)) {
-            if (!layers.contains(q.getSprite())) layers.add(q.getSprite());
+            if (!layers.contains(q.materialInfo().sprite())) layers.add(q.materialInfo().sprite());
         }
         var sprite = layers.isEmpty() ? model.getParticleIcon(ModelData.EMPTY) : layers.get(Math.min(pass, layers.size() - 1));
         String name = sprite == null ? null : org.kylebeep.legacyconnector.v1_7_10.Assets1710.legacyVanillaTexture(sprite.contents().name(), false);
@@ -251,7 +251,7 @@ public final class VanillaModelIcons {
     /** The sprite of the quad facing the side, else of the first quad. */
     private static net.minecraft.client.renderer.texture.TextureAtlasSprite pick(java.util.List<BakedQuad> quads, Direction dir) {
         if (quads.isEmpty()) return null;
-        for (BakedQuad q : quads) if (q.getDirection() == dir) return q.getSprite();
-        return quads.get(0).getSprite();
+        for (BakedQuad q : quads) if (q.direction() == dir) return q.materialInfo().sprite();
+        return quads.get(0).materialInfo().sprite();
     }
 }

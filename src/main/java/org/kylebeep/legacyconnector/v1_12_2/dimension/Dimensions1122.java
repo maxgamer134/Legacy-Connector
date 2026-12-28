@@ -165,9 +165,9 @@ public final class Dimensions1122 {
             }
             names.add(RuntimeDimensions1122.typeId(sky));
         }
-        var types = registries.registryOrThrow(Registries.DIMENSION_TYPE);
+        var types = registries.lookupOrThrow(Registries.DIMENSION_TYPE);
         for (Identifier name : names) {
-            var known = types.getHolder(ResourceKey.create(Registries.DIMENSION_TYPE, name));
+            var known = types.get(ResourceKey.create(Registries.DIMENSION_TYPE, name));
             if (known.isPresent()) return known.get();
         }
         return null;
@@ -227,10 +227,10 @@ public final class Dimensions1122 {
     /** The named key of a 1.12.2 mod dimension asked for by its plain {@code legacyconnector:dim_<id>} key or the one it had before (FormerKeys1122), else null. */
     public static ResourceKey<Level> alias(ResourceKey<Level> key) {
         if (key == null) return null;
-        Integer id = plainIdOf(key.location());
-        if (id == null && !NAMESPACE.equals(key.location().getNamespace()) && !"minecraft".equals(key.location().getNamespace()) && !LATER.isEmpty()
-                && idOf(key.location()) == null) id = FormerKeys1122.idOf(key.location());
-        if (id == null) id = idBeforeUnit(key.location());
+        Integer id = plainIdOf(key.identifier());
+        if (id == null && !NAMESPACE.equals(key.identifier().getNamespace()) && !"minecraft".equals(key.identifier().getNamespace()) && !LATER.isEmpty()
+                && idOf(key.identifier()) == null) id = FormerKeys1122.idOf(key.identifier());
+        if (id == null) id = idBeforeUnit(key.identifier());
         if (id == null) return null;
         try {
             if (DimensionManager.getProviderType(id) == null) return null;
@@ -238,7 +238,7 @@ public final class Dimensions1122 {
             return null; // an unknown id throws in 1.12.2: no alias
         }
         Identifier current = id(id);
-        return current.equals(key.location()) ? null : ResourceKey.create(Registries.DIMENSION, current);
+        return current.equals(key.identifier()) ? null : ResourceKey.create(Registries.DIMENSION, current);
     }
 
     /** The dimension that had {@code key} in a world saved before its mod got a namespace of its own beside a newer copy (UnitIds1122), or null. */
@@ -250,7 +250,7 @@ public final class Dimensions1122 {
     /** Whether the running world has no dimension of that key; false when nobody can say. */
     private static boolean free(Identifier key) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server != null && server.registryAccess().registry(Registries.LEVEL_STEM).map(stems -> !stems.containsKey(key)).orElse(false);
+        return server != null && server.registryAccess().lookup(Registries.LEVEL_STEM).map(stems -> !stems.containsKey(key)).orElse(false);
     }
 
     /** The folders a named 1.12.2 dimension had in a world saved before: of its plain key, and of its name before its mod got a namespace of its own. */

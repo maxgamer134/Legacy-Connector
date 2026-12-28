@@ -72,8 +72,8 @@ public final class Tags1171 {
         // and every tag the registry holds now: mods look a tag up by name in this list (Create's fluid ingredients: "Unknown fluid tag 'forge:milk'"),
         // and in 1.16 the tags Forge and the mods declared were in it; data pack tags (the forge: names of NeoForge's c: tags) stand in for those
         try {
-            Registry<T> reg = (Registry<T>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(registry.location());
-            if (reg != null) reg.getTagNames().forEach(keys::add);
+            Registry<T> reg = (Registry<T>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(registry.identifier());
+            if (reg != null) reg.listTagIds().forEach(keys::add);
         } catch (RuntimeException ignored) {
             // tags not bound yet: the declared ones only
         }

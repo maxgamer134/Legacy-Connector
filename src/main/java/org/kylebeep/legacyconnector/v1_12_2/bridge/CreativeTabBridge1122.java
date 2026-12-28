@@ -254,7 +254,7 @@ public final class CreativeTabBridge1122 {
         // modern spawn egg items are not in any tab by themselves: Techguns' NPCs could only be summoned by command)
         if (event.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)) {
             for (var id : org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.spawnEggIds()) {
-                var stack = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
+                var stack = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(id));
                 if (stack.isEmpty() || event.getParentEntries().contains(stack)) continue;
                 try {
                     event.accept(stack);

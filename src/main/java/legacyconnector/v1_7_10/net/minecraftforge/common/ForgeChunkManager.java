@@ -54,12 +54,12 @@ public class ForgeChunkManager {
             if (t.player != null) e.putString("player", t.player);
             e.put("data", t.modData.mcc$modern().copy());
             net.minecraft.nbt.ListTag chunks = new net.minecraft.nbt.ListTag();
-            for (ChunkCoordIntPair c : t.requestedChunks) chunks.add(net.minecraft.nbt.LongTag.valueOf(net.minecraft.world.level.ChunkPos.asLong(c.chunkXPos, c.chunkZPos)));
+            for (ChunkCoordIntPair c : t.requestedChunks) chunks.add(net.minecraft.nbt.LongTag.valueOf(net.minecraft.world.level.ChunkPos.pack(c.chunkXPos, c.chunkZPos)));
             e.put("chunks", chunks);
             if (t.ticketType == Type.ENTITY) {
                 var bound = t.entity.mcc$entity();
                 e.putInt("type", 1);
-                e.putUUID("entity", bound.getUUID());
+                org.kylebeep.legacyconnector.core.OldNbt.putUuid(e, "entity", bound.getUUID());
                 e.putInt("chunkX", bound.chunkPosition().x);
                 e.putInt("chunkZ", bound.chunkPosition().z);
             }
@@ -94,17 +94,17 @@ public class ForgeChunkManager {
         World world = World.mcc$wrap(level);
         Map<String, java.util.List<Ticket>> byMod = new java.util.LinkedHashMap<>();
         for (int i = 0; i < saved.size(); i++) {
-            net.minecraft.nbt.CompoundTag e = saved.getCompound(i);
-            if (e.getInt("type") == 1) {
+            net.minecraft.nbt.CompoundTag e = saved.getCompoundOrEmpty(i);
+            if (e.getIntOr("type", 0) == 1) {
                 org.kylebeep.legacyconnector.core.EntityTickets.await(level, VERSION, e, found -> {
                     Ticket t = restore(level, world, e, Type.ENTITY, migrate);
                     t.entity = org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(found);
-                    deliver(e.getString("mod"), new java.util.ArrayList<>(java.util.List.of(t)), world);
+                    deliver(e.getStringOr("mod", ""), new java.util.ArrayList<>(java.util.List.of(t)), world);
                     markDirty(level);
                 });
                 continue;
             }
-            byMod.computeIfAbsent(e.getString("mod"), k -> new java.util.ArrayList<>()).add(restore(level, world, e, Type.NORMAL, migrate));
+            byMod.computeIfAbsent(e.getStringOr("mod", ""), k -> new java.util.ArrayList<>()).add(restore(level, world, e, Type.NORMAL, migrate));
         }
         org.slf4j.LoggerFactory.getLogger("LegacyConnector/ChunkLoading").info("Restoring chunk loading tickets of {} (callbacks: {})", byMod.keySet(), CALLBACKS.keySet());
         byMod.forEach((mod, tickets) -> deliver(mod, tickets, world));
@@ -113,12 +113,12 @@ public class ForgeChunkManager {
 
     /** One saved ticket, with the chunks it held forced again. */
     private static Ticket restore(ServerLevel level, World world, net.minecraft.nbt.CompoundTag e, Type type, boolean migrate) {
-        Ticket t = new Ticket(e.getString("mod"), type, world, e.contains("player") ? e.getString("player") : null);
-        t.maxDepth = Math.min(e.getInt("depth"), t.maxDepth);
-        net.minecraft.nbt.CompoundTag data = e.getCompound("data");
-        for (String k : data.getAllKeys()) t.modData.mcc$modern().put(k, data.get(k).copy());
+        Ticket t = new Ticket(e.getStringOr("mod", ""), type, world, e.contains("player") ? e.getStringOr("player", "") : null);
+        t.maxDepth = Math.min(e.getIntOr("depth", 0), t.maxDepth);
+        net.minecraft.nbt.CompoundTag data = e.getCompoundOrEmpty("data");
+        for (String k : data.keySet()) t.modData.mcc$modern().put(k, data.get(k).copy());
         SetMultimap<ChunkCoordIntPair, Ticket> forced = FORCED.computeIfAbsent(level, l -> LinkedHashMultimap.create());
-        net.minecraft.nbt.ListTag chunks = e.getList("chunks", 4);
+        net.minecraft.nbt.ListTag chunks = org.kylebeep.legacyconnector.core.OldNbt.list(e, "chunks", 4);
         for (int c = 0; c < chunks.size(); c++) {
             long packed = ((net.minecraft.nbt.LongTag) chunks.get(c)).getAsLong();
             ChunkCoordIntPair pair = new ChunkCoordIntPair(net.minecraft.world.level.ChunkPos.getX(packed), net.minecraft.world.level.ChunkPos.getZ(packed));
@@ -153,7 +153,7 @@ public class ForgeChunkManager {
                 try {
                     restoreTickets(level);
                 } catch (RuntimeException | LinkageError ex) {
-                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/ChunkLoading").error("Could not restore the chunk loading tickets of {}", level.dimension().location(), ex);
+                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/ChunkLoading").error("Could not restore the chunk loading tickets of {}", level.dimension().identifier(), ex);
                 }
             }
         });
@@ -433,7 +433,7 @@ public class ForgeChunkManager {
     public static void mcc$setForced(ServerLevel level, int x, int z, boolean add) {
         var data = level.getDataStorage().computeIfAbsent(net.minecraft.world.level.ForcedChunksSavedData.factory(), "chunks");
         var pos = new net.minecraft.world.level.ChunkPos(x, z);
-        boolean changed = add ? data.getChunks().add(pos.toLong()) : data.getChunks().remove(pos.toLong());
+        boolean changed = add ? data.getChunks().add(pos.pack()) : data.getChunks().remove(pos.pack());
         if (!changed) return;
         data.setDirty(true);
         level.getChunkSource().updateChunkForced(pos, add);

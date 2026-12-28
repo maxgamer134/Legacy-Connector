@@ -17,7 +17,7 @@ final class WorldFailureClientScreen1201 {
     static void show(String mod, String version, String detail) {
         Minecraft mc = Minecraft.getInstance();
         // queued, not run here: the failing task still has to unwind
-        mc.tell(() -> {
+        mc.schedule(() -> {
             if (mc.level != null || mc.getOverlay() != null || !(mc.screen instanceof TitleScreen || mc.screen instanceof GenericMessageScreen
                     || mc.screen instanceof CreateWorldScreen)) return;
             mc.setScreen(new AlertScreen(() -> mc.setScreen(new TitleScreen()), Component.literal("The world could not be loaded"),

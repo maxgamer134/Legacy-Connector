@@ -34,9 +34,9 @@ public final class MoCreaturesNaturalSpawnSelfTestB173 {
         var existing=new HashSet<Integer>();for(var entity:level.getAllEntities())existing.add(entity.getId());
         var blocks=new LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();
         var player=actor(level);long previousTime=level.getDayTime();
-        var spawn=level.getSharedSpawnPos();
+        var spawn=level.getRespawnData().pos();
         int centerX=((spawn.getX()+64)>>4)*16+8,centerZ=(spawn.getZ()>>4)*16+8;
-        int highest=level.getMinBuildHeight();
+        int highest=level.getMinY();
         // Keep the complete controlled platform above terrain so native skylight remains authoritative.
         for(int x=-12;x<=12;x++)for(int z=-12;z<=12;z++){
             level.getChunk(new BlockPos(centerX+x,0,centerZ+z));

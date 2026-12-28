@@ -58,7 +58,7 @@ class RemoteMenuContextB173Test {
     @Test void reconstructsOriginalPublicConstructorWithCanonicalClientTileAndInitialNbt()throws Exception{
         var inventory=inventory();var serverTile=tile(3,47);var serverGui=new Gui(inventory,serverTile);
         var context=RemoteMenuContextB173.capture(serverGui.container);
-        assertEquals(1,context.getList("tiles",Tag.TAG_COMPOUND).size());
+        assertEquals(1,org.kylebeep.legacyconnector.core.OldNbt.list(context, "tiles",Tag.TAG_COMPOUND).size());
         var world=new ClientWorld();var clientTile=tile(3,0);world.put(clientTile);
         var restored=(Gui)RemoteMenuContextB173.construct(Gui.class,context,inventory,world,layout());
         assertNotNull(restored);assertSame(clientTile,restored.tile);assertSame(clientTile,restored.container.slots.getFirst().inventory);
@@ -72,9 +72,9 @@ class RemoteMenuContextB173Test {
         var world=new ClientWorld();assertNull(RemoteMenuContextB173.construct(Gui.class,context,inventory,world,layout()));
         var canonical=tile(3,0);world.put(canonical);
         assertNull(RemoteMenuContextB173.construct(PrivateGui.class,context,inventory,world,layout()));assertEquals(0,canonical.reads);
-        var wrongId=context.copy();wrongId.getList("tiles",Tag.TAG_COMPOUND).getCompound(0).putString("type","other");
+        var wrongId=context.copy();org.kylebeep.legacyconnector.core.OldNbt.list(wrongId, "tiles",Tag.TAG_COMPOUND).getCompoundOrEmpty(0).putString("type","other");
         assertNull(RemoteMenuContextB173.construct(Gui.class,wrongId,inventory,world,layout()));assertEquals(0,canonical.reads);
-        var duplicate=context.copy();duplicate.getList("tiles",Tag.TAG_COMPOUND).add(duplicate.getList("tiles",Tag.TAG_COMPOUND).getCompound(0).copy());
+        var duplicate=context.copy();org.kylebeep.legacyconnector.core.OldNbt.list(duplicate, "tiles",Tag.TAG_COMPOUND).add(org.kylebeep.legacyconnector.core.OldNbt.list(duplicate, "tiles",Tag.TAG_COMPOUND).getCompoundOrEmpty(0).copy());
         assertNull(RemoteMenuContextB173.construct(Gui.class,duplicate,inventory,world,layout()));assertEquals(0,canonical.reads);
         var wrongLayout=layout();wrongLayout[0][2]++;
         assertNull(RemoteMenuContextB173.construct(Gui.class,context,inventory,world,wrongLayout));
@@ -128,14 +128,14 @@ class RemoteMenuContextB173Test {
     @Test void recordedInventoryInterfacesAndComputedPrimitiveStateReconstructCanonicalInventories()throws Exception{
         var player=inventory();var source=tile(3,47);var gui=new InterfaceGui(player,source,42);
         MenuConstructorStateB173.record(gui,InterfaceGui.class,"(Llegacyconnector/vb1_7_3/net/minecraft/inventory/Inventory;Llegacyconnector/vb1_7_3/net/minecraft/inventory/Inventory;I)V",new Object[]{player,source,42});
-        var context=RemoteMenuContextB173.capture(gui);assertTrue(context.contains("constructor",Tag.TAG_COMPOUND));
-        assertEquals(42,context.getCompound("constructor").getList("arguments",Tag.TAG_COMPOUND).getCompound(2).getInt("value"));
+        var context=RemoteMenuContextB173.capture(gui);assertTrue(org.kylebeep.legacyconnector.core.OldNbt.contains(context, "constructor",Tag.TAG_COMPOUND));
+        assertEquals(42,org.kylebeep.legacyconnector.core.OldNbt.list(context.getCompoundOrEmpty("constructor"), "arguments",Tag.TAG_COMPOUND).getCompoundOrEmpty(2).getIntOr("value", 0));
         var world=new ClientWorld();var canonical=tile(3,0);world.put(canonical);
         var restored=(InterfaceGui)RemoteMenuContextB173.construct(InterfaceGui.class,context,player,world,layout());
         assertNotNull(restored);assertEquals("forty-two",restored.title);assertSame(player,restored.container.slots.get(1).inventory);assertSame(canonical,restored.container.slots.getFirst().inventory);assertEquals(47,canonical.progress);
-        var bad=context.copy();bad.getCompound("constructor").putString("descriptor","(Ljava/lang/Object;)V");int reads=canonical.reads;
+        var bad=context.copy();bad.getCompoundOrEmpty("constructor").putString("descriptor","(Ljava/lang/Object;)V");int reads=canonical.reads;
         assertNull(RemoteMenuContextB173.construct(InterfaceGui.class,bad,player,world,layout()));assertEquals(reads,canonical.reads);
-        bad=context.copy();bad.getCompound("constructor").getList("arguments",Tag.TAG_COMPOUND).getCompound(2).putString("kind","java.lang.String");
+        bad=context.copy();org.kylebeep.legacyconnector.core.OldNbt.list(bad.getCompoundOrEmpty("constructor"), "arguments",Tag.TAG_COMPOUND).getCompoundOrEmpty(2).putString("kind","java.lang.String");
         assertNull(RemoteMenuContextB173.construct(InterfaceGui.class,bad,player,world,layout()));assertEquals(reads,canonical.reads);
     }
     @Test void unsupportedArgumentsAndMissingCaptureKeepFallbackWithoutGuessingMetadata()throws Exception{

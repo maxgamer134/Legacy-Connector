@@ -85,7 +85,7 @@ public final class ReplacedEnd {
         if (!(event.getEntity() instanceof LivingEntity living) || !living.isDeadOrDying()) return;
         Object legacy = EntityBridge.wrap(living);
         if (!(legacy instanceof IBossDisplayData) || !(legacy instanceof IEntityMultiPart)) return;
-        level.getServer().tell(new net.minecraft.server.TickTask(level.getServer().getTickCount(), () -> openGateway(level)));
+        level.getServer().schedule(new net.minecraft.server.TickTask(level.getServer().getTickCount(), () -> openGateway(level)));
     }
 
     /** The next free place on the ring vanilla's dragon fight puts its gateways on. */
@@ -98,7 +98,7 @@ public final class ReplacedEnd {
             BlockPos pos = new BlockPos(Mth.floor(96.0 * Math.cos(angle)), 75, Mth.floor(96.0 * Math.sin(angle)));
             if (level.getBlockState(pos).is(Blocks.END_GATEWAY)) continue;
             level.levelEvent(3000, pos, 0);
-            level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(EndFeatures.END_GATEWAY_DELAYED)
+            level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(EndFeatures.END_GATEWAY_DELAYED)
                     .ifPresent(f -> f.value().place(level, level.getChunkSource().getGenerator(), RandomSource.create(), pos));
             return;
         }

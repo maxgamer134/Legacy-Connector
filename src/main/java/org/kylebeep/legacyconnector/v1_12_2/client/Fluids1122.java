@@ -197,7 +197,7 @@ public final class Fluids1122 {
                 float partialTick, float nearDistance, float farDistance, com.mojang.blaze3d.shaders.FogShape shape) {
             float density = org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.fogDensity(legacy);
             if (density <= 0.0F) return;
-            if (density == 0.1F && camera.getEntity() instanceof net.minecraft.world.entity.LivingEntity living) {
+            if (density == 0.1F && camera.entity() instanceof net.minecraft.world.entity.LivingEntity living) {
                 density = waterDensity(living.hasEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING),
                         living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.OXYGEN_BONUS));
             }

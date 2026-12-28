@@ -29,8 +29,8 @@ public final class LegacyBiomeIds1165 {
         for (int i = 0; i < 256; i++) {
             ResourceKey<Biome> key = DataBiomes1165.byId(i);
             if (key == null) continue;
-            KEYS.put(i, key.location());
-            if (!IDS.containsKey(key.location())) IDS.put(key.location(), i);
+            KEYS.put(i, key.identifier());
+            if (!IDS.containsKey(key.identifier())) IDS.put(key.identifier(), i);
         }
     }
 
@@ -71,7 +71,7 @@ public final class LegacyBiomeIds1165 {
 
     private static Registry<Biome> currentRegistry() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.registryAccess().registry(Registries.BIOME).orElse(null);
+        if (server != null) return server.registryAccess().lookup(Registries.BIOME).orElse(null);
         return lastRegistry;
     }
 
@@ -107,7 +107,7 @@ public final class LegacyBiomeIds1165 {
     public static Object registryById(net.minecraft.core.IdMap map, int number) {
         if (!(map instanceof Registry<?> registry) || !registry.key().equals(Registries.BIOME)) return map.byId(number);
         ResourceKey<Biome> key = key(number);
-        return key == null ? null : ((Registry) registry).get(key.location());
+        return key == null ? null : ((Registry) registry).getValue(key.identifier());
     }
 
     /** The id of a biome object got before a world: a mod's, registered in code then, or one of the game's own; else null. */
@@ -144,7 +144,7 @@ public final class LegacyBiomeIds1165 {
     public static Object forgeGetValue(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry registry, int id) {
         if (!biomes(registry)) return registry.getValue(id);
         ResourceKey<Biome> key = key(id);
-        return key == null ? null : registry.getValue(key.location());
+        return key == null ? null : registry.getValue(key.identifier());
     }
 
     /** {@code ForgeRegistry.getKey(number)}: on the biome registry the id of a 1.16 number. */
@@ -152,7 +152,7 @@ public final class LegacyBiomeIds1165 {
     public static Identifier forgeGetKey(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry registry, int id) {
         if (!biomes(registry)) return registry.getKey(id);
         ResourceKey<Biome> key = key(id);
-        return key == null ? null : key.location();
+        return key == null ? null : key.identifier();
     }
 
     static {

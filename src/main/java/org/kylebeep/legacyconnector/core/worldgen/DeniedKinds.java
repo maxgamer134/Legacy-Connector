@@ -148,8 +148,8 @@ public final class DeniedKinds {
     /** Whether a placed feature may run: false when it is of one of the kinds and a legacy mod denied that kind for this chunk. */
     public static boolean allow(PlacedFeature feature, WorldGenLevel level, BlockPos origin) {
         if (!wanted()) return true;
-        var kind = KINDS.computeIfAbsent(feature, f -> Optional.ofNullable(grownBy(f)).or(() -> level.registryAccess().registry(Registries.PLACED_FEATURE)
-                .flatMap(r -> r.getResourceKey(f)).flatMap(k -> Optional.ofNullable(kindOf(k.location())))));
+        var kind = KINDS.computeIfAbsent(feature, f -> Optional.ofNullable(grownBy(f)).or(() -> level.registryAccess().lookup(Registries.PLACED_FEATURE)
+                .flatMap(r -> r.getResourceKey(f)).flatMap(k -> Optional.ofNullable(kindOf(k.identifier())))));
         return kind.isEmpty() || allow(kind.get(), level, origin.getX() >> 4, origin.getZ() >> 4);
     }
 

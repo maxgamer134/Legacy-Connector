@@ -32,7 +32,7 @@ public class LegacyScreen extends Screen implements ScreenGuard.Host {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (failed) return;
         GuiScreen.mcc$beginFrame();
         RenderContext.beginGui(graphics);

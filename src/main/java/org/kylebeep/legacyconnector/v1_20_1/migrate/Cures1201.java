@@ -39,7 +39,7 @@ public final class Cures1201 {
         if (cure == EffectCures.MILK) return new ItemStack(Items.MILK_BUCKET);
         if (cure == EffectCures.HONEY) return new ItemStack(Items.HONEY_BOTTLE);
         Identifier id = cure != null && cure.name().startsWith(ITEM) ? Identifier.tryParse(cure.name().substring(ITEM.length())) : null;
-        return id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(id));
+        return id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(id));
     }
 
     /** NeoForge's {@code effect.fillEffectCures(cures, instance)} for a mod effect that names its items. */
@@ -69,7 +69,7 @@ public final class Cures1201 {
             if (c == EffectCures.MILK) out.add(new ItemStack(Items.MILK_BUCKET));
             else if (c.name().startsWith(ITEM)) {
                 Identifier id = Identifier.tryParse(c.name().substring(ITEM.length()));
-                Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
+                Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.getValue(id);
                 if (item != Items.AIR) out.add(new ItemStack(item));
             }
         }

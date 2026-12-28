@@ -286,7 +286,7 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
                 int[] pixels = new int[w * h];
                 // NativeImage is ABGR: alpha is the top byte, which is all the measurement looks at
                 for (int y = 0; y < h; y++) {
-                    for (int x = 0; x < w; x++) pixels[x + y * w] = image.getPixelRGBA(x, y);
+                    for (int x = 0; x < w; x++) pixels[x + y * w] = image.getPixelABGR(x, y);
                 }
                 org.kylebeep.legacyconnector.core.client.LegacyFontWidths.measure(pixels, w, h, charWidth);
             }

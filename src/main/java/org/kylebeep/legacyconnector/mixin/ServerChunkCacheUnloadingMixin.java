@@ -24,16 +24,16 @@ public abstract class ServerChunkCacheUnloadingMixin {
     @Inject(method = "getChunk(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/ChunkAccess;", at = @At("HEAD"),
             cancellable = true, require = 0)
     private void legacyconnector$stillThere(int x, int z, ChunkStatus status, boolean load, CallbackInfoReturnable<ChunkAccess> cir) {
-        if (UnloadingChunk.writing() && status == ChunkStatus.FULL && UnloadingChunk.at(this.level, ChunkPos.asLong(x, z)) instanceof LevelChunk chunk) cir.setReturnValue(chunk);
+        if (UnloadingChunk.writing() && status == ChunkStatus.FULL && UnloadingChunk.at(this.level, ChunkPos.pack(x, z)) instanceof LevelChunk chunk) cir.setReturnValue(chunk);
     }
 
     @Inject(method = "getChunkNow", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$stillThereNow(int x, int z, CallbackInfoReturnable<LevelChunk> cir) {
-        if (UnloadingChunk.writing() && UnloadingChunk.at(this.level, ChunkPos.asLong(x, z)) instanceof LevelChunk chunk) cir.setReturnValue(chunk);
+        if (UnloadingChunk.writing() && UnloadingChunk.at(this.level, ChunkPos.pack(x, z)) instanceof LevelChunk chunk) cir.setReturnValue(chunk);
     }
 
     @Inject(method = "hasChunk", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$isStillThere(int x, int z, CallbackInfoReturnable<Boolean> cir) {
-        if (UnloadingChunk.writing() && UnloadingChunk.at(this.level, ChunkPos.asLong(x, z)) != null) cir.setReturnValue(true);
+        if (UnloadingChunk.writing() && UnloadingChunk.at(this.level, ChunkPos.pack(x, z)) != null) cir.setReturnValue(true);
     }
 }

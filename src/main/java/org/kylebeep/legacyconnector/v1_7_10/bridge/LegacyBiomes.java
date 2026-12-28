@@ -107,7 +107,7 @@ public final class LegacyBiomes {
     static boolean isLegacyChunk(WorldGenLevel level, int chunkX, int chunkZ) {
         if (byId.isEmpty() && replaced.isEmpty()) return false;
         BlockPos center = new BlockPos((chunkX << 4) + 8, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, (chunkX << 4) + 8, (chunkZ << 4) + 8), (chunkZ << 4) + 8);
-        return level.getBiome(center).unwrapKey().map(k -> byModernId(k.location()) != null || replaced.containsKey(k.location())).orElse(false);
+        return level.getBiome(center).unwrapKey().map(k -> byModernId(k.identifier()) != null || replaced.containsKey(k.identifier())).orElse(false);
     }
 
     /**
@@ -572,7 +572,7 @@ public final class LegacyBiomes {
         int chunkZ = origin.getZ() >> 4;
         surfaces(level, chunkX, chunkZ, biomes);
         BlockPos center = new BlockPos((chunkX << 4) + 8, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, (chunkX << 4) + 8, (chunkZ << 4) + 8), (chunkZ << 4) + 8);
-        BiomeGenBase legacy = level.getBiome(center).unwrapKey().map(k -> biomes.get(k.location())).orElse(null);
+        BiomeGenBase legacy = level.getBiome(center).unwrapKey().map(k -> biomes.get(k.identifier())).orElse(null);
         if (legacy == null) {
             if (biomes == byId && SKIPPED_LOGGED.incrementAndGet() <= 5) {
                 LOG.info("Legacy decoration skipped at chunk {} {}: biome at {} is {}", chunkX, chunkZ, center, level.getBiome(center).unwrapKey().orElse(null));
@@ -603,13 +603,13 @@ public final class LegacyBiomes {
         if (biomes.isEmpty()) return;
         var at = new BlockPos.MutableBlockPos();
         for (BiomeGenBase legacy : org.kylebeep.legacyconnector.core.worldgen.OwnSurface.kinds(chunkX, chunkZ, (x, z) -> level.getBiome(
-                at.set(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z)).unwrapKey().map(k -> biomes.get(k.location())).orElse(null))) {
+                at.set(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z)).unwrapKey().map(k -> biomes.get(k.identifier())).orElse(null))) {
             // a biome built around the game's has the game's ground too
             if (biomes != byId && legacy.mcc$gameBiomeWithin() != null) continue;
             var own = new byte[1][];
             if (hasOwnSurface(legacy)) {
                 World world = World.mcc$wrap(level);
-                var ground = org.kylebeep.legacyconnector.core.worldgen.OwnSurface.of(level, p -> level.getBiome(p).unwrapKey().map(k -> biomes.get(k.location()) == legacy).orElse(false));
+                var ground = org.kylebeep.legacyconnector.core.worldgen.OwnSurface.of(level, p -> level.getBiome(p).unwrapKey().map(k -> biomes.get(k.identifier()) == legacy).orElse(false));
                 org.kylebeep.legacyconnector.core.LegacyModLocks.generation(org.kylebeep.legacyconnector.core.LegacyModLocks.of(legacy),
                         () -> world.mcc$reading(() -> own[0] = ownSurface(legacy, world, level.getSeed(), chunkX, chunkZ, ground)));
             }
@@ -696,7 +696,7 @@ public final class LegacyBiomes {
                 int z = (chunkZ << 4) + dz;
                 int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
                 pos.set(x, y, z);
-                if (level.getBiome(pos).unwrapKey().map(k -> biomes.get(k.location()) != legacy).orElse(true)) continue;
+                if (level.getBiome(pos).unwrapKey().map(k -> biomes.get(k.identifier()) != legacy).orElse(true)) continue;
                 for (int depth = 0; depth < 4; depth++, pos.move(0, -1, 0)) {
                     BlockState s = level.getBlockState(pos);
                     if (depth == 0 && topState != null && s.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) {

@@ -55,15 +55,15 @@ class CitadelDisplay1201Test {
         tag.putBoolean("DisplaySpin", true);
         tag.putFloat("DisplayScale", 1.5F);
         CompoundTag first = with(tag, Map.of("citadel:custom_render_display", FANCY)).get(FANCY);
-        assertEquals("minecraft:stick", first.getCompound("item").getString("id"));
-        assertEquals(1.5F, first.getFloat("scale"));
-        assertEquals(true, first.getBoolean("spin"));
-        assertFalse(first.getBoolean("bob"));
+        assertEquals("minecraft:stick", first.getCompoundOrEmpty("item").getStringOr("id", ""));
+        assertEquals(1.5F, first.getFloatOr("scale", 0.0F));
+        assertEquals(true, first.getBooleanOr("spin", false));
+        assertFalse(first.getBooleanOr("bob", false));
         CompoundTag second = with(tag, Map.of("citadel:fancy_item_display", FANCY)).get(FANCY);
-        assertEquals("minecraft:stick", second.getString("display_item"));
-        assertEquals(1.5F, second.getFloat("display_scale"));
-        assertEquals(true, second.getBoolean("display_spin"));
-        assertFalse(second.getBoolean("display_zoom"));
+        assertEquals("minecraft:stick", second.getStringOr("display_item", ""));
+        assertEquals(1.5F, second.getFloatOr("display_scale", 0.0F));
+        assertEquals(true, second.getBooleanOr("display_spin", false));
+        assertFalse(second.getBooleanOr("display_zoom", false));
     }
 
     @Test
@@ -87,6 +87,6 @@ class CitadelDisplay1201Test {
         tag.putString("DisplayEffect", "minecraft:poison");
         assertSame(MobEffects.POISON.value(), ((net.minecraft.core.Holder<?>) CitadelDisplay1201.effect(stack(tag), turn)).value());
         tag.putString("DisplayEffect", "caves:gone");
-        assertSame(MobEffects.MOVEMENT_SPEED.value(), ((net.minecraft.core.Holder<?>) CitadelDisplay1201.effect(stack(tag), turn)).value());
+        assertSame(MobEffects.SPEED.value(), ((net.minecraft.core.Holder<?>) CitadelDisplay1201.effect(stack(tag), turn)).value());
     }
 }

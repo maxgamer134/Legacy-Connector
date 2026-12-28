@@ -41,15 +41,15 @@ final class OriginalKept {
 
     /** @param chunk a chunk of this version, as read; the same one comes back when nothing is to be added */
     static CompoundTag restore(CompoundTag chunk, OriginalIds ids, Path keptDir, HolderLookup.Provider registries) {
-        if (keptDir == null || !chunk.getString("Status").endsWith("full")) return chunk;
-        int chunkX = chunk.getInt("xPos"), chunkZ = chunk.getInt("zPos");
+        if (keptDir == null || !chunk.getStringOr("Status", "").endsWith("full")) return chunk;
+        int chunkX = chunk.getIntOr("xPos", 0), chunkZ = chunk.getIntOr("zPos", 0);
         Path file = keptDir.resolve(OriginalChunks.keptName(chunkX, chunkZ));
         if (!Files.isRegularFile(file)) return chunk;
         try {
             CompoundTag kept = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
-            if (!kept.contains("blocks", Tag.TAG_LIST) && !kept.contains("entities", Tag.TAG_LIST) && !kept.contains("blockEntities", Tag.TAG_LIST)) return chunk;
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(kept, "blocks", Tag.TAG_LIST) && !org.kylebeep.legacyconnector.core.OldNbt.contains(kept, "entities", Tag.TAG_LIST) && !org.kylebeep.legacyconnector.core.OldNbt.contains(kept, "blockEntities", Tag.TAG_LIST)) return chunk;
             CompoundTag out = chunk.copy();
-            ListTag restored = kept.getList("restored", Tag.TAG_COMPOUND);
+            ListTag restored = org.kylebeep.legacyconnector.core.OldNbt.list(kept, "restored", Tag.TAG_COMPOUND);
             int before = restored.size();
             blocks(out, ids, kept, chunkX, chunkZ, restored);
             entities(out, kept, restored);
@@ -65,15 +65,15 @@ final class OriginalKept {
     }
 
     private static void blocks(CompoundTag out, OriginalIds ids, CompoundTag kept, int chunkX, int chunkZ, ListTag restored) {
-        ListTag blocks = kept.getList("blocks", Tag.TAG_COMPOUND), tiles = kept.getList("blockEntities", Tag.TAG_COMPOUND);
+        ListTag blocks = org.kylebeep.legacyconnector.core.OldNbt.list(kept, "blocks", Tag.TAG_COMPOUND), tiles = org.kylebeep.legacyconnector.core.OldNbt.list(kept, "blockEntities", Tag.TAG_COMPOUND);
         if (blocks.isEmpty() && tiles.isEmpty()) return;
         Map<BlockPos, BlockState> placed = blocks.isEmpty() ? Map.of() : OriginalChunks.placeInAir(out, ids, blocks, chunkX, chunkZ);
         for (int i = blocks.size() - 1; i >= 0; i--) {
-            if (placed.containsKey(OriginalChunks.pos(blocks.getCompound(i)))) restored.add(blocks.remove(i));
+            if (placed.containsKey(OriginalChunks.pos(blocks.getCompoundOrEmpty(i)))) restored.add(blocks.remove(i));
         }
-        ListTag blockEntities = out.getList("block_entities", Tag.TAG_COMPOUND);
+        ListTag blockEntities = org.kylebeep.legacyconnector.core.OldNbt.list(out, "block_entities", Tag.TAG_COMPOUND);
         for (int i = tiles.size() - 1; i >= 0; i--) {
-            CompoundTag tile = tiles.getCompound(i);
+            CompoundTag tile = tiles.getCompoundOrEmpty(i);
             BlockState state = placed.get(OriginalChunks.pos(tile));
             CompoundTag hosted = state == null ? late(out, blockEntities, tile) : OriginalChunks.blockEntity(state, OriginalChunks.pos(tile), tile);
             if (hosted == null) continue;
@@ -91,13 +91,13 @@ final class OriginalKept {
     private static CompoundTag late(CompoundTag chunk, ListTag blockEntities, CompoundTag tile) {
         BlockPos pos = OriginalChunks.pos(tile);
         int at = -1;
-        for (int i = 0; i < blockEntities.size() && at < 0; i++) if (OriginalChunks.pos(blockEntities.getCompound(i)).equals(pos)) at = i;
+        for (int i = 0; i < blockEntities.size() && at < 0; i++) if (OriginalChunks.pos(blockEntities.getCompoundOrEmpty(i)).equals(pos)) at = i;
         if (at >= 0) {
-            CompoundTag now = blockEntities.getCompound(at);
+            CompoundTag now = blockEntities.getCompoundOrEmpty(at);
             if (OriginalChunks.lanes().stream().noneMatch(lane -> lane.untouched(now, tile))) {
                 // what is in it now stays, and the old data stays set aside
                 if (LEFT.add(pos.asLong())) LOG.info("The {} at {} has been used since the world was converted: it keeps what is in it, and its old data stays in {}",
-                        tile.getString("id"), pos.toShortString(), "legacyconnector/original-kept");
+                        tile.getStringOr("id", ""), pos.toShortString(), "legacyconnector/original-kept");
                 return null;
             }
         }
@@ -108,10 +108,10 @@ final class OriginalKept {
     }
 
     private static void entities(CompoundTag out, CompoundTag kept, ListTag restored) {
-        ListTag entities = kept.getList("entities", Tag.TAG_COMPOUND), placed = out.getList("entities", Tag.TAG_COMPOUND);
+        ListTag entities = org.kylebeep.legacyconnector.core.OldNbt.list(kept, "entities", Tag.TAG_COMPOUND), placed = org.kylebeep.legacyconnector.core.OldNbt.list(out, "entities", Tag.TAG_COMPOUND);
         List<CompoundTag> back = new ArrayList<>();
         for (int i = entities.size() - 1; i >= 0; i--) {
-            CompoundTag hosted = OriginalChunks.hostedEntity(entities.getCompound(i));
+            CompoundTag hosted = OriginalChunks.hostedEntity(entities.getCompoundOrEmpty(i));
             if (hosted == null) continue;
             back.add(hosted);
             restored.add(entities.remove(i));

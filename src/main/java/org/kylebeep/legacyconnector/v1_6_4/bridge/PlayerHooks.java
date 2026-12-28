@@ -534,7 +534,7 @@ public final class PlayerHooks implements SwapAdapter {
                 var source = ((legacyconnector.v1_7_10.net.minecraft.util.DamageSource) args[0]).mcc$modern(entity.level());
                 float amount = ((Number) args[1]).floatValue();
                 if (frame != null && frame.b instanceof Float exact && wholeDamage(exact) == ((Number) args[1]).intValue()) amount = exact; // an unchanged whole number keeps the half hearts
-                return coremod ? PlayerSwaps1710.callView(entity, slot, source, amount, null) : (Object) entity.hurt(source, amount);
+                return coremod ? PlayerSwaps1710.callView(entity, slot, source, amount, null) : (Object) entity.hurtOrSimulate(source, amount);
             }
             default -> {
                 // below

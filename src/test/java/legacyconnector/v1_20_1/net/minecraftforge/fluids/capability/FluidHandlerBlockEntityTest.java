@@ -48,7 +48,7 @@ class FluidHandlerBlockEntityTest {
         assertSame(altar.tank, handler);
         assertEquals(3000, handler.fill(new FluidStack(Fluids.WATER, 3000), IFluidHandler.FluidAction.EXECUTE));
         var tag = altar.saveWithoutMetadata(RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
-        assertEquals("minecraft:water", tag.getString("FluidName"), "Forge's keys, in the block entity's own tag");
+        assertEquals("minecraft:water", tag.getStringOr("FluidName", ""), "Forge's keys, in the block entity's own tag");
         Altar read = new Altar();
         read.loadWithComponents(tag, RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
         assertEquals(3000, read.tank.getFluidAmount());

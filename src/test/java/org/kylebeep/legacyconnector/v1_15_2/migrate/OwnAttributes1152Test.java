@@ -38,7 +38,7 @@ class OwnAttributes1152Test {
         assertEquals("mod:test.own_2", OwnAttributes1152.add(new RangedAttribute("test.own", 0, 0, 10), "mod", "test.own").toString());
         var holder = HolderCompat.holder(own);
         assertEquals(net.minecraft.core.Holder.Kind.REFERENCE, holder.kind());
-        assertEquals("mod:test.own", holder.unwrapKey().orElseThrow().location().toString());
+        assertEquals("mod:test.own", holder.unwrapKey().orElseThrow().identifier().toString());
     }
 
     @Test

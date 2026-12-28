@@ -104,7 +104,7 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
      */
     private void mcc$applyReach() {
         net.minecraft.world.entity.LivingEntity owner = attributeMap.mcc$owner();
-        if (!(owner instanceof net.minecraft.world.entity.player.Player player) || player.level().isClientSide) return;
+        if (!(owner instanceof net.minecraft.world.entity.player.Player player) || player.level().isClientSide()) return;
         var range = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
         if (range == null) return;
         double extra = getAttributeValue() - MCC_LEGACY_REACH;

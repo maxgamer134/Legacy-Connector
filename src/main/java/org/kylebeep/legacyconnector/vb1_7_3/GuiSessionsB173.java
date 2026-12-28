@@ -35,7 +35,7 @@ public final class GuiSessionsB173 {
     });}
     private static LegacyPayload packet(int kind,CompoundTag tag){FriendlyByteBuf buffer=new FriendlyByteBuf(Unpooled.buffer());try{buffer.writeNbt(tag);if(buffer.readableBytes()>1_048_576)throw new IllegalStateException("Legacy GUI frame exceeds native payload limit");byte[] data=new byte[buffer.readableBytes()];buffer.readBytes(data);return new LegacyPayload(VERSION,"screen",kind,data);}finally{buffer.release();}}
     private static CompoundTag decode(byte[] bytes){FriendlyByteBuf buffer=new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));try{CompoundTag tag=buffer.readNbt();return tag==null?new CompoundTag():tag;}finally{buffer.release();}}
-    public static void sendInput(CompoundTag tag){PacketDistributor.sendToServer(packet(0,tag));}
+    public static void sendInput(CompoundTag tag){net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(packet(0,tag));}
     private static void send(ServerPlayer player,CompoundTag frame){var payload=packet(1,frame);var sender=SENDER.get();if(sender==null)PacketDistributor.sendToPlayer(player,payload);else sender.accept(player,payload);}
     public static void openNative(ServerPlayer player,NativeScreenRoutesB173.Route route){
         var session=SESSIONS.get(player.getUUID());if(session!=null)session.suspended=true;
@@ -68,7 +68,7 @@ public final class GuiSessionsB173 {
      * it: the server draws it against the open menu and sends the frames; the client draws them under its native slots and sends input back.
      */
     private static void attach(ServerPlayer player,CompoundTag input){
-        int menu=input.getInt("menu");
+        int menu=input.getIntOr("menu", 0);
         if(!(player.containerMenu instanceof LegacyB173Menu open)||open.containerId!=menu||!(open.serverGui() instanceof Screen gui))return;
         var previous=SESSIONS.get(player.getUUID());if(previous!=null&&previous.menu==menu)return;
         Session session=new Session(player,gui);session.menu=menu;SESSIONS.put(player.getUUID(),session);render(session,input,true);
@@ -101,10 +101,10 @@ public final class GuiSessionsB173 {
         }
     }
     private static void input(ServerPlayer player,CompoundTag input){
-        if(!accepts(player.isAlive(),player.isSpectator(),input.getString("action")))return;
-        if(input.getString("action").equals("attach")){attach(player,input);return;}
-        Session session=SESSIONS.get(player.getUUID());if(session==null||session.id!=input.getInt("id"))return;
-        String action=input.getString("action");
+        if(!accepts(player.isAlive(),player.isSpectator(),input.getStringOr("action", "")))return;
+        if(input.getStringOr("action", "").equals("attach")){attach(player,input);return;}
+        Session session=SESSIONS.get(player.getUUID());if(session==null||session.id!=input.getIntOr("id", 0))return;
+        String action=input.getStringOr("action", "");
         if(!action.equals("close")&&!session.pace.input(player.server.getTickCount()))return;
         if(session.suspended&&!action.equals("resize"))return;
         session.suspended=false;
@@ -114,7 +114,7 @@ public final class GuiSessionsB173 {
     }
     /** Draws the screen again as the last input left it: no action, the same mouse place and size. */
     private static void draw(Session session,CompoundTag last){
-        CompoundTag again=new CompoundTag();for(String key:List.of("width","height","x","y"))again.putInt(key,last.getInt(key));
+        CompoundTag again=new CompoundTag();for(String key:List.of("width","height","x","y"))again.putInt(key,last.getIntOr(key, 0));
         render(session,again,true,true);
     }
     private static void render(Session session,CompoundTag input,boolean hasInput){
@@ -125,24 +125,24 @@ public final class GuiSessionsB173 {
     private static void render(Session session,CompoundTag input,boolean hasInput,boolean draw){
         Capture capture=new Capture(session);int[] slotClick={-1,0,0,0};
         try{GuiDrawB173.withSink(capture,()->run(session,()->{
-            int width=hasInput?Math.max(1,Math.min(8192,input.getInt("width"))):session.width,height=hasInput?Math.max(1,Math.min(8192,input.getInt("height"))):session.height;
-            int[] metrics=input.getIntArray("metrics");if(metrics.length==256)session.metrics=metrics;
+            int width=hasInput?Math.max(1,Math.min(8192,input.getIntOr("width", 0))):session.width,height=hasInput?Math.max(1,Math.min(8192,input.getIntOr("height", 0))):session.height;
+            int[] metrics=input.getIntArray("metrics").orElseGet(() -> new int[0]);if(metrics.length==256)session.metrics=metrics;
             if(!session.initialized||width!=session.width||height!=session.height){session.width=width;session.height=height;session.gui.init(session.minecraft,width,height);session.initialized=true;}
-            int x=input.getInt("x"),y=input.getInt("y"),button=input.getInt("button");
-            switch(input.getString("action")){
+            int x=input.getIntOr("x", 0),y=input.getIntOr("y", 0),button=input.getIntOr("button", 0);
+            switch(input.getStringOr("action", "")){
                 case "press"->{
                     // a menu's screen: Beta's GuiContainer.mouseClicked clicked the slot under the mouse (windowClick); a screen that handles
                     // the click itself (a trader's) and never reaches it clicks none
                     if(session.menu!=0&&session.gui instanceof legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.ingame.HandledScreen handled){
-                        if(handled.mcc$clickReachesSlots(x,y,button))slotUnder(handled,session.width,session.height,x,y,button,input.getBoolean("shift"),slotClick);
+                        if(handled.mcc$clickReachesSlots(x,y,button))slotUnder(handled,session.width,session.height,x,y,button,input.getBooleanOr("shift", false),slotClick);
                     }else session.gui.mcc$mouseClicked(x,y,button);
                 }
                 case "release"->session.gui.mcc$mouseReleased(x,y,button);
                 case "drag"->session.gui.mcc$mouseDragged(x,y,button);
-                case "scroll"->session.gui.mcc$mouseScrolled(input.getDouble("scroll"));
+                case "scroll"->session.gui.mcc$mouseScrolled(input.getDoubleOr("scroll", 0.0));
                 case "key"->{
-                    if(input.getInt("character")==22)Screen.mcc$withClipboard(input.getString("clipboard"),()->session.gui.mcc$keyPressed((char)22,input.getInt("key")));
-                    else session.gui.mcc$keyPressed((char)input.getInt("character"),input.getInt("key"));
+                    if(input.getIntOr("character", 0)==22)Screen.mcc$withClipboard(input.getStringOr("clipboard", ""),()->session.gui.mcc$keyPressed((char)22,input.getIntOr("key", 0)));
+                    else session.gui.mcc$keyPressed((char)input.getIntOr("character", 0),input.getIntOr("key", 0));
                 }
                 case "tick"->session.gui.mcc$tick(()->SESSIONS.get(session.player.getUUID()));
                 default->{}
@@ -187,7 +187,7 @@ public final class GuiSessionsB173 {
         public void depthTest(boolean enabled){op("depth",enabled?1:0);}
         public void slotsNext(){op("slots");}
         public void item(net.minecraft.world.item.ItemStack stack,int x,int y,boolean decorations){
-            var saved=stack.saveOptional(session.player.registryAccess());
+            var saved=org.kylebeep.legacyconnector.core.OldStacks.saveOptional(stack, session.player.registryAccess());
             op("item",x,y,decorations?1:0).put("stack",saved);
         }
     }

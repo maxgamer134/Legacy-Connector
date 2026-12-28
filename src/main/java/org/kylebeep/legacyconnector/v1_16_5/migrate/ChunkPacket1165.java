@@ -36,12 +36,12 @@ public final class ChunkPacket1165 {
 
     /** The 1.16 biome array of a chunk: registry ids of the noise biomes of y 0-255, clamped to the level's height. */
     public static int[] biomes(Level level, ChunkAccess chunk) {
-        var registry = level.registryAccess().registryOrThrow(Registries.BIOME);
+        var registry = level.registryAccess().lookupOrThrow(Registries.BIOME);
         int[] out = new int[BIOME_CELLS];
         int qx = chunk.getPos().x << 2;
         int qz = chunk.getPos().z << 2;
-        int minQ = level.getMinBuildHeight() >> 2;
-        int maxQ = (level.getMaxBuildHeight() >> 2) - 1;
+        int minQ = level.getMinY() >> 2;
+        int maxQ = ((level.getMaxY() + 1) >> 2) - 1;
         for (int i = 0; i < BIOME_CELLS; i++) {
             int x = i & 3;
             int z = (i >> 2) & 3;

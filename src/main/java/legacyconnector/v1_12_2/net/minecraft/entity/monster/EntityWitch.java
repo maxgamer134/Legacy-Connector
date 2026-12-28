@@ -94,7 +94,7 @@ public class EntityWitch extends EntityMob implements legacyconnector.v1_12_2.ne
         double dz = t.getZ() + t.getDeltaMovement().z - m.getZ();
         float f = (float) Math.sqrt(dx * dx + dz * dz);
         var potion = net.minecraft.world.item.alchemy.Potions.HARMING;
-        if (f >= 8.0F && !(t instanceof net.minecraft.world.entity.LivingEntity le && le.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN))) {
+        if (f >= 8.0F && !(t instanceof net.minecraft.world.entity.LivingEntity le && le.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS))) {
             potion = net.minecraft.world.item.alchemy.Potions.SLOWNESS;
         } else if (t instanceof net.minecraft.world.entity.LivingEntity le && le.getHealth() >= 8.0F && !le.hasEffect(net.minecraft.world.effect.MobEffects.POISON)) {
             potion = net.minecraft.world.item.alchemy.Potions.POISON;

@@ -87,8 +87,8 @@ public class BiomeLoading1182 extends Event implements org.kylebeep.legacyconnec
     public void layerEffects(BiomeSpecialEffects effects) {
         var b = builder.getSpecialEffects();
         b.skyColor(effects.getSkyColor());
-        effects.getGrassColorOverride().ifPresent(b::grassColorOverride);
-        effects.getFoliageColorOverride().ifPresent(b::foliageColorOverride);
+        effects.grassColorOverride().ifPresent(b::grassColorOverride);
+        effects.foliageColorOverride().ifPresent(b::foliageColorOverride);
     }
 
     /** Values a layer class sets on the loading biome (what a 1.15 mod wrote to the biome's fields); null leaves one as it is. */

@@ -25,7 +25,7 @@ class LegacyWindowSheetsTest {
     /** A picture that says at each pixel where it is in the sprite. */
     private static NativeImage marked(int width, int height) {
         NativeImage out = new NativeImage(width, height, false);
-        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) out.setPixelRGBA(x, y, 0xFF000000 | y << 8 | x);
+        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) out.setPixelABGR(x, y, 0xFF000000 | y << 8 | x);
         return out;
     }
 
@@ -38,12 +38,12 @@ class LegacyWindowSheetsTest {
         try (NativeImage sheet = sheet(1)) {
             LegacyWindowSheets.restore(parts("furnace"), sheet, name -> name.endsWith("lit_progress") ? marked(14, 14) : marked(24, 16));
             // AbstractFurnaceScreen: blit(x + 56, y + 36 + 12 - k, 176, 12 - k, 14, k + 1) and blit(x + 79, y + 34, 176, 14, l + 1, 16)
-            assertEquals(0xFF000000, sheet.getPixelRGBA(176, 0));
-            assertEquals(0xFF000D0D, sheet.getPixelRGBA(189, 13));
-            assertEquals(0xFF000000, sheet.getPixelRGBA(176, 14));
-            assertEquals(0xFF000F17, sheet.getPixelRGBA(199, 29));
-            assertEquals(0, sheet.getPixelRGBA(200, 14));
-            assertEquals(WINDOW, sheet.getPixelRGBA(175, 14), "the window itself");
+            assertEquals(0xFF000000, sheet.getPixelABGR(176, 0));
+            assertEquals(0xFF000D0D, sheet.getPixelABGR(189, 13));
+            assertEquals(0xFF000000, sheet.getPixelABGR(176, 14));
+            assertEquals(0xFF000F17, sheet.getPixelABGR(199, 29));
+            assertEquals(0, sheet.getPixelABGR(200, 14));
+            assertEquals(WINDOW, sheet.getPixelABGR(175, 14), "the window itself");
         }
     }
 
@@ -52,20 +52,20 @@ class LegacyWindowSheetsTest {
         try (NativeImage sheet = sheet(2)) {
             // the flame twice as fine, the arrow as in the game but with three pictures below each other
             LegacyWindowSheets.restore(parts("furnace"), sheet, name -> name.endsWith("lit_progress") ? marked(28, 28) : marked(24, 48));
-            assertEquals(0xFF001B1B, sheet.getPixelRGBA(379, 27));
-            assertEquals(0xFF000F17, sheet.getPixelRGBA(399, 59));
-            assertEquals(0xFF000F17, sheet.getPixelRGBA(398, 58));
+            assertEquals(0xFF001B1B, sheet.getPixelABGR(379, 27));
+            assertEquals(0xFF000F17, sheet.getPixelABGR(399, 59));
+            assertEquals(0xFF000F17, sheet.getPixelABGR(398, 58));
         }
     }
 
     @Test
     void aSheetThatStillHasAPartKeepsIt() {
         try (NativeImage sheet = sheet(1)) {
-            sheet.setPixelRGBA(180, 5, 0xFF112233);
+            sheet.setPixelABGR(180, 5, 0xFF112233);
             LegacyWindowSheets.restore(parts("furnace"), sheet, name -> name.endsWith("lit_progress") ? marked(14, 14) : marked(24, 16));
-            assertEquals(0xFF112233, sheet.getPixelRGBA(180, 5));
-            assertEquals(0, sheet.getPixelRGBA(176, 0), "nothing of the new flame around the pack's own");
-            assertEquals(0xFF000F17, sheet.getPixelRGBA(199, 29));
+            assertEquals(0xFF112233, sheet.getPixelABGR(180, 5));
+            assertEquals(0, sheet.getPixelABGR(176, 0), "nothing of the new flame around the pack's own");
+            assertEquals(0xFF000F17, sheet.getPixelABGR(199, 29));
         }
     }
 
@@ -73,9 +73,9 @@ class LegacyWindowSheetsTest {
     void aMissingSpriteOrAnOddSheetChangesNothing() {
         try (NativeImage sheet = sheet(1); NativeImage odd = new NativeImage(100, 100, true)) {
             LegacyWindowSheets.restore(parts("anvil"), sheet, name -> null);
-            assertEquals(0, sheet.getPixelRGBA(0, 166));
+            assertEquals(0, sheet.getPixelABGR(0, 166));
             LegacyWindowSheets.restore(parts("anvil"), odd, name -> marked(110, 16));
-            assertEquals(0, odd.getPixelRGBA(0, 0));
+            assertEquals(0, odd.getPixelABGR(0, 0));
         }
     }
 
@@ -98,7 +98,7 @@ class LegacyWindowSheetsTest {
                 assertNotNull(in, path);
                 try (NativeImage sheet = NativeImage.read(in)) {
                     LegacyWindowSheets.restore(parts, sheet, sprite -> marked(200, 200));
-                    for (LegacyWindowSheets.Part part : parts) assertEquals(0xFF000000, sheet.getPixelRGBA(part.x(), part.y()), name + " " + part);
+                    for (LegacyWindowSheets.Part part : parts) assertEquals(0xFF000000, sheet.getPixelABGR(part.x(), part.y()), name + " " + part);
                 }
             }
         }

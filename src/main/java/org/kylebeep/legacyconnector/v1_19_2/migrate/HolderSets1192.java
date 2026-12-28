@@ -15,7 +15,7 @@ public final class HolderSets1192 {
 
     /** 1.19.2 {@code Holder.Reference.createStandAlone(registry, key)}: the holder is owned by the registry's holder owner since 1.19.3. */
     public static <T> Holder.Reference<T> createStandAlone(Registry<T> registry, ResourceKey<T> key) {
-        return Holder.Reference.createStandAlone(registry.holderOwner(), key);
+        return Holder.Reference.createStandAlone(registry, key);
     }
 
     /**
@@ -24,7 +24,7 @@ public final class HolderSets1192 {
      * constructor is package-private there (opened by the layer's access transformer).
      */
     public static <T> net.minecraft.core.HolderSet.Named<T> named(Registry<T> registry, net.minecraft.tags.TagKey<T> tag) {
-        return new net.minecraft.core.HolderSet.Named<>(registry.holderOwner(), tag);
+        return new net.minecraft.core.HolderSet.Named<>(registry, tag);
     }
 
     /**
@@ -63,7 +63,7 @@ public final class HolderSets1192 {
 
     /** 1.19.2 {@code Holder.Reference.createIntrusive(registry, value)}: the holder is owned by the registry's holder owner since 1.19.3. */
     public static <T> Holder.Reference<T> createIntrusive(Registry<T> registry, T value) {
-        return Holder.Reference.createIntrusive(registry.holderOwner(), value);
+        return Holder.Reference.createIntrusive(registry, value);
     }
 
     /**
@@ -74,14 +74,14 @@ public final class HolderSets1192 {
     public static Registry<?> registryOf(HolderOwner<?> owner) {
         if (owner == null) return null;
         for (Registry<?> r : BuiltInRegistries.REGISTRY) {
-            if (r.holderOwner() == owner || (owner instanceof Registry<?> self && self == r)) return r;
+            if (r == owner || (owner instanceof Registry<?> self && self == r)) return r;
         }
         try {
-            for (Registry<?> r : BuiltinRegistries1192.standIns().values()) if (r.holderOwner() == owner) return r;
+            for (Registry<?> r : BuiltinRegistries1192.standIns().values()) if (r == owner) return r;
             net.minecraft.core.RegistryAccess world = BuiltinRegistries1192.worldAccess();
             if (world != null) {
                 for (var e : (Iterable<net.minecraft.core.RegistryAccess.RegistryEntry<?>>) (Iterable) world.registries()::iterator) {
-                    if (e.value().holderOwner() == owner) return e.value();
+                    if (e.value() == owner) return e.value();
                 }
             }
             // what mods registered in code, written as data again while a world is open (the connection's packs): a mod's own holder (Mythic Botany's)
@@ -99,12 +99,12 @@ public final class HolderSets1192 {
      * could not join, pack client run 34): 1.19.3's {@code canSerializeIn(registry.holderOwner())}. A null registry answers false.
      */
     public static <T> boolean isValidInRegistry(net.minecraft.core.HolderSet<T> set, Registry<T> registry) {
-        return registry != null && set.canSerializeIn(registry.holderOwner());
+        return registry != null && set.canSerializeIn(registry);
     }
 
     /** As above for one holder: {@code Holder.isValidInRegistry(registry)}. */
     public static <T> boolean isValidInRegistry(Holder<T> holder, Registry<T> registry) {
-        return registry != null && holder.canSerializeIn(registry.holderOwner());
+        return registry != null && holder.canSerializeIn(registry);
     }
     // --- END ATM8 client gaps
 }

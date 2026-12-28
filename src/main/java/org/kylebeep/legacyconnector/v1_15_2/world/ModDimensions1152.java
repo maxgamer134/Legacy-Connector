@@ -80,8 +80,8 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
         if (!LegacyDimensionType1152.anyOfMods() || e.isFromEndFight() || !(e.getEntity() instanceof ServerPlayer player)) return;
         DimensionTransition original = e.getDimensionTransition();
         if (player.getRespawnPosition() != null && !original.missingRespawnBlock()) return;
-        run(player.serverLevel(), "getRespawnDimension", dimension -> {
-            ServerLevel target = player.serverLevel();
+        run(player.level(), "getRespawnDimension", dimension -> {
+            ServerLevel target = player.level();
             if (!dimension.mayRespawn()) {
                 LegacyDimensionType1152 type = dimension.getRespawnDimension(player);
                 target = type == null ? null : player.server.getLevel(type.key());
@@ -89,7 +89,7 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
             if (target == null || target == original.newLevel()) return;
             // the constructor asks adjustSpawnLocation, which asks playerSpot
             var spawn = new DimensionTransition(target, player, original.postDimensionTransition());
-            e.setDimensionTransition(new DimensionTransition(target, spawn.pos(), spawn.speed(), target.getSharedSpawnAngle(), 0.0F, original.missingRespawnBlock(),
+            e.setDimensionTransition(new DimensionTransition(target, spawn.pos(), spawn.speed(), target.getRespawnData().yaw(), 0.0F, original.missingRespawnBlock(),
                     original.postDimensionTransition()));
         });
     }
@@ -105,7 +105,7 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
         BlockPos[] found = new BlockPos[1];
         run(level, "getValidSpawnPosition", dimension -> {
             if (!level.dimensionType().hasSkyLight() || level.getServer().getWorldData().getGameType() == GameType.ADVENTURE) return;
-            BlockPos spawn = level.getSharedSpawnPos();
+            BlockPos spawn = level.getRespawnData().pos();
             int border = Mth.floor(level.getWorldBorder().getDistanceToBorder(spawn.getX(), spawn.getZ()));
             int radius = border <= 1 ? 1 : Math.min(border, Math.max(0, level.getServer().getSpawnRadius(level)));
             AABB box = player.getDimensions(Pose.STANDING).makeBoundingBox(Vec3.ZERO);
@@ -196,7 +196,7 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
         // its generator is asked with the level, like those of the mods' own dimensions below
         if (LegacyDimensionType1152.THE_END.factoryReplaced()) {
             CodeDimensions.register(stems, LevelStem.END, new LevelStem(org.kylebeep.legacyconnector.v1_18_2.world.ModDimensions1182.gamesTypes()
-                    .getHolderOrThrow(BuiltinDimensionTypes.END), new CodeDimensionGenerator(LABEL, LevelStem.END.location())));
+                    .getOrThrow(BuiltinDimensionTypes.END), new CodeDimensionGenerator(LABEL, LevelStem.END.identifier())));
         }
         for (LegacyDimensionType1152 type : java.util.List.of(LegacyDimensionType1152.OVERWORLD, LegacyDimensionType1152.NETHER)) {
             if (type.factoryReplaced() && FAILED.add(type + ".factory")) LOG.warn("A mod replaced the factory of the dimension {} ({}); the dimension keeps "
@@ -207,13 +207,13 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
             ResourceKey<DimensionType> key = ResourceKey.create(Registries.DIMENSION_TYPE, id);
             CodeDimensions.register(types, key, type(e.getValue()));
             CodeDimensions.register(stems, ResourceKey.create(Registries.LEVEL_STEM, id),
-                    new LevelStem(types.getHolderOrThrow(key), new CodeDimensionGenerator(LABEL, id)));
+                    new LevelStem(types.getOrThrow(key), new CodeDimensionGenerator(LABEL, id)));
         }
     }
 
     @Override
     public ChunkGenerator generator(Identifier id, ServerLevel level) {
-        if (id.equals(LevelStem.END.location())) return end(level);
+        if (id.equals(LevelStem.END.identifier())) return end(level);
         LegacyDimension1152 dimension = LegacyDimension1152.ofMod(level);
         return dimension == null ? null : dimension.createRandomLevelGenerator();
     }
@@ -224,7 +224,7 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
      * leaves the end as the game has it.
      */
     private static ChunkGenerator end(ServerLevel level) {
-        var settings = level.registryAccess().registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.END);
+        var settings = level.registryAccess().lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.END);
         try {
             LegacyDimension1152 dimension = LegacyDimensionType1152.THE_END.make(level);
             ChunkGenerator made = dimension == null ? null : dimension.createRandomLevelGenerator();

@@ -29,9 +29,9 @@ public final class LiveKeyHolderSet<T> extends HolderSet.ListBacked<T> {
     @Override
     protected List<Holder<T>> contents() {
         List<Holder<T>> out = new ArrayList<>(keys.size());
-        Optional<? extends Registry<T>> found = MigrateContext.registries().registry(registry);
+        Optional<? extends Registry<T>> found = MigrateContext.registries().lookup(registry);
         if (found.isEmpty()) return out;
-        for (ResourceKey<T> key : keys) found.get().getHolder(key).ifPresent(out::add);
+        for (ResourceKey<T> key : keys) found.get().get(key).ifPresent(out::add);
         return out;
     }
 

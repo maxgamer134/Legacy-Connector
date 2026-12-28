@@ -48,7 +48,7 @@ public class ItemMap extends ItemMapBase {
         var data = net.minecraft.world.item.MapItem.getSavedData(m, level);
         if (data == null && mcc$vanillaModern == null && level instanceof net.minecraft.server.level.ServerLevel server) {
             // 1.12.2 made the map of a stack that had none: scale 3, around the spawn point
-            var spawn = server.getSharedSpawnPos();
+            var spawn = server.getRespawnData().pos();
             data = net.minecraft.world.level.saveddata.maps.MapItemSavedData.createFresh(spawn.getX(), spawn.getZ(), (byte) 3, false, false, server.dimension());
             var made = server.getFreeMapId();
             server.setMapData(made, data);
@@ -95,7 +95,7 @@ public class ItemMap extends ItemMapBase {
         var level = worldIn == null ? null : worldIn.mcc$level();
         if (level == null || entityIn == null || entityIn.mcc$entity == null) return;
         if (mcc$vanillaModern == null) {
-            if (level.isClientSide) return;
+            if (level.isClientSide()) return;
             MapData data = getMapData(stack, worldIn);
             if (data == null) return;
             var player = entityIn instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p ? p : null;

@@ -78,7 +78,7 @@ class ServerNetData1165Test {
     void itemParserReadsSixteensSyntax() throws CommandSyntaxException {
         ItemParser1165 parser = new ItemParser1165(new StringReader("minecraft:diamond_sword{Damage:3}"), false).parse();
         assertSame(Items.DIAMOND_SWORD, parser.getItem());
-        assertEquals(3, parser.getNbt().getInt("Damage"));
+        assertEquals(3, parser.getNbt().getIntOr("Damage", 0));
         ItemParser1165 plain = new ItemParser1165(new StringReader("stick"), false).parse();
         assertSame(Items.STICK, plain.getItem());
         assertNull(plain.getNbt());
@@ -89,8 +89,8 @@ class ServerNetData1165Test {
     void itemParserReadsATagWhenTestingAllowsIt() throws CommandSyntaxException {
         // tags bind with data packs: before that any tag name is accepted; once bound (another test may have bound some), only bound ones
         var registry = net.minecraft.core.registries.BuiltInRegistries.ITEM;
-        boolean bound = registry.getTagNames().findAny().isPresent();
-        boolean logsBound = registry.getTag(net.minecraft.tags.ItemTags.LOGS).isPresent();
+        boolean bound = registry.listTagIds().findAny().isPresent();
+        boolean logsBound = registry.get(net.minecraft.tags.ItemTags.LOGS).isPresent();
         if (bound && !logsBound) {
             assertThrows(CommandSyntaxException.class, () -> new ItemParser1165(new StringReader("#minecraft:logs"), true).parse());
             return;

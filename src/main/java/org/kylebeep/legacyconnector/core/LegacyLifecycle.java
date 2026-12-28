@@ -177,7 +177,7 @@ public final class LegacyLifecycle {
     public static void onRegister(RegisterEvent event) {
         Identifier last = null;
         for (Identifier rl : GameData.getRegistrationOrder()) last = rl;
-        if (ran || !event.getRegistryKey().location().equals(last)) return;
+        if (ran || !event.getRegistryKey().identifier().equals(last)) return;
         ran = true;
         registrationOpen = true;
         org.kylebeep.legacyconnector.core.SafeLog.repairAfter("the registry events before legacy mod loading");

@@ -28,7 +28,7 @@ public final class DecoratedFeature1171 extends Feature<DecoratedFeature1171.Con
                 PlacementModifier.CODEC.listOf().fieldOf("placement").forGetter(Config::placement)).apply(i, Config::new));
 
         @Override
-        public Stream<ConfiguredFeature<?, ?>> getFeatures() {
+        public Stream<ConfiguredFeature<?, ?>> getSubFeatures() {
             return feature.value().getFeatures();
         }
     }

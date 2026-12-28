@@ -42,7 +42,7 @@ final class LootLoading {
 
     private static LegacyLootTableBuilder call(Event<LegacyLootLoadingCallback> event, ResourceKey<LootTable> key, LootTable original, LootTable[] set) {
         LegacyLootTableBuilder builder = LegacyLootTableBuilder.of(original).track();
-        event.invoker().onLootTableLoading(LegacyLootData.loadingResources(), new LegacyLootData(), key.location(), builder, table -> set[0] = table);
+        event.invoker().onLootTableLoading(LegacyLootData.loadingResources(), new LegacyLootData(), key.identifier(), builder, table -> set[0] = table);
         return builder;
     }
 }

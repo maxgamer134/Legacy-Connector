@@ -37,7 +37,7 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
             }
             var tag = new net.minecraft.nbt.CompoundTag();
             m.saveWithoutId(tag);
-            if (!modern.isEmpty()) tag.put("FireworksItem", modern.save(m.registryAccess()));
+            if (!modern.isEmpty()) tag.put("FireworksItem", org.kylebeep.legacyconnector.core.OldStacks.save(modern, m.registryAccess()));
             var fireworks = modern.get(net.minecraft.core.component.DataComponents.FIREWORKS);
             int flight = 1 + (fireworks == null ? 0 : fireworks.flightDuration());
             tag.putInt("LifeTime", 10 * flight + rand.nextInt(6) + rand.nextInt(7));
@@ -194,7 +194,7 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
         mcc$reload(saved -> {
             saved.putInt("Life", tag.getInteger("Life"));
             saved.putInt("LifeTime", tag.getInteger("LifeTime"));
-            if (!item.isEmpty()) saved.put("FireworksItem", org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(item).save(mcc$entity.registryAccess()));
+            if (!item.isEmpty()) saved.put("FireworksItem", org.kylebeep.legacyconnector.core.OldStacks.save(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(item), mcc$entity.registryAccess()));
         });
     }
 

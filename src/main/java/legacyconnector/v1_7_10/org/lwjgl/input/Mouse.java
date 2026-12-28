@@ -11,7 +11,7 @@ public class Mouse {
             if (org.kylebeep.legacyconnector.core.input.MouseButtons.forced(button)) return true;
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc == null || mc.getWindow() == null) return false;
-            if (org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), button) == org.lwjgl.glfw.GLFW.GLFW_PRESS) return true;
+            if (org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.getWindow().handle(), button) == org.lwjgl.glfw.GLFW.GLFW_PRESS) return true;
             // a vanilla binding on this button held down without the physical button (the remote-control test client)
             if (mc.options == null) return false;
             for (var key : new net.minecraft.client.KeyMapping[] {mc.options.keyAttack, mc.options.keyUse, mc.options.keyPickItem}) {
@@ -275,7 +275,7 @@ public class Mouse {
             org.kylebeep.legacyconnector.core.input.GrabbedPointer.GAME.put(x, window.getHeight() - y - 1);
             return;
         }
-        org.lwjgl.glfw.GLFW.glfwSetCursorPos(window.getWindow(), x, window.getScreenHeight() - y);
+        org.lwjgl.glfw.GLFW.glfwSetCursorPos(window.handle(), x, window.getScreenHeight() - y);
         try {
             var handler = net.minecraft.client.Minecraft.getInstance().mouseHandler;
             baseX = handler.xpos();
@@ -305,7 +305,7 @@ public class Mouse {
         Runnable apply = () -> {
             Cursor wanted = nativeCursor;
             long handle = wanted == null ? 0L : wanted.mcc$handle();
-            org.lwjgl.glfw.GLFW.glfwSetCursor(mc.getWindow().getWindow(), handle);
+            org.lwjgl.glfw.GLFW.glfwSetCursor(mc.getWindow().handle(), handle);
         };
         if (mc.isSameThread()) apply.run();
         else mc.execute(apply);

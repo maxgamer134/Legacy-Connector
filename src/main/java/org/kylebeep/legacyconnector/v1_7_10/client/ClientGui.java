@@ -242,7 +242,7 @@ public final class ClientGui {
             ByteBuf buf = org.kylebeep.legacyconnector.core.network.LegacyBuffers.buffer().writeInt(windowId);
             byte[] data = new byte[buf.readableBytes()];
             buf.readBytes(data);
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new org.kylebeep.legacyconnector.core.network.LegacyPayload("1.7.10-gui", "resync", 0, data));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new org.kylebeep.legacyconnector.core.network.LegacyPayload("1.7.10-gui", "resync", 0, data));
         }
 
         @Override
@@ -310,7 +310,7 @@ public final class ClientGui {
     /** A click on the player's open window, sent to the server as the game's own screens send them. */
     public static void clickOpenMenu(int windowId, int slotId, int button, net.minecraft.world.inventory.ContainerInput type) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gameMode != null && mc.player != null) mc.gameMode.handleInventoryMouseClick(windowId, slotId, button, type, mc.player);
+        if (mc.gameMode != null && mc.player != null) mc.gameMode.handleContainerInput(windowId, slotId, button, type, mc.player);
     }
 
     /** The title of the window that shows {@code menu}, or null. */

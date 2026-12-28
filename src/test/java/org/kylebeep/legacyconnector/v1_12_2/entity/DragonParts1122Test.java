@@ -22,7 +22,7 @@ class DragonParts1122Test {
 
     @Test
     void aHitBoxOfTheGamesDragonIsAPartOfIt() throws ReflectiveOperationException {
-        var dragon = EntityType.ENDER_DRAGON.create(BlocksLevel.of(Map.of()).withWorldData());
+        var dragon = EntityType.ENDER_DRAGON.create(BlocksLevel.of(Map.of()).withWorldData(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
         var old = (EntityDragon) EntityBridge1122.wrap(dragon);
         var body = (MultiPartEntityPart) EntityBridge1122.wrap(dragon.getSubEntities()[2]);
         assertSame(old, body.parent);

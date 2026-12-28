@@ -358,7 +358,7 @@ public final class ScreenEvents1122 {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.player == null || !(mc.player.containerMenu instanceof net.minecraft.world.inventory.RecipeBookMenu<?, ?> menu)) return;
         if (listener.getRecipeBookComponent().isVisible() == mc.player.getRecipeBook().isOpen(menu.getRecipeBookType())) return;
-        mc.tell(() -> {
+        mc.schedule(() -> {
             if (mc.screen == screen) screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
         });
     }
@@ -729,7 +729,7 @@ public final class ScreenEvents1122 {
         }
 
         @Override
-        protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             setX(button.x);
             setY(button.y);
             setWidth(button.width);

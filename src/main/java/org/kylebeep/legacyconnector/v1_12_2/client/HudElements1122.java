@@ -135,7 +135,7 @@ public final class HudElements1122 {
         GuiGraphicsExtractor graphics = RenderContext.gui();
         Minecraft mc = Minecraft.getInstance();
         if (graphics == null || mc.gui == null || mc.player == null || mc.level == null || mc.gameMode == null) return;
-        RenderGameOverlayEvent parent = new RenderGameOverlayEvent(mc.getTimer().getGameTimeDeltaPartialTick(false),
+        RenderGameOverlayEvent parent = new RenderGameOverlayEvent(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false),
                 new ScaledResolution(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft()));
         if (type != null) {
             // handlers draw from the icon sheet without binding it, as Forge had done
@@ -185,7 +185,7 @@ public final class HudElements1122 {
     private static final Class<?>[] GRAPHICS = {GuiGraphicsExtractor.class};
 
     public static void bossHealth() {
-        draw(ElementType.BOSSHEALTH, (hud, graphics) -> hud.getBossOverlay().render(graphics));
+        draw(ElementType.BOSSHEALTH, (hud, graphics) -> hud.getBossOverlay().extractRenderState(graphics));
     }
 
     public static void health() {
@@ -205,15 +205,15 @@ public final class HudElements1122 {
             Minecraft mc = Minecraft.getInstance();
             if (!mc.gameMode.hasExperience()) return;
             call(hud, "renderExperienceBar", new Class<?>[] {GuiGraphicsExtractor.class, int.class}, graphics, graphics.guiWidth() / 2 - 91);
-            call(hud, "renderExperienceLevel", new Class<?>[] {GuiGraphicsExtractor.class, net.minecraft.client.DeltaTracker.class}, graphics, mc.getTimer());
+            call(hud, "renderExperienceLevel", new Class<?>[] {GuiGraphicsExtractor.class, net.minecraft.client.DeltaTracker.class}, graphics, mc.getDeltaTracker());
         });
     }
 
     /** The name of the chosen item, or what a spectator's menu says. */
     public static void toolHighlight() {
         draw(null, (hud, graphics) -> {
-            if (Minecraft.getInstance().player.isSpectator()) hud.getSpectatorGui().renderTooltip(graphics);
-            else hud.renderSelectedItemName(graphics, Math.max(hud.leftHeight, hud.rightHeight)); // above the rows, as the game's layer
+            if (Minecraft.getInstance().player.isSpectator()) hud.getSpectatorGui().extractAction(graphics);
+            else hud.extractSelectedItemName(graphics, Math.max(hud.leftHeight, hud.rightHeight)); // above the rows, as the game's layer
         });
     }
 }

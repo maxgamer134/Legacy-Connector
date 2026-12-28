@@ -52,7 +52,7 @@ class PlacementsEvenTest {
             var region = BiomePlacement.region(base, entries, r, weights.length, k -> k, k -> k, frequency);
             for (int p = 0; p < region.size(); p++) {
                 ResourceKey<Biome> biome = region.get(p).getSecond();
-                if (biome != base.get(p).getSecond()) shares.merge(p + " " + biome.location().getPath(), weights[r] / (double) total, Double::sum);
+                if (biome != base.get(p).getSecond()) shares.merge(p + " " + biome.identifier().getPath(), weights[r] / (double) total, Double::sum);
             }
         }
         return shares;
@@ -66,7 +66,7 @@ class PlacementsEvenTest {
             var contest = layout.at(new Climate.TargetPoint(0, middle(point.humidity()), 5000, middle(point.erosion()), 0, 0));
             for (int area = 0; area < draws; area++) {
                 ResourceKey<Biome> biome = contest.winner(BiomeAreas.mix(area));
-                if (biome != null) shares.merge(p + " " + biome.location().getPath(), 1.0 / draws, Double::sum);
+                if (biome != null) shares.merge(p + " " + biome.identifier().getPath(), 1.0 / draws, Double::sum);
             }
         }
         return shares;

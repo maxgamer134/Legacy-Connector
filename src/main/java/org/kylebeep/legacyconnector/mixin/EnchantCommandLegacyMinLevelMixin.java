@@ -22,7 +22,7 @@ public abstract class EnchantCommandLegacyMinLevelMixin {
     private static int legacyconnector$minLevel(int level, @Local(argsOnly = true) CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var enchantment = ResourceArgument.getEnchantment(context, "enchantment");
         int min = enchantment.value().getMinLevel();
-        if (level < min && !LegacyEnchantments.REGISTRY.containsKey(enchantment.key().location())) {
+        if (level < min && !LegacyEnchantments.REGISTRY.containsKey(enchantment.key().identifier())) {
             throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.integerTooLow().create(level, min);
         }
         return level;

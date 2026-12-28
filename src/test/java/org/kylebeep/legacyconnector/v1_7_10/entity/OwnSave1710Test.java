@@ -188,7 +188,7 @@ class OwnSave1710Test {
         after(full(), tag -> tag.removeTag("Attributes"),
                 (mob, how) -> assertEquals(Mob.make().pig.getAttribute(Attributes.MAX_HEALTH).getBaseValue(), mob.pig.getAttribute(Attributes.MAX_HEALTH).getBaseValue(), how));
         var two = full();
-        two.pig.getActiveEffectsMap().put(MobEffects.MOVEMENT_SPEED, new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0));
+        two.pig.getActiveEffectsMap().put(MobEffects.SPEED, new MobEffectInstance(MobEffects.SPEED, 200, 0));
         after(two, tag -> {
             var list = tag.getTagList("ActiveEffects", 10);
             var left = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList();
@@ -233,7 +233,7 @@ class OwnSave1710Test {
             mob.pig.getActiveEffectsMap().clear();
             if (first) mob.pig.getActiveEffectsMap().put(MobEffects.SLOW_FALLING, new MobEffectInstance(MobEffects.SLOW_FALLING, 500, 0));
             mob.pig.getActiveEffectsMap().put(MobEffects.POISON, new MobEffectInstance(MobEffects.POISON, 300, 1));
-            mob.pig.getActiveEffectsMap().put(MobEffects.MOVEMENT_SPEED, new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0));
+            mob.pig.getActiveEffectsMap().put(MobEffects.SPEED, new MobEffectInstance(MobEffects.SPEED, 200, 0));
             if (!first) mob.pig.getActiveEffectsMap().put(MobEffects.SLOW_FALLING, new MobEffectInstance(MobEffects.SLOW_FALLING, 500, 0));
             after(mob, tag -> {
                 var list = tag.getTagList("ActiveEffects", 10);
@@ -242,7 +242,7 @@ class OwnSave1710Test {
                 for (int i = 0; i < 2; i++) if (list.getCompoundTagAt(i).getByte("Id") != legacyconnector.v1_7_10.net.minecraft.potion.Potion.poison.id) left.appendTag(list.getCompoundTagAt(i));
                 assertEquals(1, left.tagCount());
                 tag.setTag("ActiveEffects", left);
-            }, (back, how) -> assertEquals(java.util.Set.of(MobEffects.SLOW_FALLING, MobEffects.MOVEMENT_SPEED), back.pig.getActiveEffectsMap().keySet(), how));
+            }, (back, how) -> assertEquals(java.util.Set.of(MobEffects.SLOW_FALLING, MobEffects.SPEED), back.pig.getActiveEffectsMap().keySet(), how));
             after(mob, tag -> tag.removeTag("ActiveEffects"), (back, how) -> assertEquals(java.util.Set.of(MobEffects.SLOW_FALLING), back.pig.getActiveEffectsMap().keySet(), how));
         }
     }
@@ -395,7 +395,7 @@ class OwnSave1710Test {
         back.readEntityFromNBT(tag);
         saved = new CompoundTag();
         back.pig.writeLeashData(saved, back.pig.getLeashData());
-        assertEquals(id, saved.getCompound("leash").getUUID("UUID"));
+        assertEquals(id, org.kylebeep.legacyconnector.core.OldNbt.uuid(saved.getCompoundOrEmpty("leash"), "UUID"));
         tag.setBoolean("Leashed", false);
         back.readEntityFromNBT(tag);
         assertNull(back.pig.getLeashData());
@@ -406,7 +406,7 @@ class OwnSave1710Test {
     void anOldTagGivesTheMobItsGear() throws Exception {
         var sword = new ItemStack(Items.iron_sword, 1, 7);
         var helmet = new ItemStack(Items.iron_helmet, 1, 9);
-        var tag = new NBTTagCompound(net.minecraft.nbt.TagParser.parseTag(
+        var tag = new NBTTagCompound(net.minecraft.nbt.TagParser.parseCompoundFully(
                 "{HealF:7.5f,Health:8s,CustomName:\"Old Guard\",DropChances:[1f,.2f,.3f,.4f,.5f],Leashed:1b,Leash:{X:4,Y:70,Z:-9}}"));
         var gear = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList();
         gear.appendTag(sword.writeToNBT(new NBTTagCompound()));
@@ -423,7 +423,7 @@ class OwnSave1710Test {
         assertEquals("Old Guard", back.pig.getCustomName().getString());
         var saved = new CompoundTag();
         back.pig.addAdditionalSaveData(saved);
-        assertEquals(1F, saved.getList("HandDropChances", 5).getFloat(0));
+        assertEquals(1F, org.kylebeep.legacyconnector.core.OldNbt.list(saved, "HandDropChances", 5).getFloatOr(0, 0.0F));
         assertEquals("[0.2f,0.3f,0.4f,0.5f]", saved.get("ArmorDropChances").toString());
         assertEquals(net.minecraft.nbt.NbtUtils.writeBlockPos(new BlockPos(4, 70, -9)), saved.get("leash"));
     }
@@ -484,12 +484,12 @@ class OwnSave1710Test {
             }
         }
         var pig = new Viewed(BlocksLevel.of(Map.of()));
-        new Living(pig).readFromNBT(new NBTTagCompound(net.minecraft.nbt.TagParser.parseTag("{HealF:7.5f,Health:8s}")));
+        new Living(pig).readFromNBT(new NBTTagCompound(net.minecraft.nbt.TagParser.parseCompoundFully("{HealF:7.5f,Health:8s}")));
         assertEquals(7.5F, pig.getHealth());
     }
 
     private static String named(String text) throws Exception {
-        var tag = net.minecraft.nbt.TagParser.parseTag(text);
+        var tag = net.minecraft.nbt.TagParser.parseCompoundFully(text);
         var back = Mob.make();
         // in the game the present attributes are added to an old tag before anyone reads it
         if (tag.contains("Attributes")) tag = org.kylebeep.legacyconnector.v1_20_1.migrate.OldEntityTags.present(tag);

@@ -34,7 +34,7 @@ public final class BoundsSelfTestB173 {
                 var original=(LivingEntity)info.registration().type().getConstructor(World.class).newInstance(world);
                 // Retain the original constructor's state for evidence; no form, timers or RNG replaced.
                 LOG.info("B1.7.3 BOUNDS TEST constructor {} health={} width={} height={} bounds={}",name,original.health,original.width,original.height,original.boundingBox.mcc$box());
-                var pos=level.getSharedSpawnPos().above(48);level.getChunk(pos);
+                var pos=level.getRespawnData().pos().above(48);level.getChunk(pos);
                 original.setPosition(pos.getX()+.5,pos.getY(),pos.getZ()+.5);
                 require(world.spawnEntity(original),"actual original native spawn");
                 host=(LegacyB173Animal)original.mcc$modern;
@@ -85,7 +85,7 @@ public final class BoundsSelfTestB173 {
             var type=Class.forName("legacyconnector_b173.morecreepsandweirdos.CREEPSEntityMoney",true,selected.get().type().getClassLoader());
             var world=World.mcc$wrap(level);
             var original=(legacyconnector.vb1_7_3.net.minecraft.entity.Entity)type.getConstructor(World.class).newInstance(world);
-            var pos=level.getSharedSpawnPos().above(48);original.setPosition(pos.getX()+8.5,pos.getY(),pos.getZ()+.5);
+            var pos=level.getRespawnData().pos().above(48);original.setPosition(pos.getX()+8.5,pos.getY(),pos.getZ()+.5);
             require(world.spawnEntity(original),"actual original neutral spawn");nativeEntity=original.mcc$modern;
             var host=(B173EntityHost)nativeEntity;EntityViewsB173.flush();var box=nativeEntity.getBoundingBox();
             original.x+=.3;original.y+=.2;original.z-=.1;host.flushView();

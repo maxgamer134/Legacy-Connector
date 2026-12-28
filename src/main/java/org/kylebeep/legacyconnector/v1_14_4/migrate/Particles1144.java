@@ -37,7 +37,7 @@ public final class Particles1144 {
         Pass outer = PASS.get();
         Pass pass = outer != null && outer.consumer() == consumer ? outer : new Pass(wrap(consumer), consumer);
         PASS.set(pass);
-        float yaw = camera.getYRot() * Mth.DEG_TO_RAD, pitch = camera.getXRot() * Mth.DEG_TO_RAD;
+        float yaw = camera.yRot() * Mth.DEG_TO_RAD, pitch = camera.xRot() * Mth.DEG_TO_RAD;
         float x = Mth.cos(yaw), z = Mth.sin(yaw);
         try {
             old.render(pass.wrapper(), camera, partialTicks, x, Mth.cos(pitch), z, -z * Mth.sin(pitch), x * Mth.sin(pitch));

@@ -284,9 +284,9 @@ public class StructureVillagePieces {
                 var level = worldIn.mcc$levelObject();
                 if (access == null || level == null) continue;
                 var type = this.isZombieInfested ? net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER : net.minecraft.world.entity.EntityType.VILLAGER;
-                var entity = type.create(level);
+                var entity = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 if (entity == null) continue;
-                entity.moveTo(j + 0.5D, k, l + 0.5D, 0.0F, 0.0F);
+                entity.snapTo(j + 0.5D, k, l + 0.5D, 0.0F, 0.0F);
                 if (entity instanceof net.minecraft.world.entity.Mob mob) mob.setPersistenceRequired();
                 var forge = this.chooseForgeProfession(i, null);
                 if (forge == null) {
@@ -759,7 +759,7 @@ public class StructureVillagePieces {
 
         private static net.minecraft.world.level.block.Block mcc$crop(String id) {
             var rl = net.minecraft.resources.Identifier.tryParse(id);
-            var b = rl == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(rl);
+            var b = rl == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(rl);
             return b instanceof net.minecraft.world.level.block.CropBlock ? b : net.minecraft.world.level.block.Blocks.WHEAT;
         }
 

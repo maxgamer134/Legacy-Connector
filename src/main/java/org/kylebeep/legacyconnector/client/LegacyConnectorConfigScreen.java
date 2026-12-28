@@ -49,10 +49,10 @@ public final class LegacyConnectorConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        super.render(g, mouseX, mouseY, partial);
-        g.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
-        g.drawCenteredString(font, Component.literal("Hover a setting for its description. Most changes apply after a restart."), width / 2, 20, 0xA0A0A0);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        super.extractRenderState(g, mouseX, mouseY, partial);
+        g.centeredText(font, title, width / 2, 8, 0xFFFFFF);
+        g.centeredText(font, Component.literal("Hover a setting for its description. Most changes apply after a restart."), width / 2, 20, 0xA0A0A0);
     }
 
     private void saveAndClose() {

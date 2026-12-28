@@ -66,7 +66,7 @@ public class UseHoeEvent1165 extends PlayerEvent implements ICancellableEvent {
             return;
         }
         if (legacyconnector.v1_20_1.ForgeApi1201.storedResult(hoe) == legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result.ALLOW) {
-            if (!context.getLevel().isClientSide) {
+            if (!context.getLevel().isClientSide()) {
                 context.getItemInHand().hurtAndBreak(1, context.getPlayer(), net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand()));
             }
             event.setCanceled(true);

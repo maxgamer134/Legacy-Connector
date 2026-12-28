@@ -35,7 +35,7 @@ public final class FabricBiomes1165 {
 
     /** {@code BiomeModifications.addFeature(selector, step, configuredFeatureKey)}. */
     public static void addFeature(Predicate<BiomeSelectionContext> selector, GenerationStep.Decoration step, ResourceKey<?> key) {
-        BiomeModifications.create(key.location()).add(ModificationPhase.ADDITIONS, selector,
+        BiomeModifications.create(key.identifier()).add(ModificationPhase.ADDITIONS, selector,
                 context -> addFeature(context.getGenerationSettings(), step, key));
     }
 
@@ -77,7 +77,7 @@ public final class FabricBiomes1165 {
     public static BiomeModification add(BiomeModification modification, ModificationPhase phase, Predicate<BiomeSelectionContext> selector,
             BiConsumer<BiomeSelectionContext, BiomeModificationContext> modifier) {
         return modification.add(phase, selector, (BiomeSelectionContext selection, BiomeModificationContext context) -> {
-            BIOME.set(selection.getBiomeKey().location());
+            BIOME.set(selection.getBiomeKey().identifier());
             try {
                 modifier.accept(selection, context);
             } finally {
@@ -88,13 +88,13 @@ public final class FabricBiomes1165 {
 
     /** {@code BiomeModifications.addStructure(selector, configuredStructureKey)}. */
     public static void addStructure(Predicate<BiomeSelectionContext> selector, ResourceKey<?> key) {
-        add(BiomeModifications.create(key.location()), ModificationPhase.ADDITIONS, selector, context -> addStructure(context.getGenerationSettings(), key));
+        add(BiomeModifications.create(key.identifier()), ModificationPhase.ADDITIONS, selector, context -> addStructure(context.getGenerationSettings(), key));
     }
 
     public static void addStructure(BiomeModificationContext.GenerationSettingsContext context, ResourceKey<?> key) {
-        Object configured = WorldgenData1192.recordedValue(Registries.STRUCTURE, key.location());
+        Object configured = WorldgenData1192.recordedValue(Registries.STRUCTURE, key.identifier());
         if (configured != null) structure(configured);
-        else if (UNKNOWN.add(key.location())) LOG.warn("A biome modification names a structure the mod did not register in code; it is left out: {}", key.location());
+        else if (UNKNOWN.add(key.identifier())) LOG.warn("A biome modification names a structure the mod did not register in code; it is left out: {}", key.identifier());
     }
 
     /** {@code generationSettings.addBuiltInStructure(configuredStructure)}: the biome joins the structure's biomes, as a Forge 1.16 mod's addition does. */
@@ -112,7 +112,7 @@ public final class FabricBiomes1165 {
 
     /** 1.16's structure removals from a biome: since 1.18 the structure holds its biomes, and nothing takes one out of another's here. */
     public static boolean removeStructure(BiomeModificationContext.GenerationSettingsContext context, ResourceKey<?> key) {
-        return notRemoved(key.location());
+        return notRemoved(key.identifier());
     }
 
     public static boolean removeBuiltInStructure(BiomeModificationContext.GenerationSettingsContext context, ConfiguredStructureFeature1171<?> configured) {
@@ -126,10 +126,10 @@ public final class FabricBiomes1165 {
 
     @SuppressWarnings("unchecked")
     static ResourceKey<PlacedFeature> placedKey(ResourceKey<?> key) {
-        return key.isFor(Registries.CONFIGURED_FEATURE) ? ResourceKey.create(Registries.PLACED_FEATURE, key.location()) : (ResourceKey<PlacedFeature>) key;
+        return key.isFor(Registries.CONFIGURED_FEATURE) ? ResourceKey.create(Registries.PLACED_FEATURE, key.identifier()) : (ResourceKey<PlacedFeature>) key;
     }
 
     private static void left(ResourceKey<?> key, RuntimeException e) {
-        if (UNKNOWN.add(key.location())) LOG.warn("A biome modification names a feature there is no placed feature of; it is left out: {}", key.location(), e);
+        if (UNKNOWN.add(key.identifier())) LOG.warn("A biome modification names a feature there is no placed feature of; it is left out: {}", key.identifier(), e);
     }
 }

@@ -103,7 +103,7 @@ public final class MemberGaps1201 {
     /** The private field {@code BrushableBlockEntity.lootTable} (read through an access transformer): the table's id, null when it has none (left). */
     public static Identifier brushableLootTable(BrushableBlockEntity block) {
         try {
-            return BrushableLoot.FIELD != null && BrushableLoot.FIELD.get(block) instanceof ResourceKey<?> key ? key.location() : null;
+            return BrushableLoot.FIELD != null && BrushableLoot.FIELD.get(block) instanceof ResourceKey<?> key ? key.identifier() : null;
         } catch (IllegalAccessException e) {
             return null;
         }
@@ -121,12 +121,12 @@ public final class MemberGaps1201 {
 
     /** {@code FrogVariant.COLD} and the others: registry keys since 1.20.5, the variant itself before. */
     public static FrogVariant frogVariant(ResourceKey<FrogVariant> key) {
-        return BuiltInRegistries.FROG_VARIANT.get(key);
+        return BuiltInRegistries.FROG_VARIANT.getValue(key);
     }
 
     /** {@code CatVariant.ALL_BLACK} and the others, keys like the frogs'. */
     public static net.minecraft.world.entity.animal.feline.CatVariant catVariantOf(ResourceKey<net.minecraft.world.entity.animal.feline.CatVariant> key) {
-        return BuiltInRegistries.CAT_VARIANT.get(key);
+        return BuiltInRegistries.CAT_VARIANT.getValue(key);
     }
 
     /** {@code BossHealthOverlay.GUI_BARS_LOCATION}: the sheet 1.20.2 split into sprites, composed when it is first bound ({@code LegacyGuiSheets}). */

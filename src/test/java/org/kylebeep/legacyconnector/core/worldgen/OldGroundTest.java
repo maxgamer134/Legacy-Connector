@@ -185,7 +185,7 @@ class OldGroundTest {
         return new HolderGetter<>() {
             @Override
             public Optional<Holder.Reference<DensityFunction>> get(ResourceKey<DensityFunction> key) {
-                return key.location().getPath().equals(name) ? Optional.ofNullable(other) : functions.get(key);
+                return key.identifier().getPath().equals(name) ? Optional.ofNullable(other) : functions.get(key);
             }
 
             @Override

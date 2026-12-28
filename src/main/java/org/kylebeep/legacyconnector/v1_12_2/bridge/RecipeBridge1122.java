@@ -449,7 +449,7 @@ public final class RecipeBridge1122 {
             }
             var base = ItemBridge1122.modern(stack.getItem(), 0);
             if (base != null) out.add(new net.minecraft.world.item.ItemStack(base));
-            for (String id : variants(stack)) out.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(id))));
+            for (String id : variants(stack)) out.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(id))));
         }
         return out;
     }
@@ -521,7 +521,7 @@ public final class RecipeBridge1122 {
         ids.remove("minecraft:air");
         // a mod ore's deepslate variant is that ore: recipes take it and it is in the ore's tags
         for (String id : new java.util.ArrayList<>(ids)) {
-            var twin = TwinOres1122.deepslateForm(BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(id)));
+            var twin = TwinOres1122.deepslateForm(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(id)));
             if (twin != null) ids.add(BuiltInRegistries.ITEM.getKey(twin).toString());
         }
         if (ids.isEmpty()) return null;

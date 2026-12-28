@@ -111,7 +111,7 @@ class BlockMembers1165Test {
         SpawnData light = Misc1165.spawnData(2, pig.copy());
         assertEquals(7, Misc1165.spawnDataWeight(heavy));
         assertEquals(2, Misc1165.spawnDataWeight(light), "entries are told apart by identity, not by their entity");
-        assertEquals(7, Misc1165.spawnDataSave(heavy).getInt("Weight"));
+        assertEquals(7, Misc1165.spawnDataSave(heavy).getIntOr("Weight", 0));
         assertEquals(7, Misc1165.spawnDataWeight(Misc1165.spawnDataFrom(Misc1165.spawnDataSave(heavy))));
         assertEquals(0, Misc1165.spawnDataWeight(Misc1165.spawnData(-3, pig)), "1.16 never drew a negative or zero weight");
     }
@@ -145,7 +145,7 @@ class BlockMembers1165Test {
     /** Row 46: a profession's job site type, read through the record's own predicate (what a subclass's super call answers). */
     @Test
     void professionJobSiteType() {
-        var armorer = net.minecraft.core.registries.BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(net.minecraft.world.entity.ai.village.poi.PoiTypes.ARMORER);
+        var armorer = net.minecraft.core.registries.BuiltInRegistries.POINT_OF_INTEREST_TYPE.getValueOrThrow(net.minecraft.world.entity.ai.village.poi.PoiTypes.ARMORER);
         var profession = net.minecraft.world.entity.npc.villager.VillagerProfession.ARMORER;
         assertEquals(armorer, org.kylebeep.legacyconnector.v1_18_2.migrate.Villagers1182.jobPoiType(profession));
         assertEquals(armorer, org.kylebeep.legacyconnector.v1_18_2.migrate.Villagers1182.jobPoiTypeDefault(profession));

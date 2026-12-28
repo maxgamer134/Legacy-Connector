@@ -120,25 +120,25 @@ public final class PlayerInventoryNetworkB173 {
         int limit=inbound?MAX_OUT:MAX_IN;if(payload.data().length>limit)return;
         var tag=decode(payload.data(),limit);if(tag==null)return;
         context.enqueueWork(()->{
-            long epoch=tag.getLong("epoch");if(epoch<=0)return;
+            long epoch=tag.getLongOr("epoch", 0L);if(epoch<=0)return;
             if(inbound){
                 Client receiver=client;if(receiver==null)return;
                 if(payload.discriminator()==OFFER){
-                    int[] slots=tag.getIntArray("slots");if(slots.length>PlayerInventoryStateB173.MAX_SLOTS)return;
-                    int[] encoded=tag.getIntArray("layout");
+                    int[] slots=tag.getIntArray("slots").orElseGet(() -> new int[0]);if(slots.length>PlayerInventoryStateB173.MAX_SLOTS)return;
+                    int[] encoded=tag.getIntArray("layout").orElseGet(() -> new int[0]);
                     if(encoded.length==0||encoded.length%4!=0||encoded.length>PlayerInventoryStateB173.MAX_SLOTS*4)return;
                     int[][] layout=new int[encoded.length/4][4];
                     for(int i=0;i<layout.length;i++)System.arraycopy(encoded,i*4,layout[i],0,4);
-                    receiver.offer(epoch,tag.getLong("token"),tag.getString("identity"),tag.getString("title"),slots,layout);
-                }else if(payload.discriminator()==STATE)receiver.state(epoch,tag.getLong("revision"),tag.getCompound("snapshot"));
-                else if(payload.discriminator()==TRANSACTION)receiver.transaction(epoch,tag.getLong("token"),tag.getLong("request"),tag.getBoolean("accepted"),tag.getLong("revision"),tag.getInt("stateId"),tag.getCompound("snapshot"),tag.contains("carried",Tag.TAG_COMPOUND)?tag.getCompound("carried"):null);
+                    receiver.offer(epoch,tag.getLongOr("token", 0L),tag.getStringOr("identity", ""),tag.getStringOr("title", ""),slots,layout);
+                }else if(payload.discriminator()==STATE)receiver.state(epoch,tag.getLongOr("revision", 0L),tag.getCompoundOrEmpty("snapshot"));
+                else if(payload.discriminator()==TRANSACTION)receiver.transaction(epoch,tag.getLongOr("token", 0L),tag.getLongOr("request", 0L),tag.getBooleanOr("accepted", false),tag.getLongOr("revision", 0L),tag.getIntOr("stateId", 0),tag.getCompoundOrEmpty("snapshot"),org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "carried",Tag.TAG_COMPOUND)?tag.getCompoundOrEmpty("carried"):null);
                 return;
             }
             if(!(context.player() instanceof ServerPlayer player)||!PlayerApiB173.hasRegistered()||player.connection==null||!player.connection.hasChannel(LegacyPayload.TYPE))return;
             Session session=session(player);
-            long token=tag.getLong("token");
+            long token=tag.getLongOr("token", 0L);
             if(payload.discriminator()==CONTEXT){
-                int kind=tag.getInt("kind");if(kind<0||kind>2||token<0||kind!=0&&token==0)return;
+                int kind=tag.getIntOr("kind", 0);if(kind<0||kind>2||token<0||kind!=0&&token==0)return;
                 Context next=new Context(epoch,kind==0?0:token,kind);
                 if(!next.equals(session.context)){session.offers.clear();if(epoch!=session.context.epoch()){session.snapshot=null;session.lastRequest=0;}session.context=next;}
                 synchronize(player);
@@ -148,22 +148,22 @@ public final class PlayerInventoryNetworkB173 {
         });
     }
     private static void click(Session session,CompoundTag tag){
-        long request=tag.getLong("request");if(request<=0)return;
+        long request=tag.getLongOr("request", 0L);if(request<=0)return;
         ServerPlayer player=session.player;
         boolean accepted=false;
         try{
             // Refresh before validating: callbacks may have changed the equipment since the last client snapshot.
             updateSnapshot(session);
-            int slot=tag.getInt("slot"),button=tag.getInt("button");
-            HandledScreen gui=session.offers.get(tag.getString("identity"));
+            int slot=tag.getIntOr("slot", 0),button=tag.getIntOr("button", 0);
+            HandledScreen gui=session.offers.get(tag.getStringOr("identity", ""));
             PlayerViewB173 view=PlayerViewB173.of(player);
-            boolean current=session.snapshotValid&&request>session.lastRequest&&tag.getLong("revision")==session.revision
-                &&tag.getInt("stateId")==player.inventoryMenu.getStateId()&&player.containerMenu==player.inventoryMenu
+            boolean current=session.snapshotValid&&request>session.lastRequest&&tag.getLongOr("revision", 0L)==session.revision
+                &&tag.getIntOr("stateId", 0)==player.inventoryMenu.getStateId()&&player.containerMenu==player.inventoryMenu
                 &&player.isAlive()&&!player.isSpectator()&&gui!=null&&gui.container==view.playerScreenHandler
                 &&(button==0||button==1)&&Arrays.stream(PlayerInventoryPanelB173.slots(view)).anyMatch(index->index==slot);
             session.lastRequest=Math.max(session.lastRequest,request);
             if(current&&transactionFits(session,view,slot)){
-                PlayerApiB173.withPlayer(view,()->PlayerInventoryPanelB173.click(view,slot,button,tag.getBoolean("quick")));
+                PlayerApiB173.withPlayer(view,()->PlayerInventoryPanelB173.click(view,slot,button,tag.getBooleanOr("quick", false)));
                 view.writeBack();accepted=true;
             }
         }catch(RuntimeException|LinkageError error){
@@ -176,7 +176,7 @@ public final class PlayerInventoryNetworkB173 {
                 var reply=new CompoundTag();reply.putLong("epoch",session.context.epoch());reply.putLong("token",session.context.token());
                 reply.putLong("request",request);reply.putBoolean("accepted",accepted);reply.putLong("revision",session.revision);
                 reply.putInt("stateId",player.inventoryMenu.getStateId());reply.put("snapshot",session.snapshot);
-                reply.put("carried",player.inventoryMenu.getCarried().saveOptional(player.registryAccess()));
+                reply.put("carried",org.kylebeep.legacyconnector.core.OldStacks.saveOptional(player.inventoryMenu.getCarried(), player.registryAccess()));
                 if(!send(player,TRANSACTION,reply)){
                     // The native full contents packet already carries this stack; keep the bounded acknowledgement deliverable.
                     reply.remove("carried");send(player,TRANSACTION,reply);
@@ -187,8 +187,8 @@ public final class PlayerInventoryNetworkB173 {
     private static boolean transactionFits(Session session,PlayerViewB173 view,int slot){
         if(session.snapshot==null)return false;
         var player=session.player;
-        var carried=player.inventoryMenu.getCarried().saveOptional(player.registryAccess());
-        var selected=StacksB173.toModern(view.playerScreenHandler.slots.get(slot).getStack()).saveOptional(player.registryAccess());
+        var carried=org.kylebeep.legacyconnector.core.OldStacks.saveOptional(player.inventoryMenu.getCarried(), player.registryAccess());
+        var selected=org.kylebeep.legacyconnector.core.OldStacks.saveOptional(StacksB173.toModern(view.playerScreenHandler.slots.get(slot).getStack()), player.registryAccess());
         // Leave room for a right-click split (two component-bearing copies) before invoking arbitrary original callbacks.
         return encodedSize(session.snapshot)+2L*encodedSize(carried)+2L*encodedSize(selected)<PlayerInventoryStateB173.MAX_BYTES-1024;
     }
@@ -204,7 +204,7 @@ public final class PlayerInventoryNetworkB173 {
         tag.putInt("slot",slot);tag.putInt("button",button);tag.putBoolean("quick",quick);tag.putLong("request",request);
         tag.putLong("revision",revision);tag.putInt("stateId",stateId);sendToServer(CLICK,tag);
     }
-    private static void sendToServer(int kind,CompoundTag tag){var packet=packet(kind,tag,MAX_IN);if(packet!=null)net.neoforged.neoforge.network.PacketDistributor.sendToServer(packet);}
+    private static void sendToServer(int kind,CompoundTag tag){var packet=packet(kind,tag,MAX_IN);if(packet!=null)net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(packet);}
     private static boolean send(ServerPlayer player,int kind,CompoundTag tag){var packet=packet(kind,tag,MAX_OUT);if(packet==null)return false;net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,packet);return true;}
     private static LegacyPayload packet(int kind,CompoundTag tag,int limit){var buffer=new FriendlyByteBuf(Unpooled.buffer());try{buffer.writeNbt(tag);if(buffer.readableBytes()>limit)return null;byte[] bytes=new byte[buffer.readableBytes()];buffer.readBytes(bytes);return new LegacyPayload(FAMILY,"inventory",kind,bytes);}finally{buffer.release();}}
     private static CompoundTag decode(byte[] bytes,int limit){var buffer=new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));try{Tag tag=buffer.readNbt(NbtAccounter.create(limit*4L));return tag instanceof CompoundTag compound?compound:null;}catch(RuntimeException error){return null;}finally{buffer.release();}}

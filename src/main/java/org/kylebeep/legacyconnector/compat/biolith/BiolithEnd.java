@@ -44,8 +44,8 @@ public final class BiolithEnd {
                     .getDeclaredMethod("serverReplaced", stateClass, ServerLevel.class);
             replaced.setAccessible(true);
             replaced.invoke(placement, state, level);
-            LOG.info("Started Biolith's End biome placement for {} (its dimension type is {})", level.dimension().location(),
-                    level.dimensionTypeRegistration().unwrapKey().map(k -> k.location().toString()).orElse("inline"));
+            LOG.info("Started Biolith's End biome placement for {} (its dimension type is {})", level.dimension().identifier(),
+                    level.dimensionTypeRegistration().unwrapKey().map(k -> k.identifier().toString()).orElse("inline"));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             LOG.warn("Could not start Biolith's End biome placement for a replaced End: {}", e.toString());
         }

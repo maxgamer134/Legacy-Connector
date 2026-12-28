@@ -32,7 +32,7 @@ class BeaconFields1122Test {
         var fields = new PlayerGuis1122.BeaconFields(beacon);
         assertEquals(4, fields.get(0));
         assertEquals(0, fields.get(1));
-        int haste = BeaconMenu.encodeEffect(net.minecraft.world.effect.MobEffects.DIG_SPEED);
+        int haste = BeaconMenu.encodeEffect(net.minecraft.world.effect.MobEffects.HASTE);
         fields.set(1, haste);
         assertEquals(Potion.getIdFromPotion(MobEffects.HASTE), beacon.getField(1));
         assertEquals(haste, fields.get(1));
@@ -61,13 +61,13 @@ class BeaconFields1122Test {
         var menu = window(beacon);
         assertEquals(37, menu.slots.size());
         assertFalse(menu.hasPayment());
-        menu.updateEffects(Optional.of(net.minecraft.world.effect.MobEffects.DIG_SPEED), Optional.empty());
+        menu.updateEffects(Optional.of(net.minecraft.world.effect.MobEffects.HASTE), Optional.empty());
         assertEquals(0, new PlayerGuis1122.BeaconFields(beacon).get(1), "nothing paid");
 
         beacon.setInventorySlotContents(0, new ItemStack(Items.IRON_INGOT));
         assertTrue(menu.getSlot(0).getItem().is(net.minecraft.world.item.Items.IRON_INGOT));
         assertTrue(menu.hasPayment());
-        menu.updateEffects(Optional.of(net.minecraft.world.effect.MobEffects.DIG_SPEED), Optional.of(net.minecraft.world.effect.MobEffects.REGENERATION));
+        menu.updateEffects(Optional.of(net.minecraft.world.effect.MobEffects.HASTE), Optional.of(net.minecraft.world.effect.MobEffects.REGENERATION));
         assertEquals(Potion.getIdFromPotion(MobEffects.HASTE), beacon.getField(1));
         assertEquals(Potion.getIdFromPotion(MobEffects.REGENERATION), beacon.getField(2));
         assertTrue(beacon.getStackInSlot(0).isEmpty());

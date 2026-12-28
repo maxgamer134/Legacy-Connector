@@ -11,9 +11,9 @@ public final class GameHookCanvasB173 {
         return new Scale((float)Math.max(1,targetWidth)/Math.max(1,sourceWidth),(float)Math.max(1,targetHeight)/Math.max(1,sourceHeight));
     }
     public static boolean balanced(CompoundTag frame){
-        var commands=frame.getList("commands",Tag.TAG_COMPOUND);if(commands.size()>GameHookHudB173.MAX_COMMANDS)return false;
+        var commands=org.kylebeep.legacyconnector.core.OldNbt.list(frame, "commands",Tag.TAG_COMPOUND);if(commands.size()>GameHookHudB173.MAX_COMMANDS)return false;
         int depth=0;
-        for(Tag raw:commands){String operation=((CompoundTag)raw).getString("op");
+        for(Tag raw:commands){String operation=((CompoundTag)raw).getStringOr("op", "");
             if(operation.equals("push"))depth++;
             else if(operation.equals("pop")&&--depth<0)return false;
         }

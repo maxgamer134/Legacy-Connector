@@ -25,7 +25,7 @@ public final class TagFolders1165 {
     /** Records the folder a mod gave its registry; a folder that is already NeoForge's own (or none) is not read a second time. */
     public static void register(ResourceKey<? extends Registry<?>> registry, String folder) {
         if (registry == null || folder == null) return;
-        GIVEN.put(registry.location(), folder);
+        GIVEN.put(registry.identifier(), folder);
         String f = folder.trim();
         while (f.startsWith("/")) f = f.substring(1);
         while (f.endsWith("/")) f = f.substring(0, f.length() - 1);
@@ -41,7 +41,7 @@ public final class TagFolders1165 {
      * given none (vanilla's, whose tags Forge 36 did not load through the registry). Mods build tag file paths from it ({@code "tags/" + folder}).
      */
     public static String folder(ResourceKey<?> registry) {
-        return registry == null ? null : GIVEN.get(registry.location());
+        return registry == null ? null : GIVEN.get(registry.identifier());
     }
 
     /** The old directory the tag loader of {@code directory} also reads, or null. */

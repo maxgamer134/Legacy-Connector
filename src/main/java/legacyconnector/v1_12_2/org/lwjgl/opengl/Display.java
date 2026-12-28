@@ -63,7 +63,7 @@ public class Display {
             try (org.lwjgl.glfw.GLFWImage.Buffer images = org.lwjgl.glfw.GLFWImage.malloc(pixels.size())) {
                 for (int i = 0; i < pixels.size(); i++) images.position(i).width(sizes.get(i)).height(sizes.get(i)).pixels(pixels.get(i));
                 images.position(0);
-                GLFW.glfwSetWindowIcon(w.getWindow(), images);
+                GLFW.glfwSetWindowIcon(w.handle(), images);
             } catch (RuntimeException e) {
                 // platforms without window icons (macOS, Wayland) refuse it; LWJGL 2 ignored it there too
             } finally {
@@ -124,12 +124,12 @@ public class Display {
 
     public static boolean isActive() {
         Window w = window();
-        return w != null && GLFW.glfwGetWindowAttrib(w.getWindow(), GLFW.GLFW_FOCUSED) != 0;
+        return w != null && GLFW.glfwGetWindowAttrib(w.handle(), GLFW.GLFW_FOCUSED) != 0;
     }
 
     public static boolean isVisible() {
         Window w = window();
-        return w != null && GLFW.glfwGetWindowAttrib(w.getWindow(), GLFW.GLFW_ICONIFIED) == 0;
+        return w != null && GLFW.glfwGetWindowAttrib(w.handle(), GLFW.GLFW_ICONIFIED) == 0;
     }
 
     public static boolean isDirty() {
@@ -148,7 +148,7 @@ public class Display {
 
     public static boolean isCloseRequested() {
         Window w = window();
-        return w != null && GLFW.glfwWindowShouldClose(w.getWindow());
+        return w != null && GLFW.glfwWindowShouldClose(w.handle());
     }
 
     public static int getWidth() {
@@ -165,7 +165,7 @@ public class Display {
         Window w = window();
         if (w == null) return 0;
         int[] x = new int[1];
-        GLFW.glfwGetWindowPos(w.getWindow(), x, new int[1]);
+        GLFW.glfwGetWindowPos(w.handle(), x, new int[1]);
         return x[0];
     }
 
@@ -173,7 +173,7 @@ public class Display {
         Window w = window();
         if (w == null) return 0;
         int[] y = new int[1];
-        GLFW.glfwGetWindowPos(w.getWindow(), new int[1], y);
+        GLFW.glfwGetWindowPos(w.handle(), new int[1], y);
         return y[0];
     }
 
@@ -200,7 +200,7 @@ public class Display {
 
     public static void setTitle(String title) {
         Window w = window();
-        if (w != null && title != null) onMainThread(() -> GLFW.glfwSetWindowTitle(w.getWindow(), title));
+        if (w != null && title != null) onMainThread(() -> GLFW.glfwSetWindowTitle(w.handle(), title));
     }
 
     public static void setVSyncEnabled(boolean enabled) {
@@ -221,7 +221,7 @@ public class Display {
 
     public static void setLocation(int x, int y) {
         Window w = window();
-        if (w != null) onMainThread(() -> GLFW.glfwSetWindowPos(w.getWindow(), x, y));
+        if (w != null) onMainThread(() -> GLFW.glfwSetWindowPos(w.handle(), x, y));
     }
 
     public static DisplayMode getDisplayMode() {

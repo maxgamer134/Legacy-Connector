@@ -55,7 +55,7 @@ public final class PacketsB173 {
             return;
         }
         if (data.length > MAX_BYTES) return;
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new LegacyPayload(FAMILY, "packet", id, data));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new LegacyPayload(FAMILY, "packet", id, data));
     }
 
     /** A new packet of an id the server reads; null for any other id, as Beta refused those before it made the packet. */

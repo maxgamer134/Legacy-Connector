@@ -31,7 +31,7 @@ final class RecipeCountSelfTestB173 {
 
     static void run(ServerLevel level, ServerPlayer player, BlockPos pos) {
         var log = LoggerFactory.getLogger("LegacyConnector/b1.7.3");
-        var manager = level.getRecipeManager();
+        var manager = level.recipeAccess();
         var originals = new ArrayList<RecipeHolder<?>>(manager.getRecipes());
         var actual = manager.getAllRecipesFor(RecipeType.CRAFTING).stream().filter(h -> oversized(h.value())).toList();
         if (actual.isEmpty()) { log.info("B1.7.3 RECIPE COUNT TEST: 0 oversized recipes, 0 failures"); return; }

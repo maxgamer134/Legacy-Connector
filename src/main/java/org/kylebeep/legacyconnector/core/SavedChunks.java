@@ -72,16 +72,16 @@ public final class SavedChunks {
     }
 
     synchronized void finished(int x, int z) {
-        seen.add(ChunkPos.asLong(x, z));
+        seen.add(ChunkPos.pack(x, z));
     }
 
     /** @param now the table is read again when this differs from the last time */
     synchronized boolean has(int x, int z, long now) {
-        if (seen.contains(ChunkPos.asLong(x, z))) return true;
-        Region region = regions.get(ChunkPos.asLong(x >> 5, z >> 5));
+        if (seen.contains(ChunkPos.pack(x, z))) return true;
+        Region region = regions.get(ChunkPos.pack(x >> 5, z >> 5));
         if (region == null) {
             if (regions.size() >= 256) regions.clear(); // as many as the original kept open
-            regions.put(ChunkPos.asLong(x >> 5, z >> 5), region = new Region());
+            regions.put(ChunkPos.pack(x >> 5, z >> 5), region = new Region());
             region.read = now - 1;
         }
         File file = new File(folder, "r." + (x >> 5) + "." + (z >> 5) + ".mca");
@@ -126,10 +126,10 @@ public final class SavedChunks {
                     new FieldSelector("below_zero_retrogen", StringTag.TYPE, "target_status"));
             NbtIo.parse(in, fields, NbtAccounter.unlimitedHeap());
             if (!(fields.getResult() instanceof CompoundTag tag)) return null;
-            if (tag.contains("xPos") && tag.contains("zPos") && (tag.getInt("xPos") != x || tag.getInt("zPos") != z)) return null;
-            String state = tag.getString("Status");
+            if (tag.contains("xPos") && tag.contains("zPos") && (tag.getIntOr("xPos", 0) != x || tag.getIntOr("zPos", 0) != z)) return null;
+            String state = tag.getStringOr("Status", "");
             if (state.isEmpty() || state.equals("minecraft:full") || state.equals("full")) return true;
-            String target = tag.getCompound("below_zero_retrogen").getString("target_status");
+            String target = tag.getCompoundOrEmpty("below_zero_retrogen").getStringOr("target_status", "");
             return target.equals("minecraft:spawn") || target.equals("spawn") || target.equals("minecraft:heightmaps") || target.equals("heightmaps");
         } catch (IOException | RuntimeException e) {
             return null;

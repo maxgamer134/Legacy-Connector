@@ -481,7 +481,7 @@ public final class CoremodSitesMore1122 {
         if (!ANVIL_MAX_LEVEL.listed() || !ANVIL_MAX_LEVEL.active()) return value;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return value;
-        var key = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getKey(enchantment);
+        var key = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getKey(enchantment);
         if (key == null) return value;
         var legacy = legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByLocation(key.toString());
         return legacy == null ? value : ANVIL_MAX_LEVEL.replace(null, legacy) instanceof Number n ? n.intValue() : value;
@@ -647,7 +647,7 @@ public final class CoremodSitesMore1122 {
             if (level == null) return value;
             try {
                 var world = WorldBridge1122.wrap(level);
-                var holder = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).wrapAsHolder(biome);
+                var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).wrapAsHolder(biome);
                 Object legacyBiome = BiomeBridge1122.legacy(holder);
                 if (legacyBiome == null) return value;
                 boolean rains = value != net.minecraft.world.level.biome.Biome.Precipitation.NONE;

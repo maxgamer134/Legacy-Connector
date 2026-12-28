@@ -26,7 +26,7 @@ public class IntegratedServer extends legacyconnector.v1_12_2.net.minecraft.serv
     /** Fills {@link #worldSettings} from the starting server (before its levels exist: the world type comes from the overworld's generator). */
     public void mcc$captureSettings(net.minecraft.server.MinecraftServer m) {
         var data = m.getWorldData();
-        var stem = m.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.LEVEL_STEM).get(net.minecraft.world.level.dimension.LevelStem.OVERWORLD);
+        var stem = m.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.LEVEL_STEM).getValue(net.minecraft.world.level.dimension.LevelStem.OVERWORLD);
         var type = legacyconnector.v1_12_2.net.minecraft.world.WorldType.DEFAULT;
         if (stem != null) {
             if (stem.generator() instanceof net.minecraft.world.level.levelgen.FlatLevelSource) type = legacyconnector.v1_12_2.net.minecraft.world.WorldType.FLAT;

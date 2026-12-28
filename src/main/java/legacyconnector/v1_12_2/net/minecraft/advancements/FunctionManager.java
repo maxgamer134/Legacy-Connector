@@ -46,7 +46,7 @@ public class FunctionManager {
 
     public int getMaxCommandChainLength() {
         var m = modern();
-        return m == null ? 65536 : m.getGameRules().getInt(net.minecraft.world.level.gamerules.GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH);
+        return m == null ? 65536 : m.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MAX_COMMAND_SEQUENCE_LENGTH);
     }
 
     public Map<ResourceLocation, FunctionObject> getFunctions() {

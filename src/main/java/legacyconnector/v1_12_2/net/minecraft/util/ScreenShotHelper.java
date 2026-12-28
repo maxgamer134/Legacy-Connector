@@ -36,7 +36,7 @@ public class ScreenShotHelper {
             BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
             for (int y = 0; y < h; y++) {
                 for (int x = 0; x < w; x++) {
-                    int abgr = image.getPixelRGBA(x, y);
+                    int abgr = image.getPixelABGR(x, y);
                     int r = abgr & 0xFF;
                     int g = abgr >> 8 & 0xFF;
                     int b = abgr >> 16 & 0xFF;

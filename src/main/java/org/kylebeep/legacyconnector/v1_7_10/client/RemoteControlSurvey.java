@@ -116,7 +116,7 @@ final class RemoteControlSurvey {
             if (NOT_MODS.contains(id.getNamespace()) || !mods.isEmpty() && !mods.contains(id.getNamespace())) continue;
             if (!only.isEmpty() && !only.contains(id.toString()) || skip.contains(id.toString())) continue;
             if (blocks) models.add(id);
-            if (blocks && !BuiltInRegistries.BLOCK.get(id).defaultBlockState().hasBlockEntity()) continue;
+            if (blocks && !BuiltInRegistries.BLOCK.getValue(id).defaultBlockState().hasBlockEntity()) continue;
             ids.add(id);
         }
         if (ids.size() > max) ids.subList(max, ids.size()).clear();
@@ -159,7 +159,7 @@ final class RemoteControlSurvey {
                     entity = null;
                     if (!blocks) {
                         try {
-                            entity = BuiltInRegistries.ENTITY_TYPE.get(id).create(level);
+                            entity = BuiltInRegistries.ENTITY_TYPE.getValue(id).create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                         } catch (Throwable t) {
                             failed[0] = t;
                         }
@@ -193,7 +193,7 @@ final class RemoteControlSurvey {
                 Throwable[] failed = new Throwable[1];
                 server.executeBlocking(() -> {
                     try {
-                        if (blocks) level.setBlock(at, BuiltInRegistries.BLOCK.get(id).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                        if (blocks) level.setBlock(at, BuiltInRegistries.BLOCK.getValue(id).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                         else spawn(level);
                     } catch (Throwable t) {
                         failed[0] = t;
@@ -278,7 +278,7 @@ final class RemoteControlSurvey {
     private void searchModels() {
         for (Identifier id : models) {
             try {
-                BlockState state = MissingTextures.inModel(BuiltInRegistries.BLOCK.get(id), 512);
+                BlockState state = MissingTextures.inModel(BuiltInRegistries.BLOCK.getValue(id), 512);
                 if (state == null) continue;
                 LOG.info("[survey] {} MISSING-TEXTURE on a face of the model of {}", id, state);
                 findings.add(id, "MISSING-TEXTURE", "model");
@@ -289,7 +289,7 @@ final class RemoteControlSurvey {
     }
 
     private void spawn(ServerLevel level) {
-        entity.moveTo(0.5, FLOOR, 0.5 + distance(entity.getBbWidth(), entity.getBbHeight()), 150.0F, 0.0F);
+        entity.snapTo(0.5, FLOOR, 0.5 + distance(entity.getBbWidth(), entity.getBbHeight()), 150.0F, 0.0F);
         if (entity instanceof Mob mob) {
             try {
                 mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.COMMAND, null);
@@ -347,11 +347,11 @@ final class RemoteControlSurvey {
         }
         server.executeBlocking(() -> {
             ServerLevel level = server.overworld();
-            var rules = level.getGameRules();
-            rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
-            rules.getRule(GameRules.RULE_DAYLIGHT).set(false, server);
-            rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
-            rules.getRule(GameRules.RULE_SENDCOMMANDFEEDBACK).set(false, server);
+            var rules = org.kylebeep.legacyconnector.core.OldRules.of(level);
+            rules.getRule(GameRules.SPAWN_MOBS).set(false, server);
+            rules.getRule(GameRules.ADVANCE_TIME).set(false, server);
+            rules.getRule(GameRules.ADVANCE_WEATHER).set(false, server);
+            rules.getRule(GameRules.SEND_COMMAND_FEEDBACK).set(false, server);
             server.setDifficulty(Difficulty.NORMAL, true);
             level.setDayTime(18000); // no sunburn: an invisible mob on fire would pass
             level.setWeatherParameters(1_000_000, 0, false, false);
@@ -417,7 +417,7 @@ final class RemoteControlSurvey {
             int w = image.getWidth(), h = image.getHeight();
             int[] all = new int[w * h];
             for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++) all[y * w + x] = image.getPixelRGBA(x, y);
+                for (int x = 0; x < w; x++) all[y * w + x] = image.getPixelABGR(x, y);
             if (thumb != null) {
                 thumb[0] = new BufferedImage(THUMB_W, THUMB_H, BufferedImage.TYPE_INT_RGB);
                 for (int y = 0; y < THUMB_H; y++) {

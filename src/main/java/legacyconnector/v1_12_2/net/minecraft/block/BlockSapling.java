@@ -71,7 +71,7 @@ public class BlockSapling extends BlockBush implements IGrowable {
         }
         if (!(worldIn.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
         String wood = state.getPropertyKeys().contains(TYPE) ? state.getValue(TYPE).getName() : "oak";
-        var sapling = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.Identifier.withDefaultNamespace(wood + "_sapling"));
+        var sapling = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(wood + "_sapling"));
         if (!(sapling instanceof net.minecraft.world.level.block.SaplingBlock modern)) return;
         var mp = org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.pos(pos);
         var original = level.getBlockState(mp);

@@ -18,6 +18,6 @@ import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 public abstract class PlayerEntityReachHookMixin {
     @Inject(method = "entityInteractionRange", at = @At("RETURN"), cancellable = true, require = 0)
     private void legacyconnector$coremodUseReach(CallbackInfoReturnable<Double> cir) {
-        if (CoremodSites.USE_ENTITY_REACH.listed() && !((Player) (Object) this).level().isClientSide) cir.setReturnValue(CoremodSites.useEntityReach((Player) (Object) this, cir.getReturnValue()));
+        if (CoremodSites.USE_ENTITY_REACH.listed() && !((Player) (Object) this).level().isClientSide()) cir.setReturnValue(CoremodSites.useEntityReach((Player) (Object) this, cir.getReturnValue()));
     }
 }

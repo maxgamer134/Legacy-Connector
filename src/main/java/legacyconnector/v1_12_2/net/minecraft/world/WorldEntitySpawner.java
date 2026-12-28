@@ -58,7 +58,7 @@ public final class WorldEntitySpawner {
         if (!(access instanceof net.minecraft.world.level.ServerLevelAccessor server)) return;
         try {
             var pos = new net.minecraft.core.BlockPos(centerX + 8, worldIn.getSeaLevel(), centerZ + 8);
-            var chunk = new net.minecraft.world.level.ChunkPos(pos);
+            var chunk = net.minecraft.world.level.ChunkPos.containing(pos);
             net.minecraft.world.level.NaturalSpawner.spawnMobsForChunkGeneration(server, mcc$biome(worldIn, server, biomeIn, pos), chunk,
                     org.kylebeep.legacyconnector.core.worldgen.DrawnRandom.of(randomIn == null ? new Random(0L) : randomIn));
         } catch (RuntimeException e) {
@@ -77,7 +77,7 @@ public final class WorldEntitySpawner {
         var id = org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.modernId(named);
         if (id == null) return there;
         var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, id);
-        var own = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolder(key);
+        var own = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(key);
         return own.isPresent() ? own.get() : there;
     }
 }

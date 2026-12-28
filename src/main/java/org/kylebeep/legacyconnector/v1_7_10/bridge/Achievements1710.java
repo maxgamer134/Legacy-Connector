@@ -222,9 +222,9 @@ public final class Achievements1710 {
                 // a subtype of a newer version's item is its own modern item (mod:name_1)
                 var key = Identifier.tryBuild(ns, data > 0 ? path + "_" + data : path);
                 if (key != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(key)) {
-                    modern = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(key));
+                    modern = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(key));
                 } else if ((key = Identifier.tryBuild(ns, path)) != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(key)) {
-                    modern = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(key));
+                    modern = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(key));
                 }
             }
         } catch (java.io.IOException | RuntimeException e) {
@@ -337,7 +337,7 @@ public final class Achievements1710 {
             if (!(e.getEntity() instanceof ServerPlayer sp)) return;
             var list = records(sp.getPersistentData());
             // by stat id, whichever legacy version the achievement came from (an id without an advancement is skipped by award)
-            for (var t : list) award(sp, t.getAsString());
+            for (var t : list) award(sp, org.kylebeep.legacyconnector.core.OldNbt.string(t));
         });
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent e) ->
                 earned(e.getEntity(), e.getAdvancement().id()));
@@ -352,10 +352,10 @@ public final class Achievements1710 {
      * which the game drops on respawn; they move under the persisted tag the first time they are read.
      */
     public static net.minecraft.nbt.ListTag records(net.minecraft.nbt.CompoundTag data) {
-        var persisted = data.getCompound(PERSISTED_TAG);
-        var list = persisted.getList(RECORD_TAG, 8);
-        if (data.contains(RECORD_TAG, 9)) {
-            for (var old : data.getList(RECORD_TAG, 8)) if (!list.contains(old)) list.add(old.copy());
+        var persisted = data.getCompoundOrEmpty(PERSISTED_TAG);
+        var list = org.kylebeep.legacyconnector.core.OldNbt.list(persisted, RECORD_TAG, 8);
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(data, RECORD_TAG, 9)) {
+            for (var old : org.kylebeep.legacyconnector.core.OldNbt.list(data, RECORD_TAG, 8)) if (!list.contains(old)) list.add(old.copy());
             data.remove(RECORD_TAG);
         }
         persisted.put(RECORD_TAG, list);
@@ -365,7 +365,7 @@ public final class Achievements1710 {
 
     /** Whether the persistent data records the achievement as earned. */
     public static boolean recorded(net.minecraft.nbt.CompoundTag data, String statId) {
-        for (var tag : records(data)) if (tag.getAsString().equals(statId)) return true;
+        for (var tag : records(data)) if (org.kylebeep.legacyconnector.core.OldNbt.string(tag).equals(statId)) return true;
         return false;
     }
 

@@ -39,7 +39,7 @@ class SavedDataSyncWrite1201Test {
         assertTrue(tmp.exists(), "the temporary file is there when save returns");
         assertTrue(tmp.renameTo(target), "and can be renamed at once, as the mod does");
         CompoundTag read = NbtIo.readCompressed(target.toPath(), NbtAccounter.unlimitedHeap());
-        assertEquals(7, read.getCompound("data").getInt("networks"));
+        assertEquals(7, read.getCompoundOrEmpty("data").getIntOr("networks", 0));
         assertTrue(Files.exists(target.toPath()));
     }
 }

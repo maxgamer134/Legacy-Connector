@@ -165,7 +165,7 @@ public final class FaintCutout {
     }
 
     private static BakedQuad copy(BakedQuad quad, Map<Identifier, HoledSprites.Pair> copies) {
-        TextureAtlasSprite sprite = quad.getSprite();
+        TextureAtlasSprite sprite = quad.materialInfo().sprite();
         if (sprite == null || copies.isEmpty() || !TextureAtlas.LOCATION_BLOCKS.equals(sprite.atlasLocation())) return quad;
         HoledSprites.Pair pair = copies.get(sprite.contents().name());
         BakedQuad swapped = pair == null ? null : pair.swap(quad);
@@ -173,7 +173,7 @@ public final class FaintCutout {
     }
 
     private static boolean faint(BakedQuad quad, Map<TextureAtlasSprite, Boolean> sprites) {
-        TextureAtlasSprite sprite = quad.getSprite();
+        TextureAtlasSprite sprite = quad.materialInfo().sprite();
         return sprite != null && sprites.computeIfAbsent(sprite, FaintCutout::faint);
     }
 
@@ -291,7 +291,7 @@ public final class FaintCutout {
     private static void moveFromNowOn() {
         if (!MOVED.compareAndSet(false, true)) return;
         Minecraft mc = Minecraft.getInstance();
-        mc.tell(() -> { // never at once: the render thread meshes chunks too, and has the turn of the legacy renderers then (see RendererReload)
+        mc.schedule(() -> { // never at once: the render thread meshes chunks too, and has the turn of the legacy renderers then (see RendererReload)
             if (mc.level != null) mc.levelRenderer.allChanged();
         });
     }
@@ -307,7 +307,7 @@ public final class FaintCutout {
             int colour = data[i * 8 + 3];
             data[i * 8 + 3] = (colour >>> 24) * VERTEX / 255 << 24 | colour & 0xFFFFFF;
         }
-        return new BakedQuad(data, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade(), quad.hasAmbientOcclusion());
+        return new BakedQuad(data, quad.materialInfo().tintIndex(), quad.direction(), quad.materialInfo().sprite(), quad.materialInfo().shade(), quad.materialInfo().ambientOcclusion());
     }
 
     /** The model with the old limit on its cut out faces. */

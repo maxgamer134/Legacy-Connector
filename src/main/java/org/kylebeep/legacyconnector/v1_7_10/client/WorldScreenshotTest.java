@@ -104,7 +104,7 @@ public final class WorldScreenshotTest {
                     e.getNewScreen() == null ? "none" : e.getNewScreen().getClass().getName());
             if (started || !(e.getNewScreen() instanceof TitleScreen)) return;
             started = true;
-            Minecraft.getInstance().tell(WorldScreenshotTest::begin);
+            Minecraft.getInstance().schedule(WorldScreenshotTest::begin);
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> onTick());
     }
@@ -315,22 +315,22 @@ public final class WorldScreenshotTest {
                 all.addAll(state.getAltPresetList());
                 for (var entry : all) {
                     var key = entry.preset().unwrapKey();
-                    if (key.isPresent() && key.get().location().equals(wanted)) {
+                    if (key.isPresent() && key.get().identifier().equals(wanted)) {
                         state.setWorldType(entry);
                         found = true;
                     }
                 }
                 if (found && voidWorld) {
                     state.updateDimensions((registries, dims) -> {
-                        var preset = registries.registryOrThrow(net.minecraft.core.registries.Registries.FLAT_LEVEL_GENERATOR_PRESET)
-                                .getHolderOrThrow(net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPresets.THE_VOID);
+                        var preset = registries.lookupOrThrow(net.minecraft.core.registries.Registries.FLAT_LEVEL_GENERATOR_PRESET)
+                                .getOrThrow(net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPresets.THE_VOID);
                         return dims.replaceOverworldGenerator(registries,
                                 new net.minecraft.world.level.levelgen.FlatLevelSource(preset.value().settings()));
                     });
                 }
                 if (!found) {
                     var names = new ArrayList<String>();
-                    for (var entry : all) entry.preset().unwrapKey().ifPresent(k -> names.add(k.location().toString()));
+                    for (var entry : all) entry.preset().unwrapKey().ifPresent(k -> names.add(k.identifier().toString()));
                     LOG.warn("World type {} is not offered on the create-world screen (offered: {})", type, names);
                 }
             }
@@ -572,7 +572,7 @@ public final class WorldScreenshotTest {
                 if (c.startsWith("shot:")) add(wait(100), shot(c.substring(5)));
                 else if (c.startsWith("wait:")) add(wait(Integer.parseInt(c.substring(5))));
                 else if (c.equals("use")) add(run(mc -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND)), wait(40));
-                else if (c.startsWith("key:")) add(run(mc -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), Integer.parseInt(c.substring(4)), 0, 1, 0)), wait(10));
+                else if (c.startsWith("key:")) add(run(mc -> mc.keyboardHandler.keyPress(mc.getWindow().handle(), Integer.parseInt(c.substring(4)), 0, 1, 0)), wait(10));
                 else if (c.startsWith("cam:")) add(run(mc -> mc.options.setCameraType(camName.equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT
                         : camName.equals("back") ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON)));
                 else add(command(c), wait(30));
@@ -596,7 +596,7 @@ public final class WorldScreenshotTest {
                 Map<String, Integer> missing = new java.util.TreeMap<>();
                 var listed = new java.util.HashSet<net.minecraft.world.item.Item>();
                 for (var tab : net.minecraft.world.item.CreativeModeTabs.allTabs()) for (var stack : tab.getDisplayItems()) listed.add(stack.getItem());
-                for (var e : BuiltInRegistries.ITEM.entrySet()) if (!e.getKey().location().getNamespace().equals("minecraft") && !listed.contains(e.getValue())) missing.merge(e.getKey().location().getNamespace(), 1, Integer::sum);
+                for (var e : BuiltInRegistries.ITEM.entrySet()) if (!e.getKey().identifier().getNamespace().equals("minecraft") && !listed.contains(e.getValue())) missing.merge(e.getKey().identifier().getNamespace(), 1, Integer::sum);
                 LOG.info("TAB TEST: items in no creative tab: {}", missing);
             }), command("gamemode creative"), wait(10));
             String wanted = Flags.SHOT_MODS.get("appliedenergistics2");
@@ -692,7 +692,7 @@ public final class WorldScreenshotTest {
         Map<String, List<Identifier>> blocks = new LinkedHashMap<>();
         for (var e : inIdOrder(BuiltInRegistries.BLOCK)) {
             if (!(e.getValue() instanceof LegacyBlockAdapter a0) || a0.isFlattenedMember()) continue;
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             if (!modsProp.isEmpty() && !java.util.Arrays.asList(modsProp.split(",")).contains(id.getNamespace())) continue;
             if (!onlyBlocks.isEmpty() && !onlyBlocks.contains(id.toString())) continue;
             blocks.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>()).add(id);
@@ -705,7 +705,7 @@ public final class WorldScreenshotTest {
         if (!mods1201.isEmpty()) {
             Map<String, List<Identifier>> all = new LinkedHashMap<>();
             for (var e : inIdOrder(BuiltInRegistries.BLOCK)) {
-                Identifier id = e.getKey().location();
+                Identifier id = e.getKey().identifier();
                 if (!mods1201.contains(id.getNamespace()) || e.getValue().defaultBlockState().isAir()) continue;
                 // a block without an item is technical (a mod's render or placeholder block, a fluid's block): only the mod's own code places it, with the
                 // data its block entity needs; set bare, a mod's render block crashed the server on its first update packet (a null list it fills on use)
@@ -742,7 +742,7 @@ public final class WorldScreenshotTest {
         if (!mods1201.isEmpty()) {
             Map<String, List<Identifier>> all = new LinkedHashMap<>();
             for (var e : inIdOrder(BuiltInRegistries.ITEM)) {
-                Identifier id = e.getKey().location();
+                Identifier id = e.getKey().identifier();
                 if (!mods1201.contains(id.getNamespace()) || skip.contains(id.getNamespace()) || skip.contains(id.toString())) continue;
                 if (!modsProp.isEmpty() && !java.util.Arrays.asList(modsProp.split(",")).contains(id.getNamespace())) continue;
                 all.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>()).add(id);
@@ -854,9 +854,9 @@ public final class WorldScreenshotTest {
                 String ns = part.substring(0, part.length() - 4);
                 List<Identifier> all = new ArrayList<>();
                 for (var e : inIdOrder(registry)) {
-                    if (!e.getKey().location().getNamespace().equals(ns)) continue;
+                    if (!e.getKey().identifier().getNamespace().equals(ns)) continue;
                     if (legacyBlocksOnly && !(e.getValue() instanceof LegacyBlockAdapter a0 && !a0.isFlattenedMember())) continue;
-                    all.add(e.getKey().location());
+                    all.add(e.getKey().identifier());
                 }
                 int step = Math.max(1, all.size() / perMod);
                 for (int i = 0, n = 0; i < all.size() && n < perMod; i += step, n++) out.add(all.get(i));
@@ -954,7 +954,7 @@ public final class WorldScreenshotTest {
         int cap = intProp(Flags.SHOT_BLOCKS_PER_MOD, 24);
         Map<String, List<Identifier>> byMod = new LinkedHashMap<>();
         for (var e : inIdOrder(BuiltInRegistries.ENTITY_TYPE)) {
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             if (id.getNamespace().equals("minecraft")) continue;
             if (!modsProp.isEmpty() && !java.util.Arrays.asList(modsProp.split(",")).contains(id.getNamespace())) continue;
             var list = byMod.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>());
@@ -982,12 +982,12 @@ public final class WorldScreenshotTest {
                                 double x = fx0 + (i % 6) * 4 + 0.5, z = fz0 + (i / 6) * 5 + 0.5;
                                 try {
                                     var type = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ENTITY_TYPE, batch.get(i));
-                                    var e = type.create(level);
+                                    var e = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                                     if (e == null) {
                                         LOG.warn("Entity {} could not be created (null)", batch.get(i));
                                         continue;
                                     }
-                                    e.moveTo(x, y, z, 0f, 0f);
+                                    e.snapTo(x, y, z, 0f, 0f);
                                     if (e instanceof net.minecraft.world.entity.Mob mob) {
                                         mob.setNoAi(true);
                                         mob.setPersistenceRequired();
@@ -1031,7 +1031,7 @@ public final class WorldScreenshotTest {
             var server = mc.getSingleplayerServer();
             if (server == null) return;
             var level = server.overworld();
-            var found = level.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE, level.getSharedSpawnPos(), 100, false);
+            var found = level.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE, level.getRespawnData().pos(), 100, false);
             if (found != null) {
                 at[0] = found.getX();
                 at[1] = found.getZ();
@@ -1059,7 +1059,7 @@ public final class WorldScreenshotTest {
         List<Object[]> targets = new ArrayList<>();
         for (var e : inIdOrder(BuiltInRegistries.BLOCK)) {
             if (!(e.getValue() instanceof LegacyBlockAdapter adapter) || adapter.isFlattenedMember()) continue;
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             if (!modsProp.isEmpty() && !java.util.Arrays.asList(modsProp.split(",")).contains(id.getNamespace())) continue;
             var only = idList(Flags.SHOT_BLOCKS);
             if (!only.isEmpty() && !only.contains(id)) continue;
@@ -1154,7 +1154,7 @@ public final class WorldScreenshotTest {
                 LOG.info("PORTAL TEST: pool block {} is {}", dx + "," + dz, mc.level.getBlockState(new BlockPos(x + dx, y - 2, z + dz)).getBlock());
             mc.player.connection.sendCommand("tp @s " + x + " " + (y - 2) + " " + z);
         }), wait(100), shot("portal_enter"), run(mc -> {
-            LOG.info("PORTAL TEST: player dimension {}", mc.level.dimension().location());
+            LOG.info("PORTAL TEST: player dimension {}", mc.level.dimension().identifier());
             flushShots();
             LOG.info("Screenshot test finished");
             mc.stop();
@@ -1175,7 +1175,7 @@ public final class WorldScreenshotTest {
         Map<net.minecraft.world.item.Item, net.minecraft.world.item.ItemStack> listed = tabStacks(mc);
         List<net.minecraft.world.item.ItemStack> stacks = new ArrayList<>();
         for (Identifier id : ids) {
-            var item = BuiltInRegistries.ITEM.get(id);
+            var item = BuiltInRegistries.ITEM.getValue(id);
             stacks.add(listed.getOrDefault(item, new net.minecraft.world.item.ItemStack(item)));
         }
         fillDoubleChestWith(mc, stacks);
@@ -1282,7 +1282,7 @@ public final class WorldScreenshotTest {
         if (max <= 0 || mods.isEmpty()) return;
         Map<String, List<net.minecraft.world.item.Item>> byMod = new LinkedHashMap<>();
         for (var e : inIdOrder(BuiltInRegistries.ITEM)) {
-            String ns = e.getKey().location().getNamespace();
+            String ns = e.getKey().identifier().getNamespace();
             if (mods.contains(ns)) byMod.computeIfAbsent(ns, k -> new ArrayList<>()).add(e.getValue());
         }
         int shots = 0;
@@ -1364,8 +1364,8 @@ public final class WorldScreenshotTest {
             net.minecraft.world.item.ItemStack stack) {
         var one = stack.copyWithCount(1);
         try {
-            var tag = one.save(clientRegs);
-            return net.minecraft.world.item.ItemStack.parse(server.registryAccess(), tag).orElse(new net.minecraft.world.item.ItemStack(one.getItem()));
+            var tag = org.kylebeep.legacyconnector.core.OldStacks.save(one, clientRegs);
+            return org.kylebeep.legacyconnector.core.OldStacks.parse(server.registryAccess(), tag).orElse(new net.minecraft.world.item.ItemStack(one.getItem()));
         } catch (RuntimeException e) {
             LOG.warn("Item {} could not be moved to the server's registries ({}): a bare stack is used", BuiltInRegistries.ITEM.getKey(one.getItem()), e.toString());
             return new net.minecraft.world.item.ItemStack(one.getItem());
@@ -1423,7 +1423,7 @@ public final class WorldScreenshotTest {
         for (int i = 0; i < ids.size(); i++) {
             int x = x0 + (i % 6) * 2;
             int z = z0 + (i / 6) * 3;
-            spots.add(Map.entry(new BlockPos(x, y, z), BuiltInRegistries.BLOCK.get(ids.get(i))));
+            spots.add(Map.entry(new BlockPos(x, y, z), BuiltInRegistries.BLOCK.getValue(ids.get(i))));
         }
         placed.addAll(spots);
         var server = mc.getSingleplayerServer();

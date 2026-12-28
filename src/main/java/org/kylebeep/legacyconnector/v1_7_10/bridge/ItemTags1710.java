@@ -79,12 +79,12 @@ public final class ItemTags1710 {
 
         @Override
         protected boolean write(ItemStack stack, Tag value) {
-            if (!(value instanceof ListTag list) || !list.isEmpty() && list.getElementType() != Tag.TAG_COMPOUND) return false;
+            if (!(value instanceof ListTag list) || !list.isEmpty() && org.kylebeep.legacyconnector.core.OldNbt.elementType(list) != Tag.TAG_COMPOUND) return false;
             List<MobEffectInstance> effects = new ArrayList<>();
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag c = list.getCompound(i);
-                var effect = PotionBridge.effectOrNull(c.getByte("Id") & 0xFF);
-                if (effect != null) effects.add(new MobEffectInstance(effect, c.getInt("Duration"), c.getByte("Amplifier"), c.getBoolean("Ambient"), true));
+                CompoundTag c = list.getCompoundOrEmpty(i);
+                var effect = PotionBridge.effectOrNull(c.getByteOr("Id", (byte) 0) & 0xFF);
+                if (effect != null) effects.add(new MobEffectInstance(effect, c.getIntOr("Duration", 0), c.getByteOr("Amplifier", (byte) 0), c.getBooleanOr("Ambient", false), true));
             }
             Brewing1710.customEffects(stack, effects);
             return true;
@@ -100,7 +100,7 @@ public final class ItemTags1710 {
         @Override
         public boolean saysAll(ItemStack stack) {
             Tag now = read(stack);
-            ItemStack fresh = new ItemStack(stack.getItemHolder());
+            ItemStack fresh = new ItemStack(stack.typeHolder());
             return now != null && write(fresh, now) && effects(fresh).equals(effects(stack));
         }
     }

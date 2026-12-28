@@ -36,7 +36,7 @@ public final class GameNamed1122 {
             var name = potion.getRegistryName();
             if (name == null || !"minecraft".equals(name.getNamespace()) || Registries1122.POTIONS.mcc$gameHas(name.getPath())) continue;
             var holder = org.kylebeep.legacyconnector.v1_12_2.entity.Effects1122.holder(potion);
-            if (holder != null) holder.unwrapKey().ifPresent(key -> alias(BuiltInRegistries.MOB_EFFECT, "minecraft", Ids.normalizePath(name.getPath()).replace('/', '_'), key.location()));
+            if (holder != null) holder.unwrapKey().ifPresent(key -> alias(BuiltInRegistries.MOB_EFFECT, "minecraft", Ids.normalizePath(name.getPath()).replace('/', '_'), key.identifier()));
         }
     }
 

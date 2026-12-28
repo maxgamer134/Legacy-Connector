@@ -140,7 +140,7 @@ public final class Entities1192 {
 
     /** Forge's {@code player.canHit(entity, padding)}. */
     public static boolean canHit(Player p, Entity target, double padding) {
-        return p.canInteractWithEntity(target, padding);
+        return p.isWithinEntityInteractionRange(target, padding);
     }
 
     /** {@code goalSelector.removeAllGoals()}. */

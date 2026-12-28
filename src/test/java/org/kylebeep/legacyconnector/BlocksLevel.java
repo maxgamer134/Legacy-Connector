@@ -327,7 +327,7 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     public net.minecraft.world.item.crafting.RecipeManager recipes;
 
     @Override
-    public net.minecraft.world.item.crafting.RecipeManager getRecipeManager() {
+    public net.minecraft.world.item.crafting.RecipeManager recipeAccess() {
         return recipes;
     }
 

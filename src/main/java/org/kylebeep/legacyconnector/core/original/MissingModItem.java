@@ -17,7 +17,7 @@ public final class MissingModItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        String name = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getString(OriginalStacks.NAME);
+        String name = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getStringOr(OriginalStacks.NAME, "");
         return Component.translatableWithFallback("item.legacyconnector.original_item", "Item of a missing mod (%s)", name);
     }
 }

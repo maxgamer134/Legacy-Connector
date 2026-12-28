@@ -295,7 +295,7 @@ public final class Forge1201Runtime {
         // 1.20.1's SmithingTemplateItem named every template "item.minecraft.smithing_template" ("Smithing Template"); 1.21.1 names each by its own key, which a
         // mod written for 1.20.1 never defined (Alex's Caves' Polarity template showed its translation key)
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            if (modIds().contains(entry.getKey().location().getNamespace()) && entry.getValue() instanceof net.minecraft.world.item.SmithingTemplateItem template) {
+            if (modIds().contains(entry.getKey().identifier().getNamespace()) && entry.getValue() instanceof net.minecraft.world.item.SmithingTemplateItem template) {
                 org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.table("en_us").putIfAbsent(template.getDescriptionId(), "Smithing Template");
             }
         }
@@ -434,11 +434,11 @@ public final class Forge1201Runtime {
     }
 
     private static void onLevelTickPre(LevelTickEvent.Pre e) {
-        NeoForge.EVENT_BUS.post(org.kylebeep.legacyconnector.v1_17_1.migrate.WorldTick1171.of(side(e.getLevel().isClientSide), TickEvent.Phase.START, e.getLevel(), e::hasTime));
+        NeoForge.EVENT_BUS.post(org.kylebeep.legacyconnector.v1_17_1.migrate.WorldTick1171.of(side(e.getLevel().isClientSide()), TickEvent.Phase.START, e.getLevel(), e::hasTime));
     }
 
     private static void onLevelTickPost(LevelTickEvent.Post e) {
-        NeoForge.EVENT_BUS.post(org.kylebeep.legacyconnector.v1_17_1.migrate.WorldTick1171.of(side(e.getLevel().isClientSide), TickEvent.Phase.END, e.getLevel(), e::hasTime));
+        NeoForge.EVENT_BUS.post(org.kylebeep.legacyconnector.v1_17_1.migrate.WorldTick1171.of(side(e.getLevel().isClientSide()), TickEvent.Phase.END, e.getLevel(), e::hasTime));
     }
 
     private static void onPlayerTickPre(PlayerTickEvent.Pre e) {
@@ -475,7 +475,7 @@ public final class Forge1201Runtime {
         // legacy block entities and entities answer getCapability themselves: make NeoForge ask them
         int types = 0;
         for (var entry : BuiltInRegistries.BLOCK_ENTITY_TYPE.entrySet()) {
-            if (!modIds.contains(entry.getKey().location().getNamespace())) continue;
+            if (!modIds.contains(entry.getKey().identifier().getNamespace())) continue;
             var type = entry.getValue();
             bridge(event, type, Capabilities.ItemHandler.BLOCK, ForgeCapabilities.ITEM_HANDLER);
             bridge(event, type, Capabilities.FluidHandler.BLOCK, ForgeCapabilities.FLUID_HANDLER);
@@ -492,7 +492,7 @@ public final class Forge1201Runtime {
             }
         }
         for (var entry : BuiltInRegistries.ENTITY_TYPE.entrySet()) {
-            if (!modIds.contains(entry.getKey().location().getNamespace())) continue;
+            if (!modIds.contains(entry.getKey().identifier().getNamespace())) continue;
             var type = entry.getValue();
             bridgeEntity(event, type, Capabilities.ItemHandler.ENTITY, ForgeCapabilities.ITEM_HANDLER);
             bridgeEntity(event, type, Capabilities.FluidHandler.ENTITY, ForgeCapabilities.FLUID_HANDLER);
@@ -501,7 +501,7 @@ public final class Forge1201Runtime {
         // legacy items that declare initCapabilities(stack, nbt): the provider of the stack answers NeoForge's item capabilities too
         int items = 0;
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            if (!modIds.contains(entry.getKey().location().getNamespace()) || !(entry.getValue() instanceof Caps1201.InitCapabilities1201)) continue;
+            if (!modIds.contains(entry.getKey().identifier().getNamespace()) || !(entry.getValue() instanceof Caps1201.InitCapabilities1201)) continue;
             bridgeItem(event, entry.getValue(), Capabilities.ItemHandler.ITEM, ForgeCapabilities.ITEM_HANDLER);
             bridgeItem(event, entry.getValue(), Capabilities.FluidHandler.ITEM, ForgeCapabilities.FLUID_HANDLER_ITEM);
             bridgeItem(event, entry.getValue(), Capabilities.EnergyStorage.ITEM, ForgeCapabilities.ENERGY);

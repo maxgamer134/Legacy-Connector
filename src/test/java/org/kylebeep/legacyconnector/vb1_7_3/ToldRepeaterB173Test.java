@@ -34,7 +34,7 @@ class ToldRepeaterB173Test {
         var level = BlocksLevel.of(Map.of(AT, repeater, AT.below(), Blocks.STONE.defaultBlockState(),
                 AT.relative(repeater.getValue(RepeaterBlock.FACING)), Blocks.REDSTONE_BLOCK.defaultBlockState())).withWorldData().withServer().writable();
         var ticks = new LevelTicks<net.minecraft.world.level.block.Block>(chunk -> true, () -> net.minecraft.util.profiling.InactiveProfiler.INSTANCE);
-        ticks.addContainer(new ChunkPos(AT), new LevelChunkTicks<>());
+        ticks.addContainer(ChunkPos.containing(AT), new LevelChunkTicks<>());
         Allocated.set(level, ServerLevel.class, "blockTicks", ticks);
         var world = Allocated.of(World.class);
         Allocated.set(world, World.class, "mcc$level", level);

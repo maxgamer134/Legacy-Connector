@@ -104,7 +104,7 @@ public final class TopServer1122 {
             if (stack == null || stack.isEmpty()) return null;
             net.minecraft.world.item.ItemStack modern = Stacks1122.toModern(stack);
             if (modern.isEmpty()) return null;
-            Tag tag = modern.save(registries);
+            Tag tag = org.kylebeep.legacyconnector.core.OldStacks.save(modern, registries);
             return tag instanceof CompoundTag c ? c : null;
         }
     }

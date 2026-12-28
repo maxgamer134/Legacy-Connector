@@ -29,6 +29,6 @@ public final class BossBar1165 {
     }
 
     private static float partialTick() {
-        return Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 }

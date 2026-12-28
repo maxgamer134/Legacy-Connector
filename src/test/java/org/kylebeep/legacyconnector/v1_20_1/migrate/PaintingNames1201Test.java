@@ -36,7 +36,7 @@ class PaintingNames1201Test {
         DataDrivenEntries1201.record(Registries.PAINTING_VARIANT, trip, () -> second);
         assertEquals(bio, registry.getKey(first));
         assertEquals(trip, registry.getKey(second));
-        assertEquals(trip, registry.getResourceKey(second).orElseThrow().location());
+        assertEquals(trip, registry.getResourceKey(second).orElseThrow().identifier());
         assertTrue(registry.containsValue(first));
         assertTrue(registry.containsKey(bio) && registry.containsKey(trip));
         assertSame(first, registry.getValue(bio));
@@ -63,7 +63,7 @@ class PaintingNames1201Test {
         Registry<PaintingVariant> field = (Registry<PaintingVariant>) RoundCompat.paintingVariants();
         MiscCompat.registerLate(field, id, own);
         assertEquals(id, field.getKey(own));
-        assertEquals(id, field.getResourceKey(own).orElseThrow().location());
+        assertEquals(id, field.getResourceKey(own).orElseThrow().identifier());
         assertEquals(KEBAB, field.getKey(RoundCompat.newPaintingVariant(48, 48)));
     }
 }

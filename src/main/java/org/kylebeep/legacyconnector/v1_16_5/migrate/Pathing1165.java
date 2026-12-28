@@ -83,7 +83,7 @@ public final class Pathing1165 {
     /** {@code navigation.isInLiquid()}: the mob is in water, a bubble column or lava. */
     public static boolean isInLiquid(PathNavigation navigation) {
         Mob mob = (Mob) NAVIGATION_MOB.get(navigation);
-        return mob.isInWaterOrBubble() || mob.isInLava();
+        return mob.isInWater() || mob.isInLava();
     }
 
     /** {@code navigation.hasDelayedRecomputation()}: a path recomputation waits for the next tick. */

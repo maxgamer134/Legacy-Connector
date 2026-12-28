@@ -63,7 +63,7 @@ class RollTimeEnchantRandomly1201Test {
                 enchantment("soul_speed_like"), RegistrationInfo.BUILT_IN);
         registry.bindTags(Map.of(EnchantmentTags.ON_RANDOM_LOOT, List.of(discoverable)));
         registry.freeze();
-        HolderLookup.Provider provider = HolderLookup.Provider.create(java.util.stream.Stream.of(registry.asLookup()));
+        HolderLookup.Provider provider = HolderLookup.Provider.create(java.util.stream.Stream.of(registry));
         var f = (RollTimeEnchantRandomly1201) new RollTimeEnchantRandomly1201.Builder().build();
         EnchantRandomlyFunction resolved = assertInstanceOf(EnchantRandomlyFunction.class, f.resolved(provider));
         var options = EnchantRandomlyFunction.class.getDeclaredField("options");

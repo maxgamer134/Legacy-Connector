@@ -46,9 +46,9 @@ public final class LevelChunks1165 {
     /** 1.16 passed the dimension type itself; 1.21.1 a holder: the registered one when the registries know an equal type, else a direct holder. */
     public static Holder<DimensionType> dimensionType(DimensionType type) {
         try {
-            var registry = registryAccess().registry(Registries.DIMENSION_TYPE);
+            var registry = registryAccess().lookup(Registries.DIMENSION_TYPE);
             if (registry.isPresent()) {
-                for (var h : registry.get().holders().toList()) {
+                for (var h : registry.get().listElements().toList()) {
                     if (h.value() == type || h.value().equals(type)) return h;
                 }
             }
@@ -67,7 +67,7 @@ public final class LevelChunks1165 {
 
     /** 1.16's {@code new EmptyLevelChunk(level, pos)}: 1.18 added the biome it reports; plains, as 1.16's empty chunk answered. */
     public static Holder<Biome> emptyChunkBiome(Level level) {
-        return level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS);
+        return level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
     }
 
     /** 1.16's {@code ChunkSection.isEmpty()}. */
@@ -84,7 +84,7 @@ public final class LevelChunks1165 {
     public static boolean isTickingChunk(ChunkSource source, BlockPos pos) {
         // mods' own answers count, as they did for every caller
         if ((Object) source instanceof TickingChunks1165.Source ticking && !ticking.isTickingChunk(pos)) return false;
-        if (source instanceof net.minecraft.server.level.ServerChunkCache cache) return cache.isPositionTicking(net.minecraft.world.level.ChunkPos.asLong(pos));
+        if (source instanceof net.minecraft.server.level.ServerChunkCache cache) return cache.isPositionTicking(net.minecraft.world.level.ChunkPos.pack(pos));
         return source.hasChunk(pos.getX() >> 4, pos.getZ() >> 4);
     }
 
@@ -267,8 +267,8 @@ public final class LevelChunks1165 {
     public static void fillBiomes(Object chunkObject, Object container) {
         if (!(container instanceof org.kylebeep.legacyconnector.v1_16_5.world.ChunkBiomeContainer1165 biomes)
                 || !(chunkObject instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) return;
-        net.minecraft.core.Registry<Biome> registry = chunk.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        Holder<Biome> fallback = registry.getHolder(Biomes.PLAINS).map(h -> (Holder<Biome>) h).orElse(null);
+        net.minecraft.core.Registry<Biome> registry = chunk.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
+        Holder<Biome> fallback = registry.get(Biomes.PLAINS).map(h -> (Holder<Biome>) h).orElse(null);
         try {
             chunk.fillBiomesFromNoise((x, y, z, sampler) -> {
                 Biome biome = biomes.getNoiseBiome(x, y, z);
@@ -476,7 +476,7 @@ public final class LevelChunks1165 {
 
     private static net.minecraft.core.Registry<Biome> biomeRegistry() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.registryAccess().registryOrThrow(Registries.BIOME);
+        if (server != null) return server.registryAccess().lookupOrThrow(Registries.BIOME);
         throw new IllegalStateException("A 1.16 chunk section made outside a running world (no biome registry yet)");
     }
 }

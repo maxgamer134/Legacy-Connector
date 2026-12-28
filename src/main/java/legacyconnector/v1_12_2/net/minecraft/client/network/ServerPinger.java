@@ -24,7 +24,7 @@ public class ServerPinger {
         boolean asked = false;
         try {
             modern.pingServer(data, () -> copy(server, data), () -> {
-                data.setState(data.protocol == net.minecraft.SharedConstants.getCurrentVersion().getProtocolVersion()
+                data.setState(data.protocol == net.minecraft.SharedConstants.getCurrentVersion().protocolVersion()
                         ? net.minecraft.client.multiplayer.ServerData.State.SUCCESSFUL : net.minecraft.client.multiplayer.ServerData.State.INCOMPATIBLE);
                 copy(server, data);
             });

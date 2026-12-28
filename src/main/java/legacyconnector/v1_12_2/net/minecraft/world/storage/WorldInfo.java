@@ -167,15 +167,15 @@ public class WorldInfo {
     }
 
     public int getSpawnX() {
-        return level != null ? level.getLevelData().getSpawnPos().getX() : spawnX;
+        return level != null ? level.getLevelData().getRespawnData().pos().getX() : spawnX;
     }
 
     public int getSpawnY() {
-        return level != null ? level.getLevelData().getSpawnPos().getY() : spawnY;
+        return level != null ? level.getLevelData().getRespawnData().pos().getY() : spawnY;
     }
 
     public int getSpawnZ() {
-        return level != null ? level.getLevelData().getSpawnPos().getZ() : spawnZ;
+        return level != null ? level.getLevelData().getRespawnData().pos().getZ() : spawnZ;
     }
 
     public long getWorldTotalTime() {
@@ -219,7 +219,7 @@ public class WorldInfo {
 
     public void setSpawn(BlockPos pos) {
         if (level != null && level.getLevelData() instanceof net.minecraft.world.level.storage.WritableLevelData w) {
-            w.setSpawn(new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()), w.getSpawnAngle());
+            w.setSpawn(new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()), w.getRespawnData().yaw());
             return;
         }
         spawnX = pos.getX();
@@ -364,7 +364,7 @@ public class WorldInfo {
     }
 
     public GameRules getGameRulesInstance() {
-        if (level != null) return GameRules.mcc$of(level.getGameRules(), level.getServer());
+        if (level != null) return GameRules.mcc$of(org.kylebeep.legacyconnector.core.OldRules.of(level), level.getServer());
         if (gameRules == null) gameRules = new GameRules();
         return gameRules;
     }
@@ -446,7 +446,7 @@ public class WorldInfo {
 
     public long getBorderLerpTime() {
         if (mcc$borderLerpTime != null) return mcc$borderLerpTime;
-        return level != null ? level.getWorldBorder().getLerpRemainingTime() : 0L;
+        return level != null ? level.getWorldBorder().getLerpTime() : 0L;
     }
 
     /** 1.12's setter of the border's centre; its MCP name is get, with a value. */
@@ -467,7 +467,7 @@ public class WorldInfo {
     public void setBorderSize(double value) {
         var border = liveBorder();
         if (border == null) mcc$borderSize = value;
-        else if (border.getLerpRemainingTime() > 0L) border.lerpSizeBetween(value, border.getLerpTarget(), border.getLerpRemainingTime());
+        else if (border.getLerpTime() > 0L) border.lerpSizeBetween(value, border.getLerpTarget(), border.getLerpTime());
         else border.setSize(value);
     }
 
@@ -486,7 +486,7 @@ public class WorldInfo {
         var border = liveBorder();
         if (border == null) return;
         double target = mcc$borderLerpTarget != null ? mcc$borderLerpTarget : border.getLerpTarget();
-        long time = mcc$borderLerpTime != null ? mcc$borderLerpTime : border.getLerpRemainingTime();
+        long time = mcc$borderLerpTime != null ? mcc$borderLerpTime : border.getLerpTime();
         if (time > 0L && target != border.getSize()) border.lerpSizeBetween(border.getSize(), target, time);
         else if (mcc$borderLerpTarget == null || mcc$borderLerpTime == null) return; // the other half is still to come
         mcc$borderLerpTarget = null;
@@ -495,7 +495,7 @@ public class WorldInfo {
 
     public void setBorderSafeZone(double value) {
         var border = liveBorder();
-        if (border != null) border.setDamageSafeZone(value);
+        if (border != null) border.setSafeZone(value);
         else mcc$borderSafeZone = value;
     }
 

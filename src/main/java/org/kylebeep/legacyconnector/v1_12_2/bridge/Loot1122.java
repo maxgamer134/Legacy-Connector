@@ -231,9 +231,9 @@ public final class Loot1122 {
 
     private static String nativeName(LootPoolEntryContainer entry) {
         if (entry instanceof net.minecraft.world.level.storage.loot.entries.LootItem item)
-            return item.item.unwrapKey().map(key -> key.location().toString()).orElse(null);
+            return item.item.unwrapKey().map(key -> key.identifier().toString()).orElse(null);
         if (entry instanceof net.minecraft.world.level.storage.loot.entries.NestedLootTable nested)
-            return nested.contents.left().map(key -> key.location().toString()).orElse(null);
+            return nested.contents.left().map(key -> key.identifier().toString()).orElse(null);
         return null;
     }
 

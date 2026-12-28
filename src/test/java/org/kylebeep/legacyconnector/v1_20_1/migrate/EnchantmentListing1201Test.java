@@ -78,7 +78,7 @@ class EnchantmentListing1201Test {
         for (LegacyEnchantment e : legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.ENCHANTMENTS) info.put(e, String.valueOf(e.wrappedId()));
         RegistryAccess world = world(List.of("protection", "fortune", "efficiency"));
         MigrateContext.remember(world);
-        var fortune = world.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, id("fortune")));
+        var fortune = world.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, id("fortune")));
         assertEquals("minecraft:fortune", info.get(LegacyEnchantment.of(fortune)));
         // with the world, the listing is the world's entries
         List<LegacyEnchantment> all = List.copyOf(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.ENCHANTMENTS.getValues());
@@ -86,7 +86,7 @@ class EnchantmentListing1201Test {
         assertEquals(List.of(id("protection"), id("fortune"), id("efficiency")), all.stream().map(LegacyEnchantment::wrappedId)
                 .filter(i -> i != null && i.getNamespace().equals("minecraft")).toList());
         assertNotNull(legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.ENCHANTMENTS.getEntries().stream()
-                .filter(e -> e.getKey().location().equals(id("efficiency"))).findAny().orElse(null));
+                .filter(e -> e.getKey().identifier().equals(id("efficiency"))).findAny().orElse(null));
     }
 
     /**
@@ -100,13 +100,13 @@ class EnchantmentListing1201Test {
         LegacyEnchantment replacement = new LegacyEnchantment(LegacyEnchantment.Rarity.COMMON, LegacyEnchantmentCategory.WEAPON,
                 new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.MAINHAND});
         if (!LegacyEnchantments.REGISTRY.containsKey(probe)) net.minecraft.core.Registry.register(LegacyEnchantments.REGISTRY, probe, replacement);
-        else replacement = LegacyEnchantments.REGISTRY.get(probe);
+        else replacement = LegacyEnchantments.REGISTRY.getValue(probe);
         var vanilla = VanillaRegistries.createLookup().lookupOrThrow(Registries.ENCHANTMENT);
         var enchantments = new MappedRegistry<>(Registries.ENCHANTMENT, com.mojang.serialization.Lifecycle.stable());
         enchantments.register(ResourceKey.create(Registries.ENCHANTMENT, probe), vanilla.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS).value(),
                 RegistrationInfo.BUILT_IN);
         enchantments.freeze();
-        var holder = enchantments.getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, probe));
+        var holder = enchantments.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, probe));
         var stack = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
         stack.set(holder, 3);
         Map<LegacyEnchantment, Integer> map = MixinTargetCompat.enchantmentMap(stack.toImmutable());
@@ -126,10 +126,10 @@ class EnchantmentListing1201Test {
                     new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.MAINHAND});
             net.minecraft.core.Registry.register(LegacyEnchantments.REGISTRY, replaced, replacement);
         } else {
-            replacement = LegacyEnchantments.REGISTRY.get(replaced);
+            replacement = LegacyEnchantments.REGISTRY.getValue(replaced);
         }
         // in the game a lookup by name (ForgeRegistries.ENCHANTMENTS.getValue) answers the legacy registry's entry
-        LegacyEnchantment byName = LegacyEnchantments.REGISTRY.get(replaced);
+        LegacyEnchantment byName = LegacyEnchantments.REGISTRY.getValue(replaced);
         Map<LegacyEnchantment, String> filled = new HashMap<>();
         for (LegacyEnchantment e : LegacyEnchantments.all()) filled.put(e, "info");
         assertTrue(filled.containsKey(byName), "the entry a lookup by name answers is a key of the map filled from the listing");

@@ -85,7 +85,7 @@ public final class LegacyBiomeClimate1122 {
         if (!summary.equals(lastLogged)) {
             lastLogged = summary;
             StringBuilder sb = new StringBuilder();
-            for (var e : out) sb.append(sb.isEmpty() ? "" : ", ").append(e.biome().location()).append(" -> ").append(e.analog().location().getPath()).append(' ').append(e.weight());
+            for (var e : out) sb.append(sb.isEmpty() ? "" : ", ").append(e.biome().identifier()).append(" -> ").append(e.analog().identifier().getPath()).append(' ').append(e.weight());
             if (!out.isEmpty()) LOG.info("1.12.2 biome climate placement (biome -> vanilla analog, weight): {}", sb);
             if (!unplaced.isEmpty()) LOG.info("1.12.2 biomes in no BiomeManager list (left to their dimension or world type): {}", unplaced);
         }

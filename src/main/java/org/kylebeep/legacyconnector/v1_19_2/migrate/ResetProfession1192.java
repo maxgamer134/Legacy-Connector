@@ -24,7 +24,7 @@ public class ResetProfession1192 extends Behavior<Villager> {
     protected boolean checkExtraStartConditions(ServerLevel level, Villager villager) {
         VillagerData data = villager.getVillagerData();
         return data.getProfession() != VillagerProfession.NONE && data.getProfession() != VillagerProfession.NITWIT
-                && villager.getVillagerXp() == 0 && data.getLevel() <= 1;
+                && villager.getVillagerXp() == 0 && data.level() <= 1;
     }
 
     @Override

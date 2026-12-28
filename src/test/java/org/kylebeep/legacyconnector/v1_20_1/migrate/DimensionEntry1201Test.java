@@ -41,8 +41,8 @@ class DimensionEntry1201Test {
         assertEquals(MixinTargetCompat.EntryKind.WORLD_SPAWN, MixinTargetCompat.entryKind(Level.END, Level.OVERWORLD, false));
         // into the End from anywhere: the platform
         for (ResourceKey<Level> from : java.util.List.of(Level.OVERWORLD, Level.NETHER, MOD)) {
-            assertEquals(MixinTargetCompat.EntryKind.END_PLATFORM, MixinTargetCompat.entryKind(from, Level.END, true), from.location().toString());
-            assertEquals(MixinTargetCompat.EntryKind.END_PLATFORM, MixinTargetCompat.entryKind(from, Level.END, false), from.location().toString());
+            assertEquals(MixinTargetCompat.EntryKind.END_PLATFORM, MixinTargetCompat.entryKind(from, Level.END, true), from.identifier().toString());
+            assertEquals(MixinTargetCompat.EntryKind.END_PLATFORM, MixinTargetCompat.entryKind(from, Level.END, false), from.identifier().toString());
         }
         // a portal only into or out of the Nether (the End to the Nether too: only the End-to-overworld pair is special)
         assertEquals(MixinTargetCompat.EntryKind.PORTAL, MixinTargetCompat.entryKind(Level.OVERWORLD, Level.NETHER, true));

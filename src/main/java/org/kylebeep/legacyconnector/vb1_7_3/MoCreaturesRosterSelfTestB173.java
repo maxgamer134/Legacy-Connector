@@ -25,7 +25,7 @@ public final class MoCreaturesRosterSelfTestB173 {
         boolean defaultDrops=method(original,"dropItems").getDeclaringClass().getName().startsWith("legacyconnector.")&&method(original,"onKilledBy",legacyconnector.vb1_7_3.net.minecraft.entity.Entity.class).getDeclaringClass().getName().startsWith("legacyconnector.");
         int expected=defaultDrops?(Integer)method(original,"getDroppedItemId").invoke(original):0;
         var before=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,host.getBoundingBox().inflate(8));host.invulnerableTime=0;
-        boolean accepted=host.hurt(level.damageSources().genericKill(),10000);boolean forcedDeath=false;
+        boolean accepted=host.hurtOrSimulate(level.damageSources().genericKill(),10000);boolean forcedDeath=false;
         // Some original furniture callbacks intentionally refuse damage. Exercise the native death entry separately in that case.
         if(!host.isDeadOrDying()&&!host.isRemoved()){forcedDeath=true;host.setHealth(0);host.die(level.damageSources().genericKill());}
         require(host.getHealth()<=0&&original.health<=0,"native death synchronizes original health");
@@ -63,7 +63,7 @@ public final class MoCreaturesRosterSelfTestB173 {
             var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);var previous=player.getMainHandItem().copy();var previousPos=player.position();
             try{
                 var world=World.mcc$wrap(level);var original=(LivingEntity)registration.type().getConstructor(World.class).newInstance(world);
-                var position=level.getSharedSpawnPos().offset(12,24,12);index++;level.getChunk(position);
+                var position=level.getRespawnData().pos().offset(12,24,12);index++;level.getChunk(position);
                 original.setPosition(position.getX()+.5,position.getY(),position.getZ()+.5);
                 if(AQUATIC.contains(registration.type().getSimpleName()))for(int x=-3;x<=3;x++)for(int y=-2;y<=3;y++)for(int z=-3;z<=3;z++){
                     var block=position.offset(x,y,z);blocks.put(block,level.getBlockState(block));level.setBlock(block,net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(),3);
@@ -87,7 +87,7 @@ public final class MoCreaturesRosterSelfTestB173 {
                 stage="original native tick callbacks";for(int tick=0;tick<3;tick++)host.tick();
                 require(Double.isFinite(host.getX())&&Double.isFinite(host.getY())&&Double.isFinite(host.getZ()),"nonfinite original movement");
                 stage="original empty-hand interaction";player.setPos(host.getX()+1,host.getY(),host.getZ());player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);host.mobInteract(player,net.minecraft.world.InteractionHand.MAIN_HAND);host.stopRiding();
-                stage="original/native damage";host.invulnerableTime=0;float health=host.getHealth();host.hurt(level.damageSources().playerAttack(player),1);require(host.getHealth()<=health&&original.health==(int)Math.ceil(host.getHealth()),"health/native original divergence");
+                stage="original/native damage";host.invulnerableTime=0;float health=host.getHealth();host.hurtOrSimulate(level.damageSources().playerAttack(player),1);require(host.getHealth()<=health&&original.health==(int)Math.ceil(host.getHealth()),"health/native original divergence");
                 stage="registry NBT";var tag=new net.minecraft.nbt.CompoundTag();require(host.save(tag),"native host not saveable");var loaded=net.minecraft.world.entity.EntityType.loadEntityRecursive(tag,level,e->e);require(loaded instanceof LegacyB173Animal,"registry reload lost generic host");cleanup.add(loaded);var restored=(LegacyB173Animal)loaded;
                 require(restored.legacy().getClass()==registration.type()&&restored.getHealth()==host.getHealth(),"registry reload original identity/health");
                 var originalNbt=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();var restoredNbt=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();original.writeNbt(originalNbt);restored.legacy().writeNbt(restoredNbt);

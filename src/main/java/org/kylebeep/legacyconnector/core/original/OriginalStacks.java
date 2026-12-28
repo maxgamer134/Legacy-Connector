@@ -32,7 +32,7 @@ public final class OriginalStacks {
             if (name != null) {
                 CompoundTag whole = c.copy();
                 whole.remove("Slot");
-                for (String key : List.copyOf(c.getAllKeys())) if (!key.equals("Slot")) c.remove(key);
+                for (String key : List.copyOf(c.keySet())) if (!key.equals("Slot")) c.remove(key);
                 c.putString("id", STAND_IN);
                 c.putByte("Count", (byte) 1);
                 CompoundTag held = new CompoundTag();
@@ -41,16 +41,16 @@ public final class OriginalStacks {
                 c.put("tag", held);
                 return 1;
             }
-            for (String key : c.getAllKeys()) found += wrap(c.get(key), ids);
+            for (String key : c.keySet()) found += wrap(c.get(key), ids);
         }
         return found;
     }
 
     /** The mod item a compound is a saved stack of, or null. */
     private static String modName(CompoundTag c, OriginalIds ids) {
-        if (!c.contains("id") || !c.contains("Count", Tag.TAG_ANY_NUMERIC) || !c.contains("Damage", Tag.TAG_ANY_NUMERIC)) return null;
-        String name = c.contains("id", Tag.TAG_ANY_NUMERIC) ? ids.items().get(c.getInt("id"))
-                : c.contains("id", Tag.TAG_STRING) ? c.getString("id") : null;
+        if (!c.contains("id") || !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Damage", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return null;
+        String name = org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? ids.items().get(c.getIntOr("id", 0))
+                : org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", Tag.TAG_STRING) ? c.getStringOr("id", "") : null;
         return OriginalIds.ofMod(name) && !name.equals(STAND_IN) ? name : null;
     }
 
@@ -70,12 +70,12 @@ public final class OriginalStacks {
             return;
         }
         if (!(tag instanceof CompoundTag c)) return;
-        if (!c.getString("id").equals(STAND_IN)) {
-            for (String key : c.getAllKeys()) unwrap(c.get(key), ids, host, unplaced);
+        if (!c.getStringOr("id", "").equals(STAND_IN)) {
+            for (String key : c.keySet()) unwrap(c.get(key), ids, host, unplaced);
             return;
         }
-        CompoundTag custom = c.getCompound("components").getCompound("minecraft:custom_data");
-        CompoundTag original = (custom.contains(ORIGINAL) ? custom : c.getCompound("tag")).getCompound(ORIGINAL);
+        CompoundTag custom = c.getCompoundOrEmpty("components").getCompoundOrEmpty("minecraft:custom_data");
+        CompoundTag original = (custom.contains(ORIGINAL) ? custom : c.getCompoundOrEmpty("tag")).getCompoundOrEmpty(ORIGINAL);
         if (original.isEmpty()) return;
         CompoundTag hosted = host.apply(original);
         if (hosted == null) {
@@ -83,8 +83,8 @@ public final class OriginalStacks {
             return;
         }
         Tag slot = c.get("Slot");
-        for (String key : List.copyOf(c.getAllKeys())) c.remove(key);
-        for (String key : hosted.getAllKeys()) c.put(key, hosted.get(key));
+        for (String key : List.copyOf(c.keySet())) c.remove(key);
+        for (String key : hosted.keySet()) c.put(key, hosted.get(key));
         if (slot != null) c.put("Slot", slot);
     }
 

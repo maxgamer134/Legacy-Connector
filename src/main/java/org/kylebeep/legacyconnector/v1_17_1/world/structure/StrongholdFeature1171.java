@@ -52,7 +52,7 @@ public class StrongholdFeature1171 extends VanillaStructureFeature1171 {
         if (own != null) return own;
         ServerLevel level = org.kylebeep.legacyconnector.v1_18_2.world.structure.Generators1182.levelOf(generator);
         if (level == null) return false;
-        Holder<StructureSet> set = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).getHolder(BuiltinStructureSets.STRONGHOLDS).orElse(null);
+        Holder<StructureSet> set = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).get(BuiltinStructureSets.STRONGHOLDS).orElse(null);
         if (set == null || !(set.value().placement() instanceof ConcentricRingsStructurePlacement rings)) return false;
         List<ChunkPos> positions = level.getChunkSource().getGeneratorState().getRingPositionsFor(rings);
         return positions != null && positions.contains(chunk);

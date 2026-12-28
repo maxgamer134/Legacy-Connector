@@ -190,7 +190,7 @@ final class ConnectedTextures1122 {
                 for (int side = -1; side < 6; side++) {
                     try {
                         for (BakedQuad quad : m.getQuads(state, side < 0 ? null : Direction.from3DDataValue(side), RandomSource.create(seed), ModelData.EMPTY, null)) {
-                            if (rules.containsKey(quad.getSprite())) return true;
+                            if (rules.containsKey(quad.materialInfo().sprite())) return true;
                         }
                     } catch (RuntimeException | LinkageError e) {
                         break;
@@ -222,7 +222,7 @@ final class ConnectedTextures1122 {
             List<BakedQuad> out = null;
             for (int i = 0; i < quads.size(); i++) {
                 BakedQuad quad = quads.get(i);
-                Rule rule = rules.get(quad.getSprite());
+                Rule rule = rules.get(quad.materialInfo().sprite());
                 if (rule != null && out == null) {
                     // copied one by one: a composite model's list (NeoForge's ConcatenatedListView) has no subList
                     out = new ArrayList<>(quads.size() + 8);
@@ -244,17 +244,17 @@ final class ConnectedTextures1122 {
 
     /** A corner's place on its sprite, 0 to 1. */
     private static float u(BakedQuad quad, int vertex) {
-        TextureAtlasSprite s = quad.getSprite();
+        TextureAtlasSprite s = quad.materialInfo().sprite();
         return (at(quad, vertex, 4) - s.getU0()) / (s.getU1() - s.getU0());
     }
 
     private static float v(BakedQuad quad, int vertex) {
-        TextureAtlasSprite s = quad.getSprite();
+        TextureAtlasSprite s = quad.materialInfo().sprite();
         return (at(quad, vertex, 5) - s.getV0()) / (s.getV1() - s.getV0());
     }
 
     private static void tile(BakedQuad quad, Rule rule, Where where, List<BakedQuad> out) {
-        Direction face = quad.getDirection();
+        Direction face = quad.direction();
         if (quad.getVertices().length != 4 * STRIDE || rule.sides() && face.getAxis() == Direction.Axis.Y) {
             out.add(quad);
             return;
@@ -279,7 +279,7 @@ final class ConnectedTextures1122 {
             r[i] = (e1 * dv2 - e2 * dv1) / det;
             d[i] = (e2 * du1 - e1 * du2) / det;
         }
-        Direction right = Direction.getNearest(r[0], r[1], r[2]), down = Direction.getNearest(d[0], d[1], d[2]);
+        Direction right = Direction.getApproximateNearest(r[0], r[1], r[2]), down = Direction.getApproximateNearest(d[0], d[1], d[2]);
         if (right.getAxis() == down.getAxis() || right.getAxis() == face.getAxis() || down.getAxis() == face.getAxis()) {
             out.add(quad);
             return;
@@ -344,7 +344,7 @@ final class ConnectedTextures1122 {
             data[i * STRIDE + 4] = Float.floatToRawIntBits(tile.getU(u(quad, i)));
             data[i * STRIDE + 5] = Float.floatToRawIntBits(tile.getV(v(quad, i)));
         }
-        return new BakedQuad(data, quad.getTintIndex(), quad.getDirection(), tile, quad.isShade(), quad.hasAmbientOcclusion());
+        return new BakedQuad(data, quad.materialInfo().tintIndex(), quad.direction(), tile, quad.materialInfo().shade(), quad.materialInfo().ambientOcclusion());
     }
 
     /** Cuts the quad where its texture crosses the middle and gives every piece the tile of its quarter (0 1 above 2 3). */
@@ -366,7 +366,7 @@ final class ConnectedTextures1122 {
                 corner(quad, tile, s[i + 1], t[j], data, 1);
                 corner(quad, tile, s[i + 1], t[j + 1], data, 2);
                 corner(quad, tile, s[i], t[j + 1], data, 3);
-                out.add(new BakedQuad(data, quad.getTintIndex(), quad.getDirection(), tile, quad.isShade(), quad.hasAmbientOcclusion()));
+                out.add(new BakedQuad(data, quad.materialInfo().tintIndex(), quad.direction(), tile, quad.materialInfo().shade(), quad.materialInfo().ambientOcclusion()));
             }
         }
     }

@@ -359,7 +359,7 @@ public final class InPlaceStructureGuard {
     /** From which height the column of {@code pos} was open over natural ground when the call first wrote there. */
     private static int openAbove(Journal j, BlockPos pos) {
         if (!j.afterStructures) return Integer.MAX_VALUE;
-        long column = ChunkPos.asLong(pos.getX(), pos.getZ());
+        long column = ChunkPos.pack(pos.getX(), pos.getZ());
         Integer known = j.openAbove.get(column);
         if (known == null) j.openAbove.put(column, known = findOpen(j.region, pos.getX(), pos.getZ()));
         return known;
@@ -553,8 +553,8 @@ public final class InPlaceStructureGuard {
         List<BoundingBox> out = new ArrayList<>();
         try {
             ChunkPos c = region.getCenter();
-            BoundingBox area = new BoundingBox((c.x - 1) << 4, region.getMinBuildHeight(), (c.z - 1) << 4, ((c.x + 1) << 4) + 15,
-                    region.getMaxBuildHeight(), ((c.z + 1) << 4) + 15);
+            BoundingBox area = new BoundingBox((c.x - 1) << 4, region.getMinY(), (c.z - 1) << 4, ((c.x + 1) << 4) + 15,
+                    (region.getMaxY() + 1), ((c.z + 1) << 4) + 15);
             Set<StructureStart> seen = Collections.newSetFromMap(new IdentityHashMap<>());
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {

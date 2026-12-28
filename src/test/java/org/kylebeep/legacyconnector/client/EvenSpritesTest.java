@@ -76,15 +76,15 @@ class EvenSpritesTest {
         SpriteContents large = out.get(0);
         assertEquals("minecraft:small 16x16 of 16x32", large.name() + " " + large.width() + "x" + large.height() + " of "
                 + large.getOriginalImage().getWidth() + "x" + large.getOriginalImage().getHeight());
-        assertEquals(0xFF000001, large.getOriginalImage().getPixelRGBA(15, 0));
-        assertEquals(0xFF000006, large.getOriginalImage().getPixelRGBA(0, 31), "second frame, second row");
+        assertEquals(0xFF000001, large.getOriginalImage().getPixelABGR(15, 0));
+        assertEquals(0xFF000006, large.getOriginalImage().getPixelABGR(0, 31), "second frame, second row");
         assertSame(in, EvenSprites.fitting(in, 0, name -> true), "without smaller versions nothing changes");
     }
 
     /** Pixel {@code n} (row by row) has the colour {@code n}. */
     private static SpriteContents sprite(String name, int w, int h, int frames) {
         NativeImage image = new NativeImage(w, h * frames, false);
-        for (int i = 0; i < w * h * frames; i++) image.setPixelRGBA(i % w, i / w, 0xFF000000 | i);
+        for (int i = 0; i < w * h * frames; i++) image.setPixelABGR(i % w, i / w, 0xFF000000 | i);
         return new SpriteContents(Identifier.withDefaultNamespace(name), new FrameSize(w, h), image, ResourceMetadata.EMPTY);
     }
 }

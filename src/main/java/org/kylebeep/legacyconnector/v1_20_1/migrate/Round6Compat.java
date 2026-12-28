@@ -84,7 +84,7 @@ public final class Round6Compat {
         for (var e : net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES.entrySet()) {
             if (e.getValue().getClass() != triggerClass) continue;
             if (found != null) return null;
-            found = e.getKey().location();
+            found = e.getKey().identifier();
         }
         return found;
     }
@@ -121,7 +121,7 @@ public final class Round6Compat {
     public static net.minecraft.advancements.criterion.PlayerTrigger.TriggerInstance playerCondition(Identifier trigger,
             net.minecraft.advancements.criterion.ContextAwarePredicate player) {
         var condition = new net.minecraft.advancements.criterion.PlayerTrigger.TriggerInstance(Round16Compat.optionalPredicate(player));
-        var made = net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES.get(trigger);
+        var made = net.minecraft.core.registries.BuiltInRegistries.TRIGGER_TYPES.getValue(trigger);
         if (made != null) MADE_BY.put(condition, made);
         return condition;
     }
@@ -205,7 +205,7 @@ public final class Round6Compat {
             json.add("result", result);
             try {
                 return serializer.codec().codec().parse(com.mojang.serialization.JsonOps.INSTANCE, json).result()
-                        .map(net.minecraft.world.item.crafting.AbstractCookingRecipe::getCookingTime).orElse(200);
+                        .map(net.minecraft.world.item.crafting.AbstractCookingRecipe::cookingTime).orElse(200);
             } catch (RuntimeException e) {
                 return 200;
             }
@@ -638,7 +638,7 @@ public final class Round6Compat {
         java.util.Set<net.minecraft.world.item.Item> out = new java.util.LinkedHashSet<>();
         if (ingredient instanceof net.minecraft.world.item.crafting.Ingredient i) {
             if (i.getCustomIngredient() instanceof net.neoforged.neoforge.common.crafting.DataComponentIngredient d) {
-                for (net.minecraft.core.Holder<net.minecraft.world.item.Item> h : d.items()) out.add(h.value());
+                for (net.minecraft.core.Holder<net.minecraft.world.item.Item> h : d.itemSet()) out.add(h.value());
             } else {
                 for (net.minecraft.world.item.ItemStack s : i.getItems()) out.add(s.getItem());
             }
@@ -764,7 +764,7 @@ public final class Round6Compat {
 
     /** {@code Painting.storeVariant(tag, variant)}: the variant's registry id under {@code "variant"}, as 1.20.1 wrote it. */
     public static void storePaintingVariant(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant> variant) {
-        variant.unwrapKey().ifPresent(key -> tag.putString("variant", key.location().toString()));
+        variant.unwrapKey().ifPresent(key -> tag.putString("variant", key.identifier().toString()));
     }
 
     /**

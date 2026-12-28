@@ -38,7 +38,7 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
         targetTasks.addTask(1, new legacyconnector.v1_7_10.net.minecraft.entity.ai.EntityAIHurtByTarget(this, false));
         targetTasks.addTask(2, new legacyconnector.v1_7_10.net.minecraft.entity.ai.EntityAINearestAttackableTarget(this, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.class, 0, true));
         mcc$kindSize(0.6F, 1.8F);
-        if (mcc$entity != null && !mcc$entity.level().isClientSide) setCombatTask();
+        if (mcc$entity != null && !mcc$entity.level().isClientSide()) setCombatTask();
     }
 
     @Override
@@ -182,7 +182,7 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
     @Override
     public void setCurrentItemOrArmor(int slot, legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
         super.setCurrentItemOrArmor(slot, stack);
-        if (slot == 0 && mcc$hosted() && !mcc$entity.level().isClientSide) setCombatTask();
+        if (slot == 0 && mcc$hosted() && !mcc$entity.level().isClientSide()) setCombatTask();
     }
 
     @Override

@@ -78,20 +78,20 @@ public final class DimensionTypes1182 {
     public static Registry<LevelStem> defaultDimensions(RegistryAccess registries, long seed, boolean cached) {
         MappedRegistry<LevelStem> out = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.experimental());
         gamesOwn(out, LevelStem.NETHER, registries, BuiltinDimensionTypes.NETHER, () -> DimensionTypes1165.defaultNetherGenerator(
-                registries.registryOrThrow(Registries.BIOME), registries.registryOrThrow(Registries.NOISE_SETTINGS), seed));
+                registries.lookupOrThrow(Registries.BIOME), registries.lookupOrThrow(Registries.NOISE_SETTINGS), seed));
         gamesOwn(out, LevelStem.END, registries, BuiltinDimensionTypes.END, () -> DimensionTypes1165.defaultEndGenerator(
-                registries.registryOrThrow(Registries.BIOME), registries.registryOrThrow(Registries.NOISE_SETTINGS), seed));
+                registries.lookupOrThrow(Registries.BIOME), registries.lookupOrThrow(Registries.NOISE_SETTINGS), seed));
         return out;
     }
 
     private static void gamesOwn(MappedRegistry<LevelStem> out, ResourceKey<LevelStem> key, RegistryAccess registries, ResourceKey<DimensionType> type,
             java.util.function.Supplier<ChunkGenerator> generator) {
         try {
-            LevelStem stem = new LevelStem(registries.registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(type), generator.get());
+            LevelStem stem = new LevelStem(registries.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(type), generator.get());
             GAMES_OWN.add(stem);
             out.register(key, stem, RegistrationInfo.BUILT_IN);
         } catch (RuntimeException e) {
-            LOG.debug("1.18.2 default dimension {} left out: {}", key.location(), e.toString());
+            LOG.debug("1.18.2 default dimension {} left out: {}", key.identifier(), e.toString());
         }
     }
 

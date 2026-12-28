@@ -92,7 +92,7 @@ public class LegacyDamageSource1192 extends DamageSource {
 
     /** Whether the source stands on a type of the game (its message id is one of the game's). */
     public boolean vanillaType() {
-        return key.location().getNamespace().equals("minecraft");
+        return key.identifier().getNamespace().equals("minecraft");
     }
 
     private boolean tagged(TagKey<DamageType> tag) {

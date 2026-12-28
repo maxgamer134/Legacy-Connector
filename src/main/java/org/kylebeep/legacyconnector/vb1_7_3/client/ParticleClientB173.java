@@ -37,7 +37,7 @@ public final class ParticleClientB173 {
     public static void install(){
         BlockBreakParticlesB173.installClient(request->{
             var mc=Minecraft.getInstance();mc.execute(()->{
-                if(mc.level==null||!mc.level.dimension().location().equals(request.dimension())||request.state().isAir())return;
+                if(mc.level==null||!mc.level.dimension().identifier().equals(request.dimension())||request.state().isAir())return;
                 BlockBreakParticlesB173.samples(request.position(),sample->mc.particleEngine.add(new net.minecraft.client.particle.TerrainParticle(
                         mc.level,sample.x(),sample.y(),sample.z(),sample.velocityX(),sample.velocityY(),sample.velocityZ(),request.state(),request.position())));
             });
@@ -68,8 +68,8 @@ public final class ParticleClientB173 {
         @Override public void render(VertexConsumer buffer,Camera camera,float partial){
             int index=original.textureId;
             TextureAtlasSprite sprite=admittedSprite(original);if(sprite==null){remove();return;}
-            var pos=camera.getPosition();legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle.xOffset=pos.x;legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle.yOffset=pos.y;legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle.zOffset=pos.z;
-            double yaw=Math.toRadians(camera.getYRot()),pitch=Math.toRadians(camera.getXRot());float rx=(float)Math.cos(yaw),rz=(float)Math.sin(yaw),rxz=(float)Math.cos(pitch),ryz=(float)(-rz*Math.sin(pitch)),rxy=(float)(rx*Math.sin(pitch));
+            var pos=camera.position();legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle.xOffset=pos.x;legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle.yOffset=pos.y;legacyconnector.vb1_7_3.net.minecraft.client.particle.Particle.zOffset=pos.z;
+            double yaw=Math.toRadians(camera.yRot()),pitch=Math.toRadians(camera.xRot());float rx=(float)Math.cos(yaw),rz=(float)Math.sin(yaw),rxz=(float)Math.cos(pitch),ryz=(float)(-rz*Math.sin(pitch)),rxy=(float)(rx*Math.sin(pitch));
             legacyconnector.vb1_7_3.net.minecraft.client.render.Tessellator.beginCapture();
             java.util.List<legacyconnector.vb1_7_3.net.minecraft.client.render.Tessellator.Vertex> vertices;
             try{original.render(legacyconnector.vb1_7_3.net.minecraft.client.render.Tessellator.INSTANCE,partial,rx,rxz,rz,ryz,rxy);}finally{vertices=legacyconnector.vb1_7_3.net.minecraft.client.render.Tessellator.endCapture();}

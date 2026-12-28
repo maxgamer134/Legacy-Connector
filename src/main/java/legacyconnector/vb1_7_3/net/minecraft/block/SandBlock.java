@@ -31,7 +31,7 @@ public class SandBlock extends Block {
     @Override
     public void onTick(World world, int x, int y, int z, Random random) {
         // the floor of the hosting level: Beta's was always 0, a modern level may reach below it
-        int floor = world.mcc$level() == null ? 0 : world.mcc$level().getMinBuildHeight();
+        int floor = world.mcc$level() == null ? 0 : world.mcc$level().getMinY();
         if (y < floor || !canFallThrough(world, x, y - 1, z)) return;
         if (!fallInstantly && world.isRegionLoaded(x, y, z, LOADED_RADIUS)) {
             world.spawnEntity(new FallingBlockEntity(world, x + 0.5F, y + 0.5F, z + 0.5F, id));

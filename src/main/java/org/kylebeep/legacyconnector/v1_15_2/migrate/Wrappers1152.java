@@ -91,7 +91,7 @@ public final class Wrappers1152 {
     // ---- players
 
     public static BlockPos spawnOf(Level level) {
-        return level.getSharedSpawnPos();
+        return level.getRespawnData().pos();
     }
 
     public static float spawnAngle() {
@@ -100,7 +100,7 @@ public final class Wrappers1152 {
 
     /** {@code player.drop(all)}: the item entity of what the player held (1.16: only whether something was dropped). */
     public static ItemEntity drop(Player player, boolean all) {
-        ItemStack held = player.getInventory().getSelected();
+        ItemStack held = player.getInventory().getSelectedItem();
         return player.drop(player.getInventory().removeItem(player.getInventory().selected, all && !held.isEmpty() ? held.getCount() : 1), false, true);
     }
 

@@ -21,7 +21,7 @@ public final class ThrownSelfTest {
             boolean hammer=name.equals("ItemNotchHammer");
             // other tests' mobs near this shared spot would take the projectile's hit instead of the target
             level.getEntities((net.minecraft.world.entity.Entity)null,area,e->!(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
-            var target=net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+            var target=net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             target.setPos(pos.getX()+0.5,pos.getY(),pos.getZ()+4.5);target.setNoAi(true);level.addFreshEntity(target);
             try {
                 equip(player,pos,item.id);

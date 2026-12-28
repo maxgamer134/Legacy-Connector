@@ -40,7 +40,7 @@ public class EntityLargeFireball extends EntityFireball {
             applyEnchantments(mcc$get$shootingEntity(this), result.entityHit);
         }
         var level = mcc$entity.level();
-        boolean grief = level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_MOBGRIEFING);
+        boolean grief = org.kylebeep.legacyconnector.core.OldRules.of(level).get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING);
         level.explode(mcc$entity, mcc$x(), mcc$y(), mcc$z(), explosionPower, grief, grief ? net.minecraft.world.level.Level.ExplosionInteraction.MOB
                 : net.minecraft.world.level.Level.ExplosionInteraction.NONE);
         setDead();

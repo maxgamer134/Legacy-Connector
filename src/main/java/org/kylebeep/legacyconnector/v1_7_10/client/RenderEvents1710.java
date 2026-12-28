@@ -44,7 +44,7 @@ public final class RenderEvents1710 {
     private static void onStage(RenderLevelStageEvent e) {
         if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
             LegacyDimensionEffects.lowerSky(e);
-            legacyconnector.v1_7_10.net.minecraft.client.renderer.ActiveRenderInfo.mcc$update(e.getCamera().getYRot(), e.getCamera().getXRot());
+            legacyconnector.v1_7_10.net.minecraft.client.renderer.ActiveRenderInfo.mcc$update(e.getCamera().yRot(), e.getCamera().xRot());
             var window = Minecraft.getInstance().getWindow();
             legacyconnector.v1_7_10.net.minecraft.client.renderer.ActiveRenderInfo.mcc$updateMatrices(
                     e.getModelViewMatrix(), e.getProjectionMatrix(), window.getWidth(), window.getHeight());
@@ -52,7 +52,7 @@ public final class RenderEvents1710 {
             legacyconnector.v1_7_10.net.minecraft.client.Minecraft.debugFPS = Minecraft.getInstance().getFps();
             // the drawing origin, as 1.7.10 cached it every frame: legacy code draws world-space things relative to these (Fisk's
             // Heroes' tentacles, beams and trails were drawn as far from the player as the player is from the world origin)
-            var cam = e.getCamera().getPosition();
+            var cam = e.getCamera().position();
             pinEye(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
             var origin = legacyOrigin(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
             LegacyEntityRenderer.updateRenderManager(origin, null);
@@ -99,7 +99,7 @@ public final class RenderEvents1710 {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        var cam = e.getCamera().getPosition();
+        var cam = e.getCamera().position();
         var origin = legacyOrigin(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
         renderPosition(origin);
         var buffers = mc.renderBuffers().bufferSource();
@@ -152,9 +152,9 @@ public final class RenderEvents1710 {
      * entity's posY is not its eye: its yOffset is not the client player's 1.62, and orientCamera lifted the view by the difference.
      */
     public static net.minecraft.world.phys.Vec3 legacyOrigin(net.minecraft.client.Camera camera, float partial) {
-        var cam = camera.getPosition();
+        var cam = camera.position();
         var local = Minecraft.getInstance().player;
-        var viewer = camera.getEntity();
+        var viewer = camera.entity();
         if (viewer == null) return cam;
         if (viewer != local) {
             var legacy = EntityBridge.wrap(viewer);
@@ -189,7 +189,7 @@ public final class RenderEvents1710 {
     /** {@link #worldShift(net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3)} in the frame being drawn. */
     public static net.minecraft.world.phys.Vec3 worldShift(net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 place, float partial) {
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        return worldShift(at, place, legacyOrigin(camera, partial), camera.getPosition());
+        return worldShift(at, place, legacyOrigin(camera, partial), camera.position());
     }
 
     /** Moves a pose that starts at the camera to the origin. */
@@ -218,8 +218,8 @@ public final class RenderEvents1710 {
         if (local == null || !(EntityBridge.wrap(local) instanceof legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP sp)) return;
         double applied = sp.mcc$appliedEyeChange();
         lift = applied + LegacyRendererOverrides.cameraRaise(local);
-        double eye = camera.getEntity() == local && !camera.isDetached()
-                ? camera.getPosition().y - net.minecraft.util.Mth.lerp(partial, local.yOld, local.getY()) - lift
+        double eye = camera.entity() == local && !camera.isDetached()
+                ? camera.position().y - net.minecraft.util.Mth.lerp(partial, local.yOld, local.getY()) - lift
                 : local.getEyeHeight() - applied;
         if (eye > 0.05 && eye < 4.0) sp.mcc$pinEye(eye);
     }
@@ -245,10 +245,10 @@ public final class RenderEvents1710 {
         EntityPlayer player = (EntityPlayer) EntityBridge.wrap(Minecraft.getInstance().player);
         ItemStack held = ItemStack.mcc$wrap(Minecraft.getInstance().player.getMainHandItem());
         var legacy = new DrawBlockHighlightEvent(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().renderGlobal, player, target, 0, held,
-                Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+                Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
         // Handlers draw in world space relative to the camera (Thaumcraft's goggles show the aspects of a jar or crucible
         // over it): without a render context their drawing went nowhere.
-        var cam = e.getCamera().getPosition();
+        var cam = e.getCamera().position();
         var origin = legacyOrigin(e.getCamera(), e.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         renderPosition(origin);
         // The last block entity's batch is usually still pending here. A handler changes the real GL state first (Thermal Dynamics' cover and

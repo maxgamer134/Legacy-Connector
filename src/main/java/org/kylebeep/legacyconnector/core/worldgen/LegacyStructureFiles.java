@@ -288,10 +288,10 @@ public final class LegacyStructureFiles {
         if (!Files.isRegularFile(file)) return 0;
         try {
             CompoundTag tag = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
-            ListTag palette = tag.getList("palette", Tag.TAG_COMPOUND);
+            ListTag palette = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "palette", Tag.TAG_COMPOUND);
             int n = 0;
-            for (Tag b : tag.getList("blocks", Tag.TAG_COMPOUND)) {
-                if (!palette.getCompound(((CompoundTag) b).getInt("state")).getString("Name").equals("minecraft:air")) n++;
+            for (Tag b : org.kylebeep.legacyconnector.core.OldNbt.list(tag, "blocks", Tag.TAG_COMPOUND)) {
+                if (!palette.getCompoundOrEmpty(((CompoundTag) b).getIntOr("state", 0)).getStringOr("Name", "").equals("minecraft:air")) n++;
             }
             return n;
         } catch (IOException | RuntimeException e) {

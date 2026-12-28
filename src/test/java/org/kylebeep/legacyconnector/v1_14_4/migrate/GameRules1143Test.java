@@ -24,7 +24,7 @@ class GameRules1143Test {
         assertEquals(3, GameRules1143.number(rules, "randomTickSpeed"));
         assertFalse(GameRules1143.gameRule(rules, "randomTickSpeed"), "a number is no flag");
         GameRules1143.set(rules, "doMobSpawning", "false", null);
-        assertFalse(rules.getBoolean(GameRules.RULE_DOMOBSPAWNING));
+        assertFalse(rules.get(GameRules.SPAWN_MOBS));
         assertNull(GameRules1143.value(rules, "noSuchRule"));
     }
 

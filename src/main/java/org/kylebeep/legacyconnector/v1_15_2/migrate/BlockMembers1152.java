@@ -102,8 +102,8 @@ public final class BlockMembers1152 {
 
     /** 1.15's {@code level.setSpawnPos(pos)}: the client's level data has its own setter, the server tells its players. */
     public static void setSpawnPos(Level level, BlockPos pos) {
-        if (level instanceof ServerLevel server) server.setDefaultSpawnPos(pos, server.getSharedSpawnAngle());
-        else if (level.getLevelData() instanceof net.minecraft.world.level.storage.WritableLevelData data) data.setSpawn(pos, level.getSharedSpawnAngle());
+        if (level instanceof ServerLevel server) server.setDefaultSpawnPos(pos, server.getRespawnData().yaw());
+        else if (level.getLevelData() instanceof net.minecraft.world.level.storage.WritableLevelData data) data.setSpawn(pos, level.getRespawnData().yaw());
     }
 
     /** The falling entity 1.15's {@code onLand} did not have. */

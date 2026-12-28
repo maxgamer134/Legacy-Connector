@@ -23,17 +23,17 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class CampfireNothingRecipe extends CampfireCookingRecipe {
     public static final DeferredRegister<RecipeSerializer<?>> REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "legacyconnector");
     public static final MapCodec<CampfireNothingRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            Codec.STRING.optionalFieldOf("group", "").forGetter(CampfireNothingRecipe::getGroup),
+            Codec.STRING.optionalFieldOf("group", "").forGetter(CampfireNothingRecipe::group),
             CookingBookCategory.CODEC.fieldOf("category").orElse(CookingBookCategory.MISC).forGetter(CampfireNothingRecipe::category),
             Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(r -> r.getIngredients().get(0)),
-            Codec.FLOAT.fieldOf("experience").orElse(0.0F).forGetter(CampfireNothingRecipe::getExperience),
-            Codec.INT.fieldOf("cookingtime").orElse(100).forGetter(CampfireNothingRecipe::getCookingTime)).apply(i, CampfireNothingRecipe::new));
+            Codec.FLOAT.fieldOf("experience").orElse(0.0F).forGetter(CampfireNothingRecipe::experience),
+            Codec.INT.fieldOf("cookingtime").orElse(100).forGetter(CampfireNothingRecipe::cookingTime)).apply(i, CampfireNothingRecipe::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, CampfireNothingRecipe> STREAM = StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8, CampfireNothingRecipe::getGroup,
+            ByteBufCodecs.STRING_UTF8, CampfireNothingRecipe::group,
             ByteBufCodecs.VAR_INT.map(n -> CookingBookCategory.values()[n], CookingBookCategory::ordinal), CampfireNothingRecipe::category,
             Ingredient.CONTENTS_STREAM_CODEC, r -> r.getIngredients().get(0),
-            ByteBufCodecs.FLOAT, CampfireNothingRecipe::getExperience,
-            ByteBufCodecs.VAR_INT, CampfireNothingRecipe::getCookingTime, CampfireNothingRecipe::new);
+            ByteBufCodecs.FLOAT, CampfireNothingRecipe::experience,
+            ByteBufCodecs.VAR_INT, CampfireNothingRecipe::cookingTime, CampfireNothingRecipe::new);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CampfireNothingRecipe>> SERIALIZER =
             REGISTER.register("campfire_nothing", () -> new RecipeSerializer<>() {
                 @Override

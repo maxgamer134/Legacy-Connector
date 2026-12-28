@@ -150,7 +150,7 @@ public class MultiNoiseBiomeSource1165 extends MultiNoiseBiomeSource {
 
     private static Holder<Biome> voidBiome() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.THE_VOID);
+        if (server != null) return server.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.THE_VOID);
         throw new IllegalStateException("a 1.16 multi-noise source with no biome was sampled before a server runs");
     }
 

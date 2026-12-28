@@ -54,7 +54,7 @@ public final class StructureMarkers1122 {
         if (!resolved) {
             for (var id : BuiltInRegistries.BLOCK.keySet()) {
                 if (id.getNamespace().equals("gvcr2") && id.getPath().startsWith("gvcr2_block_building_")
-                        && !id.getPath().endsWith("_chest")) markers.add(BuiltInRegistries.BLOCK.get(id));
+                        && !id.getPath().endsWith("_chest")) markers.add(BuiltInRegistries.BLOCK.getValue(id));
             }
             resolved = true;
         }
@@ -96,7 +96,7 @@ public final class StructureMarkers1122 {
         for (int i = 0; i < sections.length; i++) {
             var section = sections[i];
             if (!section.maybeHas(state -> markers.contains(state.getBlock()))) continue;
-            int baseY = chunk.getMinBuildHeight() + i * 16;
+            int baseY = chunk.getMinY() + i * 16;
             for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
                 if (markers.contains(section.getBlockState(x, y, z).getBlock()))
                     result.add(chunk.getPos().getBlockAt(x, baseY + y, z));

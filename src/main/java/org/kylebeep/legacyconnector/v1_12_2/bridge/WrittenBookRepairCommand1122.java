@@ -33,7 +33,7 @@ public final class WrittenBookRepairCommand1122 {
         }
         var data = custom.copyTag();
         var present = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
-        if (undo ? !data.contains(MARKER, 10) || present == null : data.contains(MARKER) || present != null) {
+        if (undo ? !org.kylebeep.legacyconnector.core.OldNbt.contains(data, MARKER, 10) || present == null : data.contains(MARKER) || present != null) {
             source.sendFailure(Component.literal(undo ? "This book has no reversible repair." : "This book already has native content or a repair marker."));
             return 0;
         }
@@ -45,15 +45,15 @@ public final class WrittenBookRepairCommand1122 {
         }
         var originalData = data;
         if (undo) {
-            var marker = data.getCompound(MARKER);
+            var marker = data.getCompoundOrEmpty(MARKER);
             var withoutMarker = data.copy();
             withoutMarker.remove(MARKER);
-            if (marker.getInt("version") != 1 || !marker.contains("original", 10)
-                    || !marker.getCompound("original").equals(withoutMarker)) {
+            if (marker.getIntOr("version", 0) != 1 || !org.kylebeep.legacyconnector.core.OldNbt.contains(marker, "original", 10)
+                    || !marker.getCompoundOrEmpty("original").equals(withoutMarker)) {
                 source.sendFailure(Component.literal("Book data changed since repair; undo was refused."));
                 return 0;
             }
-            originalData = marker.getCompound("original");
+            originalData = marker.getCompoundOrEmpty("original");
         }
         var candidate = stack.copy();
         candidate.remove(DataComponents.WRITTEN_BOOK_CONTENT);

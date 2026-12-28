@@ -85,7 +85,7 @@ public final class FaceNormals1201 {
 
     /** {@code fillNormal(faceData, facing, false)} of Forge 1.20.1 (47.4.0). */
     public static void fill(int[] vertices, Direction facing) {
-        Vec3i n = facing.getNormal();
+        Vec3i n = facing.getUnitVec3i();
         int packed = (n.getX() * 127 & 255) | (n.getY() * 127 & 255) << 8 | (n.getZ() * 127 & 255) << 16;
         for (int i = 0; i < 4; i++) vertices[i * 8 + 7] = packed;
     }

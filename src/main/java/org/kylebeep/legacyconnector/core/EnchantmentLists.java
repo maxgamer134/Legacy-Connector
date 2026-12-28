@@ -70,7 +70,7 @@ public final class EnchantmentLists {
         if (data == null || !hasList(data) || registry() == null) return;
         for (Version version : VERSIONS) {
             for (var key : version.keys.entrySet()) {
-                if (data.getUnsafe().get(key.getKey()) instanceof ListTag list && sameForAll(list)) adopt(copy, key.getKey(), key.getValue(), version.names);
+                if (data.tag.get(key.getKey()) instanceof ListTag list && sameForAll(list)) adopt(copy, key.getKey(), key.getValue(), version.names);
             }
             data = copy.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         }
@@ -84,25 +84,25 @@ public final class EnchantmentLists {
 
     private static boolean sameForAll(ListTag list) {
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
-            if (!entry.contains("id", Tag.TAG_ANY_NUMERIC)) return false;
-            Identifier first = VERSIONS.get(0).names.modern(entry.getShort("id"));
-            for (Version version : VERSIONS) if (!Objects.equals(first, version.names.modern(entry.getShort("id")))) return false;
+            CompoundTag entry = list.getCompoundOrEmpty(i);
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return false;
+            Identifier first = VERSIONS.get(0).names.modern(entry.getShortOr("id", (short) 0));
+            for (Version version : VERSIONS) if (!Objects.equals(first, version.names.modern(entry.getShortOr("id", (short) 0)))) return false;
         }
         return true;
     }
 
     /** The enchantment registry of the side this thread runs on, or null: it is data-driven and does not exist before a world or connection. */
     public static Registry<Enchantment> registry() {
-        return MigrateContext.registries().registry(Registries.ENCHANTMENT).orElse(null);
+        return MigrateContext.registries().lookup(Registries.ENCHANTMENT).orElse(null);
     }
 
     private static Identifier id(Map.Entry<net.minecraft.core.Holder<Enchantment>, Integer> entry) {
-        return entry.getKey().unwrapKey().map(ResourceKey::location).orElse(null);
+        return entry.getKey().unwrapKey().map(ResourceKey::identifier).orElse(null);
     }
 
     private static boolean registered(Registry<Enchantment> registry, Identifier id) {
-        return registry.getHolder(ResourceKey.create(Registries.ENCHANTMENT, id)).isPresent();
+        return registry.get(ResourceKey.create(Registries.ENCHANTMENT, id)).isPresent();
     }
 
     /** Whether the old version can name this enchantment. */
@@ -129,12 +129,12 @@ public final class EnchantmentLists {
             if (named(id, names) && (registry == null || registered(registry, id))) result.set(entry.getKey(), 0);
         }
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
-            if (!entry.contains("id", Tag.TAG_ANY_NUMERIC)) continue;
-            Identifier id = names.modern(entry.getShort("id"));
-            int level = names.level(entry.getShort("lvl"));
+            CompoundTag entry = list.getCompoundOrEmpty(i);
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) continue;
+            Identifier id = names.modern(entry.getShortOr("id", (short) 0));
+            int level = names.level(entry.getShortOr("lvl", (short) 0));
             if (id == null || level <= 0) continue;
-            registry.getHolder(ResourceKey.create(Registries.ENCHANTMENT, id)).ifPresent(holder -> result.set(holder, level));
+            registry.get(ResourceKey.create(Registries.ENCHANTMENT, id)).ifPresent(holder -> result.set(holder, level));
         }
         set(stack, type, result.toImmutable());
         return true;
@@ -152,7 +152,7 @@ public final class EnchantmentLists {
      */
     public static ListTag merge(ItemStack stack, ListTag existing, DataComponentType<ItemEnchantments> type, Names names) {
         ItemEnchantments component = stack.get(type);
-        var patch = stack.getComponentsPatch().get(type);
+        var patch = stack.getComponentsPatch().getPatch(type);
         if ((component == null || component.isEmpty()) && patch == null) return existing;
         boolean removed = component == null && patch != null && patch.isEmpty();
         Map<Integer, Integer> levels = new TreeMap<>();
@@ -169,13 +169,13 @@ public final class EnchantmentLists {
             Registry<Enchantment> registry = registry();
             Map<Integer, Integer> lastLevels = new HashMap<>();
             for (int i = 0; i < existing.size(); i++) {
-                CompoundTag entry = existing.getCompound(i);
-                if (entry.contains("id", Tag.TAG_ANY_NUMERIC)) lastLevels.put((int) entry.getShort("id"), given(entry, names));
+                CompoundTag entry = existing.getCompoundOrEmpty(i);
+                if (org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) lastLevels.put((int) entry.getShortOr("id", (short) 0), given(entry, names));
             }
             for (int i = 0; i < existing.size(); i++) {
-                CompoundTag entry = existing.getCompound(i);
-                int numeric = entry.getShort("id");
-                Identifier id = entry.contains("id", Tag.TAG_ANY_NUMERIC) ? names.modern(numeric) : null;
+                CompoundTag entry = existing.getCompoundOrEmpty(i);
+                int numeric = entry.getShortOr("id", (short) 0);
+                Identifier id = org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? names.modern(numeric) : null;
                 Integer level = id == null ? null : levels.get(numeric);
                 if (level != null) {
                     CompoundTag copy = entry.copy();
@@ -200,14 +200,14 @@ public final class EnchantmentLists {
 
     /** The level the component gets for an entry ({@code ItemEnchantments} holds 255 at most). */
     private static int given(CompoundTag entry, Names names) {
-        return Math.min(names.level(entry.getShort("lvl")), 255);
+        return Math.min(names.level(entry.getShortOr("lvl", (short) 0)), 255);
     }
 
     /** True for an entry the component expresses completely, once it is written there. */
     private static boolean expressed(CompoundTag entry, Registry<Enchantment> registry, Names names) {
-        if (entry.size() != 2 || !entry.contains("id", Tag.TAG_ANY_NUMERIC) || !entry.contains("lvl", Tag.TAG_ANY_NUMERIC)) return false;
-        int level = entry.getShort("lvl");
-        Identifier id = level < 1 || level > 255 ? null : names.modern(entry.getShort("id"));
+        if (entry.size() != 2 || !org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || !org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "lvl", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return false;
+        int level = entry.getShortOr("lvl", (short) 0);
+        Identifier id = level < 1 || level > 255 ? null : names.modern(entry.getShortOr("id", (short) 0));
         return id != null && registered(registry, id);
     }
 
@@ -217,7 +217,7 @@ public final class EnchantmentLists {
         if (list == null || list.isEmpty() || registry == null) return list; // an empty list makes an item glint
         ListTag rest = new ListTag();
         for (int i = 0; i < list.size(); i++) {
-            if (!expressed(list.getCompound(i), registry, names)) rest.add(list.getCompound(i).copy());
+            if (!expressed(list.getCompoundOrEmpty(i), registry, names)) rest.add(list.getCompoundOrEmpty(i).copy());
         }
         return rest.isEmpty() ? null : rest;
     }
@@ -229,7 +229,7 @@ public final class EnchantmentLists {
     public static void adopt(ItemStack stack, String key, DataComponentType<ItemEnchantments> type, Names names) {
         CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         if (data == null || !data.contains(key) || registry() == null) return;
-        if (!(data.getUnsafe().get(key) instanceof ListTag list) || Objects.equals(unexpressed(list, names), list)) return;
+        if (!(data.tag.get(key) instanceof ListTag list) || Objects.equals(unexpressed(list, names), list)) return;
         ListTag all = merge(stack, list, type, names);
         if (!toModern(all == null ? new ListTag() : all, stack, type, names)) return;
         store(stack, key, unexpressed(all, names));
@@ -244,15 +244,15 @@ public final class EnchantmentLists {
         if (registry() != null) return out;
         for (var key : KEYS.entrySet()) {
             CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-            if (data == null || !(data.getUnsafe().get(key.getKey()) instanceof ListTag list)) continue;
+            if (data == null || !(data.tag.get(key.getKey()) instanceof ListTag list)) continue;
             Map<Identifier, Integer> levels = new java.util.LinkedHashMap<>();
             ListTag rest = new ListTag();
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag entry = list.getCompound(i);
-                Identifier id = entry.contains("id", Tag.TAG_ANY_NUMERIC) ? names.modern(entry.getShort("id")) : null;
+                CompoundTag entry = list.getCompoundOrEmpty(i);
+                Identifier id = org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? names.modern(entry.getShortOr("id", (short) 0)) : null;
                 int level = given(entry, names);
                 if (id != null && level > 0) levels.put(id, level);
-                if (id == null || level <= 0 || entry.size() != 2 || entry.getShort("lvl") > 255) rest.add(entry.copy());
+                if (id == null || level <= 0 || entry.size() != 2 || entry.getShortOr("lvl", (short) 0) > 255) rest.add(entry.copy());
             }
             if (levels.isEmpty()) continue;
             out.put(key.getValue(), levels);

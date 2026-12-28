@@ -29,7 +29,7 @@ public final class Features1181 {
             var holder = lookup.lookupOrThrow(Registries.CONFIGURED_FEATURE).get(key);
             if (holder.isPresent()) return holder.get().value();
         }
-        LOG.warn("1.18.1 feature {} has no 1.21.1 configured feature; it places nothing", key.location());
+        LOG.warn("1.18.1 feature {} has no 1.21.1 configured feature; it places nothing", key.identifier());
         return nothing();
     }
 
@@ -39,7 +39,7 @@ public final class Features1181 {
             var holder = lookup.lookupOrThrow(Registries.PLACED_FEATURE).get(key);
             if (holder.isPresent()) return holder.get().value();
         }
-        LOG.warn("1.18.1 placed feature {} is not in 1.21.1; it places nothing", key.location());
+        LOG.warn("1.18.1 placed feature {} is not in 1.21.1; it places nothing", key.identifier());
         return new PlacedFeature(Holder.direct(nothing()), List.of());
     }
 

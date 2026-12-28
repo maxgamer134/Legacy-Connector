@@ -9,7 +9,7 @@ import org.kylebeep.legacyconnector.vb1_7_3.*;
 /** Client terminal for an original screen executing on the initiating player's server thread. */
 public final class ServerGuiScreenB173 extends Screen {
     private final int id;private CompoundTag frame;private int mouseX,mouseY,pendingKey=-1;private boolean serverClosed,suspendRemoval;
-    public ServerGuiScreenB173(CompoundTag frame){super(Component.empty());id=frame.getInt("id");this.frame=frame;}
+    public ServerGuiScreenB173(CompoundTag frame){super(Component.empty());id=frame.getIntOr("id", 0);this.frame=frame;}
     public int sessionId(){return id;}
     public void suspendForNativeScreen(){suspendRemoval=true;}
     public void frame(CompoundTag frame){this.frame=frame;}
@@ -19,17 +19,17 @@ public final class ServerGuiScreenB173 extends Screen {
     }
     @Override protected void init(){send("resize",tag->{int[] metrics=new int[256];for(int i=0;i<metrics.length;i++)metrics[i]=font.width(Character.toString((char)i));tag.putIntArray("metrics",metrics);});}
     @Override public void tick(){send("tick",tag->{});}
-    @Override public void render(GuiGraphicsExtractor graphics,int x,int y,float partial){
-        mouseX=x;mouseY=y;super.render(graphics,x,y,partial);draw(graphics,frame);
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics,int x,int y,float partial){
+        mouseX=x;mouseY=y;super.extractRenderState(graphics,x,y,partial);draw(graphics,frame);
     }
     /** Draws the commands of a frame an original screen drew on the server. */
     static void draw(GuiGraphicsExtractor graphics,CompoundTag frame){
         ClientGuiB173.begin(graphics);
-        try{var sink=new ClientGuiB173();for(Tag raw:frame.getList("commands",Tag.TAG_COMPOUND)){CompoundTag command=(CompoundTag)raw;int[] v=command.getIntArray("values");switch(command.getString("op")){
+        try{var sink=new ClientGuiB173();for(Tag raw:org.kylebeep.legacyconnector.core.OldNbt.list(frame, "commands",Tag.TAG_COMPOUND)){CompoundTag command=(CompoundTag)raw;int[] v=command.getIntArray("values").orElseGet(() -> new int[0]);switch(command.getStringOr("op", "")){
             case "blit"->sink.blit(v[0],v[1],v[2],v[3],v[4],v[5]);case "fill"->sink.fill(v[0],v[1],v[2],v[3],v[4]);case "gradient"->sink.fillGradient(v[0],v[1],v[2],v[3],v[4],v[5]);
-            case "text"->sink.text(command.getString("text"),v[0],v[1],v[2],v[3]!=0);case "bind"->sink.bind(sink.textureId(command.getString("path")));
-            case "color"->sink.color(command.getFloat("r"),command.getFloat("g"),command.getFloat("b"),command.getFloat("a"));case "depth"->sink.depthTest(v[0]!=0);case "slots"->sink.slotsNext();case "push"->sink.push();case "pop"->sink.pop();case "translate"->sink.translate(command.getFloat("x"),command.getFloat("y"),command.getFloat("z"));case "scale"->sink.scale(command.getFloat("x"),command.getFloat("y"),command.getFloat("z"));
-            case "item"->{var level=net.minecraft.client.Minecraft.getInstance().level;if(level!=null)sink.item(net.minecraft.world.item.ItemStack.parseOptional(level.registryAccess(),command.getCompound("stack")),v[0],v[1],v[2]!=0);}
+            case "text"->sink.text(command.getStringOr("text", ""),v[0],v[1],v[2],v[3]!=0);case "bind"->sink.bind(sink.textureId(command.getStringOr("path", "")));
+            case "color"->sink.color(command.getFloatOr("r", 0.0F),command.getFloatOr("g", 0.0F),command.getFloatOr("b", 0.0F),command.getFloatOr("a", 0.0F));case "depth"->sink.depthTest(v[0]!=0);case "slots"->sink.slotsNext();case "push"->sink.push();case "pop"->sink.pop();case "translate"->sink.translate(command.getFloatOr("x", 0.0F),command.getFloatOr("y", 0.0F),command.getFloatOr("z", 0.0F));case "scale"->sink.scale(command.getFloatOr("x", 0.0F),command.getFloatOr("y", 0.0F),command.getFloatOr("z", 0.0F));
+            case "item"->{var level=net.minecraft.client.Minecraft.getInstance().level;if(level!=null)sink.item(org.kylebeep.legacyconnector.core.OldStacks.parseOptional(level.registryAccess(),command.getCompoundOrEmpty("stack")),v[0],v[1],v[2]!=0);}
             default->{}
         }}}finally{ClientGuiB173.end();}
     }

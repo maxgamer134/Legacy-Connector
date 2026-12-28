@@ -78,7 +78,7 @@ public final class OpenContainerB173 {
         flush(view);
         ItemStack before = slot < 0 ? null : StacksB173.toLegacy(menu.getSlot(slot).getItem());
         ContainerInput type = quick ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP;
-        if (player.level().isClientSide) org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.clickOpenMenu(menu.containerId, slot, button, type);
+        if (player.level().isClientSide()) org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.clickOpenMenu(menu.containerId, slot, button, type);
         else menu.clicked(slot, button, type, player);
         actor.inventory.setCursorStack(StacksB173.toLegacy(menu.getCarried()));
         return before;

@@ -24,7 +24,7 @@ public abstract class MappedRegistryOverrideMixin {
     private Identifier legacyconnector$replacedKey(Identifier found, Object value) {
         if (found != null || !RegistryOverrides1201.any()) return found;
         ResourceKey<?> key = mine(value);
-        return key == null ? null : key.location();
+        return key == null ? null : key.identifier();
     }
 
     @ModifyReturnValue(method = "getResourceKey", at = @At("RETURN"), require = 0)
@@ -49,7 +49,7 @@ public abstract class MappedRegistryOverrideMixin {
         if (found instanceof Holder.Reference || !RegistryOverrides1201.any()) return found;
         ResourceKey key = mine(value);
         if (key == null) return found;
-        return (Holder) ((Registry) (Object) this).getHolder(key).map(h -> (Holder) h).orElse(found);
+        return (Holder) ((Registry) (Object) this).get(key).map(h -> (Holder) h).orElse(found);
     }
 
     @Inject(method = "bindTags", at = @At("TAIL"), require = 0)

@@ -130,7 +130,7 @@ public final class Enchantments1710 {
         try {
             var key = holder.unwrapKey().orElse(null);
             if (key == null) return null;
-            Identifier id = key.location();
+            Identifier id = key.identifier();
             int legacy = legacyId(id);
             if (legacy < 0 || legacy >= Enchantment.enchantmentsList.length) return null;
             Enchantment e = Enchantment.enchantmentsList[legacy];
@@ -335,15 +335,15 @@ public final class Enchantments1710 {
         float bonus = 0.0F;
         for (var e : tool.getTagEnchantments().entrySet()) {
             var key = e.getKey().unwrapKey().orElse(null);
-            if (key == null || "minecraft".equals(key.location().getNamespace())) continue;
+            if (key == null || "minecraft".equals(key.identifier().getNamespace())) continue;
             try {
-                int id = legacyId(key.location());
+                int id = legacyId(key.identifier());
                 Enchantment legacy = id < 0 ? null : Enchantment.enchantmentsList[id];
                 if (legacy != null && EntityBridge.wrap(target) instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase living) {
                     bonus += damage(legacy, e.getIntValue(), living);
                 }
             } catch (RuntimeException | LinkageError ex) {
-                if (FAILED.add(key.location())) LOG.warn("{} failed while adding its melee damage: {}", key.location(), ex.toString());
+                if (FAILED.add(key.identifier())) LOG.warn("{} failed while adding its melee damage: {}", key.identifier(), ex.toString());
             }
         }
         return bonus;

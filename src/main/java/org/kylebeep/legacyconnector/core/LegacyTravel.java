@@ -57,12 +57,12 @@ public final class LegacyTravel {
     public static void failed(Entity traveller, Object target, String why) {
         if (!report(traveller.getStringUUID() + " -> " + target, System.currentTimeMillis())) return;
         org.slf4j.LoggerFactory.getLogger("LegacyConnector/Travel").warn("{} did not travel from {} to dimension {}: {}", traveller.getName().getString(),
-                traveller.level().dimension().location(), target, why);
+                traveller.level().dimension().identifier(), target, why);
     }
 
     /** Another entity than a player, which arrives as a copy; null when the travel was refused. */
     public static Entity arrived(Entity traveller, ServerLevel target, Entity copy) {
-        if (copy == null) failed(traveller, target.dimension().location(), REFUSED);
+        if (copy == null) failed(traveller, target.dimension().identifier(), REFUSED);
         return copy;
     }
 
@@ -80,7 +80,7 @@ public final class LegacyTravel {
     public static void onEndPlatform(ServerLevel end, Entity traveller, BlockPos entrance) {
         if (traveller.level() != end || !traveller.blockPosition().equals(entrance)) return;
         EndPlatformFeature.createEndPlatform(end, entrance.below(), true);
-        traveller.moveTo(entrance.getX() + 0.5D, entrance.getY() - 1.0D, entrance.getZ() + 0.5D, 90.0F, 0.0F);
+        traveller.snapTo(entrance.getX() + 0.5D, entrance.getY() - 1.0D, entrance.getZ() + 0.5D, 90.0F, 0.0F);
         tellPlace(traveller);
     }
 
@@ -127,9 +127,9 @@ public final class LegacyTravel {
     public static ServerPlayer move(ServerPlayer player, ServerLevel target, double x, double y, double z) {
         var vehicle = player.getVehicle();
         player.teleportTo(target, x, y, z, player.getYRot(), player.getXRot());
-        if (player.serverLevel() == target) return player;
+        if (player.level() == target) return player;
         if (vehicle != null && !vehicle.isRemoved() && !player.isPassenger()) player.startRiding(vehicle, true);
-        failed(player, target.dimension().location(), REFUSED);
+        failed(player, target.dimension().identifier(), REFUSED);
         return null;
     }
 }

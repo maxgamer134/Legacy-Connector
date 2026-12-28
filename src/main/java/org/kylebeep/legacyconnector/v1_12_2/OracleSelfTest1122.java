@@ -268,8 +268,8 @@ public final class OracleSelfTest1122 {
 
         ServerLevel level = server.overworld();
         World world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level);
-        var spawn = level.getSharedSpawnPos();
-        at = new BlockPos(spawn.getX(), level.getMaxBuildHeight() - 40, spawn.getZ());
+        var spawn = level.getRespawnData().pos();
+        at = new BlockPos(spawn.getX(), (level.getMaxY() + 1) - 40, spawn.getZ());
 
         int blockCount = 0, itemCount = 0;
         for (var e : blocks.byName.entrySet()) {

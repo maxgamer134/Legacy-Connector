@@ -122,15 +122,15 @@ public final class EntityCompat {
     }
 
     public static int spawnX(LevelData data) {
-        return data.getSpawnPos().getX();
+        return data.getRespawnData().pos().getX();
     }
 
     public static int spawnY(LevelData data) {
-        return data.getSpawnPos().getY();
+        return data.getRespawnData().pos().getY();
     }
 
     public static int spawnZ(LevelData data) {
-        return data.getSpawnPos().getZ();
+        return data.getRespawnData().pos().getZ();
     }
 
     public static ImmutableMap<net.minecraft.world.level.block.state.properties.Property<?>, Comparable<?>> stateValues(BlockState state) {
@@ -250,7 +250,7 @@ public final class EntityCompat {
     // ------------------------------------------------------------------ attributes that moved from NeoForge to vanilla
 
     private static DeferredHolder<Attribute, Attribute> attribute(Holder<Attribute> holder) {
-        return DeferredHolder.create(Registries.ATTRIBUTE, holder.unwrapKey().orElseThrow().location());
+        return DeferredHolder.create(Registries.ATTRIBUTE, holder.unwrapKey().orElseThrow().identifier());
     }
 
     public static DeferredHolder<Attribute, Attribute> blockReach() {

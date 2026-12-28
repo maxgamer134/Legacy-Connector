@@ -38,7 +38,7 @@ class OldTradeCostsTest {
     void upTo1710AnyStackOfTheItemPays() {
         ItemCost cost = OldTradeCosts.anyKind(tagged("dim"));
         assertEquals(2, cost.count());
-        assertEquals(1, cost.itemStack().get(DataComponents.CUSTOM_DATA).copyTag().getInt("dim"), "the window shows the mod's own stack");
+        assertEquals(1, cost.itemStack().get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("dim", 0), "the window shows the mod's own stack");
         assertTrue(takes(cost, tagged()));
         assertTrue(takes(cost, tagged("other")));
         assertFalse(takes(cost, new ItemStack(Items.STONE)));

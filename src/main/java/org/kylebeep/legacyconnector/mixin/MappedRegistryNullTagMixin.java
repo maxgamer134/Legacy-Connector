@@ -29,9 +29,9 @@ public abstract class MappedRegistryNullTagMixin {
         if (key != null) return;
         @SuppressWarnings("unchecked") MappedRegistry<Object> self = (MappedRegistry<Object>) (Object) this;
         if (REPORTED.add(self.key())) {
-            LOGGER.warn("getOrCreateTag(null) on registry {}: answered with an empty tag that is not stored (1.21.1 cannot reload a null tag key)", self.key().location(),
+            LOGGER.warn("getOrCreateTag(null) on registry {}: answered with an empty tag that is not stored (1.21.1 cannot reload a null tag key)", self.key().identifier(),
                     new Throwable("caller"));
         }
-        cir.setReturnValue(HolderSet.emptyNamed(self.holderOwner(), null));
+        cir.setReturnValue(HolderSet.emptyNamed(self, null));
     }
 }

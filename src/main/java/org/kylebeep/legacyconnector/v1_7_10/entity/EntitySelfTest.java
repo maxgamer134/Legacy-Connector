@@ -54,7 +54,7 @@ public final class EntitySelfTest {
      */
     static boolean ofAnotherMod(net.minecraft.resources.Identifier entity, @org.jetbrains.annotations.Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.effect.MobEffect> effect) {
         if (effect == null) return false;
-        String mod = effect.location().getNamespace();
+        String mod = effect.identifier().getNamespace();
         return !mod.equals("minecraft") && !mod.equals(entity.getNamespace());
     }
 
@@ -103,7 +103,7 @@ public final class EntitySelfTest {
             if (!e.getAffectedBlocks().isEmpty()) {
                 var source = e.getExplosion().getDirectSourceEntity();
                 var c = e.getExplosion().center();
-                String key = (source == null ? "no entity" : EntityType.getKey(source.getType()).toString()) + " in " + e.getLevel().dimension().location()
+                String key = (source == null ? "no entity" : EntityType.getKey(source.getType()).toString()) + " in " + e.getLevel().dimension().identifier()
                         + " near chunk " + ((int) Math.floor(c.x) >> 4) + "," + ((int) Math.floor(c.z) >> 4);
                 synchronized (EXPLOSIONS) {
                     EXPLOSIONS.merge(key, 1, Integer::sum);
@@ -119,7 +119,7 @@ public final class EntitySelfTest {
             Area a = area;
             if (ticks < 0 || ticks >= 100 || a == null || e.loadedFromDisk() || !(e.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity)
                     || e.getLevel() != a.level() || a.box().contains(e.getEntity().position())
-                    || e.getEntity().getY() >= e.getLevel().getMaxBuildHeight() - 100) return;
+                    || e.getEntity().getY() >= (e.getLevel().getMaxY() + 1) - 100) return;
             e.setCanceled(true);
             KEPT_OUT.incrementAndGet();
         });
@@ -165,19 +165,19 @@ public final class EntitySelfTest {
         ServerLevel made = org.kylebeep.legacyconnector.v1_7_10.dimension.RuntimeDimensions.createVoid(server, "selftest_void");
         ServerLevel level = made != null ? made : overworld;
         boolean voidLevel = made != null;
-        BlockPos spawn = voidLevel ? new BlockPos(0, 64, 0) : overworld.getSharedSpawnPos();
+        BlockPos spawn = voidLevel ? new BlockPos(0, 64, 0) : overworld.getRespawnData().pos();
         // Comparable runs: the count of survivors varied by 8% between identical runs because of the world clock (undead burn in daylight,
         // which comes and goes with the time the test happens to start), mob griefing and weather. Pin night, stop the clock, weather and
         // griefing; the AI still runs, so an entity that dies from its own code still counts as removed.
         var rules = server.getGameRules();
-        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_DAYLIGHT).set(false, server);
-        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_WEATHER_CYCLE).set(false, server);
-        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_MOBGRIEFING).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.ADVANCE_WEATHER).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING).set(false, server);
         // Loot of the mobs that die and drops of the blocks mods' own explosions break (they skip ExplosionEvent): thousands of item
         // entities piled up and their collisions stalled the server for minutes. Nothing in the self tests counts drops.
-        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_DOMOBLOOT).set(false, server);
-        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_DOBLOCKDROPS).set(false, server);
-        rules.getRule(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.MOB_DROPS).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS).set(false, server);
+        rules.getRule(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS).set(false, server);
         overworld.setDayTime(18000L); // other levels take their time from the overworld
         int i = 0;
         java.util.Map<String, EntityType<?>> types = new java.util.LinkedHashMap<>();
@@ -185,8 +185,8 @@ public final class EntitySelfTest {
         for (var info : org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.all()) types.put(info.id().toString(), info.type());
         TYPES = types.size();
         int rows = (TYPES + 15) / 16;
-        area = new Area(level, new net.minecraft.world.phys.AABB(spawn.getX() + 1000 - 24 - 64, level.getMinBuildHeight(), spawn.getZ() - 24 - 64,
-                spawn.getX() + 1000 - 24 + 48 + 64, level.getMaxBuildHeight(), spawn.getZ() - 24 + rows * 3 + 64));
+        area = new Area(level, new net.minecraft.world.phys.AABB(spawn.getX() + 1000 - 24 - 64, level.getMinY(), spawn.getZ() - 24 - 64,
+                spawn.getX() + 1000 - 24 + 48 + 64, (level.getMaxY() + 1), spawn.getZ() - 24 + rows * 3 + 64));
         // x 1000 also in the void level: a boss spawned without its altar acts around 0,0,0 (Alfheim's Flugel clears its arena there)
         if (voidLevel) floor(level, spawn.getX() + 1000 - 24 - 16, spawn.getZ() - 24 - 16, spawn.getX() + 1000 - 24 + 48 + 16,
                 spawn.getZ() - 24 + rows * 3 + 16, spawn.getY() - 1);
@@ -199,10 +199,10 @@ public final class EntitySelfTest {
                 int z = spawn.getZ() + (i / 16) * 3 - 24;
                 i++;
                 // forced for the test: an unticketed chunk unloads whenever the server lags, and its entities counted as removed
-                if (FORCED.add(net.minecraft.world.level.ChunkPos.asLong(x >> 4, z >> 4))) level.setChunkForced(x >> 4, z >> 4, true);
+                if (FORCED.add(net.minecraft.world.level.ChunkPos.pack(x >> 4, z >> 4))) level.setChunkForced(x >> 4, z >> 4, true);
                 level.getChunk(x >> 4, z >> 4);
                 int y = voidLevel ? spawn.getY() : level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-                Entity e = type.create(level);
+                Entity e = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 if (e == null) {
                     RESULT.put(name, "create returned null");
                     continue;
@@ -211,7 +211,7 @@ public final class EntitySelfTest {
                     RESULT.put(name, "no legacy object (construction failed)");
                     continue;
                 }
-                e.moveTo(x + 0.5, y, z + 0.5, 0, 0);
+                e.snapTo(x + 0.5, y, z + 0.5, 0, 0);
                 if (e instanceof net.minecraft.world.entity.Mob mob) {
                     mob.finalizeSpawn(level, level.getCurrentDifficultyAt(e.blockPosition()), EntitySpawnReason.COMMAND, null);
                 }
@@ -223,7 +223,7 @@ public final class EntitySelfTest {
                 // Save and load into a fresh entity.
                 CompoundTag tag = new CompoundTag();
                 e.saveWithoutId(tag);
-                Entity copy = type.create(level);
+                Entity copy = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 if (copy == null) {
                     RESULT.put(name, "second create returned null");
                     continue;
@@ -253,7 +253,7 @@ public final class EntitySelfTest {
     private static void floor(ServerLevel level, int x0, int z0, int x1, int z1, int y) {
         for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
             for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
-                if (FORCED.add(net.minecraft.world.level.ChunkPos.asLong(cx, cz))) level.setChunkForced(cx, cz, true);
+                if (FORCED.add(net.minecraft.world.level.ChunkPos.pack(cx, cz))) level.setChunkForced(cx, cz, true);
                 level.getChunk(cx, cz);
             }
         }
@@ -355,15 +355,15 @@ public final class EntitySelfTest {
         if (a == null) return;
         try {
             var level = a.level();
-            var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
+            var pig = net.minecraft.world.entity.EntityType.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (pig == null) return;
             // at the world spawn, whose chunks stay loaded (the test area's are released above)
-            var spawn = level.getSharedSpawnPos();
+            var spawn = level.getRespawnData().pos();
             int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ());
-            pig.moveTo(spawn.getX() + 0.5, y, spawn.getZ() + 0.5, 0.0F, 0.0F);
+            pig.snapTo(spawn.getX() + 0.5, y, spawn.getZ() + 0.5, 0.0F, 0.0F);
             if (!level.addFreshEntity(pig)) return;
-            pig.hurt(level.damageSources().generic(), 1.0F);
-            pig.hurt(level.damageSources().generic(), Float.MAX_VALUE);
+            pig.hurtOrSimulate(level.damageSources().generic(), 1.0F);
+            pig.hurtOrSimulate(level.damageSources().generic(), Float.MAX_VALUE);
             level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, pig.getBoundingBox().inflate(3.0)).forEach(Entity::discard);
             pig.discard();
             LOG.info("Lifecycle probe: a pig hurt and killed (hurt, death and drop events posted)");

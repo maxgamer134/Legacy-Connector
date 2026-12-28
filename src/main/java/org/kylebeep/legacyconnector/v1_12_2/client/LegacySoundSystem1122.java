@@ -111,7 +111,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
             this.pitch = src.getPitch();
             var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
             if (camera != null && camera.isInitialized()) {
-                src.distanceFromListener = (float) camera.getPosition().distanceTo(new net.minecraft.world.phys.Vec3(x, y, z));
+                src.distanceFromListener = (float) camera.position().distanceTo(new net.minecraft.world.phys.Vec3(x, y, z));
             }
         }
 
@@ -166,7 +166,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
     private static float falloff(int model, float distOrRoll, double x, double y, double z, boolean mono) {
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         if (camera == null || !camera.isInitialized()) return 1.0F;
-        double distance = camera.getPosition().distanceTo(new net.minecraft.world.phys.Vec3(x, y, z));
+        double distance = camera.position().distanceTo(new net.minecraft.world.phys.Vec3(x, y, z));
         return org.kylebeep.legacyconnector.core.client.SourceFalloff.gain(model, distOrRoll, distance, mono);
     }
 
@@ -206,7 +206,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
     public ListenerData listener() {
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         if (camera == null || !camera.isInitialized()) return null;
-        var p = camera.getPosition();
+        var p = camera.position();
         var look = camera.getLookVector();
         var up = camera.getUpVector();
         ListenerData data = new ListenerData((float) p.x, (float) p.y, (float) p.z, look.x(), look.y(), look.z(), up.x(), up.y(), up.z(),

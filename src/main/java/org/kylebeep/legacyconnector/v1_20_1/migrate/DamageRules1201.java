@@ -33,7 +33,7 @@ public final class DamageRules1201 {
     /** Damage a mod up to 1.19.2 made, or damage of a type a legacy mod registered. */
     public static boolean old(DamageSource source) {
         if (source instanceof LegacyDamageSource1192) return true;
-        return source.typeHolder().unwrapKey().map(k -> LegacyProblems.isLegacyNamespace(k.location().getNamespace())).orElse(false);
+        return source.typeHolder().unwrapKey().map(k -> LegacyProblems.isLegacyNamespace(k.identifier().getNamespace())).orElse(false);
     }
 
     /** {@code source.is(tag)}: the old rule for the four tags, else what the tags say. */

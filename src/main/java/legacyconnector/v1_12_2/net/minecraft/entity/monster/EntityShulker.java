@@ -192,7 +192,7 @@ public class EntityShulker extends EntityGolem implements IMob {
 
     /** How far the shell is to open (0 to 100). */
     public int getPeekTick() {
-        return mcc$view() ? mcc$saved().getByte("Peek") : dataManager.get(PEEK_TICK);
+        return mcc$view() ? mcc$saved().getByteOr("Peek", (byte) 0) : dataManager.get(PEEK_TICK);
     }
 
     private boolean mcc$view() {

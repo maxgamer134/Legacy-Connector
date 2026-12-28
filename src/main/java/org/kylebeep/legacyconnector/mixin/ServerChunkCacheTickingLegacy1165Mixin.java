@@ -18,6 +18,6 @@ public abstract class ServerChunkCacheTickingLegacy1165Mixin implements TickingC
 
     @Override
     public boolean isTickingChunk(BlockPos pos) {
-        return this.level.shouldTickBlocksAt(ChunkPos.asLong(pos));
+        return this.level.shouldTickBlocksAt(ChunkPos.pack(pos));
     }
 }

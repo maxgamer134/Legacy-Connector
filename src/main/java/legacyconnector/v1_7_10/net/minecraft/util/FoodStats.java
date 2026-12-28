@@ -50,7 +50,7 @@ public class FoodStats {
     public static int mcc$get$foodTimer(FoodStats s) {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         s.mcc$food.addAdditionalSaveData(tag);
-        return tag.getInt("foodTickTimer");
+        return tag.getIntOr("foodTickTimer", 0);
     }
 
     public static void mcc$set$foodTimer(FoodStats s, int v) {
@@ -90,10 +90,10 @@ public class FoodStats {
         if (tag == null) return;
         net.minecraft.nbt.CompoundTag saved = new net.minecraft.nbt.CompoundTag();
         mcc$food.addAdditionalSaveData(saved);
-        tag.setInteger("foodLevel", saved.getInt("foodLevel"));
-        tag.setInteger("foodTickTimer", saved.getInt("foodTickTimer"));
-        tag.setFloat("foodSaturationLevel", saved.getFloat("foodSaturationLevel"));
-        tag.setFloat("foodExhaustionLevel", saved.getFloat("foodExhaustionLevel"));
+        tag.setInteger("foodLevel", saved.getIntOr("foodLevel", 0));
+        tag.setInteger("foodTickTimer", saved.getIntOr("foodTickTimer", 0));
+        tag.setFloat("foodSaturationLevel", saved.getFloatOr("foodSaturationLevel", 0.0F));
+        tag.setFloat("foodExhaustionLevel", saved.getFloatOr("foodExhaustionLevel", 0.0F));
     }
 
     /** Runs one tick of hunger for {@code player}: exhaustion drains food and saturation, a full bar heals, an empty one starves. */

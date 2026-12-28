@@ -183,8 +183,8 @@ public final class MissingContent {
     public static void onLevelRead(CompoundTag root) {
         try {
             if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.active()) MissingMappings1201.clear();
-            BackportWorlds.opened(root.getCompound(KEY));
-            read(root.getCompound(KEY), lanes());
+            BackportWorlds.opened(root.getCompoundOrEmpty(KEY));
+            read(root.getCompoundOrEmpty(KEY), lanes());
         } catch (Throwable t) {
             LOG.error("Reading the legacy names of the world failed; renamed content is not remapped", t);
         }
@@ -202,7 +202,7 @@ public final class MissingContent {
 
     /** The world's own registries (biomes, enchantments) are there, no chunk or stack is read yet. */
     public static void onServerStarting(net.minecraft.core.RegistryAccess registries) {
-        WORLDS.forEach((key, aliases) -> registries.registry(key).ifPresent(registry -> aliases.forEach((from, to) -> alias(registry, from, to))));
+        WORLDS.forEach((key, aliases) -> registries.lookup(key).ifPresent(registry -> aliases.forEach((from, to) -> alias(registry, from, to))));
         MissingMappings1201.onServerStarting(registries);
     }
 
@@ -211,7 +211,7 @@ public final class MissingContent {
         try {
             registry.addAlias(from, to);
         } catch (IllegalArgumentException e) {
-            LOG.debug("Alias {} -> {} of {} not added: {}", from, to, registry.key().location(), e.getMessage());
+            LOG.debug("Alias {} -> {} of {} not added: {}", from, to, registry.key().identifier(), e.getMessage());
         }
     }
 
@@ -283,7 +283,7 @@ public final class MissingContent {
         if (!names.isEmpty()) out.put("names", KEPT.isEmpty() ? names : withKept()); // only written to disk, never changed
         CompoundTag of = KEPT_SOURCES.isEmpty() ? sources : sources.copy();
         KEPT_SOURCES.forEach((version, mods) -> mods.forEach((mod, from) -> {
-            CompoundTag made = of.getCompound(version);
+            CompoundTag made = of.getCompoundOrEmpty(version);
             if (!made.contains(mod)) made.putString(mod, from); // an installed mod says it itself
             of.put(version, made);
         }));
@@ -325,7 +325,7 @@ public final class MissingContent {
     private static CompoundTag withKept() {
         CompoundTag all = names.copy();
         KEPT.forEach((version, registries) -> registries.forEach((registry, entries) -> {
-            CompoundTag saved = all.getCompound(version).getCompound(REGISTRIES);
+            CompoundTag saved = all.getCompoundOrEmpty(version).getCompoundOrEmpty(REGISTRIES);
             if (saved.get(registry) instanceof ListTag list) list.addAll(entries);
         }));
         return all;
@@ -335,27 +335,27 @@ public final class MissingContent {
 
     static void read(CompoundTag saved, Map<String, Lane> lanes) {
         clear();
-        ListTag moves = saved.getList("moved", Tag.TAG_COMPOUND);
+        ListTag moves = org.kylebeep.legacyconnector.core.OldNbt.list(saved, "moved", Tag.TAG_COMPOUND);
         List<Moved> open = new ArrayList<>(); // the name it moved to is gone as well by now
         for (int i = 0; i < moves.size(); i++) {
-            CompoundTag e = moves.getCompound(i);
-            Moved m = new Moved(e.getString("Version"), e.getString("Registry"), e.getString("N"), e.getString("To"), modernOf(e));
+            CompoundTag e = moves.getCompoundOrEmpty(i);
+            Moved m = new Moved(e.getStringOr("Version", ""), e.getStringOr("Registry", ""), e.getStringOr("N", ""), e.getStringOr("To", ""), modernOf(e));
             if (!move(lanes.get(m.version), m)) open.add(m);
         }
-        CompoundTag aliases = saved.getCompound("aliases");
+        CompoundTag aliases = saved.getCompoundOrEmpty("aliases");
         for (Kind kind : Kind.values()) {
-            ListTag list = aliases.getList(kind.key, Tag.TAG_COMPOUND);
+            ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(aliases, kind.key, Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
-                Identifier from = Identifier.tryParse(list.getCompound(i).getString("K")), to = Identifier.tryParse(list.getCompound(i).getString("V"));
+                Identifier from = Identifier.tryParse(list.getCompoundOrEmpty(i).getStringOr("K", "")), to = Identifier.tryParse(list.getCompoundOrEmpty(i).getStringOr("V", ""));
                 if (from != null && to != null) alias(kind, from, to);
             }
         }
         // a version none of whose mods is left has names here all the same
         java.util.Set<String> versions = new java.util.LinkedHashSet<>(lanes.keySet());
-        versions.addAll(saved.getCompound("names").getAllKeys());
+        versions.addAll(saved.getCompoundOrEmpty("names").keySet());
         versions.forEach(version -> {
             Lane lane = lanes.get(version);
-            CompoundTag kinds = saved.getCompound("names").getCompound(version);
+            CompoundTag kinds = saved.getCompoundOrEmpty("names").getCompoundOrEmpty(version);
             Map<Kind, Map<String, Map<Integer, Identifier>>> current = new java.util.EnumMap<>(Kind.class);
             int renamed = 0;
             List<Missing> missing = new ArrayList<>();
@@ -363,21 +363,21 @@ public final class MissingContent {
             for (Kind kind : Kind.values()) {
                 Registry<?> registry = kind.registry;
                 Map<String, Missing> byName = new LinkedHashMap<>();
-                ListTag list = kinds.getList(kind.key, Tag.TAG_COMPOUND);
+                ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(kinds, kind.key, Tag.TAG_COMPOUND);
                 java.util.Set<String> present = new java.util.HashSet<>(); // only a subtype is gone: the mod still has the item
                 for (int i = 0; i < list.size(); i++) {
-                    Identifier key = Identifier.tryParse(list.getCompound(i).getString("K"));
-                    if (key != null && registry.containsKey(key)) present.add(nameOf(list.getCompound(i)));
+                    Identifier key = Identifier.tryParse(list.getCompoundOrEmpty(i).getStringOr("K", ""));
+                    if (key != null && registry.containsKey(key)) present.add(nameOf(list.getCompoundOrEmpty(i)));
                 }
                 for (int i = 0; i < list.size(); i++) {
-                    CompoundTag e = list.getCompound(i);
-                    Identifier key = Identifier.tryParse(e.getString("K"));
+                    CompoundTag e = list.getCompoundOrEmpty(i);
+                    Identifier key = Identifier.tryParse(e.getStringOr("K", ""));
                     if (key == null || registry.containsKey(registry.resolve(key))) continue;
                     String name = nameOf(e);
                     if (current.isEmpty()) collect(lane, current);
                     Map<Integer, Identifier> now = current.get(kind).get(name);
                     if (now != null) {
-                        Identifier to = now.get(e.getInt("M"));
+                        Identifier to = now.get(e.getIntOr("M", 0));
                         if (to != null && alias(kind, key, to)) renamed++;
                         continue;
                     }
@@ -387,23 +387,23 @@ public final class MissingContent {
                         byName.put(name, m = new Missing(kind, name, i));
                         missing.add(m);
                     }
-                    gone.computeIfAbsent(m, k -> new ArrayList<>()).add(new Saved(key, e.getInt("M")));
+                    gone.computeIfAbsent(m, k -> new ArrayList<>()).add(new Saved(key, e.getIntOr("M", 0)));
                 }
             }
-            CompoundTag registries = kinds.getCompound(REGISTRIES);
+            CompoundTag registries = kinds.getCompoundOrEmpty(REGISTRIES);
             Map<Missing, CompoundTag> others = new LinkedHashMap<>();
-            for (String registry : registries.getAllKeys()) {
+            for (String registry : registries.keySet()) {
                 if (lane == null ? !FORGES.contains(registry) : !lane.hasRegistry(registry)) {
                     WorldQuestion.registry(registry);
                     continue; // its entries went with it, without a question of their own
                 }
-                ListTag list = registries.getList(registry, Tag.TAG_COMPOUND);
+                ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(registries, registry, Tag.TAG_COMPOUND);
                 for (int i = 0; i < list.size(); i++) {
-                    String name = list.getCompound(i).getString("N");
+                    String name = list.getCompoundOrEmpty(i).getStringOr("N", "");
                     if (lane != null && lane.has(registry, name) || MOVED.stream().anyMatch(m -> m.version.equals(version) && m.registry.equals(registry) && m.from.equals(name))) continue;
                     Missing m = new Missing(registry, name, i);
                     missing.add(m);
-                    others.put(m, list.getCompound(i));
+                    others.put(m, list.getCompoundOrEmpty(i));
                 }
             }
             int copies = version.equals("1.7.10") ? takeBackports(missing, gone) : 0;
@@ -414,7 +414,7 @@ public final class MissingContent {
             int remapped = 0;
             List<String> left = new ArrayList<>();
             Map<String, List<String>> dropped = new LinkedHashMap<>();
-            CompoundTag made = saved.getCompound(SOURCES).getCompound(version);
+            CompoundTag made = saved.getCompoundOrEmpty(SOURCES).getCompoundOrEmpty(version);
             for (Missing m : missing) {
                 boolean done = false;
                 if (m.kind == null) {
@@ -422,7 +422,7 @@ public final class MissingContent {
                     done = to != null && move(lane, new Moved(version, m.registry, m.name, to, modernOf(others.get(m))));
                     if (m.kept) {
                         KEPT.computeIfAbsent(version, k -> new LinkedHashMap<>()).computeIfAbsent(m.registry, k -> new ArrayList<>()).add(others.get(m));
-                        if (made.contains(namespace(m))) KEPT_SOURCES.computeIfAbsent(version, k -> new LinkedHashMap<>()).put(namespace(m), made.getString(namespace(m)));
+                        if (made.contains(namespace(m))) KEPT_SOURCES.computeIfAbsent(version, k -> new LinkedHashMap<>()).put(namespace(m), made.getStringOr(namespace(m), ""));
                     }
                 } else if (m.target != null) {
                     for (Saved s : gone.get(m)) {
@@ -440,7 +440,7 @@ public final class MissingContent {
                 }
             }
             LOG.info("{} name(s) of this world's {} mods are gone, {} remapped by their mods", missing.size(), version, remapped);
-            dropped.forEach((mod, entries) -> LOG.warn("Gone from this world with {}, a mod for {}, whose Forge asked about blocks and items only: {}", mod, made.getString(mod),
+            dropped.forEach((mod, entries) -> LOG.warn("Gone from this world with {}, a mod for {}, whose Forge asked about blocks and items only: {}", mod, made.getStringOr(mod, ""),
                     String.join(", ", entries)));
             if (!left.isEmpty()) LOG.warn("Missing from this world's {} mods (they load as nothing): {}", version, sample(left));
         });
@@ -461,14 +461,14 @@ public final class MissingContent {
      */
     private static boolean dropsQuietly(Missing m, CompoundTag made, Lane lane) {
         String mod = namespace(m);
-        if (m.kind == Kind.BLOCK || m.kind == Kind.ITEM || !BLOCKS_AND_ITEMS_ONLY.contains(made.getString(mod))) return false;
+        if (m.kind == Kind.BLOCK || m.kind == Kind.ITEM || !BLOCKS_AND_ITEMS_ONLY.contains(made.getStringOr(mod, ""))) return false;
         if (lane != null && m.kind != null && lane.registers(m.kind, m.name)) return false;
         String now = lane == null ? null : lane.sources().get(mod);
         return (now == null || BLOCKS_AND_ITEMS_ONLY.contains(now)) && !(lane == null ? WorldQuestion.failed(mod) : lane.failed(mod));
     }
 
     private static Identifier modernOf(CompoundTag entry) {
-        return Identifier.tryParse(entry.getString(entry.contains("K") ? "K" : "N"));
+        return Identifier.tryParse(entry.getStringOr(entry.contains("K") ? "K" : "N", ""));
     }
 
     /** The world's old name finds the new entry, in the version's registry and in the modern one. */
@@ -478,9 +478,9 @@ public final class MissingContent {
         MOVED.add(m);
         var key = lane.modern(m.registry);
         if (key == null || m.modern == null || to == null || to.equals(m.modern)) return true;
-        Registry<?> registry = BuiltInRegistries.REGISTRY.get(key.location());
+        Registry<?> registry = BuiltInRegistries.REGISTRY.getValue(key.identifier());
         if (registry == null) WORLDS.computeIfAbsent(key, k -> new LinkedHashMap<>()).put(m.modern, to);
-        else if (!registry.containsKey(m.modern) && registry.containsKey(registry.resolve(to))) MissingMappings1201.alias(key.location(), registry, m.modern, to);
+        else if (!registry.containsKey(m.modern) && registry.containsKey(registry.resolve(to))) MissingMappings1201.alias(key.identifier(), registry, m.modern, to);
         return true;
     }
 
@@ -509,13 +509,13 @@ public final class MissingContent {
     }
 
     private static String nameOf(CompoundTag saved) {
-        return saved.contains("N") ? saved.getString("N") : saved.getString("K");
+        return saved.contains("N") ? saved.getStringOr("N", "") : saved.getStringOr("K", "");
     }
 
     private static boolean alias(Kind kind, Identifier from, Identifier to) {
         Registry<?> registry = kind.registry;
         if (registry.containsKey(from) || !registry.containsKey(registry.resolve(to))) return false;
-        if (!MissingMappings1201.alias(registry.key().location(), registry, from, to)) return false;
+        if (!MissingMappings1201.alias(registry.key().identifier(), registry, from, to)) return false;
         ALIASES.computeIfAbsent(kind, k -> new LinkedHashMap<>()).put(from, to);
         return true;
     }

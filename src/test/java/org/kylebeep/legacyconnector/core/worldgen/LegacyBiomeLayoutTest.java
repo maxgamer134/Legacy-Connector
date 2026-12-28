@@ -55,7 +55,7 @@ class LegacyBiomeLayoutTest {
         for (int x = -20000; x < 20000; x += 64) {
             for (int z = -20000; z < 20000; z += 64) {
                 ResourceKey<Biome> biome = layout.at(PLAINS).winner(areas.at(x, z));
-                shares.merge(biome == null ? "own" : biome.location().getPath(), 1 / (625.0 * 625.0), Double::sum);
+                shares.merge(biome == null ? "own" : biome.identifier().getPath(), 1 / (625.0 * 625.0), Double::sum);
             }
         }
         return shares;

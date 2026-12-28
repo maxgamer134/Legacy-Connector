@@ -57,8 +57,8 @@ class PreviewGroundTest {
     void landWithABlockIsNotEvenWhenTheBlockIsGoneAgain() {
         var ground = ground();
         ProtoChunk chunk = ground.take(POS);
-        chunk.setBlockState(at(70), Blocks.STONE.defaultBlockState(), false);
-        chunk.setBlockState(at(70), Blocks.AIR.defaultBlockState(), false);
+        chunk.setBlockState(at(70), Blocks.STONE.defaultBlockState(), false ? 64 : 0);
+        chunk.setBlockState(at(70), Blocks.AIR.defaultBlockState(), false ? 64 : 0);
         ground.giveBack(chunk);
         ProtoChunk next = ground.take(POS);
         assertNotSame(chunk, next);

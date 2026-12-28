@@ -37,7 +37,7 @@ class Tags1152Test {
         return new TagEntry.Lookup<>() {
             @Override
             public Holder<Block> element(Identifier id) {
-                return BuiltInRegistries.BLOCK.getHolder(id).orElse(null);
+                return BuiltInRegistries.BLOCK.get(id).orElse(null);
             }
 
             @Override

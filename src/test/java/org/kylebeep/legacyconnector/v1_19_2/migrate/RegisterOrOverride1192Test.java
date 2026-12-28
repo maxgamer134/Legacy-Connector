@@ -38,6 +38,6 @@ class RegisterOrOverride1192Test {
         ResourceKey<String> fresh = ResourceKey.create(type, Identifier.fromNamespaceAndPath("lctest", "fresh"));
         Pools1192.registerOrOverride(registry, OptionalInt.empty(), fresh, "new", Lifecycle.stable());
         assertTrue(registry.containsKey(fresh));
-        assertEquals("new", registry.get(fresh));
+        assertEquals("new", registry.getValue(fresh));
     }
 }

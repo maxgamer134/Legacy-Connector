@@ -34,7 +34,7 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public Set<String> getKeySet() {
-        return mcc$tag.getAllKeys();
+        return mcc$tag.keySet();
     }
 
     /** Phantom field: accesses are redirected to {@link #mcc$get$tagMap} (mods made it public to walk or edit the tags). */
@@ -86,7 +86,7 @@ public class NBTTagCompound extends NBTBase {
 
         @Override
         public void clear() {
-            for (String key : new java.util.ArrayList<>(owner.mcc$tag.getAllKeys())) owner.removeTag(key);
+            for (String key : new java.util.ArrayList<>(owner.mcc$tag.keySet())) owner.removeTag(key);
         }
 
         @Override
@@ -98,7 +98,7 @@ public class NBTTagCompound extends NBTBase {
 
                 @Override
                 public java.util.Iterator<String> iterator() {
-                    java.util.Iterator<String> keys = new java.util.ArrayList<>(owner.mcc$tag.getAllKeys()).iterator();
+                    java.util.Iterator<String> keys = new java.util.ArrayList<>(owner.mcc$tag.keySet()).iterator();
                     return new java.util.Iterator<>() {
                         String last;
                         @Override public boolean hasNext() { return keys.hasNext(); }
@@ -112,7 +112,7 @@ public class NBTTagCompound extends NBTBase {
         @Override
         public java.util.Collection<NBTBase> values() {
             java.util.List<NBTBase> out = new java.util.ArrayList<>();
-            for (String key : owner.mcc$tag.getAllKeys()) out.add(owner.getTag(key));
+            for (String key : owner.mcc$tag.keySet()) out.add(owner.getTag(key));
             return out;
         }
 
@@ -245,37 +245,37 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public boolean hasKey(String key, int type) {
-        return mcc$tag.contains(key, type);
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(mcc$tag, key, type);
     }
 
     public byte getByte(String key) {
-        return mcc$tag.getByte(key);
+        return mcc$tag.getByteOr(key, (byte) 0);
     }
 
     public short getShort(String key) {
-        return mcc$tag.getShort(key);
+        return mcc$tag.getShortOr(key, (short) 0);
     }
 
     public int getInteger(String key) {
-        return mcc$tag.getInt(key);
+        return mcc$tag.getIntOr(key, 0);
     }
 
     public long getLong(String key) {
-        return mcc$tag.getLong(key);
+        return mcc$tag.getLongOr(key, 0L);
     }
 
     public float getFloat(String key) {
-        return mcc$tag.getFloat(key);
+        return mcc$tag.getFloatOr(key, 0.0F);
     }
 
     public double getDouble(String key) {
-        return mcc$tag.getDouble(key);
+        return mcc$tag.getDoubleOr(key, 0.0);
     }
 
     public String getString(String key) {
         // a tag of another kind gives its text, as in 1.7.10 ("17L")
         Tag tag = mcc$tag.get(key);
-        return tag == null ? "" : tag instanceof net.minecraft.nbt.StringTag ? tag.getAsString() : NBTBase.mcc$text(tag);
+        return tag == null ? "" : tag instanceof net.minecraft.nbt.StringTag ? org.kylebeep.legacyconnector.core.OldNbt.string(tag) : NBTBase.mcc$text(tag);
     }
 
     public byte[] getByteArray(String key) {
@@ -327,7 +327,7 @@ public class NBTTagCompound extends NBTBase {
     /** 1.2.5 {@code NBTBase.load(input)}: replaces the entries with the payload read from {@code input}. */
     public void load(java.io.DataInput input) throws java.io.IOException {
         CompoundTag read = CompoundTag.TYPE.load(input, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
-        for (String key : new java.util.ArrayList<>(mcc$tag.getAllKeys())) mcc$tag.remove(key);
+        for (String key : new java.util.ArrayList<>(mcc$tag.keySet())) mcc$tag.remove(key);
         mcc$children.clear();
         mcc$tag.merge(read);
     }

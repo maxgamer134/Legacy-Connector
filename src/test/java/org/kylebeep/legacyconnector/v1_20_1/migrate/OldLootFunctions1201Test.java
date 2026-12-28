@@ -84,7 +84,7 @@ class OldLootFunctions1201Test {
         var treasure = registry.register(key("treasure"), enchantment("treasure"), RegistrationInfo.BUILT_IN);
         registry.bindTags(Map.of(EnchantmentTags.IN_ENCHANTING_TABLE, List.of(plain), EnchantmentTags.ON_RANDOM_LOOT, List.of(plain, treasure)));
         registry.freeze();
-        HolderLookup.Provider provider = HolderLookup.Provider.create(java.util.stream.Stream.of(registry.asLookup()));
+        HolderLookup.Provider provider = HolderLookup.Provider.create(java.util.stream.Stream.of(registry));
         var condition = List.of(LootItemRandomChanceCondition.randomChance(0.5F).build());
         assertEquals(List.of(plain), options(new RollTimeEnchantWithLevels1201(condition, ConstantValue.exactly(30), false).resolved(provider, condition)));
         assertEquals(List.of(plain, treasure), options(new RollTimeEnchantWithLevels1201(condition, ConstantValue.exactly(30), true).resolved(provider, condition)));
@@ -96,7 +96,7 @@ class OldLootFunctions1201Test {
     }
 
     private static Enchantment enchantment(String name) {
-        return Enchantment.enchantment(Enchantment.definition(HolderSet.direct(), 1, 1, Enchantment.constantCost(1), Enchantment.constantCost(1), 1)).build(key(name).location());
+        return Enchantment.enchantment(Enchantment.definition(HolderSet.direct(), 1, 1, Enchantment.constantCost(1), Enchantment.constantCost(1), 1)).build(key(name).identifier());
     }
 
     private static List<?> options(Object function) throws Exception {

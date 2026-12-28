@@ -67,7 +67,7 @@ public class Slider1165 extends ExtendedButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
         graphics.blitSprite(isHoveredOrFocused() ? SLIDER_HIGHLIGHTED : SLIDER, getX(), getY(), getWidth(), getHeight());
         this.graphics = graphics;
@@ -78,7 +78,7 @@ public class Slider1165 extends ExtendedButton {
         }
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         int color = getFGColor() | Mth.ceil(alpha * 255.0F) << 24;
-        graphics.drawCenteredString(Minecraft.getInstance().font, getMessage(), getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2, color);
+        graphics.centeredText(Minecraft.getInstance().font, getMessage(), getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2, color);
     }
 
     /** Forge's {@code renderBg}: moves the value while dragging and draws the handle (a subclass may draw its own). */

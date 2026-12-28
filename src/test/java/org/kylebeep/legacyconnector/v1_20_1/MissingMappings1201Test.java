@@ -70,8 +70,8 @@ class MissingMappings1201Test {
         assertEquals(1, posted.size());
         assertEquals(Registries.ITEM, posted.get(0).getKey());
         assertEquals(2, posted.get(0).getAllMappings(Registries.ITEM).size(), "only the names the game lacks");
-        assertSame(Items.STICK, BuiltInRegistries.ITEM.get(OLD), "lookups by the old name find the remapped item");
-        assertSame(Items.AIR, BuiltInRegistries.ITEM.get(GONE), "an ignored name stays missing");
+        assertSame(Items.STICK, BuiltInRegistries.ITEM.getValue(OLD), "lookups by the old name find the remapped item");
+        assertSame(Items.AIR, BuiltInRegistries.ITEM.getValue(GONE), "an ignored name stays missing");
     }
 
     @Test
@@ -87,19 +87,19 @@ class MissingMappings1201Test {
             for (MissingMappingsEvent.Mapping<net.minecraft.world.item.Item> m : event.getMappings(Registries.ITEM, "lcmmtest")) m.remap(Items.STICK);
         });
         CompoundTag saved = MissingMappings1201.snapshot(Set.of("lcmmtest"));
-        ListTag aliases = saved.getCompound("minecraft:item").getList("aliases", 10);
+        ListTag aliases = org.kylebeep.legacyconnector.core.OldNbt.list(saved.getCompoundOrEmpty("minecraft:item"), "aliases", 10);
         assertEquals(1, aliases.size());
-        assertEquals(OLD.toString(), aliases.getCompound(0).getString("K"));
-        assertEquals("minecraft:stick", aliases.getCompound(0).getString("V"));
+        assertEquals(OLD.toString(), aliases.getCompoundOrEmpty(0).getStringOr("K", ""));
+        assertEquals("minecraft:stick", aliases.getCompoundOrEmpty(0).getStringOr("V", ""));
 
         MissingMappings1201.clear();
-        assertSame(Items.AIR, BuiltInRegistries.ITEM.get(OLD), "the alias comes off when the world closes");
+        assertSame(Items.AIR, BuiltInRegistries.ITEM.getValue(OLD), "the alias comes off when the world closes");
 
         List<MissingMappingsEvent> posted = new ArrayList<>();
         CompoundTag reopened = forgeSnapshot(OLD.toString());
-        reopened.getCompound("minecraft:item").put("aliases", aliases);
+        reopened.getCompoundOrEmpty("minecraft:item").put("aliases", aliases);
         MissingMappings1201.apply(reopened, posted::add);
         assertTrue(posted.isEmpty(), "a saved alias answers the old name, so nothing is missing");
-        assertSame(Items.STICK, BuiltInRegistries.ITEM.get(OLD));
+        assertSame(Items.STICK, BuiltInRegistries.ITEM.getValue(OLD));
     }
 }

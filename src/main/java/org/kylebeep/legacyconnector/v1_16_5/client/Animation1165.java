@@ -14,7 +14,7 @@ public enum Animation1165 {
     /** The partial tick of the frame being rendered (Forge 36 kept the render tick event's value; 1.21.1's game timer answers it). */
     public static float getPartialTickTime() {
         Minecraft mc = Minecraft.getInstance();
-        return mc == null ? 0f : mc.getTimer().getGameTimeDeltaPartialTick(false);
+        return mc == null ? 0f : mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     /** Seconds of game time, as Forge 36 answered it. */

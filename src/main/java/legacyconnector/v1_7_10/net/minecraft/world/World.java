@@ -268,7 +268,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         boolean deep = inDeepPass();
         int shift = deep ? deepShift() : 0;
         // from here up the ordinary path answers: the rock above a split deep pass, the air above the legacy world, the end of the modern one
-        int top = region.getMaxBuildHeight() - shift;
+        int top = (region.getMaxY() + 1) - shift;
         if (deep) top = Math.min(Math.min(top, legacyTop()), shiftedPass() ? Integer.MAX_VALUE : deepCross() - shift);
         var center = region.getCenter();
         GenerationReads reads = new GenerationReads(region, READS.get(), new GenerationReads.Source() {
@@ -287,7 +287,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             public boolean deepslateHost(BlockState state) {
                 return mcc$isDeepslateHost(state);
             }
-        }, org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites::version, center.x, center.z, region.getMinBuildHeight(), top, deep, shift);
+        }, org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites::version, center.x, center.z, region.getMinY(), top, deep, shift);
         READS.set(reads);
         mcc$reads = reads;
         return reads;
@@ -813,7 +813,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * it is a building's (HBM's library dungeon sets bedrock and then a spawner in its place, which was refused as an ore of the floor).
      */
     private boolean mcc$worldFloor(BlockState there, BlockPos p) {
-        return there.is(Blocks.BEDROCK) && p.getY() < lvl().getMinBuildHeight() + 5;
+        return there.is(Blocks.BEDROCK) && p.getY() < lvl().getMinY() + 5;
     }
 
     /**
@@ -841,7 +841,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // shifted mode: the shifted pass keeps the ore writes only, the normal pass everything but them (no cell cut through a vein)
         // (an ore vein is kept by one of the two passes as a whole, see OreSpread)
         if (shifted) {
-            int min = lvl().getMinBuildHeight();
+            int min = lvl().getMinY();
             int passes = org.kylebeep.legacyconnector.core.worldgen.OreSpread.deepPasses(min);
             int pass = deep ? org.kylebeep.legacyconnector.core.worldgen.OreSpread.passIndex(deepShift(), min, passes) : 0;
             int vein = ore ? org.kylebeep.legacyconnector.core.worldgen.OreSpread.veinPass(x, y, z, passes, this::mcc$ground) : 0;
@@ -938,7 +938,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private int legacyTop() {
         if (!shiftedPass()) return 256;
         LevelAccessor level = lvl();
-        return level == null ? 256 : Math.max(256, level.getMaxBuildHeight() - deepShift());
+        return level == null ? 256 : Math.max(256, (level.getMaxY() + 1) - deepShift());
     }
 
     // ------------------------------------------------------------------ virtual fields
@@ -1240,11 +1240,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     private int mcc$underWorld(int legacyY) {
         LevelAccessor level = lvl();
-        return org.kylebeep.legacyconnector.core.worldgen.WorldFloor.at(inDeepPass() ? legacyY + deepShift() : legacyY, level.getMinBuildHeight(), !(level instanceof Level));
+        return org.kylebeep.legacyconnector.core.worldgen.WorldFloor.at(inDeepPass() ? legacyY + deepShift() : legacyY, level.getMinY(), !(level instanceof Level));
     }
 
     private boolean mcc$bedrockFloor(int x, int y, int z, BlockState state) {
-        return x == 0 && y == 0 && z == 0 && state.isAir() && lvl().getMinBuildHeight() < 0;
+        return x == 0 && y == 0 && z == 0 && state.isAir() && lvl().getMinY() < 0;
     }
 
     /**
@@ -1279,13 +1279,13 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private BlockState mcc$plainState(int x, int y, int z) {
         // the block itself is still asked of the level: other mods hook that read
         if (!(lvl() instanceof ServerLevel level) || MCC_OWN_ACTIVE.get() != 0 || inDeepPass() || x == 0 && y == 0 && z == 0) return null;
-        if (y < level.getMinBuildHeight() || !level.getServer().isSameThread()) return null;
+        if (y < level.getMinY() || !level.getServer().isSameThread()) return null;
         var chunk = org.kylebeep.legacyconnector.core.ReadyChunks.now(level, x >> 4, z >> 4); // looked up once: the level's own read would ask for it again
         if (chunk == null) {
             boolean loads = MCC_LOAD_ON_READ.get() == Boolean.TRUE || org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.waits(level, x >> 4, z >> 4);
             return loads ? null : Blocks.AIR.defaultBlockState();
         }
-        return y >= level.getMaxBuildHeight() ? Blocks.VOID_AIR.defaultBlockState() : chunk.getBlockState(mcc$readPos(x, y, z));
+        return y >= (level.getMaxY() + 1) ? Blocks.VOID_AIR.defaultBlockState() : chunk.getBlockState(mcc$readPos(x, y, z));
     }
 
     private static BlockState ownState(int x, int y, int z) {
@@ -1373,7 +1373,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // the normal pass is the only one that builds structures: a wall set into rock looks like an ore of a mod that tags none, so only a tagged ore is refused here
         if (!deep && (MCC_ORE_SPLIT.get() != 2 || !state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES))) return false;
         if (!there.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)) return deep;
-        return org.kylebeep.legacyconnector.core.worldgen.OreSpread.farOreOfOtherPass(p.getX(), p.getY() - deepShift(), p.getZ(), deep ? deepShift() : 0, lvl().getMinBuildHeight(), this::mcc$ground);
+        return org.kylebeep.legacyconnector.core.worldgen.OreSpread.farOreOfOtherPass(p.getX(), p.getY() - deepShift(), p.getZ(), deep ? deepShift() : 0, lvl().getMinY(), this::mcc$ground);
     }
 
     /** An ore as the shifted pass keeps it: tagged as one ({@code c:ores}), or a legacy block of rock (1.7.10 ores are; mods do not all tag theirs). */
@@ -1463,14 +1463,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private static void mcc$fixSnowy(net.minecraft.server.level.WorldGenRegion region, BlockPos p, BlockState before, BlockState state) {
         var snowy = net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY;
         boolean snowNow = state.is(net.minecraft.tags.BlockTags.SNOW);
-        if (before != null && before.is(net.minecraft.tags.BlockTags.SNOW) != snowNow && p.getY() > region.getMinBuildHeight()) {
+        if (before != null && before.is(net.minecraft.tags.BlockTags.SNOW) != snowNow && p.getY() > region.getMinY()) {
             BlockPos below = p.below();
             BlockState under = region.getBlockState(below);
             if (under.hasProperty(snowy) && under.getValue(snowy) != snowNow) {
                 region.setBlock(below, under.setValue(snowy, snowNow), net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
             }
         }
-        if (state.hasProperty(snowy) && p.getY() + 1 < region.getMaxBuildHeight()) {
+        if (state.hasProperty(snowy) && p.getY() + 1 < (region.getMaxY() + 1)) {
             boolean above = region.getBlockState(p.above()).is(net.minecraft.tags.BlockTags.SNOW);
             if (state.getValue(snowy) != above) {
                 region.setBlock(p, state.setValue(snowy, above), net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
@@ -1921,7 +1921,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         LevelAccessor here = lvl();
         BlockPos p = pos(x, y, z);
         if (!(here instanceof net.minecraft.server.level.WorldGenRegion region)) {
-            if (!(here instanceof Level level && level.isClientSide)) here.setBlock(p, state, net.minecraft.world.level.block.Block.UPDATE_ALL);
+            if (!(here instanceof Level level && level.isClientSide())) here.setBlock(p, state, net.minecraft.world.level.block.Block.UPDATE_ALL);
             return;
         }
         if (outsideRegion(p) || mcc$waitsInRegion(p)) {
@@ -2012,7 +2012,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public boolean checkChunksExist(int x1, int y1, int z1, int x2, int y2, int z2) {
-        if (y2 < mcc$buildBottom() || y1 >= lvl().getMaxBuildHeight()) return false; // wholly above or below the world
+        if (y2 < mcc$buildBottom() || y1 >= (lvl().getMaxY() + 1)) return false; // wholly above or below the world
         if (lvl() instanceof ServerLevel sl) {
             for (int cx = Math.min(x1, x2) >> 4; cx <= Math.max(x1, x2) >> 4; cx++) {
                 for (int cz = Math.min(z1, z2) >> 4; cz <= Math.max(z1, z2) >> 4; cz++) if (!mcc$chunkReady(sl, cx, cz)) return false;
@@ -2083,14 +2083,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             boolean floor = type == Heightmap.Types.OCEAN_FLOOR;
             boolean noLeaves = floor || type == Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
-            for (int y = region.getMaxBuildHeight() - 1; y >= region.getMinBuildHeight(); y--) {
+            for (int y = (region.getMaxY() + 1) - 1; y >= region.getMinY(); y--) {
                 var state = region.getBlockState(p.set(x, y, z));
                 if (state.isAir()) continue;
                 if (noLeaves && state.is(net.minecraft.tags.BlockTags.LEAVES)) continue;
                 if (type == Heightmap.Types.WORLD_SURFACE || org.kylebeep.legacyconnector.v1_7_10.bridge.SurfaceBlocks.blocksMovement(state)
                         || !floor && !state.getFluidState().isEmpty()) return y + 1;
             }
-            return region.getMinBuildHeight();
+            return region.getMinY();
         }
         // (getTopSolidOrLiquidBlock and getPrecipitationHeight; getHeightValue answered 0 before it came here)
         // a server chunk that is not ready: its height is read without waiting for it (sea level), as for blocks (unloaded()), except inside
@@ -2102,7 +2102,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }
         if (type == Heightmap.Types.OCEAN_FLOOR) {
             // down from the top of the column (a client level keeps no ocean floor heightmap): the first block that blocks movement and is no leaves
-            int min = level.getMinBuildHeight();
+            int min = level.getMinY();
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             for (int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1; y >= min; y--) {
                 var state = level.getBlockState(p.set(x, y, z));
@@ -2114,7 +2114,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (type != Heightmap.Types.MOTION_BLOCKING) return top;
         // the modern map also counts hosted blocks of a passable material that have a collision box
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int min = level.getMinBuildHeight(); top > min; top--) {
+        for (int min = level.getMinY(); top > min; top--) {
             var state = level.getBlockState(p.set(x, top - 1, z));
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.SurfaceBlocks.blocksMovement(state) || !state.getFluidState().isEmpty()) break;
         }
@@ -2131,7 +2131,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (level instanceof net.minecraft.server.level.WorldGenRegion region ? !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)
                 : level instanceof ServerLevel sl && !mcc$chunkReady(sl, x >> 4, z >> 4)) return y; // sea level, for a chunk that is not read
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int min = level.getMinBuildHeight(); y > min; y--) {
+        for (int min = level.getMinY(); y > min; y--) {
             var state = level.getBlockState(p.set(x, y - 1, z));
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.SurfaceBlocks.dimsLight(this, level, state, p, legacyY(y - 1))) break;
         }
@@ -2168,7 +2168,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private static boolean mcc$heldLoaded(ServerLevel sl, int cx, int cz) {
         if (sl.getChunkSource().hasChunk(cx, cz) || org.kylebeep.legacyconnector.core.LegacyChunkLoading.pending(sl, cx, cz)) return true;
         if (sl.dimension() != Level.OVERWORLD) return false;
-        BlockPos spawn = sl.getSharedSpawnPos();
+        BlockPos spawn = sl.getRespawnData().pos();
         return Math.abs(cx * 16 + 8 - spawn.getX()) <= 128 && Math.abs(cz * 16 + 8 - spawn.getZ()) <= 128;
     }
 
@@ -2182,7 +2182,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private int mcc$topOrNone(int x, int z, Heightmap.Types type) {
         mcc$awaitInTick(x, z); // these two loaded the chunk; getHeightValue did not
         int modern = modernSurface(x, z, type);
-        if (modern <= lvl().getMinBuildHeight()) return org.kylebeep.legacyconnector.core.worldgen.WorldFloor.NO_BLOCK;
+        if (modern <= lvl().getMinY()) return org.kylebeep.legacyconnector.core.worldgen.WorldFloor.NO_BLOCK;
         return mcc$legacySurface(modern);
     }
 
@@ -2206,9 +2206,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (!mcc$readable(p)) return Integer.MIN_VALUE;
         legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk chunk = mcc$chunkOrNull(x >> 4, z >> 4);
         if (chunk == null) return Integer.MIN_VALUE;
-        int min = level.getMinBuildHeight();
+        int min = level.getMinY();
         // the top non-air block: generation regions have no primed WORLD_SURFACE heightmap, so they scan from the top of the world
-        int start = level instanceof net.minecraft.server.level.WorldGenRegion ? level.getMaxBuildHeight() - 1
+        int start = level instanceof net.minecraft.server.level.WorldGenRegion ? (level.getMaxY() + 1) - 1
                 : level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
         for (int y = start; y >= min; y--) {
             var state = level.getBlockState(p.setY(y));
@@ -2314,7 +2314,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public int getLightBrightnessForSkyBlocks(int x, int y, int z, int min) {
         BlockPos p = pos(x, y, z);
         var level = lvl();
-        int sky = mcc$skyLightAt(y, level.getMaxBuildHeight(), level.dimensionType().hasSkyLight(),
+        int sky = mcc$skyLightAt(y, (level.getMaxY() + 1), level.dimensionType().hasSkyLight(),
                 level.getBrightness(net.minecraft.world.level.LightLayer.SKY, p));
         int block = Math.max(min, level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p));
         return sky << 20 | block << 4;
@@ -2343,14 +2343,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     public int mcc$buildBottom() {
         LevelAccessor level = lvl();
-        return level == null || mcc$legacyRange(level) ? 0 : level.getMinBuildHeight();
+        return level == null || mcc$legacyRange(level) ? 0 : level.getMinY();
     }
 
     /** One above the highest y blocks can be at (see {@link #mcc$buildBottom}); 256 in generation views. */
     public int mcc$buildTop() {
         LevelAccessor level = lvl();
         if (level != null && shiftedPass()) return legacyTop();
-        return level == null || mcc$legacyRange(level) ? 256 : level.getMaxBuildHeight();
+        return level == null || mcc$legacyRange(level) ? 256 : (level.getMaxY() + 1);
     }
 
     private static boolean mcc$legacyRange(LevelAccessor level) {
@@ -2907,7 +2907,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         boolean offThread = lvl() instanceof net.minecraft.server.level.ServerLevel sl && !sl.getServer().isSameThread();
         if (offThread) {
             var holder = generatorBiome(x, lvl().getSeaLevel(), z);
-            var key = holder == null ? null : holder.unwrapKey().map(k -> k.location()).orElse(null);
+            var key = holder == null ? null : holder.unwrapKey().map(k -> k.identifier()).orElse(null);
             var legacy = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.legacyBiome(key);
             return legacy != null ? legacy : legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.plains;
         }
@@ -2939,7 +2939,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             // 1.7.10's chunk manager answered for any coordinate).
             holder = generatorBiome(x, y, z);
         }
-        var key = holder == null ? null : holder.unwrapKey().map(k -> k.location()).orElse(null);
+        var key = holder == null ? null : holder.unwrapKey().map(k -> k.identifier()).orElse(null);
         var legacy = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.legacyBiome(key);
         if (legacy == null) legacy = legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.plains;
         // beside the chunk being generated the answer is the generator's for the 4x4 cell at sea level, the same for the whole run
@@ -3499,7 +3499,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /** The provider's default answer. */
     public final boolean mcc$isDaytime() {
         Level level = mcc$levelObject();
-        return level != null && level.isDay();
+        return level != null && level.isBrightOutside();
     }
 
     /** Registers a listener for world changes: it hears of every changed block, what legacy code does through this world, and the entities that come and go. */
@@ -3651,7 +3651,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     public static int mcc$get$lastLightningBolt(World e) {
         Level l = e.mcc$levelObject();
-        return l == null || !l.isClientSide ? 0 : org.kylebeep.legacyconnector.v1_7_10.client.SkyFlash1710.get(l);
+        return l == null || !l.isClientSide() ? 0 : org.kylebeep.legacyconnector.v1_7_10.client.SkyFlash1710.get(l);
     }
 
     public static void mcc$set$lastLightningBolt(World e, int v) {
@@ -3710,7 +3710,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 }
             }
         }
-        BlockPos spawn = level == null ? BlockPos.ZERO : level.getSharedSpawnPos();
+        BlockPos spawn = level == null ? BlockPos.ZERO : level.getRespawnData().pos();
         return new ChunkCoordinates(spawn.getX(), spawn.getY(), spawn.getZ());
     }
 
@@ -4254,10 +4254,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             default -> new String[0];
         };
         try {
-            var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+            var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
             List<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> holders = new ArrayList<>();
             for (String id : ids) {
-                registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,
+                registry.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,
                         net.minecraft.resources.Identifier.withDefaultNamespace(id))).ifPresent(holders::add);
             }
             if (holders.isEmpty()) return null;
@@ -4274,7 +4274,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     // ------------------------------------------------------------------ helpers used by other shims
 
     public int mcc$maxBuildHeight() {
-        return lvl().getMaxBuildHeight();
+        return (lvl().getMaxY() + 1);
     }
 
     public void mcc$playPlaceSound(Block block, int x, int y, int z) {
@@ -4391,9 +4391,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public boolean addWeatherEffect(Entity entity) {
         Level level = mcc$liveLevel();
         if (!(entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.effect.EntityLightningBolt) || level == null) return false;
-        var bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level);
+        var bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         if (bolt == null) return false;
-        bolt.moveTo(Entity.mcc$get$posX(entity), Entity.mcc$get$posY(entity), Entity.mcc$get$posZ(entity));
+        bolt.snapTo(Entity.mcc$get$posX(entity), Entity.mcc$get$posY(entity), Entity.mcc$get$posZ(entity));
         // a mod's bolt with its own update (no fire, its own damage): the game only draws it, the mod's code runs the rest
         if (((legacyconnector.v1_7_10.net.minecraft.entity.effect.EntityLightningBolt) entity).mcc$ownUpdate()) {
             bolt.setVisualOnly(true);
@@ -4611,8 +4611,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }
         if (out.isEmpty()) return null;
         if (remove) {
-            level.getBlockTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(box.minX, Math.max(level.getMinBuildHeight(), box.minY),
-                    box.minZ, box.maxX - 1, Math.min(level.getMaxBuildHeight(), box.maxY), box.maxZ - 1));
+            level.getBlockTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(box.minX, Math.max(level.getMinY(), box.minY),
+                    box.minZ, box.maxX - 1, Math.min((level.getMaxY() + 1), box.maxY), box.maxZ - 1));
         }
         return out;
     }

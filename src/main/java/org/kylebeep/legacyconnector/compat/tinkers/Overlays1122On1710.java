@@ -64,9 +64,9 @@ public final class Overlays1122On1710 {
         Map<String, IIcon> icons = ICONS.get(tool);
         var data = icons == null ? null : stack.mcc$modern().get(DataComponents.CUSTOM_DATA);
         if (data == null) return blank;
-        @SuppressWarnings("deprecation") CompoundTag tag = data.getUnsafe();
+        @SuppressWarnings("deprecation") CompoundTag tag = data.tag;
         List<String> shown = shown(tag, icons.keySet());
-        int layer = layer(tag.getCompound(ToolStats1710.INFI), pass - parts);
+        int layer = layer(tag.getCompoundOrEmpty(ToolStats1710.INFI), pass - parts);
         return layer >= 0 && layer < shown.size() ? icons.get(shown.get(layer)) : blank;
     }
 
@@ -79,15 +79,15 @@ public final class Overlays1122On1710 {
     /** The number of this blank layer among the blank ones. */
     static int layer(CompoundTag infi, int effect) {
         int before = 0;
-        for (int i = 1; i <= effect; i++) if (infi.contains("Effect" + i, Tag.TAG_ANY_NUMERIC)) before++;
+        for (int i = 1; i <= effect; i++) if (org.kylebeep.legacyconnector.core.OldNbt.contains(infi, "Effect" + i, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) before++;
         return effect - before;
     }
 
     /** The modifiers with a picture, in the order they were put on the tool. */
     static List<String> shown(CompoundTag tag, java.util.Set<String> pictured) {
         List<String> shown = new ArrayList<>();
-        for (Tag t : tag.getCompound("TinkerData").getList("Modifiers", Tag.TAG_STRING))
-            if (pictured.contains(t.getAsString()) && !shown.contains(t.getAsString())) shown.add(t.getAsString());
+        for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(tag.getCompoundOrEmpty("TinkerData"), "Modifiers", Tag.TAG_STRING))
+            if (pictured.contains(org.kylebeep.legacyconnector.core.OldNbt.string(t)) && !shown.contains(org.kylebeep.legacyconnector.core.OldNbt.string(t))) shown.add(org.kylebeep.legacyconnector.core.OldNbt.string(t));
         return shown;
     }
 

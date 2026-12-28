@@ -48,7 +48,7 @@ public final class ModDimensions1165 {
         MappedRegistry<LevelStem> made;
         DimensionTypes1165.COLLECTING.set(true);
         try {
-            made = DimensionTypes1165.defaultDimensions(types, registries.registryOrThrow(Registries.BIOME), registries.registryOrThrow(Registries.NOISE_SETTINGS), seed);
+            made = DimensionTypes1165.defaultDimensions(types, registries.lookupOrThrow(Registries.BIOME), registries.lookupOrThrow(Registries.NOISE_SETTINGS), seed);
         } finally {
             DimensionTypes1165.COLLECTING.remove();
         }
@@ -57,8 +57,8 @@ public final class ModDimensions1165 {
         boolean changed = MixedIn1201.any(DimensionTypes1165.class);
         changed |= EndBiomeSource1165.changed();
         if (!changed) return;
-        Registry<Biome> biomes = withGames(registries.registryOrThrow(Registries.BIOME), Biomes.THE_END);
-        Registry<NoiseGeneratorSettings> settings = withGames(registries.registryOrThrow(Registries.NOISE_SETTINGS), NoiseGeneratorSettings.END);
+        Registry<Biome> biomes = withGames(registries.lookupOrThrow(Registries.BIOME), Biomes.THE_END);
+        Registry<NoiseGeneratorSettings> settings = withGames(registries.lookupOrThrow(Registries.NOISE_SETTINGS), NoiseGeneratorSettings.END);
         replaced(stems, LevelStem.NETHER, BuiltinDimensionTypes.NETHER, () -> DimensionTypes1165.defaultNetherGenerator(biomes, settings, seed));
         replaced(stems, LevelStem.END, BuiltinDimensionTypes.END, () -> DimensionTypes1165.defaultEndGenerator(biomes, settings, seed));
     }
@@ -85,10 +85,10 @@ public final class ModDimensions1165 {
             made = generator.get();
         } catch (RuntimeException | LinkageError e) {
             // the game's dimension stays as its data says
-            LOG.warn("The generator 1.16.5 mods give {} could not be made", key.location(), e);
+            LOG.warn("The generator 1.16.5 mods give {} could not be made", key.identifier(), e);
             return;
         }
         if (made == null || DimensionTypes1165.isGamesOwn(made)) return;
-        CodeDimensions.register(stems, key, new LevelStem(ModDimensions1182.gamesTypes().getHolderOrThrow(type), made));
+        CodeDimensions.register(stems, key, new LevelStem(ModDimensions1182.gamesTypes().getOrThrow(type), made));
     }
 }

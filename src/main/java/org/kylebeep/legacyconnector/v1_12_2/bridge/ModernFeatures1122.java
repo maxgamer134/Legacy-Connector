@@ -40,13 +40,13 @@ public final class ModernFeatures1122 {
         if (world == null || key == null || pos == null) return false;
         if (!(world.mcc$access() instanceof WorldGenLevel level) || !(world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel server)) return false;
         try {
-            var holder = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE).getHolder(key);
+            var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE).get(key);
             if (holder.isEmpty()) return false;
             var random = org.kylebeep.legacyconnector.core.worldgen.DrawnRandom.of(rand == null ? new Random(0L) : rand);
             return holder.get().value().place(level, server.getChunkSource().getGenerator(), random,
                     new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()));
         } catch (RuntimeException e) {
-            if (failures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldGen").warn("Feature {} failed at {}: {}", key.location(), pos, e.toString());
+            if (failures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldGen").warn("Feature {} failed at {}: {}", key.identifier(), pos, e.toString());
             return false;
         }
     }

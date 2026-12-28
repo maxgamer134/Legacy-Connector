@@ -64,7 +64,7 @@ public final class Asked1132 {
 
     /** Forge 25's {@code item.isRepairable()}. */
     public static boolean isRepairable(Item item) {
-        return item.isRepairable(new ItemStack(item));
+        return item.isCombineRepairable(new ItemStack(item));
     }
 
     /** Forge 25's {@code RightClickBlock.getHitVec()}: the point alone. */

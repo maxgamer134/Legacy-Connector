@@ -49,14 +49,14 @@ public final class BiomePresets1192 {
         return new HolderGetter<>() {
             @Override
             public Optional<Holder.Reference<Biome>> get(ResourceKey<Biome> key) {
-                Optional<Holder.Reference<Biome>> found = registry == null ? Optional.empty() : registry.getHolder(key);
+                Optional<Holder.Reference<Biome>> found = registry == null ? Optional.empty() : registry.get(key);
                 if (found.isPresent()) return found;
-                return Optional.of(Holder.Reference.createStandAlone(registry != null ? registry.holderOwner() : new net.minecraft.core.HolderOwner<>() {}, key));
+                return Optional.of(Holder.Reference.createStandAlone(registry != null ? registry : new net.minecraft.core.HolderOwner<>() {}, key));
             }
 
             @Override
             public Optional<HolderSet.Named<Biome>> get(TagKey<Biome> tag) {
-                return registry == null ? Optional.empty() : registry.getTag(tag);
+                return registry == null ? Optional.empty() : registry.get(tag);
             }
         };
     }

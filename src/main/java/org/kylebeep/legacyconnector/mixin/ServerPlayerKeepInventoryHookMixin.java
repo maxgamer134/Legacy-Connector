@@ -22,7 +22,7 @@ public abstract class ServerPlayerKeepInventoryHookMixin {
     private boolean legacyconnector$coremodKeepInventory(GameRules rules, GameRules.Key<GameRules.BooleanValue> key, Operation<Boolean> original,
             @Local(argsOnly = true) ServerPlayer that) {
         boolean rule = original.call(rules, key);
-        if (rule || key != GameRules.RULE_KEEPINVENTORY || !CoremodSitesWorld.KEEP_INVENTORY.listed()) return rule;
+        if (rule || key != GameRules.KEEP_INVENTORY || !CoremodSitesWorld.KEEP_INVENTORY.listed()) return rule;
         return CoremodSitesWorld.takeKept(that);
     }
 }

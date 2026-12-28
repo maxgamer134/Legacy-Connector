@@ -45,6 +45,6 @@ public final class TabRegisterEvent1194 extends Event implements IModBusEvent {
 
     /** 1.19.3/1.19.4's {@code CreativeModeTabs.<name>}: the game's tab itself. */
     public static CreativeModeTab vanillaTab(String field) {
-        return BuiltInRegistries.CREATIVE_MODE_TAB.get(Identifier.withDefaultNamespace(field.toLowerCase(Locale.ROOT)));
+        return BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.withDefaultNamespace(field.toLowerCase(Locale.ROOT)));
     }
 }

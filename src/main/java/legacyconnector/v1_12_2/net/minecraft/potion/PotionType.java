@@ -47,7 +47,7 @@ public class PotionType extends IForgeRegistryEntry.Impl<PotionType> {
     public net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> mcc$modern() {
         ResourceLocation name = getRegistryName();
         if (name == null) return null;
-        var holder = net.minecraft.core.registries.BuiltInRegistries.POTION.getHolder(name.mcc$modern());
+        var holder = net.minecraft.core.registries.BuiltInRegistries.POTION.get(name.mcc$modern());
         return holder.isPresent() ? holder.get() : null;
     }
 
@@ -55,7 +55,7 @@ public class PotionType extends IForgeRegistryEntry.Impl<PotionType> {
     public static PotionType mcc$fromModern(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> potion) {
         var key = potion.unwrapKey();
         if (key.isEmpty()) return null;
-        var id = key.get().location();
+        var id = key.get().identifier();
         PotionType registered = Registries1122.POTION_TYPES.getValue(new ResourceLocation(id.getNamespace(), id.getPath())) instanceof PotionType t ? t : null;
         if (registered != null) return registered;
         return "minecraft".equals(id.getNamespace()) ? mcc$vanilla(id.getPath()) : null;
@@ -106,7 +106,7 @@ public class PotionType extends IForgeRegistryEntry.Impl<PotionType> {
     /** The type of a modern potion; none is the empty one. */
     public static PotionType mcc$of(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> modern) {
         var key = modern == null ? null : modern.unwrapKey().orElse(null);
-        var type = key == null ? null : getPotionTypeForName(key.location().toString());
+        var type = key == null ? null : getPotionTypeForName(key.identifier().toString());
         return type != null ? type : legacyconnector.v1_12_2.net.minecraft.init.PotionTypes.EMPTY;
     }
 }

@@ -36,10 +36,10 @@ public class ServerList {
         try {
             CompoundTag root = NbtIo.read(file);
             if (root == null) return;
-            ListTag list = root.getList("servers", Tag.TAG_COMPOUND);
+            ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(root, "servers", Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag tag = list.getCompound(i);
-                ServerData data = new ServerData(tag.getString("name"), tag.getString("ip"));
+                CompoundTag tag = list.getCompoundOrEmpty(i);
+                ServerData data = new ServerData(tag.getStringOr("name", ""), tag.getStringOr("ip", ""));
                 servers.add(data);
             }
         } catch (IOException | RuntimeException e) {

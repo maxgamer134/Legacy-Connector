@@ -125,8 +125,8 @@ class OwnIngredients1122Test {
         var json = written("exact", new ShapelessRecipes("", result(), slots(new IngredientNBT(tiered())))).getAsJsonArray("ingredients").get(0);
         var ingredient = OwnIngredient.CODEC.codec().parse(JsonOps.INSTANCE, json).getOrThrow();
         assertTrue(ingredient.test(Stacks1122.toModern(tiered())));
-        assertTrue(ingredient.getItems().allMatch(ingredient::test), "what recipe viewers show is accepted");
-        assertEquals(1, ingredient.getItems().count());
+        assertTrue(ingredient.items().allMatch(ingredient::test), "what recipe viewers show is accepted");
+        assertEquals(1, ingredient.items().count());
         var more = tiered();
         more.setTagInfo("owner", new NBTTagInt(1));
         assertFalse(ingredient.test(Stacks1122.toModern(more)));

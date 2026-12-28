@@ -19,7 +19,7 @@ class PotionEffectNbt1122Test {
 
     @Test
     void aVanillaEffectIsReadByItsIdBeforeAnythingElseAskedForOne() throws Exception {
-        PotionEffect effect = PotionEffect.readCustomPotionEffectFromNBT(new NBTTagCompound(TagParser.parseTag("{Id:19b,Amplifier:1b,Duration:40}")));
+        PotionEffect effect = PotionEffect.readCustomPotionEffectFromNBT(new NBTTagCompound(TagParser.parseCompoundFully("{Id:19b,Amplifier:1b,Duration:40}")));
         assertNotNull(effect);
         assertEquals(MobEffects.POISON, effect.mcc$toModern().getEffect());
     }

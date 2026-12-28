@@ -32,7 +32,7 @@ public final class PlasticCraftBlocksSelfTestB173 {
     public static void run(ServerLevel level){
         var trampoline=block("BlockTrampoline");var accelerator=block("BlockAccelerator");var goo=block("BlockGooPlastic");
         var plastic=block("BlockPlastic");var jello=block("BlockJello");var door=block("BlockPlasticDoor");var glow=block("BlockGlowstick");var plexi=block("BlockPlexiglass");
-        var origin=level.getSharedSpawnPos().offset(48,8,0);var w=World.mcc$wrap(level);
+        var origin=level.getRespawnData().pos().offset(48,8,0);var w=World.mcc$wrap(level);
         Map<BlockPos,BlockState> saved=new LinkedHashMap<>();
         for(int x=-1;x<=7;x++)for(int y=-1;y<=3;y++)for(int z=-1;z<=3;z++){
             var pos=origin.offset(x,y,z);saved.put(pos,level.getBlockState(pos));level.setBlock(pos,Blocks.AIR.defaultBlockState(),2);
@@ -43,7 +43,7 @@ public final class PlasticCraftBlocksSelfTestB173 {
         var actors=new java.util.ArrayList<net.minecraft.world.entity.Entity>();
         try {
             for(int x=-1;x<=7;x++)for(int z=-1;z<=3;z++)level.setBlock(origin.offset(x,-1,z),Blocks.STONE.defaultBlockState(),2);
-            var cow=net.minecraft.world.entity.EntityType.COW.create(level);require(cow!=null,"native cow fixture");actors.add(cow);
+            var cow=net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);require(cow!=null,"native cow fixture");actors.add(cow);
             cow.setPos(origin.getX()+.5,origin.getY()+.5,origin.getZ()+.5);
             level.setBlock(origin,state(trampoline,0),3);cow.setDeltaMovement(.1,0,.1);
             trampoline.mcc$modern.stepOn(level,origin,level.getBlockState(origin),cow);
@@ -114,7 +114,7 @@ public final class PlasticCraftBlocksSelfTestB173 {
     }
     private static void cow(ServerLevel level,net.minecraft.world.entity.player.Player player,java.util.List<net.minecraft.world.entity.Entity> actors,BlockPos pos)throws ReflectiveOperationException {
         var info=MobsB173.all().stream().filter(i->i.registration().type().getSimpleName().equals("EntityPlasticCow")).findFirst().orElseThrow();
-        var cow=info.type().create(level);require(cow!=null,"registered original cow constructs");actors.add(cow);cow.setPos(pos.getX()+.5,pos.getY()+2,pos.getZ()+.5);
+        var cow=info.type().create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);require(cow!=null,"registered original cow constructs");actors.add(cow);cow.setPos(pos.getX()+.5,pos.getY()+2,pos.getZ()+.5);
         require(net.minecraft.world.entity.SpawnPlacements.getPlacementType(info.type())==net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,"only hosted original cow placement registered");
         player.setItemInHand(InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(Items.BUCKET));
         require(cow.mobInteract(player,InteractionHand.MAIN_HAND).consumesAction()&&player.getMainHandItem().is(Items.MILK_BUCKET),"original cow callback milks native bucket");

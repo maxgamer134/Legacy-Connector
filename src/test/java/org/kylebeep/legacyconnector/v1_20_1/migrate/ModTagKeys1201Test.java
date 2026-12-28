@@ -67,20 +67,20 @@ class ModTagKeys1201Test {
         stack.set(DataComponents.RARITY, Rarity.RARE);
         stack.set(DataComponents.FIRE_RESISTANT, Unit.INSTANCE);
         CompoundTag tag = ItemStackNbt.getOrCreateTag(stack);
-        assertEquals("c:d", tag.getString("lctest:sound"));
-        assertEquals("RARE", tag.getString("lctest:rarity"));
-        assertTrue(tag.getBoolean("lctest:flag"));
-        assertTrue(tag.getAllKeys().contains("lctest:sound"));
+        assertEquals("c:d", tag.getStringOr("lctest:sound", ""));
+        assertEquals("RARE", tag.getStringOr("lctest:rarity", ""));
+        assertTrue(tag.getBooleanOr("lctest:flag", false));
+        assertTrue(tag.keySet().contains("lctest:sound"));
     }
 
     @Test
     void anEarlierNameIsOnlyWritten() throws Exception {
         ItemStack stack = stack();
-        ItemStackNbt.setTag(stack, TagParser.parseTag("{LCTest_Tool:{rules:[],Damage:3},mine:1b}"));
+        ItemStackNbt.setTag(stack, TagParser.parseCompoundFully("{LCTest_Tool:{rules:[],Damage:3},mine:1b}"));
         assertEquals(3, stack.get(DataComponents.TOOL).damagePerBlock());
         CompoundTag tag = ItemStackNbt.getOrCreateTag(stack);
         assertFalse(tag.contains("LCTest_Tool"));
-        assertEquals(1, tag.getByte("mine"));
+        assertEquals(1, tag.getByteOr("mine", (byte) 0));
     }
 
     @Test
@@ -90,8 +90,8 @@ class ModTagKeys1201Test {
         tag.putString("lctest:sound", "NOT AN ID");
         tag.putInt("lctest:absent", 4);
         assertNull(stack.get(DataComponents.NOTE_BLOCK_SOUND));
-        assertEquals("NOT AN ID", tag.getString("lctest:sound"));
-        assertEquals(4, ItemStackNbt.getOrCreateTag(stack).getInt("lctest:absent"));
+        assertEquals("NOT AN ID", tag.getStringOr("lctest:sound", ""));
+        assertEquals(4, ItemStackNbt.getOrCreateTag(stack).getIntOr("lctest:absent", 0));
     }
 
     private static int nutrition(ItemStack stack) {
@@ -102,19 +102,19 @@ class ModTagKeys1201Test {
     @Test
     void anEarlierNameReplacesTheComponentTheStackHad() throws Exception {
         ItemStack stack = stack();
-        ItemStackNbt.setTag(stack, TagParser.parseTag("{\"lctest:food\":{nutrition:1,saturation:1f}}"));
+        ItemStackNbt.setTag(stack, TagParser.parseCompoundFully("{\"lctest:food\":{nutrition:1,saturation:1f}}"));
         assertEquals(1, nutrition(stack));
-        ItemStackNbt.setTag(stack, TagParser.parseTag("{LCTest_Food:{Points:4,saturation:1f}}"));
+        ItemStackNbt.setTag(stack, TagParser.parseCompoundFully("{LCTest_Food:{Points:4,saturation:1f}}"));
         assertEquals(4, nutrition(stack));
-        assertEquals(4, ItemStackNbt.getOrCreateTag(stack).getCompound("lctest:food").getInt("nutrition"));
+        assertEquals(4, ItemStackNbt.getOrCreateTag(stack).getCompoundOrEmpty("lctest:food").getIntOr("nutrition", 0));
     }
 
     @Test
     void theCurrentKeyWinsOverItsEarlierName() throws Exception {
         for (int before : new int[] {0, 2, 7}) { // no component, the very value of the tag, another one
             ItemStack stack = stack();
-            if (before != 0) ItemStackNbt.setTag(stack, TagParser.parseTag("{\"lctest:food\":{nutrition:" + before + ",saturation:1f}}"));
-            ItemStackNbt.setTag(stack, TagParser.parseTag("{LCTest_Food:{Points:4,saturation:1f},\"lctest:food\":{nutrition:2,saturation:1f}}"));
+            if (before != 0) ItemStackNbt.setTag(stack, TagParser.parseCompoundFully("{\"lctest:food\":{nutrition:" + before + ",saturation:1f}}"));
+            ItemStackNbt.setTag(stack, TagParser.parseCompoundFully("{LCTest_Food:{Points:4,saturation:1f},\"lctest:food\":{nutrition:2,saturation:1f}}"));
             assertEquals(2, nutrition(stack));
             ItemStackNbt.setTag(stack, ItemStackNbt.getOrCreateTag(stack).copy());
             assertEquals(2, nutrition(stack));
@@ -129,18 +129,18 @@ class ModTagKeys1201Test {
         tag.putBoolean("lctest:flag", false);
         tag.putString("lctest:sound", "NOT AN ID");
         tag.putString("lctest:rarity", "NO RARITY");
-        assertFalse(tag.getBoolean("lctest:flag"));
-        assertEquals("NO RARITY", tag.getString("lctest:rarity"));
+        assertFalse(tag.getBooleanOr("lctest:flag", false));
+        assertEquals("NO RARITY", tag.getStringOr("lctest:rarity", ""));
         stack.set(DataComponents.FIRE_RESISTANT, Unit.INSTANCE);
         stack.set(DataComponents.NOTE_BLOCK_SOUND, Identifier.parse("c:d"));
         stack.set(DataComponents.RARITY, Rarity.RARE);
         for (CompoundTag read : new CompoundTag[] {tag, ItemStackNbt.getOrCreateTag(stack), ItemStackNbt.getOrCreateTag(stack).copy()}) {
-            assertTrue(read.getBoolean("lctest:flag"));
-            assertEquals("c:d", read.getString("lctest:sound"));
-            assertEquals("RARE", read.getString("lctest:rarity"));
+            assertTrue(read.getBooleanOr("lctest:flag", false));
+            assertEquals("c:d", read.getStringOr("lctest:sound", ""));
+            assertEquals("RARE", read.getStringOr("lctest:rarity", ""));
         }
         tag.putBoolean("lctest:flag", false);
         assertNull(stack.get(DataComponents.FIRE_RESISTANT));
-        assertFalse(tag.getBoolean("lctest:flag"));
+        assertFalse(tag.getBooleanOr("lctest:flag", false));
     }
 }

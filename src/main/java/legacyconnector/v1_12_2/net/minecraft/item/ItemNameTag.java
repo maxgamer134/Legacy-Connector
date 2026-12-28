@@ -15,7 +15,7 @@ public class ItemNameTag extends Item {
         if (!stack.hasDisplayName() || target == null || target instanceof EntityPlayer) return false;
         var modern = target.mcc$entity;
         if (modern == null) return false;
-        if (!modern.level().isClientSide && modern.isAlive()) {
+        if (!modern.level().isClientSide() && modern.isAlive()) {
             modern.setCustomName(net.minecraft.network.chat.Component.literal(stack.getDisplayName()));
             if (modern instanceof net.minecraft.world.entity.Mob mob) mob.setPersistenceRequired();
             stack.shrink(1);

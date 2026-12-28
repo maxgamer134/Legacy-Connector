@@ -22,10 +22,10 @@ final class OriginalBiomes {
     /** The biome of each of a chunk's 16 cells that is a mod's, by {@code z * 4 + x}; null when none is. */
     static String[] read(CompoundTag level, OriginalIds ids, HolderLookup.Provider registries) {
         int[] columns;
-        if (level.contains("Biomes", Tag.TAG_INT_ARRAY)) {
-            columns = level.getIntArray("Biomes");
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(level, "Biomes", Tag.TAG_INT_ARRAY)) {
+            columns = level.getIntArray("Biomes").orElseGet(() -> new int[0]);
         } else {
-            byte[] bytes = level.getByteArray("Biomes");
+            byte[] bytes = level.getByteArray("Biomes").orElseGet(() -> new byte[0]);
             columns = new int[bytes.length];
             for (int i = 0; i < bytes.length; i++) columns[i] = bytes[i] & 255;
         }
@@ -59,21 +59,21 @@ final class OriginalBiomes {
 
     /** Writes the cells into every section of the upgraded chunk. */
     static void apply(CompoundTag chunk, String[] cells) {
-        ListTag sections = chunk.getList("sections", Tag.TAG_COMPOUND);
+        ListTag sections = org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "sections", Tag.TAG_COMPOUND);
         for (int s = 0; s < sections.size(); s++) {
-            CompoundTag biomes = sections.getCompound(s).getCompound("biomes");
-            ListTag old = biomes.getList("palette", Tag.TAG_STRING);
+            CompoundTag biomes = sections.getCompoundOrEmpty(s).getCompoundOrEmpty("biomes");
+            ListTag old = org.kylebeep.legacyconnector.core.OldNbt.list(biomes, "palette", Tag.TAG_STRING);
             if (old.isEmpty()) continue;
-            long[] data = biomes.getLongArray("data");
+            long[] data = biomes.getLongArray("data").orElseGet(() -> new long[0]);
             int bits = bits(old.size()), per = bits == 0 ? 0 : 64 / bits;
             String[] names = new String[64];
             for (int i = 0; i < 64; i++) {
                 int at = bits == 0 || i / per >= data.length ? 0 : (int) (data[i / per] >>> (i % per * bits) & (1L << bits) - 1);
                 // the sixteen cells of one height are x, then z
-                names[i] = cells[i & 15] != null ? cells[i & 15] : old.getString(at);
+                names[i] = cells[i & 15] != null ? cells[i & 15] : org.kylebeep.legacyconnector.core.OldNbt.string(old, at);
             }
             biomes.merge(pack(names));
-            if (biomes.getList("palette", Tag.TAG_STRING).size() == 1) biomes.remove("data");
+            if (org.kylebeep.legacyconnector.core.OldNbt.list(biomes, "palette", Tag.TAG_STRING).size() == 1) biomes.remove("data");
         }
     }
 

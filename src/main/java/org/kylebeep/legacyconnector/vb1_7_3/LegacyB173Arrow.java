@@ -43,7 +43,7 @@ public final class LegacyB173Arrow extends Arrow {
     }
     public LegacyB173Arrow(EntityType<? extends Arrow> type, Level level) { super(type, level); }
     public static boolean spawn(Level level, Entity entity) {
-        if (level.isClientSide||entity.mcc$modern!=null) return false;
+        if (level.isClientSide()||entity.mcc$modern!=null) return false;
         if(!supports(entity.getClass()))return false;
         var type=heading(entity.getClass(),"setArrowHeading") ? org.kylebeep.legacyconnector.LegacyConnector.BETA_ARROW.get()
                 : org.kylebeep.legacyconnector.LegacyConnector.BETA_THROWN.get();
@@ -72,7 +72,7 @@ public final class LegacyB173Arrow extends Arrow {
         setRemainingFireTicks(legacy.fireTicks);
     }
     @Override public void tick() {
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if(!isThrown())super.tick();
             else { xo=getX();yo=getY();zo=getZ();setPos(position().add(getDeltaMovement())); }
             return;
@@ -104,7 +104,7 @@ public final class LegacyB173Arrow extends Arrow {
         }
     }
     @Override public void playerTouch(net.minecraft.world.entity.player.Player player) {
-        if (level().isClientSide || legacy == null) return;
+        if (level().isClientSide() || legacy == null) return;
         var view=PlayerViewB173.of(player);
         try (var views=EntityViewsB173.callbackScope()) {
             legacy.onPlayerInteraction(view);
@@ -125,18 +125,18 @@ public final class LegacyB173Arrow extends Arrow {
     @Override public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         try {
-            Class<?> type=savedType(tag.getString("betaClass"));
+            Class<?> type=savedType(tag.getStringOr("betaClass", ""));
             if (type != null) {
                 legacy=(Entity)Declared.publicConstructor(type, World.class).newInstance(World.mcc$wrap(level()));
                 legacy.mcc$modern=this;
                 legacy.setPositionAndAngles(getX(),getY(),getZ(),getYRot(),getXRot());
                 legacy.velocityX=getDeltaMovement().x;legacy.velocityY=getDeltaMovement().y;legacy.velocityZ=getDeltaMovement().z;
-                saved.read(tag,getType(),blockPosition(),legacy,()->legacy.readNbt(NbtB173.fromModern(tag.getCompound("beta"))));
+                saved.read(tag,getType(),blockPosition(),legacy,()->legacy.readNbt(NbtB173.fromModern(tag.getCompoundOrEmpty("beta"))));
                 entityData.set(TEXTURE,ProjectileTexturesB173.of(legacy.getClass()).toString());
                 entityData.set(SPRITE,ProjectileTexturesB173.sprite(legacy.getClass()));
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            org.slf4j.LoggerFactory.getLogger("LegacyConnector/b1.7.3").warn("Could not restore legacy projectile {}",tag.getString("betaClass"),e);
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/b1.7.3").warn("Could not restore legacy projectile {}",tag.getStringOr("betaClass", ""),e);
         }
         if (legacy==null) discard();
     }

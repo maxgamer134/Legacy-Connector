@@ -42,7 +42,7 @@ public final class FabricBiomes1192 {
     private static <T> ResourceKey<T> key(ResourceKey<? extends Registry<T>> registry, T value) {
         Identifier id = BuiltinRegistries1192.nameOf(registry, value);
         if (id != null) return ResourceKey.create(registry, id);
-        if (UNKNOWN.add(value)) LOG.warn("A biome modification names an object that is in no registry {}; it is left out: {}", registry.location(), value);
+        if (UNKNOWN.add(value)) LOG.warn("A biome modification names an object that is in no registry {}; it is left out: {}", registry.identifier(), value);
         return null;
     }
 
@@ -104,6 +104,6 @@ public final class FabricBiomes1192 {
         Predicate<BiomeSelectionContext> vanilla = BiomeSelectors.vanilla();
         // asked for every biome of a world: the ids are read once, by then no mod registers any more
         Supplier<Set<Identifier>> mods = Suppliers.memoize(() -> BuiltinRegistries1192.registeredIds(Registries.BIOME));
-        return context -> vanilla.test(context) || mods.get().contains(context.getBiomeKey().location());
+        return context -> vanilla.test(context) || mods.get().contains(context.getBiomeKey().identifier());
     }
 }

@@ -93,7 +93,7 @@ public class WorldBorder {
     }
 
     public long getTimeUntilTarget() {
-        return modern.getLerpRemainingTime();
+        return modern.getLerpTime();
     }
 
     public double getTargetSize() {
@@ -121,7 +121,7 @@ public class WorldBorder {
     }
 
     public void setDamageBuffer(double buffer) {
-        modern.setDamageSafeZone(buffer);
+        modern.setSafeZone(buffer);
     }
 
     public double getDamageAmount() {
@@ -175,7 +175,7 @@ public class WorldBorder {
 
     private record Adapter(WorldBorder view, IBorderListener legacy) implements net.minecraft.world.level.border.BorderChangeListener {
         @Override
-        public void onBorderSizeSet(net.minecraft.world.level.border.WorldBorder border, double size) {
+        public void onSetSize(net.minecraft.world.level.border.WorldBorder border, double size) {
             legacy.onSizeChanged(view, size);
         }
 
@@ -185,27 +185,27 @@ public class WorldBorder {
         }
 
         @Override
-        public void onBorderCenterSet(net.minecraft.world.level.border.WorldBorder border, double x, double z) {
+        public void onSetCenter(net.minecraft.world.level.border.WorldBorder border, double x, double z) {
             legacy.onCenterChanged(view, x, z);
         }
 
         @Override
-        public void onBorderSetWarningTime(net.minecraft.world.level.border.WorldBorder border, int time) {
+        public void onSetWarningTime(net.minecraft.world.level.border.WorldBorder border, int time) {
             legacy.onWarningTimeChanged(view, time);
         }
 
         @Override
-        public void onBorderSetWarningBlocks(net.minecraft.world.level.border.WorldBorder border, int blocks) {
+        public void onSetWarningBlocks(net.minecraft.world.level.border.WorldBorder border, int blocks) {
             legacy.onWarningDistanceChanged(view, blocks);
         }
 
         @Override
-        public void onBorderSetDamagePerBlock(net.minecraft.world.level.border.WorldBorder border, double damage) {
+        public void onSetDamagePerBlock(net.minecraft.world.level.border.WorldBorder border, double damage) {
             legacy.onDamageAmountChanged(view, damage);
         }
 
         @Override
-        public void onBorderSetDamageSafeZOne(net.minecraft.world.level.border.WorldBorder border, double safeZone) {
+        public void onSetSafeZone(net.minecraft.world.level.border.WorldBorder border, double safeZone) {
             legacy.onDamageBufferChanged(view, safeZone);
         }
     }

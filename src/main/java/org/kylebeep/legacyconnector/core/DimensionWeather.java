@@ -43,7 +43,7 @@ public final class DimensionWeather extends SavedData {
     /** Whether a level is a legacy mod's dimension (any legacy version), not the overworld. */
     public static boolean legacyDimension(Level level) {
         if (level.dimension() == Level.OVERWORLD) return false;
-        var location = level.dimension().location();
+        var location = level.dimension().identifier();
         try {
             if (org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(location) != null) return true;
         } catch (RuntimeException | LinkageError ignored) {
@@ -76,7 +76,7 @@ public final class DimensionWeather extends SavedData {
             level.setRainLevel(weather.raining ? 1.0F : 0.0F);
             level.setThunderLevel(weather.thundering ? 1.0F : 0.0F);
         } catch (RuntimeException e) {
-            LOG.warn("Dimension {} keeps the overworld's weather: its own could not be set up", level.dimension().location(), e);
+            LOG.warn("Dimension {} keeps the overworld's weather: its own could not be set up", level.dimension().identifier(), e);
         }
     }
 
@@ -89,11 +89,11 @@ public final class DimensionWeather extends SavedData {
 
     private static DimensionWeather load(CompoundTag tag, HolderLookup.Provider registries) {
         DimensionWeather weather = new DimensionWeather();
-        weather.raining = tag.getBoolean("raining");
-        weather.thundering = tag.getBoolean("thundering");
-        weather.rainTime = tag.getInt("rainTime");
-        weather.thunderTime = tag.getInt("thunderTime");
-        weather.clearWeatherTime = tag.getInt("clearWeatherTime");
+        weather.raining = tag.getBooleanOr("raining", false);
+        weather.thundering = tag.getBooleanOr("thundering", false);
+        weather.rainTime = tag.getIntOr("rainTime", 0);
+        weather.thunderTime = tag.getIntOr("thunderTime", 0);
+        weather.clearWeatherTime = tag.getIntOr("clearWeatherTime", 0);
         return weather;
     }
 

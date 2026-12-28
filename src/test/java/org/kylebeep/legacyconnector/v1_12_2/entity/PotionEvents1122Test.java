@@ -92,7 +92,7 @@ class PotionEvents1122Test {
     }
 
     private static MobEffectInstance speed(int duration, int amplifier) {
-        return new MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, duration, amplifier);
+        return new MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, duration, amplifier);
     }
 
     private MobEffectEvent.Applicable.Result asked(Event.Result answer) {
@@ -122,7 +122,7 @@ class PotionEvents1122Test {
         listener.keep = true;
         assertTrue(bus.post(new MobEffectEvent.Remove(cow, speed(40, 0), null)).isCanceled());
         // an effect the cow does not have
-        bus.post(new MobEffectEvent.Remove(cow, net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, null));
+        bus.post(new MobEffectEvent.Remove(cow, net.minecraft.world.effect.MobEffects.SPEED, null));
         assertEquals(List.of("removed speed0/40 of speed", "removed speed0/40 of speed", "removed none of speed"), listener.seen);
     }
 }

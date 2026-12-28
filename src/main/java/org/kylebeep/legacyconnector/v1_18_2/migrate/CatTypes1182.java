@@ -36,7 +36,7 @@ public final class CatTypes1182 {
             Map<Integer, Identifier> map = new TreeMap<>();
             List<ResourceKey<CatVariant>> vanilla = vanilla();
             for (int i = 0; i < vanilla.size(); i++) {
-                CatVariant variant = BuiltInRegistries.CAT_VARIANT.get(vanilla.get(i));
+                CatVariant variant = BuiltInRegistries.CAT_VARIANT.getValue(vanilla.get(i));
                 if (variant != null) map.put(i, variant.texture());
             }
             textures = map;
@@ -81,7 +81,7 @@ public final class CatTypes1182 {
     public static Holder<CatVariant> variant(int type) {
         List<ResourceKey<CatVariant>> vanilla = vanilla();
         ResourceKey<CatVariant> key = type >= 0 && type < vanilla.size() ? vanilla.get(type) : ADDED.getOrDefault(type, CatVariant.TABBY);
-        return BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(key);
+        return BuiltInRegistries.CAT_VARIANT.getOrThrow(key);
     }
 
     /** What the layer's mixin adds to the cat. */

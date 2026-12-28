@@ -41,7 +41,7 @@ public final class GuiCalls1192 {
      */
     public static void drawIcon(AdvancementTabType type, int x, int y, int index, ItemRenderer itemRenderer, ItemStack stack) {
         GuiGraphicsExtractor graphics = Gui1192.graphics(null);
-        type.drawIcon(graphics, x, y, index, stack);
+        type.extractIcon(graphics, x, y, index, stack);
         int ix = x + type.getX(index);
         int iy = y + type.getY(index);
         switch (type) {
@@ -50,7 +50,7 @@ public final class GuiCalls1192 {
             case LEFT -> { ix += 10; iy += 5; }
             case RIGHT -> { ix += 6; iy += 5; }
         }
-        graphics.renderItemDecorations(Minecraft.getInstance().font, stack, ix, iy);
+        graphics.itemDecorations(Minecraft.getInstance().font, stack, ix, iy);
     }
 
     /**
@@ -70,7 +70,7 @@ public final class GuiCalls1192 {
             Object entry = children.get(next);
             if (predicate == null || predicate.test(entry)) {
                 list.setSelected((AbstractSelectionList.Entry) entry);
-                list.ensureVisible((AbstractSelectionList.Entry) entry);
+                list.scrollToEntry((AbstractSelectionList.Entry) entry);
                 return;
             }
             at = next;

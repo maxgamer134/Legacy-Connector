@@ -43,7 +43,7 @@ public final class EntityViewsB173 {
                 int count=MOVES.incrementAndGet();
                 if(count<=50)LOG.info("Original code moved {} from ({}, {}, {}) to ({}, {}, {}) in {} [{}] view {} was ({}, {}, {}) now ({}, {}, {}) speed ({}, {}, {})",player.getGameProfile().getName(),
                         Math.round(modern.getX()*10)/10.0,Math.round(modern.getY()*10)/10.0,Math.round(modern.getZ()*10)/10.0,Math.round(nx*10)/10.0,Math.round(ny*10)/10.0,Math.round(nz*10)/10.0,
-                        player.level().dimension().location(),origin(),view.getClass().getSimpleName()+"@"+System.identityHashCode(view),x,y,z,view.x,view.y,view.z,Math.round(view.velocityX*1000)/1000.0,Math.round(view.velocityY*1000)/1000.0,Math.round(view.velocityZ*1000)/1000.0);
+                        player.level().dimension().identifier(),origin(),view.getClass().getSimpleName()+"@"+System.identityHashCode(view),x,y,z,view.x,view.y,view.z,Math.round(view.velocityX*1000)/1000.0,Math.round(view.velocityY*1000)/1000.0,Math.round(view.velocityZ*1000)/1000.0);
                 if(count<=3){var trace=new StringBuilder();int shown=0;for(var frame:Thread.currentThread().getStackTrace()){if(shown++>40)break;trace.append(System.lineSeparator()).append("    at ").append(frame);}LOG.info("Move call stack:{}",trace);}
                 player.connection.teleport(nx,ny,nz,nextYaw,nextPitch);
                 return true;

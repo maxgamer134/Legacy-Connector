@@ -53,12 +53,12 @@ final class DataSync1122 {
         if (tag == null || !tag.contains("d")) return;
         EntityDataManager dm = legacy.getDataManager();
         if (dm == null) return;
-        var raw = io.netty.buffer.Unpooled.wrappedBuffer(tag.getByteArray("d"));
+        var raw = io.netty.buffer.Unpooled.wrappedBuffer(tag.getByteArray("d").orElseGet(() -> new byte[0]));
         try {
             var entries = EntityDataManager.readEntries(new PacketBuffer(raw));
             if (entries == null) return;
             // every value travels (a client that starts tracking needs them all); as in 1.12 only those the server changed are set and announced
-            var fresh = dm.mcc$changedSince(tag.contains("r") ? tag.getIntArray("r") : null);
+            var fresh = dm.mcc$changedSince(tag.contains("r") ? tag.getIntArray("r").orElseGet(() -> new int[0]) : null);
             if (fresh != null) entries.removeIf(e -> !fresh.contains(e.getKey().getId()));
             dm.setEntryValues(entries);
             for (var e : entries) {

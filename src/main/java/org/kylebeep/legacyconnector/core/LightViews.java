@@ -83,8 +83,8 @@ public final class LightViews {
         }
 
         @Override
-        public int getMinBuildHeight() {
-            return level.getMinBuildHeight();
+        public int getMinY() {
+            return level.getMinY();
         }
     }
 
@@ -116,8 +116,8 @@ public final class LightViews {
         }
 
         @Override
-        public int getMinBuildHeight() {
-            return chunk.getMinBuildHeight();
+        public int getMinY() {
+            return chunk.getMinY();
         }
     }
 
@@ -149,8 +149,8 @@ public final class LightViews {
         }
 
         @Override
-        public int getMinBuildHeight() {
-            return under.getMinBuildHeight();
+        public int getMinY() {
+            return under.getMinY();
         }
     }
 }

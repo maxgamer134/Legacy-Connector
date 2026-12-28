@@ -96,8 +96,8 @@ public class MapGenScatteredFeature extends MapGenStructure {
         }
         var level = this.world == null ? null : this.world.mcc$liveLevel();
         if (!(level instanceof net.minecraft.server.level.ServerLevel s)) return false;
-        var holder = s.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
-                .getHolder(net.minecraft.world.level.levelgen.structure.BuiltinStructures.SWAMP_HUT);
+        var holder = s.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                .get(net.minecraft.world.level.levelgen.structure.BuiltinStructures.SWAMP_HUT);
         return holder.isPresent() && s.structureManager().getStructureWithPieceAt(pos.mcc$modern(), holder.get().value()).isValid();
     }
 }

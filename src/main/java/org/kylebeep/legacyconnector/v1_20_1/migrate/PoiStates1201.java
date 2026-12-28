@@ -32,7 +32,7 @@ public final class PoiStates1201 extends AbstractMap<BlockState, Object> {
     static Holder<PoiType> holder(Object value) {
         if (value instanceof Holder<?> h && h.value() instanceof PoiType) return (Holder<PoiType>) h;
         if (value instanceof ResourceKey<?> key && key.isFor(net.minecraft.core.registries.Registries.POINT_OF_INTEREST_TYPE)) {
-            return BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolder((ResourceKey<PoiType>) key).orElse(null);
+            return BuiltInRegistries.POINT_OF_INTEREST_TYPE.get((ResourceKey<PoiType>) key).orElse(null);
         }
         if (value instanceof PoiType poi) return BuiltInRegistries.POINT_OF_INTEREST_TYPE.wrapAsHolder(poi);
         return null;

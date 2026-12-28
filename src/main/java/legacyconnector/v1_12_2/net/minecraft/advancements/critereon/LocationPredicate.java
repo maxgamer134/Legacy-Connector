@@ -53,13 +53,13 @@ public class LocationPredicate {
         if (dimension != null) {
             var key = level.dimension();
             String name = key == net.minecraft.world.level.Level.OVERWORLD ? "overworld" : key == net.minecraft.world.level.Level.NETHER ? "the_nether"
-                    : key == net.minecraft.world.level.Level.END ? "the_end" : key.location().getPath();
+                    : key == net.minecraft.world.level.Level.END ? "the_end" : key.identifier().getPath();
             if (!dimension.equals(name)) return false;
         }
         var pos = net.minecraft.core.BlockPos.containing(px, py, pz);
         if (biome != null) {
             var key = level.getBiome(pos).unwrapKey().orElse(null);
-            if (key == null || !key.location().toString().equals(biome.toString())) return false;
+            if (key == null || !key.identifier().toString().equals(biome.toString())) return false;
         }
         if (feature != null && level instanceof net.minecraft.server.level.ServerLevel server) {
             var tag = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.structureTag(feature);

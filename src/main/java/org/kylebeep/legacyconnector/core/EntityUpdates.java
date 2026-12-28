@@ -46,7 +46,7 @@ public final class EntityUpdates {
 
     private static boolean areaLoaded(Level level, Entity entity) {
         int x = Mth.floor(entity.getX()), z = Mth.floor(entity.getZ());
-        int r = level instanceof ServerLevel server && server.getForcedChunks().contains(ChunkPos.asLong(x >> 4, z >> 4)) ? 0 : 32;
+        int r = level instanceof ServerLevel server && server.getForcedChunks().contains(ChunkPos.pack(x >> 4, z >> 4)) ? 0 : 32;
         return level.hasChunksAt(x - r, z - r, x + r, z + r);
     }
 

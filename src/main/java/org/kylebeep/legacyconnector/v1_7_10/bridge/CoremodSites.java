@@ -1188,7 +1188,7 @@ public final class CoremodSites {
 
     /** {@link #HEAL_RATE}. */
     public static int healRate(net.minecraft.world.entity.player.Player player, int ticks) {
-        if (player.level().isClientSide || !HEAL_RATE.active()) return ticks;
+        if (player.level().isClientSide() || !HEAL_RATE.active()) return ticks;
         return ((Number) HEAL_RATE.modify(1, EntityBridge.wrap(player), ticks)).intValue();
     }
 

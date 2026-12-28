@@ -146,7 +146,7 @@ public final class LinkGaps1192 {
 
     /** {@code Registry.getOrCreateHolder(key)}: the holder of a registered key, or an error result. */
     public static <T> DataResult<Holder<T>> getOrCreateHolder(Registry<T> registry, ResourceKey<T> key) {
-        return registry.getHolder(key).<DataResult<Holder<T>>>map(DataResult::success)
+        return registry.get(key).<DataResult<Holder<T>>>map(DataResult::success)
                 .orElseGet(() -> DataResult.error(() -> "Missing registry key " + key));
     }
 
@@ -389,7 +389,7 @@ public final class LinkGaps1192 {
 
     /** A 1.19 system message's chat type as 1.21.1's overlay flag: {@code ChatType.GAME_INFO} was the action bar, every other type chat. */
     public static boolean overlay(ResourceKey<?> chatType) {
-        return chatType != null && GAME_INFO.equals(chatType.location());
+        return chatType != null && GAME_INFO.equals(chatType.identifier());
     }
 
     /** {@code PlayerList.getPlayerForLogin(profile, publicKey)}: 1.21.1 takes the client's settings; a new player has the defaults. */
@@ -450,7 +450,7 @@ public final class LinkGaps1192 {
 
     /** {@code TreePlacements.SNOW_TREE_PREDICATE}: trees on snow block or powder snow (1.19.2's value). */
     public static net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate snowTreePredicate() {
-        return net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate.matchesBlocks(Direction.DOWN.getNormal(),
+        return net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate.matchesBlocks(Direction.DOWN.getUnitVec3i(),
                 net.minecraft.world.level.block.Blocks.SNOW_BLOCK, net.minecraft.world.level.block.Blocks.POWDER_SNOW);
     }
 
@@ -497,7 +497,7 @@ public final class LinkGaps1192 {
 
     /** {@code AttachedStemBlock.fruit}: the fruit block (1.21.1 keeps its registry key). */
     public static net.minecraft.world.level.block.Block stemFruit(net.minecraft.world.level.block.AttachedStemBlock stem) {
-        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(stem.fruit);
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(stem.fruit);
     }
 
     /** {@code item.onUsingTick(stack, entity, count)} on any item: 1.21.1 ticks through onUseTick (a 1.19.2 item's override is bridged to it). */
@@ -510,7 +510,7 @@ public final class LinkGaps1192 {
 
     /** {@code HolderLookup.forRegistry(registry)}: the registry's own lookup. */
     public static net.minecraft.core.HolderLookup<?> forRegistry(Registry<?> registry) {
-        return registry.asLookup();
+        return registry;
     }
 
     /** {@code EntitySelector.predicate}: the selector's filters that need no position (1.21.1 keeps them as a list). */
@@ -590,7 +590,7 @@ public final class LinkGaps1192 {
 
     /** 1.19.2's {@code HolderSet.Named(registry, tag)} (a mod's own named holder set extends it): 1.21.1 takes the registry's holder owner. */
     public static <T> net.minecraft.core.HolderOwner<T> holderOwner(net.minecraft.core.Registry<T> registry) {
-        return registry.holderOwner();
+        return registry;
     }
 
     private static volatile java.lang.reflect.Field dynamicListener;
@@ -673,8 +673,8 @@ public final class LinkGaps1192 {
 
     /** 1.19.2 {@code EnchantmentHelper.hasSoulSpeed(entity)}: the entity wears soul speed. */
     public static boolean hasSoulSpeed(net.minecraft.world.entity.LivingEntity entity) {
-        var holder = entity.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                .getHolder(net.minecraft.world.item.enchantment.Enchantments.SOUL_SPEED);
+        var holder = entity.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .get(net.minecraft.world.item.enchantment.Enchantments.SOUL_SPEED);
         return holder.isPresent() && net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(holder.get(), entity) > 0;
     }
 

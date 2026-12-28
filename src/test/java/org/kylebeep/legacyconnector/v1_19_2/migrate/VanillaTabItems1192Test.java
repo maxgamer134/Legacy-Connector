@@ -53,7 +53,7 @@ class VanillaTabItems1192Test {
                 net.minecraft.data.registries.VanillaRegistries.createLookup());
         for (var key : java.util.List.of(net.minecraft.world.item.CreativeModeTabs.BUILDING_BLOCKS, net.minecraft.world.item.CreativeModeTabs.COMBAT,
                 net.minecraft.world.item.CreativeModeTabs.SEARCH)) { // the search tab gathers the others' items
-            BuiltInRegistries.CREATIVE_MODE_TAB.getOrThrow(key).buildContents(params);
+            BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(key).buildContents(params);
         }
         Set<String> building = ids(LegacyCreativeModeTab1192.TAB_BUILDING_BLOCKS);
         assertTrue(building.contains("minecraft:stone"), "building blocks: " + building.size() + " items");

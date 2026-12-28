@@ -19,7 +19,7 @@ class CampfireNothingRecipeTest {
         var json = JsonParser.parseString("{\"ingredient\":{\"item\":\"minecraft:stick\"},\"experience\":0.5,\"cookingtime\":40}").getAsJsonObject();
         var recipe = CampfireNothingRecipe.CODEC.codec().parse(JsonOps.INSTANCE, json).getOrThrow();
         assertEquals(RecipeType.CAMPFIRE_COOKING, recipe.getType());
-        assertEquals(40, recipe.getCookingTime());
+        assertEquals(40, recipe.cookingTime());
         var input = new SingleRecipeInput(new ItemStack(Items.STICK));
         assertTrue(recipe.matches(input, null));
         assertTrue(recipe.assemble(input, net.minecraft.core.RegistryAccess.EMPTY).isEmpty());

@@ -91,7 +91,7 @@ public final class GeneratorOptions1122 {
 
     private static String typeName(MinecraftServer server) {
         try {
-            var stem = server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(LevelStem.OVERWORLD);
+            var stem = server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM).getValue(LevelStem.OVERWORLD);
             if (stem == null) return null;
             if (stem.generator() instanceof net.minecraft.world.level.levelgen.FlatLevelSource) return "flat";
             var own = legacyconnector.v1_12_2.net.minecraft.world.WorldType.mcc$ofSettings(stem.generator());
@@ -155,18 +155,18 @@ public final class GeneratorOptions1122 {
     /** Adds the 1.12 keys to the level.dat tag; true when it changed. */
     private static boolean patch(CompoundTag tag, Path root) {
         Settings settings = SAVES.get(root);
-        if (settings == null || !tag.contains("Data", 10)) return false;
-        CompoundTag data = tag.getCompound("Data");
+        if (settings == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Data", 10)) return false;
+        CompoundTag data = tag.getCompoundOrEmpty("Data");
         CompoundTag before = data.copy();
         if (settings.typeName() != null) {
             data.putString("generatorName", settings.typeName());
             data.putInt("generatorVersion", "default".equals(settings.typeName()) ? 1 : 0);
         }
         data.putString("generatorOptions", settings.options());
-        if (data.contains("WorldGenSettings", 10)) {
-            CompoundTag gen = data.getCompound("WorldGenSettings");
-            data.putLong("RandomSeed", gen.getLong("seed"));
-            data.putBoolean("MapFeatures", gen.getBoolean("generate_features"));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(data, "WorldGenSettings", 10)) {
+            CompoundTag gen = data.getCompoundOrEmpty("WorldGenSettings");
+            data.putLong("RandomSeed", gen.getLongOr("seed", 0L));
+            data.putBoolean("MapFeatures", gen.getBooleanOr("generate_features", false));
         }
         return !before.equals(data);
     }

@@ -80,7 +80,7 @@ public class EntityPredicate {
         if (effects != null && !effects.isEmpty()) {
             if (!(modern instanceof net.minecraft.world.entity.LivingEntity living)) return false;
             for (var e : effects.entrySet()) {
-                var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(e.getKey().mcc$modern()).orElse(null);
+                var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(e.getKey().mcc$modern()).orElse(null);
                 var instance = effect == null ? null : living.getEffect(effect);
                 if (instance == null || !e.getValue()[0].test(instance.getAmplifier()) || !e.getValue()[1].test(instance.getDuration())) return false;
             }

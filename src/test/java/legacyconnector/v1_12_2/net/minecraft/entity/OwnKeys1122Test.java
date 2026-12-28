@@ -37,7 +37,7 @@ class OwnKeys1122Test {
     /** What of {@code want} is not in {@code have}. */
     private static void missing(String at, Tag want, Tag have, List<String> out) {
         if (want instanceof CompoundTag w && have instanceof CompoundTag h) {
-            for (String key : w.getAllKeys()) missing(at + "/" + key, w.get(key), h.get(key), out);
+            for (String key : w.keySet()) missing(at + "/" + key, w.get(key), h.get(key), out);
         } else if (want instanceof ListTag w && have instanceof ListTag h && w.size() == h.size()) {
             for (int i = 0; i < w.size(); i++) missing(at + "/" + i, w.get(i), h.get(i), out);
         } else if (!want.equals(have)) {
@@ -47,7 +47,7 @@ class OwnKeys1122Test {
 
     private static void back(String name, Entity entity, String keys, List<String> out) {
         try {
-            CompoundTag want = TagParser.parseTag("{" + keys + "}");
+            CompoundTag want = TagParser.parseCompoundFully("{" + keys + "}");
             entity.readEntityFromNBT(new NBTTagCompound(want.copy()));
             var written = new NBTTagCompound();
             entity.writeEntityToNBT(written);
@@ -115,7 +115,7 @@ class OwnKeys1122Test {
     private static void game(Class<? extends Entity> type, EntityType<?> modern, String keys, List<String> out) {
         try {
             Level level = BlocksLevel.of(Map.of()).withWorldData();
-            back(type.getSimpleName() + " of the game", seen(modern.create(level), type), keys, out);
+            back(type.getSimpleName() + " of the game", seen(modern.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD), type), keys, out);
         } catch (Exception | LinkageError e) {
             var cause = e.getCause() != null ? e.getCause() : e;
             out.add(type.getSimpleName() + " of the game: " + cause + " " + java.util.Arrays.stream(cause.getStackTrace()).limit(5).toList());
@@ -150,17 +150,17 @@ class OwnKeys1122Test {
     @Test
     void theOlderSpellingsAreRead() throws Exception {
         var block = new legacyconnector.v1_12_2.net.minecraft.entity.item.EntityFallingBlock((World) null);
-        ((Entity) block).readEntityFromNBT(new NBTTagCompound(TagParser.parseTag("{Block:\"minecraft:anvil\"}")));
+        ((Entity) block).readEntityFromNBT(new NBTTagCompound(TagParser.parseCompoundFully("{Block:\"minecraft:anvil\"}")));
         assertSame(legacyconnector.v1_12_2.net.minecraft.init.Blocks.ANVIL, block.getBlock().getBlock());
         assertTrue(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityFallingBlock.mcc$get$hurtEntities(block), "an anvil hurts when the tag does not say");
-        ((Entity) block).readEntityFromNBT(new NBTTagCompound(TagParser.parseTag("{Block:\"gone:block\"}")));
+        ((Entity) block).readEntityFromNBT(new NBTTagCompound(TagParser.parseCompoundFully("{Block:\"gone:block\"}")));
         assertSame(legacyconnector.v1_12_2.net.minecraft.init.Blocks.SAND, block.getBlock().getBlock());
         var arrow = new legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityTippedArrow((World) null);
-        ((Entity) arrow).readEntityFromNBT(new NBTTagCompound(TagParser.parseTag("{player:1b,inTile:1b}")));
+        ((Entity) arrow).readEntityFromNBT(new NBTTagCompound(TagParser.parseCompoundFully("{player:1b,inTile:1b}")));
         assertSame(legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityArrow.PickupStatus.ALLOWED,
                 legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityArrow.mcc$get$pickupStatus(arrow));
         var horse = new legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityHorse((World) null);
-        horse.readEntityFromNBT(new NBTTagCompound(TagParser.parseTag("{Saddle:1b}")));
+        horse.readEntityFromNBT(new NBTTagCompound(TagParser.parseCompoundFully("{Saddle:1b}")));
         var saddled = new NBTTagCompound();
         horse.writeEntityToNBT(saddled); // without a world the horse does not look at its slots
         assertTrue(saddled.hasKey("SaddleItem", 10), "what the layer saved before");
@@ -212,8 +212,8 @@ class OwnKeys1122Test {
         var level = BlocksLevel.of(Map.of()).withWorldData();
         level.added = new ArrayList<>();
         var stack = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.LINGERING_POTION);
-        stack.setTagCompound(new NBTTagCompound(TagParser.parseTag("{Potion:\"minecraft:poison\",CustomPotionColor:255,CustomPotionEffects:[{Id:1b,Amplifier:1b,Duration:50}]}")));
-        var bottle = seen(EntityType.POTION.create(level), legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityPotion.class);
+        stack.setTagCompound(new NBTTagCompound(TagParser.parseCompoundFully("{Potion:\"minecraft:poison\",CustomPotionColor:255,CustomPotionEffects:[{Id:1b,Amplifier:1b,Duration:50}]}")));
+        var bottle = seen(EntityType.POTION.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD), legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityPotion.class);
         var potion = (legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityPotion) bottle;
         potion.setItem(stack);
         var leave = legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityPotion.class.getDeclaredMethod("mcc$leaveCloud",
@@ -223,14 +223,14 @@ class OwnKeys1122Test {
         assertEquals(1, level.added.size());
         var saved = new CompoundTag();
         level.added.get(0).saveWithoutId(saved);
-        var contents = saved.getCompound("potion_contents");
-        assertEquals("minecraft:poison", contents.getString("potion"));
-        assertEquals(255, contents.getInt("custom_color"));
-        var own = contents.getList("custom_effects", Tag.TAG_COMPOUND);
+        var contents = saved.getCompoundOrEmpty("potion_contents");
+        assertEquals("minecraft:poison", contents.getStringOr("potion", ""));
+        assertEquals(255, contents.getIntOr("custom_color", 0));
+        var own = org.kylebeep.legacyconnector.core.OldNbt.list(contents, "custom_effects", Tag.TAG_COMPOUND);
         assertEquals(1, own.size(), "the potion's own effects are not given again at full length: " + own);
-        assertEquals("minecraft:speed", own.getCompound(0).getString("id"));
-        assertEquals(3.0F, saved.getFloat("Radius"));
-        assertEquals(10, saved.getInt("WaitTime"));
+        assertEquals("minecraft:speed", own.getCompoundOrEmpty(0).getStringOr("id", ""));
+        assertEquals(3.0F, saved.getFloatOr("Radius", 0.0F));
+        assertEquals(10, saved.getIntOr("WaitTime", 0));
     }
 
     @Test

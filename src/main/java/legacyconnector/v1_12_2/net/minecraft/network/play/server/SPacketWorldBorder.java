@@ -28,7 +28,7 @@ public class SPacketWorldBorder implements Packet<INetHandlerPlayClient> {
         this.centerZ = this.border.getCenterZ();
         this.diameter = this.border.getSize();
         this.targetSize = this.border.getLerpTarget();
-        this.timeUntilTarget = this.border.getLerpRemainingTime();
+        this.timeUntilTarget = this.border.getLerpTime();
         this.size = this.border.getAbsoluteMaxSize();
         this.warningTime = this.border.getWarningTime();
         this.warningDistance = this.border.getWarningBlocks();

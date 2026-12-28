@@ -24,7 +24,7 @@ public final class PlayerPresentationStateB173 {
     /** A replacement native player starts a fresh revision lifetime, including death within one level. */
     public static long ownerRevision(Object previous,Object current,long revision){return previous==current?revision:0;}
     public static boolean applyOwnerScalars(PlayerViewB173 view,CompoundTag state){
-        if(!(view.mcc$modern instanceof net.minecraft.world.entity.player.Player player)||!player.level().isClientSide)return false;
+        if(!(view.mcc$modern instanceof net.minecraft.world.entity.player.Player player)||!player.level().isClientSide())return false;
         return applyScalars(PlayerApiB173.existingBases(view),state);
     }
     private static List<Field> fields(PlayerBase base){
@@ -68,25 +68,25 @@ public final class PlayerPresentationStateB173 {
         Runnable prepared=prepareScalars(bases,tag);if(prepared==null)return false;prepared.run();return true;
     }
     private static Runnable prepareScalars(List<PlayerBase> bases,CompoundTag tag){
-        if(bases.size()>MAX_BASES||!tag.contains("fields",Tag.TAG_LIST))return null;
-        if(!((ListTag)tag.get("fields")).isEmpty()&&((ListTag)tag.get("fields")).getElementType()!=Tag.TAG_COMPOUND)return null;
-        var entries=tag.getList("fields",Tag.TAG_COMPOUND);if(entries.size()>MAX_FIELDS)return null;
+        if(bases.size()>MAX_BASES||!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "fields",Tag.TAG_LIST))return null;
+        if(!((ListTag)tag.get("fields")).isEmpty()&&org.kylebeep.legacyconnector.core.OldNbt.elementType(((ListTag)tag.get("fields")))!=Tag.TAG_COMPOUND)return null;
+        var entries=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "fields",Tag.TAG_COMPOUND);if(entries.size()>MAX_FIELDS)return null;
         var schema=new HashMap<String,Update>();
         for(var base:bases)for(var field:fields(base))schema.put(base.getClass().getName()+"#"+field.getName(),new Update(base,field,null));
         var updates=new ArrayList<Update>();var seen=new HashSet<String>();
         for(var raw:entries){
-            var entry=(CompoundTag)raw;String key=entry.getString("base")+"#"+entry.getString("field");var binding=schema.get(key);
+            var entry=(CompoundTag)raw;String key=entry.getStringOr("base", "")+"#"+entry.getStringOr("field", "");var binding=schema.get(key);
             if(binding==null||!seen.add(key))return null;
-            Class<?> type=binding.field().getType();if(!type.getName().equals(entry.getString("type")))return null;Object value;
-            if(type==String.class){if(entry.getBoolean("null"))value=null;else {if(!entry.contains("value",Tag.TAG_STRING)||entry.getString("value").length()>MAX_STRING)return null;value=entry.getString("value");}}
+            Class<?> type=binding.field().getType();if(!type.getName().equals(entry.getStringOr("type", "")))return null;Object value;
+            if(type==String.class){if(entry.getBooleanOr("null", false))value=null;else {if(!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "value",Tag.TAG_STRING)||entry.getStringOr("value", "").length()>MAX_STRING)return null;value=entry.getStringOr("value", "");}}
             else {
                 int kind=type==boolean.class||type==byte.class?Tag.TAG_BYTE:type==short.class?Tag.TAG_SHORT:type==char.class||type==int.class?Tag.TAG_INT:type==long.class?Tag.TAG_LONG:type==float.class?Tag.TAG_FLOAT:Tag.TAG_DOUBLE;
-                if(!entry.contains("value",kind))return null;
-                if(type==boolean.class)value=entry.getBoolean("value");else if(type==byte.class)value=entry.getByte("value");
-                else if(type==short.class)value=entry.getShort("value");else if(type==int.class)value=entry.getInt("value");
-                else if(type==char.class){int n=entry.getInt("value");if(n<0||n>65535)return null;value=(char)n;}
-                else if(type==long.class)value=entry.getLong("value");else if(type==float.class){float n=entry.getFloat("value");if(!Float.isFinite(n))return null;value=n;}
-                else {double n=entry.getDouble("value");if(!Double.isFinite(n))return null;value=n;}
+                if(!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "value",kind))return null;
+                if(type==boolean.class)value=entry.getBooleanOr("value", false);else if(type==byte.class)value=entry.getByteOr("value", (byte) 0);
+                else if(type==short.class)value=entry.getShortOr("value", (short) 0);else if(type==int.class)value=entry.getIntOr("value", 0);
+                else if(type==char.class){int n=entry.getIntOr("value", 0);if(n<0||n>65535)return null;value=(char)n;}
+                else if(type==long.class)value=entry.getLongOr("value", 0L);else if(type==float.class){float n=entry.getFloatOr("value", 0.0F);if(!Float.isFinite(n))return null;value=n;}
+                else {double n=entry.getDoubleOr("value", 0.0);if(!Double.isFinite(n))return null;value=n;}
             }
             updates.add(new Update(binding.base(),binding.field(),value));
         }
@@ -99,19 +99,19 @@ public final class PlayerPresentationStateB173 {
         var result=captureScalars(PlayerApiB173.existingBases(view));result.put("inventories",PlayerInventoryStateB173.capture(view));return result;
     }
     public static boolean apply(PlayerViewB173 view,CompoundTag state){
-        if(!(view.mcc$modern instanceof net.minecraft.world.entity.player.Player player)||!player.level().isClientSide)return false;
+        if(!(view.mcc$modern instanceof net.minecraft.world.entity.player.Player player)||!player.level().isClientSide())return false;
         var bases=PlayerApiB173.existingBases(view);
         Runnable prepared=prepare(bases,PlayerInventoryStateB173.bindings(bases,view.inventory),state,
-                tag->net.minecraft.world.item.ItemStack.parseOptional(player.registryAccess(),tag));
+                tag->org.kylebeep.legacyconnector.core.OldStacks.parseOptional(player.registryAccess(),tag));
         if(prepared==null)return false;prepared.run();return true;
     }
     /** Scalar and inventory payloads form one validation boundary and one accepted revision. */
     static Runnable prepare(List<PlayerBase> bases,List<PlayerInventoryStateB173.Binding> bindings,CompoundTag state,
             java.util.function.Function<CompoundTag,net.minecraft.world.item.ItemStack> decode){
-        if(!state.contains("inventories",Tag.TAG_COMPOUND))return null;
+        if(!org.kylebeep.legacyconnector.core.OldNbt.contains(state, "inventories",Tag.TAG_COMPOUND))return null;
         Runnable scalars=prepareScalars(bases,state);
         if(scalars==null)return null;
-        Runnable inventories=PlayerInventoryStateB173.prepare(bindings,state.getCompound("inventories"),decode);
+        Runnable inventories=PlayerInventoryStateB173.prepare(bindings,state.getCompoundOrEmpty("inventories"),decode);
         if(inventories==null)return null;
         return ()->{scalars.run();inventories.run();};
     }

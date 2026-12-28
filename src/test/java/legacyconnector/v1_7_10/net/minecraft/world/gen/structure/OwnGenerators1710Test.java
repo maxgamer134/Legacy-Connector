@@ -92,7 +92,7 @@ class OwnGenerators1710Test {
         var tag = saved.mcc$modern().copy();
         tag.putIntArray("BB", new int[] {160, 64, -32, 180, 78, -12});
         temple.mcc$modern(tag);
-        assertEquals(0, tag.getInt("HPos"));
+        assertEquals(0, tag.getIntOr("HPos", 0));
     }
 
     @Test

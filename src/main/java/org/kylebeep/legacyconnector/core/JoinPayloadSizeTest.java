@@ -136,7 +136,7 @@ public final class JoinPayloadSizeTest {
                     new FriendlyByteBuf(Unpooled.buffer()), new ClientboundUpdateTagsPacket(tags)));
             List<Row> tagRows = new ArrayList<>();
             for (var en : tags.entrySet()) {
-                tagRows.add(measure("tags " + en.getKey().location(), (StreamCodec) ClientboundUpdateTagsPacket.STREAM_CODEC,
+                tagRows.add(measure("tags " + en.getKey().identifier(), (StreamCodec) ClientboundUpdateTagsPacket.STREAM_CODEC,
                         new FriendlyByteBuf(Unpooled.buffer()), new ClientboundUpdateTagsPacket(Map.of(en.getKey(), en.getValue()))));
             }
             tagRows.sort(Comparator.comparingInt(Row::raw).reversed());
@@ -152,7 +152,7 @@ public final class JoinPayloadSizeTest {
         try {
             List<Row> regRows = new ArrayList<>();
             RegistrySynchronization.packRegistries(net.minecraft.resources.RegistryOps.create(NbtOps.INSTANCE, access),
-                    access, Set.of(), (key, entries) -> regRows.add(measure("registry " + key.location() + " (" + entries.size() + " entries)",
+                    access, Set.of(), (key, entries) -> regRows.add(measure("registry " + key.identifier() + " (" + entries.size() + " entries)",
                             (StreamCodec) ClientboundRegistryDataPacket.STREAM_CODEC, new FriendlyByteBuf(Unpooled.buffer()),
                             new ClientboundRegistryDataPacket(key, entries))));
             rows.addAll(regRows);

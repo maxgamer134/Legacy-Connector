@@ -84,7 +84,7 @@ public final class Generators1165 {
     public static BlockGetter getBaseColumn(ChunkGenerator generator, int x, int z) {
         LevelHeightAccessor height = heightOf(generator);
         NoiseColumn column = generator.getBaseColumn(x, z, height, Generators1182.randomState(generator));
-        return new ColumnGetter(column, height.getMinBuildHeight(), height.getHeight());
+        return new ColumnGetter(column, height.getMinY(), height.getHeight());
     }
 
     /** 1.16 {@code generator.getMobsAt(biome, structures, category, pos)} (a list; a weighted list since 1.18). */
@@ -110,9 +110,9 @@ public final class Generators1165 {
         if (value == null) return defaultNoise();
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
-            Registry<NoiseGeneratorSettings> registry = server.registryAccess().registryOrThrow(Registries.NOISE_SETTINGS);
+            Registry<NoiseGeneratorSettings> registry = server.registryAccess().lookupOrThrow(Registries.NOISE_SETTINGS);
             var key = registry.getResourceKey(value);
-            if (key.isPresent()) return registry.getHolderOrThrow(key.get());
+            if (key.isPresent()) return registry.getOrThrow(key.get());
         }
         return Holder.direct(NoiseSettings1165.rebind(value, worldRegistries()));
     }
@@ -131,7 +131,7 @@ public final class Generators1165 {
 
     /** A registry load's base registries ({@code RegistryDataLoader.load}): kept when they hold the world's noise settings (the dimensions' pass). */
     public static void registriesLoading(net.minecraft.core.RegistryAccess base) {
-        if (base != null && base.registry(Registries.NOISE_SETTINGS).isPresent()) loadingRegistries = base;
+        if (base != null && base.lookup(Registries.NOISE_SETTINGS).isPresent()) loadingRegistries = base;
     }
 
     private static Holder<NoiseGeneratorSettings> defaultNoise() {
@@ -149,9 +149,9 @@ public final class Generators1165 {
         DimensionType value = type.get();
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
-            Registry<DimensionType> registry = server.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
+            Registry<DimensionType> registry = server.registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE);
             var key = registry.getResourceKey(value);
-            if (key.isPresent()) return registry.getHolderOrThrow(key.get());
+            if (key.isPresent()) return registry.getOrThrow(key.get());
         }
         return Holder.direct(value);
     }
@@ -216,7 +216,7 @@ public final class Generators1165 {
         }
 
         @Override
-        public int getMinBuildHeight() {
+        public int getMinY() {
             return minY;
         }
     }
@@ -229,7 +229,7 @@ public final class Generators1165 {
 
     /** 1.16 {@code registries.dimensionTypes()}. */
     public static Registry<DimensionType> dimensionTypes(net.minecraft.core.RegistryAccess registries) {
-        return registries.registryOrThrow(Registries.DIMENSION_TYPE);
+        return registries.lookupOrThrow(Registries.DIMENSION_TYPE);
     }
 
     /** 1.16 {@code Pools.register(pool)}: the pool (1.19 answers its holder). */
@@ -246,7 +246,7 @@ public final class Generators1165 {
     /** 1.16 {@code registries.registryOrThrow(key)} of a registry holder (a writable registry; every 1.21.1 registry is one). */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static net.minecraft.core.WritableRegistry registryOrThrow(net.minecraft.core.RegistryAccess registries, ResourceKey key) {
-        return (net.minecraft.core.WritableRegistry) registries.registryOrThrow(key);
+        return (net.minecraft.core.WritableRegistry) registries.lookupOrThrow(key);
     }
 
     /** 1.16 {@code feature.place(level, generator, random, pos, config)} on a feature the mod does not declare (1.17: a place context). */

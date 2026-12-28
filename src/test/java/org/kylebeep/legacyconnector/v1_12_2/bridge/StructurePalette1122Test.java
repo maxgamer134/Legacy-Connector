@@ -30,7 +30,7 @@ class StructurePalette1122Test {
     void onlyTheModsBlocksChange() {
         CompoundTag old = template(block("minecraft:stone", "variant", "granite"), block("forest:brick", "variant", "mossy"), block("other:thing", "a", "b"));
         CompoundTag fixed = template(block("minecraft:granite", "x", "y"), block("forest:brick", "variant", "mossy"), block("other:thing", "a", "b"));
-        CompoundTag out = StructurePalette1122.complete(old, fixed, e -> e.getString("Name").startsWith("forest:") ? block("forest:brick", "meta", "3") : null);
+        CompoundTag out = StructurePalette1122.complete(old, fixed, e -> e.getStringOr("Name", "").startsWith("forest:") ? block("forest:brick", "meta", "3") : null);
         assertEquals(template(block("minecraft:granite", "x", "y"), block("forest:brick", "meta", "3"), block("other:thing", "a", "b")), out);
     }
 
@@ -55,10 +55,10 @@ class StructurePalette1122Test {
         ListTag blocks = new ListTag();
         blocks.add(placed(0, null));
         old.put("blocks", blocks);
-        ListTag palette = StructurePalette1122.fixed(old, 1343, t -> t).getList("palette", 10);
-        assertEquals("unknown_name", palette.getCompound(0).getString("Name"));
-        assertEquals("forest:brick", palette.getCompound(1).getString("Name"));
-        assertEquals("minecraft:air", palette.getCompound(2).getString("Name"));
+        ListTag palette = org.kylebeep.legacyconnector.core.OldNbt.list(StructurePalette1122.fixed(old, 1343, t -> t), "palette", 10);
+        assertEquals("unknown_name", palette.getCompoundOrEmpty(0).getStringOr("Name", ""));
+        assertEquals("forest:brick", palette.getCompoundOrEmpty(1).getStringOr("Name", ""));
+        assertEquals("minecraft:air", palette.getCompoundOrEmpty(2).getStringOr("Name", ""));
     }
 
     @Test
@@ -75,16 +75,16 @@ class StructurePalette1122Test {
         old.put("blocks", blocks);
         CompoundTag kept = old.copy();
         CompoundTag out = StructurePalette1122.fixed(old, 1343, t -> {
-            for (int i = 0; i < 4; i++) assertEquals(i == 2, t.getList("blocks", 10).getCompound(i).contains("nbt"));
+            for (int i = 0; i < 4; i++) assertEquals(i == 2, org.kylebeep.legacyconnector.core.OldNbt.list(t, "blocks", 10).getCompoundOrEmpty(i).contains("nbt"));
             return t;
         });
         assertEquals(kept, old);
-        ListTag palette = out.getList("palette", 10), after = out.getList("blocks", 10);
-        assertEquals("minecraft:potted_red_tulip", palette.getCompound(after.getCompound(0).getInt("state")).getString("Name"));
-        assertEquals("minecraft:flower_pot", palette.getCompound(after.getCompound(1).getInt("state")).getString("Name"));
-        assertEquals(1, after.getCompound(2).getInt("state"));
-        assertEquals(block("minecraft:note_block", "note", "7").getCompound("Properties").getString("note"),
-                palette.getCompound(after.getCompound(3).getInt("state")).getCompound("Properties").getString("note"));
+        ListTag palette = org.kylebeep.legacyconnector.core.OldNbt.list(out, "palette", 10), after = org.kylebeep.legacyconnector.core.OldNbt.list(out, "blocks", 10);
+        assertEquals("minecraft:potted_red_tulip", palette.getCompoundOrEmpty(after.getCompoundOrEmpty(0).getIntOr("state", 0)).getStringOr("Name", ""));
+        assertEquals("minecraft:flower_pot", palette.getCompoundOrEmpty(after.getCompoundOrEmpty(1).getIntOr("state", 0)).getStringOr("Name", ""));
+        assertEquals(1, after.getCompoundOrEmpty(2).getIntOr("state", 0));
+        assertEquals(block("minecraft:note_block", "note", "7").getCompoundOrEmpty("Properties").getStringOr("note", ""),
+                palette.getCompoundOrEmpty(after.getCompoundOrEmpty(3).getIntOr("state", 0)).getCompoundOrEmpty("Properties").getStringOr("note", ""));
     }
 
     @Test
@@ -103,18 +103,18 @@ class StructurePalette1122Test {
         }
         old.put("blocks", blocks);
         CompoundTag out = StructurePalette1122.fixed(old, 1343, t -> {
-            for (int i = 0; i < 2; i++) t.getList("palette", 10).getCompound(i).putString("Name", "%%FILTER_ME%%");
+            for (int i = 0; i < 2; i++) org.kylebeep.legacyconnector.core.OldNbt.list(t, "palette", 10).getCompoundOrEmpty(i).putString("Name", "%%FILTER_ME%%");
             return t;
         });
-        ListTag palette = out.getList("palette", 10), after = out.getList("blocks", 10);
+        ListTag palette = org.kylebeep.legacyconnector.core.OldNbt.list(out, "palette", 10), after = org.kylebeep.legacyconnector.core.OldNbt.list(out, "blocks", 10);
         String[] names = {"wither_skeleton_skull", "creeper_wall_head", "blue_bed", "red_wall_banner"};
         for (int i = 0; i < 4; i++) {
-            assertEquals("minecraft:" + names[i], palette.getCompound(after.getCompound(i).getInt("state")).getString("Name"));
-            assertEquals(ids[i], after.getCompound(i).getCompound("nbt").getString("id").substring(10));
+            assertEquals("minecraft:" + names[i], palette.getCompoundOrEmpty(after.getCompoundOrEmpty(i).getIntOr("state", 0)).getStringOr("Name", ""));
+            assertEquals(ids[i], after.getCompoundOrEmpty(i).getCompoundOrEmpty("nbt").getStringOr("id", "").substring(10));
         }
-        assertEquals("10", palette.getCompound(after.getCompound(0).getInt("state")).getCompound("Properties").getString("rotation"));
-        assertEquals("west", palette.getCompound(after.getCompound(1).getInt("state")).getCompound("Properties").getString("facing"));
-        for (int i = 0; i < 2; i++) assertEquals("minecraft:air", palette.getCompound(i).getString("Name"));
+        assertEquals("10", palette.getCompoundOrEmpty(after.getCompoundOrEmpty(0).getIntOr("state", 0)).getCompoundOrEmpty("Properties").getStringOr("rotation", ""));
+        assertEquals("west", palette.getCompoundOrEmpty(after.getCompoundOrEmpty(1).getIntOr("state", 0)).getCompoundOrEmpty("Properties").getStringOr("facing", ""));
+        for (int i = 0; i < 2; i++) assertEquals("minecraft:air", palette.getCompoundOrEmpty(i).getStringOr("Name", ""));
     }
 
     @Test

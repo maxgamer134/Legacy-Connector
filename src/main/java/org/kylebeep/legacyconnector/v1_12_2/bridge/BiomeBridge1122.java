@@ -77,7 +77,7 @@ public final class BiomeBridge1122 {
 
     /** The legacy biome at a modern biome (plains when there is none). */
     public static Biome legacy(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> holder) {
-        Identifier key = holder == null ? null : holder.unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
+        Identifier key = holder == null ? null : holder.unwrapKey().map(net.minecraft.resources.ResourceKey::identifier).orElse(null);
         return legacy(key);
     }
 

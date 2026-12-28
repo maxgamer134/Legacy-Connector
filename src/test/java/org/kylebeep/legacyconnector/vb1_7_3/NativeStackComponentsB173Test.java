@@ -31,8 +31,8 @@ class NativeStackComponentsB173Test {
     private static void assertNamed(ItemStack stack) {
         assertEquals("Native fixture", stack.getHoverName().getString());
         var data = stack.get(DataComponents.CUSTOM_DATA).copyTag();
-        assertArrayEquals(new int[] {1, 2, 3}, data.getIntArray("ints"));
-        assertArrayEquals(new long[] {Long.MAX_VALUE, 4}, data.getLongArray("longs"));
+        assertArrayEquals(new int[] {1, 2, 3}, data.getIntArray("ints").orElseGet(() -> new int[0]));
+        assertArrayEquals(new long[] {Long.MAX_VALUE, 4}, data.getLongArray("longs").orElseGet(() -> new long[0]));
     }
 
     @Test void nativePatchSurvivesRoundtripCopySplitAndOriginalBetaNbt() {

@@ -52,7 +52,7 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
         var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
         gui.pose().pushPose();
         gui.pose().translate(0.0F, 0.0F, 232.0F);
-        gui.renderItem(modern, x, y);
+        gui.item(modern, x, y);
         gui.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, modern, x, y - (draggedStack.isEmpty() ? 0 : 8), altText);
         gui.pose().popPose();
     }
@@ -82,8 +82,8 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
             return;
         }
         var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack);
-        gui.renderItem(modern, slotIn.xPos, slotIn.yPos);
-        gui.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, modern, slotIn.xPos, slotIn.yPos);
+        gui.item(modern, slotIn.xPos, slotIn.yPos);
+        gui.itemDecorations(net.minecraft.client.Minecraft.getInstance().font, modern, slotIn.xPos, slotIn.yPos);
     }
 
     /** What the hosting modern screen does for the legacy screen. */
@@ -220,7 +220,7 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
         if (slotIn != null) slotId = slotIn.slotNumber;
         var mcm = net.minecraft.client.Minecraft.getInstance();
         if (mcm.gameMode == null || mcm.player == null) return;
-        mcm.gameMode.handleInventoryMouseClick(inventorySlots.windowId, slotId, mouseButton, type == null ? net.minecraft.world.inventory.ContainerInput.PICKUP : type.mcc$modern(), mcm.player);
+        mcm.gameMode.handleContainerInput(inventorySlots.windowId, slotId, mouseButton, type == null ? net.minecraft.world.inventory.ContainerInput.PICKUP : type.mcc$modern(), mcm.player);
     }
 
     /** Escape and the inventory key close the screen; the hotbar keys swap the hovered slot; the drop key throws its stack. */

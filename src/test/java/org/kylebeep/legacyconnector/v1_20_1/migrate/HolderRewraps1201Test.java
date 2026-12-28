@@ -35,10 +35,10 @@ class HolderRewraps1201Test {
 
     @Test
     void aReplacedEffectGoesOnAsItsRegistryHolder() {
-        Holder<MobEffect> speed = MobEffects.MOVEMENT_SPEED;
+        Holder<MobEffect> speed = MobEffects.SPEED;
         assertSame(speed, MixinTargetCompat.withEffect(speed, MixinTargetCompat.effectOf(speed)), "unchanged: the call's holder");
-        Holder<MobEffect> slow = MixinTargetCompat.withEffect(speed, MobEffects.MOVEMENT_SLOWDOWN.value());
-        assertSame(MobEffects.MOVEMENT_SLOWDOWN.value(), slow.value());
+        Holder<MobEffect> slow = MixinTargetCompat.withEffect(speed, MobEffects.SLOWNESS.value());
+        assertSame(MobEffects.SLOWNESS.value(), slow.value());
         assertTrue(slow.unwrapKey().isPresent(), "the registered holder, not a direct one");
     }
 

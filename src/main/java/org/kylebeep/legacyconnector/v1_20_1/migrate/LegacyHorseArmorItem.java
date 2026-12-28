@@ -61,7 +61,7 @@ public class LegacyHorseArmorItem extends AnimalArmorItem {
 
         @Override
         public boolean is(Identifier id) {
-            return key.location().equals(id);
+            return key.identifier().equals(id);
         }
 
         @Override

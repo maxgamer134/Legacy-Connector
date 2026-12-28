@@ -166,8 +166,8 @@ class FabricDataHelpersTest {
         assertEquals(tag, FabricTransfer.getNbt(lava));
         assertTrue(FabricTransfer.nbtMatches(lava, tag));
         CompoundTag saved = FabricTransfer.toNbt(lava);
-        assertEquals("minecraft:lava", saved.getString("fluid"));
-        assertEquals(tag, saved.getCompound("tag"));
+        assertEquals("minecraft:lava", saved.getStringOr("fluid", ""));
+        assertEquals(tag, saved.getCompoundOrEmpty("tag"));
         FluidVariantImpl plain = new FluidVariantImpl(Fluids.LAVA, FabricTransfer.patch(null));
         assertNull(FabricTransfer.getNbt(plain));
         assertTrue(FabricTransfer.copyOrCreateNbt(plain).isEmpty());

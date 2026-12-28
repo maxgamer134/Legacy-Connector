@@ -19,7 +19,7 @@ public final class LevelCalls1165 {
     public static boolean isEntityTickingChunk(ChunkSource source, Entity entity) {
         if (source instanceof ServerChunkCache cache) {
             if (entity.level() instanceof ServerLevel level && level.getChunkSource() == cache) return level.isPositionEntityTicking(entity.blockPosition());
-            return cache.isPositionTicking(ChunkPos.asLong(entity.blockPosition()));
+            return cache.isPositionTicking(ChunkPos.pack(entity.blockPosition()));
         }
         return true;
     }

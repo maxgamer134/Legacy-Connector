@@ -53,7 +53,7 @@ class VillageBuildingMemory1122Test {
         MapGenStructureIO.registerStructureComponent(VillageHouse1122.Ruin.class, "testRuin1122");
         var biomes = new MappedRegistry<Biome>(Registries.BIOME, Lifecycle.stable()) {
             @Override
-            public net.minecraft.core.Holder.Reference<Biome> getHolderOrThrow(net.minecraft.resources.ResourceKey<Biome> key) {
+            public net.minecraft.core.Holder.Reference<Biome> getOrThrow(net.minecraft.resources.ResourceKey<Biome> key) {
                 return null;
             }
         };

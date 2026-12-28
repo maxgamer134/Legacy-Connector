@@ -193,7 +193,7 @@ public abstract class CommandBlockBaseLogic implements legacyconnector.v1_12_2.n
     @Override
     public boolean sendCommandFeedback() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return getServer() == null || server == null || server.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_COMMANDBLOCKOUTPUT);
+        return getServer() == null || server == null || server.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.COMMAND_BLOCK_OUTPUT);
     }
 
     private net.minecraft.commands.CommandSource mcc$source() {

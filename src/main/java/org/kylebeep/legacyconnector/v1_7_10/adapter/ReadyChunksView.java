@@ -54,7 +54,7 @@ public final class ReadyChunksView implements BlockGetter {
     }
 
     @Override
-    public int getMinBuildHeight() {
-        return level.getMinBuildHeight();
+    public int getMinY() {
+        return level.getMinY();
     }
 }

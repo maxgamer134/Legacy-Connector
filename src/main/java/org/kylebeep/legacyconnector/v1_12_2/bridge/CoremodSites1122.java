@@ -481,14 +481,14 @@ public final class CoremodSites1122 {
         var key = enchantment.unwrapKey();
         if (key.isEmpty()) return false;
         legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment legacy = legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment
-                .getEnchantmentByLocation(key.get().location().toString());
+                .getEnchantmentByLocation(key.get().identifier().toString());
         if (legacy == null) return false;
         legacyconnector.v1_12_2.net.minecraft.item.ItemStack legacyStack = Stacks1122.fromModern(stack);
         if (fits && ENCHANT_FITS.cancels(legacy, legacyStack)) return true;
         // the vanilla damage enchantments are not instances of the shim's EnchantmentDamage (mods' own are)
-        String path = key.get().location().getPath();
+        String path = key.get().identifier().getPath();
         boolean damageEnchantment = legacy instanceof legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentDamage
-                || "minecraft".equals(key.get().location().getNamespace()) && (path.equals("sharpness") || path.equals("smite") || path.equals("bane_of_arthropods"));
+                || "minecraft".equals(key.get().identifier().getNamespace()) && (path.equals("sharpness") || path.equals("smite") || path.equals("bane_of_arthropods"));
         return damage && damageEnchantment && DAMAGE_ENCHANT_FITS.cancels(legacy, legacyStack);
     }
 
@@ -692,7 +692,7 @@ public final class CoremodSites1122 {
     /** {@link #BEACON_EFFECTS}. */
     public static void beaconEffects(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int beaconLevel,
             net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> primary, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> secondary) {
-        if (level.isClientSide || primary == null || !BEACON_EFFECTS.active()) return;
+        if (level.isClientSide() || primary == null || !BEACON_EFFECTS.active()) return;
         int amplifier = beaconLevel >= 4 && primary.equals(secondary) ? 1 : 0;
         int duration = (9 + beaconLevel * 2) * 20;
         net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(pos).inflate(beaconLevel * 10 + 10).expandTowards(0.0, level.getHeight(), 0.0);

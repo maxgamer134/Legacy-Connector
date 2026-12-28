@@ -47,7 +47,7 @@ public final class DeferredOption {
      * game's {@code Minecraft} itself (a shim class must verify on a dedicated server, ShimClientTypesTest).
      */
     public void writeDeferred(int value, IntSupplier modern, IntConsumer apply) {
-        write(value, task -> net.minecraft.client.Minecraft.getInstance().tell(task), modern, apply);
+        write(value, task -> net.minecraft.client.Minecraft.getInstance().schedule(task), modern, apply);
     }
 
     /** Smooth lighting (0 off, 2 on) set by a legacy options screen or a mod: read back at once, applied and saved with the next task. */

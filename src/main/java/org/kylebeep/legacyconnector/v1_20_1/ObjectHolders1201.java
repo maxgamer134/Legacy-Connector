@@ -125,13 +125,13 @@ public final class ObjectHolders1201 {
         if (enchantment(h)) {
             // enchantments are data on 1.21.1 (no built-in registry): a 1.20.1 mod's comes from the layer's legacy registry, a vanilla one is the id
             // stand-in the rest of the layer resolves against the running registries
-            value = org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.REGISTRY.get(h.key);
+            value = org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.REGISTRY.getValue(h.key);
             if (value == null && "minecraft".equals(h.key.getNamespace())) value = org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment.ofId(h.key);
             if (value == null) return false;
         } else {
             Registry<?> registry = registryOf(h);
             if (registry == null || !registry.containsKey(h.key)) return false;
-            value = registry.get(h.key);
+            value = registry.getValue(h.key);
         }
         if (value == null || !h.field.getType().isInstance(value)) return false;
         try {
@@ -152,7 +152,7 @@ public final class ObjectHolders1201 {
         if (!own && !t.isAssignableFrom(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment.class)) return false;
         if (h.registry.isEmpty()) return own;
         Identifier name = Identifier.tryParse(h.registry);
-        return name != null && name.equals(net.minecraft.core.registries.Registries.ENCHANTMENT.location());
+        return name != null && name.equals(net.minecraft.core.registries.Registries.ENCHANTMENT.identifier());
     }
 
     private static Registry<?> registryOf(Holder h) {
@@ -188,7 +188,7 @@ public final class ObjectHolders1201 {
 
     /** Adds the layer's registry {@code legacyconnector:<path>} for entries of {@code type} when both exist (spelled out: no class initialized). */
     private static void layerRegistry(Map<Class<?>, Registry<?>> m, String type, String path) {
-        Registry<?> r = BuiltInRegistries.REGISTRY.get(Identifier.fromNamespaceAndPath("legacyconnector", path));
+        Registry<?> r = BuiltInRegistries.REGISTRY.getValue(Identifier.fromNamespaceAndPath("legacyconnector", path));
         if (r == null) return;
         try {
             m.put(Class.forName(type, false, ObjectHolders1201.class.getClassLoader()), r);

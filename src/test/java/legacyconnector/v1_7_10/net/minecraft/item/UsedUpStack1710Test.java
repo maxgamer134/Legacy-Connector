@@ -52,7 +52,7 @@ class UsedUpStack1710Test {
         view.mcc$setCount(1);
         var data = slot.get(DataComponents.CUSTOM_DATA);
         assertNotNull(data);
-        assertEquals("new", data.copyTag().getString("k"));
+        assertEquals("new", data.copyTag().getStringOr("k", ""));
         assertEquals(1, slot.getCount());
     }
 
@@ -63,6 +63,6 @@ class UsedUpStack1710Test {
         view.setTagCompound(tag("a"));
         view.mcc$setCount(0);
         view.mcc$setCount(1);
-        assertEquals("a", slot.get(DataComponents.CUSTOM_DATA).copyTag().getString("k"));
+        assertEquals("a", slot.get(DataComponents.CUSTOM_DATA).copyTag().getStringOr("k", ""));
     }
 }

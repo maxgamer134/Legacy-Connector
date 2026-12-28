@@ -627,7 +627,7 @@ public class ForgeEventFactory {
             return event;
         }
         if (result.getSound() != holder) {
-            var id = result.getSound().unwrapKey().map(k -> k.location()).orElse(null);
+            var id = result.getSound().unwrapKey().map(k -> k.identifier()).orElse(null);
             var legacy = id == null ? null : legacyconnector.v1_12_2.net.minecraft.util.SoundEvent.REGISTRY.getObject(
                     new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), id.getPath()));
             if (legacy != null) event.setSound(legacy);

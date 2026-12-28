@@ -284,7 +284,7 @@ public abstract class CommandBase implements ICommand {
 
     static void mcc$announce(ICommandSender sender, ICommand command, int flags, String message, Object... args) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null && server.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_SENDCOMMANDFEEDBACK)) {
+        if (server != null && server.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SEND_COMMAND_FEEDBACK)) {
             var said = new legacyconnector.v1_7_10.net.minecraft.util.ChatComponentTranslation(message, args).mcc$toModern();
             var notice = net.minecraft.network.chat.Component.translatable("chat.type.admin", sender.getCommandSenderName(), said)
                     .withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC);

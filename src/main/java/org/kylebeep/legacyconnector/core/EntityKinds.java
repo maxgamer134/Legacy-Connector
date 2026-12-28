@@ -72,7 +72,7 @@ public final class EntityKinds {
                 return;
             }
             PENDING.put(old, new Change(type, then));
-            level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> {
+            level.getServer().schedule(new TickTask(level.getServer().getTickCount(), () -> {
                 Change c = PENDING.remove(old);
                 if (c == null || !old.isAddedToLevel() || old.isRemoved()) return;
                 if (old.getType() == c.type) c.then.accept(old);
@@ -96,7 +96,7 @@ public final class EntityKinds {
     /** A new entity of the type with the old one's saved data (position, equipment, name, persistent data) and changed attributes. */
     private static Mob copy(Mob old, EntityType<? extends Mob> type) {
         try {
-            Mob fresh = type.create(old.level());
+            Mob fresh = type.create(old.level(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (fresh == null) return null;
             boolean full = old.getHealth() >= old.getMaxHealth();
             CompoundTag tag = old.saveWithoutId(new CompoundTag());
@@ -128,7 +128,7 @@ public final class EntityKinds {
     private static void copyBaseValues(LivingEntity old, LivingEntity fresh) {
         @SuppressWarnings("unchecked")
         var defaults = DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) old.getType());
-        BuiltInRegistries.ATTRIBUTE.holders().forEach(attribute -> {
+        BuiltInRegistries.ATTRIBUTE.listElements().forEach(attribute -> {
             var from = old.getAttribute(attribute);
             var to = fresh.getAttribute(attribute);
             if (from == null || to == null) return;

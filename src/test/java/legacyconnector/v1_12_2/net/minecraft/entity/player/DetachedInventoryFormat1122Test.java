@@ -48,7 +48,7 @@ class DetachedInventoryFormat1122Test {
     private static CompoundTag modernEntry(ItemStack stack, int slot) {
         CompoundTag entry = new CompoundTag();
         entry.putByte("Slot", (byte) slot);
-        return (CompoundTag) stack.save(REGISTRIES, entry);
+        return (CompoundTag) org.kylebeep.legacyconnector.core.OldStacks.save(stack, REGISTRIES, entry);
     }
 
     @Test void aPlayersListPassesThroughADetachedInventoryUnchanged() {
@@ -64,13 +64,13 @@ class DetachedInventoryFormat1122Test {
 
         NBTTagList back = detached.writeToNBT(new NBTTagList());
         assertEquals(2, back.tagCount());
-        CompoundTag first = back.mcc$modern().getCompound(0);
-        assertEquals(0, first.getByte("Slot"));
+        CompoundTag first = back.mcc$modern().getCompoundOrEmpty(0);
+        assertEquals(0, first.getByteOr("Slot", (byte) 0));
         assertTrue(first.contains("count") || first.contains("id"), first.toString());
-        ItemStack read = ItemStack.parseOptional(REGISTRIES, first);
+        ItemStack read = org.kylebeep.legacyconnector.core.OldStacks.parseOptional(REGISTRIES, first);
         assertTrue(ItemStack.isSameItemSameComponents(sword, read), read + " " + read.getComponentsPatch());
-        ItemStack armor = ItemStack.parseOptional(REGISTRIES, back.mcc$modern().getCompound(1));
-        assertEquals(101, back.mcc$modern().getCompound(1).getByte("Slot"));
+        ItemStack armor = org.kylebeep.legacyconnector.core.OldStacks.parseOptional(REGISTRIES, back.mcc$modern().getCompoundOrEmpty(1));
+        assertEquals(101, back.mcc$modern().getCompoundOrEmpty(1).getByteOr("Slot", (byte) 0));
         assertSame(Items.APPLE, armor.getItem());
         assertEquals(12, armor.getCount());
     }

@@ -185,10 +185,10 @@ class UnchangedChunkSavesTest {
     void anUnloadTakenBackAfterTheSaveLosesNothing() throws Exception {
         try (OldMod mod = new OldMod()) {
             mod.setLoaded(false);
-            assertEquals(7, mod.save().getInt("held"));
+            assertEquals(7, mod.save().getIntOr("held", 0));
             assertFalse(mod.chunk.loaded, "only the mods saw it as loaded");
             mod.setLoaded(true);
-            assertEquals(7, mod.save().getInt("held"), "the next save has the data too");
+            assertEquals(7, mod.save().getIntOr("held", 0), "the next save has the data too");
             assertEquals(List.of("save loaded", "save loaded"), mod.seen);
         }
     }
@@ -197,7 +197,7 @@ class UnchangedChunkSavesTest {
     void aChunkSavedBeforeItsUnloadIsLetGoAfterIt() throws Exception {
         try (OldMod mod = new OldMod()) {
             mod.setLoaded(false);
-            assertEquals(7, mod.save().getInt("held"));
+            assertEquals(7, mod.save().getIntOr("held", 0));
             mod.unload();
             assertEquals(List.of("save loaded", "unload", "save unloaded"), mod.seen);
             assertEquals(null, mod.held);
@@ -210,7 +210,7 @@ class UnchangedChunkSavesTest {
         try (OldMod mod = new OldMod()) {
             mod.setLoaded(false);
             mod.unload();
-            assertEquals(7, mod.save().getInt("held"));
+            assertEquals(7, mod.save().getIntOr("held", 0));
             assertEquals(List.of("unload", "save unloaded"), mod.seen);
             assertEquals(null, mod.held);
         }

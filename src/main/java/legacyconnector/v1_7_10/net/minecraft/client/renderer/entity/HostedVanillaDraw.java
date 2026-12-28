@@ -80,7 +80,7 @@ public final class HostedVanillaDraw {
         static void draw(int spin, double x, double y, double z, float partialTicks) {
             var level = Minecraft.getInstance().level;
             if (level == null) return;
-            if (crystal == null || crystal.level() != level) crystal = EntityType.END_CRYSTAL.create(level);
+            if (crystal == null || crystal.level() != level) crystal = EntityType.END_CRYSTAL.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (crystal == null) return;
             crystal.time = spin;
             var pose = RenderContext.pose();

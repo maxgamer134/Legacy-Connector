@@ -111,7 +111,7 @@ public final class ChunkInTheMaking extends ServerChunkCache {
 
     /** This chunk is ready. */
     public void done(int x, int z) {
-        ready.add(net.minecraft.world.level.ChunkPos.asLong(x, z));
+        ready.add(net.minecraft.world.level.ChunkPos.pack(x, z));
     }
 
     @Override
@@ -121,7 +121,7 @@ public final class ChunkInTheMaking extends ServerChunkCache {
 
     @Override
     public LevelChunk getChunkNow(int x, int z) {
-        return ready.contains(net.minecraft.world.level.ChunkPos.asLong(x, z)) ? finished : null;
+        return ready.contains(net.minecraft.world.level.ChunkPos.pack(x, z)) ? finished : null;
     }
 
     @Override

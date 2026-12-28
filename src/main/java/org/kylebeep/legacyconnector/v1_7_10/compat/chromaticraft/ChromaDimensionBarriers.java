@@ -74,7 +74,7 @@ public final class ChromaDimensionBarriers {
             return;
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            var key = player.level().dimension().location();
+            var key = player.level().dimension().identifier();
             if (org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(key) == null) continue;
             if (player.isSpectator() || player.getAbilities().instabuild) continue;
             if (!ready()) return;

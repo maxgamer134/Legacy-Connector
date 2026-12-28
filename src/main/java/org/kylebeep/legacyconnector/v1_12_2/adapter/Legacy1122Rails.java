@@ -106,7 +106,7 @@ public final class Legacy1122Rails {
      * set again.
      */
     static boolean syncMetaToShape(Legacy1122RailBlock host, BlockState state, Level level, BlockPos pos, BlockState old) {
-        if (level.isClientSide || old.getBlock() != state.getBlock() || !state.hasProperty(SHAPE)) return false;
+        if (level.isClientSide() || old.getBlock() != state.getBlock() || !state.hasProperty(SHAPE)) return false;
         BlockRailBase rail = (BlockRailBase) host.legacy();
         int meta = state.getValue(Legacy1122Block.META);
         RailShape shape = state.getValue(SHAPE);

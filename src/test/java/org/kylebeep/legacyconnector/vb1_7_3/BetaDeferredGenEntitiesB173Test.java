@@ -11,18 +11,18 @@ import org.junit.jupiter.api.Test;
 class BetaDeferredGenEntitiesB173Test {
     @BeforeAll static void bootstrap()throws Exception{BetaDeferredGenDataB173Test.bootstrap();}
     private static CompoundTag entity(UUID id,double x){
-        var tag=new CompoundTag();tag.putString("id","minecraft:pig");tag.putUUID("UUID",id);
+        var tag=new CompoundTag();tag.putString("id","minecraft:pig");org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "UUID",id);
         var pos=new ListTag();pos.add(DoubleTag.valueOf(x));pos.add(DoubleTag.valueOf(70));pos.add(DoubleTag.valueOf(8));tag.put("Pos",pos);return tag;
     }
     @Test void committedNativeIdentityAndFinalOriginalNbtSurviveRestartDetachedFromInputs(){
         var data=new BetaDeferredGenData();var id=UUID.randomUUID();var nbt=entity(id,41);var original=new CompoundTag();original.putInt("dungeonX",37);nbt.put("beta",original);
-        long sequence=data.recordEntity(nbt,"original.Owner",true);assertTrue(sequence>0);nbt.getCompound("beta").putInt("dungeonX",99);
-        assertFalse(data.entityReady(sequence));assertTrue(data.save(new CompoundTag(),null).getList("entities",10).isEmpty());
+        long sequence=data.recordEntity(nbt,"original.Owner",true);assertTrue(sequence>0);nbt.getCompoundOrEmpty("beta").putInt("dungeonX",99);
+        assertFalse(data.entityReady(sequence));assertTrue(org.kylebeep.legacyconnector.core.OldNbt.list(data.save(new CompoundTag(),null), "entities",10).isEmpty());
         data.completedPopulation(Map.of());assertTrue(data.entityReady(sequence));
         var loaded=BetaDeferredGenData.load(data.save(new CompoundTag(),null),null);var entry=loaded.entityEntries().getFirst();
-        assertEquals(id,entry.uuid());assertEquals(new BlockPos(41,70,8),entry.position());assertEquals("original.Owner",entry.owner());assertEquals(37,entry.nbt().getCompound("beta").getInt("dungeonX"));
-        var copy=entry.nbt();copy.putString("id","changed");assertEquals("minecraft:pig",entry.nbt().getString("id"));
-        loaded.acceptedEntity(sequence);assertTrue(loaded.entityEntries().isEmpty());assertTrue(loaded.save(new CompoundTag(),null).getList("entities",10).isEmpty());
+        assertEquals(id,entry.uuid());assertEquals(new BlockPos(41,70,8),entry.position());assertEquals("original.Owner",entry.owner());assertEquals(37,entry.nbt().getCompoundOrEmpty("beta").getIntOr("dungeonX", 0));
+        var copy=entry.nbt();copy.putString("id","changed");assertEquals("minecraft:pig",entry.nbt().getStringOr("id", ""));
+        loaded.acceptedEntity(sequence);assertTrue(loaded.entityEntries().isEmpty());assertTrue(org.kylebeep.legacyconnector.core.OldNbt.list(loaded.save(new CompoundTag(),null), "entities",10).isEmpty());
     }
     @Test void entityWaitsForCommittedStructureWritesInItsTargetChunk(){
         var data=new BetaDeferredGenData();var pos=new BlockPos(41,70,8);long block=data.record(pos,Blocks.STONE.defaultBlockState(),false,true);
@@ -37,7 +37,7 @@ class BetaDeferredGenEntitiesB173Test {
     }
     @Test void transactionalBatchRejectsDuplicatesOrOversizeWithoutAllocatingRecords(){
         var data=new BetaDeferredGenData();var first=entity(UUID.randomUUID(),8);var duplicate=first.copy();
-        assertFalse(data.recordEntities(List.of(new BetaDeferredGenData.EntitySnapshot(first,""),new BetaDeferredGenData.EntitySnapshot(duplicate,""))));assertTrue(data.entityEntries().isEmpty());assertEquals(0,data.save(new CompoundTag(),null).getLong("sequence"));
+        assertFalse(data.recordEntities(List.of(new BetaDeferredGenData.EntitySnapshot(first,""),new BetaDeferredGenData.EntitySnapshot(duplicate,""))));assertTrue(data.entityEntries().isEmpty());assertEquals(0,data.save(new CompoundTag(),null).getLongOr("sequence", 0L));
         var huge=first.copy();huge.putString("oversize","x".repeat(256*1024));assertEquals(-1,data.recordEntity(huge,"",false));assertTrue(data.entityEntries().isEmpty());
         var children=new ListTag();children.add(first.copy());first.put("Passengers",children);assertNull(BetaDeferredGenEntities.identities(first));
     }
@@ -60,7 +60,7 @@ class BetaDeferredGenEntitiesB173Test {
         var saved=data.save(new CompoundTag(),null);var loaded=BetaDeferredGenData.load(saved,null);
         assertEquals(List.of(a),loaded.entityEntriesAfter(0,1).stream().map(BetaDeferredGenData.EntityEntry::sequence).toList());
         assertEquals(List.of(b),loaded.entityEntriesAfter(a,1).stream().map(BetaDeferredGenData.EntityEntry::sequence).toList());
-        var entries=saved.getList("entities",10);entries.getCompound(1).putLong("sequence",a);assertThrows(IllegalStateException.class,()->BetaDeferredGenData.load(saved,null));
+        var entries=org.kylebeep.legacyconnector.core.OldNbt.list(saved, "entities",10);entries.getCompoundOrEmpty(1).putLong("sequence",a);assertThrows(IllegalStateException.class,()->BetaDeferredGenData.load(saved,null));
     }
     static class InitialOriginal extends legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity {
         static int shared;
@@ -76,7 +76,7 @@ class BetaDeferredGenEntitiesB173Test {
     }
     @Test void initialUnsavedOriginalScalarsSurviveWithoutOverridingNativeNbtFieldsOrReferences(){
         var source=new InitialOriginal();source.hasDungeon=true;source.label="generated";source.health=500;source.setPosition(12,70,9);source.transientTarget=new InitialOriginal();
-        var initial=sidecar(source);assertEquals(2,initial.getCompound("fields").size());
+        var initial=sidecar(source);assertEquals(2,initial.getCompoundOrEmpty("fields").size());
         var restored=new InitialOriginal();restored.health=17;restored.setPosition(900,80,100);restored.transientTarget=new InitialOriginal();var target=restored.transientTarget;
         BetaDeferredGenEntities.prepareInitialState(restored,initial).run();
         assertTrue(restored.hasDungeon);assertEquals("generated",restored.label);assertEquals(17,restored.health);assertEquals(900,restored.x);assertEquals(80,restored.y);
@@ -86,7 +86,7 @@ class BetaDeferredGenEntitiesB173Test {
     @Test void malformedInitialScalarTypeOrClassFailsBeforeApplyingAnyOriginalField(){
         var source=new InitialOriginal();source.hasDungeon=true;source.label="generated";var initial=sidecar(source);
         var restored=new InitialOriginal();restored.label="native NBT";
-        String labelKey=InitialOriginal.class.getName()+"#label";initial.getCompound("fields").putInt(labelKey,123);
+        String labelKey=InitialOriginal.class.getName()+"#label";initial.getCompoundOrEmpty("fields").putInt(labelKey,123);
         assertThrows(IllegalArgumentException.class,()->BetaDeferredGenEntities.prepareInitialState(restored,initial));assertFalse(restored.hasDungeon);assertEquals("native NBT",restored.label);
         var wrongClass=sidecar(source);wrongClass.putString("class","arbitrary.untrusted.Class");assertThrows(IllegalArgumentException.class,()->BetaDeferredGenEntities.prepareInitialState(restored,wrongClass));assertFalse(restored.hasDungeon);
     }

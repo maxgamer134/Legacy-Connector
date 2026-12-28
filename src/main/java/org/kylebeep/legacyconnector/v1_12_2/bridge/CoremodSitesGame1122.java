@@ -269,7 +269,7 @@ public final class CoremodSitesGame1122 {
     public static legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment legacyEnchantment(Holder<net.minecraft.world.item.enchantment.Enchantment> holder) {
         if (holder == null) return null;
         var key = holder.unwrapKey().orElse(null);
-        return key == null ? null : legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByLocation(key.location().toString());
+        return key == null ? null : legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByLocation(key.identifier().toString());
     }
 
     /** {@link #ANVIL_FITS}: enchanted books keep the game's answer (1.12 let any enchantment onto a book after this check). */
@@ -339,7 +339,7 @@ public final class CoremodSitesGame1122 {
 
     private static net.minecraft.core.Registry<net.minecraft.world.item.enchantment.Enchantment> enchantments() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server == null ? null : server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        return server == null ? null : server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
     }
 
     /** The game enchantment of a legacy one (by registry name): from {@code known} first, then the server's registry. */
@@ -352,7 +352,7 @@ public final class CoremodSitesGame1122 {
         var registry = enchantments();
         var id = net.minecraft.resources.Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(name));
         if (registry == null || id == null) return null;
-        return registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id)).orElse(null);
+        return registry.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id)).orElse(null);
     }
 
     /**
@@ -366,7 +366,7 @@ public final class CoremodSitesGame1122 {
         java.util.Map<String, Holder<net.minecraft.world.item.enchantment.Enchantment>> known = new java.util.HashMap<>();
         for (var h : possible) {
             if (h.is(net.minecraft.tags.EnchantmentTags.TREASURE)) treasure = true;
-            h.unwrapKey().ifPresent(k -> known.put(k.location().toString(), h));
+            h.unwrapKey().ifPresent(k -> known.put(k.identifier().toString(), h));
         }
         Object[] a = TABLE_CANDIDATES.answer(level, Stacks1122.view(stack), treasure);
         if (a == null || !(a[0] instanceof List<?> list)) return null;

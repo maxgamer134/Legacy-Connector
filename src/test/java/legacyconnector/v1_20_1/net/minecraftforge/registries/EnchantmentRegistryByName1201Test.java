@@ -32,7 +32,7 @@ class EnchantmentRegistryByName1201Test {
     @Test
     void theEnchantmentRegistryIsFoundByName() {
         assertSame(ForgeRegistries.ENCHANTMENTS, RegistryManager.ACTIVE.getRegistry(Identifier.withDefaultNamespace("enchantment")));
-        assertSame(ForgeRegistries.ENCHANTMENTS, RegistryManager.ACTIVE.getRegistry(Registries.ENCHANTMENT.location()));
+        assertSame(ForgeRegistries.ENCHANTMENTS, RegistryManager.ACTIVE.getRegistry(Registries.ENCHANTMENT.identifier()));
         assertNotNull(RegistryManager.ACTIVE.getRegistry(Identifier.withDefaultNamespace("item")));
         assertNull(RegistryManager.ACTIVE.getRegistry(Identifier.withDefaultNamespace("no_such_registry")));
     }
@@ -43,7 +43,7 @@ class EnchantmentRegistryByName1201Test {
      */
     @Test
     void theBiomeRegistryIsFoundByName() {
-        assertSame(ForgeRegistries.BIOMES, RegistryManager.ACTIVE.getRegistry(Registries.BIOME.location()));
+        assertSame(ForgeRegistries.BIOMES, RegistryManager.ACTIVE.getRegistry(Registries.BIOME.identifier()));
         assertSame(ForgeRegistries.BIOMES, RegistryManager.ACTIVE.getRegistry(Registries.BIOME));
     }
 }

@@ -230,7 +230,7 @@ public final class BiomeDefaults1152 {
     }
 
     public static void addDefaultExtraVegetation(Biome biome) {
-        Biomes1152.defaults(biome, b -> BiomeDefaultFeatures.addDefaultExtraVegetation(b));
+        Biomes1152.defaults(biome, b -> BiomeDefaultFeatures.addNearWaterVegetation(b));
     }
 
     public static void addBadlandExtraVegetation(Biome biome) {

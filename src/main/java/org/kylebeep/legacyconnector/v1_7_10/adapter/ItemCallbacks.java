@@ -43,7 +43,7 @@ public final class ItemCallbacks {
         net.minecraft.world.item.ItemStack modern = player.getItemInHand(hand);
         ItemStack view = ItemStack.mcc$wrap(modern);
         if (view == null) return InteractionResultHolder.pass(modern);
-        if (level.isClientSide && org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.singleWorld(legacy)) return InteractionResultHolder.pass(modern);
+        if (level.isClientSide() && org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.singleWorld(legacy)) return InteractionResultHolder.pass(modern);
         // A legacy sword "blocks" by being held in use (1.7.10 had no shield). With a modern shield in the other hand the shield takes the click, as it does
         // with a modern sword in the main hand; the sword's own use would consume the click and the shield could never be raised.
         if (hand == InteractionHand.MAIN_HAND && player.getOffhandItem().canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHIELD_BLOCK)
@@ -54,7 +54,7 @@ public final class ItemCallbacks {
         ItemStack result = World.mcc$click(player, () -> legacy.onItemRightClick(view, World.mcc$wrap(level), player(player)));
         net.minecraft.world.item.ItemStack out = result == null ? net.minecraft.world.item.ItemStack.EMPTY : result.mcc$modern();
         if (player.isUsingItem()) return InteractionResultHolder.consume(out);
-        if (out != modern || out.getCount() != before) return InteractionResultHolder.sidedSuccess(out, level.isClientSide);
+        if (out != modern || out.getCount() != before) return InteractionResultHolder.sidedSuccess(out, level.isClientSide());
         return InteractionResultHolder.pass(out);
     }
 
@@ -89,7 +89,7 @@ public final class ItemCallbacks {
         ItemStack view = ItemStack.mcc$wrap(ctx.getItemInHand());
         if (view == null) return InteractionResult.PASS;
         // Minecraft 1.2.5 single player had one world: the item's code runs once (on the server), not a second time on the client world
-        if (ctx.getLevel().isClientSide && org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.singleWorld(legacy)) return InteractionResult.PASS;
+        if (ctx.getLevel().isClientSide() && org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.singleWorld(legacy)) return InteractionResult.PASS;
         BlockPos pos = ctx.getClickedPos();
         Vec3 h = ctx.getClickLocation();
         World world = World.mcc$wrap(ctx.getLevel());
@@ -110,8 +110,8 @@ public final class ItemCallbacks {
             org.kylebeep.legacyconnector.core.CapturedUse.complete(ctx.getLevel(), recorded);
         }
         // true from onItemUseFirst ended the click on 1.7.10's client before its packet was sent: the server heard only what the item itself sent
-        if (first && done && ctx.getLevel().isClientSide) org.kylebeep.legacyconnector.core.AfterClick.unsent();
-        return done ? InteractionResult.sidedSuccess(ctx.getLevel().isClientSide) : InteractionResult.PASS;
+        if (first && done && ctx.getLevel().isClientSide()) org.kylebeep.legacyconnector.core.AfterClick.unsent();
+        return done ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     /**
@@ -367,7 +367,7 @@ public final class ItemCallbacks {
 
     static InteractionResult interactLiving(Item legacy, net.minecraft.world.item.ItemStack stack, Player player, LivingEntity target) {
         return legacy.itemInteractionForEntity(ItemStack.mcc$wrap(stack), player(player), (EntityLivingBase) EntityBridge.wrap(target))
-                ? InteractionResult.sidedSuccess(player.level().isClientSide) : InteractionResult.PASS;
+                ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     private static final java.util.Set<String> NAME_FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -419,10 +419,10 @@ public final class ItemCallbacks {
     static String legacyDisplayName(net.minecraft.world.item.ItemStack stack) {
         var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        var tag = data.getUnsafe();
-        if (!tag.contains("display", 10)) return null;
-        var display = tag.getCompound("display");
-        return display.contains("Name", 8) ? display.getString("Name") : null;
+        var tag = data.tag;
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "display", 10)) return null;
+        var display = tag.getCompoundOrEmpty("display");
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(display, "Name", 8) ? display.getStringOr("Name", "") : null;
     }
 
     /** The name in the colour of the item's own {@code getRarity} (IC2's blue teleporter, yellow rotary macerator); white keeps the modern style. */

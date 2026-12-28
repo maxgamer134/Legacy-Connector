@@ -43,7 +43,7 @@ public final class MoreCreepsWeaponsSelfTestB173 {
         return null;
     }
     private static void wireAndSave(ServerLevel level,net.minecraft.world.entity.Entity source,B173EntityHost host)throws ReflectiveOperationException {
-        var copy=source.getType().create(level);require(copy instanceof B173EntityHost,"neutral native type factory creates shared host");
+        var copy=source.getType().create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);require(copy instanceof B173EntityHost,"neutral native type factory creates shared host");
         try{
             var spawn=new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(source.getId(),source.getUUID(),source.getX(),source.getY(),source.getZ(),source.getXRot(),source.getYRot(),source.getType(),0,source.getDeltaMovement(),0);
             var buffer=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),level.registryAccess());
@@ -78,7 +78,7 @@ public final class MoreCreepsWeaponsSelfTestB173 {
     private static void run(ServerLevel level){
         var items=ContentB173.items().stream().filter(i->i.getClass().getPackageName().equals("legacyconnector_b173.morecreepsandweirdos")).toList();if(items.isEmpty())return;
         var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);var previous=player.getMainHandItem().copy();var inventoryBefore=player.getInventory().save(new net.minecraft.nbt.ListTag());var previousPos=player.position();var failures=new ArrayList<String>();
-        try{var pos=level.getSharedSpawnPos().offset(12,30,12);level.getChunk(pos);player.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);player.setYRot(0);player.setXRot(0);
+        try{var pos=level.getRespawnData().pos().offset(12,30,12);level.getChunk(pos);player.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);player.setYRot(0);player.setXRot(0);
             for(var weapon:WEAPONS){var before=ids(level);try{
                 var item=items.stream().filter(i->i.getClass().getSimpleName().equals(weapon.item)).findFirst().orElseThrow();int count=weapon.consumption>0?2:1;
                 player.setItemInHand(InteractionHand.MAIN_HAND,StacksB173.toModern(item.id,count,0));

@@ -26,7 +26,7 @@ public final class GiveLines1201 {
             if (!in.canRead()) return command;
             in.skip();
             int from = in.getCursor();
-            while (in.canRead() && Identifier.isAllowedInResourceLocation(in.peek())) in.skip();
+            while (in.canRead() && Identifier.isAllowedInIdentifier(in.peek())) in.skip();
             if (!in.canRead() || in.peek() != '{') return command;
             Identifier id = Identifier.tryParse(command.substring(from, in.getCursor()));
             var item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
@@ -34,7 +34,7 @@ public final class GiveLines1201 {
             var tag = new TagParser(in).readStruct();
             var stack = new ItemStack(item);
             ItemStackNbt.setTag(stack, tag);
-            return command.substring(0, from) + new ItemInput(stack.getItemHolder(), stack.getComponentsPatch()).serialize(MigrateContext.registries()) + in.getRemaining();
+            return command.substring(0, from) + new ItemInput(stack.typeHolder(), stack.getComponentsPatch()).serialize(MigrateContext.registries()) + in.getRemaining();
         } catch (CommandSyntaxException | RuntimeException e) {
             return command; // the game's own parser says what is wrong with it
         }

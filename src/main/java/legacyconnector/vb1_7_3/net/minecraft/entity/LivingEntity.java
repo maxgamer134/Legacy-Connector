@@ -192,7 +192,7 @@ public abstract class LivingEntity extends Entity {
         }catch(RuntimeException e){return true;}
     }
     public String mcc$texture(){
-        if(mcc$modern!=null&&mcc$modern.level().isClientSide&&texture!=null&&!"/mob/char.png".equals(texture))return texture;
+        if(mcc$modern!=null&&mcc$modern.level().isClientSide()&&texture!=null&&!"/mob/char.png".equals(texture))return texture;
         if(overridesTexture())try{String t=getTexture();if(t!=null)return t;}catch(RuntimeException ignored){}
         return texture;
     }

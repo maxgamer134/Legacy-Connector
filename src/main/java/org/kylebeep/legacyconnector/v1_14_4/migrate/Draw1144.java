@@ -85,7 +85,7 @@ public final class Draw1144 {
     }
 
     private static int quadColor(BakedQuad quad, int color, ItemStack stack) {
-        int c = color == -1 && stack != null && !stack.isEmpty() && quad.isTinted() ? Minecraft.getInstance().getItemColors().getColor(stack, quad.getTintIndex()) : color;
+        int c = color == -1 && stack != null && !stack.isEmpty() && quad.isTinted() ? Minecraft.getInstance().getItemColors().getColor(stack, quad.materialInfo().tintIndex()) : color;
         return c | 0xFF000000;
     }
 
@@ -391,7 +391,7 @@ public final class Draw1144 {
     }
 
     private static net.minecraft.world.phys.Vec3 camera() {
-        return origin != null ? origin : Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        return origin != null ? origin : Minecraft.getInstance().gameRenderer.getMainCamera().position();
     }
 
     /** The static {@code Particle.xOff} and the entity dispatcher's: the camera's position. */

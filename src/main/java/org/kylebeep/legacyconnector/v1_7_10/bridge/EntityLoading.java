@@ -39,7 +39,7 @@ public final class EntityLoading {
     private static boolean await(ServerLevel level, int cx, int cz, long deadline) {
         try {
             var manager = level.entityManager;
-            long chunk = ChunkPos.asLong(cx, cz);
+            long chunk = ChunkPos.pack(cx, cz);
             if (!pending(manager, chunk)) return false;
             Key key = new Key(System.identityHashCode(level), chunk);
             long now = System.currentTimeMillis();

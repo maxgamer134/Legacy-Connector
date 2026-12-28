@@ -273,7 +273,7 @@ public final class LootCompat {
     }
     /** The id inside a registry key: a 1.20.1 callback that was given the loot table's {@code ResourceLocation} is now given its {@code ResourceKey}. */
     public static net.minecraft.resources.Identifier keyLocation(net.minecraft.resources.ResourceKey<?> key) {
-        return key == null ? null : key.location();
+        return key == null ? null : key.identifier();
     }
 
     /** A 1.21.1 list of child entries as the array a 1.20.1 {@code CompositeEntryConstructor} lambda takes. */

@@ -49,12 +49,12 @@ public final class GuiSessionSelfTestB173 {
                     });
                     require(player.getMainHandItem().getCount()==1,"opening naming screen preserves pending original item consumption");
                 }finally{player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,previousStack);}
-                require(!frames.isEmpty(),"original server screen emits opening frame");CompoundTag first=tag(frames.getLast());int id=first.getInt("id");
-                require(id>0&&!first.getList("commands",10).isEmpty(),"opening frame carries original drawing commands");
+                require(!frames.isEmpty(),"original server screen emits opening frame");CompoundTag first=tag(frames.getLast());int id=first.getIntOr("id", 0);
+                require(id>0&&!org.kylebeep.legacyconnector.core.OldNbt.list(first, "commands",10).isEmpty(),"opening frame carries original drawing commands");
                 require(Minecraft.mcc$instance()==singleton&&singleton.currentScreen==previous,"server GUI leaves client singleton untouched");
                 for(char c:"NetworkPet".toCharArray()){CompoundTag request=new CompoundTag();request.putInt("id",id);request.putString("action","key");request.putInt("width",640);request.putInt("height",360);request.putInt("character",c);request.putInt("key",0);GuiSessionsB173.receive(input(request),context);}
                 CompoundTag done=new CompoundTag();done.putInt("id",id);done.putString("action","press");done.putInt("width",640);done.putInt("height",360);done.putInt("x",222);done.putInt("y",212);done.putInt("button",0);GuiSessionsB173.receive(input(done),context);
-                require(tag(frames.getLast()).getBoolean("closed"),"original Done closes the server session without stale drawing frame");
+                require(tag(frames.getLast()).getBooleanOr("closed", false),"original Done closes the server session without stale drawing frame");
                 try{require(type.getField("name").get(entity).equals("NetworkPet"),"remote keys/Done execute original naming mutation on server entity");}catch(ReflectiveOperationException error){throw new IllegalStateException(error);}
                 int count=frames.size();GuiSessionsB173.receive(input(done),context);require(frames.size()==count,"closed session ignores stale input");
             });

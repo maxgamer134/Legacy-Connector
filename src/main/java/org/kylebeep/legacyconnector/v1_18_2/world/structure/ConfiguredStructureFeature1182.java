@@ -90,7 +90,7 @@ public class ConfiguredStructureFeature1182<C extends FeatureConfiguration> exte
         if (generator.isEmpty()) return Optional.empty();
         PieceGenerator1182<C> pieces = generator.get();
         ChunkPos chunk = context.chunkPos();
-        return Optional.of(new GenerationStub(chunk.getMiddleBlockPosition(context.heightAccessor().getMinBuildHeight()), builder -> {
+        return Optional.of(new GenerationStub(chunk.getMiddleBlockPosition(context.heightAccessor().getMinY()), builder -> {
             try {
                 Generators1182.with(context.randomState(), () -> {
                     pieces.generatePieces(builder, new PieceGenerator1182.Context<>(config, context.chunkGenerator(), context.structureTemplateManager(), chunk,

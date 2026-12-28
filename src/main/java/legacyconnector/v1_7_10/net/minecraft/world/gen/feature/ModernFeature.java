@@ -50,7 +50,7 @@ final class ModernFeature {
     static boolean place(World world, String id, Random random, int x, int y, int z) {
         if (!(world.mcc$level() instanceof WorldGenLevel level)) return false;
         var server = level.getLevel();
-        var feature = server.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).get(Identifier.withDefaultNamespace(id));
+        var feature = server.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getValue(Identifier.withDefaultNamespace(id));
         if (feature == null) return false;
         return feature.place(level, server.getChunkSource().getGenerator(), org.kylebeep.legacyconnector.core.worldgen.DrawnRandom.of(random), new BlockPos(x, y, z));
     }

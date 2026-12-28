@@ -60,7 +60,7 @@ class OriginalChunksTest {
             if (!name.equals("somemod:ingot")) return null;
             CompoundTag out = new CompoundTag(), components = new CompoundTag(), custom = new CompoundTag();
             out.putString("id", "minecraft:diamond");
-            out.putInt("count", stack.getInt("Count"));
+            out.putInt("count", stack.getIntOr("Count", 0));
             custom.put("was", stack.copy());
             components.put("minecraft:custom_data", custom);
             out.put("components", components);
@@ -69,14 +69,14 @@ class OriginalChunksTest {
 
         @Override
         public CompoundTag entity(CompoundTag entity) {
-            if (!entity.getString("id").equals("somemod.Walker")) return null;
+            if (!entity.getStringOr("id", "").equals("somemod.Walker")) return null;
             entity.putString("id", "somemod:walker");
             return entity;
         }
 
         @Override
         public CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tile) {
-            if (!tile.getString("id").equals("SomeMachine")) return null;
+            if (!tile.getStringOr("id", "").equals("SomeMachine")) return null;
             CompoundTag out = new CompoundTag();
             out.putString("id", "minecraft:barrel");
             out.putInt("x", pos.getX());
@@ -88,7 +88,7 @@ class OriginalChunksTest {
 
         @Override
         public boolean untouched(CompoundTag hosted, CompoundTag tile) {
-            return hosted.getCompound("legacy").getString("id").equals(tile.getString("id")) && hosted.getCompound("legacy").size() == 1;
+            return hosted.getCompoundOrEmpty("legacy").getStringOr("id", "").equals(tile.getStringOr("id", "")) && hosted.getCompoundOrEmpty("legacy").size() == 1;
         }
 
         @Override
@@ -102,7 +102,7 @@ class OriginalChunksTest {
     }
 
     private static final UnaryOperator<CompoundTag> GAME = tag -> DataFixTypes.CHUNK.updateToCurrentVersion(DataFixers.getDataFixer(), tag,
-            tag.contains("DataVersion") ? tag.getInt("DataVersion") : 99);
+            tag.contains("DataVersion") ? tag.getIntOr("DataVersion", 0) : 99);
 
     private void table() {
         ListTag ids = new ListTag();
@@ -166,12 +166,12 @@ class OriginalChunksTest {
     }
 
     private static BlockState at(CompoundTag upgraded, int x, int y, int z) {
-        ListTag sections = upgraded.getList("sections", Tag.TAG_COMPOUND);
+        ListTag sections = org.kylebeep.legacyconnector.core.OldNbt.list(upgraded, "sections", Tag.TAG_COMPOUND);
         for (int i = 0; i < sections.size(); i++) {
-            CompoundTag s = sections.getCompound(i);
-            if (s.getByte("Y") != y >> 4 || !s.contains("block_states")) continue;
+            CompoundTag s = sections.getCompoundOrEmpty(i);
+            if (s.getByteOr("Y", (byte) 0) != y >> 4 || !s.contains("block_states")) continue;
             return PalettedContainer.codecRW(Block.BLOCK_STATE_REGISTRY, BlockState.CODEC, PalettedContainer.Strategy.SECTION_STATES, Blocks.AIR.defaultBlockState())
-                    .parse(NbtOps.INSTANCE, s.getCompound("block_states")).getOrThrow().get(x, y & 15, z);
+                    .parse(NbtOps.INSTANCE, s.getCompoundOrEmpty("block_states")).getOrThrow().get(x, y & 15, z);
         }
         return Blocks.AIR.defaultBlockState();
     }
@@ -206,10 +206,10 @@ class OriginalChunksTest {
         root.put("Data", new CompoundTag());
         OriginalIds.onLevelWrite(root, world.resolve("level.dat"));
         assertEquals(false, OriginalIds.read(root).lostVariants());
-        root.getCompound(OriginalIds.KEY).remove("converter");
-        root.getCompound(OriginalIds.KEY).remove("on1122");
+        root.getCompoundOrEmpty(OriginalIds.KEY).remove("converter");
+        root.getCompoundOrEmpty(OriginalIds.KEY).remove("on1122");
         assertEquals(true, OriginalIds.read(root).lostVariants());
-        root.getCompound(OriginalIds.KEY).putBoolean("numbered", true);
+        root.getCompoundOrEmpty(OriginalIds.KEY).putBoolean("numbered", true);
         assertEquals(false, OriginalIds.read(root).lostVariants());
     }
 
@@ -269,9 +269,9 @@ class OriginalChunksTest {
         CompoundTag plain = OriginalChunks.upgrade(chunk(), GAME, world.resolve("kept"), registries());
         for (String format : new String[] {"Blocks16", "Blocks16 old", "BlocksB2Hi", "Palette", "Add2"}) {
             CompoundTag saved = chunk();
-            ListTag sections = saved.getCompound("Level").getList("Sections", Tag.TAG_COMPOUND);
-            for (int s = 0; s < sections.size(); s++) extend(sections.getCompound(s), format, s == 0);
-            saved.getCompound("Level").putIntArray("Biomes", new int[256]);
+            ListTag sections = org.kylebeep.legacyconnector.core.OldNbt.list(saved.getCompoundOrEmpty("Level"), "Sections", Tag.TAG_COMPOUND);
+            for (int s = 0; s < sections.size(); s++) extend(sections.getCompoundOrEmpty(s), format, s == 0);
+            saved.getCompoundOrEmpty("Level").putIntArray("Biomes", new int[256]);
             CompoundTag out = OriginalChunks.upgrade(saved, GAME, world.resolve("kept"), registries());
             for (int[] at : new int[][] {{0, 0, 0}, {1, 1, 2}, {2, 1, 2}, {3, 1, 2}, {4, 53, 6}}) {
                 assertEquals(at(plain, at[0], at[1], at[2]), at(out, at[0], at[1], at[2]), format);
@@ -284,7 +284,7 @@ class OriginalChunksTest {
 
     /** Rewrites a section of the game's format; {@code extra}: with number 5000 and metadata 5 at 9, 1, 2. */
     private static void extend(CompoundTag section, String format, boolean extra) {
-        byte[] blocks = section.getByteArray("Blocks"), add = section.getByteArray("Add"), data = section.getByteArray("Data");
+        byte[] blocks = section.getByteArray("Blocks").orElseGet(() -> new byte[0]), add = section.getByteArray("Add").orElseGet(() -> new byte[0]), data = section.getByteArray("Data").orElseGet(() -> new byte[0]);
         int[] numbers = new int[4096], meta = new int[4096];
         for (int i = 0; i < 4096; i++) {
             numbers[i] = blocks[i] & 0xFF | (add[i >> 1] >> ((i & 1) * 4) & 15) << 8;
@@ -380,8 +380,8 @@ class OriginalChunksTest {
             player.putInt("Dimension", id[0]);
             OriginalPlayers.read(player);
             OriginalDimensions.apply(player);
-            assertEquals(id[1] == 1 ? "somemod:moon" : null, player.contains("Dimension", Tag.TAG_STRING) ? player.getString("Dimension") : null);
-            assertEquals(1, player.getAllKeys().size(), player.toString());
+            assertEquals(id[1] == 1 ? "somemod:moon" : null, org.kylebeep.legacyconnector.core.OldNbt.contains(player, "Dimension", Tag.TAG_STRING) ? player.getStringOr("Dimension", "") : null);
+            assertEquals(1, player.keySet().size(), player.toString());
         }
     }
 
@@ -426,13 +426,13 @@ class OriginalChunksTest {
         chunk.put("sections", sections);
         OriginalBiomes.apply(chunk, cells);
 
-        assertEquals("[\"minecraft:plains\",\"somemod:biome_40\",\"somemod:biome_200\"]".length(), biomes.getList("palette", Tag.TAG_STRING).toString().length());
-        long[] data = biomes.getLongArray("data");
+        assertEquals("[\"minecraft:plains\",\"somemod:biome_40\",\"somemod:biome_200\"]".length(), org.kylebeep.legacyconnector.core.OldNbt.list(biomes, "palette", Tag.TAG_STRING).toString().length());
+        long[] data = biomes.getLongArray("data").orElseGet(() -> new long[0]);
         assertEquals(2, data.length); // three names, two bits each
-        var names = biomes.getList("palette", Tag.TAG_STRING);
+        var names = org.kylebeep.legacyconnector.core.OldNbt.list(biomes, "palette", Tag.TAG_STRING);
         for (int i = 0; i < 64; i++) {
             String want = (i & 15) == 0 ? "somemod:biome_40" : (i & 15) == 14 ? "somemod:biome_200" : "minecraft:plains";
-            assertEquals(want, names.getString((int) (data[i / 32] >>> (i % 32 * 2) & 3)), "cell " + i);
+            assertEquals(want, org.kylebeep.legacyconnector.core.OldNbt.string(names, (int) (data[i / 32] >>> (i % 32 * 2) & 3)), "cell " + i);
         }
     }
 
@@ -471,10 +471,10 @@ class OriginalChunksTest {
         stack.putByte("Count", (byte) 1);
         inventory.add(stack);
         player.put("Inventory", inventory);
-        CompoundTag persistent = OriginalPlayers.read(player).getCompound("NeoForgeData");
-        assertEquals(3, persistent.getCompound("Hosted").getCompound("Research").getInt("aspects"));
-        assertTrue(persistent.getBoolean("gotTheBook"));
-        assertTrue(!persistent.getCompound("Hosted").contains("Inventory"));
+        CompoundTag persistent = OriginalPlayers.read(player).getCompoundOrEmpty("NeoForgeData");
+        assertEquals(3, persistent.getCompoundOrEmpty("Hosted").getCompoundOrEmpty("Research").getIntOr("aspects", 0));
+        assertTrue(persistent.getBooleanOr("gotTheBook", false));
+        assertTrue(!persistent.getCompoundOrEmpty("Hosted").contains("Inventory"));
     }
 
     @Test
@@ -491,14 +491,13 @@ class OriginalChunksTest {
         container.put("Items", items);
         caps.put("baubles:container", container);
         player.put("ForgeCaps", caps);
-        ListTag pending = OriginalPlayers.read(player).getCompound("NeoForgeData").getCompound("PlayerPersisted")
-                .getList(OriginalSlots.PENDING, Tag.TAG_COMPOUND);
+        ListTag pending = org.kylebeep.legacyconnector.core.OldNbt.list(OriginalPlayers.read(player).getCompoundOrEmpty("NeoForgeData").getCompoundOrEmpty("PlayerPersisted"), OriginalSlots.PENDING, Tag.TAG_COMPOUND);
         assertEquals(2, pending.size());
         ListTag left = OriginalSlots.give(pending, (slot, stack) -> {
             if (slot == 1) throw new IllegalStateException("that mod's item fails");
             return true;
         });
-        assertEquals("somemod:ring1", left.getCompound(0).getString("id"));
+        assertEquals("somemod:ring1", left.getCompoundOrEmpty(0).getStringOr("id", ""));
         assertEquals(1, left.size());
 
         CompoundTag file = new CompoundTag();
@@ -513,8 +512,8 @@ class OriginalChunksTest {
     void aFlowerPotKeepsItsPlant() {
         table();
         CompoundTag saved = chunk();
-        CompoundTag section = saved.getCompound("Level").getList("Sections", Tag.TAG_COMPOUND).getCompound(0);
-        section.getByteArray("Blocks")[2 << 8 | 9 << 4 | 8] = (byte) 140;
+        CompoundTag section = org.kylebeep.legacyconnector.core.OldNbt.list(saved.getCompoundOrEmpty("Level"), "Sections", Tag.TAG_COMPOUND).getCompoundOrEmpty(0);
+        section.getByteArray("Blocks").orElseGet(() -> new byte[0])[2 << 8 | 9 << 4 | 8] = (byte) 140;
         CompoundTag pot = new CompoundTag();
         pot.putString("id", "FlowerPot");
         pot.putInt("x", 32 + 8);
@@ -522,7 +521,7 @@ class OriginalChunksTest {
         pot.putInt("z", -16 + 9);
         pot.putInt("Item", 38);
         pot.putInt("Data", 0);
-        saved.getCompound("Level").getList("TileEntities", Tag.TAG_COMPOUND).add(pot);
+        org.kylebeep.legacyconnector.core.OldNbt.list(saved.getCompoundOrEmpty("Level"), "TileEntities", Tag.TAG_COMPOUND).add(pot);
         CompoundTag out = OriginalChunks.upgrade(saved, GAME, world.resolve("kept"), registries());
         assertEquals(Blocks.POTTED_POPPY, at(out, 8, 2, 9).getBlock());
     }
@@ -547,13 +546,13 @@ class OriginalChunksTest {
         sign.putString("id", "minecraft:sign");
         sign.putString("Text1", "{\"text\":\"Hello\"}");
         for (int i = 2; i <= 4; i++) sign.putString("Text" + i, "null");
-        saved.getCompound("Level").getList("TileEntities", Tag.TAG_COMPOUND).add(sign);
+        org.kylebeep.legacyconnector.core.OldNbt.list(saved.getCompoundOrEmpty("Level"), "TileEntities", Tag.TAG_COMPOUND).add(sign);
         carried.putString("Text1", "null");
         tag.put("BlockEntityTag", carried);
         held.put("tag", tag);
         assertEquals(4, OriginalRepairs.apply(held, OriginalIds.current()));
 
-        String out = OriginalChunks.upgrade(saved, GAME, world.resolve("kept"), registries()).getList("block_entities", Tag.TAG_COMPOUND).toString();
+        String out = org.kylebeep.legacyconnector.core.OldNbt.list(OriginalChunks.upgrade(saved, GAME, world.resolve("kept"), registries()), "block_entities", Tag.TAG_COMPOUND).toString();
         assertTrue(out.contains("Hello") && !out.contains("null"), out);
     }
 
@@ -570,11 +569,11 @@ class OriginalChunksTest {
         assertEquals(LANE.block("somemod:high", 1), at(out, 4, 53, 6));
         assertEquals(Blocks.AIR.defaultBlockState(), at(out, 3, 1, 2), "no mod here has it");
 
-        CompoundTag noted = NbtIo.readCompressed(kept.resolve("c.2.-1.nbt"), NbtAccounter.unlimitedHeap()).getList("blocks", Tag.TAG_COMPOUND).getCompound(0);
-        assertEquals("gone:block", noted.getString("name"));
-        assertEquals(7, noted.getByte("meta"));
-        assertEquals(35, noted.getInt("x"));
-        assertEquals(-14, noted.getInt("z"));
+        CompoundTag noted = org.kylebeep.legacyconnector.core.OldNbt.list(NbtIo.readCompressed(kept.resolve("c.2.-1.nbt"), NbtAccounter.unlimitedHeap()), "blocks", Tag.TAG_COMPOUND).getCompoundOrEmpty(0);
+        assertEquals("gone:block", noted.getStringOr("name", ""));
+        assertEquals(7, noted.getByteOr("meta", (byte) 0));
+        assertEquals(35, noted.getIntOr("x", 0));
+        assertEquals(-14, noted.getIntOr("z", 0));
     }
 
     @Test
@@ -620,7 +619,7 @@ class OriginalChunksTest {
         }, world.resolve("kept"), registries());
         assertEquals(2, calls[0]);
         assertEquals(broken, out);
-        CompoundTag whole = NbtIo.readCompressed(world.resolve("kept/c.2.-1.nbt"), NbtAccounter.unlimitedHeap()).getCompound("chunk");
+        CompoundTag whole = NbtIo.readCompressed(world.resolve("kept/c.2.-1.nbt"), NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("chunk");
         assertEquals(broken, whole, "what the game is about to drop is kept");
     }
 
@@ -655,7 +654,7 @@ class OriginalChunksTest {
     }
 
     private static CompoundTag named(ListTag list, String key, String value) {
-        for (int i = 0; i < list.size(); i++) if (list.getCompound(i).getString(key).equals(value)) return list.getCompound(i);
+        for (int i = 0; i < list.size(); i++) if (list.getCompoundOrEmpty(i).getStringOr(key, "").equals(value)) return list.getCompoundOrEmpty(i);
         return null;
     }
 
@@ -671,23 +670,23 @@ class OriginalChunksTest {
     }
 
     private static void assertIngot(CompoundTag hosted, int count) {
-        assertEquals("minecraft:diamond", hosted.getString("id"), hosted.toString());
-        assertEquals(count, hosted.getInt("count"));
-        CompoundTag was = hosted.getCompound("components").getCompound("minecraft:custom_data").getCompound("was");
-        assertEquals(4500, was.getShort("id"), "the number the mod wrote");
-        assertEquals(2, was.getShort("Damage"));
-        assertEquals(4500, was.getCompound("tag").getList("Items", Tag.TAG_COMPOUND).getCompound(0).getShort("id"), "its own data is not touched");
+        assertEquals("minecraft:diamond", hosted.getStringOr("id", ""), hosted.toString());
+        assertEquals(count, hosted.getIntOr("count", 0));
+        CompoundTag was = hosted.getCompoundOrEmpty("components").getCompoundOrEmpty("minecraft:custom_data").getCompoundOrEmpty("was");
+        assertEquals(4500, was.getShortOr("id", (short) 0), "the number the mod wrote");
+        assertEquals(2, was.getShortOr("Damage", (short) 0));
+        assertEquals(4500, org.kylebeep.legacyconnector.core.OldNbt.list(was.getCompoundOrEmpty("tag"), "Items", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getShortOr("id", (short) 0), "its own data is not touched");
     }
 
     @Test
     void stacksAndBlockEntitiesComeOver() throws Exception {
         table();
         CompoundTag saved = chunk();
-        CompoundTag level = saved.getCompound("Level");
-        byte[] blocks = level.getList("Sections", Tag.TAG_COMPOUND).getCompound(0).getByteArray("Blocks");
+        CompoundTag level = saved.getCompoundOrEmpty("Level");
+        byte[] blocks = org.kylebeep.legacyconnector.core.OldNbt.list(level, "Sections", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getByteArray("Blocks").orElseGet(() -> new byte[0]);
         blocks[1 << 8 | 2 << 4 | 5] = 54; // a chest of the game's at 37, 1, -14
         CompoundTag machine = tile("SomeMachine", 34, 1, -14, stack(4500, 3, 0, 0));
-        ListTag tiles = level.getList("TileEntities", Tag.TAG_COMPOUND);
+        ListTag tiles = org.kylebeep.legacyconnector.core.OldNbt.list(level, "TileEntities", Tag.TAG_COMPOUND);
         tiles.add(tile("Chest", 37, 1, -14, stack(1, 7, 0, 0), ingot(5, 1), stack(4501, 1, 0, 2)));
         tiles.add(machine.copy());
         tiles.add(tile("GoneThing", 35, 1, -14));
@@ -718,35 +717,35 @@ class OriginalChunksTest {
 
         CompoundTag out = OriginalChunks.upgrade(saved, GAME, world.resolve("kept"), registries());
         assertEquals(before, saved);
-        ListTag upTiles = out.getList("block_entities", Tag.TAG_COMPOUND);
-        ListTag chest = named(upTiles, "id", "minecraft:chest").getList("Items", Tag.TAG_COMPOUND);
-        assertEquals("minecraft:stone", chest.getCompound(0).getString("id"), "the game's own the game converts");
-        assertIngot(chest.getCompound(1), 5);
-        assertEquals(1, chest.getCompound(1).getByte("Slot"));
+        ListTag upTiles = org.kylebeep.legacyconnector.core.OldNbt.list(out, "block_entities", Tag.TAG_COMPOUND);
+        ListTag chest = org.kylebeep.legacyconnector.core.OldNbt.list(named(upTiles, "id", "minecraft:chest"), "Items", Tag.TAG_COMPOUND);
+        assertEquals("minecraft:stone", chest.getCompoundOrEmpty(0).getStringOr("id", ""), "the game's own the game converts");
+        assertIngot(chest.getCompoundOrEmpty(1), 5);
+        assertEquals(1, chest.getCompoundOrEmpty(1).getByteOr("Slot", (byte) 0));
         CompoundTag barrel = named(upTiles, "id", "minecraft:barrel");
-        assertEquals(machine, barrel.getCompound("legacy"), "the old tile entity, unchanged");
-        assertEquals(34, barrel.getInt("x"));
+        assertEquals(machine, barrel.getCompoundOrEmpty("legacy"), "the old tile entity, unchanged");
+        assertEquals(34, barrel.getIntOr("x", 0));
 
-        ListTag upEntities = out.getList("entities", Tag.TAG_COMPOUND);
-        assertIngot(named(upEntities, "id", "minecraft:item").getCompound("Item"), 2);
-        assertIngot(named(upEntities, "id", "minecraft:item_frame").getCompound("Item"), 1);
+        ListTag upEntities = org.kylebeep.legacyconnector.core.OldNbt.list(out, "entities", Tag.TAG_COMPOUND);
+        assertIngot(named(upEntities, "id", "minecraft:item").getCompoundOrEmpty("Item"), 2);
+        assertIngot(named(upEntities, "id", "minecraft:item_frame").getCompoundOrEmpty("Item"), 1);
         // where the game's own upgrade puts a 1.7.10 mob's equipment is its business; the stack in it is the hosted one
         String mob = named(upEntities, "id", "minecraft:zombie").toString();
         assertTrue(mob.contains("minecraft:diamond") && !mob.contains(OriginalStacks.STAND_IN), mob);
         CompoundTag hosted = named(upEntities, "id", "somemod:walker");
-        assertEquals("calm", hosted.getString("Mood"), "the mod's own data, unchanged");
-        assertEquals(new java.util.UUID(11, 12), hosted.getUUID("UUID"));
+        assertEquals("calm", hosted.getStringOr("Mood", ""), "the mod's own data, unchanged");
+        assertEquals(new java.util.UUID(11, 12), org.kylebeep.legacyconnector.core.OldNbt.uuid(hosted, "UUID"));
         assertTrue(!named(upEntities, "id", "minecraft:pig").isEmpty(), "what rode it stands beside it");
         assertEquals(5, upEntities.size(), "the entity no mod has here is not in the chunk");
 
         CompoundTag kept = NbtIo.readCompressed(world.resolve("kept/c.2.-1.nbt"), NbtAccounter.unlimitedHeap());
-        assertEquals("GoneThing", kept.getList("blockEntities", Tag.TAG_COMPOUND).getCompound(0).getString("id"));
-        assertEquals("somemod.Beast", kept.getList("entities", Tag.TAG_COMPOUND).getCompound(0).getString("id"));
-        assertEquals(4501, kept.getList("items", Tag.TAG_COMPOUND).getCompound(0).getShort("id"));
+        assertEquals("GoneThing", org.kylebeep.legacyconnector.core.OldNbt.list(kept, "blockEntities", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("id", ""));
+        assertEquals("somemod.Beast", org.kylebeep.legacyconnector.core.OldNbt.list(kept, "entities", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("id", ""));
+        assertEquals(4501, org.kylebeep.legacyconnector.core.OldNbt.list(kept, "items", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getShortOr("id", (short) 0));
     }
 
     private static final UnaryOperator<CompoundTag> PLAYER = tag -> DataFixTypes.PLAYER.updateToCurrentVersion(DataFixers.getDataFixer(), tag,
-            tag.contains("DataVersion") ? tag.getInt("DataVersion") : 99);
+            tag.contains("DataVersion") ? tag.getIntOr("DataVersion", 0) : 99);
 
     private static CompoundTag player() {
         CompoundTag player = new CompoundTag();
@@ -766,22 +765,22 @@ class OriginalChunksTest {
         CompoundTag old = chunk();
         ListTag entities = new ListTag();
         entities.add(entity("somemod.Walker"));
-        old.getCompound("Level").put("Entities", entities);
+        old.getCompoundOrEmpty("Level").put("Entities", entities);
         OriginalChunks.lanes = () -> List.of();
         CompoundTag saved = OriginalChunks.upgrade(old, GAME, kept, registries());
-        saved.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        saved.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version());
         saved.putString("Status", "minecraft:full"); // as this version saves it once the chunk has loaded
         assertTrue(at(saved, 3, 1, 2).isAir() && at(saved, 1, 1, 2).isAir());
 
         table(); // the next start: a new table object, and the mod is there
         CompoundTag read = OriginalChunks.upgrade(saved, GAME, kept, registries());
         assertEquals(LANE.block("somemod:low", 3), at(read, 1, 1, 2));
-        assertEquals("somemod:walker", read.getList("entities", Tag.TAG_COMPOUND).getCompound(0).getString("id"));
+        assertEquals("somemod:walker", org.kylebeep.legacyconnector.core.OldNbt.list(read, "entities", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("id", ""));
         assertEquals(read, OriginalChunks.upgrade(saved, GAME, kept, registries()), "until the chunk has loaded, every read gets it");
         assertTrue(OriginalKept.settle(file));
         CompoundTag after = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
-        assertEquals(1, after.getList("blocks", Tag.TAG_COMPOUND).size(), "gone:block still has no mod");
-        assertEquals(4, after.getList("restored", Tag.TAG_COMPOUND).size(), "three blocks and the entity");
+        assertEquals(1, org.kylebeep.legacyconnector.core.OldNbt.list(after, "blocks", Tag.TAG_COMPOUND).size(), "gone:block still has no mod");
+        assertEquals(4, org.kylebeep.legacyconnector.core.OldNbt.list(after, "restored", Tag.TAG_COMPOUND).size(), "three blocks and the entity");
         assertEquals(saved, OriginalChunks.upgrade(saved, GAME, kept, registries()), "a block broken since is not put back");
         assertTrue(!OriginalKept.settle(file));
     }
@@ -802,32 +801,32 @@ class OriginalChunksTest {
         machine.putInt("Energy", 77);
         ListTag tiles = new ListTag();
         tiles.add(machine);
-        old.getCompound("Level").put("TileEntities", tiles);
+        old.getCompoundOrEmpty("Level").put("TileEntities", tiles);
         CompoundTag saved = OriginalChunks.upgrade(old, GAME, kept, registries());
-        saved.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        saved.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version());
         saved.putString("Status", "minecraft:full");
         assertEquals(LANE.block("somemod:low", 3), at(saved, 1, 1, 2));
-        assertEquals(1, NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getList("blockEntities", Tag.TAG_COMPOUND).size());
+        assertEquals(1, org.kylebeep.legacyconnector.core.OldNbt.list(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()), "blockEntities", Tag.TAG_COMPOUND).size());
         // what the block made for itself since, as the chunk was saved
         CompoundTag fresh = LANE.blockEntity(null, OriginalChunks.pos(machine), new CompoundTag() {{ putString("id", "SomeMachine"); }});
         saved.put("block_entities", new ListTag());
-        saved.getList("block_entities", Tag.TAG_COMPOUND).add(fresh);
+        org.kylebeep.legacyconnector.core.OldNbt.list(saved, "block_entities", Tag.TAG_COMPOUND).add(fresh);
 
         table();
         CompoundTag used = saved.copy(), stack = new CompoundTag();
         stack.putShort("id", (short) 4);
         stack.putByte("Count", (byte) 1);
-        used.getList("block_entities", Tag.TAG_COMPOUND).getCompound(0).getCompound("legacy").put("Slot", stack);
+        org.kylebeep.legacyconnector.core.OldNbt.list(used, "block_entities", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getCompoundOrEmpty("legacy").put("Slot", stack);
         assertEquals(used, OriginalChunks.upgrade(used, GAME, kept, registries()), "somebody put a stack into it");
         CompoundTag filled = saved.copy(), tank = new CompoundTag();
         tank.putString("FluidName", "water");
         tank.putInt("Amount", 1000);
-        filled.getList("block_entities", Tag.TAG_COMPOUND).getCompound(0).getCompound("legacy").put("tank", tank);
+        org.kylebeep.legacyconnector.core.OldNbt.list(filled, "block_entities", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getCompoundOrEmpty("legacy").put("tank", tank);
         assertEquals(filled, OriginalChunks.upgrade(filled, GAME, kept, registries()), "somebody filled it");
 
-        ListTag now = OriginalChunks.upgrade(saved, GAME, kept, registries()).getList("block_entities", Tag.TAG_COMPOUND);
+        ListTag now = org.kylebeep.legacyconnector.core.OldNbt.list(OriginalChunks.upgrade(saved, GAME, kept, registries()), "block_entities", Tag.TAG_COMPOUND);
         assertEquals(1, now.size());
-        assertEquals(77, now.getCompound(0).getCompound("legacy").getInt("Energy"));
+        assertEquals(77, now.getCompoundOrEmpty(0).getCompoundOrEmpty("legacy").getIntOr("Energy", 0));
         assertTrue(OriginalKept.settle(file));
         assertEquals(saved, OriginalChunks.upgrade(saved, GAME, kept, registries()), "once");
     }
@@ -838,7 +837,7 @@ class OriginalChunksTest {
         Path kept = world.resolve("kept");
         OriginalChunks.lanes = () -> List.of();
         CompoundTag saved = OriginalChunks.upgrade(chunk(), GAME, kept, registries());
-        saved.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        saved.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version());
         saved.putString("Status", "minecraft:full"); // as this version saves it once the chunk has loaded
         table();
         CompoundTag built = OriginalChunks.upgrade(saved, GAME, kept, registries()); // as if the player had built there
@@ -850,11 +849,11 @@ class OriginalChunksTest {
         table();
         CompoundTag loaded = PLAYER.apply(OriginalPlayers.read(player()));
         OriginalPlayers.load(loaded, registries());
-        ListTag inventory = loaded.getList("Inventory", Tag.TAG_COMPOUND);
-        assertIngot(inventory.getCompound(0), 9);
-        assertEquals(103, inventory.getCompound(1).getByte("Slot"));
-        assertIngot(inventory.getCompound(1), 1);
-        assertIngot(loaded.getList("EnderItems", Tag.TAG_COMPOUND).getCompound(0), 4);
+        ListTag inventory = org.kylebeep.legacyconnector.core.OldNbt.list(loaded, "Inventory", Tag.TAG_COMPOUND);
+        assertIngot(inventory.getCompoundOrEmpty(0), 9);
+        assertEquals(103, inventory.getCompoundOrEmpty(1).getByteOr("Slot", (byte) 0));
+        assertIngot(inventory.getCompoundOrEmpty(1), 1);
+        assertIngot(org.kylebeep.legacyconnector.core.OldNbt.list(loaded, "EnderItems", Tag.TAG_COMPOUND).getCompoundOrEmpty(0), 4);
     }
 
     /** The game's own entities of a 1.7.10 chunk come through its upgrade as it does them, with the mods' stacks they carry hosted. */
@@ -884,20 +883,20 @@ class OriginalChunksTest {
         frame.put("Item", ingot(1, null));
         frame.putByte("ItemRotation", (byte) 3);
         entities.add(frame);
-        saved.getCompound("Level").put("Entities", entities);
+        saved.getCompoundOrEmpty("Level").put("Entities", entities);
 
-        ListTag out = OriginalChunks.upgrade(saved, GAME, world.resolve("kept"), registries()).getList("entities", Tag.TAG_COMPOUND);
+        ListTag out = org.kylebeep.legacyconnector.core.OldNbt.list(OriginalChunks.upgrade(saved, GAME, world.resolve("kept"), registries()), "entities", Tag.TAG_COMPOUND);
         assertEquals(5, out.size(), out.toString());
-        assertEquals(14, named(out, "id", "minecraft:sheep").getByte("Color"));
-        assertEquals(11, named(out, "id", "minecraft:wolf").getByte("CollarColor"), "the game turns the old dye number round: 15 - 4");
+        assertEquals(14, named(out, "id", "minecraft:sheep").getByteOr("Color", (byte) 0));
+        assertEquals(11, named(out, "id", "minecraft:wolf").getByteOr("CollarColor", (byte) 0), "the game turns the old dye number round: 15 - 4");
         assertNotNull(named(out, "id", "minecraft:wither_skeleton"), out.toString());
-        ListTag carried = named(out, "id", "minecraft:chest_minecart").getList("Items", Tag.TAG_COMPOUND);
-        assertEquals("minecraft:stone", carried.getCompound(0).getString("id"));
-        assertIngot(carried.getCompound(1), 5);
-        assertEquals(13, carried.getCompound(1).getByte("Slot"));
+        ListTag carried = org.kylebeep.legacyconnector.core.OldNbt.list(named(out, "id", "minecraft:chest_minecart"), "Items", Tag.TAG_COMPOUND);
+        assertEquals("minecraft:stone", carried.getCompoundOrEmpty(0).getStringOr("id", ""));
+        assertIngot(carried.getCompoundOrEmpty(1), 5);
+        assertEquals(13, carried.getCompoundOrEmpty(1).getByteOr("Slot", (byte) 0));
         CompoundTag hung = named(out, "id", "minecraft:item_frame");
-        assertIngot(hung.getCompound("Item"), 1);
-        assertEquals(3, hung.getByte("ItemRotation"), "as the game's upgrade leaves it");
+        assertIngot(hung.getCompoundOrEmpty("Item"), 1);
+        assertEquals(3, hung.getByteOr("ItemRotation", (byte) 0), "as the game's upgrade leaves it");
     }
 
     @Test
@@ -913,14 +912,14 @@ class OriginalChunksTest {
         player.putInt("foodLevel", 11);
         CompoundTag loaded = PLAYER.apply(OriginalPlayers.read(player));
         OriginalPlayers.load(loaded, registries());
-        assertEquals(30, loaded.getInt("XpLevel"));
-        assertEquals(1395, loaded.getInt("XpTotal"));
-        assertEquals(0.5f, loaded.getFloat("XpP"));
-        assertEquals(100, loaded.getInt("SpawnX"));
-        assertEquals(-40, loaded.getInt("SpawnZ"));
-        assertEquals(11, loaded.getInt("foodLevel"));
-        assertIngot(loaded.getList("EnderItems", Tag.TAG_COMPOUND).getCompound(0), 4);
-        assertEquals(5, loaded.getList("EnderItems", Tag.TAG_COMPOUND).getCompound(0).getByte("Slot"));
+        assertEquals(30, loaded.getIntOr("XpLevel", 0));
+        assertEquals(1395, loaded.getIntOr("XpTotal", 0));
+        assertEquals(0.5f, loaded.getFloatOr("XpP", 0.0F));
+        assertEquals(100, loaded.getIntOr("SpawnX", 0));
+        assertEquals(-40, loaded.getIntOr("SpawnZ", 0));
+        assertEquals(11, loaded.getIntOr("foodLevel", 0));
+        assertIngot(org.kylebeep.legacyconnector.core.OldNbt.list(loaded, "EnderItems", Tag.TAG_COMPOUND).getCompoundOrEmpty(0), 4);
+        assertEquals(5, org.kylebeep.legacyconnector.core.OldNbt.list(loaded, "EnderItems", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getByteOr("Slot", (byte) 0));
     }
 
     /** 1.12.2: stacks are saved by name, and a shulker box carries its content with it; the game moves that into a component. */
@@ -950,11 +949,11 @@ class OriginalChunksTest {
 
         CompoundTag loaded = PLAYER.apply(OriginalPlayers.read(player));
         OriginalPlayers.load(loaded, registries());
-        String after = loaded.getList("Inventory", Tag.TAG_COMPOUND).getCompound(0).toString();
-        ListTag held = loaded.getList("Inventory", Tag.TAG_COMPOUND).getCompound(0).getCompound("components").getList("minecraft:container", Tag.TAG_COMPOUND);
-        CompoundTag item = held.getCompound(0).getCompound("item");
-        assertEquals("minecraft:diamond", item.getString("id"), after);
-        assertEquals(3, item.getInt("count"), after);
+        String after = org.kylebeep.legacyconnector.core.OldNbt.list(loaded, "Inventory", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).toString();
+        ListTag held = org.kylebeep.legacyconnector.core.OldNbt.list(org.kylebeep.legacyconnector.core.OldNbt.list(loaded, "Inventory", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getCompoundOrEmpty("components"), "minecraft:container", Tag.TAG_COMPOUND);
+        CompoundTag item = held.getCompoundOrEmpty(0).getCompoundOrEmpty("item");
+        assertEquals("minecraft:diamond", item.getStringOr("id", ""), after);
+        assertEquals(3, item.getIntOr("count", 0), after);
         assertTrue(!after.contains(OriginalStacks.STAND_IN), after);
     }
 
@@ -972,7 +971,7 @@ class OriginalChunksTest {
         items.add(stack);
         chest.put("Items", items);
         CompoundTag saved = chunk();
-        saved.getCompound("Level").getList("TileEntities", Tag.TAG_COMPOUND).add(chest);
+        org.kylebeep.legacyconnector.core.OldNbt.list(saved.getCompoundOrEmpty("Level"), "TileEntities", Tag.TAG_COMPOUND).add(chest);
         CompoundTag player = new CompoundTag(), entity = new CompoundTag();
         player.put("Inventory", items.copy());
 
@@ -980,14 +979,14 @@ class OriginalChunksTest {
         OriginalChunks.lanes = List::of;
         CompoundTag converted = OriginalChunks.upgrade(saved, GAME, world.resolve("kept"), registries());
         OriginalPlayers.read(player);
-        entity.put("Item", player.getList("Inventory", Tag.TAG_COMPOUND).getCompound(0).copy());
+        entity.put("Item", org.kylebeep.legacyconnector.core.OldNbt.list(player, "Inventory", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).copy());
         converted.putString("Status", "minecraft:full");
-        converted.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        converted.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version());
         String without = converted.toString();
         assertTrue(without.contains(OriginalStacks.STAND_IN) && without.contains("somemod:ingot"), without);
 
         OriginalChunks.lanes = installed;
-        String read = OriginalChunks.upgrade(converted, GAME, world.resolve("kept"), registries()).getList("block_entities", Tag.TAG_COMPOUND).toString();
+        String read = org.kylebeep.legacyconnector.core.OldNbt.list(OriginalChunks.upgrade(converted, GAME, world.resolve("kept"), registries()), "block_entities", Tag.TAG_COMPOUND).toString();
         assertTrue(!read.contains(OriginalStacks.STAND_IN), read);
         OriginalPlayers.load(entity, registries());
         assertTrue(!entity.toString().contains(OriginalStacks.STAND_IN), entity.toString());
@@ -1007,8 +1006,8 @@ class OriginalChunksTest {
         root.put("Data", data);
         root.put("FML", fml);
         OriginalIds.onLevelRead(new CompoundTag(), world.resolve("level.dat"));
-        CompoundTag wrapped = OriginalPlayers.readLevel(root).getCompound("Data").getCompound("Player");
-        assertEquals(OriginalStacks.STAND_IN, wrapped.getList("Inventory", Tag.TAG_COMPOUND).getCompound(0).getString("id"));
+        CompoundTag wrapped = OriginalPlayers.readLevel(root).getCompoundOrEmpty("Data").getCompoundOrEmpty("Player");
+        assertEquals(OriginalStacks.STAND_IN, org.kylebeep.legacyconnector.core.OldNbt.list(wrapped, "Inventory", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("id", ""));
     }
 
     @Test
@@ -1026,16 +1025,16 @@ class OriginalChunksTest {
         player.put("Inventory", inventory);
         CompoundTag loaded = PLAYER.apply(OriginalPlayers.read(player));
         OriginalPlayers.load(loaded, registries());
-        assertEquals("minecraft:diamond", loaded.getList("Inventory", Tag.TAG_COMPOUND).getCompound(0).getString("id"));
+        assertEquals("minecraft:diamond", org.kylebeep.legacyconnector.core.OldNbt.list(loaded, "Inventory", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("id", ""));
     }
 
     @Test
     void aNumberedWorldStartsWithItsNumbers() {
         table();
-        CompoundTag version = OriginalNumbers.saved().getCompound("1.7.10");
-        assertEquals(200, version.getCompound("block").getCompound("numbers").getInt("somemod:low"));
-        assertEquals(4500, version.getCompound("item").getCompound("numbers").getInt("somemod:ingot"));
-        assertTrue(!version.getCompound("block").getCompound("numbers").contains("minecraft:stone"));
+        CompoundTag version = OriginalNumbers.saved().getCompoundOrEmpty("1.7.10");
+        assertEquals(200, version.getCompoundOrEmpty("block").getCompoundOrEmpty("numbers").getIntOr("somemod:low", 0));
+        assertEquals(4500, version.getCompoundOrEmpty("item").getCompoundOrEmpty("numbers").getIntOr("somemod:ingot", 0));
+        assertTrue(!version.getCompoundOrEmpty("block").getCompoundOrEmpty("numbers").contains("minecraft:stone"));
     }
 
     /** A number that nobody has in the world's own list was air there; the game's upgrade reads 188 as a fence. */
@@ -1043,15 +1042,15 @@ class OriginalChunksTest {
     void aNumberTheWorldDoesNotListIsNoBlock() {
         table();
         CompoundTag saved = chunk();
-        CompoundTag section = saved.getCompound("Level").getList("Sections", Tag.TAG_COMPOUND).getCompound(0);
-        put(section.getByteArray("Blocks"), section.getByteArray("Add"), section.getByteArray("Data"), 11, 1, 3, 188, 0);
+        CompoundTag section = org.kylebeep.legacyconnector.core.OldNbt.list(saved.getCompoundOrEmpty("Level"), "Sections", Tag.TAG_COMPOUND).getCompoundOrEmpty(0);
+        put(section.getByteArray("Blocks").orElseGet(() -> new byte[0]), section.getByteArray("Add").orElseGet(() -> new byte[0]), section.getByteArray("Data").orElseGet(() -> new byte[0]), 11, 1, 3, 188, 0);
         CompoundTag[] given = new CompoundTag[1];
         OriginalChunks.upgrade(saved, tag -> {
             given[0] = tag.copy();
             return GAME.apply(tag);
         }, world.resolve("kept"), registries());
-        assertEquals(0, given[0].getCompound("Level").getList("Sections", Tag.TAG_COMPOUND).getCompound(0).getByteArray("Blocks")[1 << 8 | 3 << 4 | 11]);
-        assertEquals(1, given[0].getCompound("Level").getList("Sections", Tag.TAG_COMPOUND).getCompound(0).getByteArray("Blocks")[0], "the game's own stay");
+        assertEquals(0, org.kylebeep.legacyconnector.core.OldNbt.list(given[0].getCompoundOrEmpty("Level"), "Sections", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getByteArray("Blocks").orElseGet(() -> new byte[0])[1 << 8 | 3 << 4 | 11]);
+        assertEquals(1, org.kylebeep.legacyconnector.core.OldNbt.list(given[0].getCompoundOrEmpty("Level"), "Sections", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getByteArray("Blocks").orElseGet(() -> new byte[0])[0], "the game's own stay");
     }
 
     /** 1.12.2 worlds name four kinds of things by number, and mods save such numbers as they are. */
@@ -1075,22 +1074,22 @@ class OriginalChunksTest {
         root.put("FML", fml);
         OriginalIds.onLevelRead(root, world.resolve("level.dat"));
         OriginalChunks.lanes = () -> List.of(LANE);
-        CompoundTag tables = OriginalNumbers.saved().getCompound("1.12.2");
-        assertEquals(300, tables.getCompound("block").getCompound("numbers").getInt("somemod:rock"));
-        assertEquals(4500, tables.getCompound("item").getCompound("numbers").getInt("somemod:ingot"));
-        assertEquals(40, tables.getCompound("potion").getCompound("numbers").getInt("somemod:sleep"));
-        assertEquals(80, tables.getCompound("enchantment").getCompound("numbers").getInt("somemod:edge"));
+        CompoundTag tables = OriginalNumbers.saved().getCompoundOrEmpty("1.12.2");
+        assertEquals(300, tables.getCompoundOrEmpty("block").getCompoundOrEmpty("numbers").getIntOr("somemod:rock", 0));
+        assertEquals(4500, tables.getCompoundOrEmpty("item").getCompoundOrEmpty("numbers").getIntOr("somemod:ingot", 0));
+        assertEquals(40, tables.getCompoundOrEmpty("potion").getCompoundOrEmpty("numbers").getIntOr("somemod:sleep", 0));
+        assertEquals(80, tables.getCompoundOrEmpty("enchantment").getCompoundOrEmpty("numbers").getIntOr("somemod:edge", 0));
         assertTrue(!OriginalNumbers.saved().contains("1.7.10"));
         // and still after the game dropped FML's table with its first write
         CompoundTag written = new CompoundTag();
         written.put("Data", new CompoundTag());
         OriginalIds.onLevelWrite(written, world.resolve("level.dat"));
         OriginalIds.onLevelRead(written, world.resolve("level.dat"));
-        assertEquals(tables, OriginalNumbers.saved().getCompound("1.12.2"));
+        assertEquals(tables, OriginalNumbers.saved().getCompoundOrEmpty("1.12.2"));
         // 1.8 still wrote the one list of 1.7.10, and its mods run on 1.12.2's platform
-        written.getCompound("legacyconnector_original").putBoolean("numbered", true);
+        written.getCompoundOrEmpty("legacyconnector_original").putBoolean("numbered", true);
         OriginalIds.onLevelRead(written, world.resolve("level.dat"));
-        assertEquals(tables, OriginalNumbers.saved().getCompound("1.12.2"));
+        assertEquals(tables, OriginalNumbers.saved().getCompoundOrEmpty("1.12.2"));
     }
 
     /** The question of a world that is converted names only the mods that are not here, and its backup cannot be declined. */

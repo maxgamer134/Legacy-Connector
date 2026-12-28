@@ -58,7 +58,7 @@ public final class VillageBuildingMemory {
     }
 
     public VillageBuildingMemory(long seed, ChunkPos start) {
-        this(new Village(seed, start.toLong()), null);
+        this(new Village(seed, start.pack()), null);
     }
 
     private VillageBuildingMemory(Village village, CompoundTag saved) {
@@ -108,7 +108,7 @@ public final class VillageBuildingMemory {
         }
         if (placed && village != null) {
             saved = snapshot(how);
-            changed(level, new ChunkPos(village.start));
+            changed(level, ChunkPos.unpack(village.start));
         }
         return true;
     }
@@ -117,12 +117,12 @@ public final class VillageBuildingMemory {
     private <C> void restore(List<Object> made, Parts<C> how) {
         CompoundTag tag = saved;
         if (tag == null) return;
-        ListTag list = tag.getList("list", Tag.TAG_COMPOUND);
+        ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "list", Tag.TAG_COMPOUND);
         if (list.size() != made.size()) return; // the mod makes other pieces now: begun again
         for (int n = 0; n < made.size(); n++) {
-            CompoundTag one = list.getCompound(n);
-            if (one.getBoolean("off")) made.set(n, null);
-            else if (one.contains("data", Tag.TAG_COMPOUND)) how.load((C) made.get(n), one.getCompound("data"));
+            CompoundTag one = list.getCompoundOrEmpty(n);
+            if (one.getBooleanOr("off", false)) made.set(n, null);
+            else if (org.kylebeep.legacyconnector.core.OldNbt.contains(one, "data", Tag.TAG_COMPOUND)) how.load((C) made.get(n), one.getCompoundOrEmpty("data"));
         }
     }
 

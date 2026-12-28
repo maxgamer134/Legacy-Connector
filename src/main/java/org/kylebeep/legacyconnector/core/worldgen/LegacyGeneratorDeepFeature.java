@@ -42,7 +42,7 @@ public class LegacyGeneratorDeepFeature extends Feature<LegacyGeneratorDeepFeatu
                 if (UNKNOWN.add(id)) LOG.warn("No legacy world generator {} with a shifted pass is loaded; its deep feature does nothing", id);
                 return false;
             }
-            int bottom = Math.max(ctx.origin().getY(), ctx.level().getMinBuildHeight());
+            int bottom = Math.max(ctx.origin().getY(), ctx.level().getMinY());
             if (bottom >= 0 || !LegacyGenerators.shifted(g)) return false;
             try {
                 var audit = org.kylebeep.legacyconnector.core.worldgen.GenAudit.begin(g.modId(), g.generator(), org.kylebeep.legacyconnector.core.worldgen.GenAudit.dimensionOf(ctx.level()) + " (shifted deep pass)");

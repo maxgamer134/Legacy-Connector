@@ -84,7 +84,7 @@ public final class ShareTags1122 {
             kept.setTagCompound(null);
             item.readNBTShareTag(kept, received == null ? null : received.copy());
             var patch = replaceTagComponents(stack, legacyStack, kept, stack.getComponentsPatch());
-            return new ItemStack(stack.getItemHolder(), stack.getCount(), patch);
+            return new ItemStack(stack.typeHolder(), stack.getCount(), patch);
         } catch (RuntimeException | LinkageError e) {
             if (failures++ < 3) LOG.warn("readNBTShareTag of {} failed; the stack is kept as received: {}", item.getClass().getName(), e.toString());
             return stack;
@@ -121,8 +121,8 @@ public final class ShareTags1122 {
     }
 
     private static void differing(DataComponentPatch a, DataComponentPatch b, Set<DataComponentType<?>> out) {
-        for (var e : a.entrySet()) if (!Objects.equals(e.getValue(), b.get(e.getKey()))) out.add(e.getKey());
-        for (var e : b.entrySet()) if (!Objects.equals(e.getValue(), a.get(e.getKey()))) out.add(e.getKey());
+        for (var e : a.entrySet()) if (!Objects.equals(e.getValue(), b.getPatch(e.getKey()))) out.add(e.getKey());
+        for (var e : b.entrySet()) if (!Objects.equals(e.getValue(), a.getPatch(e.getKey()))) out.add(e.getKey());
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

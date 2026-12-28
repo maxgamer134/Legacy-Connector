@@ -126,9 +126,9 @@ final class MenuParts1122 {
     static int enchantment(AbstractContainerMenu menu, int id) {
         Player p = id < 0 ? null : modernPlayer(menu);
         if (p == null) return -1;
-        var holder = p.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).asHolderIdMap().byId(id);
+        var holder = p.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).asHolderIdMap().byId(id);
         var key = holder == null ? null : holder.unwrapKey().orElse(null);
-        Enchantment legacy = key == null ? null : Enchantment.getEnchantmentByLocation(key.location().toString());
+        Enchantment legacy = key == null ? null : Enchantment.getEnchantmentByLocation(key.identifier().toString());
         return legacy == null ? -1 : Enchantment.getEnchantmentID(legacy);
     }
 
@@ -167,7 +167,7 @@ final class MenuParts1122 {
 
         private String title() {
             Player p = modernPlayer(menu);
-            return p != null && p.level() != null && p.level().isClientSide ? org.kylebeep.legacyconnector.v1_12_2.client.ClientMenu1122.title(menu) : null;
+            return p != null && p.level() != null && p.level().isClientSide() ? org.kylebeep.legacyconnector.v1_12_2.client.ClientMenu1122.title(menu) : null;
         }
 
         @Override

@@ -54,9 +54,9 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                     // the object a generator set up before this chunk was written mid-generation (GenerationTiles), else from the saved data
                     net.minecraft.world.level.Level in = level != null ? level
                             : fallback != null && fallback.mcc$level() instanceof net.minecraft.server.level.WorldGenRegion r ? r.getLevel() : null;
-                    TileEntity kept = in == null ? null : GenerationTiles.take(in, worldPosition, pending.getString("id"));
+                    TileEntity kept = in == null ? null : GenerationTiles.take(in, worldPosition, pending.getStringOr("id", ""));
                     legacy = kept != null ? kept : TileEntityBridge.createAndLoad(new NBTTagCompound(pending));
-                    if (legacy == null && TileEntityBridge.knows(pending.getString("id"))) {
+                    if (legacy == null && TileEntityBridge.knows(pending.getStringOr("id", ""))) {
                         // its class is here and could not read the data: a new tile entity would be saved over it. The block has none
                         // until a load reads it (the data stays as it is)
                         createFailed = true;
@@ -155,7 +155,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         // the same legacy block: one modern block, or two flattened subtype blocks of it (a metadata change across subtypes)
         boolean sameLegacyBlock = old.getBlock() instanceof LegacyBlockAdapter && LegacyBlockAdapter.sameFamily(old.getBlock(), state.getBlock());
         int oldMeta = LegacyBlockAdapter.metaOf(old), newMeta = LegacyBlockAdapter.metaOf(state);
-        if (level != null && level.isClientSide && sameLegacyBlock) {
+        if (level != null && level.isClientSide() && sameLegacyBlock) {
             refreshForMeta(oldMeta, newMeta);
         }
         // 1.7.10's Chunk.setBlockMetadata told a kept tile entity its new metadata (updateContainingBlockInfo, blockMetadata = meta);
@@ -265,7 +265,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel sl) markChunksUnsaved(sl);
         });
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload e) -> {
-            if (e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk && !chunk.getLevel().isClientSide) {
+            if (e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk && !chunk.getLevel().isClientSide()) {
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
                     if (be instanceof LegacyBlockEntity host && host.legacy != null) {
                         chunk.setUnsaved(true);
@@ -336,7 +336,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
      * and a generator's active flag drifted away from the server's, which only sends changes).
      */
     private static boolean clientSide(TileEntity te) {
-        return te.mcc$host != null && te.mcc$host.getLevel() != null && te.mcc$host.getLevel().isClientSide;
+        return te.mcc$host != null && te.mcc$host.getLevel() != null && te.mcc$host.getLevel().isClientSide();
     }
 
     /** The mod added the tile entity to the world's ticking list (a ticker dropped for it is restored) or took it out. */
@@ -376,7 +376,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             if (host.isRemoved() || host.level != level) continue;
             TileEntity te = host.legacy;
             // a client also holds hosts made for drawing an item: only those a chunk holds are in the world
-            if (create && (te == null || level.isClientSide)) {
+            if (create && (te == null || level.isClientSide())) {
                 if (!org.kylebeep.legacyconnector.core.HostedTiles.inChunk(level, host)) continue;
                 te = host.legacy();
             }
@@ -505,7 +505,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("legacy")) {
-            CompoundTag data = atThisPosition(tag.getCompound("legacy"));
+            CompoundTag data = atThisPosition(tag.getCompoundOrEmpty("legacy"));
             lastGood = data;
             if (legacy != null) {
                 try {
@@ -530,7 +530,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
      * the tag into a new one at the destination (they fix the modern tag's x/y/z, not the legacy one inside it).
      */
     private CompoundTag atThisPosition(CompoundTag data) {
-        if (data.contains("x") && (data.getInt("x") != worldPosition.getX() || data.getInt("y") != worldPosition.getY() || data.getInt("z") != worldPosition.getZ())) {
+        if (data.contains("x") && (data.getIntOr("x", 0) != worldPosition.getX() || data.getIntOr("y", 0) != worldPosition.getY() || data.getIntOr("z", 0) != worldPosition.getZ())) {
             data = data.copy();
             data.putInt("x", worldPosition.getX());
             data.putInt("y", worldPosition.getY());
@@ -608,10 +608,10 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     private void deliverOneWorld(CompoundTag tag) {
         TileEntity te = legacy;
         if (te == null || te != settled) {
-            CompoundTag data = atThisPosition(tag.getCompound("mcc$oneWorld"));
+            CompoundTag data = atThisPosition(tag.getCompoundOrEmpty("mcc$oneWorld"));
             if (tag.contains("mcc$tileId")) {
                 data = data.copy();
-                data.putString("id", tag.getString("mcc$tileId"));
+                data.putString("id", tag.getStringOr("mcc$tileId", ""));
             }
             te = TileEntityBridge.createAndLoad(new NBTTagCompound(data));
             if (te != null) replaceLegacy(te);
@@ -777,7 +777,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
      * it: the single world had drawn the block when the mod changed it (RedPower's covers on a tube).
      */
     private void remeshAfterDescription() {
-        if (level == null || !level.isClientSide) return;
+        if (level == null || !level.isClientSide()) return;
         if (remeshLimit == null) remeshLimit = new org.kylebeep.legacyconnector.core.client.DescriptionRemesh.Limit();
         org.kylebeep.legacyconnector.core.client.DescriptionRemesh.after(this, (org.kylebeep.legacyconnector.core.client.DescriptionRemesh.Limit) remeshLimit);
     }
@@ -792,7 +792,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     }
 
     private boolean beforeItsChunk() {
-        return level != null && beforeItsChunk(level.isClientSide, org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(level), level.getChunkSource(), worldPosition);
+        return level != null && beforeItsChunk(level.isClientSide(), org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(level), level.getChunkSource(), worldPosition);
     }
 
     private void deliver(CompoundTag tag) {
@@ -800,7 +800,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             deliverOneWorld(tag);
             return;
         }
-        if (ownPacket(tag) ? level != null && level.isClientSide && level.getBlockEntity(worldPosition) != this : beforeItsChunk()) {
+        if (ownPacket(tag) ? level != null && level.isClientSide() && level.getBlockEntity(worldPosition) != this : beforeItsChunk()) {
             // An executor task can run after newer custom-channel updates and overwrite them with this older chunk snapshot.
             pendingDescription = tag.copy();
             listenForDescriptions();
@@ -815,7 +815,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                 deliverPayload(tag);
                 if (isRemoved() || legacy() != null) return;
             }
-            TileEntity created = TileEntityBridge.create(tag.getString("mcc$tileId"));
+            TileEntity created = TileEntityBridge.create(tag.getStringOr("mcc$tileId", ""));
             if (created == null) return;
             replaceLegacy(created);
         }
@@ -831,7 +831,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         if (tag.contains("mcc$msg")) {
             if (org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(level)) return;
             legacy(); // the message's handler finds the tile by coordinates
-            org.kylebeep.legacyconnector.v1_7_10.bridge.NetworkBridge.deliverToClient(tag.getString("mcc$channel"), tag.getInt("mcc$msgId"), tag.getByteArray("mcc$msg"));
+            org.kylebeep.legacyconnector.v1_7_10.bridge.NetworkBridge.deliverToClient(tag.getStringOr("mcc$channel", ""), tag.getIntOr("mcc$msgId", 0), tag.getByteArray("mcc$msg").orElseGet(() -> new byte[0]));
             remeshAfterDescription();
             return;
         }
@@ -839,7 +839,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             // The mod's handler finds its tile entity in the client's world by coordinates: for a copy of this block in a moving
             // contraption's render world they are contraption-local and would hit an unrelated block of the real world.
             if (org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(level)) return;
-            org.kylebeep.legacyconnector.v1_7_10.bridge.FmlChannelBridge.deliver(tag.getString("mcc$channel"), tag.getByteArray("mcc$fml"),
+            org.kylebeep.legacyconnector.v1_7_10.bridge.FmlChannelBridge.deliver(tag.getStringOr("mcc$channel", ""), tag.getByteArray("mcc$fml").orElseGet(() -> new byte[0]),
                     legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side.CLIENT, legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient.INSTANCE);
             // a block drawn from its tile (a mod's track, whose texture the tile names) was meshed before the packet said what it is
             remeshAfterDescription();
@@ -849,7 +849,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             if (org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(level)) return;
             legacy(); // the mod's packet finds the tile by coordinates: it must exist in the client's world
             try {
-                var packet = legacyconnector.v1_6_4.forward.Packets164.readPacket(null, new java.io.DataInputStream(new java.io.ByteArrayInputStream(tag.getByteArray("mcc$wire"))),
+                var packet = legacyconnector.v1_6_4.forward.Packets164.readPacket(null, new java.io.DataInputStream(new java.io.ByteArrayInputStream(tag.getByteArray("mcc$wire").orElseGet(() -> new byte[0]))),
                         false, null);
                 if (packet != null) packet.processPacket(legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient.INSTANCE);
                 remeshAfterDescription();
@@ -865,7 +865,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         if (tag.contains("mcc$line0")) {
             // a mod's own sign: the lines of the game's sign packet, unless the sign is not to be changed (NetHandlerPlayClient.handleUpdateSign)
             if (te instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySign sign && sign.getIsEditable()) {
-                for (int i = 0; i < 4; i++) sign.signText[i] = tag.getString("mcc$line" + i);
+                for (int i = 0; i < 4; i++) sign.signText[i] = tag.getStringOr("mcc$line" + i, "");
                 sign.markDirty();
             }
             return;
@@ -883,11 +883,11 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             }
             return;
         }
-        int type = tag.getInt("mcc$type");
+        int type = tag.getIntOr("mcc$type", 0);
         CompoundTag copy = tag.copy();
         copy.remove("mcc$type");
         copy.remove("mcc$tileId");
-        boolean legacy164 = copy.getBoolean("mcc$164");
+        boolean legacy164 = copy.getBooleanOr("mcc$164", false);
         copy.remove("mcc$164");
         try {
             if (te.mcc$loadsPacket(type)) { // the kinds of the game: the client itself reads them back

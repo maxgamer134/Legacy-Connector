@@ -123,8 +123,8 @@ public final class SavedDataFiles {
     private static boolean legacy(Path file) {
         try {
             var root = net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
-            var data = root.getCompound("data");
-            return data.contains(LayerSavedData.OWNER) || data.contains(LayerSavedData.OTHERS) || !root.contains("DataVersion") && root.contains("data", net.minecraft.nbt.Tag.TAG_COMPOUND)
+            var data = root.getCompoundOrEmpty("data");
+            return data.contains(LayerSavedData.OWNER) || data.contains(LayerSavedData.OTHERS) || !root.contains("DataVersion") && org.kylebeep.legacyconnector.core.OldNbt.contains(root, "data", net.minecraft.nbt.Tag.TAG_COMPOUND)
                     || unmarked(file.getFileName().toString(), data);
         } catch (java.io.IOException | RuntimeException e) {
             return false;
@@ -139,7 +139,7 @@ public final class SavedDataFiles {
         int end = 0;
         while (end < name.length() && name.charAt(end) != '_' && name.charAt(end) != '.' && name.charAt(end) != '-') end++;
         String token = name.substring(0, end);
-        return !token.equals(token.toLowerCase(java.util.Locale.ROOT)) && data.size() == 1 && data.contains("data", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        return !token.equals(token.toLowerCase(java.util.Locale.ROOT)) && data.size() == 1 && org.kylebeep.legacyconnector.core.OldNbt.contains(data, "data", net.minecraft.nbt.Tag.TAG_COMPOUND);
     }
 
     /** The folder a storage keeps its files in, or null. */
@@ -200,7 +200,7 @@ public final class SavedDataFiles {
             Path file = folder.resolve("capabilities.dat"), target = folder.resolve(own + ".dat");
             if (!Files.exists(file) || Files.exists(target)) return;
             var root = net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
-            if (root.contains("DataVersion") || !root.contains("data", net.minecraft.nbt.Tag.TAG_COMPOUND)) return;
+            if (root.contains("DataVersion") || !org.kylebeep.legacyconnector.core.OldNbt.contains(root, "data", net.minecraft.nbt.Tag.TAG_COMPOUND)) return;
             Path part = folder.resolve(own + ".dat.part");
             Files.copy(file, part, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             Files.move(part, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -217,8 +217,8 @@ public final class SavedDataFiles {
             Path file = folder == null ? null : folder.resolve(name + ".dat");
             if (file == null || !Files.isRegularFile(file)) return null;
             var root = net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
-            if (root.contains("DataVersion") || !root.contains("data", net.minecraft.nbt.Tag.TAG_COMPOUND)) return null;
-            return root.getCompound("data");
+            if (root.contains("DataVersion") || !org.kylebeep.legacyconnector.core.OldNbt.contains(root, "data", net.minecraft.nbt.Tag.TAG_COMPOUND)) return null;
+            return root.getCompoundOrEmpty("data");
         } catch (Exception e) {
             return null; // the storage fails on it too, and then a copy is kept
         }
@@ -238,8 +238,8 @@ public final class SavedDataFiles {
             try (var in = new java.io.DataInputStream(new java.io.BufferedInputStream(Files.newInputStream(file)))) {
                 root = net.minecraft.nbt.NbtIo.read(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
             }
-            for (String key : root.getAllKeys()) {
-                if (root.get(key) instanceof net.minecraft.nbt.NumericTag n) out.put(key, n.getAsInt());
+            for (String key : root.keySet()) {
+                if (root.get(key) instanceof net.minecraft.nbt.NumericTag n) out.put(key, n.intValue());
             }
         } catch (Exception e) {
             // the game's own file is compressed: no counters of the original game then
@@ -265,7 +265,7 @@ public final class SavedDataFiles {
             Path source = folder.resolve(name + ".dat"), target = folder.resolve(own + ".dat");
             if (!Files.isRegularFile(source) || Files.exists(target)) return;
             var root = net.minecraft.nbt.NbtIo.readCompressed(source, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
-            if (root.contains("DataVersion") || !root.contains("data", net.minecraft.nbt.Tag.TAG_COMPOUND)) return;
+            if (root.contains("DataVersion") || !org.kylebeep.legacyconnector.core.OldNbt.contains(root, "data", net.minecraft.nbt.Tag.TAG_COMPOUND)) return;
             Path part = folder.resolve(own + ".dat.part");
             Files.copy(source, part, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             Files.move(part, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);

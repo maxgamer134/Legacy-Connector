@@ -83,7 +83,7 @@ class MemberGaps1201Test {
     @Test
     void frogVariantsAreTheRegisteredOnes() {
         FrogVariant cold = MemberGaps1201.frogVariant(FrogVariant.COLD);
-        assertSame(BuiltInRegistries.FROG_VARIANT.get(FrogVariant.COLD), cold);
+        assertSame(BuiltInRegistries.FROG_VARIANT.getValue(FrogVariant.COLD), cold);
         assertTrue(cold.texture().getPath().contains("cold"));
     }
 

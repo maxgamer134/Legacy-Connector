@@ -327,7 +327,7 @@ public abstract class LegacyChunkGenerator1152 extends ChunkGenerator {
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor height, RandomState random) {
         if (random != null) lastRandom = random;
-        int[] out = {height.getMinBuildHeight()};
+        int[] out = {height.getMinY()};
         run("getBaseHeight", step(random, null, null), () -> out[0] = getBaseHeight(x, z, type));
         return out[0];
     }

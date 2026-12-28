@@ -28,7 +28,7 @@ public final class PotPatterns1201 {
         if (failed) return;
         var registry = BuiltInRegistries.DECORATED_POT_PATTERN;
         if (!(registry instanceof MappedRegistry mapped)) return;
-        var stale = ((java.util.stream.Stream<Holder.Reference<DecoratedPotPattern>>) (Object) registry.holders())
+        var stale = ((java.util.stream.Stream<Holder.Reference<DecoratedPotPattern>>) (Object) registry.listElements())
                 .filter(h -> h.isBound() && (Object) h.value() instanceof String).toList();
         if (stale.isEmpty()) return;
         try {
@@ -42,7 +42,7 @@ public final class PotPatterns1201 {
             var ids = (it.unimi.dsi.fastutil.objects.Reference2IntMap) toId.get(mapped);
             for (Holder.Reference<DecoratedPotPattern> h : stale) {
                 Object old = value.get(h);
-                DecoratedPotPattern now = new DecoratedPotPattern(h.key().location());
+                DecoratedPotPattern now = new DecoratedPotPattern(h.key().identifier());
                 int id = ids.removeInt(old);
                 values.remove(old);
                 value.set(h, now);
@@ -50,10 +50,10 @@ public final class PotPatterns1201 {
                 ids.put(now, id);
             }
             LOG.info("{} decorated pot pattern(s) registered in the 1.20.1 form (a plain string) now use the registry key as their texture: {}",
-                    stale.size(), stale.stream().map(h -> h.key().location().toString()).toList());
+                    stale.size(), stale.stream().map(h -> h.key().identifier().toString()).toList());
         } catch (ReflectiveOperationException | RuntimeException e) {
             failed = true;
-            LOG.warn("Could not convert the 1.20.1 decorated pot patterns {}: {}", stale.stream().map(h -> h.key().location().toString()).toList(), e.toString());
+            LOG.warn("Could not convert the 1.20.1 decorated pot patterns {}: {}", stale.stream().map(h -> h.key().identifier().toString()).toList(), e.toString());
         }
     }
 }

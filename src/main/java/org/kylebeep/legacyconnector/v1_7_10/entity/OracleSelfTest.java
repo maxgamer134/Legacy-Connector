@@ -190,10 +190,10 @@ public final class OracleSelfTest {
 
         ServerLevel level = server.overworld();
         World world = World.mcc$wrap(level);
-        var spawn = level.getSharedSpawnPos();
+        var spawn = level.getRespawnData().pos();
         bx = spawn.getX();
         bz = spawn.getZ();
-        by = level.getMaxBuildHeight() - 40;
+        by = (level.getMaxY() + 1) - 40;
 
         int blockCount = 0, itemCount = 0, tileCount = 0;
         for (var e : blocks.byName.entrySet()) {

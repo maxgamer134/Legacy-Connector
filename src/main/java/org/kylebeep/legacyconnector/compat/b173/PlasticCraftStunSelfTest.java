@@ -18,7 +18,7 @@ public final class PlasticCraftStunSelfTest {
         require(Flags.B173_ACTUAL_PLASTIC_CRAFT_ENTITIES.on(),"actual entity fixture property required");
         var mod=ContentB173.loadedMods().stream().filter(m->m.getClass().getSimpleName().equals("mod_PlasticCraft")).findFirst().orElseThrow();
         var goo=(legacyconnector.vb1_7_3.net.minecraft.block.Block)mod.getClass().getField("blockGOOPLASTIC").get(null);
-        var cow=net.minecraft.world.entity.EntityType.COW.create(level);require(cow!=null,"native cow created");
+        var cow=net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);require(cow!=null,"native cow created");
         cow.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);cow.setPersistenceRequired();
         var speed=cow.getAttribute(Attributes.MOVEMENT_SPEED);
         var foreign=new AttributeModifier(FOREIGN,.125,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);speed.addTransientModifier(foreign);

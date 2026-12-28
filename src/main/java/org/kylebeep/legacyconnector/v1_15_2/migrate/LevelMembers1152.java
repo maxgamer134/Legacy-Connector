@@ -79,7 +79,7 @@ public final class LevelMembers1152 {
 
     /** {@code tag.removeUUID(key)}: 1.15 wrote two longs, the game writes one list of numbers since 1.16. */
     public static void removeUuid(CompoundTag tag, String key) {
-        if (tag.hasUUID(key)) tag.remove(key);   // another value under the key itself is not the id
+        if (org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, key)) tag.remove(key);   // another value under the key itself is not the id
         tag.remove(key + "Most");
         tag.remove(key + "Least");
     }

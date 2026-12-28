@@ -61,7 +61,7 @@ public final class RecipeTransfer1122 {
         if (recipeMap == null || craftingSlots == null || inventorySlots == null) return;
         try {
             var payload = new LegacyPayload(FAMILY, "", 0, encode(recipeMap, craftingSlots, inventorySlots, maxTransfer, requireCompleteSets));
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(payload);
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(payload);
         } catch (IOException | RuntimeException e) {
             LOG.debug("Could not send a 1.12.2 JEI recipe transfer: {}", e.toString());
         }

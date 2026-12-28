@@ -32,12 +32,12 @@ class WaitingHolder1182Test {
     @Test
     void holderAskedBeforeTheRegistryIsNamedTakesItsKey() {
         DeferredHolder<?, ?> h = Registries1182.holder(Identifier.parse("mymod:gear"), SubThing.class, "mymod");
-        assertEquals(Registries1182.waitingKey(SubThing.class).location(), h.getKey().registry());
+        assertEquals(Registries1182.waitingKey(SubThing.class).identifier(), h.getKey().registry());
         ResourceKey<? extends Registry<?>> key = ResourceKey.createRegistryKey(Identifier.parse("mymod:things"));
         Registries1182.named(Thing.class, key);
-        assertEquals(key.location(), h.getKey().registry());
+        assertEquals(key.identifier(), h.getKey().registry());
         assertEquals(Identifier.parse("mymod:gear"), h.getId());
         // asked after: the registry at once
-        assertEquals(key.location(), Registries1182.holder(Identifier.parse("mymod:cog"), Thing.class, "mymod").getKey().registry());
+        assertEquals(key.identifier(), Registries1182.holder(Identifier.parse("mymod:cog"), Thing.class, "mymod").getKey().registry());
     }
 }

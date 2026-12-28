@@ -32,7 +32,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
 
     /** The original screen replaced Beta's {@code GuiContainer.drawScreen} and drew its slots' tooltips itself (or none). */
     private boolean ownSlots() {
-        if (remote != null) return remote.getBoolean("ownSlots");
+        if (remote != null) return remote.getBooleanOr("ownSlots", false);
         return live() && !gui.mcc$drewSlots;
     }
 
@@ -56,7 +56,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     private void sendRemote(String action, java.util.function.Consumer<net.minecraft.nbt.CompoundTag> values) {
         if (minecraft == null || minecraft.getConnection() == null) return;
         var tag = new net.minecraft.nbt.CompoundTag();
-        tag.putInt("id", remote == null ? 0 : remote.getInt("id"));
+        tag.putInt("id", remote == null ? 0 : remote.getIntOr("id", 0));
         tag.putInt("menu", menu.containerId);
         tag.putString("action", action);
         tag.putInt("width", width); tag.putInt("height", height); tag.putInt("x", lastMouseX); tag.putInt("y", lastMouseY);
@@ -107,7 +107,7 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     private void plainPanel(GuiGraphicsExtractor g) {
         int x = leftPos, y = topPos;
         g.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
-        g.renderOutline(x, y, imageWidth, imageHeight, 0xFF555555);
+        g.outline(x, y, imageWidth, imageHeight, 0xFF555555);
         for (var slot : menu.slots) {
             g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xFF8B8B8B);
             g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xFF555555);
@@ -115,15 +115,15 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         if (!live() || ownSlots()) return;
         lateHover = net.minecraft.world.item.ItemStack.EMPTY;
         for (var slot : menu.lateSlots()) {
             var legacy = slot.getStack();
             var stack = legacy == null ? net.minecraft.world.item.ItemStack.EMPTY : org.kylebeep.legacyconnector.vb1_7_3.StacksB173.toModern(legacy);
             if (!stack.isEmpty()) {
-                g.renderItem(stack, slot.x, slot.y);
-                g.renderItemDecorations(font, stack, slot.x, slot.y);
+                g.item(stack, slot.x, slot.y);
+                g.itemDecorations(font, stack, slot.x, slot.y);
             }
             if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
                 renderSlotHighlight(g, slot.x, slot.y, 0);
@@ -153,8 +153,8 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
         try{
             super.render(g, mouseX, mouseY, partialTick);
             if (!ownSlots()) {
-                renderTooltip(g, mouseX, mouseY);
-                if (!lateHover.isEmpty() && menu.getCarried().isEmpty()) g.renderTooltip(font, lateHover, mouseX, mouseY);
+                extractTooltip(g, mouseX, mouseY);
+                if (!lateHover.isEmpty() && menu.getCarried().isEmpty()) g.setTooltipForNextFrame(font, lateHover, mouseX, mouseY);
             }
         }finally{backgroundPrepared=false;}
         }

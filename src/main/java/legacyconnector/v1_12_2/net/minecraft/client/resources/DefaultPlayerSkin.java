@@ -22,7 +22,7 @@ public class DefaultPlayerSkin {
     }
 
     public static ResourceLocation getDefaultSkin(UUID id) {
-        return legacy(net.minecraft.client.resources.DefaultPlayerSkin.get(id).texture());
+        return legacy(net.minecraft.client.resources.DefaultPlayerSkin.get(id).body().texturePath());
     }
 
     /** "slim" or "default". */

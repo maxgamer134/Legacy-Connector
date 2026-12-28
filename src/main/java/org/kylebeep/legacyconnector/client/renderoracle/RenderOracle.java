@@ -362,7 +362,7 @@ public final class RenderOracle {
                         }
                         a = 255;
                     }
-                    img.setPixelRGBA(x, h - 1 - y, a << 24 | b << 16 | g << 8 | r);
+                    img.setPixelABGR(x, h - 1 - y, a << 24 | b << 16 | g << 8 | r);
                 }
             }
             img.writeToFile(file);

@@ -321,7 +321,7 @@ public class MCItemStack implements IItemStack {
             originalProjection.entrySet().forEach(e -> keys.add(e.getKey()));
             currentProjection.entrySet().forEach(e -> keys.add(e.getKey()));
             for (var type : keys) {
-                if (!Objects.equals(originalProjection.get(type), currentProjection.get(type))) copyComponent(converted, result, type);
+                if (!Objects.equals(originalProjection.getPatch(type), currentProjection.getPatch(type))) copyComponent(converted, result, type);
             }
             return result;
         }

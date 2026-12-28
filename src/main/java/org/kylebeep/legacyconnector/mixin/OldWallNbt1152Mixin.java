@@ -19,7 +19,7 @@ public abstract class OldWallNbt1152Mixin {
     private static void legacyconnector$oldWallSide(StateHolder state, Property property, String name, CompoundTag properties, CompoundTag whole,
             CallbackInfoReturnable cir) {
         if (property.getValueClass() != WallSide.class) return;
-        WallSide side = WallStates1152.saved(property, properties.getString(name));
+        WallSide side = WallStates1152.saved(property, properties.getStringOr(name, ""));
         if (side != null) cir.setReturnValue(state.setValue(property, side));
     }
 }

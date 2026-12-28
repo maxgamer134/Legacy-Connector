@@ -87,7 +87,7 @@ final class HudClientB173 {
 
         AchievementToastB173(HudOverlayB173.Achievement shown) {
             this.shown = shown;
-            icon = shown.icon() == null ? ItemStack.EMPTY : new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(shown.icon()));
+            icon = shown.icon() == null ? ItemStack.EMPTY : new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(shown.icon()));
         }
 
         void again() {
@@ -120,7 +120,7 @@ final class HudClientB173 {
                 graphics.drawString(font, Component.translatable("advancements.toast.task"), 30, 7, 0xFFFFFF00, false);
                 graphics.drawString(font, shown.name(), 30, 18, 0xFFFFFFFF, false);
             }
-            graphics.renderFakeItem(icon, 8, 8);
+            graphics.fakeItem(icon, 8, 8);
             return visible(shown.tutorial(), shownFor, System.currentTimeMillis() - setAt) ? Visibility.SHOW : Visibility.HIDE;
         }
     }

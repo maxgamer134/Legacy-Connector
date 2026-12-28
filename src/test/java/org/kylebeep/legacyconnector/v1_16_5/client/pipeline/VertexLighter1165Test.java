@@ -66,7 +66,7 @@ class VertexLighter1165Test {
         @Override public BlockState getBlockState(BlockPos pos) { return blocks.getOrDefault(pos, Blocks.AIR.defaultBlockState()); }
         @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
         @Override public int getHeight() { return 384; }
-        @Override public int getMinBuildHeight() { return -64; }
+        @Override public int getMinY() { return -64; }
     }
 
     /** Keeps what the lighter passes on, per vertex: element index -> values. */

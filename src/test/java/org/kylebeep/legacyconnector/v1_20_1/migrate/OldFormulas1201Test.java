@@ -69,6 +69,6 @@ class OldFormulas1201Test {
     }
 
     private static net.minecraft.core.Holder.Reference<net.minecraft.world.item.alchemy.Potion> holder(String name) {
-        return BuiltInRegistries.POTION.getHolder(net.minecraft.resources.Identifier.withDefaultNamespace(name)).orElseThrow();
+        return BuiltInRegistries.POTION.get(net.minecraft.resources.Identifier.withDefaultNamespace(name)).orElseThrow();
     }
 }

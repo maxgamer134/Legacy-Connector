@@ -59,7 +59,7 @@ public class LegacyGeneratorFeature extends Feature<LegacyGeneratorFeature.Confi
                 return true;
             } catch (RuntimeException | LinkageError e) {
                 if (observed != null) observed.undone = true; // a failed run is not recorded
-                GenerationFailures.report(LOG, "world generator " + id, g.generator(), "chunk " + chunkX + "," + chunkZ + " of " + level.getLevel().dimension().location(), e);
+                GenerationFailures.report(LOG, "world generator " + id, g.generator(), "chunk " + chunkX + "," + chunkZ + " of " + level.getLevel().dimension().identifier(), e);
                 return false;
             } finally {
                 org.kylebeep.legacyconnector.core.worldgen.GenAudit.end(audit);

@@ -43,7 +43,7 @@ public final class Round5Compat {
      * the structure set holding the structure provides. A structure in no set is never present.
      */
     public static StructureCheckResult checkStructurePresence(StructureManager manager, ChunkPos pos, Structure structure, boolean skipKnown) {
-        Registry<StructureSet> sets = manager.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+        Registry<StructureSet> sets = manager.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
         for (StructureSet set : sets) {
             for (StructureSet.StructureSelectionEntry entry : set.structures()) {
                 if (entry.structure().value() == structure) return manager.checkStructurePresence(pos, structure, set.placement(), skipKnown);
@@ -77,7 +77,7 @@ public final class Round5Compat {
 
     /** {@code BlockBehaviour.getLootTable()}: the table id (1.21.1 returns the resource key). */
     public static Identifier blockLootTable(net.minecraft.world.level.block.state.BlockBehaviour block) {
-        return block.getLootTable().location();
+        return block.getLootTable().identifier();
     }
 
     /**
@@ -96,7 +96,7 @@ public final class Round5Compat {
 
     /** {@code Blocks.woodenButton(type, requiredFeatures...)} (private static in both versions; vanilla's own button shape, the feature flags only matter for experimental vanilla blocks). */
     public static net.minecraft.world.level.block.ButtonBlock woodenButton(net.minecraft.world.level.block.state.properties.BlockSetType type, net.minecraft.world.flag.FeatureFlag[] features) {
-        net.minecraft.world.level.block.state.BlockBehaviour.Properties p = org.kylebeep.legacyconnector.core.host.HostProperties.block().noCollission().strength(0.5F)
+        net.minecraft.world.level.block.state.BlockBehaviour.Properties p = org.kylebeep.legacyconnector.core.host.HostProperties.block().noCollision().strength(0.5F)
                 .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
         if (features != null && features.length > 0) p = p.requiredFeatures(features);
         return new net.minecraft.world.level.block.ButtonBlock(type, 30, p);
@@ -152,7 +152,7 @@ public final class Round5Compat {
     public static net.minecraft.world.level.pathfinder.PathType blockPathTypeStatic(net.minecraft.world.level.BlockGetter getter, net.minecraft.core.BlockPos.MutableBlockPos pos) {
         int x = pos.getX(), y = pos.getY(), z = pos.getZ();
         net.minecraft.world.level.pathfinder.PathType type = net.minecraft.world.level.pathfinder.WalkNodeEvaluator.getPathTypeFromState(getter, pos);
-        if (type != net.minecraft.world.level.pathfinder.PathType.OPEN || y < getter.getMinBuildHeight() + 1) return type;
+        if (type != net.minecraft.world.level.pathfinder.PathType.OPEN || y < getter.getMinY() + 1) return type;
         net.minecraft.world.level.pathfinder.PathType below = net.minecraft.world.level.pathfinder.WalkNodeEvaluator.getPathTypeFromState(getter, pos.set(x, y - 1, z));
         pos.set(x, y, z);
         return switch (below) {
@@ -175,7 +175,7 @@ public final class Round5Compat {
     /** {@code TheEndGatewayBlockEntity.teleportEntity(level, pos, state, entity, gateway)}: hands the entity to the gateway block's portal logic (it teleports on its next tick). */
     public static void gatewayTeleport(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state,
             net.minecraft.world.entity.Entity entity, net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity gateway) {
-        if (!level.isClientSide && state.getBlock() instanceof net.minecraft.world.level.block.Portal portal) entity.setAsInsidePortal(portal, pos);
+        if (!level.isClientSide() && state.getBlock() instanceof net.minecraft.world.level.block.Portal portal) entity.setAsInsidePortal(portal, pos);
     }
 
     /** {@code MerchantOffers.createTag()}: the offers as the compound with the {@code Recipes} list. */

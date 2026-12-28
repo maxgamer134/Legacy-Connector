@@ -278,7 +278,7 @@ public class PlayerControllerMP {
         if (ray == null || ray.hitVec == null) return interactWithEntity(player, target, hand);
         var hit = new net.minecraft.world.phys.EntityHitResult(target.mcc$entity,
                 new net.minecraft.world.phys.Vec3(ray.hitVec.x, ray.hitVec.y, ray.hitVec.z));
-        var result = m.interactAt(mc.player, target.mcc$entity, hit, h);
+        var result = m.interact(mc.player, target.mcc$entity, hit, h);
         if (!result.consumesAction()) result = m.interact(mc.player, target.mcc$entity, h);
         return result.consumesAction() ? EnumActionResult.SUCCESS : result == net.minecraft.world.InteractionResult.FAIL ? EnumActionResult.FAIL : EnumActionResult.PASS;
     }
@@ -317,7 +317,7 @@ public class PlayerControllerMP {
         var m = mode();
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (m == null || mc.player == null || type == null) return ItemStack.EMPTY;
-        m.handleInventoryMouseClick(windowId, slotId, mouseButton, type.mcc$modern(), mc.player);
+        m.handleContainerInput(windowId, slotId, mouseButton, type.mcc$modern(), mc.player);
         return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(mc.player.containerMenu.getCarried());
     }
 

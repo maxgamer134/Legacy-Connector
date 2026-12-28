@@ -42,9 +42,9 @@ class Paintings1182Test {
         BuiltinRegistries1192.registerData(key, a, ownA);
         BuiltinRegistries1192.registerData(key, b, ownB);
         for (Identifier id : List.of(a, b)) world.register(ResourceKey.create(key, id), new PaintingVariant(1, 1, id), RegistrationInfo.BUILT_IN);
-        assertEquals(a, Members1182.paintingHolder(world, ownA).unwrapKey().orElseThrow().location());
-        assertEquals(b, Members1182.paintingHolder(world, ownB).unwrapKey().orElseThrow().location());
-        assertEquals(b, Members1182.paintingHolder(world, new PaintingVariant(1, 1, b)).unwrapKey().orElseThrow().location(), "the world's own, by value");
+        assertEquals(a, Members1182.paintingHolder(world, ownA).unwrapKey().orElseThrow().identifier());
+        assertEquals(b, Members1182.paintingHolder(world, ownB).unwrapKey().orElseThrow().identifier());
+        assertEquals(b, Members1182.paintingHolder(world, new PaintingVariant(1, 1, b)).unwrapKey().orElseThrow().identifier(), "the world's own, by value");
         assertNull(Members1182.paintingHolder(world, new PaintingVariant(3, 3, a)), "one the world does not have");
     }
 

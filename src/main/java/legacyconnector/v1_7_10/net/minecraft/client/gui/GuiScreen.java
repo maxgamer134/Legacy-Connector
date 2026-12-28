@@ -51,7 +51,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
 
     protected void renderToolTip(ItemStack stack, int x, int y) {
         var gui = RenderContext.gui();
-        if (gui != null && stack != null) gui.renderTooltip(net.minecraft.client.Minecraft.getInstance().font, stack.mcc$modern(), x, y);
+        if (gui != null && stack != null) gui.setTooltipForNextFrame(net.minecraft.client.Minecraft.getInstance().font, stack.mcc$modern(), x, y);
     }
 
     /** {@link #renderToolTip} (a GUI's override) for the hosting screen. */

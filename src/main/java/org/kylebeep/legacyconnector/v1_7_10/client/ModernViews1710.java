@@ -1040,7 +1040,7 @@ public final class ModernViews1710 {
         }
 
         @Override
-        protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             if (window != null && window.getGuiLeft() != windowLeft) {
                 button.xPosition += window.getGuiLeft() - windowLeft;
                 windowLeft = window.getGuiLeft();

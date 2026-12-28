@@ -38,7 +38,7 @@ public final class Attributes1152 {
     static AttributeSupplier everyAttribute() {
         AttributeSupplier.Builder b = Mob.createMobAttributes();
         AttributeSupplier base = Mob.createMobAttributes().build();
-        for (Holder.Reference<Attribute> a : BuiltInRegistries.ATTRIBUTE.holders().toList()) {
+        for (Holder.Reference<Attribute> a : BuiltInRegistries.ATTRIBUTE.listElements().toList()) {
             if (!base.hasAttribute(a)) b.add(a);
         }
         return b.build();

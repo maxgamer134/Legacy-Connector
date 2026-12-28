@@ -137,7 +137,7 @@ public final class RawStorageWrites {
             if (old == state) continue;
             BlockPos pos = new BlockPos(x0 + (i & 15), bottom + (i >> 8), z0 + (i >> 4 & 15));
             put(sl, chunk, section, pos, old, state);
-            sl.onBlockStateChange(pos, old, state); // points of interest
+            sl.updatePOIOnBlockStateChange(pos, old, state); // points of interest
             if (old.hasBlockEntity() || state.hasBlockEntity())
                 BLOCK_ENTITIES.computeIfAbsent(chunk, k -> new it.unimi.dsi.fastutil.longs.LongOpenHashSet()).add(pos.asLong());
         }

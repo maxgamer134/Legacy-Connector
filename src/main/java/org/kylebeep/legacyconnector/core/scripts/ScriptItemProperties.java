@@ -54,7 +54,7 @@ public final class ScriptItemProperties {
         List<Property> done = new java.util.ArrayList<>();
         for (Property p : props) {
             Identifier id = p.item() == null ? null : Identifier.tryParse(p.item());
-            Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
+            Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.getValue(id);
             if (item == Items.AIR) continue;
             if (apply(event, item, p)) {
                 legacyField(p);

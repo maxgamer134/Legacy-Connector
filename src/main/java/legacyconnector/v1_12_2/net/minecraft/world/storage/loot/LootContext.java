@@ -101,7 +101,7 @@ public class LootContext {
             b.withOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, killer.position());
         } else {
             b.withOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
-                    net.minecraft.world.phys.Vec3.atCenterOf(level.getSharedSpawnPos()));
+                    net.minecraft.world.phys.Vec3.atCenterOf(level.getRespawnData().pos()));
         }
         if (killer != null) b.withOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.LAST_DAMAGE_PLAYER, killer);
         if (damageSource != null) {

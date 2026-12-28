@@ -135,7 +135,7 @@ class ScanGaps1201Test {
         assertTrue(ingredient.test(sword.copy()));
         assertFalse(ingredient.test(new ItemStack(Items.DIAMOND_SWORD)));
         var custom = (net.neoforged.neoforge.common.crafting.DataComponentIngredient) ingredient.getCustomIngredient();
-        assertTrue(custom.components().asPatch().get(DataComponents.MAX_DAMAGE) == null);
+        assertTrue(custom.components().asPatch().getPatch(DataComponents.MAX_DAMAGE) == null);
     }
 
     @Test
@@ -193,11 +193,11 @@ class ScanGaps1201Test {
     void vanillaEnchantmentIdsAnswerBeforeAWorldExists() {
         var registry = HolderCompat.enchantmentRegistry();
         var unbreaking = net.minecraft.resources.Identifier.withDefaultNamespace("unbreaking");
-        Object found = registry.get(unbreaking);
+        Object found = registry.getValue(unbreaking);
         assertNotNull(found, "1.20.1 had vanilla enchantments from the start");
         assertEquals(unbreaking, ((LegacyEnchantment) found).wrappedId());
         assertTrue(registry.containsKey(unbreaking));
-        assertNull(registry.get(net.minecraft.resources.Identifier.withDefaultNamespace("no_such_enchantment")));
+        assertNull(registry.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("no_such_enchantment")));
     }
 
     @Test

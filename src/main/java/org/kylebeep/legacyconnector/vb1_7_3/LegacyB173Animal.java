@@ -21,7 +21,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
     @Override public boolean isSaddled(){return legacy instanceof legacyconnector.vb1_7_3.net.minecraft.entity.passive.PigEntity pig&&pig.isSaddled();}
     @Override public net.minecraft.sounds.SoundEvent getSaddleSoundEvent(){return net.minecraft.sounds.SoundEvents.PIG_SADDLE;}
     @Override public void equipSaddle(net.minecraft.world.item.ItemStack stack,net.minecraft.sounds.SoundSource soundSource){
-        if(!isSaddleable()||level().isClientSide)return;
+        if(!isSaddleable()||level().isClientSide())return;
         callback(()->((legacyconnector.vb1_7_3.net.minecraft.entity.passive.PigEntity)legacy).setSaddled(true));
         if(soundSource!=null)level().playSound(null,this,getSaddleSoundEvent(),soundSource,.5F,1F);
     }
@@ -65,7 +65,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
         setYHeadRot(legacy.yaw);yHeadRotO=legacy.prevYaw;
         yBodyRot=legacy.bodyYaw;yBodyRotO=legacy.lastBodyYaw;yRotO=legacy.prevYaw;xRotO=legacy.prevPitch;
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.max(legacy.maxHealth,legacy.health));
-        if(!level.isClientSide){flushView();publishRenderState();}
+        if(!level.isClientSide()){flushView();publishRenderState();}
     }
     public LivingEntity legacy(){return legacy;}
     public boolean callbackActive(){return callbacks>0||syncingView;}
@@ -78,7 +78,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
     @Override public EntityDimensions getDefaultDimensions(Pose pose){return legacy==null?super.getDefaultDimensions(pose):EntityDimensions.scalable(entityData.get(WIDTH),entityData.get(HEIGHT)).withEyeHeight(legacy.getEyeHeight());}
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key){
         super.onSyncedDataUpdated(key);if(legacy==null)return;
-        if(level().isClientSide){
+        if(level().isClientSide()){
             if(key==RENDER_STATE)applyRenderState(entityData.get(RENDER_STATE));
             if(key==WIDTH)legacy.width=entityData.get(WIDTH);if(key==HEIGHT)legacy.height=entityData.get(HEIGHT);
             if(key==EYE_OFFSET)legacy.standingEyeHeight=entityData.get(EYE_OFFSET);
@@ -86,7 +86,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
         }
         if(key==WIDTH||key==HEIGHT)refreshDimensions();
     }
-    @Override public void publishRenderState(){if(legacy!=null&&!level().isClientSide)entityData.set(RENDER_STATE,AnimalRenderStateB173.capture(legacy));}
+    @Override public void publishRenderState(){if(legacy!=null&&!level().isClientSide())entityData.set(RENDER_STATE,AnimalRenderStateB173.capture(legacy));}
     public CompoundTag renderState(){return entityData.get(RENDER_STATE).copy();}
     public void applyRenderState(CompoundTag incoming){AnimalRenderStateB173.apply(legacy,receivedRenderState,incoming);receivedRenderState=incoming.copy();}
     /** Apply a complete native tracking snapshot, also used by the packet round-trip fixture. */
@@ -96,13 +96,13 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
     }
     /** Native tracking supplies pose/animation; rendering never writes this view back into simulation. */
     public LivingEntity prepareRenderView(float partial){
-        syncView();if(level().isClientSide)AnimalRenderStateB173.retryReferences(legacy);legacy.bodyYaw=yBodyRot;legacy.lastBodyYaw=yBodyRotO;
+        syncView();if(level().isClientSide())AnimalRenderStateB173.retryReferences(legacy);legacy.bodyYaw=yBodyRot;legacy.lastBodyYaw=yBodyRotO;
         legacy.yaw=getYHeadRot();legacy.prevYaw=yHeadRotO;
         legacy.lastWalkAnimationSpeed=walkAnimation.speed(0);legacy.walkAnimationSpeed=walkAnimation.speed(1);
         legacy.walkAnimationProgress=walkAnimation.position(1);return legacy;
     }
     private static legacyconnector.vb1_7_3.net.minecraft.entity.Entity relationView(net.minecraft.world.entity.Entity entity){
-        return entity instanceof B173LivingHost host?host.legacy():entity!=null&&entity.level().isClientSide?EntityViewsB173.wrapReadOnly(entity):EntityViewsB173.wrap(entity);
+        return entity instanceof B173LivingHost host?host.legacy():entity!=null&&entity.level().isClientSide()?EntityViewsB173.wrapReadOnly(entity):EntityViewsB173.wrap(entity);
     }
     @Override public boolean startRiding(Entity vehicle,boolean force){
         Entity previous=getVehicle();
@@ -189,7 +189,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
         }
     }
     public void flushView(){
-        if(legacy==null||level().isClientSide)return;
+        if(legacy==null||level().isClientSide())return;
         reconcileRelations();
         if(!Float.isFinite(legacy.width)||!Float.isFinite(legacy.height)||legacy.width<0||legacy.height<0)throw new IllegalStateException("Invalid Beta animal dimensions");
         var bounds=legacy.boundingBox.mcc$box();
@@ -224,7 +224,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
     private void callback(boolean autonomous,boolean physical,Runnable action){try(var minecraftContext=legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$context(World.mcc$wrap(level()),legacy);var combat=physical?CombatTargetsB173.continuation(legacy):CombatTargetsB173.enter(autonomous?legacy:null);var views=EntityViewsB173.callbackScope()){boolean outer=callbacks==0;boolean referenced=false;if(outer){referenced=EntityViewsB173.prepareHostCallback(this);syncView();if(autonomous)CombatTargetsB173.beforeAI(legacy);}callbacks++;try{action.run();flushView();if(outer)publishRenderState();}finally{callbacks--;if(outer)EntityViewsB173.resumeHostCallback(this,referenced);}}}
     private static final java.util.Set<Class<?>> TICK_FAILURES=java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** A mod's own bug in one of its mobs' ticks (an array overrun in its pathfinder) costs that tick, not the whole world. */
-    @Override public void tick(){if(legacy==null||level().isClientSide){super.tick();if(legacy!=null)syncView();return;}
+    @Override public void tick(){if(legacy==null||level().isClientSide()){super.tick();if(legacy!=null)syncView();return;}
         try{autonomous(()->{
             legacy.tick();
             if(!isRemoved()&&RendererBlockEffectsB173.hasBlockEffects(this))RendererBlockEffectsB173.render(this);
@@ -234,11 +234,11 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
             if(TICK_FAILURES.add(legacy.getClass()))log.error("b1.7.3 mob {} threw while ticking; that tick is skipped (further failures of this class are not logged)",legacy.getClass().getName(),error);
         }}
     @Override public void rideTick(){
-        if(legacy==null||level().isClientSide){super.rideTick();return;}
+        if(legacy==null||level().isClientSide()){super.rideTick();return;}
         autonomous(legacy::tickRiding);
     }
     @Override public void push(double x,double y,double z){
-        if(legacy==null||level().isClientSide){super.push(x,y,z);return;}
+        if(legacy==null||level().isClientSide()){super.push(x,y,z);return;}
         var previous=getDeltaMovement();callback(()->legacy.addVelocity(x,y,z));
         if(!previous.equals(getDeltaMovement()))hasImpulse=true;
     }
@@ -265,19 +265,19 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
     }
     private boolean inFluidQuery;
     @Override public boolean isInLava(){
-        if(!inFluidQuery&&legacy!=null&&!level().isClientSide&&fluidOverrides()[0]){
+        if(!inFluidQuery&&legacy!=null&&!level().isClientSide()&&fluidOverrides()[0]){
             inFluidQuery=true;try{return legacy.isTouchingLava();}catch(RuntimeException|LinkageError e){return super.isInLava();}finally{inFluidQuery=false;}
         }
         return super.isInLava();
     }
     @Override public boolean isEyeInFluid(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> fluid){
-        if(!inFluidQuery&&fluid==net.minecraft.tags.FluidTags.WATER&&legacy!=null&&!level().isClientSide&&fluidOverrides()[1]){
+        if(!inFluidQuery&&fluid==net.minecraft.tags.FluidTags.WATER&&legacy!=null&&!level().isClientSide()&&fluidOverrides()[1]){
             inFluidQuery=true;try{return legacy.isSubmergedInWater();}catch(RuntimeException|LinkageError e){return super.isEyeInFluid(fluid);}finally{inFluidQuery=false;}
         }
         return super.isEyeInFluid(fluid);
     }
 
-    @Override public void aiStep(){if(legacy==null||level().isClientSide){super.aiStep();return;}syncView();autonomous(()->legacy.tickMovement());}
+    @Override public void aiStep(){if(legacy==null||level().isClientSide()){super.aiStep();return;}syncView();autonomous(()->legacy.tickMovement());}
     public void baseMovement(){if(inMovement)throw new IllegalStateException("Recursive Beta base movement");inMovement=true;movements++;try{flushView();super.aiStep();syncView();}finally{inMovement=false;}}
     /** Beta's mobs sank in water four times as fast as the game's; in lava both sink alike. */
     @Override public net.minecraft.world.phys.Vec3 getFluidFallingAdjustedMovement(double gravity,boolean falling,net.minecraft.world.phys.Vec3 motion){
@@ -287,7 +287,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
     /** Beta's LivingEntity rose in a liquid by the same step whatever moves the mob. */
     @Override public void jumpInFluid(net.neoforged.neoforge.fluids.FluidType type){if(legacy==null)super.jumpInFluid(type);else org.kylebeep.legacyconnector.core.LegacySwim.rise(this,type);}
     @Override public void jumpFromGround(){
-        if(legacy==null||level().isClientSide){super.jumpFromGround();return;}
+        if(legacy==null||level().isClientSide()){super.jumpFromGround();return;}
         syncView();physical(legacy::mcc$jump);
     }
     @Override public void baseJump(){
@@ -360,21 +360,21 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
             syncView();
         }finally{inAI=false;}
     }
-    @Override public void moveTo(double x,double y,double z,float yaw,float pitch){
-        if(legacy==null||level().isClientSide||inPlacement){super.moveTo(x,y,z,yaw,pitch);return;}
+    @Override public void snapTo(double x,double y,double z,float yaw,float pitch){
+        if(legacy==null||level().isClientSide()||inPlacement){super.snapTo(x,y,z,yaw,pitch);return;}
         callback(()->legacy.setPositionAndAngles(x,y+legacy.standingEyeHeight,z,yaw,pitch));
     }
     @Override protected void setRot(float yaw,float pitch){
-        if(legacy==null||level().isClientSide||inPlacement){super.setRot(yaw,pitch);return;}
+        if(legacy==null||level().isClientSide()||inPlacement){super.setRot(yaw,pitch);return;}
         callback(()->legacy.setRotation(yaw,pitch));
     }
     @Override public void lerpTo(double x,double y,double z,float yaw,float pitch,int steps){
-        if(legacy==null||level().isClientSide||inPlacement){super.lerpTo(x,y,z,yaw,pitch,steps);return;}
+        if(legacy==null||level().isClientSide()||inPlacement){super.lerpTo(x,y,z,yaw,pitch,steps);return;}
         callback(()->legacy.setPositionAndAnglesAvoidEntities(x,y+legacy.standingEyeHeight,z,yaw,pitch,steps));
     }
     public void baseSetPositionAndAngles(double x,double y,double z,float yaw,float pitch){
         if(inPlacement)throw new IllegalStateException("Recursive Beta base placement");inPlacement=true;
-        try{flushView();super.moveTo(x,y-legacy.standingEyeHeight,z,yaw,pitch);syncView();}finally{inPlacement=false;}
+        try{flushView();super.snapTo(x,y-legacy.standingEyeHeight,z,yaw,pitch);syncView();}finally{inPlacement=false;}
     }
     public void baseSetRotation(float yaw,float pitch){
         if(inPlacement){super.setRot(yaw,pitch);return;}inPlacement=true;
@@ -386,7 +386,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
     }
     @Override public void travel(net.minecraft.world.phys.Vec3 input){
         preTravelVelocity=getDeltaMovement();
-        if(legacy==null||level().isClientSide){super.travel(input);return;}
+        if(legacy==null||level().isClientSide()){super.travel(input);return;}
         syncView();physical(()->legacy.travel((float)input.x,(float)input.z));
     }
     public void baseTravel(float sideways,float forward){
@@ -403,7 +403,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
         }finally{setSpeed(speed);inTravel=false;}
     }
     @Override public void move(MoverType type,net.minecraft.world.phys.Vec3 motion){
-        if(legacy==null||level().isClientSide){super.move(type,motion);return;}
+        if(legacy==null||level().isClientSide()){super.move(type,motion);return;}
         MoverType previous=nativeMoveType;nativeMoveType=type;
         try{syncView();physical(()->legacy.move(motion.x,motion.y,motion.z));}finally{nativeMoveType=previous;}
     }
@@ -444,15 +444,15 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
         if(legacy==null){super.thunderHit(level,bolt);return;}
         callback(()->legacy.onStruckByLightning((legacyconnector.vb1_7_3.net.minecraft.entity.LightningEntity)EntityViewsB173.wrap(bolt)));
     }
-    @Override public boolean hurt(DamageSource source,float amount){if(legacy==null||level().isClientSide)return super.hurt(source,amount);DamageSource previous=damageSource;damageSource=source;boolean[] result={false};try{autonomous(()->{
+    @Override public boolean hurt(DamageSource source,float amount){if(legacy==null||level().isClientSide())return super.hurtOrSimulate(source,amount);DamageSource previous=damageSource;damageSource=source;boolean[] result={false};try{autonomous(()->{
         var direct=source.getDirectEntity();
         var attacker=direct instanceof LegacyB173VanillaArrow?source.getEntity():direct!=null?direct:source.getEntity();
         result[0]=legacy.mcc$fire(source,amount)||legacy.damage(EntityViewsB173.wrap(attacker),(int)Math.ceil(amount));
     });return result[0];}finally{damageSource=previous;}}
-    public boolean baseDamage(legacyconnector.vb1_7_3.net.minecraft.entity.Entity attacker,int amount){if(level().isClientSide)return false;flushView();DamageSource source=damageSource!=null?damageSource:attacker!=null&&attacker.mcc$modern instanceof net.minecraft.world.entity.LivingEntity living?damageSources().mobAttack(living):damageSources().generic();boolean result=super.hurt(source,amount);syncView();return result;}
-    @Override public void knockback(double strength,double x,double z){if(legacy==null||level().isClientSide){super.knockback(strength,x,z);return;}syncView();callback(()->legacy.applyKnockback(EntityViewsB173.wrap(damageSource==null?null:damageSource.getEntity()),0,x,z));}
+    public boolean baseDamage(legacyconnector.vb1_7_3.net.minecraft.entity.Entity attacker,int amount){if(level().isClientSide())return false;flushView();DamageSource source=damageSource!=null?damageSource:attacker!=null&&attacker.mcc$modern instanceof net.minecraft.world.entity.LivingEntity living?damageSources().mobAttack(living):damageSources().generic();boolean result=super.hurtOrSimulate(source,amount);syncView();return result;}
+    @Override public void knockback(double strength,double x,double z){if(legacy==null||level().isClientSide()){super.knockback(strength,x,z);return;}syncView();callback(()->legacy.applyKnockback(EntityViewsB173.wrap(damageSource==null?null:damageSource.getEntity()),0,x,z));}
     public void baseKnockback(legacyconnector.vb1_7_3.net.minecraft.entity.Entity attacker,int amount,double x,double z){flushView();org.kylebeep.legacyconnector.core.LegacyKnockback.knock(this,.4F,x,z,true);syncView();}
-    @Override public boolean causeFallDamage(float distance,float multiplier,DamageSource source){if(legacy==null||level().isClientSide)return super.causeFallDamage(distance,multiplier,source);callback(()->legacy.mcc$onLanding(distance));return false;}
+    @Override public boolean causeFallDamage(float distance,float multiplier,DamageSource source){if(legacy==null||level().isClientSide())return super.causeFallDamage(distance,multiplier,source);callback(()->legacy.mcc$onLanding(distance));return false;}
     public void baseOnLanding(float distance){flushView();super.causeFallDamage(distance,1F,damageSources().fall());syncView();}
     public boolean baseCanSpawn(){flushView();var world=World.mcc$wrap(level());world.mcc$requireSpawnCollisionArea(getBoundingBox());var access=world.mcc$access();return access.noCollision(this)&&!access.containsAnyLiquid(getBoundingBox());}
     @Override public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level,MobSpawnType reason){
@@ -471,7 +471,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
             if(!isRemoved())super.remove(reason==net.minecraft.world.entity.Entity.RemovalReason.DISCARDED?net.minecraft.world.entity.Entity.RemovalReason.KILLED:reason);
             return;
         }
-        if(legacy!=null&&!level().isClientSide&&reason==net.minecraft.world.entity.Entity.RemovalReason.KILLED&&getHealth()<=0&&!isRemoved()){
+        if(legacy!=null&&!level().isClientSide()&&reason==net.minecraft.world.entity.Entity.RemovalReason.KILLED&&getHealth()<=0&&!isRemoved()){
             inDeathCompletion=true;try{callback(()->legacy.markDead());}finally{inDeathCompletion=false;}
             return;
         }
@@ -506,7 +506,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
         });
     }
     @Override public void playerTouch(net.minecraft.world.entity.player.Player player){
-        if(legacy==null||level().isClientSide){super.playerTouch(player);return;}
+        if(legacy==null||level().isClientSide()){super.playerTouch(player);return;}
         var view=(PlayerViewB173)EntityViewsB173.wrap(player);callback(()->{legacy.onPlayerInteraction(view);view.writeBack();});
     }
     @Override public void handleEntityEvent(byte status){if(legacy==null){super.handleEntityEvent(status);return;}callback(()->legacy.processServerEntityStatus(status));}
@@ -526,7 +526,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
     @Override public boolean isInWall(){return legacy==null?super.isInWall():legacy.isInsideWall();}
     public boolean baseInsideWall(){return super.isInWall();}
     @Override protected void checkFallDamage(double deltaY,boolean landed,net.minecraft.world.level.block.state.BlockState state,BlockPos pos){
-        if(legacy==null||level().isClientSide){super.checkFallDamage(deltaY,landed,state,pos);return;}
+        if(legacy==null||level().isClientSide()){super.checkFallDamage(deltaY,landed,state,pos);return;}
         var previousState=fallingState;var previousPos=fallingPos;fallingState=state;fallingPos=pos;
         try{syncView();callback(()->legacy.mcc$fall(deltaY,landed));}finally{fallingState=previousState;fallingPos=previousPos;}
     }
@@ -534,28 +534,28 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
         if(inFall)throw new IllegalStateException("Recursive Beta base fall");inFall=true;
         try{flushView();var pos=fallingPos==null?blockPosition().below():fallingPos;super.checkFallDamage(deltaY,landed,fallingState==null?level().getBlockState(pos):fallingState,pos);syncView();}finally{inFall=false;}
     }
-    @Override protected void doPush(net.minecraft.world.entity.Entity other){if(legacy==null||level().isClientSide){super.doPush(other);return;}autonomous(()->legacy.onCollision(EntityViewsB173.wrap(other)));}
+    @Override protected void doPush(net.minecraft.world.entity.Entity other){if(legacy==null||level().isClientSide()){super.doPush(other);return;}autonomous(()->legacy.onCollision(EntityViewsB173.wrap(other)));}
     @Override protected float getSoundVolume(){return legacy==null?super.getSoundVolume():legacy.mcc$soundVolume();}
     private boolean despawnVeto;
     @Override public void checkDespawn(){
         // The original AI owns its age, lottery and canDespawn dispatch. Retain native event priority.
-        if(!level().isClientSide)despawnVeto=net.neoforged.neoforge.event.EventHooks.checkMobDespawn(this);
+        if(!level().isClientSide())despawnVeto=net.neoforged.neoforge.event.EventHooks.checkMobDespawn(this);
     }
     @Override public boolean baseCanDespawn(){
         return !despawnVeto&&!isPersistenceRequired()&&!requiresCustomPersistence()&&!hasCustomName()
                 &&!isLeashed()&&!isPassenger();
     }
     @Override public boolean removeWhenFarAway(double distance){return legacy!=null&&legacy.mcc$canDespawn();}
-    @Override public void playAmbientSound(){if(legacy==null||level().isClientSide)return;callback(()->playLegacySound(legacy.mcc$randomSound()));}
+    @Override public void playAmbientSound(){if(legacy==null||level().isClientSide())return;callback(()->playLegacySound(legacy.mcc$randomSound()));}
     private void playLegacySound(String name){if(name!=null)World.mcc$wrap(level()).playSound(legacy,name,getSoundVolume(),getVoicePitch());}
-    @Override protected void playHurtSound(DamageSource source){if(legacy!=null&&!level().isClientSide){syncView();callback(()->playLegacySound(legacy.mcc$hurtSound()));}}
+    @Override protected void playHurtSound(DamageSource source){if(legacy!=null&&!level().isClientSide()){syncView();callback(()->playLegacySound(legacy.mcc$hurtSound()));}}
     /** The mob's own is played in {@link #die}; the game's would be heard with it. */
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound(){return null;}
-    @Override public void die(DamageSource source){super.die(source);if(legacy!=null&&!level().isClientSide){syncView();callback(()->{playLegacySound(legacy.mcc$deathSound());legacy.killedByOtherEntity=source.getEntity()!=null;legacy.onKilledBy(EntityViewsB173.wrap(source.getEntity()));});}}
-    @Override public InteractionResult mobInteract(net.minecraft.world.entity.player.Player p,InteractionHand hand){if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;if(level().isClientSide)return InteractionResult.SUCCESS;boolean[] result={false};var view=(PlayerViewB173)EntityViewsB173.wrap(p);callback(()->{Runnable action=()->{result[0]=legacy.interact(view);view.writeBack();};if(p instanceof net.minecraft.server.level.ServerPlayer serverPlayer)MenusB173.withActor(serverPlayer,action);else action.run();});return result[0]?InteractionResult.CONSUME:InteractionResult.PASS;}
+    @Override public void die(DamageSource source){super.die(source);if(legacy!=null&&!level().isClientSide()){syncView();callback(()->{playLegacySound(legacy.mcc$deathSound());legacy.killedByOtherEntity=source.getEntity()!=null;legacy.onKilledBy(EntityViewsB173.wrap(source.getEntity()));});}}
+    @Override public InteractionResult mobInteract(net.minecraft.world.entity.player.Player p,InteractionHand hand){if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;if(level().isClientSide())return InteractionResult.SUCCESS;boolean[] result={false};var view=(PlayerViewB173)EntityViewsB173.wrap(p);callback(()->{Runnable action=()->{result[0]=legacy.interact(view);view.writeBack();};if(p instanceof net.minecraft.server.level.ServerPlayer serverPlayer)MenusB173.withActor(serverPlayer,action);else action.run();});return result[0]?InteractionResult.CONSUME:InteractionResult.PASS;}
     private final EntityNbtB173 saved=new EntityNbtB173();
     @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);if(legacy==null)return;saved.write(tag,getType(),blockPosition(),legacy,n->callback(()->writeLegacy(n)));tag.putFloat("betaWidth",legacy.width);tag.putFloat("betaHeight",legacy.height);tag.putFloat("betaEyeOffset",legacy.standingEyeHeight);tag.putString("betaTexture",texturePath());}
-    @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);if(legacy==null)return;if(tag.contains("betaEyeOffset"))legacy.standingEyeHeight=tag.getFloat("betaEyeOffset");callback(()->{if(tag.contains("betaWidth"))legacy.width=tag.getFloat("betaWidth");if(tag.contains("betaHeight"))legacy.height=tag.getFloat("betaHeight");saved.read(tag,getType(),blockPosition(),legacy,()->readLegacy(NbtB173.fromModern(tag.getCompound("beta")))); /* a /summon or spawn egg loads a tag without the original data: Beta never read NBT into a fresh mob (More Creeps' camel then lost its texture) */});if(tag.contains("betaTexture")){legacy.mcc$setTexture(tag.getString("betaTexture"));entityData.set(TEXTURE,legacy.mcc$texture());}}
+    @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);if(legacy==null)return;if(tag.contains("betaEyeOffset"))legacy.standingEyeHeight=tag.getFloatOr("betaEyeOffset", 0.0F);callback(()->{if(tag.contains("betaWidth"))legacy.width=tag.getFloatOr("betaWidth", 0.0F);if(tag.contains("betaHeight"))legacy.height=tag.getFloatOr("betaHeight", 0.0F);saved.read(tag,getType(),blockPosition(),legacy,()->readLegacy(NbtB173.fromModern(tag.getCompoundOrEmpty("beta")))); /* a /summon or spawn egg loads a tag without the original data: Beta never read NBT into a fresh mob (More Creeps' camel then lost its texture) */});if(tag.contains("betaTexture")){legacy.mcc$setTexture(tag.getStringOr("betaTexture", ""));entityData.set(TEXTURE,legacy.mcc$texture());}}
     /**
      * Beta single player drew the very mob the server ticked; the client copy here is made by the constructor alone. It gets the server's saved
      * state once at spawn (the original readNbt), so renderers and screens that read the mob's own fields (a villager's type) find them.
@@ -570,7 +570,7 @@ public final class LegacyB173Animal extends PathfinderMob implements B173LivingH
         CompoundTag tag=buffer.readNbt();
         if(legacy==null||tag==null||!tag.contains("beta"))return;
         String synced=texturePath();
-        try{readLegacy(NbtB173.fromModern(tag.getCompound("beta")));}
+        try{readLegacy(NbtB173.fromModern(tag.getCompoundOrEmpty("beta")));}
         catch(RuntimeException|LinkageError e){LOG.debug("Beta mob {} spawn data not read on the client: {}",legacy.getClass().getName(),e.toString());}
         if(synced!=null&&!"/mob/char.png".equals(synced))legacy.mcc$setTexture(synced);
     }

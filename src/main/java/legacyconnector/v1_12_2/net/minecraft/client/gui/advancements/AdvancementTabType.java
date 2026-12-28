@@ -80,7 +80,7 @@ public enum AdvancementTabType {
                 j += 5;
             }
         }
-        gui.renderFakeItem(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack), i, j);
+        gui.fakeItem(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack), i, j);
     }
 
     public int getX(int index) {

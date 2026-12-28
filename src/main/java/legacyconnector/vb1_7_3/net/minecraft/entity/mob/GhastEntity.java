@@ -114,7 +114,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
 
     /** The game's own ghast fireball, four blocks ahead: Beta's, which it is the successor of, exploded with the same power of 1. */
     private void mcc$shoot(double dx, double dy, double dz) {
-        if (!(mcc$modern instanceof net.minecraft.world.entity.LivingEntity shooter) || shooter.level().isClientSide) return;
+        if (!(mcc$modern instanceof net.minecraft.world.entity.LivingEntity shooter) || shooter.level().isClientSide()) return;
         var look = getLookVector(1.0F);
         var ball = new net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball(shooter.level(), shooter, mcc$aim(new java.util.Random(), dx, dy, dz), 1);
         ball.setPos(x + look.x * 4.0, y + height / 2.0F + 0.5, z + look.z * 4.0);

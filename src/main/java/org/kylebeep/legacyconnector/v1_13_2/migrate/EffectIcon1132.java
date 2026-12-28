@@ -71,7 +71,7 @@ public final class EffectIcon1132 {
         static MobEffect at(int cell) {
             for (var e : CELL.entrySet()) {
                 if (e.getValue() == cell) {
-                    return net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.withDefaultNamespace(e.getKey()));
+                    return net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(e.getKey()));
                 }
             }
             return null;

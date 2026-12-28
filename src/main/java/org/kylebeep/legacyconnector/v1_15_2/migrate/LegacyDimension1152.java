@@ -167,7 +167,7 @@ public abstract class LegacyDimension1152 {
     }
 
     public boolean isDaytime() {
-        return level != null && level.isDay();
+        return level != null && level.isBrightOutside();
     }
 
     public float getCurrentMoonPhaseFactor(long time) {
@@ -205,7 +205,7 @@ public abstract class LegacyDimension1152 {
     }
 
     public BlockPos getSpawnPoint() {
-        return level != null ? level.getSharedSpawnPos() : BlockPos.ZERO;
+        return level != null ? level.getRespawnData().pos() : BlockPos.ZERO;
     }
 
     public void setSpawnPoint(BlockPos pos) {
@@ -221,7 +221,7 @@ public abstract class LegacyDimension1152 {
     }
 
     public int getHeight() {
-        return level != null ? level.getMaxBuildHeight() : 256;
+        return level != null ? (level.getMaxY() + 1) : 256;
     }
 
     public int getActualHeight() {
@@ -242,7 +242,7 @@ public abstract class LegacyDimension1152 {
 
     public void setSkyRenderer(org.kylebeep.legacyconnector.v1_15_2.world.LegacyRenderHandler1152 handler) {
         this.skyRenderer = handler;
-        if (level != null && level.isClientSide) org.kylebeep.legacyconnector.v1_15_2.world.RenderHandlers1152.changed(this);
+        if (level != null && level.isClientSide()) org.kylebeep.legacyconnector.v1_15_2.world.RenderHandlers1152.changed(this);
     }
 
     public org.kylebeep.legacyconnector.v1_15_2.world.LegacyRenderHandler1152 getCloudRenderer() {
@@ -251,7 +251,7 @@ public abstract class LegacyDimension1152 {
 
     public void setCloudRenderer(org.kylebeep.legacyconnector.v1_15_2.world.LegacyRenderHandler1152 handler) {
         this.cloudRenderer = handler;
-        if (level != null && level.isClientSide) org.kylebeep.legacyconnector.v1_15_2.world.RenderHandlers1152.changed(this);
+        if (level != null && level.isClientSide()) org.kylebeep.legacyconnector.v1_15_2.world.RenderHandlers1152.changed(this);
     }
 
     /** Forge 1.15: a player entered the level, or left it. */

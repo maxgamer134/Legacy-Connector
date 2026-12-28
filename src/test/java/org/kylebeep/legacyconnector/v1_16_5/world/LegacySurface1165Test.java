@@ -75,9 +75,9 @@ class LegacySurface1165Test {
         MappedRegistry<Biome> biomes = new MappedRegistry<>(Registries.BIOME, com.mojang.serialization.Lifecycle.stable());
         Registry.register(biomes, Biomes.PLAINS, plains());
         ProtoChunk chunk = new ProtoChunk(new ChunkPos(0, 0), UpgradeData.EMPTY, LevelHeightAccessor.create(-64, 384), biomes, null);
-        for (int y = -64; y <= 80; y++) chunk.setBlockState(new BlockPos(3, y, 5), STONE, false);
-        for (int y = 20; y <= 26; y++) chunk.setBlockState(new BlockPos(3, y, 5), Blocks.AIR.defaultBlockState(), false);
-        for (int y = -40; y <= -35; y++) chunk.setBlockState(new BlockPos(3, y, 5), Blocks.LAVA.defaultBlockState(), false);
+        for (int y = -64; y <= 80; y++) chunk.setBlockState(new BlockPos(3, y, 5), STONE, false ? 64 : 0);
+        for (int y = 20; y <= 26; y++) chunk.setBlockState(new BlockPos(3, y, 5), Blocks.AIR.defaultBlockState(), false ? 64 : 0);
+        for (int y = -40; y <= -35; y++) chunk.setBlockState(new BlockPos(3, y, 5), Blocks.LAVA.defaultBlockState(), false ? 64 : 0);
         return chunk;
     }
 
@@ -121,7 +121,7 @@ class LegacySurface1165Test {
         assertEquals(Blocks.GRASS_BLOCK, at(chunk, 80));
         int[] layers = new int[5];
         for (int run = 0; run < 200; run++) {
-            for (int y = 76; y <= 80; y++) chunk.setBlockState(new BlockPos(3, y, 5), STONE, false);
+            for (int y = 76; y <= 80; y++) chunk.setBlockState(new BlockPos(3, y, 5), STONE, false ? 64 : 0);
             new LegacySurfaceRule1165.Bedrock(java.util.Optional.of(-64), java.util.Optional.of(80)).place(chunk, 3, 5, new Random(run));
             assertEquals(Blocks.BEDROCK, at(chunk, 80));
             assertEquals(Blocks.BEDROCK, at(chunk, -64));
@@ -148,9 +148,9 @@ class LegacySurface1165Test {
     void aColumnAnotherBiomesRulesLaidIsNotLaidAgain() {
         ProtoChunk chunk = chunk();
         assertTrue(LegacySurfaceRule1165.bareAbove(chunk, 3, 80, 5, 81));
-        chunk.setBlockState(new BlockPos(3, 81, 5), WATER, false);
+        chunk.setBlockState(new BlockPos(3, 81, 5), WATER, false ? 64 : 0);
         assertTrue(LegacySurfaceRule1165.bareAbove(chunk, 3, 80, 5, 82), "a sea floor");
-        chunk.setBlockState(new BlockPos(3, 80, 5), Blocks.GRASS_BLOCK.defaultBlockState(), false);
+        chunk.setBlockState(new BlockPos(3, 80, 5), Blocks.GRASS_BLOCK.defaultBlockState(), false ? 64 : 0);
         assertFalse(LegacySurfaceRule1165.bareAbove(chunk, 3, 79, 5, 82));
     }
 

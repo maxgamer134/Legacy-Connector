@@ -45,7 +45,7 @@ public final class ConfigPacketSizes {
             FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
             try {
                 ClientboundRegistryDataPacket.STREAM_CODEC.encode(buf, new ClientboundRegistryDataPacket(key, entries));
-                sizes.add(new Size(key.location().toString(), buf.readableBytes()));
+                sizes.add(new Size(key.identifier().toString(), buf.readableBytes()));
             } finally {
                 buf.release();
             }

@@ -282,7 +282,7 @@ public class GuiAchievements extends GuiScreen implements IProgressMeter {
                 gui.blitSprite(net.minecraft.resources.Identifier.withDefaultNamespace(frame), x - 2, y - 2, 26, 26);
                 gui.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                 if (a.theItemStack != null) {
-                    gui.renderItem(a.theItemStack.mcc$modern(), x + 3, y + 3);
+                    gui.item(a.theItemStack.mcc$modern(), x + 3, y + 3);
                     // 1.7.10 drew achievements that cannot be unlocked yet as dark silhouettes
                     if (!canUnlock(a)) gui.fill(net.minecraft.client.renderer.rendertype.RenderType.guiOverlay(), x + 3, y + 3, x + 19, y + 19, 400, 0xE0101010);
                 }

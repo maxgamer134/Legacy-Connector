@@ -49,7 +49,7 @@ public final class EnchantmentWorld {
     }
 
     public Holder<Enchantment> holder(String id) {
-        return access.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(key(id));
+        return access.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key(id));
     }
 
     /** What the game does to a stack (anvil, enchanting table): one enchantment set, the others kept; level 0 takes it away. */

@@ -93,7 +93,7 @@ public final class ModernNames {
         long start = System.currentTimeMillis();
         Map<String, List<Named>> byNamespace = new HashMap<>();
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            Identifier id = entry.getKey().location();
+            Identifier id = entry.getKey().identifier();
             if (!LegacyMods.shimHostedId(id.getNamespace())) continue;
             String english = english(entry.getValue(), id.getNamespace());
             if (english != null) byNamespace.computeIfAbsent(id.getNamespace(), k -> new ArrayList<>()).add(new Named(id, english));

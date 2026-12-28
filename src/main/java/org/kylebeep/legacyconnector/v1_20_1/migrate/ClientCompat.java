@@ -88,15 +88,15 @@ public final class ClientCompat {
 
     /** {@code Minecraft.getFrameTime()}: the partial tick of this frame. */
     public static float getFrameTime(Minecraft mc) {
-        return mc.getTimer().getGameTimeDeltaPartialTick(false);
+        return mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     public static float getDeltaFrameTime(Minecraft mc) {
-        return mc.getTimer().getRealtimeDeltaTicks();
+        return mc.getDeltaTracker().getRealtimeDeltaTicks();
     }
 
     public static float getPartialTick(Minecraft mc) {
-        return mc.getTimer().getGameTimeDeltaPartialTick(false);
+        return mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     /** 1.20.1 color arguments (floats) to the packed ARGB int of 1.21.1. */
@@ -196,10 +196,10 @@ public final class ClientCompat {
         return java.util.Map.of(
                 "X-Minecraft-Username", user.getName(),
                 "X-Minecraft-UUID", com.mojang.util.UndashedUuid.toString(user.getProfileId()),
-                "X-Minecraft-Version", version.getName(),
-                "X-Minecraft-Version-ID", version.getId(),
+                "X-Minecraft-Version", version.name(),
+                "X-Minecraft-Version-ID", version.id(),
                 "X-Minecraft-Pack-Format", String.valueOf(version.getPackVersion(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)),
-                "User-Agent", "Minecraft Java/" + version.getName());
+                "User-Agent", "Minecraft Java/" + version.name());
     }
 
     public static float getU(net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, double u) {
@@ -245,7 +245,7 @@ public final class ClientCompat {
 
     /** {@code DefaultPlayerSkin.getDefaultSkin(UUID)}: the skin texture of the default skin for that id. */
     public static net.minecraft.resources.Identifier getDefaultSkin(java.util.UUID id) {
-        return net.minecraft.client.resources.DefaultPlayerSkin.get(id).texture();
+        return net.minecraft.client.resources.DefaultPlayerSkin.get(id).body().texturePath();
     }
 
     /** {@code new DefaultPlayerSkin.SkinType(texture, model)}: the record is {@code PlayerSkin} now; the default skins have no url, cape or elytra and count as secure. */
@@ -368,7 +368,7 @@ public final class ClientCompat {
             Minecraft mc = Minecraft.getInstance();
             DRAWING_NOW.set(Boolean.TRUE);
             try {
-                screen.renderBackground(graphics, 0, 0, mc.getTimer().getGameTimeDeltaPartialTick(false));
+                screen.renderBackground(graphics, 0, 0, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
             } finally {
                 DRAWING_NOW.set(Boolean.FALSE);
             }
@@ -411,7 +411,7 @@ public final class ClientCompat {
     }
 
     public static net.minecraft.resources.Identifier skinTexture(net.minecraft.client.player.AbstractClientPlayer player) {
-        return player.getSkin().texture();
+        return player.getSkin().body().texturePath();
     }
 
     /** {@code ItemProperties.register} with a clamped function, closed in 1.21.1: the open form takes it as it is. */
@@ -509,9 +509,9 @@ public final class ClientCompat {
     @SuppressWarnings("unchecked")
     public static java.util.Map<String, net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player>> getSkinMap(net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher) {
         // before the first resource reload built the player renderers (a 1.16 mod adding its layers in a setup event): stand-ins that keep them
-        if (dispatcher.getSkinMap().isEmpty()) return PendingSkinRenderersClient.skinMap();
+        if (dispatcher.getPlayerRenderers().isEmpty()) return PendingSkinRenderersClient.skinMap();
         java.util.Map<String, net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player>> out = new java.util.LinkedHashMap<>();
-        for (var e : dispatcher.getSkinMap().entrySet()) out.put(skinName(e.getKey()), e.getValue());
+        for (var e : dispatcher.getPlayerRenderers().entrySet()) out.put(skinName(e.getKey()), e.getValue());
         NamedPlayerRenderers.all().forEach((name, r) -> out.put(name, (net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player>) r));
         return out;
     }

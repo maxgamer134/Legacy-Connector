@@ -29,8 +29,8 @@ class ForgeIds1201Test {
         ForgeIds1201.aliasAttributes();
         var reach = BuiltInRegistries.ATTRIBUTE.holderByNameCodec().parse(JsonOps.INSTANCE, JsonParser.parseString("\"forge:entity_reach\"")).getOrThrow();
         assertTrue(reach.is(Attributes.ENTITY_INTERACTION_RANGE.unwrapKey().orElseThrow()));
-        assertEquals(Attributes.BLOCK_INTERACTION_RANGE.value(), BuiltInRegistries.ATTRIBUTE.get(net.minecraft.resources.Identifier.parse("forge:reach_distance")));
-        assertEquals(Attributes.ENTITY_INTERACTION_RANGE.value(), BuiltInRegistries.ATTRIBUTE.get(net.minecraft.resources.Identifier.parse("forge:attack_range")));
+        assertEquals(Attributes.BLOCK_INTERACTION_RANGE.value(), BuiltInRegistries.ATTRIBUTE.getValue(net.minecraft.resources.Identifier.parse("forge:reach_distance")));
+        assertEquals(Attributes.ENTITY_INTERACTION_RANGE.value(), BuiltInRegistries.ATTRIBUTE.getValue(net.minecraft.resources.Identifier.parse("forge:attack_range")));
         // registered by the layer in the game only
         assertEquals("legacyconnector:step_height_addition", BuiltInRegistries.ATTRIBUTE.resolve(net.minecraft.resources.Identifier.parse("forge:step_height_addition")).toString());
     }
@@ -39,7 +39,7 @@ class ForgeIds1201Test {
     void vanillaIdsOfOlderVersionsResolve() {
         for (var registry : ForgeIds1201.VANILLA.entrySet()) {
             ForgeIds1201.aliasVanilla(registry.getKey());
-            var reg = BuiltInRegistries.REGISTRY.get(registry.getKey().location());
+            var reg = BuiltInRegistries.REGISTRY.getValue(registry.getKey().identifier());
             for (var e : registry.getValue().entrySet()) {
                 var from = net.minecraft.resources.Identifier.withDefaultNamespace(e.getKey());
                 var to = net.minecraft.resources.Identifier.withDefaultNamespace(e.getValue());

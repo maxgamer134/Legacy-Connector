@@ -168,7 +168,7 @@ public final class Fluids1182 {
     private static void register(RegisterEvent e, Fluid fluid, LegacyFluidType1182 type) {
         if (REGISTERED.contains(type)) return;
         // the fluid's own key: the defaulted registry answers getKey of a fluid that was never registered (its mod failed) with minecraft:empty
-        Identifier id = BuiltInRegistries.FLUID.getResourceKey(fluid).map(net.minecraft.resources.ResourceKey::location).orElse(null);
+        Identifier id = BuiltInRegistries.FLUID.getResourceKey(fluid).map(net.minecraft.resources.ResourceKey::identifier).orElse(null);
         if (id == null || fluid == Fluids.EMPTY || NeoForgeRegistries.FLUID_TYPES.containsKey(id)) return;
         e.register(NeoForgeRegistries.Keys.FLUID_TYPES, id, () -> type);
         REGISTERED.add(type);

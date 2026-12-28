@@ -22,7 +22,7 @@ class PotionRemoval1122Test {
 
     @Test void theAmplifierOfTheLeavingEffectIsKept() {
         var map = new AttributeMap(AttributeSupplier.builder().build());
-        var effect = MobEffects.MOVEMENT_SPEED;
+        var effect = MobEffects.SPEED;
         assertEquals(0, Effects1122.amplifierAtRemoval(map, effect.value()));
         Effects1122.record(map, null, new MobEffectInstance(effect, 100, 3), true);
         assertEquals(3, Effects1122.amplifierAtRemoval(map, effect.value()));

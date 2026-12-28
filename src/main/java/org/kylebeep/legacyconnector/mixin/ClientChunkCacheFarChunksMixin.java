@@ -47,12 +47,12 @@ public abstract class ClientChunkCacheFarChunksMixin implements FarChunks.Keeper
     @Override
     public void legacyconnector$keepFar(ChunkPos pos, boolean keep) {
         if (keep) {
-            legacyconnector$wanted.add(pos.toLong());
+            legacyconnector$wanted.add(pos.pack());
             return;
         }
-        legacyconnector$wanted.remove(pos.toLong());
+        legacyconnector$wanted.remove(pos.pack());
         // inside the square the server still counts it as sent: it goes with the server's own forget packet
-        if (!storage.inRange(pos.x, pos.z)) legacyconnector$release(pos.toLong());
+        if (!storage.inRange(pos.x, pos.z)) legacyconnector$release(pos.pack());
     }
 
     @Unique
@@ -85,14 +85,14 @@ public abstract class ClientChunkCacheFarChunksMixin implements FarChunks.Keeper
         if (legacyconnector$far.isEmpty()) return;
         LevelChunk found = cir.getReturnValue();
         if (found != null && !found.isEmpty()) return;
-        LevelChunk far = legacyconnector$far.get(ChunkPos.asLong(x, z));
+        LevelChunk far = legacyconnector$far.get(ChunkPos.pack(x, z));
         if (far != null) cir.setReturnValue(far);
     }
 
     @Inject(method = "replaceWithPacketData", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$takeFar(int x, int z, FriendlyByteBuf buffer, CompoundTag tag,
             Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> consumer, CallbackInfoReturnable<LevelChunk> cir) {
-        long key = ChunkPos.asLong(x, z);
+        long key = ChunkPos.pack(x, z);
         if (storage.inRange(x, z)) {
             // the square takes this packet: an older copy kept here is done
             if (!legacyconnector$far.isEmpty()) legacyconnector$release(key);
@@ -116,7 +116,7 @@ public abstract class ClientChunkCacheFarChunksMixin implements FarChunks.Keeper
      */
     @Inject(method = "replaceBiomes", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$farBiomes(int x, int z, FriendlyByteBuf buffer, CallbackInfo ci) {
-        LevelChunk chunk = legacyconnector$far.isEmpty() ? null : legacyconnector$far.get(ChunkPos.asLong(x, z));
+        LevelChunk chunk = legacyconnector$far.isEmpty() ? null : legacyconnector$far.get(ChunkPos.pack(x, z));
         if (chunk == null && (Object) this.getClass() != ClientChunkCache.class) chunk = ((ClientChunkCache) (Object) this).getChunk(x, z, ChunkStatus.FULL, false);
         if (chunk == null) return;
         chunk.replaceBiomes(buffer);
@@ -125,7 +125,7 @@ public abstract class ClientChunkCacheFarChunksMixin implements FarChunks.Keeper
 
     @Inject(method = "drop", at = @At("HEAD"))
     private void legacyconnector$dropFar(ChunkPos pos, CallbackInfo ci) {
-        if (!legacyconnector$far.isEmpty()) legacyconnector$release(pos.toLong());
+        if (!legacyconnector$far.isEmpty()) legacyconnector$release(pos.pack());
     }
 
     @Inject(method = "updateViewCenter", at = @At("TAIL"))

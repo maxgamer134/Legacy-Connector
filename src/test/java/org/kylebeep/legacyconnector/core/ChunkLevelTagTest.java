@@ -40,7 +40,7 @@ class ChunkLevelTagTest {
         });
         assertEquals(before, root, "nothing stays when no mod put something there");
         ChunkLevelTag.during(root, tag -> new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(tag).getCompoundTag("Level").setInteger("own", 7));
-        assertEquals(java.util.Set.of("own"), root.getCompound("Level").getAllKeys());
+        assertEquals(java.util.Set.of("own"), root.getCompoundOrEmpty("Level").keySet());
         CompoundTag read = root.copy();
         ChunkLevelTag.during(read, tag -> {
             var level = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(tag).getCompoundTag("Level");
@@ -57,9 +57,9 @@ class ChunkLevelTagTest {
             var level = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(tag).getCompoundTag("Level");
             assertEquals(-9, level.getInteger("zPos"));
             level.setInteger("own", 7);
-            assertSame(root.get("block_entities"), tag.getCompound("Level").get("TileEntities"));
+            assertSame(root.get("block_entities"), tag.getCompoundOrEmpty("Level").get("TileEntities"));
         });
-        assertEquals(java.util.Set.of("own"), root.getCompound("Level").getAllKeys());
+        assertEquals(java.util.Set.of("own"), root.getCompoundOrEmpty("Level").keySet());
     }
 
     @Test
@@ -80,11 +80,11 @@ class ChunkLevelTagTest {
     void aLaterModToo() {
         CompoundTag root = chunk();
         var save = new net.neoforged.neoforge.event.level.ChunkDataEvent.Save(null, null, root);
-        ChunkLevelTag.data(save).getCompound("Level").putInt("own", 7);
+        ChunkLevelTag.data(save).getCompoundOrEmpty("Level").putInt("own", 7);
         assertSame(root, ChunkLevelTag.data(save));
-        assertEquals(7, root.getCompound("Level").getInt("own"));
-        assertEquals(5, root.getCompound("Level").getInt("xPos"));
-        assertFalse(root.getCompound("Level").contains("TileEntities"), "not saved twice");
+        assertEquals(7, root.getCompoundOrEmpty("Level").getIntOr("own", 0));
+        assertEquals(5, root.getCompoundOrEmpty("Level").getIntOr("xPos", 0));
+        assertFalse(root.getCompoundOrEmpty("Level").contains("TileEntities"), "not saved twice");
     }
 
     /** C2ME reads a chunk from the tag another thread is still writing: nothing may be put into that one, or the write fails. */
@@ -93,31 +93,31 @@ class ChunkLevelTagTest {
         CompoundTag saved = chunk();
         CompoundTag chest = new CompoundTag();
         chest.putString("id", "minecraft:chest");
-        saved.getList("block_entities", 10).add(chest);
+        org.kylebeep.legacyconnector.core.OldNbt.list(saved, "block_entities", 10).add(chest);
         saved.put("Heightmaps", new CompoundTag());
         ChunkLevelTag.during(saved, tag -> {
-            tag.getCompound("Level").putInt("own", 7);
+            tag.getCompoundOrEmpty("Level").putInt("own", 7);
             tag.put("beside", new CompoundTag());
         });
         CompoundTag before = saved.copy();
-        var writer = saved.getAllKeys().iterator();
-        var writerInLevel = saved.getCompound("Level").getAllKeys().iterator();
+        var writer = saved.keySet().iterator();
+        var writerInLevel = saved.getCompoundOrEmpty("Level").keySet().iterator();
         writer.next();
 
         CompoundTag read = ChunkLevelTag.own(saved);
         ChunkLevelTag.during(read, tag -> {
-            assertEquals(7, tag.getCompound("Level").getInt("own"));
-            tag.getCompound("beside").putInt("more", 1);
-            tag.getCompound("Level").getList("TileEntities", 10).getCompound(0).putInt("more", 1);
-            tag.getCompound("Level").getList("TileEntities", 10).add(new CompoundTag());
+            assertEquals(7, tag.getCompoundOrEmpty("Level").getIntOr("own", 0));
+            tag.getCompoundOrEmpty("beside").putInt("more", 1);
+            org.kylebeep.legacyconnector.core.OldNbt.list(tag.getCompoundOrEmpty("Level"), "TileEntities", 10).getCompoundOrEmpty(0).putInt("more", 1);
+            org.kylebeep.legacyconnector.core.OldNbt.list(tag.getCompoundOrEmpty("Level"), "TileEntities", 10).add(new CompoundTag());
         });
         ChunkLevelTag.data(UnchangedChunkSavesTest.loading(read));
 
         writer.next();
         writerInLevel.next();
         assertEquals(before, saved);
-        assertEquals(2, read.getList("block_entities", 10).size(), "what the mod changed is what the game reads");
-        assertEquals(1, read.getList("block_entities", 10).getCompound(0).getInt("more"));
+        assertEquals(2, org.kylebeep.legacyconnector.core.OldNbt.list(read, "block_entities", 10).size(), "what the mod changed is what the game reads");
+        assertEquals(1, org.kylebeep.legacyconnector.core.OldNbt.list(read, "block_entities", 10).getCompoundOrEmpty(0).getIntOr("more", 0));
         assertSame(saved.get("Heightmaps"), read.get("Heightmaps"), "what no mod is handed is not copied");
     }
 
@@ -125,10 +125,10 @@ class ChunkLevelTagTest {
     @Test
     void aModOf1152ReadsWhatItWrote() throws Exception {
         CompoundTag root = chunk();
-        ChunkLevelTag.dataTo1152(new net.neoforged.neoforge.event.level.ChunkDataEvent.Save(null, null, root)).getCompound("Level").putInt("own", 7);
+        ChunkLevelTag.dataTo1152(new net.neoforged.neoforge.event.level.ChunkDataEvent.Save(null, null, root)).getCompoundOrEmpty("Level").putInt("own", 7);
         CompoundTag read = ChunkLevelTag.dataTo1152(UnchangedChunkSavesTest.loading(root.copy()));
-        assertEquals(7, read.getInt("own"));
-        assertEquals(5, read.getInt("xPos"));
+        assertEquals(7, read.getIntOr("own", 0));
+        assertEquals(5, read.getIntOr("xPos", 0));
         assertFalse(read.contains("Level"));
     }
 

@@ -15,7 +15,7 @@ class AchievementRecordTest {
     private static CompoundTag respawn(CompoundTag before) {
         CompoundTag after = new CompoundTag();
         if (before.contains(Achievements1710.PERSISTED_TAG)) {
-            after.put(Achievements1710.PERSISTED_TAG, before.getCompound(Achievements1710.PERSISTED_TAG).copy());
+            after.put(Achievements1710.PERSISTED_TAG, before.getCompoundOrEmpty(Achievements1710.PERSISTED_TAG).copy());
         }
         return after;
     }

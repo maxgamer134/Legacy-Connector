@@ -149,7 +149,7 @@ public final class VanillaEntities1122 {
         Level level = world == null ? null : world.mcc$levelObject();
         if (level == null) return null;
         try {
-            return type.get().create(level);
+            return type.get().create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         } catch (RuntimeException | LinkageError e) {
             return null;
         }

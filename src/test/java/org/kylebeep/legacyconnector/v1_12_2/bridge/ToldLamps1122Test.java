@@ -39,7 +39,7 @@ class ToldLamps1122Test {
     @BeforeEach
     void place() throws ReflectiveOperationException {
         level = BlocksLevel.of(Map.of(AT, Blocks.REDSTONE_LAMP.defaultBlockState(), AT.below(), Blocks.STONE.defaultBlockState())).withWorldData().withServer().writable();
-        ticks.addContainer(new ChunkPos(AT), new LevelChunkTicks<>());
+        ticks.addContainer(ChunkPos.containing(AT), new LevelChunkTicks<>());
         Allocated.set(level, ServerLevel.class, "blockTicks", ticks);
         world = WorldBridge1122.wrap((Level) level);
     }

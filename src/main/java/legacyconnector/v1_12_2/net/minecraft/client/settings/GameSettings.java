@@ -668,7 +668,7 @@ public class GameSettings {
     public static boolean mcc$get$invertMouse(GameSettings s) {
         try {
             var o = mc().options;
-            return o.invertYMouse().get();
+            return o.invertMouseY().get();
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
@@ -676,7 +676,7 @@ public class GameSettings {
 
     public static void mcc$set$invertMouse(GameSettings s, boolean v) {
         try {
-            mc().options.invertYMouse().set(v);
+            mc().options.invertMouseY().set(v);
         } catch (RuntimeException | LinkageError e) {
             // no client options (a server)
         }
@@ -995,7 +995,7 @@ public class GameSettings {
         int code = key.getKeyCode();
         if (code == 0 || code < 0 && org.kylebeep.legacyconnector.core.input.MouseButtons.fromLegacyBinding(code) < 0) return false;
         try {
-            long window = mc().getWindow().getWindow();
+            long window = mc().getWindow().handle();
             if (code < 0) return org.kylebeep.legacyconnector.core.input.MouseButtons.down(window, code + 100);
             int glfw = org.kylebeep.legacyconnector.v1_7_10.client.KeyCodes.toGlfw(code);
             return glfw > 0 && com.mojang.blaze3d.platform.InputConstants.isKeyDown(window, glfw); // a code without a key: asking GLFW logs "Invalid key"
@@ -1251,7 +1251,7 @@ public class GameSettings {
         static net.minecraft.client.OptionInstance<Boolean> boolOption(Options option) {
             var o = mc().options;
             return switch (option) {
-                case INVERT_MOUSE -> o.invertYMouse();
+                case INVERT_MOUSE -> o.invertMouseY();
                 case VIEW_BOBBING -> o.bobView();
                 case CHAT_COLOR -> o.chatColors();
                 case CHAT_LINKS -> o.chatLinks();
@@ -1354,7 +1354,7 @@ public class GameSettings {
                     default -> {
                     }
                 }
-                if (option == Options.GUI_SCALE) mc().resizeDisplay();
+                if (option == Options.GUI_SCALE) mc().resizeGui();
             } catch (RuntimeException | LinkageError e) {
                 // no client options
             }

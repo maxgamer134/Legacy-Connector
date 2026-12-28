@@ -127,7 +127,7 @@ public final class Quads1122 {
             System.arraycopy(in, i, out, o, 6);
             out[o + 6] = in[i + 7];
         }
-        BakedQuad legacy = new BakedQuad(out, quad.getTintIndex(), facing(quad.getDirection()), legacySprite(quad.getSprite()), quad.isShade(), DefaultVertexFormats.ITEM);
+        BakedQuad legacy = new BakedQuad(out, quad.materialInfo().tintIndex(), facing(quad.direction()), legacySprite(quad.materialInfo().sprite()), quad.materialInfo().shade(), DefaultVertexFormats.ITEM);
         legacy.mcc$modern = quad;
         LEGACY.put(quad, new java.lang.ref.SoftReference<>(legacy));
         return legacy;

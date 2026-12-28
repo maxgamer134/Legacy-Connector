@@ -73,7 +73,7 @@ public class EntityArmorStand extends legacyconnector.v1_12_2.net.minecraft.enti
     }
 
     private static Rotations mcc$of(net.minecraft.core.Rotations r) {
-        return new Rotations(r.getX(), r.getY(), r.getZ());
+        return new Rotations(r.x(), r.y(), r.z());
     }
 
     @Override
@@ -246,12 +246,12 @@ public class EntityArmorStand extends legacyconnector.v1_12_2.net.minecraft.enti
 
     public boolean getShowArms() {
         var a = mcc$stand();
-        return a != null ? a.isShowArms() : mcc$flag(4);
+        return a != null ? a.showArms() : mcc$flag(4);
     }
 
     public boolean hasNoBasePlate() {
         var a = mcc$stand();
-        return a != null ? a.isNoBasePlate() : mcc$flag(8);
+        return a != null ? a.showBasePlate() : mcc$flag(8);
     }
 
     public boolean hasMarker() {

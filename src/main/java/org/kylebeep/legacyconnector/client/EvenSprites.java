@@ -66,7 +66,7 @@ public final class EvenSprites {
             for (int y = 0; y < out.getHeight(); y++) {
                 int fromY = y / size[1] * h + source(y % size[1], h, size[1]);
                 for (int x = 0; x < out.getWidth(); x++) {
-                    out.setPixelRGBA(x, y, image.getPixelRGBA(x / size[0] * w + source(x % size[0], w, size[0]), fromY));
+                    out.setPixelABGR(x, y, image.getPixelABGR(x / size[0] * w + source(x % size[0], w, size[0]), fromY));
                 }
             }
             return new SpriteContents(sprite.name(), new FrameSize(size[0], size[1]), out, sprite.metadata());

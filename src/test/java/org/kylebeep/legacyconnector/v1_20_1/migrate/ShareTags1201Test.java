@@ -43,7 +43,7 @@ class ShareTags1201Test {
 
         public void readShareTag(ItemStack stack, CompoundTag tag) {
             ItemStackNbt.setTag(stack, tag);
-            read = tag == null ? -1 : tag.getInt("Ammo");
+            read = tag == null ? -1 : tag.getIntOr("Ammo", 0);
         }
     }
 
@@ -59,8 +59,8 @@ class ShareTags1201Test {
         GameForTests.boot();
         if (BuiltInRegistries.ITEM instanceof net.minecraft.core.MappedRegistry<?> r) r.unfreeze();
         // without a game the current registries would be asked of the client
-        MigrateContext.remember(net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(BuiltInRegistries.ITEM.asLookup(),
-                BuiltInRegistries.DATA_COMPONENT_TYPE.asLookup())));
+        MigrateContext.remember(net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(BuiltInRegistries.ITEM,
+                BuiltInRegistries.DATA_COMPONENT_TYPE)));
         synced(BuiltInRegistries.ITEM);
         synced(BuiltInRegistries.DATA_COMPONENT_TYPE);
         ShareTags1201.hosted = c -> c == QuiverLike.class;
@@ -77,15 +77,15 @@ class ShareTags1201Test {
         ItemStackNbt.setTag(stack, own);
         ItemStack before = stack.copy();
 
-        ItemStack sent = new ItemStack(stack.getItemHolder(), 1, ShareTags1201.shared(stack, stack.getComponentsPatch()));
+        ItemStack sent = new ItemStack(stack.typeHolder(), 1, ShareTags1201.shared(stack, stack.getComponentsPatch()));
         var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY), ConnectionType.OTHER);
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, sent);
         ItemStack client = ShareTags1201.read(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
 
         assertEquals(1, QuiverLike.read);
         CompoundTag tag = ItemStackNbt.getTag(client);
-        assertEquals(1, tag.getInt("Ammo"));
-        assertEquals("red", tag.getString("Colour"));
+        assertEquals(1, tag.getIntOr("Ammo", 0));
+        assertEquals("red", tag.getStringOr("Colour", ""));
         assertFalse(tag.contains("Secret"), "a key the item keeps off clients");
         assertEquals(before.getComponentsPatch(), stack.getComponentsPatch(), "the server's stack is not touched by sending it");
     }
@@ -101,12 +101,12 @@ class ShareTags1201Test {
 
         var buf = new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer());
         CompoundTag tag = ItemStackNbt.getTag(MiscCompat.readItem(MiscCompat.writeItem(buf, stack)));
-        assertEquals("red", tag.getString("Colour"));
+        assertEquals("red", tag.getStringOr("Colour", ""));
         assertFalse(tag.contains("Secret"));
 
         ApiCompat.writeItemStack(buf, stack, false);
         CompoundTag whole = ItemStackNbt.getTag(MiscCompat.readItem(buf));
-        assertEquals("server only", whole.getString("Secret"));
+        assertEquals("server only", whole.getStringOr("Secret", ""));
     }
 
     @Test

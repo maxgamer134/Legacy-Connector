@@ -53,7 +53,7 @@ public class EntityPainting extends EntityHanging {
     public static EnumArt mcc$get$art(EntityPainting e) {
         var p = e.mcc$painting();
         if (p != null) {
-            String path = p.getVariant().unwrapKey().map(k -> k.location().getPath()).orElse("");
+            String path = p.getVariant().unwrapKey().map(k -> k.identifier().getPath()).orElse("");
             for (EnumArt a : EnumArt.values()) if (a.mcc$variant().getPath().equals(path)) return a;
         }
         return e.mcc$art;
@@ -65,7 +65,7 @@ public class EntityPainting extends EntityHanging {
         var p = e.mcc$painting();
         if (p != null) {
             var id = v.mcc$variant();
-            p.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT).getHolder(id).ifPresent(h -> {
+            p.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT).get(id).ifPresent(h -> {
                 var tag = new net.minecraft.nbt.CompoundTag();
                 p.saveWithoutId(tag);
                 tag.putString("variant", id.toString());
@@ -86,7 +86,7 @@ public class EntityPainting extends EntityHanging {
 
     @Override
     public void onBroken(Entity brokenEntity) {
-        if (mcc$entity == null || !mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS)) return;
+        if (mcc$entity == null || !org.kylebeep.legacyconnector.core.OldRules.of(mcc$entity.level()).get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) return;
         playSound(org.kylebeep.legacyconnector.v1_12_2.entity.Sounds1122.legacy(net.minecraft.sounds.SoundEvents.PAINTING_BREAK), 1.0F, 1.0F);
         if (brokenEntity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p && p.isCreative()) return;
         entityDropItem(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getByNameOrId("minecraft:painting")), 0.0F);

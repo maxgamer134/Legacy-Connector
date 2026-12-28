@@ -15,10 +15,10 @@ import org.junit.jupiter.api.Test;
 class LegacyEnchantmentRegistryInit1201Test {
     @Test
     void makingTheRegistryLeavesNeoForgesPendingListAlone() throws Exception {
-        assertEquals("legacyconnector:legacy_enchantment", LegacyEnchantments.REGISTRY.key().location().toString());
+        assertEquals("legacyconnector:legacy_enchantment", LegacyEnchantments.REGISTRY.key().identifier().toString());
         Field pending = net.neoforged.neoforge.registries.RegistryManager.class.getDeclaredField("pendingModdedRegistries");
         pending.setAccessible(true);
         Object list = pending.get(null);
-        if (list instanceof Set<?> set) assertFalse(set.contains(LegacyEnchantments.KEY.location()), "the key is not tracked");
+        if (list instanceof Set<?> set) assertFalse(set.contains(LegacyEnchantments.KEY.identifier()), "the key is not tracked");
     }
 }

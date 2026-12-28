@@ -555,12 +555,12 @@ public final class RecipeCompat {
                 return true;
             }
             if (cooking(serializer) && recipe instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe r) {
-                buf.writeUtf(r.getGroup());
+                buf.writeUtf(r.group());
                 if (v1193) buf.writeEnum(r.category());
                 MiscCompat.ingredientToNetwork(r.getIngredients().get(0), buf);
                 MiscCompat.writeItem(buf, r.getResultItem(registries));
-                buf.writeFloat(r.getExperience());
-                buf.writeVarInt(r.getCookingTime());
+                buf.writeFloat(r.experience());
+                buf.writeVarInt(r.cookingTime());
                 return true;
             }
             return false;
@@ -704,7 +704,7 @@ public final class RecipeCompat {
     /** Whether the serializer registered under {@code type} is a hosted legacy one (it has a legacy {@code fromJson}), not a 1.21.1 codec serializer. */
     static boolean hostedSerializer(String type) {
         net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(type);
-        Object serializer = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER.get(id);
+        Object serializer = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER.getValue(id);
         if (serializer == null) return false;
         return legacyWithContext(serializer) != null
                 || legacy(serializer, "fromJson", net.minecraft.resources.Identifier.class, com.google.gson.JsonObject.class) != null;
@@ -910,7 +910,7 @@ public final class RecipeCompat {
                 io.netty.buffer.ByteBuf bytes = buf.readRetainedSlice(length);
                 try {
                     var own = new net.minecraft.network.RegistryFriendlyByteBuf(bytes, buf.registryAccess(), buf.getConnectionType());
-                    net.minecraft.resources.Identifier id = own.readResourceLocation();
+                    net.minecraft.resources.Identifier id = own.readIdentifier();
                     Recipe recipe;
                     try {
                         recipe = from == null ? (Recipe) requireInherited(inherited, serializer).decode(own) : (Recipe) invoke(from, serializer, id, own);
@@ -943,7 +943,7 @@ public final class RecipeCompat {
                 try {
                     var own = new net.minecraft.network.RegistryFriendlyByteBuf(bytes, buf.registryAccess(), buf.getConnectionType());
                     net.minecraft.resources.Identifier sentId = networkId(recipe);
-                    own.writeResourceLocation(sentId);
+                    own.writeIdentifier(sentId);
                     if (!isPlaceholder(sentId)) LocalRecipes1201.written(sentId, recipe, LocalRecipes1201.localServer());
                     if (to != null) invoke(to, serializer, own, recipe);
                     else if (from != null && recipe instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe cooking) cookingToNetwork(own, cooking, cookingWithCategory(serializer));
@@ -972,12 +972,12 @@ public final class RecipeCompat {
      * reads back: group, category, ingredient, result, experience, cooking time.
      */
     private static void cookingToNetwork(net.minecraft.network.RegistryFriendlyByteBuf buf, net.minecraft.world.item.crafting.AbstractCookingRecipe r, boolean withCategory) {
-        buf.writeUtf(r.getGroup());
+        buf.writeUtf(r.group());
         if (withCategory) buf.writeEnum(r.category());
         MiscCompat.ingredientToNetwork(r.getIngredients().get(0), buf);
         MiscCompat.writeItem(buf, r.getResultItem(null));
-        buf.writeFloat(r.getExperience());
-        buf.writeVarInt(r.getCookingTime());
+        buf.writeFloat(r.experience());
+        buf.writeVarInt(r.cookingTime());
     }
 
     // --- ATM8 client gaps

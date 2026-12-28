@@ -46,7 +46,7 @@ class BuiltinNames1192Test {
     void anObjectReadFromAHolderBeforeAWorldHasItsName() {
         PlacedFeature grass = BuiltinRegistries1192.<PlacedFeature>referenceLookup(Registries.PLACED_FEATURE)
                 .get(VegetationPlacements.PATCH_GRASS_PLAIN).orElseThrow().value();
-        assertEquals(VegetationPlacements.PATCH_GRASS_PLAIN.location(), BuiltinRegistries1192.nameOf(Registries.PLACED_FEATURE, grass));
+        assertEquals(VegetationPlacements.PATCH_GRASS_PLAIN.identifier(), BuiltinRegistries1192.nameOf(Registries.PLACED_FEATURE, grass));
         // the same object asked about in another registry, and an object of no registry
         assertNull(BuiltinRegistries1192.nameOf(Registries.CONFIGURED_CARVER, grass));
         assertNull(BuiltinRegistries1192.nameOf(Registries.PLACED_FEATURE, new PlacedFeature(grass.feature(), List.of())));

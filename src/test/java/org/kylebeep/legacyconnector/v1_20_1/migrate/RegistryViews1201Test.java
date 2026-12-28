@@ -33,7 +33,7 @@ class RegistryViews1201Test {
         Identifier id = Identifier.fromNamespaceAndPath("lctest", "view_potion");
         Potion potion = new Potion();
         assertSame(potion, MiscCompat.registerLate((Registry<Potion>) RoundCompat.defaulted(BuiltInRegistries.POTION), id, potion));
-        assertSame(potion, BuiltInRegistries.POTION.get(id));
+        assertSame(potion, BuiltInRegistries.POTION.getValue(id));
     }
 
     @Test

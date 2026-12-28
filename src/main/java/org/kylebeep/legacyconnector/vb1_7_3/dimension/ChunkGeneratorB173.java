@@ -77,7 +77,7 @@ public final class ChunkGeneratorB173 extends ChunkGenerator implements org.kyle
  /** The game's own structures (villages, mineshafts, strongholds) stay out for the same reason; those of mods, which name the biome themselves, are kept. */
  @Override public net.minecraft.world.level.chunk.ChunkGeneratorStructureState createState(net.minecraft.core.HolderLookup<net.minecraft.world.level.levelgen.structure.StructureSet> sets,RandomState random,long seed){
   return net.minecraft.world.level.chunk.ChunkGeneratorStructureState.createForFlat(random,seed,biomeSource,
-   sets.listElements().filter(set->!set.key().location().getNamespace().equals("minecraft")).map(set->set));
+   sets.listElements().filter(set->!set.key().identifier().getNamespace().equals("minecraft")).map(set->set));
  }
  @Override protected MapCodec<? extends ChunkGenerator> codec(){return CODEC;}
  @Override public synchronized void releaseLevel(net.minecraft.server.level.ServerLevel level){
@@ -173,7 +173,7 @@ public final class ChunkGeneratorB173 extends ChunkGenerator implements org.kyle
     for(int x=0;x<16;x++)for(int z=0;z<16;z++)for(int y=0;y<128;y++){
      int i=x<<11|z<<7|y;
      BlockState state=BlocksB173.modernState(terrain.blocks[i]&255,terrain.metadata[i]&15);
-     if(!state.isAir())chunk.setBlockState(pos.set((cx<<4)+x,y,(cz<<4)+z),state,false);
+     if(!state.isAir())chunk.setBlockState(pos.set((cx<<4)+x,y,(cz<<4)+z), state, false ? 64 : 0);
     }
     Heightmap.primeHeightmaps(chunk,EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG,Heightmap.Types.OCEAN_FLOOR_WG));
    }catch(RuntimeException|LinkageError error){failure("native copy",cx,cz,error);}
@@ -221,13 +221,13 @@ public final class ChunkGeneratorB173 extends ChunkGenerator implements org.kyle
   try{
    Terrain terrain=terrain(x>>4,z>>4);if(terrain==null)return 0;
    int column=(x&15)<<11|(z&15)<<7;
-   for(int y=Math.min(127,level.getMaxBuildHeight()-1);y>=Math.max(0,level.getMinBuildHeight());y--)
+   for(int y=Math.min(127,(level.getMaxY() + 1)-1);y>=Math.max(0,level.getMinY());y--)
     if(type.isOpaque().test(BlocksB173.modernState(terrain.blocks[column|y]&255,terrain.metadata[column|y]&15)))return y+1;
   }catch(RuntimeException|LinkageError error){failure("height query",x>>4,z>>4,error);}
   return 0;
  }
  @Override public NoiseColumn getBaseColumn(int x,int z,LevelHeightAccessor level,RandomState random){
-  int min=level.getMinBuildHeight(),height=level.getHeight();BlockState[] states=new BlockState[height];
+  int min=level.getMinY(),height=level.getHeight();BlockState[] states=new BlockState[height];
   java.util.Arrays.fill(states,Blocks.AIR.defaultBlockState());
   try{
    Terrain terrain=terrain(x>>4,z>>4);if(terrain!=null){int column=(x&15)<<11|(z&15)<<7;

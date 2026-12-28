@@ -56,7 +56,7 @@ public abstract class ShotFromCrossbowLegacy1201Mixin extends Entity implements 
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void legacyconnector$load(CompoundTag tag, CallbackInfo ci) {
-        if (tag.contains("ShotFromCrossbow", 99)) lc$setShotFromCrossbow(tag.getBoolean("ShotFromCrossbow"));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "ShotFromCrossbow", 99)) lc$setShotFromCrossbow(tag.getBooleanOr("ShotFromCrossbow", false));
     }
 
     @Unique

@@ -36,7 +36,7 @@ public class TitleScreenModUpdateIndicator extends Screen {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (modButton == null || showNotification == null || !showNotification.shouldDraw()
                 || !FMLConfig.getBoolConfigValue(FMLConfig.ConfigValue.VERSION_CHECK)) return;
         int x = modButton.getX();

@@ -16,7 +16,7 @@ public class RealmsClient {
     public static RealmsClient createRealmsClient() {
         var user = net.minecraft.client.Minecraft.getInstance().getUser();
         if (user.getName() == null || user.getSessionId() == null) return null;
-        return new RealmsClient(com.mojang.realmsclient.client.RealmsClient.create());
+        return new RealmsClient(com.mojang.realmsclient.client.RealmsClient.getOrCreate());
     }
 
     /** The player's Realms; asks the service and waits for the answer, as in 1.12.2. */

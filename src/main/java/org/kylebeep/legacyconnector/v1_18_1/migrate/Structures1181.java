@@ -37,7 +37,7 @@ public final class Structures1181 {
     }
 
     private static List<Holder.Reference<Structure>> of(RegistryAccess access, StructureFeature1182<?> feature) {
-        return access.registryOrThrow(Registries.STRUCTURE).holders().filter(h -> is(h.value(), feature)).toList();
+        return access.lookupOrThrow(Registries.STRUCTURE).listElements().filter(h -> is(h.value(), feature)).toList();
     }
 
     /** The server level a structure manager answers for (its generation region's), or null. */

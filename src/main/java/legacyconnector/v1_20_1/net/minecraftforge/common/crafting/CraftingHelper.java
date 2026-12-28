@@ -154,7 +154,7 @@ public final class CraftingHelper {
     public static void write(net.minecraft.network.FriendlyByteBuf buffer, net.minecraft.world.item.crafting.Ingredient ingredient) {
         if (writeLegacy(buffer, ingredient)) return;
         buffer.writeVarInt(-1);
-        buffer.writeResourceLocation(VANILLA);
+        buffer.writeIdentifier(VANILLA);
         org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.ingredientItemsToNetwork(ingredient, buffer);
     }
 
@@ -174,7 +174,7 @@ public final class CraftingHelper {
         Identifier key = getID(serializer);
         if (key == null) return false;
         buffer.writeVarInt(-1);
-        buffer.writeResourceLocation(key);
+        buffer.writeIdentifier(key);
         serializer.write(buffer, owner);
         return true;
     }
@@ -387,8 +387,8 @@ public final class CraftingHelper {
         try {
             // Forge parsed a JSON object as SNBT text too: a number without a suffix is an int (through NbtOps it became the smallest type, a
             // byte, and an NBT ingredient or result never matched what the mod stores)
-            if (element.isJsonObject()) return TagParser.parseTag(element.toString());
-            return TagParser.parseTag(net.minecraft.util.GsonHelper.convertToString(element, "nbt"));
+            if (element.isJsonObject()) return TagParser.parseCompoundFully(element.toString());
+            return TagParser.parseCompoundFully(net.minecraft.util.GsonHelper.convertToString(element, "nbt"));
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             throw new JsonSyntaxException("Invalid NBT Entry: " + e);
         }

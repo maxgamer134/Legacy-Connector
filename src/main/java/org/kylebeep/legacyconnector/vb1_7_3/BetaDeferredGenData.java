@@ -70,8 +70,8 @@ public final class BetaDeferredGenData extends SavedData {
     public synchronized List<EntityEntry> entityEntriesAfter(long after,int limit){return entities.tailMap(after,false).values().stream().limit(limit).toList();}
     public synchronized boolean entityReady(long id){var entry=entities.get(id);return entry!=null&&!unready.contains(id)&&entityChunksReady(entry.nbt);}
     private boolean entityChunksReady(CompoundTag tag){
-        if(pendingChunks.containsKey(net.minecraft.world.level.ChunkPos.asLong(BetaDeferredGenEntities.position(tag))))return false;
-        var passengers=tag.getList("Passengers",10);for(int i=0;i<passengers.size();i++)if(!entityChunksReady(passengers.getCompound(i)))return false;
+        if(pendingChunks.containsKey(net.minecraft.world.level.ChunkPos.pack(BetaDeferredGenEntities.position(tag))))return false;
+        var passengers=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Passengers",10);for(int i=0;i<passengers.size();i++)if(!entityChunksReady(passengers.getCompoundOrEmpty(i)))return false;
         return true;
     }
     public synchronized void acceptedEntity(long id){var entry=entities.remove(id);if(entry==null)return;entityBytes-=entry.nbt.sizeInBytes();entityIds.removeAll(BetaDeferredGenEntities.identities(entry.nbt));unready.remove(id);setDirty();}
@@ -107,7 +107,7 @@ public final class BetaDeferredGenData extends SavedData {
     }
     synchronized long record(BlockPos position,BlockState state,boolean attachment,boolean building){return record(position,state,attachment,false,building);}
     synchronized long record(BlockPos position,BlockState state,boolean attachment,boolean fromWalls,boolean building){
-        long id=++sequence;var key=position.immutable();pending.put(id,new Entry(id,key,state,attachment,fromWalls));references.merge(key,1,Integer::sum);pendingChunks.merge(net.minecraft.world.level.ChunkPos.asLong(key),1,Integer::sum);
+        long id=++sequence;var key=position.immutable();pending.put(id,new Entry(id,key,state,attachment,fromWalls));references.merge(key,1,Integer::sum);pendingChunks.merge(net.minecraft.world.level.ChunkPos.pack(key),1,Integer::sum);
         positionOrder.computeIfAbsent(key,p->new java.util.LinkedHashSet<>()).add(id);
         if(building){
             unready.add(id);BUILDING.get().computeIfAbsent(this,data->new java.util.ArrayList<>()).add(id);
@@ -158,27 +158,27 @@ public final class BetaDeferredGenData extends SavedData {
     public synchronized void accepted(long id){
         var entry=pending.remove(id);if(entry==null)return;
         references.computeIfPresent(entry.position(),(key,count)->count<=1?null:count-1);
-        pendingChunks.computeIfPresent(net.minecraft.world.level.ChunkPos.asLong(entry.position()),(key,count)->count<=1?null:count-1);
+        pendingChunks.computeIfPresent(net.minecraft.world.level.ChunkPos.pack(entry.position()),(key,count)->count<=1?null:count-1);
         var order=positionOrder.get(entry.position());if(order!=null){order.remove(id);if(order.isEmpty())positionOrder.remove(entry.position());}unready.remove(id);
         if(!contains(entry.position()))tiles.remove(entry.position());setDirty();
     }
     public static BetaDeferredGenData load(CompoundTag tag,HolderLookup.Provider registries){
-        var data=new BetaDeferredGenData();data.sequence=tag.getLong("sequence");
-        var entries=tag.getList("pending",10);
+        var data=new BetaDeferredGenData();data.sequence=tag.getLongOr("sequence", 0L);
+        var entries=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "pending",10);
         for(int i=0;i<entries.size();i++){
-            var value=entries.getCompound(i);long id=value.getLong("sequence");
-            var position=BlockPos.of(value.getLong("position"));
-            var state=NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(),value.getCompound("state"));
-            data.pending.put(id,new Entry(id,position,state,value.getBoolean("attachment"),value.getBoolean("fromWalls")));data.sequence=Math.max(data.sequence,id);
-            data.references.merge(position,1,Integer::sum);data.pendingChunks.merge(net.minecraft.world.level.ChunkPos.asLong(position),1,Integer::sum);
+            var value=entries.getCompoundOrEmpty(i);long id=value.getLongOr("sequence", 0L);
+            var position=BlockPos.of(value.getLongOr("position", 0L));
+            var state=NbtUtils.readBlockState(BuiltInRegistries.BLOCK,value.getCompoundOrEmpty("state"));
+            data.pending.put(id,new Entry(id,position,state,value.getBooleanOr("attachment", false),value.getBooleanOr("fromWalls", false)));data.sequence=Math.max(data.sequence,id);
+            data.references.merge(position,1,Integer::sum);data.pendingChunks.merge(net.minecraft.world.level.ChunkPos.pack(position),1,Integer::sum);
             data.positionOrder.computeIfAbsent(position,key->new java.util.LinkedHashSet<>()).add(id);
         }
-        var tiles=tag.getList("tiles",10);for(int i=0;i<tiles.size();i++){var value=tiles.getCompound(i);data.tiles.put(BlockPos.of(value.getLong("position")),value.getCompound("tile").copy());}
-        var entities=tag.getList("entities",10);
+        var tiles=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "tiles",10);for(int i=0;i<tiles.size();i++){var value=tiles.getCompoundOrEmpty(i);data.tiles.put(BlockPos.of(value.getLongOr("position", 0L)),value.getCompoundOrEmpty("tile").copy());}
+        var entities=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "entities",10);
         for(int i=0;i<entities.size();i++){
-            var value=entities.getCompound(i);var nbt=value.getCompound("entity");var ids=BetaDeferredGenEntities.identities(nbt);var position=BetaDeferredGenEntities.position(nbt);long bytes=nbt.sizeInBytes();
+            var value=entities.getCompoundOrEmpty(i);var nbt=value.getCompoundOrEmpty("entity");var ids=BetaDeferredGenEntities.identities(nbt);var position=BetaDeferredGenEntities.position(nbt);long bytes=nbt.sizeInBytes();
             if(ids==null||position==null||data.entities.size()>=MAX_ENTITIES||bytes>MAX_ENTITY_SIZE||bytes>MAX_ENTITY_BYTES-data.entityBytes||ids.stream().anyMatch(data.entityIds::contains))throw new IllegalStateException("Invalid or oversized saved Beta generation entity queue; records were not discarded");
-            long id=value.getLong("sequence");if(id<=0||data.entities.containsKey(id)||data.pending.containsKey(id))throw new IllegalStateException("Duplicate or invalid saved Beta entity sequence");data.entities.put(id,new EntityEntry(id,position,ids.getFirst(),value.getString("owner"),nbt));data.entityIds.addAll(ids);data.entityBytes+=bytes;data.sequence=Math.max(data.sequence,id);
+            long id=value.getLongOr("sequence", 0L);if(id<=0||data.entities.containsKey(id)||data.pending.containsKey(id))throw new IllegalStateException("Duplicate or invalid saved Beta entity sequence");data.entities.put(id,new EntityEntry(id,position,ids.getFirst(),value.getStringOr("owner", ""),nbt));data.entityIds.addAll(ids);data.entityBytes+=bytes;data.sequence=Math.max(data.sequence,id);
         }
         return data;
     }

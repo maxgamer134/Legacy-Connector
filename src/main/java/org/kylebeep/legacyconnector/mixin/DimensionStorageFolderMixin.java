@@ -29,20 +29,20 @@ public abstract class DimensionStorageFolderMixin {
     @Inject(method = "getStorageFolder", at = @At("RETURN"), cancellable = true, require = 0)
     private static void legacyconnector$oldFolder(ResourceKey<Level> key, Path levelFolder, CallbackInfoReturnable<Path> cir) {
         Path folder = cir.getReturnValue();
-        if (folder == null || key.location().getNamespace().equals("minecraft")) return;
+        if (folder == null || key.identifier().getNamespace().equals("minecraft")) return;
         Path original = OriginalDimensions.folder(key, levelFolder, folder);
         if (!original.equals(folder)) {
             cir.setReturnValue(original);
             return;
         }
         if (Files.isDirectory(folder)) return;
-        java.util.List<Identifier> others = new java.util.ArrayList<>(LegacyDimensions.otherKeys(key.location()));
-        others.addAll(org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.otherKeys(key.location()));
+        java.util.List<Identifier> others = new java.util.ArrayList<>(LegacyDimensions.otherKeys(key.identifier()));
+        others.addAll(org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.otherKeys(key.identifier()));
         for (Identifier other : others) {
             Path old = levelFolder.resolve("dimensions").resolve(other.getNamespace()).resolve(other.getPath());
             if (Files.isDirectory(old)) {
-                if (LEGACYCONNECTOR$LOGGED.add(key.location() + " " + old)) { // the game asks for the folder several times per level
-                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/Dimensions").info("Dimension {} uses the folder of its older key {}", key.location(), other);
+                if (LEGACYCONNECTOR$LOGGED.add(key.identifier() + " " + old)) { // the game asks for the folder several times per level
+                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/Dimensions").info("Dimension {} uses the folder of its older key {}", key.identifier(), other);
                 }
                 cir.setReturnValue(old);
                 return;

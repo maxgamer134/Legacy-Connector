@@ -37,8 +37,8 @@ public final class DataDrivenEntries1201 {
 
     /** A deferred registration into {@code registry}: kept when that registry is data-driven in 1.21.1 (no built-in registry of that key). */
     public static void record(ResourceKey<? extends Registry<?>> registry, Identifier id, Supplier<?> value) {
-        if (net.minecraft.core.registries.BuiltInRegistries.REGISTRY.containsKey(registry.location())) return;
-        RECORDED.putIfAbsent(registry.location() + "|" + id, new Recorded(registry, id, value));
+        if (net.minecraft.core.registries.BuiltInRegistries.REGISTRY.containsKey(registry.identifier())) return;
+        RECORDED.putIfAbsent(registry.identifier() + "|" + id, new Recorded(registry, id, value));
     }
 
     /** The names recorded for {@code registry}. */
@@ -49,7 +49,7 @@ public final class DataDrivenEntries1201 {
     }
 
     static boolean has(ResourceKey<?> registry, Identifier id) {
-        return RECORDED.containsKey(registry.location() + "|" + id);
+        return RECORDED.containsKey(registry.identifier() + "|" + id);
     }
 
     /** The name {@code value} was recorded under (by identity), or null. */
@@ -59,7 +59,7 @@ public final class DataDrivenEntries1201 {
             try {
                 if (r.value().get() == value) return r.id();
             } catch (RuntimeException | LinkageError e) {
-                LOG.debug("{} entry {} cannot be made", registry.location(), r.id(), e);
+                LOG.debug("{} entry {} cannot be made", registry.identifier(), r.id(), e);
             }
         }
         return null;
@@ -82,8 +82,8 @@ public final class DataDrivenEntries1201 {
         if (id == null || !EVENT_KEYS.contains(registry)) return null;
         Object own = org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.recordedValue((ResourceKey) registry, id);
         if (own != null) return own;
-        Recorded recorded = RECORDED.get(registry.location() + "|" + id);
-        return recorded != null ? recorded.value().get() : MigrateContext.registryOrVanilla((ResourceKey) registry).get(id);
+        Recorded recorded = RECORDED.get(registry.identifier() + "|" + id);
+        return recorded != null ? recorded.value().get() : MigrateContext.registryOrVanilla((ResourceKey) registry).getValue(id);
     }
 
     /** The game's own name of {@code value} in a registry of {@link #EVENT_KEYS} while no world is loaded, or null. */
@@ -97,7 +97,7 @@ public final class DataDrivenEntries1201 {
         if (type != PackType.SERVER_DATA || RECORDED.isEmpty()) return;
         Map<Identifier, Codec<?>> codecs = new java.util.HashMap<>();
         net.neoforged.neoforge.registries.DataPackRegistriesHooks.getDataPackRegistriesWithDimensions()
-                .forEach(data -> codecs.putIfAbsent(data.key().location(), data.elementCodec()));
+                .forEach(data -> codecs.putIfAbsent(data.key().identifier(), data.elementCodec()));
         DynamicOps<JsonElement> ops;
         try {
             ops = MigrateContext.provider().createSerializationContext(JsonOps.INSTANCE);
@@ -105,14 +105,14 @@ public final class DataDrivenEntries1201 {
             ops = JsonOps.INSTANCE;
         }
         for (Recorded r : RECORDED.values()) {
-            Codec<?> codec = codecs.get(r.registry().location());
+            Codec<?> codec = codecs.get(r.registry().identifier());
             if (codec == null) continue;
             String path = "data/" + r.id().getNamespace() + "/" + Registries.elementsDirPath(r.registry()) + "/" + r.id().getPath() + ".json";
             try {
                 byte[] json = encode(codec, adapt(r.registry(), r.id(), r.value().get()), ops).toString().getBytes(StandardCharsets.UTF_8);
                 out.putIfAbsent(path, () -> json);
             } catch (RuntimeException | LinkageError e) {
-                LOG.warn("{} entry {} of a translated mod could not be written as data: {}", r.registry().location(), r.id(), e.toString());
+                LOG.warn("{} entry {} of a translated mod could not be written as data: {}", r.registry().identifier(), r.id(), e.toString());
             }
         }
     }

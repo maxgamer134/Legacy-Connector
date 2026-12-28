@@ -27,7 +27,7 @@ class LegacyBlockSolidityB173Test {
     }
     static BlockState state(Material material,boolean full,float height,boolean occludes,boolean empty){
         Block previous=Block.BLOCKS[254];Block.BLOCKS[254]=null;
-        try{var properties=BlockBehaviour.Properties.of();if(!occludes)properties.noOcclusion();if(!material.blocksMovement())properties.noCollission();
+        try{var properties=BlockBehaviour.Properties.of();if(!occludes)properties.noOcclusion();if(!material.blocksMovement())properties.noCollision();
             var original=new Fixture(material,full,height,empty);
             var factory=LegacyB173Block.class.getDeclaredMethod("nativeProperties",Block.class,BlockBehaviour.Properties.class);factory.setAccessible(true);
             properties=(BlockBehaviour.Properties)factory.invoke(null,original,properties);

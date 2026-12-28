@@ -91,12 +91,12 @@ public final class RecipeStacks {
         }
         for (DataComponentType<CustomData> type : List.of(DataComponents.CUSTOM_DATA, DataComponents.ENTITY_DATA, DataComponents.BUCKET_ENTITY_DATA, DataComponents.BLOCK_ENTITY_DATA)) {
             // only what the stack has of its own: an item's default stays the item's
-            var own = plain.getComponentsPatch().get(type);
+            var own = plain.getComponentsPatch().getPatch(type);
             if (own == null || own.isEmpty()) continue;
             named.addProperty(name(type), own.get().copyTag().toString());
             reset(plain, type);
         }
-        var held = plain.getComponentsPatch().get(DataComponents.CONTAINER);
+        var held = plain.getComponentsPatch().getPatch(DataComponents.CONTAINER);
         if (held != null && held.isPresent()) {
             JsonArray slots = new JsonArray();
             for (int i = 0; i < held.get().getSlots(); i++) {
@@ -110,14 +110,14 @@ public final class RecipeStacks {
             named.add(name(DataComponents.CONTAINER), slots);
             reset(plain, DataComponents.CONTAINER);
         }
-        var bundle = plain.getComponentsPatch().get(DataComponents.BUNDLE_CONTENTS);
+        var bundle = plain.getComponentsPatch().getPatch(DataComponents.BUNDLE_CONTENTS);
         if (bundle != null && bundle.isPresent()) {
             named.add(name(DataComponents.BUNDLE_CONTENTS), list(bundle.get().items()));
             reset(plain, DataComponents.BUNDLE_CONTENTS);
         }
-        var charged = plain.getComponentsPatch().get(DataComponents.CHARGED_PROJECTILES);
+        var charged = plain.getComponentsPatch().getPatch(DataComponents.CHARGED_PROJECTILES);
         if (charged != null && charged.isPresent()) {
-            named.add(name(DataComponents.CHARGED_PROJECTILES), list(charged.get().getItems()));
+            named.add(name(DataComponents.CHARGED_PROJECTILES), list(charged.get().itemCopies()));
             reset(plain, DataComponents.CHARGED_PROJECTILES);
         }
         return named;
@@ -161,7 +161,7 @@ public final class RecipeStacks {
     private static JsonObject byName(ItemEnchantments enchantments) {
         JsonObject levels = new JsonObject();
         for (var e : enchantments.entrySet()) {
-            e.getKey().unwrapKey().ifPresent(key -> levels.addProperty(key.location().toString(), e.getIntValue()));
+            e.getKey().unwrapKey().ifPresent(key -> levels.addProperty(key.identifier().toString(), e.getIntValue()));
         }
         JsonObject out = new JsonObject();
         out.add("levels", levels);

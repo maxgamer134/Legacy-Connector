@@ -61,7 +61,7 @@ class ModLoaderItemCallbacksB173Test {
     }
     @Test void builtInRecordsUseNativeSongDefinitions(){
         var id=net.minecraft.resources.Identifier.parse("fixture:disc");
-        assertEquals("minecraft:cat",RecordsB173.song(id,"cat").location().toString());
-        assertEquals("minecraft:13",RecordsB173.song(id,"13").location().toString());
+        assertEquals("minecraft:cat",RecordsB173.song(id,"cat").identifier().toString());
+        assertEquals("minecraft:13",RecordsB173.song(id,"13").identifier().toString());
     }
 }

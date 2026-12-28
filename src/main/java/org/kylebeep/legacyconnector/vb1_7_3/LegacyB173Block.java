@@ -343,9 +343,9 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
     @Override
     protected void onPlace(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState oldState, boolean moved) {
         super.onPlace(state, level, pos, oldState, moved);
-        if (level.isClientSide || oldState.is(this)) return;
+        if (level.isClientSide() || oldState.is(this)) return;
         if (addedEarly(level, pos)) return; // setPlacedBy already ran onBlockAdded, in Beta's order
-        ADDED_BY_PLACE.put(level.dimension().location() + "@" + pos.asLong(), level.getGameTime());
+        ADDED_BY_PLACE.put(level.dimension().identifier() + "@" + pos.asLong(), level.getGameTime());
         // NeoForge runs onPlace after the item's setPlacedBy (CommonHooks.onPlaceItemIntoWorld), where Beta ran onBlockAdded first: the
         // tile entity onBlockPlaced already configured (BuildCraft's engine orientation) must survive onBlockAdded making a fresh one.
         var host = level.getBlockEntity(pos) instanceof LegacyB173BlockEntity h ? h : null;
@@ -357,10 +357,10 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
 
     @Override
     protected void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!level.isClientSide && !newState.is(this)) {
+        if (!level.isClientSide() && !newState.is(this)) {
             call("onBlockRemoval", () -> legacy.onBreak(view(level), pos.getX(), pos.getY(), pos.getZ()));
             // the block that onBlockAdded ran for is gone: a block placed here next (in the same tick) runs its own
-            String key = level.dimension().location() + "@" + pos.asLong();
+            String key = level.dimension().identifier() + "@" + pos.asLong();
             ADDED_BY_PLACE.remove(key);
             ADDED_EARLY.remove(key);
         }
@@ -371,7 +371,7 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
     protected void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor,
             BlockPos neighborPos, boolean moved) {
         super.neighborChanged(state, level, pos, neighbor, neighborPos, moved);
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         int neighborId = neighborId(neighbor,level.getBlockState(neighborPos));
         call("onNeighborBlockChange", () -> legacy.neighborUpdate(view(level), pos.getX(), pos.getY(), pos.getZ(), neighborId));
         if(legacy instanceof legacyconnector.vb1_7_3.net.minecraft.block.DoorBlock door && level.getBlockState(pos).is(this)
@@ -417,21 +417,21 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
         Runnable activate = () -> { World w = view(level); try (var ctx = legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$context(w, view)) {
             used[0] = legacy.onUse(w, pos.getX(), pos.getY(), pos.getZ(), view); } };
         call("blockActivated", () -> {
-            if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) MenusB173.withActor(serverPlayer, activate);
+            if (!level.isClientSide() && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) MenusB173.withActor(serverPlayer, activate);
             else activate.run();
         });
         if (legacy instanceof legacyconnector.vb1_7_3.net.minecraft.block.BlockWithEntity) {
             MenusB173.trace("right click on {} ({}) on the {} side: {}", legacy.getClass().getName(), state.getValue(META),
-                    level.isClientSide ? "client" : "server", used[0] ? "used" : "not used");
+                    level.isClientSide() ? "client" : "server", used[0] ? "used" : "not used");
         }
-        if (!level.isClientSide) view.writeBack();
-        return used[0] ? net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide) : net.minecraft.world.InteractionResult.PASS;
+        if (!level.isClientSide()) view.writeBack();
+        return used[0] ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS;
     }
 
     @Override
     protected void attack(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player) {
         super.attack(state, level, pos, player);
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         PlayerViewB173 view = PlayerViewB173.of(player);
         World world=view(level);
         try(var context=legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$context(world,view)){
@@ -467,7 +467,7 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
 
     /** True once, for the onPlace that follows a setPlacedBy of the same position within the same tick or the next. */
     private static boolean addedEarly(net.minecraft.world.level.Level level, BlockPos pos) {
-        Long at = ADDED_EARLY.remove(level.dimension().location() + "@" + pos.asLong());
+        Long at = ADDED_EARLY.remove(level.dimension().identifier() + "@" + pos.asLong());
         return at != null && level.getGameTime() - at <= 1;
     }
 
@@ -477,16 +477,16 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
         super.setPlacedBy(level, pos, state, placer, stack);
         int[] side = PLACED_SIDE.get();
         PLACED_SIDE.remove();
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         World w = view(level);
         PlayerViewB173 view = placer instanceof net.minecraft.world.entity.player.Player player ? PlayerViewB173.of(player) : null;
         // Beta placed blocks in single player: the placing player was Minecraft.thePlayer while the placement callbacks ran (a block that
         // faces its placer reads its yaw there), so they run in a context naming that player
         try (var context = view == null ? null : legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$context(w, view)) {
             // Beta ran onBlockAdded (which makes the tile entity of many blocks) before onBlockPlaced and onBlockPlacedBy; NeoForge runs onPlace after setPlacedBy
-            Long placed = ADDED_BY_PLACE.remove(level.dimension().location() + "@" + pos.asLong());
+            Long placed = ADDED_BY_PLACE.remove(level.dimension().identifier() + "@" + pos.asLong());
             if ((placed == null || level.getGameTime() - placed > 1) && level.getBlockState(pos).is(this)) {
-                ADDED_EARLY.put(level.dimension().location() + "@" + pos.asLong(), level.getGameTime());
+                ADDED_EARLY.put(level.dimension().identifier() + "@" + pos.asLong(), level.getGameTime());
                 call("onBlockAdded", () -> legacy.onPlaced(view(level), pos.getX(), pos.getY(), pos.getZ()));
             }
             if (side != null) call("onBlockPlaced", () -> legacy.onPlaced(w, pos.getX(), pos.getY(), pos.getZ(), side[0]));
@@ -500,7 +500,7 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
     @Override
     public void stepOn(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.Entity entity) {
         super.stepOn(level, pos, state, entity);
-        if (level.isClientSide && !ownPlayer(entity)) return;
+        if (level.isClientSide() && !ownPlayer(entity)) return;
         var view=EntityViewsB173.wrap(entity);
         World world=view(level);
         try(var context=legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$context(world,view);var motion=PlayerMotionB173.clientDriven(entity)) {
@@ -521,7 +521,7 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
     @Override
     protected void entityInside(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
         super.entityInside(state, level, pos, entity);
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             if (legacy instanceof legacyconnector.vb1_7_3.net.minecraft.block.PortalBlock portal
                     && !entity.isPassenger() && !entity.isVehicle()
                     && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
@@ -614,7 +614,7 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
     @Override
     public boolean onDestroyedByPlayer(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
             boolean willHarvest, net.minecraft.world.level.material.FluidState fluid) {
-        if (legacy instanceof legacyconnector.vb1_7_3.net.minecraft.src.forge.IOverrideReplace override && !level.isClientSide) {
+        if (legacy instanceof legacyconnector.vb1_7_3.net.minecraft.src.forge.IOverrideReplace override && !level.isClientSide()) {
             boolean[] refused = {false}, success = {true};
             World w = view(level);
             call("canReplaceBlock", () -> { if (!override.canReplaceBlock(w, pos.getX(), pos.getY(), pos.getZ(), 0)) { refused[0] = true; success[0] = override.getReplacedSuccess(); } });
@@ -638,7 +638,7 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
     /** An explosion took the block: b1.7.3 told it once it was gone (an explosive lights its own charge there, a reactor goes up). */
     @Override
     public void wasExploded(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.level.Explosion explosion) {
-        if (!level.isClientSide) call("onBlockDestroyedByExplosion", () -> legacy.onDestroyedByExplosion(view(level), pos.getX(), pos.getY(), pos.getZ()));
+        if (!level.isClientSide()) call("onBlockDestroyedByExplosion", () -> legacy.onDestroyedByExplosion(view(level), pos.getX(), pos.getY(), pos.getZ()));
     }
 
     private final boolean ownBlastResistance;

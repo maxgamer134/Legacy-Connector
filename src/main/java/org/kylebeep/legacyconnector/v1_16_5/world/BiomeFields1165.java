@@ -69,7 +69,7 @@ public final class BiomeFields1165 {
     /** 1.16 {@code settings.flowerFeatures}: the biome's flower features (a mutable copy). */
     public static List<Supplier<?>> flowerFeatures(BiomeGenerationSettings settings) {
         List<Supplier<?>> out = new ArrayList<>();
-        for (var f : settings.getFlowerFeatures()) out.add(() -> f);
+        for (var f : settings.getBoneMealFeatures()) out.add(() -> f);
         return out;
     }
 
@@ -81,8 +81,8 @@ public final class BiomeFields1165 {
     static Identifier biomeOf(BiomeGenerationSettings settings) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
-        for (Holder.Reference<Biome> b : server.registryAccess().registryOrThrow(Registries.BIOME).holders().toList()) {
-            if (b.value().getGenerationSettings() == settings) return b.key().location();
+        for (Holder.Reference<Biome> b : server.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()) {
+            if (b.value().getGenerationSettings() == settings) return b.key().identifier();
         }
         return null;
     }

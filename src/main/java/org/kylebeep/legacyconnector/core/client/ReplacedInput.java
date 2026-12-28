@@ -50,7 +50,7 @@ public final class ReplacedInput {
 
     private static double[] turn(int deltaX, int deltaY) {
         var options = net.minecraft.client.Minecraft.getInstance().options;
-        return turn(deltaX, deltaY, options.sensitivity().get(), options.invertYMouse().get());
+        return turn(deltaX, deltaY, options.sensitivity().get(), options.invertMouseY().get());
     }
 
     /** The old formula; the old {@code turn} took the pitch upwards, the game's takes it downwards. */

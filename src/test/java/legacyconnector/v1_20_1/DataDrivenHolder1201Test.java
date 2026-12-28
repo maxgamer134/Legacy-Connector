@@ -45,15 +45,15 @@ class DataDrivenHolder1201Test {
         assertEquals(key, DataEntryKeys1201.<BannerPattern>keyOf(own).orElseThrow());
 
         // the 1.20.1 code wraps it in a direct holder and writes the pattern into NBT: the id it was registered under
-        CompoundTag tag = new LegacyBannerPatternBuilder().addPattern(Holder.direct(holder.value()), DyeColor.WHITE).toListTag().getCompound(0);
-        assertEquals("mymod:dread", tag.getString("Pattern"));
-        assertEquals(DyeColor.WHITE.getId(), tag.getInt("Color"));
+        CompoundTag tag = new LegacyBannerPatternBuilder().addPattern(Holder.direct(holder.value()), DyeColor.WHITE).toListTag().getCompoundOrEmpty(0);
+        assertEquals("mymod:dread", tag.getStringOr("Pattern", ""));
+        assertEquals(DyeColor.WHITE.getId(), tag.getIntOr("Color", 0));
     }
 
     @Test
     void aDirectPatternNobodyRegisteredUsesItsAssetId() {
         BannerPattern loose = new BannerPattern(Identifier.fromNamespaceAndPath("mymod", "loose"), "x");
-        CompoundTag tag = new LegacyBannerPatternBuilder().addPattern(Holder.direct(loose), DyeColor.RED).toListTag().getCompound(0);
-        assertEquals("mymod:loose", tag.getString("Pattern"));
+        CompoundTag tag = new LegacyBannerPatternBuilder().addPattern(Holder.direct(loose), DyeColor.RED).toListTag().getCompoundOrEmpty(0);
+        assertEquals("mymod:loose", tag.getStringOr("Pattern", ""));
     }
 }

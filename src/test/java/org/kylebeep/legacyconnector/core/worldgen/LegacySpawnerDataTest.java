@@ -28,7 +28,7 @@ class LegacySpawnerDataTest {
     }
 
     private static CompoundTag template(int version) throws Exception {
-        return TagParser.parseTag("{DataVersion:" + version + ",size:[2,1,1],palette:[{Name:\"minecraft:spawner\"},{Name:\"minecraft:grass_path\"}],entities:[],"
+        return TagParser.parseCompoundFully("{DataVersion:" + version + ",size:[2,1,1],palette:[{Name:\"minecraft:spawner\"},{Name:\"minecraft:grass_path\"}],entities:[],"
                 + "blocks:[{pos:[0,0,0],state:0,nbt:" + spawner("minecraft:zombie") + "},{pos:[1,0,0],state:0,nbt:" + spawner("somemod:ghoul") + "}]}");
     }
 
@@ -37,10 +37,10 @@ class LegacySpawnerDataTest {
         CompoundTag fixed = DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), template(2586), 2586);
         LegacySpawnerData.completeTemplate(fixed, 2586);
         String expect = "{Delay:20s,SpawnData:{entity:{id:\"%s\"}},SpawnPotentials:[{data:{entity:{id:\"%s\"}},weight:3}],id:\"minecraft:mob_spawner\"}";
-        assertEquals(String.format(expect, "minecraft:zombie", "minecraft:zombie"), fixed.getList("blocks", 10).getCompound(0).getCompound("nbt").toString());
-        assertEquals(String.format(expect, "somemod:ghoul", "somemod:ghoul"), fixed.getList("blocks", 10).getCompound(1).getCompound("nbt").toString());
+        assertEquals(String.format(expect, "minecraft:zombie", "minecraft:zombie"), org.kylebeep.legacyconnector.core.OldNbt.list(fixed, "blocks", 10).getCompoundOrEmpty(0).getCompoundOrEmpty("nbt").toString());
+        assertEquals(String.format(expect, "somemod:ghoul", "somemod:ghoul"), org.kylebeep.legacyconnector.core.OldNbt.list(fixed, "blocks", 10).getCompoundOrEmpty(1).getCompoundOrEmpty("nbt").toString());
         // the rest of the template is the fixer's
-        assertEquals("minecraft:dirt_path", fixed.getList("palette", 10).getCompound(1).getString("Name"));
+        assertEquals("minecraft:dirt_path", org.kylebeep.legacyconnector.core.OldNbt.list(fixed, "palette", 10).getCompoundOrEmpty(1).getStringOr("Name", ""));
     }
 
     @Test
@@ -53,11 +53,11 @@ class LegacySpawnerDataTest {
 
     @Test
     void aSpawnerAlreadyInTheNewShapeOrWithoutDataIsUnchanged() throws Exception {
-        CompoundTag current = TagParser.parseTag("{SpawnData:{entity:{id:\"somemod:ghoul\"}},SpawnPotentials:[{data:{entity:{id:\"somemod:ghoul\"}},weight:1}]}");
+        CompoundTag current = TagParser.parseCompoundFully("{SpawnData:{entity:{id:\"somemod:ghoul\"}},SpawnPotentials:[{data:{entity:{id:\"somemod:ghoul\"}},weight:1}]}");
         assertFalse(LegacySpawnerData.completeSpawner(current));
-        assertFalse(LegacySpawnerData.completeSpawner(TagParser.parseTag("{Delay:20s,id:\"minecraft:mob_spawner\"}")));
+        assertFalse(LegacySpawnerData.completeSpawner(TagParser.parseCompoundFully("{Delay:20s,id:\"minecraft:mob_spawner\"}")));
         // an entry without its Weight counts once, as the fixer read it
-        CompoundTag noWeight = TagParser.parseTag("{SpawnPotentials:[{Entity:{id:\"somemod:ghoul\"}}]}");
+        CompoundTag noWeight = TagParser.parseCompoundFully("{SpawnPotentials:[{Entity:{id:\"somemod:ghoul\"}}]}");
         LegacySpawnerData.completeSpawner(noWeight);
         assertEquals("{SpawnPotentials:[{data:{entity:{id:\"somemod:ghoul\"}},weight:1}]}", noWeight.toString());
     }
@@ -78,10 +78,10 @@ class LegacySpawnerDataTest {
         CompoundTag before = spawner.copy();
         CompoundTag read = LegacySpawnerData.present(spawner);
         assertEquals(before, spawner);
-        assertEquals("minecraft:zombie", read.getCompound("SpawnData").getCompound("entity").getString("id"));
-        CompoundTag first = read.getList("SpawnPotentials", 10).getCompound(0);
-        assertEquals(3, first.getInt("weight"));
-        assertEquals("minecraft:zombie", first.getCompound("data").getCompound("entity").getString("id"));
+        assertEquals("minecraft:zombie", read.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").getStringOr("id", ""));
+        CompoundTag first = org.kylebeep.legacyconnector.core.OldNbt.list(read, "SpawnPotentials", 10).getCompoundOrEmpty(0);
+        assertEquals(3, first.getIntOr("weight", 0));
+        assertEquals("minecraft:zombie", first.getCompoundOrEmpty("data").getCompoundOrEmpty("entity").getStringOr("id", ""));
         assertSame(read, LegacySpawnerData.present(read));
         CompoundTag delays = new CompoundTag();
         assertSame(delays, LegacySpawnerData.present(delays));

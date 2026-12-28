@@ -76,7 +76,7 @@ public final class HorseInventory1201 {
         MinecraftServer server = horse.getServer();
         if (modern == null || server == null) return;
         horse.containerChanged(modern);
-        server.tell(new TickTask(server.getTickCount(), () -> dropSecondBonus(horse)));
+        server.schedule(new TickTask(server.getTickCount(), () -> dropSecondBonus(horse)));
     }
 
     private static void dropSecondBonus(AbstractHorse horse) {

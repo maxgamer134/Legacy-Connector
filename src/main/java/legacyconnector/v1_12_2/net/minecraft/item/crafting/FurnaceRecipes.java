@@ -229,7 +229,7 @@ public class FurnaceRecipes {
         if (id == null) return ItemStack.EMPTY;
         var rl = net.minecraft.resources.Identifier.tryParse(id);
         if (rl == null) return ItemStack.EMPTY;
-        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(rl);
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(rl);
         if (item == net.minecraft.world.item.Items.AIR) return ItemStack.EMPTY;
         return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(item));
     }

@@ -243,7 +243,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         // Despawning is the server's business: Mob.checkDespawn casts the level to a ServerLevel (NeoForge's despawn event), and mods that
         // call despawnEntity from onLivingUpdate (Twilight Forest's hydra) run on the client copy too, where the cast crashed the game.
         var mob = mcc$mob();
-        if (mob == null || mob.level().isClientSide) return;
+        if (mob == null || mob.level().isClientSide()) return;
         if (mob instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyMobHost host) host.mcc$vanillaDespawn();
         else mob.checkDespawn();
     }
@@ -531,7 +531,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         return new org.kylebeep.legacyconnector.core.OldKeys.Held() {
             @Override
             public net.minecraft.nbt.CompoundTag item() {
-                for (var stack : m.getHandSlots()) return (net.minecraft.nbt.CompoundTag) stack.saveOptional(m.registryAccess());
+                for (var stack : m.getHandSlots()) return (net.minecraft.nbt.CompoundTag) org.kylebeep.legacyconnector.core.OldStacks.saveOptional(stack, m.registryAccess());
                 return new net.minecraft.nbt.CompoundTag();
             }
 
@@ -582,9 +582,9 @@ public abstract class EntityLiving extends EntityLivingBase {
         if (m != null) {
             // the present game's lists: main hand and off hand, feet to head
             for (int slot = 0; slot < 5; slot++) {
-                if (old && !org.kylebeep.legacyconnector.core.OldKeys.kept(modern.getList("Equipment", 10).getCompound(slot))) continue;
-                var list = modern.getList(slot == 0 ? "HandItems" : "ArmorItems", 10);
-                var item = list.getCompound(slot == 0 ? 0 : slot - 1);
+                if (old && !org.kylebeep.legacyconnector.core.OldKeys.kept(org.kylebeep.legacyconnector.core.OldNbt.list(modern, "Equipment", 10).getCompoundOrEmpty(slot))) continue;
+                var list = org.kylebeep.legacyconnector.core.OldNbt.list(modern, slot == 0 ? "HandItems" : "ArmorItems", 10);
+                var item = list.getCompoundOrEmpty(slot == 0 ? 0 : slot - 1);
                 var stack = org.kylebeep.legacyconnector.core.SavedLiving.stack(m, item);
                 if (stack != null || !list.isEmpty()) org.kylebeep.legacyconnector.core.SavedLiving.put(m, mcc$slot(slot), stack == null ? net.minecraft.world.item.ItemStack.EMPTY : stack);
             }
@@ -593,8 +593,8 @@ public abstract class EntityLiving extends EntityLivingBase {
             mcc$readChances(tag);
         } else {
             for (int slot = 0; slot < 5; slot++) {
-                var list = modern.getList(slot == 0 ? "HandDropChances" : "ArmorDropChances", 5);
-                if (!list.isEmpty()) mcc$putChance(slot, list.getFloat(slot == 0 ? 0 : slot - 1));
+                var list = org.kylebeep.legacyconnector.core.OldNbt.list(modern, slot == 0 ? "HandDropChances" : "ArmorDropChances", 5);
+                if (!list.isEmpty()) mcc$putChance(slot, list.getFloatOr(slot == 0 ? 0 : slot - 1, 0.0F));
             }
         }
         if (m == null) return;

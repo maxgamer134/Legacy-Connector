@@ -67,7 +67,7 @@ public class PlayerDrops1132 extends LivingEvent implements ICancellableEvent {
 
     /** Last of the listeners: the drops other mods added are in it, and a cancelled death asks nobody. */
     public static void onDrops(LivingDropsEvent e) {
-        if (!(e.getEntity() instanceof Player player) || player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
+        if (!(e.getEntity() instanceof Player player) || org.kylebeep.legacyconnector.core.OldRules.of(player.level()).get(GameRules.KEEP_INVENTORY)) return;
         relay(e, player, () -> ForgeApiTail1201.lootingLevel(e), event -> NeoForge.EVENT_BUS.post(event));
     }
 

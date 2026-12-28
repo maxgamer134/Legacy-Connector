@@ -12,7 +12,7 @@ public final class PendingEntities {
     public static boolean around(ServerLevel level, int x, int z, int radius) {
         for (int cx = SectionPos.blockToSectionCoord(x - radius); cx <= SectionPos.blockToSectionCoord(x + radius); cx++) {
             for (int cz = SectionPos.blockToSectionCoord(z - radius); cz <= SectionPos.blockToSectionCoord(z + radius); cz++) {
-                if (level.hasChunk(cx, cz) && !level.areEntitiesLoaded(ChunkPos.asLong(cx, cz))) return true;
+                if (level.hasChunk(cx, cz) && !level.areEntitiesLoaded(ChunkPos.pack(cx, cz))) return true;
             }
         }
         return false;

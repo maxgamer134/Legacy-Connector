@@ -93,7 +93,7 @@ class Occlusion1144Test {
 
     @Test
     void withoutACollisionBoxNothingIsHidden() {
-        assertFalse(applied(new Layered(BlockBehaviour.Properties.of().noCollission())).canOcclude());
+        assertFalse(applied(new Layered(BlockBehaviour.Properties.of().noCollision())).canOcclude());
     }
 
     @Test
@@ -127,7 +127,7 @@ class Occlusion1144Test {
         }
 
         @Override
-        public int getMinBuildHeight() {
+        public int getMinY() {
             return 0;
         }
     }

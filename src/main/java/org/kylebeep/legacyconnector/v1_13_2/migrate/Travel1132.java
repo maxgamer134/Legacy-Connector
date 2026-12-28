@@ -54,7 +54,7 @@ public final class Travel1132 {
      * the chunk under the player and the advancements for changing the dimension.
      */
     public static void preparePlayer(PlayerList players, ServerPlayer player, ServerLevel oldLevel) {
-        player.serverLevel().getChunk(SectionPos.blockToSectionCoord(player.getBlockX()), SectionPos.blockToSectionCoord(player.getBlockZ()));
+        player.level().getChunk(SectionPos.blockToSectionCoord(player.getBlockX()), SectionPos.blockToSectionCoord(player.getBlockZ()));
         if (oldLevel != null) player.triggerDimensionChangeTriggers(oldLevel);
     }
 

@@ -150,7 +150,7 @@ public final class LegacyGson1122 {
                 return null;
             }
             try {
-                CompoundTag wrapper = TagParser.parseTag("{v:" + in.nextString() + "}");
+                CompoundTag wrapper = TagParser.parseCompoundFully("{v:" + in.nextString() + "}");
                 return wrapper.get("v") instanceof ListTag l ? new NBTTagList(l) : null;
             } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
                 throw new IOException(e);
@@ -160,7 +160,7 @@ public final class LegacyGson1122 {
 
     private static NBTTagCompound parseCompound(String snbt) throws IOException {
         try {
-            return new NBTTagCompound(TagParser.parseTag(snbt));
+            return new NBTTagCompound(TagParser.parseCompoundFully(snbt));
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             throw new IOException(e);
         }

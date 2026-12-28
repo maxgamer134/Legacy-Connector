@@ -218,13 +218,13 @@ public final class ForgeApiTailClient1201 {
      */
     public static RenderGuiLayerEvent.Pre layerPre(com.mojang.blaze3d.platform.Window window, net.minecraft.client.gui.GuiGraphicsExtractor graphics, float partialTick,
             legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.NamedGuiOverlay overlay) {
-        return new RenderGuiLayerEvent.Pre(graphics, Minecraft.getInstance().getTimer(), eventName(overlay), layerOf(overlay));
+        return new RenderGuiLayerEvent.Pre(graphics, Minecraft.getInstance().getDeltaTracker(), eventName(overlay), layerOf(overlay));
     }
 
     /** {@link #layerPre}'s Post. */
     public static RenderGuiLayerEvent.Post layerPost(com.mojang.blaze3d.platform.Window window, net.minecraft.client.gui.GuiGraphicsExtractor graphics, float partialTick,
             legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.NamedGuiOverlay overlay) {
-        return new RenderGuiLayerEvent.Post(graphics, Minecraft.getInstance().getTimer(), eventName(overlay), layerOf(overlay));
+        return new RenderGuiLayerEvent.Post(graphics, Minecraft.getInstance().getDeltaTracker(), eventName(overlay), layerOf(overlay));
     }
 
     private static net.minecraft.resources.Identifier eventName(legacyconnector.v1_20_1.net.minecraftforge.client.gui.overlay.NamedGuiOverlay overlay) {

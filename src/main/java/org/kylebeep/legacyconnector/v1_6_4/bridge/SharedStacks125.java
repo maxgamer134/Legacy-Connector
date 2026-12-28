@@ -47,7 +47,7 @@ public final class SharedStacks125 {
     /** The GUI closes. Its {@code onGuiClosed}, where many write what was entered, runs after this event, and another GUI may follow. */
     public static void closed(Object legacy) {
         if (session == null || !Mc125Host.singleWorld(legacy)) return;
-        Minecraft.getInstance().tell(() -> {
+        Minecraft.getInstance().schedule(() -> {
             if (session == null || Mc125Host.singleWorld(org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.currentLegacyScreen())) return;
             Before before = session;
             session = null;

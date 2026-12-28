@@ -36,7 +36,7 @@ public final class AbsentModData {
 
     /** Whether something is put aside: an entity whose own saved data has nothing may still have data to get back. */
     public static boolean any(CompoundTag persistent) {
-        return persistent.contains(KEY, Tag.TAG_COMPOUND);
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(persistent, KEY, Tag.TAG_COMPOUND);
     }
 
     /**
@@ -44,10 +44,10 @@ public final class AbsentModData {
      * put aside for a provider that is back. An entry without a provider whose mod is not installed is put aside.
      */
     public static CompoundTag caps(CompoundTag persistent, CompoundTag saved, Collection<String> attached, Predicate<String> installed) {
-        CompoundTag all = persistent.getCompound(KEY);
-        CompoundTag aside = all.getCompound(CAPS);
+        CompoundTag all = persistent.getCompoundOrEmpty(KEY);
+        CompoundTag aside = all.getCompoundOrEmpty(CAPS);
         CompoundTag read = saved;
-        for (String name : new ArrayList<>(aside.getAllKeys())) {
+        for (String name : new ArrayList<>(aside.keySet())) {
             if (!attached.contains(name)) continue;
             if (!read.contains(name)) {
                 if (read == saved) read = saved.copy();
@@ -55,7 +55,7 @@ public final class AbsentModData {
             }
             aside.remove(name);
         }
-        for (String name : saved.getAllKeys()) {
+        for (String name : saved.keySet()) {
             int colon = name.indexOf(':');
             if (colon > 0 && !attached.contains(name) && !installed.test(name.substring(0, colon))) aside.put(name, saved.get(name).copy());
         }
@@ -69,7 +69,7 @@ public final class AbsentModData {
      */
     public static CompoundTag unattached(CompoundTag saved, Collection<String> attached) {
         CompoundTag out = new CompoundTag();
-        for (String name : saved.getAllKeys()) {
+        for (String name : saved.keySet()) {
             int colon = name.indexOf(':');
             if (colon > 0 && !attached.contains(name) && !installed(name.substring(0, colon))) out.put(name, saved.get(name).copy());
         }
@@ -81,24 +81,24 @@ public final class AbsentModData {
      * aside under its id.
      */
     public static CompoundTag extended(CompoundTag persistent, CompoundTag saved, Collection<String> registered) {
-        CompoundTag all = persistent.getCompound(KEY);
-        CompoundTag aside = all.getCompound(EXTENDED), owners = all.getCompound(OWNERS);
+        CompoundTag all = persistent.getCompoundOrEmpty(KEY);
+        CompoundTag aside = all.getCompoundOrEmpty(EXTENDED), owners = all.getCompoundOrEmpty(OWNERS);
         CompoundTag read = saved;
-        for (String id : new ArrayList<>(aside.getAllKeys())) {
+        for (String id : new ArrayList<>(aside.keySet())) {
             if (!registered.contains(id)) continue;
-            CompoundTag data = aside.getCompound(id);
-            for (String k : data.getAllKeys()) {
+            CompoundTag data = aside.getCompoundOrEmpty(id);
+            for (String k : data.keySet()) {
                 if (read.contains(k)) continue;
                 if (read == saved) read = saved.copy();
                 read.put(k, data.get(k).copy());
             }
             aside.remove(id);
         }
-        for (String id : owners.getAllKeys()) {
+        for (String id : owners.keySet()) {
             if (registered.contains(id)) continue;
             CompoundTag data = new CompoundTag();
-            for (Tag k : owners.getList(id, Tag.TAG_STRING)) {
-                if (saved.contains(k.getAsString())) data.put(k.getAsString(), saved.get(k.getAsString()).copy());
+            for (Tag k : org.kylebeep.legacyconnector.core.OldNbt.list(owners, id, Tag.TAG_STRING)) {
+                if (saved.contains(org.kylebeep.legacyconnector.core.OldNbt.string(k))) data.put(org.kylebeep.legacyconnector.core.OldNbt.string(k), saved.get(org.kylebeep.legacyconnector.core.OldNbt.string(k)).copy());
             }
             if (!data.isEmpty()) aside.put(id, data);
         }
@@ -112,14 +112,14 @@ public final class AbsentModData {
      * mod has saved since, a reset included.
      */
     public static void wrote(CompoundTag persistent, String id, Collection<String> keys) {
-        CompoundTag all = persistent.getCompound(KEY);
-        CompoundTag aside = all.getCompound(EXTENDED);
+        CompoundTag all = persistent.getCompoundOrEmpty(KEY);
+        CompoundTag aside = all.getCompoundOrEmpty(EXTENDED);
         if (aside.contains(id)) {
             aside.remove(id);
             store(persistent, all, EXTENDED, aside);
-            all = persistent.getCompound(KEY);
+            all = persistent.getCompoundOrEmpty(KEY);
         }
-        CompoundTag owners = all.getCompound(OWNERS);
+        CompoundTag owners = all.getCompoundOrEmpty(OWNERS);
         if (keys.isEmpty() && !owners.contains(id)) return;
         if (keys.isEmpty()) {
             owners.remove(id);
@@ -151,6 +151,6 @@ public final class AbsentModData {
     }
 
     static void carry(CompoundTag from, CompoundTag to) {
-        if (any(from) && !any(to)) to.put(KEY, from.getCompound(KEY).copy());
+        if (any(from) && !any(to)) to.put(KEY, from.getCompoundOrEmpty(KEY).copy());
     }
 }

@@ -26,7 +26,7 @@ class PacketBlockEntities1165Test {
 
     private static List<String> read(ChunkPos pos) {
         List<String> seen = new ArrayList<>();
-        LevelChunks1165.packetBlockEntities(pos).accept((p, type, t) -> seen.add(t.getString("name") + "@" + p.getX()));
+        LevelChunks1165.packetBlockEntities(pos).accept((p, type, t) -> seen.add(t.getStringOr("name", "") + "@" + p.getX()));
         return seen;
     }
 

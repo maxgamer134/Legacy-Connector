@@ -28,7 +28,7 @@ class SpawnerEntities1710Test {
     }
 
     private static CompoundTag entity(EntityType<?> type, String data) throws Exception {
-        return SpawnerEntities1710.entity(type, TagParser.parseTag(data));
+        return SpawnerEntities1710.entity(type, TagParser.parseCompoundFully(data));
     }
 
     private static NBTTagCompound armed() {
@@ -45,19 +45,19 @@ class SpawnerEntities1710Test {
     @Test
     void itemsNameHealthAndKindTakeTheirNewForm() throws Exception {
         CompoundTag out = SpawnerEntities1710.entity(EntityType.SKELETON, armed().mcc$modern());
-        assertEquals("minecraft:skeleton", out.getString("id"));
-        assertEquals("minecraft:bow", out.getList("HandItems", Tag.TAG_COMPOUND).getCompound(0).getString("id"));
-        assertEquals(4, out.getList("ArmorItems", Tag.TAG_COMPOUND).size());
-        assertEquals("minecraft:iron_helmet", out.getList("ArmorItems", Tag.TAG_COMPOUND).getCompound(3).getString("id"));
-        assertEquals("\"Guard\"", out.getString("CustomName"));
+        assertEquals("minecraft:skeleton", out.getStringOr("id", ""));
+        assertEquals("minecraft:bow", org.kylebeep.legacyconnector.core.OldNbt.list(out, "HandItems", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("id", ""));
+        assertEquals(4, org.kylebeep.legacyconnector.core.OldNbt.list(out, "ArmorItems", Tag.TAG_COMPOUND).size());
+        assertEquals("minecraft:iron_helmet", org.kylebeep.legacyconnector.core.OldNbt.list(out, "ArmorItems", Tag.TAG_COMPOUND).getCompoundOrEmpty(3).getStringOr("id", ""));
+        assertEquals("\"Guard\"", out.getStringOr("CustomName", ""));
         assertFalse(out.contains("Equipment"));
         out = entity(EntityType.SKELETON, "{SkeletonType:1b,HealF:5.5f,DropChances:[1f,.2f,.3f,.4f,.5f],Attributes:[{Name:\"generic.maxHealth\",Base:60d},{Name:\"mod.own\",Base:1d}]}");
-        assertEquals("minecraft:wither_skeleton", out.getString("id"));
-        assertEquals(5.5F, out.getFloat("Health"));
+        assertEquals("minecraft:wither_skeleton", out.getStringOr("id", ""));
+        assertEquals(5.5F, out.getFloatOr("Health", 0.0F));
         assertEquals("[1.0f,0.085f]", out.get("HandDropChances").toString());
         assertEquals("[0.2f,0.3f,0.4f,0.5f]", out.get("ArmorDropChances").toString());
-        assertEquals(TagParser.parseTag("{a:[{id:\"minecraft:generic.max_health\",base:60d}]}").get("a"), out.get("attributes"));
-        assertEquals("minecraft:donkey", entity(EntityType.HORSE, "{Type:1}").getString("id"));
+        assertEquals(TagParser.parseCompoundFully("{a:[{id:\"minecraft:generic.max_health\",base:60d}]}").get("a"), out.get("attributes"));
+        assertEquals("minecraft:donkey", entity(EntityType.HORSE, "{Type:1}").getStringOr("id", ""));
         assertEquals("{id:\"minecraft:pig\"}", SpawnerEntities1710.entity(EntityType.PIG, null).toString());
     }
 
@@ -65,12 +65,11 @@ class SpawnerEntities1710Test {
     @Test
     void anAttributeKeepsItsModifiers() throws Exception {
         var id = new java.util.UUID(5, 6);
-        CompoundTag attribute = entity(EntityType.ZOMBIE, "{Attributes:[{Name:\"generic.maxHealth\",Base:40d,Modifiers:["
-                + "{Name:\"Boss\",Amount:0.5d,Operation:2,UUIDMost:5L,UUIDLeast:6L},{Name:\"Broken\",Amount:1d,Operation:7,UUIDMost:1L,UUIDLeast:1L}]}]}")
-                .getList("attributes", Tag.TAG_COMPOUND).getCompound(0);
-        assertEquals(40, attribute.getDouble("base"));
-        assertEquals(1, attribute.getList("modifiers", Tag.TAG_COMPOUND).size());
-        var read = net.minecraft.world.entity.ai.attributes.AttributeModifier.load(attribute.getList("modifiers", Tag.TAG_COMPOUND).getCompound(0));
+        CompoundTag attribute = org.kylebeep.legacyconnector.core.OldNbt.list(entity(EntityType.ZOMBIE, "{Attributes:[{Name:\"generic.maxHealth\",Base:40d,Modifiers:["
+                + "{Name:\"Boss\",Amount:0.5d,Operation:2,UUIDMost:5L,UUIDLeast:6L},{Name:\"Broken\",Amount:1d,Operation:7,UUIDMost:1L,UUIDLeast:1L}]}]}"), "attributes", Tag.TAG_COMPOUND).getCompoundOrEmpty(0);
+        assertEquals(40, attribute.getDoubleOr("base", 0.0));
+        assertEquals(1, org.kylebeep.legacyconnector.core.OldNbt.list(attribute, "modifiers", Tag.TAG_COMPOUND).size());
+        var read = net.minecraft.world.entity.ai.attributes.AttributeModifier.load(org.kylebeep.legacyconnector.core.OldNbt.list(attribute, "modifiers", Tag.TAG_COMPOUND).getCompoundOrEmpty(0));
         assertEquals(new net.minecraft.world.entity.ai.attributes.AttributeModifier(legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.AttributeModifier.mcc$id(id),
                 0.5, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), read);
     }
@@ -81,16 +80,16 @@ class SpawnerEntities1710Test {
         MobSpawnerBaseLogic logic = new MobSpawnerBaseLogic(block);
         logic.setEntityName("Skeleton");
         logic.setRandomEntity(logic.new WeightedRandomMinecart(armed(), "Skeleton"));
-        CompoundTag spawned = block.getSpawner().save(new CompoundTag()).getCompound("SpawnData").getCompound("entity");
-        assertEquals("minecraft:skeleton", spawned.getString("id"));
-        assertEquals("minecraft:bow", spawned.getList("HandItems", Tag.TAG_COMPOUND).getCompound(0).getString("id"));
+        CompoundTag spawned = block.getSpawner().save(new CompoundTag()).getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity");
+        assertEquals("minecraft:skeleton", spawned.getStringOr("id", ""));
+        assertEquals("minecraft:bow", org.kylebeep.legacyconnector.core.OldNbt.list(spawned, "HandItems", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("id", ""));
 
         NBTTagCompound saved = new NBTTagCompound();
         logic.writeToNBT(saved);
         SpawnerBlockEntity other = new SpawnerBlockEntity(BlockPos.ZERO, Blocks.SPAWNER.defaultBlockState());
         new MobSpawnerBaseLogic(other).readFromNBT(saved);
         CompoundTag again = other.getSpawner().save(new CompoundTag());
-        assertEquals(spawned, again.getCompound("SpawnData").getCompound("entity"));
-        assertEquals(spawned, again.getList("SpawnPotentials", Tag.TAG_COMPOUND).getCompound(0).getCompound("data").getCompound("entity"));
+        assertEquals(spawned, again.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity"));
+        assertEquals(spawned, org.kylebeep.legacyconnector.core.OldNbt.list(again, "SpawnPotentials", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getCompoundOrEmpty("data").getCompoundOrEmpty("entity"));
     }
 }

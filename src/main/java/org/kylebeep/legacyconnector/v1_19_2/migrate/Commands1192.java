@@ -71,6 +71,6 @@ public final class Commands1192 {
 
     /** {@code EntitySummonArgument.getSummonableEntity(context, name)}: the id of a summonable entity type (1.19.2 answered the id). */
     public static Identifier getSummonableEntity(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        return ResourceArgument.getSummonableEntityType(context, name).key().location();
+        return ResourceArgument.getSummonableEntityType(context, name).key().identifier();
     }
 }

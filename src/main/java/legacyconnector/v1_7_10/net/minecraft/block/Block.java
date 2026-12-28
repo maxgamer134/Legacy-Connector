@@ -1884,8 +1884,8 @@ public class Block {
             // the loot table reads Fortune from the tool; the legacy caller passes the level alone
             try {
                 tool = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_PICKAXE);
-                tool.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                        .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE), fortune);
+                tool.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                        .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE), fortune);
             } catch (RuntimeException | LinkageError e) {
                 return null; // fall back to the shell's own answer
             }
@@ -1995,7 +1995,7 @@ public class Block {
         if (world.isRemote || world.restoringBlockSnapshots || stack == null || stack.mcc$count() <= 0) return;
         // 1.7.10 checked doTileDrops here, so mods' own drops (custom explosions, harvest code) obey the rule
         if (world.mcc$levelObject() instanceof net.minecraft.world.level.Level level
-                && !level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOBLOCKDROPS)) return;
+                && !org.kylebeep.legacyconnector.core.OldRules.of(level).get(net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS)) return;
         if (captureDrops.get()) {
             capturedDrops.get().add(stack);
             return;

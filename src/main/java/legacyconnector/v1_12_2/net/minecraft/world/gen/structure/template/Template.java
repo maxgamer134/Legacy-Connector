@@ -233,7 +233,7 @@ public class Template {
                 // while the host entity reads the modern int-array UUID.
                 java.util.UUID uuid = java.util.UUID.randomUUID();
                 data.setUniqueId("UUID", uuid);
-                data.mcc$modern().putUUID("UUID", uuid);
+                org.kylebeep.legacyconnector.core.OldNbt.putUuid(data.mcc$modern(), "UUID", uuid);
                 Entity entity = EntityList.createEntityFromNBT(data, world);
                 if (entity == null) continue;
                 float yaw = entity.getMirroredYaw(mirror) + Entity.mcc$get$rotationYaw(entity) - entity.getRotatedYaw(rotation);
@@ -470,7 +470,7 @@ public class Template {
         blocks.clear();
         entities.clear();
         NBTTagList sizeList = compound.getTagList("size", 3);
-        size = sizeList.tagCount() >= 3 ? new BlockPos(sizeList.mcc$modern().getInt(0), sizeList.mcc$modern().getInt(1), sizeList.mcc$modern().getInt(2)) : BlockPos.ORIGIN;
+        size = sizeList.tagCount() >= 3 ? new BlockPos(sizeList.mcc$modern().getIntOr(0, 0), sizeList.mcc$modern().getIntOr(1, 0), sizeList.mcc$modern().getIntOr(2, 0)) : BlockPos.ORIGIN;
         author = compound.getString("author");
         NBTTagList palette = compound.getTagList("palette", 10);
         List<IBlockState> legacyStates = new ArrayList<>();
@@ -480,7 +480,7 @@ public class Template {
         for (int i = 0; i < blockList.tagCount(); i++) {
             NBTTagCompound b = blockList.getCompoundTagAt(i);
             NBTTagList p = b.getTagList("pos", 3);
-            BlockPos pos = new BlockPos(p.mcc$modern().getInt(0), p.mcc$modern().getInt(1), p.mcc$modern().getInt(2));
+            BlockPos pos = new BlockPos(p.mcc$modern().getIntOr(0, 0), p.mcc$modern().getIntOr(1, 0), p.mcc$modern().getIntOr(2, 0));
             int idx = b.getInteger("state");
             IBlockState state = idx >= 0 && idx < legacyStates.size() ? legacyStates.get(idx) : null;
             NBTTagCompound nbt = b.hasKey("nbt") ? b.getCompoundTag("nbt") : null;
@@ -502,7 +502,7 @@ public class Template {
             NBTTagList blockPos = entry.getTagList("blockPos", 3);
             if (pos.tagCount() < 3 || blockPos.tagCount() < 3 || !entry.hasKey("nbt", 10)) continue;
             entities.add(new EntityInfo(new Vec3d(pos.getDoubleAt(0), pos.getDoubleAt(1), pos.getDoubleAt(2)),
-                    new BlockPos(blockPos.mcc$modern().getInt(0), blockPos.mcc$modern().getInt(1), blockPos.mcc$modern().getInt(2)),
+                    new BlockPos(blockPos.mcc$modern().getIntOr(0, 0), blockPos.mcc$modern().getIntOr(1, 0), blockPos.mcc$modern().getIntOr(2, 0)),
                     entry.getCompoundTag("nbt")));
         }
     }
@@ -567,24 +567,24 @@ public class Template {
         try {
             // the palette alone: the blocks of a big structure need no upgrade here
             var tag = new net.minecraft.nbt.CompoundTag();
-            var names = compound.mcc$modern().getList("palette", 10).copy();
+            var names = org.kylebeep.legacyconnector.core.OldNbt.list(compound.mcc$modern(), "palette", 10).copy();
             for (int i = 0; i < names.size(); i++) {
-                var entry = names.getCompound(i);
-                if (entry.contains("Name", 8)) entry.putString("Name", mcc$lower(entry.getString("Name")));
+                var entry = names.getCompoundOrEmpty(i);
+                if (org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "Name", 8)) entry.putString("Name", mcc$lower(entry.getStringOr("Name", "")));
             }
             tag.put("palette", names);
-            int version = compound.mcc$modern().contains("DataVersion") ? compound.mcc$modern().getInt("DataVersion") : 1343;
+            int version = compound.mcc$modern().contains("DataVersion") ? compound.mcc$modern().getIntOr("DataVersion", 0) : 1343;
             tag.putInt("DataVersion", version);
             var fixed = org.kylebeep.legacyconnector.core.flatten.FixerGuard.run("a structure of 1.12.2",
                     () -> net.minecraft.util.datafix.DataFixTypes.STRUCTURE.updateToCurrentVersion(net.minecraft.util.datafix.DataFixers.getDataFixer(), tag, version), () -> null);
             if (fixed == null) return null;
-            var list = fixed.getList("palette", 10);
+            var list = org.kylebeep.legacyconnector.core.OldNbt.list(fixed, "palette", 10);
             if (list.size() != count) return null;
             List<net.minecraft.world.level.block.state.BlockState> out = new ArrayList<>();
-            var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
+            var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
             for (int i = 0; i < list.size(); i++) {
-                var entry = list.getCompound(i);
-                boolean name = net.minecraft.resources.Identifier.tryParse(entry.getString("Name")) != null;
+                var entry = list.getCompoundOrEmpty(i);
+                boolean name = net.minecraft.resources.Identifier.tryParse(entry.getStringOr("Name", "")) != null;
                 out.add(name ? leaves(net.minecraft.nbt.NbtUtils.readBlockState(blocks, entry), entry) : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             }
             return out;
@@ -595,7 +595,7 @@ public class Template {
 
     /** The upgrade leaves 1.12.2's {@code decayable} on a leaf's entry, a property the modern leaf does not have. */
     private static net.minecraft.world.level.block.state.BlockState leaves(net.minecraft.world.level.block.state.BlockState state, net.minecraft.nbt.CompoundTag entry) {
-        if ("false".equals(entry.getCompound("Properties").getString("decayable"))) state = org.kylebeep.legacyconnector.core.flatten.OldLeaves.lasting(state);
+        if ("false".equals(entry.getCompoundOrEmpty("Properties").getStringOr("decayable", ""))) state = org.kylebeep.legacyconnector.core.flatten.OldLeaves.lasting(state);
         return org.kylebeep.legacyconnector.core.flatten.OldLeaves.written(state);
     }
 

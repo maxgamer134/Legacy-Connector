@@ -21,7 +21,7 @@ public class LegacyB173EntityBlock extends LegacyB173Block implements EntityBloc
 
     @Override
     public <T extends net.minecraft.world.level.block.entity.BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide || type != TileEntitiesB173.type()) return null;
+        if (level.isClientSide() || type != TileEntitiesB173.type()) return null;
         return (lvl, pos, st, be) -> ((LegacyB173BlockEntity) be).tickServer();
     }
 }

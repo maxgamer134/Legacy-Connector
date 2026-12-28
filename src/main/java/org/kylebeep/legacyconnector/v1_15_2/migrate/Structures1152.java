@@ -128,7 +128,7 @@ public final class Structures1152 {
     public static void generateAirColumnUp(StructurePiece piece, LevelAccessor level, int x, int y, int z, BoundingBox box) {
         BlockPos.MutableBlockPos pos = world(piece, x, y, z).mutable();
         if (!box.isInside(pos)) return;
-        while (!level.isEmptyBlock(pos) && pos.getY() < level.getMaxBuildHeight() - 1) {
+        while (!level.isEmptyBlock(pos) && pos.getY() < (level.getMaxY() + 1) - 1) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
             pos.move(Direction.UP);
         }
@@ -171,7 +171,7 @@ public final class Structures1152 {
             StructureTemplateManager templates, BlockPos pos, List<StructurePiece> pieces, Random random) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return;
-        StructureTemplatePool start = server.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL).get(pool);
+        StructureTemplatePool start = server.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getValue(pool);
         if (start == null) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.15.2").warn("Legacy Connector: the template pool {} does not exist; its structure is left out", pool);
             return;
@@ -190,7 +190,7 @@ public final class Structures1152 {
 
     /** {@code StructureTemplatePool.EMPTY} and {@code INVALID}. */
     public static StructureTemplatePool emptyPool() {
-        return Pools1192.newPool(net.minecraft.data.worldgen.Pools.EMPTY.location(), null, List.of());
+        return Pools1192.newPool(net.minecraft.data.worldgen.Pools.EMPTY.identifier(), null, List.of());
     }
 
     /** A 1.15 element's list of processors as the holder of a processor list. */

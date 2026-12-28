@@ -96,7 +96,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
         if (own != null) return java.util.Optional.ofNullable((T) own.getOrDefault(type, java.util.Map.of()).get(id));
         ReloadableServerRegistries.Holder h = holder();
         if (h == null) return java.util.Optional.empty();
-        return (java.util.Optional<T>) h.get().registryOrThrow((ResourceKey<net.minecraft.core.Registry<T>>) type.registryKey()).getOptional(id);
+        return (java.util.Optional<T>) h.get().lookupOrThrow((ResourceKey<net.minecraft.core.Registry<T>>) type.registryKey()).getOptional(id);
     }
 
     /** {@code getElement(type, id)}: one loaded loot table, predicate or modifier, or null. */
@@ -186,7 +186,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
         try {
             lambda$scheduleElementParse$5(resources, type, step);
         } catch (RuntimeException | LinkageError e) {
-            LOGGER.error("A legacy hook on the loading of {} failed; the data packs' entries are loaded as they are", type.registryKey().location(), e);
+            LOGGER.error("A legacy hook on the loading of {} failed; the data packs' entries are loaded as they are", type.registryKey().identifier(), e);
             return;
         }
         json.clear();
@@ -294,7 +294,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
                 if (!r.key().equals(type.registryKey())) continue;
                 byType.put(type, r);
                 java.util.Map<Identifier, Object> values = new java.util.HashMap<>();
-                for (var e : r.entrySet()) values.put(e.getKey().location(), e.getValue());
+                for (var e : r.entrySet()) values.put(e.getKey().identifier(), e.getValue());
                 collected.put(type, values);
             }
         });
@@ -318,7 +318,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
                 registry.register(key, e.getValue(), net.minecraft.core.RegistrationInfo.BUILT_IN);
                 added++;
             } catch (RuntimeException ex) {
-                LOGGER.warn("Legacy loot data {} of type {} could not be added: {}", id.location(), id.type().registryKey().location(), ex.toString());
+                LOGGER.warn("Legacy loot data {} of type {} could not be added: {}", id.location(), id.type().registryKey().identifier(), ex.toString());
             }
         }
         if (added > 0) LOGGER.info("Added {} loot entries that legacy mods registered in code", added);
@@ -430,7 +430,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
         if (loaded != null) return getElement(net.minecraft.world.level.storage.loot.LootDataType.MODIFIER, id);
         ReloadableServerRegistries.Holder h = holder();
         if (h == null) return null;
-        return h.get().registryOrThrow(Registries.ITEM_MODIFIER).getOptional(id).orElse(null);
+        return h.get().lookupOrThrow(Registries.ITEM_MODIFIER).getOptional(id).orElse(null);
     }
 
     /** 1.19.2 {@code PredicateManager.get(id)}: a loaded predicate, or null. */
@@ -438,7 +438,7 @@ public class LegacyLootData implements net.minecraft.server.packs.resources.Prep
         if (loaded != null) return getElement(net.minecraft.world.level.storage.loot.LootDataType.PREDICATE, id);
         ReloadableServerRegistries.Holder h = holder();
         if (h == null) return null;
-        return h.get().registryOrThrow(Registries.PREDICATE).getOptional(id).orElse(null);
+        return h.get().lookupOrThrow(Registries.PREDICATE).getOptional(id).orElse(null);
     }
 
     /** {@code getLootTable(id)} (1.19.2: {@code LootTables.get(id)}). */

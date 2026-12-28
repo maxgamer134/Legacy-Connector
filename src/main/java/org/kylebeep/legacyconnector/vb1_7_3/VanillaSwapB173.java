@@ -162,8 +162,8 @@ public final class VanillaSwapB173 {
             if (player instanceof net.minecraft.server.level.ServerPlayer server) MenusB173.withActor(server, activate);
             else activate.run();
         });
-        if (!level.isClientSide) view.writeBack();
-        return used[0] ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
+        if (!level.isClientSide()) view.writeBack();
+        return used[0] ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     public boolean attack(Level level, BlockPos pos, Player player) {
@@ -173,7 +173,7 @@ public final class VanillaSwapB173 {
         try (var context = Minecraft.mcc$context(world, view)) {
             run("onBlockClicked", () -> legacy.onBlockBreakStart(world, pos.getX(), pos.getY(), pos.getZ(), view));
         }
-        if (!level.isClientSide) view.writeBack();
+        if (!level.isClientSide()) view.writeBack();
         return true;
     }
 
@@ -196,7 +196,7 @@ public final class VanillaSwapB173 {
 
     /** Beta's client ran these for its own player only, whose motion it decides. */
     private void entityHook(String what, Level level, net.minecraft.world.entity.Entity entity, java.util.function.BiConsumer<World, Entity> hook) {
-        if (level.isClientSide && !(entity instanceof Player player && player.isLocalPlayer())) return;
+        if (level.isClientSide() && !(entity instanceof Player player && player.isLocalPlayer())) return;
         Entity view = EntityViewsB173.wrap(entity);
         World world = view(level);
         try (var context = Minecraft.mcc$context(world, view); var motion = PlayerMotionB173.clientDriven(entity)) {
@@ -210,7 +210,7 @@ public final class VanillaSwapB173 {
 
     public boolean neighborChanged(Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbour, BlockPos from) {
         if (!neighbours) return false;
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             int id = LegacyB173Block.neighborId(neighbour, level.getBlockState(from));
             run("onNeighborBlockChange", () -> legacy.neighborUpdate(view(level), pos.getX(), pos.getY(), pos.getZ(), id));
         }
@@ -219,13 +219,13 @@ public final class VanillaSwapB173 {
 
     public boolean onPlace(Level level, BlockPos pos, BlockState state, BlockState before) {
         if (!added) return false;
-        if (!level.isClientSide && !before.is(state.getBlock())) run("onBlockAdded", () -> legacy.onPlaced(view(level), pos.getX(), pos.getY(), pos.getZ()));
+        if (!level.isClientSide() && !before.is(state.getBlock())) run("onBlockAdded", () -> legacy.onPlaced(view(level), pos.getX(), pos.getY(), pos.getZ()));
         return true;
     }
 
     /** In addition to the vanilla block's own removal, which takes its block entity away. */
     public void onRemove(Level level, BlockPos pos, BlockState state, BlockState next) {
-        if (removed && !level.isClientSide && !next.is(state.getBlock())) run("onBlockRemoval", () -> legacy.onBreak(view(level), pos.getX(), pos.getY(), pos.getZ()));
+        if (removed && !level.isClientSide() && !next.is(state.getBlock())) run("onBlockRemoval", () -> legacy.onBreak(view(level), pos.getX(), pos.getY(), pos.getZ()));
     }
 
     /** A player broke it; true when the mod's class makes the drops itself. */

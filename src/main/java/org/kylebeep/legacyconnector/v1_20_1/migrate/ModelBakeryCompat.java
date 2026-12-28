@@ -115,7 +115,7 @@ public final class ModelBakeryCompat {
         // a loader of its own: the game's keeps the model groups of real blocks
         new net.minecraft.client.resources.model.BlockStateModelLoader(files, net.minecraft.util.profiling.InactiveProfiler.INSTANCE, missing,
                 new net.minecraft.client.color.block.BlockColors(), found::put)
-                .loadBlockStateDefinitions(location.id(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(location.id()).getStateDefinition());
+                .loadBlockStateDefinitions(location.id(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(location.id()).getStateDefinition());
         return found.get(location);
     }
 

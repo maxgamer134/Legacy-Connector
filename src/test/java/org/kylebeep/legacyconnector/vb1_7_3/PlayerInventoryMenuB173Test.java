@@ -111,7 +111,7 @@ class PlayerInventoryMenuB173Test {
         int[][] layout = handler.slots.stream().map(s -> new int[] {
                 LegacyB173Menu.isPlayerSlot(s) ? 0 : 1, s.index, s.x, s.y }).toArray(int[][]::new);
         var context = RemoteMenuContextB173.capture(handler);
-        assertTrue(context.getBoolean("player"));
+        assertTrue(context.getBooleanOr("player", false));
         var gui = RemoteMenuContextB173.construct(PlayerGui.class, context, player.inventory, null, layout);
         assertNotNull(gui);
         assertSame(handler, gui.container);

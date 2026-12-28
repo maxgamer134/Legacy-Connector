@@ -70,11 +70,11 @@ class EnchantmentIds1710Test {
         Identifier id = Enchantments1710.modernId(e), former = Identifier.parse("legacy:molecule.savedacid.coated");
         var world = new EnchantmentWorld(id.toString(), "minecraft:sharpness").join();
         RegistryAccess access = (RegistryAccess) MigrateContext.registries();
-        var registry = access.registryOrThrow(Registries.ENCHANTMENT);
+        var registry = access.lookupOrThrow(Registries.ENCHANTMENT);
         assertTrue(((MappedRegistry<?>) registry).frozen, "as when the game has loaded it");
         org.kylebeep.legacyconnector.core.EnchantmentIds.addAliases(registry, Enchantments1710.ids());
 
-        var saved = TagParser.parseTag("{id:\"minecraft:diamond_sword\",count:1,components:{\"minecraft:enchantments\":{levels:{\"" + former + "\":3}}}}");
+        var saved = TagParser.parseCompoundFully("{id:\"minecraft:diamond_sword\",count:1,components:{\"minecraft:enchantments\":{levels:{\"" + former + "\":3}}}}");
         ItemStack stack = ItemStack.CODEC.parse(access.createSerializationContext(NbtOps.INSTANCE), saved).getOrThrow();
         assertEquals(3, world.level(stack, DataComponents.ENCHANTMENTS, id.toString()));
         // written again it has the new id
@@ -85,15 +85,15 @@ class EnchantmentIds1710Test {
         assertEquals(214, tag.getCompoundTagAt(0).getShort("id"));
 
         var key = net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, former);
-        assertSame(registry.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, id)), registry.asLookup().getOrThrow(key), "commands");
+        assertSame(registry.getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, id)), registry.getOrThrow(key), "commands");
         var set = net.minecraft.core.RegistryCodecs.homogeneousList(Registries.ENCHANTMENT)
                 .parse(access.createSerializationContext(JsonOps.INSTANCE), com.google.gson.JsonParser.parseString("[\"" + former + "\"]")).getOrThrow();
-        assertEquals(id, set.get(0).unwrapKey().orElseThrow().location(), "lists in data packs");
+        assertEquals(id, set.get(0).unwrapKey().orElseThrow().identifier(), "lists in data packs");
         var argument = net.minecraft.commands.arguments.ResourceArgument.resource(net.minecraft.commands.Commands.createValidationContext(access), Registries.ENCHANTMENT);
-        assertEquals(id, argument.parse(new com.mojang.brigadier.StringReader(former.toString())).key().location(), "/enchant");
-        var tags = new net.minecraft.tags.TagLoader<>(registry::getHolder, "tags/enchantment").build(Map.of(Identifier.parse("test:some"),
+        assertEquals(id, argument.parse(new com.mojang.brigadier.StringReader(former.toString())).key().identifier(), "/enchant");
+        var tags = new net.minecraft.tags.TagLoader<>(registry::get, "tags/enchantment").build(Map.of(Identifier.parse("test:some"),
                 List.of(new net.minecraft.tags.TagLoader.EntryWithSource(net.minecraft.tags.TagEntry.element(former), "test"))));
-        assertEquals(id, tags.get(Identifier.parse("test:some")).iterator().next().unwrapKey().orElseThrow().location(), "a data pack's tag");
+        assertEquals(id, tags.get(Identifier.parse("test:some")).iterator().next().unwrapKey().orElseThrow().identifier(), "a data pack's tag");
         assertTrue(registry.keySet().stream().noneMatch(k -> k.equals(former)), "autocomplete lists the new id alone");
     }
 

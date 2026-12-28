@@ -388,7 +388,7 @@ public final class Redirects189 {
             if (contents == null || contents.potion().isEmpty()) return 0;
             var key = contents.potion().get().unwrapKey();
             if (key.isEmpty()) return 0;
-            String name = key.get().location().getPath();
+            String name = key.get().identifier().getPath();
             int flags = 0;
             if (name.startsWith("long_")) { flags = 64; name = name.substring(5); }
             else if (name.startsWith("strong_")) { flags = 32; name = name.substring(7); }

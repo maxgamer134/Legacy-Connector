@@ -42,10 +42,10 @@ class StackHoldersTest {
         HolderLookup.Provider client = VanillaRegistries.createLookup();
         HolderLookup.Provider server = VanillaRegistries.createLookup();
         var stack = enchantedFrom(client);
-        assertThrows(RuntimeException.class, () -> stack.save(server));
+        assertThrows(RuntimeException.class, () -> org.kylebeep.legacyconnector.core.OldStacks.save(stack, server));
         assertTrue(StackHolders.repair(stack, server));
-        var saved = stack.save(server); // would throw "not valid in current registry set"
-        assertEquals(3, ItemStack.parse(server, saved).orElseThrow().getEnchantments().getLevel(
+        var saved = org.kylebeep.legacyconnector.core.OldStacks.save(stack, server); // would throw "not valid in current registry set"
+        assertEquals(3, org.kylebeep.legacyconnector.core.OldStacks.parse(server, saved).orElseThrow().getEnchantments().getLevel(
                 server.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE)));
     }
 
@@ -54,7 +54,7 @@ class StackHoldersTest {
         HolderLookup.Provider server = VanillaRegistries.createLookup();
         var stack = enchantedFrom(server);
         assertFalse(StackHolders.repair(stack, server));
-        stack.save(server);
+        org.kylebeep.legacyconnector.core.OldStacks.save(stack, server);
     }
 
     @Test
@@ -66,7 +66,7 @@ class StackHoldersTest {
         m.set(client.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
         book.set(DataComponents.STORED_ENCHANTMENTS, m.toImmutable());
         assertTrue(StackHolders.repair(book, server));
-        book.save(server);
+        org.kylebeep.legacyconnector.core.OldStacks.save(book, server);
     }
 
     @Test
@@ -77,11 +77,11 @@ class StackHoldersTest {
         // a save that keeps failing as long as the stack carries enchantments: the copy without them is written
         var tag = StackHolders.recover(stack, server, failure, s -> {
             if (!s.getEnchantments().isEmpty()) throw new IllegalStateException("Element y is not valid in current registry set");
-            return s.save(server);
+            return org.kylebeep.legacyconnector.core.OldStacks.save(s, server);
         });
         assertTrue(tag.toString().contains("netherite_hoe") || tag.toString().contains("diamond_pickaxe"));
         // a save that works after the holders were looked up again keeps them
-        var again = StackHolders.recover(stack, server, failure, s -> s.save(server));
+        var again = StackHolders.recover(stack, server, failure, s -> org.kylebeep.legacyconnector.core.OldStacks.save(s, server));
         assertTrue(again.toString().contains("fortune"));
     }
 
@@ -104,11 +104,11 @@ class StackHoldersTest {
         var firstWorld = world();
         var secondWorld = world();
         var stale = enchantedFrom(firstWorld);
-        assertThrows(RuntimeException.class, () -> stale.save(secondWorld)); // cached for (codec, fortune 3, ops of the second world)
+        assertThrows(RuntimeException.class, () -> org.kylebeep.legacyconnector.core.OldStacks.save(stale, secondWorld)); // cached for (codec, fortune 3, ops of the second world)
         var valid = enchantedFrom(secondWorld);
         // EncoderCacheErrorsMixin (not applied in a unit test) stops the poisoning at the source; without it vanilla serves the cached failure
         assertTrue(StackHolders.clearEncoderCache());
-        valid.save(secondWorld);
+        org.kylebeep.legacyconnector.core.OldStacks.save(valid, secondWorld);
     }
 
     @Test
@@ -116,10 +116,10 @@ class StackHoldersTest {
         var firstWorld = world();
         var secondWorld = world();
         var stale = enchantedFrom(firstWorld);
-        assertThrows(RuntimeException.class, () -> stale.save(secondWorld));
+        assertThrows(RuntimeException.class, () -> org.kylebeep.legacyconnector.core.OldStacks.save(stale, secondWorld));
         var valid = enchantedFrom(secondWorld);
-        var failure = assertThrows(IllegalStateException.class, () -> valid.save(secondWorld)); // the cached failure of the stale stack
-        var tag = StackHolders.recover(valid, secondWorld, failure, s -> s.save(secondWorld));
+        var failure = assertThrows(IllegalStateException.class, () -> org.kylebeep.legacyconnector.core.OldStacks.save(valid, secondWorld)); // the cached failure of the stale stack
+        var tag = StackHolders.recover(valid, secondWorld, failure, s -> org.kylebeep.legacyconnector.core.OldStacks.save(s, secondWorld));
         assertTrue(tag.toString().contains("fortune"), tag.toString());
     }
 }

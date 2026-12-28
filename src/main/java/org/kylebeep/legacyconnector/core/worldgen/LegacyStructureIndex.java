@@ -72,12 +72,12 @@ public final class LegacyStructureIndex extends SavedData {
 
     private static LegacyStructureIndex load(CompoundTag tag, HolderLookup.Provider registries) {
         LegacyStructureIndex index = new LegacyStructureIndex();
-        CompoundTag all = tag.getCompound("structures");
-        for (String key : all.getAllKeys()) {
+        CompoundTag all = tag.getCompoundOrEmpty("structures");
+        for (String key : all.keySet()) {
             Identifier id = Identifier.tryParse(key);
             if (id == null) continue;
             Set<Long> set = new HashSet<>();
-            for (long l : all.getLongArray(key)) set.add(l);
+            for (long l : all.getLongArray(key).orElseGet(() -> new long[0])) set.add(l);
             index.origins.computeIfAbsent(LegacyStructureNames.current(id), k -> new HashSet<>()).addAll(set);
         }
         return index;
@@ -155,13 +155,13 @@ public final class LegacyStructureIndex extends SavedData {
     /** The structures asked for when this index can answer for all of them: one id, or a tag of recorded structures only. */
     private static Set<Identifier> asked(CommandSourceStack source, ResourceOrTagKeyArgument.Result<Structure> arg, boolean modDimension) {
         var key = arg.unwrap();
-        if (key.left().isPresent()) return Set.of(LegacyStructureNames.current(key.left().get().location()));
-        var tag = source.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(key.right().orElseThrow());
+        if (key.left().isPresent()) return Set.of(LegacyStructureNames.current(key.left().get().identifier()));
+        var tag = source.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(key.right().orElseThrow());
         Set<Identifier> ids = new HashSet<>();
         if (tag.isPresent()) {
             for (var holder : tag.get()) {
                 if (!allRecorded(holder.value(), modDimension)) return Set.of();
-                holder.unwrapKey().ifPresent(k -> ids.add(k.location()));
+                holder.unwrapKey().ifPresent(k -> ids.add(k.identifier()));
             }
         }
         return ids;
@@ -198,9 +198,9 @@ public final class LegacyStructureIndex extends SavedData {
         }
         if (modDimension && !asked.isEmpty()) {
             // no chunk of this dimension has a start of these: the game would read forty thousand of them to say so
-            var structures = source.registryAccess().registryOrThrow(Registries.STRUCTURE);
+            var structures = source.registryAccess().lookupOrThrow(Registries.STRUCTURE);
             boolean all = true;
-            for (Identifier id : asked) all &= allRecorded(structures.get(id), true);
+            for (Identifier id : asked) all &= allRecorded(structures.getValue(id), true);
             if (all) throw NOT_FOUND.create(arg.asPrintable());
         }
         return original.run(ctx);

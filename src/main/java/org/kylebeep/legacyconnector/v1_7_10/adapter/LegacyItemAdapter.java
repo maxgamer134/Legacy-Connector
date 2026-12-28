@@ -300,8 +300,8 @@ public class LegacyItemAdapter extends net.minecraft.world.item.Item implements 
 
     /** The anvil repairs a legacy tool or armor piece with what its {@code getIsRepairable} accepts (its material's ingot, Thaumium for Thaumcraft's tools). */
     @Override
-    public boolean isRepairable(ItemStack stack) {
-        return super.isRepairable(stack) && ItemCallbacks.combinable(binding.legacy());
+    public boolean isCombineRepairable(ItemStack stack) {
+        return super.isCombineRepairable(stack) && ItemCallbacks.combinable(binding.legacy());
     }
 
     @Override

@@ -43,7 +43,7 @@ public abstract class ServerChunkCacheReadyOffThreadMixin {
             if (load && WaitingBlockReach.active(level) && cache.getChunkNow(x, z) == null) WaitingBlockReach.missing(level, x, z);
             return;
         }
-        var holder = cache.getVisibleChunkIfPresent(ChunkPos.asLong(x, z));
+        var holder = cache.getVisibleChunkIfPresent(ChunkPos.pack(x, z));
         if (holder != null && holder.getChunkIfPresent(ChunkStatus.FULL) instanceof LevelChunk chunk) cir.setReturnValue(chunk);
         else if (ServerWork.active() || LegacyModLocks.holdsAny()) {
             cir.setReturnValue(GenerationChunkWait.await(cache.getChunkFuture(x, z, status, load), x, z, load));

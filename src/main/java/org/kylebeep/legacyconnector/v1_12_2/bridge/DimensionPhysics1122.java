@@ -57,7 +57,7 @@ public final class DimensionPhysics1122 {
 
     /** An entity is in the level: called on the join event, and by the way in that has none ({@code World.mcc$addWithoutEvent}). */
     public static void joined(net.minecraft.world.entity.Entity entity, Level level) {
-        if (entity instanceof LivingEntity living && !level.isClientSide) applyGravity(living, level);
+        if (entity instanceof LivingEntity living && !level.isClientSide()) applyGravity(living, level);
     }
 
     private static void applyGravity(LivingEntity living, Level level) {
@@ -68,7 +68,7 @@ public final class DimensionPhysics1122 {
         // 1.7.10 providers (Galacticraft) return how much weaker gravity is than the normal 0.08.
         double wanted = reduction == null ? NORMAL_GRAVITY : Math.max(0.002D, Math.min(0.2D, NORMAL_GRAVITY - reduction));
         if (Math.abs(attribute.getBaseValue() - wanted) > 1.0E-6) attribute.setBaseValue(wanted);
-        if (reduction != null && LOGGED.add(level.dimension().location().toString())) LOG.info("Gravity in {} is {} (provider reduction {})", level.dimension().location(), wanted, reduction);
+        if (reduction != null && LOGGED.add(level.dimension().identifier().toString())) LOG.info("Gravity in {} is {} (provider reduction {})", level.dimension().identifier(), wanted, reduction);
     }
 
     private static Level cachedLevel;
@@ -107,7 +107,7 @@ public final class DimensionPhysics1122 {
     }
 
     private static Float number(Level level, java.util.function.Function<Methods, Method> pick) {
-        if (level == null || org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(level.dimension().location()) == null) return null;
+        if (level == null || org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(level.dimension().identifier()) == null) return null;
         try {
             Object provider = legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$provider(WorldBridge1122.wrap(level));
             if (provider == null) return null;

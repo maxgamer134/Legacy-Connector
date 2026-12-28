@@ -14,7 +14,7 @@ public final class PlayerHealthCapacityB173 {
     private static boolean installed;
     private PlayerHealthCapacityB173(){}
     static void commit(Player player,int before,int requested){
-        if(player.level().isClientSide||before==requested)return;
+        if(player.level().isClientSide()||before==requested)return;
         commit(player.getPersistentData(),player.getAttribute(Attributes.MAX_HEALTH),before,requested,PlayerApiB173.hasRegistered());
     }
     static void commit(CompoundTag data,AttributeInstance attribute,int before,int requested,boolean enabled){
@@ -23,7 +23,7 @@ public final class PlayerHealthCapacityB173 {
             data.putDouble(FLOOR,Math.max(floor(data),attribute.getAttribute().value().sanitizeValue(requested)));
         reconcile(data,attribute,enabled);
     }
-    static double floor(CompoundTag data){double value=data.getDouble(FLOOR);return Double.isFinite(value)&&value>0?value:0;}
+    static double floor(CompoundTag data){double value=data.getDoubleOr(FLOOR, 0.0);return Double.isFinite(value)&&value>0?value:0;}
     static void reconcile(CompoundTag data,AttributeInstance attribute,boolean enabled){
         if(attribute==null)return;
         double floor=enabled?floor(data):0;
@@ -47,7 +47,7 @@ public final class PlayerHealthCapacityB173 {
         if(amount>0&&Double.isFinite(amount))attribute.addPermanentModifier(new AttributeModifier(MODIFIER,amount,AttributeModifier.Operation.ADD_VALUE));
     }
     private static void reconcile(Player player){
-        if(!player.level().isClientSide)reconcile(player.getPersistentData(),player.getAttribute(Attributes.MAX_HEALTH),PlayerApiB173.hasRegistered());
+        if(!player.level().isClientSide())reconcile(player.getPersistentData(),player.getAttribute(Attributes.MAX_HEALTH),PlayerApiB173.hasRegistered());
     }
     static void copyFloor(CompoundTag original,CompoundTag copy){double floor=floor(original);if(floor>0)copy.putDouble(FLOOR,floor);else copy.remove(FLOOR);}
     /** restoreFrom applies native health before Clone exposes our capacity; retain any earlier foreign health decision. */
@@ -62,7 +62,7 @@ public final class PlayerHealthCapacityB173 {
         bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event)->{if(event.getEntity() instanceof Player player)reconcile(player);});
         bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre event)->reconcile(event.getEntity()));
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event)->{
-            if(event.getEntity().level().isClientSide)return;
+            if(event.getEntity().level().isClientSide())return;
             var player=event.getEntity();float nativeHealth=player.getHealth(),nativeMax=player.getMaxHealth();
             copyFloor(event.getOriginal().getPersistentData(),event.getEntity().getPersistentData());
             reconcile(event.getEntity());

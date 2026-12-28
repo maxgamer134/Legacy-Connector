@@ -42,7 +42,7 @@ public final class NaturalSpawningTickSelfTestB173 {
         final long startTime;final int limit;final BlockPos habitat;int ticks,cycles,eligibleChunks,maxEligibleChunks;Map<String,Integer> caps=new TreeMap<>();
         Session(ServerLevel level){this.level=level;for(var entity:level.getAllEntities())baseline.add(entity.getUUID());for(var info:AnimalsB173.all()){expected.add(info.registration().type().getPackageName());if(info.type().getCategory()==MobCategory.CREATURE)expectedCreatures.add(info.registration().type().getPackageName());}startTime=level.getGameTime();limit=Math.max(800,Flags.NATURAL_SPAWN_TICK_TEST_TICKS.getInt(2400));habitat=habitat(level);player=actor(level);player.setPos(habitat.getX()+.5,habitat.getY(),habitat.getZ()+.5);player.setInvulnerable(true);level.addNewPlayer(player);
             if(!level.players().contains(player)||player.isSpectator())throw new IllegalStateException("normal real player was not admitted to native player/chunk tracking");
-            LOG.info("B1.7.3 NATURAL SPAWN TICK TEST started: habitat={} biome={} expected={} duration={} ticks; gamerule={} difficulty={} dayTime={}; actual generated blocks/weights/caps/predicates unchanged",habitat,level.getBiome(habitat).unwrapKey(),expected,limit,level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOMOBSPAWNING),level.getDifficulty(),level.getDayTime());
+            LOG.info("B1.7.3 NATURAL SPAWN TICK TEST started: habitat={} biome={} expected={} duration={} ticks; gamerule={} difficulty={} dayTime={}; actual generated blocks/weights/caps/predicates unchanged",habitat,level.getBiome(habitat).unwrapKey(),expected,limit,org.kylebeep.legacyconnector.core.OldRules.of(level).get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS),level.getDifficulty(),level.getDayTime());
         }
         void tick(){
             if(player.isRemoved()||!player.isAlive()||!level.players().contains(player)||player.isSpectator()){finish("real actor lost normal native tracking eligibility");active=null;return;}
@@ -60,7 +60,7 @@ public final class NaturalSpawningTickSelfTestB173 {
         }
     }
     private static BlockPos habitat(ServerLevel level){
-        var spawn=level.getSharedSpawnPos();for(int distance:List.of(256,512,768,1024))for(int direction=0;direction<4;direction++){
+        var spawn=level.getRespawnData().pos();for(int distance:List.of(256,512,768,1024))for(int direction=0;direction<4;direction++){
             int x=spawn.getX()+(direction<2?(direction==0?distance:-distance):0),z=spawn.getZ()+(direction>=2?(direction==2?distance:-distance):0);
             for(int dx=-24;dx<=24;dx+=8)for(int dz=-24;dz<=24;dz+=8){level.getChunk((x+dx)>>4,(z+dz)>>4);var pos=level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,new BlockPos(x+dx,0,z+dz));if(!level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)||!level.getBlockState(pos).isAir())continue;
                 boolean originals=level.getBiome(pos).value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream().anyMatch(e->AnimalsB173.all().stream().anyMatch(info->info.type()==e.type)&&e.getWeight().asInt()>0);if(originals)return pos;

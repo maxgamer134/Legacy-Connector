@@ -48,12 +48,12 @@ public final class LegacyStructurePiece extends StructurePiece {
 
     public LegacyStructurePiece(CompoundTag tag) {
         super(TYPE, tag);
-        this.generator = tag.getString("Src");
-        this.startX = tag.getInt("SX");
-        this.startZ = tag.getInt("SZ");
-        this.index = tag.getInt("I");
-        this.off = tag.getBoolean("Off");
-        this.saved = tag.contains("L", 10) ? tag.getCompound("L") : null;
+        this.generator = tag.getStringOr("Src", "");
+        this.startX = tag.getIntOr("SX", 0);
+        this.startZ = tag.getIntOr("SZ", 0);
+        this.index = tag.getIntOr("I", 0);
+        this.off = tag.getBooleanOr("Off", false);
+        this.saved = org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "L", 10) ? tag.getCompoundOrEmpty("L") : null;
     }
 
     String generator() {
@@ -140,7 +140,7 @@ public final class LegacyStructurePiece extends StructurePiece {
             LegacyDimensionStructures.resume(scope);
             LegacyGeneratorStructures.resume(observed);
         }
-        LegacyStructureFiles.keep(file, source.id(), level.getLevel().dimension().location() + " " + startX + " " + startZ);
+        LegacyStructureFiles.keep(file, source.id(), level.getLevel().dimension().identifier() + " " + startX + " " + startZ);
         if (!keep) off = true;
         VillageBuildingMemory.changed(level, new ChunkPos(startX, startZ)); // what the component remembers is saved with its start
     }

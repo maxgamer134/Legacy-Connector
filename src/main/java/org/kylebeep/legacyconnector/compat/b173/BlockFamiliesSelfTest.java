@@ -64,7 +64,7 @@ public final class BlockFamiliesSelfTest {
                     require(level.getBlockState(pos).getCollisionShape(level,pos).isEmpty(),"plate has no collision");
                     require(level.getBlockState(pos).getShape(level,pos).bounds().maxY==0.0625,"unpressed plate outline");
                     var item=new net.minecraft.world.entity.item.ItemEntity(level,pos.getX()+0.5,pos.getY(),pos.getZ()+0.5,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
-                    var mob=net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+                    var mob=net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                     try{
                         for(var entity:java.util.List.of(item,mob,player)){
                             entity.setPos(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5);
@@ -223,7 +223,7 @@ public final class BlockFamiliesSelfTest {
     private static void conveyor(ServerLevel level,ServerPlayer player,BlockPos pos,Block block,double[][] reference) {
         clear(level,pos);
         var item=new net.minecraft.world.entity.item.ItemEntity(level,pos.getX()+0.5,pos.getY()+0.1,pos.getZ()+0.5,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
-        var mob=net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        var mob=net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         try {
             for(var entity:java.util.List.of(item,mob,player))for(int meta=0;meta<12;meta++) {
                 if(reference[meta]==null)continue;

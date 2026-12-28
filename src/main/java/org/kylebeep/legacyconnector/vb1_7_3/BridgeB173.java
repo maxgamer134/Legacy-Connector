@@ -170,7 +170,7 @@ public final class BridgeB173 {
         p.isRedstoneConductor((s, l, at) -> LegacyB173Block.normalCube(block));
         p.isSuffocating((s, l, at) -> LegacyB173Block.normalCube(block));
         if (m != null) {
-            if (!m.blocksMovement()) p.noCollission();
+            if (!m.blocksMovement()) p.noCollision();
             if (m.isBurnable()) p.ignitedByLava();
             if (m.isReplaceable()) p.replaceable();
             if (!m.isHandHarvestable()) p.requiresCorrectToolForDrops();

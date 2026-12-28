@@ -61,8 +61,8 @@ public final class FarClicks {
     private static boolean onOwnShape(ServerPlayer player, BlockHitResult hit) {
         BlockPos pos = hit.getBlockPos();
         // far beyond any reach: the block is not looked up (it could be in a chunk that is not loaded)
-        if (!player.canInteractWithBlock(pos, 3.0)) return false;
-        BlockState state = player.serverLevel().getBlockState(pos);
-        return UNCHECKED.get(state.getBlock().getClass()) && onShape(state.getShape(player.serverLevel(), pos, CollisionContext.of(player)), pos, hit.getLocation());
+        if (!player.isWithinBlockInteractionRange(pos, 3.0)) return false;
+        BlockState state = player.level().getBlockState(pos);
+        return UNCHECKED.get(state.getBlock().getClass()) && onShape(state.getShape(player.level(), pos, CollisionContext.of(player)), pos, hit.getLocation());
     }
 }

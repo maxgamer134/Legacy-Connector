@@ -347,11 +347,11 @@ public class PlayerList {
 
     private static void mcc$transfer(EntityPlayerMP player, net.minecraft.server.level.ServerPlayer sp, net.minecraft.server.level.ServerLevel target,
             legacyconnector.v1_12_2.net.minecraftforge.common.util.ITeleporter teleporter) {
-        var entrance = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.endEntrance(sp.serverLevel(), target);
-        var at = entrance == null ? mcc$arrival(sp.serverLevel(), target, sp.position()) : entrance.getBottomCenter();
-        var asked = mcc$staysPut(teleporter, sp.serverLevel(), target) ? null : teleporter;
-        LegacyTravel.go(target, net.minecraft.server.level.ServerPlayer::serverLevel,
-                () -> target == sp.serverLevel() ? sp : LegacyTravel.move(sp, target, at.x, at.y, at.z), asked == null ? null : there -> {
+        var entrance = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.endEntrance(sp.level(), target);
+        var at = entrance == null ? mcc$arrival(sp.level(), target, sp.position()) : entrance.getBottomCenter();
+        var asked = mcc$staysPut(teleporter, sp.level(), target) ? null : teleporter;
+        LegacyTravel.go(target, net.minecraft.server.level.ServerPlayer::level,
+                () -> target == sp.level() ? sp : LegacyTravel.move(sp, target, at.x, at.y, at.z), asked == null ? null : there -> {
             if (org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(target) instanceof legacyconnector.v1_12_2.net.minecraft.world.WorldServer ws) ws.mcc$rememberTeleporter(teleporter);
             legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$place(teleporter, org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(target), player, sp.getYRot());
         }, org.kylebeep.legacyconnector.v1_12_2.bridge.Travel1122::syncPosition);
@@ -409,10 +409,10 @@ public class PlayerList {
     public void preparePlayer(EntityPlayerMP playerIn, legacyconnector.v1_12_2.net.minecraft.world.WorldServer worldIn) {
         var sp = playerIn == null ? null : playerIn.mcc$serverPlayer();
         if (sp == null || worldIn == null || !(worldIn.mcc$level() instanceof net.minecraft.server.level.ServerLevel target)) return;
-        if (sp.serverLevel() != target || !target.getServer().isSameThread()) return;
+        if (sp.level() != target || !target.getServer().isSameThread()) return;
         legacyconnector.v1_12_2.net.minecraft.world.Teleporter.mcc$loadDestination(target, sp.getX(), sp.getZ());
         target.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.POST_TELEPORT,
-                new net.minecraft.world.level.ChunkPos(sp.blockPosition()), 1, sp.getId());
+                net.minecraft.world.level.ChunkPos.containing(sp.blockPosition()), 1, sp.getId());
     }
 
     /** Sends the world's border, time, spawn and weather to the player. */
@@ -420,7 +420,7 @@ public class PlayerList {
         var sp = playerIn == null ? null : playerIn.mcc$serverPlayer();
         var m = modern();
         if (sp == null || m == null) return;
-        var level = worldIn != null && worldIn.mcc$level() instanceof net.minecraft.server.level.ServerLevel l ? l : sp.serverLevel();
+        var level = worldIn != null && worldIn.mcc$level() instanceof net.minecraft.server.level.ServerLevel l ? l : sp.level();
         m.sendLevelInfo(sp, level);
     }
 

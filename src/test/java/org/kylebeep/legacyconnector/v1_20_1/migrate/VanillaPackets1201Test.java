@@ -54,7 +54,7 @@ class VanillaPackets1201Test {
         buf.writeByte(42);
         ClientboundSetTimePacket back = assertInstanceOf(ClientboundSetTimePacket.class,
                 VanillaPackets1201.createPacket(ConnectionProtocol.PLAY, PacketFlow.CLIENTBOUND, buf.readInt(), buf));
-        assertEquals(1234L, back.getGameTime());
+        assertEquals(1234L, back.gameTime());
         assertEquals(5678L, back.getDayTime());
         assertEquals(42, buf.readByte(), "the reader stops after the packet");
         assertEquals(1, buf.refCnt());

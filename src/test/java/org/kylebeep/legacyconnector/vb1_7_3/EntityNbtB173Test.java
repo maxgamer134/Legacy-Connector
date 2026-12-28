@@ -32,7 +32,7 @@ class EntityNbtB173Test {
         saved.write(out, EntityType.ITEM, BlockPos.ZERO, this, data -> {
             throw new IllegalStateException("cannot write");
         });
-        assertEquals(41, out.getCompound("beta").getInt("stored"));
+        assertEquals(41, out.getCompoundOrEmpty("beta").getIntOr("stored", 0));
     }
 
     @Test
@@ -43,6 +43,6 @@ class EntityNbtB173Test {
         });
         var out = new CompoundTag();
         saved.write(out, EntityType.ITEM, BlockPos.ZERO, this, data -> data.putInt("stored", 0));
-        assertEquals(41, out.getCompound("beta").getInt("stored"));
+        assertEquals(41, out.getCompoundOrEmpty("beta").getIntOr("stored", 0));
     }
 }

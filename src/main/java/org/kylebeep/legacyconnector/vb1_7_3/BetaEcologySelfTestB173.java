@@ -30,7 +30,7 @@ public final class BetaEcologySelfTestB173 {
     }
     private static void run(ServerLevel level)throws ReflectiveOperationException {
         var before=new HashSet<UUID>();for(var entity:level.getAllEntities())before.add(entity.getUUID());var actors=new ArrayList<Entity>();var player=actor(level);actors.add(player);
-        var spawn=level.getSharedSpawnPos();var origin=spawn.offset(512,80,0);level.getChunk(origin);level.getChunk(origin.offset(200,0,0));
+        var spawn=level.getRespawnData().pos();var origin=spawn.offset(512,80,0);level.getChunk(origin);level.getChunk(origin.offset(200,0,0));
         player.setPos(origin.getX()+.5,origin.getY(),origin.getZ()+.5);level.addNewPlayer(player);
         try{
             var shapePos=origin.above(16);var saved=level.getBlockState(shapePos);
@@ -44,7 +44,7 @@ public final class BetaEcologySelfTestB173 {
                 level.setBlock(shapePos,shapeCases.get(i),2);
                 require(BetaSpawnPlacementB173.solid(legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$wrap(level),shapePos)==(i==0||i==2||i==6),"legacy candidate geometry respects original full-cube flags and transparent material: "+shapeCases.get(i));
             }}finally{level.setBlock(shapePos,saved,2);}
-            var biome=level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
+            var biome=level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
             var hosted=SpawnSchedulerB173.ownedTypes(SpawnGroup.CREATURE,biome,false);require(!hosted.isEmpty(),"actual hosted Beta creature policy exists in bound plains biome");
             require(!SpawnSchedulerB173.managed(EntityType.COW)&&!SpawnSchedulerB173.managed(EntityType.PIG)
                     &&!SpawnSchedulerB173.managed(EntityType.SQUID),"vanilla entity types keep their native spawning lane");
@@ -57,10 +57,10 @@ public final class BetaEcologySelfTestB173 {
             java.util.function.Consumer<net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck> position=e->{if(e.getLevel()==level&&e.getSpawnType()==MobSpawnType.CHUNK_GENERATION){if(e.getEntity() instanceof B173EntityHost)hostedPositions[0]++;else nativePositions[0]++;}};
             java.util.function.Consumer<net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent> finalize=e->{if(e.getLevel()==level&&e.getSpawnType()==MobSpawnType.CHUNK_GENERATION&&e.getEntity() instanceof B173EntityHost)hostedFinalizations[0]++;};
             NeoForge.EVENT_BUS.addListener(position);NeoForge.EVENT_BUS.addListener(finalize);
-            try{NaturalSpawner.spawnMobsForChunkGeneration(level,biome,new net.minecraft.world.level.ChunkPos(origin),level.getRandom());}finally{NeoForge.EVENT_BUS.unregister(position);NeoForge.EVENT_BUS.unregister(finalize);}
+            try{NaturalSpawner.spawnMobsForChunkGeneration(level,biome,net.minecraft.world.level.ChunkPos.containing(origin),level.getRandom());}finally{NeoForge.EVENT_BUS.unregister(position);NeoForge.EVENT_BUS.unregister(finalize);}
             require(hostedPositions[0]==0&&hostedFinalizations[0]==0,"native terrain population does not duplicate hosted originals; native fauna remains eligible");
             for(var type:List.of(EntityType.COW,EntityType.PIG)){
-                var wild=type.create(level);require(wild!=null,"native wild actor constructs");actors.add(wild);wild.setPos(origin.getX()+200.5,origin.getY(),origin.getZ()+.5);level.addFreshEntity(wild);wild.checkDespawn();require(!wild.isRemoved(),"ordinary native wild fauna retains vanilla far-player persistence: "+type);
+                var wild=type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);require(wild!=null,"native wild actor constructs");actors.add(wild);wild.setPos(origin.getX()+200.5,origin.getY(),origin.getZ()+.5);level.addFreshEntity(wild);wild.checkDespawn();require(!wild.isRemoved(),"ordinary native wild fauna retains vanilla far-player persistence: "+type);
             }
             var originalCow=new legacyconnector.vb1_7_3.net.minecraft.entity.passive.CowEntity(legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$wrap(level)){
                 @Override public int getLimitPerChunk(){return 7;}
@@ -69,7 +69,7 @@ public final class BetaEcologySelfTestB173 {
             require(hostedCow.getMaxSpawnClusterSize()==7,"hosted original Cow preserves dynamic cluster-size override");
             hostedCow.checkDespawn();hostedCow.customServerAiStep();require(hostedCow.isRemoved(),"hosted original Cow executes Beta far-player phase while native Cow remains untouched");
             for(var info:AnimalsB173.all())if(info.registration().type().getPackageName().equals("legacyconnector_b173.mocreatures")&&info.registration().type().getSimpleName().equals("EntityBunny"))for(boolean tame:List.of(false,true)){
-                var bunny=info.type().create(level);require(bunny!=null,"actual Bunny constructs");actors.add(bunny);var field=bunny.legacy().getClass().getDeclaredField("tamed");field.setBoolean(bunny.legacy(),tame);bunny.setPos(origin.getX()+200.5,origin.getY(),origin.getZ()+.5);level.addFreshEntity(bunny);require(bunny.legacy().mcc$canDespawn()!=tame,"actual original Bunny canDespawn override retained");bunny.checkDespawn();bunny.serverAIPhase();require(bunny.isRemoved()!=tame,"native host respects original Bunny taming despawn policy");
+                var bunny=info.type().create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);require(bunny!=null,"actual Bunny constructs");actors.add(bunny);var field=bunny.legacy().getClass().getDeclaredField("tamed");field.setBoolean(bunny.legacy(),tame);bunny.setPos(origin.getX()+200.5,origin.getY(),origin.getZ()+.5);level.addFreshEntity(bunny);require(bunny.legacy().mcc$canDespawn()!=tame,"actual original Bunny canDespawn override retained");bunny.checkDespawn();bunny.serverAIPhase();require(bunny.isRemoved()!=tame,"native host respects original Bunny taming despawn policy");
             }
             LOG.info("B1.7.3 ECOLOGY TEST passed: hosted-only generation filter, unchanged native population entries, native CHUNK_GENERATION position checks observed={}, native Cow/Pig persistence and original Bunny policies when present; GenerateSurface is covered separately by existing worldgen smoke",nativePositions[0]);
         }finally{actors.forEach(Entity::discard);var added=new ArrayList<Entity>();for(var entity:level.getAllEntities())if(!before.contains(entity.getUUID()))added.add(entity);added.forEach(Entity::discard);EntityViewsB173.flush();}

@@ -36,11 +36,11 @@ public final class CitadelDisplay1201 {
     public static ItemStack shown(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return stack;
-        CompoundTag tag = data.getUnsafe();
+        CompoundTag tag = data.tag;
         if (!tag.contains("IconLocation") && !tag.contains("DisplayItem")) return stack;
         ItemStack known = SHOWN.get(data);
-        if (known != null && known.getItem() == stack.getItem() && known.get(DataComponents.CUSTOM_DATA).getUnsafe().equals(tag)) return known;
-        ItemStack made = withComponents(stack, tag, BuiltInRegistries.DATA_COMPONENT_TYPE::get, MigrateContext.registries().createSerializationContext(NbtOps.INSTANCE));
+        if (known != null && known.getItem() == stack.getItem() && known.get(DataComponents.CUSTOM_DATA).tag.equals(tag)) return known;
+        ItemStack made = withComponents(stack, tag, BuiltInRegistries.DATA_COMPONENT_TYPE::getValue, MigrateContext.registries().createSerializationContext(NbtOps.INSTANCE));
         if (made != stack) SHOWN.put(data, made);
         return made;
     }
@@ -50,25 +50,25 @@ public final class CitadelDisplay1201 {
         out.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         boolean set = false;
         if (tag.contains("IconLocation")) {
-            String icon = tag.getString("IconLocation");
+            String icon = tag.getStringOr("IconLocation", "");
             CompoundTag record = new CompoundTag(); // 2.7.6: {icon_location}
             record.putString("icon_location", icon);
             set |= put(out, types, "icon_item_display", record, ops);
             set |= put(out, types, "icon_location", net.minecraft.nbt.StringTag.valueOf(icon), ops); // 2.7.1: the location itself
         }
         if (tag.contains("DisplayItem")) {
-            String item = tag.getString("DisplayItem");
+            String item = tag.getStringOr("DisplayItem", "");
             CompoundTag flags = new CompoundTag(); // 2.7.6: {display_item, display_*}
             flags.putString("display_item", item);
-            for (String flag : new String[] {"Shake", "Bob", "Spin", "Zoom"}) flags.putBoolean("display_" + flag.toLowerCase(java.util.Locale.ROOT), tag.getBoolean("Display" + flag));
-            float scale = tag.contains("DisplayScale") ? tag.getFloat("DisplayScale") : 1;
+            for (String flag : new String[] {"Shake", "Bob", "Spin", "Zoom"}) flags.putBoolean("display_" + flag.toLowerCase(java.util.Locale.ROOT), tag.getBooleanOr("Display" + flag, false));
+            float scale = tag.contains("DisplayScale") ? tag.getFloatOr("DisplayScale", 0.0F) : 1;
             flags.putFloat("display_scale", scale);
             set |= put(out, types, "fancy_item_display", flags, ops);
             Tag shown = displayItem(item, tag, ops);
             if (shown != null) {
                 CompoundTag record = new CompoundTag(); // 2.7.1: {item: a stack, shake, bob, spin, zoom, scale}
                 record.put("item", shown);
-                for (String flag : new String[] {"shake", "bob", "spin", "zoom"}) record.putBoolean(flag, flags.getBoolean("display_" + flag));
+                for (String flag : new String[] {"shake", "bob", "spin", "zoom"}) record.putBoolean(flag, flags.getBooleanOr("display_" + flag, false));
                 record.putFloat("scale", scale);
                 set |= put(out, types, "custom_render_display", record, ops);
             }
@@ -83,7 +83,7 @@ public final class CitadelDisplay1201 {
         if (item == null) return null;
         ItemStack stack = new ItemStack(item);
         if (stack.isEmpty()) return null;
-        if (tag.contains("DisplayItemNBT")) ItemStackNbt.setTag(stack, tag.getCompound("DisplayItemNBT").copy());
+        if (tag.contains("DisplayItemNBT")) ItemStackNbt.setTag(stack, tag.getCompoundOrEmpty("DisplayItemNBT").copy());
         return ItemStack.CODEC.encodeStart(ops, stack).result().orElse(null);
     }
 
@@ -106,8 +106,8 @@ public final class CitadelDisplay1201 {
     public static Object effect(ItemStack stack, Object turn) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null || !data.contains("DisplayEffect")) return turn;
-        Identifier id = Identifier.tryParse(data.getUnsafe().getString("DisplayEffect"));
-        Holder<MobEffect> effect = id == null ? null : BuiltInRegistries.MOB_EFFECT.getHolder(id).orElse(null);
-        return effect == null ? MobEffects.MOVEMENT_SPEED.getDelegate() : effect;
+        Identifier id = Identifier.tryParse(data.tag.getStringOr("DisplayEffect", ""));
+        Holder<MobEffect> effect = id == null ? null : BuiltInRegistries.MOB_EFFECT.get(id).orElse(null);
+        return effect == null ? MobEffects.SPEED.getDelegate() : effect;
     }
 }

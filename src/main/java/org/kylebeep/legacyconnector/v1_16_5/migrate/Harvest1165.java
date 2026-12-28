@@ -277,7 +277,7 @@ public final class Harvest1165 {
         List<Tool.Rule> rules = new ArrayList<>();
         boolean digger = item instanceof net.minecraft.world.item.DiggerItem;
         Optional<Float> speed = digger ? Optional.of(((TieredItem) item).getTier().getSpeed()) : Optional.empty();
-        var blocks = BuiltInRegistries.BLOCK.asLookup();
+        var blocks = BuiltInRegistries.BLOCK;
         for (var e : tools.entrySet()) {
             TagKey<Block> mineable = mineable(e.getKey());
             if (mineable == null || e.getValue() < 0) continue;

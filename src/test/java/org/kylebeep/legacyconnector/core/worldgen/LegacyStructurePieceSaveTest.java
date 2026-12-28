@@ -99,8 +99,8 @@ class LegacyStructurePieceSaveTest {
             reading.countDown();
             LegacyModLocks.generation(lock(), () -> { }); // as laying out a start does
             Component c = new Component();
-            c.left = legacy.getInt("left");
-            c.right = legacy.getInt("right");
+            c.left = legacy.getIntOr("left", 0);
+            c.right = legacy.getIntOr("right", 0);
             return c;
         }
     }
@@ -139,7 +139,7 @@ class LegacyStructurePieceSaveTest {
     private static CompoundTag save(LegacyStructurePiece piece) {
         CompoundTag tag = new CompoundTag();
         piece.addAdditionalSaveData(null, tag);
-        return tag.getCompound("L");
+        return tag.getCompoundOrEmpty("L");
     }
 
     private static CompoundTag marks(int left, int right) {

@@ -34,7 +34,7 @@ public final class StableDimensions1182 {
     /** The same entries in the same order, each and all of them stable. */
     static <T> Registry<T> stable(Registry<T> registry) {
         MappedRegistry<T> out = new MappedRegistry<>(registry.key(), Lifecycle.stable());
-        for (Holder.Reference<T> h : registry.holders().toList()) {
+        for (Holder.Reference<T> h : registry.listElements().toList()) {
             out.register(h.key(), h.value(), new RegistrationInfo(registry.registrationInfo(h.key()).flatMap(RegistrationInfo::knownPackInfo), Lifecycle.stable()));
         }
         return out.freeze();

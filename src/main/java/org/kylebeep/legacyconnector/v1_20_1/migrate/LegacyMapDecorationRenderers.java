@@ -29,14 +29,14 @@ public final class LegacyMapDecorationRenderers {
 
     public static void register(RegisterMapDecorationRenderersEvent e) {
         for (var entry : MapDecorations1201.registered().entrySet()) {
-            var type = BuiltInRegistries.MAP_DECORATION_TYPE.get(entry.getKey());
+            var type = BuiltInRegistries.MAP_DECORATION_TYPE.getValue(entry.getKey());
             if (type == null) continue;
             LegacyMapDecorationType legacyType = (LegacyMapDecorationType) entry.getValue()[1];
             e.register(type, (decoration, pose, buffers, data, textures, inFrame, light, index) -> render(decoration, legacyType, pose, buffers, textures, light, index));
         }
         // a type a mod added to the enum: its hook (render(int)) draws; without one the red X stands in (the constant has no icon in the 1.21.1 atlas)
         for (var entry : MapDecorations1201.extensions().entrySet()) {
-            var type = BuiltInRegistries.MAP_DECORATION_TYPE.get(entry.getKey());
+            var type = BuiltInRegistries.MAP_DECORATION_TYPE.getValue(entry.getKey());
             if (type == null) continue;
             e.register(type, (decoration, pose, buffers, data, textures, inFrame, light, index) -> render(decoration, LegacyMapDecorationType.RED_X, pose, buffers, textures, light, index));
         }

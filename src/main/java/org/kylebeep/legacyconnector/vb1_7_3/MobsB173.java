@@ -41,7 +41,7 @@ public final class MobsB173 {
             // Beta Cow.getDroppedItemId is leather; EntityLiving.dropItems chooses random.nextInt(3), with no beef.
             byte[] loot=("{\"type\":\"minecraft:entity\",\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"minecraft:leather\",\"functions\":[{\"function\":\"minecraft:set_count\",\"count\":{\"type\":\"minecraft:uniform\",\"min\":0,\"max\":2}}]}]}]}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
             for(var info:BY_TYPE.values()){
-                var key=info.type().getDefaultLootTable().location();
+                var key=info.type().getDefaultLootTable().identifier();
                 out.put("data/"+key.getNamespace()+"/loot_table/"+key.getPath()+".json",()->loot);
             }
         });
@@ -120,7 +120,7 @@ public final class MobsB173 {
     public static List<Info> all(){return List.copyOf(BY_CLASS.values());}
     public static Info info(EntityType<?> type){return BY_TYPE.get(type);}
     public static boolean spawn(Level level,LivingEntity legacy){
-        if(level.isClientSide)return false;
+        if(level.isClientSide())return false;
         Info info=BY_CLASS.get(legacy.getClass());
         if(info==null){reject(legacy.getClass(),"no supported registered mob type");return false;}
         if(legacy.mcc$modern!=null)return false;

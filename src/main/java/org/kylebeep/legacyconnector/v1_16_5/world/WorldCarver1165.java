@@ -216,7 +216,7 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
         ChunkPos target = chunk.getPos();
         boolean carved = carveStep(chunk, pos -> biomes.apply(pos).value(), Random1182.random(random), SEA_LEVEL, source.x, source.z, target.x, target.z,
                 bits, config);
-        copy(bits, mask, chunk.getMinBuildHeight(), chunk.getMaxBuildHeight());
+        copy(bits, mask, chunk.getMinY(), (chunk.getMaxY() + 1));
         return carved;
     }
 
@@ -244,8 +244,8 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
                 || z > centerZ + 16.0 + horizontalRadius * 2.0) return false;
         int minX = Math.max(Mth.floor(x - horizontalRadius) - chunkX * 16 - 1, 0);
         int maxX = Math.min(Mth.floor(x + horizontalRadius) - chunkX * 16 + 1, 16);
-        int minY = Math.max(Mth.floor(y - verticalRadius) - 1, Math.max(1, chunk.getMinBuildHeight() + 1));
-        int maxY = Math.min(Mth.floor(y + verticalRadius) + 1, Math.min(genHeight - 8, chunk.getMaxBuildHeight() - 1));
+        int minY = Math.max(Mth.floor(y - verticalRadius) - 1, Math.max(1, chunk.getMinY() + 1));
+        int maxY = Math.min(Mth.floor(y + verticalRadius) + 1, Math.min(genHeight - 8, (chunk.getMaxY() + 1) - 1));
         int minZ = Math.max(Mth.floor(z - horizontalRadius) - chunkZ * 16 - 1, 0);
         int maxZ = Math.min(Mth.floor(z + horizontalRadius) - chunkZ * 16 + 1, 16);
         if (hasWater(chunk, chunkX, chunkZ, minX, maxX, minY, maxY, minZ, maxZ)) return false;
@@ -295,12 +295,12 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
         if (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.MYCELIUM)) reachedSurface.setTrue();
         if (!canReplaceBlock(state, stateAbove)) return false;
         if (y < 11) {
-            chunk.setBlockState(pos, Blocks.LAVA.defaultBlockState(), false);
+            chunk.setBlockState(pos, Blocks.LAVA.defaultBlockState(), false ? 64 : 0);
         } else {
-            chunk.setBlockState(pos, Blocks.CAVE_AIR.defaultBlockState(), false);
+            chunk.setBlockState(pos, Blocks.CAVE_AIR.defaultBlockState(), false ? 64 : 0);
             if (reachedSurface.isTrue()) {
                 below.setWithOffset(pos, Direction.DOWN);
-                if (chunk.getBlockState(below).is(Blocks.DIRT)) chunk.setBlockState(below, Blocks.GRASS_BLOCK.defaultBlockState(), false);
+                if (chunk.getBlockState(below).is(Blocks.DIRT)) chunk.setBlockState(below, Blocks.GRASS_BLOCK.defaultBlockState(), false ? 64 : 0);
             }
         }
         return true;

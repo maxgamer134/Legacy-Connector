@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 public final class DurabilitySelfTest {
     public static void run(ServerLevel level, ServerPlayer player, BlockPos pos) {
         int passed=0;
-        var target=net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        var target=net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         try {
             for (var item:ContentB173.items()) {
                 if (!(item.mcc$modern instanceof LegacyB173Item)) continue;
@@ -28,8 +28,8 @@ public final class DurabilitySelfTest {
                 boolean hit=stack.getItem().hurtEnemy(stack,target,player);
                 require(stack.getDamageValue()==mining+hitting,name+" attack wear: expected "+(mining+hitting)+", got "+stack.getDamageValue()+", count "+stack.getCount()+", max "+item.getMaxDamage()+", host "+stack.getItem().getClass()+", result "+hit);
                 require(player.getMainHandItem()==stack,name+" held stack identity");
-                var restored=net.minecraft.world.item.ItemStack.parseOptional(level.registryAccess(),
-                        (net.minecraft.nbt.CompoundTag)stack.save(level.registryAccess()));
+                var restored=org.kylebeep.legacyconnector.core.OldStacks.parseOptional(level.registryAccess(),
+                        (net.minecraft.nbt.CompoundTag)org.kylebeep.legacyconnector.core.OldStacks.save(stack, level.registryAccess()));
                 require(restored.getDamageValue()==mining+hitting,name+" saved wear");
                 require(StacksB173.toModern(StacksB173.toLegacy(restored)).getDamageValue()==mining+hitting,name+" bridge roundtrip");
                 player.getAbilities().instabuild=true;

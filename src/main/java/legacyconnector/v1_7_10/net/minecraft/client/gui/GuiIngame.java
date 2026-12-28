@@ -54,9 +54,9 @@ public class GuiIngame extends Gui {
             gui.pose().scale(1.0F / s, (s + 1.0F) / 2.0F, 1.0F);
             gui.pose().translate(-(x + 8), -(y + 12), 0.0F);
         }
-        gui.renderItem(player, stack, x, y, slot);
+        gui.item(player, stack, x, y, slot);
         if (pop > 0.0F) gui.pose().popPose();
-        gui.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, stack, x, y);
+        gui.itemDecorations(net.minecraft.client.Minecraft.getInstance().font, stack, x, y);
     }
 
     // The rest of the old HUD's fields that mods read or write by reflection, on the modern HUD (phantoms). Without the first one a mod that

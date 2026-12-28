@@ -30,9 +30,9 @@ public abstract class ServerPlayerFudgeSpawnLegacy1201Mixin implements CallGaps1
     @Override
     public void fudgeSpawnLocation(ServerLevel level) {
         ServerPlayer self = (ServerPlayer) (Object) this;
-        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos spawn = level.getRespawnData().pos();
         BlockPos spot = this.lc$search != null ? this.lc$search.call(self, level, spawn) : self.adjustSpawnLocation(level, spawn);
-        self.moveTo(spot.getBottomCenter(), 0.0F, 0.0F);
+        self.snapTo(spot.getBottomCenter(), 0.0F, 0.0F);
     }
 
     @Unique

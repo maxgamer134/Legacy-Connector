@@ -168,10 +168,10 @@ public class BlockSkull extends BlockContainer {
                     world.setBlock(bx + i * dx, y - 1, bz + i * dz, Blocks.air, 0, 2);
                 }
                 world.setBlock(bx + dx, y - 2, bz + dz, Blocks.air, 0, 2);
-                var wither = net.minecraft.world.entity.EntityType.WITHER.create(level);
+                var wither = net.minecraft.world.entity.EntityType.WITHER.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 if (wither != null) {
                     float yaw = axis == 0 ? 90.0F : 0.0F;
-                    wither.moveTo(bx + dx + 0.5D, y - 1.45D, bz + dz + 0.5D, yaw, 0.0F);
+                    wither.snapTo(bx + dx + 0.5D, y - 1.45D, bz + dz + 0.5D, yaw, 0.0F);
                     wither.yBodyRot = yaw;
                     wither.makeInvulnerable();
                     level.addFreshEntity(wither);

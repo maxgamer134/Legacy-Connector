@@ -21,7 +21,7 @@ class Fireballs1122Test {
 
     @Test
     void writingOneLeavesTheOthers() throws ReflectiveOperationException {
-        var ball = EntityType.FIREBALL.create(BlocksLevel.of(Map.of()).withWorldData());
+        var ball = EntityType.FIREBALL.create(BlocksLevel.of(Map.of()).withWorldData(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
         ball.accelerationPower = 0.1;
         ball.setDeltaMovement(new Vec3(0.0, 0.0, 2.0));
         var old = (EntityFireball) EntityBridge1122.wrap(ball);

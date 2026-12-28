@@ -19,8 +19,8 @@ public class RandomChanceWithLooting implements LootCondition {
         var killer = context.getKiller();
         if (killer != null && killer.mcc$entity instanceof net.minecraft.world.entity.LivingEntity living) {
             var level = living.level();
-            var enchantment = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                    .getHolder(net.minecraft.world.item.enchantment.Enchantments.LOOTING);
+            var enchantment = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .get(net.minecraft.world.item.enchantment.Enchantments.LOOTING);
             if (enchantment.isPresent()) looting = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(enchantment.get(), living);
         }
         return rand.nextFloat() < chance + looting * lootingMultiplier;

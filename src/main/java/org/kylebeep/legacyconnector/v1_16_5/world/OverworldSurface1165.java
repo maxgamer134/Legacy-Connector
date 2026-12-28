@@ -44,7 +44,7 @@ public final class OverworldSurface1165 {
     private static void bind(MinecraftServer server) {
         clear();
         if (!BiomeTerrain1165.hasSurfaces()) return;
-        for (var stem : server.registryAccess().registryOrThrow(Registries.LEVEL_STEM)) {
+        for (var stem : server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM)) {
             if (stem.type().is(BuiltinDimensionTypes.OVERWORLD) && stem.generator() instanceof NoiseBasedChunkGenerator noise) {
                 overworld = noise.generatorSettings().value();
                 return;

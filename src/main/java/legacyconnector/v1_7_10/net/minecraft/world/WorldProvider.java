@@ -155,7 +155,7 @@ public class WorldProvider {
         this.dimensionId = dimensionId(key);
         this.hasNoSky = !hasSkyLight;
         this.isHellWorld = ultraWarm;
-        this.mcc$name = key.location().getPath();
+        this.mcc$name = key.identifier().getPath();
         generateLightBrightnessTable();
     }
 
@@ -169,9 +169,9 @@ public class WorldProvider {
         if (key == Level.OVERWORLD) return 0;
         if (key == Level.NETHER) return -1;
         if (key == Level.END) return 1;
-        Integer legacy = org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(key.location());
+        Integer legacy = org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(key.identifier());
         if (legacy != null) return legacy;
-        return 2 + Math.floorMod(key.location().toString().hashCode(), 1 << 20);
+        return 2 + Math.floorMod(key.identifier().toString().hashCode(), 1 << 20);
     }
 
     public String getDimensionName() {

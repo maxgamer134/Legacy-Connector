@@ -78,7 +78,7 @@ final class RemoteMenuContextB173 {
         return null;
     }
     static HandledScreen reconstruct(String name,CompoundTag context,net.minecraft.world.entity.player.Inventory inventory,int[][] layout){
-        if(inventory.player.level()==null||!inventory.player.level().isClientSide)return null;
+        if(inventory.player.level()==null||!inventory.player.level().isClientSide())return null;
         try{
             var type=installed(name);if(type==null){MenusB173.trace("{} is not rebuilt: no installed screen class of that name",name);return null;}
             if(!bounded(context)){MenusB173.trace("{} is not rebuilt: its context is too large",name);return null;}
@@ -87,7 +87,7 @@ final class RemoteMenuContextB173 {
                 var player=PlayerViewB173.of(inventory.player);
                 var gui=construct(type,context,player.inventory,player.world,layout);
                 if(gui==null)MenusB173.trace("{} is not rebuilt: context {} does not make it (constructor recorded: {})",name,
-                        context.getAllKeys(),context.contains("constructor")?context.getCompound("constructor"):"no");
+                        context.keySet(),context.contains("constructor")?context.getCompoundOrEmpty("constructor"):"no");
                 return gui;
             }
         }catch(java.io.IOException|ReflectiveOperationException|RuntimeException|LinkageError error){
@@ -97,16 +97,16 @@ final class RemoteMenuContextB173 {
     /** Structural half kept graphics-free for regression tests; the production entry first verifies installed ownership. */
     static HandledScreen construct(Class<? extends HandledScreen> type,CompoundTag context,PlayerInventory inventory,World world,int[][] layout)throws ReflectiveOperationException{
         if(layout.length>MAX_SLOTS)return null;
-        if(context.getBoolean("player"))return PlayerMenuContextB173.construct(type,inventory.player,layout);
-        var entries=context.getList("tiles",Tag.TAG_COMPOUND);if(entries.size()>MAX_TILES)return null;
+        if(context.getBooleanOr("player", false))return PlayerMenuContextB173.construct(type,inventory.player,layout);
+        var entries=org.kylebeep.legacyconnector.core.OldNbt.list(context, "tiles",Tag.TAG_COMPOUND);if(entries.size()>MAX_TILES)return null;
         // a screen made from its recorded constructor may need no tile at all (a trader's screen takes the player and the trader)
-        if(context.contains("constructor",Tag.TAG_COMPOUND))return constructCaptured(type,context,inventory,world,layout,entries);
+        if(org.kylebeep.legacyconnector.core.OldNbt.contains(context, "constructor",Tag.TAG_COMPOUND))return constructCaptured(type,context,inventory,world,layout,entries);
         if(entries.isEmpty())return null;
         java.lang.reflect.Constructor<?> selected=null;BlockEntity selectedTile=null;CompoundTag selectedNbt=null;
         for(Tag raw:entries){
-            var entry=(CompoundTag)raw;var nbt=entry.getCompound("nbt");String id=entry.getString("type");
-            int x=entry.getInt("x"),y=entry.getInt("y"),z=entry.getInt("z");
-            if(id.isEmpty()||!id.equals(nbt.getString("id"))||nbt.getInt("x")!=x||nbt.getInt("y")!=y||nbt.getInt("z")!=z)return null;
+            var entry=(CompoundTag)raw;var nbt=entry.getCompoundOrEmpty("nbt");String id=entry.getStringOr("type", "");
+            int x=entry.getIntOr("x", 0),y=entry.getIntOr("y", 0),z=entry.getIntOr("z", 0);
+            if(id.isEmpty()||!id.equals(nbt.getStringOr("id", ""))||nbt.getIntOr("x", 0)!=x||nbt.getIntOr("y", 0)!=y||nbt.getIntOr("z", 0)!=z)return null;
             var tile=world.getBlockEntity(x,y,z);
             if(tile==null||!id.equals(BlockEntity.mcc$idOf(tile.getClass())))return null;
             for(var constructor:Declared.publicConstructors(type)){
@@ -124,14 +124,14 @@ final class RemoteMenuContextB173 {
     private static HandledScreen constructCaptured(Class<? extends HandledScreen> type,CompoundTag context,PlayerInventory inventory,World world,int[][] layout,ListTag entries)throws ReflectiveOperationException{
         var tiles=new LinkedHashMap<String,BlockEntity>();var snapshots=new LinkedHashMap<BlockEntity,CompoundTag>();
         for(var raw:entries){
-            var entry=(CompoundTag)raw;var nbt=entry.getCompound("nbt");String id=entry.getString("type");
-            int x=entry.getInt("x"),y=entry.getInt("y"),z=entry.getInt("z");
-            if(id.isEmpty()||!id.equals(nbt.getString("id"))||nbt.getInt("x")!=x||nbt.getInt("y")!=y||nbt.getInt("z")!=z)return null;
+            var entry=(CompoundTag)raw;var nbt=entry.getCompoundOrEmpty("nbt");String id=entry.getStringOr("type", "");
+            int x=entry.getIntOr("x", 0),y=entry.getIntOr("y", 0),z=entry.getIntOr("z", 0);
+            if(id.isEmpty()||!id.equals(nbt.getStringOr("id", ""))||nbt.getIntOr("x", 0)!=x||nbt.getIntOr("y", 0)!=y||nbt.getIntOr("z", 0)!=z)return null;
             var tile=world.getBlockEntity(x,y,z);String key=id+":"+x+":"+y+":"+z;
             if(tile==null||!id.equals(BlockEntity.mcc$idOf(tile.getClass()))||tiles.putIfAbsent(key,tile)!=null)return null;
             snapshots.put(tile,nbt);
         }
-        var prepared=MenuConstructorStateB173.prepare(type,context.getCompound("constructor"),inventory,tiles,world);
+        var prepared=MenuConstructorStateB173.prepare(type,context.getCompoundOrEmpty("constructor"),inventory,tiles,world);
         if(prepared==null){MenusB173.trace("{}: no constructor takes the recorded arguments here",type.getName());return null;}
         for(var entry:snapshots.entrySet())entry.getKey().readNbt(NbtB173.fromModern(entry.getValue()));
         var gui=prepared.create();

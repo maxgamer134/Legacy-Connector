@@ -60,7 +60,7 @@ public final class GameTicks1165 {
     }
 
     private static void run(Level level, BlockPos pos, BlockState state, BlockEntity be) {
-        boolean client = level.isClientSide;
+        boolean client = level.isClientSide();
         if (!ticks(be, client)) return;
         switch (be) {
             case AbstractFurnaceBlockEntity furnace -> AbstractFurnaceBlockEntity.serverTick(level, pos, state, furnace);

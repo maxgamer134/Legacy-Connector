@@ -25,7 +25,7 @@ public final class ParticleDraw1122 implements ParticleManager.CustomRenderer {
 
     @Override
     public void render(Particle particle, float partialTicks, float rotationX, float rotationZ, float rotationYZ, float rotationXY, float rotationXZ) {
-        var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getEntity();
+        var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().entity();
         var viewer = camera == null ? null : EntityBridge1122.wrap(camera);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();

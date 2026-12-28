@@ -89,7 +89,7 @@ public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, Pla
         legacy.isSneak = modern.crouching;
         legacy.isChild = modern.young;
         legacy.isRiding = modern.riding;
-        legacy.swingProgress = modern.attackTime;
+        legacy.swingProgress = modern.MODEL_Y_OFFSET;
         // the arm poses of the held items (and of RenderLivingEvent handlers, see ClientEvents1122.onLivingPre): an armour model takes them
         // with setModelAttributes and poses its own arms from them, which stayed EMPTY (or a pose a handler left there frames ago) while
         // the body held a gun up

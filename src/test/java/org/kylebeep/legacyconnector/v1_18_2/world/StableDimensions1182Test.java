@@ -25,7 +25,7 @@ class StableDimensions1182Test {
         Registry<String> stable = StableDimensions1182.stable(from.freeze());
         assertSame(Lifecycle.stable(), stable.registryLifecycle());
         assertEquals(List.of("b", "a", "c"), stable.stream().toList());
-        assertEquals("a", stable.get(Identifier.parse("test:a")));
+        assertEquals("a", stable.getValue(Identifier.parse("test:a")));
         assertEquals(2, stable.getId("c"));
     }
 }

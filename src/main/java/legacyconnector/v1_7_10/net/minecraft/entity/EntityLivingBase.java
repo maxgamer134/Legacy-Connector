@@ -253,9 +253,9 @@ public abstract class EntityLivingBase extends Entity {
     protected int getArmSwingAnimationEnd() {
         if (mcc$entity == null) return 6;
         var living = mcc$living();
-        var haste = living.getEffect(net.minecraft.world.effect.MobEffects.DIG_SPEED);
+        var haste = living.getEffect(net.minecraft.world.effect.MobEffects.HASTE);
         if (haste != null) return 6 - (1 + haste.getAmplifier());
-        var fatigue = living.getEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN);
+        var fatigue = living.getEffect(net.minecraft.world.effect.MobEffects.MINING_FATIGUE);
         return fatigue != null ? 6 + (1 + fatigue.getAmplifier()) * 2 : 6;
     }
 

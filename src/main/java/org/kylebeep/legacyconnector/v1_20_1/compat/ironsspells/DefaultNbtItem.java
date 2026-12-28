@@ -54,8 +54,8 @@ public interface DefaultNbtItem {
 
     private static WrittenBookContent book(CompoundTag tag, ListTag pages) {
         List<Filterable<Component>> out = new ArrayList<>(pages.size());
-        for (Tag page : pages) out.add(Filterable.passThrough(page(page.getAsString(), RegistryAccess.EMPTY)));
-        return new WrittenBookContent(Filterable.passThrough(tag.getString("title")), tag.getString("author"), 0, out, false);
+        for (Tag page : pages) out.add(Filterable.passThrough(page(org.kylebeep.legacyconnector.core.OldNbt.string(page), RegistryAccess.EMPTY)));
+        return new WrittenBookContent(Filterable.passThrough(tag.getStringOr("title", "")), tag.getStringOr("author", ""), 0, out, false);
     }
 
     /** 1.20.1's book screen showed a page that is no JSON as its text. */

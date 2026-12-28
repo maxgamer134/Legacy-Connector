@@ -61,11 +61,11 @@ public final class LegacyWidgets {
      */
     static void iconButton(NativeImage sheet, int button, NativeImage icon, int x, int y) {
         for (int j = 0; j < 20; j++) {
-            for (int i = 0; i < 20; i++) sheet.setPixelRGBA(x + i, y + j, sheet.getPixelRGBA(i < 10 ? i : 180 + i, button + j));
+            for (int i = 0; i < 20; i++) sheet.setPixelABGR(x + i, y + j, sheet.getPixelABGR(i < 10 ? i : 180 + i, button + j));
         }
         int left = x + 10 - icon.getWidth() / 2, top = y + 10 - icon.getHeight() / 2;
         for (int j = 0; j < icon.getHeight(); j++) {
-            for (int i = 0; i < icon.getWidth(); i++) sheet.blendPixel(left + i, top + j, icon.getPixelRGBA(i, j));
+            for (int i = 0; i < icon.getWidth(); i++) sheet.blendPixel(left + i, top + j, icon.getPixelABGR(i, j));
         }
     }
 }

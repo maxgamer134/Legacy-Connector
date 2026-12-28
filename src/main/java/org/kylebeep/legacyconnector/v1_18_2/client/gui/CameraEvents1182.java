@@ -45,7 +45,7 @@ final class CameraEvents1182 implements CameraOverlays.Events {
     private static ElementType type(CameraOverlays.Part part) {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) return type(part, true, false);
-        return type(part, Minecraft.useFancyGraphics(), mc.player != null && mc.player.hasEffect(MobEffects.CONFUSION));
+        return type(part, Minecraft.useFancyGraphics(), mc.player != null && mc.player.hasEffect(MobEffects.NAUSEA));
     }
 
     private <T extends Event> T send(T event) {

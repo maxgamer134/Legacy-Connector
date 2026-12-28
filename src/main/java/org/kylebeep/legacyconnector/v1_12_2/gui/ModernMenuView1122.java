@@ -46,7 +46,7 @@ public interface ModernMenuView1122 {
         var p = modern(player);
         if (p == null) return before;
         var type = clickType == null ? net.minecraft.world.inventory.ContainerInput.PICKUP : clickType.mcc$modern();
-        if (p.level().isClientSide) {
+        if (p.level().isClientSide()) {
             org.kylebeep.legacyconnector.v1_12_2.client.ClientMenu1122.click(modern.containerId, slotId, dragType, type);
         } else {
             modern.clicked(slotId, dragType, type, p);

@@ -123,7 +123,7 @@ public final class MapGens1710 {
                 keep(out, TerrainGen.getModdedMapGen((MapGenBase) new CavesHell(), InitMapGenEvent.EventType.NETHER_CAVE));
             }
         } catch (RuntimeException | LinkageError e) {
-            GenerationFailures.report(org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldGen"), "1.7.10 InitMapGenEvent handler", null, dimension.location().toString(), e);
+            GenerationFailures.report(org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldGen"), "1.7.10 InitMapGenEvent handler", null, dimension.identifier().toString(), e);
         }
         return List.copyOf(out);
     }

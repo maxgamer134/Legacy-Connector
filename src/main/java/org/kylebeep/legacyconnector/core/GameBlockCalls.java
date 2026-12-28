@@ -66,7 +66,7 @@ public final class GameBlockCalls {
 
     /** The block's particles and sounds, on the client. */
     public static void animate(Level level, BlockPos pos) {
-        if (!level.isClientSide) return;
+        if (!level.isClientSide()) return;
         var state = level.getBlockState(pos);
         state.getBlock().animateTick(state, level, pos, level.random);
     }

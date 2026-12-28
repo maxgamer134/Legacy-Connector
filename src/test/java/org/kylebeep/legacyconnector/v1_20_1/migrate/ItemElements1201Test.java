@@ -34,7 +34,7 @@ class ItemElements1201Test {
     @Test
     void sideFacesStandOnTheTexelEdges() {
         NativeImage image = new NativeImage(16, 16, true);
-        for (int x = 2; x < 5; x++) for (int y = 3; y < 7; y++) image.setPixelRGBA(x, y, 0xFFFFFFFF);
+        for (int x = 2; x < 5; x++) for (int y = 3; y < 7; y++) image.setPixelABGR(x, y, 0xFFFFFFFF);
         SpriteContents contents = new SpriteContents(Identifier.withDefaultNamespace("blade"), new FrameSize(16, 16), image, ResourceMetadata.EMPTY);
         float left = 16, right = 0, bottom = 16, top = 0;
         for (BlockElement element : Round3ClientCompat.itemElements(0, contents)) {

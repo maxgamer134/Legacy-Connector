@@ -34,7 +34,7 @@ public final class MoreCreepsCarrierSyncSelfTestB173 {
         var before=new HashSet<Integer>();for(var entity:level.getAllEntities())before.add(entity.getId());
         var packets=new ArrayList<ClientboundSetPassengersPacket>();var player=actor(level,packets);
         try{
-            var origin=level.getSharedSpawnPos().offset(8,30,8);for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)level.getChunk((origin.getX()>>4)+dx,(origin.getZ()>>4)+dz);
+            var origin=level.getRespawnData().pos().offset(8,30,8);for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)level.getChunk((origin.getX()>>4)+dx,(origin.getZ()>>4)+dz);
             player.setPos(origin.getX()+.5,origin.getY(),origin.getZ()+.5);level.addNewPlayer(player);
             player.setItemInHand(InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
             var world=World.mcc$wrap(level);var original=(LivingEntity)selected.get().type().getConstructor(World.class).newInstance(world);

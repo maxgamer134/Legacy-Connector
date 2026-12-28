@@ -202,7 +202,7 @@ public final class Client1152 {
 
     /** The partial tick 1.21 added to calls such as {@code renderNameTag}. */
     public static float frame() {
-        return net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+        return net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
     }
 
     /** 1.15's {@code gui.setTitles(title, subtitle, fadeIn, stay, fadeOut)} with texts. */

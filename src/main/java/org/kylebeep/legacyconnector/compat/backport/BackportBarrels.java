@@ -70,7 +70,7 @@ public final class BackportBarrels {
             return;
         }
         e.setCanceled(true);
-        e.setCancellationResult(InteractionResult.sidedSuccess(e.getLevel().isClientSide()));
+        e.setCancellationResult(InteractionResult.SUCCESS);
     }
 
     /** The mod looks beside the held slot for the block to change to, left before right ({@code swapSlots}). */

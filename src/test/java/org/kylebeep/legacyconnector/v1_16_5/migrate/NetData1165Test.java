@@ -149,7 +149,7 @@ class NetData1165Test {
         new ModInteract(42, InteractionHand.OFF_HAND, true).write(buf);
         Interact1165.read(empty, buf);
         assertEquals(42, empty.entityId);
-        assertTrue(empty.isUsingSecondaryAction());
+        assertTrue(empty.usingSecondaryAction());
         assertEquals(InteractAction1165.INTERACT, Packets1165.getAction(empty));
         assertEquals(InteractionHand.OFF_HAND, Packets1165.getHand(empty));
         assertEquals(0, buf.readableBytes(), "the whole packet was read");

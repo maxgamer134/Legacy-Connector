@@ -46,7 +46,7 @@ public final class MoreCreepsHunchbackAiSelfTestB173 {
         final Map<BlockPos,net.minecraft.world.level.block.state.BlockState> blocks=new LinkedHashMap<>();
         Context(ServerLevel level,ContentB173.Registration registration)throws ReflectiveOperationException {
             this.level=level;world=World.mcc$wrap(level);for(var entity:level.getAllEntities())before.add(entity.getId());
-            origin=level.getSharedSpawnPos().offset(8,30,8);
+            origin=level.getRespawnData().pos().offset(8,30,8);
             for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)level.getChunk((origin.getX()>>4)+dx,(origin.getZ()>>4)+dz);
             for(int x=-3;x<=23;x++)for(int z=-3;z<=3;z++){
                 block(origin.offset(x,-1,z),Blocks.STONE.defaultBlockState());
@@ -112,11 +112,11 @@ public final class MoreCreepsHunchbackAiSelfTestB173 {
     }
     private static void damage(Context c)throws ReflectiveOperationException {
         c.tame(true,1000);c.original.target=null;float before=c.host.getHealth();
-        require(c.host.hurt(c.level.damageSources().playerAttack(c.player),5)&&c.host.getHealth()==before,"tamed original player hit uses integer divide-six, preserving sub-six zero damage");
-        c.host.invulnerableTime=0;require(c.host.hurt(c.level.damageSources().playerAttack(c.player),12)&&c.host.getHealth()==before-2&&c.original.target==null,"tamed original player hit reduces damage and does not retaliate");
+        require(c.host.hurtOrSimulate(c.level.damageSources().playerAttack(c.player),5)&&c.host.getHealth()==before,"tamed original player hit uses integer divide-six, preserving sub-six zero damage");
+        c.host.invulnerableTime=0;require(c.host.hurtOrSimulate(c.level.damageSources().playerAttack(c.player),12)&&c.host.getHealth()==before-2&&c.original.target==null,"tamed original player hit reduces damage and does not retaliate");
         require(Math.abs(c.host.getDeltaMovement().x-.25)<.000001&&Math.abs(c.host.getDeltaMovement().y-.45)<.000001&&Math.abs(c.host.getDeltaMovement().z-.15)<.000001,"actual tamed hit command writes original launch velocity to native host");
         c.tame(false,1000);c.host.invulnerableTime=0;before=c.host.getHealth();
-        require(c.host.hurt(c.level.damageSources().playerAttack(c.player),2)&&c.host.getHealth()==before-2,"wild original hit retains full damage");
+        require(c.host.hurtOrSimulate(c.level.damageSources().playerAttack(c.player),2)&&c.host.getHealth()==before-2,"wild original hit retains full damage");
         try(var views=EntityViewsB173.callbackScope()){require(c.original.target==EntityViewsB173.wrap(c.player),"wild original retaliates against exact native attacker identity");}
     }
     private static void playerArrow(Context c)throws ReflectiveOperationException {

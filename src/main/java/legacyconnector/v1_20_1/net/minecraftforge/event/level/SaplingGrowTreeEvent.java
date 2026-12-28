@@ -47,6 +47,6 @@ public class SaplingGrowTreeEvent extends LevelEvent {
 
     /** {@code setFeature(key)} of 1.20.1 (the feature as a resource key): looked up in the level's registries; an unknown key leaves no feature, as in Forge 47. */
     public void setFeature(net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> key) {
-        this.feature = getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE).getHolder(key).orElse(null);
+        this.feature = getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE).get(key).orElse(null);
     }
 }

@@ -559,13 +559,13 @@ public final class VanillaSwap1122 {
             of[0] = vanilla.get();
             if (of[0] == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && hand == InteractionHand.MAIN_HAND) {
                 plain(s.replacement, "onBlockActivated", () -> {
-                    if (state.useWithoutItem(level, player, hit).consumesAction()) of[0] = ItemInteractionResult.sidedSuccess(level.isClientSide);
+                    if (state.useWithoutItem(level, player, hit).consumesAction()) of[0] = ItemInteractionResult.sidedSuccess(level.isClientSide());
                 });
             }
             return of[0].consumesAction();
         });
         if (!used) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-        return of[0] != null && of[0].consumesAction() ? of[0] : ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return of[0] != null && of[0].consumesAction() ? of[0] : ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
 
     /** A right click asked for without an item (code of other mods; the game's own click went through {@link #useItemOn}), or null as there. */
@@ -573,7 +573,7 @@ public final class VanillaSwap1122 {
             Supplier<InteractionResult> vanilla) {
         if (!s.activated || takePlain(s, "onBlockActivated")) return null;
         return activate(s, state, level, pos, player, InteractionHand.MAIN_HAND, hit, () -> vanilla.get().consumesAction())
-                ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
+                ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     private static boolean activate(BlockSwap s, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit,

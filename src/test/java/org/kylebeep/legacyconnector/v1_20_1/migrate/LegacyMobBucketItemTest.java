@@ -37,8 +37,8 @@ class LegacyMobBucketItemTest {
 
         assertEquals(List.of("loadFromBucketTag", "setFromBucket"), List.of(calls.get(0), calls.get(2)));
         CompoundTag tag = (CompoundTag) calls.get(1);
-        assertEquals(3, tag.getInt("Variant"), "a mod's own key, which 1.21.1 keeps apart from the bucket data");
-        assertEquals(2.0F, tag.getFloat("Health"));
+        assertEquals(3, tag.getIntOr("Variant", 0), "a mod's own key, which 1.21.1 keeps apart from the bucket data");
+        assertEquals(2.0F, tag.getFloatOr("Health", 0.0F));
         assertEquals(true, calls.get(3));
     }
 }

@@ -99,7 +99,7 @@ public final class ForgeIds1201 {
 
     static void aliasVanilla(net.minecraft.resources.ResourceKey<? extends Registry<?>> key) {
         Map<String, String> renamed = VANILLA.get(key);
-        Registry<?> registry = renamed == null ? null : BuiltInRegistries.REGISTRY.get(key.location());
+        Registry<?> registry = renamed == null ? null : BuiltInRegistries.REGISTRY.getValue(key.identifier());
         if (registry == null) return;
         renamed.forEach((from, to) -> alias(registry, Identifier.withDefaultNamespace(from), Identifier.withDefaultNamespace(to)));
     }

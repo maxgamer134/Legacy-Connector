@@ -113,13 +113,13 @@ public final class RendererSelfTestB173 {
     }
     private static void spawns(net.minecraft.server.level.ServerLevel level,LegacyB173Animal host,ContentB173.Registration registration)throws ReflectiveOperationException {
         var rule=SpawnRulesB173.all().stream().filter(r->r.type()==registration.type()&&r.group().mcc$modern()==net.minecraft.world.entity.MobCategory.CREATURE).findFirst().orElseThrow();
-        var plains=level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS).value();
+        var plains=level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS).value();
         var entries=plains.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.CREATURE).unwrap();
         require(entries.stream().anyMatch(entry->entry.type==host.getType()&&entry.getWeight().asInt()==rule.weight()),"loaded native plains biome preserves actual AddSpawn weight "+rule.weight());
         var admitted=new java.util.HashSet<net.minecraft.world.entity.EntityType<?>>();AnimalsB173.all().forEach(i->admitted.add(i.type()));MobsB173.all().forEach(i->admitted.add(i.type()));
         for(var entry:entries)if(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entry.type).getNamespace().equals(registration.mod().modernId))
             require(admitted.contains(entry.type),"loaded biome contains only admitted original host types");
-        var position=level.getSharedSpawnPos().offset(160,16,160);host.setPos(position.getX()+.5,position.getY(),position.getZ()+.5);host.syncView();
+        var position=level.getRespawnData().pos().offset(160,16,160);host.setPos(position.getX()+.5,position.getY(),position.getZ()+.5);host.syncView();
         var below=net.minecraft.core.BlockPos.containing(host.legacy().x,host.legacy().boundingBox.minY-1,host.legacy().z);
         var previous=level.getBlockState(below);long time=level.getDayTime();
         put(host.legacy(),"random",new java.util.Random(){@Override public int nextInt(int bound){return 0;}});

@@ -85,7 +85,7 @@ final class ZLive {
                     return entity.onGround();
                 }
                 case "isWet", "wet" -> {
-                    return entity.isInWaterRainOrBubble();
+                    return entity.isInWaterOrRain();
                 }
                 case "uuid", "UUID" -> {
                     return entity.getStringUUID();
@@ -205,7 +205,7 @@ final class ZLive {
                 case "totalTime", "totalWorldTime" -> level.getGameTime();
                 case "raining", "isRaining" -> level.isRaining();
                 case "thundering", "isThundering" -> level.isThundering();
-                case "dayTime", "isDayTime" -> level.isDay();
+                case "dayTime", "isDayTime" -> level.isBrightOutside();
                 default -> Z.NONE;
             };
         }

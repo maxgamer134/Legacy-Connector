@@ -43,7 +43,7 @@ class UnreadableTile1710Test {
             tag.put("legacy", data);
             host.loadWithComponents(tag, RegistryAccess.EMPTY);
             assertNull(host.legacy());
-            assertEquals(data, host.saveWithoutMetadata(RegistryAccess.EMPTY).getCompound("legacy"));
+            assertEquals(data, host.saveWithoutMetadata(RegistryAccess.EMPTY).getCompoundOrEmpty("legacy"));
         } finally {
             type.set(null, before);
         }

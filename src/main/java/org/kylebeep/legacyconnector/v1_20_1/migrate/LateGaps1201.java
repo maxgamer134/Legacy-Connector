@@ -137,10 +137,10 @@ public final class LateGaps1201 {
     /** {@code CompassItem.getLodestonePosition(tag)}: the two keys of 1.20.1, which the layer's stack tag has for a lodestone compass. */
     public static GlobalPos lodestonePosition(CompoundTag tag) {
         if (!tag.contains("LodestonePos") || !tag.contains("LodestoneDimension")) return null;
-        Identifier dimension = Identifier.tryParse(tag.getString("LodestoneDimension"));
+        Identifier dimension = Identifier.tryParse(tag.getStringOr("LodestoneDimension", ""));
         if (dimension == null) return null;
-        CompoundTag pos = tag.getCompound("LodestonePos");
-        return GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dimension), new BlockPos(pos.getInt("X"), pos.getInt("Y"), pos.getInt("Z")));
+        CompoundTag pos = tag.getCompoundOrEmpty("LodestonePos");
+        return GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dimension), new BlockPos(pos.getIntOr("X", 0), pos.getIntOr("Y", 0), pos.getIntOr("Z", 0)));
     }
 
     /** {@code MobEffect.setFactorDataFactory(factory)}: the data's padding is the length of 1.21.1's fade in and out. */

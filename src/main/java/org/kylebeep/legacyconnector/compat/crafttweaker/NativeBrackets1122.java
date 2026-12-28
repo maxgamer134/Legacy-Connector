@@ -10,7 +10,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122;
 public final class NativeBrackets1122 {
     public static void addHostItems(Map<String, Item> itemNames) {
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            String name = entry.getKey().location().toString();
+            String name = entry.getKey().identifier().toString();
             if (!itemNames.containsKey(name)) itemNames.put(name, Vanilla1122.itemForModern(entry.getValue()));
         }
     }

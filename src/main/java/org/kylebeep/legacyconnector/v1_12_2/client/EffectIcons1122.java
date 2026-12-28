@@ -26,11 +26,11 @@ public final class EffectIcons1122 {
     private static final Identifier VANILLA_SHEET = org.kylebeep.legacyconnector.core.client.LegacySplitSheets.LEGACY_INVENTORY;
     /** The vanilla effects by their 1.12 icon cell (x + 8 * y): a mod potion pointing at one shows that effect's sprite. */
     private static final Map<Integer, Holder<MobEffect>> VANILLA = Map.ofEntries(
-            Map.entry(0, MobEffects.MOVEMENT_SPEED), Map.entry(1, MobEffects.MOVEMENT_SLOWDOWN), Map.entry(2, MobEffects.DIG_SPEED),
-            Map.entry(3, MobEffects.DIG_SLOWDOWN), Map.entry(4, MobEffects.DAMAGE_BOOST), Map.entry(5, MobEffects.WEAKNESS),
+            Map.entry(0, MobEffects.SPEED), Map.entry(1, MobEffects.SLOWNESS), Map.entry(2, MobEffects.HASTE),
+            Map.entry(3, MobEffects.MINING_FATIGUE), Map.entry(4, MobEffects.STRENGTH), Map.entry(5, MobEffects.WEAKNESS),
             Map.entry(6, MobEffects.POISON), Map.entry(7, MobEffects.REGENERATION), Map.entry(8, MobEffects.INVISIBILITY),
-            Map.entry(9, MobEffects.HUNGER), Map.entry(10, MobEffects.JUMP), Map.entry(11, MobEffects.CONFUSION),
-            Map.entry(12, MobEffects.NIGHT_VISION), Map.entry(13, MobEffects.BLINDNESS), Map.entry(14, MobEffects.DAMAGE_RESISTANCE),
+            Map.entry(9, MobEffects.HUNGER), Map.entry(10, MobEffects.JUMP_BOOST), Map.entry(11, MobEffects.NAUSEA),
+            Map.entry(12, MobEffects.NIGHT_VISION), Map.entry(13, MobEffects.BLINDNESS), Map.entry(14, MobEffects.RESISTANCE),
             Map.entry(15, MobEffects.FIRE_RESISTANCE), Map.entry(16, MobEffects.WATER_BREATHING), Map.entry(17, MobEffects.WITHER),
             Map.entry(18, MobEffects.ABSORPTION), Map.entry(19, MobEffects.LEVITATION), Map.entry(20, MobEffects.GLOWING),
             Map.entry(21, MobEffects.LUCK), Map.entry(22, MobEffects.UNLUCK), Map.entry(23, MobEffects.HEALTH_BOOST));

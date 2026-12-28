@@ -25,10 +25,10 @@ public final class MoCreaturesOgreDestructionSelfTestB173 {
     private static void require(boolean value,String detail){if(!value)throw new IllegalStateException(detail);}
     private static void put(Object object,String name,Object value)throws ReflectiveOperationException {for(Class<?> type=object.getClass();type!=null;type=type.getSuperclass())try{Field field=type.getDeclaredField(name);field.setAccessible(true);field.set(object,value);return;}catch(NoSuchFieldException ignored){}throw new NoSuchFieldException(name);}
     private static BlockState serialized(net.minecraft.server.level.ServerLevel level,BlockPos pos){
-        var saved=ChunkSerializer.write(level,level.getChunkAt(pos));var sections=saved.getList("sections",10);
-        for(int i=0;i<sections.size();i++){var section=sections.getCompound(i);if(section.getByte("Y")==net.minecraft.core.SectionPos.blockToSectionCoord(pos.getY())){
+        var saved=ChunkSerializer.write(level,level.getChunkAt(pos));var sections=org.kylebeep.legacyconnector.core.OldNbt.list(saved, "sections",10);
+        for(int i=0;i<sections.size();i++){var section=sections.getCompoundOrEmpty(i);if(section.getByteOr("Y", (byte) 0)==net.minecraft.core.SectionPos.blockToSectionCoord(pos.getY())){
             var codec=PalettedContainer.codecRW(Block.BLOCK_STATE_REGISTRY,BlockState.CODEC,PalettedContainer.Strategy.SECTION_STATES,Blocks.AIR.defaultBlockState());
-            return codec.parse(NbtOps.INSTANCE,section.getCompound("block_states")).getOrThrow().get(pos.getX()&15,pos.getY()&15,pos.getZ()&15);
+            return codec.parse(NbtOps.INSTANCE,section.getCompoundOrEmpty("block_states")).getOrThrow().get(pos.getX()&15,pos.getY()&15,pos.getZ()&15);
         }}throw new IllegalStateException("fixture section missing from native chunk serialization");
     }
     private static void run(net.minecraft.server.level.ServerLevel level){
@@ -40,7 +40,7 @@ public final class MoCreaturesOgreDestructionSelfTestB173 {
         if(!failures.isEmpty())LOG.error("B1.7.3 MOC OGRE DESTRUCTION TEST: {} failures: {}",failures.size(),failures);else LOG.info("B1.7.3 MOC OGRE DESTRUCTION TEST: all original-callback proofs passed");
     }
     private static void proof(net.minecraft.server.level.ServerLevel level,ContentB173.Registration registration,boolean render)throws ReflectiveOperationException {
-        var origin=level.getSharedSpawnPos().offset(8,80,8);var target=origin.above();var area=new net.minecraft.world.phys.AABB(origin).inflate(24);
+        var origin=level.getRespawnData().pos().offset(8,80,8);var target=origin.above();var area=new net.minecraft.world.phys.AABB(origin).inflate(24);
         for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)level.getChunk(origin.offset(x*16,0,z*16));
         var before=new HashSet<>(level.getEntities((net.minecraft.world.entity.Entity)null,area));var previous=level.getBlockState(target);var world=World.mcc$wrap(level);Random randomBefore=world.random;
         LegacyB173Animal host=null;

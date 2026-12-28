@@ -60,7 +60,7 @@ public final class MenuConstructorStateB173 {
         String id=BlockEntity.mcc$idOf(tile.getClass());if(id==null)return false;
         entry.putString("type",id);entry.putInt("x",tile.x);entry.putInt("y",tile.y);entry.putInt("z",tile.z);return true;
     }
-    private static String key(CompoundTag entry){return entry.getString("type")+":"+entry.getInt("x")+":"+entry.getInt("y")+":"+entry.getInt("z");}
+    private static String key(CompoundTag entry){return entry.getStringOr("type", "")+":"+entry.getIntOr("x", 0)+":"+entry.getIntOr("y", 0)+":"+entry.getIntOr("z", 0);}
     private static void put(CompoundTag entry,Object value){
         if(value instanceof Boolean v){entry.putString("kind","boolean");entry.putBoolean("value",v);}else if(value instanceof Byte v){entry.putString("kind","byte");entry.putByte("value",v);}
         else if(value instanceof Short v){entry.putString("kind","short");entry.putShort("value",v);}else if(value instanceof Character v){entry.putString("kind","char");entry.putInt("value",v);}
@@ -69,11 +69,11 @@ public final class MenuConstructorStateB173 {
     }
     private static Object primitive(Class<?> type,CompoundTag entry){
         int kind=type==boolean.class||type==byte.class?Tag.TAG_BYTE:type==short.class?Tag.TAG_SHORT:type==int.class||type==char.class?Tag.TAG_INT:type==long.class?Tag.TAG_LONG:type==float.class?Tag.TAG_FLOAT:Tag.TAG_DOUBLE;
-        if(!entry.contains("value",kind))return null;
-        if(type==boolean.class)return entry.getBoolean("value");if(type==byte.class)return entry.getByte("value");if(type==short.class)return entry.getShort("value");if(type==int.class)return entry.getInt("value");if(type==long.class)return entry.getLong("value");
-        if(type==char.class){int value=entry.getInt("value");return value>=0&&value<=65535?(char)value:null;}
-        if(type==float.class){float value=entry.getFloat("value");return Float.isFinite(value)?value:null;}
-        double value=entry.getDouble("value");return Double.isFinite(value)?value:null;
+        if(!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "value",kind))return null;
+        if(type==boolean.class)return entry.getBooleanOr("value", false);if(type==byte.class)return entry.getByteOr("value", (byte) 0);if(type==short.class)return entry.getShortOr("value", (short) 0);if(type==int.class)return entry.getIntOr("value", 0);if(type==long.class)return entry.getLongOr("value", 0L);
+        if(type==char.class){int value=entry.getIntOr("value", 0);return value>=0&&value<=65535?(char)value:null;}
+        if(type==float.class){float value=entry.getFloatOr("value", 0.0F);return Float.isFinite(value)?value:null;}
+        double value=entry.getDoubleOr("value", 0.0);return Double.isFinite(value)?value:null;
     }
     record Prepared(java.lang.reflect.Constructor<?> constructor,Object[] arguments){
         HandledScreen create()throws ReflectiveOperationException{return (HandledScreen)constructor.newInstance(arguments);}
@@ -83,29 +83,29 @@ public final class MenuConstructorStateB173 {
     }
     static Prepared prepare(Class<? extends HandledScreen> type,CompoundTag state,PlayerInventory player,Map<String,BlockEntity> tiles,
             legacyconnector.vb1_7_3.net.minecraft.world.World world){
-        if(!state.contains("arguments",Tag.TAG_LIST)||state.getString("descriptor").length()>2048)return null;
-        var raw=(ListTag)state.get("arguments");if(!raw.isEmpty()&&raw.getElementType()!=Tag.TAG_COMPOUND)return null;
-        var entries=state.getList("arguments",Tag.TAG_COMPOUND);if(entries.size()>MAX_ARGUMENTS)return null;
+        if(!org.kylebeep.legacyconnector.core.OldNbt.contains(state, "arguments",Tag.TAG_LIST)||state.getStringOr("descriptor", "").length()>2048)return null;
+        var raw=(ListTag)state.get("arguments");if(!raw.isEmpty()&&org.kylebeep.legacyconnector.core.OldNbt.elementType(raw)!=Tag.TAG_COMPOUND)return null;
+        var entries=org.kylebeep.legacyconnector.core.OldNbt.list(state, "arguments",Tag.TAG_COMPOUND);if(entries.size()>MAX_ARGUMENTS)return null;
         for(var constructor:Declared.publicConstructors(type)){
-            if(!Type.getConstructorDescriptor(constructor).equals(state.getString("descriptor")))continue;
+            if(!Type.getConstructorDescriptor(constructor).equals(state.getStringOr("descriptor", "")))continue;
             var parameters=constructor.getParameterTypes();if(parameters.length!=entries.size())return null;
             Object[] args=new Object[entries.size()];
             for(int index=0;index<args.length;index++){
-                Class<?> parameter=parameters[index];var entry=entries.getCompound(index);String kind=entry.getString("kind");Object value;
+                Class<?> parameter=parameters[index];var entry=entries.getCompoundOrEmpty(index);String kind=entry.getStringOr("kind", "");Object value;
                 if(Inventory.class.isAssignableFrom(parameter)&&kind.equals("player"))value=player;
                 else if(Inventory.class.isAssignableFrom(parameter)&&kind.equals("tile"))value=tiles.get(key(entry));
                 else if(Inventory.class.isAssignableFrom(parameter)&&kind.equals("double")){
-                    var first=tiles.get(key(entry.getCompound("first")));var second=tiles.get(key(entry.getCompound("second")));
-                    value=first instanceof Inventory a&&second instanceof Inventory b&&entry.getString("name").length()<=MAX_STRING
-                            ?new legacyconnector.vb1_7_3.net.minecraft.inventory.DoubleInventory(entry.getString("name"),a,b):null;
+                    var first=tiles.get(key(entry.getCompoundOrEmpty("first")));var second=tiles.get(key(entry.getCompoundOrEmpty("second")));
+                    value=first instanceof Inventory a&&second instanceof Inventory b&&entry.getStringOr("name", "").length()<=MAX_STRING
+                            ?new legacyconnector.vb1_7_3.net.minecraft.inventory.DoubleInventory(entry.getStringOr("name", ""),a,b):null;
                 }
                 else if(kind.equals("actor"))value=player.player;
                 else if(kind.equals("entity")&&world!=null&&world.mcc$level()!=null){
-                    var modern=world.mcc$level().getEntity(entry.getInt("id"));
+                    var modern=world.mcc$level().getEntity(entry.getIntOr("id", 0));
                     value=modern==null?null:EntityViewsB173.wrap(modern);
-                    if(value!=null&&!value.getClass().getName().equals(entry.getString("class")))value=null;
+                    if(value!=null&&!value.getClass().getName().equals(entry.getStringOr("class", "")))value=null;
                 }
-                else if(parameter==String.class&&kind.equals("java.lang.String")&&entry.contains("value",Tag.TAG_STRING)&&entry.getString("value").length()<=MAX_STRING)value=entry.getString("value");
+                else if(parameter==String.class&&kind.equals("java.lang.String")&&org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "value",Tag.TAG_STRING)&&entry.getStringOr("value", "").length()<=MAX_STRING)value=entry.getStringOr("value", "");
                 else if(parameter.isPrimitive()&&kind.equals(parameter.getName()))value=primitive(parameter,entry);
                 else return null;
                 if(value==null||!parameter.isPrimitive()&&!parameter.isInstance(value))return null;args[index]=value;

@@ -46,7 +46,7 @@ public final class Biomes1165 {
     static String idOf(Biome biome) {
         if (biome == null) return null;
         MinecraftServer server = server();
-        var id = server == null ? null : server.registryAccess().registryOrThrow(Registries.BIOME).getKey(biome);
+        var id = server == null ? null : server.registryAccess().lookupOrThrow(Registries.BIOME).getKey(biome);
         // before a world: a game biome read by id is the layer's copy of its data (a mod copying a vanilla biome while registering its own)
         if (id == null) id = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.vanillaName(biome);
         // a mod's own object of a biome it registered: the world's registry holds the copy read from its data
@@ -196,7 +196,7 @@ public final class Biomes1165 {
     }
 
     static ResourceKey<Biome> currentKey(ResourceKey<Biome> key) {
-        var now = BiomeNames1165.currentName(key.location());
+        var now = BiomeNames1165.currentName(key.identifier());
         return now == null ? key : ResourceKey.create(Registries.BIOME, now);
     }
 

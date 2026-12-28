@@ -43,7 +43,7 @@ public class World implements BlockView {
     private long mcc$flashWrittenAt;
     private static java.util.function.ToIntFunction<Level> mcc$flashReader=level->0;
     public static void mcc$installFlashReader(java.util.function.ToIntFunction<Level> reader){mcc$flashReader=java.util.Objects.requireNonNull(reader);}
-    public int mcc$get$lightningTicksLeft(){return mcc$level!=null&&mcc$level.isClientSide?mcc$flashReader.applyAsInt(mcc$level):mcc$level==null?lightningTicksLeft:(int)Math.max(0L,(long)lightningTicksLeft-(mcc$level.getGameTime()-mcc$flashWrittenAt));}
+    public int mcc$get$lightningTicksLeft(){return mcc$level!=null&&mcc$level.isClientSide()?mcc$flashReader.applyAsInt(mcc$level):mcc$level==null?lightningTicksLeft:(int)Math.max(0L,(long)lightningTicksLeft-(mcc$level.getGameTime()-mcc$flashWrittenAt));}
     public void mcc$set$lightningTicksLeft(int ticks){lightningTicksLeft=ticks;if(mcc$level!=null){mcc$flashWrittenAt=mcc$level.getGameTime();mcc$level.setSkyFlashTime(ticks);}}
 
     public boolean instantBlockUpdateEnabled;
@@ -90,7 +90,7 @@ public class World implements BlockView {
         this.properties = mcc$level == null ? new WorldProperties(this, from.properties) : new WorldProperties(this);
         this.dimension = dimension;
         if (mcc$level != null) {
-            isRemote = mcc$level.isClientSide;
+            isRemote = mcc$level.isClientSide();
             difficulty = mcc$level.getDifficulty().getId();
             liveLists(mcc$level);
         }
@@ -113,7 +113,7 @@ public class World implements BlockView {
     World(Level level) {
         this.mcc$level = level;
         liveLists(level);
-        this.isRemote = level.isClientSide;
+        this.isRemote = level.isClientSide();
         dimension.evaporatesWater = level.dimensionType().ultraWarm();
         dimension.hasNoSky = !level.dimensionType().hasSkyLight();
         dimension.id = level.dimension() == Level.NETHER ? -1 : level.dimension() == Level.END ? 1 : 0;
@@ -279,7 +279,7 @@ public class World implements BlockView {
         if(access==null)return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         // below the world, as Beta had it: one bedrock layer, air under it; unbounded downward scans in a floorless world (void, sky,
         // a moving contraption's sub-level) end there instead of freezing the game (same rule as the 1.7.10 and 1.12.2 worlds)
-        int min=access.getMinBuildHeight();
+        int min=access.getMinY();
         if(y<min)return y==min-1?net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState():net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         var pending=org.kylebeep.legacyconnector.vb1_7_3.WorldGenWritesB173.pending(this,pos(x,y,z));if(pending!=null)return pending;
         var terrain=missingTerrain(x,z);if(terrain!=null){var value=terrain.read(x,y,z);if(value==null)throw new SpawnRegionUnavailable();return value;}
@@ -436,7 +436,7 @@ public class World implements BlockView {
     }
     public boolean isRegionLoaded(int minX,int minY,int minZ,int maxX,int maxY,int maxZ){
         // the world's real build range (Beta's was 0..127): blocks above y 128 of a modern world get their scheduled ticks and updates
-        int bottom=mcc$level==null?0:mcc$level.getMinBuildHeight(),top=mcc$level==null?128:mcc$level.getMaxBuildHeight();
+        int bottom=mcc$level==null?0:mcc$level.getMinY(),top=mcc$level==null?128:(mcc$level.getMaxY() + 1);
         if(maxY<bottom||minY>=top)return false;
         for(int x=minX>>4;x<=maxX>>4;x++)for(int z=minZ>>4;z<=maxZ>>4;z++)
             if(!isPosLoaded(x<<4,0,z<<4))return false;
@@ -444,7 +444,7 @@ public class World implements BlockView {
     }
 
     /** Original renderer-owned block gameplay is replayed authoritatively by the hosted server tick. */
-    private boolean clientRendererWrite(){return mcc$level.isClientSide&&org.kylebeep.legacyconnector.vb1_7_3.RendererContextB173.active();}
+    private boolean clientRendererWrite(){return mcc$level.isClientSide()&&org.kylebeep.legacyconnector.vb1_7_3.RendererContextB173.active();}
     private boolean set(int x, int y, int z, int id, int meta, int flags) {
         return set(x, y, z, id, meta, flags, false);
     }
@@ -476,7 +476,7 @@ public class World implements BlockView {
         boolean unsupportedTorch=torch!=null&&torch.isAir();
         if(torch!=null&&!unsupportedTorch)next=torch;
         // furnaces and dispensers turned away from the walls in onBlockAdded; a chest had no facing and was drawn that way
-        boolean fromWalls=!sameBlock&&!mcc$level.isClientSide&&next.hasBlockEntity()&&(BlocksB173.legacyId(previous)!=id||id!=54&&BlocksB173.legacyMeta(previous)!=meta);
+        boolean fromWalls=!sameBlock&&!mcc$level.isClientSide()&&next.hasBlockEntity()&&(BlocksB173.legacyId(previous)!=id||id!=54&&BlocksB173.legacyMeta(previous)!=meta);
         if(fromWalls)next=org.kylebeep.legacyconnector.core.LegacyFrontFacing.ignoringWritten(next,side->solidWall(p.relative(side)));
         // Beta builders commonly place each door id first and write its metadata afterwards.
         // A temporary native LOWER above LOWER would delete its partner during shape updates.
@@ -494,7 +494,7 @@ public class World implements BlockView {
         if(org.kylebeep.legacyconnector.vb1_7_3.WorldGenWritesB173.defer(this,p,next,fromWalls)){if(chestChange)chestChanged(p);return true;}
         var access=mcc$access();if(!org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.allowWrite(access,p,next))return false;
         // Chunk.setBlockIDWithMetadata: the same block with other metadata was removed and added again, which made a tile entity for the new metadata
-        var again=!mcc$level.isClientSide&&!(access instanceof net.minecraft.server.level.WorldGenRegion)
+        var again=!mcc$level.isClientSide()&&!(access instanceof net.minecraft.server.level.WorldGenRegion)
                 ?org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Block.placedAgain(previous,next):null;
         if(again!=null)again.mcc$removedFor(mcc$level,p);
         boolean changed=org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(access,p,next,writeFlags(access instanceof net.minecraft.server.level.WorldGenRegion?2:flags));
@@ -663,13 +663,13 @@ public class World implements BlockView {
                     &&getBlockId(x,y,z)==id&&Block.BLOCKS[id]!=null)Block.BLOCKS[id].onTick(this,x,y,z,random);
             return;
         }
-        if (mcc$level == null || mcc$level.isClientSide) return;
+        if (mcc$level == null || mcc$level.isClientSide()) return;
         if(isRegionLoaded(x-8,y-8,z-8,x+8,y+8,z+8))mcc$access().scheduleTick(pos(x,y,z),BlocksB173.modernBlock(id),Math.max(1,delay));
     }
 
     /** Native fluids own their propagation; generation regions enqueue into their chunk's fluid tick container. */
     public void mcc$scheduleVanillaFluidTick(int x,int y,int z,int id){
-        if(mcc$level==null||mcc$level.isClientSide||(id!=8&&id!=10))return;
+        if(mcc$level==null||mcc$level.isClientSide()||(id!=8&&id!=10))return;
         var p=pos(x,y,z);
         if(org.kylebeep.legacyconnector.vb1_7_3.WorldGenWritesB173.outside(this,p))return;
         requireRegionChunk(x>>4,z>>4);var access=mcc$access();var fluid=access.getFluidState(p);
@@ -833,8 +833,8 @@ public class World implements BlockView {
      */
     public void queueLightUpdate(LightType type, int x1, int y1, int z1, int x2, int y2, int z2) {
         if (mcc$level == null || mcc$generationActive()) return;
-        int minX = Math.min(x1, x2), minY = Math.max(mcc$level.getMinBuildHeight(), Math.min(y1, y2)), minZ = Math.min(z1, z2);
-        int maxX = Math.max(x1, x2), maxY = Math.min(mcc$level.getMaxBuildHeight() - 1, Math.max(y1, y2)), maxZ = Math.max(z1, z2);
+        int minX = Math.min(x1, x2), minY = Math.max(mcc$level.getMinY(), Math.min(y1, y2)), minZ = Math.min(z1, z2);
+        int maxX = Math.max(x1, x2), maxY = Math.min((mcc$level.getMaxY() + 1) - 1, Math.max(y1, y2)), maxZ = Math.max(z1, z2);
         if (maxY < minY || (long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1) > 32768L) return;
         var engine = mcc$level.getLightEngine();
         var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -904,7 +904,7 @@ public class World implements BlockView {
     /** From above the column's top block of any kind down to the first y above one that takes light. */
     public static int mcc$lightTop(net.minecraft.world.level.BlockGetter blocks, int x, int z, int from) {
         var p = new BlockPos.MutableBlockPos();
-        for (int y = from; y > blocks.getMinBuildHeight(); y--) {
+        for (int y = from; y > blocks.getMinY(); y--) {
             var state = blocks.getBlockState(p.set(x, y - 1, z));
             if (state.isAir()) continue;
             int id = BlocksB173.legacyId(state); // 0 and 1 are also what a block Beta did not have answers
@@ -915,7 +915,7 @@ public class World implements BlockView {
 
     /** Drops a stack at the block, as {@code Block.dropStack} spawned an item entity. */
     public void mcc$dropStack(int x, int y, int z, ItemStack stack) {
-        if (mcc$level == null || mcc$level.isClientSide || stack == null) return;
+        if (mcc$level == null || mcc$level.isClientSide() || stack == null) return;
         var modern = StacksB173.toModern(stack);
         if (modern.isEmpty()) return;
         var wanted = MCC_DROPS.get();
@@ -951,7 +951,7 @@ public class World implements BlockView {
     }
     /** Explicit legacy spawns during decoration enter proto chunks through their native generation region. */
     public boolean mcc$spawnNative(net.minecraft.world.entity.Entity entity) {
-        if(mcc$level==null||mcc$level.isClientSide)return false;
+        if(mcc$level==null||mcc$level.isClientSide())return false;
         if(org.kylebeep.legacyconnector.core.worldgen.RegionChunks.spawnedInPreview(mcc$access(),entity))return true;
         if(mcc$access() instanceof net.minecraft.server.level.WorldGenRegion region)
             return org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenEntities.stage(region.getLevel(),entity);
@@ -971,7 +971,7 @@ public class World implements BlockView {
         if(entity instanceof legacyconnector.vb1_7_3.net.minecraft.entity.ItemEntity item) {
             if(entity.getClass()!=legacyconnector.vb1_7_3.net.minecraft.entity.ItemEntity.class)
                 return org.kylebeep.legacyconnector.vb1_7_3.NeutralEntitiesB173.spawn(mcc$level,entity);
-            if(mcc$level.isClientSide||item.mcc$modern!=null||item.stack==null)return false;
+            if(mcc$level.isClientSide()||item.mcc$modern!=null||item.stack==null)return false;
             var stack=StacksB173.toModern(item.stack);
             if(stack.isEmpty())return false;
             var host=new net.minecraft.world.entity.item.ItemEntity(mcc$level,item.x,item.y-item.standingEyeHeight,item.z,stack);
@@ -982,7 +982,7 @@ public class World implements BlockView {
             finally {if(!added){item.mcc$modern=null;host.discard();}}
         }
         if(entity.getClass()==legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity.class){
-            if(mcc$level.isClientSide||entity.mcc$modern!=null)return false;
+            if(mcc$level.isClientSide()||entity.mcc$modern!=null)return false;
             var arrow=(legacyconnector.vb1_7_3.net.minecraft.entity.projectile.ArrowEntity)entity;
             var host=new org.kylebeep.legacyconnector.vb1_7_3.LegacyB173VanillaArrow(mcc$level);
             host.setPos(entity.x,entity.y,entity.z);host.setYRot(entity.yaw);host.setXRot(entity.pitch);host.setDeltaMovement(entity.velocityX,entity.velocityY,entity.velocityZ);
@@ -1009,7 +1009,7 @@ public class World implements BlockView {
     }
     /** Both original spawn APIs preserve the lightning family before considering neutral entity hosts. */
     protected boolean mcc$spawnLightning(legacyconnector.vb1_7_3.net.minecraft.entity.LightningEntity entity){
-        if(mcc$level==null||mcc$level.isClientSide||entity.mcc$modern!=null)return false;
+        if(mcc$level==null||mcc$level.isClientSide()||entity.mcc$modern!=null)return false;
         if(entity.getClass()!=legacyconnector.vb1_7_3.net.minecraft.entity.LightningEntity.class){
             if(!org.kylebeep.legacyconnector.vb1_7_3.NeutralEntitiesB173.supports(entity.getClass()))return false;
             var host=new org.kylebeep.legacyconnector.vb1_7_3.LegacyB173Lightning(org.kylebeep.legacyconnector.LegacyConnector.BETA_LIGHTNING.get(),mcc$level);
@@ -1135,7 +1135,7 @@ public class World implements BlockView {
                 else if(mcc$level instanceof net.minecraft.server.level.ServerLevel server)
                     server.getAllEntities().forEach(result::add);
                 // the client class is resolved only on a client: a dedicated server refuses (and logs) every attempt
-                else if(mcc$level.isClientSide&&net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
+                else if(mcc$level.isClientSide()&&net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
                     ClientEntities.add(mcc$level,result);
                 result.removeIf(entity->!legacyVisible(entity));
                 return java.util.Collections.unmodifiableList(result);
@@ -1417,7 +1417,7 @@ public class World implements BlockView {
 
     /** Beta's {@code sendQuittingDisconnectingPacket}: leaves the server this world belongs to; nothing in a world of this game's own. */
     public void disconnect() {
-        if (mcc$level != null && mcc$level.isClientSide && net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() == null) mcc$level.disconnect();
+        if (mcc$level != null && mcc$level.isClientSide() && net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() == null) mcc$level.disconnect();
     }
 
     public void updateSleepingPlayers(){if(mcc$level!=null)org.kylebeep.legacyconnector.vb1_7_3.PlayerViewB173.updateSleepingPlayers(mcc$level);}

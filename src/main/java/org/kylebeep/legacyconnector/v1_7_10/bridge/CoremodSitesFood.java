@@ -242,7 +242,7 @@ public final class CoremodSitesFood {
 
         @Override
         public boolean naturalRegeneration() {
-            return player.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_NATURAL_REGENERATION);
+            return org.kylebeep.legacyconnector.core.OldRules.of(player.level()).get(net.minecraft.world.level.gamerules.GameRules.NATURAL_HEALTH_REGENERATION);
         }
 
         @Override
@@ -300,7 +300,7 @@ public final class CoremodSitesFood {
 
         @Override
         public void starveHit(float damage) {
-            player.hurt(player.damageSources().starve(), damage);
+            player.hurtOrSimulate(player.damageSources().starve(), damage);
         }
 
         @Override
@@ -317,7 +317,7 @@ public final class CoremodSitesFood {
 
     /** {@link #STARVATION_RATE}: the ticks between two starvation hits (the game's tick asks it too, FoodDataHealRateMixin). */
     public static int starvationRate(net.minecraft.world.entity.player.Player player, int ticks) {
-        if (player.level().isClientSide || !STARVATION_RATE.active()) return ticks;
+        if (player.level().isClientSide() || !STARVATION_RATE.active()) return ticks;
         return ((Number) STARVATION_RATE.modify(1, EntityBridge.wrap(player), ticks)).intValue();
     }
 

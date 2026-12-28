@@ -452,13 +452,13 @@ public final class LegacyGeneratorStructures {
         boolean here = LegacyStructureRegistry.generatesIn(level, id);
         if (ofTheGamesOwn(id) && !LegacyStructureRegistry.runsOldGenerator(level)) return; // the game keeps that start itself
         // the chunks of one legacy start are joined in one file
-        LegacyStructureFiles.keep(o.file, id, o.centre == null ? null : level.dimension().location() + " " + o.centre[0] + " " + o.centre[1]);
+        LegacyStructureFiles.keep(o.file, id, o.centre == null ? null : level.dimension().identifier() + " " + o.centre[0] + " " + o.centre[1]);
         if (!here) { // no such set here (a mod dimension, superflat): the chunk keeps no start, the index alone answers /locate
             LegacyStructureIndex.record(level, id, o.middleX(), o.middleZ());
             log(id, o);
             return;
         }
-        Structure structure = region.registryAccess().registry(Registries.STRUCTURE).map(r -> r.get(id)).orElse(null);
+        Structure structure = region.registryAccess().lookup(Registries.STRUCTURE).map(r -> r.getValue(id)).orElse(null);
         if (structure == null) return;
         BoundingBox box = new BoundingBox(o.minX, o.minY, o.minZ, o.maxX, o.maxY, o.maxZ);
         ChunkPos centre = region.getCenter();
@@ -476,7 +476,7 @@ public final class LegacyGeneratorStructures {
         if (existing != null && existing.isValid()) return; // already recorded there
         StructureStart start = new StructureStart(structure, at, 0, new PiecesContainer(List.of(new LegacyMarkerPiece(box))));
         chunk.setStartForStructure(structure, start);
-        long packed = at.toLong();
+        long packed = at.pack();
         for (int x = centre.x - 1; x <= centre.x + 1; x++) {
             for (int z = centre.z - 1; z <= centre.z + 1; z++) {
                 if (!box.intersects(x << 4, z << 4, (x << 4) + 15, (z << 4) + 15) || !RegionChunks.writable(region, x, z) || !RegionChunks.readable(region, x, z)) continue;

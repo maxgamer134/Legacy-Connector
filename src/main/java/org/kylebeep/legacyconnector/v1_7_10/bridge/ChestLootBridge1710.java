@@ -87,7 +87,7 @@ public final class ChestLootBridge1710 {
     private static LootPoolSingletonContainer.Builder<?> book(WeightedRandomChestContent c, HolderLookup.Provider registries) {
         int min = Math.max(1, c.theMinimumChanceToGenerateItem);
         return LootItem.lootTableItem(net.minecraft.world.item.Items.BOOK).setWeight(Math.max(1, c.itemWeight) * VARIANT_ROLLS)
-                .apply(new EnchantWithLevelsFunction.Builder(ConstantValue.exactly(30.0F)).fromOptions(
+                .apply(new EnchantWithLevelsFunction.Builder(ConstantValue.exactly(30.0F)).withOptions(
                         registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.IN_ENCHANTING_TABLE)))
                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, Math.max(min, c.theMaximumChanceToGenerateItem))));
     }

@@ -74,7 +74,7 @@ public final class RecipeRewrites {
         for (Set<Identifier> group : GROUPS.values()) {
             List<Item> items = new ArrayList<>();
             for (Identifier id : group) {
-                if (BuiltInRegistries.ITEM.containsKey(id)) items.add(BuiltInRegistries.ITEM.get(id));
+                if (BuiltInRegistries.ITEM.containsKey(id)) items.add(BuiltInRegistries.ITEM.getValue(id));
             }
             // an item in two groups takes the first one declared, as its recipe ingredients do
             for (Item a : items) {
@@ -108,7 +108,7 @@ public final class RecipeRewrites {
         if (to == null) return made;
         Identifier id = Identifier.parse(to);
         if (!BuiltInRegistries.ITEM.containsKey(id)) return made;
-        return new ItemStack(BuiltInRegistries.ITEM.get(id), made.getCount());
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(id), made.getCount());
     }
 
     private static void register() {
@@ -127,7 +127,7 @@ public final class RecipeRewrites {
                 if (!BuiltInRegistries.ITEM.containsKey(id)) continue;
                 items.add(id.toString());
                 tagOf.putIfAbsent(id.toString(), g.getKey().toString());
-                if (BuiltInRegistries.ITEM.get(id) instanceof BlockItem bi) blocks.add(BuiltInRegistries.BLOCK.getKey(bi.getBlock()).toString());
+                if (BuiltInRegistries.ITEM.getValue(id) instanceof BlockItem bi) blocks.add(BuiltInRegistries.BLOCK.getKey(bi.getBlock()).toString());
             }
             if (items.isEmpty()) continue;
             SameThings.putTag(out, "item", g.getKey(), items);

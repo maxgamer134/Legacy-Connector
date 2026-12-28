@@ -118,11 +118,11 @@ public class EnchantmentHelper {
         var type = isBook(stack) ? net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS : net.minecraft.core.component.DataComponents.ENCHANTMENTS;
         net.minecraft.world.item.enchantment.ItemEnchantments enchants = null;
         if (backing != null) enchants = backing.get(type);
-        else if (carried.get(type) != null) enchants = carried.get(type).orElse(null);
+        else if (carried.getPatch(type) != null) enchants = carried.getPatch(type).orElse(null);
         if (enchants == null) return 0;
         for (var e : enchants.entrySet()) {
             var key = e.getKey().unwrapKey();
-            if (key.isPresent() && key.get().location().getNamespace().equals(namespace) && key.get().location().getPath().equals(path)) return e.getIntValue();
+            if (key.isPresent() && key.get().identifier().getNamespace().equals(namespace) && key.get().identifier().getPath().equals(path)) return e.getIntValue();
         }
         return 0;
     }

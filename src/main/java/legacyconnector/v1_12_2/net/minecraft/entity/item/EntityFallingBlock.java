@@ -229,7 +229,7 @@ public class EntityFallingBlock extends Entity {
             boolean drops = mcc$shouldDropItem && world.getGameRules().getBoolean("doEntityDrops");
             if (!mcc$get$onGround(this)) {
                 var level = mcc$entity.level();
-                boolean outside = here.getY() < level.getMinBuildHeight() + 1 || here.getY() > level.getMaxBuildHeight();
+                boolean outside = here.getY() < level.getMinY() + 1 || here.getY() > (level.getMaxY() + 1);
                 if (mcc$fallTime > 100 && outside || mcc$fallTime > 600) {
                     if (drops) mcc$dropBlock(tile);
                     setDead();

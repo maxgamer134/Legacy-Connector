@@ -24,6 +24,6 @@ public abstract class LevelChunkAirMarkMixin {
     @ModifyExpressionValue(method = "setBlockState", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/chunk/LevelChunkSection;hasOnlyAir()Z", ordinal = 0))
     private boolean legacyconnector$takeMark(boolean onlyAir, @Local(argsOnly = true) BlockState state) {
-        return onlyAir && !AirWithMetadata.sentToEmptySection(level.isClientSide, state);
+        return onlyAir && !AirWithMetadata.sentToEmptySection(level.isClientSide(), state);
     }
 }

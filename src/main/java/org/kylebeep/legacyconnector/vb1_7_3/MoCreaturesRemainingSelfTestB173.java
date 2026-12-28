@@ -24,7 +24,7 @@ public final class MoCreaturesRemainingSelfTestB173 {
         final net.minecraft.server.level.ServerLevel level;final World world;final ContentB173.Registration registration;final net.minecraft.core.BlockPos origin;
         final Map<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState> blocks=new LinkedHashMap<>();
         final List<net.minecraft.world.entity.Entity> entities=new ArrayList<>();final Set<net.minecraft.world.entity.Entity> before;
-        Context(net.minecraft.server.level.ServerLevel level,ContentB173.Registration registration){this.level=level;this.registration=registration;world=World.mcc$wrap(level);origin=level.getSharedSpawnPos().offset(8,80,8);for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)level.getChunk(origin.offset(x*16,0,z*16));before=new HashSet<>(level.getEntities((net.minecraft.world.entity.Entity)null,area()));}
+        Context(net.minecraft.server.level.ServerLevel level,ContentB173.Registration registration){this.level=level;this.registration=registration;world=World.mcc$wrap(level);origin=level.getRespawnData().pos().offset(8,80,8);for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)level.getChunk(origin.offset(x*16,0,z*16));before=new HashSet<>(level.getEntities((net.minecraft.world.entity.Entity)null,area()));}
         net.minecraft.world.phys.AABB area(){return new net.minecraft.world.phys.AABB(origin).inflate(40);}
         LegacyB173Animal spawn(String name,double x)throws ReflectiveOperationException {var type=Class.forName(registration.type().getPackageName()+"."+name,true,registration.type().getClassLoader());var original=(LivingEntity)type.getConstructor(World.class).newInstance(world);original.setPosition(origin.getX()+x,origin.getY(),origin.getZ()+.5);require(world.spawnEntity(original),"original advanced fixture spawn admitted");var host=(LegacyB173Animal)original.mcc$modern;entities.add(host);put(original,"random",new DecisionRandom(-1));require(level.getEntities((net.minecraft.world.entity.Entity)null,area()).contains(host),"advanced fixture enters loaded native query sections");return host;}
         void decision(LegacyB173Animal host,int bound)throws ReflectiveOperationException {put(host.legacy(),"random",new DecisionRandom(bound));}
@@ -39,7 +39,7 @@ public final class MoCreaturesRemainingSelfTestB173 {
     }
     private static void nativePreySize(Context c)throws ReflectiveOperationException {
         var kitty=c.spawn("EntityKitty",.5);
-        var cow=net.minecraft.world.entity.EntityType.COW.create(c.level);var chicken=net.minecraft.world.entity.EntityType.CHICKEN.create(c.level);
+        var cow=net.minecraft.world.entity.EntityType.COW.create(c.level, net.minecraft.world.entity.EntitySpawnReason.LOAD);var chicken=net.minecraft.world.entity.EntityType.CHICKEN.create(c.level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         require(cow!=null&&chicken!=null,"native prey fixture construction");
         cow.setPos(c.origin.getX()+2,c.origin.getY(),c.origin.getZ()+.5);chicken.setPos(c.origin.getX()+4,c.origin.getY(),c.origin.getZ()+.5);cow.setNoAi(true);chicken.setNoAi(true);c.entities.add(cow);c.entities.add(chicken);
         require(c.level.addFreshEntity(cow)&&c.level.addFreshEntity(chicken),"native prey enter loaded query sections");

@@ -7,7 +7,7 @@ public final class MCPVersion {
 
     public static String getMCVersion() {
         try {
-            return net.minecraft.SharedConstants.getCurrentVersion().getName();
+            return net.minecraft.SharedConstants.getCurrentVersion().name();
         } catch (IllegalStateException notYet) {
             // asked during early loading (a mixin plugin or a static initializer run by the mixin audit), before Minecraft detected its version
             try {

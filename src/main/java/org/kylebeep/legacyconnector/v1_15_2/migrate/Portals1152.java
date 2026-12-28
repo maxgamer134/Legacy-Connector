@@ -127,7 +127,7 @@ public final class Portals1152 {
         if (info == null) return false;
         entity.setDeltaMovement(info.speed);
         entity.setYRot(yaw + info.angle);
-        entity.moveTo(info.pos.x, info.pos.y, info.pos.z, entity.getYRot(), entity.getXRot());
+        entity.snapTo(info.pos.x, info.pos.y, info.pos.z, entity.getYRot(), entity.getXRot());
         return true;
     }
 

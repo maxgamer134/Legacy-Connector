@@ -375,11 +375,11 @@ public final class Render1144 {
     // ------------------------------------------------------------------ EntityRenderDispatcher.playerRotY / playerRotX (1.15: the camera's orientation)
 
     public static float playerRotY(Object dispatcher) {
-        return net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getYRot();
+        return net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().yRot();
     }
 
     public static float playerRotX(Object dispatcher) {
-        return net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getXRot();
+        return net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().xRot();
     }
 
     /** 1.14 renderers set the angles before drawing a name or an item; the camera owns them now. */

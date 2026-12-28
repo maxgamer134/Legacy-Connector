@@ -32,7 +32,7 @@ public final class LegacyTradeOffers {
             var server = ServerLifecycleHooks.getCurrentServer();
             if (server != null) level = server.overworld();
         }
-        return level == null ? null : EntityType.MARKER.create(level);
+        return level == null ? null : EntityType.MARKER.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
     }
 
     /** Client-only lookup, kept out of the common class so a dedicated server never loads the client classes. */

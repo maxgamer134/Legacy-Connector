@@ -62,7 +62,7 @@ public final class FirstPersonPose {
         var use = player != null && player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND ? player.getUseItem() : null;
         UseAnim anim = use == null || use.isEmpty() ? null : use.getUseAnimation();
         if (anim == UseAnim.EAT || anim == UseAnim.DRINK) {
-            float partial = net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+            float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
             float left = player.getUseItemRemainingTicks() - partial + 1.0F;
             int duration = Math.max(1, use.getUseDuration(player));
             float done = 1.0F - left / duration;

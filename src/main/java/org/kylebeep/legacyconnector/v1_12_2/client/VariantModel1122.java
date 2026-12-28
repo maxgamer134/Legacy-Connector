@@ -32,7 +32,7 @@ public record VariantModel1122(Identifier model, int x, int y, boolean uvlock) i
             ItemOverrides overrides) {
         BlockModelRotation rotation = BlockModelRotation.by(x, y);
         if (rotation == null) rotation = BlockModelRotation.X0_Y0;
-        ModelState state = new Variant(model, rotation.getRotation(), uvlock, 1);
+        ModelState state = new Variant(model, rotation.transformation(), uvlock, 1);
         // a Forge transform of the variant (Assets1122.transformedModel) and the state it is itself drawn in
         com.mojang.math.Transformation root = context.getRootTransform();
         if (!root.isIdentity()) {

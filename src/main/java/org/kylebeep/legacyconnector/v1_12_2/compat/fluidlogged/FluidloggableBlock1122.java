@@ -84,7 +84,7 @@ public class FluidloggableBlock1122 extends Legacy1122PlainBlock implements Simp
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
         super.onPlace(state, level, pos, oldState, moving);
-        if (level.isClientSide || state.getValue(WATERLOGGED) || FluidloggedBridge1122.explicit()) return;
+        if (level.isClientSide() || state.getValue(WATERLOGGED) || FluidloggedBridge1122.explicit()) return;
         boolean water = oldState.is(this) ? oldState.getValue(WATERLOGGED) : oldState.getFluidState().isSourceOfType(Fluids.WATER);
         if (!water || !accepts(level, pos, state)) return;
         if (level.setBlock(pos, state.setValue(WATERLOGGED, true), net.minecraft.world.level.block.Block.UPDATE_CLIENTS)) {

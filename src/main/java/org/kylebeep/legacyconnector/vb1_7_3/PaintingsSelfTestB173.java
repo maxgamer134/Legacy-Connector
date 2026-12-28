@@ -21,7 +21,7 @@ public final class PaintingsSelfTestB173 {
     private static void require(boolean value,String detail){if(!value)throw new IllegalStateException(detail);}
     public static String run(ServerLevel level){
         var step=ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES);int cx=30_000,cz=30_000;
-        var chunks=new java.util.HashMap<ChunkPos,ProtoChunk>();var biomes=level.registryAccess().registryOrThrow(Registries.BIOME);
+        var chunks=new java.util.HashMap<ChunkPos,ProtoChunk>();var biomes=level.registryAccess().lookupOrThrow(Registries.BIOME);
         var cache=StaticCache2D.<GenerationChunkHolder>create(cx,cz,step.directDependencies().getRadius(),(x,z)->{
             var pos=new ChunkPos(x,z);var chunk=new ProtoChunk(pos,UpgradeData.EMPTY,level,biomes,null);chunk.setPersistedStatus(ChunkStatus.FEATURES);chunks.put(pos,chunk);
             return new GenerationChunkHolder(pos){@Override public int getTicketLevel(){return 33;}@Override public int getQueueLevel(){return 0;}@Override public net.minecraft.world.level.chunk.ChunkAccess getChunkIfPresentUnchecked(ChunkStatus status){return chunk;}};
@@ -38,8 +38,8 @@ public final class PaintingsSelfTestB173 {
             int farX=x+48;world.setBlockWithoutNotifyingNeighbors(farX,y,z,1);
             require(region.getBlockState(new BlockPos(farX,y,z)).isAir(),"deferred wall is not force-written outside native radius");
             var far=new PaintingEntity(world,farX,y,z,2,"Kebab");require(far.canStayAttached()&&world.spawnEntity(far),"pending wall supports painting without a full-level chunk load");
-            require(center.getEntities().stream().anyMatch(tag->"minecraft:painting".equals(tag.getString("id"))&&tag.hasUUID("UUID")&&tag.getUUID("UUID").equals(painting.mcc$modern.getUUID())),"native painting ID/UUID serialized in center proto chunk");
-            var target=chunks.get(new ChunkPos(cx+3,cz));require(target.getEntities().stream().anyMatch(tag->"minecraft:painting".equals(tag.getString("id"))&&tag.getUUID("UUID").equals(far.mcc$modern.getUUID())),"deferred-wall painting serialized in adjacent proto chunk");
+            require(center.getEntities().stream().anyMatch(tag->"minecraft:painting".equals(tag.getStringOr("id", ""))&&org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, "UUID")&&org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "UUID").equals(painting.mcc$modern.getUUID())),"native painting ID/UUID serialized in center proto chunk");
+            var target=chunks.get(new ChunkPos(cx+3,cz));require(target.getEntities().stream().anyMatch(tag->"minecraft:painting".equals(tag.getStringOr("id", ""))&&org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "UUID").equals(far.mcc$modern.getUUID())),"deferred-wall painting serialized in adjacent proto chunk");
             var targetRegion=new WorldGenRegion(level,cache,step,target);org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(targetRegion,cx+3,cz);
             require(target.getBlockState(new BlockPos(farX,y,z)).is(net.minecraft.world.level.block.Blocks.STONE),"queued original painting support materializes through native generation");
         }finally{EntityViewsB173.flush();}

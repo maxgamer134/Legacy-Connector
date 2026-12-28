@@ -188,7 +188,7 @@ public final class BlockSelfTest {
         // a falling block that dropped at once, without an entity: it rests below the grid
         if (isFallingClass(block)) {
             var p = new BlockPos.MutableBlockPos(pos.getX(), 0, pos.getZ());
-            for (int y = level.getMaxBuildHeight() - 62; y >= level.getMinBuildHeight(); y--) {
+            for (int y = (level.getMaxY() + 1) - 62; y >= level.getMinY(); y--) {
                 if (level.getBlockState(p.setY(y)).is(block)) return Gone.FELL;
             }
         }
@@ -257,10 +257,10 @@ public final class BlockSelfTest {
             ticks = 0;
             return;
         }
-        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos spawn = level.getRespawnData().pos();
         int i = 0;
         // Inside the spawn chunks (already loaded): generating chunks one by one from here would take minutes.
-        int baseX = spawn.getX() - 40, baseZ = spawn.getZ() - 40, y0 = level.getMaxBuildHeight() - 60;
+        int baseX = spawn.getX() - 40, baseZ = spawn.getZ() - 40, y0 = (level.getMaxY() + 1) - 60;
         List<net.minecraft.world.level.block.Block> blocks = new ArrayList<>();
         // legacy fluid blocks: each cell is walled in (glass around and under it), or a denser neighbour's flow displaces it (Forge
         // 1.7.10's BlockFluidBase.canDisplace) and the cell is air once that flow recedes, which the "gone" list then counts as lost; a finite
@@ -349,9 +349,9 @@ public final class BlockSelfTest {
         startFluids(level, baseX, baseZ + 84, y0 + 20);
         // every grid chunk ticks for the test (they are loaded already: forcing them generates nothing)
         java.util.Set<Long> gridChunks = new java.util.HashSet<>();
-        for (BlockPos pos : PLACED) gridChunks.add(net.minecraft.world.level.ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
+        for (BlockPos pos : PLACED) gridChunks.add(net.minecraft.world.level.ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
         for (long c : gridChunks) {
-            var cp = new net.minecraft.world.level.ChunkPos(c);
+            var cp = net.minecraft.world.level.ChunkPos.unpack(c);
             if (level.getForcedChunks().contains(c) || !level.hasChunk(cp.x, cp.z)) continue;
             if (level.setChunkForced(cp.x, cp.z, true)) FORCED.add(cp);
         }
@@ -380,7 +380,7 @@ public final class BlockSelfTest {
             int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, spawn.getX(), spawn.getZ());
             // the biome cell itself (getBiome would blur the position across neighbouring cells)
             var now = level.getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(spawn.getX()), net.minecraft.core.QuartPos.fromBlock(y),
-                    net.minecraft.core.QuartPos.fromBlock(spawn.getZ())).unwrapKey().map(k -> k.location().toString()).orElse("?");
+                    net.minecraft.core.QuartPos.fromBlock(spawn.getZ())).unwrapKey().map(k -> k.identifier().toString()).orElse("?");
             String expected = target == 2 ? "minecraft:desert" : "minecraft:swamp";
             if (now.equals(expected)) LOG.info("Biome array write-back: ok ({} -> {})", before, now);
             else LOG.warn("Biome array write-back FAILED: wrote legacy id {} (expected {}), world now has {} (chunk view {})", target, expected, now,
@@ -667,7 +667,7 @@ public final class BlockSelfTest {
     /** Names, tooltips and right clicks (in the air and on the ground) of every legacy item. */
     private static Map<String, String> itemTest(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
         Map<String, String> problems = new LinkedHashMap<>();
-        BlockPos ground = level.getSharedSpawnPos().above(2);
+        BlockPos ground = level.getRespawnData().pos().above(2);
         for (var item : org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.modItems()) {
             for (var modern : item.mcc$variants.values()) itemTest(level, player, modern, ground, problems);
         }

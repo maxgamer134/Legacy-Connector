@@ -104,7 +104,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
         try {
             Player stand = null;
             if (level instanceof net.minecraft.server.level.ServerLevel sl) stand = org.kylebeep.legacyconnector.core.LegacyFakePlayers.get(sl, who);
-            else if (level.isClientSide) stand = org.kylebeep.legacyconnector.v1_12_2.client.Players1122.remote(level, who);
+            else if (level.isClientSide()) stand = org.kylebeep.legacyconnector.v1_12_2.client.Players1122.remote(level, who);
             if (stand != null) org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.bind(this, stand);
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("No modern player for {}: {}", getClass().getName(), e.toString());
@@ -663,7 +663,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public float getDigSpeed(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, BlockPos pos) {
-        return mcc$player().getDigSpeed(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state), pos == null ? null : pos.mcc$modern());
+        return mcc$player().getDestroySpeed(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state), pos == null ? null : pos.mcc$modern());
     }
 
     public boolean canHarvestBlock(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
@@ -868,7 +868,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
         else if (p instanceof EntityPlayerMP mp && m instanceof net.minecraft.server.level.ServerPlayer sp) {
             // a container the mod made and opens by hand (its own packet showed the GUI on the client): the server hosts it in a menu under the window id the mod counted
             org.kylebeep.legacyconnector.v1_12_2.bridge.GuiBridge1122.openManual(sp, mp.mcc$windowCounter, v);
-        } else if (m.level() != null && m.level().isClientSide && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
+        } else if (m.level() != null && m.level().isClientSide() && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             // the client half of a container opened by hand: the mod's messages name the window id of the open container
             org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.assignContainer(m, v);
         }
@@ -1229,7 +1229,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
         var p = mcc$player();
         if (p == null || structure == null) return;
         var be = structure.mcc$structureBlock();
-        if (be != null && p.level().isClientSide) p.openStructureBlock(be);
+        if (be != null && p.level().isClientSide()) p.openStructureBlock(be);
     }
 
     /** Unlocks the recipes of these names in the recipe book. */
@@ -1514,7 +1514,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     @Override
     public boolean sendCommandFeedback() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server != null && server.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_SENDCOMMANDFEEDBACK);
+        return server != null && server.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SEND_COMMAND_FEEDBACK);
     }
 
     /** How far a sleeping player's model moves along the bed, from the pillow to the feet; 0 awake. */

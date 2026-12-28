@@ -90,8 +90,8 @@ class PatientDynamicTextureTest {
                 assertEquals(2, texture.uploads);
                 assertNull(held(texture));
                 NativeImage asked = texture.getPixels();
-                assertEquals(0xFF302010, asked.getPixelRGBA(0, 0));
-                assertEquals(0x80605040, asked.getPixelRGBA(1, 0));
+                assertEquals(0xFF302010, asked.getPixelABGR(0, 0));
+                assertEquals(0x80605040, asked.getPixelABGR(1, 0));
                 assertTrue(texture.draw());
                 texture.show();
                 assertSame(asked, held(texture), "whoever asked may still write to them");

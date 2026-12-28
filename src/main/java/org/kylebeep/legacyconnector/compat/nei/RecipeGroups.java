@@ -277,22 +277,22 @@ public final class RecipeGroups {
         DataComponentPatch before = taken.getComponentsPatch(), after = made.getComponentsPatch();
         if (before.equals(after)) return out;
         for (var e : after.entrySet()) {
-            if (e.getKey() == DataComponents.CUSTOM_DATA || e.getValue().equals(before.get(e.getKey()))) continue;
+            if (e.getKey() == DataComponents.CUSTOM_DATA || e.getValue().equals(before.getPatch(e.getKey()))) continue;
             out.put(e.getKey(), e.getValue());
         }
-        for (var e : before.entrySet()) if (e.getKey() != DataComponents.CUSTOM_DATA && after.get(e.getKey()) == null) out.put(e.getKey(), "lost");
+        for (var e : before.entrySet()) if (e.getKey() != DataComponents.CUSTOM_DATA && after.getPatch(e.getKey()) == null) out.put(e.getKey(), "lost");
         CompoundTag had = tag(taken), has = tag(made);
-        for (String name : has.getAllKeys()) {
+        for (String name : has.keySet()) {
             Tag value = has.get(name);
             if (!value.equals(had.get(name))) out.put("tag " + name, value);
         }
-        for (String name : had.getAllKeys()) if (!has.contains(name)) out.put("tag " + name, "lost");
+        for (String name : had.keySet()) if (!has.contains(name)) out.put("tag " + name, "lost");
         return out;
     }
 
     @SuppressWarnings("deprecation") // read only, never changed
     private static CompoundTag tag(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).getUnsafe();
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).tag;
     }
 
     private static final ClassValue<List<Field>> FIELDS = new ClassValue<>() {

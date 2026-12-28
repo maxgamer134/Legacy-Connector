@@ -116,7 +116,7 @@ public final class LegacyStructureNames {
 
     /** Chunks and commands with an older build's ids find the structures (a world's registries were loaded). */
     public static void addAliases(RegistryAccess access) {
-        var structures = access.registry(Registries.STRUCTURE).orElse(null);
+        var structures = access.lookup(Registries.STRUCTURE).orElse(null);
         if (structures == null) return;
         RENAMED.forEach((old, now) -> {
             if (!structures.containsKey(now) || structures.containsKey(old)) return;

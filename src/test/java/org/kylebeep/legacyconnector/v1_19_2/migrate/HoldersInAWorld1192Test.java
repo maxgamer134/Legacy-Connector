@@ -48,16 +48,16 @@ class HoldersInAWorld1192Test {
         var holder = BuiltinRegistries1192.register(standIn, Identifier.parse("somemod:ruins"),
                 new StructureSet(List.of(), new net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement(8, 4,
                         net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 1)));
-        HolderOwner<?> owner = standIn.holderOwner();
+        HolderOwner<?> owner = standIn;
         assertSame(standIn, HolderSets1192.registryOf(owner));
         assertTrue(valid(holder, owner));
 
         MappedRegistry<StructureSet> world = new MappedRegistry<>(Registries.STRUCTURE_SET, Lifecycle.stable());
         server(new RegistryAccess.ImmutableRegistryAccess(List.of(world)).freeze());
-        assertNotSame(owner, standIn.holderOwner(), "the stand-in answers for the world now");
+        assertNotSame(owner, standIn, "the stand-in answers for the world now");
         assertTrue(valid(holder, owner), "still written with the registries it was registered into");
-        assertFalse(valid(holder, world.holderOwner()), "it is no holder of the world");
-        assertNotNull(HolderSets1192.registryOf(world.holderOwner()));
+        assertFalse(valid(holder, world), "it is no holder of the world");
+        assertNotNull(HolderSets1192.registryOf(world));
         assertNull(HolderSets1192.registryOf(new HolderOwner<Object>() {}));
     }
 

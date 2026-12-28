@@ -90,7 +90,7 @@ class ItemData1710Test {
                 "{AttributeModifiers:[" + modifier("generic.maxHealth", "legacyconnector:modifier/00000000-0000-0003-0000-000000000004", 0.5, 2, 3, 4) + "]}",
                 modifiers(Attributes.MAX_HEALTH, 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, 3, 4)),
         EFFECTS(Items.potionitem, DataComponents.POTION_CONTENTS, "{CustomPotionEffects:[{Id:1b,Amplifier:2b,Duration:300,Ambient:0b}]}",
-                effects(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 2, false, true)),
+                effects(new MobEffectInstance(MobEffects.SPEED, 300, 2, false, true)),
                 "{CustomPotionEffects:[{Id:19b,Amplifier:0b,Duration:40,Ambient:1b}]}", effects(new MobEffectInstance(MobEffects.POISON, 40, 0, true, true))),
         HEAD(Items.skull, 3, DataComponents.PROFILE, "{SkullOwner:\"Someone\"}", new ResolvableProfile(Optional.of("Someone"), Optional.empty(), new PropertyMap()),
                 "{SkullOwner:{Id:\"00000000-0000-0001-0000-000000000002\",Name:\"Other\",Properties:{textures:[{Value:\"v\",Signature:\"s\"}]}}}", profile());
@@ -146,7 +146,7 @@ class ItemData1710Test {
 
     private static CompoundTag tag(String snbt) {
         try {
-            return TagParser.parseTag(snbt);
+            return TagParser.parseCompoundFully(snbt);
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             throw new AssertionError(snbt, e);
         }
@@ -199,10 +199,10 @@ class ItemData1710Test {
     }
 
     private static void pick(CompoundTag keys, CompoundTag from, CompoundTag to) {
-        for (String key : keys.getAllKeys()) {
+        for (String key : keys.keySet()) {
             if (key.equals("display") && from.get(key) instanceof CompoundTag d) {
                 CompoundTag part = new CompoundTag();
-                pick(keys.getCompound(key), d, part);
+                pick(keys.getCompoundOrEmpty(key), d, part);
                 if (!part.isEmpty()) to.put(key, part);
             } else if (from.get(key) != null) {
                 to.put(key, from.get(key).copy());
@@ -215,8 +215,8 @@ class ItemData1710Test {
     }
 
     private static void removeKeys(NBTTagCompound from, CompoundTag keys) {
-        for (String key : keys.getAllKeys()) {
-            if (key.equals("display")) for (String part : keys.getCompound(key).getAllKeys()) from.getCompoundTag(key).removeTag(part);
+        for (String key : keys.keySet()) {
+            if (key.equals("display")) for (String part : keys.getCompoundOrEmpty(key).keySet()) from.getCompoundTag(key).removeTag(part);
             else from.removeTag(key);
         }
     }
@@ -238,7 +238,7 @@ class ItemData1710Test {
         stack.setTagCompound(new NBTTagCompound());
         NBTTagCompound held = stack.getTagCompound();
         CompoundTag wanted = tag(kind.modTag);
-        for (String key : wanted.getAllKeys()) held.setTag(key, new NBTTagCompound(tag(kind.modTag)).getTag(key));
+        for (String key : wanted.keySet()) held.setTag(key, new NBTTagCompound(tag(kind.modTag)).getTag(key));
         assertEquals(kind.modValue, kind.component(stack));
     }
 
@@ -269,7 +269,7 @@ class ItemData1710Test {
         stack.mcc$modern().set(kind.type, kind.gameValue);
         held.setInteger("other", 2);
         assertEquals(kind.gameValue, kind.component(stack));
-        assertEquals(2, custom(stack).copyTag().getInt("other"));
+        assertEquals(2, custom(stack).copyTag().getIntOr("other", 0));
         assertEquals(tag(kind.gameTag), shown(stack, kind.gameTag));
     }
 

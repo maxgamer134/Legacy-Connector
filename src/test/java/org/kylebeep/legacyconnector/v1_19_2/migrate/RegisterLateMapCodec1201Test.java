@@ -36,7 +36,7 @@ class RegisterLateMapCodec1201Test {
         Identifier id = Identifier.parse("legacytest:source");
         Object returned = MiscCompat.registerLate(registry, id, (Object) CODEC);
         assertSame(CODEC, returned);
-        assertInstanceOf(MapCodec.class, registry.get(id));
+        assertInstanceOf(MapCodec.class, registry.getValue(id));
     }
 
     @Test
@@ -45,6 +45,6 @@ class RegisterLateMapCodec1201Test {
         MappedRegistry registry = new MappedRegistry(ResourceKey.createRegistryKey(Identifier.parse("legacytest:codecs")), Lifecycle.stable());
         Identifier id = Identifier.parse("legacytest:plain");
         MiscCompat.registerLate(registry, id, (Object) CODEC);
-        assertSame(CODEC, registry.get(id));
+        assertSame(CODEC, registry.getValue(id));
     }
 }

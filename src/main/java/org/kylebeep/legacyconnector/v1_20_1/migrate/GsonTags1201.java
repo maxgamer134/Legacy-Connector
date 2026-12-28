@@ -21,7 +21,7 @@ public final class GsonTags1201 {
         if (src instanceof LiveItemTag live) return live.plain();
         if (src instanceof CompoundTag tag && src.getClass() != CompoundTag.class && src.getClass().getName().startsWith("org.kylebeep.")) {
             CompoundTag out = new CompoundTag();
-            for (String k : tag.getAllKeys()) {
+            for (String k : tag.keySet()) {
                 Tag t = tag.get(k);
                 if (t != null) out.put(k, t.copy());
             }

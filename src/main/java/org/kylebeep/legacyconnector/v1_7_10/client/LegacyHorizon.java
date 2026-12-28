@@ -26,7 +26,7 @@ public final class LegacyHorizon {
     }
 
     private static boolean isLegacyDimension(ClientLevel level) {
-        var id = level.dimension().location();
+        var id = level.dimension().identifier();
         return org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(id) != null;
     }
 
@@ -41,7 +41,7 @@ public final class LegacyHorizon {
             flat.setBoolean(data, true);
         } catch (ReflectiveOperationException | RuntimeException e) {
             failed = true;
-            LOG.warn("Could not mark the client level of {} flat; the dark band at the horizon stays: {}", level.dimension().location(), e.toString());
+            LOG.warn("Could not mark the client level of {} flat; the dark band at the horizon stays: {}", level.dimension().identifier(), e.toString());
         }
     }
 }

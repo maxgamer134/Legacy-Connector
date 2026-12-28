@@ -21,7 +21,7 @@ class SoundNames1122Test {
     void aNameWithASpacePlaysTheKeyTheLoaderWrote() {
         SoundEvent roar = new SoundEvent(new ResourceLocation("somemod", "Big roar"));
         roar.setRegistryName(new ResourceLocation("somemod", "Big roar"));
-        assertEquals("somemod:big_roar", roar.mcc$event().getLocation().toString());
+        assertEquals("somemod:big_roar", roar.mcc$event().location().toString());
         assertSame(roar.mcc$event(), roar.mcc$event());
     }
 }

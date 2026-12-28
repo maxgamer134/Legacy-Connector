@@ -54,7 +54,7 @@ public class ItemParser1165 {
         reader.expect('#');
         tagId = Identifier.read(reader);
         tag = TagKey.create(Registries.ITEM, tagId);
-        if (tagsBound() && BuiltInRegistries.ITEM.getTag(tag).isEmpty()) {
+        if (tagsBound() && BuiltInRegistries.ITEM.get(tag).isEmpty()) {
             reader.setCursor(start);
             throw ERROR_UNKNOWN_TAG.createWithContext(reader, tagId.toString());
         }
@@ -62,7 +62,7 @@ public class ItemParser1165 {
 
     /** Tags are bound only once data packs load: before that (mod setup) any tag name is accepted, as the tag may be filled later. */
     private static boolean tagsBound() {
-        return BuiltInRegistries.ITEM.getTagNames().findAny().isPresent();
+        return BuiltInRegistries.ITEM.listTagIds().findAny().isPresent();
     }
 
     public Item getItem() {

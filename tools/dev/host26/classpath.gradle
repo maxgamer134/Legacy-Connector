@@ -1,0 +1,15 @@
+// gradlew -I tools/dev/host26/classpath.gradle hostClasspath: writes what tools/dev/host26/compile.sh needs to call javac itself
+allprojects { p ->
+    if (p == p.rootProject) p.afterEvaluate {
+        p.tasks.register('hostClasspath') {
+            dependsOn p.tasks.named('compileJava').get().taskDependencies
+            doLast {
+                def d = p.file("${p.buildDir}/devtools"); d.mkdirs()
+                new File(d, 'classpath.txt').text = p.sourceSets.main.compileClasspath.files.findAll { it.exists() }.join('\n') + '\n'
+                new File(d, 'testpath.txt').text = p.sourceSets.test.compileClasspath.files.findAll { it.exists() }.join('\n') + '\n'
+                new File(d, 'sourcedirs.txt').text = p.sourceSets.main.java.srcDirs.join('\n') + '\n'
+                new File(d, 'javacargs.txt').text = p.tasks.compileJava.options.compilerArgs.join('\n') + '\n'
+            }
+        }
+    }
+}

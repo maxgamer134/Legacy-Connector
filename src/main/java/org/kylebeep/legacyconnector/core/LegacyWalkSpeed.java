@@ -14,7 +14,7 @@ public final class LegacyWalkSpeed {
     /** {@code player} null: a set of abilities of a mod's own. */
     public static void set(Abilities abilities, Player player, float speed) {
         abilities.setWalkingSpeed(speed);
-        if (player == null || player.level().isClientSide) return;
+        if (player == null || player.level().isClientSide()) return;
         var attribute = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (attribute != null) attribute.setBaseValue(speed);
     }

@@ -111,7 +111,7 @@ public final class LegacySounds1122 {
         synchronized (PLAYING) {
             for (var e : PLAYING.entrySet()) if (e.getValue().get() == instance) return e.getKey();
         }
-        var id = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.legacySoundId(instance.getLocation());
+        var id = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.legacySoundId(instance.getIdentifier());
         legacyconnector.v1_12_2.net.minecraft.util.SoundCategory category;
         try {
             category = legacyconnector.v1_12_2.net.minecraft.util.SoundCategory.valueOf(instance.getSource().name());

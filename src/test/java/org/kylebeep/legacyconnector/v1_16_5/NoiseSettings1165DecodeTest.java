@@ -130,7 +130,7 @@ class NoiseSettings1165DecodeTest {
                 net.minecraft.world.level.chunk.UpgradeData.EMPTY, net.minecraft.world.level.LevelHeightAccessor.create(0, 256), biomes, null);
         var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
         var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
-        for (int y = 0; y <= 70; y++) chunk.setBlockState(pos.set(3, y, 5), stone, false);
+        for (int y = 0; y <= 70; y++) chunk.setBlockState(pos.set(3, y, 5), stone, false ? 64 : 0);
         org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165.DEFAULT.apply(new java.util.Random(1), chunk, biome, 3, 5, 72, 0.0D, stone,
                 net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 63, 0L,
                 org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165.CONFIG_GRASS);

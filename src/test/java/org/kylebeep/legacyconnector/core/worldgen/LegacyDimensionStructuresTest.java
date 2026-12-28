@@ -359,7 +359,7 @@ class LegacyDimensionStructuresTest {
         var temple = structures.register(key("temple"), Allocated.of(net.minecraft.world.level.levelgen.structure.structures.DesertPyramidStructure.class), RegistrationInfo.BUILT_IN);
         var mine = structures.register(key("mine"), new LegacyStructure(settings, "mine"), RegistrationInfo.BUILT_IN);
         structures.freeze();
-        structures.bindTags(Map.of(tag("ours"), List.of(structures.getHolderOrThrow(key("tower")), mine), tag("mixed"), List.of(mine, temple)));
+        structures.bindTags(Map.of(tag("ours"), List.of(structures.getOrThrow(key("tower")), mine), tag("mixed"), List.of(mine, temple)));
         Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "registries",
                 new net.minecraft.core.LayeredRegistryAccess<>(List.of(RegistryLayer.values())).replaceFrom(RegistryLayer.WORLDGEN, new RegistryAccess.ImmutableRegistryAccess(List.of(structures)).freeze()));
 

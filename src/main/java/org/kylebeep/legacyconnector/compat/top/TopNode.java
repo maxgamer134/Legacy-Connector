@@ -94,28 +94,28 @@ public sealed interface TopNode {
     /** The tree in {@code tag}, or null when it is not one. */
     static TopNode decode(CompoundTag tag) {
         if (tag == null || !tag.contains("k")) return null;
-        switch (tag.getString("k")) {
+        switch (tag.getStringOr("k", "")) {
             case "t":
-                return new Text(tag.getString("s"));
+                return new Text(tag.getStringOr("s", ""));
             case "i":
-                return new Item(tag.getCompound("i"));
+                return new Item(tag.getCompoundOrEmpty("i"));
             case "l":
-                return new ItemLabel(tag.getCompound("i"));
+                return new ItemLabel(tag.getCompoundOrEmpty("i"));
             case "p":
-                return new Progress(tag.getLong("c"), tag.getLong("m"), tag.getInt("f"), tag.getInt("a"), tag.getInt("b"), tag.getInt("g"),
-                        tag.getBoolean("x"), tag.getInt("n"), tag.getString("pre"), tag.getString("suf"), tag.getBoolean("lf"), tag.getBoolean("ar"));
+                return new Progress(tag.getLongOr("c", 0L), tag.getLongOr("m", 0L), tag.getIntOr("f", 0), tag.getIntOr("a", 0), tag.getIntOr("b", 0), tag.getIntOr("g", 0),
+                        tag.getBooleanOr("x", false), tag.getIntOr("n", 0), tag.getStringOr("pre", ""), tag.getStringOr("suf", ""), tag.getBooleanOr("lf", false), tag.getBooleanOr("ar", false));
             case "e":
-                return new Entity(tag.getString("s"));
+                return new Entity(tag.getStringOr("s", ""));
             case "c":
-                return new Custom(tag.getInt("n"), tag.getByteArray("d"));
+                return new Custom(tag.getIntOr("n", 0), tag.getByteArray("d").orElseGet(() -> new byte[0]));
             case "v":
             case "h": {
                 List<TopNode> children = new ArrayList<>();
-                for (Tag c : tag.getList("c", Tag.TAG_COMPOUND)) {
+                for (Tag c : org.kylebeep.legacyconnector.core.OldNbt.list(tag, "c", Tag.TAG_COMPOUND)) {
                     TopNode child = decode((CompoundTag) c);
                     if (child != null) children.add(child);
                 }
-                return new Layout(tag.getString("k").equals("v"), tag.getInt("sp"), children);
+                return new Layout(tag.getStringOr("k", "").equals("v"), tag.getIntOr("sp", 0), children);
             }
             default:
                 return null;

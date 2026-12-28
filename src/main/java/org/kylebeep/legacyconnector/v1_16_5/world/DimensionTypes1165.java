@@ -83,17 +83,17 @@ public final class DimensionTypes1165 {
     /** 1.16's {@code DimensionType.defaultNetherGenerator(biomes, noiseSettings, seed)}: the nether's multi-noise biomes on the nether noise settings. */
     public static ChunkGenerator defaultNetherGenerator(Registry<Biome> biomes, Registry<NoiseGeneratorSettings> settings, long seed) {
         MultiNoiseBiomeSource source = MultiNoiseBiomeSource.createFromList(
-                new MultiNoiseBiomeSourceParameterList(MultiNoiseBiomeSourceParameterList.Preset.NETHER, biomes.asLookup()).parameters());
-        return gamesOwn(new NoiseBasedChunkGenerator(source, settings.getHolderOrThrow(NoiseGeneratorSettings.NETHER)));
+                new MultiNoiseBiomeSourceParameterList(MultiNoiseBiomeSourceParameterList.Preset.NETHER, biomes).parameters());
+        return gamesOwn(new NoiseBasedChunkGenerator(source, settings.getOrThrow(NoiseGeneratorSettings.NETHER)));
     }
 
     /** 1.16's {@code DimensionType.defaultEndGenerator(biomes, noiseSettings, seed)}: the end's biomes on the end noise settings. */
     public static ChunkGenerator defaultEndGenerator(Registry<Biome> biomes, Registry<NoiseGeneratorSettings> settings, long seed) {
         // a mod's mixin of 1.16's end source, with end biomes to place: the end is generated with that source
         if (EndBiomeSource1165.changed() && !EndBiomeSource1165.others(biomes).isEmpty()) {
-            return new NoiseBasedChunkGenerator(new EndBiomeSource1165(biomes, seed), settings.getHolderOrThrow(NoiseGeneratorSettings.END));
+            return new NoiseBasedChunkGenerator(new EndBiomeSource1165(biomes, seed), settings.getOrThrow(NoiseGeneratorSettings.END));
         }
-        return gamesOwn(new NoiseBasedChunkGenerator(TheEndBiomeSource.create(biomes.asLookup()), settings.getHolderOrThrow(NoiseGeneratorSettings.END)));
+        return gamesOwn(new NoiseBasedChunkGenerator(TheEndBiomeSource.create(biomes), settings.getOrThrow(NoiseGeneratorSettings.END)));
     }
 
     /** The generators the two methods above made for the game itself (by identity). */
@@ -118,9 +118,9 @@ public final class DimensionTypes1165 {
         MappedRegistry<LevelStem> out = new MappedRegistry<>(Registries.LEVEL_STEM, com.mojang.serialization.Lifecycle.experimental());
         // asked by the layer for the stems mods add at the end (ModDimensions1165): theirs only
         if (COLLECTING.get()) return out;
-        out.register(LevelStem.NETHER, new LevelStem(types.getHolderOrThrow(BuiltinDimensionTypes.NETHER), defaultNetherGenerator(biomes, settings, seed)),
+        out.register(LevelStem.NETHER, new LevelStem(types.getOrThrow(BuiltinDimensionTypes.NETHER), defaultNetherGenerator(biomes, settings, seed)),
                 RegistrationInfo.BUILT_IN);
-        out.register(LevelStem.END, new LevelStem(types.getHolderOrThrow(BuiltinDimensionTypes.END), defaultEndGenerator(biomes, settings, seed)),
+        out.register(LevelStem.END, new LevelStem(types.getOrThrow(BuiltinDimensionTypes.END), defaultEndGenerator(biomes, settings, seed)),
                 RegistrationInfo.BUILT_IN);
         return out;
     }
@@ -141,9 +141,9 @@ public final class DimensionTypes1165 {
     public static Holder<DimensionType> holder(MinecraftServer server, DimensionType type) {
         if (server == null) server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
-            Registry<DimensionType> registry = server.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
+            Registry<DimensionType> registry = server.registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE);
             var key = registry.getResourceKey(type);
-            if (key.isPresent()) return registry.getHolderOrThrow(key.get());
+            if (key.isPresent()) return registry.getOrThrow(key.get());
         }
         return Holder.direct(type);
     }

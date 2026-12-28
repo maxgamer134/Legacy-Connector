@@ -50,8 +50,8 @@ public final class CapsSave1201 {
     public static void load(Object object, CompoundTag tag) {
         if (!active || tag == null) return;
         boolean aside = object instanceof net.minecraft.world.entity.Entity e && org.kylebeep.legacyconnector.core.AbsentModData.any(e.getPersistentData());
-        if (!tag.contains(KEY, 10) && !aside) return;
-        restore(object, tag.getCompound(KEY));
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, KEY, 10) && !aside) return;
+        restore(object, tag.getCompoundOrEmpty(KEY));
     }
 
     /** What a provider could not read is written again at the next save. */

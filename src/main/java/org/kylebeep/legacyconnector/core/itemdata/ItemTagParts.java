@@ -33,7 +33,7 @@ public final class ItemTagParts {
     private boolean silent(ItemStack stack, DataComponentPatch changed, CompoundTag tag) {
         for (TagPart part : always) if (part.on(stack)) return false;
         if (!changed.isEmpty()) for (var e : changed.entrySet()) if (types.contains(e.getKey())) return false;
-        if (!tag.isEmpty()) for (String key : tag.getAllKeys()) if (roots.contains(key)) return false;
+        if (!tag.isEmpty()) for (String key : tag.keySet()) if (roots.contains(key)) return false;
         return true;
     }
 
@@ -56,7 +56,7 @@ public final class ItemTagParts {
         if (data == null || data.isEmpty()) return;
         CompoundTag changed = null;
         for (TagPart part : parts) {
-            Tag kept = part.get(data.getUnsafe());
+            Tag kept = part.get(data.tag);
             if (kept == null || !part.on(stack)) continue;
             Tag left = part.settle(stack, kept);
             if (Objects.equals(left, kept)) continue;
@@ -129,7 +129,7 @@ public final class ItemTagParts {
     /** Brings the parts of a tag legacy code holds up to date, those it just wrote excepted. */
     public void refresh(ItemStack stack, CompoundTag shown, CustomData data, boolean[] own) {
         for (int i = 0; i < parts.length; i++) {
-            if (!own[i] && parts[i].on(stack)) parts[i].put(shown, parts[i].show(stack, data == null ? null : parts[i].get(data.getUnsafe())), false);
+            if (!own[i] && parts[i].on(stack)) parts[i].put(shown, parts[i].show(stack, data == null ? null : parts[i].get(data.tag)), false);
         }
     }
 
@@ -140,7 +140,7 @@ public final class ItemTagParts {
     public void follow(ItemStack stack, CompoundTag held, CompoundTag seen, CustomData data) {
         DataComponentPatch changed = stack.getComponentsPatch();
         for (TagPart part : parts) {
-            Tag kept = data == null ? null : part.get(data.getUnsafe()), was = part.get(seen);
+            Tag kept = data == null ? null : part.get(data.tag), was = part.get(seen);
             if (kept == null && was == null && !part.in(changed) || !part.on(stack)) continue;
             Tag now = part.show(stack, kept);
             if (Objects.equals(part.get(held), was)) part.put(held, now == null ? null : now.copy(), true);

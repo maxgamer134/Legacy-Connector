@@ -42,7 +42,7 @@ public final class Registries1165 {
 
     /** The world type a mod registered under {@code id}, or null. */
     public static Object worldType(Identifier id) {
-        return id == null ? null : WORLD_TYPES.get(id);
+        return id == null ? null : WORLD_TYPES.getValue(id);
     }
 
     /** The registry name of a world type, or null when it was never registered. */

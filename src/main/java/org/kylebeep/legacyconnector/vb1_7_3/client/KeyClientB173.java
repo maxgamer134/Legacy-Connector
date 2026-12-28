@@ -59,7 +59,7 @@ public final class KeyClientB173 {
         // a key the scripted test client holds (forcekey), as the raw key report below counts it
         if(key.getType()!=InputConstants.Type.MOUSE&&legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$forced(legacyCode(mapping)))return true;
         if(!minecraft.isWindowActive())return false;
-        long window=minecraft.getWindow().getWindow();
+        long window=minecraft.getWindow().handle();
         return key.getType()==InputConstants.Type.MOUSE
                 ?org.kylebeep.legacyconnector.core.input.MouseButtons.valid(key.getValue())&&org.kylebeep.legacyconnector.core.input.MouseButtons.down(window,key.getValue())
                 :InputConstants.isKeyDown(window,key.getValue());
@@ -88,13 +88,13 @@ public final class KeyClientB173 {
             if(old!=null&&old==pressed&&!heartbeat)continue;
             var server=minecraft.getSingleplayerServer();
             if(server!=null){var uuid=minecraft.player.getUUID();server.execute(()->{var actor=server.getPlayerList().getPlayer(uuid);if(actor!=null)KeyBindingsB173.input(actor,registration.id(),pressed,screen);});}
-            else if(current.hasChannel(LegacyPayload.TYPE))net.neoforged.neoforge.network.PacketDistributor.sendToServer(KeyBindingsB173.packet(registration.id(),pressed,screen));
+            else if(current.hasChannel(LegacyPayload.TYPE))net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(KeyBindingsB173.packet(registration.id(),pressed,screen));
         }
         // every LWJGL key held, for mods that poll Keyboard.isKeyDown in code that runs on the server (a tick's village locator key, a
         // trade screen's shift); never while chat takes the typing
         var bits=new byte[32];
         if(!(minecraft.screen instanceof net.minecraft.client.gui.screens.ChatScreen)&&minecraft.getWindow()!=null){
-            long window=minecraft.getWindow().getWindow();
+            long window=minecraft.getWindow().handle();
             for(int code=1;code<256;code++){int glfw=KeysB173.glfw(code);
                 if(glfw>0&&InputConstants.isKeyDown(window,glfw)||legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$forced(code))bits[code>>3]|=(byte)(1<<(code&7));}
         }
@@ -103,20 +103,20 @@ public final class KeyClientB173 {
         if(heartbeat||!velocity.equals(lastVelocity)){
             lastVelocity=velocity;var integrated=minecraft.getSingleplayerServer();
             if(integrated!=null){var uuid=minecraft.player.getUUID();double x=velocity.x,y=velocity.y,z=velocity.z;integrated.execute(()->{var actor=integrated.getPlayerList().getPlayer(uuid);if(actor!=null)KeyBindingsB173.velocity(actor,x,y,z);});}
-            else if(current.hasChannel(LegacyPayload.TYPE))net.neoforged.neoforge.network.PacketDistributor.sendToServer(KeyBindingsB173.velocityPacket(velocity.x,velocity.y,velocity.z));
+            else if(current.hasChannel(LegacyPayload.TYPE))net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(KeyBindingsB173.velocityPacket(velocity.x,velocity.y,velocity.z));
         }
         if(heartbeat||!Arrays.equals(bits,lastRaw)){
             lastRaw=bits;
             var server=minecraft.getSingleplayerServer();
             if(server!=null){var uuid=minecraft.player.getUUID();server.execute(()->{var actor=server.getPlayerList().getPlayer(uuid);if(actor!=null)KeyBindingsB173.raw(actor,bits);});}
-            else if(current.hasChannel(LegacyPayload.TYPE))net.neoforged.neoforge.network.PacketDistributor.sendToServer(KeyBindingsB173.rawPacket(bits));
+            else if(current.hasChannel(LegacyPayload.TYPE))net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(KeyBindingsB173.rawPacket(bits));
         }
         // the jump key (Beta's isJumping) is reported the same way, to a single player's server or a remote one
         boolean jump=minecraft.options.keyJump.isDown()&&!screen;Boolean oldJump=SENT.put(KeyBindingsB173.JUMP_ID,jump);
         if(oldJump==null||oldJump!=jump||heartbeat){
             var server=minecraft.getSingleplayerServer();
             if(server!=null){var uuid=minecraft.player.getUUID();server.execute(()->{var actor=server.getPlayerList().getPlayer(uuid);if(actor!=null)KeyBindingsB173.input(actor,KeyBindingsB173.JUMP_ID,jump,false);});}
-            else if(current.hasChannel(LegacyPayload.TYPE))net.neoforged.neoforge.network.PacketDistributor.sendToServer(KeyBindingsB173.packet(KeyBindingsB173.JUMP_ID,jump,false));
+            else if(current.hasChannel(LegacyPayload.TYPE))net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(KeyBindingsB173.packet(KeyBindingsB173.JUMP_ID,jump,false));
         }
     }
     private static boolean menuActive(net.minecraft.client.gui.screens.Screen screen){

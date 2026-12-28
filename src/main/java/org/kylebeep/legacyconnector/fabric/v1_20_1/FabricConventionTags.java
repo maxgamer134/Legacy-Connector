@@ -30,7 +30,7 @@ public final class FabricConventionTags {
     public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> registry, Identifier location) {
         if (MAP != null && location != null && (location.getNamespace().equals("c") || location.getNamespace().equals("fabric"))) {
             try {
-                Identifier now = Identifier.tryParse((String) MAP.invokeExact(registry.location().getPath(), location.toString()));
+                Identifier now = Identifier.tryParse((String) MAP.invokeExact(registry.identifier().getPath(), location.toString()));
                 if (now != null) location = now;
             } catch (Throwable t) {
                 // the old name

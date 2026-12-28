@@ -39,19 +39,19 @@ public final class OriginalSlots {
         OriginalIds ids = OriginalIds.current();
         if (ids == null) return;
         try {
-            CompoundTag kept = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
-            if (!kept.getBoolean(READ)) {
+            CompoundTag kept = player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
+            if (!kept.getBooleanOr(READ, false)) {
                 ListTag file = baubFile(player.getServer().getWorldPath(LevelResource.PLAYER_DATA_DIR), player.getGameProfile().getName());
                 if (!file.isEmpty()) kept.put(PENDING, file);
                 kept.putBoolean(READ, true);
                 player.getPersistentData().put(Player.PERSISTED_NBT_TAG, kept);
             }
-            ListTag pending = kept.getList(PENDING, Tag.TAG_COMPOUND);
+            ListTag pending = org.kylebeep.legacyconnector.core.OldNbt.list(kept, PENDING, Tag.TAG_COMPOUND);
             if (pending.isEmpty()) return;
             ListTag left = give(pending, (slot, stack) -> {
                 CompoundTag hosted = OriginalStacks.host(stack, ids, player.registryAccess());
                 if (hosted == null) return false;
-                ItemStack now = ItemStack.parseOptional(player.registryAccess(), hosted);
+                ItemStack now = org.kylebeep.legacyconnector.core.OldStacks.parseOptional(player.registryAccess(), hosted);
                 if (now.isEmpty()) return false;
                 // without a free slot a creative player's inventory would swallow the stack
                 return worn.wear(slot, now) || player.getInventory().getFreeSlot() >= 0 && player.getInventory().add(now);
@@ -68,10 +68,10 @@ public final class OriginalSlots {
     static ListTag give(ListTag stacks, Slots slots) {
         ListTag left = new ListTag();
         for (int i = 0; i < stacks.size(); i++) {
-            CompoundTag stack = stacks.getCompound(i);
+            CompoundTag stack = stacks.getCompoundOrEmpty(i);
             boolean given = false;
             try {
-                given = slots.give(stack.getInt("Slot"), stack.copy());
+                given = slots.give(stack.getIntOr("Slot", 0), stack.copy());
             } catch (RuntimeException | LinkageError e) {
                 LoggerFactory.getLogger("LegacyConnector/OriginalWorld").warn("An item worn in the original world cannot be given: {}", stack, e);
             }
@@ -84,6 +84,6 @@ public final class OriginalSlots {
     static ListTag baubFile(Path players, String name) throws IOException {
         Path file = players.resolve(name + ".baub");
         if (!file.normalize().startsWith(players.normalize()) || !Files.isRegularFile(file)) return new ListTag();
-        return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getList("Baubles.Inventory", Tag.TAG_COMPOUND);
+        return org.kylebeep.legacyconnector.core.OldNbt.list(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()), "Baubles.Inventory", Tag.TAG_COMPOUND);
     }
 }

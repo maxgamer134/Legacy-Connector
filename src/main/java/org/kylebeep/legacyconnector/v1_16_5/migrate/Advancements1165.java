@@ -85,7 +85,7 @@ public final class Advancements1165 {
     // ---- rewards -----------------------------------------------------------------------------------------------------------------------------
 
     public static Identifier[] rewardLoot(AdvancementRewards rewards) {
-        return rewards.loot().stream().map(ResourceKey::location).toArray(Identifier[]::new);
+        return rewards.loot().stream().map(ResourceKey::identifier).toArray(Identifier[]::new);
     }
 
     public static Identifier[] rewardRecipes(AdvancementRewards rewards) {
@@ -93,7 +93,7 @@ public final class Advancements1165 {
     }
 
     public static List<Identifier> builderLoot(AdvancementRewards.Builder builder) {
-        return new BuilderList(() -> builder.build().loot().stream().map(ResourceKey::location).toList(),
+        return new BuilderList(() -> builder.build().loot().stream().map(ResourceKey::identifier).toList(),
                 id -> builder.addLootTable(ResourceKey.create(Registries.LOOT_TABLE, id)));
     }
 

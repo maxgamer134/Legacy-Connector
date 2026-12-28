@@ -255,7 +255,7 @@ public abstract class LegacySlotList1152 extends AbstractContainerEventHandler i
     }
 
     @Override
-    public final void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public final void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         this.render(mouseX, mouseY, partialTick);
     }
 

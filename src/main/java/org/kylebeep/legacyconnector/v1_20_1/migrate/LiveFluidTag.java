@@ -63,7 +63,7 @@ public final class LiveFluidTag extends CompoundTag {
     /** {@code FluidStack.getChildTag(key)}: null when the stack has no data, an empty compound when only the key is absent. */
     public static CompoundTag getChildTag(FluidStack stack, String key) {
         CompoundTag tag = getTag(stack);
-        return tag == null ? null : tag.getCompound(key);
+        return tag == null ? null : tag.getCompoundOrEmpty(key);
     }
 
     /** {@code FluidStack.getOrCreateChildTag(key)}. */
@@ -72,8 +72,8 @@ public final class LiveFluidTag extends CompoundTag {
     }
 
     static CompoundTag child(CompoundTag tag, String key) {
-        if (!tag.contains(key, Tag.TAG_COMPOUND)) tag.put(key, new CompoundTag());
-        return tag.getCompound(key);
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, key, Tag.TAG_COMPOUND)) tag.put(key, new CompoundTag());
+        return tag.getCompoundOrEmpty(key);
     }
 
     private static LiveFluidTag view(FluidStack stack, CustomData data) {
@@ -91,14 +91,14 @@ public final class LiveFluidTag extends CompoundTag {
 
     @Override
     public CompoundTag getCompound(String key) {
-        CompoundTag inner = super.getCompound(key);
+        CompoundTag inner = super.getCompoundOrEmpty(key);
         // an absent key answers a new compound that belongs to no tag, as it always did
         return super.get(key) != inner ? inner : new LiveFluidTag(inner, () -> null, t -> store.accept(this));
     }
 
     @Override
     public Tag get(String key) {
-        return super.get(key) instanceof CompoundTag ? getCompound(key) : super.get(key);
+        return super.get(key) instanceof CompoundTag ? getCompoundOrEmpty(key) : super.get(key);
     }
 
     @Override
@@ -140,7 +140,7 @@ public final class LiveFluidTag extends CompoundTag {
     @Override
     public void putUUID(String key, java.util.UUID value) {
         refresh();
-        super.putUUID(key, value);
+        org.kylebeep.legacyconnector.core.OldNbt.putUuid(super, key, value);
         store.accept(this);
     }
 

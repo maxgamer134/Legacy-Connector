@@ -162,7 +162,7 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
     private final java.util.List<Integer> heldKeys = new java.util.ArrayList<>();
 
     private void pressKey(Minecraft mc, int glfwKey, int ticks) {
-        mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), glfwKey, 0, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0);
+        mc.keyboardHandler.keyPress(mc.getWindow().handle(), glfwKey, 0, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0);
         heldKeys.add(glfwKey);
         waitTicks = Math.max(waitTicks, ticks);
     }
@@ -184,7 +184,7 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
             press.setAccessible(true);
             if (mc.screen == null) grabbed.setBoolean(mc.mouseHandler, true);
             try {
-                press.invoke(mc.mouseHandler, mc.getWindow().getWindow(), button, down ? 1 : 0, 0);
+                press.invoke(mc.mouseHandler, mc.getWindow().handle(), button, down ? 1 : 0, 0);
             } finally {
                 if (mc.screen == null) grabbed.setBoolean(mc.mouseHandler, was);
             }
@@ -197,7 +197,7 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
         for (var key : held) key.setDown(false);
         held.clear();
         var mc = Minecraft.getInstance();
-        for (int key : heldKeys) mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key, 0, org.lwjgl.glfw.GLFW.GLFW_RELEASE, 0);
+        for (int key : heldKeys) mc.keyboardHandler.keyPress(mc.getWindow().handle(), key, 0, org.lwjgl.glfw.GLFW.GLFW_RELEASE, 0);
         heldKeys.clear();
         for (int button : heldButtons) mouseButton(mc, button, false);
         heldButtons.clear();
@@ -482,14 +482,14 @@ public final class RemoteControl implements java.util.function.Consumer<Minecraf
         double px = guiX * scale, py = guiY * scale;
         var m = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
         m.setAccessible(true);
-        m.invoke(mc.mouseHandler, mc.getWindow().getWindow(), px, py);
+        m.invoke(mc.mouseHandler, mc.getWindow().handle(), px, py);
     }
 
     private String info(Minecraft mc) {
         StringBuilder sb = new StringBuilder();
         var pl = mc.player;
         sb.append("player ").append(String.format("%.1f %.1f %.1f", pl.getX(), pl.getY(), pl.getZ())).append(" yaw ").append((int) pl.getYRot())
-                .append(" pitch ").append((int) pl.getXRot()).append(" dimension ").append(mc.level.dimension().location()).append('\n');
+                .append(" pitch ").append((int) pl.getXRot()).append(" dimension ").append(mc.level.dimension().identifier()).append('\n');
         HitResult hit = pl.pick(8.0, 0.0F, false);
         if (hit instanceof BlockHitResult b && hit.getType() == HitResult.Type.BLOCK) {
             sb.append("looking at ").append(mc.level.getBlockState(b.getBlockPos())).append(" at ").append(b.getBlockPos().toShortString()).append('\n');

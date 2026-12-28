@@ -37,9 +37,9 @@ public final class Fire1152 {
 
     /** The entity is in the block's space ({@code BurningBlocks1152Mixin}). A mod's block that extends the game's fire burns it by itself. */
     public static void inside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (level.isClientSide || !burns(state.getBlock(), state, level, pos)) return;
+        if (level.isClientSide() || !burns(state.getBlock(), state, level, pos)) return;
         BurningBlocks.touch(entity, () -> {
-            if (!(entity instanceof Burns own)) return entity.hurt(entity.damageSources().inFire(), 1.0F);
+            if (!(entity instanceof Burns own)) return entity.hurtOrSimulate(entity.damageSources().inFire(), 1.0F);
             own.burn(1);
             return true;
         });
@@ -57,7 +57,7 @@ public final class Fire1152 {
 
     /** {@code super.burn(amount)}: fire damage, unless the entity does not burn. */
     public static void superBurn(Object self, int amount) {
-        if (self instanceof Entity entity && !entity.fireImmune()) entity.hurt(entity.damageSources().inFire(), amount);
+        if (self instanceof Entity entity && !entity.fireImmune()) entity.hurtOrSimulate(entity.damageSources().inFire(), amount);
     }
 
     /** {@code entity.burn(amount)}. */

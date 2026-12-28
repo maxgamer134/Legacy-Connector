@@ -111,15 +111,15 @@ public final class PortalDimensions {
                     warnOnce("A mod sent the player to dimension " + dimension + ", which is registered nowhere: the player stays");
                     return;
                 }
-                if (target == player.serverLevel()) return;
+                if (target == player.level()) return;
                 Teleporter portal = teleporter.get();
                 if (portal == null || !(EntityBridge.wrap(player) instanceof EntityPlayerMP legacy)) {
                     EntityBridge.moveToDimension(EntityBridge.wrap(player), dimension);
                     return;
                 }
                 MinecraftServer.mcc$wrap(server).getConfigurationManager().transferPlayerToDimension(legacy, dimension, portal);
-                if (player.serverLevel() != target) return;
-                if (!player.serverLevel().noCollision(player)) {
+                if (player.level() != target) return;
+                if (!player.level().noCollision(player)) {
                     // no portal was built (or the teleporter failed): not left in the rock
                     var spot = EntityBridge.safeSpot(target, player.blockPosition());
                     player.teleportTo(target, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, player.getYRot(), player.getXRot());

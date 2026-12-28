@@ -162,8 +162,8 @@ public final class Renderers1144 {
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(blockEntity.getBlockPos())) return;
         Camera camera = mc.gameRenderer.getMainCamera();
-        if (camera.getPosition().distanceToSqr(Vec3.atCenterOf(blockEntity.getBlockPos())) > 12 * 12) return;
-        nameTag(mc.font, named.getDisplayName().getString(), (float) x + 0.5F, (float) y + 1.5F, (float) z + 0.5F, 0, camera.getYRot(), camera.getXRot(), false);
+        if (camera.position().distanceToSqr(Vec3.atCenterOf(blockEntity.getBlockPos())) > 12 * 12) return;
+        nameTag(mc.font, named.getDisplayName().getString(), (float) x + 0.5F, (float) y + 1.5F, (float) z + 0.5F, 0, camera.yRot(), camera.xRot(), false);
     }
 
     private record BlockEntityPass(PoseStack pose, MultiBufferSource buffers, int light, int overlay) {}
@@ -438,13 +438,13 @@ public final class Renderers1144 {
     static BakedQuad retextured(BakedQuad quad, TextureAtlasSprite sprite) {
         int[] data = quad.getVertices().clone();
         int size = data.length / 4;
-        TextureAtlasSprite old = quad.getSprite();
+        TextureAtlasSprite old = quad.materialInfo().sprite();
         for (int i = 0; i < 4; i++) {
             int at = i * size + 4;
             data[at] = Float.floatToRawIntBits(sprite.getU(old.getUOffset(Float.intBitsToFloat(data[at]))));
             data[at + 1] = Float.floatToRawIntBits(sprite.getV(old.getVOffset(Float.intBitsToFloat(data[at + 1]))));
         }
-        return new BakedQuad(data, quad.getTintIndex(), quad.getDirection(), sprite, quad.isShade(), quad.hasAmbientOcclusion());
+        return new BakedQuad(data, quad.materialInfo().tintIndex(), quad.direction(), sprite, quad.materialInfo().shade(), quad.materialInfo().ambientOcclusion());
     }
 
     // ------------------------------------------------------------------ camera and screen

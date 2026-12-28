@@ -85,7 +85,7 @@ public final class Members1132 {
 
     /** {@code world.markBlockRangeForRenderUpdate(from, to)}: nothing on a server, as then. */
     public static void renderUpdate(Level level, BlockPos from, BlockPos to) {
-        if (level.isClientSide) Client.renderUpdate(from, to);
+        if (level.isClientSide()) Client.renderUpdate(from, to);
     }
 
     /** {@code world.createExplosion(entity, source, x, y, z, strength, fire, damagesTerrain)}. */
@@ -118,7 +118,7 @@ public final class Members1132 {
 
     /** {@code EntityType.create(world, id)}: null for an unknown id. */
     public static Entity create(Level level, Identifier id) {
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(id).map(type -> type.create(level)).orElse(null);
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(id).map(type -> type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD)).orElse(null);
     }
 
     /**

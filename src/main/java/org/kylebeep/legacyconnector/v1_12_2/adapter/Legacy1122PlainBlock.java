@@ -250,9 +250,9 @@ public class Legacy1122PlainBlock extends net.minecraft.world.level.block.Block 
     }
 
     @Override
-    public void updateEntityAfterFallOn(net.minecraft.world.level.BlockGetter getter, Entity entity) {
+    public void updateEntityMovementAfterFallOn(net.minecraft.world.level.BlockGetter getter, Entity entity) {
         Legacy1122BlockCore c = core;
-        if (c == null) super.updateEntityAfterFallOn(getter, entity);
+        if (c == null) super.updateEntityMovementAfterFallOn(getter, entity);
         else c.updateEntityAfterFallOn(getter, entity);
     }
 
@@ -716,7 +716,7 @@ public class Legacy1122PlainBlock extends net.minecraft.world.level.block.Block 
 
     @Override
     public void mcc$super$updateEntityAfterFallOn(net.minecraft.world.level.BlockGetter getter, Entity entity) {
-        super.updateEntityAfterFallOn(getter, entity);
+        super.updateEntityMovementAfterFallOn(getter, entity);
     }
 
     @Override

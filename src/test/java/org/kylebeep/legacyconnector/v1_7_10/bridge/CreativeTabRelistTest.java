@@ -33,6 +33,6 @@ class CreativeTabRelistTest {
         var second = CreativeTabBridge.relistParameters(features, false, game);
         assertTrue(first.needsUpdate(second.enabledFeatures(), second.hasPermissions(), second.holders()));
         assertTrue(first.needsUpdate(features, false, game));
-        assertSame(BuiltInRegistries.ITEM, ((RegistryAccess) second.holders()).registryOrThrow(Registries.ITEM));
+        assertSame(BuiltInRegistries.ITEM, ((RegistryAccess) second.holders()).lookupOrThrow(Registries.ITEM));
     }
 }

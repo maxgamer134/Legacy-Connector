@@ -61,7 +61,7 @@ public class TileEntityEndGateway extends TileEntityEndPortal implements legacyc
             var level = mcc$gateway.getLevel();
             if (level == null) return;
             var at = mcc$gateway.getBlockPos();
-            if (level.isClientSide) net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity.beamAnimationTick(level, at, mcc$gateway.getBlockState(), mcc$gateway);
+            if (level.isClientSide()) net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity.beamAnimationTick(level, at, mcc$gateway.getBlockState(), mcc$gateway);
             else net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity.portalTick(level, at, mcc$gateway.getBlockState(), mcc$gateway);
             return;
         }

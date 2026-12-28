@@ -25,7 +25,7 @@ public final class Raycasts1152 {
         AABB box = entity.getBoundingBox();
         Vec3 motion = entity.getDeltaMovement();
         if (collides(entity, box, shooterToo ? null : shooter)) {
-            return new BlockHitResult(entity.position(), Direction.getNearest(motion.x, motion.y, motion.z), entity.blockPosition(), false);
+            return new BlockHitResult(entity.position(), Direction.getApproximateNearest(motion.x, motion.y, motion.z), entity.blockPosition(), false);
         }
         return cast(entity, entities, mode, target -> !target.isSpectator() && target.isPickable() && (shooterToo || !target.is(shooter)) && !target.noPhysics,
                 box.expandTowards(motion).inflate(1.0));

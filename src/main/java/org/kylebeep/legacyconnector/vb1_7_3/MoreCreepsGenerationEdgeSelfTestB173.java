@@ -19,7 +19,7 @@ public final class MoreCreepsGenerationEdgeSelfTestB173 {
         var registration=ContentB173.entities().stream().filter(r->r.type().getPackageName().equals("legacyconnector_b173.morecreepsandweirdos")&&r.type().getSimpleName().equals("CREEPSEntityFloobShip")).findFirst();if(registration.isEmpty())return;
         var original=(LivingEntity)registration.get().type().getConstructor(World.class).newInstance(World.mcc$wrap(level));
         var random=legacyconnector.vb1_7_3.net.minecraft.entity.Entity.class.getDeclaredField("random");random.setAccessible(true);random.set(original,new Random(){@Override public int nextInt(int bound){return 0;}});
-        var spawn=level.getSharedSpawnPos();int cx=spawn.getX()>>4,cz=spawn.getZ()>>4;double y=level.getMaxBuildHeight()-12;
+        var spawn=level.getRespawnData().pos();int cx=spawn.getX()>>4,cz=spawn.getZ()>>4;double y=(level.getMaxY() + 1)-12;
         original.setPosition(cx*16+8,y,cz*16+8);require(World.mcc$wrap(level).spawnEntity(original)&&original.mcc$modern instanceof LegacyB173Animal,"actual FloobShip enters generic native host");EntityViewsB173.flush();
         var host=(LegacyB173Animal)original.mcc$modern;var world=World.mcc$wrap(level);long time=level.getDayTime();
         var step=net.minecraft.world.level.chunk.status.ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.SPAWN);int radius=step.directDependencies().getRadius();

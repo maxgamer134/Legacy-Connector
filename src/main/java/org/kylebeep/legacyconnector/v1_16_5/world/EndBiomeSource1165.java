@@ -38,14 +38,14 @@ public class EndBiomeSource1165 extends BiomeSource {
     private final ThreadLocal<Climate.Sampler> sampler = new ThreadLocal<>();
 
     public EndBiomeSource1165(Registry<Biome> biomes, long seed) {
-        this.game = TheEndBiomeSource.create(biomes.asLookup());
+        this.game = TheEndBiomeSource.create(biomes);
         this.biomes = biomes;
         this.seed = seed;
-        this.end = biomes.getOrThrow(Biomes.THE_END);
-        this.highlands = biomes.getOrThrow(Biomes.END_HIGHLANDS);
-        this.midlands = biomes.getOrThrow(Biomes.END_MIDLANDS);
-        this.islands = biomes.getOrThrow(Biomes.SMALL_END_ISLANDS);
-        this.barrens = biomes.getOrThrow(Biomes.END_BARRENS);
+        this.end = biomes.getValueOrThrow(Biomes.THE_END);
+        this.highlands = biomes.getValueOrThrow(Biomes.END_HIGHLANDS);
+        this.midlands = biomes.getValueOrThrow(Biomes.END_MIDLANDS);
+        this.islands = biomes.getValueOrThrow(Biomes.SMALL_END_ISLANDS);
+        this.barrens = biomes.getValueOrThrow(Biomes.END_BARRENS);
     }
 
     /** 1.16's {@code getNoiseBiome(x, y, z)}. */
@@ -79,8 +79,8 @@ public class EndBiomeSource1165 extends BiomeSource {
     /** End biomes that are not the game's: by the category a mod built them with, or the game's end tag (bound once a world has loaded its tags). */
     static Set<Holder<Biome>> others(Registry<Biome> biomes) {
         Set<Holder<Biome>> out = new LinkedHashSet<>();
-        biomes.holders().forEach(h -> {
-            var id = h.key().location();
+        biomes.listElements().forEach(h -> {
+            var id = h.key().identifier();
             if (!"minecraft".equals(id.getNamespace()) && (BiomeTerrain1165.categoryOf(id) == BiomeCategory1182.THEEND || h.is(BiomeTags.IS_END))) out.add(h);
         });
         return out;

@@ -108,7 +108,7 @@ public final class DimensionRegistrationsB173 {
         Objects.requireNonNull(biome,"Original biome source returned null");
         var registration=REGISTRATIONS.get(id);if(registration==null)throw new IllegalArgumentException("Unregistered dimension "+id);
         String vanilla=biome.mcc$modernBiome();if(vanilla!=null){var key=Identifier.parse(vanilla);registration.biomeKeys.add(key);return key;}
-        var key=Identifier.fromNamespaceAndPath(registration.key.location().getNamespace(),registration.key.location().getPath()+"/biome_"+fingerprint(biome));
+        var key=Identifier.fromNamespaceAndPath(registration.key.identifier().getNamespace(),registration.key.identifier().getPath()+"/biome_"+fingerprint(biome));
         registration.biomes.putIfAbsent(key,biome);registration.biomeKeys.add(key);return key;
     }
     public static synchronized List<String> biomeIds(int id){
@@ -160,7 +160,7 @@ public final class DimensionRegistrationsB173 {
         for(var registration:REGISTRATIONS.values()){
             int id=registration.original.number;if(id==0||id==-1)continue;
             discover(registration);List<String> biomes=biomeIds(id);if(biomes.isEmpty())throw new IllegalStateException("Registered dimension has no discovered biomes: "+id);
-            Identifier key=registration.key.location();
+            Identifier key=registration.key.identifier();
             put(out,key,"dimension_type",dimensionType(registration.prototype));
             var source=new JsonObject();source.addProperty("type","legacyconnector:legacy_b173");source.addProperty("dimension",id);
             var biomeArray=new JsonArray();biomes.forEach(biomeArray::add);source.add("biomes",biomeArray);

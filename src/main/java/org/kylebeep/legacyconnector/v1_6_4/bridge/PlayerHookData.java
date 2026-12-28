@@ -42,7 +42,7 @@ final class PlayerHookData {
         // back from the End: another player object that goes on with the data
         bus.addListener((PlayerEvent.Clone e) -> {
             CompoundTag before = e.getOriginal().getPersistentData();
-            if (!e.isWasDeath() && before.contains(KEY, 10)) e.getEntity().getPersistentData().put(KEY, before.getCompound(KEY).copy());
+            if (!e.isWasDeath() && org.kylebeep.legacyconnector.core.OldNbt.contains(before, KEY, 10)) e.getEntity().getPersistentData().put(KEY, before.getCompoundOrEmpty(KEY).copy());
         });
         bus.addListener((PlayerEvent.BreakSpeed e) -> {
             List<Object> all = asked(e.getEntity());
@@ -68,13 +68,13 @@ final class PlayerHookData {
     }
 
     private static NBTTagCompound saved(ServerPlayer player) {
-        return new NBTTagCompound(player.getPersistentData().getCompound(KEY).copy());
+        return new NBTTagCompound(player.getPersistentData().getCompoundOrEmpty(KEY).copy());
     }
 
     /** The add-ons' objects of a player object were made. */
     static void created(PlayerHooks.Side side, EntityPlayer player) {
         if (side == PlayerHooks.Side.CLIENT) Client.created((EntityPlayerSP) player);
-        else if (player.mcc$entity instanceof ServerPlayer sp && sp.getPersistentData().contains(KEY, 10)) PlayerHooks.read(new ArrayList<>(PlayerHooks.made(player).values()), saved(sp));
+        else if (player.mcc$entity instanceof ServerPlayer sp && org.kylebeep.legacyconnector.core.OldNbt.contains(sp.getPersistentData(), KEY, 10)) PlayerHooks.read(new ArrayList<>(PlayerHooks.made(player).values()), saved(sp));
     }
 
     /** The local player's part; never loaded on a dedicated server. */

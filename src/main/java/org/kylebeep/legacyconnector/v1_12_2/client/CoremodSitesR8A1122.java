@@ -322,7 +322,7 @@ public final class CoremodSitesR8A1122 {
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
-            SCREEN_OVERLAYS.fire(mc.getTimer().getGameTimeDeltaPartialTick(false));
+            SCREEN_OVERLAYS.fire(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         } catch (RuntimeException | LinkageError e) {
             if (overlayFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (screen overlays)", e);
         } finally {

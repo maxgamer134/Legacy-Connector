@@ -17,7 +17,7 @@ public class GuiCheckBox1152 extends Button {
     @Override
     protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(graphics, mouseX, mouseY, partialTick);
-        if (isChecked) graphics.drawCenteredString(Minecraft.getInstance().font, "x", getX() + 1, getY() + 1, 0xE0E0E0);
+        if (isChecked) graphics.centeredText(Minecraft.getInstance().font, "x", getX() + 1, getY() + 1, 0xE0E0E0);
     }
 
     @Override

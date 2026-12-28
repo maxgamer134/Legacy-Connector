@@ -30,7 +30,7 @@ class LegacyJukeboxSongsTest {
     void unregisteredSoundEventIsWrittenInlineAndReadBackBySoundEventCodec() {
         JsonObject inline = LegacyJukeboxSongs.inlineSoundEvent(Identifier.fromNamespaceAndPath("mod", "disc_sound"));
         var decoded = net.minecraft.sounds.SoundEvent.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, inline).getOrThrow();
-        assertEquals(Identifier.fromNamespaceAndPath("mod", "disc_sound"), decoded.value().getLocation());
+        assertEquals(Identifier.fromNamespaceAndPath("mod", "disc_sound"), decoded.value().location());
     }
 
     /** An Ogg page: capture pattern, version 0, header type, granule position, serial, sequence, CRC (unchecked), one segment of the packet. */

@@ -71,7 +71,7 @@ public final class AnimalRenderStateB173 {
     /** Validate all fields before returning an apply action; callers can validate a complete passenger tree atomically. */
     public static Runnable prepareGenerationScalars(Object original,CompoundTag incoming){
         var slots=generationSlots(original);var expected=slots.stream().map(Slot::key).collect(java.util.stream.Collectors.toSet());
-        if(!expected.equals(incoming.getAllKeys()))throw new IllegalArgumentException("Original generation scalar schema mismatch for "+original.getClass().getName());
+        if(!expected.equals(incoming.keySet()))throw new IllegalArgumentException("Original generation scalar schema mismatch for "+original.getClass().getName());
         var changes=new ArrayList<java.util.Map.Entry<Slot,Object>>();
         for(var slot:slots)changes.add(new java.util.AbstractMap.SimpleImmutableEntry<>(slot,decode(slot.field.getType(),incoming.get(slot.key),slot.key)));
         return ()->{for(var change:changes)try{change.getKey().field.set(original,change.getValue());}
@@ -104,8 +104,8 @@ public final class AnimalRenderStateB173 {
         }
         Runnable tracker=()->{};
         if(original instanceof legacyconnector.vb1_7_3.net.minecraft.entity.Entity entity&&entity.dataTracker!=null){
-            if(!incoming.contains("$tracker",Tag.TAG_COMPOUND))throw new IllegalArgumentException("Missing original tracker snapshot");
-            tracker=entity.dataTracker.mcc$prepare(previousReceived==null?null:previousReceived.getCompound("$tracker"),incoming.getCompound("$tracker"));
+            if(!org.kylebeep.legacyconnector.core.OldNbt.contains(incoming, "$tracker",Tag.TAG_COMPOUND))throw new IllegalArgumentException("Missing original tracker snapshot");
+            tracker=entity.dataTracker.mcc$prepare(previousReceived==null?null:previousReceived.getCompoundOrEmpty("$tracker"),incoming.getCompoundOrEmpty("$tracker"));
         }
         for(var change:changes)try{
             var slot=change.getKey();var value=change.getValue();
@@ -120,8 +120,8 @@ public final class AnimalRenderStateB173 {
         }
         catch(IllegalAccessException error){throw new IllegalStateException("Cannot apply original render field "+change.getKey().key,error);}
         tracker.run();
-        if(original instanceof legacyconnector.vb1_7_3.net.minecraft.entity.Entity entity&&(previousReceived==null||previousReceived.getByte(FLAGS)!=incoming.getByte(FLAGS)))
-            entity.mcc$flags(incoming.getByte(FLAGS));
+        if(original instanceof legacyconnector.vb1_7_3.net.minecraft.entity.Entity entity&&(previousReceived==null||previousReceived.getByteOr(FLAGS, (byte) 0)!=incoming.getByteOr(FLAGS, (byte) 0)))
+            entity.mcc$flags(incoming.getByteOr(FLAGS, (byte) 0));
         retryReferences(original,resolver);
     }
     /** A referent's spawn packet can arrive after this snapshot, without another metadata update. */
@@ -142,7 +142,7 @@ public final class AnimalRenderStateB173 {
     private static Tag encode(Class<?> type,Object value) {
         if(entityReference(type)){
             var tag=new CompoundTag();
-            if(value instanceof legacyconnector.vb1_7_3.net.minecraft.entity.Entity entity&&entity.mcc$modern!=null){tag.putInt("entityId",entity.mcc$modern.getId());tag.putUUID("entityUUID",entity.mcc$modern.getUUID());}
+            if(value instanceof legacyconnector.vb1_7_3.net.minecraft.entity.Entity entity&&entity.mcc$modern!=null){tag.putInt("entityId",entity.mcc$modern.getId());org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "entityUUID",entity.mcc$modern.getUUID());}
             return tag;
         }
         if(type.isEnum())return value==null?new CompoundTag():StringTag.valueOf(((Enum<?>)value).name());
@@ -160,10 +160,10 @@ public final class AnimalRenderStateB173 {
     private static Object decode(Class<?> type,Tag value,String key) {
         if(entityReference(type)&&value instanceof CompoundTag compound){
             if(compound.isEmpty())return null;
-            if(compound.contains("entityId",Tag.TAG_INT)&&compound.hasUUID("entityUUID"))return new EntityReference(compound.getInt("entityId"),compound.getUUID("entityUUID"));
+            if(org.kylebeep.legacyconnector.core.OldNbt.contains(compound, "entityId",Tag.TAG_INT)&&org.kylebeep.legacyconnector.core.OldNbt.hasUuid(compound, "entityUUID"))return new EntityReference(compound.getIntOr("entityId", 0),org.kylebeep.legacyconnector.core.OldNbt.uuid(compound, "entityUUID"));
         }
-        if(type.isEnum()){if(value instanceof StringTag string){for(Object constant:type.getEnumConstants())if(((Enum<?>)constant).name().equals(string.getAsString()))return constant;}else if(value instanceof CompoundTag compound&&compound.isEmpty())return null;}
-        if(type==String.class){if(value instanceof StringTag string)return string.getAsString();if(value instanceof CompoundTag compound&&compound.isEmpty())return null;}
+        if(type.isEnum()){if(value instanceof StringTag string){for(Object constant:type.getEnumConstants())if(((Enum<?>)constant).name().equals(org.kylebeep.legacyconnector.core.OldNbt.string(string)))return constant;}else if(value instanceof CompoundTag compound&&compound.isEmpty())return null;}
+        if(type==String.class){if(value instanceof StringTag string)return org.kylebeep.legacyconnector.core.OldNbt.string(string);if(value instanceof CompoundTag compound&&compound.isEmpty())return null;}
         if(type==boolean.class&&value instanceof ByteTag number)return number.getAsByte()!=0;
         if(type==byte.class&&value instanceof ByteTag number)return number.getAsByte();
         if(type==short.class&&value instanceof ShortTag number)return number.getAsShort();

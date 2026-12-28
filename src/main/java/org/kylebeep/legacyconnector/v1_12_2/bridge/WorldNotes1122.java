@@ -59,13 +59,13 @@ public final class WorldNotes1122 implements WorldNotes.Lane {
     public void read(CompoundTag file, Path world) {
         java.io.File folder = world.toFile();
         SaveHandler handler = new SaveHandler(folder.getAbsoluteFile().getParentFile(), folder.getName(), false, null);
-        WorldInfo info = new WorldInfo(new NBTTagCompound(file.getCompound("Data")));
+        WorldInfo info = new WorldInfo(new NBTTagCompound(file.getCompoundOrEmpty("Data")));
         Map<String, NBTBase> properties = new HashMap<>();
         info.setAdditionalProperties(properties);
         WorldInfo.mcc$properties = properties;
         for (ModContainer mod : containers.get()) {
             if (!(mod instanceof WorldAccessContainer access)) continue;
-            CompoundTag saved = file.getCompound(mod.getModId());
+            CompoundTag saved = file.getCompoundOrEmpty(mod.getModId());
             last.put(mod.getModId(), saved.copy());
             try {
                 access.readData(handler, info, properties, new NBTTagCompound(saved.copy()));

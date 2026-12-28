@@ -430,7 +430,7 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
         var attached = mcc$caps();
         if (attached.isEmpty() && mcc$absent == null) return;
         NBTTagCompound caps = new NBTTagCompound();
-        if (mcc$absent != null) for (String name : mcc$absent.getAllKeys())
+        if (mcc$absent != null) for (String name : mcc$absent.keySet())
             caps.setTag(name, legacyconnector.v1_12_2.net.minecraft.nbt.NBTBase.mcc$wrap(mcc$absent.get(name).copy(), null));
         attached.forEach((key, p) -> {
             if (!(p instanceof legacyconnector.v1_12_2.net.minecraftforge.common.util.INBTSerializable s)) return;

@@ -66,7 +66,7 @@ public abstract class SheepShearedLegacy1201Mixin extends Animal implements Shea
 
     public List<ItemStack> onSheared(@Nullable Player player, ItemStack item, Level level, BlockPos pos, int fortune) {
         level.playSound(null, this, SoundEvents.SHEEP_SHEAR, player == null ? SoundSource.BLOCKS : SoundSource.PLAYERS, 1.0F, 1.0F);
-        if (level.isClientSide) return Collections.emptyList();
+        if (level.isClientSide()) return Collections.emptyList();
         this.setSheared(true);
         int count = 1 + this.random.nextInt(3);
         List<ItemStack> items = new ArrayList<>();

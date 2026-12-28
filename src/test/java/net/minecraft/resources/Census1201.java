@@ -134,7 +134,7 @@ public final class Census1201 {
         Map<String, String> registryFolders = new HashMap<>();
         List<RegistryDataLoader.RegistryData<?>> all = new ArrayList<>(RegistryDataLoader.WORLDGEN_REGISTRIES);
         all.addAll(RegistryDataLoader.DIMENSION_REGISTRIES);
-        for (var rd : all) registryFolders.put(Registries.elementsDirPath(rd.key()), rd.key().location().getPath());
+        for (var rd : all) registryFolders.put(Registries.elementsDirPath(rd.key()), rd.key().identifier().getPath());
         // owner of "data/ns/folder/path.json" in the temp pack (last writer wins)
         Map<String, String> ownerByLoc = new HashMap<>();
         for (var e : files.entrySet()) {
@@ -170,7 +170,7 @@ public final class Census1201 {
         Set<String> failedKeys = new HashSet<>();
         for (var e : errors.entrySet()) {
             String folder = Registries.elementsDirPath(ResourceKey.createRegistryKey(e.getKey().registry()));
-            String loc = e.getKey().location().toString();
+            String loc = e.getKey().identifier().toString();
             failedKeys.add(loc + "@" + folder);
             String mod = ownerByLoc.getOrDefault(loc + "@" + folder, "?");
             rows.add(new Row(folder, mod, loc, "fail", folder.equals("census") ? "unbound references: " + String.valueOf(e.getValue().getMessage()).replaceAll("\\s+", " ") : shape(e.getValue())));
@@ -267,14 +267,14 @@ public final class Census1201 {
         for (var l : list) {
             try { l.registry().freeze(); } catch (Exception e) {
                 // unbound references: the elements that were referenced but never defined
-                errors.put(ResourceKey.create(ResourceKey.createRegistryKey(ResourceLocation.parse("census")), ResourceLocation.parse("registry/" + l.registry().key().location().getPath().replace('/', '_'))), e);
+                errors.put(ResourceKey.create(ResourceKey.createRegistryKey(ResourceLocation.parse("census")), ResourceLocation.parse("registry/" + l.registry().key().identifier().getPath().replace('/', '_'))), e);
             }
         }
         return new RegistryAccess.ImmutableRegistryAccess(list.stream().map(RegistryDataLoader.Loader::registry).toList()).freeze();
     }
 
-    static <T> RegistryOps.RegistryInfo<T> newInfo(WritableRegistry<T> r) { return new RegistryOps.RegistryInfo<>(r.asLookup(), r.createRegistrationLookup(), r.registryLifecycle()); }
-    static <T> RegistryOps.RegistryInfo<T> info(Registry<T> r) { return new RegistryOps.RegistryInfo<>(r.asLookup(), r.asTagAddingLookup(), r.registryLifecycle()); }
+    static <T> RegistryOps.RegistryInfo<T> newInfo(WritableRegistry<T> r) { return new RegistryOps.RegistryInfo<>(r, r.createRegistrationLookup(), r.registryLifecycle()); }
+    static <T> RegistryOps.RegistryInfo<T> info(Registry<T> r) { return new RegistryOps.RegistryInfo<>(r, r.asTagAddingLookup(), r.registryLifecycle()); }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     static void check(String type, String mod, String path, byte[] data, Codec<?> codec, RegistryOps<JsonElement> ops, boolean tag) {

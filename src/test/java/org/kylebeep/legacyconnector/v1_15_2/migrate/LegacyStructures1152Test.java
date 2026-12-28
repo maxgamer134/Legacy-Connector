@@ -36,7 +36,7 @@ class LegacyStructures1152Test {
             MappedRegistry<Object> registry = new MappedRegistry<>(key, Lifecycle.stable());
             Object value = new Object();
             Identifier id = Identifier.fromNamespaceAndPath("test", "early");
-            if (MiscCompat.registerLate(registry, id, value) != value || registry.get(id) != value) System.exit(3);
+            if (MiscCompat.registerLate(registry, id, value) != value || registry.getValue(id) != value) System.exit(3);
         }
         if (LegacyStructures1152.unwrap("held") != "held") System.exit(4);
         System.out.println("registered");

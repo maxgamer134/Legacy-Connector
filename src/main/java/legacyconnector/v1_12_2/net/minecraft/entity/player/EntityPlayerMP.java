@@ -427,7 +427,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_1
     }
 
     public legacyconnector.v1_12_2.net.minecraft.world.WorldServer getServerWorld() {
-        return (legacyconnector.v1_12_2.net.minecraft.world.WorldServer) org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(mcc$serverPlayer().serverLevel());
+        return (legacyconnector.v1_12_2.net.minecraft.world.WorldServer) org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(mcc$serverPlayer().level());
     }
 
     /** Resends the whole container (slots, carried stack and properties) to the client. */

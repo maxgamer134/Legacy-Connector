@@ -30,7 +30,7 @@ public final class ChunkBiomes1710 {
     /** Gives the cells (z * 4 + x, null = unchanged) their biome over the full height. Does nothing when the chunk has these biomes already. */
     public static void write(ServerLevel level, LevelChunk chunk, Holder<Biome>[] cells) {
         int baseX = QuartPos.fromBlock(chunk.getPos().getMinBlockX()), baseZ = QuartPos.fromBlock(chunk.getPos().getMinBlockZ());
-        if (present(cells, QuartPos.fromBlock(chunk.getMinBuildHeight()), QuartPos.fromBlock(chunk.getMaxBuildHeight() - 1),
+        if (present(cells, QuartPos.fromBlock(chunk.getMinY()), QuartPos.fromBlock((chunk.getMaxY() + 1) - 1),
                 (x, y, z) -> chunk.getNoiseBiome(baseX + x, y, baseZ + z))) return;
         chunk.fillBiomesFromNoise((x, y, z, sampler) -> {
             var replaced = cells[(z - baseZ) << 2 | (x - baseX)];

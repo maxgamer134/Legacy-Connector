@@ -123,7 +123,7 @@ public final class AdvancementsB173 {
     public static int count(ServerPlayer player,Stat stat){
         net.minecraft.stats.Stat<?> nativeStat;
         try{nativeStat=StatisticsB173.nativeStat(stat);}catch(RuntimeException error){nativeStat=null;}
-        return nativeStat!=null?player.getStats().getValue(nativeStat):counters(player.getPersistentData()).getInt(stat.mcc$namespace+":"+stat.id);
+        return nativeStat!=null?player.getStats().getValue(nativeStat):counters(player.getPersistentData()).getIntOr(stat.mcc$namespace+":"+stat.id, 0);
     }
 
     /** The mod statistics' counters, kept under {@code PlayerPersisted} (the part of a player's data the game copies to the respawned player). */
@@ -134,10 +134,10 @@ public final class AdvancementsB173 {
      * game drops them on respawn) move under {@code PlayerPersisted} the first time they are read, added to any already there.
      */
     static net.minecraft.nbt.CompoundTag counters(net.minecraft.nbt.CompoundTag data){
-        var persisted=data.getCompound(PERSISTED_TAG);var counters=persisted.getCompound(STATS_TAG);
-        if(data.contains(STATS_TAG,10)){
-            var old=data.getCompound(STATS_TAG);
-            for(String key:old.getAllKeys())counters.putInt(key,(int)Math.min(Integer.MAX_VALUE,(long)counters.getInt(key)+old.getInt(key)));
+        var persisted=data.getCompoundOrEmpty(PERSISTED_TAG);var counters=persisted.getCompoundOrEmpty(STATS_TAG);
+        if(org.kylebeep.legacyconnector.core.OldNbt.contains(data, STATS_TAG,10)){
+            var old=data.getCompoundOrEmpty(STATS_TAG);
+            for(String key:old.keySet())counters.putInt(key,(int)Math.min(Integer.MAX_VALUE,(long)counters.getIntOr(key, 0)+old.getIntOr(key, 0)));
             data.remove(STATS_TAG);
         }
         persisted.put(STATS_TAG,counters);data.put(PERSISTED_TAG,persisted);
@@ -146,7 +146,7 @@ public final class AdvancementsB173 {
 
     /** Adds to one counter (capped at the int maximum) and returns its new value. */
     static int count(net.minecraft.nbt.CompoundTag data,String key,int amount){
-        var counters=counters(data);int value=(int)Math.min(Integer.MAX_VALUE,(long)counters.getInt(key)+amount);
+        var counters=counters(data);int value=(int)Math.min(Integer.MAX_VALUE,(long)counters.getIntOr(key, 0)+amount);
         counters.putInt(key,value);return value;
     }
 }

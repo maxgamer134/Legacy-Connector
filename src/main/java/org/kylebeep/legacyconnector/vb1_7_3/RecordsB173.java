@@ -18,7 +18,7 @@ public final class RecordsB173 {
         write.accept(input.copyWithCount(1));return true;
     }
     public static void insert(legacyconnector.vb1_7_3.net.minecraft.world.World world,int x,int y,int z,int item){
-        var level=world.mcc$level();if(level==null||level.isClientSide)return;
+        var level=world.mcc$level();if(level==null||level.isClientSide())return;
         if(level.getBlockEntity(new net.minecraft.core.BlockPos(x,y,z)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity box)
             insert(insertionStack(world,item,legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$currentPlayerContext()),box.getTheItem(),box::setTheItem);
     }
@@ -33,7 +33,7 @@ public final class RecordsB173 {
         return StacksB173.toModern(new legacyconnector.vb1_7_3.net.minecraft.item.ItemStack(item,1,0));
     }
     public static void eject(legacyconnector.vb1_7_3.net.minecraft.world.World world,int x,int y,int z){
-        var level=world.mcc$level();if(level==null||level.isClientSide)return;
+        var level=world.mcc$level();if(level==null||level.isClientSide())return;
         if(level.getBlockEntity(new net.minecraft.core.BlockPos(x,y,z)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity box)box.popOutTheItem();
     }
     record Event(int id,int data){}
@@ -45,7 +45,7 @@ public final class RecordsB173 {
             legacyconnector.vb1_7_3.net.minecraft.entity.player.PlayerEntity player,int event,int x,int y,int z,int data){
         var level=world.mcc$level();if(level==null||event!=1005)return;
         var pos=new net.minecraft.core.BlockPos(x,y,z);
-        var registry=level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.JUKEBOX_SONG);
+        var registry=level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.JUKEBOX_SONG);
         var translated=recordEvent(data,id->{
             var stack=StacksB173.toModern(new legacyconnector.vb1_7_3.net.minecraft.item.ItemStack(id,1,0));
             return JukeboxSong.fromStack(level.registryAccess(),stack).map(holder->{

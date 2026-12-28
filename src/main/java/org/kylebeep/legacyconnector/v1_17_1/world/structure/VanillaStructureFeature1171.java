@@ -96,7 +96,7 @@ public class VanillaStructureFeature1171 extends StructureFeature1171<FeatureCon
     /** Whether a structure of the world is one of this feature's. */
     public boolean matches(Holder<Structure> structure) {
         if (!isVanillaView()) return structure.value().type() == this;
-        return structure.unwrapKey().map(k -> structures.contains(k.location())).orElse(false);
+        return structure.unwrapKey().map(k -> structures.contains(k.identifier())).orElse(false);
     }
 
     @Override
@@ -127,9 +127,9 @@ public class VanillaStructureFeature1171 extends StructureFeature1171<FeatureCon
         RandomState state = randomState(generator);
         if (state == null) return StructureStart1171.INVALID_START;
         LevelHeightAccessor heights = heights(generator);
-        var registry = registries.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var registry = registries.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         for (Identifier id : structureOrder) {
-            Structure structure = registry.get(id);
+            Structure structure = registry.getValue(id);
             if (structure == null) continue;
             net.minecraft.core.HolderSet<Biome> biomes = structure.biomes();
             net.minecraft.world.level.levelgen.structure.StructureStart start = structure.generate(registries, generator, biomeSource, state, templates, seed,

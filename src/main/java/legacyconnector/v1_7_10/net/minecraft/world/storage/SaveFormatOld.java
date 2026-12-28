@@ -39,12 +39,12 @@ public class SaveFormatOld implements ISaveFormat {
             var gameType = legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType.SURVIVAL;
             boolean hardcore = false, cheats = false;
             try {
-                var data = net.minecraft.nbt.NbtIo.readCompressed(level.toPath(), net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("Data");
-                if (data.contains("LevelName")) name = data.getString("LevelName");
-                if (data.contains("LastPlayed")) lastPlayed = data.getLong("LastPlayed");
-                gameType = legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType.getByID(data.getInt("GameType"));
-                hardcore = data.getBoolean("hardcore");
-                cheats = data.getBoolean("allowCommands");
+                var data = net.minecraft.nbt.NbtIo.readCompressed(level.toPath(), net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("Data");
+                if (data.contains("LevelName")) name = data.getStringOr("LevelName", "");
+                if (data.contains("LastPlayed")) lastPlayed = data.getLongOr("LastPlayed", 0L);
+                gameType = legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType.getByID(data.getIntOr("GameType", 0));
+                hardcore = data.getBooleanOr("hardcore", false);
+                cheats = data.getBooleanOr("allowCommands", false);
             } catch (java.io.IOException | RuntimeException e) {
                 // an unreadable level.dat: listed by its folder
             }

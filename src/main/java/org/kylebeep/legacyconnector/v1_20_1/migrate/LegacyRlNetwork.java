@@ -180,7 +180,7 @@ public final class LegacyRlNetwork {
         }
 
         public final <T extends LegacyRlPacket<T>> void sendToAllLoaded(T packet, Level level, BlockPos pos) {
-            if (level instanceof ServerLevel server) PacketDistributor.sendToPlayersTrackingChunk(server, new ChunkPos(pos), payload(packet));
+            if (level instanceof ServerLevel server) PacketDistributor.sendToPlayersTrackingChunk(server, ChunkPos.containing(pos), payload(packet));
         }
 
         public final <T extends LegacyRlPacket<T>> void sendToPlayersInRange(T packet, Level level, BlockPos pos, double range) {

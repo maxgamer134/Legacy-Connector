@@ -45,7 +45,7 @@ public final class SharedStacks147 {
         ItemStack[] seen = stacks, was = before;
         clear();
         // the closing event comes before the GUI's own onGuiClosed, where many GUIs write what was entered: looked at when that has run
-        Minecraft.getInstance().tell(() -> send(seen, was));
+        Minecraft.getInstance().schedule(() -> send(seen, was));
     }
 
     private static void send(ItemStack[] seen, ItemStack[] was) {

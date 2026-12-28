@@ -76,6 +76,6 @@ public final class GameObjectCompat {
 
     /** {@code GameEvent.builtInRegistryHolder()}: the holder of the event in its registry. */
     public static Holder.Reference<GameEvent> gameEventHolder(GameEvent event) {
-        return BuiltInRegistries.GAME_EVENT.getHolderOrThrow(BuiltInRegistries.GAME_EVENT.getResourceKey(event).orElseThrow());
+        return BuiltInRegistries.GAME_EVENT.getOrThrow(BuiltInRegistries.GAME_EVENT.getResourceKey(event).orElseThrow());
     }
 }

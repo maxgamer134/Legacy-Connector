@@ -103,7 +103,7 @@ public final class LaterVanillaItems<L> {
         if (newVanilla != null) return newVanilla;
         Map<String, Item> out = new HashMap<>();
         for (var e : BuiltInRegistries.ITEM.entrySet()) {
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             Item item = e.getValue();
             if (!"minecraft".equals(id.getNamespace()) || item.getClass() != Item.class) continue;
             if (hadCounterpart.test(item)) continue;

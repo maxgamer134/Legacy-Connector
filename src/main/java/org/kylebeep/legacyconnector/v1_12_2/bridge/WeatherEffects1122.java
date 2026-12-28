@@ -86,9 +86,9 @@ public final class WeatherEffects1122 {
 
     /** What the players see and hear of a mod's own kind of bolt: a plain one that lights and hurts nothing. */
     public static void draw(net.minecraft.world.level.Level level, Entity entity) {
-        var bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level);
+        var bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         if (bolt == null) return;
-        bolt.moveTo(Entity.mcc$get$posX(entity), Entity.mcc$get$posY(entity), Entity.mcc$get$posZ(entity));
+        bolt.snapTo(Entity.mcc$get$posX(entity), Entity.mcc$get$posY(entity), Entity.mcc$get$posZ(entity));
         bolt.setVisualOnly(true);
         PICTURES.add(bolt);
         if (level.isClientSide()) WorldClient1122.spawnClientEntity(level, bolt);

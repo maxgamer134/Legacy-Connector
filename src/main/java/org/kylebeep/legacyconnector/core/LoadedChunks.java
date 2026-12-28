@@ -46,7 +46,7 @@ public final class LoadedChunks {
 
     /** Whether the game keeps this chunk, at whatever stage, and is not about to drop it. */
     private static boolean inMemory(ServerLevel level, int x, int z) {
-        var holder = level.getChunkSource().getVisibleChunkIfPresent(ChunkPos.asLong(x, z));
+        var holder = level.getChunkSource().getVisibleChunkIfPresent(ChunkPos.pack(x, z));
         return holder != null && ChunkLevel.isLoaded(holder.getTicketLevel());
     }
 }

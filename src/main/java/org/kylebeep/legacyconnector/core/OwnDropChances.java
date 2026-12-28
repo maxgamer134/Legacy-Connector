@@ -25,8 +25,8 @@ public final class OwnDropChances {
      * mob may have chosen another), any other was set on purpose. A command's tag has no {@code HurtByTimestamp}, which every save has.
      */
     public static boolean counts(CompoundTag tag, EquipmentSlot slot, Mob mob) {
-        if (!tag.contains(slot.getType() == EquipmentSlot.Type.HAND ? "HandDropChances" : "ArmorDropChances", Tag.TAG_LIST)) return false;
-        return tag.getBoolean(MARK) || !tag.contains("HurtByTimestamp") || of(mob, slot) != DEFAULT;
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, slot.getType() == EquipmentSlot.Type.HAND ? "HandDropChances" : "ArmorDropChances", Tag.TAG_LIST)) return false;
+        return tag.getBooleanOr(MARK, false) || !tag.contains("HurtByTimestamp") || of(mob, slot) != DEFAULT;
     }
 
     /** What the game has for a hand or a piece of armour. */

@@ -613,7 +613,7 @@ public final class Gui1192 {
     /** 1.19.2's body of {@code Screen.renderTooltip(pose, stack, x, y)}: the lines of {@code this.getTooltipFromItem(stack)} and the stack's image. */
     public static void itemTooltip(Screen screen, PoseStack ps, ItemStack stack, int x, int y) {
         if (OwnTooltips1192.onTheWayOfAnItem(screen.getClass())) OwnTooltips1192.ofItem(screen, ps, stack, tooltipOfItem(screen, stack), stack.getTooltipImage(), x, y);
-        else if (OWN_TOOLTIP.get(screen.getClass()).isEmpty()) graphics(ps).renderTooltip(font(), stack, x, y);
+        else if (OWN_TOOLTIP.get(screen.getClass()).isEmpty()) graphics(ps).setTooltipForNextFrame(font(), stack, x, y);
         else graphics(ps).renderTooltip(font(), tooltipOfItem(screen, stack), stack.getTooltipImage(), stack, x, y);
     }
 
@@ -712,20 +712,20 @@ public final class Gui1192 {
 
     /** {@code renderGuiItem(stack, x, y)}: no entity, no decorations. */
     public static void renderGuiItem(Object itemRenderer, ItemStack stack, int x, int y) {
-        items(g -> g.renderFakeItem(stack, x, y));
+        items(g -> g.fakeItem(stack, x, y));
     }
 
     /** {@code renderGuiItem(stack, x, y, BakedModel)}: the model the mod picked is the item's own in nearly every case. */
     public static void renderGuiItem(Object itemRenderer, ItemStack stack, int x, int y, Object model) {
-        items(g -> g.renderFakeItem(stack, x, y));
+        items(g -> g.fakeItem(stack, x, y));
     }
 
     public static void renderAndDecorateItem(Object itemRenderer, ItemStack stack, int x, int y) {
-        items(g -> g.renderItem(stack, x, y));
+        items(g -> g.item(stack, x, y));
     }
 
     public static void renderAndDecorateItem(Object itemRenderer, ItemStack stack, int x, int y, int seed) {
-        items(g -> g.renderItem(stack, x, y, seed));
+        items(g -> g.item(stack, x, y, seed));
     }
 
     public static void renderAndDecorateItem(Object itemRenderer, ItemStack stack, int x, int y, int seed, int depth) {
@@ -737,16 +737,16 @@ public final class Gui1192 {
      * public overload reads the entity's level, so a null entity draws as 1.21.1's {@code renderFakeItem} does (no entity, the client level).
      */
     public static void renderAndDecorateItem(Object itemRenderer, LivingEntity entity, ItemStack stack, int x, int y, int seed) {
-        if (entity == null) items(g -> g.renderFakeItem(stack, x, y, seed));
-        else items(g -> g.renderItem(entity, stack, x, y, seed));
+        if (entity == null) items(g -> g.fakeItem(stack, x, y, seed));
+        else items(g -> g.item(entity, stack, x, y, seed));
     }
 
     public static void renderAndDecorateFakeItem(Object itemRenderer, ItemStack stack, int x, int y) {
-        items(g -> g.renderFakeItem(stack, x, y));
+        items(g -> g.fakeItem(stack, x, y));
     }
 
     public static void renderGuiItemDecorations(Object itemRenderer, Font font, ItemStack stack, int x, int y) {
-        items(g -> g.renderItemDecorations(font, stack, x, y));
+        items(g -> g.itemDecorations(font, stack, x, y));
     }
 
     public static void renderGuiItemDecorations(Object itemRenderer, Font font, ItemStack stack, int x, int y, String text) {
@@ -927,7 +927,7 @@ public final class Gui1192 {
      * call centred the tab's scroll on its widgets (mods call it for that alone, then read the bounds). 1.20 passes the inside's corner instead.
      */
     public static void drawAdvancementContents(net.minecraft.client.gui.screens.advancements.AdvancementTab tab, PoseStack poseStack) {
-        tab.drawContents(graphics(poseStack), 0, 0);
+        tab.extractContents(graphics(poseStack), 0, 0);
     }
 
     /** 1.19.2's {@code TitleScreen.WarningLabel.render(poseStack, alpha)}. */

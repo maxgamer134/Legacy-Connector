@@ -79,7 +79,7 @@ public class LegacyEnchantment {
     }
 
     private static LegacyEnchantment view(Holder<Enchantment> holder) {
-        Identifier id = holder.unwrapKey().map(ResourceKey::location).orElse(null);
+        Identifier id = holder.unwrapKey().map(ResourceKey::identifier).orElse(null);
         LegacyEnchantment e = LegacyEnchantmentViews.create(id);
         if (e == null) e = new LegacyEnchantment(Rarity.COMMON, categoryOf(id), new EquipmentSlot[0]);
         e.vanilla = holder;
@@ -100,7 +100,7 @@ public class LegacyEnchantment {
         LegacyEnchantment v = VIEWS.get(value);
         if (v != null) return v;
         try {
-            var live = MigrateContext.registries().registry(Registries.ENCHANTMENT);
+            var live = MigrateContext.registries().lookup(Registries.ENCHANTMENT);
             if (live.isEmpty()) return null;
             Holder<Enchantment> h = live.get().wrapAsHolder(value);
             return h.unwrapKey().isPresent() ? of(h) : null;
@@ -189,7 +189,7 @@ public class LegacyEnchantment {
         /** The entry of the running game's registry, or null (no world yet, or none of this id). */
         Holder<Enchantment> bound() {
             try {
-                return MigrateContext.registries().registry(Registries.ENCHANTMENT).flatMap(r -> r.getHolder(key)).orElse(null);
+                return MigrateContext.registries().lookup(Registries.ENCHANTMENT).flatMap(r -> r.get(key)).orElse(null);
             } catch (RuntimeException e) {
                 return null;
             }
@@ -409,7 +409,7 @@ public class LegacyEnchantment {
 
     private boolean tagged(net.minecraft.tags.TagKey<Enchantment> tag) {
         if (PACK_BUILD.get()) {
-            Identifier id = vanilla.unwrapKey().map(ResourceKey::location).orElse(null);
+            Identifier id = vanilla.unwrapKey().map(ResourceKey::identifier).orElse(null);
             return id != null && VanillaEnchantmentTags.contains(tag.location().getPath(), id.toString());
         }
         return vanilla.is(tag);
@@ -464,7 +464,7 @@ public class LegacyEnchantment {
 
     /** The id of the data-driven entry this wraps (a vanilla or native enchantment), or null for an enchantment a mod registered itself. */
     public Identifier wrappedId() {
-        return vanilla == null ? null : vanilla.unwrapKey().map(ResourceKey::location).orElse(null);
+        return vanilla == null ? null : vanilla.unwrapKey().map(ResourceKey::identifier).orElse(null);
     }
 
     /** The holder of this enchantment in the running game's data-driven registry. */
@@ -493,8 +493,8 @@ public class LegacyEnchantment {
         Identifier id = wrapped != null ? wrapped : LegacyEnchantments.idOf(this);
         if (id == null) throw new IllegalStateException("enchantment " + getClass().getName() + " is not registered");
         ResourceKey<Enchantment> key = ResourceKey.create(Registries.ENCHANTMENT, id);
-        var live = MigrateContext.registries().registry(Registries.ENCHANTMENT);
-        if (live.isPresent()) return live.get().getHolderOrThrow(key);
+        var live = MigrateContext.registries().lookup(Registries.ENCHANTMENT);
+        if (live.isPresent()) return live.get().getOrThrow(key);
         // no world yet (a mod building an enchanted display stack while it loads): a vanilla id resolves against the built-in vanilla entries. APPROXIMATION:
         // that holder belongs to a registry of its own, so a world compares it by key only (codecs and tooltips work, an identity lookup does not)
         if (wrapped != null) {

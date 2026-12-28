@@ -53,7 +53,7 @@ public final class DimensionPhysics1710 {
         // 1.7.10 providers (Galacticraft) return how much weaker gravity is than the normal 0.08.
         double wanted = reduction == null ? NORMAL_GRAVITY : Math.max(0.002D, Math.min(0.2D, NORMAL_GRAVITY - reduction));
         if (Math.abs(attribute.getBaseValue() - wanted) > 1.0E-6) attribute.setBaseValue(wanted);
-        if (reduction != null && LOGGED.add(level.dimension().location().toString())) LOG.info("Gravity in {} is {} (provider reduction {})", level.dimension().location(), wanted, reduction);
+        if (reduction != null && LOGGED.add(level.dimension().identifier().toString())) LOG.info("Gravity in {} is {} (provider reduction {})", level.dimension().identifier(), wanted, reduction);
     }
 
     /** One line for logs: what the dimension's provider says about gravity, fall damage and sound. */

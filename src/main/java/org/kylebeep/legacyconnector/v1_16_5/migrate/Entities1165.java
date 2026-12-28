@@ -115,7 +115,7 @@ public final class Entities1165 {
     public static net.minecraft.resources.Identifier mobLootTable(net.minecraft.world.entity.Mob mob) {
         try {
             Object v = MOB_LOOT_TABLE == null ? null : MOB_LOOT_TABLE.get(mob);
-            return v instanceof net.minecraft.resources.ResourceKey<?> key ? key.location() : null;
+            return v instanceof net.minecraft.resources.ResourceKey<?> key ? key.identifier() : null;
         } catch (IllegalAccessException e) {
             return null;
         }
@@ -379,7 +379,7 @@ public final class Entities1165 {
     /** {@code entity.resetPos()} (gone since 1.17): out of the blocks it is in, upwards, and at rest; a player also stands up, healed. */
     public static void resetPos(Entity entity) {
         if (entity instanceof Player) entity.setPose(net.minecraft.world.entity.Pose.STANDING);
-        for (double y = entity.getY(); y > entity.level().getMinBuildHeight() && y < entity.level().getMaxBuildHeight(); y++) {
+        for (double y = entity.getY(); y > entity.level().getMinY() && y < (entity.level().getMaxY() + 1); y++) {
             entity.setPos(entity.getX(), y, entity.getZ());
             if (entity.level().noCollision(entity)) break;
         }

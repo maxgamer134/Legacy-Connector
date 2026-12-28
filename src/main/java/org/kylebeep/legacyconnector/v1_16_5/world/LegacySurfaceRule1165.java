@@ -54,7 +54,7 @@ public record LegacySurfaceRule1165(Optional<String> builder, Optional<BlockStat
         }
 
         private static void set(ChunkAccess chunk, BlockPos pos, BlockState state) {
-            if (!chunk.isOutsideBuildHeight(pos.getY())) chunk.setBlockState(pos, state, false);
+            if (!chunk.isOutsideBuildHeight(pos.getY())) chunk.setBlockState(pos, state, false ? 64 : 0);
         }
     }
 
@@ -120,7 +120,7 @@ public record LegacySurfaceRule1165(Optional<String> builder, Optional<BlockStat
                 Surface surface = surface();
                 return surface == null ? null : surface.config.getTopMaterial();
             }
-            long column = net.minecraft.world.level.ChunkPos.asLong(x, z);
+            long column = net.minecraft.world.level.ChunkPos.pack(x, z);
             if (column != lastColumn) {
                 lastColumn = column;
                 built = build(x, y, z);
@@ -145,7 +145,7 @@ public record LegacySurfaceRule1165(Optional<String> builder, Optional<BlockStat
                 config = new SurfaceBuilderConfig1165(rule.top.orElse(rule.defaultBlock), rule.under.orElse(rule.defaultBlock),
                         rule.underwater.orElse(rule.under.orElse(rule.defaultBlock)));
             } else {
-                String id = context.biome.get().unwrapKey().map(k -> k.location().toString()).orElse(null);
+                String id = context.biome.get().unwrapKey().map(k -> k.identifier().toString()).orElse(null);
                 if (!(id != null && BiomeTerrain1165.surface(id) instanceof ConfiguredSurfaceBuilder1165 configured)) return null;
                 builder = configured.surfaceBuilder;
                 config = configured.config;
@@ -226,7 +226,7 @@ public record LegacySurfaceRule1165(Optional<String> builder, Optional<BlockStat
 
         void fill(ChunkAccess chunk, int x, int z, int from, BlockState stone) {
             count = 0;
-            for (int y = Math.min(from, chunk.getMaxBuildHeight() - 1); y >= chunk.getMinBuildHeight(); y--) {
+            for (int y = Math.min(from, (chunk.getMaxY() + 1) - 1); y >= chunk.getMinY(); y--) {
                 var section = chunk.getSection(chunk.getSectionIndex(y));
                 BlockState state = section.getBlockState(x & 15, y & 15, z & 15);
                 if (!state.isAir() && state.getFluidState().isEmpty()) continue;

@@ -31,7 +31,7 @@ class NoPotion1201Test {
     @Test
     void aNameNoPotionHas() {
         for (String name : new String[] {"", "empty", "minecraft:empty", "lctest:none", "Not A Name", null}) assertSame(none, MiddleCompat.potionByName(name), String.valueOf(name));
-        assertEquals(0, MiddleCompat.potionByName(new CompoundTag().getString("potion")).getEffects().size());
+        assertEquals(0, MiddleCompat.potionByName(new CompoundTag().getStringOr("potion", "")).getEffects().size());
         assertSame(Potions.HEALING.value(), MiddleCompat.potionByName("healing"));
         assertSame(Potions.HEALING.value(), MiddleCompat.potionByName("minecraft:healing"));
     }
@@ -45,7 +45,7 @@ class NoPotion1201Test {
 
     @Test
     void theRegistryInItsOldType() {
-        assertSame(none, RoundCompat.defaulted(BuiltInRegistries.POTION).get(Identifier.parse("lctest:none")));
+        assertSame(none, RoundCompat.defaulted(BuiltInRegistries.POTION).getValue(Identifier.parse("lctest:none")));
     }
 
     @Test

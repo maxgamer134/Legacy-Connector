@@ -30,7 +30,7 @@ public final class GuiCalls1165 {
      */
     public static void setTitles(Gui gui, Component title, Component subtitle, int fadeIn, int stay, int fadeOut) {
         if (title == null && subtitle == null && fadeIn < 0 && stay < 0 && fadeOut < 0) {
-            gui.clear();
+            gui.clearTitles();
         } else if (title != null) {
             gui.setTitle(title);
         } else if (subtitle != null) {

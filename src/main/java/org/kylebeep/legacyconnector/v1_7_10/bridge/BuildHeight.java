@@ -101,7 +101,7 @@ public final class BuildHeight {
     private static final class ClientBottom {
         static int get() {
             var level = net.minecraft.client.Minecraft.getInstance().level;
-            return level == null ? 0 : Math.min(0, level.getMinBuildHeight());
+            return level == null ? 0 : Math.min(0, level.getMinY());
         }
     }
 }

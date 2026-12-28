@@ -2527,7 +2527,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         var now = net.minecraft.util.datafix.fixes.BlockStateData.upgradeBlockStateTag(old);
         // the table hands back what it does not know
         if (now == old || !(now.getValue() instanceof net.minecraft.nbt.CompoundTag found) || found.equals(tag)) return null;
-        var state = net.minecraft.nbt.NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), found);
+        var state = net.minecraft.nbt.NbtUtils.readBlockState(BuiltInRegistries.BLOCK, found);
         return state.isAir() ? null : state;
     }
 
@@ -3488,7 +3488,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
 
     private static boolean meshModel(legacyconnector.v1_12_2.net.minecraft.item.Item item,
             legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation base, Identifier id, Map<String, Supplier<byte[]>> out) {
-        if (legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stackMesh(item, BuiltInRegistries.ITEM.get(id)) == null) return false;
+        if (legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stackMesh(item, BuiltInRegistries.ITEM.getValue(id)) == null) return false;
         var variants = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stackModels(item);
         if (variants.isEmpty()) return false;
         // models chosen by metadata: a base model without a file (a blockstate variant, an OBJ) is built by the ordinary path
@@ -4236,7 +4236,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
         // a redstone wire of a mod (it replaced vanilla's in 1.12 and was filed under the mod's name, see Registries1122) without a blockstate of
         // its own: the flat dust, which the block's colour handler tints
-        if (hint == null && BuiltInRegistries.BLOCK.get(id) instanceof Legacy1122Block wire
+        if (hint == null && BuiltInRegistries.BLOCK.getValue(id) instanceof Legacy1122Block wire
                 && wire.legacy() instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockRedstoneWire) {
             // cut out: the dot texture is mostly transparent, and on the solid layer the transparent texels drew black (vanilla's wire is cutout by block)
             JsonObject wrapper = new JsonObject();

@@ -53,7 +53,7 @@ public final class HudOverlayB173 {
     /** To the screen of the player {@code Minecraft.player} is for this callback, as {@code InGameHud.addChatMessage} picks its one. */
     private static void toPlayer(legacyconnector.vb1_7_3.net.minecraft.entity.player.ClientPlayerEntity view,String channel,int discriminator,byte[] bytes,Runnable local){
         if(view==null||!(view.mcc$modern instanceof Player player))return;
-        dispatch(player,player.level().isClientSide,"",server->send(server,channel,discriminator,bytes),ignored->local.run());
+        dispatch(player,player.level().isClientSide(),"",server->send(server,channel,discriminator,bytes),ignored->local.run());
     }
     private static legacyconnector.vb1_7_3.net.minecraft.entity.player.ClientPlayerEntity player(){
         return legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$get$player(legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$instance());

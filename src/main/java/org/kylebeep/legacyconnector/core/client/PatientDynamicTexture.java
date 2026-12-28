@@ -75,7 +75,7 @@ public class PatientDynamicTexture extends DynamicTexture {
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 int argb = source[y * width + x];
-                image.setPixelRGBA(x, y, argb & 0xFF00FF00 | (argb >> 16 & 255) | (argb & 255) << 16);
+                image.setPixelABGR(x, y, argb & 0xFF00FF00 | (argb >> 16 & 255) | (argb & 255) << 16);
             }
         }
         return true;

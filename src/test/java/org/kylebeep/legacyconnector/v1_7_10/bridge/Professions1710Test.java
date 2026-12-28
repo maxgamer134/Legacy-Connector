@@ -148,7 +148,7 @@ class Professions1710Test {
             try (NativeImage image = NativeImage.read(files.get(empty + ".png").get())) {
                 assertEquals(64, image.getWidth());
                 assertEquals(64, image.getHeight());
-                for (int i = 0; i < 64 * 64; i++) assertEquals(0, image.getPixelRGBA(i % 64, i / 64) >>> 24);
+                for (int i = 0; i < 64 * 64; i++) assertEquals(0, image.getPixelABGR(i % 64, i / 64) >>> 24);
             }
         }
     }

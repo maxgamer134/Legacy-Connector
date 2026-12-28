@@ -268,12 +268,12 @@ public final class Round4Compat {
 
     /** {@code entity.getLootTable()}: the table's name (1.21.1 keeps a resource key). */
     public static net.minecraft.resources.Identifier lootTableLocation(LivingEntity entity) {
-        return entity.getLootTable().location();
+        return entity.getLootTable().identifier();
     }
 
     /** {@code super.getLootTable()} and {@code super.getDefaultLootTable()} of a mod's entity: the default table of its type, as the id 1.20.1 returned. */
     public static net.minecraft.resources.Identifier superLootTableLocation(LivingEntity entity) {
-        return entity.getType().getDefaultLootTable().location();
+        return entity.getType().getDefaultLootTable().identifier();
     }
 
     /** The resource key 1.21.1 wants for a loot table name a bridged {@code getLootTable} override returned. */

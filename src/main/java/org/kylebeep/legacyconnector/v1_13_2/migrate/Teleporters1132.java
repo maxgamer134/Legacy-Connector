@@ -46,7 +46,7 @@ public final class Teleporters1132 {
         if (placer instanceof Placer p) p.placeEntity(to, moved, yaw);
         else ((PortalPlacer) placer).func_180266_a(moved, yaw);
         // the game sent the player's position after the teleporter; 1.21.1 has sent it before
-        if (moved instanceof ServerPlayer player && player.serverLevel() == to && !before.equals(player.position())) {
+        if (moved instanceof ServerPlayer player && player.level() == to && !before.equals(player.position())) {
             org.kylebeep.legacyconnector.core.LegacyTravel.tellPlace(player);
         }
         return moved;

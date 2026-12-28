@@ -273,7 +273,7 @@ public final class VanillaEquivalents {
         if (newVanilla != null) return newVanilla;
         Map<String, Item> out = new java.util.HashMap<>();
         for (var e : BuiltInRegistries.ITEM.entrySet()) {
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             Item modern = e.getValue();
             // plain items only (no block, tool, armour or item with code of its own), and only ones 1.7.10 had no counterpart of
             if (!"minecraft".equals(id.getNamespace()) || modern.getClass() != Item.class) continue;

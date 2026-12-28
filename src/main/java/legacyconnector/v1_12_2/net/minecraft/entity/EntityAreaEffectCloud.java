@@ -339,7 +339,7 @@ public class EntityAreaEffectCloud extends Entity {
         }
         var tag = new net.minecraft.nbt.CompoundTag();
         c.saveWithoutId(tag);
-        var contents = tag.getCompound("potion_contents");
+        var contents = tag.getCompoundOrEmpty("potion_contents");
         contents.putInt("custom_color", color);
         tag.put("potion_contents", contents);
         c.load(tag);
@@ -407,7 +407,7 @@ public class EntityAreaEffectCloud extends Entity {
         if (mcc$cloud() != null) {
             var saved = mcc$saved();
             mcc$writeKept(tag, "Age", "Duration", "WaitTime", "ReapplicationDelay", "DurationOnUse", "RadiusOnUse", "RadiusPerTick", "Radius");
-            ownerUniqueId = saved.hasUUID("Owner") ? saved.getUUID("Owner") : null;
+            ownerUniqueId = org.kylebeep.legacyconnector.core.OldNbt.hasUuid(saved, "Owner") ? org.kylebeep.legacyconnector.core.OldNbt.uuid(saved, "Owner") : null;
             if (mcc$potionType == null) mcc$potionType = PotionType.mcc$of(mcc$contents().potion().orElse(null));
         } else {
             tag.setInteger("Age", mcc$get$ticksExisted(this));
@@ -444,7 +444,7 @@ public class EntityAreaEffectCloud extends Entity {
                 for (String key : new String[] {"Age", "Duration", "WaitTime", "ReapplicationDelay", "DurationOnUse"}) saved.putInt(key, tag.getInteger(key));
                 for (String key : new String[] {"RadiusOnUse", "RadiusPerTick", "Radius"}) saved.putFloat(key, tag.getFloat(key));
                 if (ownerUniqueId == null) saved.remove("Owner");
-                else saved.putUUID("Owner", ownerUniqueId);
+                else org.kylebeep.legacyconnector.core.OldNbt.putUuid(saved, "Owner", ownerUniqueId);
             });
         } else {
             mcc$set$ticksExisted(this, tag.getInteger("Age"));

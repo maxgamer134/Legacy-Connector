@@ -24,14 +24,14 @@ public abstract class PlayerListRuntimeDimensionMixin {
     private ServerLevel legacyconnector$runtimeDimensionLevel(MinecraftServer server, ResourceKey<Level> key, Operation<ServerLevel> original) {
         ServerLevel level = original.call(server, key);
         if (level != null || key == null) return level;
-        Integer id = LegacyDimensions.idOf(key.location());
+        Integer id = LegacyDimensions.idOf(key.identifier());
         ServerLevel made = id == null ? null : RuntimeDimensions.getOrCreate(server, id);
         if (made != null) return made;
         // 1.12.2 dimensions registered when the server starts (Galacticraft's planets): their named key, or the shared dim_<id>
-        Integer id1122 = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
+        Integer id1122 = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.identifier());
         // or the key it had in a world of an older version
         ResourceKey<Level> now = id1122 != null ? null : org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.alias(key);
-        if (now != null) id1122 = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(now.location());
+        if (now != null) id1122 = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(now.identifier());
         return id1122 == null ? null : org.kylebeep.legacyconnector.v1_12_2.dimension.RuntimeDimensions1122.getOrCreate(server, id1122);
     }
 }

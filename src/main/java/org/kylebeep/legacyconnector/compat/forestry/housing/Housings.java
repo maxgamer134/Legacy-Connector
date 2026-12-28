@@ -176,7 +176,7 @@ public final class Housings {
             Level level = getLevel();
             BiomeGenBase b = legacy.getBiome();
             if (level != null && b != null) {
-                var holder = level.registryAccess().registryOrThrow(Registries.BIOME).getHolder(ResourceKey.create(Registries.BIOME, b.mcc$modernId()));
+                var holder = level.registryAccess().lookupOrThrow(Registries.BIOME).get(ResourceKey.create(Registries.BIOME, b.mcc$modernId()));
                 if (holder.isPresent()) return holder.get();
             }
             return level == null ? null : level.getBiome(getBlockPos());
@@ -256,7 +256,7 @@ public final class Housings {
         @Override
         public BiomeGenBase getBiome() {
             Holder<Biome> h = modern.getBiome();
-            return h == null ? null : h.unwrapKey().map(k -> LegacyBiomes.byModernId(k.location())).orElse(null);
+            return h == null ? null : h.unwrapKey().map(k -> LegacyBiomes.byModernId(k.identifier())).orElse(null);
         }
 
         @Override public EnumTemperature getTemperature() { return EnumTemperature.valueOf(modern.temperature().name()); }

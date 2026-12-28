@@ -26,7 +26,7 @@ public final class ArchitecturyCompat {
     public static net.minecraft.nbt.CompoundTag fluidGetTag(Object stack) {
         try {
             var patch = (net.minecraft.core.component.DataComponentPatch) stack.getClass().getMethod("getPatch").invoke(stack);
-            var data = patch.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            var data = patch.getPatch(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
             return data == null || data.isEmpty() ? null : data.get().copyTag();
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Architectury FluidStack.getPatch is not available", e);

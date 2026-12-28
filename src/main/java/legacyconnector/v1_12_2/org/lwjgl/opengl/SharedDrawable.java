@@ -16,7 +16,7 @@ public final class SharedDrawable implements Drawable {
         if (!com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) throw new LWJGLException("A shared context can only be made on the render thread");
         long game;
         try {
-            game = net.minecraft.client.Minecraft.getInstance().getWindow().getWindow();
+            game = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
         } catch (RuntimeException | LinkageError e) {
             throw new LWJGLException("There is no window to share with", e);
         }

@@ -68,7 +68,7 @@ public final class VanillaChunkProvider1710 {
             return toLegacy(proto, cx, cz);
         } catch (RuntimeException | LinkageError e) {
             int n = FAILURES.incrementAndGet();
-            if (n <= 3 || n % 200 == 0) LOG.error("Could not regenerate chunk {},{} of {} for a legacy mod ({} failures so far)", cx, cz, level.dimension().location(), n, e);
+            if (n <= 3 || n % 200 == 0) LOG.error("Could not regenerate chunk {},{} of {} for a legacy mod ({} failures so far)", cx, cz, level.dimension().identifier(), n, e);
             return new EmptyChunk(world, cx, cz);
         }
     }
@@ -77,7 +77,7 @@ public final class VanillaChunkProvider1710 {
         var source = level.getChunkSource();
         ChunkGenerator generator = source.getGenerator();
         RandomState random = source.randomState();
-        var biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
+        var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
         StructureManager structures = new DetachedStructures(level);
         ProtoChunk proto = new ProtoChunk(new ChunkPos(cx, cz), UpgradeData.EMPTY, level, biomes, null);
         // each step marks the chunk as the chunk system would (reading its biomes needs BIOMES)
@@ -102,8 +102,8 @@ public final class VanillaChunkProvider1710 {
         Arrays.fill(blocks, air);
         Map<BlockState, Block> blockOf = new IdentityHashMap<>();
         Map<BlockState, Integer> metaOf = new IdentityHashMap<>();
-        int min = Math.max(0, proto.getMinBuildHeight());
-        int max = Math.min(256, proto.getMaxBuildHeight());
+        int min = Math.max(0, proto.getMinY());
+        int max = Math.min(256, (proto.getMaxY() + 1));
         for (int y = min; y < max; y++) {
             var section = proto.getSection(proto.getSectionIndex(y));
             if (section.hasOnlyAir()) {
@@ -126,8 +126,8 @@ public final class VanillaChunkProvider1710 {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 int y = proto.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
-                var holder = proto.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(Math.max(proto.getMinBuildHeight(), y)), QuartPos.fromBlock(z));
-                var legacy = LegacyEntitySpawns.legacyBiome(holder.unwrapKey().map(k -> k.location()).orElse(null));
+                var holder = proto.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(Math.max(proto.getMinY(), y)), QuartPos.fromBlock(z));
+                var legacy = LegacyEntitySpawns.legacyBiome(holder.unwrapKey().map(k -> k.identifier()).orElse(null));
                 ids[z << 4 | x] = (byte) (legacy == null ? 1 : legacy.biomeID);
             }
         }
@@ -148,7 +148,7 @@ public final class VanillaChunkProvider1710 {
                     () -> level.getChunkSource().getGenerator().applyBiomeDecoration(level, chunk, level.structureManager()));
         } catch (RuntimeException | LinkageError e) {
             int n = FAILURES.incrementAndGet();
-            if (n <= 3 || n % 200 == 0) LOG.error("Could not populate chunk {},{} of {} for a legacy mod ({} failures so far)", cx, cz, level.dimension().location(), n, e);
+            if (n <= 3 || n % 200 == 0) LOG.error("Could not populate chunk {},{} of {} for a legacy mod ({} failures so far)", cx, cz, level.dimension().identifier(), n, e);
         }
     }
 

@@ -76,7 +76,7 @@ public class DebugRenderer {
         if (!shouldRender()) return;
         mcc$frame = new Frame(pose, buffers, x, y, z);
         try {
-            renderDebug(net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true), System.nanoTime());
+            renderDebug(net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), System.nanoTime());
         } finally {
             mcc$frame = null;
         }

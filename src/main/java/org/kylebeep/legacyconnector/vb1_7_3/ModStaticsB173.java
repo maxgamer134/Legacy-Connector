@@ -95,7 +95,7 @@ public final class ModStaticsB173 {
             CompoundTag now = read(type);
             CompoundTag previous = SENT.get(type);
             CompoundTag changes = new CompoundTag();
-            for (String key : now.getAllKeys()) if (all || previous == null || !now.get(key).equals(previous.get(key))) changes.put(key, now.get(key).copy());
+            for (String key : now.keySet()) if (all || previous == null || !now.get(key).equals(previous.get(key))) changes.put(key, now.get(key).copy());
             if (!all) SENT.put(type, now);
             if (changes.isEmpty() || previous == null && !all) continue; // the first look is the baseline both sides loaded with
             var payload = packet(type.getName(), changes);
@@ -139,15 +139,15 @@ public final class ModStaticsB173 {
             if (!values.contains(name)) continue;
             try {
                 Class<?> kind = field.getType();
-                if (kind == int.class) field.setInt(null, values.getInt(name));
-                else if (kind == long.class) field.setLong(null, values.getLong(name));
-                else if (kind == boolean.class) field.setBoolean(null, values.getBoolean(name));
-                else if (kind == float.class) field.setFloat(null, values.getFloat(name));
-                else if (kind == double.class) field.setDouble(null, values.getDouble(name));
-                else if (kind == short.class) field.setShort(null, values.getShort(name));
-                else if (kind == byte.class) field.setByte(null, values.getByte(name));
-                else if (kind == char.class) field.setChar(null, (char) values.getInt(name));
-                else if (kind == String.class) field.set(null, values.getString(name));
+                if (kind == int.class) field.setInt(null, values.getIntOr(name, 0));
+                else if (kind == long.class) field.setLong(null, values.getLongOr(name, 0L));
+                else if (kind == boolean.class) field.setBoolean(null, values.getBooleanOr(name, false));
+                else if (kind == float.class) field.setFloat(null, values.getFloatOr(name, 0.0F));
+                else if (kind == double.class) field.setDouble(null, values.getDoubleOr(name, 0.0));
+                else if (kind == short.class) field.setShort(null, values.getShortOr(name, (short) 0));
+                else if (kind == byte.class) field.setByte(null, values.getByteOr(name, (byte) 0));
+                else if (kind == char.class) field.setChar(null, (char) values.getIntOr(name, 0));
+                else if (kind == String.class) field.set(null, values.getStringOr(name, ""));
             } catch (ReflectiveOperationException | RuntimeException e) {
                 LOG.debug("b1.7.3 mod field {}.{} not mirrored: {}", typeName, name, e.toString());
             }

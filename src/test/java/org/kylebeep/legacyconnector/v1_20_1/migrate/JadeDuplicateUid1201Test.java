@@ -58,8 +58,8 @@ class JadeDuplicateUid1201Test {
         assertTrue(merged.shouldRequestData(null));
         CompoundTag tag = new CompoundTag();
         merged.appendServerData(tag, null);
-        assertTrue(tag.getBoolean("a"));
+        assertTrue(tag.getBooleanOr("a", false));
         assertFalse(tag.contains("b"), "a provider that does not request data is skipped, as in Jade 11");
-        assertTrue(tag.getBoolean("c"));
+        assertTrue(tag.getBooleanOr("c", false));
     }
 }

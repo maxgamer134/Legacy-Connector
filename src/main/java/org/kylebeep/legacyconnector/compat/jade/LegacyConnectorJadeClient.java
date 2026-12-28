@@ -195,7 +195,7 @@ final class LegacyConnectorJadeClient {
             var box = new net.minecraft.world.phys.AABB(pos).clip(eye, end);
             Vec3 at = box.orElse(Vec3.atCenterOf(pos));
             if (at.distanceToSqr(eye) > max) return null;
-            return new BlockHitResult(at, net.minecraft.core.Direction.getNearest(eye.x - at.x, eye.y - at.y, eye.z - at.z), pos, false);
+            return new BlockHitResult(at, net.minecraft.core.Direction.getApproximateNearest(eye.x - at.x, eye.y - at.y, eye.z - at.z), pos, false);
         }, ctx -> null);
         return found;
     }
@@ -395,7 +395,7 @@ final class LegacyConnectorJadeClient {
         @Override
         public NBTTagCompound getNBTData() {
             var data = jade.getServerData();
-            if (data != null && data.contains(LegacyWailaData1710.DATA_KEY)) return new NBTTagCompound(data.getCompound(LegacyWailaData1710.DATA_KEY));
+            if (data != null && data.contains(LegacyWailaData1710.DATA_KEY)) return new NBTTagCompound(data.getCompoundOrEmpty(LegacyWailaData1710.DATA_KEY));
             NBTTagCompound tag = new NBTTagCompound();
             if (te != null) te.writeToNBT(tag);
             return tag;
@@ -415,7 +415,7 @@ final class LegacyConnectorJadeClient {
             var mc = net.minecraft.client.Minecraft.getInstance();
             var view = mc.getCameraEntity();
             if (view == null) view = jade.getPlayer();
-            var at = view.getPosition(mc.getTimer().getGameTimeDeltaPartialTick(false));
+            var at = view.getPosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
             var p = jade.getPosition();
             return legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(p.getX() - at.x, p.getY() - at.y, p.getZ() - at.z);
         }
@@ -462,7 +462,7 @@ final class LegacyConnectorJadeClient {
         @Override
         public NBTTagCompound getNBTData() {
             var data = jade.getServerData();
-            if (data != null && data.contains(LegacyWailaData1710.DATA_KEY)) return new NBTTagCompound(data.getCompound(LegacyWailaData1710.DATA_KEY));
+            if (data != null && data.contains(LegacyWailaData1710.DATA_KEY)) return new NBTTagCompound(data.getCompoundOrEmpty(LegacyWailaData1710.DATA_KEY));
             NBTTagCompound tag = new NBTTagCompound();
             if (entity != null) entity.writeToNBT(tag);
             return tag;

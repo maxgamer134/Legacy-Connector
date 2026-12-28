@@ -66,7 +66,7 @@ public final class Travel1152 {
         float yaw = entity.getYRot(), pitch = entity.getXRot();
         Vec3 at = switch (place(from.dimension(), to.dimension(), player)) {
             case END_ENTRANCE -> ServerLevel.END_SPAWN_POINT.getBottomCenter();
-            case WORLD_SPAWN -> to.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, to.getSharedSpawnPos()).getBottomCenter();
+            case WORLD_SPAWN -> to.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, to.getRespawnData().pos()).getBottomCenter();
             case SCALED -> {
                 double scale = DimensionType.getTeleportationScale(from.dimensionType(), to.dimensionType());
                 WorldBorder border = to.getWorldBorder();

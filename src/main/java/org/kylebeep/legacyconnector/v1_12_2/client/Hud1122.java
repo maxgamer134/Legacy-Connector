@@ -84,13 +84,13 @@ public final class Hud1122 {
         Minecraft mc = Minecraft.getInstance();
         if (gui == null || mc.gui == null || mc.player == null || mc.level == null) return;
         if (gameLayers == null) {
-            mc.gui.render(gui, mc.getTimer());
+            mc.gui.extractRenderState(gui, mc.getDeltaTracker());
             return;
         }
         gameHudDrawn = true;
         mc.gui.leftHeight = 39;
         mc.gui.rightHeight = 39;
-        float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
+        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         if (ClientEvents1122.hudStart(gui, partial)) return;
         gameLayers.run();
         ClientEvents1122.hudEnd(gui, partial);

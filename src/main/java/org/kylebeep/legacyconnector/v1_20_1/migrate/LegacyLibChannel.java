@@ -153,7 +153,7 @@ public final class LegacyLibChannel {
     }
 
     public static void sendToTracking(ServerLevel level, BlockPos pos, Payload p) {
-        PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(pos), p);
+        PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(pos), p);
     }
 
     public static void sendToTracking(Entity entity, Payload p) {
@@ -165,7 +165,7 @@ public final class LegacyLibChannel {
     }
 
     public static void sendToServer(Payload p) {
-        PacketDistributor.sendToServer(p);
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(p);
     }
 
     /** The NeoForge context of the packet being handled on this thread, or null outside a handler (a library context's {@code disconnect}). */
@@ -185,12 +185,12 @@ public final class LegacyLibChannel {
     private static final StreamCodec<RegistryFriendlyByteBuf, Payload> CODEC = StreamCodec.of(LegacyLibChannel::encode, LegacyLibChannel::decode);
 
     private static void encode(RegistryFriendlyByteBuf buf, Payload p) {
-        buf.writeResourceLocation(p.id);
+        buf.writeIdentifier(p.id);
         buf.writeBytes(p.sent);
     }
 
     private static Payload decode(RegistryFriendlyByteBuf buf) {
-        Identifier id = buf.readResourceLocation();
+        Identifier id = buf.readIdentifier();
         Reg r = BY_ID.get(id);
         if (r == null) throw new IllegalStateException("Unknown legacy library packet " + id);
         // the 1.20.1 libraries handed the decoder the payload's own buffer: bytes it left unread were dropped with it, where 1.21.1 rejects the packet

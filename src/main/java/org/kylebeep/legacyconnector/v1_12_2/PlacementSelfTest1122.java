@@ -197,8 +197,8 @@ public final class PlacementSelfTest1122 {
             this.level = level;
             player = FakePlayerFactory.getMinecraft(level);
             boolean voidLevel = level != level.getServer().overworld();
-            BlockPos spawn = voidLevel ? BlockPos.ZERO : level.getSharedSpawnPos();
-            ground = new BlockPos(spawn.getX(), voidLevel ? 100 : level.getMaxBuildHeight() - 40, spawn.getZ());
+            BlockPos spawn = voidLevel ? BlockPos.ZERO : level.getRespawnData().pos();
+            ground = new BlockPos(spawn.getX(), voidLevel ? 100 : (level.getMaxY() + 1) - 40, spawn.getZ());
             for (var item : BuiltInRegistries.ITEM) if (item instanceof Legacy1122BlockItem) items.add(item);
         }
 

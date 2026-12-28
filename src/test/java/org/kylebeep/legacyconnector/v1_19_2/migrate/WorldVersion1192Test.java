@@ -13,8 +13,8 @@ class WorldVersion1192Test {
     @Test
     void worldVersionIsTheDataVersion() {
         WorldVersion v = DetectedVersion.BUILT_IN;
-        assertEquals(v.getDataVersion().getVersion(), Bridge1192.worldVersion(v));
-        assertNotEquals(v.getProtocolVersion(), Bridge1192.worldVersion(v));
+        assertEquals(v.dataVersion().version(), Bridge1192.worldVersion(v));
+        assertNotEquals(v.protocolVersion(), Bridge1192.worldVersion(v));
         assertEquals(SharedConstants.WORLD_VERSION, Bridge1192.worldVersion(v));
     }
 }

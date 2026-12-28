@@ -124,7 +124,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
         synchronized (this) {
             remade = binding.bind(level);
             if (remade) {
-                LOG.info("Dimension {}: its generator is made again over its own level {}", LegacyDimensions.label(dimension), level.dimension().location());
+                LOG.info("Dimension {}: its generator is made again over its own level {}", LegacyDimensions.label(dimension), level.dimension().identifier());
                 legacy = null;
                 failed = false;
                 binding.dropped();
@@ -295,7 +295,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
                     if (state.isAir() && org.kylebeep.legacyconnector.v1_7_10.adapter.AirWithMetadata.metadata(state) == 0) continue;
                     pos.set((cx << 4) + x, y, (cz << 4) + z);
                     if (additive && !chunk.getBlockState(pos).isAir()) continue;
-                    chunk.setBlockState(pos, state, false);
+                    chunk.setBlockState(pos, state, false ? 64 : 0);
                 }
                 if (!additive && !worldType.isEmpty()) fillBelowLegacyFloor(chunk, (cx << 4) + x, (cz << 4) + z, pos);
             }
@@ -340,11 +340,11 @@ public class LegacyChunkGenerator extends ChunkGenerator
      * floor (bedrock at y=0) is solid the deep part is filled with deepslate and a bedrock floor, as the modern overworld has, so nothing falls into a void.
      */
     private static void fillBelowLegacyFloor(ChunkAccess chunk, int worldX, int worldZ, BlockPos.MutableBlockPos pos) {
-        int min = chunk.getMinBuildHeight();
+        int min = chunk.getMinY();
         if (min >= 0 || chunk.getBlockState(pos.set(worldX, 0, worldZ)).isAir()) return;
         BlockState deep = net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState();
-        for (int y = -1; y > min; y--) chunk.setBlockState(pos.set(worldX, y, worldZ), deep, false);
-        chunk.setBlockState(pos.set(worldX, min, worldZ), net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState(), false);
+        for (int y = -1; y > min; y--) chunk.setBlockState(pos.set(worldX, y, worldZ), deep, false ? 64 : 0);
+        chunk.setBlockState(pos.set(worldX, min, worldZ), net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState(), false ? 64 : 0);
     }
 
     private volatile String diagnosed;
@@ -401,7 +401,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
         java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> byName = new java.util.LinkedHashMap<>();
         List<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> modern = new java.util.ArrayList<>();
         for (var holder : structures) {
-            String name = holder.unwrapKey().map(k -> legacyStructureName(k.location())).orElse(null);
+            String name = holder.unwrapKey().map(k -> legacyStructureName(k.identifier())).orElse(null);
             if (name == null || !answersLocate(provider, name)) modern.add(holder);
             else byName.putIfAbsent(name, holder);
         }
@@ -531,7 +531,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
             synchronized (RECREATE) {
                 queue = RECREATE.computeIfAbsent(level, k -> new java.util.concurrent.ConcurrentLinkedQueue<>());
             }
-            if (queue.size() < RECREATE_QUEUE_MAX) queue.add(e.getChunk().getPos().toLong());
+            if (queue.size() < RECREATE_QUEUE_MAX) queue.add(e.getChunk().getPos().pack());
         });
         gameBus.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> {
             if (!(e.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
@@ -595,7 +595,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
                                 recreateNanos / 1_000_000L, recreateWorstNanos / 1_000_000L);
                     }
                 } catch (RuntimeException | LinkageError failure) {
-                    if (recreateFailures++ < 3) LOG.warn("recreateStructures of {} failed for chunk {}", provider.getClass().getName(), new net.minecraft.world.level.ChunkPos(packed), failure);
+                    if (recreateFailures++ < 3) LOG.warn("recreateStructures of {} failed for chunk {}", provider.getClass().getName(), net.minecraft.world.level.ChunkPos.unpack(packed), failure);
                     org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("legacy recreateStructures", provider, failure);
                 }
             }
@@ -761,13 +761,13 @@ public class LegacyChunkGenerator extends ChunkGenerator
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
         ModernTerrain1710 modern = decidedModern();
         if (modern != null) return new NoiseColumn(0, modern.baseColumn(x, z));
-        int min = level.getMinBuildHeight();
+        int min = level.getMinY();
         Terrain predicted = predicted(x >> 4, z >> 4);
         if (predicted == null) return new NoiseColumn(min, new BlockState[0]);
         Block[] blocks = predicted.blocks();
         byte[] meta = predicted.meta();
         int height = predicted.height();
-        int top = Math.min(Math.min(height, 256), level.getMaxBuildHeight());
+        int top = Math.min(Math.min(height, 256), (level.getMaxY() + 1));
         BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         BlockState[] states = new BlockState[Math.max(0, top - min)];
         int column = ((x & 15) * 16 + (z & 15)) * height;
@@ -792,7 +792,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
     private static final ThreadLocal<int[]> PREDICTING = ThreadLocal.withInitial(() -> new int[1]);
 
     private Terrain predicted(int cx, int cz) {
-        long key = net.minecraft.world.level.ChunkPos.asLong(cx, cz);
+        long key = net.minecraft.world.level.ChunkPos.pack(cx, cz);
         synchronized (predictedChunks) {
             Terrain known = predictedChunks.get(key);
             if (known != null) return known;

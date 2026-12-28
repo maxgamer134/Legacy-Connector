@@ -239,7 +239,7 @@ public final class CoremodSitesR8C1122 {
         if (!ENCHANT.listed() || !ENCHANT.active()) return -1;
         var legacyEnchantment = CoremodSitesGame1122.legacyEnchantment(enchantment);
         if (legacyEnchantment == null) return -1;
-        String id = enchantment.unwrapKey().map(k -> k.location().toString()).orElse(String.valueOf(legacyEnchantment.getRegistryName()));
+        String id = enchantment.unwrapKey().map(k -> k.identifier().toString()).orElse(String.valueOf(legacyEnchantment.getRegistryName()));
         var sender = CommandBridge1122.sender(source);
         var command = enchantCommand();
         int done = 0;

@@ -203,14 +203,14 @@ public final class LegacyPuzzlesCapabilities {
         LegacyLibChannel.register(SYNC_ID, Sync.class, (message, buf) -> {
             Sync sync = (Sync) message;
             buf.writeVarInt(sync.entityId());
-            buf.writeResourceLocation(sync.key());
+            buf.writeIdentifier(sync.key());
             buf.writeNbt(sync.tag());
         }, LegacyPuzzlesCapabilities::readSync, LegacyPuzzlesCapabilities::onSync, null);
     }
 
     private static Object readSync(FriendlyByteBuf buf) {
         int entity = buf.readVarInt();
-        Identifier key = buf.readResourceLocation();
+        Identifier key = buf.readIdentifier();
         CompoundTag tag = buf.readNbt();
         return new Sync(entity, key, tag == null ? new CompoundTag() : tag);
     }
@@ -232,7 +232,7 @@ public final class LegacyPuzzlesCapabilities {
         Player original = event.getOriginal();
         Player player = event.getEntity();
         boolean returningFromEnd = !event.isWasDeath();
-        boolean keepInventory = player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);
+        boolean keepInventory = org.kylebeep.legacyconnector.core.OldRules.of(player.level()).get(GameRules.KEEP_INVENTORY);
         for (PlayerKey<?> key : PLAYER_KEYS) copy(key, original, player, returningFromEnd, keepInventory);
     }
 

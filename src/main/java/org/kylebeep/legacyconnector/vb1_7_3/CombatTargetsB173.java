@@ -78,7 +78,7 @@ public final class CombatTargetsB173 {
             if(target instanceof Player player&&!playerAllowed(player)&&provenTarget(host.legacy(),target))event.setNewAboutToBeSetTarget(null);
         });
         bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event)->{
-            if(!event.getEntity().level().isClientSide)playerTick(event.getEntity());
+            if(!event.getEntity().level().isClientSide())playerTick(event.getEntity());
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->{RETALIATION.clear();NAVIGATION.clear();CAPTURES.clear();REPORTED.clear();ACTOR.remove();});
     }
@@ -93,7 +93,7 @@ public final class CombatTargetsB173 {
     public static Scope continuation(Entity actor){return new Scope(ACTOR.get()==actor?actor:null);}
     private static boolean owned(Entity actor){
         return actor!=null&&actor.mcc$modern instanceof B173EntityHost host&&host.legacy()==actor
-                &&actor.mcc$modern.level()!=null&&!actor.mcc$modern.level().isClientSide;
+                &&actor.mcc$modern.level()!=null&&!actor.mcc$modern.level().isClientSide();
     }
     static boolean playerAllowed(Player player){return !player.isCreative()&&!player.isSpectator()&&player.canBeSeenAsEnemy();}
     public static boolean allowed(Entity actor,Entity candidate){

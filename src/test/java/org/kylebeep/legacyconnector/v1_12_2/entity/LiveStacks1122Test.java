@@ -36,11 +36,11 @@ class LiveStacks1122Test {
             var inventory = LiveStacks1122.view(owner, "inventory", slot);
             assertSame(held, inventory);
             assertEquals(1, inventory.getTagCompound().getInteger("Mode"));
-            assertEquals(1, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Mode"));
+            assertEquals(1, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Mode", 0));
 
             inventory.getTagCompound().setInteger("Mode", 2);
             assertSame(inventory, LiveStacks1122.view(owner, "hand", slot));
-            assertEquals(2, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Mode"));
+            assertEquals(2, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Mode", 0));
         } finally {
             LiveStacks1122.forget(owner, "hand");
             LiveStacks1122.forget(owner, "inventory");
@@ -67,7 +67,7 @@ class LiveStacks1122Test {
             LiveStacks1122.live(owner, taken).shrink(1);
             assertEquals(3, taken.getCount());
             assertEquals(3, blocks.stack.getCount());
-            assertEquals(1, blocks.stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Mode"));
+            assertEquals(1, blocks.stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Mode", 0));
         } finally {
             LiveStacks1122.forget(owner, "hand");
             LiveStacks1122.forget(owner, "off");
@@ -133,14 +133,14 @@ class LiveStacks1122Test {
         server.start();
         server.join();
         assertNull(failure[0]);
-        assertEquals(7, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Id"));
+        assertEquals(7, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Id", 0));
 
         // later (a click in the GUI): the kept stack's tag is edited in place, as InventoryBasic-style item inventories do
         held.getTagCompound().setInteger("Slots", 3);
         org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.flushViews();
         var data = slot.stack.get(DataComponents.CUSTOM_DATA).copyTag();
-        assertEquals(3, data.getInt("Slots"));
-        assertEquals(7, data.getInt("Id"));
+        assertEquals(3, data.getIntOr("Slots", 0));
+        assertEquals(7, data.getIntOr("Id", 0));
     }
 
     /** Runs what the end of a server tick runs. */
@@ -240,7 +240,7 @@ class LiveStacks1122Test {
         // and the other way round, in the tag object the mod holds
         held.getTagCompound().setInteger("Mode", 6);
         assertSame(held, LiveStacks1122.view(owner, "hand", slot));
-        assertEquals(6, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Mode"));
+        assertEquals(6, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Mode", 0));
     }
 
     /** The slot holds another stack since: what the mod does to the old one is the old one's, as in 1.12.2. */
@@ -288,7 +288,7 @@ class LiveStacks1122Test {
         held.shrink(1);
         assertSame(held, LiveStacks1122.view(owner, "other", other));
         assertEquals(2, other.stack.getCount());
-        assertEquals(8, other.stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Mode"));
+        assertEquals(8, other.stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Mode", 0));
         assertTrue(LiveStacks1122.view(owner, "hand", hand).isEmpty());
     }
 
@@ -321,7 +321,7 @@ class LiveStacks1122Test {
         ticks(1);
         LiveStacks1122.view(owner, "hand", slot).getTagCompound().getIntArray("Slots")[0] = 9;
         ticks(1);
-        assertEquals(9, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntArray("Slots")[0]);
+        assertEquals(9, slot.stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntArray("Slots").orElseGet(() -> new int[0])[0]);
     }
 
     /** An item entity's stack is sent to the clients again only when legacy code changed it. */

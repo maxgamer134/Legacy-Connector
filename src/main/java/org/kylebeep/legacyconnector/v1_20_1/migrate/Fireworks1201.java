@@ -17,8 +17,8 @@ public final class Fireworks1201 {
     public static List<FireworkExplosion> explosions(CompoundTag tag) {
         List<FireworkExplosion> out = new ArrayList<>();
         if (tag == null) return out;
-        ListTag list = tag.getList("Explosions", Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) out.add(RemovedCalls1201.fireworkExplosion(list.getCompound(i)));
+        ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Explosions", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) out.add(RemovedCalls1201.fireworkExplosion(list.getCompoundOrEmpty(i)));
         return out;
     }
 

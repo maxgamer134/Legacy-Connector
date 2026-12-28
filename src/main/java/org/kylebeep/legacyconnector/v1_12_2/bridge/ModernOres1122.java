@@ -52,7 +52,7 @@ public final class ModernOres1122 {
         List<net.minecraft.world.item.ItemStack> out = new ArrayList<>();
         try {
             TagKey<Item> key = TagKey.create(Registries.ITEM, OreDictBridge.tagFor(name));
-            BuiltInRegistries.ITEM.getTag(key).ifPresent(set -> {
+            BuiltInRegistries.ITEM.get(key).ifPresent(set -> {
                 for (var holder : set) if (!OreDictBridge.isolated(holder.value())) out.add(new net.minecraft.world.item.ItemStack(holder));
             });
         } catch (RuntimeException e) {

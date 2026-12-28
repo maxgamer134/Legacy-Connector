@@ -39,7 +39,7 @@ public final class Processors1165 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static <P extends StructureProcessor> StructureProcessorType<P> register(String name, Codec<P> codec) {
         Identifier id = Identifier.parse(name);
-        StructureProcessorType<?> existing = BuiltInRegistries.STRUCTURE_PROCESSOR.get(id);
+        StructureProcessorType<?> existing = BuiltInRegistries.STRUCTURE_PROCESSOR.getValue(id);
         if (existing != null) {
             LOG.warn("1.16 structure processor type {} is registered twice; the first registration stays", id);
             return (StructureProcessorType<P>) existing;

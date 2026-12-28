@@ -113,7 +113,7 @@ public class SurfaceBuilder1165 {
         int thickness = (int) (noise / 3.0D + 3.0D + random.nextDouble() * 0.25D);
         int cx = x & 15;
         int cz = z & 15;
-        for (int y = height; y >= chunk.getMinBuildHeight(); --y) {
+        for (int y = height; y >= chunk.getMinY(); --y) {
             pos.set(cx, y, cz);
             BlockState current = chunk.getBlockState(pos);
             if (current.isAir()) {
@@ -133,17 +133,17 @@ public class SurfaceBuilder1165 {
                     }
                     depth = thickness;
                     if (y >= seaLevel - 1) {
-                        chunk.setBlockState(pos, top, false);
+                        chunk.setBlockState(pos, top, false ? 64 : 0);
                     } else if (y < seaLevel - 7 - thickness) {
                         top = Blocks.AIR.defaultBlockState();
                         under = defaultBlock;
-                        chunk.setBlockState(pos, underwaterMaterial, false);
+                        chunk.setBlockState(pos, underwaterMaterial, false ? 64 : 0);
                     } else {
-                        chunk.setBlockState(pos, under, false);
+                        chunk.setBlockState(pos, under, false ? 64 : 0);
                     }
                 } else if (depth > 0) {
                     --depth;
-                    chunk.setBlockState(pos, under, false);
+                    chunk.setBlockState(pos, under, false ? 64 : 0);
                     if (depth == 0 && under.is(Blocks.SAND) && thickness > 1) {
                         depth = random.nextInt(4) + Math.max(0, y - 63);
                         under = under.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState();

@@ -195,9 +195,9 @@ public final class VillagerBridge {
     public static void spawn(legacyconnector.v1_7_10.net.minecraft.world.World world, int profession, double x, double y, double z) {
         var level = world.mcc$level();
         if (!(level instanceof net.minecraft.world.level.ServerLevelAccessor accessor)) return;
-        Villager villager = net.minecraft.world.entity.EntityType.VILLAGER.create(accessor.getLevel());
+        Villager villager = net.minecraft.world.entity.EntityType.VILLAGER.create(accessor.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
         if (villager == null) return;
-        villager.moveTo(x, y, z, 0.0F, 0.0F);
+        villager.snapTo(x, y, z, 0.0F, 0.0F);
         villager.finalizeSpawn(accessor, accessor.getCurrentDifficultyAt(villager.blockPosition()), net.minecraft.world.entity.EntitySpawnReason.STRUCTURE, null);
         var p = professionOf(profession);
         if (p != null) {
@@ -251,7 +251,7 @@ public final class VillagerBridge {
         VillagerProfession profession = villager.getVillagerData().getProfession();
         int id = idOf(profession);
         if (!(EntityBridge.wrap(villager) instanceof EntityVillager view)) return;
-        int vanilla = vanillaTrades(profession, villager.getVillagerData().getLevel());
+        int vanilla = vanillaTrades(profession, villager.getVillagerData().level());
         Random random = new Random(villager.getRandom().nextLong());
         MerchantRecipeList added = view.mcc$collectTrades(() -> {
             MerchantRecipeList given = new MerchantRecipeList();

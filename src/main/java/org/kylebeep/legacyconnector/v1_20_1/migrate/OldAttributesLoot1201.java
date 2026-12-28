@@ -35,7 +35,7 @@ public final class OldAttributesLoot1201 extends LootItemConditionalFunction {
     record Modifier(Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount, Optional<UUID> id, List<EquipmentSlot> slots) {
         private static final Codec<Holder<Attribute>> ATTRIBUTE = Codec.STRING.comapFlatMap(name -> {
             Identifier id = Identifier.tryParse(ItemTagKeys.attributeName(name));
-            return Optional.ofNullable(id).flatMap(BuiltInRegistries.ATTRIBUTE::getHolder).<DataResult<Holder<Attribute>>>map(DataResult::success)
+            return Optional.ofNullable(id).flatMap(BuiltInRegistries.ATTRIBUTE::get).<DataResult<Holder<Attribute>>>map(DataResult::success)
                     .orElseGet(() -> DataResult.error(() -> "Unknown attribute: " + name));
         }, Holder::getRegisteredName);
         private static final Codec<AttributeModifier.Operation> OPERATION = Codec.STRING.comapFlatMap(name -> switch (name) {

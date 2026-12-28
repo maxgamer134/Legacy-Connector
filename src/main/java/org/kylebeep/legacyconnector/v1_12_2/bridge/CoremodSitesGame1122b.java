@@ -321,7 +321,7 @@ public final class CoremodSitesGame1122b {
                 // a hit without usable values: a miss
             }
         }
-        return BlockHitResult.miss(end, Direction.getNearest(end.x, end.y, end.z), BlockPos.containing(end));
+        return BlockHitResult.miss(end, Direction.getApproximateNearest(end.x, end.y, end.z), BlockPos.containing(end));
     }
 
     /** The shim's Item.rayTrace: the hook's hit, or {@code fallback} when no hook ran. Values as the game's own trace. */
@@ -558,7 +558,7 @@ public final class CoremodSitesGame1122b {
     private static legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment legacyEnchantment(Holder<net.minecraft.world.item.enchantment.Enchantment> holder) {
         if (holder == null) return null;
         var key = holder.unwrapKey().orElse(null);
-        return key == null ? null : legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByLocation(key.location().toString());
+        return key == null ? null : legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByLocation(key.identifier().toString());
     }
 
     // ---- advancements and functions

@@ -47,7 +47,7 @@ public final class RemovedMembers1201 {
 
     /** {@code CriteriaTriggers.getCriterion(id)}: null when there is none. The triggers are a registry since 1.20.3. */
     public static CriterionTrigger<?> criterion(Identifier id) {
-        return BuiltInRegistries.TRIGGER_TYPES.get(id);
+        return BuiltInRegistries.TRIGGER_TYPES.getValue(id);
     }
 
     /** {@code new DistanceTrigger(id)}: triggers carry no id since 1.20.2; it is kept for the registration that follows. */

@@ -123,11 +123,11 @@ public final class LegacyPuzzlesNetwork {
         }
 
         default void sendToAllTracking(MessageV2<?> message, Entity entity) {
-            if (!entity.level().isClientSide) PacketDistributor.sendToPlayersTrackingEntity(entity, LegacyLibChannel.wrap(message));
+            if (!entity.level().isClientSide()) PacketDistributor.sendToPlayersTrackingEntity(entity, LegacyLibChannel.wrap(message));
         }
 
         default void sendToAllTrackingAndSelf(MessageV2<?> message, Entity entity) {
-            if (!entity.level().isClientSide) PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, LegacyLibChannel.wrap(message));
+            if (!entity.level().isClientSide()) PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, LegacyLibChannel.wrap(message));
         }
 
         default void sendToDimension(MessageV2<?> message, Level level) {

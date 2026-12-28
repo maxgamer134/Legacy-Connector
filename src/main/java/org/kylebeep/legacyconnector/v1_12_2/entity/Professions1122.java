@@ -109,7 +109,7 @@ public final class Professions1122 {
         }
         var careers = legacy.mcc$careers();
         if (careers.isEmpty()) return null;
-        String saved = villager.getPersistentData().getString(CAREER);
+        String saved = villager.getPersistentData().getStringOr(CAREER, "");
         for (var career : careers) if (career.getName().equals(saved)) return career;
         // the client is not told; it only has something to say when there is no choice
         if (villager.level() != null && villager.level().isClientSide()) return careers.size() == 1 ? careers.get(0) : null;

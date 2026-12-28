@@ -122,7 +122,7 @@ public final class HostedBeds {
         Level level = player.level();
         if (player.isSleeping() || !player.isAlive()) return Player.BedSleepingProblem.OTHER_PROBLEM;
         if (!level.dimensionType().natural()) return Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
-        if (!isTime(player, pos, state, level.isDay())) return Player.BedSleepingProblem.NOT_POSSIBLE_NOW;
+        if (!isTime(player, pos, state, level.isBrightOutside())) return Player.BedSleepingProblem.NOT_POSSIBLE_NOW;
         var foot = pos.relative(state.getBedDirection(level, pos).getOpposite());
         if (!reaches(player.position(), pos) && !reaches(player.position(), foot)) return Player.BedSleepingProblem.TOO_FAR_AWAY;
         return monstersNear(player, around(Vec3.atLowerCornerOf(pos)), true) || hostedNear(player, pos) ? Player.BedSleepingProblem.NOT_SAFE : null;

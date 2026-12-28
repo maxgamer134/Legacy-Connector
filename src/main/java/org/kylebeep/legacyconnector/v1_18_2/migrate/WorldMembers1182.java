@@ -78,7 +78,7 @@ public final class WorldMembers1182 {
         if (level == null || type == null || container == null) return 200;
         net.minecraft.world.item.crafting.RecipeInput input = org.kylebeep.legacyconnector.v1_20_1.migrate.BridgeHelpers.input(type, container);
         java.util.Optional<net.minecraft.world.item.crafting.RecipeHolder<?>> found = (java.util.Optional) level.getRecipeManager().getRecipeFor((net.minecraft.world.item.crafting.RecipeType) type, input, level);
-        return found.map(h -> h.value() instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe c ? c.getCookingTime() : 200).orElse(200);
+        return found.map(h -> h.value() instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe c ? c.cookingTime() : 200).orElse(200);
     }
 
     private static final Map<BiomeSource, List<FeatureSorter.StepFeatureData>> FEATURES = Collections.synchronizedMap(new WeakHashMap<>());
@@ -248,8 +248,8 @@ public final class WorldMembers1182 {
         net.minecraft.util.RandomSource random = mob.getRandom();
         if (stack.isEmpty() || random.nextFloat() >= 0.5F * chance) return;
         net.minecraft.core.RegistryAccess access = mob.level().registryAccess();
-        var table = access.registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                .getTag(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE);
+        var table = access.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .get(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE);
         mob.setItemSlot(slot, net.minecraft.world.item.enchantment.EnchantmentHelper.enchantItem(random, stack, (int) (5.0F + chance * random.nextInt(18)),
                 access, table));
     }

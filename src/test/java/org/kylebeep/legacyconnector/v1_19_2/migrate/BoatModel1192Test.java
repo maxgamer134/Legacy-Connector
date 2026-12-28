@@ -26,13 +26,13 @@ class BoatModel1192Test {
 
     @Test
     void aBoatLayerBuildsItsBoat() {
-        assertInstanceOf(BoatModel.class, Render1192.boatModel(BoatModel.createBodyModel().bakeRoot(), false));
+        assertInstanceOf(BoatModel.class, Render1192.boatModel(BoatModel.createBoatModel().bakeRoot(), false));
         assertInstanceOf(ChestBoatModel.class, Render1192.boatModel(ChestBoatModel.createBodyModel().bakeRoot(), true));
     }
 
     @Test
     void aRaftLayerStillBuildsABoat() {
-        assertNotNull(Render1192.boatModel(RaftModel.createBodyModel().bakeRoot(), false));
+        assertNotNull(Render1192.boatModel(RaftModel.createRaftModel().bakeRoot(), false));
         assertInstanceOf(ChestBoatModel.class, Render1192.boatModel(ChestRaftModel.createBodyModel().bakeRoot(), true));
     }
 }

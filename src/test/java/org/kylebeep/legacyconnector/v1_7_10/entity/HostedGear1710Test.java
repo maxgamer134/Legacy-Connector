@@ -130,7 +130,7 @@ class HostedGear1710Test {
         guard.chances()[1] = 0.0F;
         var tag = new net.minecraft.nbt.CompoundTag();
         host.addAdditionalSaveData(tag);
-        assertEquals(2.0F, tag.getList("HandDropChances", 5).getFloat(0));
+        assertEquals(2.0F, org.kylebeep.legacyconnector.core.OldNbt.list(tag, "HandDropChances", 5).getFloatOr(0, 0.0F));
         var again = new Guard1710();
         var back = host(again);
         back.readAdditionalSaveData(tag);

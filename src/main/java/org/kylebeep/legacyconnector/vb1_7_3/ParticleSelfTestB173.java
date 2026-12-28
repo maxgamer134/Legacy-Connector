@@ -21,8 +21,8 @@ public final class ParticleSelfTestB173 {
         for(String suffix:List.of("Atoms","Blood","Bubbles","Confetti","Dirt","Pee","Smoke","Spit"))try{
             Class<?> type=Class.forName(mod.get().mainClass.getPackageName()+".CREEPSFx"+suffix,true,mod.get().mainClass.getClassLoader());
             Particle original;
-            try{original=(Particle)type.getConstructor(World.class,double.class,double.class,double.class,int.class,float.class).newInstance(world,level.getSharedSpawnPos().getX()+.5,level.getSharedSpawnPos().getY()+20D,level.getSharedSpawnPos().getZ()+.5,override.index(),1F);}
-            catch(NoSuchMethodException ignored){original=(Particle)type.getConstructor(World.class,double.class,double.class,double.class,int.class).newInstance(world,level.getSharedSpawnPos().getX()+.5,level.getSharedSpawnPos().getY()+20D,level.getSharedSpawnPos().getZ()+.5,override.index());}
+            try{original=(Particle)type.getConstructor(World.class,double.class,double.class,double.class,int.class,float.class).newInstance(world,level.getRespawnData().pos().getX()+.5,level.getRespawnData().pos().getY()+20D,level.getRespawnData().pos().getZ()+.5,override.index(),1F);}
+            catch(NoSuchMethodException ignored){original=(Particle)type.getConstructor(World.class,double.class,double.class,double.class,int.class).newInstance(world,level.getRespawnData().pos().getX()+.5,level.getRespawnData().pos().getY()+20D,level.getRespawnData().pos().getZ()+.5,override.index());}
             require(ParticlesB173.unsupported(type)==null,"actual original FX closure "+suffix);
             require(original.getGroup()==2&&original.textureId==override.index(),"original FX keeps its group and selected sprite "+suffix);
             var before=render(original);require(before.size()==4,"original billboard emits one quad "+suffix);

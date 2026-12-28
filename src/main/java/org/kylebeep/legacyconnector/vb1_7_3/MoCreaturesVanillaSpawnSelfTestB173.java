@@ -21,7 +21,7 @@ public final class MoCreaturesVanillaSpawnSelfTestB173 {
         var requests=SpawnRulesB173.changes().stream().filter(entry->SpawnRulesB173.vanillaType(entry.type())==EntityType.SQUID&&entry.group().mcc$modern()==MobCategory.WATER_CREATURE).toList();
         require(requests.size()==1&&requests.getFirst().weight()==(frequency>0?frequency:-1),"actual MoC constructor retains final vanilla squid add/remove request for configured frequency "+frequency);
         var overworld=TagKey.create(Registries.BIOME,Identifier.withDefaultNamespace("is_overworld"));int checked=0;
-        for(var biome:level.registryAccess().registryOrThrow(Registries.BIOME).holders().toList())if(biome.is(overworld)){
+        for(var biome:level.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList())if(biome.is(overworld)){
             var entries=biome.value().getMobSettings().getMobs(MobCategory.WATER_CREATURE).unwrap().stream().filter(entry->entry.type==EntityType.SQUID).toList();
             require(entries.size()==(frequency>0?1:0),"effective native squid list obeys actual original replacement/removal: "+biome.unwrapKey()+" count="+entries.size());
             if(frequency>0)require(entries.getFirst().getWeight().asInt()==frequency&&entries.getFirst().minCount==1&&entries.getFirst().maxCount==4,"effective native squid spawn uses original configured weight and Beta group policy");checked++;

@@ -68,8 +68,8 @@ public final class GenAudit {
     /** The dimension id of a level, for the audit's keys. */
     public static String dimensionOf(net.minecraft.world.level.LevelAccessor level) {
         try {
-            if (level instanceof net.minecraft.world.level.Level l) return l.dimension().location().toString();
-            if (level instanceof net.minecraft.server.level.WorldGenRegion r) return r.getLevel().dimension().location().toString();
+            if (level instanceof net.minecraft.world.level.Level l) return l.dimension().identifier().toString();
+            if (level instanceof net.minecraft.server.level.WorldGenRegion r) return r.getLevel().dimension().identifier().toString();
             return "?";
         } catch (RuntimeException e) {
             return "?";

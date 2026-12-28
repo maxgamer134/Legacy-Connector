@@ -127,7 +127,7 @@ public final class OldBiomeMap {
         Set<ResourceKey<Biome>> covered = new java.util.HashSet<>();
         for (Source s : SOURCES) for (Drawn d : s.biomes()) covered.add(d.biome);
         if (covered.isEmpty()) return entries;
-        return entries.stream().filter(e -> !covered.contains(e.biome()) || e.analog().location().getPath().contains("ocean")).toList();
+        return entries.stream().filter(e -> !covered.contains(e.biome()) || e.analog().identifier().getPath().contains("ocean")).toList();
     }
 
     /** Whether biomes are placed as {@code source} is asked: a copy of its climate table does not have them. */
@@ -488,7 +488,7 @@ public final class OldBiomeMap {
     }
 
     private static boolean games(Holder<Biome> own) {
-        return own.unwrapKey().map(k -> k.location().getNamespace().equals("minecraft")).orElse(false);
+        return own.unwrapKey().map(k -> k.identifier().getNamespace().equals("minecraft")).orElse(false);
     }
 
     private static Kind kindOf(Holder<Biome> own) {
@@ -510,11 +510,11 @@ public final class OldBiomeMap {
     }
 
     private static String dimension(MinecraftServer server, LevelStem stem) {
-        return server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).getKey(stem).toString();
+        return server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM).getKey(stem).toString();
     }
 
     private static java.nio.file.Path folder(MinecraftServer server, LevelStem stem) {
-        var key = server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).getResourceKey(stem).orElseThrow();
+        var key = server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM).getResourceKey(stem).orElseThrow();
         return net.minecraft.world.level.dimension.DimensionType.getStorageFolder(Registries.levelStemToLevel(key), world(server));
     }
 
@@ -555,7 +555,7 @@ public final class OldBiomeMap {
     }
 
     private static void leaveGround(MinecraftServer server) {
-        for (LevelStem stem : server.registryAccess().registryOrThrow(Registries.LEVEL_STEM)) leaveGround(server, stem);
+        for (LevelStem stem : server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM)) leaveGround(server, stem);
     }
 
     /** This run makes the game's own land in that dimension. */
@@ -577,17 +577,17 @@ public final class OldBiomeMap {
             return;
         }
         try {
-            Registry<Biome> biomes = server.registryAccess().registryOrThrow(Registries.BIOME);
+            Registry<Biome> biomes = server.registryAccess().lookupOrThrow(Registries.BIOME);
             Map<ResourceKey<Biome>, Holder<Biome>> holders = new HashMap<>();
             List<Source> sources = new ArrayList<>();
             for (Source s : SOURCES) {
                 boolean some = false;
                 for (Drawn d : s.biomes()) {
-                    var holder = biomes.getHolder(d.biome);
+                    var holder = biomes.get(d.biome);
                     if (holder.isEmpty()) continue;
                     holders.put(d.biome, holder.get());
-                    if (d.river != null) biomes.getHolder(d.river).ifPresent(h -> holders.put(d.river, h));
-                    if (d.shore != null) biomes.getHolder(d.shore).ifPresent(h -> holders.put(d.shore, h));
+                    if (d.river != null) biomes.get(d.river).ifPresent(h -> holders.put(d.river, h));
+                    if (d.shore != null) biomes.get(d.shore).ifPresent(h -> holders.put(d.shore, h));
                     some = true;
                 }
                 if (some) sources.add(s);
@@ -598,7 +598,7 @@ public final class OldBiomeMap {
             }
             long seed = server.getWorldData().worldGenOptions().seed();
             List<World> made = new ArrayList<>();
-            for (LevelStem stem : server.registryAccess().registryOrThrow(Registries.LEVEL_STEM)) {
+            for (LevelStem stem : server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM)) {
                 if (!stem.type().is(BuiltinDimensionTypes.OVERWORLD) || !(stem.generator() instanceof NoiseBasedChunkGenerator generator)
                         || !(generator.getBiomeSource() instanceof MultiNoiseBiomeSource source)) continue;
                 NoiseGeneratorSettings settings = generator.generatorSettings().value();
@@ -614,7 +614,7 @@ public final class OldBiomeMap {
                         wire = s -> OldGround.wire(s, functions, ground);
                         shaped = wire.apply(settings);
                     }
-                    if (shaped == null) LOG.info("Legacy biomes: the land of {} is a data pack's own; old biomes lie on it as it is", stem.type().unwrapKey().map(k -> k.location().toString()).orElse("?"));
+                    if (shaped == null) LOG.info("Legacy biomes: the land of {} is a data pack's own; old biomes lie on it as it is", stem.type().unwrapKey().map(k -> k.identifier().toString()).orElse("?"));
                 }
                 if (shaped == null) leaveGround(server, stem);
                 Overlay maps;
@@ -624,7 +624,7 @@ public final class OldBiomeMap {
                         Holder<Biome> own = source.getNoiseBiome(x, 64, z, sampler);
                         return new OldBiomeShares.Ground(kindOf(own), sampler.sample(x, 16, z), !own.is(BiomeTags.IS_OCEAN) && !own.is(Biomes.MUSHROOM_FIELDS));
                     }, (x, z) -> climate(sampler.sample(x, 16, z).temperature()), shaped != null);
-                    LOG.info("Legacy biomes: what the land of {} takes from them is made up for on the game's own land: {}", stem.type().unwrapKey().map(k -> k.location().toString()).orElse("?"), shares);
+                    LOG.info("Legacy biomes: what the land of {} takes from them is made up for on the game's own land: {}", stem.type().unwrapKey().map(k -> k.identifier().toString()).orElse("?"), shares);
                     maps = new Overlay(sources, seed, frequency, sampler, shares, shaped != null);
                 } else {
                     maps = Overlay.before(sources, seed, frequency, sampler);

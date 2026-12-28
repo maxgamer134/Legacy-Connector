@@ -49,7 +49,7 @@ public final class FarmlandPlants {
         }
 
         @Override
-        public int getMinBuildHeight() {
+        public int getMinY() {
             return 0;
         }
     };

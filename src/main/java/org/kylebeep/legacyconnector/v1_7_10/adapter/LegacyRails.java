@@ -66,7 +66,7 @@ public final class LegacyRails {
      * takes the shape, keeping the powered bit, so the legacy code sees the track as it now lies. True when the block was set again.
      */
     static boolean syncMetaToShape(LegacyRailBlockAdapter host, BlockState state, Level level, BlockPos pos, BlockState old) {
-        if (level.isClientSide || old.getBlock() != state.getBlock() || !state.hasProperty(SHAPE)) return false;
+        if (level.isClientSide() || old.getBlock() != state.getBlock() || !state.hasProperty(SHAPE)) return false;
         BlockRailBase rail = (BlockRailBase) host.legacy();
         int meta = LegacyBlockAdapter.metaOf(state);
         RailShape shape = state.getValue(SHAPE);
@@ -134,7 +134,7 @@ public final class LegacyRails {
 
     /** {@code CoremodSitesWorld.RAIL_POWERED} / {@code RAIL_DEPOWERED}: a cart's "boost" or "brake" flag on a track after coremod hooks. */
     public static boolean railFlag(CoremodSites.Site site, AbstractMinecart cart, BlockPos pos, BlockState state, boolean flag) {
-        if (!site.active() || cart.level().isClientSide) return flag;
+        if (!site.active() || cart.level().isClientSide()) return flag;
         Object legacyCart = EntityBridge.wrap(cart);
         Object block = BlockBridge.legacyBlock(state);
         if (legacyCart == null || block == null) return flag;

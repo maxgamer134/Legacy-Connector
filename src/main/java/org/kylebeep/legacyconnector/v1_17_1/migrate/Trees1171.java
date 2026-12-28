@@ -28,12 +28,12 @@ public final class Trees1171 {
     /** The feature as other mods see it when it grows: the registered one, else (most mods registered none) the object itself. Null: no tree. */
     @Nullable
     public static Holder<ConfiguredFeature<?, ?>> holder(ServerLevel level, @Nullable ConfiguredFeature<?, ?> feature) {
-        return feature == null ? null : level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).wrapAsHolder(feature);
+        return feature == null ? null : level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).wrapAsHolder(feature);
     }
 
     /** The feature of a key, or null. */
     @Nullable
     public static Holder<ConfiguredFeature<?, ?>> holder(ServerLevel level, @Nullable ResourceKey<ConfiguredFeature<?, ?>> key) {
-        return key == null ? null : level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(key).orElse(null);
+        return key == null ? null : level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(key).orElse(null);
     }
 }

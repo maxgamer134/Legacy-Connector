@@ -133,7 +133,7 @@ public final class Placements1171 {
 
         @Override
         public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
-            int bottom = context.getLevel().getMinBuildHeight();
+            int bottom = context.getLevel().getMinY();
             int height = context.getHeight(heightmap, pos.getX(), pos.getZ());
             if (height <= bottom) return Stream.of();
             // over the overworld's ground from 0 up, where the world of 1.16 and 1.17 began: counts are chosen for its share of tries that hit the surface

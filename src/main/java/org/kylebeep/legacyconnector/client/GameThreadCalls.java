@@ -21,7 +21,7 @@ public final class GameThreadCalls {
     public static void run(String what, Runnable work) {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc == null) work.run();
-        else run(what, mc::isSameThread, mc::tell, PATIENCE_MS, () -> {
+        else run(what, mc::isSameThread, mc::schedule, PATIENCE_MS, () -> {
             try {
                 work.run();
             } finally {

@@ -55,7 +55,7 @@ class CapsKept1201Test {
         @Override
         public void deserializeNBT(CompoundTag tag) {
             if (brokenRead) throw new IllegalStateException("cannot read");
-            value = tag.getInt("value");
+            value = tag.getIntOr("value", 0);
         }
     }
 
@@ -114,7 +114,7 @@ class CapsKept1201Test {
         net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
         assertTrue(NbtIo.readCompressed(dir.resolve("capabilities.dat"), NbtAccounter.unlimitedHeap()).contains("DataVersion"), "the new file is written");
         var kept = NbtIo.readCompressed(dir.resolve(WorldCapabilities1122.FILE + ".dat"), NbtAccounter.unlimitedHeap());
-        assertEquals(saved(5, 6), kept.getCompound("data"));
+        assertEquals(saved(5, 6), kept.getCompoundOrEmpty("data"));
         assertFalse(Files.exists(dir.resolve(WorldCapabilities1122.FILE + ".dat.part")));
     }
 }

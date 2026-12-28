@@ -85,8 +85,8 @@ public final class Misc1152 {
 
     /** {@code new LightningBoltEntity(level, x, y, z, effectOnly)}: 1.16 made it an ordinary entity of its type. */
     public static net.minecraft.world.entity.LightningBolt lightningBolt(net.minecraft.world.level.Level level, double x, double y, double z, boolean effectOnly) {
-        net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level);
-        bolt.moveTo(x, y, z);
+        net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        bolt.snapTo(x, y, z);
         bolt.setVisualOnly(effectOnly);
         return bolt;
     }
@@ -113,7 +113,7 @@ public final class Misc1152 {
 
     /** 1.15's {@code NbtUtils.loadUUIDTag(tag)}: the {M, L} compound (1.16's loadUUID reads an int array). */
     public static java.util.UUID loadUUIDTag(net.minecraft.nbt.CompoundTag tag) {
-        return new java.util.UUID(tag.getLong("M"), tag.getLong("L"));
+        return new java.util.UUID(tag.getLongOr("M", 0L), tag.getLongOr("L", 0L));
     }
 
     /**
@@ -125,7 +125,7 @@ public final class Misc1152 {
         tag.putLong(key + "Most", id.getMostSignificantBits());
         tag.putLong(key + "Least", id.getLeastSignificantBits());
         switch (key) {
-            case "UUID", "LoveCause", "ConversionPlayer", "Attach" -> tag.putUUID(key, id);
+            case "UUID", "LoveCause", "ConversionPlayer", "Attach" -> org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, key, id);
             default -> { }
         }
     }
@@ -135,17 +135,17 @@ public final class Misc1152 {
      * not there: what the 1.21.1 game wrote, and worlds saved before the layer kept 1.15's form.
      */
     public static java.util.UUID getUUID(net.minecraft.nbt.CompoundTag tag, String key) {
-        if (!hasLongs(tag, key) && tag.hasUUID(key)) return tag.getUUID(key);
-        return new java.util.UUID(tag.getLong(key + "Most"), tag.getLong(key + "Least"));
+        if (!hasLongs(tag, key) && org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, key)) return org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, key);
+        return new java.util.UUID(tag.getLongOr(key + "Most", 0L), tag.getLongOr(key + "Least", 0L));
     }
 
     /** 1.15's {@code tag.hasUUID(key)}. */
     public static boolean hasUUID(net.minecraft.nbt.CompoundTag tag, String key) {
-        return hasLongs(tag, key) || tag.hasUUID(key);
+        return hasLongs(tag, key) || org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, key);
     }
 
     private static boolean hasLongs(net.minecraft.nbt.CompoundTag tag, String key) {
-        return tag.contains(key + "Most", 99) && tag.contains(key + "Least", 99);
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(tag, key + "Most", 99) && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, key + "Least", 99);
     }
 
     /** 1.15's item interaction answered a boolean (handled or not): 1.16's result. */
@@ -237,7 +237,7 @@ public final class Misc1152 {
             case 3 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.CHANGE_GAME_MODE;
             case 4 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.WIN_GAME;
             case 5 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.DEMO_EVENT;
-            case 6 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.ARROW_HIT_PLAYER;
+            case 6 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND;
             case 7 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.RAIN_LEVEL_CHANGE;
             case 8 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE;
             case 9 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.PUFFER_FISH_STING;
@@ -365,8 +365,8 @@ public final class Misc1152 {
      * accepts stands in for it (the caller places the block entity with the real one).
      */
     public static net.minecraft.world.level.block.entity.BlockEntity loadBlockEntityStatic(net.minecraft.nbt.CompoundTag tag) {
-        net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(tag.getString("id"));
-        net.minecraft.world.level.block.entity.BlockEntityType<?> type = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.get(id);
+        net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(tag.getStringOr("id", ""));
+        net.minecraft.world.level.block.entity.BlockEntityType<?> type = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(id);
         if (type == null) return null;
         for (net.minecraft.world.level.block.Block block : type.getValidBlocks()) {
             return org.kylebeep.legacyconnector.v1_16_5.migrate.BlockEntity1165.loadStatic(block.defaultBlockState(), tag);
@@ -389,7 +389,7 @@ public final class Misc1152 {
 
     /** 1.14's and 1.15's {@code DiskConfiguration.radius}: the disk was 2 to {@code radius - 1} blocks wide ({@link #disk}). */
     public static int diskRadius(net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration config) {
-        return config.radius().getMaxValue() + 1;
+        return config.radius().maxInclusive() + 1;
     }
 
     /** 1.14's and 1.15's {@code DiskConfiguration.ySize} (1.16: {@code halfHeight}). */
@@ -445,12 +445,12 @@ public final class Misc1152 {
     /** 1.15's {@code level.setDayTime(time)} on either side. */
     public static void setDayTime(net.minecraft.world.level.Level level, long time) {
         if (level instanceof net.minecraft.server.level.ServerLevel server) server.setDayTime(time);
-        else if (level.isClientSide) ClientOnly.setDayTime(level, time);
+        else if (level.isClientSide()) ClientOnly.setDayTime(level, time);
     }
 
     /** 1.15's {@code level.setGameTime(time)} on either side. */
     public static void setGameTime(net.minecraft.world.level.Level level, long time) {
-        if (level.isClientSide) ClientOnly.setGameTime(level, time);
+        if (level.isClientSide()) ClientOnly.setGameTime(level, time);
         else if (level.getLevelData() instanceof net.minecraft.world.level.storage.ServerLevelData data) data.setGameTime(time);
     }
 
@@ -490,7 +490,7 @@ public final class Misc1152 {
 
     /** {@code CountFeatureConfiguration.count}: a number until 1.16, a provider since. */
     public static int count(net.minecraft.world.level.levelgen.feature.configurations.CountConfiguration config) {
-        return config.count().getMaxValue();
+        return config.count().maxInclusive();
     }
 
     /**

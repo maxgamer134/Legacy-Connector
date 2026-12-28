@@ -48,7 +48,7 @@ public final class PaintingsB173 {
         var world=original.world;
         if(world==null||world.mcc$level()==null||world.isRemote||original.mcc$modern!=null||!original.canStayAttached())return false;
         var facing=direction(original.facing);var front=new BlockPos(original.attachmentX,original.attachmentY,original.attachmentZ).relative(facing);
-        var art=world.mcc$level().registryAccess().registryOrThrow(Registries.PAINTING_VARIANT).getHolder(ResourceKey.create(Registries.PAINTING_VARIANT,original.variant.mcc$id()));
+        var art=world.mcc$level().registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT).get(ResourceKey.create(Registries.PAINTING_VARIANT,original.variant.mcc$id()));
         if(art.isEmpty())return false;
         var painting=new Painting(world.mcc$level(),front,facing,art.get());
         if(!world.mcc$spawnNative(painting))return false;

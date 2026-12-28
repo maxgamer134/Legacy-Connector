@@ -87,13 +87,13 @@ public class EntityTracker {
     public void sendToTracking(Entity entity, Packet<?> packet) {
         var level = mcc$level();
         var modern = packet == null ? null : packet.mcc$modern();
-        if (level != null && modern != null && entity != null && entity.mcc$entity != null) level.getChunkSource().broadcast(entity.mcc$entity, modern);
+        if (level != null && modern != null && entity != null && entity.mcc$entity != null) level.getChunkSource().sendToTrackingPlayers(entity.mcc$entity, modern);
     }
 
     public void sendToTrackingAndSelf(Entity entity, Packet<?> packet) {
         var level = mcc$level();
         var modern = packet == null ? null : packet.mcc$modern();
-        if (level != null && modern != null && entity != null && entity.mcc$entity != null) level.getChunkSource().broadcastAndSend(entity.mcc$entity, modern);
+        if (level != null && modern != null && entity != null && entity.mcc$entity != null) level.getChunkSource().sendToTrackingPlayersAndSelf(entity.mcc$entity, modern);
     }
 
     /** Tracking is the modern game's; these 1.12 hooks have nothing to do. */

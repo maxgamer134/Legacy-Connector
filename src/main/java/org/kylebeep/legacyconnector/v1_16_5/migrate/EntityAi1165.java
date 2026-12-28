@@ -152,7 +152,7 @@ public final class EntityAi1165 {
     /** {@code EntityType.create(id, level)}: the type with that numeric registry id, or null (the 1.16 client spawn packets used it). */
     public static Entity createById(int id, Level level) {
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.byId(id);
-        return type == null ? null : type.create(level);
+        return type == null ? null : type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
     }
 
     /** {@code type.getTags()} (Forge 36): the names of the entity type tags the type is in. */
@@ -285,7 +285,7 @@ public final class EntityAi1165 {
     /** What the constructor with place and acceleration did after making the fireball (its power stays the class's 1). */
     public static void placeFireball(Object made, double x, double y, double z, double ax, double ay, double az) {
         net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball fireball = (net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball) made;
-        fireball.moveTo(x, y, z, fireball.getYRot(), fireball.getXRot());
+        fireball.snapTo(x, y, z, fireball.getYRot(), fireball.getXRot());
         fireball.setDeltaMovement(new Vec3(ax, ay, az).normalize().scale(fireball.accelerationPower));
         fireball.hasImpulse = true;
     }
@@ -465,9 +465,9 @@ public final class EntityAi1165 {
 
     /** {@code egg.spawnsEntity(tag, type)}: 1.16 read the entity id of the item's {@code EntityTag} (1.20.5: the stack's entity data). */
     public static boolean spawnsEntity(SpawnEggItem egg, CompoundTag tag, EntityType<?> type) {
-        if (tag != null && tag.contains("EntityTag", 10)) {
-            CompoundTag entity = tag.getCompound("EntityTag");
-            if (entity.contains("id", 8)) return EntityType.byString(entity.getString("id")).orElse(null) == type;
+        if (tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "EntityTag", 10)) {
+            CompoundTag entity = tag.getCompoundOrEmpty("EntityTag");
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(entity, "id", 8)) return EntityType.byString(entity.getStringOr("id", "")).orElse(null) == type;
         }
         return egg.getType(new ItemStack(egg)) == type;
     }
@@ -491,7 +491,7 @@ public final class EntityAi1165 {
      */
     public static void shootCrossbowProjectile(Level level, LivingEntity shooter, net.minecraft.world.InteractionHand hand, ItemStack crossbow,
             ItemStack ammo, float soundPitch, boolean creative, float velocity, float inaccuracy, float angle) {
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         boolean firework = ammo.is(net.minecraft.world.item.Items.FIREWORK_ROCKET);
         net.minecraft.world.entity.projectile.Projectile projectile;
         if (firework) {
@@ -605,7 +605,7 @@ public final class EntityAi1165 {
      * recipe's result goes to the result slot and to the player's client, as 1.16 sent it.
      */
     public static void slotChangedCraftingGrid(int containerId, Level level, Player player, CraftingContainer grid, ResultContainer result) {
-        if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return;
+        if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) return;
         CraftingInput input = grid.asCraftInput();
         ItemStack stack = ItemStack.EMPTY;
         Optional<RecipeHolder<CraftingRecipe>> recipe = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
@@ -705,10 +705,10 @@ public final class EntityAi1165 {
      * it on {@code Mob} only; another living entity's default is its type's table, as 1.16's {@code LivingEntity} answered.
      */
     public static net.minecraft.resources.Identifier defaultLootTable(LivingEntity entity) {
-        if (!(entity instanceof net.minecraft.world.entity.Mob mob)) return entity.getType().getDefaultLootTable().location();
+        if (!(entity instanceof net.minecraft.world.entity.Mob mob)) return entity.getType().getDefaultLootTable().identifier();
         try {
             net.minecraft.resources.ResourceKey<?> key = (net.minecraft.resources.ResourceKey<?>) DEFAULT_LOOT_TABLE.invokeExact(mob);
-            return key == null ? null : key.location();
+            return key == null ? null : key.identifier();
         } catch (RuntimeException | Error e) {
             throw e;
         } catch (Throwable e) {

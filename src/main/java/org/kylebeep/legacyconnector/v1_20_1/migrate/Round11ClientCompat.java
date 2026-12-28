@@ -71,7 +71,7 @@ public final class Round11ClientCompat {
 
     /** {@code Gui.renderSlot(graphics, x, y, partialTick, player, stack, seed)}: private in 1.21.1 (access transformer) with a delta tracker. */
     public static void guiRenderSlot(Gui gui, GuiGraphicsExtractor graphics, int x, int y, float partialTick, Player player, ItemStack stack, int seed) {
-        gui.renderSlot(graphics, x, y, tracker(partialTick), player, stack, seed);
+        gui.extractSlot(graphics, x, y, tracker(partialTick), player, stack, seed);
     }
 
     /** A formatted text as one component (styles kept), for the label builder that takes components only. */
@@ -115,13 +115,13 @@ public final class Round11ClientCompat {
      * filtered text from {@code filtered_pages} when the client filters text, in order; as the 1.20.1 method did.
      */
     public static void loadBookPages(net.minecraft.nbt.CompoundTag tag, java.util.function.Consumer<String> consumer) {
-        net.minecraft.nbt.ListTag pages = tag.getList("pages", net.minecraft.nbt.Tag.TAG_STRING).copy();
+        net.minecraft.nbt.ListTag pages = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "pages", net.minecraft.nbt.Tag.TAG_STRING).copy();
         java.util.function.IntFunction<String> page;
-        if (Minecraft.getInstance().isTextFilteringEnabled() && tag.contains("filtered_pages", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
-            net.minecraft.nbt.CompoundTag filtered = tag.getCompound("filtered_pages");
+        if (Minecraft.getInstance().isTextFilteringEnabled() && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "filtered_pages", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            net.minecraft.nbt.CompoundTag filtered = tag.getCompoundOrEmpty("filtered_pages");
             page = i -> {
                 String key = String.valueOf(i);
-                return filtered.contains(key) ? filtered.getString(key) : pages.getString(i);
+                return filtered.contains(key) ? filtered.getStringOr(key, "") : org.kylebeep.legacyconnector.core.OldNbt.string(pages, i);
             };
         } else {
             page = pages::getString;

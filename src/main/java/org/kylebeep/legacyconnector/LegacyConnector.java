@@ -517,7 +517,7 @@ public final class LegacyConnector {
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> org.kylebeep.legacyconnector.core.UnitWorlds.onServerStopped());
         // renamed legacy biomes (core/NameMappings): their old ids resolve in the server's biome registry before any level reads a chunk
         game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.NameMappings.addAliases(
-                org.kylebeep.legacyconnector.core.NameMappings.Kind.BIOME, e.getServer().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)));
+                org.kylebeep.legacyconnector.core.NameMappings.Kind.BIOME, e.getServer().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)));
         // the same for biomes and enchantments a mod renamed itself (core/MissingContent)
         game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.MissingContent.onServerStarting(e.getServer().registryAccess()));
         // what old mods keep in level.dat (core/WorldNotes): after their own handlers of this event and before the first level is made, as in Forge

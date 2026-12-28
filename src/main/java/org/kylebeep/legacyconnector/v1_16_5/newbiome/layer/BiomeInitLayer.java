@@ -42,7 +42,7 @@ public class BiomeInitLayer implements C0Transformer {
             for (int i = 0; i < VANILLA[t].length; i += 2) entries.add(new int[] {VANILLA[t][i], VANILLA[t][i + 1]});
             List<BiomeManager1165.BiomeEntry> added = BiomeManager1165.getBiomes(type);
             for (BiomeManager1165.BiomeEntry entry : added) {
-                int id = LegacyBiomeIds1165.id(entry.getKey().location());
+                int id = LegacyBiomeIds1165.id(entry.getKey().identifier());
                 if (id >= 0) entries.add(new int[] {id, entry.getWeight()});
             }
             modded[t] = BiomeManager1165.isTypeListModded(type);

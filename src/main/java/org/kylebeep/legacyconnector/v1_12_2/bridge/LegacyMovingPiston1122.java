@@ -70,7 +70,7 @@ public final class LegacyMovingPiston1122 extends HostedMovingPiston {
             TileEntity tile = TileEntityBridge1122.createAndLoad(null, null, null, new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(tag));
             return tile == null ? null : new LegacyMovingPiston1122(at, there, tile);
         } catch (RuntimeException | LinkageError failure) {
-            return LegacyCall.failed("TileEntity.readFromNBT", tag.getString("id"), failure, null);
+            return LegacyCall.failed("TileEntity.readFromNBT", tag.getStringOr("id", ""), failure, null);
         }
     }
 

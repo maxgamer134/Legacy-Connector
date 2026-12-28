@@ -30,11 +30,11 @@ class BlueprintCompatTest {
 
     @Test
     void processorsKeepTheirOldCompoundKeys() {
-        assertEquals(7, BlueprintCompat.DataProcessors.INT.write(7).getInt("Integer"));
-        assertEquals(true, BlueprintCompat.DataProcessors.BOOLEAN.write(true).getBoolean("Boolean"));
+        assertEquals(7, BlueprintCompat.DataProcessors.INT.write(7).getIntOr("Integer", 0));
+        assertEquals(true, BlueprintCompat.DataProcessors.BOOLEAN.write(true).getBooleanOr("Boolean", false));
         BlockPos pos = new BlockPos(3, -60, 12);
         CompoundTag written = BlueprintCompat.DataProcessors.POS.write(pos);
-        assertEquals(pos.asLong(), written.getLong("Pos"));
+        assertEquals(pos.asLong(), written.getLongOr("Pos", 0L));
         assertEquals(pos, BlueprintCompat.DataProcessors.POS.read(written));
         Identifier id = Identifier.fromNamespaceAndPath("m", "x");
         assertEquals(id, BlueprintCompat.DataProcessors.RESOURCE_LOCATION.read(BlueprintCompat.DataProcessors.RESOURCE_LOCATION.write(id)));
@@ -55,7 +55,7 @@ class BlueprintCompatTest {
         Object builder = new FakeBuilder(BlueprintCompat.streamCodec(BlueprintCompat.DataProcessors.INT));
         MapCodec saving = BlueprintCompat.savingCodec(builder);
         Tag saved = (Tag) saving.codec().encodeStart(NbtOps.INSTANCE, 5).getOrThrow();
-        assertEquals(5, ((CompoundTag) saved).getCompound("Value").getInt("Integer"));
+        assertEquals(5, ((CompoundTag) saved).getCompoundOrEmpty("Value").getIntOr("Integer", 0));
         assertEquals(5, saving.codec().parse(NbtOps.INSTANCE, saved).getOrThrow());
 
         Object foreign = new FakeBuilder(net.minecraft.network.codec.ByteBufCodecs.VAR_INT);

@@ -40,7 +40,7 @@ class SavedDataSharedNameTest {
     }
 
     private void save(String folder, String file, String content) throws Exception {
-        CompoundTag root = net.minecraft.nbt.TagParser.parseTag(content);
+        CompoundTag root = net.minecraft.nbt.TagParser.parseCompoundFully(content);
         Files.createDirectories(world.resolve(folder));
         NbtIo.writeCompressed(root, world.resolve(folder).resolve(file));
     }
@@ -126,7 +126,7 @@ class SavedDataSharedNameTest {
                 }
             };
         });
-        assertEquals(net.minecraft.nbt.TagParser.parseTag("{networkData:[{lp:6}]}"), read[0]);
+        assertEquals(net.minecraft.nbt.TagParser.parseCompoundFully("{networkData:[{lp:6}]}"), read[0]);
     }
 
     @Test

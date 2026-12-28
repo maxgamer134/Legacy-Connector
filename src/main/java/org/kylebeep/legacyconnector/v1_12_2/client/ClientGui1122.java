@@ -286,7 +286,7 @@ public final class ClientGui1122 {
             var buf = org.kylebeep.legacyconnector.core.network.LegacyBuffers.buffer().writeInt(windowId);
             byte[] data = new byte[buf.readableBytes()];
             buf.readBytes(data);
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new org.kylebeep.legacyconnector.core.network.LegacyPayload("1.12.2-gui", "resync", 0, data));
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new org.kylebeep.legacyconnector.core.network.LegacyPayload("1.12.2-gui", "resync", 0, data));
         }
 
         @Override

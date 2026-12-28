@@ -23,15 +23,15 @@ public class LegacyB173Lightning extends net.minecraft.world.entity.LightningBol
     @Override public void syncView(){state.sync();if(legacy() instanceof LightningEntity bolt)bolt.seed=seed;}
     @Override public void flushView(){state.flush();if(legacy() instanceof LightningEntity bolt)seed=bolt.seed;}
     @Override public void publishRenderState(){if(legacy()!=null){entityData.set(ORIGINAL_CLASS,legacy().getClass().getName());var snapshot=state.snapshot();snapshot.putLong("$seed",seed);snapshot.putInt("$baseTicks",state.baseTicks);entityData.set(ORIGINAL_STATE,snapshot);}}
-    @Override public Entity prepareRenderView(float partial){var snapshot=entityData.get(ORIGINAL_STATE);var view=state.render(entityData.get(ORIGINAL_CLASS),snapshot,partial);if(view instanceof LightningEntity bolt){seed=snapshot.getLong("$seed");bolt.seed=seed;}return view;}
+    @Override public Entity prepareRenderView(float partial){var snapshot=entityData.get(ORIGINAL_STATE);var view=state.render(entityData.get(ORIGINAL_CLASS),snapshot,partial);if(view instanceof LightningEntity bolt){seed=snapshot.getLongOr("$seed", 0L);bolt.seed=seed;}return view;}
     @Override public void tick(){
-        if(level().isClientSide){presentUntil(entityData.get(ORIGINAL_STATE).getInt("$baseTicks"));return;}
+        if(level().isClientSide()){presentUntil(entityData.get(ORIGINAL_STATE).getIntOr("$baseTicks", 0));return;}
         if(legacy()==null){discard();return;}
         state.tick();if(legacy() instanceof LightningEntity bolt)seed=bolt.seed;publishRenderState();
     }
     @Override public void mcc$baseTick(){state.beforeBaseTick();state.flush();if(legacy() instanceof LightningEntity bolt)seed=bolt.seed;state.baseTicks++;super.tick();if(state.baseTicks==1&&level() instanceof net.minecraft.server.level.ServerLevel server)server.broadcastEntityEvent(this,FIRST_BASELINE_EVENT);state.sync();if(legacy() instanceof LightningEntity bolt)bolt.seed=seed;}
     @Override public void handleEntityEvent(byte event){
-        if(event==FIRST_BASELINE_EVENT&&level().isClientSide){
+        if(event==FIRST_BASELINE_EVENT&&level().isClientSide()){
             // A short-lived original can disappear before its dirty metadata is sent. The ordered
             // native event follows spawn and precedes removal, and enters only native client effects.
             presentUntil(1);
@@ -48,5 +48,5 @@ public class LegacyB173Lightning extends net.minecraft.world.entity.LightningBol
     @Override public boolean baseDamage(Entity attacker,int amount){return false;}
     @Override public void baseMarkDead(){discard();}
     @Override protected void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);state.save(tag);tag.putLong("betaSeed",seed);}
-    @Override protected void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);state.load(tag);seed=tag.getLong("betaSeed");if(legacy() instanceof LightningEntity bolt)bolt.seed=seed;publishRenderState();}
+    @Override protected void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);state.load(tag);seed=tag.getLongOr("betaSeed", 0L);if(legacy() instanceof LightningEntity bolt)bolt.seed=seed;publishRenderState();}
 }

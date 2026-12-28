@@ -38,7 +38,7 @@ public final class LegacyEntitySubPredicate1201 {
             ImmutableBiMap.Builder<String, Type> out = ImmutableBiMap.builder();
             for (Map.Entry<net.minecraft.resources.ResourceKey<MapCodec<? extends EntitySubPredicate>>, MapCodec<? extends EntitySubPredicate>> e
                     : BuiltInRegistries.ENTITY_SUB_PREDICATE_TYPE.entrySet()) {
-                Identifier id = e.getKey().location();
+                Identifier id = e.getKey().identifier();
                 MapCodec<? extends EntitySubPredicate> codec = e.getValue();
                 out.put(id.getNamespace().equals(Identifier.DEFAULT_NAMESPACE) ? id.getPath() : id.toString(),
                         json -> CritCompat.decode(codec.codec(), json));

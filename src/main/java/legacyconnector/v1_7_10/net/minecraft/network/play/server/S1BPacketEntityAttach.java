@@ -50,7 +50,7 @@ public class S1BPacketEntityAttach extends Packet {
 
     @Override
     public void mcc$send(net.minecraft.server.level.ServerPlayer player) {
-        var level = player.serverLevel();
+        var level = player.level();
         var entity = level.getEntity(field_149406_b);
         var other = field_149407_c < 0 ? null : level.getEntity(field_149407_c);
         if (field_149408_a == 1) {

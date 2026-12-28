@@ -85,18 +85,18 @@ public record ScriptIngredient(Optional<Ingredient> base, Optional<Identifier> f
 
     private CompoundTag parsed() {
         try {
-            return TagParser.parseTag(nbt.get());
+            return TagParser.parseCompoundFully(nbt.get());
         } catch (CommandSyntaxException e) {
             return null;
         }
     }
 
     private Fluid fluidValue() {
-        return fluid.map(BuiltInRegistries.FLUID::get).orElse(Fluids.EMPTY);
+        return fluid.map(BuiltInRegistries.FLUID::getValue).orElse(Fluids.EMPTY);
     }
 
     @Override
-    public Stream<ItemStack> getItems() {
+    public Stream<ItemStack> items() {
         if (base.isPresent()) {
             CompoundTag data = nbt.isPresent() ? parsed() : null;
             return Arrays.stream(base.get().getItems()).map(s -> {

@@ -104,7 +104,7 @@ public class Explosion {
         m.finalizeExplosion(spawnParticles);
         // the modern server leaves the sound to its explosion packet; the legacy one played it here
         var level = world == null ? null : world.mcc$liveLevel();
-        if (level != null && !level.isClientSide) {
+        if (level != null && !level.isClientSide()) {
             level.playSound(null, x, y, z, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, net.minecraft.sounds.SoundSource.BLOCKS, 4.0F,
                     (1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.2F) * 0.7F);
         }

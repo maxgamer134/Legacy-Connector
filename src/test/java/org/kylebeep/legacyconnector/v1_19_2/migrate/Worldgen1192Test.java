@@ -56,12 +56,12 @@ class Worldgen1192Test {
     @SuppressWarnings({"unchecked", "rawtypes"})
     void aVanillaBiomeReadByKeyBeforeAWorldIsTheGamesOwnAndNamesItsId() {
         net.minecraft.core.Registry biomes = BuiltinRegistries1192.registry("BIOME");
-        Object beach = biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.BEACH);
+        Object beach = biomes.getValueOrThrow(net.minecraft.world.level.biome.Biomes.BEACH);
         assertTrue(beach instanceof Biome);
         assertEquals(net.minecraft.resources.Identifier.withDefaultNamespace("beach"), biomes.getKey(beach));
         assertEquals(java.util.Optional.of(net.minecraft.world.level.biome.Biomes.BEACH), biomes.getResourceKey(beach));
-        assertSame(beach, biomes.get(net.minecraft.world.level.biome.Biomes.BEACH), "the same object each time");
-        assertEquals(null, biomes.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
+        assertSame(beach, biomes.getValue(net.minecraft.world.level.biome.Biomes.BEACH), "the same object each time");
+        assertEquals(null, biomes.getValue(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
                 net.minecraft.resources.Identifier.fromNamespaceAndPath("w1192test", "absent"))), "a mod's key is not the game's");
     }
 
@@ -155,7 +155,7 @@ class Worldgen1192Test {
         // the biome object the mod keeps (its biome source hands it back) is found by the id it was registered under: the world's biome is the
         // registry's copy read from this data, another object
         assertEquals("w1192test:origin_valley", BuiltinRegistries1192.registeredHolder(net.minecraft.core.registries.Registries.BIOME, biome)
-                .flatMap(net.minecraft.core.Holder::unwrapKey).map(k -> k.location().toString()).orElseGet(() ->
+                .flatMap(net.minecraft.core.Holder::unwrapKey).map(k -> k.identifier().toString()).orElseGet(() ->
                         String.valueOf(WorldgenData1192.idOf(net.minecraft.core.registries.Registries.BIOME, biome))));
     }
 
@@ -264,7 +264,7 @@ class Worldgen1192Test {
         var disk = Worldgen1192.diskConfiguration(Blocks.SAND.defaultBlockState(), net.minecraft.util.valueproviders.UniformInt.of(2, 3), 1,
                 java.util.List.of(Blocks.DIRT.defaultBlockState(), Blocks.CLAY.defaultBlockState(), Blocks.DIRT.defaultBlockState()));
         org.junit.jupiter.api.Assertions.assertEquals(1, disk.halfHeight());
-        org.junit.jupiter.api.Assertions.assertEquals(2, disk.radius().getMinValue());
+        org.junit.jupiter.api.Assertions.assertEquals(2, disk.radius().minInclusive());
         org.junit.jupiter.api.Assertions.assertSame(Blocks.SAND.defaultBlockState(),
                 disk.stateProvider().getState(null, net.minecraft.util.RandomSource.create(1), net.minecraft.core.BlockPos.ZERO));
     }

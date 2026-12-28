@@ -39,7 +39,7 @@ public final class PlayerMenuContextB173 {
     /** Reuse the selected installed GUI, with its complete layout checked before applying it to native inventory controls. */
     public static HandledScreen reconstructClient(ClientPlayerEntity actor,String identity,int[][] layout) {
         if(actor==null||!(actor.mcc$modern instanceof net.minecraft.world.entity.player.Player player)
-                ||!player.level().isClientSide||identity==null||layout==null)return null;
+                ||!player.level().isClientSide()||identity==null||layout==null)return null;
         var context=new net.minecraft.nbt.CompoundTag();context.putBoolean("player",true);
         var gui=RemoteMenuContextB173.reconstruct(identity,context,player.getInventory(),layout);
         return gui!=null&&offer(actor,gui)?gui:null;

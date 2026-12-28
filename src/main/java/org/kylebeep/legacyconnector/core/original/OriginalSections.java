@@ -30,8 +30,8 @@ public final class OriginalSections {
         boolean extended = false;
         for (String key : EXTENDERS) extended |= section.contains(key);
         OriginalSections out = new OriginalSections(extended);
-        byte[] blocks = section.getByteArray("Blocks"), data = section.getByteArray("Data");
-        byte[] wide = section.getByteArray("Blocks16"), wideData = section.getByteArray("Data16");
+        byte[] blocks = section.getByteArray("Blocks").orElseGet(() -> new byte[0]), data = section.getByteArray("Data").orElseGet(() -> new byte[0]);
+        byte[] wide = section.getByteArray("Blocks16").orElseGet(() -> new byte[0]), wideData = section.getByteArray("Data16").orElseGet(() -> new byte[0]);
         if (wide.length == 8192) {
             for (int i = 0; i < 4096; i++) out.numbers[i] = (wide[i * 2] & 0xFF) << 8 | wide[i * 2 + 1] & 0xFF;
             if (wideData.length == 8192) {
@@ -44,8 +44,8 @@ public final class OriginalSections {
             return out;
         }
         if (blocks.length != 4096 || data.length != 2048) return null;
-        if (section.contains("Palette", Tag.TAG_INT_ARRAY)) {
-            int[] palette = section.getIntArray("Palette");
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(section, "Palette", Tag.TAG_INT_ARRAY)) {
+            int[] palette = section.getIntArray("Palette").orElseGet(() -> new int[0]);
             for (int i = 0; i < 4096; i++) {
                 int at = (blocks[i] & 0xFF) << 4 | nibble(data, i);
                 if (at >= palette.length) return null;
@@ -54,8 +54,8 @@ public final class OriginalSections {
             }
             return out;
         }
-        byte[] add = section.getByteArray("Add"), add2 = section.getByteArray(section.contains("Add2") ? "Add2" : "BlocksB2Hi");
-        byte[] third = section.getByteArray("BlocksB3"), high = section.getByteArray("Data1High"), upper = section.getByteArray("Data2");
+        byte[] add = section.getByteArray("Add").orElseGet(() -> new byte[0]), add2 = section.getByteArray(section.contains("Add2") ? "Add2" : "BlocksB2Hi").orElseGet(() -> new byte[0]);
+        byte[] third = section.getByteArray("BlocksB3").orElseGet(() -> new byte[0]), high = section.getByteArray("Data1High").orElseGet(() -> new byte[0]), upper = section.getByteArray("Data2").orElseGet(() -> new byte[0]);
         if (add.length != 0 && add.length != 2048 || add2.length != 0 && add2.length != 2048 || third.length != 0 && third.length != 4096
                 || high.length != 0 && high.length != 2048 || upper.length != 0 && upper.length != 4096) {
             return null;

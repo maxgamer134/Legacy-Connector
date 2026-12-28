@@ -17,7 +17,7 @@ class EarlyTradesTest {
         assertSame(shown, OldTradeCosts.shown(shown));
         ItemStack sword = new ItemStack(Items.IRON_SWORD);
         var cost = OldTradeCosts.tagHeld(sword);
-        assertEquals(2, cost.components().asPatch().get(CompatComponents.TRADE_RULE).orElseThrow());
+        assertEquals(2, cost.components().asPatch().getPatch(CompatComponents.TRADE_RULE).orElseThrow());
         assertEquals(true, OldTradeCosts.takes(cost, sword, false));
     }
 

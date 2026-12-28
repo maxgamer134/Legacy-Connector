@@ -79,7 +79,7 @@ class OldTagLoot1201Test {
 
     private static CompoundTag nbt(String text) {
         try {
-            return TagParser.parseTag(text);
+            return TagParser.parseCompoundFully(text);
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             throw new AssertionError(text, e);
         }
@@ -203,7 +203,7 @@ class OldTagLoot1201Test {
         // a moving piston's block makes no block entity of its own, but the type takes the block
         ItemStack stack = new ItemStack(Items.SPAWNER);
         ItemStackNbt.setTag(stack, nbt("{BlockEntityTag:{x:1}}"));
-        assertEquals("minecraft:mob_spawner", placed(stack).getString("id"));
+        assertEquals("minecraft:mob_spawner", placed(stack).getStringOr("id", ""));
         assertEquals("minecraft:piston", ItemTagKeys.blockEntityId(net.minecraft.world.level.block.Blocks.MOVING_PISTON).toString());
         assertNull(ItemTagKeys.blockEntityId(net.minecraft.world.level.block.Blocks.BEDROCK)); // not stone: other tests register block entity types for it
     }

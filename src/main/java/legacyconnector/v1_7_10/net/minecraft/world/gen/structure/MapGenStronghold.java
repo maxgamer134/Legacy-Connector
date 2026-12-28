@@ -109,8 +109,8 @@ public class MapGenStronghold extends MapGenStructure {
         }
         if (!(worldObj != null && worldObj.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level)) return null;
         try {
-            var sets = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
-            var set = sets.get(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.STRONGHOLDS);
+            var sets = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
+            var set = sets.getValue(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.STRONGHOLDS);
             if (set == null || !(set.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement rings)) return null;
             var positions = level.getChunkSource().getGeneratorState().getRingPositionsFor(rings);
             if (positions == null) return null;

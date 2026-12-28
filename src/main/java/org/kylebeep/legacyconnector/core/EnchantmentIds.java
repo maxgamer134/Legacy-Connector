@@ -237,7 +237,7 @@ public final class EnchantmentIds {
 
     /** Stacks, tags and commands with a former id find the enchantment (a world's registries were loaded, or came from the server). */
     public static void addAliases(RegistryAccess access) {
-        var enchantments = access.registry(Registries.ENCHANTMENT).orElse(null);
+        var enchantments = access.lookup(Registries.ENCHANTMENT).orElse(null);
         if (enchantments == null) return;
         try {
             if (LegacyMods.hasFamily("1.7.10")) addAliases(enchantments, org.kylebeep.legacyconnector.v1_7_10.bridge.Enchantments1710.ids());

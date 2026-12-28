@@ -55,13 +55,13 @@ public abstract class LegacyWarningScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         // 1.21.1's Screen.render draws the background first, then the widgets; the text goes between, as 1.20.1 drew it before super.render
         renderBackground(graphics, mouseX, mouseY, partialTick);
         renderTitle(graphics);
         message.renderLeftAligned(graphics, width / 2 - message.getWidth() / 2, 70, getLineHeight(), 0xFFFFFF);
         for (var renderable : renderables) {
-            renderable.render(graphics, mouseX, mouseY, partialTick);
+            renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
         }
     }
 

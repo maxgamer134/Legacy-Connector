@@ -71,13 +71,13 @@ class TileTickReads1710Test {
 
         @Override
         public boolean hasChunk(int x, int z) {
-            return asked.contains(ChunkPos.asLong(x, z)) || ready.contains(ChunkPos.asLong(x, z));
+            return asked.contains(ChunkPos.pack(x, z)) || ready.contains(ChunkPos.pack(x, z));
         }
 
         @Override
         public LevelChunk getChunkNow(int x, int z) {
             try {
-                return ready.contains(ChunkPos.asLong(x, z)) ? Allocated.of(Stone.class) : null;
+                return ready.contains(ChunkPos.pack(x, z)) ? Allocated.of(Stone.class) : null;
             } catch (ReflectiveOperationException e) {
                 throw new AssertionError(e);
             }
@@ -85,7 +85,7 @@ class TileTickReads1710Test {
 
         @Override
         public ChunkAccess getChunk(int x, int z, ChunkStatus status, boolean load) {
-            if (load && ready.add(ChunkPos.asLong(x, z))) {
+            if (load && ready.add(ChunkPos.pack(x, z))) {
                 waits++;
                 if (meanwhile != null) meanwhile.run();
             }
@@ -94,7 +94,7 @@ class TileTickReads1710Test {
 
         @Override
         public <T> void addRegionTicket(TicketType<T> type, ChunkPos pos, int distance, T value, boolean forceTicks) {
-            tickets.add(pos.toLong());
+            tickets.add(pos.pack());
         }
     }
 
@@ -163,7 +163,7 @@ class TileTickReads1710Test {
         made.name = Level.OVERWORLD;
         made.spawn = new BlockPos(5000, 70, 5000);
         chunks = Allocated.of(Chunks.class);
-        chunks.ready = new HashSet<>(Set.of(ChunkPos.asLong(0, 0)));
+        chunks.ready = new HashSet<>(Set.of(ChunkPos.pack(0, 0)));
         chunks.asked = new HashSet<>();
         chunks.tickets = new HashSet<>();
         Allocated.set(level, ServerLevel.class, "server", server);
@@ -218,7 +218,7 @@ class TileTickReads1710Test {
     @Test
     void aChunkTheGameAskedForIsWaitedFor() {
         reads(40, 64, 5);
-        chunks.asked.add(ChunkPos.asLong(2, 0));
+        chunks.asked.add(ChunkPos.pack(2, 0));
         host.tick();
         assertSame(Blocks.stone, tile.inTick);
     }
@@ -229,15 +229,15 @@ class TileTickReads1710Test {
         reads(100, 64, 5);
         tile.first = () -> LegacyChunkLoading.force(level, new UUID(1, 2), 6, 0, true);
         host.tick();
-        assertEquals(Set.of(ChunkPos.asLong(6, 0)), chunks.tickets);
-        assertFalse(chunks.asked.contains(ChunkPos.asLong(6, 0)));
+        assertEquals(Set.of(ChunkPos.pack(6, 0)), chunks.tickets);
+        assertFalse(chunks.asked.contains(ChunkPos.pack(6, 0)));
         assertSame(Blocks.stone, tile.inTick);
         assertEquals(1, chunks.waits);
     }
 
     @Test
     void unloadingNeverWaits() {
-        chunks.asked.add(ChunkPos.asLong(1, 0));
+        chunks.asked.add(ChunkPos.pack(1, 0));
         host.onChunkUnloaded();
         assertSame(Blocks.air, tile.atUnload);
         assertEquals(0, chunks.waits);
@@ -264,7 +264,7 @@ class TileTickReads1710Test {
     @Test
     void whatRunsWhileTheServerWaitsDoesNotWaitItself() {
         var seen = new Object[1];
-        chunks.asked.add(ChunkPos.asLong(5, 5));
+        chunks.asked.add(ChunkPos.pack(5, 5));
         chunks.meanwhile = () -> seen[0] = world.getBlock(85, 64, 85);
         host.tick();
         assertSame(Blocks.air, seen[0]);
@@ -274,7 +274,7 @@ class TileTickReads1710Test {
 
     @Test
     void aWorldTickHandlerDoesNotWait() {
-        chunks.asked.add(ChunkPos.asLong(1, 0));
+        chunks.asked.add(ChunkPos.pack(1, 0));
         assertSame(Blocks.air, world.getBlock(16, 64, 5));
         assertEquals(0, world.getBlockMetadata(16, 64, 5));
         assertEquals(0, chunks.waits);
@@ -340,7 +340,7 @@ class TileTickReads1710Test {
     void theHeightOfAnUnloadedChunkIsZero() {
         assertEquals(70, world.getHeightValue(3, 3));
         assertEquals(0, world.getHeightValue(500, 5));
-        chunks.asked.add(ChunkPos.asLong(2, 0));
+        chunks.asked.add(ChunkPos.pack(2, 0));
         assertEquals(0, world.getHeightValue(40, 5), "outside an action nothing is waited for");
         assertEquals(64, world.getHeightValue(30000000, 5), "past the edge of the world");
         assertEquals(0, chunks.waits);
@@ -348,7 +348,7 @@ class TileTickReads1710Test {
 
     @Test
     void anActionReadsTheHeightWhereTheOldGameHadTheChunk() {
-        chunks.asked.add(ChunkPos.asLong(2, 0));
+        chunks.asked.add(ChunkPos.pack(2, 0));
         World.mcc$loadingReads(() -> {
             assertEquals(70, world.getHeightValue(40, 5), "round a player");
             assertEquals(1, chunks.waits);
@@ -360,7 +360,7 @@ class TileTickReads1710Test {
     /** Every other read of the same tick waits for such a chunk, so its height must not be missing. */
     @Test
     void aTileEntitysTickReadsTheHeightWhereTheOldGameHadTheChunk() {
-        chunks.asked.add(ChunkPos.asLong(2, 0));
+        chunks.asked.add(ChunkPos.pack(2, 0));
         int[] heights = new int[3];
         tile.first = () -> {
             heights[0] = world.getHeightValue(40, 5);

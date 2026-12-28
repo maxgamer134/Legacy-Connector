@@ -77,7 +77,7 @@ public final class BlockBridge1122 {
                 || Legacy1122Block.overrides(block, "addCollisionBoxToList", state, legacyconnector.v1_12_2.net.minecraft.world.World.class, pos,
                         legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB.class, java.util.List.class,
                         legacyconnector.v1_12_2.net.minecraft.entity.Entity.class, boolean.class);
-        if (answers) p.noCollission();
+        if (answers) p.noCollision();
     }
 
     /** The colour of the block's default state on maps; the host asks the block for each state in the world. */
@@ -171,7 +171,7 @@ public final class BlockBridge1122 {
         // mod's water block): a solid block holding the fluid, as kelp and seagrass hold water (FluidBridge1122 binds the fluid state);
         // only the fluid's own block is the collisionless, replaceable liquid
         boolean holder = fluid && fluidHolder(block);
-        if (fluid && !holder) p.liquid().noCollission().replaceable().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
+        if (fluid && !holder) p.liquid().noCollision().replaceable().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
         // a mod's track (a legacy BlockRailBase) is a modern rail (Legacy1122RailBlock): minecarts ride it, other mods see a rail
         boolean track = !fluid && block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockRailBase;
         net.minecraft.world.level.block.Block modern;

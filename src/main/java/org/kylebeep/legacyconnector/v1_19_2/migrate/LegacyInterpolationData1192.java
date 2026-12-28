@@ -40,7 +40,7 @@ public class LegacyInterpolationData1192 implements AutoCloseable {
                     int blue = mix(ratio, a >> 16 & 255, b >> 16 & 255);
                     int green = mix(ratio, a >> 8 & 255, b >> 8 & 255);
                     int red = mix(ratio, a & 255, b & 255);
-                    activeFrame[level].setPixelRGBA(x, y, a & 0xFF000000 | blue << 16 | green << 8 | red);
+                    activeFrame[level].setPixelABGR(x, y, a & 0xFF000000 | blue << 16 | green << 8 | red);
                 }
             }
         }
@@ -55,7 +55,7 @@ public class LegacyInterpolationData1192 implements AutoCloseable {
             column = own.getFrameX(frame);
             row = own.getFrameY(frame);
         }
-        return LegacyAtlasSprite1192.mainImage(sprite)[level].getPixelRGBA(x + (column * sprite.contents().width() >> level),
+        return LegacyAtlasSprite1192.mainImage(sprite)[level].getPixelABGR(x + (column * sprite.contents().width() >> level),
                 y + (row * sprite.contents().height() >> level));
     }
 

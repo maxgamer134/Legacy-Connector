@@ -52,13 +52,13 @@ public final class WorldMembers1152 {
 
     /** 1.15's {@code LevelAccessor.getSharedSpawnPos()}. */
     public static BlockPos sharedSpawnPos(LevelAccessor level) {
-        return level instanceof Level l ? l.getSharedSpawnPos() : level.getLevelData().getSpawnPos();
+        return level instanceof Level l ? l.getRespawnData().pos() : level.getLevelData().getRespawnData().pos();
     }
 
     /** {@code level.getTopBlockState(pos)} (until 1.16): from sea level up, the last block of the column with air above it. */
     public static BlockState topBlockState(Level level, BlockPos pos) {
         BlockPos p = new BlockPos(pos.getX(), level.getSeaLevel(), pos.getZ());
-        while (p.getY() < level.getMaxBuildHeight() && !level.isEmptyBlock(p.above())) p = p.above();
+        while (p.getY() < (level.getMaxY() + 1) && !level.isEmptyBlock(p.above())) p = p.above();
         return level.getBlockState(p);
     }
 
@@ -159,7 +159,7 @@ public final class WorldMembers1152 {
     /** {@code attributeMap.getAttributes()}: every attribute instance of the entity. */
     public static Collection<AttributeInstance> attributes(AttributeMap map) {
         List<AttributeInstance> out = new ArrayList<>();
-        BuiltInRegistries.ATTRIBUTE.holders().forEach(holder -> {
+        BuiltInRegistries.ATTRIBUTE.listElements().forEach(holder -> {
             AttributeInstance instance = map.hasAttribute(holder) ? map.getInstance(holder) : null;
             if (instance != null) out.add(instance);
         });
@@ -203,7 +203,7 @@ public final class WorldMembers1152 {
         if (entity == null) return Component.empty();
         entity.name.ifPresent(n -> tag.putString("name", Component.Serializer.toJson(n, net.minecraft.core.RegistryAccess.EMPTY)));
         tag.putString("type", BuiltInRegistries.ENTITY_TYPE.getKey(entity.type).toString());
-        tag.putString("id", entity.id.toString());
+        tag.putString("id", entity.uuid.toString());
         return Component.literal(tag.toString());
     }
 

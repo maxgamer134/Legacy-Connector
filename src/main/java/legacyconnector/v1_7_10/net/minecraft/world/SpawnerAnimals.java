@@ -38,7 +38,7 @@ public final class SpawnerAnimals {
         if (!(world.mcc$access() instanceof net.minecraft.world.level.ServerLevelAccessor server)) return;
         try {
             var pos = new net.minecraft.core.BlockPos(x + width / 2, server.getSeaLevel(), z + height / 2);
-            var chunk = new net.minecraft.world.level.ChunkPos(pos);
+            var chunk = net.minecraft.world.level.ChunkPos.containing(pos);
             net.minecraft.world.level.NaturalSpawner.spawnMobsForChunkGeneration(server, mcc$biome(world, server, biome, pos), chunk,
                     org.kylebeep.legacyconnector.core.worldgen.DrawnRandom.of(random == null ? new Random(0L) : random));
         } catch (RuntimeException e) {
@@ -57,7 +57,7 @@ public final class SpawnerAnimals {
         var id = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.modernBiome(named);
         if (id == null) return there;
         var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, id);
-        var own = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolder(key);
+        var own = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(key);
         return own.isPresent() ? own.get() : there;
     }
 }

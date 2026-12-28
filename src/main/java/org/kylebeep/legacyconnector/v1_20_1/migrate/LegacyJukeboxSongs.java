@@ -33,7 +33,7 @@ public final class LegacyJukeboxSongs {
     /** The legacy disc whose song this is (the song is named after the item), or null. */
     public static LegacyRecordItem discOf(net.minecraft.core.Holder<JukeboxSong> song) {
         if (song == null) return null;
-        return song.unwrapKey().map(k -> BuiltInRegistries.ITEM.get(k.location()) instanceof LegacyRecordItem disc ? disc : null).orElse(null);
+        return song.unwrapKey().map(k -> BuiltInRegistries.ITEM.getValue(k.identifier()) instanceof LegacyRecordItem disc ? disc : null).orElse(null);
     }
 
     /** Mod bus listener of the runtime: the default {@code jukebox_playable} component of every legacy disc. */
@@ -68,7 +68,7 @@ public final class LegacyJukeboxSongs {
         Identifier registered = BuiltInRegistries.SOUND_EVENT.getKey(event);
         // up to 1.20.1 a disc played its SoundEvent object by its location, registered or not (a mod may only construct it); 1.21.1's song names the
         // event by id or holds it inline, as an unregistered one has to be
-        Identifier sound = registered != null ? registered : event.getLocation();
+        Identifier sound = registered != null ? registered : event.location();
         int length = disc.getLengthInTicks();
         if (!disc.isLengthGiven()) {
             // 1.16 to 1.18 discs had no length: the jukebox played until the sound ended, so the song lasts as long as its sound file

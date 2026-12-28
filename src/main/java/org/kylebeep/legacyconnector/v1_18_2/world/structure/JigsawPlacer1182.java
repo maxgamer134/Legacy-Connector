@@ -106,7 +106,7 @@ public final class JigsawPlacer1182 extends JigsawPlacement.Placer {
             StructureTemplateManager templates, BlockPos pos, List<?> pieces, Random random) {
         org.kylebeep.legacyconnector.v1_15_2.migrate.Structures1152.addPieces(pool, maxDepth, factory, generator, templates, pos, (List) pieces, random);
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return create(server == null ? null : server.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL), maxDepth, factory, generator, templates, pieces, random);
+        return create(server == null ? null : server.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL), maxDepth, factory, generator, templates, pieces, random);
     }
 
     // ------------------------------------------------------------------ members

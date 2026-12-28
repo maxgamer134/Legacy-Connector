@@ -112,7 +112,7 @@ public final class Round9Compat {
     }
 
     private static String code(Holder<BannerPattern> pattern) {
-        Identifier id = pattern.unwrapKey().map(ResourceKey::location).orElse(Identifier.withDefaultNamespace("base"));
+        Identifier id = pattern.unwrapKey().map(ResourceKey::identifier).orElse(Identifier.withDefaultNamespace("base"));
         if (!id.getNamespace().equals("minecraft")) return id.toString(); // a mod's or data pack's pattern: found again by its whole id
         for (Map.Entry<String, String> e : PATTERN_CODES.entrySet()) if (e.getValue().equals(id.getPath())) return e.getKey();
         return id.getPath();
@@ -128,7 +128,7 @@ public final class Round9Compat {
     /** {@code BannerPattern.location(key, banner)} (removed in 1.20.5): {@code entity/banner/<path>} or {@code entity/shield/<path>}. */
     public static Identifier bannerPatternLocation(ResourceKey<?> pattern, boolean banner) {
         String prefix = banner ? "entity/banner/" : "entity/shield/";
-        return pattern.location().withPrefix(prefix);
+        return pattern.identifier().withPrefix(prefix);
     }
 
     /** {@code BannerBlockEntity.createPatterns(base, listTag)}: the layers of the old {@code [{Pattern, Color}]} list, the base colour first. */
@@ -138,9 +138,9 @@ public final class Round9Compat {
         if (baseHolder != null) out.add(Pair.of(baseHolder, base == null ? DyeColor.WHITE : base));
         if (tags != null) {
             for (int i = 0; i < tags.size(); i++) {
-                CompoundTag layer = tags.getCompound(i);
-                Holder<BannerPattern> holder = pattern(layer.getString("Pattern"));
-                if (holder != null) out.add(Pair.of(holder, DyeColor.byId(layer.getInt("Color"))));
+                CompoundTag layer = tags.getCompoundOrEmpty(i);
+                Holder<BannerPattern> holder = pattern(layer.getStringOr("Pattern", ""));
+                if (holder != null) out.add(Pair.of(holder, DyeColor.byId(layer.getIntOr("Color", 0))));
             }
         }
         return out;
@@ -225,7 +225,7 @@ public final class Round9Compat {
         return switch (result) {
             case SUCCESS -> InteractionResult.SUCCESS;
             case CONSUME -> InteractionResult.CONSUME;
-            case CONSUME_PARTIAL -> InteractionResult.CONSUME_PARTIAL;
+            case CONSUME_PARTIAL -> InteractionResult.CONSUME;
             case FAIL -> InteractionResult.FAIL;
             default -> InteractionResult.PASS;
         };
@@ -237,7 +237,7 @@ public final class Round9Compat {
         return switch (result) {
             case SUCCESS -> ItemInteractionResult.SUCCESS;
             case CONSUME -> ItemInteractionResult.CONSUME;
-            case CONSUME_PARTIAL -> ItemInteractionResult.CONSUME_PARTIAL;
+            case CONSUME -> ItemInteractionResult.CONSUME_PARTIAL;
             case FAIL -> ItemInteractionResult.FAIL;
             default -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         };

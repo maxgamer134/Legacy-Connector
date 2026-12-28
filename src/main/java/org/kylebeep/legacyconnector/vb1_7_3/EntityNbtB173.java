@@ -19,7 +19,7 @@ final class EntityNbtB173 {
 
     void read(CompoundTag tag, EntityType<?> type, BlockPos at, Object original, Runnable reader) {
         if (!tag.contains("beta")) return;
-        lastGood = tag.getCompound("beta").copy();
+        lastGood = tag.getCompoundOrEmpty("beta").copy();
         unread = false;
         try {
             reader.run();

@@ -15,7 +15,7 @@ public class PacketDistributor {
     }
 
     public static void sendToServer(Object message) {
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(payload(message));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(payload(message));
     }
 
     public static void sendToPlayer(ServerPlayer player, Object message) {

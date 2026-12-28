@@ -50,8 +50,8 @@ public final class WorldTypeBiomes1165 {
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         // before a server (common setup) the sources cannot be built: nothing yet, asked again with the server's registries
         if (server == null) return List.of();
-        Registry<Biome> biomes = server.registryAccess().registryOrThrow(Registries.BIOME);
-        Registry<NoiseGeneratorSettings> settings = server.registryAccess().registryOrThrow(Registries.NOISE_SETTINGS);
+        Registry<Biome> biomes = server.registryAccess().lookupOrThrow(Registries.BIOME);
+        Registry<NoiseGeneratorSettings> settings = server.registryAccess().lookupOrThrow(Registries.NOISE_SETTINGS);
         Set<ResourceKey<Biome>> vanilla = new LinkedHashSet<>();
         for (var pair : BiomePlacement.vanillaOverworld()) vanilla.add(pair.getSecond());
         List<BiomePlacement.Entry> out = new ArrayList<>();
@@ -68,7 +68,7 @@ public final class WorldTypeBiomes1165 {
             for (Holder<Biome> holder : generator.getBiomeSource().possibleBiomes()) {
                 ResourceKey<Biome> key = holder.unwrapKey().orElseGet(() -> biomes.getResourceKey(holder.value()).orElse(null));
                 if (key == null || vanilla.contains(key) || !seen.add(key)) continue;
-                ResourceKey<Biome> analog = analog(biomes, biomes.getHolderOrThrow(key), vanilla);
+                ResourceKey<Biome> analog = analog(biomes, biomes.getOrThrow(key), vanilla);
                 if (analog != null) out.add(new BiomePlacement.Entry(key, analog, WEIGHT));
             }
         }
@@ -86,7 +86,7 @@ public final class WorldTypeBiomes1165 {
         double bestDistance = Double.MAX_VALUE;
         for (ResourceKey<Biome> key : vanilla) {
             if (UNDERGROUND.contains(key)) continue;
-            Holder<Biome> v = biomes.getHolder(key).orElse(null);
+            Holder<Biome> v = biomes.get(key).orElse(null);
             if (v == null || v.is(BiomeTags.IS_OCEAN) != ocean || !ocean && (v.is(BiomeTags.IS_RIVER) || v.is(BiomeTags.IS_BEACH))) continue;
             double dt = v.value().getBaseTemperature() - t;
             double dd = v.value().getModifiedClimateSettings().downfall() - d;

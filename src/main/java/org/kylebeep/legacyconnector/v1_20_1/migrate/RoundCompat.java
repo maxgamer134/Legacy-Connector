@@ -54,7 +54,7 @@ public final class RoundCompat {
         if (registry instanceof net.minecraft.core.DefaultedRegistry<?> d) return d;
         // 1.21.1's potion and painting variant registries are plain registries (not "the object still is one"): the old defaulted type is a view that
         // delegates to the registry and knows the old default key
-        return defaultedView(() -> registry, registry.key(), registry.key().location().getPath().equals("painting_variant") ? "kebab" : "empty");
+        return defaultedView(() -> registry, registry.key(), registry.key().identifier().getPath().equals("painting_variant") ? "kebab" : "empty");
     }
 
     /** The default id a 1.18.2 to 1.20.1 registry answered for an unknown entry: its own, or that of the two 1.21.1 no longer gives one; null for the others. */
@@ -116,7 +116,7 @@ public final class RoundCompat {
                         return switch (method.getName()) {
                             case "hashCode" -> System.identityHashCode(proxy);
                             case "equals" -> proxy == args[0];
-                            default -> "registry view " + key.location();
+                            default -> "registry view " + key.identifier();
                         };
                     }
                     if (args != null && args.length == 1 && (method.getName().equals("getKey") || method.getName().equals("getResourceKey"))) {
@@ -190,7 +190,7 @@ public final class RoundCompat {
     /** {@code NbtUtils.writeGameProfile}: name, id and the properties (value and signature) in the 1.20.1 layout. */
     public static CompoundTag writeGameProfile(CompoundTag tag, com.mojang.authlib.GameProfile profile) {
         if (profile.getName() != null && !profile.getName().isEmpty()) tag.putString("Name", profile.getName());
-        if (profile.getId() != null) tag.putUUID("Id", profile.getId());
+        if (profile.getId() != null) org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "Id", profile.getId());
         if (!profile.getProperties().isEmpty()) {
             CompoundTag props = new CompoundTag();
             for (String key : profile.getProperties().keySet()) {
@@ -210,18 +210,18 @@ public final class RoundCompat {
 
     /** {@code NbtUtils.readGameProfile}: null when the tag has neither name nor id. */
     public static com.mojang.authlib.GameProfile readGameProfile(CompoundTag tag) {
-        String name = tag.contains("Name", 8) ? tag.getString("Name") : "";
-        java.util.UUID id = tag.hasUUID("Id") ? tag.getUUID("Id") : net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(name);
-        if (name.isEmpty() && !tag.hasUUID("Id")) return null;
+        String name = org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Name", 8) ? tag.getStringOr("Name", "") : "";
+        java.util.UUID id = org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, "Id") ? org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "Id") : net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(name);
+        if (name.isEmpty() && !org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, "Id")) return null;
         com.mojang.authlib.GameProfile profile = new com.mojang.authlib.GameProfile(id, name);
-        if (tag.contains("Properties", 10)) {
-            CompoundTag props = tag.getCompound("Properties");
-            for (String key : props.getAllKeys()) {
-                for (Tag t : props.getList(key, 10)) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Properties", 10)) {
+            CompoundTag props = tag.getCompoundOrEmpty("Properties");
+            for (String key : props.keySet()) {
+                for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(props, key, 10)) {
                     CompoundTag e = (CompoundTag) t;
-                    profile.getProperties().put(key, e.contains("Signature", 8)
-                            ? new com.mojang.authlib.properties.Property(key, e.getString("Value"), e.getString("Signature"))
-                            : new com.mojang.authlib.properties.Property(key, e.getString("Value")));
+                    profile.getProperties().put(key, org.kylebeep.legacyconnector.core.OldNbt.contains(e, "Signature", 8)
+                            ? new com.mojang.authlib.properties.Property(key, e.getStringOr("Value", ""), e.getStringOr("Signature", ""))
+                            : new com.mojang.authlib.properties.Property(key, e.getStringOr("Value", "")));
                 }
             }
         }
@@ -1329,11 +1329,11 @@ public final class RoundCompat {
         Map<LegacyEnchantment, Integer> out = new LinkedHashMap<>();
         for (Tag t : list) {
             if (!(t instanceof CompoundTag c)) continue;
-            Identifier id = Identifier.tryParse(c.getString("id"));
+            Identifier id = Identifier.tryParse(c.getStringOr("id", ""));
             if (id == null) continue;
             id = (Identifier) HolderCompat.renamedEnchantmentId(id);
-            var holder = MigrateContext.registries().registryOrThrow(Registries.ENCHANTMENT).getHolder(ResourceKey.create(Registries.ENCHANTMENT, id));
-            if (holder.isPresent()) out.put(LegacyEnchantments.legacy(holder.get()), (int) c.getShort("lvl"));
+            var holder = MigrateContext.registries().lookupOrThrow(Registries.ENCHANTMENT).get(ResourceKey.create(Registries.ENCHANTMENT, id));
+            if (holder.isPresent()) out.put(LegacyEnchantments.legacy(holder.get()), (int) c.getShortOr("lvl", (short) 0));
         }
         return out;
     }

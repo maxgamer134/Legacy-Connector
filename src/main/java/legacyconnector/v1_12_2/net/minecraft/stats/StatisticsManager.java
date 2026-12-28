@@ -77,8 +77,8 @@ public class StatisticsManager {
     private static net.minecraft.nbt.CompoundTag mcc$tag(net.minecraft.world.entity.player.Player player, boolean create) {
         var data = player.getPersistentData();
         if (!create && !data.contains("PlayerPersisted")) return new net.minecraft.nbt.CompoundTag();
-        var persisted = data.getCompound("PlayerPersisted");
-        var tag = persisted.getCompound(MCC_TAG);
+        var persisted = data.getCompoundOrEmpty("PlayerPersisted");
+        var tag = persisted.getCompoundOrEmpty(MCC_TAG);
         if (create) {
             persisted.put(MCC_TAG, tag);
             data.put("PlayerPersisted", persisted);
@@ -91,7 +91,7 @@ public class StatisticsManager {
         if (player == null || stat == null) return false;
         try {
             var tag = mcc$tag(player, true);
-            tag.putInt(stat.statId, tag.getInt(stat.statId) + amount);
+            tag.putInt(stat.statId, tag.getIntOr(stat.statId, 0) + amount);
             return true;
         } catch (RuntimeException e) {
             return false;
@@ -102,7 +102,7 @@ public class StatisticsManager {
     public static Map<String, Integer> mcc$recorded(net.minecraft.world.entity.player.Player player) {
         Map<String, Integer> out = new java.util.LinkedHashMap<>();
         var tag = mcc$tag(player, false);
-        for (String id : tag.getAllKeys()) out.put(id, tag.getInt(id));
+        for (String id : tag.keySet()) out.put(id, tag.getIntOr(id, 0));
         return out;
     }
 
@@ -129,7 +129,7 @@ public class StatisticsManager {
         if (mcc$owner != null) {
             try {
                 var tag = mcc$tag(mcc$owner, false);
-                if (tag.contains(stat.statId)) return tag.getInt(stat.statId);
+                if (tag.contains(stat.statId)) return tag.getIntOr(stat.statId, 0);
             } catch (RuntimeException e) {
                 // fall through
             }

@@ -28,7 +28,7 @@ public final class GameHookNetworkB173 {
         boolean inbound=context.flow()==net.minecraft.network.protocol.PacketFlow.CLIENTBOUND;int limit=inbound?MAX_FRAME:MAX_CONTEXT;
         if(payload.data().length>limit)return;var tag=decode(payload.data(),limit);if(tag==null)return;
         context.enqueueWork(()->{
-            int session=tag.getInt("session");
+            int session=tag.getIntOr("session", 0);
             if(inbound){var target=client;if(target==null)return;if(payload.discriminator()==READY)target.ready(session);else if(payload.discriminator()==FRAME)target.frame(session,tag);return;}
             if(!(context.player() instanceof ServerPlayer player)||!player.getServer().isDedicatedServer())return;
             var id=player.getUUID();
@@ -45,14 +45,14 @@ public final class GameHookNetworkB173 {
     private static void frame(ServerPlayer player,CompoundTag frame){var session=ACCEPTED.get(player.getUUID());if(session==null)return;var tag=frame.copy();tag.putInt("session",session);send(player,FRAME,tag,MAX_FRAME);}
     private static void send(ServerPlayer player,int kind,CompoundTag tag,int limit){var packet=packet(kind,tag,limit);if(packet!=null)net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,packet);}
     public static void sendContext(int kind,int session,ServerGameHooksB173.Context context){
-        var tag=writeContext(context);tag.putInt("session",session);var packet=packet(kind,tag,MAX_CONTEXT);if(packet!=null)net.neoforged.neoforge.network.PacketDistributor.sendToServer(packet);
+        var tag=writeContext(context);tag.putInt("session",session);var packet=packet(kind,tag,MAX_CONTEXT);if(packet!=null)net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(packet);
     }
-    public static void stop(int session){var tag=new CompoundTag();tag.putInt("session",session);var packet=packet(STOP,tag,MAX_CONTEXT);if(packet!=null)net.neoforged.neoforge.network.PacketDistributor.sendToServer(packet);}
+    public static void stop(int session){var tag=new CompoundTag();tag.putInt("session",session);var packet=packet(STOP,tag,MAX_CONTEXT);if(packet!=null)net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(packet);}
     static CompoundTag writeContext(ServerGameHooksB173.Context value){
         var tag=new CompoundTag();tag.putInt("width",value.width());tag.putInt("height",value.height());tag.putInt("guiWidth",value.guiWidth());tag.putInt("guiHeight",value.guiHeight());tag.putInt("scale",value.scale());
         tag.putBoolean("hideHud",value.hideHud());tag.putBoolean("thirdPerson",value.thirdPerson());tag.putBoolean("screen",value.screen());tag.putBoolean("paused",value.paused());tag.putBoolean("focused",value.focused());tag.putIntArray("metrics",value.metrics());return tag;
     }
-    static ServerGameHooksB173.Context readContext(CompoundTag tag){return new ServerGameHooksB173.Context(tag.getInt("width"),tag.getInt("height"),tag.getInt("guiWidth"),tag.getInt("guiHeight"),tag.getInt("scale"),tag.getBoolean("hideHud"),tag.getBoolean("thirdPerson"),tag.getBoolean("screen"),tag.getBoolean("paused"),tag.getBoolean("focused"),tag.getIntArray("metrics"));}
+    static ServerGameHooksB173.Context readContext(CompoundTag tag){return new ServerGameHooksB173.Context(tag.getIntOr("width", 0),tag.getIntOr("height", 0),tag.getIntOr("guiWidth", 0),tag.getIntOr("guiHeight", 0),tag.getIntOr("scale", 0),tag.getBooleanOr("hideHud", false),tag.getBooleanOr("thirdPerson", false),tag.getBooleanOr("screen", false),tag.getBooleanOr("paused", false),tag.getBooleanOr("focused", false),tag.getIntArray("metrics").orElseGet(() -> new int[0]));}
     private static LegacyPayload packet(int kind,CompoundTag tag,int limit){var buf=new FriendlyByteBuf(Unpooled.buffer());try{buf.writeNbt(tag);if(buf.readableBytes()>limit)return null;byte[] bytes=new byte[buf.readableBytes()];buf.readBytes(bytes);return new LegacyPayload(FAMILY,"frame",kind,bytes);}finally{buf.release();}}
     private static CompoundTag decode(byte[] bytes,int limit){var buf=new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));try{Tag tag=buf.readNbt(NbtAccounter.create(limit*4L));return tag instanceof CompoundTag compound?compound:null;}catch(RuntimeException error){return null;}finally{buf.release();}}
 }

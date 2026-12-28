@@ -56,7 +56,7 @@ final class HookState1122 {
     static InteractionResult result(EnumActionResult r, boolean client) {
         if (r == null) return InteractionResult.PASS;
         return switch (r) {
-            case SUCCESS -> InteractionResult.sidedSuccess(client);
+            case SUCCESS -> InteractionResult.SUCCESS;
             case FAIL -> InteractionResult.FAIL;
             default -> InteractionResult.PASS;
         };
@@ -66,7 +66,7 @@ final class HookState1122 {
     static InteractionResult interact(Entity legacy, Player player, InteractionHand hand, boolean client) {
         if (!(EntityBridge1122.wrap(player) instanceof EntityPlayer p)) return InteractionResult.PASS;
         try {
-            return legacy.processInitialInteract(p, hand(hand)) ? InteractionResult.sidedSuccess(client) : InteractionResult.PASS;
+            return legacy.processInitialInteract(p, hand(hand)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         } finally {
             LiveStacks1122.flushAll();
         }

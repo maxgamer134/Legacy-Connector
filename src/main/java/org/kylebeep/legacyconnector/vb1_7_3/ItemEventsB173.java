@@ -22,7 +22,7 @@ public final class ItemEventsB173 {
     }
     private static void nativeTaken(net.minecraft.world.entity.player.Player player,net.minecraft.world.item.ItemStack stack,
             net.minecraft.world.Container matrix,boolean furnace){
-        if(player.level().isClientSide)return;var original=StacksB173.toLegacy(stack);if(original==null)return;
+        if(player.level().isClientSide())return;var original=StacksB173.toLegacy(stack);if(original==null)return;
         try(var views=EntityViewsB173.callbackScope()){
             var actor=(PlayerViewB173)EntityViewsB173.wrap(player);
             try(var context=legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$context(actor.world,actor)){
@@ -41,7 +41,7 @@ public final class ItemEventsB173 {
     /** ModLoader told the mods of an item the player had just taken; the stack is what went into the inventory. */
     private static void nativePickup(net.minecraft.world.entity.player.Player player,net.minecraft.world.item.ItemStack before,net.minecraft.world.item.ItemStack left){
         int taken=before.getCount()-left.getCount();
-        if(taken<=0||player.level().isClientSide||!anyOverrides("OnItemPickup"))return;
+        if(taken<=0||player.level().isClientSide()||!anyOverrides("OnItemPickup"))return;
         var original=StacksB173.toLegacy(before.copyWithCount(taken));if(original==null)return;
         try(var views=EntityViewsB173.callbackScope()){
             var actor=(PlayerViewB173)EntityViewsB173.wrap(player);
@@ -94,7 +94,7 @@ public final class ItemEventsB173 {
     }
     /** Forge's destroy-tool handlers: told when the stack a player holds is used up. */
     private static void destroyed(net.minecraft.world.entity.player.Player player,net.minecraft.world.item.ItemStack stack){
-        if(player.level().isClientSide||!legacyconnector.vb1_7_3.net.minecraft.src.forge.MinecraftForge.hasDestroyToolHandlers())return;
+        if(player.level().isClientSide()||!legacyconnector.vb1_7_3.net.minecraft.src.forge.MinecraftForge.hasDestroyToolHandlers())return;
         var original=StacksB173.toLegacy(stack);if(original==null)return;
         try(var views=EntityViewsB173.callbackScope()){
             var actor=(PlayerViewB173)EntityViewsB173.wrap(player);

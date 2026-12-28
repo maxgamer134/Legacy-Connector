@@ -24,22 +24,22 @@ public final class RegistryNumbers1201 {
         Identifier inCode = DataDrivenEntries1201.registeredName(key, value);
         // a biome or feature registered in code (until 1.19.2): the world has its own object, read from the written file, under the same name
         if (inCode == null) inCode = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.keyBeforeWorld((ResourceKey) key, value);
-        Object entry = inCode == null ? null : real.get(inCode);
+        Object entry = inCode == null ? null : real.getValue(inCode);
         return real.getId(entry != null ? entry : value);
     }
 
     /** The registry a packet names, with the entries as a 1.20.1 mod knows them, or null: a static one, or one of the world the packet belongs to. */
     public static Registry<?> named(Identifier name) {
-        if (name.equals(Registries.ENCHANTMENT.location())) return HolderCompat.enchantmentRegistry();
-        Registry<?> fixed = BuiltInRegistries.REGISTRY.get(name);
-        return fixed != null ? fixed : MigrateContext.registries().registry(ResourceKey.createRegistryKey(name)).orElse(null);
+        if (name.equals(Registries.ENCHANTMENT.identifier())) return HolderCompat.enchantmentRegistry();
+        Registry<?> fixed = BuiltInRegistries.REGISTRY.getValue(name);
+        return fixed != null ? fixed : MigrateContext.registries().lookup(ResourceKey.createRegistryKey(name)).orElse(null);
     }
 
     /** The registry of the world that holds {@code entry} under a name mods register in code (painting variants, banner patterns), or null. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Registry<?> holding(Object entry) {
         for (ResourceKey<? extends Registry<?>> key : DataDrivenEntries1201.EVENT_KEYS) {
-            Registry real = (Registry) MigrateContext.registries().registry((ResourceKey) key).orElse(null);
+            Registry real = (Registry) MigrateContext.registries().lookup((ResourceKey) key).orElse(null);
             if (real != null && of(real, key, entry) != -1) return real;
         }
         return null;
@@ -69,7 +69,7 @@ public final class RegistryNumbers1201 {
         return new IdMap<>() {
             @Override
             public int getId(Holder<Enchantment> holder) {
-                return holder.unwrapKey().flatMap(real::getHolder).map(ids::getId).orElse(-1);
+                return holder.unwrapKey().flatMap(real::get).map(ids::getId).orElse(-1);
             }
 
             @Override

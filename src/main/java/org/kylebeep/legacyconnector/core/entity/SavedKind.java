@@ -32,8 +32,8 @@ public final class SavedKind {
 
     /** The present id of what was saved, or null when nothing was noted or a mod has put another name into the tag since. */
     public static String id(CompoundTag tag, String name) {
-        if (!tag.contains(KEY, Tag.TAG_COMPOUND)) return null;
-        CompoundTag kind = tag.getCompound(KEY);
-        return kind.getString(NAME).equals(name) ? kind.getString(ID) : null;
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, KEY, Tag.TAG_COMPOUND)) return null;
+        CompoundTag kind = tag.getCompoundOrEmpty(KEY);
+        return kind.getStringOr(NAME, "").equals(name) ? kind.getStringOr(ID, "") : null;
     }
 }

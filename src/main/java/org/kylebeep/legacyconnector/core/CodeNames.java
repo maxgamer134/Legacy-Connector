@@ -43,12 +43,12 @@ public final class CodeNames {
 
     /** The key for {@code stack}: {@code key}, unless the item's own one leads to the name shown and {@code key} does not. */
     public static String itemKey(Named item, ItemStack stack, String key) {
-        Identifier id = item instanceof net.minecraft.world.item.Item i ? BuiltInRegistries.ITEM.getResourceKey(i).map(k -> k.location()).orElse(null) : null;
+        Identifier id = item instanceof net.minecraft.world.item.Item i ? BuiltInRegistries.ITEM.getResourceKey(i).map(k -> k.identifier()).orElse(null) : null;
         return id == null ? key : choose(key, Util.makeDescriptionId("item", id), name(item, stack));
     }
 
     public static String blockKey(Named block, String key) {
-        Identifier id = block instanceof net.minecraft.world.level.block.Block b ? BuiltInRegistries.BLOCK.getResourceKey(b).map(k -> k.location()).orElse(null) : null;
+        Identifier id = block instanceof net.minecraft.world.level.block.Block b ? BuiltInRegistries.BLOCK.getResourceKey(b).map(k -> k.identifier()).orElse(null) : null;
         return id == null ? key : choose(key, Util.makeDescriptionId("block", id), name(block, ItemStack.EMPTY));
     }
 

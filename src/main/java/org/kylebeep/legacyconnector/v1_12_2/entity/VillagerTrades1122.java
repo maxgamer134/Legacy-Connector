@@ -76,7 +76,7 @@ public final class VillagerTrades1122 {
     private static final ThreadLocal<Picked> PICKED = new ThreadLocal<>();
 
     private static Set<EntityVillager.ITradeList> pickedFor(Villager villager) {
-        int level = villager.getVillagerData().getLevel();
+        int level = villager.getVillagerData().level();
         Picked now = PICKED.get();
         if (now == null || now.level() != level || now.villager().get() != villager) {
             now = new Picked(new WeakReference<>(villager), level, Collections.newSetFromMap(new IdentityHashMap<>()));
@@ -95,7 +95,7 @@ public final class VillagerTrades1122 {
         if (villager.level() != null && villager.level().isClientSide()) return;
         VillagerCareer career = Professions1122.career(villager);
         if (career == null || Professions1122.legacy(villager.getVillagerData().getProfession()) == null) return;
-        int level = villager.getVillagerData().getLevel();
+        int level = villager.getVillagerData().level();
         Set<EntityVillager.ITradeList> picked = pickedFor(villager);
         PICKED.remove();
         for (var trade : trades(career, Math.max(1, Math.min(LEVELS, level)))) {

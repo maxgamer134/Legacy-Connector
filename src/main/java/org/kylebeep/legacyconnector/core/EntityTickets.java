@@ -36,7 +36,7 @@ public final class EntityTickets {
         }
 
         void chunk(boolean add) {
-            LegacyChunkLoading.force(level, owner, entry.getInt("chunkX"), entry.getInt("chunkZ"), add);
+            LegacyChunkLoading.force(level, owner, entry.getIntOr("chunkX", 0), entry.getIntOr("chunkZ", 0), add);
         }
     }
 
@@ -73,22 +73,22 @@ public final class EntityTickets {
             if (WAITING.isEmpty()) return;
             WAITING.removeIf(w -> {
                 if (w.level != level) return false;
-                if (level.getEntity(w.entry.getUUID("entity")) != null) return ready.add(w);
+                if (level.getEntity(org.kylebeep.legacyconnector.core.OldNbt.uuid(w.entry, "entity")) != null) return ready.add(w);
                 return ++w.ticks > PATIENCE && late.add(w);
             });
         }
         for (Waiting w : ready) {
             try {
-                w.found.accept(level.getEntity(w.entry.getUUID("entity")));
+                w.found.accept(level.getEntity(org.kylebeep.legacyconnector.core.OldNbt.uuid(w.entry, "entity")));
             } catch (RuntimeException | LinkageError e) {
-                LoggerFactory.getLogger("LegacyConnector/ChunkLoading").error("A chunk loading ticket of {} could not be bound to its entity", w.entry.getString("mod"), e);
+                LoggerFactory.getLogger("LegacyConnector/ChunkLoading").error("A chunk loading ticket of {} could not be bound to its entity", w.entry.getStringOr("mod", ""), e);
             }
             w.chunk(false);
         }
         for (Waiting w : late) {
             // Forge dropped a ticket whose entity was gone as well
             LoggerFactory.getLogger("LegacyConnector/ChunkLoading").warn("The entity {} of a chunk loading ticket of {} did not appear; the ticket is dropped",
-                    w.entry.getUUID("entity"), w.entry.getString("mod"));
+                    org.kylebeep.legacyconnector.core.OldNbt.uuid(w.entry, "entity"), w.entry.getStringOr("mod", ""));
             w.chunk(false);
         }
     }

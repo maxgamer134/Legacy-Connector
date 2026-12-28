@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class DimensionTour {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/DimensionTour");
-    private static final TicketType<ChunkPos> TOUR = TicketType.create("legacyconnector_tour", Comparator.comparingLong(ChunkPos::toLong));
+    private static final TicketType<ChunkPos> TOUR = TicketType.create("legacyconnector_tour", Comparator.comparingLong(ChunkPos::pack));
     private static final double BLOCKS_PER_TICK = 5.612D / 20.0D;
 
     private final MinecraftServer server;
@@ -62,7 +62,7 @@ public final class DimensionTour {
         java.util.Set<String> wanted = only == null || only.isBlank() || only.equals("unset") ? null
                 : new java.util.HashSet<>(java.util.Arrays.asList(only.trim().split("\s*,\s*")));
         for (ServerLevel l : server.getAllLevels()) {
-            if (wanted == null || wanted.contains(l.dimension().location().toString())) levels.add(l);
+            if (wanted == null || wanted.contains(l.dimension().identifier().toString())) levels.add(l);
         }
     }
 
@@ -103,7 +103,7 @@ public final class DimensionTour {
             return;
         }
         level = levels.get(index);
-        BlockPos start = level.dimension() == Level.OVERWORLD ? level.getSharedSpawnPos() : BlockPos.ZERO;
+        BlockPos start = level.dimension() == Level.OVERWORLD ? level.getRespawnData().pos() : BlockPos.ZERO;
         x = start.getX() + 0.5D;
         z = start.getZ() + 0.5D;
         ticket = null;
@@ -114,7 +114,7 @@ public final class DimensionTour {
         longestGap = 0L;
         longestGapAt = 0.0D;
         overLimit = 0L;
-        LOG.info("Dimension tour: entering {} at {} {}", level.dimension().location(), (int) x, (int) z);
+        LOG.info("Dimension tour: entering {} at {} {}", level.dimension().identifier(), (int) x, (int) z);
     }
 
     private void finishStage() {
@@ -124,7 +124,7 @@ public final class DimensionTour {
         double mean = ticks == 0 ? 0 : seconds * 1000.0D / ticks;
         String verdict = overLimit > 0 ? "WOULD WATCHDOG (" + overLimit + " tick(s) over " + limitMillis / 1000.0D + " s)" : "ok";
         summary.add(String.format(java.util.Locale.ROOT, "%s: %.1f s, %d ticks (%.1f ms each on average), longest tick gap %.2f s at %.1f s, %d chunks loaded: %s",
-                level.dimension().location(), seconds, ticks, mean, longestGap / 1e9D, longestGapAt, level.getChunkSource().getLoadedChunksCount(), verdict));
+                level.dimension().identifier(), seconds, ticks, mean, longestGap / 1e9D, longestGapAt, level.getChunkSource().getLoadedChunksCount(), verdict));
         LOG.info("Dimension tour: {}", summary.get(summary.size() - 1));
         level = null;
     }
@@ -149,7 +149,7 @@ public final class DimensionTour {
     }
 
     private void moveTicket() {
-        ChunkPos at = new ChunkPos(BlockPos.containing(x, 64, z));
+        ChunkPos at = ChunkPos.containing(BlockPos.containing(x, 64, z));
         if (at.equals(ticket)) return;
         var chunks = level.getChunkSource();
         chunks.addRegionTicket(TOUR, at, radius, at);
@@ -181,7 +181,7 @@ public final class DimensionTour {
                 StringBuilder sb = new StringBuilder();
                 Thread t = server.getRunningThread();
                 if (t != null) for (StackTraceElement el : t.getStackTrace()) sb.append("\n\tat ").append(el);
-                LOG.warn("Dimension tour: a tick in {} has run {} s{}; server thread:{}", l == null ? "?" : l.dimension().location(), running / 1000.0D,
+                LOG.warn("Dimension tour: a tick in {} has run {} s{}; server thread:{}", l == null ? "?" : l.dimension().identifier(), running / 1000.0D,
                         running >= limitMillis ? " (the watchdog would stop the server now)" : "", sb);
             }
         }

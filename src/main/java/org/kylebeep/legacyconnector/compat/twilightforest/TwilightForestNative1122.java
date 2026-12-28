@@ -42,7 +42,7 @@ public final class TwilightForestNative1122 {
         static void spawn(String name, double x, double y, double z, double vx, double vy, double vz) {
             var level = net.minecraft.client.Minecraft.getInstance().level;
             if (level == null) return;
-            var type = BuiltInRegistries.PARTICLE_TYPE.get(Identifier.fromNamespaceAndPath(NS, name));
+            var type = BuiltInRegistries.PARTICLE_TYPE.getValue(Identifier.fromNamespaceAndPath(NS, name));
             if (type instanceof net.minecraft.core.particles.SimpleParticleType simple) level.addParticle(simple, x, y, z, vx, vy, vz);
         }
     }

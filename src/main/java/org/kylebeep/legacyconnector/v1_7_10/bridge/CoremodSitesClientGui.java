@@ -281,7 +281,7 @@ public final class CoremodSitesClientGui {
     public static void selectCreativeTab(CreativeModeInventoryScreen screen, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab) {
         Identifier id = CreativeTabBridge.modernTabId(tab);
         if (id == null && tab.mcc$vanillaTab() != null) id = Identifier.tryParse(tab.mcc$vanillaTab());
-        CreativeModeTab modern = id == null ? null : BuiltInRegistries.CREATIVE_MODE_TAB.get(id);
+        CreativeModeTab modern = id == null ? null : BuiltInRegistries.CREATIVE_MODE_TAB.getValue(id);
         if (modern == null) return;
         boolean shown = modern == selectedCreativeTab();
         float scroll = creativeScrollPosition(screen);
@@ -346,7 +346,7 @@ public final class CoremodSitesClientGui {
                 } catch (RuntimeException | LinkageError e) {
                     id = null;
                 }
-                CreativeModeTab m = id == null ? null : BuiltInRegistries.CREATIVE_MODE_TAB.get(id);
+                CreativeModeTab m = id == null ? null : BuiltInRegistries.CREATIVE_MODE_TAB.getValue(id);
                 if (m != null) LEGACY_TABS.putIfAbsent(m, tab);
             }
             legacyTabsKnown = count;
@@ -419,7 +419,7 @@ public final class CoremodSitesClientGui {
      */
     public static boolean musicStarted(SoundInstance music, int delay) {
         if (music == null || !MUSIC_PLAY.active()) return false;
-        Identifier id = music.getLocation();
+        Identifier id = music.getIdentifier();
         String path = id.getNamespace().equals("minecraft") ? LEGACY_MUSIC.getOrDefault(id.getPath(), id.getPath()) : id.getPath();
         var record = legacyconnector.v1_7_10.net.minecraft.client.audio.PositionedSoundRecord.func_147673_a(
                 new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(id.getNamespace(), path));

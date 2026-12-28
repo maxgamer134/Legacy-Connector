@@ -54,7 +54,7 @@ public final class TabButtonSheetClient1201 implements ResourceManagerReloadList
         if (w <= 0 || h <= 0) return;
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
-                sheet.setPixelRGBA(x, top + y, sprite.getPixelRGBA(x * w / WIDTH, y * h / HEIGHT));
+                sheet.setPixelABGR(x, top + y, sprite.getPixelABGR(x * w / WIDTH, y * h / HEIGHT));
             }
         }
     }

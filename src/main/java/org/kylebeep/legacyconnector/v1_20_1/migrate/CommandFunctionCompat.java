@@ -107,7 +107,7 @@ public final class CommandFunctionCompat {
     /** The command chain limit of the source's server, as 1.21.1's run reads it (65536, the rule's default, without a server). */
     static int chainLimit(CommandSourceStack source) {
         net.minecraft.server.MinecraftServer server = source.getServer();
-        return server == null ? 65536 : Math.max(1, server.getGameRules().getInt(net.minecraft.world.level.gamerules.GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
+        return server == null ? 65536 : Math.max(1, server.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MAX_COMMAND_SEQUENCE_LENGTH));
     }
 
     private static volatile java.lang.reflect.Field currentContext;

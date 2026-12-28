@@ -20,7 +20,7 @@ public interface WritableAccess1182 extends RegistryAccess {
     /** 1.18.2's {@code ownedWritableRegistry(key)}: the registry, when it can be written. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     default <E> Optional<WritableRegistry<E>> ownedWritableRegistry(ResourceKey<? extends Registry<? extends E>> key) {
-        return this.registry(key).filter(r -> r instanceof WritableRegistry).map(r -> (WritableRegistry<E>) (WritableRegistry) r);
+        return this.lookup(key).filter(r -> r instanceof WritableRegistry).map(r -> (WritableRegistry<E>) (WritableRegistry) r);
     }
 
     /** 1.18.2's {@code ownedWritableRegistryOrThrow(key)}. */
@@ -47,9 +47,9 @@ public interface WritableAccess1182 extends RegistryAccess {
 
         @Override
         @SuppressWarnings({"unchecked", "rawtypes"})
-        public <E> Optional<Registry<E>> registry(ResourceKey<? extends Registry<? extends E>> key) {
+        public <E> Optional<Registry<E>> lookup(ResourceKey<? extends Registry<? extends E>> key) {
             if (types != null && key.equals(Registries.DIMENSION_TYPE)) return Optional.of((Registry<E>) (Registry) types);
-            return rest.registry(key);
+            return rest.lookup(key);
         }
 
         @Override

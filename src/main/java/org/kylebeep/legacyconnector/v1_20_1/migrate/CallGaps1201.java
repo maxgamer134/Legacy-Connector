@@ -152,7 +152,7 @@ public final class CallGaps1201 {
         net.minecraft.world.entity.Leashable.LeashData data = mob.getLeashData();
         if (data == null || data.delayedLeashInfo == null) return null;
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        data.delayedLeashInfo.ifLeft(uuid -> tag.putUUID("UUID", uuid)).ifRight(pos -> {
+        data.delayedLeashInfo.ifLeft(uuid -> org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "UUID", uuid)).ifRight(pos -> {
             tag.putInt("X", pos.getX());
             tag.putInt("Y", pos.getY());
             tag.putInt("Z", pos.getZ());
@@ -218,6 +218,6 @@ public final class CallGaps1201 {
     }
 
     private static void moveToSpawn(net.minecraft.server.level.ServerPlayer player, net.minecraft.server.level.ServerLevel level) {
-        player.moveTo(player.adjustSpawnLocation(level, level.getSharedSpawnPos()).getBottomCenter(), 0.0F, 0.0F);
+        player.snapTo(player.adjustSpawnLocation(level, level.getRespawnData().pos()).getBottomCenter(), 0.0F, 0.0F);
     }
 }

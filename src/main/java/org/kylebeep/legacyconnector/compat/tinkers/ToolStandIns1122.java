@@ -85,7 +85,7 @@ final class ToolStandIns1122 {
     static boolean carried(CompoundTag infi, Object tool1710) {
         for (String slot : new String[] {"Head", "Handle", "Accessory", "Extra"}) {
             if (statTypes(slot, tool1710).isEmpty()) continue; // a number of another list
-            if (infi.contains(slot, Tag.TAG_ANY_NUMERIC) && MATERIALS.containsKey(infi.getInt(slot))) return true;
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(infi, slot, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && MATERIALS.containsKey(infi.getIntOr(slot, 0))) return true;
         }
         return false;
     }
@@ -207,7 +207,7 @@ final class ToolStandIns1122 {
 
     /** The 1.12.2 lists for a tool that has none yet. */
     private static void build(CompoundTag tag, Item stand, Object tool1710) throws ReflectiveOperationException {
-        CompoundTag infi = tag.getCompound(ToolStats1710.INFI);
+        CompoundTag infi = tag.getCompoundOrEmpty(ToolStats1710.INFI);
         ToolStats1710.show(tag);
         Class<?> itemClass = stand.getClass();
         List<Object> materials = new ArrayList<>();
@@ -215,9 +215,9 @@ final class ToolStandIns1122 {
         var names = new net.minecraft.nbt.ListTag();
         List<Object[]> traits = new ArrayList<>();
         for (String slot : new String[] {"Handle", "Head", "Accessory", "Extra"}) { // the order of 1.12.2's parts
-            if (!infi.contains(slot, Tag.TAG_ANY_NUMERIC)) continue;
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(infi, slot, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) continue;
             List<String> types = statTypes(slot, tool1710);
-            Object material = types.isEmpty() ? null : MATERIALS.get(infi.getInt(slot));
+            Object material = types.isEmpty() ? null : MATERIALS.get(infi.getIntOr(slot, 0));
             materials.add(material == null ? unknown : material);
             names.add(net.minecraft.nbt.StringTag.valueOf(String.valueOf(Tinkers1122On1710.field(material == null ? unknown : material, "identifier"))));
             if (material == null) continue;
@@ -227,11 +227,11 @@ final class ToolStandIns1122 {
             for (Object trait : once)
                 traits.add(new Object[] {trait, color instanceof Integer c ? c : 0xFFFFFF});
         }
-        CompoundTag base = tag.getCompound("TinkerData");
+        CompoundTag base = tag.getCompoundOrEmpty("TinkerData");
         base.put("Materials", names);
         if (!base.contains("Modifiers")) base.put("Modifiers", new net.minecraft.nbt.ListTag());
         tag.put("TinkerData", base);
-        tag.put("StatsOriginal", tag.getCompound(ToolStats1710.STATS).copy());
+        tag.put("StatsOriginal", tag.getCompoundOrEmpty(ToolStats1710.STATS).copy());
         if (!tag.contains(TRAITS)) tag.put(TRAITS, new net.minecraft.nbt.ListTag());
         NBTTagCompound root = new NBTTagCompound(tag);
         setCategories.invoke(null, root, getCategories.invoke(stand));
@@ -244,7 +244,7 @@ final class ToolStandIns1122 {
         var view = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(tool);
         if (view.isEmpty() || !(view.getItem().mcc$stackView instanceof View v) || view.getTagCompound() == null) return null;
         CompoundTag tag = view.getTagCompound().mcc$modern().copy();
-        if (!tag.contains(ToolStats1710.INFI, Tag.TAG_COMPOUND) || !tag.contains(TRAITS) && !v.start(tag)) return null;
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, ToolStats1710.INFI, Tag.TAG_COMPOUND) || !tag.contains(TRAITS) && !v.start(tag)) return null;
         tool.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag.copy()));
         return tag;
     }
@@ -296,12 +296,12 @@ final class ToolStandIns1122 {
     private record View(Item stand, Object tool1710) implements StackView1122 {
         @Override
         public void read(CompoundTag tag) {
-            if (!tag.contains(ToolStats1710.INFI, Tag.TAG_COMPOUND)) return;
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, ToolStats1710.INFI, Tag.TAG_COMPOUND)) return;
             if (tag.contains(TRAITS)) {
                 ToolStats1710.show(tag);
                 return;
             }
-            if (carried(tag.getCompound(ToolStats1710.INFI), tool1710)) start(tag);
+            if (carried(tag.getCompoundOrEmpty(ToolStats1710.INFI), tool1710)) start(tag);
         }
 
         /** Makes the lists. @return false when that failed */
@@ -314,7 +314,7 @@ final class ToolStandIns1122 {
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 Throwable cause = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
                 if (FAILED.add(String.valueOf(cause))) LOG.warn("The 1.12.2 traits of a 1.7.10 tool could not be worked out; it stays as it is", cause);
-                for (String key : new ArrayList<>(tag.getAllKeys())) tag.remove(key);
+                for (String key : new ArrayList<>(tag.keySet())) tag.remove(key);
                 tag.merge(before);
                 tag.put(TRAITS, new net.minecraft.nbt.ListTag()); // not tried again on every tick
                 ToolStats1710.show(tag);
@@ -329,13 +329,13 @@ final class ToolStandIns1122 {
 
         @Override
         public int damage(CompoundTag tag) {
-            return tag.contains(ToolStats1710.INFI, Tag.TAG_COMPOUND) ? tag.getCompound(ToolStats1710.INFI).getInt("Damage") : -1;
+            return org.kylebeep.legacyconnector.core.OldNbt.contains(tag, ToolStats1710.INFI, Tag.TAG_COMPOUND) ? tag.getCompoundOrEmpty(ToolStats1710.INFI).getIntOr("Damage", 0) : -1;
         }
 
         @Override
         public boolean setDamage(CompoundTag tag, int damage) {
-            if (!tag.contains(ToolStats1710.INFI, Tag.TAG_COMPOUND)) return false;
-            tag.getCompound(ToolStats1710.INFI).putInt("Damage", damage);
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, ToolStats1710.INFI, Tag.TAG_COMPOUND)) return false;
+            tag.getCompoundOrEmpty(ToolStats1710.INFI).putInt("Damage", damage);
             return true;
         }
     }

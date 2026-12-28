@@ -569,7 +569,7 @@ public final class LegacyBlockCore {
         // break it as a replaceable block, so it is solid for fluids and not replaceable (Aquatic Abyss' seaweed was washed away, #520).
         boolean waterPlant = isWaterPlant(legacy);
         if (!material.blocksMovement() && !modCollisionBox(legacy)) {
-            p.noCollission();
+            p.noCollision();
             if (waterPlant) p.forceSolidOn();
         }
         // 1.7.10 flowing liquids displaced only blocks whose material does not block movement (BlockDynamicLiquid.isBlockSolid); the modern
@@ -1102,13 +1102,13 @@ public final class LegacyBlockCore {
     protected ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-        return activate(level, pos, player, hit) ? ItemInteractionResult.sidedSuccess(level.isClientSide)
+        return activate(level, pos, player, hit) ? ItemInteractionResult.sidedSuccess(level.isClientSide())
                 : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
 
     @HostOverride
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        return activate(level, pos, player, hit) ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
+        return activate(level, pos, player, hit) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     private boolean activate(Level level, BlockPos pos, Player player, BlockHitResult hit) {
@@ -1175,7 +1175,7 @@ public final class LegacyBlockCore {
     private void notifyTileNeighbours(Level level, BlockPos pos) {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
         net.minecraft.server.MinecraftServer minecraft = server.getServer();
-        minecraft.tell(new net.minecraft.server.TickTask(minecraft.getTickCount(), () -> {
+        minecraft.schedule(new net.minecraft.server.TickTask(minecraft.getTickCount(), () -> {
             if (!server.isLoaded(pos)) return;
             if (server.getBlockEntity(pos) instanceof LegacyBlockEntity host) host.legacy(); // exists before the neighbours look for it
             for (Direction d : Direction.values()) {
@@ -1268,7 +1268,7 @@ public final class LegacyBlockCore {
      * the block still stood there with its tile entity, and a block of several parts that looked whether it is complete found that it was.
      */
     public static void beforeWrite(Level level, BlockPos pos, BlockState state, BlockState next, boolean moving) {
-        if (level.isClientSide || state == next || !(state.getBlock() instanceof LegacyBlockAdapter host) || host.mcc$core() == null) return;
+        if (level.isClientSide() || state == next || !(state.getBlock() instanceof LegacyBlockAdapter host) || host.mcc$core() == null) return;
         LegacyBlockCore core = host.mcc$core();
         if (core.sameFamily(next) ? !SetAgain1710.due(level, pos, next) : moving && core.movesTileEntity(state)) return;
         core.preDestroy(level, pos, state);
@@ -1313,7 +1313,7 @@ public final class LegacyBlockCore {
     @HostOverride
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor, BlockPos from, boolean moving) {
         // what a legacy tile offers per side (canConnectEnergy, accessible slots, ...) can depend on its neighbours: let cached capabilities (Create, pipes) re-ask
-        if (!level.isClientSide && state.hasBlockEntity()) level.invalidateCapabilities(pos);
+        if (!level.isClientSide() && state.hasBlockEntity()) level.invalidateCapabilities(pos);
         try {
             legacy.onNeighborBlockChange(world(level), pos.getX(), pos.getY(), pos.getZ(), BlockBridge.legacyBlock(neighbor.defaultBlockState()));
         } catch (RuntimeException | LinkageError e) {
@@ -1321,7 +1321,7 @@ public final class LegacyBlockCore {
         }
         // A light that depends on its surroundings (Xycraft's lights follow the redstone around them) changes without its block state
         // changing, and the light engine only re-reads a block's emission when the block is checked: relight after the neighbour update.
-        if (bound.dynamicLight && !level.isClientSide) org.kylebeep.legacyconnector.core.network.LightRecheck.check(level, pos);
+        if (bound.dynamicLight && !level.isClientSide()) org.kylebeep.legacyconnector.core.network.LightRecheck.check(level, pos);
     }
 
     @HostOverride
@@ -1426,7 +1426,7 @@ public final class LegacyBlockCore {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (legacy.getMaterial().isLiquid()) liquidMotion(level, pos, entity);
         try {
-            if (!level.isClientSide && legacy.isBurning(world(level), pos.getX(), pos.getY(), pos.getZ())) org.kylebeep.legacyconnector.core.BurningBlocks.touch(entity);
+            if (!level.isClientSide() && legacy.isBurning(world(level), pos.getX(), pos.getY(), pos.getZ())) org.kylebeep.legacyconnector.core.BurningBlocks.touch(entity);
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("isBurning", legacy, e, null);
         }
@@ -1481,7 +1481,7 @@ public final class LegacyBlockCore {
         entity.resetFallDistance();
         if (water) {
             if (entity.isOnFire()) entity.clearFire();
-        } else if (!level.isClientSide && !entity.fireImmune()) {
+        } else if (!level.isClientSide() && !entity.fireImmune()) {
             entity.lavaHurt();
         }
     }

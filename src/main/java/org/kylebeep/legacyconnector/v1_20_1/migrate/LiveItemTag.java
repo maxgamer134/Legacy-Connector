@@ -209,13 +209,13 @@ public final class LiveItemTag extends CompoundTag {
         boolean emptyTag = tag != null && tag.isEmpty();
         CompoundTag source = tag == null ? new CompoundTag() : tag.copy();
         net.minecraft.world.item.component.CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        Map<String, Tag> before = data == null ? Map.of() : data.getUnsafe().tags;
+        Map<String, Tag> before = data == null ? Map.of() : data.tag.tags;
         LiveItemTag old = new LiveItemTag(stack, new CompoundTag());
         for (String key : ROUTED) {
             if (!old.routes(key)) continue;
             if (source.get(key) instanceof NumericTag n) {
                 Integer value = old.readComponent(key);
-                if (value == null || value != n.getAsInt()) old.write(key, n.getAsInt());
+                if (value == null || value != n.intValue()) old.write(key, n.intValue());
                 source.remove(key);
             } else {
                 old.clear(key);
@@ -278,7 +278,7 @@ public final class LiveItemTag extends CompoundTag {
     private Integer read(String key) {
         Integer component = readComponent(key);
         // a number key still sitting in the shared custom data (written before this view existed) reads as itself: a read changes nothing
-        if ((component == null || (DAMAGE.equals(key) && component == 0)) && super.get(key) instanceof NumericTag n) return n.getAsInt();
+        if ((component == null || (DAMAGE.equals(key) && component == 0)) && super.get(key) instanceof NumericTag n) return n.intValue();
         return component;
     }
 
@@ -315,7 +315,7 @@ public final class LiveItemTag extends CompoundTag {
             }
             case UNBREAKABLE -> {
                 if (value != 0) {
-                    boolean hidden = tags.get("HideFlags") instanceof NumericTag n && (n.getAsInt() & LegacyTooltipPart.UNBREAKABLE.getMask()) != 0;
+                    boolean hidden = tags.get("HideFlags") instanceof NumericTag n && (n.intValue() & LegacyTooltipPart.UNBREAKABLE.getMask()) != 0;
                     if (!stack.has(DataComponents.UNBREAKABLE)) stack.set(DataComponents.UNBREAKABLE, new Unbreakable(!hidden));
                 } else stack.remove(DataComponents.UNBREAKABLE);
             }
@@ -338,7 +338,7 @@ public final class LiveItemTag extends CompoundTag {
     /** Moves number keys that sit in the shared map (written before, or merged in) to their components. */
     void absorb() {
         for (String key : ROUTED) {
-            if (routes(key) && super.get(key) instanceof NumericTag n) write(key, n.getAsInt());
+            if (routes(key) && super.get(key) instanceof NumericTag n) write(key, n.intValue());
         }
     }
 
@@ -374,7 +374,7 @@ public final class LiveItemTag extends CompoundTag {
         }
         if (routes(key) && value instanceof NumericTag n) {
             Integer old = read(key);
-            write(key, n.getAsInt());
+            write(key, n.intValue());
             return old == null ? null : tagOf(key, old);
         }
         Tag old = super.put(key, value);
@@ -484,10 +484,10 @@ public final class LiveItemTag extends CompoundTag {
     @Override
     public void putUUID(String key, java.util.UUID value) {
         if (bridged(key) != null) {
-            put(key, net.minecraft.nbt.NbtUtils.createUUID(value));
+            put(key, org.kylebeep.legacyconnector.core.OldNbt.uuidTag(value));
             return;
         }
-        super.putUUID(key, value);
+        org.kylebeep.legacyconnector.core.OldNbt.putUuid(super, key, value);
         settle();
     }
 
@@ -557,7 +557,7 @@ public final class LiveItemTag extends CompoundTag {
      */
     CompoundTag plain() {
         CompoundTag out = new CompoundTag();
-        java.util.Set<String> keys = new java.util.LinkedHashSet<>(getAllKeys());
+        java.util.Set<String> keys = new java.util.LinkedHashSet<>(keySet());
         keys.addAll(java.util.Arrays.asList(ROUTED));
         for (String k : keys) {
             Tag t = get(k);
@@ -584,7 +584,7 @@ public final class LiveItemTag extends CompoundTag {
             Tag t = shown(component);
             return t == null ? 0 : t.getId();
         }
-        if (!routes(key)) return super.getTagType(key);
+        if (!routes(key)) return org.kylebeep.legacyconnector.core.OldNbt.type(super, key);
         return read(key) == null ? 0 : UNBREAKABLE.equals(key) ? Tag.TAG_BYTE : Tag.TAG_INT;
     }
 
@@ -598,7 +598,7 @@ public final class LiveItemTag extends CompoundTag {
     @Override
     public CompoundTag getCompound(String key) {
         ItemTagKeys.Key component = bridged(key);
-        if (component == null) return super.getCompound(key);
+        if (component == null) return super.getCompoundOrEmpty(key);
         Tag t = shown(component);
         // an absent key gives an empty tag that comes to the stack with its first write
         if (t == null) t = show(component, new CompoundTag(), true).view;
@@ -608,7 +608,7 @@ public final class LiveItemTag extends CompoundTag {
     @Override
     public net.minecraft.nbt.ListTag getList(String key, int type) {
         ItemTagKeys.Key component = bridged(key);
-        if (component == null) return super.getList(key, type);
+        if (component == null) return org.kylebeep.legacyconnector.core.OldNbt.list(super, key, type);
         Tag t = shown(component);
         if (t == null) t = show(component, new net.minecraft.nbt.ListTag(), true).view;
         return ofType(t, type);
@@ -616,7 +616,7 @@ public final class LiveItemTag extends CompoundTag {
 
     /** As {@code CompoundTag.getList} answers: an empty list for no list, or for one of another element type. */
     private static net.minecraft.nbt.ListTag ofType(Tag t, int type) {
-        return t instanceof net.minecraft.nbt.ListTag l && (l.isEmpty() || l.getElementType() == type) ? l : new net.minecraft.nbt.ListTag();
+        return t instanceof net.minecraft.nbt.ListTag l && (l.isEmpty() || org.kylebeep.legacyconnector.core.OldNbt.elementType(l) == type) ? l : new net.minecraft.nbt.ListTag();
     }
 
     /** A compound inside a component key's value (or the value itself): the same entries, and every write goes into the component. */
@@ -688,7 +688,7 @@ public final class LiveItemTag extends CompoundTag {
         @Override
         public byte getTagType(String k) {
             before();
-            return super.getTagType(k);
+            return org.kylebeep.legacyconnector.core.OldNbt.type(super, k);
         }
 
         @Override
@@ -698,9 +698,9 @@ public final class LiveItemTag extends CompoundTag {
         }
 
         @Override
-        public Set<String> getAllKeys() {
+        public Set<String> keySet() {
             before();
-            return super.getAllKeys();
+            return super.keySet();
         }
 
         @Override
@@ -782,7 +782,7 @@ public final class LiveItemTag extends CompoundTag {
         @Override
         public void putUUID(String k, java.util.UUID value) {
             before();
-            super.putUUID(k, value);
+            org.kylebeep.legacyconnector.core.OldNbt.putUuid(super, k, value);
             root.flush();
         }
 
@@ -892,7 +892,7 @@ public final class LiveItemTag extends CompoundTag {
         @Override
         public CompoundTag getCompound(int index) {
             before();
-            return (CompoundTag) nested(super.getCompound(index));
+            return (CompoundTag) nested(super.getCompoundOrEmpty(index));
         }
 
         @Override
@@ -963,55 +963,55 @@ public final class LiveItemTag extends CompoundTag {
     @Override
     public String getString(String key) {
         ItemTagKeys.Key component = bridged(key);
-        if (component == null) return super.getString(key);
-        return shown(component) instanceof net.minecraft.nbt.StringTag s ? s.getAsString() : "";
+        if (component == null) return super.getStringOr(key, "");
+        return shown(component) instanceof net.minecraft.nbt.StringTag s ? org.kylebeep.legacyconnector.core.OldNbt.string(s) : "";
     }
 
     @Override
     public byte getByte(String key) {
         if (routes(key)) return (byte) value(key);
         NumericTag n = number(key);
-        return n != null ? n.getAsByte() : bridged(key) != null ? 0 : super.getByte(key);
+        return n != null ? n.byteValue() : bridged(key) != null ? 0 : super.getByteOr(key, (byte) 0);
     }
 
     @Override
     public short getShort(String key) {
         if (routes(key)) return (short) value(key);
         NumericTag n = number(key);
-        return n != null ? n.getAsShort() : bridged(key) != null ? 0 : super.getShort(key);
+        return n != null ? n.shortValue() : bridged(key) != null ? 0 : super.getShortOr(key, (short) 0);
     }
 
     @Override
     public int getInt(String key) {
         if (routes(key)) return value(key);
         NumericTag n = number(key);
-        return n != null ? n.getAsInt() : bridged(key) != null ? 0 : super.getInt(key);
+        return n != null ? n.intValue() : bridged(key) != null ? 0 : super.getIntOr(key, 0);
     }
 
     @Override
     public long getLong(String key) {
         if (routes(key)) return value(key);
         NumericTag n = number(key);
-        return n != null ? n.getAsLong() : bridged(key) != null ? 0 : super.getLong(key);
+        return n != null ? n.longValue() : bridged(key) != null ? 0 : super.getLongOr(key, 0L);
     }
 
     @Override
     public float getFloat(String key) {
         if (routes(key)) return value(key);
         NumericTag n = number(key);
-        return n != null ? n.getAsFloat() : bridged(key) != null ? 0 : super.getFloat(key);
+        return n != null ? n.floatValue() : bridged(key) != null ? 0 : super.getFloatOr(key, 0.0F);
     }
 
     @Override
     public double getDouble(String key) {
         if (routes(key)) return value(key);
         NumericTag n = number(key);
-        return n != null ? n.getAsDouble() : bridged(key) != null ? 0 : super.getDouble(key);
+        return n != null ? n.doubleValue() : bridged(key) != null ? 0 : super.getDoubleOr(key, 0.0);
     }
 
     @Override
     public boolean getBoolean(String key) {
-        return routes(key) ? value(key) != 0 : getByte(key) != 0;
+        return routes(key) ? value(key) != 0 : getByteOr(key, (byte) 0) != 0;
     }
 
     private int value(String key) {
@@ -1020,25 +1020,25 @@ public final class LiveItemTag extends CompoundTag {
     }
 
     @Override
-    public Set<String> getAllKeys() {
+    public Set<String> keySet() {
         Set<String> keys = null;
         for (ItemTagKeys.Key key : ItemTagKeys.all()) {
             if (tags.containsKey(key.name) || !key.present(stack) || !key.on(stack) || shown(key) == null) continue;
-            if (keys == null) keys = new HashSet<>(super.getAllKeys());
+            if (keys == null) keys = new HashSet<>(super.keySet());
             keys.add(key.name);
         }
         for (String key : ROUTED) {
             if (routes(key) && read(key) != null) {
-                if (keys == null) keys = new HashSet<>(super.getAllKeys());
+                if (keys == null) keys = new HashSet<>(super.keySet());
                 keys.add(key);
             }
         }
-        return keys == null ? super.getAllKeys() : keys;
+        return keys == null ? super.keySet() : keys;
     }
 
     @Override
     public int size() {
-        return getAllKeys().size();
+        return keySet().size();
     }
 
     @Override

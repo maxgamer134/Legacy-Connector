@@ -95,15 +95,15 @@ public final class Round19Compat {
     /** {@code WrittenBookItem.makeSureTagIsValid(tag)}, the 1.20.1 check of a written book's NBT: pages as strings, a title of at most 32 characters, an author. */
     public static boolean makeSureWrittenBookTagIsValid(CompoundTag tag) {
         if (!makeSureWritableBookTagIsValid(tag)) return false;
-        if (!tag.contains("title", Tag.TAG_STRING)) return false;
-        return tag.getString("title").length() <= 32 && tag.contains("author", Tag.TAG_STRING);
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "title", Tag.TAG_STRING)) return false;
+        return tag.getStringOr("title", "").length() <= 32 && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "author", Tag.TAG_STRING);
     }
 
     /** {@code WritableBookItem.makeSureTagIsValid(tag)}: a page list whose pages are at most 32767 characters. */
     public static boolean makeSureWritableBookTagIsValid(CompoundTag tag) {
-        if (tag == null || !tag.contains("pages", Tag.TAG_LIST)) return false;
-        ListTag pages = tag.getList("pages", Tag.TAG_STRING);
-        for (int i = 0; i < pages.size(); i++) if (pages.getString(i).length() > 32767) return false;
+        if (tag == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "pages", Tag.TAG_LIST)) return false;
+        ListTag pages = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "pages", Tag.TAG_STRING);
+        for (int i = 0; i < pages.size(); i++) if (org.kylebeep.legacyconnector.core.OldNbt.string(pages, i).length() > 32767) return false;
         return true;
     }
 

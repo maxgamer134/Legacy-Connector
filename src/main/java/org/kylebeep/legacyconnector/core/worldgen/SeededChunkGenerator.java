@@ -171,7 +171,7 @@ public abstract class SeededChunkGenerator extends ChunkGenerator implements Lev
             for (int i = 0; i < 8; i++) {
                 Holder<Biome> biome = g.getBiomeSource().getNoiseBiome(i * 256, 16, 0, state(g, random).sampler());
                 if (i > 0) s.append(", ");
-                s.append(biome.unwrapKey().map(k -> k.location().toString()).orElse("?"));
+                s.append(biome.unwrapKey().map(k -> k.identifier().toString()).orElse("?"));
             }
             LOG.info("{} with seed {}: biomes along x (every 1024 blocks) {}", describe(), seed, s);
         } catch (RuntimeException | LinkageError e) {
@@ -282,8 +282,8 @@ public abstract class SeededChunkGenerator extends ChunkGenerator implements Lev
             for (Holder<Biome> h : possible) values.add(h.value());
             for (ChunkAccess chunk : chunks) for (var section : chunk.getSections()) {
                 section.getBiomes().getAll(h -> {
-                    if (!possible.contains(h) && !values.contains(h.value())) out.add(h.unwrapKey().map(k -> k.location().toString()).orElse("unregistered " + h.value()));
-                    else if (!possible.contains(h)) out.add(h.unwrapKey().map(k -> k.location().toString()).orElse("?") + " (a holder the source does not list)");
+                    if (!possible.contains(h) && !values.contains(h.value())) out.add(h.unwrapKey().map(k -> k.identifier().toString()).orElse("unregistered " + h.value()));
+                    else if (!possible.contains(h)) out.add(h.unwrapKey().map(k -> k.identifier().toString()).orElse("?") + " (a holder the source does not list)");
                 });
             }
         } catch (RuntimeException ignored) {
@@ -363,26 +363,26 @@ public abstract class SeededChunkGenerator extends ChunkGenerator implements Lev
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         ChunkGenerator g = delegate();
-        return g != null ? g.getBaseHeight(x, z, type, level, state(g, random)) : level.getMinBuildHeight();
+        return g != null ? g.getBaseHeight(x, z, type, level, state(g, random)) : level.getMinY();
     }
 
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor height, RandomState random) {
         ChunkGenerator g = delegate();
         return g != null ? g.getBaseColumn(x, z, height, state(g, random))
-                : new NoiseColumn(height.getMinBuildHeight(), new net.minecraft.world.level.block.state.BlockState[0]);
+                : new NoiseColumn(height.getMinY(), new net.minecraft.world.level.block.state.BlockState[0]);
     }
 
     @Override
     public int getFirstFreeHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         ChunkGenerator g = delegate();
-        return g != null ? g.getFirstFreeHeight(x, z, type, level, state(g, random)) : level.getMinBuildHeight();
+        return g != null ? g.getFirstFreeHeight(x, z, type, level, state(g, random)) : level.getMinY();
     }
 
     @Override
     public int getFirstOccupiedHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         ChunkGenerator g = delegate();
-        return g != null ? g.getFirstOccupiedHeight(x, z, type, level, state(g, random)) : level.getMinBuildHeight() - 1;
+        return g != null ? g.getFirstOccupiedHeight(x, z, type, level, state(g, random)) : level.getMinY() - 1;
     }
 
     @Override
@@ -471,7 +471,7 @@ public abstract class SeededChunkGenerator extends ChunkGenerator implements Lev
             BiomeSource t = target();
             if (t != null) return t.getNoiseBiome(x, y, z, sampler);
             MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-            return server.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
+            return server.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
         }
 
         @Override

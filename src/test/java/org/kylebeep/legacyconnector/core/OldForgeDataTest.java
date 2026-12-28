@@ -33,7 +33,7 @@ class OldForgeDataTest {
         player.put("Pos", pos);
         for (int from : new int[] {99, 1343, 3465}) {
             CompoundTag fixed = (CompoundTag) DataFixers.getDataFixer().update(References.PLAYER, new Dynamic<>(NbtOps.INSTANCE, (Tag) player.copy()), from,
-                    net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion()).getValue();
+                    net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version()).getValue();
             CompoundTag live = new CompoundTag();
             OldForgeData.adopt(fixed, () -> live);
             assertEquals(forge, live, "from " + from);

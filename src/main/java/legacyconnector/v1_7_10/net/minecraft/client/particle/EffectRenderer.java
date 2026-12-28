@@ -80,7 +80,7 @@ public class EffectRenderer {
         try {
             var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
             if (!cam.isInitialized()) return;
-            var pos = cam.getPosition();
+            var pos = cam.position();
             double dx = Entity.mcc$get$posX(fx) - pos.x, dy = Entity.mcc$get$posY(fx) - pos.y, dz = Entity.mcc$get$posZ(fx) - pos.z;
             if (dx * dx + dy * dy + dz * dz > 64.0D) return;
             String icon = fx.particleIcon == null ? "sheet " + fx.particleTextureIndexX + "," + fx.particleTextureIndexY : fx.particleIcon.getIconName();

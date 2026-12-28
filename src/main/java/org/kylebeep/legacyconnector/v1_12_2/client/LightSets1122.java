@@ -26,7 +26,7 @@ public final class LightSets1122 {
 
     /** The light engine of a level writes the light of a block. */
     public static void set(BlockGetter getter, long pos) {
-        if (!(getter instanceof Level level) || !level.isClientSide) return;
+        if (!(getter instanceof Level level) || !level.isClientSide()) return;
         if (pending != level) {
             SET.clear();
             pending = level;

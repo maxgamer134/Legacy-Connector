@@ -116,10 +116,10 @@ public final class UnreadData {
     /** {@link #read} for an object that reads keys of its own from a tag it shares with others: those it writes are its own. */
     public Throwable readShared(Object key, CompoundTag tag, Consumer<CompoundTag> read, Consumer<CompoundTag> write) {
         String name = String.valueOf(key);
-        if (tag.getCompound(BESIDE).contains(name, Tag.TAG_COMPOUND)) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag.getCompoundOrEmpty(BESIDE), name, Tag.TAG_COMPOUND)) {
             // for this object only: what the others left out since is not theirs again
-            CompoundTag with = tag.getCompound(BESIDE).getCompound(name).copy();
-            for (String k : tag.getAllKeys()) if (!k.equals(BESIDE)) with.put(k, tag.get(k).copy());
+            CompoundTag with = tag.getCompoundOrEmpty(BESIDE).getCompoundOrEmpty(name).copy();
+            for (String k : tag.keySet()) if (!k.equals(BESIDE)) with.put(k, tag.get(k).copy());
             tag = with;
         }
         try {
@@ -154,7 +154,7 @@ public final class UnreadData {
     /** The keys {@code now} has, with what {@code tag} holds there. */
     private static CompoundTag own(CompoundTag tag, CompoundTag now) {
         CompoundTag saved = now.copy();
-        for (String k : now.getAllKeys()) if (tag.contains(k)) saved.put(k, tag.get(k).copy());
+        for (String k : now.keySet()) if (tag.contains(k)) saved.put(k, tag.get(k).copy());
         return saved;
     }
 
@@ -168,17 +168,17 @@ public final class UnreadData {
     public void writeShared(Object key, CompoundTag tag, Consumer<CompoundTag> write) {
         Failure f = failures == null ? null : failures.get(key);
         if (f == null) {
-            Set<String> before = new HashSet<>(tag.getAllKeys());
+            Set<String> before = new HashSet<>(tag.keySet());
             try {
                 write.accept(tag);
             } catch (RuntimeException | LinkageError e) {
-                for (String k : new ArrayList<>(tag.getAllKeys())) if (!before.contains(k)) tag.remove(k); // half written
+                for (String k : new ArrayList<>(tag.keySet())) if (!before.contains(k)) tag.remove(k); // half written
                 CompoundTag was = (CompoundTag) kept(key, e);
-                for (String k : was.getAllKeys()) tag.put(k, was.get(k));
+                for (String k : was.keySet()) tag.put(k, was.get(k));
                 return;
             }
             CompoundTag own = new CompoundTag();
-            for (String k : tag.getAllKeys()) if (!before.contains(k)) own.put(k, tag.get(k));
+            for (String k : tag.keySet()) if (!before.contains(k)) own.put(k, tag.get(k));
             good(key, own.isEmpty() ? null : own);
             return;
         }
@@ -187,7 +187,7 @@ public final class UnreadData {
             try {
                 write.accept(now);
             } catch (RuntimeException | LinkageError e) {
-                CompoundTag beside = tag.getCompound(BESIDE);
+                CompoundTag beside = tag.getCompoundOrEmpty(BESIDE);
                 beside.put(String.valueOf(key), f.saved.copy());
                 tag.put(BESIDE, beside);
                 return;
@@ -200,7 +200,7 @@ public final class UnreadData {
             write.accept(own);
             return own;
         });
-        for (String k : data.getAllKeys()) tag.put(k, data.get(k));
+        for (String k : data.keySet()) tag.put(k, data.get(k));
     }
 
     private void failed(Object key, Tag saved, Tag now) {

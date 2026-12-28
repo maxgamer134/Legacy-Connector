@@ -99,7 +99,7 @@ class SharedEntityNames1122Test {
     @Test
     void theSecondNameOfAnEntityFindsIt() {
         var second = net.minecraft.resources.Identifier.fromNamespaceAndPath("sharednames1122", "meteor_" + Integer.toHexString(Meteor.class.getName().hashCode()));
-        org.junit.jupiter.api.Assertions.assertSame(meteor, BuiltInRegistries.ENTITY_TYPE.get(second));
+        org.junit.jupiter.api.Assertions.assertSame(meteor, BuiltInRegistries.ENTITY_TYPE.getValue(second));
         org.junit.jupiter.api.Assertions.assertFalse(BuiltInRegistries.ENTITY_TYPE.containsKey(second), "no entity of its own");
     }
 

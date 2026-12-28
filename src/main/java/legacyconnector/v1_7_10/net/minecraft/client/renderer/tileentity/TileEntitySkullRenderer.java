@@ -126,7 +126,7 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer {
         if (profile != null) {
             try {
                 var skin = net.minecraft.client.Minecraft.getInstance().getSkinManager().getInsecureSkin(profile);
-                if (skin.textureUrl() != null) return skin.texture();
+                if (skin.textureUrl() != null) return skin.body().texturePath();
             } catch (RuntimeException e) {
                 // fall back to the default skin
             }

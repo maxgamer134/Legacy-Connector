@@ -49,7 +49,7 @@ public final class LegacyStackData {
     public static DataComponentPatch withoutCaps(DataComponentPatch patch) {
         if (patch.isEmpty()) return patch;
         var type = capsType();
-        return type == null || patch.get(type) == null ? patch : patch.forget(t -> t == type);
+        return type == null || patch.getPatch(type) == null ? patch : patch.forget(t -> t == type);
     }
 
     /** The stack itself, or a copy without the capability data. */

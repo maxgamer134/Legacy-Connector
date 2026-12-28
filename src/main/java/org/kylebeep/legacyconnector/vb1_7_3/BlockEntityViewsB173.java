@@ -65,7 +65,7 @@ public final class BlockEntityViewsB173 {
             return;
         }
         if(view instanceof legacyconnector.vb1_7_3.net.minecraft.block.entity.MobSpawnerBlockEntity spawner){spawner.mcc$apply();return;}
-        if(view instanceof SignBlockEntity legacy&&view.mcc$host instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign&&sign.getLevel()!=null&&!sign.getLevel().isClientSide){
+        if(view instanceof SignBlockEntity legacy&&view.mcc$host instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign&&sign.getLevel()!=null&&!sign.getLevel().isClientSide()){
             var text=sign.getFrontText();boolean changed=false;for(int i=0;i<4;i++){String line=legacy.texts[i]==null?"":legacy.texts[i];if(!line.equals(text.getMessage(i,false).getString())){text=text.setMessage(i,Component.literal(line));changed=true;}}
             if(changed){sign.setText(text,true);sign.setChanged();var state=sign.getBlockState();sign.getLevel().sendBlockUpdated(sign.getBlockPos(),state,state,3);}
         }
@@ -85,7 +85,7 @@ public final class BlockEntityViewsB173 {
                 if(WorldGenWritesB173.generation()){
                     var level=nativeChest.getLevel()!=null?nativeChest.getLevel():view.world==null?null:view.world.mcc$level();
                     if(level!=null){var lookup=level.registryAccess();var nbt=nativeChest.saveWithFullMetadata(lookup);var items=new net.minecraft.nbt.ListTag();
-                        for(int i=0;i<nextItems.length;i++)if(!nextItems[i].isEmpty()){var item=(net.minecraft.nbt.CompoundTag)nextItems[i].save(lookup);item.putByte("Slot",(byte)i);items.add(item);}nbt.put("Items",items);nativeChest.loadWithComponents(nbt,lookup);
+                        for(int i=0;i<nextItems.length;i++)if(!nextItems[i].isEmpty()){var item=(net.minecraft.nbt.CompoundTag)org.kylebeep.legacyconnector.core.OldStacks.save(nextItems[i], lookup);item.putByte("Slot",(byte)i);items.add(item);}nbt.put("Items",items);nativeChest.loadWithComponents(nbt,lookup);
                     }
                 }else {for(int i=0;i<nextItems.length;i++)if(nextItems[i]!=nativeChest.getItem(i))nativeChest.setItem(i,nextItems[i]);nativeChest.setChanged();}
             }remember(view,chest);

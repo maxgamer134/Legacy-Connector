@@ -150,7 +150,7 @@ class OwnSave1122Test {
         back.readEntityFromNBT(tag);
         saved = new CompoundTag();
         back.pig.writeLeashData(saved, back.pig.getLeashData());
-        assertEquals(id, saved.getCompound("leash").getUUID("UUID"));
+        assertEquals(id, org.kylebeep.legacyconnector.core.OldNbt.uuid(saved.getCompoundOrEmpty("leash"), "UUID"));
         tag.setBoolean("Leashed", false);
         back.readEntityFromNBT(tag);
         assertNull(back.pig.getLeashData());
@@ -161,7 +161,7 @@ class OwnSave1122Test {
     private static final legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot HEAD = legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.HEAD;
 
     private static NBTTagCompound parsed(String text) throws Exception {
-        return new NBTTagCompound(net.minecraft.nbt.TagParser.parseTag(text));
+        return new NBTTagCompound(net.minecraft.nbt.TagParser.parseCompoundFully(text));
     }
 
     /** What the mob holds, as 1.12.2 writes it. */

@@ -111,7 +111,7 @@ public class ItemBlock extends Item {
         // 1.7.10 ran onBlockAdded inside setBlock, before onBlockPlacedBy. While a player's placement is captured (NeoForge's block snapshots),
         // the modern onPlace is replayed only after the whole use, so Witchery's oven set its default direction AFTER the player's facing
         // and always stood facing south: run it now and skip the replay
-        if (world.mcc$level() instanceof net.minecraft.world.level.Level lv && lv.captureBlockSnapshots && !lv.isClientSide
+        if (world.mcc$level() instanceof net.minecraft.world.level.Level lv && lv.captureBlockSnapshots && !lv.isClientSide()
                 && blockInstance.mcc$vanilla == null) { // a vanilla block, or a mod's in its place, has its own replay
             org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.mcc$addedNow(lv, new net.minecraft.core.BlockPos(x, y, z));
             blockInstance.onBlockAdded(world, x, y, z);

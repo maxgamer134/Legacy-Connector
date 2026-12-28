@@ -98,7 +98,7 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem impl
     protected boolean updateCustomBlockEntityTag(net.minecraft.core.BlockPos pos, net.minecraft.world.level.Level level,
             net.minecraft.world.entity.player.Player player, ItemStack stack, net.minecraft.world.level.block.state.BlockState state) {
         boolean changed = super.updateCustomBlockEntityTag(pos, level, player, stack, state);
-        if (level.isClientSide || !(legacy instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBlock)) return changed;
+        if (level.isClientSide() || !(legacy instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBlock)) return changed;
         return ItemCallbacks1122.placedData(level, player, pos, stack) || changed;
     }
 
@@ -365,8 +365,8 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem impl
     }
 
     @Override
-    public boolean isRepairable(ItemStack stack) {
-        return super.isRepairable(stack) && cb().combinable();
+    public boolean isCombineRepairable(ItemStack stack) {
+        return super.isCombineRepairable(stack) && cb().combinable();
     }
 
     @Override

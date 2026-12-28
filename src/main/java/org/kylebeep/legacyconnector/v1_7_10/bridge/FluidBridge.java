@@ -185,7 +185,7 @@ public final class FluidBridge {
                     Fluid f = e.getValue();
                     if (f == net.minecraft.world.level.material.Fluids.EMPTY || f instanceof LegacyModernFluid) continue;
                     if (f instanceof net.minecraft.world.level.material.FlowingFluid flowing && flowing.getSource() != f) continue;
-                    var key = e.getKey().location();
+                    var key = e.getKey().identifier();
                     idx.putIfAbsent(key.getPath().replace('/', '_'), f);
                     // legacy names had no separators: Forestry's "seedoil" is forestry:seed_oil
                     idx.putIfAbsent(key.getPath().replace("/", "").replace("_", ""), f);

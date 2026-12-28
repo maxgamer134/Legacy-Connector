@@ -133,7 +133,7 @@ class ModLoaderMpB173Test {
         assertEquals(-31200, packet.velocityY);
         assertEquals(800, packet.velocityZ);
         var modern = packet.mcc$toModern();
-        assertEquals(3, modern.getId());
+        assertEquals(3, modern.id());
         assertEquals(3.9D, modern.getXa(), 1e-3);
         assertEquals(.1D, modern.getZa(), 1e-3);
     }

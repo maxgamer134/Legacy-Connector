@@ -122,7 +122,7 @@ public final class ArmorCompat {
         LegacyArmorMaterial back = BACK.get(value);
         if (back != null) return back;
         for (LegacyArmorMaterials v : LegacyArmorMaterials.values()) if (v.holder.value() == value) return v;
-        return new Wrapped(value, h.unwrapKey().map(k -> k.location().getPath()).orElse("unknown"));
+        return new Wrapped(value, h.unwrapKey().map(k -> k.identifier().getPath()).orElse("unknown"));
     }
 
     /** {@code ArmorItem.getEquipSound()}. */

@@ -28,7 +28,7 @@ public final class LegacyScriptValues {
         Object value = wrapper.unwrap();
         if (!(value instanceof NumericTag) && !(value instanceof StringTag)) return read;
         if (!legacy(Context.getSourcePositionFromStack(cx, new int[1]))) return read;
-        return value instanceof NumericTag number ? number.getAsNumber() : ((StringTag) value).getAsString();
+        return value instanceof NumericTag number ? number.box() : org.kylebeep.legacyconnector.core.OldNbt.string(((StringTag) value));
     }
 
     private static boolean legacy(String script) {

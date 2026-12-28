@@ -56,10 +56,10 @@ public abstract class HostedMovingPiston extends PistonMovingBlockEntity {
 
     /** The mod's block entity saved in {@code tag}; null when there is none in it or its mod is gone (the game's then ends the move). */
     public static BlockEntity load(BlockPos pos, BlockState state, CompoundTag tag, HolderLookup.Provider registries) {
-        if (!tag.contains(KEY, 10) || !(state.getBlock() instanceof MovingPistonBlock)) return null;
-        CompoundTag kept = tag.getCompound(KEY);
-        Reader reader = READERS.get(kept.getString("version"));
-        HostedMovingPiston made = reader == null ? null : reader.read(pos, state, kept.getCompound("tile"));
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, KEY, 10) || !(state.getBlock() instanceof MovingPistonBlock)) return null;
+        CompoundTag kept = tag.getCompoundOrEmpty(KEY);
+        Reader reader = READERS.get(kept.getStringOr("version", ""));
+        HostedMovingPiston made = reader == null ? null : reader.read(pos, state, kept.getCompoundOrEmpty("tile"));
         if (made != null) made.loadWithComponents(tag, registries);
         return made;
     }

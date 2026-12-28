@@ -19,7 +19,7 @@ public final class Early1143 {
 
     /** {@code world.func_217396_m(pos)}: the client draws the block again, nothing on a server. The block entity's data may have changed, not the state. */
     public static void redraw(Level level, BlockPos pos) {
-        if (level.isClientSide) level.setBlocksDirty(pos, Blocks.AIR.defaultBlockState(), level.getBlockState(pos));
+        if (level.isClientSide()) level.setBlocksDirty(pos, Blocks.AIR.defaultBlockState(), level.getBlockState(pos));
     }
 
     /** {@code ForgeEventFactory.doSpecialSpawn(mob, level, x, y, z, spawner)}. */

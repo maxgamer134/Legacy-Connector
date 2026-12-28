@@ -135,7 +135,7 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
 
     @Override
     public boolean mcc$superHurt(DamageSource source, float amount) {
-        if (isInvulnerableTo(source)) return false;
+        if (isInvulnerableToBase(source)) return false;
         markHurt();
         return false;
     }
@@ -546,8 +546,8 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
     }
 
     @Override
-    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
-        return super.isInvulnerableTo(source) || HostForwards1122.invulnerable(legacy, source);
+    public boolean isInvulnerableToBase(net.minecraft.world.damagesource.DamageSource source) {
+        return super.isInvulnerableToBase(source) || HostForwards1122.invulnerable(legacy, source);
     }
 
     @Override

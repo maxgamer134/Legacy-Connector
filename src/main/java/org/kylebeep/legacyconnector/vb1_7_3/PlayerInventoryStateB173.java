@@ -60,7 +60,7 @@ public final class PlayerInventoryStateB173 {
             entry.putString("binding", binding.key());
             entry.putInt("size", inventory.getContainerSize());
             for (int slot = 0; slot < inventory.getContainerSize(); slot++)
-                stacks.add(inventory.getItem(slot).saveOptional(player.registryAccess()));
+                stacks.add(org.kylebeep.legacyconnector.core.OldStacks.saveOptional(inventory.getItem(slot), player.registryAccess()));
             entry.put("stacks", stacks);
             entries.add(entry);
         }
@@ -76,19 +76,19 @@ public final class PlayerInventoryStateB173 {
     }
 
     static Runnable prepare(ClientPlayerEntity actor,CompoundTag snapshot){
-        if(!(actor.mcc$modern instanceof Player player)||!player.level().isClientSide
-                ||snapshot==null||snapshot.getInt("version")!=1||!bounded(snapshot))return null;
+        if(!(actor.mcc$modern instanceof Player player)||!player.level().isClientSide()
+                ||snapshot==null||snapshot.getIntOr("version", 0)!=1||!bounded(snapshot))return null;
         return prepare(bindings(PlayerApiB173.bases(actor),actor.inventory),snapshot,
-                tag->ItemStack.parseOptional(player.registryAccess(),tag));
+                tag->org.kylebeep.legacyconnector.core.OldStacks.parseOptional(player.registryAccess(),tag));
     }
 
     /** Parse every stack and binding before returning a commit that changes any original inventory. */
     static Runnable prepare(List<Binding> bindings,CompoundTag snapshot,
             java.util.function.Function<CompoundTag,ItemStack> decode){
-        if(snapshot==null||snapshot.getInt("version")!=1||!bounded(snapshot))return null;
-        if (!snapshot.contains("inventories", Tag.TAG_LIST)) return null;
-        if(!((ListTag)snapshot.get("inventories")).isEmpty()&&((ListTag)snapshot.get("inventories")).getElementType()!=Tag.TAG_COMPOUND)return null;
-        var entries = snapshot.getList("inventories", Tag.TAG_COMPOUND);
+        if(snapshot==null||snapshot.getIntOr("version", 0)!=1||!bounded(snapshot))return null;
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(snapshot, "inventories", Tag.TAG_LIST)) return null;
+        if(!((ListTag)snapshot.get("inventories")).isEmpty()&&org.kylebeep.legacyconnector.core.OldNbt.elementType(((ListTag)snapshot.get("inventories")))!=Tag.TAG_COMPOUND)return null;
+        var entries = org.kylebeep.legacyconnector.core.OldNbt.list(snapshot, "inventories", Tag.TAG_COMPOUND);
         if (entries.size() > MAX_INVENTORIES) return null;
         var local = new HashMap<String, Binding>();
         for (Binding binding : bindings) local.put(binding.key(), binding);
@@ -99,14 +99,14 @@ public final class PlayerInventoryStateB173 {
         try {
             for (Tag raw : entries) {
                 var entry = (CompoundTag) raw;
-                String key = entry.getString("binding");
+                String key = entry.getStringOr("binding", "");
                 Binding binding = local.get(key);
-                int size = entry.getInt("size");
+                int size = entry.getIntOr("size", 0);
                 if (binding == null || !seen.add(key) || size < 0 || size > MAX_SLOTS
-                        || binding.inventory().size() != size || !entry.contains("stacks", Tag.TAG_LIST)) return null;
+                        || binding.inventory().size() != size || !org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "stacks", Tag.TAG_LIST)) return null;
                 total += size;
                 if (total > MAX_SLOTS) return null;
-                var encoded = entry.getList("stacks", Tag.TAG_COMPOUND);
+                var encoded = org.kylebeep.legacyconnector.core.OldNbt.list(entry, "stacks", Tag.TAG_COMPOUND);
                 if (encoded.size() != size) return null;
                 var stacks = new ArrayList<ItemStack>(size);
                 for (Tag stack : encoded) {

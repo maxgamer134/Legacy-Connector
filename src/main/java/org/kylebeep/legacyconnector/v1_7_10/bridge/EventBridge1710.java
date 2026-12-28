@@ -132,7 +132,7 @@ public final class EventBridge1710 {
                     continue;
                 }
                 if (access == null || access instanceof net.minecraft.world.level.chunk.LevelChunk) continue;
-                if (!EARLY.post(level, net.minecraft.world.level.ChunkPos.asLong(x, z))) continue;
+                if (!EARLY.post(level, net.minecraft.world.level.ChunkPos.pack(x, z))) continue;
                 var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load(new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), access));
                 legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.TRUE);
                 try {
@@ -178,9 +178,9 @@ public final class EventBridge1710 {
         int fortune = 0;
         boolean silk = false;
         if (!tool.isEmpty()) {
-            var enchantments = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
-            fortune = tool.getEnchantmentLevel(enchantments.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE));
-            silk = tool.getEnchantmentLevel(enchantments.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH)) > 0;
+            var enchantments = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            fortune = tool.getEnchantmentLevel(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE));
+            silk = tool.getEnchantmentLevel(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH)) > 0;
         }
         BlockEvent.HarvestDropsEvent legacy = new BlockEvent.HarvestDropsEvent(p.getX(), p.getY(), p.getZ(), World.mcc$wrap(level),
                 BlockBridge.legacyBlock(state), BlockBridge.legacyMeta(state), fortune, 1.0F, stacks,
@@ -525,14 +525,14 @@ public final class EventBridge1710 {
                 }
                 if (legacy.getResult() == Event.Result.ALLOW) {
                     // a canceled event's item is not consumed by the game: 1.7.10 used one bone meal on ALLOW
-                    if (org.kylebeep.legacyconnector.core.EventRules.usesBonemeal(true, e.getLevel().isClientSide)) e.getStack().shrink(1);
+                    if (org.kylebeep.legacyconnector.core.EventRules.usesBonemeal(true, e.getLevel().isClientSide())) e.getStack().shrink(1);
                     e.setSuccessful(true);
                     e.setCanceled(true);
                     return;
                 }
             }
             if (block instanceof legacyconnector.v1_7_10.net.minecraft.block.IGrowable growable && !(e.getState().getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock)) {
-                boolean remote = e.getLevel().isClientSide;
+                boolean remote = e.getLevel().isClientSide();
                 if (growable.canFertilize(world, p.getX(), p.getY(), p.getZ(), remote)) {
                     if (!remote && growable.shouldFertilize(world, world.rand, p.getX(), p.getY(), p.getZ())) {
                         growable.fertilize(world, world.rand, p.getX(), p.getY(), p.getZ());
@@ -648,7 +648,7 @@ public final class EventBridge1710 {
         });
         gameBus.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Load.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
-            if (EARLY.consume(level, e.getChunk().getPos().toLong())) return; // posted before this chunk's decoration (earlyLoad)
+            if (EARLY.consume(level, e.getChunk().getPos().pack())) return; // posted before this chunk's decoration (earlyLoad)
             // the chunk is not fetchable yet while its load event runs: chest views must not fill loot tables (setChanged would wait for it)
             legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.set(Boolean.TRUE);
             try {
@@ -659,7 +659,7 @@ public final class EventBridge1710 {
             }
         });
         gameBus.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload e) -> {
-            if (e.getLevel() instanceof net.minecraft.world.level.Level ul) EARLY.consume(ul, e.getChunk().getPos().toLong());
+            if (e.getLevel() instanceof net.minecraft.world.level.Level ul) EARLY.consume(ul, e.getChunk().getPos().pack());
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
             var event = new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkEvent.Unload(new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()));
             org.kylebeep.legacyconnector.core.UnloadingChunk.during(level, e.getChunk(), false,
@@ -686,7 +686,7 @@ public final class EventBridge1710 {
         // like Save: hook the modern event only once a 1.7.10 mod listens (other mods, ByePregen and C2ME among them, look for ChunkDataEvent listeners)
         forge().mcc$whenListened(legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class, () -> gameBus.addListener((net.neoforged.neoforge.event.level.ChunkDataEvent.Load e) -> {
             if (!(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
-            EARLY.forget(level, e.getChunk().getPos().toLong());
+            EARLY.forget(level, e.getChunk().getPos().pack());
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class)) return;
             org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(), data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load(
                     new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
@@ -1171,7 +1171,7 @@ public final class EventBridge1710 {
     }
 
     private static double[] legacyRenderPos(org.joml.Matrix4f m, net.minecraft.world.entity.Entity entity, float partial) {
-        var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position();
         double x = net.minecraft.util.Mth.lerp(partial, entity.xOld, entity.getX()) - cam.x;
         double y = net.minecraft.util.Mth.lerp(partial, entity.yOld, entity.getY()) - cam.y;
         double z = net.minecraft.util.Mth.lerp(partial, entity.zOld, entity.getZ()) - cam.z;
@@ -1206,7 +1206,7 @@ public final class EventBridge1710 {
     private static double[] originShift(double[] at, float partial) {
         if (at.length <= 3 || at[3] == 0) return new double[3];
         var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
-        var shift = org.kylebeep.legacyconnector.v1_7_10.client.RenderEvents1710.legacyOrigin(camera, partial).subtract(camera.getPosition());
+        var shift = org.kylebeep.legacyconnector.v1_7_10.client.RenderEvents1710.legacyOrigin(camera, partial).subtract(camera.position());
         return new double[] {shift.x, shift.y, shift.z};
     }
 
@@ -1320,7 +1320,7 @@ public final class EventBridge1710 {
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, light,
                 net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(player, 0.0F));
         try {
-            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.bindModernSkin(skinned.getSkin().texture()); // 64x64, the part's boxes are 64x32
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.bindModernSkin(skinned.getSkin().body().texturePath()); // 64x64, the part's boxes are 64x32
             part.render(0.0625F);
         } catch (RuntimeException | LinkageError ex) {
             if (hatFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Render").warn("A mod's own hat part failed to draw", ex);
@@ -1408,7 +1408,7 @@ public final class EventBridge1710 {
         try {
             var renderer = legacyRenderPlayer();
             if (player instanceof net.minecraft.client.player.AbstractClientPlayer skinned) {
-                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.bindModernSkin(skinned.getSkin().texture()); // renderSpecials ran with the skin bound; legacy boxes are 64x32
+                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.bindModernSkin(skinned.getSkin().body().texturePath()); // renderSpecials ran with the skin bound; legacy boxes are 64x32
             }
             forge().post(new legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderPlayerEvent.Specials.Pre(legacy, renderer, partial, x, y, z));
             if (org.kylebeep.legacyconnector.v1_6_4.bridge.RenderPlayerHooks.active()) {
@@ -1482,7 +1482,7 @@ public final class EventBridge1710 {
         org.kylebeep.legacyconnector.core.client.LegacyVillagerHat.register(gameBus);
         gameBus.addListener((net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor e) -> {
             if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.client.event.EntityViewRenderEvent.FogColors.class)) return;
-            if (!(EntityBridge.wrap(e.getCamera().getEntity()) instanceof EntityLivingBase living)) return;
+            if (!(EntityBridge.wrap(e.getCamera().entity()) instanceof EntityLivingBase living)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.client.event.EntityViewRenderEvent.FogColors(living, e.getPartialTick(),
                     e.getRed(), e.getGreen(), e.getBlue());
             forge().post(legacy);
@@ -1792,10 +1792,10 @@ public final class EventBridge1710 {
 
     private static void worldTick(net.minecraft.world.level.Level level, TickEvent.Phase phase) {
         if (level instanceof net.minecraft.server.level.ServerLevel sl && org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.emptyPlaceholder(sl)) return; // no world of 1.7.10's
-        if (phase == TickEvent.Phase.START && level.isClientSide) providerWeather(level, false);
+        if (phase == TickEvent.Phase.START && level.isClientSide()) providerWeather(level, false);
         // 1.7.10 posted WorldTickEvent for server worlds only (the client had ClientTickEvent); handlers cast event.world to
         // WorldServer without checking the side (Galacticraft's TickHandlerServer).
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         if (wants(fml(), TickEvent.WorldTickEvent.class)) {
             fml().mcc$postTick(new TickEvent.WorldTickEvent(Side.SERVER, phase, World.mcc$wrap(level)));
         }
@@ -2075,7 +2075,7 @@ public final class EventBridge1710 {
         if (filled == null) return;
         var player = e.getEntity();
         var level = e.getLevel();
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (fluidBlock != null) {
                 if (!fluidBlock.canDrain(world, x, y, z)) return;
                 fluidBlock.drain(world, x, y, z, true);
@@ -2085,7 +2085,7 @@ public final class EventBridge1710 {
                     net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
         }
         e.setCanceled(true);
-        e.setCancellationResult(net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide));
+        e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
         if (player.getAbilities().instabuild) return;
         var modern = filled.mcc$modern();
         var inHand = e.getItemStack();

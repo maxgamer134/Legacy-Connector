@@ -200,7 +200,7 @@ public abstract class GuiContainer extends GuiScreen {
         if (mcm.gameMode == null || mcm.player == null || inventorySlots == null) return;
         if (org.kylebeep.legacyconnector.v1_7_10.client.HostSlotClicks.ownedByHost(inventorySlots.windowId, slotId, mode)) return;
         var types = net.minecraft.world.inventory.ContainerInput.values();
-        mcm.gameMode.handleInventoryMouseClick(inventorySlots.windowId, slotId, button, types[Math.max(0, Math.min(mode, types.length - 1))], org.kylebeep.legacyconnector.v1_7_10.client.ClientPlayers.local());
+        mcm.gameMode.handleContainerInput(inventorySlots.windowId, slotId, button, types[Math.max(0, Math.min(mode, types.length - 1))], org.kylebeep.legacyconnector.v1_7_10.client.ClientPlayers.local());
     }
 
     /** The hosting screen's entry to a GUI's own {@link #handleMouseClick} override (Applied Energistics' terminals send their own packet for a click on a network slot). */

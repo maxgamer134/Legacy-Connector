@@ -452,7 +452,7 @@ public abstract class WorldProvider {
     public static WorldProvider mcc$forLevel(net.minecraft.world.level.Level level, World world) {
         WorldProvider p;
         var key = level.dimension();
-        Integer modId = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
+        Integer modId = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.identifier());
         // a mod that replaced the overworld's provider (DimensionManager.unregisterDimension(0) + registerDimension(0, its type)): its provider is the world's
         if (modId == null && key == net.minecraft.world.level.Level.OVERWORLD && org.kylebeep.legacyconnector.v1_12_2.dimension.SwitchGenerator1122.replaced()) modId = 0;
         // a mod that replaced the End's provider (DimensionManager.registerDimension(1, its type)): the mod's provider is the End's

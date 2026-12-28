@@ -20,7 +20,7 @@ public final class BuildHeight1165 {
         LevelHeightAccessor h = running(context);
         if (h == null) return 0;
         try {
-            return h.getMinBuildHeight();
+            return h.getMinY();
         } catch (AbstractMethodError e) {
             return 0; // a mod's own block getter that never declared the 1.17 height methods
         }
@@ -36,7 +36,7 @@ public final class BuildHeight1165 {
         LevelHeightAccessor h = running(context);
         if (h == null) return 256;
         try {
-            return h.getMaxBuildHeight();
+            return (h.getMaxY() + 1);
         } catch (AbstractMethodError e) {
             return 256;
         }

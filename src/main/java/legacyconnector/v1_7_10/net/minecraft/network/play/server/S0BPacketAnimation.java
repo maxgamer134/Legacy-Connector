@@ -39,7 +39,7 @@ public class S0BPacketAnimation extends Packet {
 
     @Override
     public void mcc$send(net.minecraft.server.level.ServerPlayer player) {
-        net.minecraft.world.entity.Entity e = player.serverLevel().getEntity(entityId);
+        net.minecraft.world.entity.Entity e = player.level().getEntity(entityId);
         if (e == null) return;
         if (type == 1) {
             if (e instanceof net.minecraft.world.entity.LivingEntity living) {

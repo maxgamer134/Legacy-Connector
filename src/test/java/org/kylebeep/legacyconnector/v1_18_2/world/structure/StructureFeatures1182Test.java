@@ -63,7 +63,7 @@ class StructureFeatures1182Test {
         for (Object v : values) assertInstanceOf(StructureFeature1182.class, v);
         assertTrue(values.contains(Structures1182.feature(StructureType.JIGSAW)));
         assertEquals(BuiltInRegistries.STRUCTURE_TYPE.keySet(), registry().getKeys());
-        for (var e : registry().getEntries()) assertSame(Structures1182.feature(BuiltInRegistries.STRUCTURE_TYPE.get(e.getKey().location())), e.getValue());
+        for (var e : registry().getEntries()) assertSame(Structures1182.feature(BuiltInRegistries.STRUCTURE_TYPE.getValue(e.getKey().identifier())), e.getValue());
     }
 
     @Test

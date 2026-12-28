@@ -72,13 +72,13 @@ public final class BannerData1165 {
             if (server != null) access = server.registryAccess();
             else if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) access = BannersClient1165.levelRegistries();
             if (access != null) {
-                net.minecraft.core.Registry<BannerPattern> registry = access.registryOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);
+                net.minecraft.core.Registry<BannerPattern> registry = access.lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);
                 var key = registry.getResourceKey(pattern);
                 if (key.isEmpty()) {
                     // an equal record (a mod kept a pattern it built from the built-in list): look it up by its asset id
                     for (var entry : registry.entrySet()) if (entry.getValue().equals(pattern)) { key = java.util.Optional.of(entry.getKey()); break; }
                 }
-                if (key.isPresent()) return !registry.getHolderOrThrow(key.get()).is(net.minecraft.tags.BannerPatternTags.NO_ITEM_REQUIRED);
+                if (key.isPresent()) return !registry.getOrThrow(key.get()).is(net.minecraft.tags.BannerPatternTags.NO_ITEM_REQUIRED);
             }
         } catch (RuntimeException | LinkageError ignored) {
             // no registry yet: vanilla's list below
@@ -98,7 +98,7 @@ public final class BannerData1165 {
         if (VANILLA_NAMES.isEmpty()) {
             for (java.lang.reflect.Field f : net.minecraft.world.level.block.entity.BannerPatterns.class.getFields()) {
                 try {
-                    if (f.get(null) instanceof net.minecraft.resources.ResourceKey<?> key) VANILLA_NAMES.put(key.location(), f.getName());
+                    if (f.get(null) instanceof net.minecraft.resources.ResourceKey<?> key) VANILLA_NAMES.put(key.identifier(), f.getName());
                 } catch (ReflectiveOperationException ignored) {
                     // not a pattern key
                 }
@@ -141,7 +141,7 @@ public final class BannerData1165 {
             net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null) access = server.registryAccess();
             else if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) access = BannersClient1165.levelRegistries();
-            return access == null ? null : access.registryOrThrow(Registries.BANNER_PATTERN).get(id);
+            return access == null ? null : access.lookupOrThrow(Registries.BANNER_PATTERN).getValue(id);
         } catch (RuntimeException | LinkageError e) {
             return null;
         }

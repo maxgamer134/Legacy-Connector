@@ -105,7 +105,7 @@ public final class ProbeGaps1192 {
 
     /** {@code Registry.isKnownTagName(tag)}: whether the registry holds that tag. */
     public static <T> boolean isKnownTagName(Registry<T> registry, TagKey<T> tag) {
-        return registry.getTag(tag).isPresent();
+        return registry.get(tag).isPresent();
     }
 
     /** 1.18.2's {@code getRingPositionsFor(placement)}. */
@@ -169,7 +169,7 @@ public final class ProbeGaps1192 {
                 tagsProviderKey = f;
             }
             net.minecraft.resources.ResourceKey<?> key = (net.minecraft.resources.ResourceKey<?>) f.get(provider);
-            return key == null ? null : net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key.location());
+            return key == null ? null : net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(key.identifier());
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }

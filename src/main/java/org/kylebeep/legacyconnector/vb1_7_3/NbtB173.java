@@ -62,7 +62,7 @@ public final class NbtB173 {
     public static NbtElement fromModern(Tag t) {
         if (t instanceof CompoundTag c) {
             NbtCompound out = new NbtCompound();
-            for (String key : c.getAllKeys()) {
+            for (String key : c.keySet()) {
                 NbtElement v = fromModern(c.get(key));
                 if (v != null) out.put(key, v);
             }
@@ -83,7 +83,7 @@ public final class NbtB173 {
         if (t instanceof FloatTag f) return new NbtFloat(f.getAsFloat());
         if (t instanceof DoubleTag d) return new NbtDouble(d.getAsDouble());
         if (t instanceof ByteArrayTag a) return new NbtByteArray(a.getAsByteArray());
-        if (t instanceof StringTag s) return new NbtString(s.getAsString());
+        if (t instanceof StringTag s) return new NbtString(org.kylebeep.legacyconnector.core.OldNbt.string(s));
         return null;
     }
 

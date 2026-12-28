@@ -157,7 +157,7 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
 
     @Override
     public boolean mcc$superHurt(DamageSource source, float amount) {
-        if (isInvulnerableTo(source)) return false;
+        if (isInvulnerableToBase(source)) return false;
         markHurt();
         return false;
     }
@@ -581,8 +581,8 @@ public class ItemHost1122 extends net.minecraft.world.entity.item.ItemEntity imp
     }
 
     @Override
-    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
-        return super.isInvulnerableTo(source) || HostForwards1122.invulnerable(legacy, source);
+    public boolean isInvulnerableToBase(net.minecraft.world.damagesource.DamageSource source) {
+        return super.isInvulnerableToBase(source) || HostForwards1122.invulnerable(legacy, source);
     }
 
     /** A mod's {@code isInLava}: whether the entity is in lava (it burns, swims and jumps there by it). */

@@ -210,8 +210,8 @@ class StackCaps1122Test {
     void theDataIsWrittenOnlyWhereItIsKept() {
         var modern = modern(4);
         LegacyStackData.keep(modern);
-        assertEquals(4, modern.get(LegacyStackData.capsType()).getInt("Parent"));
-        assertNull(LegacyStackData.withoutCaps(modern.getComponentsPatch()).get(LegacyStackData.capsType()), "never sent");
+        assertEquals(4, modern.get(LegacyStackData.capsType()).getIntOr("Parent", 0));
+        assertNull(LegacyStackData.withoutCaps(modern.getComponentsPatch()).getPatch(LegacyStackData.capsType()), "never sent");
         assertFalse(LegacyStackData.withoutCaps(modern).has(LegacyStackData.capsType()));
         assertTrue(modern.has(LegacyStackData.capsType()));
         var plain = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK);
@@ -289,7 +289,7 @@ class StackCaps1122Test {
             assertEquals(12, old.copy().writeToNBT(new NBTTagCompound()).getCompoundTag("ForgeCaps").getInteger("Parent"));
             held(Stacks1122.fromModern(loaded)).number = 5; // something new was put in
             LegacyStackData.keep(loaded);
-            assertEquals(5, loaded.get(type).getInt("Parent"));
+            assertEquals(5, loaded.get(type).getIntOr("Parent", 0));
         } finally {
             Held.broken = false;
         }

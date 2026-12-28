@@ -31,11 +31,11 @@ public class ActiveRenderInfo {
     /** The camera relative to the viewing entity's interpolated position (third person moves it back). */
     public static Vec3d getCameraPosition() {
         var camera = camera();
-        var entity = camera.getEntity();
+        var entity = camera.entity();
         if (entity == null) return position;
-        float partial = net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+        float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
         var at = entity.getPosition(partial);
-        var cam = camera.getPosition();
+        var cam = camera.position();
         position = new Vec3d(cam.x - at.x, cam.y - at.y, cam.z - at.z);
         return position;
     }
@@ -56,23 +56,23 @@ public class ActiveRenderInfo {
     }
 
     public static float getRotationX() {
-        return (float) Math.cos(Math.toRadians(camera().getYRot()));
+        return (float) Math.cos(Math.toRadians(camera().yRot()));
     }
 
     public static float getRotationZ() {
-        return (float) Math.sin(Math.toRadians(camera().getYRot()));
+        return (float) Math.sin(Math.toRadians(camera().yRot()));
     }
 
     public static float getRotationYZ() {
-        return (float) (-getRotationZ() * Math.sin(Math.toRadians(camera().getXRot())));
+        return (float) (-getRotationZ() * Math.sin(Math.toRadians(camera().xRot())));
     }
 
     public static float getRotationXY() {
-        return (float) (getRotationX() * Math.sin(Math.toRadians(camera().getXRot())));
+        return (float) (getRotationX() * Math.sin(Math.toRadians(camera().xRot())));
     }
 
     public static float getRotationXZ() {
-        return (float) Math.cos(Math.toRadians(camera().getXRot()));
+        return (float) Math.cos(Math.toRadians(camera().xRot()));
     }
 
     /**

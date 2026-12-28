@@ -180,6 +180,6 @@ public final class TerrainLaneKey {
         }
         return key.addFolder("config", net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get(), p -> configCounts(p, modern::contains), true)
                 .addFolder("serverconfig", world.resolve("serverconfig"), p -> configCounts(p, modern::contains), true)
-                .add("world", world).add("seed", level.getSeed()).add("structures", options.generateStructures()).add("level", level.dimension().location());
+                .add("world", world).add("seed", level.getSeed()).add("structures", options.generateStructures()).add("level", level.dimension().identifier());
     }
 }

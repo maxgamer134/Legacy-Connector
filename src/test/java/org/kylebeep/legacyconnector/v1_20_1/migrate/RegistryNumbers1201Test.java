@@ -50,7 +50,7 @@ class RegistryNumbers1201Test {
         net.minecraft.server.Bootstrap.bootStrap();
         HolderLookup.Provider vanilla = VanillaRegistries.createLookup();
         List<Registry<?>> registries = new ArrayList<>();
-        vanilla.listRegistries().filter(key -> !BuiltInRegistries.REGISTRY.containsKey(key.location())).forEach(key -> registries.add(copy(vanilla, (ResourceKey) key)));
+        vanilla.listRegistries().filter(key -> !BuiltInRegistries.REGISTRY.containsKey(key.identifier())).forEach(key -> registries.add(copy(vanilla, (ResourceKey) key)));
         world = new RegistryAccess.ImmutableRegistryAccess(registries).freeze();
         DataDrivenEntries1201.record(Registries.PAINTING_VARIANT, OWN, () -> IN_CODE);
     }
@@ -104,12 +104,12 @@ class RegistryNumbers1201Test {
         int entries = 0;
         for (Registry registry : all) {
             if (registry.key() == (Object) Registries.ENCHANTMENT) registry = HolderCompat.enchantmentRegistry();
-            Identifier name = registry.key().location();
+            Identifier name = registry.key().identifier();
             for (Object entry : registry) {
                 FriendlyByteBuf buf = buffer();
                 MiscCompat.writeId(buf, registry, entry);
                 assertEquals(entry, MiscCompat.readById(buf, registry), () -> name + " " + entry);
-                buf.writeResourceLocation(name);
+                buf.writeIdentifier(name);
                 MiscCompat.writeId(buf, registry, entry);
                 assertEquals(entry, ForgeApi1201.readRegistryIdAny(buf), () -> name + " " + entry);
                 assertEquals(0, buf.readableBytes());
@@ -148,7 +148,7 @@ class RegistryNumbers1201Test {
         ForgeApi1201.writeRegistryIdUnsafe(buf, ForgeRegistries.PAINTING_VARIANTS, IN_CODE);
         Misc1182.writeRegistryId(buf, IN_CODE);
         MiscCompat.writeId(buf, field, IN_CODE);
-        MiscCompat.writeId(buf, world.registryOrThrow(Registries.PAINTING_VARIANT), IN_CODE);
+        MiscCompat.writeId(buf, world.lookupOrThrow(Registries.PAINTING_VARIANT), IN_CODE);
         assertSame(IN_WORLD, ForgeApi1201.readRegistryIdUnsafe(buf, ForgeRegistries.PAINTING_VARIANTS));
         assertSame(IN_WORLD, ForgeApi1201.readRegistryIdAny(buf));
         assertSame(IN_WORLD, MiscCompat.readById(buf, field));
@@ -159,12 +159,12 @@ class RegistryNumbers1201Test {
     @Test
     void enchantmentsTravelThroughTheWorldsRegistryAndAsHolders() {
         LegacyEnchantment fortune = ForgeRegistries.ENCHANTMENTS.getValue(Identifier.withDefaultNamespace("fortune"));
-        Registry real = world.registryOrThrow(Registries.ENCHANTMENT);
+        Registry real = world.lookupOrThrow(Registries.ENCHANTMENT);
         Registry view = HolderCompat.enchantmentRegistry();
         FriendlyByteBuf buf = buffer();
         MiscCompat.writeId(buf, real, fortune);
         assertEquals(fortune, MiscCompat.readById(buf, real));
-        assertEquals(real.getId(real.get(Identifier.withDefaultNamespace("fortune"))), view.getIdOrThrow(fortune));
+        assertEquals(real.getId(real.getValue(Identifier.withDefaultNamespace("fortune"))), view.getIdOrThrow(fortune));
         var holders = view.asHolderIdMap();
         var holder = (net.minecraft.core.Holder<?>) holders.byId(view.getId(fortune));
         assertInstanceOf(LegacyEnchantment.class, holder.value());
@@ -176,6 +176,6 @@ class RegistryNumbers1201Test {
     @Test
     void aStrangerIsRefusedWhereItIsWritten() {
         PaintingVariant stranger = new PaintingVariant(9, 9, Identifier.fromNamespaceAndPath("numbers_test", "stranger"));
-        assertThrows(IllegalArgumentException.class, () -> MiscCompat.writeId(buffer(), world.registryOrThrow(Registries.PAINTING_VARIANT), stranger));
+        assertThrows(IllegalArgumentException.class, () -> MiscCompat.writeId(buffer(), world.lookupOrThrow(Registries.PAINTING_VARIANT), stranger));
     }
 }

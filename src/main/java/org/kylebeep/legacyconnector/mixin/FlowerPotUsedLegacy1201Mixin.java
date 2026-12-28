@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = FlowerPotBlock.class, priority = 100)
 public abstract class FlowerPotUsedLegacy1201Mixin {
     private InteractionResult lc$legacyUsed(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @WrapOperation(method = "useItemOn", at = @At(value = "INVOKE",
@@ -37,6 +37,6 @@ public abstract class FlowerPotUsedLegacy1201Mixin {
             @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) Player player, @Local(argsOnly = true) BlockHitResult hit) {
         InteractionResult modern = original.call(client);
         InteractionResult old = lc$legacyUsed(state, level, pos, player, InteractionHand.MAIN_HAND, hit);
-        return old == InteractionResult.sidedSuccess(client) ? modern : old;
+        return old == InteractionResult.SUCCESS ? modern : old;
     }
 }

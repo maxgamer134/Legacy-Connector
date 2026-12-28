@@ -22,7 +22,7 @@ class ItemCharge1122Test {
 
     private static int energy(net.minecraft.world.item.ItemStack stack) {
         var data = stack.get(DataComponents.CUSTOM_DATA);
-        return data == null ? 0 : data.copyTag().getInt("Energy");
+        return data == null ? 0 : data.copyTag().getIntOr("Energy", 0);
     }
 
     @Test

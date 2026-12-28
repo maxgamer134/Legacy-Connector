@@ -59,7 +59,7 @@ public class InterpolationData1165 implements AutoCloseable {
                     int red = mix(ratio, a >> 16 & 255, b >> 16 & 255);
                     int green = mix(ratio, a >> 8 & 255, b >> 8 & 255);
                     int blue = mix(ratio, a & 255, b & 255);
-                    activeFrame[level].setPixelRGBA(x, y, a & 0xFF000000 | red << 16 | green << 8 | blue);
+                    activeFrame[level].setPixelABGR(x, y, a & 0xFF000000 | red << 16 | green << 8 | blue);
                 }
             }
         }
@@ -72,7 +72,7 @@ public class InterpolationData1165 implements AutoCloseable {
         int perRow = Math.max(1, contents.getOriginalImage().getWidth() / contents.width());
         int frameX = frameIndex % perRow * contents.width();
         int frameY = frameIndex / perRow * contents.height();
-        return contents.byMipLevel[mipLevel].getPixelRGBA(x + (frameX >> mipLevel), y + (frameY >> mipLevel));
+        return contents.byMipLevel[mipLevel].getPixelABGR(x + (frameX >> mipLevel), y + (frameY >> mipLevel));
     }
 
     /** 1.16's {@code mix(ratio, a, b)}. */
@@ -95,9 +95,9 @@ public class InterpolationData1165 implements AutoCloseable {
             animation.forEachFrame((index, time) -> list.add(new int[] {index, time}));
             if (list.isEmpty()) {
                 int unique = unique(contents.getOriginalImage().getWidth(), contents.getOriginalImage().getHeight(), contents.width(), contents.height());
-                for (int i = 0; i < unique; i++) list.add(new int[] {i, animation.getDefaultFrameTime()});
+                for (int i = 0; i < unique; i++) list.add(new int[] {i, animation.defaultFrameTime()});
             }
-            return new Frames(list, animation.getDefaultFrameTime());
+            return new Frames(list, animation.defaultFrameTime());
         }
 
         static int unique(int imageWidth, int imageHeight, int width, int height) {

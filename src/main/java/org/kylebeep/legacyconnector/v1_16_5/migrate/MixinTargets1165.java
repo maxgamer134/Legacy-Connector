@@ -138,7 +138,7 @@ public final class MixinTargets1165 {
     private static Object fogAsked, fluidAnswered;
 
     private static net.minecraft.world.level.material.FluidState fluidAt(Object fog, Object camera) {
-        return camera instanceof net.minecraft.client.Camera c && c.isInitialized() ? fluidAt(fog, c.getEntity().level(), c.getBlockPosition(), c.getPosition().y)
+        return camera instanceof net.minecraft.client.Camera c && c.isInitialized() ? fluidAt(fog, c.entity().level(), c.blockPosition(), c.position().y)
                 : fluidAt(fog, null, null, 0);
     }
 

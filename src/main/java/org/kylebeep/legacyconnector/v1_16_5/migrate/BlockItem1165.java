@@ -126,7 +126,7 @@ public final class BlockItem1165 {
 
     /** {@code props.drops = lootTable} (a block that drops another block's loot): the loot table of that name. */
     public static void setPropsDrops(BlockBehaviour.Properties props, Identifier lootTable) {
-        props.drops = lootTable == null ? null : ResourceKey.create(Registries.LOOT_TABLE, lootTable);
+        props.id = lootTable == null ? null : ResourceKey.create(Registries.LOOT_TABLE, lootTable);
     }
 
     /** 1.16's static {@code SoulFireBlock.canSurviveOnBlock(block)}: the block is a soul fire base (1.17 asks with the state below). */
@@ -331,7 +331,7 @@ public final class BlockItem1165 {
     /** 1.16's own {@code furnace.tick()} (a ticking block entity then; 1.17 ticks it with the static server ticker): one furnace tick on the server. */
     public static void tickFurnaceDefault(AbstractFurnaceBlockEntity furnace) {
         Level level = furnace.getLevel();
-        if (level != null && !level.isClientSide) AbstractFurnaceBlockEntity.serverTick(level, furnace.getBlockPos(), furnace.getBlockState(), furnace);
+        if (level != null && !level.isClientSide()) AbstractFurnaceBlockEntity.serverTick(level, furnace.getBlockPos(), furnace.getBlockState(), furnace);
     }
 
     /** {@code hive.tick()} called from outside: the hive's own {@code tick()} override, else 1.16's. */
@@ -343,7 +343,7 @@ public final class BlockItem1165 {
     /** 1.16's own {@code hive.tick()}: one hive tick on the server (occupants, and the hive's state checks). */
     public static void tickBeehiveDefault(BeehiveBlockEntity hive) {
         Level level = hive.getLevel();
-        if (level != null && !level.isClientSide) BeehiveBlockEntity.serverTick(level, hive.getBlockPos(), hive.getBlockState(), hive);
+        if (level != null && !level.isClientSide()) BeehiveBlockEntity.serverTick(level, hive.getBlockPos(), hive.getBlockState(), hive);
     }
 
     /** {@code chest.tick()} called on a chest: its own 1.16 tick, or the default one. */
@@ -358,7 +358,7 @@ public final class BlockItem1165 {
      */
     public static void tickChestDefault(net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
         Level level = chest.getLevel();
-        if (level != null && level.isClientSide) net.minecraft.world.level.block.entity.ChestBlockEntity.lidAnimateTick(level, chest.getBlockPos(), chest.getBlockState(), chest);
+        if (level != null && level.isClientSide()) net.minecraft.world.level.block.entity.ChestBlockEntity.lidAnimateTick(level, chest.getBlockPos(), chest.getBlockState(), chest);
     }
 
     /** A 1.16 furnace subclass that overrides {@code getTotalCookTime()} (1.21.1 asks a private static method; the furnace mixin asks this). */
@@ -375,7 +375,7 @@ public final class BlockItem1165 {
     public static int furnaceCookTimeDefault(AbstractFurnaceBlockEntity furnace) {
         Level level = furnace.getLevel();
         if (level == null) return 200;
-        return furnace.quickCheck.getRecipeFor(new SingleRecipeInput(furnace.getItem(0)), level).map(h -> h.value().getCookingTime()).orElse(200);
+        return furnace.quickCheck.getRecipeFor(new SingleRecipeInput(furnace.getItem(0)), level).map(h -> h.value().cookingTime()).orElse(200);
     }
 
     /** 1.16's {@code furnace.burn(recipe)}: the recipe's result moves to the output and one input is used (the furnace's items, stack limit and registries). */
@@ -506,7 +506,7 @@ public final class BlockItem1165 {
 
     /** 1.16's {@code jigsaw.getPool()}: the pool's name (1.18 answers its key). */
     public static Identifier jigsawPool(JigsawBlockEntity jigsaw) {
-        return jigsaw.getPool().location();
+        return jigsaw.getPool().identifier();
     }
 
     /** 1.16's {@code sign.isEditable}: someone may still edit the sign (1.20: the one player allowed to). */
@@ -549,9 +549,9 @@ public final class BlockItem1165 {
 
     /** 1.16's static {@code CrossbowItem.addChargedProjectile(crossbow, projectile)}: one more loaded projectile (1.20.5: a data component). */
     public static void addChargedProjectile(ItemStack crossbow, ItemStack projectile) {
-        List<ItemStack> loaded = new ArrayList<>(crossbow.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).getItems());
+        List<ItemStack> loaded = new ArrayList<>(crossbow.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).itemCopies());
         loaded.add(projectile.copy());
-        crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(loaded));
+        crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(loaded));
     }
 
     /** 1.16's {@code spawnEgg.color1} (the background). */
@@ -884,8 +884,8 @@ public final class BlockItem1165 {
     // (the offer codec) is read the same way: both name the parts buy, buyB, sell, uses, maxUses, rewardExp, xp, priceMultiplier, specialPrice, demand.
 
     private static ItemStack offerStack(CompoundTag tag, String key) {
-        if (!tag.contains(key, 10)) return ItemStack.EMPTY;
-        return org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.of(tag.getCompound(key));
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, key, 10)) return ItemStack.EMPTY;
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.of(tag.getCompoundOrEmpty(key));
     }
 
     public static ItemCost offerTagCostA(CompoundTag tag) {
@@ -902,30 +902,30 @@ public final class BlockItem1165 {
     }
 
     public static int offerTagUses(CompoundTag tag) {
-        return tag.getInt("uses");
+        return tag.getIntOr("uses", 0);
     }
 
     public static int offerTagMaxUses(CompoundTag tag) {
-        return tag.contains("maxUses", 99) ? tag.getInt("maxUses") : 4;
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "maxUses", 99) ? tag.getIntOr("maxUses", 0) : 4;
     }
 
     public static boolean offerTagRewardExp(CompoundTag tag) {
-        return !tag.contains("rewardExp", 1) || tag.getBoolean("rewardExp");
+        return !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "rewardExp", 1) || tag.getBooleanOr("rewardExp", false);
     }
 
     public static int offerTagSpecialPrice(CompoundTag tag) {
-        return tag.getInt("specialPrice");
+        return tag.getIntOr("specialPrice", 0);
     }
 
     public static int offerTagDemand(CompoundTag tag) {
-        return tag.getInt("demand");
+        return tag.getIntOr("demand", 0);
     }
 
     public static float offerTagPriceMultiplier(CompoundTag tag) {
-        return tag.contains("priceMultiplier", 5) ? tag.getFloat("priceMultiplier") : 0.0F;
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "priceMultiplier", 5) ? tag.getFloatOr("priceMultiplier", 0.0F) : 0.0F;
     }
 
     public static int offerTagXp(CompoundTag tag) {
-        return tag.contains("xp", 3) ? tag.getInt("xp") : 1;
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "xp", 3) ? tag.getIntOr("xp", 0) : 1;
     }
 }

@@ -45,7 +45,7 @@ public class BlockSnapshot {
 
     /** What 1.12.2 held as the tile entity's data: the layer keeps that of a mod's under a key of its host's. */
     private static NBTTagCompound mcc$ownData(net.minecraft.nbt.CompoundTag full) {
-        return new NBTTagCompound(full.contains("legacy", net.minecraft.nbt.Tag.TAG_COMPOUND) ? full.getCompound("legacy") : full);
+        return new NBTTagCompound(org.kylebeep.legacyconnector.core.OldNbt.contains(full, "legacy", net.minecraft.nbt.Tag.TAG_COMPOUND) ? full.getCompoundOrEmpty("legacy") : full);
     }
 
     private BlockSnapshot(World world, BlockPos pos, IBlockState state, NBTTagCompound nbt, int flag) {

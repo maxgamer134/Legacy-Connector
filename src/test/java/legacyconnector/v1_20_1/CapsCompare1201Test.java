@@ -45,7 +45,7 @@ class CapsCompare1201Test {
 
         @Override
         public void deserializeNBT(CompoundTag tag) {
-            value = tag.getInt("value");
+            value = tag.getIntOr("value", 0);
         }
     }
 

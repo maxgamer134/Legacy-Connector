@@ -21,7 +21,7 @@ public class MobEffectsPredicate {
         if (entity == null || !(entity.mcc$modern() instanceof net.minecraft.world.entity.LivingEntity living)) return false;
         for (var e : effects.entrySet()) {
             ResourceLocation id = Potion.REGISTRY.getNameForObject(e.getKey());
-            var effect = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(id.mcc$modern()).orElse(null);
+            var effect = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(id.mcc$modern()).orElse(null);
             var instance = effect == null ? null : living.getEffect(effect);
             if (instance == null || !e.getValue().test(instance)) return false;
         }

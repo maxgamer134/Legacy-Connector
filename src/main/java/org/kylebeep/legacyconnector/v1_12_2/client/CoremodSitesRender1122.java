@@ -308,7 +308,7 @@ public final class CoremodSitesRender1122 {
         legacy.isSneak = modern.crouching;
         legacy.isChild = modern.young;
         legacy.isRiding = modern.riding;
-        legacy.swingProgress = modern.attackTime;
+        legacy.swingProgress = modern.MODEL_Y_OFFSET;
         legacy.leftArmPose = ClientEvents1122.legacyPose(modern.leftArmPose);
         legacy.rightArmPose = ClientEvents1122.legacyPose(modern.rightArmPose);
     }
@@ -459,7 +459,7 @@ public final class CoremodSitesRender1122 {
         boolean failed = false;
         RenderContext.beginWorld(pose, buffers, light, overlay);
         try {
-            RenderContext.bindTexture(player.getSkin().texture()); // renderModel bound the skin before drawing
+            RenderContext.bindTexture(player.getSkin().body().texturePath()); // renderModel bound the skin before drawing
             drawnModel = legacy;
             modernBody = body;
             modernModel = modern;
@@ -575,7 +575,7 @@ public final class CoremodSitesRender1122 {
         RenderPlayer renderer = playerRenderer(player);
         if (renderer == null || !(EntityBridge1122.wrap(player) instanceof legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer view)) return;
         RenderContext.beginWorld(pose, buffers, light, OverlayTexture.NO_OVERLAY);
-        RenderContext.bindTexture(player.getSkin().texture()); // renderArm bound the skin before drawing
+        RenderContext.bindTexture(player.getSkin().body().texturePath()); // renderArm bound the skin before drawing
         try {
             site.fire(renderer, view, right ? legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.RIGHT : legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.LEFT);
         } catch (RuntimeException | LinkageError e) {
@@ -625,7 +625,7 @@ public final class CoremodSitesRender1122 {
             if (answer == null || !(answer[0] instanceof legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation rl)) return skin;
             var texture = rl.mcc$modern();
             if (texture.equals(skin.capeTexture())) return skin;
-            return new net.minecraft.world.entity.player.PlayerSkin(skin.texture(), skin.textureUrl(), texture, skin.elytraTexture(), skin.model(), skin.secure());
+            return new net.minecraft.world.entity.player.PlayerSkin(skin.body().texturePath(), skin.textureUrl(), texture, skin.elytraTexture(), skin.model(), skin.secure());
         } catch (RuntimeException | LinkageError e) {
             failed("player cape", e);
             return skin;

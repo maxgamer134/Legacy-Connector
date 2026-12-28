@@ -316,7 +316,7 @@ public class DataWatcher {
 
     /** Client: apply values received from the server. */
     public void mcc$fromTag(CompoundTag tag) {
-        for (String key : tag.getAllKeys()) {
+        for (String key : tag.keySet()) {
             int id;
             try {
                 id = Integer.parseInt(key);
@@ -325,14 +325,14 @@ public class DataWatcher {
             }
             Tag t = tag.get(key);
             Object value = switch (t.getId()) {
-                case Tag.TAG_BYTE -> tag.getByte(key);
-                case Tag.TAG_SHORT -> tag.getShort(key);
-                case Tag.TAG_INT -> tag.getInt(key);
-                case Tag.TAG_FLOAT -> tag.getFloat(key);
-                case Tag.TAG_STRING -> tag.getString(key);
-                case Tag.TAG_COMPOUND -> ItemStack.loadItemStackFromNBT(new NBTTagCompound(tag.getCompound(key)));
+                case Tag.TAG_BYTE -> tag.getByteOr(key, (byte) 0);
+                case Tag.TAG_SHORT -> tag.getShortOr(key, (short) 0);
+                case Tag.TAG_INT -> tag.getIntOr(key, 0);
+                case Tag.TAG_FLOAT -> tag.getFloatOr(key, 0.0F);
+                case Tag.TAG_STRING -> tag.getStringOr(key, "");
+                case Tag.TAG_COMPOUND -> ItemStack.loadItemStackFromNBT(new NBTTagCompound(tag.getCompoundOrEmpty(key)));
                 case Tag.TAG_INT_ARRAY -> {
-                    int[] a = tag.getIntArray(key);
+                    int[] a = tag.getIntArray(key).orElseGet(() -> new int[0]);
                     yield a.length == 3 ? new ChunkCoordinates(a[0], a[1], a[2]) : null;
                 }
                 default -> null;

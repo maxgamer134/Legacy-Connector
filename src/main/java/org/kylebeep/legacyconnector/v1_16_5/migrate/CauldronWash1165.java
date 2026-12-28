@@ -26,12 +26,12 @@ public final class CauldronWash1165 {
         for (var item : BuiltInRegistries.ITEM) {
             if (!(item instanceof LegacyDyeableLeatherItem dyeable) || !beforeTable(LegacyCallers.builtBy(item))) continue;
             water.putIfAbsent(item, (state, level, pos, player, hand, stack) -> {
-                if (!wash(dyeable, stack, level.isClientSide)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-                if (!level.isClientSide) {
+                if (!wash(dyeable, stack, level.isClientSide())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                if (!level.isClientSide()) {
                     player.awardStat(Stats.CLEAN_ARMOR);
                     LayeredCauldronBlock.lowerFillLevel(state, level, pos);
                 }
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return ItemInteractionResult.sidedSuccess(level.isClientSide());
             });
         }
     }

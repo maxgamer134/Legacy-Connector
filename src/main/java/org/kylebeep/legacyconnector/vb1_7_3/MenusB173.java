@@ -127,9 +127,9 @@ public final class MenusB173 {
         if (PlayerInventoryNetworkB173.offer(player,gui)) return;
         Player p = modern(player);
         trace("OpenGUI({}) by {} on the {} side", gui.getClass().getName(), p == null ? "an unknown player" : p.getGameProfile().getName(),
-                p == null ? "unknown" : p.level().isClientSide ? "client" : "server");
+                p == null ? "unknown" : p.level().isClientSide() ? "client" : "server");
         if (p instanceof ServerPlayer sp) {requestScreen(sp,gui);return;}
-        if (p != null && !p.level().isClientSide) return;
+        if (p != null && !p.level().isClientSide()) return;
         Client c = client;
         if (c != null) c.openedOnClient(gui);
     }
@@ -255,7 +255,7 @@ public final class MenusB173 {
         Player p = modern(player);
         if (p instanceof ServerPlayer sp) {
             requestScreen(sp,null);
-        } else if (p == null || p.level().isClientSide) {
+        } else if (p == null || p.level().isClientSide()) {
             setScreen(null);
         }
     }
@@ -263,7 +263,7 @@ public final class MenusB173 {
     /** {@code dropPlayerItem}: the modern player drops the stack (server side; the client's copy of a callback drops nothing). */
     public static void drop(PlayerEntity player, ItemStack stack, boolean scatter) {
         Player p = modern(player);
-        if (p == null || p.level().isClientSide || stack == null || stack.count <= 0) return;
+        if (p == null || p.level().isClientSide() || stack == null || stack.count <= 0) return;
         net.minecraft.world.item.ItemStack modern = StacksB173.toModern(stack);
         if (!modern.isEmpty()) p.drop(modern, scatter, false);
     }

@@ -13,7 +13,7 @@ public final class OldForgeData {
     private OldForgeData() {}
 
     public static void adopt(CompoundTag saved, Supplier<CompoundTag> persistent) {
-        if (!saved.contains("ForgeData", Tag.TAG_COMPOUND) || saved.contains("NeoForgeData", Tag.TAG_COMPOUND)) return;
-        persistent.get().merge(saved.getCompound("ForgeData").copy());
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(saved, "ForgeData", Tag.TAG_COMPOUND) || org.kylebeep.legacyconnector.core.OldNbt.contains(saved, "NeoForgeData", Tag.TAG_COMPOUND)) return;
+        persistent.get().merge(saved.getCompoundOrEmpty("ForgeData").copy());
     }
 }

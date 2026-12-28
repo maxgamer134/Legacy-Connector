@@ -22,7 +22,7 @@ class DragonFightNbt1201Test {
     @Test
     void theOldTagRoundTrips() {
         CompoundTag tag = DragonFightNbt1201.toTag(fight());
-        assertEquals(-5, tag.getCompound("ExitPortalLocation").getInt("Z"));
+        assertEquals(-5, tag.getCompoundOrEmpty("ExitPortalLocation").getIntOr("Z", 0));
         assertEquals(fight(), DragonFightNbt1201.toData(tag));
     }
 
@@ -41,12 +41,12 @@ class DragonFightNbt1201Test {
         // level.dat: the game's own form with the mod's key beside it
         CompoundTag saved = (CompoundTag) EnderDragonFight.Data.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
         DragonFightNbt1201.writeAdded(data, saved);
-        assertEquals(3, saved.getInt("TimesKilled"));
+        assertEquals(3, saved.getIntOr("TimesKilled", 0));
         EnderDragonFight.Data read = EnderDragonFight.Data.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
         assertEquals(data, read);
         assertFalse(DragonFightNbt1201.toTag(read).contains("TimesKilled"), "equal records do not share the keys");
         DragonFightNbt1201.keepAdded(read, saved);
-        assertEquals(3, DragonFightNbt1201.toTag(read).getInt("TimesKilled"));
+        assertEquals(3, DragonFightNbt1201.toTag(read).getIntOr("TimesKilled", 0));
     }
 
     @Test

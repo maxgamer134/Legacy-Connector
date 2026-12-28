@@ -40,7 +40,7 @@ class LateButtonsTest {
         }
 
         @Override
-        protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         }
 
         @Override

@@ -39,8 +39,8 @@ public final class ItemStackNbt {
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         net.minecraft.core.HolderLookup.Provider provider = MigrateContext.provider();
         if (provider == null || provider == net.minecraft.core.RegistryAccess.EMPTY) // before any server or level: a provider of the built-in registries
-            provider = net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.asLookup(),
-                    net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.asLookup()));
+            provider = net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(net.minecraft.core.registries.BuiltInRegistries.ITEM,
+                    net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE));
         return new net.minecraft.commands.arguments.item.ItemParser(provider).parse(reader);
     }
 
@@ -106,7 +106,7 @@ public final class ItemStackNbt {
         CompoundTag plain = LiveItemTag.sharing(view);
         if (current != null || SHARING == null) {
             CompoundTag live = detach(stack, current == null ? CustomData.EMPTY : current);
-            for (String key : plain.getAllKeys()) live.put(key, plain.get(key));
+            for (String key : plain.keySet()) live.put(key, plain.get(key));
             return;
         }
         try {
@@ -178,7 +178,7 @@ public final class ItemStackNbt {
         CustomData bucketData = stack.get(DataComponents.BUCKET_ENTITY_DATA);
         if (bucketData != null && !bucketData.isEmpty()) {
             CompoundTag bucket = bucketData.copyTag();
-            for (String key : bucket.getAllKeys()) {
+            for (String key : bucket.keySet()) {
                 Tag value = bucket.get(key);
                 if (value != null) legacy.put(key, value.copy());
             }
@@ -275,12 +275,12 @@ public final class ItemStackNbt {
     }
 
     private static CompoundTag detach(ItemStack stack, CustomData data) {
-        if (stack.get(DataComponents.CUSTOM_DATA) == data && isLive(stack, data)) return data.getUnsafe();
-        CustomData fresh = CustomData.of(data.getUnsafe());
+        if (stack.get(DataComponents.CUSTOM_DATA) == data && isLive(stack, data)) return data.tag;
+        CustomData fresh = CustomData.of(data.tag);
         stack.set(DataComponents.CUSTOM_DATA, fresh);
         WaitingItemData.replaced(data, fresh);
         LIVE.put(fresh, new java.lang.ref.WeakReference<>(stack));
-        return fresh.getUnsafe();
+        return fresh.tag;
     }
 
     /** After {@code ItemStack.copy()}: a source stack with a live tag keeps writing into it, so the copy gets the data as its own, as 1.20.1 deep-copied the tag. */
@@ -293,12 +293,12 @@ public final class ItemStackNbt {
     private static void unshareLive(ItemStack source, ItemStack copy) {
         CustomData data = source.get(DataComponents.CUSTOM_DATA);
         if (data != null && copy.get(DataComponents.CUSTOM_DATA) == data && isLive(source, data))
-            copy.set(DataComponents.CUSTOM_DATA, CustomData.of(data.getUnsafe()));
+            copy.set(DataComponents.CUSTOM_DATA, CustomData.of(data.tag));
     }
 
     public static CompoundTag getTagElement(ItemStack stack, String key) {
         CompoundTag tag = getTag(stack);
-        return tag != null && tag.contains(key, Tag.TAG_COMPOUND) ? tag.getCompound(key) : null;
+        return tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, key, Tag.TAG_COMPOUND) ? tag.getCompoundOrEmpty(key) : null;
     }
 
     public static CompoundTag getOrCreateTagElement(ItemStack stack, String key) {
@@ -306,14 +306,14 @@ public final class ItemStackNbt {
             ItemStack kept = emptied(stack);
             if (kept != null) return getOrCreateTagElement(kept, key);
             CompoundTag own = getOrCreateTag(stack);
-            if (!own.contains(key, Tag.TAG_COMPOUND)) own.put(key, new CompoundTag());
-            return own.getCompound(key);
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(own, key, Tag.TAG_COMPOUND)) own.put(key, new CompoundTag());
+            return own.getCompoundOrEmpty(key);
         }
         LiveItemTag tag = view(stack);
         // an absent component key: getCompound's tag comes to the stack with its first write, and no empty one is left in the custom data
         boolean onFirstWrite = tag.isComponentKey(key) && tag.get(key) == null;
-        if (!onFirstWrite && !tag.contains(key, Tag.TAG_COMPOUND)) tag.put(key, new CompoundTag());
-        return tag.getCompound(key);
+        if (!onFirstWrite && !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, key, Tag.TAG_COMPOUND)) tag.put(key, new CompoundTag());
+        return tag.getCompoundOrEmpty(key);
     }
 
     // ------------------------------------------------------------------ writing
@@ -384,8 +384,8 @@ public final class ItemStackNbt {
         CompoundTag legacy = getTag(stack);
         if (legacy != null) out.put("tag", legacy.copy()); // a copy: a saved form that is changed is no longer the stack's
         // 1.21.1's codec throws on a count above 99, which mods' own stacks reach (a barrel's contents); only the components are taken here
-        Tag modern = (stack.getCount() > 99 ? stack.copyWithCount(1) : stack).save(provider);
-        if (modern instanceof CompoundTag m && m.contains("components", Tag.TAG_COMPOUND)) out.put("components", m.getCompound("components"));
+        Tag modern = org.kylebeep.legacyconnector.core.OldStacks.save((stack.getCount() > 99 ? stack.copyWithCount(1) : stack), provider);
+        if (modern instanceof CompoundTag m && org.kylebeep.legacyconnector.core.OldNbt.contains(m, "components", Tag.TAG_COMPOUND)) out.put("components", m.getCompoundOrEmpty("components"));
         return out;
     }
 
@@ -411,25 +411,25 @@ public final class ItemStackNbt {
 
     /** The 1.20.1 {@code ItemStack.of(CompoundTag)}: reads the component form when present, else the 1.20.1 {@code id}/{@code Count}/{@code tag}. */
     public static ItemStack of(CompoundTag tag) {
-        if (tag == null || !tag.contains("id", Tag.TAG_STRING)) return ItemStack.EMPTY;
-        Identifier id = Identifier.tryParse(tag.getString("id"));
+        if (tag == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "id", Tag.TAG_STRING)) return ItemStack.EMPTY;
+        Identifier id = Identifier.tryParse(tag.getStringOr("id", ""));
         if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) return ItemStack.EMPTY;
         Item item = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
-        if (tag.contains("components", Tag.TAG_COMPOUND)) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "components", Tag.TAG_COMPOUND)) {
             CompoundTag modern = new CompoundTag();
             modern.putString("id", id.toString());
-            int saved = Math.max(1, tag.contains("count", Tag.TAG_ANY_NUMERIC) ? tag.getInt("count") : tag.getByte("Count"));
+            int saved = Math.max(1, org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? tag.getIntOr("count", 0) : tag.getByteOr("Count", (byte) 0));
             modern.putInt("count", Math.min(saved, 99));
-            modern.put("components", tag.getCompound("components"));
-            ItemStack parsed = ItemStack.parseOptional(MigrateContext.provider(), modern);
+            modern.put("components", tag.getCompoundOrEmpty("components"));
+            ItemStack parsed = org.kylebeep.legacyconnector.core.OldStacks.parseOptional(MigrateContext.provider(), modern);
             if (!parsed.isEmpty()) {
                 if (saved > 99) parsed.setCount(saved);
                 return parsed;
             }
         }
-        int count = tag.contains("count", Tag.TAG_ANY_NUMERIC) ? tag.getInt("count") : tag.contains("Count", Tag.TAG_ANY_NUMERIC) ? tag.getByte("Count") : 1;
+        int count = org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? tag.getIntOr("count", 0) : org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? tag.getByteOr("Count", (byte) 0) : 1;
         ItemStack stack = new ItemStack(item, count);
-        if (tag.contains("tag", Tag.TAG_COMPOUND)) setTag(stack, tag.getCompound("tag"));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "tag", Tag.TAG_COMPOUND)) setTag(stack, tag.getCompoundOrEmpty("tag"));
         loaded(stack, MigrateContext.provider());
         return stack;
     }
@@ -507,8 +507,8 @@ public final class ItemStackNbt {
         List<ItemStack> slots = new ArrayList<>();
         int next = 0;
         for (int i = 0; i < items.size(); i++) {
-            CompoundTag t = items.getCompound(i);
-            int slot = t.contains("Slot", Tag.TAG_ANY_NUMERIC) ? t.getByte("Slot") & 255 : next;
+            CompoundTag t = items.getCompoundOrEmpty(i);
+            int slot = org.kylebeep.legacyconnector.core.OldNbt.contains(t, "Slot", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? t.getByteOr("Slot", (byte) 0) & 255 : next;
             next = slot + 1;
             ItemStack s = of(t);
             if (s.isEmpty()) continue;

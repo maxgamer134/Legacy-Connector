@@ -109,7 +109,7 @@ public final class Models1122 {
     }
 
     private static BlockState stateAt(net.minecraft.client.resources.model.ModelResourceLocation location) {
-        for (BlockState state : BuiltInRegistries.BLOCK.get(location.id()).getStateDefinition().getPossibleStates()) {
+        for (BlockState state : BuiltInRegistries.BLOCK.getValue(location.id()).getStateDefinition().getPossibleStates()) {
             if (BlockModelShaper.stateToModelLocation(state).equals(location)) return state;
         }
         return null;
@@ -268,7 +268,7 @@ public final class Models1122 {
             for (var side : new net.minecraft.core.Direction[] {null, net.minecraft.core.Direction.DOWN, net.minecraft.core.Direction.UP, net.minecraft.core.Direction.NORTH,
                     net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST}) {
                 for (var q : model.getQuads(null, side, random)) {
-                    if (q.getSprite() != sprite) return false;
+                    if (q.materialInfo().sprite() != sprite) return false;
                     mine++;
                 }
                 theirs += missing.getQuads(null, side, random).size();

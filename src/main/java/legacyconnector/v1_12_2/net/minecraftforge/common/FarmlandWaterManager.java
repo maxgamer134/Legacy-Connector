@@ -35,7 +35,7 @@ public class FarmlandWaterManager {
     @SuppressWarnings("unchecked")
     public static <T extends SimpleTicket<Vec3d>> T addCustomTicket(World world, T ticket, ChunkPos masterChunk, ChunkPos... additionalChunks) {
         var level = world == null ? null : world.mcc$level();
-        if (level == null || level.isClientSide) throw new IllegalArgumentException("Water region is only determined server-side");
+        if (level == null || level.isClientSide()) throw new IllegalArgumentException("Water region is only determined server-side");
         ModernTicket modern = new ModernTicket(ticket);
         net.minecraft.world.level.ChunkPos[] extra = new net.minecraft.world.level.ChunkPos[additionalChunks.length];
         for (int i = 0; i < extra.length; i++) extra[i] = new net.minecraft.world.level.ChunkPos(additionalChunks[i].x, additionalChunks[i].z);

@@ -25,7 +25,7 @@ class VanillaSoundStage1122Test {
         var renamedModern = net.minecraft.resources.Identifier.withDefaultNamespace("entity.armor_stand.break");
         assertSame(SoundEvents.ENTITY_ARMORSTAND_BREAK, registry.getValue(oldName));
         assertEquals(oldName, SoundEvents.ENTITY_ARMORSTAND_BREAK.getRegistryName());
-        assertSame(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(renamedModern), SoundEvents.ENTITY_ARMORSTAND_BREAK.mcc$modern);
+        assertSame(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(renamedModern), SoundEvents.ENTITY_ARMORSTAND_BREAK.mcc$modern);
         assertEquals(0, registry.getID(SoundEvents.AMBIENT_CAVE));
         assertEquals(9, registry.getID(SoundEvents.BLOCK_BREWING_STAND_BREW));
         int expectedId = 0;
@@ -66,7 +66,7 @@ class VanillaSoundStage1122Test {
         for (String name : VanillaSoundIds1122.IDS.values()) {
             // a mod's own event over the name, as new SoundEvent(new ResourceLocation("minecraft:entity.endermen.teleport"))
             var event = new legacyconnector.v1_12_2.net.minecraft.util.SoundEvent(new ResourceLocation("minecraft", name)).mcc$event();
-            if (event == null || !net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(event.getLocation())) silent.add(name);
+            if (event == null || !net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(event.location())) silent.add(name);
         }
         // imitations a parrot no longer does
         assertEquals(List.of("entity.parrot.imitate.enderman", "entity.parrot.imitate.polar_bear", "entity.parrot.imitate.wolf",
@@ -86,7 +86,7 @@ class VanillaSoundStage1122Test {
         assertEquals(same, Vanilla1122.legacySoundId(same));
         var mods = net.minecraft.resources.Identifier.parse("somemod:entity.endermen.teleport");
         assertEquals(mods, Vanilla1122.soundId(mods));
-        var event = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(now);
+        var event = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(now);
         assertEquals(new ResourceLocation("minecraft:entity.endermen.teleport"),
                 org.kylebeep.legacyconnector.v1_12_2.entity.Sounds1122.legacy(event).getSoundName());
     }

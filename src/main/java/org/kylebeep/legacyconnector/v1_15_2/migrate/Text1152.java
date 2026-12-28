@@ -104,11 +104,11 @@ public final class Text1152 {
     public static HoverEvent hoverEvent(HoverEvent.Action action, Component value) {
         if (action == HoverEvent.Action.SHOW_ITEM && value != null) {
             try {
-                var tag = TagParser.parseTag(value.getString());
+                var tag = TagParser.parseCompoundFully(value.getString());
                 var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
                 var lookup = server != null ? server.registryAccess() : net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
                 // 1.15's {id, Count, tag} form: the 1.21.1 parser reads id and count; a stack it cannot read shows as the text it was
-                ItemStack stack = tag instanceof net.minecraft.nbt.CompoundTag ct ? ItemStack.parseOptional(lookup, ct) : ItemStack.EMPTY;
+                ItemStack stack = tag instanceof net.minecraft.nbt.CompoundTag ct ? org.kylebeep.legacyconnector.core.OldStacks.parseOptional(lookup, ct) : ItemStack.EMPTY;
                 if (stack.isEmpty()) return new HoverEvent(HoverEvent.Action.SHOW_TEXT, value);
                 return new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(stack));
             } catch (Exception e) {

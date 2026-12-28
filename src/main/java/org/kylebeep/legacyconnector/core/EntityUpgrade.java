@@ -63,11 +63,11 @@ public final class EntityUpgrade {
         if (AROUND.get() != null) return null;
         // looked at first: nearly all data holds nothing of this
         CompoundTag holder = holder(kind, root);
-        String key = holder.contains("Entities", Tag.TAG_LIST) ? "Entities" : "entities";
-        ListTag list = kind == Kind.PLAYER ? new ListTag() : holder.getList(key, Tag.TAG_COMPOUND);
+        String key = org.kylebeep.legacyconnector.core.OldNbt.contains(holder, "Entities", Tag.TAG_LIST) ? "Entities" : "entities";
+        ListTag list = kind == Kind.PLAYER ? new ListTag() : org.kylebeep.legacyconnector.core.OldNbt.list(holder, key, Tag.TAG_COMPOUND);
         boolean any = false;
-        for (int i = 0; i < list.size() && !any; i++) any = modded(tree(kind, list.getCompound(i)));
-        CompoundTag vehicle = kind == Kind.PLAYER ? root.getCompound("RootVehicle").getCompound("Entity") : new CompoundTag();
+        for (int i = 0; i < list.size() && !any; i++) any = modded(tree(kind, list.getCompoundOrEmpty(i)));
+        CompoundTag vehicle = kind == Kind.PLAYER ? root.getCompoundOrEmpty("RootVehicle").getCompoundOrEmpty("Entity") : new CompoundTag();
         boolean rides = kind == Kind.PLAYER && modded(vehicle);
         boolean tiles = !modTiles(kind, holder).isEmpty();
         if (!any && !rides && !tiles && !creatures(root, new ArrayList<>())) return null;
@@ -78,10 +78,10 @@ public final class EntityUpgrade {
         if (rides) rest.remove("RootVehicle");
         CompoundTag upgraded = game.whole().apply(rest);
         if (tiles) for (CompoundTag tile : modTiles(kind, holder(kind, upgraded))) {
-            for (String field : List.copyOf(tile.getAllKeys())) stacks(tile, field, game);
+            for (String field : List.copyOf(tile.keySet())) stacks(tile, field, game);
         }
         if (rides) {
-            CompoundTag seat = root.getCompound("RootVehicle").copy();
+            CompoundTag seat = root.getCompoundOrEmpty("RootVehicle").copy();
             // the player sits in it: no marker, a missing mod's is left to the game
             seat.put("Entity", upgrade(vehicle, game, true, new ListTag()));
             upgraded.put("RootVehicle", seat);
@@ -89,7 +89,7 @@ public final class EntityUpgrade {
         if (!any) return upgraded;
         ListTag out = new ListTag();
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag saved = list.getCompound(i);
+            CompoundTag saved = list.getCompoundOrEmpty(i);
             ListTag down = new ListTag();
             // a structure places what it holds: no markers there
             CompoundTag result = upgrade(tree(kind, saved), game, kind == Kind.STRUCTURE, down);
@@ -103,23 +103,23 @@ public final class EntityUpgrade {
             }
         }
         // a chunk's entities change their place and name on the way: Level.Entities, then entities
-        String after = kind == Kind.ENTITY_CHUNK ? "Entities" : kind == Kind.CHUNK && upgraded.contains("Level", Tag.TAG_COMPOUND) ? "Entities" : "entities";
+        String after = kind == Kind.ENTITY_CHUNK ? "Entities" : kind == Kind.CHUNK && org.kylebeep.legacyconnector.core.OldNbt.contains(upgraded, "Level", Tag.TAG_COMPOUND) ? "Entities" : "entities";
         holder(kind, upgraded).put(after, out);
         return upgraded;
     }
 
     private static CompoundTag holder(Kind kind, CompoundTag root) {
-        return kind == Kind.CHUNK && root.contains("Level", Tag.TAG_COMPOUND) ? root.getCompound("Level") : root;
+        return kind == Kind.CHUNK && org.kylebeep.legacyconnector.core.OldNbt.contains(root, "Level", Tag.TAG_COMPOUND) ? root.getCompoundOrEmpty("Level") : root;
     }
 
     private static CompoundTag tree(Kind kind, CompoundTag saved) {
-        return kind == Kind.STRUCTURE ? saved.getCompound("nbt") : saved;
+        return kind == Kind.STRUCTURE ? saved.getCompoundOrEmpty("nbt") : saved;
     }
 
     private static boolean modded(CompoundTag entity) {
-        if (ofMod(entity.getString("id"))) return true;
-        ListTag passengers = entity.getList("Passengers", Tag.TAG_COMPOUND);
-        for (int i = 0; i < passengers.size(); i++) if (modded(passengers.getCompound(i))) return true;
+        if (ofMod(entity.getStringOr("id", ""))) return true;
+        ListTag passengers = org.kylebeep.legacyconnector.core.OldNbt.list(entity, "Passengers", Tag.TAG_COMPOUND);
+        for (int i = 0; i < passengers.size(); i++) if (modded(passengers.getCompoundOrEmpty(i))) return true;
         return false;
     }
 
@@ -143,9 +143,9 @@ public final class EntityUpgrade {
         List<CompoundTag> found = new ArrayList<>();
         if (kind != Kind.CHUNK && kind != Kind.STRUCTURE) return found;
         for (String list : new String[] {"TileEntities", "block_entities", "blocks"}) {
-            for (Tag entry : holder.getList(list, Tag.TAG_COMPOUND)) {
-                CompoundTag tile = list.equals("blocks") ? ((CompoundTag) entry).getCompound("nbt") : (CompoundTag) entry;
-                String id = tile.getString("id");
+            for (Tag entry : org.kylebeep.legacyconnector.core.OldNbt.list(holder, list, Tag.TAG_COMPOUND)) {
+                CompoundTag tile = list.equals("blocks") ? ((CompoundTag) entry).getCompoundOrEmpty("nbt") : (CompoundTag) entry;
+                String id = tile.getStringOr("id", "");
                 if (ofMod(id) && holdsStack(tile)) found.add(tile);
             }
         }
@@ -157,7 +157,7 @@ public final class EntityUpgrade {
             for (Tag entry : list) if (holdsStack(entry)) return true;
         } else if (tag instanceof CompoundTag c) {
             if (isStack(c)) return true;
-            for (String key : c.getAllKeys()) if (holdsStack(c.get(key))) return true;
+            for (String key : c.keySet()) if (holdsStack(c.get(key))) return true;
         }
         return false;
     }
@@ -167,22 +167,22 @@ public final class EntityUpgrade {
         if (tag instanceof ListTag list) {
             for (Tag entry : list) creatures(entry, into);
         } else if (tag instanceof CompoundTag c) {
-            for (Tag bee : c.getList("Bees", Tag.TAG_COMPOUND)) creature(((CompoundTag) bee).getCompound("EntityData"), into);
-            if (c.contains("SpawnData", Tag.TAG_COMPOUND)) {
-                creature(c.getCompound("SpawnData"), into);
-                creature(c.getCompound("SpawnData").getCompound("entity"), into);
+            for (Tag bee : org.kylebeep.legacyconnector.core.OldNbt.list(c, "Bees", Tag.TAG_COMPOUND)) creature(((CompoundTag) bee).getCompoundOrEmpty("EntityData"), into);
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "SpawnData", Tag.TAG_COMPOUND)) {
+                creature(c.getCompoundOrEmpty("SpawnData"), into);
+                creature(c.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity"), into);
             }
-            for (Tag potential : c.getList("SpawnPotentials", Tag.TAG_COMPOUND)) {
-                creature(((CompoundTag) potential).getCompound("Entity"), into);
-                creature(((CompoundTag) potential).getCompound("data").getCompound("entity"), into);
+            for (Tag potential : org.kylebeep.legacyconnector.core.OldNbt.list(c, "SpawnPotentials", Tag.TAG_COMPOUND)) {
+                creature(((CompoundTag) potential).getCompoundOrEmpty("Entity"), into);
+                creature(((CompoundTag) potential).getCompoundOrEmpty("data").getCompoundOrEmpty("entity"), into);
             }
-            for (String key : c.getAllKeys()) creatures(c.get(key), into);
+            for (String key : c.keySet()) creatures(c.get(key), into);
         }
         return !into.isEmpty();
     }
 
     private static void creature(CompoundTag entity, List<CompoundTag> into) {
-        if (ofMod(entity.getString("id"))) into.add(entity);
+        if (ofMod(entity.getStringOr("id", ""))) into.add(entity);
     }
 
     /** {@code upgrade} of {@code tag} with the mods' creatures in hives and spawners named zombies for the time of it. */
@@ -192,7 +192,7 @@ public final class EntityUpgrade {
         List<CompoundTag> found = new ArrayList<>();
         creatures(copy, found);
         for (CompoundTag entity : found) {
-            entity.putString(REAL_ID, entity.getString("id"));
+            entity.putString(REAL_ID, entity.getStringOr("id", ""));
             entity.putString("id", "minecraft:zombie");
         }
         CompoundTag upgraded = upgrade.apply(copy);
@@ -204,11 +204,11 @@ public final class EntityUpgrade {
         if (tag instanceof ListTag list) {
             for (Tag entry : list) restore(entry);
         } else if (tag instanceof CompoundTag c) {
-            if (c.contains(REAL_ID, Tag.TAG_STRING)) {
-                c.putString("id", c.getString(REAL_ID));
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, REAL_ID, Tag.TAG_STRING)) {
+                c.putString("id", c.getStringOr(REAL_ID, ""));
                 c.remove(REAL_ID);
             }
-            for (String key : c.getAllKeys()) restore(c.get(key));
+            for (String key : c.keySet()) restore(c.get(key));
         }
     }
 
@@ -216,7 +216,7 @@ public final class EntityUpgrade {
     private static CompoundTag upgrade(CompoundTag saved, Game game, boolean structure, ListTag down) {
         CompoundTag alone = saved.copy();
         alone.remove("Passengers");
-        String id = saved.getString("id");
+        String id = saved.getStringOr("id", "");
         CompoundTag result;
         String kept = null;
         try {
@@ -229,7 +229,7 @@ public final class EntityUpgrade {
             if (!structure) kept = FAILED_KEY;
         }
         ListTag passengers = new ListTag();
-        for (Tag passenger : saved.getList("Passengers", Tag.TAG_COMPOUND)) {
+        for (Tag passenger : org.kylebeep.legacyconnector.core.OldNbt.list(saved, "Passengers", Tag.TAG_COMPOUND)) {
             CompoundTag rider = upgrade((CompoundTag) passenger, game, structure, down);
             if (rider == null) continue;
             if (kept != null) down.add(rider);
@@ -259,7 +259,7 @@ public final class EntityUpgrade {
         CompoundTag zombie = saved.copy();
         zombie.putString("id", "minecraft:zombie");
         CompoundTag result = game.entity().apply(zombie);
-        result.putString("id", saved.getString("id"));
+        result.putString("id", saved.getStringOr("id", ""));
         for (String[] field : FIELDS) {
             if (!saved.contains(field[0])) continue;
             CompoundTag only = new CompoundTag();
@@ -270,9 +270,9 @@ public final class EntityUpgrade {
             if (!least.equals(field[0]) && saved.contains(least)) only.put(least, saved.get(least).copy());
             CompoundTag upgraded = game.entity().apply(only);
             // what it is called now can differ (a horse's armor, an owner); the old entry stays for the mod's own reading
-            for (String key : upgraded.getAllKeys()) if (!key.equals("id")) result.put(key, upgraded.get(key));
+            for (String key : upgraded.keySet()) if (!key.equals("id")) result.put(key, upgraded.get(key));
         }
-        for (String key : saved.getAllKeys()) if (!isKnown(key)) stacks(result, key, game);
+        for (String key : saved.keySet()) if (!isKnown(key)) stacks(result, key, game);
         return result;
     }
 
@@ -289,24 +289,24 @@ public final class EntityUpgrade {
             for (int i = 0; i < list.size(); i++) {
                 if (!(list.get(i) instanceof CompoundTag entry)) continue;
                 if (isStack(entry)) list.set(i, stack(entry, game));
-                else for (String inner : List.copyOf(entry.getAllKeys())) stacks(entry, inner, game);
+                else for (String inner : List.copyOf(entry.keySet())) stacks(entry, inner, game);
             }
         } else if (value instanceof CompoundTag c) {
             if (isStack(c)) parent.put(key, stack(c, game));
-            else for (String inner : List.copyOf(c.getAllKeys())) stacks(c, inner, game);
+            else for (String inner : List.copyOf(c.keySet())) stacks(c, inner, game);
         }
     }
 
     private static boolean isStack(CompoundTag c) {
-        return c.getString("id").indexOf(':') > 0 && c.contains("Count", Tag.TAG_ANY_NUMERIC) && !c.contains("components")
-                && STACK_KEYS.containsAll(c.getAllKeys());
+        return c.getStringOr("id", "").indexOf(':') > 0 && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && !c.contains("components")
+                && STACK_KEYS.containsAll(c.keySet());
     }
 
     private static CompoundTag stack(CompoundTag old, Game game) {
         CompoundTag upgraded = game.stack().apply(old.copy());
         CompoundTag both = old.copy();
         // beside Count and tag: id, count and components
-        for (String key : upgraded.getAllKeys()) if (!key.equals("Slot")) both.put(key, upgraded.get(key));
+        for (String key : upgraded.keySet()) if (!key.equals("Slot")) both.put(key, upgraded.get(key));
         return both;
     }
 }

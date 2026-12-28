@@ -17,7 +17,7 @@ import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 public abstract class PlayerBlockReachHookMixin {
     @Inject(method = "blockInteractionRange", at = @At("RETURN"), cancellable = true, require = 0)
     private void legacyconnector$coremodBlockReach(CallbackInfoReturnable<Double> cir) {
-        if (!((Player) (Object) this).level().isClientSide) return;
+        if (!((Player) (Object) this).level().isClientSide()) return;
         if (CoremodSites.Client.BLOCK_REACH.listed()) cir.setReturnValue(CoremodSites.Client.blockReach(cir.getReturnValue()));
         // a mod's PlayerControllerMP subclass answers the client reach itself
         if (((Player) (Object) this) == net.minecraft.client.Minecraft.getInstance().player) {

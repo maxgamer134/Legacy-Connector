@@ -59,7 +59,7 @@ public final class SkinRenderers1165 {
     /** The renderer the game uses for a skin name now (stand-ins before the first build), ignoring the mods' replacements. */
     private static EntityRenderer<? extends Player> game(EntityRenderDispatcher dispatcher, String name) {
         if (dispatcher == null) return null;
-        Map<PlayerSkin.Model, EntityRenderer<? extends Player>> built = dispatcher.getSkinMap();
+        Map<PlayerSkin.Model, EntityRenderer<? extends Player>> built = dispatcher.getPlayerRenderers();
         if (built.isEmpty()) return org.kylebeep.legacyconnector.v1_20_1.migrate.PendingSkinRenderersClient.skinMap().get(name);
         PlayerSkin.Model model = model(name);
         return model == null ? null : built.get(model);
@@ -73,7 +73,7 @@ public final class SkinRenderers1165 {
     private static synchronized EntityRenderer<? extends Player> replaceRenderer(EntityRenderDispatcher dispatcher, String name, EntityRenderer<? extends Player> renderer) {
         EntityRenderer<? extends Player> before = current(dispatcher, name);
         REPLACED.put(name, renderer);
-        if (renderer != null && dispatcher != null && !dispatcher.getSkinMap().isEmpty()) install(dispatcher);
+        if (renderer != null && dispatcher != null && !dispatcher.getPlayerRenderers().isEmpty()) install(dispatcher);
         return before;
     }
 
@@ -147,7 +147,7 @@ public final class SkinRenderers1165 {
     /** Puts the replacements into the dispatcher's map. */
     private static void install(EntityRenderDispatcher dispatcher) {
         if (dispatcher == null) return;
-        Map<PlayerSkin.Model, EntityRenderer<? extends Player>> built = dispatcher.getSkinMap();
+        Map<PlayerSkin.Model, EntityRenderer<? extends Player>> built = dispatcher.getPlayerRenderers();
         Map<PlayerSkin.Model, EntityRenderer<? extends Player>> next = new LinkedHashMap<>(built);
         boolean changed = false;
         for (Map.Entry<String, EntityRenderer<? extends Player>> e : REPLACED.entrySet()) {

@@ -68,7 +68,7 @@ class AdvancementJson1201Test {
     @Test
     void aBuilderChangedInPlaceLoadsChanged() {
         Identifier id = Identifier.fromNamespaceAndPath("test", "one");
-        var speed = MobEffectsPredicate.Builder.effects().and(MobEffects.MOVEMENT_SPEED).build();
+        var speed = MobEffectsPredicate.Builder.effects().and(MobEffects.SPEED).build();
         AdvancementHolder read = Advancement.Builder.advancement().addCriterion("a", impossible()).addCriterion("fx",
                 CriteriaTriggers.EFFECTS_CHANGED.createCriterion(new EffectsChangedTrigger.TriggerInstance(Optional.empty(), speed, Optional.empty()))).build(id);
         var built = AdvancementJson1201.built(Map.of(id, read), Map.of(), (json, context) -> {
@@ -86,8 +86,8 @@ class AdvancementJson1201Test {
                 var effects = Early1201.classGetDeclaredField(MobEffectsPredicate.class, "effects");
                 @SuppressWarnings("unchecked")
                 var map = (Map<Object, Object>) Early1201.fieldGet(effects, Early1201.fieldGet(instance, criteria.get("fx").triggerInstance()));
-                assertEquals(java.util.Set.of(MobEffects.MOVEMENT_SPEED.value()), map.keySet());
-                map.put(MobEffects.JUMP.value(), new MobEffectsPredicate.MobEffectInstancePredicate());
+                assertEquals(java.util.Set.of(MobEffects.SPEED.value()), map.keySet());
+                map.put(MobEffects.JUMP_BOOST.value(), new MobEffectsPredicate.MobEffectInstancePredicate());
             } catch (ReflectiveOperationException e) {
                 throw new AssertionError(e);
             }
@@ -97,6 +97,6 @@ class AdvancementJson1201Test {
         assertEquals(java.util.Set.of("b", "fx"), now.criteria().keySet());
         assertEquals(List.of(List.of("b", "fx")), now.requirements().requirements());
         var fx = (EffectsChangedTrigger.TriggerInstance) now.criteria().get("fx").triggerInstance();
-        assertEquals(java.util.Set.of(MobEffects.MOVEMENT_SPEED, MobEffects.JUMP), fx.effects().orElseThrow().effectMap().keySet());
+        assertEquals(java.util.Set.of(MobEffects.SPEED, MobEffects.JUMP_BOOST), fx.effects().orElseThrow().effectMap().keySet());
     }
 }

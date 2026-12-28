@@ -22,7 +22,7 @@ class MovedRegistryFieldsTest {
         Field entityTypes = Arrays.stream(fields).filter(f -> ResourceKey.class.equals(f.getType()) && Modifier.isStatic(f.getModifiers())
                 && f.getGenericType() instanceof ParameterizedType p && p.getActualTypeArguments()[0] instanceof ParameterizedType reg
                 && reg.getActualTypeArguments()[0] instanceof ParameterizedType et && et.getRawType() == EntityType.class).findFirst().orElseThrow();
-        assertTrue(((ResourceKey<?>) entityTypes.get(null)).location().getPath().equals("entity_type"));
+        assertTrue(((ResourceKey<?>) entityTypes.get(null)).identifier().getPath().equals("entity_type"));
         assertTrue(Arrays.stream(ReflectionCompat.getFields(Registry.class)).anyMatch(f -> f.equals(entityTypes)), "getFields lists them too");
         // the forward pipeline's rewrite of the calls (forge-call-rewrites.tsv) answers the same
         assertTrue(Arrays.asList(legacyconnector.v1_20_1.Early1201.classGetDeclaredFields(Registry.class)).contains(entityTypes));

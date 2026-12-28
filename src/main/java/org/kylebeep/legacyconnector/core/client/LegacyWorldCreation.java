@@ -32,7 +32,7 @@ public final class LegacyWorldCreation {
     }
 
     static WorldDimensions dimensions(RegistryAccess registries, ResourceKey<WorldPreset> preset, JsonObject flat) {
-        var dimensions = registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(preset).value().createWorldDimensions();
+        var dimensions = registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(preset).value().createWorldDimensions();
         var settings = flat == null ? null : FlatSettings.read(flat, registries);
         return settings == null ? dimensions : dimensions.replaceOverworldGenerator(registries, new FlatLevelSource(settings));
     }

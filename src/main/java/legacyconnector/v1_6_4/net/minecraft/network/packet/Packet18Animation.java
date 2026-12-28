@@ -38,7 +38,7 @@ public class Packet18Animation extends Packet {
 
     @Override
     public void mcc$send(ServerPlayer player) {
-        net.minecraft.world.entity.Entity entity = player.serverLevel().getEntity(entityId);
+        net.minecraft.world.entity.Entity entity = player.level().getEntity(entityId);
         if (entity == null) return;
         switch (animate) {
             case 1 -> player.connection.send(new net.minecraft.network.protocol.game.ClientboundAnimatePacket(entity, 0));

@@ -39,7 +39,7 @@ public final class States1144 {
 
     public static TRSRTransformation1144 fromModern(Transformation t) {
         if (t == null || t.isIdentity()) return TRSRTransformation1144.identity();
-        return TRSRTransformation1144.blockCenterToCorner(new TRSRTransformation1144(TRSRTransformation1144.toVecmath(new org.joml.Matrix4f(t.getMatrix()))));
+        return TRSRTransformation1144.blockCenterToCorner(new TRSRTransformation1144(TRSRTransformation1144.toVecmath(new org.joml.Matrix4f(t.getMatrixCopy()))));
     }
 
     /** {@code ISprite.getState()} on any model state. */
@@ -91,9 +91,9 @@ public final class States1144 {
     public static BlockModelRotation getRotation(ModelState state) {
         if (state instanceof BlockModelRotation own) return own;
         if (state == null) return BlockModelRotation.X0_Y0;
-        org.joml.Matrix4f wanted = new org.joml.Matrix4f(state.getRotation().getMatrix());
+        org.joml.Matrix4f wanted = new org.joml.Matrix4f(state.getRotation().getMatrixCopy());
         for (BlockModelRotation r : BlockModelRotation.values()) {
-            if (wanted.equals(new org.joml.Matrix4f(r.getRotation().getMatrix()), 1.0E-4F)) return r;
+            if (wanted.equals(new org.joml.Matrix4f(r.transformation().getMatrixCopy()), 1.0E-4F)) return r;
         }
         return BlockModelRotation.X0_Y0;
     }
@@ -108,6 +108,6 @@ public final class States1144 {
 
     /** The transformation of the block model rotation a mod's own {@code ISprite} answers. */
     public static Transformation rotationOf(BlockModelRotation rotation) {
-        return rotation == null ? Transformation.identity() : rotation.getRotation();
+        return rotation == null ? Transformation.identity() : rotation.transformation();
     }
 }

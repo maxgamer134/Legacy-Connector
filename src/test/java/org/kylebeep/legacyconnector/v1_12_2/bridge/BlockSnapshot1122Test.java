@@ -131,9 +131,9 @@ class BlockSnapshot1122Test {
             var modern = net.neoforged.neoforge.common.util.BlockSnapshot.create(net.minecraft.world.level.Level.OVERWORLD, stone(), AT);
             org.kylebeep.legacyconnector.Allocated.set(modern, net.neoforged.neoforge.common.util.BlockSnapshot.class, "nbt", full);
             assertTrue(BlockSnapshot.mcc$of(modern).restoreToLocation(WorldBridge1122.wrap(level), OLD, false, true));
-            var kept = host.saveWithoutMetadata(level.registryAccess()).getCompound("legacy");
-            assertEquals(4, kept.getInt("side"));
-            assertEquals(java.util.List.of(AT.getX(), AT.getY(), AT.getZ()), java.util.List.of(kept.getInt("x"), kept.getInt("y"), kept.getInt("z")));
+            var kept = host.saveWithoutMetadata(level.registryAccess()).getCompoundOrEmpty("legacy");
+            assertEquals(4, kept.getIntOr("side", 0));
+            assertEquals(java.util.List.of(AT.getX(), AT.getY(), AT.getZ()), java.util.List.of(kept.getIntOr("x", 0), kept.getIntOr("y", 0), kept.getIntOr("z", 0)));
         } finally {
             type.set(null, before);
         }

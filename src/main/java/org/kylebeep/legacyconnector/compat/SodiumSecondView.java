@@ -234,7 +234,7 @@ public final class SodiumSecondView {
         if (trackerOf == null || chunkFlags == null) return false;
         try {
             Object flags = chunkFlags.get(trackerOf.invoke(null, level));
-            return flags instanceof it.unimi.dsi.fastutil.longs.Long2IntMap map && (map.get(net.minecraft.world.level.ChunkPos.asLong(x, z)) & HAS_LIGHT_DATA) != 0;
+            return flags instanceof it.unimi.dsi.fastutil.longs.Long2IntMap map && (map.get(net.minecraft.world.level.ChunkPos.pack(x, z)) & HAS_LIGHT_DATA) != 0;
         } catch (ReflectiveOperationException | RuntimeException e) {
             logOnce(e);
             return false;

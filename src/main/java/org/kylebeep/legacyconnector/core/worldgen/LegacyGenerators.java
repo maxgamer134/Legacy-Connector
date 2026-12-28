@@ -120,7 +120,7 @@ public final class LegacyGenerators {
         Identifier id = idOf(generator);
         if (id == null) return false;
         try {
-            return level.registryAccess().registry(Registries.PLACED_FEATURE).map(r -> r.containsKey(id)).orElse(false);
+            return level.registryAccess().lookup(Registries.PLACED_FEATURE).map(r -> r.containsKey(id)).orElse(false);
         } catch (RuntimeException e) {
             return false;
         }

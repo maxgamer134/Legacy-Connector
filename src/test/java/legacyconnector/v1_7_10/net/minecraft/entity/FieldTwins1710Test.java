@@ -167,7 +167,7 @@ class FieldTwins1710Test {
 
     @Test
     void whatAMobLooksAt() throws ReflectiveOperationException {
-        var cow = EntityType.COW.create(BlocksLevel.of(Map.of()).withWorldData());
+        var cow = EntityType.COW.create(BlocksLevel.of(Map.of()).withWorldData(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
         var view = new EntityLiving(cow) {};
         var look = new EntityLookHelper(view);
         assertFalse(EntityLookHelper.mcc$get$isLooking(look));

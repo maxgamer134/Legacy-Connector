@@ -42,15 +42,15 @@ public final class LegacyParticles {
         boolean own = effects.mcc$ownRender();
         if (!own && effects.mcc$isEmpty()) return;
         var camera = event.getCamera();
-        var cam = camera.getPosition();
+        var cam = camera.position();
         float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var origin = RenderEvents1710.legacyOrigin(camera, partialTicks);
         EntityFX.interpPosX = origin.x;
         EntityFX.interpPosY = origin.y;
         EntityFX.interpPosZ = origin.z;
         // The legacy camera basis (ActiveRenderInfo): particles span these vectors to face the camera.
-        double yaw = Math.toRadians(camera.getYRot());
-        double pitch = Math.toRadians(camera.getXRot());
+        double yaw = Math.toRadians(camera.yRot());
+        double pitch = Math.toRadians(camera.xRot());
         float rx = (float) Math.cos(yaw);
         float rz = (float) Math.sin(yaw);
         float ryz = (float) (-rz * Math.sin(pitch));
@@ -66,7 +66,7 @@ public final class LegacyParticles {
             RenderContext.setBlend(true);
             if (own) {
                 // as 1.7.10's EntityRenderer did: the renderer's own renderParticles and renderLitParticles, on the camera basis
-                legacyconnector.v1_7_10.net.minecraft.client.renderer.ActiveRenderInfo.mcc$update(camera.getYRot(), camera.getXRot());
+                legacyconnector.v1_7_10.net.minecraft.client.renderer.ActiveRenderInfo.mcc$update(camera.yRot(), camera.xRot());
                 var viewer = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$renderViewEntity(
                         legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft());
                 EffectRenderer.mcc$beginFrame(event.getFrustum(), CULL_BUILT_IN, CULL_MODS);

@@ -206,11 +206,11 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> {
     public static void updateView(RenderManager manager, float partialTicks) {
         var mc = Minecraft.getInstance();
         var camera = mc.gameRenderer.getMainCamera();
-        manager.playerViewY = camera.getYRot();
-        manager.playerViewX = viewPitch(camera.getXRot(), mc.options.getCameraType() == net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        manager.playerViewY = camera.yRot();
+        manager.playerViewX = viewPitch(camera.xRot(), mc.options.getCameraType() == net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
         WorldFrame1122.tell(manager, WorldFrame1122.origin(camera, partialTicks));
         if (mc.level != null && (manager.world == null || manager.world.mcc$level() != mc.level)) manager.world = WorldBridge1122.wrap(mc.level);
-        manager.renderViewEntity = camera.getEntity() == null ? null : EntityBridge1122.wrap(camera.getEntity());
+        manager.renderViewEntity = camera.entity() == null ? null : EntityBridge1122.wrap(camera.entity());
         manager.pointedEntity = mc.crosshairPickEntity == null ? null : EntityBridge1122.wrap(mc.crosshairPickEntity);
         if (manager.options == null) {
             manager.options = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$gameSettings(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft());

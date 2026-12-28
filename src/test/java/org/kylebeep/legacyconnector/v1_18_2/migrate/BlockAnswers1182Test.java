@@ -42,7 +42,7 @@ class BlockAnswers1182Test {
 
     @Test
     void theOffsetMovesABlockWithoutCollision() {
-        Block flower = new Block(BlockBehaviour.Properties.of().noCollission());
+        Block flower = new Block(BlockBehaviour.Properties.of().noCollision());
         BlockAnswers1182.offset(flower, BlockBehaviour.OffsetType.XZ);
         assertNotEquals(Vec3.ZERO, flower.defaultBlockState().getOffset(EmptyBlockGetter.INSTANCE, POS));
         BlockAnswers1182.offset(flower, BlockBehaviour.OffsetType.NONE);
@@ -67,7 +67,7 @@ class BlockAnswers1182Test {
     }
 
     private static BlockBehaviour.OffsetType of(String id) {
-        return BlockAnswers1182.offsetOf(BuiltInRegistries.BLOCK.get(Identifier.withDefaultNamespace(id)));
+        return BlockAnswers1182.offsetOf(BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(id)));
     }
 
     @Test
@@ -82,7 +82,7 @@ class BlockAnswers1182Test {
     void theLootTableIsTheOneNamed() {
         Block torch = new Block(BlockBehaviour.Properties.of());
         BlockAnswers1182.loot(torch, Identifier.fromNamespaceAndPath("mod", "blocks/torch"));
-        assertEquals("mod:blocks/torch", torch.getLootTable().location().toString());
+        assertEquals("mod:blocks/torch", torch.getLootTable().identifier().toString());
     }
 
     @Test

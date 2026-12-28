@@ -46,10 +46,10 @@ class LateBiomesTest {
         assertEquals(java.util.Set.of(id), first.keySet());
         assertTrue(LateBiomes.isLate(id));
         assertFalse(LateBiomes.isLate(broken));
-        var holder = biomes.getHolder(id).orElseThrow();
+        var holder = biomes.get(id).orElseThrow();
         assertSame(holder, first.get(id));
         assertTrue(holder.isBound());
-        assertEquals(1193046, holder.value().getSpecialEffects().getGrassColorOverride().orElseThrow());
+        assertEquals(1193046, holder.value().getSpecialEffects().grassColorOverride().orElseThrow());
         assertFalse(holder.is(net.minecraft.tags.BiomeTags.IS_OVERWORLD));
         assertTrue(biomes.asHolderIdMap().getId(holder) >= 0);
         // the next level of the same server gets the same biome

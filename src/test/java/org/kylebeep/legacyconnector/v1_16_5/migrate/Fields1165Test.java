@@ -35,7 +35,7 @@ class Fields1165Test {
         UniformInt offset = UniformInt.of(0, 2);
         assertSame(offset, Fields1165.foliageOffset(new BlobFoliagePlacer(ConstantInt.of(2), offset, 3)), "a uniform offset is the placer's own object");
         UniformInt constant = Fields1165.foliageOffset(new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(1), 3));
-        assertEquals(1, constant.getMinValue());
-        assertEquals(1, constant.getMaxValue());
+        assertEquals(1, constant.minInclusive());
+        assertEquals(1, constant.maxInclusive());
     }
 }

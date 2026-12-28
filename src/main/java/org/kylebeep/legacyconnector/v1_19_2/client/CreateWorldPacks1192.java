@@ -51,6 +51,6 @@ public final class CreateWorldPacks1192 {
         WorldDataConfiguration config = new WorldDataConfiguration(new DataPackConfig(selected, disabled), config(screen).enabledFeatures());
         if (((State) screen.getUiState()).legacyconnector$tryUpdateDataConfiguration(config)) return;
         Screen own = (Screen) screen;
-        Minecraft.getInstance().tell(() -> own.legacyconnector$applyNewPackConfig(repository, config, own::legacyconnector$openDataPackSelectionScreen));
+        Minecraft.getInstance().schedule(() -> own.legacyconnector$applyNewPackConfig(repository, config, own::legacyconnector$openDataPackSelectionScreen));
     }
 }

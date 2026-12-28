@@ -64,7 +64,7 @@ final class RotaryCraftSupplyFixture {
             if (freezing != null) {
                 // a machine that freezes what it holds (the crystallizer): ice on every free side and dry ice in its coolant slot, as
                 // players cool it (ice alone only reaches the freezing point of water in a temperate biome)
-                var dry = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("rotarycraft", "dryice"));
+                var dry = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("rotarycraft", "dryice"));
                 if (dry != net.minecraft.world.item.Items.AIR) {
                     for (Direction d : Direction.values()) {
                         IItemHandler items = level.getCapability(Capabilities.ItemHandler.BLOCK, at, d);

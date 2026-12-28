@@ -83,7 +83,7 @@ class SearchBesideChunk1122Test {
 
     @Test
     void theBiomeIsTheGenerators() throws Exception {
-        var expected = org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.legacy(Biomes.OCEAN.location());
+        var expected = org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.legacy(Biomes.OCEAN.identifier());
         assertSame(expected, seenBySearch(w -> w.getBiome(new BlockPos(40, 64, 40))));
         assertEquals(0, chunks.waits);
     }

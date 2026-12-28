@@ -37,10 +37,10 @@ class RootRegistry1192Test {
     @Test
     void rootFindsTheEnchantmentRegistryBeforeAWorld() {
         Registry<?> root = BuiltinRegistries1192.registry("REGISTRY");
-        Identifier enchantment = Registries.ENCHANTMENT.location();
+        Identifier enchantment = Registries.ENCHANTMENT.identifier();
         assertFalse(BuiltInRegistries.REGISTRY.containsKey(enchantment), "enchantments are data driven in 1.21.1");
         assertTrue(root.containsKey(enchantment));
-        Object found = root.get(enchantment);
+        Object found = root.getValue(enchantment);
         assertNotNull(found);
         assertSame(org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat.enchantmentRegistry(), found);
         assertTrue(root.getOptional(enchantment).isPresent());
@@ -49,9 +49,9 @@ class RootRegistry1192Test {
     @Test
     void rootAnswersWorldgenStandInsAndStaticRegistries() {
         Registry<?> root = BuiltinRegistries1192.registry("REGISTRY");
-        Object biome = root.get(Registries.BIOME.location());
+        Object biome = root.getValue(Registries.BIOME.identifier());
         assertSame(BuiltinRegistries1192.registry("BIOME"), biome);
-        assertSame(BuiltInRegistries.BLOCK, root.get(Registries.BLOCK.location()));
+        assertSame(BuiltInRegistries.BLOCK, root.getValue(Registries.BLOCK.identifier()));
         assertFalse(root.containsKey(Identifier.fromNamespaceAndPath("mod", "no_such_registry")));
         assertSame(root, BuiltinRegistries1192.registry("REGISTRY"));
     }
@@ -65,22 +65,22 @@ class RootRegistry1192Test {
                 Registries.WOLF_VARIANT, Registries.CHAT_TYPE, Registries.DIMENSION_TYPE, Registries.BIOME, Registries.CONFIGURED_FEATURE,
                 Registries.PLACED_FEATURE, Registries.STRUCTURE, Registries.LEVEL_STEM);
         for (var key : moved) {
-            Identifier id = key.location();
+            Identifier id = key.identifier();
             assertFalse(BuiltInRegistries.REGISTRY.containsKey(id), id + " is not static");
             assertTrue(root.containsKey(id), id.toString());
-            Object found = root.get(id);
+            Object found = root.getValue(id);
             assertNotNull(found, id.toString());
             assertEquals(key, ((Registry<?>) found).key(), id.toString());
         }
         // the painting variant view is made fresh on each read (the field read too): the same kind of view
-        assertEquals(org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.paintingVariants().toString(), root.get(Registries.PAINTING_VARIANT.location()).toString());
-        assertSame(org.kylebeep.legacyconnector.v1_20_1.migrate.Round4Compat.bannerPatternRegistry(), root.get(Registries.BANNER_PATTERN.location()));
+        assertEquals(org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.paintingVariants().toString(), root.getValue(Registries.PAINTING_VARIANT.identifier()).toString());
+        assertSame(org.kylebeep.legacyconnector.v1_20_1.migrate.Round4Compat.bannerPatternRegistry(), root.getValue(Registries.BANNER_PATTERN.identifier()));
         // and every registry 1.21.1 loads from data packs
         for (var list : List.of(net.minecraft.resources.RegistryDataLoader.WORLDGEN_REGISTRIES, net.minecraft.resources.RegistryDataLoader.DIMENSION_REGISTRIES)) {
-            for (var data : list) assertTrue(root.containsKey(data.key().location()), data.key().location().toString());
+            for (var data : list) assertTrue(root.containsKey(data.key().identifier()), data.key().identifier().toString());
         }
         // instruments are still static in 1.21.1
-        assertSame(BuiltInRegistries.INSTRUMENT, root.get(Registries.INSTRUMENT.location()));
+        assertSame(BuiltInRegistries.INSTRUMENT, root.getValue(Registries.INSTRUMENT.identifier()));
     }
 
     @Test

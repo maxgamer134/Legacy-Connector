@@ -211,7 +211,7 @@ public final class Misc1165 {
     /** {@code RegistryAccess.createRegistry(key)} (1.16's {@code DynamicRegistries.getRegistry}): the registry of the access. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static WritableRegistry writableRegistry(RegistryAccess access, ResourceKey key) {
-        Registry r = access.registryOrThrow(key);
+        Registry r = access.lookupOrThrow(key);
         return r instanceof WritableRegistry w ? w : null;
     }
 
@@ -599,7 +599,7 @@ public final class Misc1165 {
     public static com.mojang.serialization.Codec<net.minecraft.util.valueproviders.UniformInt> uniformIntCodec(int minBase, int maxBase, int maxSpread) {
         return net.minecraft.util.valueproviders.IntProvider.codec(minBase, maxBase + maxSpread).xmap(
                 p -> p instanceof net.minecraft.util.valueproviders.UniformInt u ? u
-                        : net.minecraft.util.valueproviders.UniformInt.of(p.getMinValue(), p.getMaxValue()),
+                        : net.minecraft.util.valueproviders.UniformInt.of(p.minInclusive(), p.maxInclusive()),
                 u -> u);
     }
 
@@ -642,7 +642,7 @@ public final class Misc1165 {
 
     /** {@code chunkSource.isEntityTickingChunk(pos)}: a server chunk that ticks; a client one always did. One being saved that stays counts as ticking. */
     public static boolean isEntityTickingChunk(net.minecraft.world.level.chunk.ChunkSource source, ChunkPos pos) {
-        return !(source instanceof net.minecraft.server.level.ServerChunkCache cache) || cache.isPositionTicking(pos.toLong())
+        return !(source instanceof net.minecraft.server.level.ServerChunkCache cache) || cache.isPositionTicking(pos.pack())
                 || org.kylebeep.legacyconnector.core.UnchangedChunkSaves.savedAndStays(source, pos);
     }
 
@@ -734,7 +734,7 @@ public final class Misc1165 {
     public static void setSpawnTag(net.minecraft.world.level.SpawnData data, net.minecraft.nbt.CompoundTag tag) {
         net.minecraft.nbt.CompoundTag held = data.entityToSpawn();
         if (held == tag) return;
-        for (String key : new java.util.ArrayList<>(held.getAllKeys())) held.remove(key);
+        for (String key : new java.util.ArrayList<>(held.keySet())) held.remove(key);
         if (tag != null) held.merge(tag);
     }
 
@@ -859,7 +859,7 @@ public final class Misc1165 {
 
     /** 1.16 {@code new SpawnData(saved)}: from the tag {@link #spawnDataSave} writes. */
     public static net.minecraft.world.level.SpawnData spawnDataFrom(net.minecraft.nbt.CompoundTag saved) {
-        return spawnData(saved.getInt("Weight"), saved.getCompound("Entity"));
+        return spawnData(saved.getIntOr("Weight", 0), saved.getCompoundOrEmpty("Entity"));
     }
 
     /** 1.16 {@code spawnData.save()}: its weight ({@link Spawner1165#weightOf}) and entity. */

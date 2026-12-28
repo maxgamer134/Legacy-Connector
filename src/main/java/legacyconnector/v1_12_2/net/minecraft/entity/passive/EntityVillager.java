@@ -63,13 +63,13 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
     /** How many levels of the career's trades the villager offers. */
     public static int mcc$get$careerLevel(EntityVillager self) {
         var v = self.mcc$villager();
-        return v == null ? self.mcc$careerLevel : v.getVillagerData().getLevel();
+        return v == null ? self.mcc$careerLevel : v.getVillagerData().level();
     }
 
     public static void mcc$set$careerLevel(EntityVillager self, int level) {
         self.mcc$careerLevel = level;
         var v = self.mcc$villager();
-        if (v != null) v.setVillagerData(v.getVillagerData().setLevel(Math.max(1, Math.min(5, level))));
+        if (v != null) v.setVillagerData(v.getVillagerData().withLevel(Math.max(1, Math.min(5, level))));
     }
 
     public EntityVillager(World world) {

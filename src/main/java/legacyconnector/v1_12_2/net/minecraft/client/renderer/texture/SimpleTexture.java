@@ -53,8 +53,8 @@ public class SimpleTexture extends AbstractTexture {
                 if (resource.isPresent()) {
                     var section = resource.get().metadata().getSection(net.minecraft.client.resources.metadata.texture.TextureMetadataSection.SERIALIZER);
                     if (section.isPresent()) {
-                        blur = section.get().isBlur();
-                        clamp = section.get().isClamp();
+                        blur = section.get().blur();
+                        clamp = section.get().clamp();
                     }
                 }
             } catch (IOException | RuntimeException e) {

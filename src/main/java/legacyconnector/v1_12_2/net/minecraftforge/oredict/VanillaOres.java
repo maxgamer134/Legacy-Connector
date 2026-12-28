@@ -180,7 +180,7 @@ final class VanillaOres {
     /** A modern vanilla item (no 1.12 field names it). */
     private static void m(String name, String modernId) {
         try {
-            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.parse(modernId));
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(modernId));
             if (item == net.minecraft.world.item.Items.AIR) return;
             ItemStack legacy = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(item));
             if (legacy != null && !legacy.isEmpty()) OreDictionary.registerOre(name, legacy);

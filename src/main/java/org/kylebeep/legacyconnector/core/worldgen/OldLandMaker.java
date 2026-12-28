@@ -42,7 +42,7 @@ public record OldLandMaker(ServerLevel level, NoiseBasedChunkGenerator generator
 
     @Override
     public ChunkAccess bare(int cx, int cz) {
-        var chunk = new ProtoChunk(new ChunkPos(cx, cz), UpgradeData.EMPTY, level, level.registryAccess().registryOrThrow(Registries.BIOME), null);
+        var chunk = new ProtoChunk(new ChunkPos(cx, cz), UpgradeData.EMPTY, level, level.registryAccess().lookupOrThrow(Registries.BIOME), null);
         var noise = generator.generatorSettings().value().noiseSettings().clampToHeightAccessor(chunk.getHeightAccessorForGeneration());
         int cell = noise.getCellHeight(), cells = Math.floorDiv(noise.height(), cell);
         // on this thread: fillFromNoise would hand the work to the generation threads and wait for them, which may all be waiting here

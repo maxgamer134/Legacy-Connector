@@ -36,7 +36,7 @@ public class PlacedBlockTrigger implements ICriterionTrigger<PlacedBlockTrigger.
     /** The modern trigger fired (a block placed by the player): the legacy listeners' instances are asked as 1.12 asked them. */
     public void mcc$nativeTrigger(net.minecraft.server.level.ServerPlayer player, net.minecraft.core.BlockPos pos, net.minecraft.world.item.ItemStack stack) {
         if (mcc$listeners.isEmpty() || player == null || pos == null) return;
-        var level = player.serverLevel();
+        var level = player.level();
         var state = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(level.getBlockState(pos));
         var legacyPos = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), pos.getY(), pos.getZ());
         var world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level) instanceof legacyconnector.v1_12_2.net.minecraft.world.WorldServer w ? w : null;

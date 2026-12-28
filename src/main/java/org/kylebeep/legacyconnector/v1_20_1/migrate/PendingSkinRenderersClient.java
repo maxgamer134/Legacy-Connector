@@ -48,7 +48,7 @@ public final class PendingSkinRenderersClient {
         @Override
         public Identifier getTextureLocation(AbstractClientPlayer player) {
             PlayerRenderer r = real;
-            return r != null ? r.getTextureLocation(player) : player.getSkin().texture();
+            return r != null ? r.getTextureLocation(player) : player.getSkin().body().texturePath();
         }
 
         /**

@@ -16,8 +16,8 @@ public final class Jei1122Renderers {
         var gui = RenderContext.gui();
         if (gui == null || stack == null || stack.isEmpty()) return;
         var modern = Stacks1122.toModern(stack);
-        gui.renderItem(modern, x, y);
-        gui.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, modern, x, y);
+        gui.item(modern, x, y);
+        gui.itemDecorations(net.minecraft.client.Minecraft.getInstance().font, modern, x, y);
     }
 
     /** The fluid filling the area from the bottom by its share of the capacity: its still sprite, tiled and tinted, as JEI 4 drew it. */

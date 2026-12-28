@@ -49,6 +49,6 @@ class EntityLoot1192Test {
     void acceptHandsOutTheSubclassTables() {
         List<Identifier> ids = new ArrayList<>();
         new Viewer().accept((id, builder) -> ids.add(id));
-        assertEquals(List.of(EntityType.ZOMBIE.getDefaultLootTable().location(), Identifier.fromNamespaceAndPath("examplemod", "entities/extra")), ids);
+        assertEquals(List.of(EntityType.ZOMBIE.getDefaultLootTable().identifier(), Identifier.fromNamespaceAndPath("examplemod", "entities/extra")), ids);
     }
 }

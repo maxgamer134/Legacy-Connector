@@ -31,10 +31,10 @@ public final class StatProgress1112 {
             write(player, stat.statId, value);
             return value;
         }
-        var data = persisted(player).getCompound(TAG);
-        if (!data.contains(stat.statId, 8)) return null;
+        var data = persisted(player).getCompoundOrEmpty(TAG);
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(data, stat.statId, 8)) return null;
         try {
-            var json = com.google.gson.JsonParser.parseString(data.getString(stat.statId));
+            var json = com.google.gson.JsonParser.parseString(data.getStringOr(stat.statId, ""));
             Class<?> clazz = stat.getSerializableClazz();
             if (clazz != null) value = (IJsonSerializable) clazz.getDeclaredConstructor().newInstance();
             else if (json.isJsonArray()) value = new JsonSerializableSet();
@@ -62,13 +62,13 @@ public final class StatProgress1112 {
     /** The part of the player's data that survives respawning (NeoForge copies only this sub-tag to the new player). */
     private static net.minecraft.nbt.CompoundTag persisted(Player player) {
         var data = player.getPersistentData();
-        if (!data.contains(PERSISTED, 10)) data.put(PERSISTED, new net.minecraft.nbt.CompoundTag());
-        return data.getCompound(PERSISTED);
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(data, PERSISTED, 10)) data.put(PERSISTED, new net.minecraft.nbt.CompoundTag());
+        return data.getCompoundOrEmpty(PERSISTED);
     }
 
     private static void write(Player player, String statId, IJsonSerializable value) {
         var root = persisted(player);
-        var data = root.getCompound(TAG);
+        var data = root.getCompoundOrEmpty(TAG);
         if (value == null) data.remove(statId);
         else data.putString(statId, value.getSerializableElement().toString());
         root.put(TAG, data);

@@ -274,7 +274,7 @@ public final class Generators1182 {
     public static boolean hasFeatureChunkInRange(ChunkGenerator generator, ResourceKey<StructureSet> set, long seed, int chunkX, int chunkZ, int range) {
         ServerLevel level = levelOf(generator);
         if (level == null) return false;
-        Optional<? extends Holder<StructureSet>> holder = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).getHolder(set);
+        Optional<? extends Holder<StructureSet>> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).get(set);
         return holder.isPresent() && level.getChunkSource().getGeneratorState().hasStructureChunkInRange(holder.get(), chunkX, chunkZ, range);
     }
 

@@ -70,6 +70,7 @@ def parse(b):
         return repr(c[1])
 
     access, this, sup, count = struct.unpack('>HHHH', b[p:p + 8])
+    p0 = p + 8
     p += 8 + 2 * count
     members = []
     for kind in 'fm':
@@ -112,7 +113,8 @@ def parse(b):
                 p += 6 + size
             if not acc & 0x1000:
                 members.append((kind, cp[nm], cp[ds], acc, body))
-    return cp[cp[this][1]], cp[cp[sup][1]] if sup else None, members
+    faces = [cp[cp[x][1]] for x in struct.unpack('>%dH' % count, b[p0:p0 + 2 * count])]
+    return cp[cp[this][1]], ([cp[cp[sup][1]]] if sup else []) + faces, members
 
 
 def load(jars):
@@ -139,10 +141,13 @@ fix = lambda d: re.sub(r'L([^;]+);', lambda m: 'L' + rename.get(m[1], m[1]) + ';
 
 
 def inherited(name):
-    seen = set()
-    while name in new:
-        seen |= {(k, n, d) for k, n, d, acc, body in new[name][1]}
-        name = new[name][0]
+    todo, done, seen = [name], set(), set()
+    while todo:
+        n = todo.pop()
+        if n in new and n not in done:
+            done.add(n)
+            seen |= {(k, m, d) for k, m, d, acc, body in new[n][1]}
+            todo += new[n][0]
     return seen
 
 

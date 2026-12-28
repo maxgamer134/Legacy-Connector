@@ -205,7 +205,7 @@ public final class FluidloggedBridge1122 {
         if (!canBeHeldInBlocks(target) || !target.isSource()) return false;
         if (wet) return false;
         boolean placed = explicitly(() -> world.mcc$setModernState(pos, state.setValue(BlockStateProperties.WATERLOGGED, true), flags));
-        if (placed && world.mcc$access() instanceof Level level && !level.isClientSide) {
+        if (placed && world.mcc$access() instanceof Level level && !level.isClientSide()) {
             level.scheduleTick(pos.mcc$modern(), Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
         return placed;
@@ -229,7 +229,7 @@ public final class FluidloggedBridge1122 {
 
     /** The neighbours of a fluid get a neighbour update, the fluid itself a tick: the modern game's own reaction to a fluid change. */
     public static void notifyFluids(World world, BlockPos pos, boolean notifyHere, Set<EnumFacing> sides) {
-        if (world == null || !(world.mcc$access() instanceof Level level) || level.isClientSide) return;
+        if (world == null || !(world.mcc$access() instanceof Level level) || level.isClientSide()) return;
         var p = pos.mcc$modern();
         var block = level.getBlockState(p).getBlock();
         if (notifyHere) {

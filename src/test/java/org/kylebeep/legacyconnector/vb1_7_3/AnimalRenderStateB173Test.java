@@ -14,7 +14,7 @@ class AnimalRenderStateB173Test {
         AnimalRenderStateB173.apply(client,null,snapshot);
         assertEquals(3.25F,client.flapProgress);assertEquals(2.5F,client.prevFlapProgress);
         assertEquals(.8F,client.maxWingDeviation);assertEquals(4,client.health);assertEquals(0,client.x);
-        assertFalse(snapshot.getAllKeys().stream().anyMatch(k->k.endsWith("#health")||k.endsWith("#x")));
+        assertFalse(snapshot.keySet().stream().anyMatch(k->k.endsWith("#health")||k.endsWith("#x")));
         client.flapProgress=9;server.maxWingDeviation=.6F;
         AnimalRenderStateB173.apply(client,snapshot,AnimalRenderStateB173.capture(server));
         assertEquals(9,client.flapProgress);assertEquals(.6F,client.maxWingDeviation);
@@ -55,7 +55,7 @@ class AnimalRenderStateB173Test {
         assertEquals(snapshot,AnimalRenderStateB173.capture(client));
         assertEquals(42,client.same);assertEquals(43,((Parent)client).same);
         assertSame(clientReference,client.reference);
-        assertFalse(snapshot.getAllKeys().stream().anyMatch(k->k.endsWith("#shared")||k.endsWith("#fixed")||k.endsWith("#reference")));
+        assertFalse(snapshot.keySet().stream().anyMatch(k->k.endsWith("#shared")||k.endsWith("#fixed")||k.endsWith("#reference")));
     }
     @Test void serverDeltaPreservesClientRenderChoicesUntilServerActuallyChangesThem() {
         State server=new State(),client=new State();
@@ -76,7 +76,7 @@ class AnimalRenderStateB173Test {
         CompoundTag initial=AnimalRenderStateB173.capture(server);
         AnimalRenderStateB173.apply(client,null,initial);assertNull(client.name);
         server.growth=.9F;CompoundTag malformed=AnimalRenderStateB173.capture(server);
-        String last=malformed.getAllKeys().stream().max(String::compareTo).orElseThrow();
+        String last=malformed.keySet().stream().max(String::compareTo).orElseThrow();
         malformed.remove(last);
         CompoundTag before=AnimalRenderStateB173.capture(client);
         assertThrows(IllegalArgumentException.class,()->AnimalRenderStateB173.apply(client,initial,malformed));

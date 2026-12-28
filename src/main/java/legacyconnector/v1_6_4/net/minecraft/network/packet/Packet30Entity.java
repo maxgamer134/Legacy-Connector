@@ -50,7 +50,7 @@ public class Packet30Entity extends Packet {
     public void mcc$send(ServerPlayer player) {
         boolean moves = moves();
         if (!moves && !rotating) return;
-        var entity = player.serverLevel().getEntity(entityId);
+        var entity = player.level().getEntity(entityId);
         boolean ground = entity != null && entity.onGround();
         net.minecraft.network.protocol.Packet<?> modern;
         if (moves && rotating) {

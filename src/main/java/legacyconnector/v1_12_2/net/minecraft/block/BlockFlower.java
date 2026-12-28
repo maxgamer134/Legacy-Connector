@@ -87,7 +87,7 @@ public abstract class BlockFlower extends BlockBush {
                 String name = this == YELLOW ? "yellow_flower" : "red_flower";
                 block.setRegistryName("minecraft", name);
                 block.mcc$modern = net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                        .get(net.minecraft.resources.Identifier.withDefaultNamespace(this == YELLOW ? "dandelion" : "poppy"));
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(this == YELLOW ? "dandelion" : "poppy"));
             }
             return block;
         }

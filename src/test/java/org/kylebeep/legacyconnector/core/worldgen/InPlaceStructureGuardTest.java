@@ -134,7 +134,7 @@ class InPlaceStructureGuardTest {
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) region.blocks.put(new BlockPos(x, 9, z), (x == 0 ? Blocks.COBBLESTONE : Blocks.GRAVEL).defaultBlockState());
         var structure = Allocated.of(JigsawStructure.class);
         var start = new StructureStart(structure, new ChunkPos(0, 0), 0, new PiecesContainer(List.of(new House(new BoundingBox(0, 5, 0, 7, 40, 15)))));
-        region.getChunk(0, 0).setAllReferences(Map.of(structure, new LongOpenHashSet(new long[] {ChunkPos.asLong(0, 0)})));
+        region.getChunk(0, 0).setAllReferences(Map.of(structure, new LongOpenHashSet(new long[] {ChunkPos.pack(0, 0)})));
         region.getChunk(0, 0).setStartForStructure(structure, start);
     }
 

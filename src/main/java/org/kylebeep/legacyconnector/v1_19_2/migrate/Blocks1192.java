@@ -48,7 +48,7 @@ public final class Blocks1192 {
             if (of.apply(t) == sound) return t;
         }
         BlockSetType o = BlockSetType.OAK;
-        return SOUND_SETS.computeIfAbsent("legacyconnector_" + sound.getLocation(), name -> new BlockSetType(name, o.canOpenByHand(), o.canOpenByWindCharge(),
+        return SOUND_SETS.computeIfAbsent("legacyconnector_" + sound.location(), name -> new BlockSetType(name, o.canOpenByHand(), o.canOpenByWindCharge(),
                 o.canButtonBeActivatedByArrows(), o.pressurePlateSensitivity(), o.soundType(), sound, sound, sound, sound, o.pressurePlateClickOff(),
                 o.pressurePlateClickOn(), sound, sound));
     }

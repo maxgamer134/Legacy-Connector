@@ -43,8 +43,8 @@ class PaintingVariantId1201Test {
         addEntries.setAccessible(true);
         addEntries.invoke(register, event);
 
-        PaintingVariant sunrise = registry.get(Identifier.fromNamespaceAndPath("m", "sunrise"));
-        PaintingVariant pride = registry.get(Identifier.fromNamespaceAndPath("m", "pride"));
+        PaintingVariant sunrise = registry.getValue(Identifier.fromNamespaceAndPath("m", "sunrise"));
+        PaintingVariant pride = registry.getValue(Identifier.fromNamespaceAndPath("m", "pride"));
         assertEquals(Identifier.fromNamespaceAndPath("m", "sunrise"), sunrise.assetId());
         assertEquals(Identifier.fromNamespaceAndPath("m", "pride"), pride.assetId());
         assertNotEquals(sunrise, pride);

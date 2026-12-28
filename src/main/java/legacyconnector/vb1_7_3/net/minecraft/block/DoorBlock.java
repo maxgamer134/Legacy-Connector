@@ -15,7 +15,7 @@ public class DoorBlock extends Block {
     }
     @Override public void updateBoundingBox(BlockView w,int x,int y,int z){rotate(setOpen(w.getBlockMeta(x,y,z)));}
     @Override public int getTexture(int side,int meta){return textureId-((meta&8)!=0?16:0);}
-    @Override public boolean canPlaceAt(World w,int x,int y,int z){return (w.mcc$level()==null || y+1<w.mcc$level().getMaxBuildHeight()) && w.method_1783(x,y-1,z) && super.canPlaceAt(w,x,y,z) && super.canPlaceAt(w,x,y+1,z);}
+    @Override public boolean canPlaceAt(World w,int x,int y,int z){return (w.mcc$level()==null || y+1<(w.mcc$level().getMaxY() + 1)) && w.method_1783(x,y-1,z) && super.canPlaceAt(w,x,y,z) && super.canPlaceAt(w,x,y+1,z);}
     @Override public boolean onUse(World w,int x,int y,int z,PlayerEntity player){
         if(material==Material.METAL)return true;
         if((w.getBlockMeta(x,y,z)&8)!=0)y--;

@@ -187,7 +187,7 @@ public class MobSpawnerBaseLogic {
 
     /** The legacy name of the mob a vanilla spawner block (a view's host) is set to; null when it names none. */
     private String hostEntityName() {
-        String id = host.getSpawner().save(new net.minecraft.nbt.CompoundTag()).getCompound("SpawnData").getCompound("entity").getString("id");
+        String id = host.getSpawner().save(new net.minecraft.nbt.CompoundTag()).getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").getStringOr("id", "");
         Identifier rl = id.isEmpty() ? null : Identifier.tryParse(id);
         if (rl == null) return null;
         if ("minecraft".equals(rl.getNamespace())) {
@@ -267,7 +267,7 @@ public class MobSpawnerBaseLogic {
             var next = host.getSpawner().nextSpawnData;
             if (next == null) return;
             var spawned = next.getEntityToSpawn();
-            for (String key : List.copyOf(spawned.getAllKeys())) spawned.remove(key);
+            for (String key : List.copyOf(spawned.keySet())) spawned.remove(key);
             spawned.merge(mcc$data(entity, type));
             host.setChanged();
         }

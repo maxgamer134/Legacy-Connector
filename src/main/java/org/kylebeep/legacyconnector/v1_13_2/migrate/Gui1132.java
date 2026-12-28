@@ -101,7 +101,7 @@ public final class Gui1132 {
     }
 
     public static long window() {
-        return Minecraft.getInstance().getWindow().getWindow();
+        return Minecraft.getInstance().getWindow().handle();
     }
 
     // ------------------------------------------------------------------ drawing

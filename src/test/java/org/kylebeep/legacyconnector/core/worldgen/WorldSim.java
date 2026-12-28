@@ -84,17 +84,17 @@ public final class WorldSim {
                     return name.equals("getBlockState") ? state : state.getFluidState();
                 }
                 if (chunk == null) return false;
-                chunk.setBlockState(p, (net.minecraft.world.level.block.state.BlockState) args[1], false);
+                chunk.setBlockState(p, (net.minecraft.world.level.block.state.BlockState) args[1], false ? 64 : 0);
                 wrote.accept(p, (net.minecraft.world.level.block.state.BlockState) args[1]);
                 return true;
             }
             if (name.equals("getHeight") && args != null && args.length == 3) {
                 int x = (int) args[1], z = (int) args[2], cx = x - x0 >> 4, cz = z - z0 >> 4;
-                return cx < 0 || cz < 0 || cx >= chunks || cz >= chunks ? HEIGHT.getMinBuildHeight()
+                return cx < 0 || cz < 0 || cx >= chunks || cz >= chunks ? HEIGHT.getMinY()
                         : land[cz * chunks + cx].getHeight((Heightmap.Types) args[0], x & 15, z & 15) + 1;
             }
             if (name.equals("getHeight") && (args == null || args.length == 0)) return HEIGHT.getHeight();
-            if (name.equals("getMinBuildHeight")) return HEIGHT.getMinBuildHeight();
+            if (name.equals("getMinBuildHeight")) return HEIGHT.getMinY();
             if (name.equals("getRandom")) return random;
             if (name.equals("hasChunk") || name.equals("hasChunkAt") || name.equals("isAreaLoaded")) return true;
             if (method.isDefault()) return java.lang.reflect.InvocationHandler.invokeDefault(proxy, method, args);
@@ -130,7 +130,7 @@ public final class WorldSim {
 
         /** The game's own biome of a column at sea level. */
         public Holder<Biome> vanilla(int x, int z) {
-            return known.computeIfAbsent(ChunkPos.asLong(x >> 2, z >> 2), k -> biomes.getNoiseBiome(x >> 2, 15, z >> 2, sampler));
+            return known.computeIfAbsent(ChunkPos.pack(x >> 2, z >> 2), k -> biomes.getNoiseBiome(x >> 2, 15, z >> 2, sampler));
         }
     }
 
@@ -151,12 +151,12 @@ public final class WorldSim {
 
         @Override
         protected Stream<Holder<Biome>> collectPossibleBiomes() {
-            return registry.holders().map(h -> h);
+            return registry.listElements().map(h -> h);
         }
 
         @Override
         public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
-            return registry.getHolderOrThrow(game.getNoiseBiome(x, y, z, sampler).unwrapKey().orElseThrow());
+            return registry.getOrThrow(game.getNoiseBiome(x, y, z, sampler).unwrapKey().orElseThrow());
         }
     }
 
@@ -292,10 +292,10 @@ public final class WorldSim {
             if (off > 1) wrong++;
             maxWrong = Math.max(maxWrong, off);
             var shaped = ahead.answer(HEIGHT, x0 + x, z0 + z, null, Heightmap.Types.WORLD_SURFACE_WG.isOpaque());
-            off = Math.abs((shaped == null ? told : shaped.orElse(HEIGHT.getMinBuildHeight()) - 1) - tops[z * n + x]);
+            off = Math.abs((shaped == null ? told : shaped.orElse(HEIGHT.getMinY()) - 1) - tops[z * n + x]);
             if (off > 1) wrongAhead++;
             if (off > 1 && wrongAhead <= 24) System.out.println("SIM   " + (x0 + x) + " " + (z0 + z) + " in chunk " + (x0 + x & 15) + " " + (z0 + z & 15) + ": land " + tops[z * n + x] + ", ahead "
-                    + (shaped == null ? "the game's own " + told : "" + (shaped.orElse(HEIGHT.getMinBuildHeight()) - 1)));
+                    + (shaped == null ? "the game's own " + told : "" + (shaped.orElse(HEIGHT.getMinY()) - 1)));
             maxWrongAhead = Math.max(maxWrongAhead, off);
         }
         if (out != null) {
@@ -403,7 +403,7 @@ public final class WorldSim {
         for (int ring = 0; ring < 40; ring++) for (int i = 0; i < 8; i++) {
             int x = (int) (Math.cos(i * Math.PI / 4) * ring * 200), z = (int) (Math.sin(i * Math.PI / 4) * ring * 200), sea = 0, land = 0;
             for (int dx = -160; dx <= 160; dx += 40) for (int dz = -160; dz <= 160; dz += 40) {
-                if (any.vanilla(x + dx, z + dz).unwrapKey().orElseThrow().location().getPath().contains("ocean")) sea++;
+                if (any.vanilla(x + dx, z + dz).unwrapKey().orElseThrow().identifier().getPath().contains("ocean")) sea++;
                 else land++;
             }
             if (coast ? sea >= 12 && land >= 45 : sea == 0) return new int[] {x, z};
@@ -415,9 +415,9 @@ public final class WorldSim {
     int[] river(Area any) {
         for (int ring = 1; ring < 200; ring++) for (int i = 0; i < 16; i++) {
             int x = (int) (Math.cos(i * Math.PI / 8) * ring * 100), z = (int) (Math.sin(i * Math.PI / 8) * ring * 100), river = 0, sea = 0;
-            if (!any.vanilla(x, z).unwrapKey().orElseThrow().location().getPath().equals("river")) continue;
+            if (!any.vanilla(x, z).unwrapKey().orElseThrow().identifier().getPath().equals("river")) continue;
             for (int dx = -160; dx <= 160; dx += 20) for (int dz = -160; dz <= 160; dz += 20) {
-                String there = any.vanilla(x + dx, z + dz).unwrapKey().orElseThrow().location().getPath();
+                String there = any.vanilla(x + dx, z + dz).unwrapKey().orElseThrow().identifier().getPath();
                 if (there.contains("ocean")) sea++;
                 else if (there.equals("river")) river++;
             }

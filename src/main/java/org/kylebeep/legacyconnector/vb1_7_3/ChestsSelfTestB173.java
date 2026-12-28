@@ -66,7 +66,7 @@ public final class ChestsSelfTestB173 {
     }
     private static void deferred(ServerLevel level){
         var step=ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES);int cx=40_000,cz=40_000;
-        var chunks=new java.util.HashMap<ChunkPos,ProtoChunk>();var biomes=level.registryAccess().registryOrThrow(Registries.BIOME);
+        var chunks=new java.util.HashMap<ChunkPos,ProtoChunk>();var biomes=level.registryAccess().lookupOrThrow(Registries.BIOME);
         var cache=StaticCache2D.<GenerationChunkHolder>create(cx,cz,Math.max(4,step.directDependencies().getRadius()),(x,z)->{
             var pos=new ChunkPos(x,z);var chunk=new ProtoChunk(pos,UpgradeData.EMPTY,level,biomes,null);chunk.setPersistedStatus(ChunkStatus.CARVERS);chunks.put(pos,chunk);
             return new GenerationChunkHolder(pos){@Override public int getTicketLevel(){return 33;}@Override public int getQueueLevel(){return 0;}@Override public net.minecraft.world.level.chunk.ChunkAccess getChunkIfPresentUnchecked(ChunkStatus status){return chunk;}};
@@ -81,10 +81,10 @@ public final class ChestsSelfTestB173 {
             second.setStack(1,new legacyconnector.vb1_7_3.net.minecraft.item.ItemStack(265,2,0));
             pair(WorldGenWritesB173.pending(world,a),WorldGenWritesB173.pending(world,b),a,b);
             for(var p:java.util.List.of(a,b)){
-                var chunk=chunks.get(new ChunkPos(p));var target=new WorldGenRegion(level,cache,step,chunk);
+                var chunk=chunks.get(ChunkPos.containing(p));var target=new WorldGenRegion(level,cache,step,chunk);
                 org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(target,p.getX()>>4,p.getZ()>>4);
             }
-            var ca=chunks.get(new ChunkPos(a));var cb=chunks.get(new ChunkPos(b));pair(ca.getBlockState(a),cb.getBlockState(b),a,b);
+            var ca=chunks.get(ChunkPos.containing(a));var cb=chunks.get(ChunkPos.containing(b));pair(ca.getBlockState(a),cb.getBlockState(b),a,b);
             var nativeA=(ChestBlockEntity)ca.getBlockEntity(a);var nativeB=(ChestBlockEntity)cb.getBlockEntity(b);
             require(nativeA!=null&&nativeB!=null&&first.mcc$host==nativeA&&second.mcc$host==nativeB,"original stand-ins attach to correct native BEs across deferred chunk boundary");
             require(nativeA.getItem(0).is(Items.DIAMOND)&&nativeA.getItem(0).getCount()==3&&nativeB.getItem(1).is(Items.IRON_INGOT)&&nativeB.getItem(1).getCount()==2,"both deferred inventories survive later pair-state writes");

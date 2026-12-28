@@ -2325,7 +2325,7 @@ public final class ItemBridge {
      */
     public static <T> T currentDefault(net.minecraft.world.item.ItemStack stack, net.minecraft.core.component.DataComponentType<T> type, T fallback) {
         if (!lateSwaps) return stack.getOrDefault(type, fallback);
-        var patched = stack.getComponentsPatch().get(type);
+        var patched = stack.getComponentsPatch().getPatch(type);
         if (patched != null) return patched.isPresent() ? patched.get() : fallback;
         return stack.getItem().components().getOrDefault(type, fallback);
     }
@@ -2337,7 +2337,7 @@ public final class ItemBridge {
     public static void onAttributeModifiers(net.neoforged.neoforge.event.ItemAttributeModifierEvent event) {
         if (!lateSwaps) return;
         var stack = event.getItemStack();
-        if (!(stack.getItem() instanceof LegacyItemHolder) || stack.getComponentsPatch().get(DataComponents.ATTRIBUTE_MODIFIERS) != null) return;
+        if (!(stack.getItem() instanceof LegacyItemHolder) || stack.getComponentsPatch().getPatch(DataComponents.ATTRIBUTE_MODIFIERS) != null) return;
         var now = stack.getItem().components().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,
                 net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
         if (now.equals(stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY))) return;

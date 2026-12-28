@@ -114,10 +114,10 @@ public final class RegistryOverrides1201 {
             addCallbacks(registry, numeric, key, value);
             rebindStatic(registry, old, value);
             LOG.info("A mod overrides the vanilla entry {} of {} with {}: it takes the name and id {}, as a Forge registry override did", id,
-                    registry.key().location(), value.getClass().getName(), numeric);
+                    registry.key().identifier(), value.getClass().getName(), numeric);
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            LOG.warn("Could not apply the override of {} in {}: {}", id, registry.key().location(), e.toString());
+            LOG.warn("Could not apply the override of {} in {}: {}", id, registry.key().identifier(), e.toString());
             return false;
         }
     }
@@ -195,7 +195,7 @@ public final class RegistryOverrides1201 {
             try {
                 ((net.neoforged.neoforge.registries.callback.AddCallback) c).onAdd(registry, id, key, value);
             } catch (RuntimeException e) {
-                LOG.warn("A registry callback refused the override {} of {}: {}", key.location(), registry.key().location(), e.toString());
+                LOG.warn("A registry callback refused the override {} of {}: {}", key.identifier(), registry.key().identifier(), e.toString());
             }
         }
     }
@@ -213,12 +213,12 @@ public final class RegistryOverrides1201 {
             holders = Map.copyOf(holders);
         }
         for (Map.Entry<ResourceKey<?>, Holder.Reference<?>> e : holders.entrySet()) {
-            Holder.Reference current = (Holder.Reference) ((Registry) registry).getHolder((ResourceKey) e.getKey()).orElse(null);
+            Holder.Reference current = (Holder.Reference) ((Registry) registry).get((ResourceKey) e.getKey()).orElse(null);
             if (current == null || current == e.getValue()) continue;
             try {
                 bindTags(e.getValue(), current.tags().toList());
             } catch (ReflectiveOperationException | RuntimeException ex) {
-                LOG.warn("Could not give the tags of {} to the replaced entry: {}", e.getKey().location(), ex.toString());
+                LOG.warn("Could not give the tags of {} to the replaced entry: {}", e.getKey().identifier(), ex.toString());
             }
         }
     }

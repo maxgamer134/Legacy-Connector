@@ -60,7 +60,7 @@ public final class RegistryOps1192 {
     /** 1.19.2's {@code RegistryOps.registry(key)}. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static <E> Optional<Registry<E>> registry(net.minecraft.resources.RegistryOps<?> ops, ResourceKey<? extends Registry<? extends E>> key) {
-        return (Optional) registryAccess(ops).registry((ResourceKey) key);
+        return (Optional) registryAccess(ops).lookup((ResourceKey) key);
     }
 
     /** Registry infos of a registry access whose tag lookups create a tag the registry does not hold yet (1.19.2's {@code getOrCreateTag}). */
@@ -74,13 +74,13 @@ public final class RegistryOps1192 {
         @Override
         @SuppressWarnings({"unchecked", "rawtypes"})
         public <E> Optional<net.minecraft.resources.RegistryOps.RegistryInfo<E>> lookup(ResourceKey<? extends Registry<? extends E>> key) {
-            Optional<? extends Registry<?>> registry = access.registry((ResourceKey) key);
+            Optional<? extends Registry<?>> registry = access.lookup((ResourceKey) key);
             if (registry.isEmpty()) {
                 return access.lookup((ResourceKey) key).map(l -> net.minecraft.resources.RegistryOps.RegistryInfo.fromRegistryLookup(
                         (net.minecraft.core.HolderLookup.RegistryLookup) l));
             }
             Registry<E> r = (Registry<E>) registry.get();
-            return Optional.of(new net.minecraft.resources.RegistryOps.RegistryInfo<>(r.holderOwner(), tagCreating(r), r.registryLifecycle()));
+            return Optional.of(new net.minecraft.resources.RegistryOps.RegistryInfo<>(r, tagCreating(r), r.registryLifecycle()));
         }
 
         @Override
@@ -96,7 +96,7 @@ public final class RegistryOps1192 {
 
     /** The registry's lookup, except that a tag it does not hold yet is created ({@code getOrCreateTag}) instead of missing. */
     static <E> net.minecraft.core.HolderLookup.RegistryLookup<E> tagCreating(Registry<E> registry) {
-        net.minecraft.core.HolderLookup.RegistryLookup<E> parent = registry.asLookup();
+        net.minecraft.core.HolderLookup.RegistryLookup<E> parent = registry;
         return new net.minecraft.core.HolderLookup.RegistryLookup.Delegate<E>() {
             @Override
             public net.minecraft.core.HolderLookup.RegistryLookup<E> parent() {
@@ -150,17 +150,17 @@ public final class RegistryOps1192 {
         Registry<net.minecraft.world.level.dimension.LevelStem> live = null;
         net.minecraft.server.WorldStem stem = lastStem;
         if (stem != null && stem.worldData() == data) {
-            live = stem.registries().compositeAccess().registry(net.minecraft.core.registries.Registries.LEVEL_STEM).orElse(null);
+            live = stem.registries().compositeAccess().lookup(net.minecraft.core.registries.Registries.LEVEL_STEM).orElse(null);
         }
         if (live == null) {
             // a server still in its constructor (not published yet) whose registries a mod's mixin read first
             net.minecraft.server.MinecraftServer seen = lastServer.get();
-            if (seen != null && seen.getWorldData() == data) live = seen.registryAccess().registry(net.minecraft.core.registries.Registries.LEVEL_STEM).orElse(null);
+            if (seen != null && seen.getWorldData() == data) live = seen.registryAccess().lookup(net.minecraft.core.registries.Registries.LEVEL_STEM).orElse(null);
         }
         if (live == null) {
             net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null && server.getWorldData() == data) {
-                live = server.registryAccess().registry(net.minecraft.core.registries.Registries.LEVEL_STEM).orElse(null);
+                live = server.registryAccess().lookup(net.minecraft.core.registries.Registries.LEVEL_STEM).orElse(null);
             }
         }
         net.minecraft.world.level.levelgen.WorldDimensions dims = live != null
@@ -208,7 +208,7 @@ public final class RegistryOps1192 {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static <E> DataResult<Registry<E>> registry(com.mojang.serialization.DynamicOps<?> ops, ResourceKey<? extends Registry<? extends E>> key) {
-        Registry<?> builtIn = BuiltInRegistries.REGISTRY.get(key.location());
+        Registry<?> builtIn = BuiltInRegistries.REGISTRY.getValue(key.identifier());
         if (builtIn != null) return DataResult.success((Registry<E>) builtIn);
         if (ops instanceof RegistryOps<?> registryOps) {
             Optional<HolderGetter<E>> getter = registryOps.getter(key);
@@ -216,7 +216,7 @@ public final class RegistryOps1192 {
         }
         Registry<E> fallback = fallback((ResourceKey) key);
         if (fallback != null) return DataResult.success(fallback);
-        return DataResult.error(() -> "Not a registry ops, and no registry " + key.location() + " to read against");
+        return DataResult.error(() -> "Not a registry ops, and no registry " + key.identifier() + " to read against");
     }
 
     /** The world's registry of {@code key}, else the world generation stand-in for a 1.19.2 built-in key, else null. */
@@ -224,7 +224,7 @@ public final class RegistryOps1192 {
     private static <E> Registry<E> fallback(ResourceKey<? extends Registry<E>> key) {
         var world = BuiltinRegistries1192.worldAccess();
         if (world != null) {
-            Optional<? extends Registry<E>> found = world.registry((ResourceKey) key);
+            Optional<? extends Registry<E>> found = world.lookup((ResourceKey) key);
             if (found.isPresent()) return found.get();
         }
         return BuiltinRegistries1192.isStandInKey(key) ? BuiltinRegistries1192.standIn(key) : null;
@@ -250,7 +250,7 @@ public final class RegistryOps1192 {
                 if (n == 0) return System.identityHashCode(proxy);
                 break;
             case "toString":
-                if (n == 0) return "Registry[" + key.location() + " (data being read)]";
+                if (n == 0) return "Registry[" + key.identifier() + " (data being read)]";
                 break;
             case "key":
                 if (n == 0) return key;
@@ -288,7 +288,7 @@ public final class RegistryOps1192 {
         }
         Registry<E> fallback = fallback(key);
         if (fallback == null) {
-            throw new UnsupportedOperationException("Registry " + key.location() + " is being read from data; " + name + " is not available yet");
+            throw new UnsupportedOperationException("Registry " + key.identifier() + " is being read from data; " + name + " is not available yet");
         }
         try {
             return method.invoke(fallback, args);

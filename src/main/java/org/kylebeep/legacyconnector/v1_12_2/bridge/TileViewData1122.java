@@ -36,9 +36,9 @@ public final class TileViewData1122 {
 
     /** A view just made gets back what was saved. */
     static void load(TileEntity view, BlockEntity be) {
-        if (be.getLevel() == null || be.getLevel().isClientSide() || !be.getPersistentData().contains(KEY, 10)) return;
+        if (be.getLevel() == null || be.getLevel().isClientSide() || !org.kylebeep.legacyconnector.core.OldNbt.contains(be.getPersistentData(), KEY, 10)) return;
         try {
-            view.mcc$loadAttached(new NBTTagCompound(be.getPersistentData().getCompound(KEY).copy()));
+            view.mcc$loadAttached(new NBTTagCompound(be.getPersistentData().getCompoundOrEmpty(KEY).copy()));
         } catch (RuntimeException | LinkageError e) {
             warn("load", be, e);
         }

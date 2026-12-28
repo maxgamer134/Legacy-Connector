@@ -51,13 +51,13 @@ public final class Records1710 {
         try {
             var item = ItemBridge.byId(legacyItemId);
             if (!(item instanceof ItemRecord disc)) return -1;
-            var registry = level.registryAccess().registryOrThrow(Registries.JUKEBOX_SONG);
+            var registry = level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG);
             if (disc.mcc$vanilla != null) {
                 var stack = ItemBridge.toModern(item, 1, 0);
                 var song = JukeboxSong.fromStack(level.registryAccess(), stack);
                 return song.isPresent() ? registry.getId(song.get().value()) : -1;
             }
-            var holder = registry.getHolder(key(disc));
+            var holder = registry.get(key(disc));
             return holder.isPresent() ? registry.getId(holder.get().value()) : -1;
         } catch (RuntimeException | LinkageError e) {
             return -1;
@@ -69,7 +69,7 @@ public final class Records1710 {
         for (ItemRecord disc : ItemRecord.mcc$all()) {
             if (disc.mcc$vanilla != null || nameless(disc) || usesOwnPlayback(disc)) continue;
             try {
-                String sound = SoundBridge.soundOrSilence(disc.getRecordResource("records." + disc.recordName).toString()).getLocation().toString();
+                String sound = SoundBridge.soundOrSilence(disc.getRecordResource("records." + disc.recordName).toString()).location().toString();
                 JsonObject json = new JsonObject();
                 JsonObject event = new JsonObject();
                 event.addProperty("sound_id", sound);

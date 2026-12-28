@@ -656,7 +656,7 @@ public final class ItemStack {
             raw = shown.copy();
         }
         // the enchantments of a carried component join those of the tag's own list
-        boolean[] own = parts.write(mcc$stack, shown, base.whole || applies ? null : base.values, applied, current == null ? null : current.getUnsafe(), raw);
+        boolean[] own = parts.write(mcc$stack, shown, base.whole || applies ? null : base.values, applied, current == null ? null : current.tag, raw);
         if (special && raw.isEmpty()) mcc$stack.remove(DataComponents.CUSTOM_DATA);
         else mcc$stack.set(DataComponents.CUSTOM_DATA, CustomData.of(raw));
         mcc$enchantmentsWait = !EnchantmentTags.ready() && EnchantmentTags.waiting(mcc$stack);
@@ -695,20 +695,20 @@ public final class ItemStack {
     /** Brings a tag a mod holds up to the stack's state, in place; the parts it wrote itself ({@code own}) stay the mod's objects. */
     private void mcc$bringUp(CompoundTag shown, CompoundTag raw, boolean[] own) {
         CompoundTag wanted = ItemTags1710.PARTS.strip(mcc$stack, raw), held = ItemTags1710.PARTS.strip(mcc$stack, shown);
-        for (String k : wanted.getAllKeys()) {
+        for (String k : wanted.keySet()) {
             net.minecraft.nbt.Tag now = wanted.get(k), was = held.get(k);
             if (java.util.Objects.equals(was, now)) continue;
             if (now instanceof CompoundTag from && shown.get(k) instanceof CompoundTag to && k.equals("display")) {
                 CompoundTag had = was instanceof CompoundTag c ? c : new CompoundTag();
-                for (String part : new java.util.ArrayList<>(had.getAllKeys())) if (!from.contains(part)) to.remove(part);
-                for (String part : from.getAllKeys()) if (!java.util.Objects.equals(had.get(part), from.get(part))) to.put(part, from.get(part).copy());
+                for (String part : new java.util.ArrayList<>(had.keySet())) if (!from.contains(part)) to.remove(part);
+                for (String part : from.keySet()) if (!java.util.Objects.equals(had.get(part), from.get(part))) to.put(part, from.get(part).copy());
             } else {
                 shown.put(k, now.copy());
             }
         }
-        for (String k : new java.util.ArrayList<>(held.getAllKeys())) {
+        for (String k : new java.util.ArrayList<>(held.keySet())) {
             if (k.equals(ComponentCarrier.KEY) || wanted.contains(k)) continue;
-            if (held.get(k) instanceof CompoundTag had && shown.get(k) instanceof CompoundTag to && k.equals("display")) for (String part : new java.util.ArrayList<>(had.getAllKeys())) to.remove(part);
+            if (held.get(k) instanceof CompoundTag had && shown.get(k) instanceof CompoundTag to && k.equals("display")) for (String part : new java.util.ArrayList<>(had.keySet())) to.remove(part);
             else shown.remove(k);
         }
         ItemTags1710.PARTS.refresh(mcc$stack, shown, mcc$stack.get(DataComponents.CUSTOM_DATA), own);
@@ -717,8 +717,8 @@ public final class ItemStack {
     /** {@code current} with the keys {@code own} changed against {@code base}; in {@code display}, which several mods share, key by key. */
     private static CompoundTag mcc$merge(CompoundTag base, CompoundTag own, CompoundTag current) {
         CompoundTag merged = current.copy();
-        java.util.Set<String> keys = new java.util.HashSet<>(base.getAllKeys());
-        keys.addAll(own.getAllKeys());
+        java.util.Set<String> keys = new java.util.HashSet<>(base.keySet());
+        keys.addAll(own.keySet());
         for (String k : keys) {
             net.minecraft.nbt.Tag mine = own.get(k), was = base.get(k), now = current.get(k);
             if (java.util.Objects.equals(was, mine)) continue;

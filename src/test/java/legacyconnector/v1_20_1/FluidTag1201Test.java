@@ -44,9 +44,9 @@ class FluidTag1201Test {
     void theFluidSurvivesTheBlockEntitysOwnId() {
         CompoundTag tag = new CompoundTag();
         ForgeApi1201.fluidWriteToNBT(lava(), tag);
-        assertEquals("minecraft:lava", tag.getString("FluidName"));
-        assertEquals(1234, tag.getInt("Amount"));
-        assertEquals("v", tag.getCompound("Tag").getString("k"));
+        assertEquals("minecraft:lava", tag.getStringOr("FluidName", ""));
+        assertEquals(1234, tag.getIntOr("Amount", 0));
+        assertEquals("v", tag.getCompoundOrEmpty("Tag").getStringOr("k", ""));
         assertFalse(tag.contains("id"));
         tag.putString("id", "m:tank");
         same(lava(), ForgeApi1201.fluidLoad(tag));
@@ -56,8 +56,8 @@ class FluidTag1201Test {
     void anEmptyStackClearsWhatTheTagSaid() {
         CompoundTag tag = ForgeApi1201.fluidWriteToNBT(lava(), new CompoundTag());
         ForgeApi1201.fluidWriteToNBT(FluidStack.EMPTY, tag);
-        assertEquals("minecraft:empty", tag.getString("FluidName"));
-        assertEquals(0, tag.getInt("Amount"));
+        assertEquals("minecraft:empty", tag.getStringOr("FluidName", ""));
+        assertEquals(0, tag.getIntOr("Amount", 0));
         assertTrue(ForgeApi1201.fluidLoad(tag).isEmpty());
         assertTrue(ForgeApi1201.fluidLoad(null).isEmpty());
         tag = new CompoundTag();
@@ -79,7 +79,7 @@ class FluidTag1201Test {
         FluidTank tank = new FluidTank(4000), back = new FluidTank(4000);
         tank.setFluid(lava());
         CompoundTag tag = ForgeApi1201.tankWrite(tank, new CompoundTag());
-        assertEquals("minecraft:lava", tag.getString("FluidName"));
+        assertEquals("minecraft:lava", tag.getStringOr("FluidName", ""));
         same(lava(), ForgeApi1201.tankRead(back, tag).getFluid());
         back.setFluid(FluidStack.EMPTY);
         same(lava(), ForgeApi1201.tankRead(back, tank.writeToNBT(RegistryAccess.EMPTY, new CompoundTag())).getFluid());
@@ -95,7 +95,7 @@ class FluidTag1201Test {
                 return nbt;
             }
         };
-        assertTrue(ForgeApi1201.tankWrite(own, new CompoundTag()).getBoolean("own"));
+        assertTrue(ForgeApi1201.tankWrite(own, new CompoundTag()).getBooleanOr("own", false));
     }
 
     /** Read and write are separate: a tank with only its own reading writes Forge's form and is still asked when it is read. */
@@ -111,7 +111,7 @@ class FluidTag1201Test {
         };
         own.setFluid(lava());
         CompoundTag tag = ForgeApi1201.tankWrite(own, new CompoundTag());
-        assertEquals("minecraft:lava", tag.getString("FluidName"));
+        assertEquals("minecraft:lava", tag.getStringOr("FluidName", ""));
         ForgeApi1201.tankRead(own, tag);
         assertTrue(asked[0]);
     }
@@ -126,8 +126,8 @@ class FluidTag1201Test {
             }
         };
         shown.setFluid(lava());
-        assertEquals("minecraft:lava", ForgeApi1201.tankWrite(shown, new CompoundTag()).getString("FluidName"));
-        assertEquals(1234, ForgeApi1201.superTankWrite(shown, new CompoundTag()).getInt("Amount"));
+        assertEquals("minecraft:lava", ForgeApi1201.tankWrite(shown, new CompoundTag()).getStringOr("FluidName", ""));
+        assertEquals(1234, ForgeApi1201.superTankWrite(shown, new CompoundTag()).getIntOr("Amount", 0));
     }
 
     @Test

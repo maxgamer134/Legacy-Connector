@@ -73,7 +73,7 @@ public final class PortalsForTests {
         @Override
         public Stream<PoiRecord> getInSquare(Predicate<Holder<PoiType>> wanted, BlockPos pos, int distance, Occupancy status) {
             searches++;
-            var type = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(PoiTypes.NETHER_PORTAL);
+            var type = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PoiTypes.NETHER_PORTAL);
             if (!wanted.test(type)) return Stream.empty();
             return portals.stream().filter(p -> Math.abs(p.getX() - pos.getX()) <= distance && Math.abs(p.getZ() - pos.getZ()) <= distance)
                     .map(p -> new PoiRecord(p, type, () -> {}));

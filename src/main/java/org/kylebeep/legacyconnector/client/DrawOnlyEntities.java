@@ -25,7 +25,7 @@ public final class DrawOnlyEntities {
         Entity e = kept == null ? null : kept.get();
         if (e != null && e.level() == level && e.getType() == type) return e;
         try {
-            e = type.create(level);
+            e = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         } catch (RuntimeException | LinkageError x) {
             e = null;
         }

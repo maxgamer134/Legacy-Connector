@@ -26,7 +26,7 @@ public final class Banners1192 {
         Identifier id;
         try {
             ResourceKey<?> key = (ResourceKey<?>) BannerPatterns.class.getField(name).get(null);
-            id = key.location();
+            id = key.identifier();
         } catch (ReflectiveOperationException | ClassCastException e) {
             id = Identifier.withDefaultNamespace(name.toLowerCase(Locale.ROOT));
         }

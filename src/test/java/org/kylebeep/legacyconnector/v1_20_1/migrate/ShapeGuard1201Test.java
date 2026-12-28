@@ -24,7 +24,7 @@ class ShapeGuard1201Test {
         @Override public BlockState getBlockState(BlockPos pos) { return null; }
         @Override public FluidState getFluidState(BlockPos pos) { return null; }
         @Override public int getHeight() { return 384; }
-        @Override public int getMinBuildHeight() { return -64; }
+        @Override public int getMinY() { return -64; }
     };
 
     private static final EntityBlock ENTITY_BLOCK = (pos, state) -> null;
@@ -50,7 +50,7 @@ class ShapeGuard1201Test {
         @Override public BlockState getBlockState(BlockPos pos) { return null; }
         @Override public FluidState getFluidState(BlockPos pos) { return null; }
         @Override public int getHeight() { return 384; }
-        @Override public int getMinBuildHeight() { return -64; }
+        @Override public int getMinY() { return -64; }
     };
 
     /** #727: a shape that casts the getter to Level threw in the chunk worker when Sodium asked it for the side culling. */

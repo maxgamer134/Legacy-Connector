@@ -88,8 +88,8 @@ public final class LegacyBlockGetter1122 implements net.minecraft.client.rendere
     }
 
     @Override
-    public int getMinBuildHeight() {
+    public int getMinY() {
         var level = level();
-        return level == null ? -64 : level.getMinBuildHeight();
+        return level == null ? -64 : level.getMinY();
     }
 }

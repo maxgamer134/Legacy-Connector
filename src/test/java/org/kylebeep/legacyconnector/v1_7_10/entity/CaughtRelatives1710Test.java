@@ -139,7 +139,7 @@ class CaughtRelatives1710Test {
     }
 
     private Entity mob(EntityType<? extends LivingEntity> type) {
-        return EntityBridge.wrap(type.create(level));
+        return EntityBridge.wrap(type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD));
     }
 
     private static NBTTagCompound caught(Entity mob) {

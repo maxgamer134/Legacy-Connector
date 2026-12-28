@@ -81,8 +81,8 @@ public final class VillageAdditions {
     public static String villageType(Holder<StructureTemplatePool> startPool) {
         if (SOURCES.isEmpty() || !org.kylebeep.legacyconnector.core.LegacyConfig.villageLegacyBuildings() || !anything()) return null;
         var key = startPool.unwrapKey().orElse(null);
-        if (key == null || !key.location().getNamespace().equals("minecraft")) return null;
-        String[] parts = key.location().getPath().split("/");
+        if (key == null || !key.identifier().getNamespace().equals("minecraft")) return null;
+        String[] parts = key.identifier().getPath().split("/");
         if (parts.length < 3 || !parts[0].equals("village") || !TYPES.contains(parts[1])) return null;
         return parts[1];
     }
@@ -146,7 +146,7 @@ public final class VillageAdditions {
             if (element.contains("/houses/")) buildings++;
         }
         if (streets.isEmpty()) return;
-        Random rand = new Random(context.seed() ^ context.chunkPos().toLong() * 0x9E3779B97F4A7C15L);
+        Random rand = new Random(context.seed() ^ context.chunkPos().pack() * 0x9E3779B97F4A7C15L);
         List<Candidate> candidates = candidates(type, rand, context.chunkPos());
         if (candidates.isEmpty()) {
             if (VILLAGES_LOGGED.getAndIncrement() < 20) LOG.info("{} village at chunk {}: {} houses, no legacy building rolled for it", type, context.chunkPos(), buildings);
@@ -197,7 +197,7 @@ public final class VillageAdditions {
 
     /** The seed of the n-th building of the village that starts in this chunk: another look for each, the same in every world of one seed. */
     static long seedOf(long world, net.minecraft.world.level.ChunkPos start, int n) {
-        return new Random(world ^ start.toLong() * 0xC2B2AE3D27D4EB4FL ^ (n + 1) * 0x165667B19E3779F9L).nextLong();
+        return new Random(world ^ start.pack() * 0xC2B2AE3D27D4EB4FL ^ (n + 1) * 0x165667B19E3779F9L).nextLong();
     }
 
     /** A building made for its place in the village. */

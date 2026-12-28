@@ -146,8 +146,8 @@ public final class LinkGaps1165 {
      */
     public static MapItemSavedData getOrCreateSavedData(ItemStack stack, Level level) {
         MapItemSavedData data = MapItem.getSavedData(stack, level);
-        if (data == null && !level.isClientSide) {
-            var spawn = level.getSharedSpawnPos();
+        if (data == null && !level.isClientSide()) {
+            var spawn = level.getRespawnData().pos();
             ItemStack fresh = MapItem.create(level, spawn.getX(), spawn.getZ(), (byte) 3, false, false);
             stack.set(DataComponents.MAP_ID, fresh.get(DataComponents.MAP_ID));
             data = MapItem.getSavedData(stack, level);
@@ -229,7 +229,7 @@ public final class LinkGaps1165 {
 
     /** {@code EnchantmentHelper.hasSoulSpeed(entity)} (1.21 made enchantments data: the level of soul speed on the entity's gear). */
     public static boolean hasSoulSpeed(LivingEntity entity) {
-        return entity.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(net.minecraft.world.item.enchantment.Enchantments.SOUL_SPEED)
+        return entity.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(net.minecraft.world.item.enchantment.Enchantments.SOUL_SPEED)
                 .map(h -> net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(h, entity) > 0).orElse(false);
     }
 

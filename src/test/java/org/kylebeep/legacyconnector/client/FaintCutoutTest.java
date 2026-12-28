@@ -80,8 +80,8 @@ class FaintCutoutTest {
         assertSame(FRAME, cutOut.get(0));
         BakedQuad glass = cutOut.get(1);
         for (int i = 0; i < 4; i++) assertEquals(0x33336699, glass.getVertices()[i * 8 + 3]);
-        assertEquals(7, glass.getTintIndex());
-        assertEquals(Direction.WEST, glass.getDirection());
+        assertEquals(7, glass.materialInfo().tintIndex());
+        assertEquals(Direction.WEST, glass.direction());
         assertEquals(0xFF336699, GLASS.getVertices()[3], "the model's own face is not written to");
         assertEquals(List.of(FRAME, GLASS), quads(RenderType.solid()));
         assertEquals(List.of(FRAME, GLASS), quads(null), "breaking particles and overlays");

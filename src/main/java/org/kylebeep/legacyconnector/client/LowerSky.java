@@ -33,8 +33,8 @@ public final class LowerSky {
         // where the game draws no sky either
         FogType in = camera.getFluidInCamera();
         if (in == FogType.POWDER_SNOW || in == FogType.LAVA) return;
-        if (camera.getEntity() instanceof LivingEntity l && (l.hasEffect(MobEffects.BLINDNESS) || l.hasEffect(MobEffects.DARKNESS))) return;
-        var at = camera.getPosition();
+        if (camera.entity() instanceof LivingEntity l && (l.hasEffect(MobEffects.BLINDNESS) || l.hasEffect(MobEffects.DARKNESS))) return;
+        var at = camera.position();
         if (level.effects().isFoggyAt(Mth.floor(at.x), Mth.floor(at.z)) || mc.gui.getBossOverlay().shouldCreateWorldFog()) return;
         float below = (float) (at.y - level.getLevelData().getHorizonHeight(level));
         if (below <= 0) return;

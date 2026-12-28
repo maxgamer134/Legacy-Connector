@@ -459,7 +459,7 @@ public class TextureAtlasSprite {
                         int[] pixels = new int[width * height];
                         for (int y = 0; y < height && frame * height + y < image.getHeight(); y++) {
                             for (int x = 0; x < w; x++) {
-                                int abgr = image.getPixelRGBA(x, frame * height + y);
+                                int abgr = image.getPixelABGR(x, frame * height + y);
                                 pixels[y * width + x] = abgr & 0xFF00FF00 | (abgr >> 16 & 255) | (abgr & 255) << 16;
                             }
                         }

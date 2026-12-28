@@ -150,7 +150,7 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
         try {
             // GuiGraphics already starts at 150; the legacy base transform starts at 100.
             if (zLevel != 50.0F) gui.pose().translate(0.0F, 0.0F, zLevel - 50.0F);
-            gui.renderItem(Stacks1122.toModern(stack), x, y);
+            gui.item(Stacks1122.toModern(stack), x, y);
         } catch (RuntimeException e) {
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("drawing an item in a screen", e);
         } finally {

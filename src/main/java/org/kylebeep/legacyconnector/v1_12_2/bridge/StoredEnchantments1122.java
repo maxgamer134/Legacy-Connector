@@ -63,8 +63,8 @@ public final class StoredEnchantments1122 {
 
     private static boolean toModern(CompoundTag tag, net.minecraft.world.item.ItemStack stack, String key,
             net.minecraft.core.component.DataComponentType<ItemEnchantments> type) {
-        if (tag == null || !tag.contains(key, 9)) return true;
-        return EnchantmentLists.toModern(tag.getList(key, 10), stack, type, NAMES);
+        if (tag == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, key, 9)) return true;
+        return EnchantmentLists.toModern(org.kylebeep.legacyconnector.core.OldNbt.list(tag, key, 10), stack, type, NAMES);
     }
 
     /**
@@ -74,7 +74,7 @@ public final class StoredEnchantments1122 {
     public static void dropExpressed(net.minecraft.world.item.ItemStack stack) {
         String key = keyFor(stack);
         var data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data != null && data.getUnsafe().get(key) instanceof ListTag list) EnchantmentLists.store(stack, key, EnchantmentLists.unexpressed(list, NAMES));
+        if (data != null && data.tag.get(key) instanceof ListTag list) EnchantmentLists.store(stack, key, EnchantmentLists.unexpressed(list, NAMES));
     }
 
     /** Adds representable native entries to the old tag while retaining unrecognized legacy entries. */
@@ -101,7 +101,7 @@ public final class StoredEnchantments1122 {
 
     private static CompoundTag merge(net.minecraft.world.item.ItemStack stack, CompoundTag existing, String key,
             net.minecraft.core.component.DataComponentType<ItemEnchantments> type) {
-        ListTag old = existing != null && existing.contains(key, 9) ? existing.getList(key, 10) : null;
+        ListTag old = existing != null && org.kylebeep.legacyconnector.core.OldNbt.contains(existing, key, 9) ? org.kylebeep.legacyconnector.core.OldNbt.list(existing, key, 10) : null;
         ListTag list = EnchantmentLists.merge(stack, old, type, NAMES);
         if (existing == null && list == null) return null;
         CompoundTag data = existing == null ? new CompoundTag() : existing.copy();

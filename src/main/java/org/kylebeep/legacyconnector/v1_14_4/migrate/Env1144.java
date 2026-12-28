@@ -72,7 +72,7 @@ public final class Env1144 {
     }
 
     public static Vec3 skyColorBody(Level level, BlockPos pos, float partialTick) {
-        return level.isClientSide ? Client.skyColor(level, pos, partialTick) : Vec3.ZERO;
+        return level.isClientSide() ? Client.skyColor(level, pos, partialTick) : Vec3.ZERO;
     }
 
     /** {@code level.getCloudColor(partialTicks)}, as the sky. */
@@ -82,12 +82,12 @@ public final class Env1144 {
     }
 
     public static Vec3 cloudColorBody(Level level, float partialTick) {
-        return level.isClientSide ? Client.cloudColor(level, partialTick) : Vec3.ZERO;
+        return level.isClientSide() ? Client.cloudColor(level, partialTick) : Vec3.ZERO;
     }
 
     /** {@code level.getSkyFlashTime()}: the ticks a lightning flash still lights the sky. */
     public static int skyFlashTime(Level level) {
-        return level.isClientSide ? Client.skyFlashTime(level) : 0;
+        return level.isClientSide() ? Client.skyFlashTime(level) : 0;
     }
 
     private static LevelReader clientLevel() {

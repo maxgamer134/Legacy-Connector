@@ -26,8 +26,8 @@ class OldPlace1182Test {
     void namesNothingRegisteredAreReadAsKeys() {
         OldPlace1182 place = OldPlace1182.CODEC.codec().parse(JsonOps.INSTANCE,
                 JsonParser.parseString("{\"biome\": \"m:x\", \"structure\": \"m:tower\"}")).getOrThrow();
-        assertEquals("m:x", place.biome().orElseThrow().location().toString());
-        assertEquals("m:tower", place.structure().orElseThrow().location().toString());
+        assertEquals("m:x", place.biome().orElseThrow().identifier().toString());
+        assertEquals("m:tower", place.structure().orElseThrow().identifier().toString());
     }
 
     @Test

@@ -54,34 +54,34 @@ public final class LegacyDataVersion {
 
     /** {@code version.getWorldVersion()} in a 1.18.2 mod (1.18.2's int data version; 1.19.2 renamed the getter). */
     public static int worldVersion1182(WorldVersion version) {
-        return dataVersion1182(version).getVersion();
+        return dataVersion1182(version).version();
     }
 
     /** {@code DataFixers.getDataFixer()} in a 1.18.2 mod (Structurize 1.18.2 refused a newest schema beyond its list of versions). */
     public static DataFixer dataFixer1182() {
         DataFixer v = view1182;
-        if (v == null) view1182 = v = view(DataFixers.getDataFixer(), V1_18_2, SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        if (v == null) view1182 = v = view(DataFixers.getDataFixer(), V1_18_2, SharedConstants.getCurrentVersion().dataVersion().version());
         return v;
     }
 
     static DataVersion dataVersion(WorldVersion version, int era) {
-        DataVersion real = version.getDataVersion();
+        DataVersion real = version.dataVersion();
         // only the running game is the mod's version; a version read from elsewhere (a world's level.dat) stays as it is
-        if (version != SharedConstants.getCurrentVersion() || real.getVersion() <= era) return real;
-        return new DataVersion(era, real.getSeries());
+        if (version != SharedConstants.getCurrentVersion() || real.version() <= era) return real;
+        return new DataVersion(era, real.series());
     }
 
     /** {@code DataFixers.getDataFixer()} in a 1.20.1 mod. */
     public static DataFixer dataFixer() {
         DataFixer v = view1201;
-        if (v == null) view1201 = v = view(DataFixers.getDataFixer(), V1_20_1, SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        if (v == null) view1201 = v = view(DataFixers.getDataFixer(), V1_20_1, SharedConstants.getCurrentVersion().dataVersion().version());
         return v;
     }
 
     /** {@code DataFixers.getDataFixer()} in a 1.19.2 mod. */
     public static DataFixer dataFixer1192() {
         DataFixer v = view1192;
-        if (v == null) view1192 = v = view(DataFixers.getDataFixer(), V1_19_2, SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        if (v == null) view1192 = v = view(DataFixers.getDataFixer(), V1_19_2, SharedConstants.getCurrentVersion().dataVersion().version());
         return v;
     }
 

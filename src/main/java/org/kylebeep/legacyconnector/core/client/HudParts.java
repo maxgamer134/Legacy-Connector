@@ -90,7 +90,7 @@ public final class HudParts {
         if (player == null || mc.gameMode == null) return new State(true, false, false, true, true, true, false);
         return new State(mc.gameMode.canHurtPlayer() && mc.getCameraEntity() instanceof Player, player.getVehicle() instanceof LivingEntity,
                 player.jumpableVehicle() != null, listsPlayers(mc), mc.getDebugOverlay().showDebugScreen(), Minecraft.useFancyGraphics(),
-                player.hasEffect(MobEffects.CONFUSION));
+                player.hasEffect(MobEffects.NAUSEA));
     }
 
     private static boolean listsPlayers(Minecraft mc) {

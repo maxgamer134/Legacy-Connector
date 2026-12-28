@@ -58,7 +58,7 @@ public final class BreakExperience {
         SET.set(s);
         if (exp <= 0 || player == null || player.isCreative() || !(level instanceof net.minecraft.server.level.ServerLevel world)) return;
         var state = level.getBlockState(s.pos);
-        world.getServer().tell(new net.minecraft.server.TickTask(world.getServer().getTickCount(), () -> afterwards(s, world, state)));
+        world.getServer().schedule(new net.minecraft.server.TickTask(world.getServer().getTickCount(), () -> afterwards(s, world, state)));
     }
 
     /** The break is over: the block went (it was not kept by another handler or the held item) and dropped nothing. */

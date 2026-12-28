@@ -20,9 +20,9 @@ public final class SavedLiving {
 
     /** The attributes and effects as the present game writes them, when the tag has them. */
     public static void present(LivingEntity entity, CompoundTag tag) {
-        if (tag.contains("attributes", Tag.TAG_LIST) && !entity.level().isClientSide()) entity.getAttributes().load(tag.getList("attributes", Tag.TAG_COMPOUND));
-        if (!tag.contains("active_effects", Tag.TAG_LIST)) return;
-        for (Tag t : tag.getList("active_effects", Tag.TAG_COMPOUND)) effect(entity, MobEffectInstance.load((CompoundTag) t));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "attributes", Tag.TAG_LIST) && !entity.level().isClientSide()) entity.getAttributes().load(org.kylebeep.legacyconnector.core.OldNbt.list(tag, "attributes", Tag.TAG_COMPOUND));
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "active_effects", Tag.TAG_LIST)) return;
+        for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(tag, "active_effects", Tag.TAG_COMPOUND)) effect(entity, MobEffectInstance.load((CompoundTag) t));
     }
 
     /** An effect put back as it was saved: neither announced nor asked whether it may be, and its attribute changes are in the saved attributes. */
@@ -32,7 +32,7 @@ public final class SavedLiving {
 
     /** The stack as the present game writes it, or null for an old one (empty stacks are written alike). */
     public static ItemStack stack(LivingEntity entity, CompoundTag tag) {
-        return tag.contains("count") || tag.contains("components") ? ItemStack.parseOptional(entity.registryAccess(), tag) : null;
+        return tag.contains("count") || tag.contains("components") ? org.kylebeep.legacyconnector.core.OldStacks.parseOptional(entity.registryAccess(), tag) : null;
     }
 
     /**
@@ -81,7 +81,7 @@ public final class SavedLiving {
         CompoundTag tag = new CompoundTag();
         if (holder != null) {
             CompoundTag id = new CompoundTag();
-            id.putUUID("UUID", holder);
+            org.kylebeep.legacyconnector.core.OldNbt.putUuid(id, "UUID", holder);
             tag.put("leash", id);
         } else {
             tag.put("leash", NbtUtils.writeBlockPos(knot));

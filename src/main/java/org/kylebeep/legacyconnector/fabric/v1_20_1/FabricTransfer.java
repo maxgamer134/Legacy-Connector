@@ -82,13 +82,13 @@ public final class FabricTransfer {
     }
 
     public static FluidVariant fluidFromNbt(CompoundTag nbt) {
-        Identifier id = Identifier.tryParse(nbt.getString("fluid"));
-        return id == null ? FluidVariant.blank() : fluid(BuiltInRegistries.FLUID.get(id), nbt.contains("tag") ? nbt.getCompound("tag") : null);
+        Identifier id = Identifier.tryParse(nbt.getStringOr("fluid", ""));
+        return id == null ? FluidVariant.blank() : fluid(BuiltInRegistries.FLUID.getValue(id), nbt.contains("tag") ? nbt.getCompoundOrEmpty("tag") : null);
     }
 
     public static ItemVariant itemFromNbt(CompoundTag nbt) {
-        Identifier id = Identifier.tryParse(nbt.getString("item"));
-        return id == null ? ItemVariant.blank() : item(BuiltInRegistries.ITEM.get(id), nbt.contains("tag") ? nbt.getCompound("tag") : null);
+        Identifier id = Identifier.tryParse(nbt.getStringOr("item", ""));
+        return id == null ? ItemVariant.blank() : item(BuiltInRegistries.ITEM.getValue(id), nbt.contains("tag") ? nbt.getCompoundOrEmpty("tag") : null);
     }
 
     public static void toPacket(TransferVariant<?> variant, FriendlyByteBuf buf) {

@@ -127,8 +127,8 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
         if (g == null || stack.isEmpty()) return;
         int sx = (int) Math.round(x * orthoSx + orthoTx), sy = (int) Math.round(y * orthoSy + orthoTy);
         lift(g);
-        if (decorations) g.renderItemDecorations(Minecraft.getInstance().font, stack, sx, sy);
-        else g.renderItem(stack, sx, sy);
+        if (decorations) g.itemDecorations(Minecraft.getInstance().font, stack, sx, sy);
+        else g.item(stack, sx, sy);
         drop(g);
     }
 
@@ -311,7 +311,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
         net.minecraft.world.entity.Entity entity=original.mcc$modern;
         if(entity==null)return;
         // Integrated-server GUI handoff objects retain a server actor; rendering never touches that actor's native state.
-        if(!entity.level().isClientSide)entity=mc.player!=null&&entity.getUUID().equals(mc.player.getUUID())?mc.player:mc.level.getEntity(entity.getId());
+        if(!entity.level().isClientSide())entity=mc.player!=null&&entity.getUUID().equals(mc.player.getUUID())?mc.player:mc.level.getEntity(entity.getId());
         if(entity==null||entity.level()!=mc.level)return;
         var dispatcher=mc.getEntityRenderDispatcher();
         var camera=new org.joml.Quaternionf(dispatcher.cameraOrientation());
@@ -368,7 +368,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
         for (int y = 0; y < img.getHeight(); y++) {
             for (int x = 0; x < img.getWidth(); x++) {
                 int argb = img.getRGB(x, y);
-                ni.setPixelRGBA(x, y, (argb & 0xFF00FF00) | ((argb >> 16) & 0xFF) | ((argb & 0xFF) << 16));
+                ni.setPixelABGR(x, y, (argb & 0xFF00FF00) | ((argb >> 16) & 0xFF) | ((argb & 0xFF) << 16));
             }
         }
         Identifier rl = Identifier.fromNamespaceAndPath("legacyconnector", "b173_gui/" + t.id);

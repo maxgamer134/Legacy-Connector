@@ -28,11 +28,11 @@ public final class Bridge1192 {
 
     /** {@code GameVersion.getReleaseTarget()}: the release a snapshot led to; the running game's own name (1.21.1 keeps no other). */
     public static String releaseTarget(WorldVersion version) {
-        return version.getName();
+        return version.name();
     }
 
     /** {@code GameVersion.getWorldVersion()}: the world data version (what 1.21.1's {@code getDataVersion().getVersion()} answers), not the protocol. */
     public static int worldVersion(WorldVersion version) {
-        return version.getDataVersion().getVersion();
+        return version.dataVersion().version();
     }
 }

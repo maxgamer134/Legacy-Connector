@@ -60,8 +60,8 @@ class EndBiomeSource1165Test {
     void theGamesEndPlusTheModsEndBiomes() {
         Registry<Biome> biomes = registry();
         EndBiomeSource1165 source = new EndBiomeSource1165(biomes, 5L);
-        assertSame(biomes.get(Biomes.THE_END), source.getNoiseBiome(0, 10, 0, Climate.empty()).value());
-        var possible = source.possibleBiomes().stream().map(h -> h.unwrapKey().orElseThrow().location()).collect(Collectors.toSet());
+        assertSame(biomes.getValue(Biomes.THE_END), source.getNoiseBiome(0, 10, 0, Climate.empty()).value());
+        var possible = source.possibleBiomes().stream().map(h -> h.unwrapKey().orElseThrow().identifier()).collect(Collectors.toSet());
         assertEquals(6, possible.size());
         assertTrue(possible.contains(POISE));
         assertFalse(possible.contains(FOREST));

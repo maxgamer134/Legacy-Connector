@@ -28,7 +28,7 @@ public class LegacyTemplatePools1152 {
 
     /** The pool of that name (an empty one when there is none; 1.15 answered its invalid pool, which held nothing either). */
     public StructureTemplatePool getPool(Identifier name) {
-        StructureTemplatePool pool = registry().get(name);
+        StructureTemplatePool pool = registry().getValue(name);
         return pool != null ? pool : Pools1192.newPool(name, null, java.util.List.of());
     }
 

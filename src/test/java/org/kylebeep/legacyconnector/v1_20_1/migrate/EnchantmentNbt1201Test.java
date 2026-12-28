@@ -76,8 +76,8 @@ class EnchantmentNbt1201Test {
         Map<String, Integer> read(ItemStack stack) {
             Map<String, Integer> out = new TreeMap<>();
             CompoundTag tag = ItemStackNbt.getTag(stack);
-            ListTag list = tag == null ? new ListTag() : tag.getList(key, 10);
-            for (int i = 0; i < list.size(); i++) out.put(list.getCompound(i).getString("id"), (int) list.getCompound(i).getShort("lvl"));
+            ListTag list = tag == null ? new ListTag() : org.kylebeep.legacyconnector.core.OldNbt.list(tag, key, 10);
+            for (int i = 0; i < list.size(); i++) out.put(list.getCompoundOrEmpty(i).getStringOr("id", ""), (int) list.getCompoundOrEmpty(i).getShortOr("lvl", (short) 0));
             return out;
         }
     }

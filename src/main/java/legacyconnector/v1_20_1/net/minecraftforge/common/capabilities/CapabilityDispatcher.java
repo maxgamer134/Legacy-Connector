@@ -71,7 +71,7 @@ public final class CapabilityDispatcher implements ICapabilityProvider, ICapabil
     private CompoundTag absent;
 
     private void keepAbsent(CompoundTag into) {
-        if (absent != null) for (String name : absent.getAllKeys()) into.put(name, absent.get(name).copy());
+        if (absent != null) for (String name : absent.keySet()) into.put(name, absent.get(name).copy());
     }
 
     private Tag write(int x) {

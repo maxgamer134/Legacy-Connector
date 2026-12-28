@@ -46,7 +46,7 @@ public class Label1132 {
         int y = field_146174_h + field_146161_f / 2 - lines.size() * 10 / 2;
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
-            if (centered) g.drawCenteredString(font, line, field_146162_g + field_146167_a / 2, y + i * 10, color);
+            if (centered) g.centeredText(font, line, field_146162_g + field_146167_a / 2, y + i * 10, color);
             else g.drawString(font, line, field_146162_g, y + i * 10, color);
         }
     }

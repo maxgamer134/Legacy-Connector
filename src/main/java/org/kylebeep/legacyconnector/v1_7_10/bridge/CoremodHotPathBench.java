@@ -36,8 +36,8 @@ public final class CoremodHotPathBench {
         level.setBlock(base.east(), fence, 0);
         level.setBlock(base.west(), pane, 0);
         level.setBlock(base.north(), stone, 0);
-        Entity zombie = EntityType.ZOMBIE.create(level);
-        Entity pig = EntityType.PIG.create(level);
+        Entity zombie = EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        Entity pig = EntityType.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         zombie.setPos(base.getX() + 0.5, base.getY(), base.getZ() + 0.5);
         pig.setPos(base.getX() + 2.5, base.getY(), base.getZ() + 0.5);
         CollisionContext empty = CollisionContext.empty();

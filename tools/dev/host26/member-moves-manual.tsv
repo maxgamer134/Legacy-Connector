@@ -28,3 +28,163 @@ m	net/minecraft/world/level/LevelHeightAccessor	getMaxBuildHeight	({r}.getMaxY()
 m	net/minecraft/world/level/LevelHeightAccessor	getMaxSection	({r}.getMaxSectionY() + 1)
 m	net/minecraft/world/entity/Entity	isInWaterRainOrBubble	{r}.isInWaterOrRain()
 f	net/minecraft/world/level/Level	isClientSide	{r}.isClientSide()
+m	net/minecraft/world/entity/Entity	shouldInformAdmins	-
+m	net/minecraft/world/entity/Entity	onlyOpCanSetNbt	-
+m	net/minecraft/world/entity/Entity	isInWaterOrBubble	{r}.isInWater()
+m	net/minecraft/world/entity/Mob	isBodyArmorItem	-
+m	net/minecraft/world/entity/ai/Brain	addActivityAndRemoveMemoriesWhenStopped	-
+m	net/minecraft/world/entity/animal/equine/Llama	isSaddleable	-
+m	net/minecraft/world/entity/monster/Ghast	shouldDespawnInPeaceful	-
+m	net/minecraft/world/entity/player/Player	respawn	-
+m	net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl	canChangeDimensions	-
+m	net/minecraft/world/level/LevelAccessor	blockUpdated	-
+m	net/minecraft/server/MinecraftServer	areNpcsEnabled	-
+m	net/minecraft/server/dedicated/DedicatedServer	storeUsingWhiteList	-
+m	net/minecraft/data/worldgen/BiomeDefaultFeatures	addDefaultSeagrass	-
+m	net/minecraft/client/multiplayer/MultiPlayerGameMode	isAlwaysFlying	-
+m	net/minecraft/client/multiplayer/ClientLevel	setGameTime	-
+m	net/minecraft/client/renderer/LevelRenderer	tick	-
+m	net/minecraft/client/particle/Particle	getRenderType	-
+m	net/minecraft/client/particle/NoRenderParticle	getRenderType	-
+m	net/minecraft/client/renderer/block/dispatch/multipart/Condition	getPredicate	-
+m	net/minecraft/client/gui/components/spectator/SpectatorGui	onMouseMiddleClick	-
+m	net/minecraft/client/sounds/SoundEngineExecutor	flush	-
+m	net/minecraft/util/valueproviders/ConstantFloat	getMinValue	min
+m	net/minecraft/util/valueproviders/ConstantInt	getMinValue	minInclusive
+m	net/minecraft/util/valueproviders/ConstantFloat	getValue	-
+m	net/minecraft/util/valueproviders/ConstantInt	getValue	-
+m	net/neoforged/neoforge/client/NeoForgeRenderTypes	getTranslucentParticlesTarget	-
+m	net/neoforged/neoforge/client/NeoForgeRenderTypes	getTextSeeThrough	-
+m	net/neoforged/neoforge/client/NeoForgeRenderTypes	getTextPolygonOffset	-
+m	net/neoforged/neoforge/client/NeoForgeRenderTypes	getText	-
+m	net/neoforged/neoforge/client/NeoForgeRenderTypes	getItemLayeredCutoutMipped	-
+m	net/minecraft/nbt/CompoundTag	getByte	{r}.getByteOr({a}, (byte) 0)
+m	net/minecraft/nbt/CompoundTag	getShort	{r}.getShortOr({a}, (short) 0)
+m	net/minecraft/nbt/ListTag	getShort	{r}.getShortOr({a}, (short) 0)
+m	net/minecraft/nbt/CompoundTag	getInt	{r}.getIntOr({a}, 0)
+m	net/minecraft/nbt/ListTag	getInt	{r}.getIntOr({a}, 0)
+m	net/minecraft/nbt/CompoundTag	getLong	{r}.getLongOr({a}, 0L)
+m	net/minecraft/nbt/CompoundTag	getFloat	{r}.getFloatOr({a}, 0.0F)
+m	net/minecraft/nbt/ListTag	getFloat	{r}.getFloatOr({a}, 0.0F)
+m	net/minecraft/nbt/CompoundTag	getDouble	{r}.getDoubleOr({a}, 0.0)
+m	net/minecraft/nbt/ListTag	getDouble	{r}.getDoubleOr({a}, 0.0)
+m	net/minecraft/nbt/CompoundTag	getBoolean	{r}.getBooleanOr({a}, false)
+m	net/minecraft/nbt/CompoundTag	getString	{r}.getStringOr({a}, "")
+m	net/minecraft/nbt/ListTag	getString	org.kylebeep.legacyconnector.core.OldNbt.string({r}, {a})
+m	net/minecraft/nbt/CompoundTag	getCompound	{r}.getCompoundOrEmpty({a})
+m	net/minecraft/nbt/CompoundTag	getIntArray	{r}.getIntArray({a}).orElseGet(() -> new int[0])
+m	net/minecraft/nbt/CompoundTag	getLongArray	{r}.getLongArray({a}).orElseGet(() -> new long[0])
+m	net/minecraft/nbt/ListTag	getCompound	{r}.getCompoundOrEmpty({a})
+m	net/minecraft/nbt/ListTag	getIntArray	{r}.getIntArray({a}).orElseGet(() -> new int[0])
+m	net/minecraft/nbt/ListTag	getLongArray	{r}.getLongArray({a}).orElseGet(() -> new long[0])
+m	net/minecraft/nbt/ListTag	getList	{r}.getListOrEmpty({a})
+m	net/minecraft/nbt/CompoundTag	getByteArray	{r}.getByteArray({a}).orElseGet(() -> new byte[0])
+m	net/minecraft/nbt/CompoundTag	getList	org.kylebeep.legacyconnector.core.OldNbt.list({r}, {a})
+m	net/minecraft/nbt/CompoundTag	putUUID	org.kylebeep.legacyconnector.core.OldNbt.putUuid({r}, {a})
+m	net/minecraft/nbt/CompoundTag	getUUID	org.kylebeep.legacyconnector.core.OldNbt.uuid({r}, {a})
+m	net/minecraft/nbt/CompoundTag	hasUUID	org.kylebeep.legacyconnector.core.OldNbt.hasUuid({r}, {a})
+m	net/minecraft/nbt/CompoundTag	getTagType	org.kylebeep.legacyconnector.core.OldNbt.type({r}, {a})
+m	net/minecraft/nbt/CompoundTag	contains	org.kylebeep.legacyconnector.core.OldNbt.contains({r}, {a})	(Ljava/lang/String;I)Z
+m	net/minecraft/nbt/ListTag	getElementType	org.kylebeep.legacyconnector.core.OldNbt.elementType({r})
+m	net/minecraft/nbt/Tag	getAsString	org.kylebeep.legacyconnector.core.OldNbt.string({r})
+m	net/minecraft/nbt/StringTag	getAsString	org.kylebeep.legacyconnector.core.OldNbt.string({r})
+m	net/minecraft/nbt/NbtUtils	loadUUID	org.kylebeep.legacyconnector.core.OldNbt.uuid({a})
+m	net/minecraft/nbt/NbtUtils	createUUID	org.kylebeep.legacyconnector.core.OldNbt.uuidTag({a})
+m	net/minecraft/resources/ResourceKey	location	identifier
+m	net/minecraft/world/level/Level	getSharedSpawnPos	{r}.getRespawnData().pos()
+m	net/minecraft/world/level/Level	getSharedSpawnAngle	{r}.getRespawnData().yaw()
+m	net/minecraft/world/level/storage/LevelData	getSpawnPos	{r}.getRespawnData().pos()
+m	net/minecraft/world/level/storage/LevelData	getSpawnAngle	{r}.getRespawnData().yaw()
+m	net/minecraft/world/level/Level	getGameRules	org.kylebeep.legacyconnector.core.OldRules.of({r})
+m	net/minecraft/world/level/ChunkPos	<init>	{t}.containing({a})	(Lnet/minecraft/core/BlockPos;)V
+m	net/minecraft/world/level/ChunkPos	<init>	{t}.unpack({a})	(J)V
+m	net/minecraft/nbt/TagParser	parseTag	parseCompoundFully
+m	net/minecraft/core/Registry	get	getValue	(Lnet/minecraft/resources/Identifier;)Ljava/lang/Object;
+m	net/minecraft/core/Registry	get	getValue	(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/Object;
+m	net/minecraft/core/Registry	getHolder	get
+m	net/minecraft/core/Registry	getHolderOrThrow	getOrThrow
+m	net/minecraft/core/Registry	getTag	get
+m	net/minecraft/core/Registry	holders	listElements
+m	net/minecraft/core/Registry	getTagNames	listTagIds
+m	net/minecraft/core/Registry	getOrThrow	getValueOrThrow	(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/Object;
+m	net/minecraft/core/Registry	holderOwner	{r}
+m	net/minecraft/core/Registry	asLookup	{r}
+m	net/minecraft/core/MappedRegistry	holderOwner	{r}
+m	net/minecraft/core/MappedRegistry	asLookup	{r}
+m	net/minecraft/core/RegistryAccess	registry	lookup
+f	net/minecraft/nbt/Tag	TAG_ANY_NUMERIC	org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER
+m	net/minecraft/client/Minecraft	getTimer	getDeltaTracker
+m	com/mojang/blaze3d/platform/Window	getWindow	handle
+m	net/minecraft/world/entity/EntityType	create	{r}.create({a}, net.minecraft.world.entity.EntitySpawnReason.LOAD)	(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;
+m	net/minecraft/world/level/chunk/ChunkAccess	setBlockState	{r}.setBlockState({a1}, {a2}, {a3} ? 64 : 0)	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;
+m	net/minecraft/world/level/chunk/LevelChunk	setBlockState	{r}.setBlockState({a1}, {a2}, {a3} ? 64 : 0)	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;
+m	net/minecraft/world/level/chunk/ProtoChunk	setBlockState	{r}.setBlockState({a1}, {a2}, {a3} ? 64 : 0)	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;
+m	net/minecraft/world/level/chunk/ImposterProtoChunk	setBlockState	{r}.setBlockState({a1}, {a2}, {a3} ? 64 : 0)	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;
+m	net/minecraft/world/entity/Entity	hurt	{r}.hurtOrSimulate({a})	(Lnet/minecraft/world/damagesource/DamageSource;F)Z
+m	net/minecraft/world/entity/LivingEntity	hurt	{r}.hurtOrSimulate({a})	(Lnet/minecraft/world/damagesource/DamageSource;F)Z
+m	net/minecraft/world/entity/item/ItemEntity	hurt	{r}.hurtOrSimulate({a})	(Lnet/minecraft/world/damagesource/DamageSource;F)Z
+m	net/minecraft/world/entity/player/Player	hurt	{r}.hurtOrSimulate({a})	(Lnet/minecraft/world/damagesource/DamageSource;F)Z
+m	net/minecraft/world/entity/Mob	hurt	{r}.hurtOrSimulate({a})	(Lnet/minecraft/world/damagesource/DamageSource;F)Z
+m	net/minecraft/world/InteractionResult	sidedSuccess	{r}.SUCCESS
+f	net/minecraft/world/InteractionResult	SUCCESS_NO_ITEM_USED	SUCCESS
+f	net/minecraft/world/InteractionResult	CONSUME_PARTIAL	CONSUME
+m	net/minecraft/world/item/component/CustomData	getUnsafe	{r}.tag
+m	net/minecraft/world/entity/player/PlayerSkin	texture	{r}.body().texturePath()
+m	net/minecraft/client/resources/model/geometry/BakedQuad	getSprite	{r}.materialInfo().sprite()
+m	net/minecraft/client/resources/model/geometry/BakedQuad	getTintIndex	{r}.materialInfo().tintIndex()
+m	net/minecraft/client/resources/model/geometry/BakedQuad	isShade	{r}.materialInfo().shade()
+m	net/minecraft/client/resources/model/geometry/BakedQuad	hasAmbientOcclusion	{r}.materialInfo().ambientOcclusion()
+m	net/minecraft/client/resources/model/geometry/BakedQuad	getDirection	direction
+m	net/minecraft/world/item/ItemStack	save	org.kylebeep.legacyconnector.core.OldStacks.save({r}, {a})
+m	net/minecraft/world/item/ItemStack	saveOptional	org.kylebeep.legacyconnector.core.OldStacks.saveOptional({r}, {a})
+m	net/minecraft/world/item/ItemStack	parse	org.kylebeep.legacyconnector.core.OldStacks.parse({a})
+m	net/minecraft/world/item/ItemStack	parseOptional	org.kylebeep.legacyconnector.core.OldStacks.parseOptional({a})
+m	net/minecraft/world/item/ItemStack	getItemHolder	typeHolder
+f	net/minecraft/world/effect/MobEffects	MOVEMENT_SPEED	SPEED
+f	net/minecraft/world/effect/MobEffects	MOVEMENT_SLOWDOWN	SLOWNESS
+f	net/minecraft/world/effect/MobEffects	DIG_SPEED	HASTE
+f	net/minecraft/world/effect/MobEffects	DIG_SLOWDOWN	MINING_FATIGUE
+f	net/minecraft/world/effect/MobEffects	DAMAGE_BOOST	STRENGTH
+f	net/minecraft/world/effect/MobEffects	HEAL	INSTANT_HEALTH
+f	net/minecraft/world/effect/MobEffects	HARM	INSTANT_DAMAGE
+f	net/minecraft/world/effect/MobEffects	JUMP	JUMP_BOOST
+f	net/minecraft/world/effect/MobEffects	CONFUSION	NAUSEA
+f	net/minecraft/world/effect/MobEffects	DAMAGE_RESISTANCE	RESISTANCE
+m	net/neoforged/neoforge/network/PacketDistributor	sendToServer	net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer({a})
+m	net/minecraft/world/level/gamerules/GameRules	getBoolean	get
+m	net/minecraft/world/level/gamerules/GameRules	getInt	get
+f	net/minecraft/world/level/gamerules/GameRules	RULE_MOBGRIEFING	MOB_GRIEFING
+f	net/minecraft/world/level/gamerules/GameRules	RULE_KEEPINVENTORY	KEEP_INVENTORY
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DOMOBSPAWNING	SPAWN_MOBS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DOMOBLOOT	MOB_DROPS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DOBLOCKDROPS	BLOCK_DROPS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DOENTITYDROPS	ENTITY_DROPS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_COMMANDBLOCKOUTPUT	COMMAND_BLOCK_OUTPUT
+f	net/minecraft/world/level/gamerules/GameRules	RULE_NATURAL_REGENERATION	NATURAL_HEALTH_REGENERATION
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DAYLIGHT	ADVANCE_TIME
+f	net/minecraft/world/level/gamerules/GameRules	RULE_LOGADMINCOMMANDS	LOG_ADMIN_COMMANDS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_SHOWDEATHMESSAGES	SHOW_DEATH_MESSAGES
+f	net/minecraft/world/level/gamerules/GameRules	RULE_RANDOMTICKING	RANDOM_TICK_SPEED
+f	net/minecraft/world/level/gamerules/GameRules	RULE_SENDCOMMANDFEEDBACK	SEND_COMMAND_FEEDBACK
+f	net/minecraft/world/level/gamerules/GameRules	RULE_REDUCEDDEBUGINFO	REDUCED_DEBUG_INFO
+f	net/minecraft/world/level/gamerules/GameRules	RULE_SPAWN_RADIUS	RESPAWN_RADIUS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_WEATHER_CYCLE	ADVANCE_WEATHER
+f	net/minecraft/world/level/gamerules/GameRules	RULE_LIMITED_CRAFTING	LIMITED_CRAFTING
+f	net/minecraft/world/level/gamerules/GameRules	RULE_ANNOUNCE_ADVANCEMENTS	SHOW_ADVANCEMENT_MESSAGES
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DO_IMMEDIATE_RESPAWN	IMMEDIATE_RESPAWN
+f	net/minecraft/world/level/gamerules/GameRules	RULE_MAX_ENTITY_CRAMMING	MAX_ENTITY_CRAMMING
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DROWNING_DAMAGE	DROWNING_DAMAGE
+f	net/minecraft/world/level/gamerules/GameRules	RULE_FALL_DAMAGE	FALL_DAMAGE
+f	net/minecraft/world/level/gamerules/GameRules	RULE_FIRE_DAMAGE	FIRE_DAMAGE
+f	net/minecraft/world/level/gamerules/GameRules	RULE_FREEZE_DAMAGE	FREEZE_DAMAGE
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DOINSOMNIA	SPAWN_PHANTOMS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DO_PATROL_SPAWNING	SPAWN_PATROLS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DO_TRADER_SPAWNING	SPAWN_WANDERING_TRADERS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DO_WARDEN_SPAWNING	SPAWN_WARDENS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_PLAYERS_SLEEPING_PERCENTAGE	PLAYERS_SLEEPING_PERCENTAGE
+f	net/minecraft/world/level/gamerules/GameRules	RULE_UNIVERSAL_ANGER	UNIVERSAL_ANGER
+f	net/minecraft/world/level/gamerules/GameRules	RULE_FORGIVE_DEAD_PLAYERS	FORGIVE_DEAD_PLAYERS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_SPECTATORSGENERATECHUNKS	SPECTATORS_GENERATE_CHUNKS
+f	net/minecraft/world/level/gamerules/GameRules	RULE_MAX_COMMAND_CHAIN_LENGTH	MAX_COMMAND_SEQUENCE_LENGTH
+f	net/minecraft/world/level/gamerules/GameRules	RULE_DO_VINES_SPREAD	SPREAD_VINES
+f	net/minecraft/world/level/gamerules/GameRules	RULE_GLOBAL_SOUND_EVENTS	GLOBAL_SOUND_EVENTS

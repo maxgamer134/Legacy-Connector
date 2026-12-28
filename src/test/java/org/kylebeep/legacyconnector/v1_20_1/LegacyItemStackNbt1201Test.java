@@ -43,13 +43,13 @@ class LegacyItemStackNbt1201Test {
         ItemStack map = new ItemStack(Items.FILLED_MAP);
         ItemStackNbt.getOrCreateTag(map).putInt("map", 7);
         assertEquals(7, map.get(DataComponents.MAP_ID).id());
-        assertEquals(7, ItemStackNbt.getOrCreateTag(map).getInt("map"));
+        assertEquals(7, ItemStackNbt.getOrCreateTag(map).getIntOr("map", 0));
         assertFalse(map.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().contains("map"));
         // on any other item it is the mod's own data
         ItemStack stick = new ItemStack(Items.STICK);
         ItemStackNbt.getOrCreateTag(stick).putInt("map", 7);
         assertNull(stick.get(DataComponents.MAP_ID));
-        assertEquals(7, stick.get(DataComponents.CUSTOM_DATA).copyTag().getInt("map"));
+        assertEquals(7, stick.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("map", 0));
     }
 
     @Test
@@ -61,9 +61,9 @@ class LegacyItemStackNbt1201Test {
             CompoundTag slots = new CompoundTag();
             slots.putInt("maxSpells", 10);
             ItemStackNbt.addTagElement(copy, "ISB_Spells", slots);
-            assertEquals(10, ItemStackNbt.getTagElement(ItemStack.EMPTY, "ISB_Spells").getInt("maxSpells"));
+            assertEquals(10, ItemStackNbt.getTagElement(ItemStack.EMPTY, "ISB_Spells").getIntOr("maxSpells", 0));
             ItemStackNbt.getOrCreateTagElement(copy, "other").putInt("a", 1);
-            assertEquals(1, ItemStackNbt.getTag(copy).getCompound("other").getInt("a"));
+            assertEquals(1, ItemStackNbt.getTag(copy).getCompoundOrEmpty("other").getIntOr("a", 0));
             assertFalse(ItemStackNbt.hasTag(copy));
             assertTrue(copy.getComponents().isEmpty());
             ItemStackNbt.removeTagKey(copy, "other");
@@ -82,11 +82,11 @@ class LegacyItemStackNbt1201Test {
         stack.shrink(1);
         assertTrue(stack.isEmpty());
         assertFalse(ItemStackNbt.hasTag(stack));
-        assertEquals(3, ItemStackNbt.getTag(stack).getInt("charge"));
+        assertEquals(3, ItemStackNbt.getTag(stack).getIntOr("charge", 0));
         ItemStackNbt.getOrCreateTag(stack).putInt("charge", 4);
-        assertEquals(4, ItemStackNbt.getTag(stack).getInt("charge"));
+        assertEquals(4, ItemStackNbt.getTag(stack).getIntOr("charge", 0));
         stack.setCount(1);
-        assertEquals(4, ItemStackNbt.getTag(stack).getInt("charge"));
+        assertEquals(4, ItemStackNbt.getTag(stack).getIntOr("charge", 0));
     }
 
     @Test
@@ -113,10 +113,10 @@ class LegacyItemStackNbt1201Test {
     void theTagHandedOutStaysLiveAcrossFurtherCalls() {
         ItemStack stack = new ItemStack(Items.STONE);
         // the 1.20.1 counter idiom: the receiver is fetched before the argument is evaluated
-        ItemStackNbt.getOrCreateTag(stack).putDouble("count", ItemStackNbt.getOrCreateTag(stack).getDouble("count") + 1);
-        ItemStackNbt.getOrCreateTag(stack).putDouble("count", ItemStackNbt.getTag(stack).getDouble("count") + 1);
+        ItemStackNbt.getOrCreateTag(stack).putDouble("count", ItemStackNbt.getOrCreateTag(stack).getDoubleOr("count", 0.0) + 1);
+        ItemStackNbt.getOrCreateTag(stack).putDouble("count", ItemStackNbt.getTag(stack).getDoubleOr("count", 0.0) + 1);
 
-        assertEquals(2.0, stack.get(DataComponents.CUSTOM_DATA).copyTag().getDouble("count"));
+        assertEquals(2.0, stack.get(DataComponents.CUSTOM_DATA).copyTag().getDoubleOr("count", 0.0));
     }
 
     @Test
@@ -129,8 +129,8 @@ class LegacyItemStackNbt1201Test {
         live.putInt("n", 2);
         ItemStackNbt.getOrCreateTag(copy).putInt("n", 3);
 
-        assertEquals(2, stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("n"));
-        assertEquals(3, copy.get(DataComponents.CUSTOM_DATA).copyTag().getInt("n"));
+        assertEquals(2, stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("n", 0));
+        assertEquals(3, copy.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("n", 0));
     }
 
     @Test
@@ -144,7 +144,7 @@ class LegacyItemStackNbt1201Test {
 
         assertTrue(LegacyItemStackNbt1201.hasNBT(stack));
         assertNotNull(stack.get(DataComponents.CUSTOM_DATA));
-        assertEquals("4b73d4", LegacyItemStackNbt1201.getNbt(stack).getString("storedGlowColor1"));
+        assertEquals("4b73d4", LegacyItemStackNbt1201.getNbt(stack).getStringOr("storedGlowColor1", ""));
     }
 
     @Test
@@ -157,7 +157,7 @@ class LegacyItemStackNbt1201Test {
         CompoundTag liveTag = LegacyItemStackNbt1201.getNbt(stack);
         liveTag.putString("storedCode", "123456");
 
-        assertEquals("123456", LegacyItemStackNbt1201.getNbt(stack).getString("storedCode"));
+        assertEquals("123456", LegacyItemStackNbt1201.getNbt(stack).getStringOr("storedCode", ""));
     }
 
     @Test
@@ -191,21 +191,20 @@ class LegacyItemStackNbt1201Test {
 
         CompoundTag legacy = ItemStackNbt.getBucketTag(stack, RegistryAccess.EMPTY);
 
-        assertEquals("kept", legacy.getString("moddedRootKey"));
-        assertEquals(25, legacy.getInt("Age"));
-        assertEquals(1234, legacy.getInt("BucketVariantTag"));
-        assertEquals("component", legacy.getString("bucketModKey"));
-        assertEquals("minecraft:cod", legacy.getCompound("EntityTag").getString("id"));
-        assertEquals("entity data", legacy.getCompound("EntityTag").getString("componentOnly"));
-        assertFalse(legacy.getCompound("EntityTag").contains("stale"));
-        assertEquals("preserved", legacy.getCompound("display").getString("LoreMarker"));
-        assertTrue(legacy.getCompound("display").getString("Name").contains("Bucket Cod"));
+        assertEquals("kept", legacy.getStringOr("moddedRootKey", ""));
+        assertEquals(25, legacy.getIntOr("Age", 0));
+        assertEquals(1234, legacy.getIntOr("BucketVariantTag", 0));
+        assertEquals("component", legacy.getStringOr("bucketModKey", ""));
+        assertEquals("minecraft:cod", legacy.getCompoundOrEmpty("EntityTag").getStringOr("id", ""));
+        assertEquals("entity data", legacy.getCompoundOrEmpty("EntityTag").getStringOr("componentOnly", ""));
+        assertFalse(legacy.getCompoundOrEmpty("EntityTag").contains("stale"));
+        assertEquals("preserved", legacy.getCompoundOrEmpty("display").getStringOr("LoreMarker", ""));
+        assertTrue(legacy.getCompoundOrEmpty("display").getStringOr("Name", "").contains("Bucket Cod"));
 
         // Projection is read-only: neither source CUSTOM_DATA nor dedicated components are changed.
-        assertEquals(2, stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Age"));
-        assertEquals(25, stack.get(DataComponents.BUCKET_ENTITY_DATA).copyTag().getInt("Age"));
-        assertEquals("must be replaced", stack.get(DataComponents.CUSTOM_DATA).copyTag()
-                .getCompound("EntityTag").getString("stale"));
+        assertEquals(2, stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Age", 0));
+        assertEquals(25, stack.get(DataComponents.BUCKET_ENTITY_DATA).copyTag().getIntOr("Age", 0));
+        assertEquals("must be replaced", stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty("EntityTag").getStringOr("stale", ""));
     }
 
     @Test
@@ -227,7 +226,7 @@ class LegacyItemStackNbt1201Test {
         bucketOnly.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(bucket));
         CompoundTag projectedBucket = ItemStackNbt.getSpawnTag(bucketOnly, RegistryAccess.EMPTY);
         assertNotNull(projectedBucket);
-        assertEquals(42, projectedBucket.getInt("Age"));
+        assertEquals(42, projectedBucket.getIntOr("Age", 0));
 
         ItemStack entityOnly = new ItemStack(Items.COD_BUCKET);
         CompoundTag entity = new CompoundTag();
@@ -235,7 +234,7 @@ class LegacyItemStackNbt1201Test {
         entityOnly.set(DataComponents.ENTITY_DATA, CustomData.of(entity));
         CompoundTag projectedEntity = ItemStackNbt.getSpawnTag(entityOnly, RegistryAccess.EMPTY);
         assertNotNull(projectedEntity);
-        assertEquals("minecraft:cod", projectedEntity.getCompound("EntityTag").getString("id"));
+        assertEquals("minecraft:cod", projectedEntity.getCompoundOrEmpty("EntityTag").getStringOr("id", ""));
     }
 
     @Test
@@ -260,18 +259,18 @@ class LegacyItemStackNbt1201Test {
         CompoundTag legacy = ItemStackNbt.getSpawnTag(stack, RegistryAccess.EMPTY);
 
         assertNotNull(legacy);
-        assertEquals("retained", legacy.getString("spawnRootKey"));
-        assertEquals(12, legacy.getInt("Age"));
-        assertEquals("flattened", legacy.getString("bucketOnly"));
-        assertEquals("minecraft:cod", legacy.getCompound("EntityTag").getString("id"));
-        assertEquals(7, legacy.getCompound("EntityTag").getInt("Variant"));
-        assertTrue(legacy.getCompound("display").getString("Name").contains("Named Cod"));
+        assertEquals("retained", legacy.getStringOr("spawnRootKey", ""));
+        assertEquals(12, legacy.getIntOr("Age", 0));
+        assertEquals("flattened", legacy.getStringOr("bucketOnly", ""));
+        assertEquals("minecraft:cod", legacy.getCompoundOrEmpty("EntityTag").getStringOr("id", ""));
+        assertEquals(7, legacy.getCompoundOrEmpty("EntityTag").getIntOr("Variant", 0));
+        assertTrue(legacy.getCompoundOrEmpty("display").getStringOr("Name", "").contains("Named Cod"));
 
         // The projection is detached and all source components remain untouched.
         legacy.putString("spawnRootKey", "mutated projection");
-        assertEquals("retained", stack.get(DataComponents.CUSTOM_DATA).copyTag().getString("spawnRootKey"));
-        assertEquals(12, stack.get(DataComponents.BUCKET_ENTITY_DATA).copyTag().getInt("Age"));
-        assertEquals("minecraft:cod", stack.get(DataComponents.ENTITY_DATA).copyTag().getString("id"));
+        assertEquals("retained", stack.get(DataComponents.CUSTOM_DATA).copyTag().getStringOr("spawnRootKey", ""));
+        assertEquals(12, stack.get(DataComponents.BUCKET_ENTITY_DATA).copyTag().getIntOr("Age", 0));
+        assertEquals("minecraft:cod", stack.get(DataComponents.ENTITY_DATA).copyTag().getStringOr("id", ""));
     }
 
     @Test
@@ -284,10 +283,10 @@ class LegacyItemStackNbt1201Test {
 
         CompoundTag legacy = ItemStackNbt.getBucketTag(stack, RegistryAccess.EMPTY);
 
-        assertEquals(3, legacy.getInt("Variant"));
-        assertEquals(-24000, legacy.getInt("Age"));
-        assertEquals(3, stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Variant"));
-        assertEquals(-24000, stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Age"));
+        assertEquals(3, legacy.getIntOr("Variant", 0));
+        assertEquals(-24000, legacy.getIntOr("Age", 0));
+        assertEquals(3, stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Variant", 0));
+        assertEquals(-24000, stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Age", 0));
     }
 
     @Test
@@ -322,8 +321,8 @@ class LegacyItemStackNbt1201Test {
         ItemStackNbt.getOrCreateTag(sword).putInt("Damage", 7);
 
         assertEquals(7, sword.getDamageValue());
-        assertEquals(7, ItemStackNbt.getOrCreateTag(sword).getInt("Damage"));
-        assertTrue(ItemStackNbt.getOrCreateTag(sword).contains("Damage", 99));
+        assertEquals(7, ItemStackNbt.getOrCreateTag(sword).getIntOr("Damage", 0));
+        assertTrue(org.kylebeep.legacyconnector.core.OldNbt.contains(ItemStackNbt.getOrCreateTag(sword), "Damage", 99));
         assertFalse(sword.get(DataComponents.CUSTOM_DATA).copyTag().contains("Damage"));
     }
 
@@ -339,12 +338,12 @@ class LegacyItemStackNbt1201Test {
         assertEquals(3, stack.get(DataComponents.CUSTOM_MODEL_DATA).value());
         assertTrue(stack.has(DataComponents.UNBREAKABLE));
         assertEquals(5, stack.get(DataComponents.REPAIR_COST));
-        assertEquals(1, stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("kept"));
-        assertEquals(java.util.Set.of("kept"), stack.get(DataComponents.CUSTOM_DATA).copyTag().getAllKeys());
+        assertEquals(1, stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("kept", 0));
+        assertEquals(java.util.Set.of("kept"), stack.get(DataComponents.CUSTOM_DATA).copyTag().keySet());
 
         tag.remove("Unbreakable");
         assertFalse(stack.has(DataComponents.UNBREAKABLE));
-        assertEquals(3, tag.copy().getInt("CustomModelData"));
+        assertEquals(3, tag.copy().getIntOr("CustomModelData", 0));
     }
 
     @Test
@@ -352,8 +351,8 @@ class LegacyItemStackNbt1201Test {
         ItemStack stack = new ItemStack(Items.STONE);
         ItemStackNbt.getOrCreateTag(stack).putInt("Damage", 4);
 
-        assertEquals(4, stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Damage"));
-        assertEquals(4, ItemStackNbt.getOrCreateTag(stack).getInt("Damage"));
+        assertEquals(4, stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Damage", 0));
+        assertEquals(4, ItemStackNbt.getOrCreateTag(stack).getIntOr("Damage", 0));
     }
 
     @Test
@@ -364,9 +363,9 @@ class LegacyItemStackNbt1201Test {
         old.putInt("other", 2);
         sword.set(DataComponents.CUSTOM_DATA, CustomData.of(old));
 
-        assertEquals(5, ItemStackNbt.getOrCreateTag(sword).getInt("Damage"));
+        assertEquals(5, ItemStackNbt.getOrCreateTag(sword).getIntOr("Damage", 0));
         assertEquals(5, sword.getDamageValue());
-        assertEquals(java.util.Set.of("other"), sword.get(DataComponents.CUSTOM_DATA).copyTag().getAllKeys());
+        assertEquals(java.util.Set.of("other"), sword.get(DataComponents.CUSTOM_DATA).copyTag().keySet());
     }
 
     @Test
@@ -376,11 +375,11 @@ class LegacyItemStackNbt1201Test {
         ItemStackNbt.getOrCreateTag(sword).putInt("a", 1);
 
         CompoundTag tag = ItemStackNbt.getTag(sword);
-        assertEquals(3, tag.getInt("Damage"));
+        assertEquals(3, tag.getIntOr("Damage", 0));
         tag.putInt("b", 2);
         tag.putInt("Damage", 9);
 
-        assertEquals(2, sword.get(DataComponents.CUSTOM_DATA).copyTag().getInt("b"));
+        assertEquals(2, sword.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("b", 0));
         assertEquals(9, sword.getDamageValue());
     }
 
@@ -391,11 +390,11 @@ class LegacyItemStackNbt1201Test {
         sword.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Blade"));
 
         CompoundTag tag = ItemStackNbt.getTag(sword);
-        assertTrue(tag.contains("display", net.minecraft.nbt.Tag.TAG_COMPOUND));
-        assertTrue(tag.getCompound("display").contains("Name"));
-        tag.putInt("level", tag.getInt("level") + 1);
+        assertTrue(org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "display", net.minecraft.nbt.Tag.TAG_COMPOUND));
+        assertTrue(tag.getCompoundOrEmpty("display").contains("Name"));
+        tag.putInt("level", tag.getIntOr("level", 0) + 1);
 
-        assertEquals(2, sword.get(DataComponents.CUSTOM_DATA).copyTag().getInt("level"));
+        assertEquals(2, sword.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("level", 0));
         assertFalse(sword.get(DataComponents.CUSTOM_DATA).copyTag().contains("display"));
         assertEquals("Blade", sword.getHoverName().getString());
         assertTrue(tag.copy().contains("display"));
@@ -413,7 +412,7 @@ class LegacyItemStackNbt1201Test {
 
         assertFalse(sword.has(DataComponents.CUSTOM_NAME));
         assertEquals(4, sword.getDamageValue());
-        assertEquals(1, sword.get(DataComponents.CUSTOM_DATA).copyTag().getInt("level"));
+        assertEquals(1, sword.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("level", 0));
     }
 
     /** 1.20.1 gave every damageable stack a tag ({Damage:0}): getTag is not null, and reading it leaves the stack as it was (it still stacks). */
@@ -423,9 +422,9 @@ class LegacyItemStackNbt1201Test {
         assertTrue(ItemStackNbt.hasTag(flask));
         CompoundTag tag = ItemStackNbt.getTag(flask);
         assertNotNull(tag);
-        assertEquals(0, tag.getInt("Damage"));
+        assertEquals(0, tag.getIntOr("Damage", 0));
         assertTrue(tag.contains("Damage"));
-        assertTrue(tag.getList("effects", 10).isEmpty());
+        assertTrue(org.kylebeep.legacyconnector.core.OldNbt.list(tag, "effects", 10).isEmpty());
         assertNull(flask.get(DataComponents.CUSTOM_DATA));
         assertTrue(ItemStack.isSameItemSameComponents(flask, new ItemStack(Items.IRON_SWORD)));
     }
@@ -438,8 +437,8 @@ class LegacyItemStackNbt1201Test {
         tag.putString("owner", "a");
         assertNotNull(flask.get(DataComponents.CUSTOM_DATA));
         tag.putInt("uses", 3);
-        assertEquals("a", ItemStackNbt.getTag(flask).getString("owner"));
-        assertEquals(3, ItemStackNbt.getTag(flask).getInt("uses"));
+        assertEquals("a", ItemStackNbt.getTag(flask).getStringOr("owner", ""));
+        assertEquals(3, ItemStackNbt.getTag(flask).getIntOr("uses", 0));
         tag.putInt("Damage", 5);
         assertEquals(5, flask.getDamageValue());
         assertFalse(flask.get(DataComponents.CUSTOM_DATA).copyTag().contains("Damage"));
@@ -489,8 +488,8 @@ class LegacyItemStackNbt1201Test {
         var bytes = new java.io.ByteArrayOutputStream();
         net.minecraft.nbt.NbtIo.write(tag, new java.io.DataOutputStream(bytes));
         CompoundTag read = net.minecraft.nbt.NbtIo.read(new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray())));
-        assertEquals(7, read.getInt("Damage"));
-        assertEquals("x", read.getString("owner"));
+        assertEquals(7, read.getIntOr("Damage", 0));
+        assertEquals("x", read.getStringOr("owner", ""));
     }
 
     @Test
@@ -499,7 +498,7 @@ class LegacyItemStackNbt1201Test {
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("Old"));
         CompoundTag tag = ItemStackNbt.getTag(stack);
         assertNotNull(tag);
-        tag.getCompound("display").putString("Name", "{\"text\":\"New\"}");
+        tag.getCompoundOrEmpty("display").putString("Name", "{\"text\":\"New\"}");
         assertEquals("New", stack.get(DataComponents.CUSTOM_NAME).getString());
     }
 
@@ -509,7 +508,7 @@ class LegacyItemStackNbt1201Test {
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("Named"));
         CompoundTag tag = ItemStackNbt.getTag(stack);
         assertNotNull(tag);
-        net.minecraft.nbt.ListTag lore = tag.getCompound("display").getList("Lore", net.minecraft.nbt.Tag.TAG_STRING);
+        net.minecraft.nbt.ListTag lore = org.kylebeep.legacyconnector.core.OldNbt.list(tag.getCompoundOrEmpty("display"), "Lore", net.minecraft.nbt.Tag.TAG_STRING);
         lore.add(net.minecraft.nbt.StringTag.valueOf("{\"text\":\"First\"}"));
         assertNotNull(stack.get(DataComponents.LORE));
         assertEquals("First", stack.get(DataComponents.LORE).lines().get(0).getString());
@@ -527,7 +526,7 @@ class LegacyItemStackNbt1201Test {
         org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPotionUtils.setCustomEffects(stack, java.util.List.of(effect));
         ItemStackNbt.getOrCreateTag(stack).putBoolean("enchanted_arrow", true);
         CompoundTag tag = ItemStackNbt.getTag(stack);
-        assertTrue(tag.getBoolean("enchanted_arrow"));
+        assertTrue(tag.getBooleanOr("enchanted_arrow", false));
         var effects = org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPotionUtils.getCustomEffects(tag);
         assertEquals(1, effects.size());
         assertEquals(net.minecraft.world.effect.MobEffects.GLOWING, effects.get(0).getEffect());
@@ -547,7 +546,7 @@ class LegacyItemStackNbt1201Test {
         var round = ItemStackNbt.of(ItemStackNbt.save(copy, new CompoundTag()));
         for (ItemStack s : new ItemStack[] {stack, copy, round}) {
             CompoundTag tag = ItemStackNbt.getTag(s);
-            assertTrue(tag.getBoolean("enchanted_arrow"));
+            assertTrue(tag.getBooleanOr("enchanted_arrow", false));
             assertEquals(1, org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPotionUtils.getCustomEffects(tag).size(), s.getComponentsPatch().toString());
         }
     }
@@ -562,7 +561,7 @@ class LegacyItemStackNbt1201Test {
         painting.set(DataComponents.ENTITY_DATA, CustomData.of(data));
         CompoundTag tag = ItemStackNbt.getTag(painting);
         assertNotNull(tag);
-        assertEquals("minecraft:kebab", tag.getCompound("EntityTag").getString("variant"));
+        assertEquals("minecraft:kebab", tag.getCompoundOrEmpty("EntityTag").getStringOr("variant", ""));
         assertNull(painting.get(DataComponents.CUSTOM_DATA));
     }
 
@@ -576,8 +575,8 @@ class LegacyItemStackNbt1201Test {
         root.put("EntityTag", entity);
         ItemStackNbt.setTag(painting, root);
         CompoundTag data = painting.get(DataComponents.ENTITY_DATA).copyTag();
-        assertEquals("minecraft:painting", data.getString("id"));
-        assertEquals("minecraft:kebab", data.getString("variant"));
+        assertEquals("minecraft:painting", data.getStringOr("id", ""));
+        assertEquals("minecraft:kebab", data.getStringOr("variant", ""));
         // an item that places no entity keeps it as its own data
         ItemStack stick = new ItemStack(Items.STICK);
         CompoundTag stickRoot = new CompoundTag();
@@ -612,17 +611,16 @@ class LegacyItemStackNbt1201Test {
         ItemStack box = filledBox();
         CompoundTag be = ItemStackNbt.getTagElement(box, "BlockEntityTag");
         assertNotNull(be);
-        net.minecraft.nbt.ListTag items = be.getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        net.minecraft.nbt.ListTag items = org.kylebeep.legacyconnector.core.OldNbt.list(be, "Items", net.minecraft.nbt.Tag.TAG_COMPOUND);
         assertEquals(2, items.size());
-        assertEquals(0, items.getCompound(0).getByte("Slot"));
-        assertEquals(1, items.getCompound(1).getInt("Slot"));
-        ItemStack first = ItemStackNbt.of(items.getCompound(0));
+        assertEquals(0, items.getCompoundOrEmpty(0).getByteOr("Slot", (byte) 0));
+        assertEquals(1, items.getCompoundOrEmpty(1).getIntOr("Slot", 0));
+        ItemStack first = ItemStackNbt.of(items.getCompoundOrEmpty(0));
         assertEquals(Items.DIAMOND, first.getItem());
         assertEquals(5, first.getCount());
-        assertEquals(3, ItemStackNbt.of(items.getCompound(1)).getCount());
+        assertEquals(3, ItemStackNbt.of(items.getCompoundOrEmpty(1)).getCount());
         // BlockItem.getBlockEntityData(stack) reads the same
-        assertEquals(2, org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat.getBlockEntityData(box)
-                .getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND).size());
+        assertEquals(2, org.kylebeep.legacyconnector.core.OldNbt.list(org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat.getBlockEntityData(box), "Items", net.minecraft.nbt.Tag.TAG_COMPOUND).size());
         // a read changes nothing
         assertNull(box.get(DataComponents.BLOCK_ENTITY_DATA));
         assertNull(box.get(DataComponents.CUSTOM_DATA));

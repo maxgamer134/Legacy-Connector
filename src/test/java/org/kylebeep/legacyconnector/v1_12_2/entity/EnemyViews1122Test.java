@@ -22,7 +22,7 @@ class EnemyViews1122Test {
     }
 
     private static Object view(EntityType<?> type) throws ReflectiveOperationException {
-        return EntityBridge1122.wrap(type.create(BlocksLevel.of(Map.of()).withWorldData()));
+        return EntityBridge1122.wrap(type.create(BlocksLevel.of(Map.of()).withWorldData(), net.minecraft.world.entity.EntitySpawnReason.LOAD));
     }
 
     @Test

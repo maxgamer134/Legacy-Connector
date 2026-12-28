@@ -140,8 +140,8 @@ class LegacyLootDataReloadTest {
         elements.put(new LegacyLootDataId<>(LootDataType.TABLE, Identifier.parse("test:built")), built);
 
         assertEquals(1, LegacyLootData.register(elements, Map.of(LootDataType.TABLE, registry)));
-        assertTrue(registry.get(Identifier.parse("test:built")) == built);
-        assertTrue(registry.get(Identifier.parse("test:present")) == fromPack);
+        assertTrue(registry.getValue(Identifier.parse("test:built")) == built);
+        assertTrue(registry.getValue(Identifier.parse("test:present")) == fromPack);
     }
 
     @Test

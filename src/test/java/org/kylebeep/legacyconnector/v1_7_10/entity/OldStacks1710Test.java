@@ -210,7 +210,7 @@ class OldStacks1710Test {
     }
 
     private static net.minecraft.world.item.ItemStack stack(net.minecraft.world.entity.Entity entity, CompoundTag tag) {
-        return net.minecraft.world.item.ItemStack.parseOptional(entity.registryAccess(), tag);
+        return org.kylebeep.legacyconnector.core.OldStacks.parseOptional(entity.registryAccess(), tag);
     }
 
     /** The old versions counted the saddle and the armour as the first two slots of a horse. */
@@ -226,12 +226,12 @@ class OldStacks1710Test {
         donkey.readAdditionalSaveData(present(donkey, tag));
         var saved = new CompoundTag();
         donkey.addAdditionalSaveData(saved);
-        var items = saved.getList("Items", 10);
+        var items = org.kylebeep.legacyconnector.core.OldNbt.list(saved, "Items", 10);
         assertEquals(2, items.size());
-        assertEquals(0, items.getCompound(0).getByte("Slot"));
-        assertEquals(7, stack(donkey, items.getCompound(0)).getDamageValue());
-        assertEquals(14, items.getCompound(1).getByte("Slot"));
-        assertEquals(33, stack(donkey, items.getCompound(1)).getCount());
+        assertEquals(0, items.getCompoundOrEmpty(0).getByteOr("Slot", (byte) 0));
+        assertEquals(7, stack(donkey, items.getCompoundOrEmpty(0)).getDamageValue());
+        assertEquals(14, items.getCompoundOrEmpty(1).getByteOr("Slot", (byte) 0));
+        assertEquals(33, stack(donkey, items.getCompoundOrEmpty(1)).getCount());
         assertTrue(donkey.isSaddled());
 
         tag = new NBTTagCompound();
@@ -239,8 +239,8 @@ class OldStacks1710Test {
         tag.setTag("ArmorItem", old(new ItemStack(Items.diamond_horse_armor), -1));
         var horse = new Horse(EntityType.HORSE, level);
         var now = present(horse, tag);
-        assertSame(net.minecraft.world.item.Items.DIAMOND_HORSE_ARMOR, stack(horse, now.getCompound("body_armor_item")).getItem());
-        assertEquals(2F, now.getFloat("body_armor_drop_chance"));
+        assertSame(net.minecraft.world.item.Items.DIAMOND_HORSE_ARMOR, stack(horse, now.getCompoundOrEmpty("body_armor_item")).getItem());
+        assertEquals(2F, now.getFloatOr("body_armor_drop_chance", 0.0F));
     }
 
     @Test
@@ -278,8 +278,8 @@ class OldStacks1710Test {
         frame.setTag("Item", old(new ItemStack(Items.iron_sword, 1, 7), -1));
         frame.setInteger("ItemRotation", 3);
         var now = present(cart.chest, frame);
-        assertEquals(7, stack(cart.chest, now.getCompound("Item")).getDamageValue());
-        assertEquals(3, now.getInt("ItemRotation"));
+        assertEquals(7, stack(cart.chest, now.getCompoundOrEmpty("Item")).getDamageValue());
+        assertEquals(3, now.getIntOr("ItemRotation", 0));
         assertSame(now, present(cart.chest, new NBTTagCompound(now)), "converted once");
     }
 }

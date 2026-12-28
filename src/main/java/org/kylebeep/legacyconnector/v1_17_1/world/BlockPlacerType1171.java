@@ -43,6 +43,6 @@ public class BlockPlacerType1171<P extends BlockPlacer1171> {
 
     static BlockPlacerType1171<?> byName(String name) {
         Identifier id = Identifier.tryParse(name);
-        return id == null ? null : REGISTRY.get(id);
+        return id == null ? null : REGISTRY.getValue(id);
     }
 }

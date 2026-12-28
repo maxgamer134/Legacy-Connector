@@ -28,7 +28,7 @@ public final class MiddleClientCompat {
         net.minecraft.world.level.Level level = ((org.kylebeep.legacyconnector.mixin.ModelDataManagerAccess) manager).legacyconnector$level();
         if (!level.isClientSide()) throw new IllegalArgumentException("Cannot request model data for server level");
         java.util.Map<net.minecraft.core.BlockPos, net.neoforged.neoforge.model.data.ModelData> data = null;
-        for (int y = level.getMinSection(), max = level.getMaxSection(); y < max; y++) {
+        for (int y = level.getMinSectionY(), max = (level.getMaxSectionY() + 1); y < max; y++) {
             var section = manager.getAt(net.minecraft.core.SectionPos.of(chunk.x, y, chunk.z));
             if (section.isEmpty()) continue;
             if (data == null) data = new java.util.HashMap<>(section.size());
@@ -41,7 +41,7 @@ public final class MiddleClientCompat {
     // ------------------------------------------------------------------ player skins (PlayerSkin record)
 
     public static Identifier getSkinLocation(PlayerInfo info) {
-        return info.getSkin().texture();
+        return info.getSkin().body().texturePath();
     }
 
     public static String getModelName(PlayerInfo info) {
@@ -232,7 +232,7 @@ public final class MiddleClientCompat {
             net.minecraft.world.entity.LivingEntity entity) {
         int centerY = y - Math.round(entity.getBbHeight() * scale / 2.0F);
         int[] box = previewBox(x, centerY);
-        net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g, box[0], box[1], box[2], box[3], scale, 0.0625F,
+        net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, box[0], box[1], box[2], box[3], scale, 0.0625F,
                 x - mouseX, centerY - mouseY, entity);
     }
 

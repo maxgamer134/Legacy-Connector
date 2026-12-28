@@ -231,7 +231,7 @@ public class StructureStrongholdPieces {
             BoundingBox part = new BoundingBox(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
             BlockPos center = part.getCenter();
             piece.postProcess(level, level instanceof WorldGenRegion region ? server.structureManager().forWorldGenRegion(region) : server.structureManager(),
-                    server.getChunkSource().getGenerator(), RandomSource.create(rand.nextLong()), part, new ChunkPos(center), center);
+                    server.getChunkSource().getGenerator(), RandomSource.create(rand.nextLong()), part, ChunkPos.containing(center), center);
             Door door = this.field_143013_d;
             this.readStructureFromNBT(new NBTTagCompound(piece.createTag(null))); // the stronghold's pieces save without asking the context
             this.field_143013_d = door; // building does not change it, and the modern piece does not know a kind a mod added

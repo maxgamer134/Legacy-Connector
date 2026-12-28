@@ -17,7 +17,7 @@ public final class RendererReload {
 
     public static void request() {
         var mc = net.minecraft.client.Minecraft.getInstance();
-        request(mayEndMeshers(mc.isSameThread()), mc::tell, () -> {
+        request(mayEndMeshers(mc.isSameThread()), mc::schedule, () -> {
             if (mc.levelRenderer != null) mc.levelRenderer.allChanged();
         });
     }
@@ -26,7 +26,7 @@ public final class RendererReload {
     public static void outsideDraw(Runnable work) {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mayEndMeshers(mc.isSameThread())) work.run();
-        else mc.tell(work);
+        else mc.schedule(work);
     }
 
     /** Whether this thread may wait for the chunk builder threads to end: none of them can be waiting for something it has. */

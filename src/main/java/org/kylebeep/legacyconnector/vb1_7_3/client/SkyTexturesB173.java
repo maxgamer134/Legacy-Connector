@@ -35,7 +35,7 @@ public final class SkyTexturesB173 {
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
             int argb = image.getRGB(x, y);
             int abgr = (argb & 0xFF00FF00) | ((argb >> 16) & 0xFF) | ((argb & 0xFF) << 16);
-            for (int c = 0; c < columns; c++) for (int r = 0; r < rows; r++) sheet.setPixelRGBA(c * w + x, r * h + y, abgr);
+            for (int c = 0; c < columns; c++) for (int r = 0; r < rows; r++) sheet.setPixelABGR(c * w + x, r * h + y, abgr);
         }
         textures.register(target, new DynamicTexture(sheet));
     }

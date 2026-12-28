@@ -205,10 +205,10 @@ public final class ClientEvents1122 {
     public static boolean enterOwner(Object container) {
         if (!RenderShift1122.worldLast || !(container instanceof org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122 c)) return false;
         var level = Minecraft.getInstance().level;
-        if (level == null || level.getMinBuildHeight() >= 0 || !RenderShift1122.shiftsWorldLast(c.getModId(),
+        if (level == null || level.getMinY() >= 0 || !RenderShift1122.shiftsWorldLast(c.getModId(),
                 org.kylebeep.legacyconnector.v1_12_2.bridge.WorldGenBridge1122.hasShiftedGenerator(c.getModId()))) return false;
         RenderContext.push();
-        RenderContext.translate(0, level.getMinBuildHeight(), 0);
+        RenderContext.translate(0, level.getMinY(), 0);
         return true;
     }
 
@@ -604,7 +604,7 @@ public final class ClientEvents1122 {
      */
     private static void worldFrame(net.neoforged.neoforge.client.event.RenderLevelStageEvent e, float partial,
             java.util.function.BiConsumer<net.minecraft.world.phys.Vec3, Runnable> draw) {
-        var cam = e.getCamera().getPosition();
+        var cam = e.getCamera().position();
         var origin = WorldFrame1122.origin(e.getCamera(), partial); // the same for the whole frame, so nothing is put back afterwards
         setOrigin(origin);
         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
@@ -630,7 +630,7 @@ public final class ClientEvents1122 {
         float partial = e.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var before = WorldFrame1122.origin(e.getCamera(), partial);
         var feet = WorldFrame1122.place(mc.player, partial);
-        var cam = e.getCamera().getPosition();
+        var cam = e.getCamera().position();
         var pose = e.getPoseStack();
         pose.pushPose();
         WorldFrame1122.toOrigin(pose, feet, cam);
@@ -659,7 +659,7 @@ public final class ClientEvents1122 {
         if (!(state.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockHostBase host)) return;
         var box = host.mcc$core().mcc$selectedBox(state, mc.level, pos);
         if (box == null) return;
-        var cam = e.getCamera().getPosition();
+        var cam = e.getCamera().position();
         net.minecraft.client.renderer.LevelRenderer.renderLineBox(e.getPoseStack(),
                 e.getMultiBufferSource().getBuffer(org.kylebeep.legacyconnector.v1_7_10.client.HostedOutline.type(state)), box.move(-cam.x, -cam.y, -cam.z), 0.0F, 0.0F, 0.0F, 0.4F);
         e.setCanceled(true);
@@ -983,7 +983,7 @@ public final class ClientEvents1122 {
         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         RenderContext.beginWorld(e.getPoseStack(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         try {
-            if (post(new RenderBlockOverlayEvent(player, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), type,
+            if (post(new RenderBlockOverlayEvent(player, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), type,
                     StatesBridge1122.toLegacy(e.getBlockState()), new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), pos.getY(), pos.getZ())),
                     "block overlay")) {
                 e.setCanceled(true);
@@ -1022,7 +1022,7 @@ public final class ClientEvents1122 {
         var level = Minecraft.getInstance().level;
         if (level == null) return null;
         try {
-            var modern = level.getBlockState(camera.getBlockPosition());
+            var modern = level.getBlockState(camera.blockPosition());
             var legacy = StatesBridge1122.toLegacy(modern);
             if (legacy != null) return legacy;
             // the block at the camera is a vanilla one the legacy states do not cover: handlers read getState().getBlock() (EnderCore's fluid fog)
@@ -1037,10 +1037,10 @@ public final class ClientEvents1122 {
     /** The fog colour the block at the camera answers ({@code Block.getFogColor}, which fluid blocks answer with their fluid's), or null. */
     static float[] fluidFogColor(net.minecraft.client.Camera camera, float partialTick, float red, float green, float blue) {
         try {
-            var entity = EntityBridge1122.wrap(camera.getEntity());
+            var entity = EntityBridge1122.wrap(camera.entity());
             var state = stateAt(camera);
             if (entity == null || state == null) return null;
-            var at = camera.getBlockPosition();
+            var at = camera.blockPosition();
             var color = state.getBlock().getFogColor(entity.getEntityWorld(), new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(at.getX(), at.getY(), at.getZ()),
                     state, entity, new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(red, green, blue), partialTick);
             return color == null ? null : new float[] {(float) color.x, (float) color.y, (float) color.z};
@@ -1063,7 +1063,7 @@ public final class ClientEvents1122 {
         var placed = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesWeather1122.FOG_SET;
         boolean set = placed.listed() && placed.active();
         if (!density && !render && !set) return;
-        var entity = EntityBridge1122.wrap(e.getCamera().getEntity());
+        var entity = EntityBridge1122.wrap(e.getCamera().entity());
         if (entity == null) return;
         var state = stateAt(e.getCamera());
         LegacyFog.begin();
@@ -1113,7 +1113,7 @@ public final class ClientEvents1122 {
             }
         }
         if (!wants(EntityViewRenderEvent.FogColors.class)) return;
-        var entity = EntityBridge1122.wrap(e.getCamera().getEntity());
+        var entity = EntityBridge1122.wrap(e.getCamera().entity());
         if (entity == null) return;
         var legacy = new EntityViewRenderEvent.FogColors(entityRenderer(), entity, stateAt(e.getCamera()), e.getPartialTick(), e.getRed(), e.getGreen(), e.getBlue());
         post(legacy, "fog colour");
@@ -1124,7 +1124,7 @@ public final class ClientEvents1122 {
 
     private static void onCamera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
         if (!wants(EntityViewRenderEvent.CameraSetup.class)) return;
-        var entity = EntityBridge1122.wrap(e.getCamera().getEntity());
+        var entity = EntityBridge1122.wrap(e.getCamera().entity());
         if (entity == null) return;
         var legacy = new EntityViewRenderEvent.CameraSetup(entityRenderer(), entity, stateAt(e.getCamera()), e.getPartialTick(), e.getYaw(), e.getPitch(), e.getRoll());
         post(legacy, "camera setup");
@@ -1136,7 +1136,7 @@ public final class ClientEvents1122 {
 
     private static void onFov(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov e) {
         if (!wants(EntityViewRenderEvent.FOVModifier.class)) return;
-        var entity = EntityBridge1122.wrap(e.getCamera().getEntity());
+        var entity = EntityBridge1122.wrap(e.getCamera().entity());
         if (entity == null) return;
         var legacy = new EntityViewRenderEvent.FOVModifier(entityRenderer(), entity, stateAt(e.getCamera()), e.getPartialTick(), (float) e.getFOV());
         post(legacy, "field of view");
@@ -1220,7 +1220,7 @@ public final class ClientEvents1122 {
         java.awt.image.BufferedImage copy = new java.awt.image.BufferedImage(image.getWidth(), image.getHeight(), java.awt.image.BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < image.getHeight(); y++) {
             for (int x = 0; x < image.getWidth(); x++) {
-                int abgr = image.getPixelRGBA(x, y);
+                int abgr = image.getPixelABGR(x, y);
                 copy.setRGB(x, y, (abgr & 0xFF00FF00) | (abgr & 0xFF) << 16 | (abgr >> 16) & 0xFF);
             }
         }

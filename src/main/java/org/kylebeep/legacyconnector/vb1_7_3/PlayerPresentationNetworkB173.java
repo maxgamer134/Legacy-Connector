@@ -43,7 +43,7 @@ public final class PlayerPresentationNetworkB173 {
                     OWNER_REQUESTS.put(player.getUUID(),now);
                     var saved=COMMITTED.get(player.getUUID());
                     if(saved!=null&&saved.player()==player&&saved.entity()==player.getId()
-                            &&saved.dimension().equals(player.level().dimension().location().toString()))send(player,envelope(saved,false));
+                            &&saved.dimension().equals(player.level().dimension().identifier().toString()))send(player,envelope(saved,false));
                 }));
                 return;
             }
@@ -54,9 +54,9 @@ public final class PlayerPresentationNetworkB173 {
         var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking event)->guard("start-tracking",()->{
             if(!(event.getEntity() instanceof ServerPlayer tracker)||!(event.getTarget() instanceof ServerPlayer subject)||tracker==subject)return;
-            TRACKERS.computeIfAbsent(subject.getUUID(),key->new HashMap<>()).put(tracker.getUUID(),new Watch(subject.getId(),subject.level().dimension().location().toString()));
+            TRACKERS.computeIfAbsent(subject.getUUID(),key->new HashMap<>()).put(tracker.getUUID(),new Watch(subject.getId(),subject.level().dimension().identifier().toString()));
             var saved=COMMITTED.get(subject.getUUID());
-            if(saved!=null&&saved.player()==subject&&saved.dimension().equals(subject.level().dimension().location().toString()))send(tracker,envelope(saved,false));
+            if(saved!=null&&saved.player()==subject&&saved.dimension().equals(subject.level().dimension().identifier().toString()))send(tracker,envelope(saved,false));
         }));
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.StopTracking event)->guard("stop-tracking",()->{
             if(!(event.getEntity() instanceof ServerPlayer tracker)||!(event.getTarget() instanceof ServerPlayer subject))return;
@@ -77,7 +77,7 @@ public final class PlayerPresentationNetworkB173 {
         try{
             if(view==null||subject==null||view.mcc$modern!=subject)return;
             CompoundTag state=PlayerPresentationStateB173.capture(view);var old=COMMITTED.get(subject.getUUID());
-            String dimension=subject.level().dimension().location().toString();int entity=subject.getId();
+            String dimension=subject.level().dimension().identifier().toString();int entity=subject.getId();
             if(old!=null&&old.player()==subject&&old.entity()==entity&&old.dimension().equals(dimension)&&old.state().equals(state))return;
             var saved=new Committed(subject,old==null?1:old.revision()+1,state.copy(),dimension,entity);
             var tag=envelope(saved,false);if(encode(tag)==null)throw new IllegalStateException("Original player presentation exceeds payload limit");
@@ -92,22 +92,22 @@ public final class PlayerPresentationNetworkB173 {
         }catch(RuntimeException|LinkageError error){report("publish",error);}
     }
     public static void requestOwner(){
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new LegacyPayload(FAMILY,"owner-ready",1,new byte[0]));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new LegacyPayload(FAMILY,"owner-ready",1,new byte[0]));
     }
     private static CompoundTag envelope(Committed saved,boolean remove){
-        var tag=new CompoundTag();tag.putUUID("subject",saved.player().getUUID());tag.putInt("entity",saved.entity());
+        var tag=new CompoundTag();org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "subject",saved.player().getUUID());tag.putInt("entity",saved.entity());
         tag.putString("dimension",saved.dimension());tag.putLong("revision",saved.revision());tag.putBoolean("remove",remove);
         if(!remove)tag.put("state",saved.state().copy());return tag;
     }
     private static CompoundTag removal(UUID subject,Watch watch,long revision){
-        var tag=new CompoundTag();tag.putUUID("subject",subject);tag.putInt("entity",watch.entity());tag.putString("dimension",watch.dimension());
+        var tag=new CompoundTag();org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "subject",subject);tag.putInt("entity",watch.entity());tag.putString("dimension",watch.dimension());
         tag.putLong("revision",revision);tag.putBoolean("remove",true);return tag;
     }
     public static PlayerPresentationStateB173.Identity identity(CompoundTag tag){
-        if(!tag.hasUUID("subject")||!tag.contains("entity",Tag.TAG_INT)||tag.getLong("revision")<=0)return null;
-        var dimension=net.minecraft.resources.Identifier.tryParse(tag.getString("dimension"));if(dimension==null)return null;
-        if(!tag.getBoolean("remove")&&!tag.contains("state",Tag.TAG_COMPOUND))return null;
-        return new PlayerPresentationStateB173.Identity(tag.getUUID("subject"),tag.getInt("entity"),dimension,tag.getLong("revision"));
+        if(!org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, "subject")||!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "entity",Tag.TAG_INT)||tag.getLongOr("revision", 0L)<=0)return null;
+        var dimension=net.minecraft.resources.Identifier.tryParse(tag.getStringOr("dimension", ""));if(dimension==null)return null;
+        if(!tag.getBooleanOr("remove", false)&&!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "state",Tag.TAG_COMPOUND))return null;
+        return new PlayerPresentationStateB173.Identity(org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "subject"),tag.getIntOr("entity", 0),dimension,tag.getLongOr("revision", 0L));
     }
     private static void send(ServerPlayer tracker,CompoundTag tag){
         guard("send",()->{

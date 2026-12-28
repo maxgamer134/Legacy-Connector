@@ -58,11 +58,11 @@ public final class RegistryLoaders1201 {
     }
 
     private static <T> RegistryOps.RegistryInfo<T> existing(Registry<T> registry) {
-        return new RegistryOps.RegistryInfo<>(registry.asLookup(), registry.asTagAddingLookup(), registry.registryLifecycle());
+        return new RegistryOps.RegistryInfo<>(registry, registry.asTagAddingLookup(), registry.registryLifecycle());
     }
 
     private static <T> RegistryOps.RegistryInfo<T> created(WritableRegistry<T> registry) {
-        return new RegistryOps.RegistryInfo<>(registry.asLookup(), registry.createRegistrationLookup(), registry.registryLifecycle());
+        return new RegistryOps.RegistryInfo<>(registry, registry.createRegistrationLookup(), registry.registryLifecycle());
     }
 
     /**
@@ -72,7 +72,7 @@ public final class RegistryLoaders1201 {
     static Set<String> folders(ResourceKey<? extends Registry<?>> key) {
         Set<String> out = new LinkedHashSet<>();
         out.add(Registries.elementsDirPath(key));
-        out.add(key.location().getPath());
+        out.add(key.identifier().getPath());
         return out;
     }
 

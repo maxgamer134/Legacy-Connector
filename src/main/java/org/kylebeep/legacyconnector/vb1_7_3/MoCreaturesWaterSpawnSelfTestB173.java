@@ -21,7 +21,7 @@ public final class MoCreaturesWaterSpawnSelfTestB173 {
         var selected=AnimalsB173.all().stream().filter(info->info.registration().type().getPackageName().equals("legacyconnector_b173.mocreatures")&&Set.of("EntityFishy","EntityDolphin","EntityShark").contains(info.registration().type().getSimpleName())).toList();
         if(selected.isEmpty())return;require(selected.size()==3,"all three original aquatic species registered");
         var existing=new HashSet<Integer>();for(var entity:level.getAllEntities())existing.add(entity.getId());
-        var blocks=new LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();var player=MoCreaturesNaturalSpawnSelfTestB173.actor(level);var spawn=level.getSharedSpawnPos();
+        var blocks=new LinkedHashMap<BlockPos,net.minecraft.world.level.block.state.BlockState>();var player=MoCreaturesNaturalSpawnSelfTestB173.actor(level);var spawn=level.getRespawnData().pos();
         var center=new BlockPos(((spawn.getX()+64)>>4)*16+8,level.getSeaLevel()-8,(spawn.getZ()>>4)*16+8);
         var failures=new ArrayList<String>();
         try{
@@ -36,9 +36,9 @@ public final class MoCreaturesWaterSpawnSelfTestB173 {
                 try{
                     require(type.getCategory()==MobCategory.WATER_CREATURE,"original aquatic category retained: "+name);
                     require(biome.getMobSettings().getMobs(MobCategory.WATER_CREATURE).unwrap().stream().anyMatch(entry->entry.type==type&&entry.getWeight().asInt()>0),"actual biome weighted aquatic entry present: "+name);
-                    var candidate=type.create(level);require(candidate!=null,"native aquatic candidate factory: "+name);
+                    var candidate=type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);require(candidate!=null,"native aquatic candidate factory: "+name);
                     try{
-                        candidate.moveTo(center.getX()+.5,center.getY(),center.getZ()+.5,0,0);
+                        candidate.snapTo(center.getX()+.5,center.getY(),center.getZ()+.5,0,0);
                         require(candidate.legacy() instanceof legacyconnector.vb1_7_3.net.minecraft.entity.WaterCreatureEntity,"actual original water superclass: "+name);
                         require(net.minecraft.world.entity.SpawnPlacements.getPlacementType(type).isSpawnPositionOk(level,center,type),"native water placement admits habitat: "+name);
                         require(candidate.checkSpawnRules(level,net.minecraft.world.entity.EntitySpawnReason.NATURAL),"unchanged original aquatic frequency/difficulty/entity-overlap predicate admits habitat: "+name);

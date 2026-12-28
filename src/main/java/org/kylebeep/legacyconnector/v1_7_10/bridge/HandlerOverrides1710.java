@@ -144,7 +144,7 @@ public final class HandlerOverrides1710 {
             return state < 0 ? null : new C0BPacketEntityAction(handler.playerEntity, state, state == 6 ? p.getData() : 0);
         }
         if (modern instanceof ServerboundInteractPacket p) {
-            var target = p.getTarget(player.serverLevel());
+            var target = p.getTarget(player.level());
             int click = target == null ? -1 : HandlerOverrides164.click(p);
             return click < 0 ? null : new C02PacketUseEntity(EntityBridge.wrap(target), click == 1 ? C02PacketUseEntity.Action.ATTACK : C02PacketUseEntity.Action.INTERACT);
         }

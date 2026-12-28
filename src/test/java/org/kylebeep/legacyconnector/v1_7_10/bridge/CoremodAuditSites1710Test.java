@@ -96,12 +96,12 @@ class CoremodAuditSites1710Test {
 
     @Test
     void strengthAndWeaknessTakeTheHooksAmountAndThe1710Operation() throws Exception {
-        var strength = attackDamage(MobEffects.DAMAGE_BOOST, 0);
+        var strength = attackDamage(MobEffects.STRENGTH, 0);
         var weakness = attackDamage(MobEffects.WEAKNESS, 0);
         install(CoremodSitesMobs.ATTACK_DAMAGE_AMOUNT, "strengthModifier", MethodType.methodType(double.class, Potion.class, int.class, AttributeModifier.class));
         try {
             CoremodSitesMobs.damageCurves();
-            var s = attackDamage(MobEffects.DAMAGE_BOOST, 1);
+            var s = attackDamage(MobEffects.STRENGTH, 1);
             assertEquals(1.0D, s.amount(), 1e-9); // 0.5 * (1 + 1), where 1.21 alone gives 6
             assertEquals(net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, s.operation());
             assertEquals(strength.id(), s.id());
@@ -110,7 +110,7 @@ class CoremodAuditSites1710Test {
             assertEquals(net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE, w.operation());
             assertEquals(weakness.id(), w.id());
         } finally {
-            MobEffects.DAMAGE_BOOST.value().addAttributeModifier(Attributes.ATTACK_DAMAGE, strength.id(), strength.amount(), strength.operation());
+            MobEffects.STRENGTH.value().addAttributeModifier(Attributes.ATTACK_DAMAGE, strength.id(), strength.amount(), strength.operation());
             MobEffects.WEAKNESS.value().addAttributeModifier(Attributes.ATTACK_DAMAGE, weakness.id(), weakness.amount(), weakness.operation());
         }
     }

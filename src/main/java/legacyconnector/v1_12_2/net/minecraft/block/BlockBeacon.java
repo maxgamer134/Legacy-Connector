@@ -88,7 +88,7 @@ public class BlockBeacon extends BlockContainer {
         var level = worldIn.mcc$liveLevel();
         if (level == null) return;
         var mp = org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.pos(glassPos);
-        for (int i = 1; i <= 4 && mp.getY() - i >= level.getMinBuildHeight(); ++i) {
+        for (int i = 1; i <= 4 && mp.getY() - i >= level.getMinY(); ++i) {
             var below = mp.below(i);
             if (!level.isLoaded(below)) return;
             var state = level.getBlockState(below);

@@ -69,7 +69,7 @@ public final class LateFeatures1192 {
 
     /** The block a huge fungus grows on is the feature's {@code validBaseState}. */
     private static void setGround(Block block, ResourceKey<?> key, RegistryAccess registries) throws ReflectiveOperationException {
-        ConfiguredFeature<?, ?> feature = registries.registryOrThrow(Registries.CONFIGURED_FEATURE).get(key.location());
+        ConfiguredFeature<?, ?> feature = registries.lookupOrThrow(Registries.CONFIGURED_FEATURE).getValue(key.identifier());
         if (feature == null || !(feature.config() instanceof HugeFungusConfiguration fungus)) return;
         Field ground = NetherFungusBlock.class.getDeclaredField("requiredBlock");
         ground.setAccessible(true);

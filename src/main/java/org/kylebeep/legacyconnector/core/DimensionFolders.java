@@ -97,7 +97,7 @@ public final class DimensionFolders {
     }
 
     private static void discard(MinecraftServer server, ResourceKey<Level> key, File dir) throws IOException {
-        String what = "The saved chunks of " + key.location() + " are not deleted: ";
+        String what = "The saved chunks of " + key.identifier() + " are not deleted: ";
         if (!server.isSameThread()) throw new IOException(what + "not on the server's thread");
         if (key == Level.END || key == Level.NETHER) {
             if (!LegacyConfig.unloadGameDimensions()) throw new IOException(what + "legacy.unloadGameDimensions is off");
@@ -108,7 +108,7 @@ public final class DimensionFolders {
         boolean whole = !CHUNK_FOLDERS.contains(dir.getName());
         moveAside(server.getWorldPath(LevelResource.ROOT), dir.toPath());
         if (key == Level.END && whole) freshDragonFight(server);
-        LOG.info("The saved chunks of {} were deleted by a legacy mod ({})", key.location(), dir.getName());
+        LOG.info("The saved chunks of {} were deleted by a legacy mod ({})", key.identifier(), dir.getName());
         sweep(server);
     }
 

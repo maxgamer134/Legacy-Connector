@@ -92,7 +92,7 @@ public final class BlendedBlockItems1122 {
         for (int i = -1; i < 6; i++) {
             random.setSeed(42);
             for (BakedQuad quad : model.getQuads(null, i < 0 ? null : Direction.from3DDataValue(i), random, ModelData.EMPTY, null)) {
-                TextureAtlasSprite sprite = quad.getSprite();
+                TextureAtlasSprite sprite = quad.materialInfo().sprite();
                 if (sprite != null && sprites.computeIfAbsent(sprite, s -> blends(s.contents().width(), s.contents().height(), (x, y) -> s.getPixelRGBA(0, x, y)))) return true;
             }
         }

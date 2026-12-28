@@ -110,7 +110,7 @@ public final class SimOld1122 implements WorldSim.Old {
             @Override
             public Biome getBiomeForCoordsBody(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
                 if (area.mine(pos.getX(), pos.getZ())) return biome;
-                var there = BiomeBridge1122.legacy(area.vanilla(pos.getX(), pos.getZ()).unwrapKey().orElseThrow().location());
+                var there = BiomeBridge1122.legacy(area.vanilla(pos.getX(), pos.getZ()).unwrapKey().orElseThrow().identifier());
                 return there != null ? there : legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS;
             }
         };
@@ -148,7 +148,7 @@ public final class SimOld1122 implements WorldSim.Old {
 
             @Override
             public void set(int x, int y, int z, BlockState state) {
-                chunk.setBlockState(pos.set(x, y, z), state, false);
+                chunk.setBlockState(pos.set(x, y, z), state, false ? 64 : 0);
             }
         });
     }

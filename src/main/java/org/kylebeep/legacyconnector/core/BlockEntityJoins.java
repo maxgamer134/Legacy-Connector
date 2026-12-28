@@ -42,7 +42,7 @@ public final class BlockEntityJoins {
         if (!(level instanceof Holder holder)) return null;
         boolean own;
         if (level instanceof ServerLevel server) own = server.getServer() != null && server.getServer().isSameThread();
-        else own = level.isClientSide && FMLEnvironment.getDist().isClient() && LogicalSidedProvider.WORKQUEUE.get(LogicalSide.CLIENT).isSameThread();
+        else own = level.isClientSide() && FMLEnvironment.getDist().isClient() && LogicalSidedProvider.WORKQUEUE.get(LogicalSide.CLIENT).isSameThread();
         return own ? holder.legacyconnector$joinOrder() : null;
     }
 

@@ -448,7 +448,7 @@ public final class Blocks1132 {
 
     /** The game's own. A block with a method of its own is asked by that name from the loot table's place too, so its super call must not go back there. */
     public static void superDropWithChance(Object block, BlockState state, Level level, BlockPos pos, float chance, int fortune) {
-        if (level.isClientSide) return;
+        if (level.isClientSide()) return;
         NonNullList<ItemStack> drops = NonNullList.create();
         if (ownDrop(block) == null) callDrops(block, state, drops, level, pos, fortune);
         else if (block instanceof DropList list) list.getDrops(state, drops, level, pos, fortune);

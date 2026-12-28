@@ -33,8 +33,8 @@ public abstract class RegistryDataSizeMixin {
             Tag data = entry.data().orElse(null);
             if (data == null) continue;
             int size = data.sizeInBytes();
-            if (size > WARN_BYTES && REPORTED.add(registry.location() + " " + entry.id())) {
-                LOGGER.warn("Synced registry entry {} of {} is {} bytes of NBT; the client refuses more than 2097152 per entry", entry.id(), registry.location(), size);
+            if (size > WARN_BYTES && REPORTED.add(registry.identifier() + " " + entry.id())) {
+                LOGGER.warn("Synced registry entry {} of {} is {} bytes of NBT; the client refuses more than 2097152 per entry", entry.id(), registry.identifier(), size);
             }
         }
     }

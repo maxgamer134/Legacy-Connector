@@ -184,6 +184,6 @@ public class EntityLlamaSpit extends legacyconnector.v1_12_2.net.minecraft.entit
         if (mcc$self() != null && mcc$ownTag(tag)) return;
         if (!tag.hasKey("Owner", 10)) return;
         ownerNbt = tag.getCompoundTag("Owner");
-        if (mcc$self() != null && ownerNbt.hasUniqueId("OwnerUUID")) mcc$reload(saved -> saved.putUUID("Owner", ownerNbt.getUniqueId("OwnerUUID")));
+        if (mcc$self() != null && ownerNbt.hasUniqueId("OwnerUUID")) mcc$reload(saved -> org.kylebeep.legacyconnector.core.OldNbt.putUuid(saved, "Owner", ownerNbt.getUniqueId("OwnerUUID")));
     }
 }

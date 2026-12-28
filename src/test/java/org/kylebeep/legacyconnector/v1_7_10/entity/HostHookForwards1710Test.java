@@ -43,8 +43,8 @@ class HostHookForwards1710Test {
         assertTrue(host.canRiderInteract());
         assertFalse(host.canBeLeashed());
         assertEquals(77, host.getMaxFallDistance());
-        assertEquals("entity.generic.explode", host.getSwimSplashSound().getLocation().getPath());
-        assertEquals("entity.generic.explode", host.getSwimHighSpeedSplashSound().getLocation().getPath());
+        assertEquals("entity.generic.explode", host.getSwimSplashSound().location().getPath());
+        assertEquals("entity.generic.explode", host.getSwimHighSpeedSplashSound().location().getPath());
         assertEquals(false, HostForwards1710.inWater(ghost, () -> {}));
         host.pushEntities();
         assertEquals(1, ghost.pushes);

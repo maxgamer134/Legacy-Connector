@@ -39,7 +39,7 @@ public final class OriginalBlocks1122 implements OriginalLane {
         ItemStack read = new ItemStack(new NBTTagCompound(stack.copy()));
         if (read.isEmpty()) return null;
         var modern = Stacks1122.toModern(read);
-        return modern.isEmpty() ? null : (CompoundTag) modern.save(registries);
+        return modern.isEmpty() ? null : (CompoundTag) org.kylebeep.legacyconnector.core.OldStacks.save(modern, registries);
     }
 
     @Override
@@ -56,7 +56,7 @@ public final class OriginalBlocks1122 implements OriginalLane {
 
     @Override
     public CompoundTag entity(CompoundTag entity) {
-        var type = Hosts1122.hostedType(entity.getString("id"));
+        var type = Hosts1122.hostedType(entity.getStringOr("id", ""));
         if (type == null) return null;
         entity.putString("id", type.toString());
         return entity;
@@ -80,7 +80,7 @@ public final class OriginalBlocks1122 implements OriginalLane {
     @Override
     public String dimensionKey(int id) {
         if (!legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.isDimensionRegistered(id)) return null;
-        return Dimensions1122.levelKey(id).location().toString();
+        return Dimensions1122.levelKey(id).identifier().toString();
     }
 
     @Override

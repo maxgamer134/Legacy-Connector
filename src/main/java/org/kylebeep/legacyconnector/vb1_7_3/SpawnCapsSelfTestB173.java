@@ -34,7 +34,7 @@ public final class SpawnCapsSelfTestB173 {
             var names=Set.of("EntityBunny","EntityFishy","CREEPSEntityFloob","CREEPSEntityHippo","CREEPSEntityEvilLight");
             int tested=0;
             for(var info:AnimalsB173.all())if(names.contains(info.registration().type().getSimpleName())&&Set.of("legacyconnector_b173.mocreatures","legacyconnector_b173.morecreepsandweirdos").contains(info.registration().type().getPackageName())){
-                var actor=info.type().create(level);require(actor!=null,"actual census actor constructs");actors.add(actor);tested++;
+                var actor=info.type().create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);require(actor!=null,"actual census actor constructs");actors.add(actor);tested++;
                 for(var g:SpawnGroup.values()){
                     boolean member=g.getCreatureClass().isInstance(actor.legacy());require(SpawnCapsB173.countsMembership(g,actor)==member,"actual original ancestry controls census for "+info.registration().type().getSimpleName()+"/"+g);if(member)expected.merge(g,1,Integer::sum);
                 }

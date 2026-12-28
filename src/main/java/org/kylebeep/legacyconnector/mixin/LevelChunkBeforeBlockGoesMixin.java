@@ -26,7 +26,7 @@ public abstract class LevelChunkBeforeBlockGoesMixin {
             + "setBlockState(IIILnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/block/state/BlockState;"))
     private BlockState legacyconnector$beforeBlockGoes(LevelChunkSection section, int x, int y, int z, BlockState next, Operation<BlockState> write,
             @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) boolean moving) {
-        if (level.isClientSide) return write.call(section, x, y, z, next);
+        if (level.isClientSide()) return write.call(section, x, y, z, next);
         BlockState before = section.getBlockState(x, y, z);
         if (before == next || !(before.getBlock() instanceof LegacyBlockAdapter)) return write.call(section, x, y, z, next);
         LegacyBlockCore.beforeWrite(level, pos, before, next, moving);

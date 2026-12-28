@@ -23,7 +23,7 @@ public final class FurnaceLevel extends ServerLevel {
     }
 
     @Override
-    public RecipeManager getRecipeManager() {
+    public RecipeManager recipeAccess() {
         if (recipes == null) recipes = new RecipeManager(RegistryAccess.EMPTY);
         return recipes;
     }

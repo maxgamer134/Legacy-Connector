@@ -44,7 +44,7 @@ class EffectParticles1201Test {
         assertEquals(entityName, registry.getKey(effect));
         assertEquals(ambientName, registry.getKey(ambient));
         assertEquals(ambientName, registry.getKey(EffectParticles1201.ambientEntityEffect1165()));
-        assertEquals(entityName, registry.getResourceKey(effect).orElseThrow().location());
+        assertEquals(entityName, registry.getResourceKey(effect).orElseThrow().identifier());
         assertSame(effect, registry.getValue(entityName));
         assertSame(ambient, registry.getValue(ambientName));
         assertTrue(registry.containsKey(entityName) && registry.containsKey(ambientName) && registry.containsValue(effect));

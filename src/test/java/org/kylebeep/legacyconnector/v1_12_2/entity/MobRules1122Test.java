@@ -58,18 +58,18 @@ class MobRules1122Test {
         assertFalse(HostedMob1122.host(immune).hasEffect(MobEffects.POISON));
 
         var sensitive = HostedMob1122.of(MobRules1122.Sensitive.class);
-        assertTrue(HostedMob1122.host(sensitive).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 0)));
-        assertEquals(1, HostedMob1122.host(sensitive).getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier());
+        assertTrue(HostedMob1122.host(sensitive).addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 0)));
+        assertEquals(1, HostedMob1122.host(sensitive).getEffect(MobEffects.SLOWNESS).getAmplifier());
 
         var plain = HostedMob1122.of(Monsters1122.Plain.class);
-        assertTrue(HostedMob1122.host(plain).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100)));
+        assertTrue(HostedMob1122.host(plain).addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100)));
     }
 
     @Test
     void nothingTakesHoldOfAWither() throws ReflectiveOperationException {
         var wither = HostedMob1122.host(HostedMob1122.of(Monsters1122.Wither.class));
-        assertFalse(wither.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100)));
-        assertFalse(wither.hasEffect(MobEffects.MOVEMENT_SLOWDOWN));
+        assertFalse(wither.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100)));
+        assertFalse(wither.hasEffect(MobEffects.SLOWNESS));
         wither.makeStuckInBlock(Blocks.COBWEB.defaultBlockState(), WEB);
         assertFalse(stuck(wither));
         var spider = HostedMob1122.host(HostedMob1122.of(Monsters1122.Spider.class));

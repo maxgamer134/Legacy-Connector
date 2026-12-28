@@ -58,7 +58,7 @@ public final class DimensionData1152 extends SavedData {
 
     public static CompoundTag dimensionData(LevelData data, LegacyDimensionType1152 type) {
         DimensionData1152 all = of(data);
-        CompoundTag tag = all == null ? new CompoundTag() : all.get(type.key().location().toString());
+        CompoundTag tag = all == null ? new CompoundTag() : all.get(type.key().identifier().toString());
         if (type == LegacyDimensionType1152.THE_END && data instanceof ServerLevelData) {
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
             if (server != null) tag.put("DragonFight", org.kylebeep.legacyconnector.v1_16_5.migrate.LevelStorage1165.endDragonFightData(server.getWorldData()));
@@ -68,6 +68,6 @@ public final class DimensionData1152 extends SavedData {
 
     public static void setDimensionData(LevelData data, LegacyDimensionType1152 type, CompoundTag tag) {
         DimensionData1152 all = of(data);
-        if (all != null) all.set(type.key().location().toString(), tag);
+        if (all != null) all.set(type.key().identifier().toString(), tag);
     }
 }

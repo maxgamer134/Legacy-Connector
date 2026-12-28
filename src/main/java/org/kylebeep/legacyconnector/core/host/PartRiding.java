@@ -54,9 +54,9 @@ public final class PartRiding {
         Entity vehicle = rider.getVehicle();
         if (vehicle == null) return -1;
         CompoundTag data = rider.getPersistentData();
-        if (!data.contains(KEY, 10)) return -1;
-        CompoundTag seat = data.getCompound(KEY);
-        return seat.hasUUID("host") && seat.getUUID("host").equals(vehicle.getUUID()) ? seat.getInt("part") : -1;
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(data, KEY, 10)) return -1;
+        CompoundTag seat = data.getCompoundOrEmpty(KEY);
+        return org.kylebeep.legacyconnector.core.OldNbt.hasUuid(seat, "host") && org.kylebeep.legacyconnector.core.OldNbt.uuid(seat, "host").equals(vehicle.getUUID()) ? seat.getIntOr("part", 0) : -1;
     }
 
     /** Who sits on part {@code index} of {@code host}, or null. */
@@ -85,7 +85,7 @@ public final class PartRiding {
 
     private static void record(Entity rider, UUID host, int index) {
         CompoundTag seat = new CompoundTag();
-        seat.putUUID("host", host);
+        org.kylebeep.legacyconnector.core.OldNbt.putUuid(seat, "host", host);
         seat.putInt("part", index);
         rider.getPersistentData().put(KEY, seat);
     }

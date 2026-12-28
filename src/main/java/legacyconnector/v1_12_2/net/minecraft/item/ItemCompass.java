@@ -9,7 +9,7 @@ public class ItemCompass extends Item {
             var e = entity.mcc$entity;
             var level = e.level();
             if (!level.dimensionType().natural()) return (float) Math.random();
-            var spawn = level.getSharedSpawnPos();
+            var spawn = level.getRespawnData().pos();
             double yaw = net.minecraft.util.Mth.positiveModulo(e.getYRot() / 360.0D, 1.0D);
             double toSpawn = Math.atan2(spawn.getZ() + 0.5D - e.getZ(), spawn.getX() + 0.5D - e.getX()) / (Math.PI * 2D);
             return (float) net.minecraft.util.Mth.positiveModulo(0.5D - (yaw - 0.25D - toSpawn), 1.0D);

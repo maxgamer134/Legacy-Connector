@@ -306,7 +306,7 @@ public final class BlockEntity1165 {
     /** {@link #tickerFor(BlockEntityTicker, BlockEntity, boolean)} on the side the block entity's level is on. */
     public static <T extends BlockEntity> BlockEntityTicker<T> tickerFor(BlockEntityTicker<T> fromBlock, BlockEntity be) {
         Level level = be.getLevel();
-        return tickerFor(fromBlock, be, level != null && level.isClientSide);
+        return tickerFor(fromBlock, be, level != null && level.isClientSide());
     }
 
     /**

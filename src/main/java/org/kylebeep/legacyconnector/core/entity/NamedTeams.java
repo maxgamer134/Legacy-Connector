@@ -27,7 +27,7 @@ public final class NamedTeams {
 
     /** {@code team} as the hosted mob's own answer to {@code getTeam()}. */
     public static PlayerTeam answered(Entity mob, Named named, PlayerTeam team) {
-        return answered(mob.getScoreboardName(), mob.level().isClientSide, named, team);
+        return answered(mob.getScoreboardName(), mob.level().isClientSide(), named, team);
     }
 
     static PlayerTeam answered(String name, boolean client, Named named, PlayerTeam team) {

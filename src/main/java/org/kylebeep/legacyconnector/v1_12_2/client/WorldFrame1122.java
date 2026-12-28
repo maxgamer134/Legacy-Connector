@@ -20,8 +20,8 @@ public final class WorldFrame1122 {
     private WorldFrame1122() {}
 
     public static Vec3 origin(Camera camera, float partial) {
-        Entity viewer = camera.getEntity();
-        return viewer == null ? camera.getPosition() : place(viewer, partial);
+        Entity viewer = camera.entity();
+        return viewer == null ? camera.position() : place(viewer, partial);
     }
 
     /** The origin of the frame being drawn. */

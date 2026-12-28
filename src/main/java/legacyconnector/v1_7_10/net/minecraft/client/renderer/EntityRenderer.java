@@ -53,7 +53,7 @@ public class EntityRenderer implements legacyconnector.v1_7_10.net.minecraft.cli
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.options != null) farPlaneDistance = mc.options.getEffectiveRenderDistance() * 16;
         var camera = mc.gameRenderer == null ? null : mc.gameRenderer.getMainCamera();
-        if (camera != null && camera.isInitialized()) ActiveRenderInfo.mcc$update(camera.getYRot(), camera.getXRot());
+        if (camera != null && camera.isInitialized()) ActiveRenderInfo.mcc$update(camera.yRot(), camera.xRot());
     }
 
     /** One tick of rain splashes and the rain sound around the camera (the modern level renderer's rain tick, which 1.7.10's did). */

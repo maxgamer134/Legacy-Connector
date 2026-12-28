@@ -24,7 +24,7 @@ public abstract class RegisterEventSideBySideMixin {
         if (SideBySideRegistry1201.leaveOut(id)) return value;
         if ("minecraft".equals(id.getNamespace()) && registry.containsKey(id) && translatedModActive()
                 && legacyconnector.v1_20_1.ForgeApi1201.vanillaOverride(registry, id, value)) {
-            return registry.get(id);
+            return registry.getValue(id);
         }
         return original.call(registry, id, value);
     }

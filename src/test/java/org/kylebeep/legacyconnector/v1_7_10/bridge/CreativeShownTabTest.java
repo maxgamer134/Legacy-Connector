@@ -39,6 +39,6 @@ class CreativeShownTabTest {
     }
 
     private static CreativeTabs shown(ResourceKey<CreativeModeTab> tab) {
-        return CoremodSitesClientGui.shownTab(BuiltInRegistries.CREATIVE_MODE_TAB.get(tab));
+        return CoremodSitesClientGui.shownTab(BuiltInRegistries.CREATIVE_MODE_TAB.getValue(tab));
     }
 }

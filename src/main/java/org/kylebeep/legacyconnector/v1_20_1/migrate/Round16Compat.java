@@ -151,7 +151,7 @@ public final class Round16Compat {
         net.minecraft.server.level.ServerLevel level = null;
         Entity attacker = source == null ? null : source.getEntity();
         if (attacker != null && attacker.level() instanceof net.minecraft.server.level.ServerLevel sl) level = sl;
-        if (level == null && (attacker == null || !attacker.level().isClientSide)) {
+        if (level == null && (attacker == null || !attacker.level().isClientSide())) {
             net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null) level = server.overworld();
         }
@@ -164,7 +164,7 @@ public final class Round16Compat {
                     : stack.getEnchantments().entrySet()) {
                 var key = e.getKey().unwrapKey().orElse(null);
                 // a 1.20.1 mod's enchantment answers with its own getDamageProtection, as in 1.20.1
-                var legacy = key == null ? null : LegacyEnchantments.REGISTRY.get(key.location());
+                var legacy = key == null ? null : LegacyEnchantments.REGISTRY.getValue(key.identifier());
                 if (legacy != null) legacyAndFallback += legacy.getDamageProtection(e.getIntValue(), source);
                 else if (victim != null) e.getKey().value().modifyDamageProtection(level, e.getIntValue(), stack, victim, source, total);
                 else if (key != null) legacyAndFallback += vanillaProtection(key, e.getIntValue(), source);
@@ -291,8 +291,8 @@ public final class Round16Compat {
 
     /** {@code AbstractMinecartContainer.getLootTable()} (a location in 1.20.1; a resource key in 1.21.1). */
     public static Identifier minecartLootTable(net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer minecart) {
-        var key = minecart.getLootTable();
-        return key == null ? null : key.location();
+        var key = minecart.getContainerLootTable();
+        return key == null ? null : key.identifier();
     }
 
     private static net.minecraft.world.item.component.SuspiciousStewEffects.Entry firstSuspiciousEffect(net.minecraft.world.level.block.SuspiciousEffectHolder holder) {

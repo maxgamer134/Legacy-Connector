@@ -322,7 +322,7 @@ public final class DeferredGenWrites {
 
     private static void logFirst(ServerLevel level, String name, BlockPos pos) {
         LOG.info("Legacy generator {} writes past its generation region (first at {} in {}); those blocks are placed when their chunk loads",
-                name == null ? "(unknown)" : name, pos, level.dimension().location());
+                name == null ? "(unknown)" : name, pos, level.dimension().identifier());
     }
 
     /** The block of an unpacked write is about to stand: it waits no more. */
@@ -484,7 +484,7 @@ public final class DeferredGenWrites {
     /** Whether anything waits in the queue for the chunk; without it {@link #waitingInReach} answers null for all its positions. */
     public static boolean waitsFor(ServerLevel level, int cx, int cz) {
         Map<Long, Waiting> byChunk = PENDING.get(level);
-        return byChunk != null && !byChunk.isEmpty() && byChunk.containsKey(net.minecraft.world.level.ChunkPos.asLong(cx, cz));
+        return byChunk != null && !byChunk.isEmpty() && byChunk.containsKey(net.minecraft.world.level.ChunkPos.pack(cx, cz));
     }
 
     /** A generator writes a block straight into a chunk: an older one that still waits for this position must not be placed over it later. */
@@ -696,7 +696,7 @@ public final class DeferredGenWrites {
         RUN.remove();
         done.chunks.forEach((level, byChunk) -> byChunk.forEach((key, w) -> {
             if (w.isEmpty()) return;
-            if (w.blocks.size() > 0 && loggedSources.add(run.name == null ? "?" : run.name)) logFirst(level, run.name, new ChunkPos(key).getWorldPosition());
+            if (w.blocks.size() > 0 && loggedSources.add(run.name == null ? "?" : run.name)) logFirst(level, run.name, ChunkPos.unpack(key).getWorldPosition());
             queue(level, key, into -> {
                 run.dropped += mergeAll(into, w, key, true);
                 return true;
@@ -750,7 +750,7 @@ public final class DeferredGenWrites {
                 java.util.UUID id = e.getUUID();
                 for (int i = 0; i < list.size(); i++) {
                     var tag = list.get(i);
-                    if (tag.hasUUID("UUID") && tag.getUUID("UUID").equals(id)) {
+                    if (org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, "UUID") && org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "UUID").equals(id)) {
                         var fresh = new net.minecraft.nbt.CompoundTag();
                         e.save(fresh);
                         list.set(i, fresh);
@@ -787,13 +787,13 @@ public final class DeferredGenWrites {
     }
 
     private static long key(BlockPos pos) {
-        return ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+        return ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     /** Runs on a later server tick: from the thread itself execute() would run it at once, inside the chunk's own load. */
     private static void later(ServerLevel level, Runnable task) {
         var server = level.getServer();
-        server.tell(new net.minecraft.server.TickTask(server.getTickCount(), task));
+        server.schedule(new net.minecraft.server.TickTask(server.getTickCount(), task));
     }
 
     /** The key of an unloaded chunk within {@code reach} blocks of this place (diagonals included), else Long.MIN_VALUE. */
@@ -802,7 +802,7 @@ public final class DeferredGenWrites {
         int dx0 = (pos.getX() - reach >> 4) - cx, dx1 = (pos.getX() + reach >> 4) - cx, dz0 = (pos.getZ() - reach >> 4) - cz, dz1 = (pos.getZ() + reach >> 4) - cz;
         for (int dx = dx0; dx <= dx1; dx++) {
             for (int dz = dz0; dz <= dz1; dz++) {
-                if ((dx | dz) != 0 && level.getChunkSource().getChunkNow(cx + dx, cz + dz) == null) return ChunkPos.asLong(cx + dx, cz + dz);
+                if ((dx | dz) != 0 && level.getChunkSource().getChunkNow(cx + dx, cz + dz) == null) return ChunkPos.pack(cx + dx, cz + dz);
             }
         }
         return Long.MIN_VALUE;
@@ -967,7 +967,7 @@ public final class DeferredGenWrites {
             net.minecraft.nbt.NbtIo.writeCompressed(tag, f);
             SAVED.put(level, version);
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("Could not save the pending generation writes of {}", level.dimension().location(), e);
+            LOG.warn("Could not save the pending generation writes of {}", level.dimension().identifier(), e);
         }
     }
 
@@ -977,12 +977,12 @@ public final class DeferredGenWrites {
             if (!java.nio.file.Files.exists(f)) return;
             var tag = net.minecraft.nbt.NbtIo.readCompressed(f, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
             var lookup = level.holderLookup(net.minecraft.core.registries.Registries.BLOCK);
-            var list = tag.getList("palette", 10);
+            var list = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "palette", 10);
             BlockState[] palette = new BlockState[list.size()];
-            for (int i = 0; i < palette.length; i++) palette[i] = net.minecraft.nbt.NbtUtils.readBlockState(lookup, list.getCompound(i));
-            int[] flat = tag.getIntArray("writes");
-            var again = new it.unimi.dsi.fastutil.ints.IntOpenHashSet(tag.getIntArray("again"));
-            var rock = new it.unimi.dsi.fastutil.ints.IntOpenHashSet(tag.getIntArray("rock"));
+            for (int i = 0; i < palette.length; i++) palette[i] = net.minecraft.nbt.NbtUtils.readBlockState(lookup, list.getCompoundOrEmpty(i));
+            int[] flat = tag.getIntArray("writes").orElseGet(() -> new int[0]);
+            var again = new it.unimi.dsi.fastutil.ints.IntOpenHashSet(tag.getIntArray("again").orElseGet(() -> new int[0]));
+            var rock = new it.unimi.dsi.fastutil.ints.IntOpenHashSet(tag.getIntArray("rock").orElseGet(() -> new int[0]));
             RESTORED.add(level);
             int source = source("restored");
             int n = 0;
@@ -995,16 +995,16 @@ public final class DeferredGenWrites {
                 queue(level, key(pos), w -> merge(w, pos.getX(), pos.getY(), pos.getZ(), value, source, true, true));
                 n++;
             }
-            n += restoreTiles(level, tag.getList("tiles", 10), level.registryAccess());
-            for (long at : tag.getLongArray("redstone")) {
+            n += restoreTiles(level, org.kylebeep.legacyconnector.core.OldNbt.list(tag, "tiles", 10), level.registryAccess());
+            for (long at : tag.getLongArray("redstone").orElseGet(() -> new long[0])) {
                 add(level, new Write(BlockPos.of(at), null, REDSTONE_UPDATE));
                 n++;
             }
-            n += eachTold(tag.getIntArray("told"), palette, (pos, from) -> updateWhenLoaded(level, pos, from));
+            n += eachTold(tag.getIntArray("told").orElseGet(() -> new int[0]), palette, (pos, from) -> updateWhenLoaded(level, pos, from));
             SAVED.put(level, VERSION.get());
-            LOG.info("Restored {} pending legacy generation writes of {}", n, level.dimension().location());
+            LOG.info("Restored {} pending legacy generation writes of {}", n, level.dimension().identifier());
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("Could not restore the pending generation writes of {}", level.dimension().location(), e);
+            LOG.warn("Could not restore the pending generation writes of {}", level.dimension().identifier(), e);
         }
     }
 
@@ -1054,8 +1054,8 @@ public final class DeferredGenWrites {
     /** Puts saved contents back in the queue behind their blocks; returns how many. */
     static int restoreTiles(ServerLevel level, net.minecraft.nbt.ListTag tiles, net.minecraft.core.HolderLookup.Provider registries) {
         for (int i = 0; i < tiles.size(); i++) {
-            var pos = BlockPos.of(tiles.getCompound(i).getLong("pos"));
-            var contents = tiles.getCompound(i).getCompound("contents");
+            var pos = BlockPos.of(tiles.getCompoundOrEmpty(i).getLongOr("pos", 0L));
+            var contents = tiles.getCompoundOrEmpty(i).getCompoundOrEmpty("contents");
             var fill = new Fill(be -> be.loadCustomOnly(contents, registries), state -> contents);
             ATTACHES.computeIfAbsent(level, l -> new ConcurrentHashMap<>()).put(pos, fill);
             add(level, new Write(pos, null, -1, fill, false, 0));
@@ -1104,7 +1104,7 @@ public final class DeferredGenWrites {
                 (region, chunkX, chunkZ, seed) -> applyDuringGeneration(region, chunkX, chunkZ));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load e) -> {
             if (!(e.getLevel() instanceof ServerLevel level) || !(e.getChunk() instanceof LevelChunk chunk)) return;
-            arrived(level, chunk.getPos().toLong());
+            arrived(level, chunk.getPos().pack());
         });
         // a chunk that went out of reach and came back before it was unloaded is loaded without a load event: the game keeps it finished
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ChunkTicketLevelUpdatedEvent e) -> {
@@ -1119,7 +1119,7 @@ public final class DeferredGenWrites {
                 Map<Long, Waiting> dropped = PENDING.remove(level);
                 if (dropped == null) return;
                 if (!dropped.isEmpty()) LOG.info("Generated writes of {} that still wait for their chunk: inChunks={}{} (held: their chunk was loaded, land beside it was not)",
-                        level.dimension().location(), dropped.size(), held(java.util.List.of(dropped)));
+                        level.dimension().identifier(), dropped.size(), held(java.util.List.of(dropped)));
                 dropped.values().forEach(DeferredGenWrites::release);
             }
         });
@@ -1139,7 +1139,7 @@ public final class DeferredGenWrites {
      */
     public static void applyDuringGeneration(net.minecraft.world.level.WorldGenLevel region, int chunkX, int chunkZ) {
         ServerLevel level = region.getLevel();
-        long key = ChunkPos.asLong(chunkX, chunkZ);
+        long key = ChunkPos.pack(chunkX, chunkZ);
         boolean preview = org.kylebeep.legacyconnector.core.worldgen.RegionChunks.preview(region);
         Waiting waiting = preview ? blocksFor(level, key) : take(level, key);
         if (waiting == null) return;

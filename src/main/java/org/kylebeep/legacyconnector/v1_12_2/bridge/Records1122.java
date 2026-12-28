@@ -19,7 +19,7 @@ public final class Records1122 {
         if (sound == null) return null;
         var event = sound.mcc$event();
         if (event == null) return null;
-        var loc = event.getLocation();
+        var loc = event.location();
         if (loc.getNamespace().equals("minecraft")) return null; // a vanilla disc has its song
         return Identifier.fromNamespaceAndPath("legacyconnector", "records1122/" + loc.getNamespace() + "/" + loc.getPath());
     }
@@ -41,7 +41,7 @@ public final class Records1122 {
             if (!(item instanceof ItemRecord)) return -1;
             var stack = Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(item));
             var song = JukeboxSong.fromStack(level.registryAccess(), stack);
-            return song.isPresent() ? level.registryAccess().registryOrThrow(Registries.JUKEBOX_SONG).getId(song.get().value()) : -1;
+            return song.isPresent() ? level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).getId(song.get().value()) : -1;
         } catch (RuntimeException | LinkageError e) {
             return -1;
         }
@@ -74,7 +74,7 @@ public final class Records1122 {
                 if (id == null) continue;
                 JsonObject json = new JsonObject();
                 JsonObject event = new JsonObject();
-                event.addProperty("sound_id", disc.getSound().mcc$event().getLocation().toString());
+                event.addProperty("sound_id", disc.getSound().mcc$event().location().toString());
                 json.add("sound_event", event);
                 json.add("description", description(disc));
                 json.addProperty("length_in_seconds", 100000000F);

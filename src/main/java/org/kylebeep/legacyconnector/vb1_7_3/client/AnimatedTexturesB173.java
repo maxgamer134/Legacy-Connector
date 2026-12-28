@@ -26,7 +26,7 @@ final class AnimatedTexturesB173 {
             byte[] rgba=frame.pixels();
             for(int y=0;y<height;y++)for(int x=0;x<width;x++){
                 int i=((y*frame.size()/height)*frame.size()+x*frame.size()/width)*4;
-                image.setPixelRGBA(x,y,((rgba[i+3]&255)<<24)|((rgba[i+2]&255)<<16)|((rgba[i+1]&255)<<8)|(rgba[i]&255));
+                image.setPixelABGR(x,y,((rgba[i+3]&255)<<24)|((rgba[i+2]&255)<<16)|((rgba[i+1]&255)<<8)|(rgba[i]&255));
             }
             levels=MipmapGenerator.generateMipLevels(levels,sprite.contents().byMipLevel.length-1);
             for(int mip=0;mip<levels.length;mip++)levels[mip].upload(mip,sprite.getX()>>mip,sprite.getY()>>mip,0,0,width>>mip,height>>mip,levels.length>1,false);

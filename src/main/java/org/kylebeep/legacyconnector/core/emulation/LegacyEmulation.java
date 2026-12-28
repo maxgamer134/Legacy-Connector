@@ -247,7 +247,7 @@ public final class LegacyEmulation {
         if (set == null) {
             Set<Item> s = new HashSet<>();
             for (var e : BuiltInRegistries.ITEM.entrySet()) {
-                Identifier id = e.getKey().location();
+                Identifier id = e.getKey().identifier();
                 if (id.getNamespace().equals("minecraft") && id.getPath().contains("copper")) s.add(e.getValue());
             }
             copperItems = set = s;
@@ -290,14 +290,14 @@ public final class LegacyEmulation {
                 event.remove(s, search.remove(s) ? net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
                         : net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
             } catch (RuntimeException e) {
-                LOG.debug("creative tab {}: {} not removed", event.getTabKey().location(), s);
+                LOG.debug("creative tab {}: {} not removed", event.getTabKey().identifier(), s);
             }
         }
         for (ItemStack s : search) {
             try {
                 event.remove(s, net.minecraft.world.item.CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
             } catch (RuntimeException e) {
-                LOG.debug("creative tab {}: {} not removed", event.getTabKey().location(), s);
+                LOG.debug("creative tab {}: {} not removed", event.getTabKey().identifier(), s);
             }
         }
     }
@@ -428,7 +428,7 @@ public final class LegacyEmulation {
                 if (!(h.id().getNamespace().equals("legacyconnector") && h.id().getPath().startsWith(SMELT_PREFIX))) keep.add(h);
             }
             List<RecipeHolder<?>> added = new ArrayList<>();
-            for (TagKey<Item> rawTag : BuiltInRegistries.ITEM.getTagNames().toList()) {
+            for (TagKey<Item> rawTag : BuiltInRegistries.ITEM.listTagIds().toList()) {
                 Identifier tid = rawTag.location();
                 if (!tid.getNamespace().equals("c") || !tid.getPath().startsWith("raw_materials/")) continue;
                 String metal = tid.getPath().substring("raw_materials/".length());
@@ -453,8 +453,8 @@ public final class LegacyEmulation {
                         Identifier id = Identifier.fromNamespaceAndPath("legacyconnector",
                                 SMELT_PREFIX + typeName + "/" + oid.getNamespace() + "/" + oid.getPath());
                         AbstractCookingRecipe recipe = type == RecipeType.SMELTING
-                                ? new SmeltingRecipe("", CookingBookCategory.MISC, Ingredient.of(ore), result.copy(), model.getExperience(), model.getCookingTime())
-                                : new BlastingRecipe("", CookingBookCategory.MISC, Ingredient.of(ore), result.copy(), model.getExperience(), model.getCookingTime());
+                                ? new SmeltingRecipe("", CookingBookCategory.MISC, Ingredient.of(ore), result.copy(), model.experience(), model.cookingTime())
+                                : new BlastingRecipe("", CookingBookCategory.MISC, Ingredient.of(ore), result.copy(), model.experience(), model.cookingTime());
                         added.add(new RecipeHolder<>(id, recipe));
                     }
                 }
@@ -470,7 +470,7 @@ public final class LegacyEmulation {
 
     private static List<Item> items(TagKey<Item> tag) {
         List<Item> out = new ArrayList<>();
-        BuiltInRegistries.ITEM.getTag(tag).ifPresent(set -> {
+        BuiltInRegistries.ITEM.get(tag).ifPresent(set -> {
             for (Holder<Item> h : set) out.add(h.value());
         });
         return out;

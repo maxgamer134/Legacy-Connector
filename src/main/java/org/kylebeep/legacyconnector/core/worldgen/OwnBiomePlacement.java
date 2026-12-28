@@ -86,12 +86,12 @@ public final class OwnBiomePlacement {
         if (BiomePlacement.hasTerraBlenderRegion()) return;
         try {
             double frequency = LegacyConfig.legacyBiomeFrequency();
-            Registry<Biome> biomes = server.registryAccess().registryOrThrow(Registries.BIOME);
+            Registry<Biome> biomes = server.registryAccess().lookupOrThrow(Registries.BIOME);
             List<BiomePlacement.Entry> entries = BiomePlacement.entries(biomes);
             if (entries.isEmpty() || frequency <= 0) return;
-            var layout = new LegacyBiomeLayout<Holder<Biome>>(BiomePlacement.vanillaOverworld(), entries, biomes::getHolderOrThrow, frequency);
+            var layout = new LegacyBiomeLayout<Holder<Biome>>(BiomePlacement.vanillaOverworld(), entries, biomes::getOrThrow, frequency);
             List<MultiNoiseBiomeSource> sources = new ArrayList<>();
-            for (LevelStem stem : server.registryAccess().registryOrThrow(Registries.LEVEL_STEM)) {
+            for (LevelStem stem : server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM)) {
                 if (!stem.type().is(BuiltinDimensionTypes.OVERWORLD)) continue;
                 if (!(stem.generator().getBiomeSource() instanceof MultiNoiseBiomeSource source)) continue;
                 addPossibleBiomes(source, entries, biomes);
@@ -109,7 +109,7 @@ public final class OwnBiomePlacement {
     /** Trees, ores and structures only generate in biomes the source lists. */
     private static void addPossibleBiomes(MultiNoiseBiomeSource source, List<BiomePlacement.Entry> entries, Registry<Biome> biomes) {
         Set<Holder<Biome>> all = new LinkedHashSet<>(source.possibleBiomes());
-        for (BiomePlacement.Entry e : entries) all.add(biomes.getHolderOrThrow(e.biome()));
+        for (BiomePlacement.Entry e : entries) all.add(biomes.getOrThrow(e.biome()));
         Set<Holder<Biome>> fixed = java.util.Collections.unmodifiableSet(all);
         ((BiomeSourcePossibleBiomesAccessor) source).legacyconnector$setPossibleBiomes(() -> fixed);
     }

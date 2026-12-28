@@ -142,7 +142,7 @@ public final class BiomeSources1192 {
             var loading = org.kylebeep.legacyconnector.v1_16_5.newbiome.LegacyBiomeIds1165.loadingRegistry();
             return loading == null ? unnamed(biome) : resolve(loading, biome);
         }
-        var registry = server.registryAccess().registry(net.minecraft.core.registries.Registries.BIOME).orElse(null);
+        var registry = server.registryAccess().lookup(net.minecraft.core.registries.Registries.BIOME).orElse(null);
         if (registry == null) return net.minecraft.core.Holder.direct(biome);
         if (cachedFor != registry) {
             HOLDERS.clear();
@@ -162,14 +162,14 @@ public final class BiomeSources1192 {
     public static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> resolve(net.minecraft.core.Registry<net.minecraft.world.level.biome.Biome> registry,
             net.minecraft.world.level.biome.Biome biome) {
         var key = registry.getResourceKey(biome);
-        if (key.isPresent()) return registry.getHolderOrThrow(key.get());
+        if (key.isPresent()) return registry.getOrThrow(key.get());
         net.minecraft.resources.Identifier id = BuiltinRegistries1192.registeredHolder(net.minecraft.core.registries.Registries.BIOME, biome)
-                .flatMap(net.minecraft.core.Holder::unwrapKey).map(net.minecraft.resources.ResourceKey::location)
+                .flatMap(net.minecraft.core.Holder::unwrapKey).map(net.minecraft.resources.ResourceKey::identifier)
                 .orElseGet(() -> WorldgenData1192.idOf(net.minecraft.core.registries.Registries.BIOME, biome));
         // one of the game's own biomes read before a world (ForgeRegistries.BIOMES.getValue in a mod's class initializer): the world's copy has another object
         if (id == null) id = BuiltinRegistries1192.bootstrapName(net.minecraft.core.registries.Registries.BIOME, biome);
         if (id != null) {
-            var found = registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, id));
+            var found = registry.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, id));
             if (found.isPresent()) return found.get();
         }
         return unnamed(biome);
@@ -184,13 +184,13 @@ public final class BiomeSources1192 {
         if (holder == null || biome == null) return false;
         if (holder.value() == biome) return true;
         var key = holder.unwrapKey();
-        return key.isPresent() && WorldgenData1192.recordedValue(net.minecraft.core.registries.Registries.BIOME, key.get().location()) == biome;
+        return key.isPresent() && WorldgenData1192.recordedValue(net.minecraft.core.registries.Registries.BIOME, key.get().identifier()) == biome;
     }
 
     /** The biome object a legacy mod knows for the world's {@code holder}: the one it built in code under the holder's id, else the registry's. */
     public static net.minecraft.world.level.biome.Biome legacyValue(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> holder) {
         var key = holder.unwrapKey();
-        Object own = key.isPresent() ? WorldgenData1192.recordedValue(net.minecraft.core.registries.Registries.BIOME, key.get().location()) : null;
+        Object own = key.isPresent() ? WorldgenData1192.recordedValue(net.minecraft.core.registries.Registries.BIOME, key.get().identifier()) : null;
         return own instanceof net.minecraft.world.level.biome.Biome b ? b : holder.value();
     }
 

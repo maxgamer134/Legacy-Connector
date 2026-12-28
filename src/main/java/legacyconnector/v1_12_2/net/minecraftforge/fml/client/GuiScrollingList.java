@@ -137,7 +137,7 @@ public abstract class GuiScrollingList {
 
     private static boolean leftButtonDown() {
         try {
-            long window = net.minecraft.client.Minecraft.getInstance().getWindow().getWindow();
+            long window = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
             return org.kylebeep.legacyconnector.core.input.MouseButtons.down(window, 0);
         } catch (RuntimeException e) {
             return false;

@@ -24,6 +24,6 @@ public abstract class ChestedHorseLegacySlots1201Mixin {
     @ModifyExpressionValue(method = "readAdditionalSaveData", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/nbt/CompoundTag;getByte(Ljava/lang/String;)B"), require = 0)
     private byte legacyconnector$loadedSlot(byte slot, CompoundTag compound) {
-        return LoadGuard1201.hostedModOf(this.getClass()) == null ? slot : HorseSlots1201.loaded(slot, compound.getList("Items", 10));
+        return LoadGuard1201.hostedModOf(this.getClass()) == null ? slot : HorseSlots1201.loaded(slot, org.kylebeep.legacyconnector.core.OldNbt.list(compound, "Items", 10));
     }
 }

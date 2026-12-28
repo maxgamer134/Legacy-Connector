@@ -261,7 +261,7 @@ public final class OreDictBridge {
         for (String name : OreDictionary.getOreNames()) {
             if (!name.startsWith("ore") || name.length() < 4 || !Character.isUpperCase(name.charAt(3))) continue;
             try {
-                var tagged = BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, tagFor(name)));
+                var tagged = BuiltInRegistries.ITEM.get(TagKey.create(Registries.ITEM, tagFor(name)));
                 if (tagged.isEmpty()) continue;
                 for (var holder : tagged.get()) {
                     // legacy mods register their own items themselves
@@ -346,7 +346,7 @@ public final class OreDictBridge {
     public static List<ItemStack> modernItemsFor(String oreName) {
         List<ItemStack> out = new ArrayList<>();
         TagKey<Item> key = TagKey.create(Registries.ITEM, tagFor(oreName));
-        BuiltInRegistries.ITEM.getTag(key).ifPresent(set -> {
+        BuiltInRegistries.ITEM.get(key).ifPresent(set -> {
             for (var holder : set) {
                 if (isolated(holder.value())) continue;
                 ItemStack s = ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(holder));

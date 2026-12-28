@@ -23,7 +23,7 @@ public final class LegacyB173Entity extends net.minecraft.world.entity.Entity im
     @Override public Entity legacy(){return state==null?null:state.original;}
     @Override public Entity prepareRenderView(float partial){return state.render(entityData.get(ORIGINAL_CLASS),entityData.get(ORIGINAL_STATE),partial);}
     public void applyTrackedRenderData(){state.render(entityData.get(ORIGINAL_CLASS),entityData.get(ORIGINAL_STATE),0);}
-    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key){super.onSyncedDataUpdated(key);if(state!=null&&level().isClientSide&&(key==ORIGINAL_CLASS||key==ORIGINAL_STATE))applyTrackedRenderData();}
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key){super.onSyncedDataUpdated(key);if(state!=null&&level().isClientSide()&&(key==ORIGINAL_CLASS||key==ORIGINAL_STATE))applyTrackedRenderData();}
     @Override public boolean shouldRenderAtSqrDistance(double distance){return legacy()==null?super.shouldRenderAtSqrDistance(distance):legacy().shouldRender(distance);}
     @Override public float getPickRadius(){return legacy()==null?super.getPickRadius():legacy().getTargetingMargin();}
     @Override public boolean isPickable(){return legacy()!=null&&legacy().isCollidable();}
@@ -53,7 +53,7 @@ public final class LegacyB173Entity extends net.minecraft.world.entity.Entity im
     @Override public int originalTickCount(){return state.originalTicks;}
     @Override public int baseTickCount(){return state.baseTicks;}
     @Override public void tick(){
-        if(level().isClientSide)return;
+        if(level().isClientSide())return;
         if(legacy()==null){discard();return;}
         xo=getX();yo=getY();zo=getZ();yRotO=getYRot();xRotO=getXRot();
         state.tick();publishRenderState();
@@ -71,18 +71,18 @@ public final class LegacyB173Entity extends net.minecraft.world.entity.Entity im
         state.callback(()->legacy().onStruckByLightning((legacyconnector.vb1_7_3.net.minecraft.entity.LightningEntity)EntityViewsB173.wrap(bolt)));
     }
     @Override public boolean hurt(DamageSource source,float amount){
-        if(legacy()==null||level().isClientSide)return false;
+        if(legacy()==null||level().isClientSide())return false;
         DamageSource previous=retainedDamage;retainedDamage=source;boolean[] result={false};
         try{state.autonomous(()->result[0]=legacy().mcc$fire(source,amount)||legacy().damage(EntityViewsB173.wrap(source.getEntity()),(int)Math.ceil(amount)));return result[0];}
         finally{retainedDamage=previous;}
     }
     @Override public boolean baseDamage(Entity attacker,int amount){
-        state.flush();boolean result=super.hurt(retainedDamage!=null?retainedDamage:damageSources().generic(),amount);state.sync();return result;
+        state.flush();boolean result=super.hurtOrSimulate(retainedDamage!=null?retainedDamage:damageSources().generic(),amount);state.sync();return result;
     }
     @Override public void baseMarkDead(){discard();}
     @Override public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player player,net.minecraft.world.InteractionHand hand){
         if(legacy()==null||hand!=net.minecraft.world.InteractionHand.MAIN_HAND)return net.minecraft.world.InteractionResult.PASS;
-        if(level().isClientSide)return net.minecraft.world.InteractionResult.SUCCESS;
+        if(level().isClientSide())return net.minecraft.world.InteractionResult.SUCCESS;
         boolean[] result={false};state.callback(()->{
             var view=(PlayerViewB173)EntityViewsB173.wrap(player);
             Runnable action=()->{result[0]=legacy().interact(view);view.writeBack();};
@@ -100,7 +100,7 @@ public final class LegacyB173Entity extends net.minecraft.world.entity.Entity im
             move.accept(passenger,view.x,view.y-view.standingEyeHeight,view.z);
         });
     }
-    @Override public void playerTouch(net.minecraft.world.entity.player.Player player){if(!level().isClientSide)state.pickup(player);}
+    @Override public void playerTouch(net.minecraft.world.entity.player.Player player){if(!level().isClientSide())state.pickup(player);}
     @Override protected void addAdditionalSaveData(CompoundTag tag){state.save(tag);}
     @Override protected void readAdditionalSaveData(CompoundTag tag){state.load(tag);publishRenderState();}
 }

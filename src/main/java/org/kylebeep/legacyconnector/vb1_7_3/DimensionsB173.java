@@ -66,7 +66,7 @@ public final class DimensionsB173 {
         bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event)->{
             var leaving=event.getEntity();
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/B173Dimensions").info("{} saved at ({}, {}, {}) in {}",leaving.getGameProfile().getName(),
-                    Math.round(leaving.getX()*10)/10.0,Math.round(leaving.getY()*10)/10.0,Math.round(leaving.getZ()*10)/10.0,leaving.level().dimension().location());
+                    Math.round(leaving.getX()*10)/10.0,Math.round(leaving.getY()*10)/10.0,Math.round(leaving.getZ()*10)/10.0,leaving.level().dimension().identifier());
             PORTALS.remove(event.getEntity().getUUID());HISTORY.remove(event.getEntity().getUUID());
         });
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->{PORTALS.clear();HISTORY.clear();REPORTED.clear();});
@@ -96,14 +96,14 @@ public final class DimensionsB173 {
         if(player.mcc$modern instanceof ServerPlayer serverPlayer){
             try(var scope=Minecraft.mcc$context(player.world,player)){usePortal(serverPlayer,target);}return;
         }
-        if(player.mcc$modern instanceof net.minecraft.world.entity.player.Player nativePlayer&&nativePlayer.level().isClientSide
+        if(player.mcc$modern instanceof net.minecraft.world.entity.player.Player nativePlayer&&nativePlayer.level().isClientSide()
                 &&net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
             org.kylebeep.legacyconnector.vb1_7_3.client.DimensionClientB173.usePortal(target);
     }
     public static void respawn(boolean force,int target){
         var player=actor();if(player==null){fail("Respawn requested without a player context",null);return;}
         if(player.mcc$modern instanceof ServerPlayer serverPlayer){respawn(serverPlayer,force,target);return;}
-        if(player.mcc$modern instanceof net.minecraft.world.entity.player.Player nativePlayer&&nativePlayer.level().isClientSide
+        if(player.mcc$modern instanceof net.minecraft.world.entity.player.Player nativePlayer&&nativePlayer.level().isClientSide()
                 &&net.neoforged.fml.loading.FMLEnvironment.getDist().isClient())
             org.kylebeep.legacyconnector.vb1_7_3.client.DimensionClientB173.respawn(force,target);
     }
@@ -113,9 +113,9 @@ public final class DimensionsB173 {
     }
     public static void usePortal(ServerPlayer player,int requested){
         if(!player.server.isSameThread()){player.server.execute(()->usePortal(player,requested));return;}
-        var current=player.serverLevel();Integer owned=registeredId(current);
+        var current=player.level();Integer owned=registeredId(current);
         if(owned==null&&!current.dimension().equals(Level.OVERWORLD)&&!current.dimension().equals(Level.NETHER)){
-            fail("Portal requested from an unrelated native dimension "+current.dimension().location(),null);return;
+            fail("Portal requested from an unrelated native dimension "+current.dimension().identifier(),null);return;
         }
         int sourceId=worldId(current);
         var order=new LinkedList<>(HISTORY.getOrDefault(player.getUUID(),new LinkedList<>()));
@@ -134,7 +134,7 @@ public final class DimensionsB173 {
         var key=levelKey(targetId);var target=key==null?null:player.server.getLevel(key);
         if(source==null||destination==null||target==null){fail("Registered portal destination unavailable: "+targetId,null);return false;}
         var legacy=view(player);legacy.writeBack();
-        var sourceLevel=player.serverLevel();
+        var sourceLevel=player.level();
         double sourceX=player.getX(),sourceY=player.getY(),sourceZ=player.getZ();
         float sourceYaw=player.getYRot(),sourcePitch=player.getXRot();
         var callbackActor=Minecraft.mcc$currentPlayerContext();var minecraft=Minecraft.mcc$instance();var previousWorld=legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$get$world(minecraft);
@@ -143,7 +143,7 @@ public final class DimensionsB173 {
             position=destination.getDistanceScale(position,false);
             if(position==null||!finite(position.x,legacy.y,position.z,legacy.yaw,legacy.pitch))throw new IllegalStateException("Non-finite portal placement");
             player.teleportTo(target,position.x,legacy.y-legacy.standingEyeHeight,position.z,legacy.yaw,legacy.pitch);
-            if(player.serverLevel()!=target)throw new IllegalStateException("Native portal transfer did not enter its registered destination");
+            if(player.level()!=target)throw new IllegalStateException("Native portal transfer did not enter its registered destination");
             legacy.mcc$afterTravel();sync(player);
             var teleporter=destination.getTeleporter();if(teleporter==null)teleporter=source.getTeleporter();
             if(teleporter!=null){
@@ -156,7 +156,7 @@ public final class DimensionsB173 {
             legacy.mcc$afterTravel();sync(player);travels++;
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/B173Dimensions").info("Portal travel {} {} -> {}: ({}, {}, {}) in {} to ({}, {}, {}) in {}",
                     player.getGameProfile().getName(),sourceId,targetId,Math.round(sourceX*10)/10.0,Math.round(sourceY*10)/10.0,Math.round(sourceZ*10)/10.0,
-                    sourceLevel.dimension().location(),Math.round(player.getX()*10)/10.0,Math.round(player.getY()*10)/10.0,Math.round(player.getZ()*10)/10.0,player.level().dimension().location());
+                    sourceLevel.dimension().identifier(),Math.round(player.getX()*10)/10.0,Math.round(player.getY()*10)/10.0,Math.round(player.getZ()*10)/10.0,player.level().dimension().identifier());
             return true;
         }catch(RuntimeException|LinkageError error){
             // A failed original placement must not strand the actor in the destination with source history.
@@ -165,10 +165,10 @@ public final class DimensionsB173 {
             catch(RuntimeException|LinkageError rollbackError){error.addSuppressed(rollbackError);}
             legacy.mcc$afterTravel();sync(player);
             fail("Portal travel "+sourceId+" -> "+targetId+" failed",error);
-            if(player.serverLevel()!=sourceLevel){
-                fail("Portal placement rollback did not restore source realm "+sourceLevel.dimension().location(),error);
+            if(player.level()!=sourceLevel){
+                fail("Portal placement rollback did not restore source realm "+sourceLevel.dimension().identifier(),error);
                 // If another native hook prevented rollback, retain the history of the realm actually entered.
-                return target!=sourceLevel&&player.serverLevel()==target;
+                return target!=sourceLevel&&player.level()==target;
             }
             return false;
         }
@@ -176,9 +176,9 @@ public final class DimensionsB173 {
     }
     public static void respawn(ServerPlayer player,boolean force,int requested){
         if(!player.server.isSameThread()){player.server.execute(()->respawn(player,force,requested));return;}
-        var sourceLevel=player.serverLevel();
+        var sourceLevel=player.level();
         if(registeredId(sourceLevel)==null&&!sourceLevel.dimension().equals(Level.OVERWORLD)&&!sourceLevel.dimension().equals(Level.NETHER)){
-            fail("Respawn requested from an unrelated native dimension "+sourceLevel.dimension().location(),null);return;
+            fail("Respawn requested from an unrelated native dimension "+sourceLevel.dimension().identifier(),null);return;
         }
         try{
         var sourceProvider=providerFor(World.mcc$wrap(player.level()));
@@ -192,14 +192,14 @@ public final class DimensionsB173 {
             float previousAngle=player.getRespawnAngle();boolean previousForced=player.isRespawnForced();
             // The original flag ignores the bed; it never requests keeping the old inventory.
             boolean ignoreBed=force||!previousDimension.equals(target.dimension());
-            if(ignoreBed)player.setRespawnPosition(target.dimension(),target.getSharedSpawnPos(),target.getSharedSpawnAngle(),true,false);
+            if(ignoreBed)player.setRespawnPosition(target.dimension(),target.getRespawnData().pos(),target.getRespawnData().yaw(),true,false);
             ServerPlayer replacement;
             try{replacement=player.server.getPlayerList().respawn(player,false,net.minecraft.world.entity.Entity.RemovalReason.KILLED);
                 org.kylebeep.legacyconnector.core.AskedRespawn.takeOver(player,replacement);}
             finally{if(ignoreBed)player.setRespawnPosition(previousDimension,previousPosition,previousAngle,previousForced,false);}
             if(ignoreBed)replacement.setRespawnPosition(previousDimension,previousPosition,previousAngle,previousForced,false);
-            if(replacement.serverLevel()!=target){
-                var spawn=target.getSharedSpawnPos();replacement.teleportTo(target,spawn.getX()+.5,spawn.getY(),spawn.getZ()+.5,target.getSharedSpawnAngle(),0);
+            if(replacement.level()!=target){
+                var spawn=target.getRespawnData().pos();replacement.teleportTo(target,spawn.getX()+.5,spawn.getY(),spawn.getZ()+.5,target.getRespawnData().yaw(),0);
             }
             PlayerViewB173.release(player);var replacementView=PlayerViewB173.of(replacement);replacementView.mcc$afterTravel();sync(replacement);
             var callbackActor=Minecraft.mcc$currentPlayerContext();

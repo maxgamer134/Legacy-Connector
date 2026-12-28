@@ -39,8 +39,8 @@ class SimpleChannelOrderTest {
             order.add("handler " + m.value());
             ctx.get().setPacketHandled(true);
         });
-        loop.tell(() -> c.handle(c.wrap(new Msg(1)), context()));
-        loop.tell(() -> order.add("passengers"));
+        loop.schedule(() -> c.handle(c.wrap(new Msg(1)), context()));
+        loop.schedule(() -> order.add("passengers"));
         loop.runQueued();
         assertEquals(List.of("handler 1", "spawn 1", "passengers"), order);
     }

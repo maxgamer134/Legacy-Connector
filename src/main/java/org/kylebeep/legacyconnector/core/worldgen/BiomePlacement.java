@@ -234,7 +234,7 @@ public final class BiomePlacement {
     /** The biomes that take each analog's points in region {@code index} of {@code count} (an empty list: the analog keeps them). */
     private static Map<ResourceKey<Biome>, List<ResourceKey<Biome>>> chosen(List<Entry> entries, int index, int count, double frequency) {
         Map<ResourceKey<Biome>, List<Entry>> byAnalog = new LinkedHashMap<>();
-        entries.stream().sorted(Comparator.comparing(e -> e.biome().location()))
+        entries.stream().sorted(Comparator.comparing(e -> e.biome().identifier()))
                 .forEach(e -> byAnalog.computeIfAbsent(e.analog(), k -> new ArrayList<>()).add(e));
         Map<ResourceKey<Biome>, List<ResourceKey<Biome>>> chosen = new HashMap<>();
         int turn = 0; // analogs start at different regions, so one region is not "everyone's first biome"

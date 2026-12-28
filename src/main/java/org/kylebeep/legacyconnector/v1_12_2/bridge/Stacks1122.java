@@ -78,7 +78,7 @@ public final class Stacks1122 {
             if (StoredEnchantments1122.toModern(tag.mcc$modern(), out)) StoredEnchantments1122.dropExpressed(out);
         }
         // what 1.12 code enchanted (loot, trades, mob gear, rewards): the modern enchantments, so they glint and work
-        else if (tag != null && tag.mcc$modern().contains("ench", 9)) {
+        else if (tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag.mcc$modern(), "ench", 9)) {
             if (StoredEnchantments1122.enchToModern(tag.mcc$modern(), out)) StoredEnchantments1122.dropExpressed(out);
         }
         if (tag != null && out.getItem() instanceof net.minecraft.world.item.SpawnEggItem) out = spawnEggToModern(tag.mcc$modern(), out);
@@ -130,7 +130,7 @@ public final class Stacks1122 {
         if (extra == null) return;
         var set = out.getComponentsPatch();
         for (var e : extra.entrySet()) {
-            if (e.getValue().isPresent() && set.get(e.getKey()) == null) {
+            if (e.getValue().isPresent() && set.getPatch(e.getKey()) == null) {
                 out.set((net.minecraft.core.component.DataComponentType<Object>) e.getKey(), (Object) e.getValue().get());
             }
         }
@@ -159,13 +159,13 @@ public final class Stacks1122 {
      * the extra tooltip lines of a stack a mod labelled in code (a written report, a renamed item) show. The tag itself stays for legacy code.
      */
     public static void displayToModern(net.minecraft.nbt.CompoundTag data, net.minecraft.world.item.ItemStack out) {
-        if (!data.contains("display", 10)) return;
-        var display = data.getCompound("display");
-        if (display.contains("Name", 8)) out.set(DataComponents.CUSTOM_NAME, legacyText(display.getString("Name")));
-        if (display.contains("Lore", 9)) {
-            var list = display.getList("Lore", 8);
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(data, "display", 10)) return;
+        var display = data.getCompoundOrEmpty("display");
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(display, "Name", 8)) out.set(DataComponents.CUSTOM_NAME, legacyText(display.getStringOr("Name", "")));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(display, "Lore", 9)) {
+            var list = org.kylebeep.legacyconnector.core.OldNbt.list(display, "Lore", 8);
             java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
-            for (int i = 0; i < list.size(); i++) lines.add(legacyText(list.getString(i)));
+            for (int i = 0; i < list.size(); i++) lines.add(legacyText(org.kylebeep.legacyconnector.core.OldNbt.string(list, i)));
             if (!lines.isEmpty()) out.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lines));
         }
     }
@@ -175,7 +175,7 @@ public final class Stacks1122 {
      * same stack when there is none. What else the tag says is {@link PlacedData1122.Entity}'s.
      */
     static net.minecraft.world.item.ItemStack spawnEggToModern(net.minecraft.nbt.CompoundTag data, net.minecraft.world.item.ItemStack out) {
-        var type = PlacedData1122.entityType(data.getCompound("EntityTag").getString("id"));
+        var type = PlacedData1122.entityType(data.getCompoundOrEmpty("EntityTag").getStringOr("id", ""));
         var egg = type == null ? null : net.minecraft.world.item.SpawnEggItem.byId(type);
         return egg == null || egg == out.getItem() ? out : out.transmuteCopy(egg, out.getCount());
     }
@@ -423,8 +423,8 @@ public final class Stacks1122 {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         net.minecraft.nbt.CompoundTag dataTag = data == null ? null : data.copyTag();
         dataTag = WrittenBooks1122.mergeFromModern(stack, dataTag);
-        if (dataTag != null && !standIn && dataTag.contains(DAMAGE_VALUE, 3)) {
-            meta = dataTag.getInt(DAMAGE_VALUE);
+        if (dataTag != null && !standIn && org.kylebeep.legacyconnector.core.OldNbt.contains(dataTag, DAMAGE_VALUE, 3)) {
+            meta = dataTag.getIntOr(DAMAGE_VALUE, 0);
             dataTag.remove(DAMAGE_VALUE);
             if (dataTag.isEmpty()) dataTag = null;
         }
@@ -437,7 +437,7 @@ public final class Stacks1122 {
             out.mcc$bookBaseline = dataTag == null ? new net.minecraft.nbt.CompoundTag() : dataTag.copy();
         if (stack.getItem() == net.minecraft.world.item.Items.ENCHANTED_BOOK) StoredEnchantments1122.fromModern(stack, out);
         // the item's modern enchantments (enchanting table, anvil, modern loot) as its ench list, which 1.12 code reads
-        else if (stack.isEnchanted() || stack.getComponentsPatch().get(DataComponents.ENCHANTMENTS) != null) StoredEnchantments1122.enchFromModern(stack, out);
+        else if (stack.isEnchanted() || stack.getComponentsPatch().getPatch(DataComponents.ENCHANTMENTS) != null) StoredEnchantments1122.enchFromModern(stack, out);
         if (standIn) keepComponents(stack, out);
         else out.mcc$modernExtra = modernOnly(stack);
         out.mcc$capKey(stack);

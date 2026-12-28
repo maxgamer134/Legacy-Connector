@@ -71,7 +71,7 @@ public final class MobSelfTestB173 {
         try{
             var info=selected.get();var world=legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$wrap(level);
             var original=(legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity)info.registration().type().getConstructor(legacyconnector.vb1_7_3.net.minecraft.world.World.class).newInstance(world);
-            var pos=level.getSharedSpawnPos().above(4);original.setPositionAndAngles(pos.getX()+.5,pos.getY(),pos.getZ()+.5,25,0);
+            var pos=level.getRespawnData().pos().above(4);original.setPositionAndAngles(pos.getX()+.5,pos.getY(),pos.getZ()+.5,25,0);
             java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> cancel=event->{if(event.getEntity() instanceof LegacyB173Cow cow&&cow.legacy()==original)event.setCanceled(true);};
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(cancel);
             try{require(!world.spawnEntity(original)&&original.mcc$modern==null,"canceled spawn releases original binding for retry");}
@@ -83,7 +83,7 @@ public final class MobSelfTestB173 {
             require(MobsB173.textureBytes(info,host.texturePath())!=null,"original texture bytes available");
             player.setItemInHand(InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(Items.BUCKET));
             require(host.mobInteract(player,InteractionHand.MAIN_HAND)==InteractionResult.PASS&&player.getMainHandItem().is(Items.BUCKET),"original deer false interaction prevents native cow milking");
-            float before=host.getHealth();require(host.hurt(level.damageSources().generic(),3),"native damage accepted");
+            float before=host.getHealth();require(host.hurtOrSimulate(level.damageSources().generic(),3),"native damage accepted");
             require(host.getHealth()==before-3&&original.health==(int)Math.ceil(host.getHealth()),"native/legacy health synchronized");
             host.invulnerableTime=0;require(original.damage(null,1)&&host.getHealth()==before-4,"original Entity.damage reaches native host without recursion");
             var tag=new net.minecraft.nbt.CompoundTag();require(host.save(tag),"registered type saves");

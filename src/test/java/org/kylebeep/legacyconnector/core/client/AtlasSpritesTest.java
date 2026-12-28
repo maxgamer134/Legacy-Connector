@@ -26,7 +26,7 @@ class AtlasSpritesTest {
         private static SpriteContents contents(String name, int size, int lastPixel) {
             NativeImage image = new NativeImage(size, size, false);
             image.fillRect(0, 0, size, size, 0xFF336699);
-            image.setPixelRGBA(size - 1, size - 1, lastPixel);
+            image.setPixelABGR(size - 1, size - 1, lastPixel);
             return new SpriteContents(Identifier.parse(name), new FrameSize(size, size), image, ResourceMetadata.EMPTY);
         }
     }

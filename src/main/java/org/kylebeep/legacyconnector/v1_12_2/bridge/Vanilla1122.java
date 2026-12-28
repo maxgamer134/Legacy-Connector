@@ -661,9 +661,9 @@ public final class Vanilla1122 {
                 if (BuiltInRegistries.SOUND_EVENT.containsKey(Identifier.withDefaultNamespace(e.getValue()))) continue;
                 var modern = sound(e.getKey()).mcc$modern;
                 if (modern == null) continue;
-                MODERN.put(e.getValue(), modern.getLocation());
-                if (!VanillaSoundIds1122.IDS.containsValue(modern.getLocation().getPath())) {
-                    LEGACY.putIfAbsent(modern.getLocation(), Identifier.withDefaultNamespace(e.getValue()));
+                MODERN.put(e.getValue(), modern.location());
+                if (!VanillaSoundIds1122.IDS.containsValue(modern.location().getPath())) {
+                    LEGACY.putIfAbsent(modern.location(), Identifier.withDefaultNamespace(e.getValue()));
                 }
             }
         }
@@ -784,7 +784,7 @@ public final class Vanilla1122 {
         var key = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), id.getPath());
         var known = Registries1122.POTIONS.find(key);
         if (known != null) return known;
-        var p = new VanillaPotion(BuiltInRegistries.MOB_EFFECT.get(id).getDescriptionId());
+        var p = new VanillaPotion(BuiltInRegistries.MOB_EFFECT.getValue(id).getDescriptionId());
         p.setRegistryName(id.getNamespace(), id.getPath());
         Registries1122.POTIONS.registerVanilla(p);
         return p;

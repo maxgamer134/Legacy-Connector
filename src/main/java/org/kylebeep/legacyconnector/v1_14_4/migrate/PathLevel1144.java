@@ -74,7 +74,7 @@ public final class PathLevel1144 extends PathNavigationRegion implements LevelRe
     public ChunkAccess getChunk(int x, int z, ChunkStatus status, boolean required) {
         ChunkAccess chunk = loaded(x, z);
         if (chunk != null || !required) return chunk;
-        return new EmptyLevelChunk(level, new ChunkPos(x, z), registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS));
+        return new EmptyLevelChunk(level, new ChunkPos(x, z), registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
     }
 
     // the region has private methods of these two shapes: a call on this class must find these
@@ -97,7 +97,7 @@ public final class PathLevel1144 extends PathNavigationRegion implements LevelRe
     @Override
     public int getHeight(Heightmap.Types type, int x, int z) {
         ChunkAccess chunk = loaded(x >> 4, z >> 4);
-        return chunk == null ? getMinBuildHeight() : chunk.getHeight(type, x & 15, z & 15) + 1;
+        return chunk == null ? getMinY() : chunk.getHeight(type, x & 15, z & 15) + 1;
     }
 
     @Override

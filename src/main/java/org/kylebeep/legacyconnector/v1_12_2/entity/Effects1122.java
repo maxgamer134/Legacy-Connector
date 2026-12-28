@@ -73,7 +73,7 @@ public final class Effects1122 {
                         mod.getAmount(), operation);
             }
             MobEffect registered = LegacyRegistrar.register(BuiltInRegistries.MOB_EFFECT, id, effect);
-            BuiltInRegistries.MOB_EFFECT.getHolder(BuiltInRegistries.MOB_EFFECT.getKey(registered)).ifPresent(h -> EFFECTS.put(potion, h));
+            BuiltInRegistries.MOB_EFFECT.get(BuiltInRegistries.MOB_EFFECT.getKey(registered)).ifPresent(h -> EFFECTS.put(potion, h));
         } catch (RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Potions").warn("Potion {} could not become a modern effect: {}", name, e.toString());
         }
@@ -94,7 +94,7 @@ public final class Effects1122 {
         }
         effect.rebind(replacement);
         EFFECTS.put(replacement, holder);
-        log.info("Registry override: {} now runs {} in place of {}", holder.unwrapKey().map(k -> k.location().toString()).orElse("?"),
+        log.info("Registry override: {} now runs {} in place of {}", holder.unwrapKey().map(k -> k.identifier().toString()).orElse("?"),
                 replacement.getClass().getName(), original.getClass().getName());
         if (original.isBadEffect() != replacement.isBadEffect() || original.isBeneficial() != replacement.isBeneficial()
                 || original.getLiquidColor() != replacement.getLiquidColor() || !original.getAttributeModifierMap().equals(replacement.getAttributeModifierMap())) {

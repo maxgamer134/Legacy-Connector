@@ -21,12 +21,12 @@ class AudioB173Test {
         NativeStackComponentsB173Test.bootstrap();
         var squish=org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.sound(AudioB173.fallbackSoundName("mob.slime"));
         var attack=org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.sound(AudioB173.fallbackSoundName("mob.slimeattack"));
-        assertEquals(net.minecraft.sounds.SoundEvents.SLIME_SQUISH.getLocation(),squish.getLocation());
-        assertEquals(net.minecraft.sounds.SoundEvents.SLIME_ATTACK.getLocation(),attack.getLocation());
-        assertSame(net.minecraft.sounds.SoundEvents.SLIME_SQUISH,net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(squish.getLocation()));
-        assertSame(net.minecraft.sounds.SoundEvents.SLIME_ATTACK,net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(attack.getLocation()));
-        assertTrue(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(squish.getLocation()));
-        assertTrue(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(attack.getLocation()));
+        assertEquals(net.minecraft.sounds.SoundEvents.SLIME_SQUISH.location(),squish.location());
+        assertEquals(net.minecraft.sounds.SoundEvents.SLIME_ATTACK.location(),attack.location());
+        assertSame(net.minecraft.sounds.SoundEvents.SLIME_SQUISH,net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(squish.location()));
+        assertSame(net.minecraft.sounds.SoundEvents.SLIME_ATTACK,net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(attack.location()));
+        assertTrue(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(squish.location()));
+        assertTrue(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(attack.location()));
         assertEquals("unknown.sound",AudioB173.fallbackSoundName("unknown.sound"));
         assertEquals("custom:mob.slime",AudioB173.fallbackSoundName("custom:mob.slime"));
         var source=new Source(Kind.SOUND,"mob/slime1.ogg","mob.slime",temp.resolve("override.ogg"));

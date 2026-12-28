@@ -97,6 +97,6 @@ public final class Dims1152 {
     /** 1.15's {@code world.getMaxHeight()} (MCP {@code getActualHeight}): the height terrain and portals use, below the ceiling of the nether. */
     public static int maxHeight(LevelReader level) {
         net.minecraft.world.level.dimension.DimensionType type = level.dimensionType();
-        return type.logicalHeight() >= type.height() ? level.getMaxBuildHeight() : level.getMinBuildHeight() + type.logicalHeight();
+        return type.logicalHeight() >= type.height() ? (level.getMaxY() + 1) : level.getMinY() + type.logicalHeight();
     }
 }

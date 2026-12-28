@@ -68,7 +68,7 @@ public class StructurePieceReflection1201Test {
     void invokePreservesOtherRegistryKeysAndNullArgumentArrays() throws ReflectiveOperationException {
         Method dimension = StructurePieceReflection1201Test.class.getMethod("dimension", ResourceKey.class);
         assertThrows(IllegalArgumentException.class,
-                () -> ReflectionCompat.invoke(dimension, null, Level.OVERWORLD.location()));
+                () -> ReflectionCompat.invoke(dimension, null, Level.OVERWORLD.identifier()));
         assertSame(Level.OVERWORLD, ReflectionCompat.invoke(dimension, null, Level.OVERWORLD));
 
         Method noArguments = StructurePieceReflection1201Test.class.getMethod("noArguments");

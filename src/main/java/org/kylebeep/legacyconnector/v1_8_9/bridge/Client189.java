@@ -158,7 +158,7 @@ public final class Client189 {
         var game = net.minecraft.client.Minecraft.getInstance();
         if (game.gameMode == null || game.player == null || target == null || target.mcc$entity == null) return false;
         var hit = new net.minecraft.world.phys.EntityHitResult(target.mcc$entity, new net.minecraft.world.phys.Vec3(ray.hitVec.x, ray.hitVec.y, ray.hitVec.z));
-        return game.gameMode.interactAt(game.player, target.mcc$entity, hit, net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction();
+        return game.gameMode.interact(game.player, target.mcc$entity, hit, net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction();
     }
 
     /**

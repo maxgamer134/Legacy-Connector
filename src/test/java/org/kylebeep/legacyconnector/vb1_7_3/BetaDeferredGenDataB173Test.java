@@ -38,10 +38,10 @@ class BetaDeferredGenDataB173Test {
         chest.inventory[3]=new legacyconnector.vb1_7_3.net.minecraft.item.ItemStack(264,4,0);
         var originalTag=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();chest.writeNbt(originalTag);
         var tile=NbtB173.toModern(originalTag);data.tile(pos,tile);tile.putString("id","changed input");
-        data.accepted(block);assertTrue(data.contains(pos));assertEquals("Chest",data.tile(pos).getString("id"));
+        data.accepted(block);assertTrue(data.contains(pos));assertEquals("Chest",data.tile(pos).getStringOr("id", ""));
         var restored=BetaDeferredGenData.load(data.save(new CompoundTag(),null),null);
         assertTrue(restored.entries().getFirst().attachment());assertTrue(restored.canApply(attachment));
-        var read=restored.tile(pos);read.putString("id","changed output");assertEquals("Chest",restored.tile(pos).getString("id"));
+        var read=restored.tile(pos);read.putString("id","changed output");assertEquals("Chest",restored.tile(pos).getStringOr("id", ""));
         var loaded=assertInstanceOf(legacyconnector.vb1_7_3.net.minecraft.block.entity.ChestBlockEntity.class,
                 legacyconnector.vb1_7_3.net.minecraft.block.entity.BlockEntity.createFromNbt(NbtB173.fromModern(restored.tile(pos))));
         assertEquals(264,loaded.inventory[3].itemId);assertEquals(4,loaded.inventory[3].count);assertEquals(pos.getX(),loaded.x);
@@ -72,13 +72,13 @@ class BetaDeferredGenDataB173Test {
         var data=new BetaDeferredGenData();var pos=new BlockPos(2,39,4);var state=Blocks.CHEST.defaultBlockState();
         long block=data.record(pos,state,false,true),attachment=data.record(pos,state,true,true);
         assertFalse(data.canApply(block));assertEquals(List.of(pos),data.populationPositions());
-        var before=data.save(new CompoundTag(),null);assertTrue(before.getList("pending",10).isEmpty());assertTrue(before.getList("tiles",10).isEmpty());
+        var before=data.save(new CompoundTag(),null);assertTrue(org.kylebeep.legacyconnector.core.OldNbt.list(before, "pending",10).isEmpty());assertTrue(org.kylebeep.legacyconnector.core.OldNbt.list(before, "tiles",10).isEmpty());
         data.setDirty(false);var tile=new CompoundTag();tile.putString("id","Chest");tile.putInt("final_loot",4);
         data.completedPopulation(Map.of(pos,tile));tile.putInt("final_loot",99);
         assertTrue(data.isDirty());assertTrue(data.canApply(block));assertFalse(data.canApply(attachment));
         var restored=BetaDeferredGenData.load(data.save(new CompoundTag(),null),null);
         assertEquals(List.of(block,attachment),restored.entries().stream().map(BetaDeferredGenData.Entry::sequence).toList());
-        assertEquals(4,restored.tile(pos).getInt("final_loot"));assertTrue(data.populationPositions().isEmpty());
+        assertEquals(4,restored.tile(pos).getIntOr("final_loot", 0));assertTrue(data.populationPositions().isEmpty());
     }
     @Test void populationSnapshotsAreLimitedToTheirOwningThread(){
         var data=new BetaDeferredGenData();var first=new BlockPos(2,39,4);var second=new BlockPos(20,39,40);
@@ -91,7 +91,7 @@ class BetaDeferredGenDataB173Test {
         assertEquals(List.of(first),data.populationPositions());
         var restored=BetaDeferredGenData.load(data.save(new CompoundTag(),null),null);
         assertEquals(List.of(second),restored.entries().stream().map(BetaDeferredGenData.Entry::position).toList());
-        assertEquals("Chest",restored.tile(second).getString("id"));
+        assertEquals("Chest",restored.tile(second).getStringOr("id", ""));
         data.completedPopulation(Map.of());
     }
     @Test void admissionLimitRejectsBeforeCreatingMarkedRecordsOrOverlays() throws Exception {

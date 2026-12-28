@@ -51,7 +51,7 @@ public final class Placements1152 {
 
         @Override
         public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
-            int bottom = context.getLevel().getMinBuildHeight(), height = context.getHeight(heightmap, pos.getX(), pos.getZ());
+            int bottom = context.getLevel().getMinY(), height = context.getHeight(heightmap, pos.getX(), pos.getZ());
             int from = from(height, bottom), bound = bound(height, from);
             return bound <= 0 ? Stream.empty() : Stream.of(pos.atY(from + random.nextInt(bound)));
         }

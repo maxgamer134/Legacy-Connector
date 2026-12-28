@@ -31,7 +31,7 @@ public final class Blaze1165 {
     static int glMode(VertexFormat.Mode mode) {
         return switch (mode) {
             case LINES, DEBUG_LINES -> 1;
-            case LINE_STRIP, DEBUG_LINE_STRIP -> 3;
+            case POINTS, DEBUG_LINE_STRIP -> 3;
             case TRIANGLES -> 4;
             case TRIANGLE_STRIP -> 5;
             case TRIANGLE_FAN -> 6;

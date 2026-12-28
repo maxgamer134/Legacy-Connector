@@ -25,8 +25,8 @@ class TurnOfState1122Test {
         for (ModelRotation turn : ModelRotation.values()) {
             String name = turn.name();
             int x = Integer.parseInt(name.substring(1, name.indexOf("_Y"))), y = Integer.parseInt(name.substring(name.indexOf("_Y") + 2));
-            var expected = BlockModelRotation.by(x, y).getRotation().getMatrix();
-            assertTrue(JsonBake1122.turnOf(turn).getRotation().getMatrix().equals(expected, 1.0E-4F), name);
+            var expected = BlockModelRotation.by(x, y).transformation().getMatrixCopy();
+            assertTrue(JsonBake1122.turnOf(turn).getRotation().getMatrixCopy().equals(expected, 1.0E-4F), name);
             assertTrue(JsonBake1122.turnOf(turn) instanceof BlockModelRotation, name);
         }
     }
@@ -52,7 +52,7 @@ class TurnOfState1122Test {
         var half = new TRSRTransformation(null, null, new javax.vecmath.Vector3f(.5F, .5F, .5F), null);
         var turn = JsonBake1122.turnOf(half);
         assertFalse(turn instanceof BlockModelRotation);
-        var corner = turn.getRotation().getMatrix().transformPosition(new org.joml.Vector3f(.5F, .5F, .5F)).add(.5F, .5F, .5F);
+        var corner = turn.getRotation().getMatrixCopy().transformPosition(new org.joml.Vector3f(.5F, .5F, .5F)).add(.5F, .5F, .5F);
         assertEquals(.5F, corner.x, 1.0E-4F);
         assertEquals(.5F, corner.y, 1.0E-4F);
         assertEquals(.5F, corner.z, 1.0E-4F);

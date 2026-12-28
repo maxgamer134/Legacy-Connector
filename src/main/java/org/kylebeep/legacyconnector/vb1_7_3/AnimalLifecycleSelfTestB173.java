@@ -74,7 +74,7 @@ public final class AnimalLifecycleSelfTestB173 {
             if(!name.equals("EntityBunny")&&!name.equals("CREEPSEntityHippo"))continue;
             var cleanup=new ArrayList<net.minecraft.world.entity.Entity>();
             try {
-                var world=World.mcc$wrap(level);var pos=level.getSharedSpawnPos().above(12);
+                var world=World.mcc$wrap(level);var pos=level.getRespawnData().pos().above(12);
                 var center=pos.offset(128,0,128);
                 for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)level.getChunk((center.getX()>>4)+dx,(center.getZ()>>4)+dz);
                 // Keep lifecycle probes inside original despawn distance, outside Hippo's target query.
@@ -126,7 +126,7 @@ public final class AnimalLifecycleSelfTestB173 {
         ((B173LivingHost)copy).flushView();
         require(restored.mcc$texture().equals(original.mcc$texture())&&((LegacyB173Animal)copy).texturePath().equals(original.mcc$texture()),"original skin survives reload and subsequent view flush");
         require((Integer)get(restored,"typeint")==3&&(Boolean)get(restored,"tamed")&&!(Boolean)get(restored,"adult")&&Math.abs((Float)get(restored,"edad")-.73F)<.0001,"original NBT type/tame/adult/growth survives registry reload");
-        float health=mob.getHealth();require(mob.hurt(level.damageSources().generic(),1)&&mob.getHealth()==health-1,"native damage synchronizes");
+        float health=mob.getHealth();require(mob.hurtOrSimulate(level.damageSources().generic(),1)&&mob.getHealth()==health-1,"native damage synchronizes");
         mob.invulnerableTime=0;require(original.damage(null,1)&&mob.getHealth()==health-2,"legacy superclass damage reaches native base once");
         // Keep both query boxes identical in membership: the original bytecode indexes
         // the narrow list using the broad list's size (an unrelated original bug).
@@ -161,7 +161,7 @@ public final class AnimalLifecycleSelfTestB173 {
             require(call(original,"func_21018_getClosestTarget",new Class<?>[]{Entity.class,double.class},original,15D)==null,"original target query rejects occluded victim");
         }finally {wall.forEach((block,state)->level.setBlock(block,state,3));victim.setPos(mob.getX()+1,mob.getY(),mob.getZ());}
         float hp=mob.getHealth();put(original,"hungry",true);
-        require(mob.hurt(level.damageSources().mobAttack(victim),2)&&mob.getHealth()==hp-2&&!(Boolean)get(original,"hungry"),"original native damage callback and superclass damage once");
+        require(mob.hurtOrSimulate(level.damageSources().mobAttack(victim),2)&&mob.getHealth()==hp-2&&!(Boolean)get(original,"hungry"),"original native damage callback and superclass damage once");
         require(get(original,"target")==target,"original retaliation retains attacker identity");
         mob.invulnerableTime=0;require(original.damage(target,1)&&mob.getHealth()==hp-3,"Hippo super.damage avoids reentry");
         host.syncView();original.onGround=true;float victimHealth=victim.getHealth();
@@ -180,7 +180,7 @@ public final class AnimalLifecycleSelfTestB173 {
         }finally {waterBlocks.forEach((block,state)->level.setBlock(block,state,3));}
         put(original,"random",new ZeroRandom());mob.invulnerableTime=0;
         var beforeDrops=level.getEntities(mob,mob.getBoundingBox().inflate(4));
-        require(mob.hurt(level.damageSources().mobAttack(victim),10000)&&mob.isDeadOrDying(),"native lethal damage executes original death callback");
+        require(mob.hurtOrSimulate(level.damageSources().mobAttack(victim),10000)&&mob.isDeadOrDying(),"native lethal damage executes original death callback");
         var drops=level.getEntities(mob,mob.getBoundingBox().inflate(4)).stream()
                 .filter(e->!beforeDrops.contains(e)&&e instanceof net.minecraft.world.entity.item.ItemEntity)
                 .map(e->(net.minecraft.world.entity.item.ItemEntity)e).toList();

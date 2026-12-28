@@ -77,7 +77,7 @@ class CraftingHelperNetwork1201Test {
         CraftingHelper.write(buf, new Ingredient(new AbstractIngredient.Bridge(Ingredient.EMPTY, SERIALIZER)));
 
         assertEquals(-1, buf.readVarInt());
-        assertEquals(ID, buf.readResourceLocation());
+        assertEquals(ID, buf.readIdentifier());
         assertEquals(42, buf.readVarInt());
         assertEquals(0, buf.readableBytes());
     }
@@ -91,7 +91,7 @@ class CraftingHelperNetwork1201Test {
         // as the mod does it: marker and key by hand, then the serializer by type
         buf.readVarInt();
         SERIALIZER.lastRead = -1;
-        assertSame(READ, CraftingHelper.getIngredient(buf.readResourceLocation(), buf));
+        assertSame(READ, CraftingHelper.getIngredient(buf.readIdentifier(), buf));
         assertEquals(42, SERIALIZER.lastRead);
         // Ingredient.fromNetwork's stand-in takes the whole form
         SERIALIZER.lastRead = -1;

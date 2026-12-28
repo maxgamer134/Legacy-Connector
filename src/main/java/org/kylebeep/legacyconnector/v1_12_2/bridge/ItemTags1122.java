@@ -116,7 +116,7 @@ public final class ItemTags1122 {
             PotionContents contents = own(stack, DataComponents.POTION_CONTENTS);
             if (contents == null) return null;
             CompoundTag out = new CompoundTag();
-            contents.potion().flatMap(Holder::unwrapKey).ifPresent(k -> out.putString("Potion", k.location().toString()));
+            contents.potion().flatMap(Holder::unwrapKey).ifPresent(k -> out.putString("Potion", k.identifier().toString()));
             contents.customColor().ifPresent(c -> out.putInt("CustomPotionColor", c));
             ListTag effects = new ListTag();
             for (MobEffectInstance e : contents.customEffects()) {
@@ -130,14 +130,14 @@ public final class ItemTags1122 {
         @Override
         protected boolean write(ItemStack stack, Tag value) {
             CompoundTag c = (CompoundTag) value;
-            var id = Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(c.getString("Potion")));
-            Optional<Holder<net.minecraft.world.item.alchemy.Potion>> potion = !c.contains("Potion", Tag.TAG_STRING) || id == null ? Optional.empty()
-                    : BuiltInRegistries.POTION.getHolder(id).map(h -> h);
-            Optional<Integer> colour = c.contains("CustomPotionColor", Tag.TAG_ANY_NUMERIC) ? Optional.of(c.getInt("CustomPotionColor")) : Optional.empty();
+            var id = Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(c.getStringOr("Potion", "")));
+            Optional<Holder<net.minecraft.world.item.alchemy.Potion>> potion = !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Potion", Tag.TAG_STRING) || id == null ? Optional.empty()
+                    : BuiltInRegistries.POTION.get(id).map(h -> h);
+            Optional<Integer> colour = org.kylebeep.legacyconnector.core.OldNbt.contains(c, "CustomPotionColor", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? Optional.of(c.getIntOr("CustomPotionColor", 0)) : Optional.empty();
             List<MobEffectInstance> effects = new ArrayList<>();
-            ListTag list = c.getList("CustomPotionEffects", Tag.TAG_COMPOUND);
+            ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(c, "CustomPotionEffects", Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
-                var legacy = PotionEffect.readCustomPotionEffectFromNBT(new NBTTagCompound(list.getCompound(i)));
+                var legacy = PotionEffect.readCustomPotionEffectFromNBT(new NBTTagCompound(list.getCompoundOrEmpty(i)));
                 var effect = legacy == null ? null : legacy.mcc$toModern();
                 if (effect != null) effects.add(effect);
             }
@@ -177,12 +177,12 @@ public final class ItemTags1122 {
 
         @Override
         protected boolean write(ItemStack stack, Tag value) {
-            if (!(value instanceof ListTag list) || !list.isEmpty() && list.getElementType() != Tag.TAG_COMPOUND) return false;
+            if (!(value instanceof ListTag list) || !list.isEmpty() && org.kylebeep.legacyconnector.core.OldNbt.elementType(list) != Tag.TAG_COMPOUND) return false;
             List<ItemStack> held = new ArrayList<>();
             for (int i = 0; i < list.size(); i++) {
-                int slot = list.getCompound(i).getByte("Slot") & 255;
+                int slot = list.getCompoundOrEmpty(i).getByteOr("Slot", (byte) 0) & 255;
                 while (held.size() <= slot) held.add(ItemStack.EMPTY);
-                held.set(slot, Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(new NBTTagCompound(list.getCompound(i).copy()))));
+                held.set(slot, Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(new NBTTagCompound(list.getCompoundOrEmpty(i).copy()))));
             }
             set(stack, DataComponents.CONTAINER, ItemContainerContents.fromItems(held));
             return true;
@@ -201,7 +201,7 @@ public final class ItemTags1122 {
         }
 
         private static BannerPattern old(BannerPatternLayers.Layer layer) {
-            String name = layer.pattern().unwrapKey().map(k -> k.location().getPath()).orElse(null);
+            String name = layer.pattern().unwrapKey().map(k -> k.identifier().getPath()).orElse(null);
             for (BannerPattern p : BannerPattern.values()) if (p.getFileName().equals(name)) return p;
             return null;
         }
@@ -224,14 +224,14 @@ public final class ItemTags1122 {
 
         @Override
         protected boolean write(ItemStack stack, Tag value) {
-            var registry = MigrateContext.registries().registry(Registries.BANNER_PATTERN).orElse(null);
-            if (!(value instanceof ListTag list) || !list.isEmpty() && (registry == null || list.getElementType() != Tag.TAG_COMPOUND)) return false;
+            var registry = MigrateContext.registries().lookup(Registries.BANNER_PATTERN).orElse(null);
+            if (!(value instanceof ListTag list) || !list.isEmpty() && (registry == null || org.kylebeep.legacyconnector.core.OldNbt.elementType(list) != Tag.TAG_COMPOUND)) return false;
             List<BannerPatternLayers.Layer> layers = new ArrayList<>();
             for (int i = 0; i < list.size(); i++) {
-                BannerPattern pattern = BannerPattern.byHash(list.getCompound(i).getString("Pattern"));
+                BannerPattern pattern = BannerPattern.byHash(list.getCompoundOrEmpty(i).getStringOr("Pattern", ""));
                 if (pattern == null) continue;
-                DyeColor colour = DyeColor.byId(15 - (list.getCompound(i).getInt("Color") & 15));
-                registry.getHolder(ResourceKey.create(Registries.BANNER_PATTERN, Identifier.withDefaultNamespace(pattern.getFileName())))
+                DyeColor colour = DyeColor.byId(15 - (list.getCompoundOrEmpty(i).getIntOr("Color", 0) & 15));
+                registry.get(ResourceKey.create(Registries.BANNER_PATTERN, Identifier.withDefaultNamespace(pattern.getFileName())))
                         .ifPresent(holder -> layers.add(new BannerPatternLayers.Layer(holder, colour)));
             }
             if (layers.isEmpty() && !list.isEmpty()) return false;
@@ -262,7 +262,7 @@ public final class ItemTags1122 {
         @Override
         protected boolean write(ItemStack stack, Tag value) {
             if (!(value instanceof NumericTag n)) return false;
-            set(stack, DataComponents.BASE_COLOR, DyeColor.byId(15 - (n.getAsInt() & 15)));
+            set(stack, DataComponents.BASE_COLOR, DyeColor.byId(15 - (n.intValue() & 15)));
             return true;
         }
     }
@@ -305,17 +305,17 @@ public final class ItemTags1122 {
 
         @Override
         protected boolean write(ItemStack stack, Tag value) {
-            if (!(value instanceof ListTag list) || !list.isEmpty() && list.getElementType() != Tag.TAG_COMPOUND) return false;
+            if (!(value instanceof ListTag list) || !list.isEmpty() && org.kylebeep.legacyconnector.core.OldNbt.elementType(list) != Tag.TAG_COMPOUND) return false;
             Map<String, MapDecorations.Entry> icons = new LinkedHashMap<>();
             MapDecorations now = own(stack, DataComponents.MAP_DECORATIONS);
             if (now != null) now.decorations().forEach((id, icon) -> { // the list could not show it, so nobody took it away
                 if (!TYPES.contains(icon.type())) icons.put(id, icon);
             });
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag c = list.getCompound(i);
-                int type = c.getByte("type");
+                CompoundTag c = list.getCompoundOrEmpty(i);
+                int type = c.getByteOr("type", (byte) 0);
                 if (type >= 0 && type < TYPES.size())
-                    icons.put(c.getString("id"), new MapDecorations.Entry(TYPES.get(type), c.getDouble("x"), c.getDouble("z"), (float) c.getDouble("rot")));
+                    icons.put(c.getStringOr("id", ""), new MapDecorations.Entry(TYPES.get(type), c.getDoubleOr("x", 0.0), c.getDoubleOr("z", 0.0), (float) c.getDoubleOr("rot", 0.0)));
             }
             if (icons.isEmpty() && !list.isEmpty()) return false;
             set(stack, DataComponents.MAP_DECORATIONS, new MapDecorations(icons));
@@ -367,8 +367,8 @@ public final class ItemTags1122 {
             Set<String> out = new LinkedHashSet<>();
             if (!(predicate instanceof CompoundTag c) || c.contains("state") || c.contains("nbt")) return out;
             List<String> blocks = new ArrayList<>();
-            if (c.get("blocks") instanceof ListTag list) for (int i = 0; i < list.size(); i++) blocks.add(list.getString(i));
-            else blocks.add(c.getString("blocks"));
+            if (c.get("blocks") instanceof ListTag list) for (int i = 0; i < list.size(); i++) blocks.add(org.kylebeep.legacyconnector.core.OldNbt.string(list, i));
+            else blocks.add(c.getStringOr("blocks", ""));
             for (String block : blocks) {
                 var id = Identifier.tryParse(block); // null: a tag
                 String name = id == null ? null : BuiltInRegistries.BLOCK.getOptional(id).map(Blocks::name).orElse(null);
@@ -390,10 +390,10 @@ public final class ItemTags1122 {
 
         @Override
         protected boolean write(ItemStack stack, Tag value) {
-            if (!(value instanceof ListTag list) || list.getElementType() != Tag.TAG_STRING) return false;
+            if (!(value instanceof ListTag list) || org.kylebeep.legacyconnector.core.OldNbt.elementType(list) != Tag.TAG_STRING) return false;
             List<BlockPredicate> out = new ArrayList<>();
             for (int i = 0; i < list.size(); i++) {
-                List<Block> blocks = blocks(list.getString(i));
+                List<Block> blocks = blocks(org.kylebeep.legacyconnector.core.OldNbt.string(list, i));
                 if (!blocks.isEmpty()) out.add(BlockPredicate.Builder.block().of(blocks).build());
             }
             if (out.isEmpty()) return false;

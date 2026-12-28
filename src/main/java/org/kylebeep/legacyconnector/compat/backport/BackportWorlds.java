@@ -65,17 +65,17 @@ public final class BackportWorlds {
     /** The world's saved names ({@code legacyconnector_names}), before anything is asked about them. */
     public static void opened(CompoundTag saved) {
         Map<String, Named> next = new HashMap<>(), nextItems = new HashMap<>();
-        ListTag own = saved.getList(KEY, Tag.TAG_COMPOUND);
+        ListTag own = org.kylebeep.legacyconnector.core.OldNbt.list(saved, KEY, Tag.TAG_COMPOUND);
         for (int i = 0; i < own.size(); i++) {
-            if (own.getCompound(i).getBoolean("Item")) learnItem(nextItems, own.getCompound(i));
-            else learn(next, own.getCompound(i), true);
+            if (own.getCompoundOrEmpty(i).getBooleanOr("Item", false)) learnItem(nextItems, own.getCompoundOrEmpty(i));
+            else learn(next, own.getCompoundOrEmpty(i), true);
         }
-        CompoundTag kinds = saved.getCompound("names").getCompound("1.7.10");
-        ListTag blocks = kinds.getList("block", Tag.TAG_COMPOUND), items = kinds.getList("item", Tag.TAG_COMPOUND);
-        for (int i = 0; i < blocks.size(); i++) learn(next, blocks.getCompound(i), true);
+        CompoundTag kinds = saved.getCompoundOrEmpty("names").getCompoundOrEmpty("1.7.10");
+        ListTag blocks = org.kylebeep.legacyconnector.core.OldNbt.list(kinds, "block", Tag.TAG_COMPOUND), items = org.kylebeep.legacyconnector.core.OldNbt.list(kinds, "item", Tag.TAG_COMPOUND);
+        for (int i = 0; i < blocks.size(); i++) learn(next, blocks.getCompoundOrEmpty(i), true);
         // a subtype with an item of its own has a block of its own under the item's id, which the list of blocks leaves out
-        for (int i = 0; i < items.size(); i++) if (items.getCompound(i).getInt("M") != 0) learn(next, items.getCompound(i), true);
-        for (int i = 0; i < items.size(); i++) learnItem(nextItems, items.getCompound(i));
+        for (int i = 0; i < items.size(); i++) if (items.getCompoundOrEmpty(i).getIntOr("M", 0) != 0) learn(next, items.getCompoundOrEmpty(i), true);
+        for (int i = 0; i < items.size(); i++) learnItem(nextItems, items.getCompoundOrEmpty(i));
         RESOLVED.clear();
         LOGGED.clear();
         learnedItems = nextItems;
@@ -83,13 +83,13 @@ public final class BackportWorlds {
     }
 
     private static void learn(Map<String, Named> into, CompoundTag e, boolean subtype) {
-        String id = e.getString("K"), name = e.contains("N") ? e.getString("N") : id;
-        if (BackportIds.known(name)) into.putIfAbsent(id, new Named(name, subtype && e.contains("M") ? e.getInt("M") & 15 : -1, false));
+        String id = e.getStringOr("K", ""), name = e.contains("N") ? e.getStringOr("N", "") : id;
+        if (BackportIds.known(name)) into.putIfAbsent(id, new Named(name, subtype && e.contains("M") ? e.getIntOr("M", 0) & 15 : -1, false));
     }
 
     private static void learnItem(Map<String, Named> into, CompoundTag e) {
-        String id = e.getString("K"), name = e.contains("N") ? e.getString("N") : id;
-        if (BackportIds.knownItem(name)) into.putIfAbsent(id, new Named(name, e.getInt("M"), false));
+        String id = e.getStringOr("K", ""), name = e.contains("N") ? e.getStringOr("N", "") : id;
+        if (BackportIds.knownItem(name)) into.putIfAbsent(id, new Named(name, e.getIntOr("M", 0), false));
     }
 
     /** Whether this world was saved with copies and some are switched off now. */
@@ -170,13 +170,13 @@ public final class BackportWorlds {
 
     /** What a palette entry of a copy becomes, or null when it stays. */
     static BlockState convert(CompoundTag entry) {
-        Named n = resolve(entry.getString("Name"));
+        Named n = resolve(entry.getStringOr("Name", ""));
         if (n == null) return null;
-        CompoundTag properties = entry.getCompound("Properties");
+        CompoundTag properties = entry.getCompoundOrEmpty("Properties");
         int meta = n.meta() < 0 ? 0 : n.meta();
         if (properties.contains("meta")) {
             try {
-                meta = Integer.parseInt(properties.getString("meta"));
+                meta = Integer.parseInt(properties.getStringOr("meta", ""));
             } catch (NumberFormatException e) {
                 // the subtype's own value
             }
@@ -215,46 +215,46 @@ public final class BackportWorlds {
                 | BackportItems.walk(tag.get("neoforge:attachments"), registries);
         if (held) tag.putBoolean("shouldSave", true);
         Map<Integer, Section> hits = new LinkedHashMap<>();
-        ListTag sections = tag.getList("sections", Tag.TAG_COMPOUND);
+        ListTag sections = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "sections", Tag.TAG_COMPOUND);
         for (int i = 0; i < sections.size(); i++) {
-            Section s = section(sections.getCompound(i));
-            if (s != null) hits.put((int) sections.getCompound(i).getByte("Y"), s);
+            Section s = section(sections.getCompoundOrEmpty(i));
+            if (s != null) hits.put((int) sections.getCompoundOrEmpty(i).getByteOr("Y", (byte) 0), s);
         }
         if (hits.isEmpty()) return;
-        int minX = tag.getInt("xPos") << 4, minZ = tag.getInt("zPos") << 4;
-        ListTag tiles = tag.getList("block_entities", Tag.TAG_COMPOUND);
+        int minX = tag.getIntOr("xPos", 0) << 4, minZ = tag.getIntOr("zPos", 0) << 4;
+        ListTag tiles = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "block_entities", Tag.TAG_COMPOUND);
         Map<Long, CompoundTag> tileAt = new HashMap<>();
-        for (int i = 0; i < tiles.size(); i++) tileAt.put(BlockPos.asLong(tiles.getCompound(i).getInt("x"), tiles.getCompound(i).getInt("y"), tiles.getCompound(i).getInt("z")), tiles.getCompound(i));
+        for (int i = 0; i < tiles.size(); i++) tileAt.put(BlockPos.asLong(tiles.getCompoundOrEmpty(i).getIntOr("x", 0), tiles.getCompoundOrEmpty(i).getIntOr("y", 0), tiles.getCompoundOrEmpty(i).getIntOr("z", 0)), tiles.getCompoundOrEmpty(i));
         Map<Long, BlockState> changed = new LinkedHashMap<>();
         hits.forEach((y, s) -> rewrite(tag, hits, y, s, minX, minZ, tileAt, changed));
         if (changed.isEmpty()) return;
 
         ListTag tilesOut = new ListTag();
         for (int i = 0; i < tiles.size(); i++) {
-            CompoundTag t = tiles.getCompound(i);
-            if (!changed.containsKey(BlockPos.asLong(t.getInt("x"), t.getInt("y"), t.getInt("z")))) tilesOut.add(t);
+            CompoundTag t = tiles.getCompoundOrEmpty(i);
+            if (!changed.containsKey(BlockPos.asLong(t.getIntOr("x", 0), t.getIntOr("y", 0), t.getIntOr("z", 0)))) tilesOut.add(t);
         }
         changed.forEach((at, state) -> {
-            CompoundTag old = tileAt.get(at), legacy = old != null && old.getString("id").equals(TILE) ? old.getCompound("legacy") : new CompoundTag();
+            CompoundTag old = tileAt.get(at), legacy = old != null && old.getStringOr("id", "").equals(TILE) ? old.getCompoundOrEmpty("legacy") : new CompoundTag();
             BlockPos pos = BlockPos.of(at);
             CompoundTag made = BackportTiles.convert(state, pos, legacy, registries);
             if (made != null) tilesOut.add(made);
             else if (legacy.contains("Items") && LOGGED.add("tile " + state.getBlock())) LOG.warn("{} at {} holds no items in this version, its contents are gone: {}", state.getBlock(), pos.toShortString(), legacy);
         });
         tag.put("block_entities", tilesOut);
-        ticks(tag.getList("block_ticks", Tag.TAG_COMPOUND), changed);
+        ticks(org.kylebeep.legacyconnector.core.OldNbt.list(tag, "block_ticks", Tag.TAG_COMPOUND), changed);
         tag.putBoolean("shouldSave", true);
     }
 
     private static Section section(CompoundTag section) {
-        CompoundTag states = section.getCompound("block_states");
-        ListTag palette = states.getList("palette", Tag.TAG_COMPOUND);
+        CompoundTag states = section.getCompoundOrEmpty("block_states");
+        ListTag palette = org.kylebeep.legacyconnector.core.OldNbt.list(states, "palette", Tag.TAG_COMPOUND);
         BlockState[] to = null;
         for (int i = 0; i < palette.size(); i++) {
-            BlockState s = convert(palette.getCompound(i));
-            if (s == null && box(palette.getCompound(i).getString("Name"))) s = net.minecraft.world.level.block.Blocks.SHULKER_BOX.defaultBlockState(); // rewrite asks each one's tile
+            BlockState s = convert(palette.getCompoundOrEmpty(i));
+            if (s == null && box(palette.getCompoundOrEmpty(i).getStringOr("Name", ""))) s = net.minecraft.world.level.block.Blocks.SHULKER_BOX.defaultBlockState(); // rewrite asks each one's tile
             if (s == null) {
-                gone(palette.getCompound(i).getString("Name"));
+                gone(palette.getCompoundOrEmpty(i).getStringOr("Name", ""));
                 continue;
             }
             if (to == null) to = new BlockState[palette.size()];
@@ -266,7 +266,7 @@ public final class BackportWorlds {
         out.palette = palette;
         out.to = to;
         out.cells = new int[4096];
-        if (palette.size() > 1) new SimpleBitStorage(bits(palette.size()), 4096, states.getLongArray("data")).unpack(out.cells);
+        if (palette.size() > 1) new SimpleBitStorage(bits(palette.size()), 4096, states.getLongArray("data").orElseGet(() -> new long[0])).unpack(out.cells);
         return out;
     }
 
@@ -292,13 +292,13 @@ public final class BackportWorlds {
             int x = cell & 15, z = cell >> 4 & 15, y = sectionY * 16 + (cell >> 8);
             long at = BlockPos.asLong(minX + x, y, minZ + z);
             CompoundTag tile = state == null ? null : tileAt.get(at);
-            if (state != null && state.getBlock() instanceof ShulkerBoxBlock) state = BackportBoxes.state(tile == null ? null : tile.getCompound("legacy"));
+            if (state != null && state.getBlock() instanceof ShulkerBoxBlock) state = BackportBoxes.state(tile == null ? null : tile.getCompoundOrEmpty("legacy"));
             if (state == null) {
-                if (kept[old] < 0) kept[old] = index.computeIfAbsent(s.palette.getCompound(old), k -> index.size());
+                if (kept[old] < 0) kept[old] = index.computeIfAbsent(s.palette.getCompoundOrEmpty(old), k -> index.size());
                 out[cell] = kept[old];
                 continue;
             }
-            state = placed(state, tile == null ? new CompoundTag() : tile.getCompound("legacy"), at(hits, x, y - 1, z), at(hits, x, y + 1, z));
+            state = placed(state, tile == null ? new CompoundTag() : tile.getCompoundOrEmpty("legacy"), at(hits, x, y - 1, z), at(hits, x, y + 1, z));
             Integer to = ofState.get(state);
             if (to == null) ofState.put(state, to = index.computeIfAbsent(NbtUtils.writeBlockState(state), k -> index.size()));
             out[cell] = to;
@@ -324,25 +324,25 @@ public final class BackportWorlds {
             return state.setValue(DoorBlock.FACING, below.getValue(DoorBlock.FACING)).setValue(DoorBlock.OPEN, below.getValue(DoorBlock.OPEN));
         }
         if (state.getBlock() instanceof AbstractBannerBlock && state.hasProperty(BannerBlock.ROTATION)) {
-            String color = DyeColor.byId(tile.getInt("Base")).getName(); // 0 is white, as the wool it is made of
+            String color = DyeColor.byId(tile.getIntOr("Base", 0)).getName(); // 0 is white, as the wool it is made of
             int meta = state.getValue(BannerBlock.ROTATION);
-            if (!tile.contains("IsStanding") || tile.getBoolean("IsStanding")) return block(color + "_banner").setValue(BannerBlock.ROTATION, meta);
+            if (!tile.contains("IsStanding") || tile.getBooleanOr("IsStanding", false)) return block(color + "_banner").setValue(BannerBlock.ROTATION, meta);
             // the mod's renderer turns the cloth for 2, 4 and 5; any other value shows as 3 does
             Direction side = meta == 2 || meta == 4 || meta == 5 ? Direction.from3DDataValue(meta) : Direction.SOUTH;
             return block(color + "_wall_banner").setValue(WallBannerBlock.FACING, side);
         }
-        if (state.getBlock() instanceof BeehiveBlock) return state.setValue(BeehiveBlock.HONEY_LEVEL, Math.clamp(tile.getInt("honeyLevel"), 0, 5));
-        if (state.getBlock() instanceof GlowLichenBlock && tile.getInt("State") != 0) { // a bit for each side it covers
-            for (Direction side : Direction.values()) state = state.setValue(MultifaceBlock.getFaceProperty(side), (tile.getInt("State") >> side.get3DDataValue() & 1) != 0);
+        if (state.getBlock() instanceof BeehiveBlock) return state.setValue(BeehiveBlock.HONEY_LEVEL, Math.clamp(tile.getIntOr("honeyLevel", 0), 0, 5));
+        if (state.getBlock() instanceof GlowLichenBlock && tile.getIntOr("State", 0) != 0) { // a bit for each side it covers
+            for (Direction side : Direction.values()) state = state.setValue(MultifaceBlock.getFaceProperty(side), (tile.getIntOr("State", 0) >> side.get3DDataValue() & 1) != 0);
             return state;
         }
         // a sheared tip does not grow on
-        if (state.getBlock() instanceof CaveVinesBlock && tile.getBoolean("TipSheared")) return state.setValue(CaveVinesBlock.AGE, CaveVinesBlock.MAX_AGE);
+        if (state.getBlock() instanceof CaveVinesBlock && tile.getBooleanOr("TipSheared", false)) return state.setValue(CaveVinesBlock.AGE, CaveVinesBlock.MAX_AGE);
         return state;
     }
 
     private static BlockState block(String name) {
-        return BuiltInRegistries.BLOCK.get(Identifier.withDefaultNamespace(name)).defaultBlockState();
+        return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name)).defaultBlockState();
     }
 
     /** Whether 1.7.10 worked the shape out from the neighbours, and this version saves it. */
@@ -353,19 +353,19 @@ public final class BackportWorlds {
 
     /** The game asks the neighbours of these places once the chunk and those around it are there. */
     private static void postProcess(CompoundTag tag, int sectionY, short place) {
-        int index = sectionY - tag.getInt("yPos");
+        int index = sectionY - tag.getIntOr("yPos", 0);
         if (index < 0) return;
-        ListTag all = tag.getList("PostProcessing", Tag.TAG_LIST);
+        ListTag all = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "PostProcessing", Tag.TAG_LIST);
         if (all.isEmpty()) tag.put("PostProcessing", all);
         while (all.size() <= index) all.add(new ListTag());
-        all.getList(index).add(ShortTag.valueOf(place));
+        all.getListOrEmpty(index).add(ShortTag.valueOf(place));
     }
 
     private static void ticks(ListTag ticks, Map<Long, BlockState> changed) {
         for (int i = 0; i < ticks.size(); i++) {
-            CompoundTag t = ticks.getCompound(i);
-            BlockState now = changed.get(BlockPos.asLong(t.getInt("x"), t.getInt("y"), t.getInt("z")));
-            if (now != null && resolve(t.getString("i")) != null) t.putString("i", BuiltInRegistries.BLOCK.getKey(now.getBlock()).toString());
+            CompoundTag t = ticks.getCompoundOrEmpty(i);
+            BlockState now = changed.get(BlockPos.asLong(t.getIntOr("x", 0), t.getIntOr("y", 0), t.getIntOr("z", 0)));
+            if (now != null && resolve(t.getStringOr("i", "")) != null) t.putString("i", BuiltInRegistries.BLOCK.getKey(now.getBlock()).toString());
         }
     }
 

@@ -48,7 +48,7 @@ public final class LootTableRegistries {
 
             @Override
             public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
-                return registries.<T>registry(key).map(Registry::asTagAddingLookup);
+                return registries.<T>lookup(key).map(Registry::asTagAddingLookup);
             }
         };
     }

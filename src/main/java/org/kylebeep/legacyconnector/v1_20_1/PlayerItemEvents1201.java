@@ -111,7 +111,7 @@ public final class PlayerItemEvents1201 {
         if (old.isCanceled()) {
             e.setSuccessful(false);
         } else if (result(old, Event$Result.DEFAULT) == Event$Result.ALLOW) {
-            if (!e.getLevel().isClientSide) e.getStack().shrink(1);
+            if (!e.getLevel().isClientSide()) e.getStack().shrink(1);
             e.setSuccessful(true);
         }
     }

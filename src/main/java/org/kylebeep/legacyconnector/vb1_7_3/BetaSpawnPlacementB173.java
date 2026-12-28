@@ -69,12 +69,12 @@ public final class BetaSpawnPlacementB173 {
                 if(!candidateAllowed(group,material(world,candidate),solid(world,candidate.below()),solid(world,candidate),solid(world,candidate.above())))continue;
                 double x=candidate.getX()+.5,y=candidate.getY(),z=candidate.getZ()+.5;
                 if(level.getNearestPlayer(x,y,z,24,false)!=null)continue;
-                var spawn=level.getSharedSpawnPos();double dx=x-spawn.getX(),dy=y-spawn.getY(),dz=z-spawn.getZ();
+                var spawn=level.getRespawnData().pos();double dx=x-spawn.getX(),dy=y-spawn.getY(),dz=z-spawn.getZ();
                 if(!spawnDistanceAllowed(dx*dx+dy*dy+dz*dz))continue;
                 if(!cost.test(rolled.choice().type,candidate,chunk))continue;
-                var entity=rolled.choice().type.create(level);
+                var entity=rolled.choice().type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 if(!(entity instanceof Mob mob)||!(mob instanceof B173EntityHost||mob instanceof LegacyB173Cow))return count;
-                mob.moveTo(x,y,z,level.random.nextFloat()*360,0);
+                mob.snapTo(x,y,z,level.random.nextFloat()*360,0);
                 if(!positionAllowed(mob,level)){mob.discard();continue;}
                 count++;
                 finalizeOriginal(mob,level);

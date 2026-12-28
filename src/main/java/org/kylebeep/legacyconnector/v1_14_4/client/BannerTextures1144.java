@@ -109,7 +109,7 @@ public final class BannerTextures1144 {
         private static void blend(NativeImage image, NativeImage layer, int argb) {
             if (layer.getWidth() != image.getWidth() || layer.getHeight() != image.getHeight()) return; // as 1.14 did
             for (int y = 0; y < image.getHeight(); y++) {
-                for (int x = 0; x < image.getWidth(); x++) image.setPixelRGBA(x, y, blended(image.getPixelRGBA(x, y), layer.getPixelRGBA(x, y), argb));
+                for (int x = 0; x < image.getWidth(); x++) image.setPixelABGR(x, y, blended(image.getPixelABGR(x, y), layer.getPixelABGR(x, y), argb));
             }
         }
     }

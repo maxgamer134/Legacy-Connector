@@ -38,18 +38,18 @@ class PlayerPresentationB173Test {
         assertEquals(23,remote.color);assertTrue(remote.hidden);assertEquals("Original Ω",remote.cape);assertEquals('Ω',remote.glyph);
         assertEquals(Long.MAX_VALUE,remote.ticks);assertEquals(.25F,remote.alpha);assertEquals(-.75,remote.offset);
         assertEquals(7,self.color);assertFalse(self.hidden);assertEquals("initial",self.cape);assertEquals(23,source.color);
-        var names=new HashSet<String>();for(var raw:wire.getList("fields",Tag.TAG_COMPOUND))names.add(((CompoundTag)raw).getString("field"));
+        var names=new HashSet<String>();for(var raw:org.kylebeep.legacyconnector.core.OldNbt.list(wire, "fields",Tag.TAG_COMPOUND))names.add(((CompoundTag)raw).getStringOr("field", ""));
         assertFalse(names.contains("player"));assertFalse(names.contains("shared"));assertFalse(names.contains("fixed"));assertFalse(names.contains("arbitrary"));
         assertEquals(91,PresentationBase.shared);assertEquals(92,remote.fixed);
     }
     @Test void unregisteredClassNamesUnknownFieldsAndTypeForgeryCannotMutateAnyEarlierField(){
         var source=new PresentationBase(player());source.color=99;var remote=new PresentationBase(player());
-        var wire=PlayerPresentationStateB173.captureScalars(List.of(source));var entries=wire.getList("fields",Tag.TAG_COMPOUND);
-        entries.getCompound(entries.size()-1).putString("base","untrusted.ClassName");
+        var wire=PlayerPresentationStateB173.captureScalars(List.of(source));var entries=org.kylebeep.legacyconnector.core.OldNbt.list(wire, "fields",Tag.TAG_COMPOUND);
+        entries.getCompoundOrEmpty(entries.size()-1).putString("base","untrusted.ClassName");
         assertFalse(PlayerPresentationStateB173.applyScalars(List.of(remote),wire));assertEquals(7,remote.color);
-        wire=PlayerPresentationStateB173.captureScalars(List.of(source));wire.getList("fields",Tag.TAG_COMPOUND).getCompound(0).putString("type","java.lang.Object");
+        wire=PlayerPresentationStateB173.captureScalars(List.of(source));org.kylebeep.legacyconnector.core.OldNbt.list(wire, "fields",Tag.TAG_COMPOUND).getCompoundOrEmpty(0).putString("type","java.lang.Object");
         assertFalse(PlayerPresentationStateB173.applyScalars(List.of(remote),wire));assertEquals(7,remote.color);
-        assertTrue(PlayerPresentationStateB173.captureScalars(List.of(new UnregisteredBase(player()))).getList("fields",Tag.TAG_COMPOUND).isEmpty());
+        assertTrue(org.kylebeep.legacyconnector.core.OldNbt.list(PlayerPresentationStateB173.captureScalars(List.of(new UnregisteredBase(player()))), "fields",Tag.TAG_COMPOUND).isEmpty());
     }
     @Test void nullStringsAndHardLimitsHaveDefinedBoundedBehavior(){
         var source=new PresentationBase(player());source.cape=null;var remote=new PresentationBase(player());
@@ -96,7 +96,7 @@ class PlayerPresentationB173Test {
         }
     }
     @Test void subjectEnvelopeRoundtripsAndMalformedOrOversizedPacketsAreRejected(){
-        var tag=new CompoundTag();UUID subject=UUID.randomUUID();tag.putUUID("subject",subject);tag.putInt("entity",42);tag.putLong("revision",3);tag.putString("dimension","minecraft:overworld");tag.put("state",new CompoundTag());
+        var tag=new CompoundTag();UUID subject=UUID.randomUUID();org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "subject",subject);tag.putInt("entity",42);tag.putLong("revision",3);tag.putString("dimension","minecraft:overworld");tag.put("state",new CompoundTag());
         assertEquals(tag,PlayerPresentationNetworkB173.decode(PlayerPresentationNetworkB173.encode(tag)));
         assertEquals(subject,PlayerPresentationNetworkB173.identity(tag).subject());
         var removed=tag.copy();removed.remove("state");removed.putBoolean("remove",true);assertNotNull(PlayerPresentationNetworkB173.identity(removed));
@@ -129,11 +129,11 @@ class PlayerPresentationB173Test {
             assertNull(prepared);assertEquals(7,remote.color);assertEquals(0,inventory.writes);assertEquals(0,inventory.dirty);assertEquals(4,accepted.get());
         }
         var badStack=withInventory(PlayerPresentationStateB173.captureScalars(List.of(source)),"equipment",1);
-        badStack.getCompound("inventories").getList("inventories",Tag.TAG_COMPOUND).getCompound(0).getList("stacks",Tag.TAG_COMPOUND).getCompound(0).putString("id","missing:unrepresentable");
+        org.kylebeep.legacyconnector.core.OldNbt.list(org.kylebeep.legacyconnector.core.OldNbt.list(badStack.getCompoundOrEmpty("inventories"), "inventories",Tag.TAG_COMPOUND).getCompoundOrEmpty(0), "stacks",Tag.TAG_COMPOUND).getCompoundOrEmpty(0).putString("id","missing:unrepresentable");
         assertNull(PlayerPresentationStateB173.prepare(List.of(remote),bindings,badStack,t->net.minecraft.world.item.ItemStack.EMPTY));
         assertEquals(7,remote.color);assertEquals(0,inventory.writes);
         var badScalar=withInventory(PlayerPresentationStateB173.captureScalars(List.of(source)),"equipment",1);
-        badScalar.getList("fields",Tag.TAG_COMPOUND).getCompound(0).putString("type","java.lang.Object");
+        org.kylebeep.legacyconnector.core.OldNbt.list(badScalar, "fields",Tag.TAG_COMPOUND).getCompoundOrEmpty(0).putString("type","java.lang.Object");
         assertNull(PlayerPresentationStateB173.prepare(List.of(remote),bindings,badScalar,t->net.minecraft.world.item.ItemStack.EMPTY));
         assertEquals(7,remote.color);assertEquals(0,inventory.writes);
         var valid=withInventory(PlayerPresentationStateB173.captureScalars(List.of(source)),"equipment",1);

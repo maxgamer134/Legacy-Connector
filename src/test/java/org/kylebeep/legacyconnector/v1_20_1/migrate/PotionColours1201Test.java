@@ -33,8 +33,8 @@ class PotionColours1201Test {
     @Test
     void theColoursAreTheOldOnes() {
         assertEquals(3694022, LegacyPotionUtils.getColor(List.<MobEffectInstance>of()));
-        assertEquals(MobEffects.HEAL.value().getColor(), LegacyPotionUtils.getColor(List.of(new MobEffectInstance(MobEffects.HEAL, 1, 3))));
-        assertEquals(0, LegacyPotionUtils.getColor(List.of(new MobEffectInstance(MobEffects.HEAL, 1, 0, false, false))), "only effects nobody sees");
+        assertEquals(MobEffects.INSTANT_HEALTH.value().getColor(), LegacyPotionUtils.getColor(List.of(new MobEffectInstance(MobEffects.INSTANT_HEALTH, 1, 3))));
+        assertEquals(0, LegacyPotionUtils.getColor(List.of(new MobEffectInstance(MobEffects.INSTANT_HEALTH, 1, 0, false, false))), "only effects nobody sees");
         assertEquals(16253176, LegacyPotionUtils.getColor(new ItemStack(Items.POTION)), "no potion");
         assertEquals(3694022, LegacyPotionUtils.getColor(PotionContents.createItemStack(Items.POTION, Potions.WATER)));
     }

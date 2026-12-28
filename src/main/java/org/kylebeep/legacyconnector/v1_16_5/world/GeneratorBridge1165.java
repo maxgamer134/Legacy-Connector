@@ -111,8 +111,8 @@ public final class GeneratorBridge1165 {
     public static CompletableFuture<ChunkAccess> createBiomes(Object generator, RandomState random, Blender blender, StructureManager structures,
             ChunkAccess chunk) {
         try {
-            Registry<Biome> biomes = structures == null ? net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().registryAccess().registryOrThrow(Registries.BIOME)
-                    : structures.registryAccess().registryOrThrow(Registries.BIOME);
+            Registry<Biome> biomes = structures == null ? net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().registryAccess().lookupOrThrow(Registries.BIOME)
+                    : structures.registryAccess().lookupOrThrow(Registries.BIOME);
             ((Biomes) generator).createBiomes(biomes, chunk);
         } catch (RuntimeException | LinkageError e) {
             failed(generator, "createBiomes", e);
@@ -136,7 +136,7 @@ public final class GeneratorBridge1165 {
     static NoiseColumn column(Object getter, int x, int z, LevelHeightAccessor height) {
         if (getter instanceof NoiseColumn column) return column;   // 1.16 new NoiseColumn(states) is 1.21.1's
         if (getter instanceof Generators1165.ColumnGetter wrapped) return wrapped.column();
-        int minY = height == null ? 0 : height.getMinBuildHeight();
+        int minY = height == null ? 0 : height.getMinY();
         int size = height == null ? 256 : height.getHeight();
         BlockState[] states = new BlockState[size];
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -460,8 +460,8 @@ public final class GeneratorBridge1165 {
     static net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator carvingGenerator(net.minecraft.world.level.chunk.ChunkGenerator g,
             net.minecraft.world.level.LevelHeightAccessor level) {
         return CARVING_GENERATORS.computeIfAbsent(g, k -> {
-            int minY = Math.max(level.getMinBuildHeight(), Math.floorDiv(g.getMinY(), 16) * 16);
-            int top = Math.min(level.getMaxBuildHeight(), minY + Math.max(16, g.getGenDepth()));
+            int minY = Math.max(level.getMinY(), Math.floorDiv(g.getMinY(), 16) * 16);
+            int top = Math.min((level.getMaxY() + 1), minY + Math.max(16, g.getGenDepth()));
             int height = Math.max(16, Math.floorDiv(top - minY, 16) * 16);
             net.minecraft.world.level.levelgen.NoiseGeneratorSettings dummy = net.minecraft.world.level.levelgen.NoiseGeneratorSettings.dummy();
             net.minecraft.world.level.levelgen.NoiseGeneratorSettings settings = new net.minecraft.world.level.levelgen.NoiseGeneratorSettings(

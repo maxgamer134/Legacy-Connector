@@ -26,7 +26,7 @@ class SoundEventSubclass1165Test {
         Identifier id = Identifier.fromNamespaceAndPath("astralsorcery", "attunement");
         Categorized e = new Categorized(id, "blocks");
         SoundEvent plain = SoundEvent.createVariableRangeEvent(id);
-        assertEquals(id, e.getLocation());
+        assertEquals(id, e.location());
         assertEquals(plain.getRange(1.0F), e.getRange(1.0F));
         assertEquals(plain.getRange(2.0F), e.getRange(2.0F));
         assertEquals("blocks", e.category);

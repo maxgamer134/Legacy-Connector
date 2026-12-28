@@ -118,7 +118,7 @@ public final class LegacyRendererOverrides {
         };
         boolean failed = false;
         // the game's own matrix holds the camera's turn here
-        var pose = LegacyDimensionEffects.handlerPose(new org.joml.Matrix4f(), RenderEvents1710.legacyOrigin(partialTick), mc.gameRenderer.getMainCamera().getPosition());
+        var pose = LegacyDimensionEffects.handlerPose(new org.joml.Matrix4f(), RenderEvents1710.legacyOrigin(partialTick), mc.gameRenderer.getMainCamera().position());
         RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, RenderContext.KIND_WORLD);
         try {

@@ -51,12 +51,12 @@ public final class ClientWorld1132 {
     }
 
     private static Vec3 viewerPosition(EntityRenderDispatcher dispatcher) {
-        return dispatcher.camera == null ? Vec3.ZERO : dispatcher.camera.getPosition();
+        return dispatcher.camera == null ? Vec3.ZERO : dispatcher.camera.position();
     }
 
     /** {@code RenderManager.renderViewEntity}. */
     public static Entity viewer(EntityRenderDispatcher dispatcher) {
-        return dispatcher.camera == null ? null : dispatcher.camera.getEntity();
+        return dispatcher.camera == null ? null : dispatcher.camera.entity();
     }
 
     /** {@code levelRenderer.drawSelectionBox(player, hit, pass, partialTicks)}. */
@@ -100,7 +100,7 @@ public final class ClientWorld1132 {
     public static Vec3 viewDirection() {
         var game = net.minecraft.client.Minecraft.getInstance();
         Entity viewer = game.getCameraEntity();
-        return viewer == null ? new Vec3(0, 0, 1) : viewer.getViewVector(game.getTimer().getGameTimeDeltaPartialTick(false));
+        return viewer == null ? new Vec3(0, 0, 1) : viewer.getViewVector(game.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 
     /** A mod that draws its own particles writes the same direction before it draws; {@link #viewDirection()} answers it already. */

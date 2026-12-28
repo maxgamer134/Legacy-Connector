@@ -387,7 +387,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (legacy == null) return super.hurt(source, amount);
+        if (legacy == null) return super.hurtOrSimulate(source, amount);
         if (HookState1122.ownFireDamage(legacy, source, amount)) return false;
         return legacy.attackEntityFrom(legacySource(source), amount);
     }
@@ -402,7 +402,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
         DamageSource before = hitBy;
         hitBy = source;
         try {
-            return super.hurt(source, amount);
+            return super.hurtOrSimulate(source, amount);
         } finally {
             hitBy = before;
         }
@@ -1548,14 +1548,14 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
         if (legacy != null && !(legacy instanceof EntityLiving)) return HookState1122.interact(legacy, player, hand, level().isClientSide());
         if (!(legacy instanceof EntityLiving l) || !(EntityBridge1122.wrap(player) instanceof EntityPlayer p)) return InteractionResult.PASS;
         try {
-            if (l.mcc$processInteract(p, HookState1122.hand(hand))) return InteractionResult.sidedSuccess(level().isClientSide());
+            if (l.mcc$processInteract(p, HookState1122.hand(hand))) return InteractionResult.SUCCESS;
             // the game's own shears know NeoForge's IShearable only (a mod's shears are asked by the game after this)
             if (l instanceof legacyconnector.v1_12_2.net.minecraftforge.common.IShearable && player.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.ShearsItem
                     && legacyconnector.v1_12_2.net.minecraft.item.ItemShears.mcc$shear(player.isCreative() ? p.getHeldItem(HookState1122.hand(hand)).copy() : p.getHeldItem(HookState1122.hand(hand)), l)) {
                 return InteractionResult.SUCCESS;
             }
             // nor do its saddle and dyes know a mod's pig and sheep
-            if (AnimalItems1122.interact(player.getItemInHand(hand), p, l, HookState1122.hand(hand))) return InteractionResult.sidedSuccess(level().isClientSide());
+            if (AnimalItems1122.interact(player.getItemInHand(hand), p, l, HookState1122.hand(hand))) return InteractionResult.SUCCESS;
             return InteractionResult.PASS;
         } finally {
             LiveStacks1122.flushAll();
@@ -1744,7 +1744,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
         }, legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
         // a legacy owned entity (tameable) also exposes its owner the modern way: "Owner" as a UUID int array, as vanilla tameables save it
         UUID owner = getOwnerUUID();
-        if (owner != null && !tag.contains("Owner")) tag.putUUID("Owner", owner);
+        if (owner != null && !tag.contains("Owner")) org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "Owner", owner);
     }
 
     /** {@code /execute on owner}, owner checks of vanilla code: the owner of a legacy {@code IEntityOwnable} (tamed animals). */

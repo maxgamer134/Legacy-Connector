@@ -43,7 +43,7 @@ public class HoverEvent {
         String text = value == null ? "" : value.getUnformattedText();
         try {
             if (action == Action.SHOW_ITEM) {
-                var tag = net.minecraft.nbt.TagParser.parseTag(text);
+                var tag = net.minecraft.nbt.TagParser.parseCompoundFully(text);
                 var legacy = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(tag));
                 var stack = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(legacy);
                 if (stack.isEmpty()) throw new IllegalArgumentException("no item"); // a message with an empty one could not be sent
@@ -51,15 +51,15 @@ public class HoverEvent {
                         new net.minecraft.network.chat.HoverEvent.ItemStackInfo(stack));
             }
             if (action == Action.SHOW_ENTITY) {
-                var tag = net.minecraft.nbt.TagParser.parseTag(text);
-                var type = net.minecraft.world.entity.EntityType.byString(tag.getString("type")).orElse(net.minecraft.world.entity.EntityType.PIG);
+                var tag = net.minecraft.nbt.TagParser.parseCompoundFully(text);
+                var type = net.minecraft.world.entity.EntityType.byString(tag.getStringOr("type", "")).orElse(net.minecraft.world.entity.EntityType.PIG);
                 java.util.UUID id;
                 try {
-                    id = java.util.UUID.fromString(tag.getString("id"));
+                    id = java.util.UUID.fromString(tag.getStringOr("id", ""));
                 } catch (IllegalArgumentException e) {
                     id = new java.util.UUID(0, 0);
                 }
-                net.minecraft.network.chat.Component name = tag.contains("name") ? net.minecraft.network.chat.Component.literal(tag.getString("name")) : null;
+                net.minecraft.network.chat.Component name = tag.contains("name") ? net.minecraft.network.chat.Component.literal(tag.getStringOr("name", "")) : null;
                 return new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_ENTITY,
                         new net.minecraft.network.chat.HoverEvent.EntityTooltipInfo(type, id, name));
             }
@@ -91,7 +91,7 @@ public class HoverEvent {
             var entity = modern.getValue(net.minecraft.network.chat.HoverEvent.Action.SHOW_ENTITY);
             if (entity == null) return null;
             var tag = new net.minecraft.nbt.CompoundTag();
-            tag.putString("id", entity.id.toString());
+            tag.putString("id", entity.uuid.toString());
             tag.putString("type", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.type).toString());
             entity.name.ifPresent(name -> tag.putString("name", name.getString()));
             return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(tag.toString());

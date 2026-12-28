@@ -116,7 +116,7 @@ public final class LegacyParticleSheets {
                 int w = sprite.getWidth(), h = Math.min(sprite.getHeight(), sprite.getWidth());
                 for (int y = 0; y < 16; y++) {
                     for (int x = 0; x < 32; x++) {
-                        sheet.setPixelRGBA((k % 4) * 32 + x, (k / 4) * 16 + y, sprite.getPixelRGBA(x * w / 32, (8 + y) * h / 32));
+                        sheet.setPixelABGR((k % 4) * 32 + x, (k / 4) * 16 + y, sprite.getPixelABGR(x * w / 32, (8 + y) * h / 32));
                     }
                 }
             } finally {
@@ -136,7 +136,7 @@ public final class LegacyParticleSheets {
                 for (int x = 0; x < 4; x++) {
                     if ((y == 0 || y == 6) && (x == 0 || x == 3)) continue;
                     if (y == 4 && (x == 0 || x == 3)) continue;
-                    image.setPixelRGBA(ox + x, oy + y, color);
+                    image.setPixelABGR(ox + x, oy + y, color);
                 }
             }
         }
@@ -158,7 +158,7 @@ public final class LegacyParticleSheets {
             int w = sprite.getWidth(), h = Math.min(sprite.getHeight(), sprite.getWidth()); // animated strips: first frame
             for (int y = 0; y < cell; y++) {
                 for (int x = 0; x < cell; x++) {
-                    sheet.setPixelRGBA(cx * cell + x, cy * cell + y, sprite.getPixelRGBA(x * w / cell, y * h / cell));
+                    sheet.setPixelABGR(cx * cell + x, cy * cell + y, sprite.getPixelABGR(x * w / cell, y * h / cell));
                 }
             }
         } finally {

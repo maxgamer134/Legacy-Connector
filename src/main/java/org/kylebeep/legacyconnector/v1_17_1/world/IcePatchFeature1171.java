@@ -26,7 +26,7 @@ public final class IcePatchFeature1171 extends DiskFeature {
     @Override
     public boolean place(FeaturePlaceContext<DiskConfiguration> context) {
         BlockPos pos = context.origin();
-        while (context.level().isEmptyBlock(pos) && pos.getY() > context.level().getMinBuildHeight() + 2) pos = pos.below();
+        while (context.level().isEmptyBlock(pos) && pos.getY() > context.level().getMinY() + 2) pos = pos.below();
         if (!context.level().getBlockState(pos).is(Blocks.SNOW_BLOCK)) return false;
         return super.place(new FeaturePlaceContext<>(context.topFeature(), context.level(), context.chunkGenerator(), context.random(), pos, context.config()));
     }

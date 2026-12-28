@@ -51,7 +51,7 @@ public class MissingMappings1182<T> extends GenericEvent<T> implements net.neofo
         IForgeRegistry<Object> registry = (IForgeRegistry<Object>) event.getRegistry();
         ImmutableList.Builder<Mapping<Object>> out = ImmutableList.builder();
         for (MissingMappingsEvent.Mapping<Object> m : all) out.add(new Mapping<>(registry, m));
-        Identifier name = event.getKey() == null ? null : event.getKey().location();
+        Identifier name = event.getKey() == null ? null : event.getKey().identifier();
         return new MissingMappings1182(type == null ? Object.class : type, name, registry, out.build());
     }
 

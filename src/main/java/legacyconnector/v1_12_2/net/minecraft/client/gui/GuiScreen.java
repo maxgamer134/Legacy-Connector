@@ -66,7 +66,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     protected void renderToolTip(ItemStack stack, int x, int y) {
         var gui = RenderContext.gui();
         if (gui == null || stack == null || stack.isEmpty()) return;
-        gui.renderTooltip(net.minecraft.client.Minecraft.getInstance().font, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack), x, y);
+        gui.setTooltipForNextFrame(net.minecraft.client.Minecraft.getInstance().font, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack), x, y);
     }
 
     /** The stack's tooltip lines (name first) with their formatting codes, advanced details when F3+H is on. */

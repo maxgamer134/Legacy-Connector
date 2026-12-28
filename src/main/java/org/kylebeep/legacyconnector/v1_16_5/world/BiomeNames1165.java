@@ -29,7 +29,7 @@ public final class BiomeNames1165 {
         Object found = org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat.registryGet(registry, id);
         if (found != null) return found;
         Identifier current = current(registry, id);
-        return current == null ? null : registry.get(current);
+        return current == null ? null : registry.getValue(current);
     }
 
     /** {@code registry.containsKey(id)}. */

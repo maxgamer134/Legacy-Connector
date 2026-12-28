@@ -71,7 +71,7 @@ public final class ModernPieces1122 {
             var manager = level instanceof net.minecraft.server.level.WorldGenRegion region ? server.structureManager().forWorldGenRegion(region)
                     : server.structureManager();
             var generator = server.getChunkSource().getGenerator();
-            var chunk = new net.minecraft.world.level.ChunkPos(box.getCenter());
+            var chunk = net.minecraft.world.level.ChunkPos.containing(box.getCenter());
             var random = random(rand);
             for (StructurePiece p : pieces) {
                 if (p.getBoundingBox().intersects(box)) p.postProcess(level, manager, generator, random, box, chunk, box.getCenter());
@@ -110,7 +110,7 @@ public final class ModernPieces1122 {
             NBTTagList list = tag.getTagList("mcc:pieces", 10);
             for (int i = 0; i < list.tagCount(); i++) {
                 var modern = list.getCompoundTagAt(i).mcc$modern();
-                var type = org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_PIECE, net.minecraft.resources.Identifier.parse(modern.getString("id")));
+                var type = org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_PIECE, net.minecraft.resources.Identifier.parse(modern.getStringOr("id", "")));
                 if (type != null) out.add(type.load(context, modern));
             }
         } catch (RuntimeException e) {

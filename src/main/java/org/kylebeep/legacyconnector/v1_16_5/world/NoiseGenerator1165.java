@@ -188,7 +188,7 @@ public final class NoiseGenerator1165 extends ChunkGenerator {
         long vanilla = NoiseTerrain1165.vanilla(number);
         if (vanilla != NoiseTerrain1165.NONE) return vanilla;
         net.minecraft.resources.ResourceKey<Biome> key = LegacyBiomeIds1165.key(number);
-        String id = key == null ? null : key.location().toString();
+        String id = key == null ? null : key.identifier().toString();
         return NoiseTerrain1165.pack(BiomeTerrain1165.depth(id), BiomeTerrain1165.scale(id));
     }
 
@@ -257,8 +257,8 @@ public final class NoiseGenerator1165 extends ChunkGenerator {
         Beardifier beard = structures == null ? null : Beardifier.forStructuresInChunk(structures, pos);
         Heightmap oceanFloor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
         Heightmap surface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
-        int minY = chunk.getMinBuildHeight();
-        int maxY = chunk.getMaxBuildHeight();
+        int minY = chunk.getMinY();
+        int maxY = (chunk.getMaxY() + 1);
         int baseX = pos.getMinBlockX();
         int baseZ = pos.getMinBlockZ();
         for (int i = 0; i < cells; i++) {
@@ -373,7 +373,7 @@ public final class NoiseGenerator1165 extends ChunkGenerator {
     }
 
     private static void setIn(ChunkAccess chunk, BlockPos pos, BlockState state) {
-        if (pos.getY() >= chunk.getMinBuildHeight() && pos.getY() < chunk.getMaxBuildHeight()) chunk.setBlockState(pos, state, false);
+        if (pos.getY() >= chunk.getMinY() && pos.getY() < (chunk.getMaxY() + 1)) chunk.setBlockState(pos, state, false ? 64 : 0);
     }
 
     @Override
@@ -413,7 +413,7 @@ public final class NoiseGenerator1165 extends ChunkGenerator {
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
         BlockState[] states = new BlockState[terrain.height];
         terrain.iterateColumn(x, z, columns(random.sampler()), block, fluid, states, null);
-        int minY = level.getMinBuildHeight();
+        int minY = level.getMinY();
         BlockState[] all = new BlockState[level.getHeight()];
         java.util.Arrays.fill(all, AIR);
         for (int y = 0; y < terrain.height; y++) {

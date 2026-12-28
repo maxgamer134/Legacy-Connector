@@ -16,7 +16,7 @@ public abstract class EntityViewRenderEvent extends Event {
             var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
             var level = net.minecraft.client.Minecraft.getInstance().level;
             if (level == null) return legacyconnector.v1_7_10.net.minecraft.init.Blocks.air;
-            var state = level.getBlockState(camera.getBlockPosition());
+            var state = level.getBlockState(camera.blockPosition());
             var fluid = camera.getFluidInCamera();
             if (fluid == net.minecraft.world.level.material.FogType.WATER) state = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
             else if (fluid == net.minecraft.world.level.material.FogType.LAVA) state = net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState();

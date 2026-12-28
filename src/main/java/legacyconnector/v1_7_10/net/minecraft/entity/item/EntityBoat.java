@@ -150,7 +150,7 @@ public class EntityBoat extends Entity {
         if (!mcc$hosted()) return super.interactFirst(player);
         Entity rider = mcc$get$riddenByEntity(this);
         if (rider instanceof EntityPlayer && rider != player) return true;
-        if (!mcc$entity.level().isClientSide) player.mountEntity(this);
+        if (!mcc$entity.level().isClientSide()) player.mountEntity(this);
         return true;
     }
 
@@ -159,7 +159,7 @@ public class EntityBoat extends Entity {
     public boolean attackEntityFrom(DamageSource source, float amount) {
         if (!mcc$hosted()) return super.attackEntityFrom(source, amount);
         if (isEntityInvulnerable()) return false;
-        if (mcc$entity.level().isClientSide || mcc$get$isDead(this)) return true;
+        if (mcc$entity.level().isClientSide() || mcc$get$isDead(this)) return true;
         setForwardDirection(-getForwardDirection());
         setTimeSinceHit(10);
         setDamageTaken(getDamageTaken() + amount * 10.0F);
@@ -202,7 +202,7 @@ public class EntityBoat extends Entity {
     /** The game told the boat when its own player got in or out; the subclass's {@code onUpdate} may read the field right after this. */
     @Override
     public void onEntityUpdate() {
-        if (mcc$hosted() && mcc$entity.level().isClientSide) {
+        if (mcc$hosted() && mcc$entity.level().isClientSide()) {
             setIsBoatEmpty(!(mcc$entity.getFirstPassenger() instanceof net.minecraft.world.entity.player.Player p && p.isLocalPlayer()));
         }
         super.onEntityUpdate();

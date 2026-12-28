@@ -51,7 +51,7 @@ public final class TextureAlpha {
                 if ((long) w * h > MAX_TEXELS) return false;
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
-                        int alpha = image.getPixelRGBA(x, y) >>> 24;
+                        int alpha = image.getPixelABGR(x, y) >>> 24;
                         if (alpha != 0 && alpha != 255) return false;
                     }
                 }
@@ -73,7 +73,7 @@ public final class TextureAlpha {
                 long opaque = 0;
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
-                        int alpha = image.getPixelRGBA(x, y) >>> 24;
+                        int alpha = image.getPixelABGR(x, y) >>> 24;
                         if (alpha != 0 && alpha != 255) return false;
                         if (alpha == 255) opaque++;
                     }

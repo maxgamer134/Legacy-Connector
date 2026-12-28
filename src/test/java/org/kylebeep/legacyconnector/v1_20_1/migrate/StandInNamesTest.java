@@ -29,7 +29,7 @@ class StandInNamesTest {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void named(String name, Registry registry, Object value) {
         assertEquals("minecraft:" + name, String.valueOf(EffectParticles1201.registryKey(registry, value)));
-        assertEquals("minecraft:" + name, EffectParticles1201.registryResourceKey(registry, value).map(k -> ((net.minecraft.resources.ResourceKey<?>) k).location().toString()).orElse(null));
+        assertEquals("minecraft:" + name, EffectParticles1201.registryResourceKey(registry, value).map(k -> ((net.minecraft.resources.ResourceKey<?>) k).identifier().toString()).orElse(null));
     }
 
     @Test
@@ -43,7 +43,7 @@ class StandInNamesTest {
         named("flower", BuiltInRegistries.FEATURE, AbstractFlowerFeature1171.flower());
         named("no_bonemeal_flower", BuiltInRegistries.FEATURE, AbstractFlowerFeature1171.noBonemealFlower());
         assertEquals("minecraft:decorated", ForgeRegistries.FEATURES.getKey(DecoratedFeature1171.INSTANCE).toString());
-        assertEquals("minecraft:decorated", ForgeRegistries.FEATURES.getResourceKey(DecoratedFeature1171.INSTANCE).orElseThrow().location().toString());
+        assertEquals("minecraft:decorated", ForgeRegistries.FEATURES.getResourceKey(DecoratedFeature1171.INSTANCE).orElseThrow().identifier().toString());
     }
 
     @Test

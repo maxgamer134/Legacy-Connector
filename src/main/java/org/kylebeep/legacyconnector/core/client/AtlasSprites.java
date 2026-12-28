@@ -56,7 +56,7 @@ public final class AtlasSprites {
             NativeImage image = contents.getOriginalImage();
             for (int y = 0; y < image.getHeight(); y++) {
                 for (int x = 0; x < image.getWidth(); x++) {
-                    if ((image.getPixelRGBA(x, y) >>> 24) != 255) return false;
+                    if ((image.getPixelABGR(x, y) >>> 24) != 255) return false;
                 }
             }
             return true;

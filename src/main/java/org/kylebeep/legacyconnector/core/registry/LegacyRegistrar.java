@@ -17,18 +17,18 @@ public final class LegacyRegistrar {
         if (!LegacyLifecycle.isRegistrationOpen() && registry instanceof MappedRegistry<?> mapped && isFrozen(mapped) && LegacyLifecycle.isDeferredPhase()) {
             // a postInit that waited for the native mods' common setup: the registries are frozen by now, so the entry is left out (and counted)
             org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.LATE_REGISTRATION,
-                    id.getNamespace(), id + " in " + registry.key().location(), "registered in a postInit that ran after native mods' common setup");
+                    id.getNamespace(), id + " in " + registry.key().identifier(), "registered in a postInit that ran after native mods' common setup");
             return value;
         }
         if (!LegacyLifecycle.isRegistrationOpen() && registry instanceof MappedRegistry<?> mapped && isFrozen(mapped)) {
-            throw new IllegalStateException("Legacy mod registered " + id + " into " + registry.key().location()
+            throw new IllegalStateException("Legacy mod registered " + id + " into " + registry.key().identifier()
                     + " after registries were frozen. Legacy registrations are only possible during preInit/init/postInit.");
         }
         if (registry.containsKey(id)) {
             // Legacy FML tolerated (and warned about) duplicate names; the modern registry would throw.
-            org.slf4j.LoggerFactory.getLogger("Legacy Connector").warn("Duplicate legacy registration of {} in {}; keeping the first (dropped {})", id, registry.key().location(),
+            org.slf4j.LoggerFactory.getLogger("Legacy Connector").warn("Duplicate legacy registration of {} in {}; keeping the first (dropped {})", id, registry.key().identifier(),
                     value instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder h && h.legacyItem() != null ? h.legacyItem().getClass().getName() : value.getClass().getName());
-            return registry.get(id);
+            return registry.getValue(id);
         }
         return Registry.register(registry, id, value);
     }
@@ -72,7 +72,7 @@ public final class LegacyRegistrar {
             for (Registry<?> registry : java.util.List.of(net.minecraft.core.registries.BuiltInRegistries.BLOCK,
                     net.minecraft.core.registries.BuiltInRegistries.ITEM, net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT)) {
                 for (var e : registry.entrySet()) {
-                    if (isLegacyContent(e.getValue())) lines.add(registry.key().location().getPath() + " " + e.getKey().location());
+                    if (isLegacyContent(e.getValue())) lines.add(registry.key().identifier().getPath() + " " + e.getKey().identifier());
                 }
             }
             java.nio.file.Path file = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector").resolve("registry-keys.txt");

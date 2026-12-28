@@ -89,7 +89,7 @@ public final class CoremodClientSites {
         var armPose = RenderContext.pose().last();
         armPose.pose().set(e.getPoseStack().last().pose());
         armPose.normal().set(e.getPoseStack().last().normal());
-        RenderContext.bindModernSkin(player.getSkin().texture()); // renderItemInFirstPerson bound the skin before renderFirstPersonArm; legacy boxes are 64x32
+        RenderContext.bindModernSkin(player.getSkin().body().texturePath()); // renderItemInFirstPerson bound the skin before renderFirstPersonArm; legacy boxes are 64x32
         try {
             if (CoremodSites.Client.FIRST_PERSON_ARM.active() && CoremodSites.Client.FIRST_PERSON_ARM.cancels(renderer, legacy)) {
                 e.setCanceled(true);
@@ -198,7 +198,7 @@ public final class CoremodClientSites {
         if (!CoremodSites.Client.BEFORE_PARTICLES.active() || handFailures > 5) return;
         var buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
         var pose = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.stagePose(e.getModelViewMatrix());
-        RenderEvents1710.toOrigin(pose, RenderEvents1710.legacyOrigin(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false)), e.getCamera().getPosition());
+        RenderEvents1710.toOrigin(pose, RenderEvents1710.legacyOrigin(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false)), e.getCamera().position());
         RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
             CoremodSites.Client.BEFORE_PARTICLES.fire(e.getPartialTick().getGameTimeDeltaPartialTick(false));
@@ -217,7 +217,7 @@ public final class CoremodClientSites {
         var buffers = mc.renderBuffers().bufferSource();
         RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         try {
-            CoremodSites.Client.SCREEN_OVERLAYS.fire(mc.getTimer().getGameTimeDeltaPartialTick(false));
+            CoremodSites.Client.SCREEN_OVERLAYS.fire(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         } catch (RuntimeException | LinkageError ex) {
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (screen overlays)", ex);
         } finally {
@@ -278,7 +278,7 @@ public final class CoremodClientSites {
      */
     private static void onCameraAngles(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
         var player = net.minecraft.client.Minecraft.getInstance().player;
-        if (cameraFailures > 5 || e.getCamera().getEntity() != player || player == null || player.isSpectator()) return;
+        if (cameraFailures > 5 || e.getCamera().entity() != player || player == null || player.isSpectator()) return;
         if (CoremodSites.Client.CAMERA_END.active()) {
             var legacy = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();
             var renderer = legacy == null ? null : legacy.entityRenderer;

@@ -60,7 +60,7 @@ public interface RegistryResourceAccess1192 {
             public <E> Optional<EntryThunk<E>> getResource(ResourceKey<E> key) {
                 @SuppressWarnings({"unchecked", "rawtypes"})
                 ResourceKey<? extends Registry<E>> registry = (ResourceKey) ResourceKey.createRegistryKey(key.registry());
-                Identifier file = FileToIdConverter.json(Registries.elementsDirPath(registry)).idToFile(key.location());
+                Identifier file = FileToIdConverter.json(Registries.elementsDirPath(registry)).idToFile(key.identifier());
                 return manager.getResource(file).map(r -> thunk(file, r));
             }
 

@@ -29,7 +29,7 @@ class SoundNames1710Test {
                 "mob.wolf.bark", "mob.wolf.growl", "mob.wolf.howl", "mob.wolf.hurt", "mob.wolf.death", "mob.wolf.panting", "mob.wolf.shake", "mob.wolf.whine",
                 "mob.zombiepig.zpig", "random.hurt", "random.drr", "random.splash", "random.door_open", "ambient.cave.cave")) {
             var event = SoundBridge.sound(name);
-            if (event == null || !BuiltInRegistries.SOUND_EVENT.containsKey(event.getLocation())) missing.add(name);
+            if (event == null || !BuiltInRegistries.SOUND_EVENT.containsKey(event.location())) missing.add(name);
         }
         assertEquals(List.of(), List.copyOf(missing));
     }
@@ -50,7 +50,7 @@ class SoundNames1710Test {
                 String name = line.split("\t")[0];
                 if (name.startsWith("mob.guardian") || name.startsWith("mob.rabbit")) continue; // new in 1.8
                 var event = SoundBridge.sound(name);
-                if (event == null || !BuiltInRegistries.SOUND_EVENT.containsKey(event.getLocation())) missing.add(name);
+                if (event == null || !BuiltInRegistries.SOUND_EVENT.containsKey(event.location())) missing.add(name);
             }
         }
         assertEquals(List.of(), List.copyOf(missing));

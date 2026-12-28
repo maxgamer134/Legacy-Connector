@@ -47,7 +47,7 @@ public abstract class ChunkDelegate1165 extends ChunkAccess {
     @Override
     public net.minecraft.world.level.block.state.BlockState setBlockState(net.minecraft.core.BlockPos a0, net.minecraft.world.level.block.state.BlockState a1, boolean a2) {
         if (delegate == null) throw new UnsupportedOperationException("setBlockState of a chunk that wraps none");
-        return delegate.setBlockState(a0, a1, a2);
+        return delegate.setBlockState(a0, a1, a2 ? 64 : 0);
     }
 
     @Override
@@ -345,9 +345,9 @@ public abstract class ChunkDelegate1165 extends ChunkAccess {
     }
 
     @Override
-    public int getMinBuildHeight() {
-        if (delegate == null) return super.getMinBuildHeight();
-        return delegate.getMinBuildHeight();
+    public int getMinY() {
+        if (delegate == null) return super.getMinY();
+        return delegate.getMinY();
     }
 
     @Override

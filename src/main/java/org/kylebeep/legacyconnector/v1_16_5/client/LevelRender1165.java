@@ -115,7 +115,7 @@ public final class LevelRender1165 {
 
     /** The game's own frame timer, answering the given partial tick (what 1.16 handed through the frame as a float). */
     static net.minecraft.client.DeltaTracker deltaTracker(float partialTicks) {
-        net.minecraft.client.DeltaTracker game = Minecraft.getInstance().getTimer();
+        net.minecraft.client.DeltaTracker game = Minecraft.getInstance().getDeltaTracker();
         return new net.minecraft.client.DeltaTracker() {
             @Override
             public float getGameTimeDeltaTicks() {
@@ -141,7 +141,7 @@ public final class LevelRender1165 {
     public static void renderSky(LevelRenderer renderer, PoseStack pose, float partialTicks) {
         Minecraft mc = Minecraft.getInstance();
         Camera camera = mc.gameRenderer.getMainCamera();
-        Vec3 at = camera.getPosition();
+        Vec3 at = camera.position();
         boolean foggy = mc.level != null && (mc.level.effects().isFoggyAt(net.minecraft.util.Mth.floor(at.x), net.minecraft.util.Mth.floor(at.y))
                 || mc.gui.getBossOverlay().shouldCreateWorldFog());
         float distance = mc.gameRenderer.getRenderDistance();
@@ -214,7 +214,7 @@ public final class LevelRender1165 {
     /** The description of the game's jukebox song with this sound (a vanilla disc), or null. */
     private static Component songDescription(Level level, SoundEvent sound) {
         if (level == null) return null;
-        var songs = level.registryAccess().registry(Registries.JUKEBOX_SONG).orElse(null);
+        var songs = level.registryAccess().lookup(Registries.JUKEBOX_SONG).orElse(null);
         if (songs == null) return null;
         for (JukeboxSong song : songs) {
             if (song.soundEvent().value() == sound) return song.description();

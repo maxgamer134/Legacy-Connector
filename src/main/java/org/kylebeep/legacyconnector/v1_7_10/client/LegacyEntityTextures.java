@@ -109,7 +109,7 @@ public final class LegacyEntityTextures {
             for (int dy = 0; dy < th; dy++) {
                 for (int dx = 0; dx < tw; dx++) {
                     int sx = dx * from.getWidth() / tw, sy = dy * from.getHeight() / th, px = x * s + dx, py = y * s + dy;
-                    if (px < to.getWidth() && py < to.getHeight()) to.setPixelRGBA(px, py, from.getPixelRGBA(sx, sy));
+                    if (px < to.getWidth() && py < to.getHeight()) to.setPixelABGR(px, py, from.getPixelABGR(sx, sy));
                 }
             }
         }
@@ -172,7 +172,7 @@ public final class LegacyEntityTextures {
         for (int y = 0; y < th * s; y++) {
             for (int x = 0; x < tw * s; x++) {
                 int sx = fx * s + x * fw / tw, sy = fy * s + y * fh / th, dx = tx * s + x, dy = ty * s + y;
-                if (sx < from.getWidth() && sy < from.getHeight() && dx < to.getWidth() && dy < to.getHeight()) to.setPixelRGBA(dx, dy, from.getPixelRGBA(sx, sy));
+                if (sx < from.getWidth() && sy < from.getHeight() && dx < to.getWidth() && dy < to.getHeight()) to.setPixelABGR(dx, dy, from.getPixelABGR(sx, sy));
             }
         }
     }
@@ -220,7 +220,7 @@ public final class LegacyEntityTextures {
         for (int y = 0; y < h * s; y++) {
             for (int x = 0; x < w * s; x++) {
                 int sx = fx * s + x, sy = fy * s + y, dx = tx * s + x, dy = ty * s + y;
-                if (sx < from.getWidth() && sy < from.getHeight() && dx < to.getWidth() && dy < to.getHeight()) to.setPixelRGBA(dx, dy, from.getPixelRGBA(sx, sy));
+                if (sx < from.getWidth() && sy < from.getHeight() && dx < to.getWidth() && dy < to.getHeight()) to.setPixelABGR(dx, dy, from.getPixelABGR(sx, sy));
             }
         }
     }

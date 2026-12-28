@@ -24,7 +24,7 @@ public final class DimensionSounds1710 {
             SoundInstance sound = e.getSound();
             var forge = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
             if (sound == null || !forge.mcc$hasListeners(legacyconnector.v1_7_10.net.minecraftforge.client.event.sound.PlaySoundEvent17.class)) return;
-            var location = sound.getLocation();
+            var location = sound.getIdentifier();
             // The event fires before the engine resolved the instance; an unresolved one has no volume yet.
             sound.resolve(Minecraft.getInstance().getSoundManager());
             if (sound.getSound() == null) return;
@@ -49,7 +49,7 @@ public final class DimensionSounds1710 {
             if (sound.getSound() == null) return;
             try {
                 var event = new legacyconnector.v1_6_4.net.minecraftforge.client.event.sound.PlaySoundEvent(
-                        legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE, sound.getLocation().getPath(),
+                        legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE, sound.getIdentifier().getPath(),
                         (float) sound.getX(), (float) sound.getY(), (float) sound.getZ(), sound.getVolume(), sound.getPitch());
                 forge.post(event);
                 if (event.result == null) e.setSound(null);
@@ -68,7 +68,7 @@ public final class DimensionSounds1710 {
             if (!record && !music) return;
             if (record && !forge.mcc$hasListeners(legacyconnector.v1_6_4.net.minecraftforge.client.event.sound.PlayStreamingEvent.class)) return;
             if (music && !forge.mcc$hasListeners(legacyconnector.v1_6_4.net.minecraftforge.client.event.sound.PlayBackgroundMusicEvent.class)) return;
-            String path = sound.getLocation().getPath();
+            String path = sound.getIdentifier().getPath();
             String name = path.substring(path.lastIndexOf('.') + 1);
             try {
                 if (record) {
@@ -138,7 +138,7 @@ public final class DimensionSounds1710 {
     }
 
     private record Scaled(SoundInstance base, float divisor) implements SoundInstance {
-        @Override public Identifier getLocation() { return base.getLocation(); }
+        @Override public Identifier getIdentifier() { return base.getIdentifier(); }
         @Override public WeighedSoundEvents resolve(SoundManager manager) { return base.resolve(manager); }
         @Override public net.minecraft.client.resources.sounds.Sound getSound() { return base.getSound(); }
         @Override public SoundSource getSource() { return base.getSource(); }

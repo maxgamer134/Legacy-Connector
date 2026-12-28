@@ -47,7 +47,7 @@ public final class PlainNames {
                         registry.addAlias(plain, id);
                         added++;
                     } catch (RuntimeException e) {
-                        LOG.warn("{} does not lead to {} in {}: {}", plain, id, registry.key().location(), e.toString());
+                        LOG.warn("{} does not lead to {} in {}: {}", plain, id, registry.key().identifier(), e.toString());
                     }
                 }
             }

@@ -40,7 +40,7 @@ public final class DataMaps1165 {
         synchronized (DataMaps1165.class) {
             if (gifts == null) {
                 Map<VillagerProfession, Identifier> seeded = new java.util.concurrent.ConcurrentHashMap<>();
-                vanillaGifts().forEach((p, k) -> seeded.put(p, k.location()));
+                vanillaGifts().forEach((p, k) -> seeded.put(p, k.identifier()));
                 gifts = seeded;
             }
             return gifts;

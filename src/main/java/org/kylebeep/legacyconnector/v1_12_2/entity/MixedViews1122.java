@@ -140,7 +140,7 @@ public final class MixedViews1122 {
         mixedType(modern.getType());
         any = true;
         VIEWS.put(modern, view);
-        CompoundTag saved = modern.getPersistentData().getCompound(NBT_KEY);
+        CompoundTag saved = modern.getPersistentData().getCompoundOrEmpty(NBT_KEY);
         if (saved.isEmpty()) return;
         // what it could not read stays as saved: the half-read view is not written over it
         if (!forward(view, "reading the NBT of", () -> view.mcc$readEntityFromNBT(new NBTTagCompound(saved.copy())))) UNREAD.add(view);
@@ -228,8 +228,8 @@ public final class MixedViews1122 {
     private static LegacyPayload payload(net.minecraft.world.entity.Entity modern, CompoundTag data) {
         // the revisions (id, revision pairs) go as text in the channel field, which this family does not use for routing
         StringBuilder revisions = new StringBuilder();
-        for (int r : data.getIntArray("r")) revisions.append(revisions.isEmpty() ? "" : ",").append(r);
-        return new LegacyPayload(FAMILY, revisions.toString(), modern.getId(), data.getByteArray("d"));
+        for (int r : data.getIntArray("r").orElseGet(() -> new int[0])) revisions.append(revisions.isEmpty() ? "" : ",").append(r);
+        return new LegacyPayload(FAMILY, revisions.toString(), modern.getId(), data.getByteArray("d").orElseGet(() -> new byte[0]));
     }
 
     /** Client: data manager values of a mixed view, from the server. */

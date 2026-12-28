@@ -44,12 +44,12 @@ class NoSound1710Test {
 
         @Override
         public void playSound(Player except, double x, double y, double z, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch) {
-            heard.add(sound.value().getLocation().toString());
+            heard.add(sound.value().location().toString());
         }
 
         @Override
         public void playLocalSound(double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distance) {
-            heard.add(sound.getLocation().toString());
+            heard.add(sound.location().toString());
         }
     }
 

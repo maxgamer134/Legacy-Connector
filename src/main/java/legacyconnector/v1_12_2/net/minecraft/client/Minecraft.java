@@ -257,7 +257,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
     }
 
     public float getRenderPartialTicks() {
-        return mc().getTimer().getGameTimeDeltaPartialTick(false);
+        return mc().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     public static boolean isAmbientOcclusionEnabled() {

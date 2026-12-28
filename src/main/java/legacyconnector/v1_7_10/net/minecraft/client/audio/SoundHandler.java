@@ -51,7 +51,7 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
         String name = location.getResourceDomain().equals("minecraft") ? location.getResourcePath() : location.getResourceDomain() + ":" + location.getResourcePath();
         SoundEvent event = SoundBridge.sound(MUSIC_RENAMES.getOrDefault(name, name));
         if (event == null) return null;
-        return new ModernEvent(location, event.getLocation(), SoundCategory.mcc$of(SoundBridge.legacySource(name, SoundSource.MASTER)));
+        return new ModernEvent(location, event.location(), SoundCategory.mcc$of(SoundBridge.legacySource(name, SoundSource.MASTER)));
     }
 
     /** An event of the modern sound manager seen as a legacy pool: every pick asks it for one of its (weighted) sounds. */
@@ -145,7 +145,7 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
             if (mcc$DEBUG) mcc$debug("unknown sound", sound, String.valueOf(location));
             return null;
         }
-        if (mcc$DEBUG) mcc$debug("play", sound, String.valueOf(event.getLocation()));
+        if (mcc$DEBUG) mcc$debug("play", sound, String.valueOf(event.location()));
         // 1.7.10 took the slider from the event's sounds.json category (a mod's own ISound naming one of its events)
         SoundSource source = sound instanceof PositionedSoundRecord r && r.mcc$category != null ? r.mcc$category.mcc$source()
                 : SoundBridge.legacySource(name, SoundSource.MASTER);
@@ -155,12 +155,12 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
         } else if (sound.getAttenuationType() == ISound.AttenuationType.NONE
                 && org.kylebeep.legacyconnector.core.LegacySoundPlacement.atListener(sound.getXPosF(), sound.getYPosF(), sound.getZPosF())) {
             // a sound without a position plays at the listener; one with a position plays there without fall-off (see LegacySoundPlacement)
-            instance = new Simple(event.getLocation(), source, sound.getVolume(), sound.getPitch(), sound.canRepeat(),
+            instance = new Simple(event.location(), source, sound.getVolume(), sound.getPitch(), sound.canRepeat(),
                     sound.getRepeatDelay(), SoundInstance.Attenuation.NONE, 0.0D, 0.0D, 0.0D, true, file);
         } else {
             // where the point shows in the world: a sound of a block on a ship plays at the ship (see WorldPositions)
             var at = org.kylebeep.legacyconnector.core.WorldPositions.projectClient(sound.getXPosF(), sound.getYPosF(), sound.getZPosF());
-            instance = new Simple(event.getLocation(), source, sound.getVolume(), sound.getPitch(), sound.canRepeat(),
+            instance = new Simple(event.location(), source, sound.getVolume(), sound.getPitch(), sound.canRepeat(),
                     sound.getRepeatDelay(), sound.getAttenuationType() == ISound.AttenuationType.NONE ? SoundInstance.Attenuation.NONE
                     : SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false, file);
         }
@@ -182,7 +182,7 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
         synchronized (playing) {
             for (var e : playing.entrySet()) if (e.getValue() == instance) return e.getKey();
         }
-        var location = instance.getLocation();
+        var location = instance.getIdentifier();
         PositionedSoundRecord record = new PositionedSoundRecord(new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(), location.getPath()),
                 instance.getSound() == null ? 1.0F : instance.getVolume(), instance.getSound() == null ? 1.0F : instance.getPitch(),
                 (float) instance.getX(), (float) instance.getY(), (float) instance.getZ());

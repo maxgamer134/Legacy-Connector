@@ -48,13 +48,13 @@ class PlayerHealthCapacityB173Test {
         assertEquals(24,restored.getValue(),"Native LivingEntity loads attributes before clamping its saved Health");
         var restoredData=data.copy();PlayerHealthCapacityB173.reconcile(restoredData,restored,true);
         assertEquals(24,restored.getValue());assertEquals(24,PlayerHealthCapacityB173.floor(restoredData));
-        assertTrue(restored.save().getList("modifiers",10).size()>0);
+        assertTrue(org.kylebeep.legacyconnector.core.OldNbt.list(restored.save(), "modifiers",10).size()>0);
     }
     @Test void cloneCopiesOnlyCapacityAndLeavesNativeCurrentHealthAndUnrelatedDataAlone(){
         var old=new CompoundTag();old.putDouble(PlayerHealthCapacityB173.FLOOR,28);old.putFloat("Health",7);
         var copy=new CompoundTag();copy.putFloat("Health",20);copy.putString("foreign","retained");
         PlayerHealthCapacityB173.copyFloor(old,copy);var attribute=attribute();PlayerHealthCapacityB173.reconcile(copy,attribute,true);
-        assertEquals(28,attribute.getValue());assertEquals(20,copy.getFloat("Health"));assertEquals("retained",copy.getString("foreign"));
+        assertEquals(28,attribute.getValue());assertEquals(20,copy.getFloatOr("Health", 0.0F));assertEquals("retained",copy.getStringOr("foreign", ""));
     }
     @Test void repeatedReconcileKeepsModifierIdentityAndForeignZeroMultiplierRemainsAuthoritative(){
         var attribute=attribute();var data=new CompoundTag();PlayerHealthCapacityB173.commit(data,attribute,20,22,true);

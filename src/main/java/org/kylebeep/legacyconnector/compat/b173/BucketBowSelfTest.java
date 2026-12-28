@@ -76,7 +76,7 @@ public final class BucketBowSelfTest {
         AABB area=new AABB(pos).inflate(30);
         use(level,p);require(level.getEntitiesOfClass(LegacyB173Arrow.class,area).isEmpty(),"no ammo means no arrow");
         p.getInventory().items.set(1,StacksB173.toModern(ammo,2,0));
-        var target=net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        var target=net.minecraft.world.entity.EntityType.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         target.setPos(pos.getX()+0.5,pos.getY(),pos.getZ()+4.5);target.setNoAi(true);level.addFreshEntity(target);
         try {
             use(level,p);

@@ -126,11 +126,11 @@ public final class Registries1182 {
             for (Object o : copy.entrySet()) {
                 Map.Entry e = (Map.Entry) o;
                 ResourceKey old = (ResourceKey) holderKey.get(e.getKey());
-                holderKey.set(e.getKey(), ResourceKey.create(key, old.location()));
+                holderKey.set(e.getKey(), ResourceKey.create(key, old.identifier()));
                 map.put(e.getKey(), e.getValue());
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
-            throw new IllegalStateException("Legacy Connector: cannot name the registry of deferred register " + register.getRegistryKey().location() + " " + key.location(), e);
+            throw new IllegalStateException("Legacy Connector: cannot name the registry of deferred register " + register.getRegistryKey().identifier() + " " + key.identifier(), e);
         }
     }
 
@@ -151,9 +151,9 @@ public final class Registries1182 {
         try {
             java.lang.reflect.Field holderKey = holderKeyField();
             ResourceKey<?> old = (ResourceKey<?>) holderKey.get(holder);
-            holderKey.set(holder, ResourceKey.create((ResourceKey) registry, old.location()));
+            holderKey.set(holder, ResourceKey.create((ResourceKey) registry, old.identifier()));
         } catch (ReflectiveOperationException | RuntimeException e) {
-            throw new IllegalStateException("Legacy Connector: cannot move holder " + holder.getId() + " into registry " + registry.location(), e);
+            throw new IllegalStateException("Legacy Connector: cannot move holder " + holder.getId() + " into registry " + registry.identifier(), e);
         }
     }
 
@@ -215,7 +215,7 @@ public final class Registries1182 {
     public static legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry managerRegistry(
             legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryManager manager, Class<?> type) {
         ResourceKey key = keyOf(type);
-        return key == null ? null : managerRegistryByName(manager, key.location());
+        return key == null ? null : managerRegistryByName(manager, key.identifier());
     }
 
     /**
@@ -228,7 +228,7 @@ public final class Registries1182 {
     public static legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry managerRegistryByName(
             legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryManager manager, net.minecraft.resources.Identifier name) {
         // the types whose registry had a default only until Forge 40: the handle ForgeRegistries.POI_TYPES answers these jars
-        if (net.minecraft.core.registries.Registries.POINT_OF_INTEREST_TYPE.location().equals(name)) {
+        if (net.minecraft.core.registries.Registries.POINT_OF_INTEREST_TYPE.identifier().equals(name)) {
             return (legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry) PoiTypes1182.forgeRegistry();
         }
         return hadForgeRegistry(name) ? manager.getRegistry(name) : null;
@@ -237,7 +237,7 @@ public final class Registries1182 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry managerRegistryByKey(
             legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryManager manager, ResourceKey key) {
-        return key == null ? null : managerRegistryByName(manager, key.location());
+        return key == null ? null : managerRegistryByName(manager, key.identifier());
     }
 
     /** Whether Forge 40 had a Forge registry under {@code name}: a {@code minecraft} registry only when its 1.18.2 event was typed; a mod's own always. */

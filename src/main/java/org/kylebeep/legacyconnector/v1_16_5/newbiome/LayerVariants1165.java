@@ -50,18 +50,18 @@ public final class LayerVariants1165 implements BiomeVariants.Source {
 
     @Override
     public boolean submerged(ResourceKey<Biome> biome) {
-        return BiomeTerrain1165.depth(biome.location().toString()) < OCEAN_DEPTH;
+        return BiomeTerrain1165.depth(biome.identifier().toString()) < OCEAN_DEPTH;
     }
 
     @Override
     public List<BiomeVariants.Variant> inside(ResourceKey<Biome> biome) {
-        int id = LegacyBiomeIds1165.id(biome.location());
+        int id = LegacyBiomeIds1165.id(biome.identifier());
         return ask("inside", biome, id, id, false, context -> RegionHillsLayer.INSTANCE.applyPixel(context, (x, z) -> id, (x, z) -> PLAIN_NOISE, 0, 0));
     }
 
     @Override
     public List<BiomeVariants.Variant> river(ResourceKey<Biome> biome) {
-        int id = LegacyBiomeIds1165.id(biome.location());
+        int id = LegacyBiomeIds1165.id(biome.identifier());
         return ask("in a river of", biome, id, RIVER, false, context -> RiverMixerLayer.INSTANCE.applyPixel(context, (x, z) -> id, (x, z) -> RIVER, 0, 0));
     }
 
@@ -82,7 +82,7 @@ public final class LayerVariants1165 implements BiomeVariants.Source {
     }
 
     private static int id(ResourceKey<Biome> biome) {
-        return LegacyBiomeIds1165.id(biome.location());
+        return LegacyBiomeIds1165.id(biome.identifier());
     }
 
     /** The answers of a pixel of {@code biome} that hooks gave: not {@code plain}, the layer's own, and the biome itself only where {@code itself} says so. */
@@ -97,19 +97,19 @@ public final class LayerVariants1165 implements BiomeVariants.Source {
                 out.add(new BiomeVariants.Variant(made, answer.getValue(), top(made) > top(biome) + 0.05F));
             }
         } catch (RuntimeException | LinkageError e) {
-            if (warned.add(where + biome.location())) LOG.warn("1.16's map layers could not be asked for {} {}", where, biome.location(), e);
+            if (warned.add(where + biome.identifier())) LOG.warn("1.16's map layers could not be asked for {} {}", where, biome.identifier(), e);
             return List.of();
         }
         return List.copyOf(out);
     }
 
     private static boolean isGames(ResourceKey<Biome> biome) {
-        return biome.location().getNamespace().equals("minecraft");
+        return biome.identifier().getNamespace().equals("minecraft");
     }
 
     /** How high 1.16's terrain went in a biome. */
     private static float top(ResourceKey<Biome> biome) {
-        String id = biome.location().toString();
+        String id = biome.identifier().toString();
         return BiomeTerrain1165.depth(id) + BiomeTerrain1165.scale(id);
     }
 }

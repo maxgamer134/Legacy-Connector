@@ -265,7 +265,7 @@ public class InventoryPlayer implements IInventory {
     }
 
     public void setPickedItemStack(ItemStack stack) {
-        inv().setPickedItem(Stacks1122.toModern(stack));
+        inv().addAndPickItem(Stacks1122.toModern(stack));
     }
 
     public void pickItem(int index) {
@@ -504,7 +504,7 @@ public class InventoryPlayer implements IInventory {
     public static ItemStack mcc$readStack(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
         var entry = tag.mcc$modern();
         if (mcc$legacyEntry(entry)) return new ItemStack(tag);
-        var modern = net.minecraft.world.item.ItemStack.parseOptional(Stacks1122.registries(), entry);
+        var modern = org.kylebeep.legacyconnector.core.OldStacks.parseOptional(Stacks1122.registries(), entry);
         return modern.isEmpty() ? ItemStack.EMPTY : Stacks1122.fromModern(modern);
     }
 
@@ -513,7 +513,7 @@ public class InventoryPlayer implements IInventory {
         var entry = new net.minecraft.nbt.CompoundTag();
         entry.putByte("Slot", slot);
         var modern = Stacks1122.toModern(stack);
-        return modern.isEmpty() ? entry : (net.minecraft.nbt.CompoundTag) modern.save(Stacks1122.registries(), entry);
+        return modern.isEmpty() ? entry : (net.minecraft.nbt.CompoundTag) org.kylebeep.legacyconnector.core.OldStacks.save(modern, Stacks1122.registries(), entry);
     }
 
     /** The list as {@link Inventory#load} reads it: 1.12 entries (written by a mod or another inventory) become 1.21 ones. */
@@ -521,7 +521,7 @@ public class InventoryPlayer implements IInventory {
         var modern = list.mcc$modern();
         net.minecraft.nbt.ListTag fixed = null;
         for (int i = 0; i < modern.size(); i++) {
-            if (!mcc$legacyEntry(modern.getCompound(i))) continue;
+            if (!mcc$legacyEntry(modern.getCompoundOrEmpty(i))) continue;
             if (fixed == null) fixed = modern.copy();
             var legacy = list.getCompoundTagAt(i);
             fixed.set(i, mcc$saveStack(new ItemStack(legacy), legacy.getByte("Slot")));

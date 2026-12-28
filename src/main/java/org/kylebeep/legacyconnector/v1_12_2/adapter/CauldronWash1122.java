@@ -26,12 +26,12 @@ public final class CauldronWash1122 {
         for (var item : BuiltInRegistries.ITEM) {
             if (item instanceof Legacy1122Item hosted && hosted.legacy() instanceof ItemArmor armor && armor.getArmorMaterial() == ItemArmor.ArmorMaterial.LEATHER) {
                 water.putIfAbsent(item, (state, level, pos, player, hand, stack) -> {
-                    if (!wash(armor, stack, level.isClientSide)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-                    if (!level.isClientSide) {
+                    if (!wash(armor, stack, level.isClientSide())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    if (!level.isClientSide()) {
                         player.awardStat(Stats.CLEAN_ARMOR);
                         LayeredCauldronBlock.lowerFillLevel(state, level, pos);
                     }
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                    return ItemInteractionResult.sidedSuccess(level.isClientSide());
                 });
             }
         }

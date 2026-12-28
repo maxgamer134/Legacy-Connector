@@ -192,14 +192,14 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
         var level = mc.level;
         int[] asked = {x1, y1, z1, x2, y2, z2};
         if (level != null) {
-            var cam = mc.gameRenderer.getMainCamera().getBlockPosition();
+            var cam = mc.gameRenderer.getMainCamera().blockPosition();
             int reach = (mc.options.getEffectiveRenderDistance() + 1) * 16;
             x1 = Math.max(x1, cam.getX() - reach);
             x2 = Math.min(x2, cam.getX() + reach);
             z1 = Math.max(z1, cam.getZ() - reach);
             z2 = Math.min(z2, cam.getZ() + reach);
-            y1 = Math.max(y1, level.getMinBuildHeight());
-            y2 = Math.min(y2, level.getMaxBuildHeight() - 1);
+            y1 = Math.max(y1, level.getMinY());
+            y2 = Math.min(y2, (level.getMaxY() + 1) - 1);
             if (x1 > x2 || y1 > y2 || z1 > z2) return;
         }
         if (!mc.isSameThread() || org.kylebeep.legacyconnector.core.client.DirtySections.wide(x1, y1, z1, x2, y2, z2)) {

@@ -98,20 +98,20 @@ public class ServerConfigurationManager {
         var target = org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.level(mcServer.mcc$modern(), dimension);
         if (target == null) return;
         var sp = player.mcc$serverPlayer();
-        var from = sp.serverLevel();
+        var from = sp.level();
         // the coordinates go by the two providers' movement factors, and the End has an entrance
         var entrance = EntityBridge.endEntrance(from, target);
         double x = entrance == null ? sp.getX() : entrance.getX() + 0.5D, z = entrance == null ? sp.getZ() : entrance.getZ() + 0.5D;
         // 1.7.10 had no positions below 0, and teleporters search a mod dimension's column for ground without a lower bound
         var arrival = entrance != null ? null : mcc$arrival(from, target, sp.position());
-        double y = entrance != null ? entrance.getY() : target.dimension().location().getNamespace().equals("minecraft") ? sp.getY() : Math.max(sp.getY(), 1.0);
+        double y = entrance != null ? entrance.getY() : target.dimension().identifier().getNamespace().equals("minecraft") ? sp.getY() : Math.max(sp.getY(), 1.0);
         float yaw = sp.getYRot();
         // FML posted PlayerChangedDimensionEvent at the end of the transfer, after the teleporter placed the player: handlers that send
         // the player elsewhere (back out of a dimension) must not be undone by the placement that follows
         java.util.List<Runnable> held = new java.util.ArrayList<>();
         var outer = MCC_HELD_EVENTS.get();
         try {
-            org.kylebeep.legacyconnector.core.LegacyTravel.go(target, net.minecraft.server.level.ServerPlayer::serverLevel, () -> {
+            org.kylebeep.legacyconnector.core.LegacyTravel.go(target, net.minecraft.server.level.ServerPlayer::level, () -> {
                 MCC_HELD_EVENTS.set(held);
                 try {
                     return org.kylebeep.legacyconnector.core.LegacyTravel.move(sp, target, arrival == null ? x : arrival.x, y, arrival == null ? z : arrival.z);
@@ -148,7 +148,7 @@ public class ServerConfigurationManager {
 
     private static void mcc$place(legacyconnector.v1_7_10.net.minecraft.world.Teleporter teleporter, EntityPlayerMP player,
             net.minecraft.server.level.ServerPlayer sp, net.minecraft.server.level.ServerLevel from, double x, double y, double z, float yaw) {
-        if (legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(sp.serverLevel()) instanceof legacyconnector.v1_7_10.net.minecraft.world.WorldServer ws) ws.mcc$rememberTeleporter(teleporter);
+        if (legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(sp.level()) instanceof legacyconnector.v1_7_10.net.minecraft.world.WorldServer ws) ws.mcc$rememberTeleporter(teleporter);
         // the transfer called setWorld only after placeInPortal: during it the player's worldObj was still the world they left. A copied
         // teleporter raises the player until nothing in worldObj collides with them, which never ends inside the destination's rock (#388)
         var before = player.mcc$worldOverride;
@@ -226,7 +226,7 @@ public class ServerConfigurationManager {
     public void updateTimeAndWeatherForPlayer(EntityPlayerMP player, legacyconnector.v1_7_10.net.minecraft.world.WorldServer world) {
         var sp = player == null ? null : player.mcc$serverPlayer();
         if (sp == null || sp.getServer() == null) return;
-        var level = world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel l ? l : sp.serverLevel();
+        var level = world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel l ? l : sp.level();
         sp.getServer().getPlayerList().sendLevelInfo(sp, level);
     }
 
@@ -237,7 +237,7 @@ public class ServerConfigurationManager {
     public void func_72375_a(EntityPlayerMP player, legacyconnector.v1_7_10.net.minecraft.world.WorldServer from) {
         var sp = player == null ? null : player.mcc$serverPlayer();
         if (sp == null) return;
-        var level = sp.serverLevel();
+        var level = sp.level();
         if (!level.getServer().isSameThread()) return;
         var chunk = sp.chunkPosition();
         level.getChunk(chunk.x, chunk.z);
@@ -263,7 +263,7 @@ public class ServerConfigurationManager {
                     legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLOutboundHandler.OutboundTarget.DIMENSION, dimension);
         } else if (packet != null) {
             var level = org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.loaded(mcServer.mcc$modern(), dimension);
-            for (var p : mcc$players()) if (p.serverLevel() == level) mcc$send(p, packet);
+            for (var p : mcc$players()) if (p.level() == level) mcc$send(p, packet);
         }
     }
 
@@ -285,7 +285,7 @@ public class ServerConfigurationManager {
         if (level == null || packet == null) return;
         var skip = except == null ? null : except.mcc$player();
         for (var p : mcc$players()) {
-            if (p == skip || p.serverLevel() != level) continue;
+            if (p == skip || p.level() != level) continue;
             double dx = x - p.getX(), dy = y - p.getY(), dz = z - p.getZ();
             if (dx * dx + dy * dy + dz * dz < radius * radius) mcc$send(p, packet);
         }
@@ -541,6 +541,6 @@ public class ServerConfigurationManager {
     /** Sends the player the chunks around their position again (after a teleport the mod did itself). */
     public void updatePlayerPertinentChunks(EntityPlayerMP player) {
         var sp = player.mcc$serverPlayer();
-        sp.serverLevel().getChunkSource().move(sp);
+        sp.level().getChunkSource().move(sp);
     }
 }

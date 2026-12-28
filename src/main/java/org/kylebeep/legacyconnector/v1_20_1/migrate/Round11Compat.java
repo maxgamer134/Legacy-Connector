@@ -217,7 +217,7 @@ public final class Round11Compat {
      */
     public static Identifier nestedName(NestedLootTable entry) {
         Either<ResourceKey<LootTable>, LootTable> c = entry.contents;
-        return c.left().map(ResourceKey::location).orElse(Identifier.withDefaultNamespace("empty"));
+        return c.left().map(ResourceKey::identifier).orElse(Identifier.withDefaultNamespace("empty"));
     }
 
     /**
@@ -235,7 +235,7 @@ public final class Round11Compat {
 
     /** {@code BlockBehaviour.Properties.drops} (the loot table id set with {@code lootFrom}/{@code noLootTable}); a resource key in 1.21.1. */
     public static Identifier propsDrops(net.minecraft.world.level.block.state.BlockBehaviour.Properties props) {
-        return props.drops == null ? null : props.drops.location();
+        return props.id == null ? null : props.id.identifier();
     }
 
     /** The entry array of {@code CompositeEntryBase}'s constructor as the list 1.21.1 takes. */
@@ -528,7 +528,7 @@ public final class Round11Compat {
 
     /** {@code RandomizableContainerBlockEntity.lootTable} was a resource location. */
     public static Identifier containerLootTable(net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity be) {
-        return be.lootTable == null ? null : be.lootTable.location();
+        return be.lootTable == null ? null : be.lootTable.identifier();
     }
 
     public static void setContainerLootTable(net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity be, Identifier id) {

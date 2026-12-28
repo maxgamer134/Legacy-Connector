@@ -18,6 +18,6 @@ public abstract class ClientLevelHorizonB173Mixin {
         if (level instanceof ClientLevel client
                 && client.effects() instanceof org.kylebeep.legacyconnector.vb1_7_3.client.DimensionEffectsB173 effects
                 && !effects.hasGround())
-            cir.setReturnValue((double) level.getMinBuildHeight());
+            cir.setReturnValue((double) level.getMinY());
     }
 }

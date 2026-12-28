@@ -124,10 +124,10 @@ public final class ClientLeftovers1144 {
         BlockPos pos = block.getBlockPos();
         BlockState state = level.getBlockState(pos);
         if (state.isAir() || !level.getWorldBorder().isWithinBounds(pos)) return;
-        Vec3 eye = camera.getPosition();
+        Vec3 eye = camera.position();
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
-        Draw1144.renderShape(state.getShape(level, pos, CollisionContext.of(camera.getEntity())), pos.getX() - eye.x, pos.getY() - eye.y, pos.getZ() - eye.z,
+        Draw1144.renderShape(state.getShape(level, pos, CollisionContext.of(camera.entity())), pos.getX() - eye.x, pos.getY() - eye.y, pos.getZ() - eye.z,
                 0.0F, 0.0F, 0.0F, 0.4F);
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
@@ -266,6 +266,6 @@ public final class ClientLeftovers1144 {
 
     /** {@code new Variant(model, rotation, uvLock, weight)}: the rotation as its transformation. */
     public static com.mojang.math.Transformation rotation(net.minecraft.client.renderer.block.dispatch.BlockModelRotation rotation) {
-        return rotation.getRotation();
+        return rotation.transformation();
     }
 }

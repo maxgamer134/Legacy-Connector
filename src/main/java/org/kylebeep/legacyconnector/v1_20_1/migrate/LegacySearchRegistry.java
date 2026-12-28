@@ -104,7 +104,7 @@ public class LegacySearchRegistry {
 
         RecipeTree() {
             super(collection -> results(collection).flatMap(LegacySearchRegistry::tooltipLines),
-                    collection -> results(collection).flatMap(stack -> stack.getItemHolder().unwrapKey().map(key -> key.location()).stream()));
+                    collection -> results(collection).flatMap(stack -> stack.typeHolder().unwrapKey().map(key -> key.identifier()).stream()));
         }
 
         private static Stream<ItemStack> results(RecipeCollection collection) {
@@ -167,13 +167,13 @@ public class LegacySearchRegistry {
         private final boolean byTag;
 
         CreativeTree(boolean byTag) {
-            super(stack -> byTag ? idWords(stack) : tooltipLines(stack), stack -> stack.getItemHolder().unwrapKey().map(k -> k.location()).stream());
+            super(stack -> byTag ? idWords(stack) : tooltipLines(stack), stack -> stack.typeHolder().unwrapKey().map(k -> k.identifier()).stream());
             this.byTag = byTag;
         }
 
         /** The tree of tags searched the paths of ids for a query without a colon. */
         private static java.util.stream.Stream<String> idWords(ItemStack stack) {
-            return stack.getItemHolder().unwrapKey().map(k -> k.location().getPath()).stream();
+            return stack.typeHolder().unwrapKey().map(k -> k.identifier().getPath()).stream();
         }
 
         @Override

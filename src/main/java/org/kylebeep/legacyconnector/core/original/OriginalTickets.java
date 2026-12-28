@@ -47,13 +47,13 @@ public final class OriginalTickets {
             if (root == null) return out;
             ListTag left = new ListTag();
             java.util.Set<String> absent = new java.util.TreeSet<>();
-            for (Tag h : root.getList("TicketList", Tag.TAG_COMPOUND)) {
+            for (Tag h : org.kylebeep.legacyconnector.core.OldNbt.list(root, "TicketList", Tag.TAG_COMPOUND)) {
                 CompoundTag holder = (CompoundTag) h;
-                String owner = holder.getString("Owner");
+                String owner = holder.getStringOr("Owner", "");
                 ListTag kept = new ListTag();
-                for (Tag t : holder.getList("Tickets", Tag.TAG_COMPOUND)) {
+                for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(holder, "Tickets", Tag.TAG_COMPOUND)) {
                     CompoundTag ticket = (CompoundTag) t;
-                    String mod = ticket.contains("ModId", Tag.TAG_STRING) ? ticket.getString("ModId") : owner;
+                    String mod = org.kylebeep.legacyconnector.core.OldNbt.contains(ticket, "ModId", Tag.TAG_STRING) ? ticket.getStringOr("ModId", "") : owner;
                     if (mine.test(mod)) out.add(entry(mod, ticket));
                     else {
                         kept.add(ticket.copy());
@@ -94,15 +94,15 @@ public final class OriginalTickets {
     private static CompoundTag entry(String mod, CompoundTag ticket) {
         CompoundTag e = new CompoundTag();
         e.putString("mod", mod);
-        e.putInt("depth", ticket.getByte("ChunkListDepth") & 0xFF);
-        if (ticket.contains("Player", Tag.TAG_STRING)) e.putString("player", ticket.getString("Player"));
-        e.put("data", ticket.getCompound("ModData").copy());
+        e.putInt("depth", ticket.getByteOr("ChunkListDepth", (byte) 0) & 0xFF);
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(ticket, "Player", Tag.TAG_STRING)) e.putString("player", ticket.getStringOr("Player", ""));
+        e.put("data", ticket.getCompoundOrEmpty("ModData").copy());
         e.put("chunks", new ListTag());
-        if (ticket.getByte("Type") == ENTITY) {
+        if (ticket.getByteOr("Type", (byte) 0) == ENTITY) {
             e.putInt("type", ENTITY);
-            e.putUUID("entity", new UUID(ticket.getLong("PersistentIDMSB"), ticket.getLong("PersistentIDLSB")));
-            e.putInt("chunkX", ticket.getInt("chunkX"));
-            e.putInt("chunkZ", ticket.getInt("chunkZ"));
+            org.kylebeep.legacyconnector.core.OldNbt.putUuid(e, "entity", new UUID(ticket.getLongOr("PersistentIDMSB", 0L), ticket.getLongOr("PersistentIDLSB", 0L)));
+            e.putInt("chunkX", ticket.getIntOr("chunkX", 0));
+            e.putInt("chunkZ", ticket.getIntOr("chunkZ", 0));
         }
         return e;
     }

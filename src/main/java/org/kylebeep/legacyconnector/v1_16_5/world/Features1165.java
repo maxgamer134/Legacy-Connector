@@ -156,14 +156,14 @@ public final class Features1165 {
     public static boolean netherVegetationPlace(LevelAccessor level, Random random, BlockPos pos, BlockPileConfiguration config, int spreadWidth, int spreadHeight) {
         if (!level.getBlockState(pos.below()).is(BlockTags.NYLIUM)) return false;
         int y = pos.getY();
-        if (y < level.getMinBuildHeight() + 1 || y + 1 >= level.getMaxBuildHeight()) return false;
+        if (y < level.getMinY() + 1 || y + 1 >= (level.getMaxY() + 1)) return false;
         RandomSource source = Random1182.source(random);
         int placed = 0;
         for (int i = 0; i < spreadWidth * spreadWidth; i++) {
             BlockPos at = pos.offset(random.nextInt(spreadWidth) - random.nextInt(spreadWidth), random.nextInt(spreadHeight) - random.nextInt(spreadHeight),
                     random.nextInt(spreadWidth) - random.nextInt(spreadWidth));
             BlockState state = config.stateProvider.getState(source, at);
-            if (level.isEmptyBlock(at) && at.getY() > level.getMinBuildHeight() && state.canSurvive(level, at)) {
+            if (level.isEmptyBlock(at) && at.getY() > level.getMinY() && state.canSurvive(level, at)) {
                 level.setBlock(at, state, 2);
                 placed++;
             }

@@ -13,7 +13,7 @@ class WidgetNarration1165Test {
     private static AbstractWidget widget() {
         return new AbstractWidget(0, 0, 10, 10, Component.empty()) {
             @Override
-            protected void renderWidget(net.minecraft.client.gui.GuiGraphicsExtractor g, int x, int y, float t) {}
+            protected void extractWidgetRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int x, int y, float t) {}
 
             @Override
             protected void updateWidgetNarration(NarrationElementOutput out) {}

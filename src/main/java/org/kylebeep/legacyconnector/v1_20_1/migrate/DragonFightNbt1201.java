@@ -35,7 +35,7 @@ public final class DragonFightNbt1201 {
         tag.putBoolean("DragonKilled", data.dragonKilled());
         tag.putBoolean("PreviouslyKilled", data.previouslyKilled());
         if (data.isRespawning()) tag.putBoolean("IsRespawning", true);
-        data.dragonUUID().ifPresent(id -> tag.putUUID("Dragon", id));
+        data.dragonUUID().ifPresent(id -> org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "Dragon", id));
         data.exitPortalLocation().ifPresent(pos -> {
             CompoundTag p = new CompoundTag();
             p.putInt("X", pos.getX());
@@ -55,22 +55,22 @@ public final class DragonFightNbt1201 {
 
     /** The record of an old tag; no {@code DragonKilled} means a world from before the fight was saved, read as killed (as the old versions did). */
     public static EnderDragonFight.Data toData(CompoundTag tag) {
-        boolean known = tag != null && tag.contains("DragonKilled", Tag.TAG_ANY_NUMERIC);
-        boolean scan = tag == null || !tag.contains("NeedsStateScanning") || tag.getBoolean("NeedsStateScanning");
-        Optional<UUID> dragon = known && tag.hasUUID("Dragon") ? Optional.of(tag.getUUID("Dragon")) : Optional.empty();
+        boolean known = tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "DragonKilled", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER);
+        boolean scan = tag == null || !tag.contains("NeedsStateScanning") || tag.getBooleanOr("NeedsStateScanning", false);
+        Optional<UUID> dragon = known && org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, "Dragon") ? Optional.of(org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "Dragon")) : Optional.empty();
         Optional<BlockPos> portal = Optional.empty();
-        if (known && tag.contains("ExitPortalLocation", Tag.TAG_COMPOUND)) {
-            CompoundTag p = tag.getCompound("ExitPortalLocation");
-            portal = Optional.of(new BlockPos(p.getInt("X"), p.getInt("Y"), p.getInt("Z")));
+        if (known && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "ExitPortalLocation", Tag.TAG_COMPOUND)) {
+            CompoundTag p = tag.getCompoundOrEmpty("ExitPortalLocation");
+            portal = Optional.of(new BlockPos(p.getIntOr("X", 0), p.getIntOr("Y", 0), p.getIntOr("Z", 0)));
         }
         Optional<List<Integer>> gateways = Optional.empty();
-        if (tag != null && tag.contains("Gateways", Tag.TAG_LIST)) {
+        if (tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Gateways", Tag.TAG_LIST)) {
             List<Integer> list = new ArrayList<>();
-            for (Tag t : tag.getList("Gateways", Tag.TAG_INT)) list.add(((IntTag) t).getAsInt());
+            for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Gateways", Tag.TAG_INT)) list.add(((IntTag) t).getAsInt());
             gateways = Optional.of(list);
         }
-        EnderDragonFight.Data data = new EnderDragonFight.Data(scan, !known || tag.getBoolean("DragonKilled"), !known || tag.getBoolean("PreviouslyKilled"),
-                known && tag.getBoolean("IsRespawning"), dragon, portal, gateways);
+        EnderDragonFight.Data data = new EnderDragonFight.Data(scan, !known || tag.getBooleanOr("DragonKilled", false), !known || tag.getBooleanOr("PreviouslyKilled", false),
+                known && tag.getBooleanOr("IsRespawning", false), dragon, portal, gateways);
         keepAdded(data, tag);
         return data;
     }
@@ -79,7 +79,7 @@ public final class DragonFightNbt1201 {
     public static void keepAdded(EnderDragonFight.Data data, CompoundTag tag) {
         if (data == null || data == EnderDragonFight.Data.DEFAULT || tag == null) return;
         CompoundTag added = new CompoundTag();
-        for (String key : tag.getAllKeys()) if (!GAME_KEYS.contains(key)) added.put(key, tag.get(key).copy());
+        for (String key : tag.keySet()) if (!GAME_KEYS.contains(key)) added.put(key, tag.get(key).copy());
         if (added.isEmpty()) ADDED.remove(data);
         else ADDED.put(data, added);
     }
@@ -87,7 +87,7 @@ public final class DragonFightNbt1201 {
     /** Writes the mods' keys of {@code data} into the tag the game wrote for it. */
     public static void writeAdded(EnderDragonFight.Data data, CompoundTag saved) {
         CompoundTag added = data == null ? null : ADDED.get(data);
-        if (added != null) for (String key : added.getAllKeys()) if (!saved.contains(key)) saved.put(key, added.get(key).copy());
+        if (added != null) for (String key : added.keySet()) if (!saved.contains(key)) saved.put(key, added.get(key).copy());
     }
 
     /** {@code retOld} of the {@code saveData} row: the tag an old hook of {@code saveData()} gets as the return value. */

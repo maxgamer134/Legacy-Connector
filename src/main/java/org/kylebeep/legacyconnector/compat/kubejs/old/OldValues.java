@@ -82,7 +82,7 @@ final class OldValues {
         if (registries.cachedItemTags != null && registries.cachedItemTags.originalMap.containsKey(id)) return true;
         if (registries.cachedBlockTags != null && registries.cachedBlockTags.originalMap.containsKey(id)) return true;
         if (registries.cachedFluidTags != null && registries.cachedFluidTags.originalMap.containsKey(id)) return true;
-        return BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, id)).isPresent();
+        return BuiltInRegistries.ITEM.get(TagKey.create(Registries.ITEM, id)).isPresent();
     }
 
     /** The value for {@code ItemWrapper.wrap}: a stack when it was written in an old form, else {@code from}. */
@@ -168,7 +168,7 @@ final class OldValues {
     /** Whether a compound after an item id is 1.21.1's own component form ({@code {"minecraft:damage": 5}}). */
     private static boolean areComponents(CompoundTag tag) {
         if (tag.isEmpty()) return false;
-        for (String key : tag.getAllKeys()) {
+        for (String key : tag.keySet()) {
             Identifier id = key.indexOf(':') < 0 ? null : Identifier.tryParse(key);
             if (id == null || !BuiltInRegistries.DATA_COMPONENT_TYPE.containsKey(id)) return false;
         }
@@ -177,7 +177,7 @@ final class OldValues {
 
     static CompoundTag nbt(String text) {
         try {
-            return TagParser.parseTag(text);
+            return TagParser.parseCompoundFully(text);
         } catch (CommandSyntaxException e) {
             return null;
         }
@@ -198,7 +198,7 @@ final class OldValues {
     static ItemStack stack(Context cx, String id, int count, CompoundTag nbt) {
         Identifier key = Identifier.tryParse(id);
         if (key == null || !BuiltInRegistries.ITEM.containsKey(key)) throw new IllegalArgumentException("Item with ID " + id + " does not exist!");
-        ItemStack plain = new ItemStack(BuiltInRegistries.ITEM.get(key), count);
+        ItemStack plain = new ItemStack(BuiltInRegistries.ITEM.getValue(key), count);
         if (nbt == null || nbt.isEmpty()) return plain;
         CompoundTag old = new CompoundTag();
         old.putString("id", key.toString());
@@ -207,8 +207,8 @@ final class OldValues {
         ItemStack made = null;
         try {
             Tag now = DataFixers.getDataFixer().update(References.ITEM_STACK, new Dynamic<>(NbtOps.INSTANCE, old), DATA_VERSION,
-                    SharedConstants.getCurrentVersion().getDataVersion().getVersion()).getValue();
-            made = ItemStack.parse(RegistryAccessContainer.of(cx).access(), now).orElse(null);
+                    SharedConstants.getCurrentVersion().dataVersion().version()).getValue();
+            made = org.kylebeep.legacyconnector.core.OldStacks.parse(RegistryAccessContainer.of(cx).access(), now).orElse(null);
         } catch (RuntimeException notFixed) {
             // kept as custom data below
         }

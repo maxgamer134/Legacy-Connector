@@ -1982,7 +1982,7 @@ public final class Jei1122Bridge implements mezz.jei.api.IModPlugin {
         @Override
         public void draw(legacyconnector.v1_12_2.net.minecraft.client.Minecraft mc, int x, int y) {
             var g = RenderContext.gui();
-            if (g != null && stack != null && !stack.isEmpty()) g.renderItem(Stacks1122.toModern(stack), x, y);
+            if (g != null && stack != null && !stack.isEmpty()) g.item(Stacks1122.toModern(stack), x, y);
         }
     }
 

@@ -50,7 +50,7 @@ public abstract class VideoSettingsLegacy1182Mixin extends OptionsSubScreen {
 
     @Unique
     private void lc$clickResize() {
-        this.minecraft.resizeDisplay();
+        this.minecraft.resizeGui();
     }
 
     @Override
@@ -58,7 +58,7 @@ public abstract class VideoSettingsLegacy1182Mixin extends OptionsSubScreen {
         int before = this.options.guiScale().get();
         if (super.mouseReleased(x, y, button)) return true;
         if (!this.list.mouseReleased(x, y, button)) return false;
-        if (VideoOptions1182.guiScaleToApply(this.options, before)) this.minecraft.resizeDisplay();
+        if (VideoOptions1182.guiScaleToApply(this.options, before)) this.minecraft.resizeGui();
         return true;
     }
 }

@@ -76,9 +76,9 @@ public final class LayerSavedData extends SavedData {
     private String owner;
 
     private LayerSavedData(CompoundTag saved) {
-        data = saved.contains("data", 10) ? saved.getCompound("data") : null;
-        owner = saved.contains(OWNER, 8) ? saved.getString(OWNER) : null;
-        others = saved.getCompound(OTHERS);
+        data = org.kylebeep.legacyconnector.core.OldNbt.contains(saved, "data", 10) ? saved.getCompoundOrEmpty("data") : null;
+        owner = org.kylebeep.legacyconnector.core.OldNbt.contains(saved, OWNER, 8) ? saved.getStringOr(OWNER, "") : null;
+        others = saved.getCompoundOrEmpty(OTHERS);
     }
 
     private static LayerSavedData open(DimensionDataStorage storage, String file) {
@@ -154,12 +154,12 @@ public final class LayerSavedData extends SavedData {
     }
 
     private synchronized boolean holds(String version) {
-        return version.equals(owner) ? data != null : others.contains(version, 10);
+        return version.equals(owner) ? data != null : org.kylebeep.legacyconnector.core.OldNbt.contains(others, version, 10);
     }
 
     private CompoundTag saved(String version) {
         if (version.equals(owner)) return data;
-        if (others.contains(version, 10)) return others.getCompound(version);
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(others, version, 10)) return others.getCompoundOrEmpty(version);
         if (data == null || owner != null && (parts.containsKey(owner) || installed.test(owner))) return null;
         own(version);
         return data;

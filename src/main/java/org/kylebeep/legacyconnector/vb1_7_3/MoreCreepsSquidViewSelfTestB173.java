@@ -38,7 +38,7 @@ public final class MoreCreepsSquidViewSelfTestB173 {
     }
     private static void run(ServerLevel level)throws ReflectiveOperationException {
         var selected=ContentB173.entities().stream().filter(r->r.type().getPackageName().equals("legacyconnector_b173.morecreepsandweirdos")).findFirst();if(selected.isEmpty())return;
-        var registration=selected.get();var world=World.mcc$wrap(level);var origin=level.getSharedSpawnPos().offset(8,36,8);
+        var registration=selected.get();var world=World.mcc$wrap(level);var origin=level.getRespawnData().pos().offset(8,36,8);
         var before=new HashSet<Integer>();for(var entity:level.getAllEntities())before.add(entity.getId());
         var blocks=new LinkedHashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();var player=actor(level);
         try{

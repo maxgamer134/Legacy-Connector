@@ -69,7 +69,7 @@ public final class LegacyB173Cow extends Cow {
     }
     private boolean despawnVeto;
     @Override public void checkDespawn(){
-        if(!level().isClientSide)despawnVeto=net.neoforged.neoforge.event.EventHooks.checkMobDespawn(this);
+        if(!level().isClientSide())despawnVeto=net.neoforged.neoforge.event.EventHooks.checkMobDespawn(this);
     }
     public boolean baseCanDespawn(){
         return !despawnVeto&&!isPersistenceRequired()&&!requiresCustomPersistence()&&!hasCustomName()
@@ -102,7 +102,7 @@ public final class LegacyB173Cow extends Cow {
             pull();legacy.onStruckByLightning((legacyconnector.vb1_7_3.net.minecraft.entity.LightningEntity)EntityViewsB173.wrap(bolt));push();
         }
     }
-    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source,float amount){boolean result=super.hurt(source,amount);pull();return result;}
+    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source,float amount){boolean result=super.hurtOrSimulate(source,amount);pull();return result;}
     @Override public InteractionResult mobInteract(net.minecraft.world.entity.player.Player player,InteractionHand hand){
         var info=MobsB173.info(getType());
         if(info.interact()==null){var result=super.mobInteract(player,hand);pull();return result;}
@@ -111,7 +111,7 @@ public final class LegacyB173Cow extends Cow {
         var view=PlayerViewB173.of(player);pull();
         try(var views=EntityViewsB173.callbackScope()){
             boolean result=(Boolean)info.interact().invoke(legacy,view);view.writeBack();push();
-            return result?InteractionResult.sidedSuccess(level().isClientSide):InteractionResult.PASS;
+            return result?InteractionResult.SUCCESS:InteractionResult.PASS;
         }catch(ReflectiveOperationException e){throw new IllegalStateException("Beta mob interaction failed",e);}
         finally{EntityViewsB173.flush();}
     }
@@ -123,7 +123,7 @@ public final class LegacyB173Cow extends Cow {
             if(name!=null)World.mcc$wrap(level()).playSound(legacy,name,getSoundVolume(),getVoicePitch());
         }catch(ReflectiveOperationException e){throw new IllegalStateException("Beta mob sound callback failed",e);}
     }
-    @Override public Cow getBreedOffspring(net.minecraft.server.level.ServerLevel level,AgeableMob other){return (Cow)getType().create(level);}
+    @Override public Cow getBreedOffspring(net.minecraft.server.level.ServerLevel level,AgeableMob other){return (Cow)getType().create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);}
     private final EntityNbtB173 saved=new EntityNbtB173();
     @Override public void addAdditionalSaveData(CompoundTag tag){
         super.addAdditionalSaveData(tag);if(legacy==null)return;pull();
@@ -132,8 +132,8 @@ public final class LegacyB173Cow extends Cow {
     }
     @Override public void readAdditionalSaveData(CompoundTag tag){
         super.readAdditionalSaveData(tag);if(legacy==null)return;pull();
-        if(tag.contains("betaWidth"))legacy.width=tag.getFloat("betaWidth");if(tag.contains("betaHeight"))legacy.height=tag.getFloat("betaHeight");
-        saved.read(tag,getType(),blockPosition(),legacy,()->legacy.readNbt(NbtB173.fromModern(tag.getCompound("beta"))));push();
-        if(tag.contains("betaTexture"))entityData.set(TEXTURE,tag.getString("betaTexture"));
+        if(tag.contains("betaWidth"))legacy.width=tag.getFloatOr("betaWidth", 0.0F);if(tag.contains("betaHeight"))legacy.height=tag.getFloatOr("betaHeight", 0.0F);
+        saved.read(tag,getType(),blockPosition(),legacy,()->legacy.readNbt(NbtB173.fromModern(tag.getCompoundOrEmpty("beta"))));push();
+        if(tag.contains("betaTexture"))entityData.set(TEXTURE,tag.getStringOr("betaTexture", ""));
     }
 }

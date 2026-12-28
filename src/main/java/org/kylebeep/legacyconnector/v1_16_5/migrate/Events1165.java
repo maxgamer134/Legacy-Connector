@@ -132,7 +132,7 @@ public final class Events1165 {
         NeoForge.EVENT_BUS.post(event);
         if (event.isCanceled()) return -1;
         if (legacyconnector.v1_20_1.ForgeApi1201.storedResult(event) == Event$Result.ALLOW) {
-            if (context.getPlayer() != null && !context.getLevel().isClientSide) {
+            if (context.getPlayer() != null && !context.getLevel().isClientSide()) {
                 context.getItemInHand().hurtAndBreak(1, context.getPlayer(), LivingEntity.getSlotForHand(context.getHand()));
             }
             return 1;

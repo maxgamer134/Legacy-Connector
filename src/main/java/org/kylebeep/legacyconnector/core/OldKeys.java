@@ -33,7 +33,7 @@ public final class OldKeys {
     /** Adds the keys of {@code old} that {@code tag} does not have. {@code places}: where each old effect is in the present list, null when the lists are alike. */
     public static void add(CompoundTag tag, CompoundTag old, int[] places) {
         CompoundTag written = new CompoundTag();
-        for (String key : old.getAllKeys()) {
+        for (String key : old.keySet()) {
             if (tag.contains(key)) continue;
             tag.put(key, old.get(key));
             written.put(key, old.get(key).copy());
@@ -45,7 +45,7 @@ public final class OldKeys {
     /** Before another save into the same tag. */
     public static void forget(CompoundTag tag) {
         if (!(tag.get(WRITTEN) instanceof CompoundTag written)) return;
-        for (String key : written.getAllKeys()) tag.remove(key);
+        for (String key : written.keySet()) tag.remove(key);
         tag.remove(WRITTEN);
     }
 
@@ -58,12 +58,12 @@ public final class OldKeys {
     public static CompoundTag present(CompoundTag tag, UnaryOperator<String> attribute, Held held) {
         if (!(tag.get(WRITTEN) instanceof CompoundTag written)) return tag;
         CompoundTag out = new CompoundTag();
-        for (String key : tag.getAllKeys()) {
+        for (String key : tag.keySet()) {
             // nothing of the present game says the attack time
             if (!key.equals(WRITTEN) && (key.equals("AttackTime") || !(written.contains(key) && same(written, tag, key)))) out.put(key, tag.get(key));
         }
-        if (written.contains("CustomName") && out.contains("CustomName", Tag.TAG_STRING)) SavedName.plain(out);
-        if (!same(written, tag, "Equipment")) equipment(out, written.getList("Equipment", Tag.TAG_COMPOUND), held);
+        if (written.contains("CustomName") && org.kylebeep.legacyconnector.core.OldNbt.contains(out, "CustomName", Tag.TAG_STRING)) SavedName.plain(out);
+        if (!same(written, tag, "Equipment")) equipment(out, org.kylebeep.legacyconnector.core.OldNbt.list(written, "Equipment", Tag.TAG_COMPOUND), held);
         if (!same(written, tag, "DropChances")) {
             out.remove("ArmorDropChances");
             if (out.get("HandDropChances") instanceof ListTag now && now.size() > 1) {
@@ -73,14 +73,14 @@ public final class OldKeys {
                 out.put("HandDropChances", hands);
             }
         }
-        if (!same(written, tag, "ActiveEffects")) effects(out, written.getList("ActiveEffects", Tag.TAG_COMPOUND), written.contains(PLACES) ? written.getIntArray(PLACES) : null);
+        if (!same(written, tag, "ActiveEffects")) effects(out, org.kylebeep.legacyconnector.core.OldNbt.list(written, "ActiveEffects", Tag.TAG_COMPOUND), written.contains(PLACES) ? written.getIntArray(PLACES).orElseGet(() -> new int[0]) : null);
         if (!same(written, tag, "Leashed") || !same(written, tag, "Leash")) {
             out.remove("leash");
             for (String key : new String[] {"Leashed", "Leash"}) if (tag.contains(key)) out.put(key, tag.get(key));
         }
-        boolean attributes = attributes(out, tag, written.getList("Attributes", Tag.TAG_COMPOUND), attribute);
-        if (tag.contains("HealF", Tag.TAG_ANY_NUMERIC)) {
-            out.putFloat("Health", tag.getFloat("HealF"));
+        boolean attributes = attributes(out, tag, org.kylebeep.legacyconnector.core.OldNbt.list(written, "Attributes", Tag.TAG_COMPOUND), attribute);
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "HealF", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
+            out.putFloat("Health", tag.getFloatOr("HealF", 0.0F));
             if (attributes) out.put("HealF", tag.get("HealF")); // once more when the greatest health is known
         }
         return out;
@@ -89,8 +89,8 @@ public final class OldKeys {
     /** Whether a mod changed one of them, or there is something the present game does not read. */
     public static boolean changed(CompoundTag tag) {
         if (!(tag.get(WRITTEN) instanceof CompoundTag written)) return false;
-        for (String key : written.getAllKeys()) if (!key.equals(PLACES) && !same(written, tag, key)) return true;
-        return !same(written, tag, "ActiveEffects") || !same(written, tag, "Leash") || tag.getShort("AttackTime") != 0;
+        for (String key : written.keySet()) if (!key.equals(PLACES) && !same(written, tag, key)) return true;
+        return !same(written, tag, "ActiveEffects") || !same(written, tag, "Leash") || tag.getShortOr("AttackTime", (short) 0) != 0;
     }
 
     private static boolean same(CompoundTag written, CompoundTag tag, String key) {
@@ -110,14 +110,14 @@ public final class OldKeys {
             return;
         }
         ListTag old = out.get("Equipment") instanceof ListTag list ? list : null, marked = new ListTag();
-        ListTag hands = out.getList("HandItems", Tag.TAG_COMPOUND).copy(), armour = out.getList("ArmorItems", Tag.TAG_COMPOUND).copy();
+        ListTag hands = org.kylebeep.legacyconnector.core.OldNbt.list(out, "HandItems", Tag.TAG_COMPOUND).copy(), armour = org.kylebeep.legacyconnector.core.OldNbt.list(out, "ArmorItems", Tag.TAG_COMPOUND).copy();
         for (int slot = 0; slot < 5; slot++) {
             ListTag now = slot == 0 ? hands : armour;
             int at = slot == 0 ? 0 : slot - 1;
-            boolean kept = old != null && at < now.size() && slot < written.size() && written.get(slot).equals(old.getCompound(slot));
+            boolean kept = old != null && at < now.size() && slot < written.size() && written.get(slot).equals(old.getCompoundOrEmpty(slot));
             CompoundTag entry = new CompoundTag();
             if (kept) entry.putBoolean(KEPT, true);
-            else if (old != null) entry = old.getCompound(slot);
+            else if (old != null) entry = old.getCompoundOrEmpty(slot);
             marked.add(entry);
             if (!kept && at < now.size()) now.set(at, new CompoundTag());
         }
@@ -128,12 +128,12 @@ public final class OldKeys {
 
     /** Whether the entry of an {@code Equipment} list only says that the present lists have the slot. */
     public static boolean kept(CompoundTag entry) {
-        return entry.getBoolean(KEPT);
+        return entry.getBooleanOr(KEPT, false);
     }
 
     /** Both lists were written in one order, so each effect a mod left alone keeps its present form, and so does one the old list could not name. */
     private static void effects(CompoundTag out, ListTag written, int[] places) {
-        ListTag old = out.getList("ActiveEffects", Tag.TAG_COMPOUND), now = out.getList("active_effects", Tag.TAG_COMPOUND);
+        ListTag old = org.kylebeep.legacyconnector.core.OldNbt.list(out, "ActiveEffects", Tag.TAG_COMPOUND), now = org.kylebeep.legacyconnector.core.OldNbt.list(out, "active_effects", Tag.TAG_COMPOUND);
         ListTag changed = new ListTag(), kept = new ListTag();
         boolean pairs = places == null ? now.size() == written.size() : places.length == written.size();
         for (Tag effect : old) if (!pairs || !written.contains(effect)) changed.add(effect);
@@ -150,19 +150,19 @@ public final class OldKeys {
 
     /** False when nothing old is left to read or to take away. */
     private static boolean attributes(CompoundTag out, CompoundTag tag, ListTag written, UnaryOperator<String> id) {
-        ListTag old = tag.getList("Attributes", Tag.TAG_COMPOUND), left = new ListTag(), now = new ListTag();
+        ListTag old = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Attributes", Tag.TAG_COMPOUND), left = new ListTag(), now = new ListTag();
         Set<String> gone = new HashSet<>();
         for (Tag t : old) {
-            String present = id.apply(((CompoundTag) t).getString("Name"));
+            String present = id.apply(((CompoundTag) t).getStringOr("Name", ""));
             if (present != null && written.contains(t)) continue;
             left.add(t);
             if (present != null) gone.add(present);
         }
-        for (Tag t : written) if (!old.contains(t)) gone.add(id.apply(((CompoundTag) t).getString("Name")));
+        for (Tag t : written) if (!old.contains(t)) gone.add(id.apply(((CompoundTag) t).getStringOr("Name", "")));
         out.remove("Attributes");
         if (!left.isEmpty()) out.put("Attributes", left);
-        if (!gone.isEmpty() && out.contains("attributes", Tag.TAG_LIST)) {
-            for (Tag t : out.getList("attributes", Tag.TAG_COMPOUND)) if (!gone.contains(((CompoundTag) t).getString("id"))) now.add(t);
+        if (!gone.isEmpty() && org.kylebeep.legacyconnector.core.OldNbt.contains(out, "attributes", Tag.TAG_LIST)) {
+            for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(out, "attributes", Tag.TAG_COMPOUND)) if (!gone.contains(((CompoundTag) t).getStringOr("id", ""))) now.add(t);
             out.put("attributes", now);
         }
         return !left.isEmpty() || !gone.isEmpty();

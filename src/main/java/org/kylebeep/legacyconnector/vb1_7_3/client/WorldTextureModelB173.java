@@ -75,14 +75,14 @@ final class WorldTextureModelB173 extends BakedModelWrapper<BakedModel> {
             if(side!=null)return List.of();
             var selected=new java.util.ArrayList<BakedQuad>();
             for(var quad:originalModel.getQuads(state,null,random,data,renderType))
-                if((visible&(1<<quad.getDirection().get3DDataValue()))!=0)selected.add(quad);
+                if((visible&(1<<quad.direction().get3DDataValue()))!=0)selected.add(quad);
             for(var face:Direction.values())if((visible&(1<<face.get3DDataValue()))!=0)
                 selected.addAll(originalModel.getQuads(state,face,random,data,renderType));
             quads=selected;
         }else quads=originalModel.getQuads(state,side,random,data,renderType);
         int[] faces=data.get(FACES);
         if(faces==null)return quads;
-        return quads.stream().map(q->retexture(q,faces[q.getDirection().get3DDataValue()])).toList();
+        return quads.stream().map(q->retexture(q,faces[q.direction().get3DDataValue()])).toList();
     }
     private static List<BakedQuad> seen(List<BakedQuad> quads,BlockAndTintGetter level,BlockPos pos,BlockState state){
         return org.kylebeep.legacyconnector.core.client.FrontmostLayer.seen(quads,org.kylebeep.legacyconnector.core.client.FrontmostLayer.sameAround(level,pos,state));
@@ -111,7 +111,7 @@ final class WorldTextureModelB173 extends BakedModelWrapper<BakedModel> {
                 if(untextured)packed[o+6]=net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
             }
             // Beta lit the corners it drew; the modern pipeline hands the shades out by the corners' order
-            var side=Direction.getNearest(normal.x,normal.y,normal.z);
+            var side=Direction.getApproximateNearest(normal.x,normal.y,normal.z);
             result.add(new BakedQuad(org.kylebeep.legacyconnector.core.client.FaceCorners.inModernOrder(packed,side),-1,side,sprite,!untextured,!untextured));
         }
         return List.copyOf(result);
@@ -119,7 +119,7 @@ final class WorldTextureModelB173 extends BakedModelWrapper<BakedModel> {
     private BakedQuad retexture(BakedQuad quad,int index){
         String ref=palette.get(Math.abs(index));if(ref==null)return quad;
         var sprite=Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(Identifier.parse(ref));
-        var old=quad.getSprite();if(sprite==old && index>=0)return quad;
+        var old=quad.materialInfo().sprite();if(sprite==old && index>=0)return quad;
         int[] vertices=quad.getVertices().clone();int stride=vertices.length/4;
         for(int i=0;i<4;i++){
             int offset=i*stride;float u=(Float.intBitsToFloat(vertices[offset+4])-old.getU0())/(old.getU1()-old.getU0());
@@ -127,6 +127,6 @@ final class WorldTextureModelB173 extends BakedModelWrapper<BakedModel> {
             if(index<0)u=1-u;
             vertices[offset+4]=Float.floatToRawIntBits(sprite.getU(u));vertices[offset+5]=Float.floatToRawIntBits(sprite.getV(v));
         }
-        return new BakedQuad(vertices,quad.getTintIndex(),quad.getDirection(),sprite,quad.isShade(),quad.hasAmbientOcclusion());
+        return new BakedQuad(vertices,quad.materialInfo().tintIndex(),quad.direction(),sprite,quad.materialInfo().shade(),quad.materialInfo().ambientOcclusion());
     }
 }

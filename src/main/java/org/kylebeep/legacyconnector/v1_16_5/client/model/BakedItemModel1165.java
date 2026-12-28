@@ -108,7 +108,7 @@ public class BakedItemModel1165 implements BakedModel {
             super(originalModel);
             ImmutableList.Builder<BakedQuad> builder = ImmutableList.builder();
             for (BakedQuad quad : originalModel.quads) {
-                if (quad.getDirection() == Direction.SOUTH) builder.add(quad);
+                if (quad.direction() == Direction.SOUTH) builder.add(quad);
             }
             this.quads = builder.build();
         }

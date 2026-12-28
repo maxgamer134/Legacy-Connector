@@ -56,7 +56,7 @@ public final class ReceiverTasks {
         QUEUED.remove();
         @SuppressWarnings("unchecked") // they were handed to this loop's tell, so they are its own kind of task
         List<R> tasks = (List<R>) (List<?>) queued;
-        tasks.forEach(loop::tell);
+        tasks.forEach(loop::schedule);
         queued.clear();
     }
 }

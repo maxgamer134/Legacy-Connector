@@ -74,8 +74,8 @@ class OldLandPopulationTest {
         ChunkStorage.injectDatafixingContext(root, Level.OVERWORLD, Optional.of(net.minecraft.resources.ResourceKey.create(
                 net.minecraft.core.registries.Registries.CHUNK_GENERATOR, Identifier.withDefaultNamespace("noise"))));
         root = DataFixTypes.CHUNK.updateToCurrentVersion(DataFixers.getDataFixer(), root, 1493);
-        assertEquals("minecraft:empty", root.getString("Status"), "it is generated again");
-        return BelowZeroRetrogen.read(root.getCompound("below_zero_retrogen"));
+        assertEquals("minecraft:empty", root.getStringOr("Status", ""), "it is generated again");
+        return BelowZeroRetrogen.read(root.getCompoundOrEmpty("below_zero_retrogen"));
     }
 
     private static GenRegionForTests region(BelowZeroRetrogen retrogen) throws ReflectiveOperationException {

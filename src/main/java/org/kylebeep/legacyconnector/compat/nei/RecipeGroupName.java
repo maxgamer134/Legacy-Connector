@@ -34,7 +34,7 @@ public record RecipeGroupName(Component title, Identifier tag, boolean whole, in
         TagKey<Item> best = null;
         int size = 0;
         for (TagKey<Item> t : tags) {
-            int n = BuiltInRegistries.ITEM.getTag(t).map(net.minecraft.core.HolderSet::size).orElse(0);
+            int n = BuiltInRegistries.ITEM.get(t).map(net.minecraft.core.HolderSet::size).orElse(0);
             if (n < items.size() || n > items.size() * SHARE) continue;
             if (best == null || n < size || n == size && rank(t.location()) < rank(best.location())
                     || n == size && rank(t.location()) == rank(best.location()) && t.location().compareTo(best.location()) < 0) {

@@ -56,7 +56,7 @@ public final class FlatStructures1165 {
         Set<String> setNames = new java.util.HashSet<>();
         Set<Object> structures = new java.util.HashSet<>();
         for (Holder<StructureSet> set : overrides.get()) {
-            set.unwrapKey().ifPresent(k -> setNames.add(k.location().toString()));
+            set.unwrapKey().ifPresent(k -> setNames.add(k.identifier().toString()));
             for (StructureSet.StructureSelectionEntry e : set.value().structures()) structures.add(e.structure().value());
         }
         Map<StructureFeature1171<?>, StructureFeatureConfiguration1171> out = new HashMap<>();
@@ -78,7 +78,7 @@ public final class FlatStructures1165 {
         try {
             ChunkGeneratorStructureState state = level.getChunkSource().getGeneratorState();
             List<Holder<StructureSet>> all = new ArrayList<>();
-            level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).holders().forEach(all::add);
+            level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).listElements().forEach(all::add);
             List<Holder<StructureSet>> sets = withFlatStructures(state.possibleStructureSets(), own.structureConfig.keySet(), Structures1165.FLAT_STRUCTURES, all);
             if (sets == null) return;
             int added = sets.size() - state.possibleStructureSets().size();
@@ -90,9 +90,9 @@ public final class FlatStructures1165 {
             synchronized (state) {
                 addPlacements(access.legacyconnector$placementsForStructure(), joined, own.structureConfig.keySet(), Structures1165.FLAT_STRUCTURES);
             }
-            LOG.info("1.16 superflat structures of {}: {} structure sets added", level.dimension().location(), added);
+            LOG.info("1.16 superflat structures of {}: {} structure sets added", level.dimension().identifier(), added);
         } catch (RuntimeException e) {
-            LOG.warn("1.16 superflat structures of {} left out: {}", level.dimension().location(), e.toString());
+            LOG.warn("1.16 superflat structures of {} left out: {}", level.dimension().identifier(), e.toString());
         }
     }
 

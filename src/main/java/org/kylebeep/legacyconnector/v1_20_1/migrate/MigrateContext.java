@@ -172,7 +172,7 @@ public final class MigrateContext {
     public static <T> net.minecraft.core.Registry<T> joinedRegistry(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> key) {
         if (FMLEnvironment.getDist() == null || !FMLEnvironment.getDist().isClient()) return null;
         RegistryAccess ra = Client.registries();
-        return ra == null ? null : ra.registry(key).orElse(null);
+        return ra == null ? null : ra.lookup(key).orElse(null);
     }
 
     /**
@@ -207,7 +207,7 @@ public final class MigrateContext {
      * in the registries a client receives). Such an access never stands for a world's.
      */
     static boolean worldless(RegistryAccess access) {
-        return access == STATIC || access.registry(net.minecraft.core.registries.Registries.DIMENSION_TYPE).isEmpty();
+        return access == STATIC || access.lookup(net.minecraft.core.registries.Registries.DIMENSION_TYPE).isEmpty();
     }
 
     private static final RegistryAccess STATIC = RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
@@ -218,7 +218,7 @@ public final class MigrateContext {
      */
     @SuppressWarnings("unchecked")
     public static <T> net.minecraft.core.Registry<T> registryOrVanilla(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends T>> key) {
-        java.util.Optional<? extends net.minecraft.core.Registry<? extends T>> live = registries().registry(key);
+        java.util.Optional<? extends net.minecraft.core.Registry<? extends T>> live = registries().lookup(key);
         if (live.isPresent()) return (net.minecraft.core.Registry<T>) live.get();
         return (net.minecraft.core.Registry<T>) VANILLA_DATA.computeIfAbsent(key, MigrateContext::vanillaData);
     }

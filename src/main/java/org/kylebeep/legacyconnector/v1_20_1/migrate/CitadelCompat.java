@@ -138,7 +138,7 @@ public final class CitadelCompat {
 
     /** {@code Citadel.sendMSGToServer(msg)} of Citadel 2.6 (client to server). */
     public static void sendMSGToServer(Object message) {
-        if (message instanceof net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) net.neoforged.neoforge.network.PacketDistributor.sendToServer(payload);
+        if (message instanceof net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(payload);
     }
 
     /** {@code PacketBufferUtils.readItemStack(ByteBuf)}: the optional stack codec, over a registry-aware view of the buffer. */

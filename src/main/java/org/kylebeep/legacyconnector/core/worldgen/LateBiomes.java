@@ -68,18 +68,18 @@ public final class LateBiomes {
             source.joined(all);
             generator.refreshFeaturesPerStep(); // the list of features was made of the biomes known before
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("The biomes of {} could not be read from its mod while it loads", level.dimension().location(), e);
+            LOG.error("The biomes of {} could not be read from its mod while it loads", level.dimension().identifier(), e);
         }
     }
 
     /** Registers what the registry lacks. Returns the late biomes among {@code biomes}, those of an earlier level of this server included. */
     static Map<Identifier, Holder<Biome>> add(RegistryAccess access, Map<Identifier, Supplier<JsonObject>> biomes) {
         Map<Identifier, Holder<Biome>> all = new LinkedHashMap<>();
-        if (!(access.registryOrThrow(Registries.BIOME) instanceof MappedRegistry<Biome> registry)) return all;
+        if (!(access.lookupOrThrow(Registries.BIOME) instanceof MappedRegistry<Biome> registry)) return all;
         Map<ResourceKey<Biome>, Biome> made = new LinkedHashMap<>();
         biomes.forEach((id, json) -> {
             var key = ResourceKey.create(Registries.BIOME, id);
-            var known = registry.getHolder(key);
+            var known = registry.get(key);
             if (known.isPresent()) {
                 if (LATE.contains(id)) all.put(id, known.get());
                 return;
@@ -98,13 +98,13 @@ public final class LateBiomes {
         } finally {
             registry.freeze();
         }
-        List<BiomeModifier> modifiers = access.registry(NeoForgeRegistries.Keys.BIOME_MODIFIERS).map(r -> r.stream().toList()).orElse(List.of());
+        List<BiomeModifier> modifiers = access.lookup(NeoForgeRegistries.Keys.BIOME_MODIFIERS).map(r -> r.stream().toList()).orElse(List.of());
         for (var holder : added) {
-            LATE.add(holder.key().location());
-            all.put(holder.key().location(), holder);
+            LATE.add(holder.key().identifier());
+            all.put(holder.key().identifier(), holder);
             holder.value().modifiableBiomeInfo().applyBiomeModifiers(holder, modifiers, access);
         }
-        LOG.info("{} biome(s) that mods registered while the world loads: {}", added.size(), added.stream().map(h -> h.key().location().toString()).toList());
+        LOG.info("{} biome(s) that mods registered while the world loads: {}", added.size(), added.stream().map(h -> h.key().identifier().toString()).toList());
         return all;
     }
 }

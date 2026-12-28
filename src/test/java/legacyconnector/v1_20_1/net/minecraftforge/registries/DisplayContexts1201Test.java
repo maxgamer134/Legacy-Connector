@@ -15,7 +15,7 @@ class DisplayContexts1201Test {
     @Test
     void theRegistryStaysOpenForContextsCreatedLater() {
         MappedRegistry<ItemDisplayContext> built = DisplayContextRegistry1201.build();
-        assertSame(ItemDisplayContext.GUI, built.get(Identifier.withDefaultNamespace("gui")));
+        assertSame(ItemDisplayContext.GUI, built.getValue(Identifier.withDefaultNamespace("gui")));
     }
 
     @Test
@@ -24,7 +24,7 @@ class DisplayContexts1201Test {
                 ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("forge", "display_contexts")), Lifecycle.stable());
         DisplayContextRegistry1201.add(registry, ItemDisplayContext.FIXED);
         DisplayContextRegistry1201.add(registry, ItemDisplayContext.FIXED); // a second report of the same context changes nothing
-        assertSame(ItemDisplayContext.FIXED, registry.get(Identifier.withDefaultNamespace("fixed")));
+        assertSame(ItemDisplayContext.FIXED, registry.getValue(Identifier.withDefaultNamespace("fixed")));
         assertEquals(1, registry.size());
     }
 }

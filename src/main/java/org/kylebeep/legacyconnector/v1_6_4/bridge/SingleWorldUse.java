@@ -15,7 +15,7 @@ public final class SingleWorldUse {
 
     /** Runs the click's callback of {@code legacy} (the mod's block or entity). */
     public static boolean run(Object legacy, Level level, BooleanSupplier click) {
-        if (!level.isClientSide || !Mc125Host.singleWorld(legacy)) return click.getAsBoolean();
+        if (!level.isClientSide() || !Mc125Host.singleWorld(legacy)) return click.getAsBoolean();
         CLIENT.set(CLIENT.get() + 1);
         try {
             return click.getAsBoolean();

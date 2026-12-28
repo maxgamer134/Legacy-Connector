@@ -64,7 +64,7 @@ public final class MoreCreepsJailSelfTestB173 {
         var positions=List.of(origin.offset(0,2,13),origin.offset(12,2,1),origin.offset(6,2,9));
         int[] metas={1,2,4};Direction[] facings={Direction.EAST,Direction.WEST,Direction.NORTH};
         for(int i=0;i<positions.size();i++)torch(level,world,positions.get(i),metas[i],facings[i]);
-        var rule=level.getGameRules().getRule(net.minecraft.world.level.gamerules.GameRules.RULE_DOBLOCKDROPS);boolean before=rule.get();rule.set(true,level.getServer());
+        var rule=org.kylebeep.legacyconnector.core.OldRules.of(level).getRule(net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS);boolean before=rule.get();rule.set(true,level.getServer());
         try{
             for(int i=0;i<positions.size();i++){
                 var pos=positions.get(i);int drops=torchDrops(level,pos);var support=pos.relative(facings[i].getOpposite());
@@ -100,7 +100,7 @@ public final class MoreCreepsJailSelfTestB173 {
     }
     private static void run(ServerLevel level)throws ReflectiveOperationException {
         var selected=ContentB173.entities().stream().filter(r->r.type().getPackageName().equals("legacyconnector_b173.morecreepsandweirdos")&&r.type().getSimpleName().equals("CREEPSEntityLawyerFromHell")).findFirst();if(selected.isEmpty())return;
-        var registration=selected.get();var world=World.mcc$wrap(level);var origin=level.getSharedSpawnPos().offset(8,60,8);
+        var registration=selected.get();var world=World.mcc$wrap(level);var origin=level.getRespawnData().pos().offset(8,60,8);
         var before=new HashSet<Integer>();for(var entity:level.getAllEntities())before.add(entity.getId());
         var saved=new LinkedHashMap<BlockPos,Saved>();
         for(int x=-2;x<=19;x++)for(int z=-1;z<=16;z++)for(int y=-2;y<=21;y++){

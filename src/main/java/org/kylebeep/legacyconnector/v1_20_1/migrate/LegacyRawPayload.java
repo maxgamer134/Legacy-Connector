@@ -27,10 +27,10 @@ public record LegacyRawPayload(Identifier id, byte[] data) implements CustomPack
 
     /** Channel id, then the bytes as they are (no length prefix: the rest of the packet). */
     public static final StreamCodec<FriendlyByteBuf, LegacyRawPayload> CODEC = StreamCodec.of((buf, payload) -> {
-        buf.writeResourceLocation(payload.id());
+        buf.writeIdentifier(payload.id());
         buf.writeBytes(payload.data());
     }, buf -> {
-        Identifier id = buf.readResourceLocation();
+        Identifier id = buf.readIdentifier();
         byte[] bytes = new byte[buf.readableBytes()];
         buf.readBytes(bytes);
         return new LegacyRawPayload(id, bytes);

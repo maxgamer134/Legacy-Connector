@@ -98,7 +98,7 @@ public final class BiomeGround {
                 points.weirdness(), points.spawnTarget());
         var laid = new OldBiomeMap.Overlay(List.of(source), seed, 1, points, shares, ownGround);
         OldGround.Places there = (x, z) -> {
-            var kind = BiomeAmounts.kind(((net.minecraft.world.level.biome.BiomeSource) sim.source).getNoiseBiome(x, 16, z, surface).unwrapKey().orElseThrow().location().getPath());
+            var kind = BiomeAmounts.kind(((net.minecraft.world.level.biome.BiomeSource) sim.source).getNoiseBiome(x, 16, z, surface).unwrapKey().orElseThrow().identifier().getPath());
             var place = places.get(laid.at(kind, true, x, z, () -> points.sample(x, 16, z)));
             return place != null ? place : OldGround.Place.LAND;
         };
@@ -188,7 +188,7 @@ public final class BiomeGround {
     }
 
     private static String own(WorldSim sim, int x, int z) {
-        return ((net.minecraft.world.level.biome.BiomeSource) sim.source).getNoiseBiome(x, 64, z, sim.random.sampler()).unwrapKey().orElseThrow().location().getPath();
+        return ((net.minecraft.world.level.biome.BiomeSource) sim.source).getNoiseBiome(x, 64, z, sim.random.sampler()).unwrapKey().orElseThrow().identifier().getPath();
     }
 
     private static boolean wants(Map<String, Ground> all, String name, int wanted) {

@@ -101,7 +101,7 @@ public final class CodeDimensions {
             }
             for (var e : made.entrySet()) {
                 if (stems.containsKey(e.getKey())) continue;
-                register(stems, e.getKey(), new LevelStem(e.getValue().type(), new CodeDimensionGenerator(n.label, e.getKey().location())));
+                register(stems, e.getKey(), new LevelStem(e.getValue().type(), new CodeDimensionGenerator(n.label, e.getKey().identifier())));
             }
         }
         write(out, types, stems, RegistryOps.create(JsonOps.INSTANCE, registries));
@@ -138,7 +138,7 @@ public final class CodeDimensions {
             LOG.error("{} mods could not make the dimension {} for seed {}; it uses the vanilla overworld generator", label, id, seed, e);
             return null;
         }
-        LevelStem stem = stems.get(id);
+        LevelStem stem = stems.getValue(id);
         if (stem == null) {
             LOG.warn("{} mods no longer make the dimension {}; it uses the vanilla overworld generator", label, id);
             return null;
@@ -157,7 +157,7 @@ public final class CodeDimensions {
     public static int write(Map<String, Supplier<byte[]>> out, Registry<DimensionType> types, Registry<LevelStem> stems, RegistryOps<JsonElement> ops) {
         int files = 0;
         for (var e : types.entrySet()) {
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             var json = DimensionType.DIRECT_CODEC.encodeStart(ops, e.getValue());
             if (json.error().isPresent()) {
                 LOG.warn("The dimension type {} cannot be written as data: {}", id, json.error().get().message());
@@ -168,9 +168,9 @@ public final class CodeDimensions {
         }
         if (stems == null) return files;
         for (var e : stems.entrySet()) {
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             LevelStem stem = e.getValue();
-            Identifier type = stem.type().unwrapKey().map(ResourceKey::location).orElseGet(() -> types.getKey(stem.type().value()));
+            Identifier type = stem.type().unwrapKey().map(ResourceKey::identifier).orElseGet(() -> types.getKey(stem.type().value()));
             if (type == null) {
                 LOG.warn("The dimension {} names a dimension type that was not registered; it is not written", id);
                 continue;

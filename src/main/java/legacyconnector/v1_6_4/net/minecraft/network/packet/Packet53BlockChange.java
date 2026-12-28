@@ -58,6 +58,6 @@ public class Packet53BlockChange extends Packet {
     @Override
     public void mcc$send(ServerPlayer player) {
         var pos = new net.minecraft.core.BlockPos(xPosition, yPosition, zPosition);
-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(player.serverLevel(), pos));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(player.level(), pos));
     }
 }

@@ -51,11 +51,11 @@ public final class BetaSpawnSchedulingSelfTestB173 {
             this.level=level;for(var entity:level.getAllEntities())before.add(entity.getUUID());
             for(var info:AnimalsB173.all())if(SpawnSchedulerB173.managed(info.type()))for(var rule:SpawnRulesB173.all())if(rule.type()==info.registration().type()&&rule.weight()>0)expected.add(rule.group());
             require(!expected.isEmpty(),"actual original spawn entries managed by Beta scheduler");
-            var spawn=level.getSharedSpawnPos();int x=spawn.getX()+128,z=spawn.getZ();level.getChunk(x>>4,z>>4);
+            var spawn=level.getRespawnData().pos();int x=spawn.getX()+128,z=spawn.getZ();level.getChunk(x>>4,z>>4);
             var habitat=level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,new BlockPos(x,0,z));
             player=actor(level);player.setPos(habitat.getX()+.5,habitat.getY()+1,habitat.getZ()+.5);player.setInvulnerable(true);level.addNewPlayer(player);
             require(!player.isSpectator()&&level.players().contains(player),"real normal native player enters chunk tracking");
-            require(level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOMOBSPAWNING),"ordinary native spawning gamerule enabled");
+            require(org.kylebeep.legacyconnector.core.OldRules.of(level).get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS),"ordinary native spawning gamerule enabled");
             observer=SpawnSchedulerB173.observe(this::opportunity);
             LOG.info("B1.7.3 BETA SCHEDULING TEST started: expected={} duration={} native terrain/settings/weights/predicates/RNG unchanged",expected,duration);
         }

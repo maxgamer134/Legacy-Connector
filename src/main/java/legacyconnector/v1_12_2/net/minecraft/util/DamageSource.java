@@ -230,7 +230,7 @@ public class DamageSource {
         if (modern == null) return GENERIC;
         DamageSource made = MCC$MADE.get(modern);
         if (made != null) return made;
-        var key = modern.typeHolder().unwrapKey().map(k -> k.location()).orElse(null);
+        var key = modern.typeHolder().unwrapKey().map(k -> k.identifier()).orElse(null);
         String type = key == null ? modern.getMsgId() : LEGACY_NAMES.getOrDefault(key.getPath(), modern.getMsgId());
         Entity direct = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(modern.getDirectEntity());
         Entity attacker = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(modern.getEntity());

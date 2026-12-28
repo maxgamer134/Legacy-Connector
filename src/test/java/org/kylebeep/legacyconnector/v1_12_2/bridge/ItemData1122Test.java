@@ -160,7 +160,7 @@ class ItemData1122Test {
 
     private static CompoundTag tag(String snbt) {
         try {
-            return TagParser.parseTag(snbt);
+            return TagParser.parseCompoundFully(snbt);
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             throw new AssertionError(snbt, e);
         }
@@ -245,7 +245,7 @@ class ItemData1122Test {
         assertSame(mine, view.getTagCompound());
         view.mcc$commit();
         assertSame(mine, view.getTagCompound());
-        for (String key : tag(kind.modTag).getAllKeys()) mine.setTag(key, new NBTTagCompound(tag(kind.modTag)).getTag(key));
+        for (String key : tag(kind.modTag).keySet()) mine.setTag(key, new NBTTagCompound(tag(kind.modTag)).getTag(key));
         view.mcc$commit();
         assertEquals(kind.modValue, stack.get(kind.type));
         assertSame(mine, view.getTagCompound());
@@ -279,7 +279,7 @@ class ItemData1122Test {
         held.setInteger("other", 2);
         view.mcc$commit();
         assertEquals(kind.gameValue, stack.get(kind.type));
-        assertEquals(2, stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt("other"));
+        assertEquals(2, stack.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("other", 0));
         assertEquals(with(kind.gameTag, 2), shown(stack));
         assertSame(held, view.getTagCompound());
     }
@@ -290,7 +290,7 @@ class ItemData1122Test {
         ItemStack stack = kind.fromGame();
         write(stack, "other", 1);
         var view = Stacks1122.view(stack);
-        for (String key : tag(kind.gameTag).getAllKeys()) view.getTagCompound().removeTag(key);
+        for (String key : tag(kind.gameTag).keySet()) view.getTagCompound().removeTag(key);
         view.mcc$commit();
         assertEquals(kind.untouched(), stack.get(kind.type));
         assertEquals(tag("{other:1}"), shown(stack));
@@ -372,7 +372,7 @@ class ItemData1122Test {
         for (String text : List.of("\u00a7cRed \u00a7lbold", "\u00a7r\u00a7cRed", "\u00a7c\u00a7cRed", "plain")) {
             ItemStack stack = new ItemStack(Items.DIAMOND_SWORD);
             Stacks1122.view(stack).setStackDisplayName(text);
-            assertEquals(text, shown(stack).getCompound("display").getString("Name"));
+            assertEquals(text, shown(stack).getCompoundOrEmpty("display").getStringOr("Name", ""));
             assertNull(stack.get(DataComponents.CUSTOM_DATA), text);
             stack.remove(DataComponents.CUSTOM_NAME);
             assertFalse(Stacks1122.view(stack).hasDisplayName(), text);
@@ -466,7 +466,7 @@ class ItemData1122Test {
         world.enchant(stack, DataComponents.ENCHANTMENTS, "minecraft:sharpness", 2);
         write(stack, "other", 1);
         assertEquals(stack.get(DataComponents.ENCHANTMENTS).withTooltip(false), stack.get(DataComponents.ENCHANTMENTS));
-        assertEquals(1, shown(stack).getInt("HideFlags"));
+        assertEquals(1, shown(stack).getIntOr("HideFlags", 0));
         assertEquals(2, world.level(stack, DataComponents.ENCHANTMENTS, "minecraft:sharpness"));
     }
 
@@ -529,21 +529,21 @@ class ItemData1122Test {
     void aSignsLinesArePlacedAndReadBack() {
         String own = "{BlockEntityTag:{Text1:\"{\\\"text\\\":\\\"one\\\"}\",Text2:\"two words\"}}";
         ItemStack stack = given(Items.OAK_SIGN, own);
-        var lines = placed(stack).getCompound("front_text").getList("messages", 8);
-        assertEquals("minecraft:sign", placed(stack).getString("id"));
-        assertEquals(List.of("one", "two words", "", ""), lines.stream().map(t -> Component.Serializer.fromJson(t.getAsString(), net.minecraft.core.RegistryAccess.EMPTY).getString()).toList());
+        var lines = org.kylebeep.legacyconnector.core.OldNbt.list(placed(stack).getCompoundOrEmpty("front_text"), "messages", 8);
+        assertEquals("minecraft:sign", placed(stack).getStringOr("id", ""));
+        assertEquals(List.of("one", "two words", "", ""), lines.stream().map(t -> Component.Serializer.fromJson(org.kylebeep.legacyconnector.core.OldNbt.string(t), net.minecraft.core.RegistryAccess.EMPTY).getString()).toList());
         assertEquals(tag(own), shown(stack.copy()));
         ItemStack games = withData(Items.OAK_SIGN, DataComponents.BLOCK_ENTITY_DATA,
                 "{id:\"minecraft:sign\",is_waxed:1b,front_text:{color:\"red\",messages:['{\"text\":\"a\"}','\"\"','\"\"','\"\"']},back_text:{messages:['\"b\"','\"\"','\"\"','\"\"']}}");
-        CompoundTag old = shown(games).getCompound("BlockEntityTag");
-        assertEquals("{\"text\":\"a\"}", old.getString("Text1"));
+        CompoundTag old = shown(games).getCompoundOrEmpty("BlockEntityTag");
+        assertEquals("{\"text\":\"a\"}", old.getStringOr("Text1", ""));
         assertFalse(old.contains("front_text"));
         var view = Stacks1122.view(games);
         view.getTagCompound().getCompoundTag("BlockEntityTag").setString("Text2", "\"new\"");
         view.mcc$commit();
-        assertEquals("\"new\"", placed(games).getCompound("front_text").getList("messages", 8).getString(1));
-        assertEquals("red", placed(games).getCompound("front_text").getString("color"), "1.12.2 has no word for it");
-        assertTrue(placed(games).contains("back_text") && placed(games).getBoolean("is_waxed"));
+        assertEquals("\"new\"", org.kylebeep.legacyconnector.core.OldNbt.string(org.kylebeep.legacyconnector.core.OldNbt.list(placed(games).getCompoundOrEmpty("front_text"), "messages", 8), 1));
+        assertEquals("red", placed(games).getCompoundOrEmpty("front_text").getStringOr("color", ""), "1.12.2 has no word for it");
+        assertTrue(placed(games).contains("back_text") && placed(games).getBooleanOr("is_waxed", false));
     }
 
     @Test
@@ -551,15 +551,15 @@ class ItemData1122Test {
         CompoundTag old = tag("{SpawnData:{id:\"minecraft:zombie_pigman\",CustomName:\"Guard\",HandItems:[{id:\"minecraft:bow\",Count:1b,Damage:0s},{}]},"
                 + "SpawnPotentials:[{Weight:3,Entity:{id:\"minecraft:zombie_pigman\",CustomName:\"Guard\"}}]}");
         CompoundTag now = SpawnerNbt1122.toModern(old);
-        CompoundTag mob = now.getCompound("SpawnData").getCompound("entity");
-        assertEquals("minecraft:zombified_piglin", mob.getString("id"));
-        assertEquals("\"Guard\"", mob.getString("CustomName"));
-        assertEquals("{count:1,id:\"minecraft:bow\"}", mob.getList("HandItems", 10).getCompound(0).toString());
+        CompoundTag mob = now.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity");
+        assertEquals("minecraft:zombified_piglin", mob.getStringOr("id", ""));
+        assertEquals("\"Guard\"", mob.getStringOr("CustomName", ""));
+        assertEquals("{count:1,id:\"minecraft:bow\"}", org.kylebeep.legacyconnector.core.OldNbt.list(mob, "HandItems", 10).getCompoundOrEmpty(0).toString());
         assertEquals(now, SpawnerNbt1122.toModern(now));
         CompoundTag back = SpawnerNbt1122.toLegacy(now);
         assertEquals(old.get("SpawnPotentials"), back.get("SpawnPotentials"));
-        assertEquals("Guard", back.getCompound("SpawnData").getString("CustomName"));
-        assertEquals("minecraft:bow", back.getCompound("SpawnData").getList("HandItems", 10).getCompound(0).getString("id"));
+        assertEquals("Guard", back.getCompoundOrEmpty("SpawnData").getStringOr("CustomName", ""));
+        assertEquals("minecraft:bow", org.kylebeep.legacyconnector.core.OldNbt.list(back.getCompoundOrEmpty("SpawnData"), "HandItems", 10).getCompoundOrEmpty(0).getStringOr("id", ""));
     }
 
     @Test
@@ -568,13 +568,13 @@ class ItemData1122Test {
             String own = "{BlockEntityTag:{Delay:20s,SpawnData:{id:\"" + mob + "\"},SpawnPotentials:[{Weight:2,Entity:{id:\"" + mob + "\"}}]}}";
             ItemStack stack = given(Items.SPAWNER, own);
             String now = mob.startsWith("minecraft") ? "minecraft:zombified_piglin" : mob;
-            assertEquals(now, placed(stack).getCompound("SpawnData").getCompound("entity").getString("id"));
-            CompoundTag potential = placed(stack).getList("SpawnPotentials", 10).getCompound(0);
-            assertEquals(now, potential.getCompound("data").getCompound("entity").getString("id"));
-            assertEquals(2, potential.getInt("weight"));
+            assertEquals(now, placed(stack).getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity").getStringOr("id", ""));
+            CompoundTag potential = org.kylebeep.legacyconnector.core.OldNbt.list(placed(stack), "SpawnPotentials", 10).getCompoundOrEmpty(0);
+            assertEquals(now, potential.getCompoundOrEmpty("data").getCompoundOrEmpty("entity").getStringOr("id", ""));
+            assertEquals(2, potential.getIntOr("weight", 0));
             assertEquals(tag(own), shown(stack.copy()));
             CompoundTag old = shown(withData(Items.SPAWNER, DataComponents.BLOCK_ENTITY_DATA,
-                    "{id:\"minecraft:mob_spawner\",SpawnData:{entity:{id:\"" + now + "\"}}}")).getCompound("BlockEntityTag");
+                    "{id:\"minecraft:mob_spawner\",SpawnData:{entity:{id:\"" + now + "\"}}}")).getCompoundOrEmpty("BlockEntityTag");
             assertEquals(tag("{id:\"minecraft:mob_spawner\",SpawnData:{id:\"" + mob + "\"}}"), old);
         }
     }
@@ -583,16 +583,15 @@ class ItemData1122Test {
     void theDiscInAJukeboxAndTheEffectsOfABeacon() {
         String disc = "{BlockEntityTag:{RecordItem:{id:\"minecraft:record_13\",Count:1b,Damage:0s}}}";
         ItemStack stack = given(Items.JUKEBOX, disc);
-        assertEquals("minecraft:music_disc_13", placed(stack).getCompound("RecordItem").getString("id"));
+        assertEquals("minecraft:music_disc_13", placed(stack).getCompoundOrEmpty("RecordItem").getStringOr("id", ""));
         assertEquals(tag(disc), shown(stack.copy()));
         assertEquals("minecraft:record_13", shown(withData(Items.JUKEBOX, DataComponents.BLOCK_ENTITY_DATA,
-                "{id:\"minecraft:jukebox\",RecordItem:{id:\"minecraft:music_disc_13\",count:1}}")).getCompound("BlockEntityTag").getCompound("RecordItem").getString("id"));
+                "{id:\"minecraft:jukebox\",RecordItem:{id:\"minecraft:music_disc_13\",count:1}}")).getCompoundOrEmpty("BlockEntityTag").getCompoundOrEmpty("RecordItem").getStringOr("id", ""));
         ItemStack beacon = given(Items.BEACON, "{BlockEntityTag:{Primary:1,Secondary:10,Levels:4}}");
-        assertEquals("minecraft:speed", placed(beacon).getString("primary_effect"));
-        assertEquals("minecraft:regeneration", placed(beacon).getString("secondary_effect"));
+        assertEquals("minecraft:speed", placed(beacon).getStringOr("primary_effect", ""));
+        assertEquals("minecraft:regeneration", placed(beacon).getStringOr("secondary_effect", ""));
         assertEquals(tag("{BlockEntityTag:{Primary:1,Secondary:10,Levels:4}}"), shown(beacon.copy()));
-        assertEquals(1, shown(withData(Items.BEACON, DataComponents.BLOCK_ENTITY_DATA, "{id:\"minecraft:beacon\",primary_effect:\"minecraft:speed\"}"))
-                .getCompound("BlockEntityTag").getInt("Primary"));
+        assertEquals(1, shown(withData(Items.BEACON, DataComponents.BLOCK_ENTITY_DATA, "{id:\"minecraft:beacon\",primary_effect:\"minecraft:speed\"}")).getCompoundOrEmpty("BlockEntityTag").getIntOr("Primary", 0));
     }
 
     @Test
@@ -608,8 +607,8 @@ class ItemData1122Test {
         assertEquals(tag("{EntityTag:{id:\"minecraft:zombie_pigman\"}}"), shown(new ItemStack(Items.ZOMBIFIED_PIGLIN_SPAWN_EGG)));
         ItemStack stack = given(Items.PIG_SPAWN_EGG, "{EntityTag:{id:\"minecraft:illusion_illager\",CustomName:\"Bob\"}}"); // it has no egg of its own
         CompoundTag data = stack.get(DataComponents.ENTITY_DATA).copyTag();
-        assertEquals("minecraft:illusioner", data.getString("id"));
-        assertEquals("Bob", Component.Serializer.fromJson(data.getString("CustomName"), net.minecraft.core.RegistryAccess.EMPTY).getString());
+        assertEquals("minecraft:illusioner", data.getStringOr("id", ""));
+        assertEquals("Bob", Component.Serializer.fromJson(data.getStringOr("CustomName", ""), net.minecraft.core.RegistryAccess.EMPTY).getString());
         assertEquals(tag("{EntityTag:{id:\"minecraft:illusion_illager\",CustomName:\"Bob\"}}"), shown(stack.copy()));
         stack.set(DataComponents.ENTITY_DATA, CustomData.of(tag("{id:\"minecraft:illusioner\",CustomName:'\"Al\"',NoAI:1b}")));
         assertEquals(tag("{EntityTag:{id:\"minecraft:illusion_illager\",CustomName:\"Al\",NoAI:1b}}"), shown(stack));
@@ -621,30 +620,30 @@ class ItemData1122Test {
         String own = "{EntityTag:{id:\"minecraft:zombie_pigman\",HandItems:[{id:\"minecraft:record_13\",Count:1b,Damage:0s},{}],"
                 + "Attributes:[{Name:\"generic.maxHealth\",Base:40.0d,Modifiers:[{Name:\"m\",Amount:2.0d,Operation:0,UUIDMost:1L,UUIDLeast:2L}]}],"
                 + "ActiveEffects:[{Id:1b,Amplifier:2b,Duration:60,Ambient:0b,ShowParticles:1b,CurativeItems:[{id:\"minecraft:milk_bucket\",Count:1b,Damage:0s}]}],Passengers:[{id:\"minecraft:illusion_illager\",CustomName:\"Al\"}]}}";
-        assertFalse(PlacedData1122.needsUpgrade(tag(own).getCompound("EntityTag")));
+        assertFalse(PlacedData1122.needsUpgrade(tag(own).getCompoundOrEmpty("EntityTag")));
         CompoundTag made = given(Items.ZOMBIFIED_PIGLIN_SPAWN_EGG, own).get(DataComponents.ENTITY_DATA).copyTag();
-        assertEquals("minecraft:zombified_piglin", made.getString("id"));
-        assertEquals("minecraft:music_disc_13", made.getList("HandItems", 10).getCompound(0).getString("id"));
-        assertEquals(tag("{}"), made.getList("HandItems", 10).getCompound(1));
-        CompoundTag health = made.getList("attributes", 10).getCompound(0);
-        assertEquals("minecraft:generic.max_health", health.getString("id"));
-        assertEquals(40, health.getDouble("base"));
-        assertEquals("add_value", health.getList("modifiers", 10).getCompound(0).getString("operation"));
-        CompoundTag effect = made.getList("active_effects", 10).getCompound(0);
-        assertEquals("minecraft:speed", effect.getString("id"));
-        assertEquals(60, effect.getInt("duration"));
+        assertEquals("minecraft:zombified_piglin", made.getStringOr("id", ""));
+        assertEquals("minecraft:music_disc_13", org.kylebeep.legacyconnector.core.OldNbt.list(made, "HandItems", 10).getCompoundOrEmpty(0).getStringOr("id", ""));
+        assertEquals(tag("{}"), org.kylebeep.legacyconnector.core.OldNbt.list(made, "HandItems", 10).getCompoundOrEmpty(1));
+        CompoundTag health = org.kylebeep.legacyconnector.core.OldNbt.list(made, "attributes", 10).getCompoundOrEmpty(0);
+        assertEquals("minecraft:generic.max_health", health.getStringOr("id", ""));
+        assertEquals(40, health.getDoubleOr("base", 0.0));
+        assertEquals("add_value", org.kylebeep.legacyconnector.core.OldNbt.list(health, "modifiers", 10).getCompoundOrEmpty(0).getStringOr("operation", ""));
+        CompoundTag effect = org.kylebeep.legacyconnector.core.OldNbt.list(made, "active_effects", 10).getCompoundOrEmpty(0);
+        assertEquals("minecraft:speed", effect.getStringOr("id", ""));
+        assertEquals(60, effect.getIntOr("duration", 0));
         assertEquals(tag("{l:[\"milk\",\"protected_by_totem\"]}").get("l"), effect.get("neoforge:cures"), "in one order: equal eggs would differ; and an effect saved without any has no cure");
-        CompoundTag rider = made.getList("Passengers", 10).getCompound(0);
-        assertEquals("minecraft:illusioner", rider.getString("id"));
-        assertEquals("\"Al\"", rider.getString("CustomName"));
+        CompoundTag rider = org.kylebeep.legacyconnector.core.OldNbt.list(made, "Passengers", 10).getCompoundOrEmpty(0);
+        assertEquals("minecraft:illusioner", rider.getStringOr("id", ""));
+        assertEquals("\"Al\"", rider.getStringOr("CustomName", ""));
         for (String gone : List.of("Attributes", "ActiveEffects")) assertFalse(made.contains(gone), gone);
         assertEquals(tag(own).get("EntityTag"), shown(given(Items.ZOMBIFIED_PIGLIN_SPAWN_EGG, own).copy()).get("EntityTag")); // the rest is a stand-in's copy of its components
         // what the game says itself, a mod reads in the old form
-        CompoundTag seen = shown(withData(Items.ZOMBIFIED_PIGLIN_SPAWN_EGG, DataComponents.ENTITY_DATA, made.toString())).getCompound("EntityTag");
-        for (String same : List.of("id", "HandItems", "ActiveEffects", "Passengers")) assertEquals(tag(own).getCompound("EntityTag").get(same), seen.get(same), same);
-        CompoundTag old = seen.getList("Attributes", 10).getCompound(0);
-        assertEquals("generic.maxHealth", old.getString("Name"));
-        assertEquals(2, old.getList("Modifiers", 10).getCompound(0).getLong("UUIDLeast"));
+        CompoundTag seen = shown(withData(Items.ZOMBIFIED_PIGLIN_SPAWN_EGG, DataComponents.ENTITY_DATA, made.toString())).getCompoundOrEmpty("EntityTag");
+        for (String same : List.of("id", "HandItems", "ActiveEffects", "Passengers")) assertEquals(tag(own).getCompoundOrEmpty("EntityTag").get(same), seen.get(same), same);
+        CompoundTag old = org.kylebeep.legacyconnector.core.OldNbt.list(seen, "Attributes", 10).getCompoundOrEmpty(0);
+        assertEquals("generic.maxHealth", old.getStringOr("Name", ""));
+        assertEquals(2, org.kylebeep.legacyconnector.core.OldNbt.list(old, "Modifiers", 10).getCompoundOrEmpty(0).getLongOr("UUIDLeast", 0L));
         assertTrue(PlacedData1122.needsUpgrade(tag("{Passengers:[{OwnerUUID:\"x\"}]}")), "the rare rest is the game's");
     }
 
@@ -662,7 +661,7 @@ class ItemData1122Test {
         ItemStack stack = withData(Items.PIG_SPAWN_EGG, DataComponents.CUSTOM_DATA, "{EntityTag:{id:\"minecraft:illusion_illager\",NoAI:1b}}");
         assertEquals(tag("{EntityTag:{id:\"minecraft:illusion_illager\",NoAI:1b}}"), shown(stack));
         write(stack, "other", 1);
-        assertEquals("minecraft:illusioner", stack.get(DataComponents.ENTITY_DATA).copyTag().getString("id"));
+        assertEquals("minecraft:illusioner", stack.get(DataComponents.ENTITY_DATA).copyTag().getStringOr("id", ""));
         assertEquals(tag("{other:1}"), stack.get(DataComponents.CUSTOM_DATA).copyTag());
     }
 
@@ -710,9 +709,9 @@ class ItemData1122Test {
     @Test
     void aTooltipFlagTheGameChangesShows() {
         ItemStack stack = given(Items.DIAMOND_SWORD, "{Unbreakable:1b}");
-        assertEquals(0, shown(stack).getInt("HideFlags"));
+        assertEquals(0, shown(stack).getIntOr("HideFlags", 0));
         stack.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
-        assertEquals(4, shown(stack).getInt("HideFlags"));
+        assertEquals(4, shown(stack).getIntOr("HideFlags", 0));
     }
 
     private static net.minecraft.world.item.ItemStack waiting() {

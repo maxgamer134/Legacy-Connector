@@ -48,7 +48,7 @@ public final class HoledSprites {
             if (sprite.getClass() != SpriteContents.class || !wanted.test(sprite.name())) continue;
             try {
                 NativeImage image = sprite.getOriginalImage();
-                if (!FaintCutout.faint(image.getWidth(), image.getHeight(), image::getPixelRGBA)) continue;
+                if (!FaintCutout.faint(image.getWidth(), image.getHeight(), image::getPixelABGR)) continue;
                 out.add(new SpriteContents(copyName(sprite.name()), new FrameSize(sprite.width(), sprite.height()), holed(image), sprite.metadata()));
                 names.add(sprite.name());
             } catch (RuntimeException e) {
@@ -76,8 +76,8 @@ public final class HoledSprites {
         NativeImage out = new NativeImage(image.getWidth(), image.getHeight(), false);
         for (int y = 0; y < image.getHeight(); y++) {
             for (int x = 0; x < image.getWidth(); x++) {
-                int colour = image.getPixelRGBA(x, y);
-                out.setPixelRGBA(x, y, colour >>> 24 <= FaintCutout.HALF ? colour & 0xFFFFFF : colour);
+                int colour = image.getPixelABGR(x, y);
+                out.setPixelABGR(x, y, colour >>> 24 <= FaintCutout.HALF ? colour & 0xFFFFFF : colour);
             }
         }
         return out;
@@ -99,7 +99,7 @@ public final class HoledSprites {
             }
             // a point on the far edge shows the next sprite's texel
             if (middleU >= sprite.getU1() || middleV >= sprite.getV1()) return null;
-            return new BakedQuad(data, quad.getTintIndex(), quad.getDirection(), copy, quad.isShade(), quad.hasAmbientOcclusion());
+            return new BakedQuad(data, quad.materialInfo().tintIndex(), quad.direction(), copy, quad.materialInfo().shade(), quad.materialInfo().ambientOcclusion());
         }
 
         private static boolean inside(float at, float from, float to) {

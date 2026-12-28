@@ -38,7 +38,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
 
     private static WorldProvider provider() {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || !(level.effects() instanceof LegacyDimensionEffects1122) || Dimensions1122.idOf(level.dimension().location()) == null) return null;
+        if (level == null || !(level.effects() instanceof LegacyDimensionEffects1122) || Dimensions1122.idOf(level.dimension().identifier()) == null) return null;
         try {
             return World.mcc$get$provider(org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level));
         } catch (RuntimeException | LinkageError e) {
@@ -219,7 +219,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
         WorldProvider p = provider();
         if (p == null || !overrides(p, "getFogColor", float.class, float.class)) return vanilla;
         try {
-            float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
             var legacy = p.getFogColor(Minecraft.getInstance().level.getTimeOfDay(partial), partial);
             if (legacy != null) return vec(legacy);
         } catch (RuntimeException | LinkageError e) {
@@ -259,7 +259,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
         WorldProvider p = provider();
         IRenderHandler handler = p == null || FAILED.contains(p.getClass().getName() + ":sky") ? null : p.getSkyRenderer();
         if (p != null && REPORTED.add(p.getClass().getName())) {
-            LOG.info("Sky of {} ({}): legacy sky renderer {}", level.dimension().location(), p.getClass().getName(),
+            LOG.info("Sky of {} ({}): legacy sky renderer {}", level.dimension().identifier(), p.getClass().getName(),
                     handler == null ? "none (the vanilla sky is drawn, coloured by the provider)" : handler.getClass().getName());
         }
         if (handler == null || handler == drawing) return false;
@@ -288,7 +288,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
         Minecraft mc = Minecraft.getInstance();
         Camera camera = mc.gameRenderer.getMainCamera();
         PoseStack pose = org.kylebeep.legacyconnector.v1_7_10.client.LegacyDimensionEffects.handlerPose(
-                org.kylebeep.legacyconnector.v1_7_10.client.LegacyDimensionEffects.handlerMatrix(what, modelView), WorldFrame1122.origin(camera, partialTick), camera.getPosition());
+                org.kylebeep.legacyconnector.v1_7_10.client.LegacyDimensionEffects.handlerMatrix(what, modelView), WorldFrame1122.origin(camera, partialTick), camera.position());
         var buffers = mc.renderBuffers().bufferSource();
         RenderContext.beginWorld(pose, buffers, LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, kind);
         IRenderHandler outer = drawing;

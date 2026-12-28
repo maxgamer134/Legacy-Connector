@@ -327,7 +327,7 @@ public final class TerrainEvents1122 {
             exclusive(() -> denied[0] = postSurface(world, chunk, cx, cz, GeneratorProviders1122.forWorld(world, null)));
         } catch (RuntimeException | LinkageError e) {
             org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "1.12.2 surface event handler", null,
-                    dimension.location() + " chunk " + cx + "," + cz, e);
+                    dimension.identifier() + " chunk " + cx + "," + cz, e);
         } finally {
             WorldBridge1122.mcc$releaseRegion();
         }
@@ -355,7 +355,7 @@ public final class TerrainEvents1122 {
     static boolean postSurface(World world, net.minecraft.world.level.chunk.ChunkAccess chunk, int cx, int cz, IChunkGenerator generator) {
         var primer = new ChunkPrimer();
         var before = new IBlockState[65536];
-        int from = Math.max(0, chunk.getMinBuildHeight()), to = Math.min(256, chunk.getMaxBuildHeight());
+        int from = Math.max(0, chunk.getMinY()), to = Math.min(256, (chunk.getMaxY() + 1));
         for (int y0 = from; y0 < to; y0 += 16) {
             var section = chunk.getSection(chunk.getSectionIndex(y0));
             if (section.hasOnlyAir()) continue;
@@ -379,8 +379,8 @@ public final class TerrainEvents1122 {
             IBlockState now = primer.getBlockState(x, y, z);
             if (now == before[i]) continue; // also keeps modern blocks 1.12.2 has only a stand-in for
             if (now.getBlock() == legacyconnector.v1_12_2.net.minecraft.init.Blocks.BEDROCK
-                    && org.kylebeep.legacyconnector.core.worldgen.WorldFloor.oldFloor(y, chunk.getMinBuildHeight())) continue;
-            chunk.setBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z), StatesBridge1122.toModern(now), false);
+                    && org.kylebeep.legacyconnector.core.worldgen.WorldFloor.oldFloor(y, chunk.getMinY())) continue;
+            chunk.setBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z), StatesBridge1122.toModern(now), false ? 64 : 0);
         }
         return event.getResult() == Event.Result.DENY;
     }

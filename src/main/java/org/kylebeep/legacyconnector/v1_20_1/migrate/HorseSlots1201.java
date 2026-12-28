@@ -25,7 +25,7 @@ public final class HorseSlots1201 {
 
     static boolean oldNumbers(ListTag items) {
         for (int i = 0; i < items.size(); i++) {
-            if ((items.getCompound(i).getByte("Slot") & 255) < FIRST) return false;
+            if ((items.getCompoundOrEmpty(i).getByteOr("Slot", (byte) 0) & 255) < FIRST) return false;
         }
         return true;
     }

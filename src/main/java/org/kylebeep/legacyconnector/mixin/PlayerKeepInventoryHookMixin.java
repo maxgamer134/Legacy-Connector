@@ -21,7 +21,7 @@ public abstract class PlayerKeepInventoryHookMixin {
             require = 0)
     private boolean legacyconnector$coremodKeepInventory(GameRules rules, GameRules.Key<GameRules.BooleanValue> key, Operation<Boolean> original) {
         boolean rule = original.call(rules, key);
-        if (rule || key != GameRules.RULE_KEEPINVENTORY || !CoremodSitesWorld.KEEP_INVENTORY.listed()) return rule;
+        if (rule || key != GameRules.KEEP_INVENTORY || !CoremodSitesWorld.KEEP_INVENTORY.listed()) return rule;
         return CoremodSitesWorld.keepsInventoryOnDeath((Player) (Object) this);
     }
 
@@ -29,7 +29,7 @@ public abstract class PlayerKeepInventoryHookMixin {
             target = "Lnet/minecraft/world/level/gamerules/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"), require = 0)
     private boolean legacyconnector$coremodKeepExperience(GameRules rules, GameRules.Key<GameRules.BooleanValue> key, Operation<Boolean> original) {
         boolean rule = original.call(rules, key);
-        if (rule || key != GameRules.RULE_KEEPINVENTORY || !CoremodSitesWorld.KEEP_INVENTORY.listed()) return rule;
+        if (rule || key != GameRules.KEEP_INVENTORY || !CoremodSitesWorld.KEEP_INVENTORY.listed()) return rule;
         return CoremodSitesWorld.keptAtDeath((Player) (Object) this);
     }
 }

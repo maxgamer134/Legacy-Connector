@@ -63,7 +63,7 @@ public final class CoremodSitesR8C1122 {
         try {
             if (!DISPATCH_KEYS.active() || action != org.lwjgl.glfw.GLFW.GLFW_PRESS) return outer;
             Minecraft mc = Minecraft.getInstance();
-            if (window != mc.getWindow().getWindow() || keyBindingJustSet(mc)) return outer;
+            if (window != mc.getWindow().handle() || keyBindingJustSet(mc)) return outer;
             if (mc.options.keyFullscreen.matches(key, scancode) || mc.options.keyScreenshot.matches(key, scancode)) return outer;
             int legacy = LegacyKeys.toLegacy(key);
             if (legacy == 0) return outer;

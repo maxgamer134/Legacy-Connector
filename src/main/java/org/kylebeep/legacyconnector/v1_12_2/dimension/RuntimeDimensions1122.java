@@ -80,12 +80,12 @@ public final class RuntimeDimensions1122 {
             // a provider that needs its world: an overworld-like sky
         }
         var registries = server.registryAccess();
-        Holder<DimensionType> type = registries.registryOrThrow(Registries.DIMENSION_TYPE)
-                .getHolderOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, sky ? TYPE_SKY : TYPE_NO_SKY));
-        var biomeRegistry = registries.registryOrThrow(Registries.BIOME);
+        Holder<DimensionType> type = registries.lookupOrThrow(Registries.DIMENSION_TYPE)
+                .getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, sky ? TYPE_SKY : TYPE_NO_SKY));
+        var biomeRegistry = registries.lookupOrThrow(Registries.BIOME);
         List<Holder<Biome>> biomes = new ArrayList<>();
         for (String biome : Dimensions1122.providerBiomeIds()) {
-            biomeRegistry.getHolder(ResourceKey.create(Registries.BIOME, Identifier.parse(biome))).ifPresent(biomes::add);
+            biomeRegistry.get(ResourceKey.create(Registries.BIOME, Identifier.parse(biome))).ifPresent(biomes::add);
         }
         var generator = new LegacyChunkGenerator1122(id, new LegacyBiomeSource1122(id, HolderSet.direct(biomes)));
         ServerLevel level = RuntimeLevels.add(server, key, new LevelStem(type, generator));

@@ -117,7 +117,7 @@ public final class Deserialized1152 {
     /** {@code Deserializer.deserialize(data, registry, key, fallback)}: the type named under the key reads the data. */
     public static Object deserialize(Dynamic<?> data, Registry<?> registry, String key, Object fallback) {
         Identifier id = Identifier.tryParse(data.get(key).asString(""));
-        Object type = id == null ? null : registry.get(id);
+        Object type = id == null ? null : registry.getValue(id);
         MapCodec<?> codec = type instanceof RuleTestType<?> test ? test.codec() : type instanceof StructureProcessorType<?> processor ? processor.codec()
                 : type instanceof StructurePoolElementType<?> element ? element.codec() : null;
         if (codec == null) return fallback;

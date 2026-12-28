@@ -81,7 +81,7 @@ public class InventoryPlayer implements IInventory {
     }
 
     public ItemStack getCurrentItem() {
-        ItemStack held = ItemStack.mcc$wrap(mcc$inv.getSelected());
+        ItemStack held = ItemStack.mcc$wrap(mcc$inv.getSelectedItem());
         var site = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.CURRENT_ITEM; // coremod hook site (no-op unless listed)
         return site.listed() && site.active() ? (ItemStack) site.modify(0, held, this) : held;
     }

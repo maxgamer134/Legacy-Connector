@@ -114,7 +114,7 @@ public class ItemInWorldManager {
     }
 
     private int mcc$buildHeight() {
-        return mcc$player.serverLevel().getMaxBuildHeight();
+        return (mcc$player.level().getMaxY() + 1);
     }
 
     // ------------------------------------------------------------------ the digging state (1.7.10 private fields, read by reflection or an access transformer)
@@ -280,7 +280,7 @@ public class ItemInWorldManager {
     public void uncheckedTryHarvestBlock(int x, int y, int z) {
         if (mcc$player == null) return;
         BlockPos pos = new BlockPos(x, y, z);
-        mcc$player.serverLevel().destroyBlockProgress(mcc$player.getId(), pos, -1);
+        mcc$player.level().destroyBlockProgress(mcc$player.getId(), pos, -1);
         mcc$player.gameMode.destroyBlock(pos);
     }
 

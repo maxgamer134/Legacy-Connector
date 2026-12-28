@@ -69,7 +69,7 @@ public abstract class NBTBase {
     public abstract Tag mcc$modern();
 
     protected String getString() {
-        return mcc$modern().getAsString();
+        return org.kylebeep.legacyconnector.core.OldNbt.string(mcc$modern());
     }
 
     @Override
@@ -79,10 +79,10 @@ public abstract class NBTBase {
 
     /** 1.12.2's text form: strings always in double quotes, entries in the order the compound holds them (the modern form sorts them and chooses its quotes). */
     private static String text(Tag tag) {
-        if (tag instanceof StringTag s) return NBTTagString.quoteAndEscape(s.getAsString());
+        if (tag instanceof StringTag s) return NBTTagString.quoteAndEscape(org.kylebeep.legacyconnector.core.OldNbt.string(s));
         if (tag instanceof CompoundTag c) {
             StringBuilder out = new StringBuilder("{");
-            for (String key : c.getAllKeys()) {
+            for (String key : c.keySet()) {
                 if (out.length() > 1) out.append(',');
                 out.append(plainKey(key) ? key : NBTTagString.quoteAndEscape(key)).append(':').append(text(c.get(key)));
             }
@@ -118,7 +118,7 @@ public abstract class NBTBase {
     private static int hash(Tag tag) {
         int content = 0;
         if (tag instanceof CompoundTag c) {
-            for (String key : c.getAllKeys()) content += key.hashCode() ^ hash(c.get(key));
+            for (String key : c.keySet()) content += key.hashCode() ^ hash(c.get(key));
         } else if (tag instanceof ListTag l) {
             content = 1;
             for (int i = 0; i < l.size(); i++) content = 31 * content + hash(l.get(i));
@@ -179,7 +179,7 @@ public abstract class NBTBase {
         else if (tag instanceof FloatTag f) out = new NBTTagFloat(f.getAsFloat());
         else if (tag instanceof DoubleTag d) out = new NBTTagDouble(d.getAsDouble());
         else if (tag instanceof ByteArrayTag b) out = new NBTTagByteArray(b.getAsByteArray());
-        else if (tag instanceof StringTag s) out = new NBTTagString(s.getAsString());
+        else if (tag instanceof StringTag s) out = new NBTTagString(org.kylebeep.legacyconnector.core.OldNbt.string(s));
         else if (tag instanceof IntArrayTag i) out = new NBTTagIntArray(i.getAsIntArray());
         else if (tag instanceof LongArrayTag l) out = new NBTTagLongArray(l.getAsLongArray());
         else return null;

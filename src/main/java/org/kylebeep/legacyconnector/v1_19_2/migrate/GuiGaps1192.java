@@ -103,9 +103,9 @@ public final class GuiGaps1192 {
         Minecraft mc = Minecraft.getInstance();
         net.minecraft.WorldVersion version = net.minecraft.SharedConstants.getCurrentVersion();
         return com.google.common.collect.ImmutableMap.of("X-Minecraft-Username", mc.getUser().getName(), "X-Minecraft-UUID",
-                com.mojang.util.UndashedUuid.toString(mc.getUser().getProfileId()), "X-Minecraft-Version", version.getName(), "X-Minecraft-Version-ID",
-                version.getId(), "X-Minecraft-Pack-Format", String.valueOf(version.getPackVersion(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)),
-                "User-Agent", "Minecraft Java/" + version.getName());
+                com.mojang.util.UndashedUuid.toString(mc.getUser().getProfileId()), "X-Minecraft-Version", version.name(), "X-Minecraft-Version-ID",
+                version.id(), "X-Minecraft-Pack-Format", String.valueOf(version.getPackVersion(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)),
+                "User-Agent", "Minecraft Java/" + version.name());
     }
 
     /** 1.19.2 {@code new User(name, uuid, ...)}: the profile id was a string (undashed, as the session service sends it). */
@@ -134,7 +134,7 @@ public final class GuiGaps1192 {
         java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, net.minecraft.resources.Identifier> map =
                 new java.util.EnumMap<>(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.class);
         net.minecraft.world.entity.player.PlayerSkin skin = info.getSkin();
-        map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN, skin.texture());
+        map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN, skin.body().texturePath());
         if (skin.capeTexture() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.CAPE, skin.capeTexture());
         if (skin.elytraTexture() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.ELYTRA, skin.elytraTexture());
         return map;

@@ -31,7 +31,7 @@ public final class WorldCreation1165 {
     /** 1.16's {@code PresetFlatWorldScreen.fromString(biomes, preset, fallback)}. */
     public static FlatLevelGeneratorSettings fromString(Registry<Biome> biomes, String preset, FlatLevelGeneratorSettings fallback) {
         HolderLookup.Provider registries = registries();
-        return PresetFlatWorldScreen.fromString(BuiltInRegistries.BLOCK.asLookup(), biomes.asLookup(), registries.lookupOrThrow(Registries.STRUCTURE_SET),
+        return PresetFlatWorldScreen.fromString(BuiltInRegistries.BLOCK, biomes, registries.lookupOrThrow(Registries.STRUCTURE_SET),
                 registries.lookupOrThrow(Registries.PLACED_FEATURE), preset, fallback);
     }
 

@@ -32,7 +32,7 @@ class LevelMembers1152Test {
     @Test
     void idsAndPlants() {
         CompoundTag tag = new CompoundTag();
-        tag.putUUID("Owner", new UUID(1, 2));
+        org.kylebeep.legacyconnector.core.OldNbt.putUuid(tag, "Owner", new UUID(1, 2));
         tag.putLong("OwnerMost", 1);
         tag.putLong("OwnerLeast", 2);
         LevelMembers1152.removeUuid(tag, "Owner");

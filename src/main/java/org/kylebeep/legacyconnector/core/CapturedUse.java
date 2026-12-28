@@ -25,7 +25,7 @@ public final class CapturedUse {
 
     /** How many changes are recorded now, or -1 when none are being recorded. */
     public static int mark(Level level) {
-        return level.isClientSide || !level.captureBlockSnapshots ? -1 : level.capturedBlockSnapshots.size();
+        return level.isClientSide() || !level.captureBlockSnapshots ? -1 : level.capturedBlockSnapshots.size();
     }
 
     /** Carries out the changes recorded since {@code mark} as the game does after a successful use, without a placement event. */

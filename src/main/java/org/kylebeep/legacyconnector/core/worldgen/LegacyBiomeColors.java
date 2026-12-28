@@ -160,7 +160,7 @@ public final class LegacyBiomeColors {
 
         private static synchronized Identifier read(Biome biome) {
             var running = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-            Registry<Biome> server = running == null ? null : running.registryAccess().registry(Registries.BIOME).orElse(null);
+            Registry<Biome> server = running == null ? null : running.registryAccess().lookup(Registries.BIOME).orElse(null);
             Registry<Biome> client = net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() ? ClientSide.biomes() : null;
             return read(biome, server, client);
         }
@@ -169,8 +169,8 @@ public final class LegacyBiomeColors {
             Known now = known;
             if (server != now.server || client != now.client) {
                 Map<Biome, Identifier> ids = new IdentityHashMap<>();
-                if (server != null) server.entrySet().forEach(e -> ids.put(e.getValue(), e.getKey().location()));
-                if (client != null) client.entrySet().forEach(e -> ids.put(e.getValue(), e.getKey().location()));
+                if (server != null) server.entrySet().forEach(e -> ids.put(e.getValue(), e.getKey().identifier()));
+                if (client != null) client.entrySet().forEach(e -> ids.put(e.getValue(), e.getKey().identifier()));
                 known = now = new Known(server, client, ids);
             }
             return now.ids.get(biome);
@@ -180,7 +180,7 @@ public final class LegacyBiomeColors {
     private static final class ClientSide {
         static Registry<Biome> biomes() {
             var level = net.minecraft.client.Minecraft.getInstance().level;
-            return level == null ? null : level.registryAccess().registry(Registries.BIOME).orElse(null);
+            return level == null ? null : level.registryAccess().lookup(Registries.BIOME).orElse(null);
         }
     }
 }

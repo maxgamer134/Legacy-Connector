@@ -15,7 +15,7 @@ public final class Heightmaps1165 {
     public static int getFirstAvailable(Heightmap heightmap, int x, int z) {
         int y = heightmap.getFirstAvailable(x, z);
         var chunk = ((org.kylebeep.legacyconnector.mixin.HeightmapChunkAccess) heightmap).legacyconnector$chunk();
-        return legacyHeight(y, chunk == null ? 0 : chunk.getMinBuildHeight());
+        return legacyHeight(y, chunk == null ? 0 : chunk.getMinY());
     }
 
     /** A height as 1.16 read it: the floor of the world (an empty column) is 0. */

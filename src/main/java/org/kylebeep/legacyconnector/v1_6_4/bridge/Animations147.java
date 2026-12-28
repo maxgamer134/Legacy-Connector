@@ -214,7 +214,7 @@ public final class Animations147 {
             for (int x = 0; x < tile; x++) {
                 int o = ((y * size / tile) * size + (x * size / tile)) * 4;
                 int r = rgba[o] & 255, g = rgba[o + 1] & 255, b = rgba[o + 2] & 255, a = rgba[o + 3] & 255;
-                pixels.setPixelRGBA(x0 + x, y0 + y, a << 24 | b << 16 | g << 8 | r);
+                pixels.setPixelABGR(x0 + x, y0 + y, a << 24 | b << 16 | g << 8 | r);
             }
         }
         RenderSystem.assertOnRenderThread();
@@ -253,7 +253,7 @@ public final class Animations147 {
             for (int y = 0; y < lh; y++) {
                 for (int x = 0; x < lw; x++) {
                     int c = level[y * lw + x];
-                    image.setPixelRGBA(x, y, (c & 0xFF00FF00) | (c >> 16 & 255) | (c & 255) << 16);
+                    image.setPixelABGR(x, y, (c & 0xFF00FF00) | (c >> 16 & 255) | (c & 255) << 16);
                 }
             }
             image.upload(l, sprite.getX() >> l, sprite.getY() >> l, 0, 0, lw, lh, false, false, mipLevels > 0, true);

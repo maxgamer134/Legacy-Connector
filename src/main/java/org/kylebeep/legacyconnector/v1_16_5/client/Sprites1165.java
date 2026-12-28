@@ -181,7 +181,7 @@ public final class Sprites1165 {
      * then ticks through {@link #legacyTicker} (a sprite that does not animate by itself gets a ticker that cycles it anyway: the mod asked for it).
      */
     public static List<TextureAtlasSprite> animatedTextures(TextureAtlas atlas) {
-        List<TextureAtlasSprite.Ticker> tickers = atlas.animatedTextures;
+        List<TextureAtlasSprite.Ticker> tickers = atlas.animatedTexturesStates;
         return new AbstractList<>() {
             @Override
             public TextureAtlasSprite get(int index) {

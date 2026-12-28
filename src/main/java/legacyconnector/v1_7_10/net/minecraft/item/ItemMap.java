@@ -95,7 +95,7 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
             if (data == null && !world.isRemote && level instanceof net.minecraft.server.level.ServerLevel server) {
                 byte scale = 3;
                 int size = 128 * (1 << scale);
-                var spawn = server.getSharedSpawnPos();
+                var spawn = server.getRespawnData().pos();
                 int x = Math.round((float) spawn.getX() / size) * size;
                 int z = Math.round((float) spawn.getZ() / size) * size;
                 data = mcc$newModern(x, z, scale, server.dimension());
@@ -141,7 +141,7 @@ public class ItemMap extends legacyconnector.v1_7_10.net.minecraft.item.ItemMapB
     public void updateMapData(World world, Entity entity, MapData data) {
         if (world == null || entity == null || data == null || entity.mcc$entity == null) return;
         Level level = world.mcc$liveLevel();
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
         MapItemSavedData modern;
         if (data instanceof ModernView view) {
             modern = view.modern;

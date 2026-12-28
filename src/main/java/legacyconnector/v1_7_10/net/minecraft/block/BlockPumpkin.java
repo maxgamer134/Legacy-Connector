@@ -94,9 +94,9 @@ public class BlockPumpkin extends BlockDirectional {
     private static <T extends net.minecraft.world.entity.Mob> T mcc$spawnGolem(World world, net.minecraft.world.entity.EntityType<T> type, double x, double y, double z) {
         var level = VanillaOps.server(world);
         if (level == null) return null;
-        T golem = type.create(level);
+        T golem = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         if (golem == null) return null;
-        golem.moveTo(x, y, z, 0.0F, 0.0F);
+        golem.snapTo(x, y, z, 0.0F, 0.0F);
         level.addFreshEntity(golem);
         return golem;
     }

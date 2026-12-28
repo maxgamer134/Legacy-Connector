@@ -226,7 +226,7 @@ public class RegistryBuilder<T> {
     public synchronized void mcc$runCreate(ResourceKey<? extends net.minecraft.core.Registry<T>> key) {
         if (created || key == null) return;
         created = true;
-        if (saved && dataCodec == null) org.kylebeep.legacyconnector.v1_20_1.migrate.MissingMappings1201.made(key.location());
+        if (saved && dataCodec == null) org.kylebeep.legacyconnector.v1_20_1.migrate.MissingMappings1201.made(key.identifier());
         org.kylebeep.legacyconnector.v1_16_5.migrate.TagFolders1165.register(key, tagFolder);
         ForgeRegistryWrapper<T> handle = new ForgeRegistryWrapper<>(key);
         for (var cb : create) cb.onCreate(handle, RegistryManager.ACTIVE);

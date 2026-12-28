@@ -33,16 +33,16 @@ public abstract class EffectNbtLegacy1201Mixin implements EffectNbt1201.Details 
 
     @Override
     public void legacyconnector$written(CompoundTag tag) {
-        if (hiddenEffect != null && tag.contains("hidden_effect", Tag.TAG_COMPOUND)) {
-            ((EffectNbt1201.Details) hiddenEffect).legacyconnector$written(tag.getCompound("hidden_effect"));
+        if (hiddenEffect != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "hidden_effect", Tag.TAG_COMPOUND)) {
+            ((EffectNbt1201.Details) hiddenEffect).legacyconnector$written(tag.getCompoundOrEmpty("hidden_effect"));
         }
         this.writeDetailsTo(tag);
     }
 
     @Override
     public MobEffectInstance legacyconnector$read(CompoundTag tag) {
-        if (hiddenEffect != null && tag.contains("hidden_effect", Tag.TAG_COMPOUND)) {
-            hiddenEffect = ((EffectNbt1201.Details) hiddenEffect).legacyconnector$read(tag.getCompound("hidden_effect"));
+        if (hiddenEffect != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "hidden_effect", Tag.TAG_COMPOUND)) {
+            hiddenEffect = ((EffectNbt1201.Details) hiddenEffect).legacyconnector$read(tag.getCompoundOrEmpty("hidden_effect"));
         }
         EffectNbt1201.read((MobEffectInstance) (Object) this);
         return loadSpecifiedEffect(this.getEffect().value(), tag);

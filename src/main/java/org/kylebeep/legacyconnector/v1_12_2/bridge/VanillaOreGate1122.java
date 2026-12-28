@@ -30,8 +30,8 @@ public final class VanillaOreGate1122 {
 
     public static boolean allow(PlacedFeature feature, WorldGenLevel level, RandomSource random, BlockPos origin) {
         if (!MinecraftForge.ORE_GEN_BUS.mcc$hasListeners(OreGenEvent.GenerateMinable.class)) return true;
-        var type = TYPES.computeIfAbsent(feature, f -> level.registryAccess().registry(Registries.PLACED_FEATURE)
-                .flatMap(r -> r.getResourceKey(f)).map(k -> k.location()).filter(id -> id.getNamespace().equals("minecraft"))
+        var type = TYPES.computeIfAbsent(feature, f -> level.registryAccess().lookup(Registries.PLACED_FEATURE)
+                .flatMap(r -> r.getResourceKey(f)).map(k -> k.identifier()).filter(id -> id.getNamespace().equals("minecraft"))
                 .map(id -> typeOf(id.getPath())));
         if (type.isEmpty()) return true;
         try {

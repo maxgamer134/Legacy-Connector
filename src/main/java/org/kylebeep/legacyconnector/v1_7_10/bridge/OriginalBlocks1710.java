@@ -50,14 +50,14 @@ public final class OriginalBlocks1710 implements OriginalLane {
         ItemStack read = ItemStack.loadItemStackFromNBT(new NBTTagCompound(now));
         if (read == null) return null;
         var modern = ItemStack.mcc$toModern(read);
-        return modern.isEmpty() ? null : (CompoundTag) modern.save(registries);
+        return modern.isEmpty() ? null : (CompoundTag) org.kylebeep.legacyconnector.core.OldStacks.save(modern, registries);
     }
 
     @Override
     public CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tileEntity) {
         if (!(state.getBlock() instanceof EntityBlock host) || !(host.newBlockEntity(pos, state) instanceof LegacyBlockEntity entity)) return null;
         // a class that is not here would be replaced by the block's default one, and its data dropped
-        if (!TileEntityBridge.knows(tileEntity.getString("id"))) return null;
+        if (!TileEntityBridge.knows(tileEntity.getStringOr("id", ""))) return null;
         CompoundTag out = new CompoundTag();
         out.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType()).toString());
         out.putInt("x", pos.getX());
@@ -69,9 +69,9 @@ public final class OriginalBlocks1710 implements OriginalLane {
 
     @Override
     public boolean untouched(CompoundTag hosted, CompoundTag tileEntity) {
-        CompoundTag now = hosted.getCompound("legacy").copy();
-        if (!TileEntityBridge.same(now.getString("id"), tileEntity.getString("id"))) return false;
-        CompoundTag fresh = TileEntityBridge.savedNew(tileEntity.getString("id"));
+        CompoundTag now = hosted.getCompoundOrEmpty("legacy").copy();
+        if (!TileEntityBridge.same(now.getStringOr("id", ""), tileEntity.getStringOr("id", ""))) return false;
+        CompoundTag fresh = TileEntityBridge.savedNew(tileEntity.getStringOr("id", ""));
         if (fresh == null) return false;
         for (String key : new String[] {"id", "x", "y", "z"}) {
             now.remove(key);
@@ -82,12 +82,12 @@ public final class OriginalBlocks1710 implements OriginalLane {
 
     @Override
     public CompoundTag entity(CompoundTag entity) {
-        Class<?> type = legacyconnector.v1_7_10.net.minecraft.entity.EntityList.stringToClassMapping.get(entity.getString("id"));
+        Class<?> type = legacyconnector.v1_7_10.net.minecraft.entity.EntityList.stringToClassMapping.get(entity.getStringOr("id", ""));
         var info = type == null ? null : LegacyHosts.info(type);
         if (info == null) return null; // no mod's, or one that is not installed
         entity.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(info.type()).toString());
         // 1.7.10 saved a name as plain text, which the host's legacy reading has to be told
-        if (entity.contains("CustomName", 8) && !entity.getString("CustomName").isEmpty()) SavedName.plain(entity);
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(entity, "CustomName", 8) && !entity.getStringOr("CustomName", "").isEmpty()) SavedName.plain(entity);
         return entity;
     }
 
@@ -106,7 +106,7 @@ public final class OriginalBlocks1710 implements OriginalLane {
     @Override
     public String dimensionKey(int id) {
         if (!legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.isDimensionRegistered(id)) return null;
-        return LegacyDimensions.levelKey(id).location().toString();
+        return LegacyDimensions.levelKey(id).identifier().toString();
     }
 
     @Override

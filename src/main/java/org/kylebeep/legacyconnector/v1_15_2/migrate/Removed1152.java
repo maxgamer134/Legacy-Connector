@@ -242,7 +242,7 @@ public final class Removed1152 {
     /** 1.15's {@code MappedRegistry.storage}: the names and values, a copy. */
     public static <T> com.google.common.collect.BiMap<net.minecraft.resources.Identifier, T> registryStorage(net.minecraft.core.MappedRegistry<T> registry) {
         com.google.common.collect.BiMap<net.minecraft.resources.Identifier, T> out = com.google.common.collect.HashBiMap.create();
-        for (var entry : registry.entrySet()) out.put(entry.getKey().location(), entry.getValue());
+        for (var entry : registry.entrySet()) out.put(entry.getKey().identifier(), entry.getValue());
         return out;
     }
 

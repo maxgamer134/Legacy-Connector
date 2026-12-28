@@ -15,7 +15,7 @@ class NBTTagCompoundPersistentViewTest {
 
         assertSame(view, NBTTagCompound.mcc$wrapPersistentData(backing, view));
         view.setInteger("counter", 7);
-        assertEquals(7, backing.getInt("counter"));
+        assertEquals(7, backing.getIntOr("counter", 0));
     }
 
     @Test
@@ -27,7 +27,7 @@ class NBTTagCompoundPersistentViewTest {
 
         assertNotSame(view, next);
         next.setInteger("counter", 9);
-        assertEquals(0, original.getInt("counter"));
-        assertEquals(9, replacement.getInt("counter"));
+        assertEquals(0, original.getIntOr("counter", 0));
+        assertEquals(9, replacement.getIntOr("counter", 0));
     }
 }

@@ -45,7 +45,7 @@ public final class Sheets1201 {
      */
     static int fillPotPatterns() {
         int added = 0;
-        for (var holder : net.minecraft.core.registries.BuiltInRegistries.DECORATED_POT_PATTERN.holders().toList()) {
+        for (var holder : net.minecraft.core.registries.BuiltInRegistries.DECORATED_POT_PATTERN.listElements().toList()) {
             if (Sheets.DECORATED_POT_MATERIALS.containsKey(holder.key())) continue;
             Sheets.DECORATED_POT_MATERIALS.put(holder.key(), new net.minecraft.client.resources.model.sprite.Material(Sheets.DECORATED_POT_SHEET,
                     holder.value().assetId().withPrefix("entity/decorated_pot/")));

@@ -96,8 +96,8 @@ class RegistryLoaders1201Test {
         made.getSecond().load(new Files(Map.of("somemod:quasar/emitters/fire.json", "\"plain\"", "somemod:somemod/quasar/emitters/ice.json", "\"below the namespace\"",
                 "somemod:quasar/emitters/broken.json", "{}", "somemod:quasar/other/x.json", "\"x\"")), context);
         Registry<String> registry = ((Registry<String>) made.getFirst()).freeze();
-        assertEquals("plain", registry.get(Identifier.parse("somemod:fire")));
-        assertEquals("below the namespace", registry.get(Identifier.parse("somemod:ice")));
+        assertEquals("plain", registry.getValue(Identifier.parse("somemod:fire")));
+        assertEquals("below the namespace", registry.getValue(Identifier.parse("somemod:ice")));
         assertEquals(2, registry.size());
         assertEquals(Set.of(ResourceKey.create(KEY, Identifier.parse("somemod:broken"))), errors.keySet());
         assertTrue(errors.values().iterator().next().getCause() != null);

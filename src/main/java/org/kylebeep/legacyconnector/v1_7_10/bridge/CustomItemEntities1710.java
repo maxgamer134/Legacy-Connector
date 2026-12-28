@@ -60,7 +60,7 @@ public final class CustomItemEntities1710 {
         e.setCanceled(true);
         item.discard();
         var server = level.getServer();
-        server.tell(new TickTask(server.getTickCount(), () -> {
+        server.schedule(new TickTask(server.getTickCount(), () -> {
             SPAWNING.set(Boolean.TRUE);
             try {
                 world.spawnEntityInWorld(made);

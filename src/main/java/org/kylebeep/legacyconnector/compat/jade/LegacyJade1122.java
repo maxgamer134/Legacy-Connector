@@ -371,7 +371,7 @@ final class LegacyJade1122 {
 
     /** The synced tag when a legacy NBT provider produced one, else what the client-side object can write itself. */
     private static NBTTagCompound synced(CompoundTag serverData) {
-        return serverData != null && serverData.contains(DATA_KEY) ? new NBTTagCompound(serverData.getCompound(DATA_KEY)) : null;
+        return serverData != null && serverData.contains(DATA_KEY) ? new NBTTagCompound(serverData.getCompoundOrEmpty(DATA_KEY)) : null;
     }
 
     /** Legacy view of a Jade block accessor. Waila had one class for all three accessor interfaces, so mods may cast between them. */
@@ -435,7 +435,7 @@ final class LegacyJade1122 {
 
         @Override
         public Vec3d getRenderingPosition() {
-            var c = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            var c = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position();
             var p = jade.getPosition();
             return new Vec3d(p.getX() - c.x, p.getY() - c.y, p.getZ() - c.z);
         }
@@ -456,7 +456,7 @@ final class LegacyJade1122 {
 
         @Override
         public double getPartialFrame() {
-            return net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            return net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         }
 
         @Override
@@ -540,7 +540,7 @@ final class LegacyJade1122 {
 
         @Override
         public Vec3d getRenderingPosition() {
-            var c = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            var c = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position();
             var e = jade.getEntity();
             return new Vec3d(e.getX() - c.x, e.getY() - c.y, e.getZ() - c.z);
         }
@@ -561,7 +561,7 @@ final class LegacyJade1122 {
 
         @Override
         public double getPartialFrame() {
-            return net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            return net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         }
     }
 }

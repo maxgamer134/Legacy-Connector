@@ -113,7 +113,7 @@ class GenerationRegionReads1122Test {
         @Override public net.minecraft.world.level.ChunkPos getCenter() { return new net.minecraft.world.level.ChunkPos(0, 0); }
         @Override public boolean hasChunk(int x, int z) { return false; }
         @Override public net.minecraft.server.level.ServerLevel getLevel() { return level; }
-        @Override public int getMinBuildHeight() { return -64; }
+        @Override public int getMinY() { return -64; }
         @Override public int getMaxBuildHeight() { return 320; }
         @Override public int getSeaLevel() { return 63; }
         @Override public net.minecraft.world.level.border.WorldBorder getWorldBorder() { return new net.minecraft.world.level.border.WorldBorder(); }

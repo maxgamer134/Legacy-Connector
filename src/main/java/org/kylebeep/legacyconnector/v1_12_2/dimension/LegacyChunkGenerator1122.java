@@ -120,7 +120,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         ATTACHED.add(this);
         if (legacy != null && legacyLevel != level) {
             LOG.info("1.12.2 dimension {}: its generator is made again over its own level {} (it was made over {})", dimension,
-                    level.dimension().location(), legacyLevel == null ? "another level" : legacyLevel.dimension().location());
+                    level.dimension().identifier(), legacyLevel == null ? "another level" : legacyLevel.dimension().identifier());
             drop();
         }
     }
@@ -165,9 +165,9 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
             var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             var level = attached != null ? attached : server == null ? null : Dimensions1122.level(server, dimension);
             if (level == null) return null;
-            var made = org.kylebeep.legacyconnector.core.terrain.DimensionRelief.of(level.dimension().location().toString(), level.getSeed());
+            var made = org.kylebeep.legacyconnector.core.terrain.DimensionRelief.of(level.dimension().identifier().toString(), level.getSeed());
             relief = r = made == null ? Boolean.FALSE : made;
-            if (made != null) LOG.info("1.12.2 dimension {} ({}): extra terrain relief on (worldgen.dimensionRelief)", dimension, level.dimension().location());
+            if (made != null) LOG.info("1.12.2 dimension {} ({}): extra terrain relief on (worldgen.dimensionRelief)", dimension, level.dimension().identifier());
         }
         return r instanceof org.kylebeep.legacyconnector.core.terrain.DimensionRelief d ? d : null;
     }
@@ -338,7 +338,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         private void check() {
             var answers = new org.kylebeep.legacyconnector.core.worldgen.TerrainLaneAnswers(
                     net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector").resolve("terrain-lanes"),
-                    level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize() + " " + level.dimension().location());
+                    level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize() + " " + level.dimension().identifier());
             String key = key();
             var kept = answers.read(key);
             if (kept != null) {
@@ -443,7 +443,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         if (LOCATING.get()) return super.findNearestMapStructure(level, structures, pos, radius, skipKnown);
         java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> byName = new java.util.LinkedHashMap<>();
         for (var holder : structures) {
-            String name = holder.unwrapKey().map(k -> org.kylebeep.legacyconnector.v1_12_2.bridge.Structures1122.nameOf(k.location())).orElse(null);
+            String name = holder.unwrapKey().map(k -> org.kylebeep.legacyconnector.v1_12_2.bridge.Structures1122.nameOf(k.identifier())).orElse(null);
             if (name != null) byName.putIfAbsent(name, holder);
         }
         com.mojang.datafixers.util.Pair<BlockPos, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> best = null;
@@ -458,7 +458,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
             }
         }
         if (best == null) return super.findNearestMapStructure(level, structures, pos, radius, skipKnown);
-        var others = structures.stream().filter(h -> h.unwrapKey().map(k -> org.kylebeep.legacyconnector.v1_12_2.bridge.Structures1122.nameOf(k.location())).isEmpty()).toList();
+        var others = structures.stream().filter(h -> h.unwrapKey().map(k -> org.kylebeep.legacyconnector.v1_12_2.bridge.Structures1122.nameOf(k.identifier())).isEmpty()).toList();
         if (!others.isEmpty()) {
             var other = super.findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(others), pos, radius, skipKnown);
             if (other != null && other.getFirst().distSqr(pos) < best.getFirst().distSqr(pos)) best = other;
@@ -529,7 +529,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
             synchronized (RECREATE) {
                 queue = RECREATE.computeIfAbsent(level, k -> new java.util.concurrent.ConcurrentLinkedQueue<>());
             }
-            if (queue.size() < RECREATE_QUEUE_MAX) queue.add(e.getChunk().getPos().toLong());
+            if (queue.size() < RECREATE_QUEUE_MAX) queue.add(e.getChunk().getPos().pack());
         });
         bus.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> {
             if (!(e.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
@@ -678,7 +678,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                     }
                     if (state == null || state.isAir()) continue;
                     if (columns != null) columns[x * 16 + z][y] = state;
-                    else chunk.setBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z), state, false);
+                    else chunk.setBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z), state, false ? 64 : 0);
                 }
             }
         }
@@ -688,20 +688,20 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                 for (int z = 0; z < 16; z++) {
                     BlockState[] col = columns[x * 16 + z];
                     for (int y = 0; y < 256; y++) {
-                        if (col[y] != null && !col[y].isAir()) chunk.setBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z), col[y], false);
+                        if (col[y] != null && !col[y].isAir()) chunk.setBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z), col[y], false ? 64 : 0);
                     }
                 }
             }
         }
         // the overworld of a world type reaches down to -64 in 1.21.1, legacy terrain starts at y=0: deepslate and a bedrock floor under a solid column
-        int min = chunk.getMinBuildHeight();
+        int min = chunk.getMinY();
         if (!worldType.isEmpty() && min < 0) {
             BlockState deep = net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState();
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     if (chunk.getBlockState(pos.set((cx << 4) + x, 0, (cz << 4) + z)).isAir()) continue;
-                    for (int y = -1; y > min; y--) chunk.setBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z), deep, false);
-                    chunk.setBlockState(pos.set((cx << 4) + x, min, (cz << 4) + z), net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState(), false);
+                    for (int y = -1; y > min; y--) chunk.setBlockState(pos.set((cx << 4) + x, y, (cz << 4) + z), deep, false ? 64 : 0);
+                    chunk.setBlockState(pos.set((cx << 4) + x, min, (cz << 4) + z), net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState(), false ? 64 : 0);
                 }
             }
         }
@@ -867,12 +867,12 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
      */
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
-        int min = level.getMinBuildHeight();
+        int min = level.getMinY();
         BlockState[][] predicted = predicted(x >> 4, z >> 4);
         if (predicted == null) return new NoiseColumn(min, new BlockState[0]);
         BlockState[] column = predicted[(x & 15) * 16 + (z & 15)];
         BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-        BlockState[] states = new BlockState[Math.max(0, Math.min(256, level.getMaxBuildHeight()) - min)];
+        BlockState[] states = new BlockState[Math.max(0, Math.min(256, (level.getMaxY() + 1)) - min)];
         boolean ground = !worldType.isEmpty() && column[0] != null && !column[0].isAir(); // terrain() fills the depths under such a column
         for (int i = 0; i < states.length; i++) {
             int y = min + i;
@@ -897,7 +897,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
 
     /** The terrain of a chunk ([x * 16 + z][y], null or air where nothing is), or null. */
     private BlockState[][] predicted(int cx, int cz) {
-        long key = net.minecraft.world.level.ChunkPos.asLong(cx, cz);
+        long key = net.minecraft.world.level.ChunkPos.pack(cx, cz);
         synchronized (predictedChunks) {
             BlockState[][] known = predictedChunks.get(key);
             if (known != null) return known;

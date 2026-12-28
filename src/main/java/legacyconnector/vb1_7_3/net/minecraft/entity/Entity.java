@@ -293,7 +293,7 @@ public abstract class Entity {
                 ? mcc$modern.damageSources().playerAttack(p)
                 : nativeAttacker instanceof net.minecraft.world.entity.LivingEntity living
                         ? mcc$modern.damageSources().mobAttack(living) : mcc$modern.damageSources().generic();
-        boolean damaged = mcc$modern.hurt(source, amount);
+        boolean damaged = mcc$modern.hurtOrSimulate(source, amount);
         // Original callbacks can inspect health immediately after damage. Preserve their pending motion writes.
         if (this instanceof LivingEntity view && mcc$modern instanceof net.minecraft.world.entity.LivingEntity living)
             view.health = Math.round(living.getHealth());

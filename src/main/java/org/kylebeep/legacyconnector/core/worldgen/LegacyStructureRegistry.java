@@ -274,7 +274,7 @@ public final class LegacyStructureRegistry {
             try {
                 var source = level.getChunkSource();
                 if (!legacyGenerator(source.getGenerator())) {
-                    for (var holder : source.getGeneratorState().possibleStructureSets()) holder.unwrapKey().ifPresent(k -> found.add(k.location()));
+                    for (var holder : source.getGeneratorState().possibleStructureSets()) holder.unwrapKey().ifPresent(k -> found.add(k.identifier()));
                 }
             } catch (RuntimeException e) {
                 return false;

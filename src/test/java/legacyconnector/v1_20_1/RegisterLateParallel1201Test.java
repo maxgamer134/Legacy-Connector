@@ -60,7 +60,7 @@ class RegisterLateParallel1201Test {
         for (Thread w : workers) w.join();
         assertTrue(errors.isEmpty(), () -> "errors: " + errors);
         assertEquals(threads * each, registry.size());
-        assertEquals("v3_7", registry.get(Identifier.fromNamespaceAndPath("m3", "e7")));
+        assertEquals("v3_7", registry.getValue(Identifier.fromNamespaceAndPath("m3", "e7")));
         assertTrue(registry.frozen);
     }
 }

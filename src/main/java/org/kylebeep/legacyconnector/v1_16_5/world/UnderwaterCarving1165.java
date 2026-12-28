@@ -46,15 +46,15 @@ final class UnderwaterCarving1165 {
         if (!carver.canReplaceBlock(state)) return false;
         if (y == 10) {
             if (random.nextFloat() < 0.25) {
-                chunk.setBlockState(pos, Blocks.MAGMA_BLOCK.defaultBlockState(), false);
+                chunk.setBlockState(pos, Blocks.MAGMA_BLOCK.defaultBlockState(), false ? 64 : 0);
                 chunk.markPosForPostprocessing(pos);
             } else {
-                chunk.setBlockState(pos, Blocks.OBSIDIAN.defaultBlockState(), false);
+                chunk.setBlockState(pos, Blocks.OBSIDIAN.defaultBlockState(), false ? 64 : 0);
             }
             return true;
         }
         if (y < 10) {
-            chunk.setBlockState(pos, Blocks.LAVA.defaultBlockState(), false);
+            chunk.setBlockState(pos, Blocks.LAVA.defaultBlockState(), false ? 64 : 0);
             return false;
         }
         boolean flowing = false;
@@ -63,7 +63,7 @@ final class UnderwaterCarving1165 {
             int nz = z + direction.getStepZ();
             if (nx >> 4 != chunkX || nz >> 4 != chunkZ || chunk.getBlockState(pos.set(nx, y, nz)).isAir()) {
                 // 1.16 put the water where the position stood then: the open neighbour (or the last neighbour looked at), not the carved block
-                chunk.setBlockState(pos, Blocks.WATER.defaultBlockState(), false);
+                chunk.setBlockState(pos, Blocks.WATER.defaultBlockState(), false ? 64 : 0);
                 chunk.markPosForPostprocessing(pos);
                 flowing = true;
                 break;
@@ -71,7 +71,7 @@ final class UnderwaterCarving1165 {
         }
         pos.set(x, y, z);
         if (!flowing) {
-            chunk.setBlockState(pos, Blocks.WATER.defaultBlockState(), false);
+            chunk.setBlockState(pos, Blocks.WATER.defaultBlockState(), false ? 64 : 0);
         }
         return true;
     }

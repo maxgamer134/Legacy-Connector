@@ -74,7 +74,7 @@ class ToldLamps1710Test {
         source = new Source();
         level = BlocksLevel.of(Map.of(LAMP, Blocks.REDSTONE_LAMP.defaultBlockState(), SOURCE, LegacyBlockAdapter.create(source).block().defaultBlockState()))
                 .withWorldData().withServer().writable();
-        ticks.addContainer(new ChunkPos(LAMP), new LevelChunkTicks<>());
+        ticks.addContainer(ChunkPos.containing(LAMP), new LevelChunkTicks<>());
         Allocated.set(level, ServerLevel.class, "blockTicks", ticks);
         world = World.mcc$wrap(level);
     }

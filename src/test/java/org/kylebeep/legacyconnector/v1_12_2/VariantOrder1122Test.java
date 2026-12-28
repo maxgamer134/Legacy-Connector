@@ -189,7 +189,7 @@ class VariantOrder1122Test {
         JsonObject whole = Assets1122.wholeTransform(source);
         JsonObject file = Assets1122.transformedModel("test:block/part", whole, false);
         Matrix4f modern = new GsonBuilder().registerTypeAdapter(Transformation.class, new TransformationHelper.Deserializer()).create()
-                .fromJson(file.get("transform"), Transformation.class).getMatrix();
+                .fromJson(file.get("transform"), Transformation.class).getMatrixCopy();
         Matrix4f forge = ForgeBlockStateV1.mcc$variantState(source.getAsJsonObject("transform")).orElseThrow().apply(Optional.empty()).orElseThrow().mcc$joml();
         assertTrue(modern.equals(forge, 1.0E-4F), modern + "" + forge);
     }

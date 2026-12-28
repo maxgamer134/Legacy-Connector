@@ -154,7 +154,7 @@ public class NetHandlerPlayClient implements legacyconnector.v1_12_2.net.minecra
             if (key != level.dimension()) {
                 type = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.clientType(connection.registryAccess(), id);
                 if (type == null) {
-                    LOG.warn("The client was told to enter dimension {}, which it does not know ({})", id, key.location());
+                    LOG.warn("The client was told to enter dimension {}, which it does not know ({})", id, key.identifier());
                     return;
                 }
             }

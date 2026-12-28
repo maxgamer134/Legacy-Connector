@@ -192,7 +192,7 @@ public class MinecraftServer implements ICommandSender, Runnable {
     public int getBuildLimit() {
         if (mcc$buildLimit != null) return mcc$buildLimit;
         var overworld = mcc$server == null ? null : mcc$server.overworld();
-        return overworld == null ? 256 : overworld.getMaxBuildHeight();
+        return overworld == null ? 256 : (overworld.getMaxY() + 1);
     }
 
     public boolean isFlightAllowed() {
@@ -452,7 +452,7 @@ public class MinecraftServer implements ICommandSender, Runnable {
 
     /** Whether an achievement is announced in chat (the host's {@code announceAdvancements} rule). */
     public boolean isAnnouncingPlayerAchievements() {
-        return mcc$server == null || mcc$server.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_ANNOUNCE_ADVANCEMENTS);
+        return mcc$server == null || mcc$server.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SHOW_ADVANCEMENT_MESSAGES);
     }
 
     public boolean getCanSpawnAnimals() {

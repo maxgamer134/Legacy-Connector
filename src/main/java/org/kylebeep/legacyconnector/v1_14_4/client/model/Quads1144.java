@@ -79,7 +79,7 @@ public final class Quads1144 {
 
     private static Direction facing(int[] block) {
         Vector3f n = normal(block);
-        return Direction.getNearest(n.x(), n.y(), n.z());
+        return Direction.getApproximateNearest(n.x(), n.y(), n.z());
     }
 
     /** Unpacked quad data (vertex, element of {@code format}, components) as block format ints. */

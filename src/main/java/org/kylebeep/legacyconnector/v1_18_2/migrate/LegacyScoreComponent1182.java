@@ -14,7 +14,7 @@ public class LegacyScoreComponent1182 extends LegacyBaseComponent1182 {
     }
 
     public String getObjective() {
-        return ((ScoreContents) getContents()).getObjective();
+        return ((ScoreContents) getContents()).objective();
     }
 
     /** {@code ScoreComponent.getSelector()}, null when the name is not a selector. */

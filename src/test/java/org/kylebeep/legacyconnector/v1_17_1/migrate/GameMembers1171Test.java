@@ -103,8 +103,8 @@ class GameMembers1171Test {
         Cures1201.set(poison, List.of(new ItemStack(Items.MILK_BUCKET)));
         CompoundTag tag = new CompoundTag();
         Cures1201.write(poison, tag);
-        assertEquals("minecraft:milk_bucket", tag.getList("CurativeItems", 10).getCompound(0).getString("id"));
-        assertEquals(1, tag.getList("CurativeItems", 10).size());
+        assertEquals("minecraft:milk_bucket", org.kylebeep.legacyconnector.core.OldNbt.list(tag, "CurativeItems", 10).getCompoundOrEmpty(0).getStringOr("id", ""));
+        assertEquals(1, org.kylebeep.legacyconnector.core.OldNbt.list(tag, "CurativeItems", 10).size());
     }
 
     @Test

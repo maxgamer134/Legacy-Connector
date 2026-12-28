@@ -75,7 +75,7 @@ public class LegacyBiome1152 extends Biome {
         java.util.OptionalInt grass = overridden("getGrassColor", double.class, double.class) ? read(() -> getGrassColor(0.0D, 0.0D))
                 : overridden("getGrassColor", net.minecraft.core.BlockPos.class) ? read(() -> getGrassColor(origin)) : java.util.OptionalInt.empty();
         if (sky.isEmpty() && foliage.isEmpty() && grass.isEmpty()) return null;
-        BiomeSpecialEffects.Builder out = new BiomeSpecialEffects.Builder().fogColor(current.getFogColor()).waterColor(current.getWaterColor())
+        BiomeSpecialEffects.Builder out = new BiomeSpecialEffects.Builder().fogColor(current.getFogColor()).waterColor(current.waterColor())
                 .waterFogColor(current.getWaterFogColor()).skyColor(sky.orElse(current.getSkyColor()));
         current.getAmbientMoodSettings().ifPresent(out::ambientMoodSound);
         if (foliage.isPresent()) out.foliageColorOverride(foliage.getAsInt());

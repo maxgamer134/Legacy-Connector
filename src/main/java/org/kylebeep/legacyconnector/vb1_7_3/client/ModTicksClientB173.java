@@ -150,27 +150,27 @@ final class ModTicksClientB173 {
     }
     private static void replayRemote(GuiGraphicsExtractor graphics){
         var frame=remoteFrame;if(frame==null||!GameHookCanvasB173.balanced(frame))return;var mc=Minecraft.getInstance();
-        var scale=GameHookCanvasB173.scale(frame.getInt("width"),frame.getInt("height"),mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight());
-        var commands=frame.getList("commands",Tag.TAG_COMPOUND);
+        var scale=GameHookCanvasB173.scale(frame.getIntOr("width", 0),frame.getIntOr("height", 0),mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight());
+        var commands=org.kylebeep.legacyconnector.core.OldNbt.list(frame, "commands",Tag.TAG_COMPOUND);
         graphics.pose().pushPose();int depth=0;
         try{
         graphics.pose().scale(scale.x(),scale.y(),1);
-        for(Tag raw:commands){var command=(CompoundTag)raw;int[] v=command.getIntArray("values");switch(command.getString("op")){
+        for(Tag raw:commands){var command=(CompoundTag)raw;int[] v=command.getIntArray("values").orElseGet(() -> new int[0]);switch(command.getStringOr("op", "")){
             case "quad"->{
-                var points=command.getList("vertices",Tag.TAG_COMPOUND);if(points.size()!=4)continue;
-                var vertices=new ArrayList<RendererContextB173.Vertex>();for(Tag point:points){var p=(CompoundTag)point;vertices.add(new RendererContextB173.Vertex(p.getDouble("x"),p.getDouble("y"),p.getDouble("z"),p.getDouble("u"),p.getDouble("v"),p.getInt("color"),0,1,0));}
-                var state=command.getCompound("style");var style=new RendererContextB173.Style(true,false,state.getBoolean("depthTest"),state.getBoolean("depthWrite"),state.getBoolean("blend"),state.getInt("src"),state.getInt("dst"),state.getInt("depthFunc"),GameHookHudB173.matrix(state,"textureMatrix"));
-                var texture=net.minecraft.resources.Identifier.tryParse(command.getString("texture"));if(texture!=null)drawQuad(graphics,vertices,GameHookHudB173.matrix(command,"matrix"),texture,command.getInt("color"),style,1,1);
+                var points=org.kylebeep.legacyconnector.core.OldNbt.list(command, "vertices",Tag.TAG_COMPOUND);if(points.size()!=4)continue;
+                var vertices=new ArrayList<RendererContextB173.Vertex>();for(Tag point:points){var p=(CompoundTag)point;vertices.add(new RendererContextB173.Vertex(p.getDoubleOr("x", 0.0),p.getDoubleOr("y", 0.0),p.getDoubleOr("z", 0.0),p.getDoubleOr("u", 0.0),p.getDoubleOr("v", 0.0),p.getIntOr("color", 0),0,1,0));}
+                var state=command.getCompoundOrEmpty("style");var style=new RendererContextB173.Style(true,false,state.getBooleanOr("depthTest", false),state.getBooleanOr("depthWrite", false),state.getBooleanOr("blend", false),state.getIntOr("src", 0),state.getIntOr("dst", 0),state.getIntOr("depthFunc", 0),GameHookHudB173.matrix(state,"textureMatrix"));
+                var texture=net.minecraft.resources.Identifier.tryParse(command.getStringOr("texture", ""));if(texture!=null)drawQuad(graphics,vertices,GameHookHudB173.matrix(command,"matrix"),texture,command.getIntOr("color", 0),style,1,1);
             }
             case "blit"->{if(v.length==6)GuiDrawB173.blit(v[0],v[1],v[2],v[3],v[4],v[5]);}
             case "fill"->{if(v.length==5)GuiDrawB173.fill(v[0],v[1],v[2],v[3],v[4]);}
             case "gradient"->{if(v.length==6)GuiDrawB173.fillGradient(v[0],v[1],v[2],v[3],v[4],v[5]);}
-            case "text"->{if(v.length==4){graphics.pose().pushPose();try{graphics.pose().mulPose(GameHookHudB173.matrix(command,"matrix"));GuiDrawB173.text(command.getString("text"),v[0],v[1],v[2],v[3]!=0);}finally{graphics.pose().popPose();}}}
-            case "bind"->GuiDrawB173.bind(GuiDrawB173.textureId(command.getString("path")));
-            case "color"->GuiDrawB173.color(command.getFloat("r"),command.getFloat("g"),command.getFloat("b"),command.getFloat("a"));
+            case "text"->{if(v.length==4){graphics.pose().pushPose();try{graphics.pose().mulPose(GameHookHudB173.matrix(command,"matrix"));GuiDrawB173.text(command.getStringOr("text", ""),v[0],v[1],v[2],v[3]!=0);}finally{graphics.pose().popPose();}}}
+            case "bind"->GuiDrawB173.bind(GuiDrawB173.textureId(command.getStringOr("path", "")));
+            case "color"->GuiDrawB173.color(command.getFloatOr("r", 0.0F),command.getFloatOr("g", 0.0F),command.getFloatOr("b", 0.0F),command.getFloatOr("a", 0.0F));
             case "push"->{GuiDrawB173.push();depth++;}case "pop"->{GuiDrawB173.pop();depth--;}
-            case "translate"->GuiDrawB173.translate(command.getFloat("x"),command.getFloat("y"),command.getFloat("z"));
-            case "scale"->GuiDrawB173.scale(command.getFloat("x"),command.getFloat("y"),command.getFloat("z"));case "click"->GuiDrawB173.click();default->{}
+            case "translate"->GuiDrawB173.translate(command.getFloatOr("x", 0.0F),command.getFloatOr("y", 0.0F),command.getFloatOr("z", 0.0F));
+            case "scale"->GuiDrawB173.scale(command.getFloatOr("x", 0.0F),command.getFloatOr("y", 0.0F),command.getFloatOr("z", 0.0F));case "click"->GuiDrawB173.click();default->{}
         }}
         }finally{while(depth>0){graphics.pose().popPose();depth--;}graphics.pose().popPose();}
     }
@@ -230,7 +230,7 @@ final class ModTicksClientB173 {
         try{hook.run();}
         finally{
             var now=player.inventory.getCursorStack();
-            if(nativePlayer.containerMenu==menu&&!nativePlayer.level().isClientSide&&!legacyconnector.vb1_7_3.net.minecraft.item.ItemStack.areEqual(before,now)){
+            if(nativePlayer.containerMenu==menu&&!nativePlayer.level().isClientSide()&&!legacyconnector.vb1_7_3.net.minecraft.item.ItemStack.areEqual(before,now)){
                 menu.setCarried(now==null||now.count<=0?net.minecraft.world.item.ItemStack.EMPTY:StacksB173.toModern(now));menu.broadcastChanges();
             }
         }

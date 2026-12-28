@@ -110,7 +110,7 @@ public class ComponentScatteredFeaturePieces {
             ServerLevel server = level.getLevel();
             BoundingBox part = new BoundingBox(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
             piece.postProcess(level, level instanceof WorldGenRegion region ? server.structureManager().forWorldGenRegion(region) : server.structureManager(),
-                    server.getChunkSource().getGenerator(), RandomSource.create(rand.nextLong()), part, new ChunkPos(part.getCenter()), part.getCenter());
+                    server.getChunkSource().getGenerator(), RandomSource.create(rand.nextLong()), part, ChunkPos.containing(part.getCenter()), part.getCenter());
             mcc$built(piece);
             return true;
         }

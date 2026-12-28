@@ -78,14 +78,14 @@ public final class WorldNotes {
         open = world;
         file = root;
         try {
-            if (root.contains(KEY, Tag.TAG_COMPOUND)) {
-                notes = root.getCompound(KEY).copy();
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(root, KEY, Tag.TAG_COMPOUND)) {
+                notes = root.getCompoundOrEmpty(KEY).copy();
                 written = notes.copy();
                 return;
             }
-            CompoundTag data = root.getCompound("Data");
-            for (String kind : new String[] {RULES, DIMENSIONS}) if (data.contains(kind, Tag.TAG_COMPOUND)) notes.put(kind, data.getCompound(kind).copy());
-            CompoundTag rules = notes.getCompound(RULES);
+            CompoundTag data = root.getCompoundOrEmpty("Data");
+            for (String kind : new String[] {RULES, DIMENSIONS}) if (org.kylebeep.legacyconnector.core.OldNbt.contains(data, kind, Tag.TAG_COMPOUND)) notes.put(kind, data.getCompoundOrEmpty(kind).copy());
+            CompoundTag rules = notes.getCompoundOrEmpty(RULES);
             net.minecraft.world.level.gamerules.GameRules.visitGameRuleTypes(new net.minecraft.world.level.gamerules.GameRules.GameRuleTypeVisitor() {
                 @Override
                 public <T extends net.minecraft.world.level.gamerules.GameRules.Value<T>> void visit(net.minecraft.world.level.gamerules.GameRules.Key<T> key,
@@ -95,7 +95,7 @@ public final class WorldNotes {
             });
             int[] used = null;
             for (String forge : new String[] {"forge", "Forge"}) { // its mod id: 1.12.2's, 1.7.10's
-                if (used == null) used = forgeDimensions(root.getCompound(forge).getCompound("DimensionData"));
+                if (used == null) used = forgeDimensions(root.getCompoundOrEmpty(forge).getCompoundOrEmpty("DimensionData"));
             }
             if (used != null) for (String version : lanes().keySet()) used().putIntArray(version, used);
         } catch (RuntimeException e) {
@@ -107,8 +107,8 @@ public final class WorldNotes {
     static int[] forgeDimensions(CompoundTag tag) {
         if (!tag.contains("UsedIDs") && !tag.contains("DimensionArray")) return null;
         var ids = java.util.stream.IntStream.builder();
-        for (int id : tag.getIntArray("UsedIDs")) ids.add(id);
-        int[] words = tag.getIntArray("DimensionArray");
+        for (int id : tag.getIntArray("UsedIDs").orElseGet(() -> new int[0])) ids.add(id);
+        int[] words = tag.getIntArray("DimensionArray").orElseGet(() -> new int[0]);
         for (int i = 0; i < words.length; i++) for (int j = 0; j < 32; j++) if ((words[i] & 1 << j) != 0) ids.add(i * 32 + j);
         return ids.build().distinct().sorted().toArray();
     }
@@ -118,8 +118,8 @@ public final class WorldNotes {
     }
 
     private static CompoundTag child(CompoundTag in, String key) {
-        if (!in.contains(key, Tag.TAG_COMPOUND)) in.put(key, new CompoundTag());
-        return in.getCompound(key);
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(in, key, Tag.TAG_COMPOUND)) in.put(key, new CompoundTag());
+        return in.getCompoundOrEmpty(key);
     }
 
     /** The server is about to make its levels. */
@@ -134,8 +134,8 @@ public final class WorldNotes {
             world = open;
             lanes = lanes();
             for (String version : lanes.keySet()) {
-                CompoundTag all = notes.getCompound(USED);
-                if (all.contains(version, Tag.TAG_INT_ARRAY)) used.put(version, all.getIntArray(version));
+                CompoundTag all = notes.getCompoundOrEmpty(USED);
+                if (org.kylebeep.legacyconnector.core.OldNbt.contains(all, version, Tag.TAG_INT_ARRAY)) used.put(version, all.getIntArray(version).orElseGet(() -> new int[0]));
             }
         }
         lanes.forEach((version, lane) -> {
@@ -175,7 +175,7 @@ public final class WorldNotes {
                 LOG.error("The data of {} mods for level.dat could not be written", version, e);
             }
         });
-        else if (file != null) for (String key : file.getAllKeys()) if (container(key) && !root.contains(key)) root.put(key, file.get(key));
+        else if (file != null) for (String key : file.keySet()) if (container(key) && !root.contains(key)) root.put(key, file.get(key));
         synchronized (WorldNotes.class) {
             for (int i = 0; i < 3; i++) {
                 try {
@@ -191,9 +191,9 @@ public final class WorldNotes {
 
     private static CompoundTag snapshot() {
         CompoundTag out = notes.copy();
-        CompoundTag dimensions = out.getCompound(DIMENSIONS);
-        for (String id : java.util.List.copyOf(dimensions.getAllKeys())) if (dimensions.getCompound(id).isEmpty()) dimensions.remove(id); // as 1.12.2
-        for (String key : java.util.List.copyOf(out.getAllKeys())) if (out.getCompound(key).isEmpty()) out.remove(key);
+        CompoundTag dimensions = out.getCompoundOrEmpty(DIMENSIONS);
+        for (String id : java.util.List.copyOf(dimensions.keySet())) if (dimensions.getCompoundOrEmpty(id).isEmpty()) dimensions.remove(id); // as 1.12.2
+        for (String key : java.util.List.copyOf(out.keySet())) if (out.getCompoundOrEmpty(key).isEmpty()) out.remove(key);
         return out;
     }
 
@@ -210,9 +210,9 @@ public final class WorldNotes {
 
     /** The rules of mods that were saved with the world. */
     public static synchronized Map<String, String> rules() {
-        CompoundTag saved = notes.getCompound(RULES);
+        CompoundTag saved = notes.getCompoundOrEmpty(RULES);
         Map<String, String> out = new TreeMap<>();
-        for (String name : saved.getAllKeys()) if (saved.contains(name, Tag.TAG_STRING)) out.put(name, saved.getString(name));
+        for (String name : saved.keySet()) if (org.kylebeep.legacyconnector.core.OldNbt.contains(saved, name, Tag.TAG_STRING)) out.put(name, saved.getStringOr(name, ""));
         return out;
     }
 
@@ -224,9 +224,9 @@ public final class WorldNotes {
 
     /** The live tag of a dimension, or null. */
     public static synchronized CompoundTag dimension(int id) {
-        CompoundTag all = notes.getCompound(DIMENSIONS);
+        CompoundTag all = notes.getCompoundOrEmpty(DIMENSIONS);
         String key = Integer.toString(id);
-        return all.contains(key, Tag.TAG_COMPOUND) ? all.getCompound(key) : null;
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(all, key, Tag.TAG_COMPOUND) ? all.getCompoundOrEmpty(key) : null;
     }
 
     public static synchronized void dimension(int id, CompoundTag tag) {

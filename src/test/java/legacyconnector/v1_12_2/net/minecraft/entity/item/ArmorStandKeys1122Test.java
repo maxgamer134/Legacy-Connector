@@ -61,8 +61,8 @@ class ArmorStandKeys1122Test {
         var read = new EntityArmorStand(back) {};
         read.readEntityFromNBT(tag);
         assertTrue(back.isSmall());
-        assertTrue(back.isShowArms());
-        assertTrue(back.isNoBasePlate());
+        assertTrue(back.showArms());
+        assertTrue(back.showBasePlate());
         assertFalse(back.isMarker());
         assertEquals(new Rotations(10, 20, 30), read.getHeadRotation());
         assertEquals(new Rotations(-10, 0, -10), read.getLeftArmRotation());
@@ -130,7 +130,7 @@ class ArmorStandKeys1122Test {
         assertTrue(net.minecraft.world.item.ItemStack.matches(worn(), second.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)));
         var saved = new net.minecraft.nbt.CompoundTag();
         stand.mcc$writeEntityToNBT(new NBTTagCompound(saved));
-        assertEquals(9, saved.getInt("DisabledSlots"));
+        assertEquals(9, saved.getIntOr("DisabledSlots", 0));
     }
 
     /** A mod copies what the layer saved into a tag of its own: the present game's shape is read there too. */
@@ -146,7 +146,7 @@ class ArmorStandKeys1122Test {
     }
 
     private static net.minecraft.nbt.CompoundTag parsed(String text) throws Exception {
-        return net.minecraft.nbt.TagParser.parseTag(text);
+        return net.minecraft.nbt.TagParser.parseCompoundFully(text);
     }
 
     private static final String OLD_ITEMS = "HandItems:[{id:\"minecraft:apple\",Count:5b,Damage:0s},{}],ArmorItems:[{},{},{},{id:\"minecraft:iron_helmet\",Count:1b,Damage:7s}]";

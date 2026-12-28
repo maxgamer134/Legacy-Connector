@@ -113,10 +113,10 @@ public final class Round12ClientCompat {
             int border = edgeColour(mc, "container/bundle/background");
             if (border != 0) {
                 for (int i = 0; i < 18; i++) {
-                    image.setPixelRGBA(i, 20, border);
-                    image.setPixelRGBA(i, 60, border);
+                    image.setPixelABGR(i, 20, border);
+                    image.setPixelABGR(i, 60, border);
                 }
-                for (int j = 21; j < 38; j++) image.setPixelRGBA(0, j, border);
+                for (int j = 21; j < 38; j++) image.setPixelABGR(0, j, border);
             }
             mc.getTextureManager().register(name, new DynamicTexture(image));
         } catch (Exception | LinkageError e) {
@@ -128,7 +128,7 @@ public final class Round12ClientCompat {
     private static int edgeColour(Minecraft mc, String sprite) {
         Identifier file = Identifier.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png");
         try (InputStream in = mc.getResourceManager().getResourceOrThrow(file).open(); NativeImage src = NativeImage.read(in)) {
-            return src.getPixelRGBA(0, src.getHeight() / 2);
+            return src.getPixelABGR(0, src.getHeight() / 2);
         } catch (Exception e) {
             LOGGER.debug("no sprite {} for the legacy bundle texture: {}", sprite, e.toString());
             return 0;
@@ -139,7 +139,7 @@ public final class Round12ClientCompat {
         Identifier file = Identifier.withDefaultNamespace("textures/gui/sprites/" + sprite + ".png");
         try (InputStream in = mc.getResourceManager().getResourceOrThrow(file).open(); NativeImage src = NativeImage.read(in)) {
             for (int j = 0; j < src.getHeight() && y + j < target.getHeight(); j++) {
-                for (int i = 0; i < src.getWidth() && x + i < target.getWidth(); i++) target.setPixelRGBA(x + i, y + j, src.getPixelRGBA(i, j));
+                for (int i = 0; i < src.getWidth() && x + i < target.getWidth(); i++) target.setPixelABGR(x + i, y + j, src.getPixelABGR(i, j));
             }
         } catch (Exception e) {
             LOGGER.debug("no sprite {} for the legacy widgets texture: {}", sprite, e.toString());
@@ -150,7 +150,7 @@ public final class Round12ClientCompat {
 
     /** The partial tick 1.21.1's {@code renderNameTag} takes last (1.20.1's did not): the one of the frame being drawn. */
     public static float partialTick(Entity ignored) {
-        return Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     /** The screen open now: the parent 1.21.1 asks for where 1.20.1 had none ({@code WorldOpenFlows.createFreshLevel} returns there when it fails). */

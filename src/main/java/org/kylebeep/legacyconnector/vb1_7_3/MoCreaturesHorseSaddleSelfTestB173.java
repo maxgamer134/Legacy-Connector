@@ -33,7 +33,7 @@ public final class MoCreaturesHorseSaddleSelfTestB173 {
                 @Override public void send(net.minecraft.network.protocol.Packet<?> packet){}
                 @Override public void send(net.minecraft.network.protocol.Packet<?> packet,net.minecraft.network.PacketSendListener listener){}
             };
-            var origin=level.getSharedSpawnPos().offset(8,40,8);level.getChunk(origin);player.setPos(origin.getX()+.5,origin.getY(),origin.getZ()+2.5);
+            var origin=level.getRespawnData().pos().offset(8,40,8);level.getChunk(origin);player.setPos(origin.getX()+.5,origin.getY(),origin.getZ()+2.5);
         }
         LegacyB173Animal horse(boolean adult)throws ReflectiveOperationException {
             var original=(LivingEntity)registration.type().getConstructor(World.class).newInstance(world);put(original,"adult",adult);put(original,"rideable",false);put(original,"tamed",false);
@@ -65,7 +65,7 @@ public final class MoCreaturesHorseSaddleSelfTestB173 {
     }
     private static void rejections(Context c)throws ReflectiveOperationException {
         var juvenile=c.horse(false);c.hold(2);c.player.interactOn(juvenile,InteractionHand.MAIN_HAND);EntityViewsB173.flush();require(!saddled(juvenile)&&c.player.getMainHandItem().getCount()==2,"native juvenile saddle attempt preserves original predicate and count");
-        var cow=net.minecraft.world.entity.EntityType.COW.create(c.level);require(cow!=null,"plain native cow constructed");c.entities.add(cow);cow.setPos(c.player.getX(),c.player.getY(),c.player.getZ()-2);require(c.level.addFreshEntity(cow),"plain native rejection target admitted");
+        var cow=net.minecraft.world.entity.EntityType.COW.create(c.level, net.minecraft.world.entity.EntitySpawnReason.LOAD);require(cow!=null,"plain native cow constructed");c.entities.add(cow);cow.setPos(c.player.getX(),c.player.getY(),c.player.getZ()-2);require(c.level.addFreshEntity(cow),"plain native rejection target admitted");
         c.player.getMainHandItem().getItem().interactLivingEntity(c.player.getMainHandItem(),c.player,cow,InteractionHand.MAIN_HAND);EntityViewsB173.flush();require(c.player.getMainHandItem().getCount()==2&&cow.getType()==net.minecraft.world.entity.EntityType.COW,"original horse saddle ignores plain native non-horse target");
     }
     private static void creative(Context c)throws ReflectiveOperationException {

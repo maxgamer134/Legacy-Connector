@@ -56,7 +56,7 @@ public final class MissingMembers1201 {
 
     /** 1.20.1 {@code StemBlock.getFruit()}: the block the stem grows (1.21.1 keeps its registry key). */
     public static Block stemFruit(StemBlock stem) {
-        return BuiltInRegistries.BLOCK.get(stem.fruit);
+        return BuiltInRegistries.BLOCK.getValue(stem.fruit);
     }
 
     /** 1.20.1 {@code ReloadableServerResources.updateRegistryTags(access)}: 1.21.1 updates the resources' own full registries. */
@@ -169,7 +169,7 @@ public final class MissingMembers1201 {
             }
         }
         if (load && !wasLoaded) {
-            net.minecraft.world.level.chunk.LevelChunk chunk = player.serverLevel().getChunkSource().getChunkNow(pos.x, pos.z);
+            net.minecraft.world.level.chunk.LevelChunk chunk = player.level().getChunkSource().getChunkNow(pos.x, pos.z);
             if (chunk != null) player.connection.chunkSender.markChunkPendingToSend(chunk);
         } else if (!load && wasLoaded) {
             player.connection.chunkSender.dropChunk(player, pos);

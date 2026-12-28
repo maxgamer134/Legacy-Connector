@@ -71,10 +71,10 @@ public final class SavedNumbers {
     public static synchronized void onLevelRead(CompoundTag root, Path levelDat) {
         forget();
         file = levelDat;
-        for (String key : root.getAllKeys()) if (key.startsWith(UNREADABLE)) UNREAD.put(key, root.get(key).copy());
+        for (String key : root.keySet()) if (key.startsWith(UNREADABLE)) UNREAD.put(key, root.get(key).copy());
         // a world the original game wrote starts with the numbers it gave there
         CompoundTag saved = org.kylebeep.legacyconnector.core.original.OriginalNumbers.saved();
-        earlier = root.contains(KEY) ? root.getBoolean(EARLIER) : playedBefore(root);
+        earlier = root.contains(KEY) ? root.getBooleanOr(EARLIER, false) : playedBefore(root);
         if (root.contains(KEY)) {
             try {
                 saved = check(root.get(KEY));
@@ -108,8 +108,8 @@ public final class SavedNumbers {
      */
     private static boolean playedBefore(CompoundTag root) {
         Map<String, String> then = new LinkedHashMap<>();
-        for (Tag t : root.getCompound("fml").getList("LoadingModList", Tag.TAG_COMPOUND)) {
-            if (t instanceof CompoundTag mod) then.put(mod.getString("ModId"), mod.getString("ModVersion"));
+        for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(root.getCompoundOrEmpty("fml"), "LoadingModList", Tag.TAG_COMPOUND)) {
+            if (t instanceof CompoundTag mod) then.put(mod.getStringOr("ModId", ""), mod.getStringOr("ModVersion", ""));
         }
         if (!then.containsKey(org.kylebeep.legacyconnector.LegacyConnector.MOD_ID)) return false;
         if (lanes.get().isEmpty()) return true;
@@ -132,8 +132,8 @@ public final class SavedNumbers {
     }
 
     private static boolean initialized(CompoundTag root) {
-        CompoundTag data = root.getCompound("Data");
-        return !data.contains("initialized") || data.getBoolean("initialized"); // as the game reads it
+        CompoundTag data = root.getCompoundOrEmpty("Data");
+        return !data.contains("initialized") || data.getBooleanOr("initialized", false); // as the game reads it
     }
 
     /** The game writes a world's file: the open one's, a new one's, or one it did not open (rename, "Optimize World"), which keeps what it has. */
@@ -152,14 +152,14 @@ public final class SavedNumbers {
         // only written to disk, never changed. An empty list says that the world began without old mods; an earlier build's world without them now has none yet
         if (!current.isEmpty() || !earlier) root.put(KEY, whole());
         if (earlier) root.putBoolean(EARLIER, true);
-        for (String key : UNREAD.getAllKeys()) root.put(key, UNREAD.get(key));
+        for (String key : UNREAD.keySet()) root.put(key, UNREAD.get(key));
     }
 
     private static void keep(CompoundTag root, Path levelDat) {
         if (!Files.isRegularFile(levelDat)) return;
         try {
             CompoundTag before = NbtIo.readCompressed(levelDat, NbtAccounter.unlimitedHeap());
-            for (String key : before.getAllKeys()) if (key.startsWith(KEY)) root.put(key, before.get(key));
+            for (String key : before.keySet()) if (key.startsWith(KEY)) root.put(key, before.get(key));
         } catch (IOException | RuntimeException e) {
             LOG.error("The numbers of old blocks and items in {} cannot be read and are lost", levelDat, e);
         }
@@ -203,7 +203,7 @@ public final class SavedNumbers {
     /** Modern registry places changed (the client took over the server's registries, or its own again): the same numbers, found by the new places. */
     public static synchronized void onPlacesChanged() {
         CompoundTag all = current == null ? null : whole();
-        for (Lane lane : lanes.get()) lane.use(all == null ? null : lane.build(read(all.getCompound(lane.version())), false), false);
+        for (Lane lane : lanes.get()) lane.use(all == null ? null : lane.build(read(all.getCompoundOrEmpty(lane.version())), false), false);
     }
 
     // ------------------------------------------------------------------ what grows
@@ -217,7 +217,7 @@ public final class SavedNumbers {
             var growing = lane.growing();
             if (growing.isEmpty()) continue;
             if (out == current) out = shallow(current);
-            CompoundTag version = shallow(out.getCompound(lane.version()));
+            CompoundTag version = shallow(out.getCompoundOrEmpty(lane.version()));
             growing.forEach((name, numbers) -> {
                 CompoundTag t = new CompoundTag();
                 t.put("numbers", tag(numbers));
@@ -230,7 +230,7 @@ public final class SavedNumbers {
 
     private static CompoundTag shallow(CompoundTag tag) {
         CompoundTag out = new CompoundTag();
-        for (String key : tag.getAllKeys()) out.put(key, tag.get(key));
+        for (String key : tag.keySet()) out.put(key, tag.get(key));
         return out;
     }
 
@@ -252,7 +252,7 @@ public final class SavedNumbers {
         current = null;
         remote = false;
         file = null;
-        for (String key : List.copyOf(UNREAD.getAllKeys())) UNREAD.remove(key);
+        for (String key : List.copyOf(UNREAD.keySet())) UNREAD.remove(key);
     }
 
     private static void close() {
@@ -265,7 +265,7 @@ public final class SavedNumbers {
         Map<Lane, Map<String, WorldNumbers>> ready = new LinkedHashMap<>();
         for (Lane lane : lanes.get()) {
             String version = lane.version();
-            Map<String, WorldNumbers> tables = lane.build(read(saved.getCompound(version)), earlier && !saved.contains(version));
+            Map<String, WorldNumbers> tables = lane.build(read(saved.getCompoundOrEmpty(version)), earlier && !saved.contains(version));
             CompoundTag all = new CompoundTag();
             tables.forEach((name, table) -> {
                 CompoundTag t = new CompoundTag();
@@ -291,9 +291,9 @@ public final class SavedNumbers {
 
     private static Map<String, WorldNumbers.Saved> read(CompoundTag version) {
         Map<String, WorldNumbers.Saved> out = new LinkedHashMap<>();
-        for (String name : version.getAllKeys()) {
-            CompoundTag t = version.getCompound(name);
-            out.put(name, new WorldNumbers.Saved(numbers(t.getCompound("numbers")), numbers(t.getCompound("also"))));
+        for (String name : version.keySet()) {
+            CompoundTag t = version.getCompoundOrEmpty(name);
+            out.put(name, new WorldNumbers.Saved(numbers(t.getCompoundOrEmpty("numbers")), numbers(t.getCompoundOrEmpty("also"))));
         }
         return out;
     }
@@ -301,19 +301,19 @@ public final class SavedNumbers {
     /** By number: the tag has no order, and who comes first gets a number that is there twice. */
     private static Map<String, Integer> numbers(CompoundTag tag) {
         Map<String, Integer> out = new LinkedHashMap<>();
-        tag.getAllKeys().stream().sorted(java.util.Comparator.<String>comparingInt(tag::getInt).thenComparing(k -> k)).forEach(k -> out.put(k, tag.getInt(k)));
+        tag.keySet().stream().sorted(java.util.Comparator.<String>comparingInt(tag::getInt).thenComparing(k -> k)).forEach(k -> out.put(k, tag.getIntOr(k, 0)));
         return out;
     }
 
     private static CompoundTag check(Tag table) {
-        for (String version : compound(table, "the list").getAllKeys()) {
+        for (String version : compound(table, "the list").keySet()) {
             CompoundTag tables = compound(((CompoundTag) table).get(version), version);
-            for (String name : tables.getAllKeys()) {
+            for (String name : tables.keySet()) {
                 CompoundTag t = compound(tables.get(name), version + " " + name);
                 if (!t.contains("numbers")) throw new IllegalArgumentException(version + " " + name + " has no numbers");
-                for (String part : t.getAllKeys()) {
+                for (String part : t.keySet()) {
                     CompoundTag numbers = compound(t.get(part), version + " " + name + " " + part);
-                    for (String key : numbers.getAllKeys()) if (!(numbers.get(key) instanceof NumericTag)) throw new IllegalArgumentException(key + " has no number");
+                    for (String key : numbers.keySet()) if (!(numbers.get(key) instanceof NumericTag)) throw new IllegalArgumentException(key + " has no number");
                 }
             }
         }

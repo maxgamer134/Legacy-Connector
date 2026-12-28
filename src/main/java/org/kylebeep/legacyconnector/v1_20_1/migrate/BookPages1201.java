@@ -18,7 +18,7 @@ public final class BookPages1201 {
 
     public static void updateBookPages(ServerGamePacketListenerImpl connection, List<FilteredText> pages, UnaryOperator<String> text, ItemStack stack) {
         CompoundTag written = tags(pages, text, connection.player.isTextFilteringEnabled());
-        for (String key : List.copyOf(written.getAllKeys())) ItemStackNbt.addTagElement(stack, key, written.get(key));
+        for (String key : List.copyOf(written.keySet())) ItemStackNbt.addTagElement(stack, key, written.get(key));
     }
 
     /** {@code pages}, and {@code filtered_pages} by page number where a page has a filtered text of its own. */

@@ -93,8 +93,8 @@ public final class NameTags1144 {
     public static void blockEntityNameTag(Object renderer, BlockEntity blockEntity, String text, double x, double y, double z, int distance) {
         Minecraft mc = Minecraft.getInstance();
         Camera camera = mc.gameRenderer.getMainCamera();
-        if (camera.getPosition().distanceToSqr(Vec3.atCenterOf(blockEntity.getBlockPos())) > (double) distance * distance) return;
-        Renderers1144.nameTag(mc.font, text, (float) x + 0.5F, (float) y + 1.5F, (float) z + 0.5F, 0, camera.getYRot(), camera.getXRot(), false);
+        if (camera.position().distanceToSqr(Vec3.atCenterOf(blockEntity.getBlockPos())) > (double) distance * distance) return;
+        Renderers1144.nameTag(mc.font, text, (float) x + 0.5F, (float) y + 1.5F, (float) z + 0.5F, 0, camera.yRot(), camera.xRot(), false);
     }
 
     private static Component text(String text) {

@@ -112,7 +112,7 @@ public final class TopSelfTest1122 {
             if ("minecraft".equals(id.getNamespace())) continue;
             net.minecraft.world.entity.Entity entity = null;
             try {
-                entity = type.create(level);
+                entity = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 if (!(entity instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122)) continue;
                 entities++;
                 entity.setPos(0.5, 100, 0.5);

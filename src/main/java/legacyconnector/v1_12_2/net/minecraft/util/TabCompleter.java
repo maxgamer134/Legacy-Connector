@@ -60,7 +60,7 @@ public abstract class TabCompleter {
                     int lastSpace = full.lastIndexOf(' ');
                     out.add(lastSpace < 0 ? "/" + full : full.substring(lastSpace + 1));
                 }
-                mc.tell(() -> setCompletions(out.toArray(new String[0])));
+                mc.schedule(() -> setCompletions(out.toArray(new String[0])));
             });
         } else {
             int space = prefix.lastIndexOf(' ');
@@ -70,7 +70,7 @@ public abstract class TabCompleter {
                 String name = info.getProfile().getName();
                 if (name.toLowerCase(java.util.Locale.ROOT).startsWith(word)) out.add(name);
             }
-            mc.tell(() -> setCompletions(out.toArray(new String[0])));
+            mc.schedule(() -> setCompletions(out.toArray(new String[0])));
         }
     }
 

@@ -158,6 +158,6 @@ public final class RecipeBuilders1201 {
 
     /** {@code CraftingRecipeBuilder.determineBookCategory}: 1.21.1 moved it to {@code RecipeBuilder}. */
     public static CraftingBookCategory determineBookCategory(RecipeCategory category) {
-        return RecipeBuilder.determineBookCategory(category);
+        return RecipeBuilder.determineCraftingBookCategory(category);
     }
 }

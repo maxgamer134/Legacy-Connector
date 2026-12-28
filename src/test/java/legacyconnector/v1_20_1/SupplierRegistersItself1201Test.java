@@ -46,12 +46,12 @@ class SupplierRegistersItself1201Test {
         addEntries.setAccessible(true);
         addEntries.invoke(register, event);
 
-        assertSame(tab, registry.get(id));
+        assertSame(tab, registry.getValue(id));
         assertEquals(1, registry.size());
         // outside a supplier the call still registers
         Identifier other = Identifier.fromNamespaceAndPath("m", "other");
         Object late = new Object();
         MiscCompat.registerLate(registry, other, late);
-        assertSame(late, registry.get(other));
+        assertSame(late, registry.getValue(other));
     }
 }

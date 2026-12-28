@@ -134,7 +134,7 @@ public final class LevelUnloads {
         if (RUNTIME.containsKey(key)) return true;
         if (!games(key)) return false;
         if (LegacyConfig.unloadGameDimensions()) return true;
-        if (REFUSED.add(key)) LOG.info("A legacy mod asked to unload {}: it stays loaded, because legacy.unloadGameDimensions is off", key.location());
+        if (REFUSED.add(key)) LOG.info("A legacy mod asked to unload {}: it stays loaded, because legacy.unloadGameDimensions is off", key.identifier());
         return false;
     }
 
@@ -151,7 +151,7 @@ public final class LevelUnloads {
     public static Set<java.util.UUID> inside(ServerLevel level) {
         Set<java.util.UUID> inside = new java.util.HashSet<>();
         for (var player : level.players()) inside.add(player.getUUID());
-        for (var player : level.getServer().getPlayerList().getPlayers()) if (player.serverLevel() == level) inside.add(player.getUUID());
+        for (var player : level.getServer().getPlayerList().getPlayers()) if (player.level() == level) inside.add(player.getUUID());
         return inside;
     }
 
@@ -173,13 +173,13 @@ public final class LevelUnloads {
         try {
             level.save(null, true, false);
             if (!settle(level)) {
-                LOG.warn("{} is not unloaded: its chunks were still being worked on after {} s", key.location(), SETTLE_LIMIT_NANOS / 1_000_000_000L);
+                LOG.warn("{} is not unloaded: its chunks were still being worked on after {} s", key.identifier(), SETTLE_LIMIT_NANOS / 1_000_000_000L);
                 keepChunks(level);
                 return Result.KEPT;
             }
             level.save(null, true, false);
         } catch (RuntimeException e) {
-            LOG.error("{} is not unloaded: it could not be saved", key.location(), e);
+            LOG.error("{} is not unloaded: it could not be saved", key.identifier(), e);
             keepChunks(level);
             return Result.KEPT;
         }
@@ -187,12 +187,12 @@ public final class LevelUnloads {
         try {
             NeoForge.EVENT_BUS.post(new LevelEvent.Unload(level));
         } catch (RuntimeException | LinkageError e) {
-            LOG.error("A handler of the unload event of {} failed", key.location(), e);
+            LOG.error("A handler of the unload event of {} failed", key.identifier(), e);
         }
         try {
             level.close();
         } catch (IOException | RuntimeException e) {
-            LOG.error("Closing {} failed; it was saved before", key.location(), e);
+            LOG.error("Closing {} failed; it was saved before", key.identifier(), e);
         }
         org.kylebeep.legacyconnector.core.worldgen.LevelBoundGenerator.closed(level);
         UNLOADED.add(key);
@@ -202,10 +202,10 @@ public final class LevelUnloads {
         try {
             RuntimeLevels.forgetBorder(server.overworld(), level);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            LOG.debug("The world border still names the closed level {}", key.location(), e);
+            LOG.debug("The world border still names the closed level {}", key.identifier(), e);
         }
         IOUtilities.waitUntilIOWorkerComplete();
-        LOG.info("Unloading dimension {} (a legacy mod asked for it)", key.location());
+        LOG.info("Unloading dimension {} (a legacy mod asked for it)", key.identifier());
         return Result.UNLOADED;
     }
 
@@ -245,7 +245,7 @@ public final class LevelUnloads {
     private static void keepChunks(ServerLevel level) {
         ForcedChunksSavedData saved = level.getDataStorage().get(ForcedChunksSavedData.factory(), "chunks");
         if (saved == null) return;
-        for (long pos : saved.getChunks().toLongArray()) level.getChunkSource().updateChunkForced(new ChunkPos(pos), true);
+        for (long pos : saved.getChunks().toLongArray()) level.getChunkSource().updateChunkForced(ChunkPos.unpack(pos), true);
         ForcedChunkManager.reinstatePersistentChunks(level, saved);
     }
 
@@ -267,19 +267,19 @@ public final class LevelUnloads {
                 try {
                     a.accept(level);
                 } catch (RuntimeException | LinkageError e) {
-                    LOG.error("The chunk loading tickets of {} could not be read back", key.location(), e);
+                    LOG.error("The chunk loading tickets of {} could not be read back", key.identifier(), e);
                 }
             }
-            LOG.info("Loading dimension {} again", key.location());
+            LOG.info("Loading dimension {} again", key.identifier());
             return level;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            LOG.error("Could not load dimension {} again; a restart of the world does", key.location(), e);
+            LOG.error("Could not load dimension {} again; a restart of the world does", key.identifier(), e);
             return server.forgeGetWorldMap().get(key);
         }
     }
 
     private static ServerLevel openGames(MinecraftServer server, ResourceKey<Level> key) throws ReflectiveOperationException {
-        var stem = server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).getOrThrow(ResourceKey.create(Registries.LEVEL_STEM, key.location()));
+        var stem = server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM).getValueOrThrow(ResourceKey.create(Registries.LEVEL_STEM, key.identifier()));
         return RuntimeLevels.add(server, key, fresh(server, stem));
     }
 

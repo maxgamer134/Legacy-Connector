@@ -154,7 +154,7 @@ public final class TwinOres1165 {
         if (event.getRegistryKey().equals(Registries.BLOCK)) {
             List<Map.Entry<Identifier, Block>> candidates = new ArrayList<>();
             for (var entry : BuiltInRegistries.BLOCK.entrySet()) {
-                Identifier id = entry.getKey().location();
+                Identifier id = entry.getKey().identifier();
                 if (!is1165Namespace(id.getNamespace())) continue;
                 if (!isStoneOrePath(id.getPath()) || !isCube(entry.getValue())) continue;
                 Identifier deepslateSuffix = Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate");

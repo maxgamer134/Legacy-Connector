@@ -55,7 +55,7 @@ public final class OwnLevelGaps1165 {
     public static Holder<Biome> uncachedBiome(Object level, int x, int y, int z) {
         Level other = chunkLevel(level);
         if (other != null) return other.getNoiseBiome(x, y, z);
-        return MigrateContext.registries().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS);
+        return MigrateContext.registries().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
     }
 
     // ---- 1.16

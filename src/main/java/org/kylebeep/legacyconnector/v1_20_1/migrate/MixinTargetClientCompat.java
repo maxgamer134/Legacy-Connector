@@ -18,14 +18,14 @@ public final class MixinTargetClientCompat {
     /** {@code Operation} of 1.20.1's {@code player.getSkinTextureLocation()} over the wrapped {@code player.getSkin()}. */
     public static com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.resources.Identifier> skinTexture(
             com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.world.entity.player.PlayerSkin> original) {
-        return args -> original.call(args).texture();
+        return args -> original.call(args).body().texturePath();
     }
 
     /** The skin of {@code player} with the texture a hook of {@code getSkinTextureLocation()} answered. */
     public static net.minecraft.world.entity.player.PlayerSkin skinWith(net.minecraft.resources.Identifier texture,
             net.minecraft.client.player.AbstractClientPlayer player) {
         net.minecraft.world.entity.player.PlayerSkin s = player.getSkin();
-        return texture == null || texture.equals(s.texture()) ? s
+        return texture == null || texture.equals(s.body().texturePath()) ? s
                 : new net.minecraft.world.entity.player.PlayerSkin(texture, s.textureUrl(), s.capeTexture(), s.elytraTexture(), s.model(), s.secure());
     }
 

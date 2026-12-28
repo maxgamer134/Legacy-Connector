@@ -80,7 +80,7 @@ public final class MissingEggs1201 {
         Set<EntityType<?>> known = eggTypes();
         Map<String, Set<String>> itemPaths = new HashMap<>();
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            Identifier id = entry.getKey().location();
+            Identifier id = entry.getKey().identifier();
             if (isEgg(id.getPath(), entry.getValue() instanceof SpawnEggItem)) itemPaths.computeIfAbsent(id.getNamespace(), k -> new HashSet<>()).add(id.getPath());
         }
         Map<String, Leftovers> leftovers = new HashMap<>();

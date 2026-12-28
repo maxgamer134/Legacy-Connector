@@ -356,7 +356,7 @@ public final class Render1165 {
             case GL_TRIANGLE_STRIP -> VertexFormat.Mode.TRIANGLE_STRIP;
             case GL_TRIANGLE_FAN -> VertexFormat.Mode.TRIANGLE_FAN;
             case GL_LINES -> normal ? VertexFormat.Mode.LINES : VertexFormat.Mode.DEBUG_LINES;
-            case GL_LINE_STRIP, GL_LINE_LOOP -> normal ? VertexFormat.Mode.LINE_STRIP : VertexFormat.Mode.DEBUG_LINE_STRIP;
+            case GL_LINE_STRIP, GL_LINE_LOOP -> normal ? VertexFormat.Mode.POINTS : VertexFormat.Mode.DEBUG_LINE_STRIP;
             // points have no 1.17 mode: drawn as line pieces rather than failing the frame
             case GL_POINTS -> VertexFormat.Mode.DEBUG_LINES;
             default -> throw new IllegalArgumentException("Unknown OpenGL primitive mode " + glMode);
@@ -671,8 +671,8 @@ public final class Render1165 {
 
     /** 1.16 {@code ActiveRenderInfo.getFluidInCamera()}: returned {@code FluidState} (1.17+ returns {@code FogType}). */
     public static net.minecraft.world.level.material.FluidState getFluidInCamera(net.minecraft.client.Camera camera) {
-        if (camera != null && camera.getEntity() != null && camera.getEntity().level() != null) {
-            return camera.getEntity().level().getFluidState(camera.getBlockPosition());
+        if (camera != null && camera.entity() != null && camera.entity().level() != null) {
+            return camera.entity().level().getFluidState(camera.blockPosition());
         }
         return net.minecraft.world.level.material.Fluids.EMPTY.defaultFluidState();
     }

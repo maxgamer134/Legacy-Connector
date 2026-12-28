@@ -90,7 +90,7 @@ class OldChunkFormatTest {
 
     private static CompoundTag chunk() {
         CompoundTag c = new CompoundTag();
-        c.putInt("DataVersion", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        c.putInt("DataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
         c.putInt("xPos", 2);
         c.putInt("yPos", -4);
         c.putInt("zPos", 0);
@@ -142,30 +142,30 @@ class OldChunkFormatTest {
     }
 
     private static void checkBlocks(CompoundTag level) {
-        assertEquals(2, level.getInt("xPos"));
-        assertTrue(level.getBoolean("TerrainPopulated"));
-        assertTrue(level.getBoolean("LightPopulated"));
-        assertEquals(77, level.getLong("LastUpdate"));
-        ListTag sections = level.getList("Sections", 10);
+        assertEquals(2, level.getIntOr("xPos", 0));
+        assertTrue(level.getBooleanOr("TerrainPopulated", false));
+        assertTrue(level.getBooleanOr("LightPopulated", false));
+        assertEquals(77, level.getLongOr("LastUpdate", 0L));
+        ListTag sections = org.kylebeep.legacyconnector.core.OldNbt.list(level, "Sections", 10);
         assertEquals(3, sections.size(), "no section of air, none below the old world");
-        CompoundTag stone = sections.getCompound(0), wool = sections.getCompound(1), top = sections.getCompound(2);
-        assertEquals(0, stone.getByte("Y"));
-        assertEquals(3, top.getByte("Y"));
-        assertEquals(1, stone.getByteArray("Blocks")[4095]);
+        CompoundTag stone = sections.getCompoundOrEmpty(0), wool = sections.getCompoundOrEmpty(1), top = sections.getCompoundOrEmpty(2);
+        assertEquals(0, stone.getByteOr("Y", (byte) 0));
+        assertEquals(3, top.getByteOr("Y", (byte) 0));
+        assertEquals(1, stone.getByteArray("Blocks").orElseGet(() -> new byte[0])[4095]);
         assertFalse(stone.contains("Add"));
         for (int x = 0; x < 16; x++) {
-            assertEquals(35, wool.getByteArray("Blocks")[x]);
+            assertEquals(35, wool.getByteArray("Blocks").orElseGet(() -> new byte[0])[x]);
         }
-        assertEquals(1 << 4, wool.getByteArray("Data")[0] & 255, "white at x 0, orange at x 1");
-        assertEquals(15 << 4 | 14, wool.getByteArray("Data")[7] & 255, "red at x 14, black at x 15");
-        assertEquals(0, wool.getByteArray("Blocks")[4 << 8]);
-        assertEquals(0xF0, wool.getByteArray("SkyLight")[2047] & 255);
-        assertEquals(0, stone.getByteArray("SkyLight")[0], "dark below");
-        assertEquals(255, top.getByteArray("SkyLight")[0] & 255, "open sky above the last lit section");
-        assertEquals(49, level.getIntArray("HeightMap")[0], "the block over the top one");
-        assertEquals(20, level.getIntArray("HeightMap")[1]);
-        assertEquals(1, level.getByteArray("Biomes")[1], "plains");
-        assertEquals(2, level.getByteArray("Biomes")[12], "desert");
+        assertEquals(1 << 4, wool.getByteArray("Data").orElseGet(() -> new byte[0])[0] & 255, "white at x 0, orange at x 1");
+        assertEquals(15 << 4 | 14, wool.getByteArray("Data").orElseGet(() -> new byte[0])[7] & 255, "red at x 14, black at x 15");
+        assertEquals(0, wool.getByteArray("Blocks").orElseGet(() -> new byte[0])[4 << 8]);
+        assertEquals(0xF0, wool.getByteArray("SkyLight").orElseGet(() -> new byte[0])[2047] & 255);
+        assertEquals(0, stone.getByteArray("SkyLight").orElseGet(() -> new byte[0])[0], "dark below");
+        assertEquals(255, top.getByteArray("SkyLight").orElseGet(() -> new byte[0])[0] & 255, "open sky above the last lit section");
+        assertEquals(49, level.getIntArray("HeightMap").orElseGet(() -> new int[0])[0], "the block over the top one");
+        assertEquals(20, level.getIntArray("HeightMap").orElseGet(() -> new int[0])[1]);
+        assertEquals(1, level.getByteArray("Biomes").orElseGet(() -> new byte[0])[1], "plains");
+        assertEquals(2, level.getByteArray("Biomes").orElseGet(() -> new byte[0])[12], "desert");
     }
 
     @Test
@@ -173,16 +173,16 @@ class OldChunkFormatTest {
         var region = new legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.RegionFile(saved(bytes(chunk())));
         CompoundTag root = NbtIo.read(region.getChunkDataInputStream(2, 0));
         assertFalse(root.contains("DataVersion"));
-        assertEquals(1, root.getCompound("Level").getByte("V"));
-        checkBlocks(root.getCompound("Level"));
+        assertEquals(1, root.getCompoundOrEmpty("Level").getByteOr("V", (byte) 0));
+        checkBlocks(root.getCompoundOrEmpty("Level"));
     }
 
     @Test
     void a1122ModReadsTheOldShape() throws Exception {
         var region = new legacyconnector.v1_12_2.net.minecraft.world.chunk.storage.RegionFile(saved(bytes(chunk())));
         CompoundTag root = NbtIo.read(region.getChunkDataInputStream(2, 0));
-        assertEquals(1343, root.getInt("DataVersion"));
-        checkBlocks(root.getCompound("Level"));
+        assertEquals(1343, root.getIntOr("DataVersion", 0));
+        checkBlocks(root.getCompoundOrEmpty("Level"));
     }
 
     /** What a mod put into the chunk as it was saved (Forge's ChunkDataEvent) it finds where it put it, with none of today's tags beside it. */
@@ -203,11 +203,11 @@ class OldChunkFormatTest {
         CompoundTag twelve = NbtIo.read(new legacyconnector.v1_12_2.net.minecraft.world.chunk.storage.RegionFile(file).getChunkDataInputStream(2, 0));
         for (CompoundTag root : new CompoundTag[] {seven, twelve}) {
             assertEquals(own, root.get("OwnStamp"));
-            assertEquals(7, root.getCompound("Level").getInt("OwnCount"));
-            checkBlocks(root.getCompound("Level"));
+            assertEquals(7, root.getCompoundOrEmpty("Level").getIntOr("OwnCount", 0));
+            checkBlocks(root.getCompoundOrEmpty("Level"));
             for (String today : new String[] {"sections", "structures", "Heightmaps", "Status", "xPos"}) assertFalse(root.contains(today), today);
             assertFalse(OldChunkFormat.changed(root.copy()));
-            root.getCompound("OwnStamp").putLong("stamp", 43);
+            root.getCompoundOrEmpty("OwnStamp").putLong("stamp", 43);
             assertTrue(OldChunkFormat.changed(root), "a change beside Level is one too");
         }
     }
@@ -275,12 +275,12 @@ class OldChunkFormatTest {
     @Test
     void largeNumbers() {
         CompoundTag root = new OldChunkFormat(0, s -> s.is(Blocks.STONE) ? 0x5ABC << 4 | 3 : 0, id -> -1).convert(chunk());
-        CompoundTag stone = root.getCompound("Level").getList("Sections", 10).getCompound(0);
-        assertEquals((byte) 0xBC, stone.getByteArray("Blocks")[1]);
-        assertEquals((byte) 0xAA, stone.getByteArray("Add")[0]);
-        assertEquals((byte) 0x55, stone.getByteArray("Add2")[0]);
-        assertEquals((byte) 0x33, stone.getByteArray("Data")[0]);
-        assertEquals((byte) 255, root.getCompound("Level").getByteArray("Biomes")[0], "not decided");
+        CompoundTag stone = org.kylebeep.legacyconnector.core.OldNbt.list(root.getCompoundOrEmpty("Level"), "Sections", 10).getCompoundOrEmpty(0);
+        assertEquals((byte) 0xBC, stone.getByteArray("Blocks").orElseGet(() -> new byte[0])[1]);
+        assertEquals((byte) 0xAA, stone.getByteArray("Add").orElseGet(() -> new byte[0])[0]);
+        assertEquals((byte) 0x55, stone.getByteArray("Add2").orElseGet(() -> new byte[0])[0]);
+        assertEquals((byte) 0x33, stone.getByteArray("Data").orElseGet(() -> new byte[0])[0]);
+        assertEquals((byte) 255, root.getCompoundOrEmpty("Level").getByteArray("Biomes").orElseGet(() -> new byte[0])[0], "not decided");
     }
 
     /** A chunk in the old shape and a mod's own data come back byte for byte. */

@@ -126,7 +126,7 @@ public final class GeneratedEntities1710 {
             var modern = w.entity.mcc$entity;
             if (modern.isRemoved()) continue;
             ChunkPos place = modern.chunkPosition();
-            if (!w.level.areEntitiesLoaded(place.toLong())) {
+            if (!w.level.areEntitiesLoaded(place.pack())) {
                 w.level.getChunkSource().addRegionTicket(PLACE, place, 0, Unit.INSTANCE);
                 WAITING.add(w);
                 continue;

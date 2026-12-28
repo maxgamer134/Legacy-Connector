@@ -212,7 +212,7 @@ public final class InventoryPanelB173 {
             return false;
         }
         private static boolean overlap(int x,int y,int w,int h,int a,int b,int c,int d){return x<a+c&&x+w>a&&y<b+d&&y+h>b;}
-        @Override protected void renderWidget(GuiGraphicsExtractor g,int mouseX,int mouseY,float delta){
+        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g,int mouseX,int mouseY,float delta){
             if(embedded&&!OriginalInventoryScreenB173.active(owner.get())){layout();if(!visible)return;}
             Minecraft mc=Minecraft.getInstance();
             var handler=mc.player==null?null:PlayerViewB173.of(mc.player).playerScreenHandler;
@@ -221,7 +221,7 @@ public final class InventoryPanelB173 {
             for(int index=0;index<cells.size();index++){
                 int x=cellX(cells.get(index))-1,y=cellY(cells.get(index))-1;
                 if(!embedded)g.blitSprite(SLOT,x,y,18,18);
-                ItemStack stack=stack(cells.get(index),handler);g.renderItem(stack,x+1,y+1);g.renderItemDecorations(mc.font,stack,x+1,y+1);
+                ItemStack stack=stack(cells.get(index),handler);g.item(stack,x+1,y+1);g.itemDecorations(mc.font,stack,x+1,y+1);
                 if(index==cellAt(mouseX,mouseY))AbstractContainerScreen.renderSlotHighlight(g,x+1,y+1,0);
             }
             g.disableScissor();
@@ -279,7 +279,7 @@ public final class InventoryPanelB173 {
             Minecraft mc=Minecraft.getInstance();
             if(!visible||mc.player==null||!mc.player.inventoryMenu.getCarried().isEmpty())return;
             int index=cellAt(x,y);if(index<0)return;ItemStack stack=stack(cells.get(index));
-            if(!stack.isEmpty())g.renderTooltip(mc.font,stack,x,y);
+            if(!stack.isEmpty())g.setTooltipForNextFrame(mc.font,stack,x,y);
         }
         @Override protected void updateWidgetNarration(NarrationElementOutput narration){
             narration.add(NarratedElementType.TITLE,getMessage());

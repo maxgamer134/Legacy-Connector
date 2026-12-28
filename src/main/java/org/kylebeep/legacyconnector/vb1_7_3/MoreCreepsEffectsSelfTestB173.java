@@ -37,7 +37,7 @@ public final class MoreCreepsEffectsSelfTestB173 {
         final Set<Integer> before=new HashSet<>();final net.minecraft.core.BlockPos origin;final List<Object> previousPlayers;
         Context(ServerLevel level,ContentB173.Registration registration)throws ReflectiveOperationException {
             this.level=level;this.registration=registration;world=World.mcc$wrap(level);for(var e:level.getAllEntities())before.add(e.getId());
-            origin=level.getSharedSpawnPos().offset(8,36,8);level.getChunk(origin);player=actor(level);put(player,"spawnInvulnerableTime",0);player.setPos(origin.getX()+1.5,origin.getY(),origin.getZ()+.5);
+            origin=level.getRespawnData().pos().offset(8,36,8);level.getChunk(origin);player=actor(level);put(player,"spawnInvulnerableTime",0);player.setPos(origin.getX()+1.5,origin.getY(),origin.getZ()+.5);
             previousPlayers=world.players;world.players=new ArrayList<>();try(var scope=EntityViewsB173.callbackScope()){world.players.add(EntityViewsB173.wrap(player));}
         }
         Class<?> type(String name)throws ClassNotFoundException{return Class.forName(registration.type().getPackageName()+"."+name,true,registration.type().getClassLoader());}

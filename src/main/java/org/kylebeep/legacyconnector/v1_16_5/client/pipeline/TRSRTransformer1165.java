@@ -19,7 +19,7 @@ public class TRSRTransformer1165 extends VertexTransformer1165 {
         VertexFormatElement.Usage usage = parent.getVertexFormat().getElements().get(element).usage();
         if (usage == VertexFormatElement.Usage.POSITION && data.length >= 3) {
             Vector4f pos = new Vector4f(data[0], data[1], data[2], 1.0F);
-            transform.getMatrix().transform(pos);
+            transform.getMatrixCopy().transform(pos);
             data = new float[] {pos.x(), pos.y(), pos.z(), pos.w()};
         } else if (usage == VertexFormatElement.Usage.NORMAL && data.length >= 3) {
             Vector3f normal = new Vector3f(data[0], data[1], data[2]);

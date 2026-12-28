@@ -113,7 +113,7 @@ public final class LegacyOverworldBiomes {
         public List<BiomeVariants.Variant> inside(ResourceKey<Biome> biome) {
             synchronized (LegacyOverworldBiomes.class) {
                 // a vanilla biome has hills of its own, of weight 1 beside the mods'
-                double vanilla = biome.location().getNamespace().equals("minecraft") ? 1 : 0;
+                double vanilla = biome.identifier().getNamespace().equals("minecraft") ? 1 : 0;
                 List<BiomeVariants.Variant> out = new ArrayList<>(VARIANTS_OF.getOrDefault(biome, List.of()));
                 out.addAll(shares(HILLS_OF.get(biome), HILLS, vanilla, true));
                 return out;
@@ -131,7 +131,7 @@ public final class LegacyOverworldBiomes {
         }
 
         private static boolean ocean(ResourceKey<Biome> biome) {
-            return biome.location().getPath().endsWith("ocean");
+            return biome.identifier().getPath().endsWith("ocean");
         }
 
         @Override

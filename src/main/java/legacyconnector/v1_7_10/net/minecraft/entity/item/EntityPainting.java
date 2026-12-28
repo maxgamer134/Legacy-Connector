@@ -69,7 +69,7 @@ public class EntityPainting extends EntityHanging {
         if (p != null) {
             var key = p.getVariant().unwrapKey();
             if (key.isPresent()) {
-                EnumArt art = EnumArt.mcc$byId(key.get().location());
+                EnumArt art = EnumArt.mcc$byId(key.get().identifier());
                 if (art != null) return art;
             }
         }
@@ -81,7 +81,7 @@ public class EntityPainting extends EntityHanging {
         var p = e.mcc$painting();
         if (p == null) return;
         var key = ResourceKey.create(Registries.PAINTING_VARIANT, e.mcc$local_art.mcc$id());
-        p.registryAccess().registryOrThrow(Registries.PAINTING_VARIANT).getHolder(key).ifPresent(holder -> {
+        p.registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT).get(key).ifPresent(holder -> {
             p.setVariant(holder);
             // the box depends on the size of the picture
             org.kylebeep.legacyconnector.v1_7_10.entity.ModernAccess.setHangingDirection(p, p.getDirection());

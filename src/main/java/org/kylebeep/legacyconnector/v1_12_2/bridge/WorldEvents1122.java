@@ -82,7 +82,7 @@ public final class WorldEvents1122 {
 
     /** A generator of this level was told that the chunk is not loaded. */
     public static void refused(Level level, int x, int z) {
-        EARLY.refused(level, net.minecraft.world.level.ChunkPos.asLong(x, z));
+        EARLY.refused(level, net.minecraft.world.level.ChunkPos.pack(x, z));
     }
 
     /**
@@ -107,7 +107,7 @@ public final class WorldEvents1122 {
                     continue;
                 }
                 if (access == null || access instanceof net.minecraft.world.level.chunk.LevelChunk) continue;
-                if (!EARLY.post(level, net.minecraft.world.level.ChunkPos.asLong(x, z))) continue;
+                if (!EARLY.post(level, net.minecraft.world.level.ChunkPos.pack(x, z))) continue;
                 var world = world(level);
                 legacyconnector.v1_12_2.net.minecraft.world.World.mcc$inChunkLoad.set(Boolean.TRUE);
                 try {
@@ -141,14 +141,14 @@ public final class WorldEvents1122 {
                 var chunk = legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk());
                 ChunkCapabilities1122.attach(chunk);
                 // posted early, before this chunk's decoration (see earlyLoad): not twice
-                if (listens(ChunkEvent.Load.class) && !EARLY.consume(l, e.getChunk().getPos().toLong()))
+                if (listens(ChunkEvent.Load.class) && !EARLY.consume(l, e.getChunk().getPos().pack()))
                     org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.withModLocks(l.isClientSide(), () -> post(new ChunkEvent.Load(chunk)));
             } finally {
                 legacyconnector.v1_12_2.net.minecraft.world.World.mcc$inChunkLoad.remove();
             }
         });
         b.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload e) -> {
-            if (e.getLevel() instanceof Level ul) EARLY.consume(ul, e.getChunk().getPos().toLong());
+            if (e.getLevel() instanceof Level ul) EARLY.consume(ul, e.getChunk().getPos().pack());
             if (!listens(ChunkEvent.Unload.class) || !(e.getLevel() instanceof Level l)) return;
             var chunk = legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk());
             org.kylebeep.legacyconnector.core.UnloadingChunk.during(l, e.getChunk(), false,
@@ -164,7 +164,7 @@ public final class WorldEvents1122 {
         // like Save: a modern ChunkDataEvent listener is a hook other mods see (ByePregen and C2ME check for one), so hook it once a 1.12.2 mod listens
         bus().mcc$whenListened(ChunkDataEvent.Load.class, () -> b.addListener((net.neoforged.neoforge.event.level.ChunkDataEvent.Load e) -> {
             if (!(e.getLevel() instanceof Level l)) return;
-            EARLY.forget(l, e.getChunk().getPos().toLong());
+            EARLY.forget(l, e.getChunk().getPos().pack());
             if (!listens(ChunkDataEvent.Load.class)) return;
             org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(), data -> post(new ChunkDataEvent.Load(
                     legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()), new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data))));

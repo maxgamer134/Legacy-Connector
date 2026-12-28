@@ -79,7 +79,7 @@ public final class DevCommands1710 {
                                 .executes(ctx -> spawn(ctx.getSource(), IdentifierArgument.getId(ctx, "entity"), IntegerArgumentType.getInteger(ctx, "count"))))));
         root.then(dev("biome")
                 .then(Commands.argument("biome", IdentifierArgument.id()).suggests((c, b) -> SharedSuggestionProvider.suggestResource(
-                        c.getSource().getServer().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).keySet().stream()
+                        c.getSource().getServer().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).keySet().stream()
                                 .filter(k -> !k.getNamespace().equals("minecraft")), b))
                         .executes(ctx -> biome(ctx.getSource(), IdentifierArgument.getId(ctx, "biome")))));
         root.then(dev("list")
@@ -99,19 +99,19 @@ public final class DevCommands1710 {
 
     private static List<Identifier> legacyBlockIds() {
         List<Identifier> out = new ArrayList<>();
-        for (var e : BuiltInRegistries.BLOCK.entrySet()) if (e.getValue() instanceof LegacyBlockAdapter a && !a.isFlattenedMember()) out.add(e.getKey().location());
+        for (var e : BuiltInRegistries.BLOCK.entrySet()) if (e.getValue() instanceof LegacyBlockAdapter a && !a.isFlattenedMember()) out.add(e.getKey().identifier());
         return out;
     }
 
     private static List<Identifier> legacyItemIds() {
         List<Identifier> out = new ArrayList<>();
-        for (var e : BuiltInRegistries.ITEM.entrySet()) if (!e.getKey().location().getNamespace().equals("minecraft")) out.add(e.getKey().location());
+        for (var e : BuiltInRegistries.ITEM.entrySet()) if (!e.getKey().identifier().getNamespace().equals("minecraft")) out.add(e.getKey().identifier());
         return out;
     }
 
     private static List<Identifier> legacyEntityIds() {
         List<Identifier> out = new ArrayList<>();
-        for (var e : BuiltInRegistries.ENTITY_TYPE.entrySet()) if (!e.getKey().location().getNamespace().equals("minecraft")) out.add(e.getKey().location());
+        for (var e : BuiltInRegistries.ENTITY_TYPE.entrySet()) if (!e.getKey().identifier().getNamespace().equals("minecraft")) out.add(e.getKey().identifier());
         return out;
     }
 
@@ -142,7 +142,7 @@ public final class DevCommands1710 {
         for (ServerLevel level : source.getServer().getAllLevels()) {
             n++;
             String described = describe(level);
-            source.sendSuccess(() -> Component.literal("  " + WorldProvider.dimensionId(level.dimension()) + "  " + level.dimension().location() + described), false);
+            source.sendSuccess(() -> Component.literal("  " + WorldProvider.dimensionId(level.dimension()) + "  " + level.dimension().identifier() + described), false);
         }
         return n;
     }
@@ -182,7 +182,7 @@ public final class DevCommands1710 {
         } else {
             target.getChunk(x >> 4, z >> 4);
             y = target.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1;
-            if (y <= target.getMinBuildHeight() + 1) y = 100;
+            if (y <= target.getMinY() + 1) y = 100;
         }
         player.teleportTo(target, x + 0.5, y, z + 0.5, player.getYRot(), player.getXRot());
         int finalY = y;
@@ -199,7 +199,7 @@ public final class DevCommands1710 {
         }
         BlockPos at = pos != null ? pos : player.blockPosition();
         GuiBridge.openGui((legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) EntityBridge.wrap(player), record.instance, id,
-                World.mcc$wrap(player.serverLevel()), at.getX(), at.getY(), at.getZ());
+                World.mcc$wrap(player.level()), at.getX(), at.getY(), at.getZ());
         source.sendSuccess(() -> Component.literal("Asked " + modId + " to open GUI " + id + " at " + at.toShortString()), false);
         return 1;
     }
@@ -214,7 +214,7 @@ public final class DevCommands1710 {
         BlockPos target;
         HitResult hit = player.pick(8.0, 0.0F, false);
         target = hit instanceof BlockHitResult b && hit.getType() == HitResult.Type.BLOCK ? b.getBlockPos().relative(b.getDirection()) : player.blockPosition().relative(player.getDirection(), 2);
-        player.serverLevel().setBlockAndUpdate(target, adapter.stateForMeta(meta));
+        player.level().setBlockAndUpdate(target, adapter.stateForMeta(meta));
         source.sendSuccess(() -> Component.literal("Placed " + id + "[meta=" + meta + "] at " + target.toShortString()), false);
         return 1;
     }
@@ -266,12 +266,12 @@ public final class DevCommands1710 {
         var look = player.getLookAngle();
         int made = 0;
         for (int i = 0; i < count; i++) {
-            var entity = type.create(player.serverLevel());
+            var entity = type.create(player.level(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (entity == null) continue;
-            entity.moveTo(player.getX() + look.x * 4 + (i % 4) * 1.5, player.getY(), player.getZ() + look.z * 4 + (i / 4) * 1.5, player.getYRot() + 180.0F, 0.0F);
-            if (entity instanceof Mob mob) mob.finalizeSpawn(player.serverLevel(), player.serverLevel().getCurrentDifficultyAt(player.blockPosition()),
+            entity.snapTo(player.getX() + look.x * 4 + (i % 4) * 1.5, player.getY(), player.getZ() + look.z * 4 + (i / 4) * 1.5, player.getYRot() + 180.0F, 0.0F);
+            if (entity instanceof Mob mob) mob.finalizeSpawn(player.level(), player.level().getCurrentDifficultyAt(player.blockPosition()),
                     net.minecraft.world.entity.EntitySpawnReason.COMMAND, null);
-            if (player.serverLevel().addFreshEntity(entity)) made++;
+            if (player.level().addFreshEntity(entity)) made++;
         }
         int total = made;
         source.sendSuccess(() -> Component.literal("Spawned " + total + " x " + id), false);
@@ -280,9 +280,9 @@ public final class DevCommands1710 {
 
     private static int biome(CommandSourceStack source, Identifier id) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel level = player.serverLevel();
-        var registry = source.getServer().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
-        var holder = registry.getHolder(Identifier.parse(id.toString()));
+        ServerLevel level = player.level();
+        var registry = source.getServer().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        var holder = registry.get(Identifier.parse(id.toString()));
         if (holder.isEmpty()) {
             source.sendFailure(Component.literal("Unknown biome " + id));
             return 0;

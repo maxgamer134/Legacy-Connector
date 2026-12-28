@@ -24,7 +24,7 @@ public abstract class LocalPlayerHookModern1122bMixin {
     private void legacyconnector$coremodModernDrop(boolean fullStack, CallbackInfoReturnable<Boolean> cir) {
         if (!CoremodSitesModern1122b.Client.DROP.listed()) return;
         LocalPlayer self = (LocalPlayer) (Object) this;
-        boolean had = !self.getInventory().getSelected().isEmpty();
+        boolean had = !self.getInventory().getSelectedItem().isEmpty();
         // as in 1.12 the client leaves its slot to the server (the hook sent the drop, or keeps it for a throw of its own)
         if (CoremodSitesModern1122b.Client.dropTaken(fullStack)) cir.setReturnValue(had);
     }

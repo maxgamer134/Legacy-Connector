@@ -44,7 +44,7 @@ public abstract class TemplateStructurePiece1165 extends StructurePiece {
     /** 1.16's {@code super(type, tag)}: a saved piece; the piece loads its template and calls {@link #setup} itself. */
     public TemplateStructurePiece1165(StructurePieceType type, CompoundTag tag) {
         super(type, Structures1165.withBox(tag));
-        this.templatePosition = new BlockPos(tag.getInt("TPX"), tag.getInt("TPY"), tag.getInt("TPZ"));
+        this.templatePosition = new BlockPos(tag.getIntOr("TPX", 0), tag.getIntOr("TPY", 0), tag.getIntOr("TPZ", 0));
     }
 
     protected void setup(StructureTemplate template, BlockPos pos, StructurePlaceSettings settings) {
@@ -104,17 +104,17 @@ public abstract class TemplateStructurePiece1165 extends StructurePiece {
                 if (info.nbt() == null) continue;
                 StructureMode mode;
                 try {
-                    mode = StructureMode.valueOf(info.nbt().getString("mode"));
+                    mode = StructureMode.valueOf(info.nbt().getStringOr("mode", ""));
                 } catch (IllegalArgumentException e) {
                     continue;
                 }
-                if (mode == StructureMode.DATA) handleDataMarker(info.nbt().getString("metadata"), info.pos(), level, random, box);
+                if (mode == StructureMode.DATA) handleDataMarker(info.nbt().getStringOr("metadata", ""), info.pos(), level, random, box);
             }
             for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(templatePosition, placeSettings, Blocks.JIGSAW)) {
                 if (info.nbt() == null) continue;
                 BlockState state = Blocks.AIR.defaultBlockState();
                 try {
-                    state = BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), info.nbt().getString("final_state"), true).blockState();
+                    state = BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), info.nbt().getStringOr("final_state", ""), true).blockState();
                 } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
                     // an unreadable final state becomes air, as 1.16 did
                 }

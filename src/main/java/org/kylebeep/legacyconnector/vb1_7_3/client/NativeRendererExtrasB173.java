@@ -54,8 +54,8 @@ final class NativeRendererExtrasB173 {
                     var camera=Minecraft.getInstance().getCameraEntity();
                     var view=EntityViewsB173.wrap(camera);return view instanceof legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity living?living:null;
                 }
-                @Override public float yaw(){return Minecraft.getInstance().gameRenderer.getMainCamera().getYRot();}
-                @Override public float pitch(){return Minecraft.getInstance().gameRenderer.getMainCamera().getXRot();}
+                @Override public float yaw(){return Minecraft.getInstance().gameRenderer.getMainCamera().yRot();}
+                @Override public float pitch(){return Minecraft.getInstance().gameRenderer.getMainCamera().xRot();}
             };
     }
     private static SpriteQuadBindingB173.Bounds spriteBounds(Identifier id){

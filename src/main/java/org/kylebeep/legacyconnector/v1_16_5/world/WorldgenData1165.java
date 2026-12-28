@@ -178,7 +178,7 @@ public final class WorldgenData1165 {
             decorators = TreeGround1165.with(decorators, new TreeGround1165(ground));
         }
         var builder = new TreeConfiguration.TreeConfigurationBuilder(config.trunkProvider, config.trunkPlacer, config.foliageProvider, config.foliagePlacer,
-                config.rootPlacer, config.minimumSize).dirt(config.dirtProvider).decorators(decorators);
+                config.rootPlacer, config.minimumSize).dirt(config.belowTrunkProvider).decorators(decorators);
         if (config.ignoreVines) builder.ignoreVines();
         if (config.forceDirt) builder.forceDirt();
         return builder.build();

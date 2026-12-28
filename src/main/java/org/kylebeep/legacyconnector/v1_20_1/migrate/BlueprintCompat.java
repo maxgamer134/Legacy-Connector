@@ -133,8 +133,8 @@ public final class BlueprintCompat {
         public static final DataProcessor<Float> FLOAT = of("Float", (t, k, v) -> t.putFloat(k, v), CompoundTag::getFloat);
         public static final DataProcessor<Double> DOUBLE = of("Double", (t, k, v) -> t.putDouble(k, v), CompoundTag::getDouble);
         public static final DataProcessor<String> STRING = of("String", (t, k, v) -> t.putString(k, v), CompoundTag::getString);
-        public static final DataProcessor<BlockPos> POS = of("Pos", (t, k, v) -> t.putLong(k, v.asLong()), (t, k) -> BlockPos.of(t.getLong(k)));
-        public static final DataProcessor<java.util.UUID> UUID = of("UUID", (t, k, v) -> t.putUUID(k, v), CompoundTag::getUUID);
+        public static final DataProcessor<BlockPos> POS = of("Pos", (t, k, v) -> t.putLong(k, v.asLong()), (t, k) -> BlockPos.of(t.getLongOr(k, 0L)));
+        public static final DataProcessor<java.util.UUID> UUID = of("UUID", (t, k, v) -> org.kylebeep.legacyconnector.core.OldNbt.putUuid(t, k, v), CompoundTag::getUUID);
         public static final DataProcessor<CompoundTag> COMPOUND = new DataProcessor<>() {
             @Override
             public CompoundTag write(CompoundTag value) {
@@ -150,16 +150,16 @@ public final class BlueprintCompat {
         public static final DataProcessor<ItemStack> STACK = new DataProcessor<>() {
             @Override
             public CompoundTag write(ItemStack value) {
-                return value.isEmpty() ? new CompoundTag() : (CompoundTag) value.save(MigrateContext.provider(), new CompoundTag());
+                return value.isEmpty() ? new CompoundTag() : (CompoundTag) org.kylebeep.legacyconnector.core.OldStacks.save(value, MigrateContext.provider(), new CompoundTag());
             }
 
             @Override
             public ItemStack read(CompoundTag tag) {
-                return ItemStack.parseOptional(MigrateContext.provider(), tag);
+                return org.kylebeep.legacyconnector.core.OldStacks.parseOptional(MigrateContext.provider(), tag);
             }
         };
         public static final DataProcessor<Identifier> RESOURCE_LOCATION = of("ResourceLocation", (t, k, v) -> t.putString(k, v.toString()),
-                (t, k) -> Identifier.parse(t.getString(k)));
+                (t, k) -> Identifier.parse(t.getStringOr(k, "")));
 
         interface Put<T> {
             void put(CompoundTag tag, String key, T value);

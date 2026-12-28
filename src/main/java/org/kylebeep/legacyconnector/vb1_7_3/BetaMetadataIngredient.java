@@ -26,10 +26,10 @@ public record BetaMetadataIngredient(Item item,int metadata) implements ICustomI
         if(stack.getItem() instanceof net.minecraft.world.item.BlockItem block&&block.getBlock() instanceof LegacyB173Block)
             actual=LegacyB173BlockItem.damage(stack);
         else if(stack.isDamageableItem())actual=stack.getDamageValue();
-        else actual=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getInt("b173_meta");
+        else actual=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getIntOr("b173_meta", 0);
         return actual==metadata;
     }
-    @Override public Stream<ItemStack> getItems(){
+    @Override public Stream<ItemStack> items(){
         var stack=new ItemStack(item);if(stack.isDamageableItem())stack.setDamageValue(metadata);
         else if(stack.getItem() instanceof net.minecraft.world.item.BlockItem block&&block.getBlock() instanceof LegacyB173Block)
             {stack.set(DataComponents.BLOCK_STATE,net.minecraft.world.item.component.BlockItemStateProperties.EMPTY.with(LegacyB173Block.META,metadata&15));LegacyB173BlockItem.setFullDamage(stack,metadata);}

@@ -31,7 +31,7 @@ public final class LazyRegistryView1201 {
                         return switch (name) {
                             case "hashCode" -> System.identityHashCode(proxy);
                             case "equals" -> proxy == args[0];
-                            default -> "lazy registry " + key.location();
+                            default -> "lazy registry " + key.identifier();
                         };
                     }
                     Registry<T> real = MigrateContext.registryOrVanilla(key);

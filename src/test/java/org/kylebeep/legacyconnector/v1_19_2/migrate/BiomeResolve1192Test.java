@@ -55,7 +55,7 @@ class BiomeResolve1192Test {
         Biome fromData = plains();
         net.minecraft.core.Registry.register(registry, id, fromData);
         Biome inCode = plains();
-        WorldgenData1192.other(Registries.BIOME, id.location(), inCode);
+        WorldgenData1192.other(Registries.BIOME, id.identifier(), inCode);
         var holder = BiomeSources1192.resolve(registry, inCode);
         assertEquals(id, holder.unwrapKey().orElseThrow());
         assertTrue(holder.value() == fromData, "the registry's own object");

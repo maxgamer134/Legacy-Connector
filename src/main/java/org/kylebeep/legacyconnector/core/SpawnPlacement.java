@@ -12,7 +12,7 @@ public final class SpawnPlacement {
         var level = entity.level();
         double y = entity.getY();
         // the older versions started above 0, the bottom of their worlds
-        while (y > level.getMinBuildHeight() && y < level.getMaxBuildHeight()) {
+        while (y > level.getMinY() && y < (level.getMaxY() + 1)) {
             entity.setPos(entity.getX(), y, entity.getZ());
             if (level.noCollision(entity)) break;
             y += 1.0;

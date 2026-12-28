@@ -84,7 +84,7 @@ class WorldgenConfigs1152Test {
         ConfiguredFeature<?, ?> f = Features1171.configured(IcePatchFeature1171.field("ICE_PATCH"), new FeatureRadiusConfiguration1152(2));
         var disk = assertInstanceOf(net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration.class, f.config());
         assertSame(IcePatchFeature1171.INSTANCE, f.feature());
-        assertEquals(List.of(2, 3, 1), List.of(disk.radius().getMinValue(), disk.radius().getMaxValue(), disk.halfHeight()));
+        assertEquals(List.of(2, 3, 1), List.of(disk.radius().minInclusive(), disk.radius().maxInclusive(), disk.halfHeight()));
         assertSame(Blocks.PACKED_ICE.defaultBlockState(), FeatureConfigs1165.diskState(disk));
         // the disk can be written into a data pack
         ConfiguredFeature.DIRECT_CODEC.encodeStart(net.minecraft.data.registries.VanillaRegistries.createLookup().createSerializationContext(JsonOps.INSTANCE),

@@ -67,7 +67,7 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         // the modern camera eases the eye height in: the view stands still, as posY did
         var mc = net.minecraft.client.Minecraft.getInstance();
         var camera = mc == null || mc.gameRenderer == null ? null : mc.gameRenderer.getMainCamera();
-        if (camera == null || camera.getEntity() != mcc$entity) return;
+        if (camera == null || camera.entity() != mcc$entity) return;
         camera.eyeHeight -= (float) d;
         camera.eyeHeightOld -= (float) d;
     }

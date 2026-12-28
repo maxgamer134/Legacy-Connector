@@ -372,7 +372,7 @@ public final class ReflectiveAdapters1201 {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder gameDataMakeRegistry(net.minecraft.resources.ResourceKey<?> key, Class<?> type, String defaultKey) {
-        return legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder.of(key.location()).setType((Class) type)
+        return legacyconnector.v1_20_1.net.minecraftforge.registries.RegistryBuilder.of(key.identifier()).setType((Class) type)
                 .setDefaultKey(net.minecraft.resources.Identifier.parse(defaultKey));
     }
 
@@ -484,7 +484,7 @@ public final class ReflectiveAdapters1201 {
             java.util.Set<net.minecraft.world.level.block.state.BlockState> states, int maxTickets, int validRange) {
         var registry = net.minecraft.core.registries.BuiltInRegistries.POINT_OF_INTEREST_TYPE;
         var id = net.minecraft.resources.Identifier.parse(name);
-        if (registry.containsKey(id)) return registry.get(id);
+        if (registry.containsKey(id)) return registry.getValue(id);
         var type = new net.minecraft.world.entity.ai.village.poi.PoiType(java.util.Set.copyOf(states), maxTickets, validRange);
         org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.setRegistryName(type, id);
         return net.minecraft.core.Registry.register(registry, id, type);

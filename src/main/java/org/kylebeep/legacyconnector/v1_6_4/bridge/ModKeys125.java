@@ -53,7 +53,7 @@ public final class ModKeys125 {
         var mapping = binding.mcc$modern();
         if (mapping == null) return false;
         var key = mapping.getKey();
-        long window = net.minecraft.client.Minecraft.getInstance().getWindow().getWindow();
+        long window = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
         if (key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.MOUSE) {
             return org.kylebeep.legacyconnector.core.input.MouseButtons.valid(key.getValue()) && org.kylebeep.legacyconnector.core.input.MouseButtons.down(window, key.getValue());
         }

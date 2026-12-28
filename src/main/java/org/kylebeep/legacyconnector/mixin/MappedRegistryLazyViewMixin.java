@@ -13,6 +13,6 @@ public abstract class MappedRegistryLazyViewMixin {
     @Inject(method = "getKey(Ljava/lang/Object;)Lnet/minecraft/resources/Identifier;", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$lazyViewKey(Object value, CallbackInfoReturnable<Identifier> cir) {
         // the views of registries that moved or turned dynamic are proxies that answer key()
-        if (value != null && java.lang.reflect.Proxy.isProxyClass(value.getClass()) && value instanceof net.minecraft.core.Registry<?> view) cir.setReturnValue(view.key().location());
+        if (value != null && java.lang.reflect.Proxy.isProxyClass(value.getClass()) && value instanceof net.minecraft.core.Registry<?> view) cir.setReturnValue(view.key().identifier());
     }
 }

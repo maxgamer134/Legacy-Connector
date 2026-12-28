@@ -59,7 +59,7 @@ class ScriptFormsTest {
         assertEquals(Tag.TAG_SHORT, nbt.get("s").getId());
         assertEquals(Tag.TAG_BYTE, nbt.get("b").getId());
         assertEquals(2, ((ListTag) nbt.get("list")).size());
-        assertEquals("x", nbt.getCompound("nested").getString("Name"));
+        assertEquals("x", nbt.getCompoundOrEmpty("nested").getStringOr("Name", ""));
     }
 
     @Test
@@ -125,8 +125,8 @@ class ScriptFormsTest {
         sword.setDamageValue(11);
         assertFalse(ing.test(sword), "above max_damage");
         assertFalse(ing.test(new ItemStack(Items.STONE_SWORD)));
-        assertEquals(1, ing.getItems().count());
-        assertTrue(ing.getItems().findFirst().orElseThrow().has(DataComponents.CUSTOM_DATA), "shown with the data it needs");
+        assertEquals(1, ing.items().count());
+        assertTrue(ing.items().findFirst().orElseThrow().has(DataComponents.CUSTOM_DATA), "shown with the data it needs");
     }
 
     @Test

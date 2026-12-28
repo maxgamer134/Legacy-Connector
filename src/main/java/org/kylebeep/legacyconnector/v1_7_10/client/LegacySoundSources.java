@@ -66,7 +66,7 @@ public final class LegacySoundSources {
     private static Vec3 camera() {
         Minecraft mc = Minecraft.getInstance();
         var camera = mc == null || mc.gameRenderer == null ? null : mc.gameRenderer.getMainCamera();
-        return camera == null || !camera.isInitialized() ? null : camera.getPosition();
+        return camera == null || !camera.isInitialized() ? null : camera.position();
     }
 
     private static SoundEngine engine() {

@@ -47,17 +47,17 @@ public class BlockFalling extends Block {
         var level = world.mcc$level();
         var mp = pos.mcc$modern();
         var below = mp.below();
-        if (!(level instanceof net.minecraft.server.level.ServerLevel server) || mp.getY() < level.getMinBuildHeight()) return;
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server) || mp.getY() < level.getMinY()) return;
         var belowState = level.getBlockState(below);
         if (!(belowState.isAir() || net.minecraft.world.level.block.FallingBlock.isFree(belowState))) return;
         var state = level.getBlockState(mp);
         if (fallInstantly || !level.isAreaLoaded(mp, 32)) {
             level.removeBlock(mp, false);
             var p = below;
-            while ((level.getBlockState(p).isAir() || net.minecraft.world.level.block.FallingBlock.isFree(level.getBlockState(p))) && p.getY() > level.getMinBuildHeight()) {
+            while ((level.getBlockState(p).isAir() || net.minecraft.world.level.block.FallingBlock.isFree(level.getBlockState(p))) && p.getY() > level.getMinY()) {
                 p = p.below();
             }
-            if (p.getY() > level.getMinBuildHeight()) level.setBlockAndUpdate(p.above(), state);
+            if (p.getY() > level.getMinY()) level.setBlockAndUpdate(p.above(), state);
             return;
         }
         var falling = net.minecraft.world.entity.item.FallingBlockEntity.fall(server, mp, state);

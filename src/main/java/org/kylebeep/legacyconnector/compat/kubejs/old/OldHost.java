@@ -351,7 +351,7 @@ public final class OldHost {
     /** A recipe with the JSON as it is, past the checks of KubeJS's description of the type (it refuses an empty ingredient, the game does not). */
     private static KubeRecipe asWritten(Context cx, RecipesKubeEvent event, JsonObject json) {
         Identifier id = Identifier.parse(json.get("type").getAsString());
-        var type = new UnknownRecipeSchemaType(event.recipeSchemaStorage.namespaces.get(id.getNamespace()), id, BuiltInRegistries.RECIPE_SERIALIZER.get(id));
+        var type = new UnknownRecipeSchemaType(event.recipeSchemaStorage.namespaces.get(id.getNamespace()), id, BuiltInRegistries.RECIPE_SERIALIZER.getValue(id));
         var function = new dev.latvian.mods.kubejs.recipe.RecipeTypeFunction(event, type);
         return event.addRecipe(type.schema.deserialize(dev.latvian.mods.kubejs.script.SourceLine.of(cx), function, null, json), true);
     }
@@ -384,7 +384,7 @@ public final class OldHost {
 
     private static boolean reads(Context cx, Identifier type, JsonObject json) {
         try {
-            RecipeSerializer<?> serializer = BuiltInRegistries.RECIPE_SERIALIZER.get(type);
+            RecipeSerializer<?> serializer = BuiltInRegistries.RECIPE_SERIALIZER.getValue(type);
             return serializer.codec().codec().parse(RegistryAccessContainer.of(cx).json(), json).result().isPresent();
         } catch (RuntimeException e) {
             return false;
@@ -441,7 +441,7 @@ public final class OldHost {
     }
 
     public boolean registered(String registry, String id) {
-        var r = BuiltInRegistries.REGISTRY.get(Identifier.parse(registry));
+        var r = BuiltInRegistries.REGISTRY.getValue(Identifier.parse(registry));
         Identifier key = Identifier.tryParse(id);
         return r != null && key != null && r.containsKey(key);
     }
@@ -496,7 +496,7 @@ public final class OldHost {
     }
 
     public List<String> ids(String registry) {
-        var r = BuiltInRegistries.REGISTRY.get(Identifier.parse(registry));
+        var r = BuiltInRegistries.REGISTRY.getValue(Identifier.parse(registry));
         return r == null ? List.of() : r.keySet().stream().map(Identifier::toString).sorted().toList();
     }
 
@@ -611,7 +611,7 @@ public final class OldHost {
     }
 
     public ItemBuilder attribute(ItemBuilder item, String attribute, String name, double amount, String operation) {
-        var holder = BuiltInRegistries.ATTRIBUTE.getHolder(Identifier.parse(attribute)).orElse(null);
+        var holder = BuiltInRegistries.ATTRIBUTE.get(Identifier.parse(attribute)).orElse(null);
         if (holder == null) {
             scope.say(OldScope.position(scope.cx), "no attribute " + attribute);
             return item;

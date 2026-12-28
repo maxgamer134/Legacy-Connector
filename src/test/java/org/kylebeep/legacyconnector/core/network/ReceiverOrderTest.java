@@ -28,8 +28,8 @@ public class ReceiverOrderTest {
         }
 
         @Override
-        public void tell(Runnable task) {
-            if (!ReceiverTasks.keep(this, task)) super.tell(task);
+        public void schedule(Runnable task) {
+            if (!ReceiverTasks.keep(this, task)) super.schedule(task);
         }
 
         @Override
@@ -67,8 +67,8 @@ public class ReceiverOrderTest {
         }
 
         @Override
-        public void tell(Runnable task) {
-            if (!ReceiverTasks.keep(this, task)) super.tell(task);
+        public void schedule(Runnable task) {
+            if (!ReceiverTasks.keep(this, task)) super.schedule(task);
         }
 
         @Override
@@ -92,7 +92,7 @@ public class ReceiverOrderTest {
 
     /** As from the network thread: the packets are queued tasks of the loop. */
     private void packets(Runnable... handlers) {
-        for (Runnable handler : handlers) loop.tell(handler);
+        for (Runnable handler : handlers) loop.schedule(handler);
         loop.runQueued();
     }
 
@@ -173,7 +173,7 @@ public class ReceiverOrderTest {
     void anotherExecutorOfTheThreadKeepsItsTasks() {
         OtherExecutor other = new OtherExecutor();
         ReceiverTasks.run(() -> {
-            other.tell(() -> order.add("chunk"));
+            other.schedule(() -> order.add("chunk"));
             assertTrue(other.pollTask(), "it is in the executor's own queue");
         });
         assertEquals(List.of("chunk"), order);

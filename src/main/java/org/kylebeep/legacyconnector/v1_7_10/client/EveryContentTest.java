@@ -136,7 +136,7 @@ final class EveryContentTest {
         List<ItemStack> stacks = new ArrayList<>(listed);
         int unlisted = 0;
         for (var e : WorldScreenshotTest.inIdOrder(BuiltInRegistries.ITEM)) {
-            if (!ours(e.getKey().location()) || listedItems.contains(e.getValue())) continue;
+            if (!ours(e.getKey().identifier()) || listedItems.contains(e.getValue())) continue;
             ItemStack stack = new ItemStack(e.getValue());
             if (stack.isEmpty()) continue;
             stacks.add(stack);
@@ -153,7 +153,7 @@ final class EveryContentTest {
             covered.add(bi.getBlock());
         }
         for (var e : WorldScreenshotTest.inIdOrder(BuiltInRegistries.BLOCK)) {
-            if (ours(e.getKey().location()) && !covered.contains(e.getValue()) && !e.getValue().defaultBlockState().isAir()) bare.add(new Placement(null, e.getValue()));
+            if (ours(e.getKey().identifier()) && !covered.contains(e.getValue()) && !e.getValue().defaultBlockState().isAir()) bare.add(new Placement(null, e.getValue()));
         }
         LOG.info("EVERY SUMMARY blocks: {} placed by {} item stack(s), {} that no item places", covered.size(), withItem.size() + unlistedBlocks.size(), bare.size());
 
@@ -260,7 +260,7 @@ final class EveryContentTest {
             Direction side = i < 0 ? null : Direction.from3DDataValue(i);
             for (BakedQuad quad : model.getQuads(state, side, RandomSource.create(42), data, null)) {
                 found[0]++;
-                if (quad.getSprite() != null && quad.getSprite().contents().name().equals(MissingTextureAtlasSprite.getLocation())) found[1]++;
+                if (quad.materialInfo().sprite() != null && quad.materialInfo().sprite().contents().name().equals(MissingTextureAtlasSprite.getLocation())) found[1]++;
             }
         }
     }

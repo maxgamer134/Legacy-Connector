@@ -111,7 +111,7 @@ class RemovedWorldgenMembers1165Test {
             }
 
             @Override
-            public int getMinBuildHeight() {
+            public int getMinY() {
                 return 0;
             }
         };

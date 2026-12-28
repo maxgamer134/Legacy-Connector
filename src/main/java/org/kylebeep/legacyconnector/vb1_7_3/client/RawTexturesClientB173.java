@@ -38,7 +38,7 @@ final class RawTexturesClientB173 {
         for (int y = 0; y < snapshot.height(); y++) {
             for (int x = 0; x < snapshot.width(); x++) {
                 int c = argb[y * snapshot.width() + x];
-                pixels.setPixelRGBA(x, y, (c & 0xFF00FF00) | ((c >> 16) & 0xFF) | ((c & 0xFF) << 16));
+                pixels.setPixelABGR(x, y, (c & 0xFF00FF00) | ((c >> 16) & 0xFF) | ((c & 0xFF) << 16));
             }
         }
         texture.upload();

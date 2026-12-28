@@ -258,7 +258,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         // A player that cannot host a menu (a fake player) keeps the container the mod assigned, as the 1.7.10 field did.
         if (p.mcc$unhostedContainer != null) return p.mcc$unhostedContainer;
         // A container screen the client built itself from a mod's own packet (IC2's GUIs) is the open container until the server's menu id arrives.
-        if (p.mcc$player().level().isClientSide && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
+        if (p.mcc$player().level().isClientSide() && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             var detached = org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.detachedContainer(p.mcc$player());
             if (detached != null) return detached;
         }
@@ -278,7 +278,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
             org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge.openManual(sp, mp.currentWindowId, c);
             mp.mcc$unhostedContainer = sp instanceof net.neoforged.neoforge.common.util.FakePlayer
                     && c != null && !(c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerPlayer) ? c : null;
-        } else if (p.mcc$entity instanceof Player m && m.level() != null && m.level().isClientSide && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
+        } else if (p.mcc$entity instanceof Player m && m.level() != null && m.level().isClientSide() && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             // the client half of a container opened by hand: the mod's messages name the window id of the open container
             org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.assignContainer(m, c == p.mcc$inventoryContainer
                     || c instanceof legacyconnector.v1_7_10.net.minecraft.inventory.ContainerPlayer ? null : c);
@@ -349,7 +349,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     }
 
     public void addChatComponentMessage(IChatComponent message) {
-        mcc$player().sendSystemMessage(mcc$player().level().isClientSide
+        mcc$player().sendSystemMessage(mcc$player().level().isClientSide()
                 ? legacyconnector.v1_7_10.net.minecraft.util.ChatComponentStyle.mcc$line(message) : message.mcc$toModern()); // the client printed it itself
     }
 
@@ -473,7 +473,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
 
     /** Forge: the digging speed at a position ({@code y} -1: none), which {@code PlayerEvent.BreakSpeed} tells its handlers. */
     public float getBreakSpeed(Block block, boolean useTool, int meta, int x, int y, int z) {
-        return mcc$player().getDigSpeed(BlockBridge.toModern(block, meta), y == -1 ? null : new net.minecraft.core.BlockPos(x, y, z));
+        return mcc$player().getDestroySpeed(BlockBridge.toModern(block, meta), y == -1 ? null : new net.minecraft.core.BlockPos(x, y, z));
     }
 
     /** The icon a held stack is drawn with now: the cast rod, the bow as far as it is drawn, else what the item answers for this player's use of it. */

@@ -93,8 +93,8 @@ public class ActiveRenderInfo {
         if (modern == null) return Vec3.createVectorHelper(0, 0, 0);
         var mc = net.minecraft.client.Minecraft.getInstance();
         var camera = mc.gameRenderer == null ? null : mc.gameRenderer.getMainCamera();
-        if (camera != null && camera.isInitialized() && camera.getEntity() == modern) {
-            var at = camera.getPosition();
+        if (camera != null && camera.isInitialized() && camera.entity() == modern) {
+            var at = camera.position();
             return Vec3.createVectorHelper(at.x, at.y, at.z);
         }
         net.minecraft.world.phys.Vec3 eye = modern.getEyePosition((float) partialTicks);

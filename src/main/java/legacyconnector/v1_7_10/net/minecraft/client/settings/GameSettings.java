@@ -227,7 +227,7 @@ public class GameSettings {
     public static boolean mcc$get$invertMouse(GameSettings s) {
         if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return false;
         try {
-            return modern().invertYMouse().get();
+            return modern().invertMouseY().get();
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
@@ -236,7 +236,7 @@ public class GameSettings {
     public static void mcc$set$invertMouse(GameSettings s, boolean v) {
         if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) return;
         try {
-            modern().invertYMouse().set(v);
+            modern().invertMouseY().set(v);
         } catch (RuntimeException | LinkageError ignored) {
         }
     }
@@ -752,7 +752,7 @@ public class GameSettings {
     public static boolean isKeyDown(KeyBinding key) {
         int code = key.getKeyCode();
         if (code == 0 || code < 0 && org.kylebeep.legacyconnector.core.input.MouseButtons.fromLegacyBinding(code) < 0) return false;
-        long window = net.minecraft.client.Minecraft.getInstance().getWindow().getWindow();
+        long window = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
         return code < 0
             ? org.kylebeep.legacyconnector.core.input.MouseButtons.down(window, code + 100)
             : legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.isKeyDown(code);
@@ -846,7 +846,7 @@ public class GameSettings {
         net.minecraft.client.OptionInstance<Double> slider = modern().getSoundSourceOptionInstance(category.mcc$source());
         if (slider.get().floatValue() == volume) return;
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc != null && (!mc.isSameThread() || mc.getSoundManager() == null)) mc.tell(() -> slider.set((double) volume));
+        if (mc != null && (!mc.isSameThread() || mc.getSoundManager() == null)) mc.schedule(() -> slider.set((double) volume));
         else slider.set((double) volume);
     }
 
@@ -907,12 +907,12 @@ public class GameSettings {
      */
     public void loadOptions() {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc != null && (!mc.isSameThread() || mc.getGpuWarnlistManager() == null || mc.getSoundManager() == null)) mc.tell(() -> modern().load());
+        if (mc != null && (!mc.isSameThread() || mc.getGpuWarnlistManager() == null || mc.getSoundManager() == null)) mc.schedule(() -> modern().load());
         else modern().load();
     }
 
     public boolean shouldRenderClouds() {
-        return modern().getCloudsType() != net.minecraft.client.CloudStatus.OFF;
+        return modern().getCloudStatus() != net.minecraft.client.CloudStatus.OFF;
     }
 
     public void setOptionKeyBinding(KeyBinding key, int code) {
@@ -925,14 +925,14 @@ public class GameSettings {
     public boolean getOptionOrdinalValue(Options option) {
         var o = modern();
         return switch (option) {
-            case INVERT_MOUSE -> o.invertYMouse().get();
+            case INVERT_MOUSE -> o.invertMouseY().get();
             case VIEW_BOBBING -> o.bobView().get();
             case FBO_ENABLE -> fboEnable;
             case ANAGLYPH -> anaglyph;
             case ADVANCED_OPENGL -> advancedOpengl;
             case SNOOPER_ENABLED -> snooperEnabled;
             case STREAM_SEND_METADATA -> streamSendMetadata;
-            case RENDER_CLOUDS -> o.getCloudsType() != net.minecraft.client.CloudStatus.OFF;
+            case RENDER_CLOUDS -> o.getCloudStatus() != net.minecraft.client.CloudStatus.OFF;
             case CHAT_COLOR -> o.chatColors().get();
             case CHAT_LINKS -> o.chatLinks().get();
             case CHAT_LINKS_PROMPT -> o.chatLinksPrompt().get();
@@ -1004,7 +1004,7 @@ public class GameSettings {
     public void setOptionValue(Options option, int step) {
         var o = modern();
         switch (option) {
-            case INVERT_MOUSE -> o.invertYMouse().set(!o.invertYMouse().get());
+            case INVERT_MOUSE -> o.invertMouseY().set(!o.invertMouseY().get());
             case VIEW_BOBBING -> o.bobView().set(!o.bobView().get());
             case CHAT_COLOR -> o.chatColors().set(!o.chatColors().get());
             case CHAT_LINKS -> o.chatLinks().set(!o.chatLinks().get());

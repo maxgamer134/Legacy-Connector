@@ -178,10 +178,10 @@ public class GameRules {
         Key<BooleanValue> b = BOOLEANS.get(name);
         Key<IntegerValue> i = INTEGERS.get(name);
         if (level != null && level.getServer() != null && b != null) {
-            level.getGameRules().getRule(b).set(Boolean.parseBoolean(value), level.getServer());
+            org.kylebeep.legacyconnector.core.OldRules.of(level).getRule(b).set(Boolean.parseBoolean(value), level.getServer());
         } else if (level != null && level.getServer() != null && i != null) {
             try {
-                level.getGameRules().getRule(i).set(Integer.parseInt(value.trim()), level.getServer());
+                org.kylebeep.legacyconnector.core.OldRules.of(level).getRule(i).set(Integer.parseInt(value.trim()), level.getServer());
             } catch (NumberFormatException ignored) {
                 // as vanilla: an unparsable value leaves the rule alone
             }
@@ -198,8 +198,8 @@ public class GameRules {
     private String mcc$string(String name) {
         Key<BooleanValue> b = BOOLEANS.get(name);
         Key<IntegerValue> i = INTEGERS.get(name);
-        if (level != null && b != null) return Boolean.toString(level.getGameRules().getBoolean(b));
-        if (level != null && i != null) return Integer.toString(level.getGameRules().getInt(i));
+        if (level != null && b != null) return Boolean.toString(org.kylebeep.legacyconnector.core.OldRules.of(level).get(b));
+        if (level != null && i != null) return Integer.toString(org.kylebeep.legacyconnector.core.OldRules.of(level).get(i));
         String v = custom.get(name);
         return v == null ? "" : v;
     }
@@ -211,10 +211,10 @@ public class GameRules {
 
     private boolean mcc$boolean(String name) {
         Key<BooleanValue> b = BOOLEANS.get(name);
-        if (level != null && b != null) return level.getGameRules().getBoolean(b);
+        if (level != null && b != null) return org.kylebeep.legacyconnector.core.OldRules.of(level).get(b);
         if (!Boolean.parseBoolean(custom.get(name))) return false;
         Key<BooleanValue> vanilla = mcc$namesake(name);
-        return level == null || vanilla == null || level.getGameRules().getBoolean(vanilla);
+        return level == null || vanilla == null || org.kylebeep.legacyconnector.core.OldRules.of(level).get(vanilla);
     }
 
     /** The vanilla boolean rule a mod's rule is named after (its name ends with the vanilla name, case ignored), or null. */

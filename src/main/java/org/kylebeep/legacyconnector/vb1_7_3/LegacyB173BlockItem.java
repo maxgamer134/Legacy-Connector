@@ -86,7 +86,7 @@ public class LegacyB173BlockItem extends BlockItem {
         var data = stack.get(DataComponents.CUSTOM_DATA);
         if (data != null) {
             var tag = data.copyTag();
-            if (tag.contains(DAMAGE_KEY)) return tag.getInt(DAMAGE_KEY);
+            if (tag.contains(DAMAGE_KEY)) return tag.getIntOr(DAMAGE_KEY, 0);
         }
         return meta(stack);
     }

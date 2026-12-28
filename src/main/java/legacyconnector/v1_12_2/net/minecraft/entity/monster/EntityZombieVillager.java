@@ -276,7 +276,7 @@ public class EntityZombieVillager extends EntityZombie {
         if (mcc$self() != null) {
             var saved = new net.minecraft.nbt.CompoundTag(); // a private field of the modern class
             mcc$self().addAdditionalSaveData(saved);
-            left = saved.getInt("ConversionTime");
+            left = saved.getIntOr("ConversionTime", 0);
         }
         tag.setInteger("ConversionTime", isConverting() ? left : -1);
         var starter = mcc$get$converstionStarter(this);

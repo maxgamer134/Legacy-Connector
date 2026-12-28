@@ -46,7 +46,7 @@ public final class CoremodSitesWeather1122 {
         var origin = WorldFrame1122.origin(camera, partialTick);
         WorldFrame1122.tell(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getRenderManager(), origin);
         var pose = new com.mojang.blaze3d.vertex.PoseStack();
-        WorldFrame1122.toOrigin(pose, origin, camera.getPosition());
+        WorldFrame1122.toOrigin(pose, origin, camera.position());
         RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, RenderContext.KIND_WORLD);
         try {
@@ -62,7 +62,7 @@ public final class CoremodSitesWeather1122 {
         if (value == Precipitation.NONE || !BIOME_RAINS.active() && !BIOME_SNOWS.active()) return value;
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return value;
-        var holder = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).wrapAsHolder(biome);
+        var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).wrapAsHolder(biome);
         if (!(BiomeBridge1122.legacy(holder) instanceof legacyconnector.v1_12_2.net.minecraft.world.biome.Biome legacy)) return value;
         // a place without a hook keeps the biome's own answer; the game found rain or snow here, so one of the two is true
         boolean rains = BIOME_RAINS.active() ? Boolean.TRUE.equals(BIOME_RAINS.replace(true, legacy)) : value == Precipitation.RAIN;

@@ -59,9 +59,9 @@ class ForgeSpriteLoader1192Test {
             assertInstanceOf(Painted.class, sprite);
             assertEquals(id, loader.seen.name());
             assertEquals(4, loader.seen.width());
-            assertEquals(0, image.getPixelRGBA(3, 3), "nothing is written before the first upload, as in 1.19.2");
+            assertEquals(0, image.getPixelABGR(3, 3), "nothing is written before the first upload, as in 1.19.2");
             sprite.uploadImages(0, 0, new NativeImage[] {image});
-            assertEquals(0xFF00FF00, image.getPixelRGBA(3, 3), "its upload wrote the image the atlas uploads");
+            assertEquals(0xFF00FF00, image.getPixelABGR(3, 3), "its upload wrote the image the atlas uploads");
         }
     }
 }

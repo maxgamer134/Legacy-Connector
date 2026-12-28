@@ -91,7 +91,7 @@ public final class CustomStats1201 {
      * object registered ahead), else {@code id}.
      */
     public static Identifier canonical(Identifier id) {
-        Object registered = net.minecraft.core.registries.BuiltInRegistries.CUSTOM_STAT.get(id);
+        Object registered = net.minecraft.core.registries.BuiltInRegistries.CUSTOM_STAT.getValue(id);
         return registered instanceof Identifier r ? r : id;
     }
 
@@ -101,7 +101,7 @@ public final class CustomStats1201 {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Object register(Registry registry, Identifier id, Object value, Supplier<Object> normal) {
-        if (registry.containsKey(id)) return registry.get(id);
+        if (registry.containsKey(id)) return registry.getValue(id);
         if (registry instanceof MappedRegistry<?> mapped && mapped.frozen) {
             if (LATE.add(id)) LOG.warn("Legacy Connector: custom stat {} registered after the stat registry froze (its name is not a constant the loader could "
                     + "list): clients joining a server may number it differently", id);

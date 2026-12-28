@@ -44,39 +44,39 @@ class OldCommands1710Test {
 
     private CompoundTag data(String old) throws Exception {
         String line = now(old);
-        return TagParser.parseTag(line.substring(line.indexOf('{')));
+        return TagParser.parseCompoundFully(line.substring(line.indexOf('{')));
     }
 
     @Test
     void anArmedZombie() throws Exception {
         CompoundTag zombie = data("/summon Zombie ~ ~ ~ {CustomName:\"Herobrine\",CustomNameVisible:1,IsVillager:0,Equipment:[{id:276,Count:1,tag:{ench:[{id:16,lvl:10}]}},"
                 + "{id:313,Count:1,tag:{ench:[{id:0,lvl:10}]}},{},{},{}],DropChances:[0.0F,0.0F,0.0F,0.0F,0.0F],Attributes:[{Name:generic.maxHealth,Base:500}],HealF:500}");
-        CompoundTag sword = zombie.getList("HandItems", 10).getCompound(0);
-        assertEquals("minecraft:diamond_sword", sword.getString("id"));
-        assertTrue(sword.getCompound("components").contains("minecraft:enchantments"), sword.toString());
-        assertEquals("minecraft:diamond_boots", zombie.getList("ArmorItems", 10).getCompound(0).getString("id"));
-        assertEquals(500, zombie.getFloat("Health"));
-        assertEquals("minecraft:generic.max_health", zombie.getList("attributes", 10).getCompound(0).getString("id"));
+        CompoundTag sword = org.kylebeep.legacyconnector.core.OldNbt.list(zombie, "HandItems", 10).getCompoundOrEmpty(0);
+        assertEquals("minecraft:diamond_sword", sword.getStringOr("id", ""));
+        assertTrue(sword.getCompoundOrEmpty("components").contains("minecraft:enchantments"), sword.toString());
+        assertEquals("minecraft:diamond_boots", org.kylebeep.legacyconnector.core.OldNbt.list(zombie, "ArmorItems", 10).getCompoundOrEmpty(0).getStringOr("id", ""));
+        assertEquals(500, zombie.getFloatOr("Health", 0.0F));
+        assertEquals("minecraft:generic.max_health", org.kylebeep.legacyconnector.core.OldNbt.list(zombie, "attributes", 10).getCompoundOrEmpty(0).getStringOr("id", ""));
     }
 
     @Test
     void whatWasRiddenIsTheEntityNow() throws Exception {
         String line = now("/summon Slime ~ ~ ~ {CustomName:\"SlimeMan\",CustomNameVisible:1,Size:1,Riding:{id:\"Slime\",Size:2,Riding:{id:\"LavaSlime\",Size:3}}}");
         assertTrue(line.startsWith("summon minecraft:magma_cube "), line);
-        CompoundTag lowest = TagParser.parseTag(line.substring(line.indexOf('{')));
-        assertEquals(3, lowest.getInt("Size"));
-        CompoundTag middle = lowest.getList("Passengers", 10).getCompound(0);
-        assertEquals("minecraft:slime", middle.getString("id"));
-        assertEquals("\"SlimeMan\"", middle.getList("Passengers", 10).getCompound(0).getString("CustomName"));
-        assertEquals(80, data("/summon PrimedTnt ~ ~ ~ {Fuse:80,Riding:{id:\"Bat\"}}").getList("Passengers", 10).getCompound(0).getShort("fuse"));
+        CompoundTag lowest = TagParser.parseCompoundFully(line.substring(line.indexOf('{')));
+        assertEquals(3, lowest.getIntOr("Size", 0));
+        CompoundTag middle = org.kylebeep.legacyconnector.core.OldNbt.list(lowest, "Passengers", 10).getCompoundOrEmpty(0);
+        assertEquals("minecraft:slime", middle.getStringOr("id", ""));
+        assertEquals("\"SlimeMan\"", org.kylebeep.legacyconnector.core.OldNbt.list(middle, "Passengers", 10).getCompoundOrEmpty(0).getStringOr("CustomName", ""));
+        assertEquals(80, org.kylebeep.legacyconnector.core.OldNbt.list(data("/summon PrimedTnt ~ ~ ~ {Fuse:80,Riding:{id:\"Bat\"}}"), "Passengers", 10).getCompoundOrEmpty(0).getShortOr("fuse", (short) 0));
     }
 
     @Test
     void namesOfEveryKind() throws Exception {
         assertEquals("summon minecraft:boat 1 2 3", now("/summon Boat 1 2 3"));
-        assertEquals("minecraft:cleric", data("/summon Villager 1 2 3 {Profession:2}").getCompound("VillagerData").getString("profession"));
+        assertEquals("minecraft:cleric", data("/summon Villager 1 2 3 {Profession:2}").getCompoundOrEmpty("VillagerData").getStringOr("profession", ""));
         assertEquals("minecraft:firework_rocket", data("/summon FireworksRocketEntity ~0 ~0 ~0 {LifeTime:5,Motion:[0.00,0.10,0.00],FireworksItem:{id:401,Count:1,"
-                + "tag:{Fireworks:{Explosions:[{Type:1,Flicker:0,Trail:1,Colors:[16711680],FadeColors:[16777215]}]}}}}").getCompound("FireworksItem").getString("id"));
+                + "tag:{Fireworks:{Explosions:[{Type:1,Flicker:0,Trail:1,Colors:[16711680],FadeColors:[16777215]}]}}}}").getCompoundOrEmpty("FireworksItem").getStringOr("id", ""));
     }
 
     @Test

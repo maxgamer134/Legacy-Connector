@@ -17,14 +17,14 @@ class Uuid1152Test {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "mod:locker");
         Misc1152.putUUID(tag, "id", ID);
-        assertEquals("mod:locker", tag.getString("id"), "a block entity's own id next to a mod's UUID named id");
-        assertEquals(ID.getMostSignificantBits(), tag.getLong("idMost"));
-        assertEquals(ID.getLeastSignificantBits(), tag.getLong("idLeast"));
+        assertEquals("mod:locker", tag.getStringOr("id", ""), "a block entity's own id next to a mod's UUID named id");
+        assertEquals(ID.getMostSignificantBits(), tag.getLongOr("idMost", 0L));
+        assertEquals(ID.getLeastSignificantBits(), tag.getLongOr("idLeast", 0L));
         assertTrue(Misc1152.hasUUID(tag, "id"));
         assertEquals(ID, Misc1152.getUUID(tag, "id"));
         LevelMembers1152.removeUuid(tag, "id");
         assertFalse(Misc1152.hasUUID(tag, "id"));
-        assertEquals("mod:locker", tag.getString("id"));
+        assertEquals("mod:locker", tag.getStringOr("id", ""));
     }
 
     @Test
@@ -42,12 +42,12 @@ class Uuid1152Test {
     @Test
     void whatTheGameWroteIsReadAndWhatItReadsIsWritten() {
         CompoundTag game = new CompoundTag();
-        game.putUUID("Owner", ID);
+        org.kylebeep.legacyconnector.core.OldNbt.putUuid(game, "Owner", ID);
         assertTrue(Misc1152.hasUUID(game, "Owner"));
         assertEquals(ID, Misc1152.getUUID(game, "Owner"));
         CompoundTag entity = new CompoundTag();
         Misc1152.putUUID(entity, "UUID", ID);
-        assertEquals(ID, entity.getUUID("UUID"), "an entity made from a mod's tag keeps its id");
+        assertEquals(ID, org.kylebeep.legacyconnector.core.OldNbt.uuid(entity, "UUID"), "an entity made from a mod's tag keeps its id");
         Misc1152.putUUID(entity, "MyOwner", ID);
         assertFalse(entity.contains("MyOwner"));
     }

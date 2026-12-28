@@ -70,7 +70,7 @@ public class FoodStats {
     public static int mcc$get$foodTimer(FoodStats s) {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         s.modern.addAdditionalSaveData(tag);
-        return tag.getInt("foodTickTimer");
+        return tag.getIntOr("foodTickTimer", 0);
     }
 
     public static void mcc$set$foodTimer(FoodStats s, int v) {
@@ -110,7 +110,7 @@ public class FoodStats {
     public void writeNBT(NBTTagCompound compound) {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         modern.addAdditionalSaveData(tag);
-        for (String key : tag.getAllKeys()) compound.setTag(key, legacyconnector.v1_12_2.net.minecraft.nbt.NBTBase.mcc$wrap(tag.get(key), null));
+        for (String key : tag.keySet()) compound.setTag(key, legacyconnector.v1_12_2.net.minecraft.nbt.NBTBase.mcc$wrap(tag.get(key), null));
     }
 
     public int getFoodLevel() {

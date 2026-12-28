@@ -98,7 +98,7 @@ class SpawnSchedulerB173Test {
         var first=registry.register(firstKey,biome(),net.minecraft.core.RegistrationInfo.BUILT_IN);
         var second=registry.register(secondKey,biome(),net.minecraft.core.RegistrationInfo.BUILT_IN);
         var ordinary=registry.register(net.minecraft.world.level.biome.Biomes.FOREST,biome(),net.minecraft.core.RegistrationInfo.BUILT_IN);registry.freeze();
-        java.util.function.Function<legacyconnector.vb1_7_3.net.minecraft.world.biome.Biome,List<String>> keys=b->List.of(firstKey.location().toString(),secondKey.location().toString());
+        java.util.function.Function<legacyconnector.vb1_7_3.net.minecraft.world.biome.Biome,List<String>> keys=b->List.of(firstKey.identifier().toString(),secondKey.identifier().toString());
         // Registered native types stand in for admitted original hosts; no global native registry is modified.
         var catalog=SpawnSchedulerB173.catalog(1,rules.changes(),c->EntityType.COW,keys);
         var group=legacyconnector.vb1_7_3.net.minecraft.entity.SpawnGroup.CREATURE;var policies=catalog.groups().get(group);

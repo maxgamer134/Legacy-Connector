@@ -37,7 +37,7 @@ public class TwinOreItem1122 extends Legacy1122BlockItem {
         BlockState before = level.getBlockState(pos);
         InteractionResult result = super.useOn(context);
         BlockState placed = level.getBlockState(pos);
-        if (!level.isClientSide && placed != before) {
+        if (!level.isClientSide() && placed != before) {
             BlockState variant = variant(placed);
             if (variant != placed) level.setBlock(pos, variant, 2 | 16);
         }

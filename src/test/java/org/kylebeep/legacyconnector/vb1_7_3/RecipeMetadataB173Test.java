@@ -45,7 +45,7 @@ class RecipeMetadataB173Test {
             var recipe=RecipeSerializer.SHAPED_RECIPE.codec().codec().parse(JsonOps.INSTANCE,definition).getOrThrow();
             var assembled=recipe.assemble(CraftingInput.of(1,1,List.of(new ItemStack(Items.STONE))),null);
             assertEquals(4,assembled.getCount());assertTrue(new BetaMetadataIngredient(Items.PAPER,meta).test(assembled));
-            assertEquals("preserved",assembled.get(DataComponents.CUSTOM_DATA).copyTag().getString("unrelated"));
+            assertEquals("preserved",assembled.get(DataComponents.CUSTOM_DATA).copyTag().getStringOr("unrelated", ""));
             assertFalse(new BetaMetadataIngredient(Items.PAPER,0).test(assembled));
             var decoded=ItemStack.CODEC.parse(JsonOps.INSTANCE,RecipesB173.result(assembled)).getOrThrow();
             assertTrue(ItemStack.isSameItemSameComponents(assembled,decoded));
@@ -65,7 +65,7 @@ class RecipeMetadataB173Test {
         var encoded=BetaMetadataIngredient.CODEC.codec().encodeStart(JsonOps.INSTANCE,ingredient).getOrThrow();
         var decoded=BetaMetadataIngredient.CODEC.codec().parse(JsonOps.INSTANCE,encoded).getOrThrow();
         assertEquals(ingredient,decoded);assertFalse(decoded.isSimple());
-        assertTrue(decoded.test(decoded.getItems().findFirst().orElseThrow()));assertTrue(decoded.test(subtype(3)));assertFalse(decoded.test(subtype(4)));
+        assertTrue(decoded.test(decoded.items().findFirst().orElseThrow()));assertTrue(decoded.test(subtype(3)));assertFalse(decoded.test(subtype(4)));
     }
     private static final class SubtypeItem extends legacyconnector.vb1_7_3.net.minecraft.item.Item{
         SubtypeItem(){super(31900-256);setHasSubtypes(true);mcc$owner=new Object();mcc$modern=Items.PAPER;}

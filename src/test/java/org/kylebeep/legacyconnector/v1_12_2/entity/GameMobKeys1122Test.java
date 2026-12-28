@@ -211,8 +211,8 @@ class GameMobKeys1122Test {
         view.readEntityFromNBT(tag);
         var saved = new CompoundTag();
         ((ACreeper) view.mcc$entity).addAdditionalSaveData(saved);
-        assertEquals(12, saved.getShort("Fuse"));
-        assertEquals(7, saved.getByte("ExplosionRadius"));
+        assertEquals(12, saved.getShortOr("Fuse", (short) 0));
+        assertEquals(7, saved.getByteOr("ExplosionRadius", (byte) 0));
     }
 
     @Test

@@ -426,7 +426,7 @@ public final class CoremodSitesWorld {
 
     /** {@link #CREEPER_CREATED} for a creeper of a server level (its legacy tasks become goals of the creeper). */
     public static void creeperCreated(net.minecraft.world.entity.Mob creeper) {
-        if (!CREEPER_CREATED.active() || creeper.level() == null || creeper.level().isClientSide) return;
+        if (!CREEPER_CREATED.active() || creeper.level() == null || creeper.level().isClientSide()) return;
         Object legacy = EntityBridge.wrap(creeper);
         if (legacy != null) CREEPER_CREATED.fire(legacy, legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(creeper.level()));
     }
@@ -672,7 +672,7 @@ public final class CoremodSitesWorld {
     /** Server levels on their own thread, client levels on the client thread (the only thread that touches them). */
     private static boolean sameThread(Level level) {
         if (level instanceof ServerLevel sl) return ownThread(sl);
-        return level != null && level.isClientSide;
+        return level != null && level.isClientSide();
     }
 
     /** {@link #CAN_SPAWN_HERE}: the hooks' answer for a natural spawn position, or the game's. */
@@ -911,8 +911,8 @@ public final class CoremodSitesWorld {
     public static Boolean enchantValid(net.minecraft.world.item.ItemStack stack, net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment) {
         if (!ENCHANT_VALID.active()) return null;
         var key = enchantment.unwrapKey().orElse(null);
-        if (key == null || !"minecraft".equals(key.location().getNamespace())) return null;
-        Integer id = VANILLA_ENCHANT_IDS.get(key.location().getPath());
+        if (key == null || !"minecraft".equals(key.identifier().getNamespace())) return null;
+        Integer id = VANILLA_ENCHANT_IDS.get(key.identifier().getPath());
         var legacy = id == null ? null : legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment.enchantmentsList[id];
         if (legacy == null) return null;
         Object[] a = ENCHANT_VALID.answer(legacy, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack));
@@ -1078,7 +1078,7 @@ public final class CoremodSitesWorld {
     /** {@link #VILLAGE_PIECES} for the village whose start is at that chunk, or null without an answer. */
     public static java.util.List<?> villagePieces(java.util.Random rand, int chunkX, int chunkZ) {
         if (!VILLAGE_PIECES.active()) return null;
-        long key = net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ);
+        long key = net.minecraft.world.level.ChunkPos.pack(chunkX, chunkZ);
         Object[] cached = VILLAGE_LIST.get();
         if (cached != null && (long) cached[0] == key && cached[1] == rand) return (java.util.List<?>) cached[2];
         Object[] a = VILLAGE_PIECES.answer(rand, 0, new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenVillage.Start(null, rand, chunkX, chunkZ, 0));
@@ -1158,7 +1158,7 @@ public final class CoremodSitesWorld {
 
     /** {@link #KEEP_INVENTORY}, asked once per death (when the inventory would drop); the answer holds for the experience and the respawn. */
     public static boolean keepsInventoryOnDeath(Player player) {
-        if (player.level().isClientSide || !KEEP_INVENTORY.active()) return false;
+        if (player.level().isClientSide() || !KEEP_INVENTORY.active()) return false;
         Object[] a = KEEP_INVENTORY.answer(EntityBridge.wrap(player));
         boolean keep = a != null && Boolean.TRUE.equals(a[0]);
         if (keep) KEPT.add(player.getUUID());

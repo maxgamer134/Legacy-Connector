@@ -41,10 +41,10 @@ class RegisterOrder1201Test {
     void mobEffectsComeAfterEveryHandlersBlockEvent() {
         List<String> seen = new ArrayList<>();
         Consumer<Event> a = RegisterOrder1201.ordered(e -> {
-            if (!worldgen(e)) seen.add("a:" + ((RegisterEvent) e).getRegistryKey().location().getPath());
+            if (!worldgen(e)) seen.add("a:" + ((RegisterEvent) e).getRegistryKey().identifier().getPath());
         });
         Consumer<Event> b = RegisterOrder1201.ordered(e -> {
-            if (!worldgen(e)) seen.add("b:" + ((RegisterEvent) e).getRegistryKey().location().getPath());
+            if (!worldgen(e)) seen.add("b:" + ((RegisterEvent) e).getRegistryKey().identifier().getPath());
         });
         // NeoForge's order, each event to both handlers
         for (var key : List.of(Registries.ATTRIBUTE, Registries.SOUND_EVENT, Registries.FLUID, Registries.MOB_EFFECT, Registries.BLOCK, Registries.ITEM)) {
@@ -118,12 +118,12 @@ class RegisterOrder1201Test {
         Consumer<Event> library = RegisterOrder1201.ordered(e -> {
             if (worldgen(e)) return;
             RegisterEvent re = (RegisterEvent) e;
-            seen.add("lib:" + re.getRegistryKey().location().getPath());
+            seen.add("lib:" + re.getRegistryKey().identifier().getPath());
             if (re.getRegistryKey().equals(Registries.ITEM)) keptItemEvent[0] = re;
             if (re.getRegistryKey().equals(Registries.ENTITY_TYPE)) itemEventKeptAtEntityTypes[0] = keptItemEvent[0] != null;
         });
         Consumer<Event> other = RegisterOrder1201.ordered(e -> {
-            if (!worldgen(e)) seen.add("other:" + ((RegisterEvent) e).getRegistryKey().location().getPath());
+            if (!worldgen(e)) seen.add("other:" + ((RegisterEvent) e).getRegistryKey().identifier().getPath());
         });
         for (var key : List.of(Registries.BLOCK, Registries.ENTITY_TYPE, Registries.ITEM, Registries.POTION)) {
             RegisterEvent event = RegisterOrder1201.newEvent(key);
@@ -175,7 +175,7 @@ class RegisterOrder1201Test {
         Consumer<Event> library = RegisterOrder1201.ordered(e -> {
             RegisterEvent re = (RegisterEvent) e;
             if (worldgen(e)) return;
-            seen.add(re.getRegistryKey().location().getPath());
+            seen.add(re.getRegistryKey().identifier().getPath());
             // the queue stays empty here, so the consumer registers nothing (the built-in registries are frozen in this test)
             legacyconnector.v1_20_1.ForgeApi1201.registerEventHelper(re, Registries.FLUID, helper -> fluidCalls[0]++);
         });
@@ -228,7 +228,7 @@ class RegisterOrder1201Test {
         List<RegisterEvent> biomes = new ArrayList<>();
         Consumer<Event> handler = RegisterOrder1201.ordered(e -> {
             RegisterEvent re = (RegisterEvent) e;
-            seen.add(re.getRegistryKey().location().getPath());
+            seen.add(re.getRegistryKey().identifier().getPath());
             if (re.getRegistryKey().equals(Registries.BIOME)) biomes.add(re);
         });
         handler.accept(RegisterOrder1201.newEvent(Registries.SOUND_EVENT));
@@ -246,7 +246,7 @@ class RegisterOrder1201Test {
         // a handler that has the block event only now gets the same events right after it, never a second time for the first
         int before = seen.size();
         List<String> second = new ArrayList<>();
-        Consumer<Event> other = RegisterOrder1201.ordered(e -> second.add(((RegisterEvent) e).getRegistryKey().location().getPath()));
+        Consumer<Event> other = RegisterOrder1201.ordered(e -> second.add(((RegisterEvent) e).getRegistryKey().identifier().getPath()));
         other.accept(RegisterOrder1201.newEvent(Registries.BLOCK));
         assertEquals("block", second.get(0));
         assertEquals(seen.subList(3, seen.size() - 1), second.subList(1, second.size()));
@@ -261,7 +261,7 @@ class RegisterOrder1201Test {
     void worldgenEventsWaitForEveryHandlersBlockEvent() {
         List<String> log = new ArrayList<>();
         Consumer<Event> registrar = RegisterOrder1201.ordered(e -> {
-            if (worldgen(e)) log.add("registrar:" + ((RegisterEvent) e).getRegistryKey().location().getPath());
+            if (worldgen(e)) log.add("registrar:" + ((RegisterEvent) e).getRegistryKey().identifier().getPath());
         });
         Consumer<Event> blocks = RegisterOrder1201.ordered(e -> {
             if (((RegisterEvent) e).getRegistryKey().equals(Registries.BLOCK)) log.add("blocks:block");
@@ -284,10 +284,10 @@ class RegisterOrder1201Test {
     void worldgenEventsGoOneRegistryAtATimeInDependencyOrder() {
         List<String> log = new ArrayList<>();
         Consumer<Event> registrar = RegisterOrder1201.ordered(e -> {
-            if (worldgen(e)) log.add("registrar:" + ((RegisterEvent) e).getRegistryKey().location().getPath());
+            if (worldgen(e)) log.add("registrar:" + ((RegisterEvent) e).getRegistryKey().identifier().getPath());
         });
         Consumer<Event> mod = RegisterOrder1201.ordered(e -> {
-            if (worldgen(e)) log.add("mod:" + ((RegisterEvent) e).getRegistryKey().location().getPath());
+            if (worldgen(e)) log.add("mod:" + ((RegisterEvent) e).getRegistryKey().identifier().getPath());
         });
         for (var key : List.of(Registries.BLOCK, Registries.ITEM, Registries.ENTITY_TYPE)) {
             RegisterEvent e = RegisterOrder1201.newEvent(key);

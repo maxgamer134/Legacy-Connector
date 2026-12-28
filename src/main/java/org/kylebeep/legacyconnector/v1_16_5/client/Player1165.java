@@ -63,7 +63,7 @@ public final class Player1165 {
         private EnumMap<MinecraftProfileTexture.Type, Identifier> current() {
             EnumMap<MinecraftProfileTexture.Type, Identifier> out = new EnumMap<>(MinecraftProfileTexture.Type.class);
             PlayerSkin skin = info.getSkin();
-            if (skin.texture() != null) out.put(MinecraftProfileTexture.Type.SKIN, skin.texture());
+            if (skin.body().texturePath() != null) out.put(MinecraftProfileTexture.Type.SKIN, skin.body().texturePath());
             if (skin.capeTexture() != null) out.put(MinecraftProfileTexture.Type.CAPE, skin.capeTexture());
             if (skin.elytraTexture() != null) out.put(MinecraftProfileTexture.Type.ELYTRA, skin.elytraTexture());
             return out;
@@ -116,7 +116,7 @@ public final class Player1165 {
     static PlayerSkin withOverrides(PlayerSkin skin, EnumMap<MinecraftProfileTexture.Type, Identifier> own) {
         synchronized (own) {
             if (own.isEmpty()) return skin;
-            return new PlayerSkin(own.getOrDefault(MinecraftProfileTexture.Type.SKIN, skin.texture()), skin.textureUrl(),
+            return new PlayerSkin(own.getOrDefault(MinecraftProfileTexture.Type.SKIN, skin.body().texturePath()), skin.textureUrl(),
                     own.getOrDefault(MinecraftProfileTexture.Type.CAPE, skin.capeTexture()),
                     own.getOrDefault(MinecraftProfileTexture.Type.ELYTRA, skin.elytraTexture()), skin.model(), skin.secure());
         }

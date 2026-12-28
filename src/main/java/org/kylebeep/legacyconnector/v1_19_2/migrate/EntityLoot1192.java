@@ -45,7 +45,7 @@ public class EntityLoot1192 implements Consumer<BiConsumer<Identifier, LootTable
     }
 
     protected void add(EntityType<?> type, LootTable.Builder builder) {
-        add(type.getDefaultLootTable().location(), builder);
+        add(type.getDefaultLootTable().identifier(), builder);
     }
 
     protected void add(Identifier id, LootTable.Builder builder) {
@@ -58,7 +58,7 @@ public class EntityLoot1192 implements Consumer<BiConsumer<Identifier, LootTable
         addTables();
         Map<Identifier, LootTable.Builder> left = new HashMap<>(map);
         for (EntityType<?> type : getKnownEntities()) {
-            Identifier id = type.getDefaultLootTable().location();
+            Identifier id = type.getDefaultLootTable().identifier();
             LootTable.Builder builder = left.remove(id);
             if (builder != null) consumer.accept(id, builder);
         }

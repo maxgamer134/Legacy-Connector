@@ -113,14 +113,14 @@ public class LegacyB173Menu extends AbstractContainerMenu {
         var context=RemoteMenuContextB173.read(buf);
         var selected=RemoteMenuContextB173.select(handoff!=0?MenusB173.handedOff(handoff):null,
                 ()->guiClass.isEmpty()?null:MenusB173.pending(guiClass),
-                ()->context==null?null:guiClass.isEmpty()?context.contains(GUI_ID)?ModLoaderMpB173.screen(context.getInt(GUI_ID),inventory.player,layout.length):null
+                ()->context==null?null:guiClass.isEmpty()?context.contains(GUI_ID)?ModLoaderMpB173.screen(context.getIntOr(GUI_ID, 0),inventory.player,layout.length):null
                         :RemoteMenuContextB173.reconstruct(guiClass,context,inventory,layout));
         Object gui=selected.gui();boolean forward=selected.forward();
         MenusB173.trace("client menu {}: {} slots, drawn by {}", id, layout.length,
                 gui != null ? gui.getClass().getName() + (forward ? " (the client's own)" : " (handed over)") : "a plain panel (" + guiClass + " not found)");
         // for a window id the server has no screen to take the size from
         if (guiClass.isEmpty() && gui instanceof HandledScreen made) {width = made.mcc$backgroundWidth();height = made.mcc$backgroundHeight();}
-        return new LegacyB173Menu(id, inventory, layout, gui, forward, width, height, context != null && context.getBoolean("player"));
+        return new LegacyB173Menu(id, inventory, layout, gui, forward, width, height, context != null && context.getBooleanOr("player", false));
     }
 
     /** Open-screen data: GUI identity, slots and finite registered-tile context for remote reconstruction. */

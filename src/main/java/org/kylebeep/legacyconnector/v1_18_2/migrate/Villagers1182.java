@@ -19,7 +19,7 @@ public final class Villagers1182 {
 
     /** {@code PoiType.X} read as 1.19's {@code PoiTypes.X} key: the registered vanilla type. */
     public static PoiType poiType(ResourceKey<PoiType> key) {
-        return BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(key);
+        return BuiltInRegistries.POINT_OF_INTEREST_TYPE.getValueOrThrow(key);
     }
 
     /** {@code PoiType.getBlockStates(block)} (private static in 1.18.2, on {@code PoiTypes} from 1.19): every state of the block. */
@@ -110,7 +110,7 @@ public final class Villagers1182 {
     }
 
     private static PoiType firstHeld(java.util.function.Predicate<Holder<PoiType>> site) {
-        return BuiltInRegistries.POINT_OF_INTEREST_TYPE.holders().filter(site).findFirst().map(Holder::value).orElse(null);
+        return BuiltInRegistries.POINT_OF_INTEREST_TYPE.listElements().filter(site).findFirst().map(Holder::value).orElse(null);
     }
 
     /** The record's {@code heldJobSite} field (its accessor may be a mod subclass's bridge). */

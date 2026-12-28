@@ -31,7 +31,7 @@ public final class HitTint {
             NativeImage pixels = texture.getPixels();
             if (pixels == null) return -1;
             COLORS[used++] = abgr;
-            pixels.setPixelRGBA(slot % 16, slot / 16, abgr);
+            pixels.setPixelABGR(slot % 16, slot / 16, abgr);
             texture.upload();
         }
         return slot % 16 | slot / 16 << 16;

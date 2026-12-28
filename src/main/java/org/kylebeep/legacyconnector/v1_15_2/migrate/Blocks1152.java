@@ -494,7 +494,7 @@ public final class Blocks1152 {
 
     /** 1.15's {@code inventory.canDestroy(state)}: the held item gets the block's drops. */
     public static boolean canDestroy(net.minecraft.world.entity.player.Inventory inventory, BlockState state) {
-        return !state.requiresCorrectToolForDrops() || inventory.getSelected().isCorrectToolForDrops(state);
+        return !state.requiresCorrectToolForDrops() || inventory.getSelectedItem().isCorrectToolForDrops(state);
     }
 
     /** Forge 31's {@code ForgeEventFactory.fireBlockHarvesting(...)}: the harvest event is not posted ({@link LegacyHarvestDrops1152}), the chance stays. */

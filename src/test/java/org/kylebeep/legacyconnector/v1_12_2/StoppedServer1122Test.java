@@ -50,8 +50,8 @@ class StoppedServer1122Test {
     void anAttackSaysWhetherItsOwnPlayerSneaks() throws ReflectiveOperationException {
         CPacketUseEntity attack = new CPacketUseEntity();
         Allocated.set(attack, CPacketUseEntity.class, "action", CPacketUseEntity.Action.ATTACK);
-        assertTrue(attack.mcc$modern(true).isUsingSecondaryAction());
-        assertFalse(attack.mcc$modern(false).isUsingSecondaryAction());
+        assertTrue(attack.mcc$modern(true).usingSecondaryAction());
+        assertFalse(attack.mcc$modern(false).usingSecondaryAction());
     }
 
     @Test

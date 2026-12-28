@@ -17,7 +17,7 @@ public final class LegacyB173VanillaArrow extends Arrow {
     @Override protected void onHitEntity(EntityHitResult hit){
         // Original sl.w_: fixed damage attributed to the shooter, without modern critical,
         // enchantment, piercing, tipped-arrow or burning-arrow impact additions.
-        if(hit.getEntity().hurt(damageSources().arrow(this,getOwner()),4F)){
+        if(hit.getEntity().hurtOrSimulate(damageSources().arrow(this,getOwner()),4F)){
             playSound(SoundEvents.ARROW_HIT,1F,1.2F/(random.nextFloat()*.2F+.9F));
             discard();
         }else{

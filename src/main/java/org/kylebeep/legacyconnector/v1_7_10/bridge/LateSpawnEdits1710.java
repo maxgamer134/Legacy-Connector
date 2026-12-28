@@ -157,7 +157,7 @@ public final class LateSpawnEdits1710 {
 
     /** The biome whose lists hold for the modern one: its own, for another mod's the vanilla biome whose common family it is in, else none. */
     private static BiomeGenBase legacyBiome(Holder<Biome> holder) {
-        Identifier id = holder.unwrapKey().map(k -> k.location()).orElse(null);
+        Identifier id = holder.unwrapKey().map(k -> k.identifier()).orElse(null);
         if (id == null) return null;
         if (id.getNamespace().equals("minecraft") || LegacyBiomes.byModernId(id) != null) return LegacyEntitySpawns.legacyBiome(id);
         for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray()) {

@@ -38,7 +38,7 @@ public final class Invokers1192 {
     public static net.minecraft.core.Registry<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noiseGeneratorNoises(
             net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator generator) {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server == null ? null : server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.NOISE);
+        return server == null ? null : server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.NOISE);
     }
 
     /** Forge 1.19.2's instance {@code AbstractFurnaceBlockEntity.canBurn(recipe, items, maxStackSize)}, with the furnace level's registries. */

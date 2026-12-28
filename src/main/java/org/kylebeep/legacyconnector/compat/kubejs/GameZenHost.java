@@ -53,7 +53,7 @@ final class GameZenHost implements ZenHost {
             // no legacy ore dictionary of that version: the tag below
         }
         try {
-            var tag = BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, Identifier.parse(oreTag(ore))));
+            var tag = BuiltInRegistries.ITEM.get(TagKey.create(Registries.ITEM, Identifier.parse(oreTag(ore))));
             tag.ifPresent(set -> set.forEach(h -> ids.add(BuiltInRegistries.ITEM.getKey(h.value()).toString())));
         } catch (RuntimeException e) {
             // tags not bound yet
@@ -67,7 +67,7 @@ final class GameZenHost implements ZenHost {
     public Object itemProperty(String version, String name, int meta, String property) {
         String id = modernItemId(version, name, meta);
         if (id == null) return null;
-        Item item = BuiltInRegistries.ITEM.get(Identifier.parse(id));
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
         if (item == Items.AIR) return null;
         ItemStack stack = new ItemStack(item);
         return switch (property) {

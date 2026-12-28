@@ -62,7 +62,7 @@ class ChunkBiomeContainer1165Test {
 
     @Test
     void aContainerAModBuildsWritesNothing() {
-        Registry<Biome> biomes = Generators1165.builtin().registryOrThrow(Registries.BIOME);
+        Registry<Biome> biomes = Generators1165.builtin().lookupOrThrow(Registries.BIOME);
         ChunkBiomeContainer1165 own = new ChunkBiomeContainer1165(biomes, new Biome[ChunkBiomeContainer1165.BIOMES_SIZE]);
         own.biomes[0] = vanilla(Biomes.DESERT);
         own.flush();

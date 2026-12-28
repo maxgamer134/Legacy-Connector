@@ -37,7 +37,7 @@ class RegistryHandleIdentityTest {
     private static RegisterEvent event(ResourceKey<? extends Registry<?>> key) throws Exception {
         Constructor<RegisterEvent> c = RegisterEvent.class.getDeclaredConstructor(ResourceKey.class, Registry.class);
         c.setAccessible(true);
-        return c.newInstance(key, BuiltInRegistries.REGISTRY.get(key.location()));
+        return c.newInstance(key, BuiltInRegistries.REGISTRY.getValue(key.identifier()));
     }
 
     @Test
@@ -81,9 +81,9 @@ class RegistryHandleIdentityTest {
         org.junit.jupiter.api.Assertions.assertNotNull(f);
         f.setAccessible(true);
         var all = (com.google.common.collect.BiMap<?, ?>) f.get(RegistryManager.ACTIVE);
-        assertSame(ForgeRegistries.BLOCKS, all.get(Registries.BLOCK.location()));
-        assertSame(ForgeRegistries.ITEMS, all.get(Registries.ITEM.location()));
-        org.junit.jupiter.api.Assertions.assertEquals(Registries.GAME_EVENT.location(), all.inverse().get(RegistryManager.ACTIVE.getRegistry(Registries.GAME_EVENT)));
+        assertSame(ForgeRegistries.BLOCKS, all.get(Registries.BLOCK.identifier()));
+        assertSame(ForgeRegistries.ITEMS, all.get(Registries.ITEM.identifier()));
+        org.junit.jupiter.api.Assertions.assertEquals(Registries.GAME_EVENT.identifier(), all.inverse().get(RegistryManager.ACTIVE.getRegistry(Registries.GAME_EVENT)));
         org.junit.jupiter.api.Assertions.assertTrue(all.size() > 50, "registries: " + all.size());
     }
 }

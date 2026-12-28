@@ -313,7 +313,7 @@ public final class LegacyEnchantments {
     /** Whether the running game has a data-driven enchantment registry (a world on this side); none while mods load. */
     public static boolean liveRegistry() {
         try {
-            return MigrateContext.registries().registry(Registries.ENCHANTMENT).isPresent();
+            return MigrateContext.registries().lookup(Registries.ENCHANTMENT).isPresent();
         } catch (RuntimeException e) {
             return false;
         }
@@ -348,7 +348,7 @@ public final class LegacyEnchantments {
         for (java.lang.reflect.Field f : net.minecraft.world.item.enchantment.Enchantments.class.getFields()) {
             if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != ResourceKey.class) continue;
             try {
-                if (f.get(null) instanceof ResourceKey<?> k) found.add(k.location());
+                if (f.get(null) instanceof ResourceKey<?> k) found.add(k.identifier());
             } catch (IllegalAccessException e) {
                 // a public field: not reached
             }
@@ -368,15 +368,15 @@ public final class LegacyEnchantments {
         java.util.LinkedHashMap<Identifier, LegacyEnchantment> out = new java.util.LinkedHashMap<>();
         try {
             MigrateContext.provider().lookup(Registries.ENCHANTMENT).ifPresent(l -> l.listElements()
-                    .forEach(h -> out.putIfAbsent(h.key().location(), legacy(h))));
+                    .forEach(h -> out.putIfAbsent(h.key().identifier(), legacy(h))));
         } catch (RuntimeException e) {
             // no registries at all: the stand-ins below
         }
         if (out.isEmpty()) for (Identifier id : vanillaIds()) {
-            LegacyEnchantment mine = REGISTRY.get(id);
+            LegacyEnchantment mine = REGISTRY.getValue(id);
             out.put(id, mine != null ? mine : LegacyEnchantment.ofId(id));
         }
-        for (var e : REGISTRY.entrySet()) out.putIfAbsent(e.getKey().location(), e.getValue());
+        for (var e : REGISTRY.entrySet()) out.putIfAbsent(e.getKey().identifier(), e.getValue());
         return java.util.List.copyOf(out.values());
     }
 
@@ -450,7 +450,7 @@ public final class LegacyEnchantments {
     public static LegacyEnchantment legacyOf(net.minecraft.world.item.enchantment.Enchantment enchantment) {
         if (enchantment == null) return null;
         net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> holder = MigrateContext.registries()
-                .registry(net.minecraft.core.registries.Registries.ENCHANTMENT).map(r -> r.wrapAsHolder(enchantment))
+                .lookup(net.minecraft.core.registries.Registries.ENCHANTMENT).map(r -> r.wrapAsHolder(enchantment))
                 .orElseGet(() -> net.minecraft.core.Holder.direct(enchantment));
         return legacy(holder);
     }
@@ -465,7 +465,7 @@ public final class LegacyEnchantments {
     /** A vanilla entry as the legacy type. */
     public static LegacyEnchantment legacy(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> holder) {
         return holder.unwrapKey().map(k -> {
-            LegacyEnchantment mine = REGISTRY.get(k.location());
+            LegacyEnchantment mine = REGISTRY.getValue(k.identifier());
             return mine != null ? mine : LegacyEnchantment.of(holder);
         }).orElseGet(() -> LegacyEnchantment.of(holder));
     }

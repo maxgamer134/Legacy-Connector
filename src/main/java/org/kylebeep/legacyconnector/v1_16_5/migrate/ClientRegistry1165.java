@@ -44,7 +44,7 @@ public final class ClientRegistry1165 {
         KeptRenderers1165.Slot<BlockEntityRenderer> kept = new KeptRenderers1165.Slot<>();
         BlockEntityRendererProvider<BlockEntity> provider = context -> {
             try {
-                BlockEntityRenderer renderer = kept.get(() -> (BlockEntityRenderer) factory.apply(context.getBlockEntityRenderDispatcher()));
+                BlockEntityRenderer renderer = kept.get(() -> (BlockEntityRenderer) factory.apply(context.blockEntityRenderDispatcher()));
                 if (renderer != null) return renderer;
             } catch (Throwable t) {
                 String key = type + ":" + t.getClass().getName();

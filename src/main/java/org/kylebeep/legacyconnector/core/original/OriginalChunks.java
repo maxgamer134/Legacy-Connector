@@ -69,7 +69,7 @@ public final class OriginalChunks {
     }
 
     public static Path keptDir(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
-        return OriginalIds.keptDir(dimension.location().getNamespace(), dimension.location().getPath());
+        return OriginalIds.keptDir(dimension.identifier().getNamespace(), dimension.identifier().getPath());
     }
 
     /** A mod block taken out of a chunk. {@code index}: y, z, x within the section, four bits each. */
@@ -106,11 +106,11 @@ public final class OriginalChunks {
         Parts parts = new Parts();
         try {
             stripped = chunk.copy();
-            take(stripped.getCompound("Level"), ids, parts);
+            take(stripped.getCompoundOrEmpty("Level"), ids, parts);
         } catch (RuntimeException e) {
             return leftToTheGame(chunk, game, keptDir, "read", e);
         }
-        String[] biomes = OriginalBiomes.read(chunk.getCompound("Level"), ids, registries);
+        String[] biomes = OriginalBiomes.read(chunk.getCompoundOrEmpty("Level"), ids, registries);
         if (parts.blocks.isEmpty() && parts.blockEntities.isEmpty() && parts.entities.isEmpty() && parts.stacks == 0 && parts.repairs == 0 && biomes == null) {
             return game.apply(chunk);
         }
@@ -134,13 +134,13 @@ public final class OriginalChunks {
     }
 
     private static boolean old(CompoundTag chunk) {
-        return chunk.contains("Level", Tag.TAG_COMPOUND)
-                && (!chunk.contains("DataVersion", Tag.TAG_ANY_NUMERIC) || chunk.getInt("DataVersion") <= OriginalIds.LAST_VERSION);
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(chunk, "Level", Tag.TAG_COMPOUND)
+                && (!org.kylebeep.legacyconnector.core.OldNbt.contains(chunk, "DataVersion", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || chunk.getIntOr("DataVersion", 0) <= OriginalIds.LAST_VERSION);
     }
 
     private static String where(CompoundTag chunk) {
-        CompoundTag level = chunk.getCompound("Level");
-        return level.getInt("xPos") + ", " + level.getInt("zPos");
+        CompoundTag level = chunk.getCompoundOrEmpty("Level");
+        return level.getIntOr("xPos", 0) + ", " + level.getIntOr("zPos", 0);
     }
 
     /** Whether 1.7.10 itself had no block with the number. */
@@ -149,13 +149,13 @@ public final class OriginalChunks {
     }
 
     private static void take(CompoundTag level, OriginalIds ids, Parts parts) {
-        ListTag sections = level.getList("Sections", Tag.TAG_COMPOUND);
+        ListTag sections = org.kylebeep.legacyconnector.core.OldNbt.list(level, "Sections", Tag.TAG_COMPOUND);
         int repairs = 0;
         for (int s = 0; s < sections.size(); s++) {
-            CompoundTag section = sections.getCompound(s);
+            CompoundTag section = sections.getCompoundOrEmpty(s);
             OriginalSections read = OriginalSections.read(section);
             if (read == null) continue;
-            int y = section.getByte("Y"), taken = parts.blocks.size();
+            int y = section.getByteOr("Y", (byte) 0), taken = parts.blocks.size();
             for (int i = 0; i < 4096; i++) {
                 String name = ids.blocks().get(read.numbers[i]);
                 // a number the world's own list lacks was air in the old game; the upgrade would make a block of it that came after 1.7.10 (188: a fence)
@@ -169,28 +169,28 @@ public final class OriginalChunks {
             if (read.extended || parts.blocks.size() > taken) read.write(section);
         }
         // an ID extender's biomes are numbers of four bytes
-        if (level.contains("Biomes", Tag.TAG_INT_ARRAY)) {
-            int[] wide = level.getIntArray("Biomes");
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(level, "Biomes", Tag.TAG_INT_ARRAY)) {
+            int[] wide = level.getIntArray("Biomes").orElseGet(() -> new int[0]);
             byte[] biomes = new byte[wide.length];
             for (int i = 0; i < wide.length; i++) biomes[i] = (byte) wide[i];
             level.putByteArray("Biomes", biomes);
             repairs++;
         }
         Set<BlockPos> modded = new java.util.HashSet<>();
-        for (Taken t : parts.blocks) modded.add(t.pos(level.getInt("xPos"), level.getInt("zPos")));
+        for (Taken t : parts.blocks) modded.add(t.pos(level.getIntOr("xPos", 0), level.getIntOr("zPos", 0)));
         takeOut(level, "TileEntities", e -> modded.contains(pos(e)), parts.blockEntities);
         takeEntities(level, parts.entities);
-        parts.repairs = repairs + OriginalRepairs.apply(level.getList("TileEntities", Tag.TAG_COMPOUND), ids)
-                + OriginalRepairs.apply(level.getList("Entities", Tag.TAG_COMPOUND), ids);
-        parts.stacks = OriginalStacks.wrap(level.getList("TileEntities", Tag.TAG_COMPOUND), ids)
-                + OriginalStacks.wrap(level.getList("Entities", Tag.TAG_COMPOUND), ids);
+        parts.repairs = repairs + OriginalRepairs.apply(org.kylebeep.legacyconnector.core.OldNbt.list(level, "TileEntities", Tag.TAG_COMPOUND), ids)
+                + OriginalRepairs.apply(org.kylebeep.legacyconnector.core.OldNbt.list(level, "Entities", Tag.TAG_COMPOUND), ids);
+        parts.stacks = OriginalStacks.wrap(org.kylebeep.legacyconnector.core.OldNbt.list(level, "TileEntities", Tag.TAG_COMPOUND), ids)
+                + OriginalStacks.wrap(org.kylebeep.legacyconnector.core.OldNbt.list(level, "Entities", Tag.TAG_COMPOUND), ids);
     }
 
     private static void takeOut(CompoundTag level, String key, java.util.function.Predicate<CompoundTag> mods, List<CompoundTag> into) {
-        ListTag list = level.getList(key, Tag.TAG_COMPOUND);
+        ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(level, key, Tag.TAG_COMPOUND);
         for (int i = list.size() - 1; i >= 0; i--) {
-            if (!mods.test(list.getCompound(i))) continue;
-            into.add(list.getCompound(i));
+            if (!mods.test(list.getCompoundOrEmpty(i))) continue;
+            into.add(list.getCompoundOrEmpty(i));
             list.remove(i);
         }
     }
@@ -200,12 +200,12 @@ public final class OriginalChunks {
      * its loading drop a vehicle they do not know together with its riders, and the other way round.
      */
     private static void takeEntities(CompoundTag level, List<CompoundTag> into) {
-        ListTag list = level.getList("Entities", Tag.TAG_COMPOUND);
+        ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(level, "Entities", Tag.TAG_COMPOUND);
         ListTag alone = new ListTag();
         for (int i = list.size() - 1; i >= 0; i--) {
             List<CompoundTag> stack = new ArrayList<>();
-            unstack(list.getCompound(i), stack);
-            List<CompoundTag> mods = stack.stream().filter(e -> modEntity(e.getString("id")) || hostedEntity(e) != null).toList();
+            unstack(list.getCompoundOrEmpty(i), stack);
+            List<CompoundTag> mods = stack.stream().filter(e -> modEntity(e.getStringOr("id", "")) || hostedEntity(e) != null).toList();
             if (mods.isEmpty()) continue;
             list.remove(i);
             for (CompoundTag e : stack) {
@@ -221,9 +221,9 @@ public final class OriginalChunks {
     /** Up to 1.8 the rider's tag held its vehicle ({@code Riding}); since 1.9 the vehicle's holds its riders ({@code Passengers}). */
     private static void unstack(CompoundTag entity, List<CompoundTag> into) {
         into.add(entity);
-        if (entity.contains("Riding", Tag.TAG_COMPOUND)) unstack(entity.getCompound("Riding"), into);
-        ListTag riders = entity.getList("Passengers", Tag.TAG_COMPOUND);
-        for (int i = 0; i < riders.size(); i++) unstack(riders.getCompound(i), into);
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(entity, "Riding", Tag.TAG_COMPOUND)) unstack(entity.getCompoundOrEmpty("Riding"), into);
+        ListTag riders = org.kylebeep.legacyconnector.core.OldNbt.list(entity, "Passengers", Tag.TAG_COMPOUND);
+        for (int i = 0; i < riders.size(); i++) unstack(riders.getCompoundOrEmpty(i), into);
     }
 
     /** The mod's old entity as the game saves its host, or null. */
@@ -232,20 +232,20 @@ public final class OriginalChunks {
             try {
                 CompoundTag copy = entity.copy();
                 // up to 1.15 an entity's UUID was two longs
-                if (copy.contains("UUIDMost", Tag.TAG_ANY_NUMERIC) && copy.contains("UUIDLeast", Tag.TAG_ANY_NUMERIC)) {
-                    copy.putUUID("UUID", new java.util.UUID(copy.getLong("UUIDMost"), copy.getLong("UUIDLeast")));
+                if (org.kylebeep.legacyconnector.core.OldNbt.contains(copy, "UUIDMost", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && org.kylebeep.legacyconnector.core.OldNbt.contains(copy, "UUIDLeast", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
+                    org.kylebeep.legacyconnector.core.OldNbt.putUuid(copy, "UUID", new java.util.UUID(copy.getLongOr("UUIDMost", 0L), copy.getLongOr("UUIDLeast", 0L)));
                 }
                 CompoundTag hosted = lane.entity(copy);
                 if (hosted != null) return hosted;
             } catch (RuntimeException | LinkageError e) {
-                LOG.warn("The entity {} of the original world cannot be made", entity.getString("id"), e);
+                LOG.warn("The entity {} of the original world cannot be made", entity.getStringOr("id", ""), e);
             }
         }
         return null;
     }
 
     static BlockPos pos(CompoundTag tag) {
-        return new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
+        return new BlockPos(tag.getIntOr("x", 0), tag.getIntOr("y", 0), tag.getIntOr("z", 0));
     }
 
     /** 1.7.10 saved a mod's entity as {@code modid.name}, later versions as {@code modid:name}; the game's own have neither. */
@@ -282,10 +282,10 @@ public final class OriginalChunks {
 
     /** Puts what was taken into the upgraded chunk and writes down what has nothing here. */
     private static void put(CompoundTag upgraded, CompoundTag chunk, OriginalIds ids, Parts parts, Path keptDir, HolderLookup.Provider registries) {
-        int chunkX = chunk.getCompound("Level").getInt("xPos"), chunkZ = chunk.getCompound("Level").getInt("zPos");
+        int chunkX = chunk.getCompoundOrEmpty("Level").getIntOr("xPos", 0), chunkZ = chunk.getCompoundOrEmpty("Level").getIntOr("zPos", 0);
         ListTag unplacedBlocks = new ListTag(), unplacedTiles = new ListTag(), unplacedStacks = new ListTag(), entities = new ListTag();
         Map<BlockPos, BlockState> placed = place(upgraded, ids, parts.blocks, chunkX, chunkZ, unplacedBlocks, false);
-        ListTag blockEntities = upgraded.getList("block_entities", Tag.TAG_COMPOUND);
+        ListTag blockEntities = org.kylebeep.legacyconnector.core.OldNbt.list(upgraded, "block_entities", Tag.TAG_COMPOUND);
         for (CompoundTag tile : parts.blockEntities) {
             BlockState state = placed.get(pos(tile));
             CompoundTag hosted = state == null ? null : blockEntity(state, pos(tile), tile);
@@ -296,15 +296,15 @@ public final class OriginalChunks {
         if (parts.stacks > 0) {
             unplacedStacks.addAll(OriginalStacks.unwrap(upgraded, ids, stack -> OriginalStacks.host(stack, ids, registries)));
         }
-        ListTag placedEntities = upgraded.getList("entities", Tag.TAG_COMPOUND);
+        ListTag placedEntities = org.kylebeep.legacyconnector.core.OldNbt.list(upgraded, "entities", Tag.TAG_COMPOUND);
         for (CompoundTag entity : parts.entities) {
             CompoundTag hosted = hostedEntity(entity);
             if (hosted != null) {
                 placedEntities.add(hosted);
                 continue;
             }
-            LOG.warn("The entity {} at {} of the original world has no host here; its data is kept", entity.getString("id"),
-                    entity.getList("Pos", Tag.TAG_DOUBLE));
+            LOG.warn("The entity {} at {} of the original world has no host here; its data is kept", entity.getStringOr("id", ""),
+                    org.kylebeep.legacyconnector.core.OldNbt.list(entity, "Pos", Tag.TAG_DOUBLE));
             entities.add(entity.copy());
         }
         if (!placedEntities.isEmpty()) upgraded.put("entities", placedEntities);
@@ -323,7 +323,7 @@ public final class OriginalChunks {
 
     static CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tile) {
         CompoundTag hosted = hostedBlockEntity(state, pos, tile);
-        if (hosted == null) LOG.warn("The block entity {} at {} of the original world has no host here; its data is kept", tile.getString("id"), pos.toShortString());
+        if (hosted == null) LOG.warn("The block entity {} at {} of the original world has no host here; its data is kept", tile.getStringOr("id", ""), pos.toShortString());
         return hosted;
     }
 
@@ -333,7 +333,7 @@ public final class OriginalChunks {
                 CompoundTag hosted = lane.blockEntity(state, pos, tile.copy());
                 if (hosted != null) return hosted;
             } catch (RuntimeException | LinkageError e) {
-                LOG.warn("The block entity {} at {} of the original world cannot be made", tile.getString("id"), pos.toShortString(), e);
+                LOG.warn("The block entity {} at {} of the original world cannot be made", tile.getStringOr("id", ""), pos.toShortString(), e);
             }
         }
         return null;
@@ -341,11 +341,11 @@ public final class OriginalChunks {
 
     /** What stands at the place in a chunk of this version, or null when it cannot be read. */
     static BlockState stateAt(CompoundTag chunk, BlockPos pos) {
-        ListTag sections = chunk.getList("sections", Tag.TAG_COMPOUND);
+        ListTag sections = org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "sections", Tag.TAG_COMPOUND);
         for (int i = 0; i < sections.size(); i++) {
-            CompoundTag section = sections.getCompound(i);
-            if (section.getByte("Y") != pos.getY() >> 4 || !section.contains("block_states", Tag.TAG_COMPOUND)) continue;
-            return STATES.parse(NbtOps.INSTANCE, section.getCompound("block_states")).result().map(s -> s.get(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15)).orElse(null);
+            CompoundTag section = sections.getCompoundOrEmpty(i);
+            if (section.getByteOr("Y", (byte) 0) != pos.getY() >> 4 || !org.kylebeep.legacyconnector.core.OldNbt.contains(section, "block_states", Tag.TAG_COMPOUND)) continue;
+            return STATES.parse(NbtOps.INSTANCE, section.getCompoundOrEmpty("block_states")).result().map(s -> s.get(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15)).orElse(null);
         }
         return null;
     }
@@ -354,9 +354,9 @@ public final class OriginalChunks {
     static Map<BlockPos, BlockState> placeInAir(CompoundTag chunk, OriginalIds ids, ListTag kept, int chunkX, int chunkZ) {
         List<Taken> taken = new ArrayList<>();
         for (int i = 0; i < kept.size(); i++) {
-            CompoundTag e = kept.getCompound(i);
-            int x = e.getInt("x") & 15, y = e.getInt("y"), z = e.getInt("z") & 15;
-            taken.add(new Taken(y >> 4, (y & 15) << 8 | z << 4 | x, e.getString("name"), e.getInt("meta")));
+            CompoundTag e = kept.getCompoundOrEmpty(i);
+            int x = e.getIntOr("x", 0) & 15, y = e.getIntOr("y", 0), z = e.getIntOr("z", 0) & 15;
+            taken.add(new Taken(y >> 4, (y & 15) << 8 | z << 4 | x, e.getStringOr("name", ""), e.getIntOr("meta", 0)));
         }
         return place(chunk, ids, taken, chunkX, chunkZ, new ListTag(), true);
     }
@@ -366,13 +366,13 @@ public final class OriginalChunks {
         Map<BlockPos, BlockState> placed = new HashMap<>();
         Map<Integer, List<Taken>> bySection = new LinkedHashMap<>();
         for (Taken t : taken) bySection.computeIfAbsent(t.section, k -> new ArrayList<>()).add(t);
-        ListTag sections = upgraded.getList("sections", Tag.TAG_COMPOUND);
+        ListTag sections = org.kylebeep.legacyconnector.core.OldNbt.list(upgraded, "sections", Tag.TAG_COMPOUND);
         upgraded.put("sections", sections);
         bySection.forEach((y, list) -> {
             CompoundTag section = null;
-            for (int i = 0; i < sections.size(); i++) if (sections.getCompound(i).getByte("Y") == y) section = sections.getCompound(i);
-            PalettedContainer<BlockState> states = section != null && section.contains("block_states", Tag.TAG_COMPOUND)
-                    ? STATES.parse(NbtOps.INSTANCE, section.getCompound("block_states")).getOrThrow()
+            for (int i = 0; i < sections.size(); i++) if (sections.getCompoundOrEmpty(i).getByteOr("Y", (byte) 0) == y) section = sections.getCompoundOrEmpty(i);
+            PalettedContainer<BlockState> states = section != null && org.kylebeep.legacyconnector.core.OldNbt.contains(section, "block_states", Tag.TAG_COMPOUND)
+                    ? STATES.parse(NbtOps.INSTANCE, section.getCompoundOrEmpty("block_states")).getOrThrow()
                     : new PalettedContainer<>(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES);
             boolean changed = false;
             for (Taken t : list) {
@@ -411,9 +411,9 @@ public final class OriginalChunks {
     /** A chunk converted again, with mods that have everything it holds: what an earlier conversion kept is in it. */
     private static void forget(Path keptDir, CompoundTag chunk) {
         if (keptDir == null) return;
-        CompoundTag level = chunk.getCompound("Level");
+        CompoundTag level = chunk.getCompoundOrEmpty("Level");
         try {
-            Files.deleteIfExists(keptDir.resolve(keptName(level.getInt("xPos"), level.getInt("zPos"))));
+            Files.deleteIfExists(keptDir.resolve(keptName(level.getIntOr("xPos", 0), level.getIntOr("zPos", 0))));
         } catch (IOException e) {
             LOG.warn("The kept file of chunk {} is out of date and cannot be removed", where(chunk), e);
         }
@@ -422,10 +422,10 @@ public final class OriginalChunks {
     /** One file a chunk, written again with every conversion of the chunk. */
     private static void keep(Path keptDir, CompoundTag chunk, CompoundTag what) {
         if (keptDir == null) return;
-        CompoundTag level = chunk.getCompound("Level");
+        CompoundTag level = chunk.getCompoundOrEmpty("Level");
         try {
             Files.createDirectories(keptDir);
-            NbtIo.writeCompressed(what, keptDir.resolve(keptName(level.getInt("xPos"), level.getInt("zPos"))));
+            NbtIo.writeCompressed(what, keptDir.resolve(keptName(level.getIntOr("xPos", 0), level.getIntOr("zPos", 0))));
         } catch (IOException e) {
             LOG.error("What chunk {} held of mods could not be written down; the world's backup has it", where(chunk), e);
         }

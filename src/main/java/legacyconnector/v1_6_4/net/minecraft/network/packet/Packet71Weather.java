@@ -55,10 +55,10 @@ public class Packet71Weather extends Packet {
         if (isLightningBolt != 1) return;
         net.minecraft.world.entity.Entity bolt = mcc$entity;
         if (bolt == null) {
-            bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(player.serverLevel());
+            bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(player.level(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (bolt == null) return;
             bolt.setId(entityID);
-            bolt.moveTo(posX / 32.0D, posY / 32.0D, posZ / 32.0D);
+            bolt.snapTo(posX / 32.0D, posY / 32.0D, posZ / 32.0D);
         }
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(bolt, 0, bolt.blockPosition()));
     }

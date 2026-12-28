@@ -122,39 +122,39 @@ public final class Modifiers1122On1710 {
      * the difference the 1.12.2 modifiers make on the unmodified tool, before and after, is added instead.
      */
     private static void stats(CompoundTag before, CompoundTag after) throws ReflectiveOperationException {
-        CompoundTag was = effect(before), now = effect(after), stats = before.getCompound(ToolStats1710.STATS).copy();
-        CompoundTag changed = after.getCompound(ToolStats1710.STATS);
-        for (String key : changed.getAllKeys()) if (!stats.contains(key)) stats.put(key, changed.get(key).copy());
-        int slots = after.getCompound("TinkerData").getInt("UsedModifiers") - before.getCompound("TinkerData").getInt("UsedModifiers");
+        CompoundTag was = effect(before), now = effect(after), stats = before.getCompoundOrEmpty(ToolStats1710.STATS).copy();
+        CompoundTag changed = after.getCompoundOrEmpty(ToolStats1710.STATS);
+        for (String key : changed.keySet()) if (!stats.contains(key)) stats.put(key, changed.get(key).copy());
+        int slots = after.getCompoundOrEmpty("TinkerData").getIntOr("UsedModifiers", 0) - before.getCompoundOrEmpty("TinkerData").getIntOr("UsedModifiers", 0);
         add(stats, was, now, -slots);
         after.put(ToolStats1710.STATS, stats);
     }
 
     static void add(CompoundTag stats, CompoundTag was, CompoundTag now, int freeModifiers) {
         for (String key : new String[] {"Durability", "HarvestLevel", "FreeModifiers"}) {
-            int difference = now.getInt(key) - was.getInt(key) + (key.equals("FreeModifiers") ? freeModifiers : 0);
-            if (difference != 0) stats.putInt(key, stats.getInt(key) + difference);
+            int difference = now.getIntOr(key, 0) - was.getIntOr(key, 0) + (key.equals("FreeModifiers") ? freeModifiers : 0);
+            if (difference != 0) stats.putInt(key, stats.getIntOr(key, 0) + difference);
         }
         for (String key : new String[] {"MiningSpeed", "Attack", "AttackSpeedMultiplier"}) {
-            float difference = now.getFloat(key) - was.getFloat(key);
-            if (difference != 0) stats.putFloat(key, stats.getFloat(key) + difference);
+            float difference = now.getFloatOr(key, 0.0F) - was.getFloatOr(key, 0.0F);
+            if (difference != 0) stats.putFloat(key, stats.getFloatOr(key, 0.0F) + difference);
         }
     }
 
     /** The unmodified tool's {@code Stats} after the effects of the modifiers the tag lists. */
     private static CompoundTag effect(CompoundTag tool) throws ReflectiveOperationException {
         CompoundTag root = tool.copy();
-        root.put(ToolStats1710.STATS, root.getCompound("StatsOriginal").copy());
+        root.put(ToolStats1710.STATS, root.getCompoundOrEmpty("StatsOriginal").copy());
         NBTTagCompound legacy = new NBTTagCompound(root);
         Set<String> applied = new java.util.HashSet<>();
-        for (Tag t : tool.getCompound("TinkerData").getList("Modifiers", Tag.TAG_STRING)) applied.add(t.getAsString());
-        ListTag modifiers = tool.getList("Modifiers", Tag.TAG_COMPOUND);
+        for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(tool.getCompoundOrEmpty("TinkerData"), "Modifiers", Tag.TAG_STRING)) applied.add(org.kylebeep.legacyconnector.core.OldNbt.string(t));
+        ListTag modifiers = org.kylebeep.legacyconnector.core.OldNbt.list(tool, "Modifiers", Tag.TAG_COMPOUND);
         for (int i = 0; i < modifiers.size(); i++) {
-            CompoundTag entry = modifiers.getCompound(i).copy();
-            if (!applied.contains(entry.getString("identifier"))) continue; // a material's trait
-            Object mod = modifier.invoke(null, entry.getString("identifier"));
+            CompoundTag entry = modifiers.getCompoundOrEmpty(i).copy();
+            if (!applied.contains(entry.getStringOr("identifier", ""))) continue; // a material's trait
+            Object mod = modifier.invoke(null, entry.getStringOr("identifier", ""));
             if (mod != null) applyEffect.invoke(mod, legacy, new NBTTagCompound(entry));
         }
-        return legacy.mcc$modern().getCompound(ToolStats1710.STATS);
+        return legacy.mcc$modern().getCompoundOrEmpty(ToolStats1710.STATS);
     }
 }

@@ -79,7 +79,7 @@ class OldDecoratorHeights1152Test {
         }
 
         @Override
-        public int getMinBuildHeight() {
+        public int getMinY() {
             return bottom;
         }
 

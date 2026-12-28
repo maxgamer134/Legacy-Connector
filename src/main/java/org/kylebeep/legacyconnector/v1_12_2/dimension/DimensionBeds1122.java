@@ -43,7 +43,7 @@ public final class DimensionBeds1122 {
     }
 
     private static WorldProvider provider(Level level) {
-        if (!(level instanceof ServerLevel server) || Dimensions1122.idOf(server.dimension().location()) == null) return null;
+        if (!(level instanceof ServerLevel server) || Dimensions1122.idOf(server.dimension().identifier()) == null) return null;
         return WorldBridge1122.wrap(server) instanceof World world ? World.mcc$get$provider(world) : null;
     }
 
@@ -77,7 +77,7 @@ public final class DimensionBeds1122 {
             }
             player.startSleepInBed(head).ifLeft(problem -> {
                 LOG.info("Cannot sleep in the bed at {}: {}", head, problem);
-                if (problem.getMessage() != null) player.displayClientMessage(problem.getMessage(), true);
+                if (problem.message() != null) player.displayClientMessage(problem.message(), true);
             });
         } else if (act == Act.EXPLODE) {
             level.removeBlock(head, false);

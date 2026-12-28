@@ -358,7 +358,7 @@ public final class ClientGaps1192 {
             }
         }
         int color = w.getFGColor(); // Forge's patch of this line (1.16.5 to 1.19.2): the widget's own colour, else white or grey
-        graphics.drawCenteredString(mc.font, w.getMessage(), w.getX() + w.getWidth() / 2, w.getY() + (w.getHeight() - 8) / 2,
+        graphics.centeredText(mc.font, w.getMessage(), w.getX() + w.getWidth() / 2, w.getY() + (w.getHeight() - 8) / 2,
                 color | Mth.ceil(alpha * 255.0F) << 24);
     }
 

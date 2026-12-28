@@ -160,8 +160,8 @@ public final class LegacyEnchantmentViews {
     static LegacyEnchantment modEnchantment(Enchantment value) {
         if (LegacyEnchantments.REGISTRY.size() == 0) return null;
         LegacyEnchantment view = LegacyEnchantment.viewOf(value);
-        Identifier id = view == null ? null : view.holder().unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
-        return id == null || "minecraft".equals(id.getNamespace()) ? null : LegacyEnchantments.REGISTRY.get(id);
+        Identifier id = view == null ? null : view.holder().unwrapKey().map(net.minecraft.resources.ResourceKey::identifier).orElse(null);
+        return id == null || "minecraft".equals(id.getNamespace()) ? null : LegacyEnchantments.REGISTRY.getValue(id);
     }
 
     /** {@link #mixedView} by the entry's value (the 1.21.1 work points that have no holder). */
@@ -281,7 +281,7 @@ public final class LegacyEnchantmentViews {
     /** The mod's own enchantment object by its holder; null for vanilla's and other packs' entries. */
     private static LegacyEnchantment own(Holder<Enchantment> holder) {
         var key = holder.unwrapKey().orElse(null);
-        return key == null || "minecraft".equals(key.location().getNamespace()) ? null : LegacyEnchantments.REGISTRY.get(key.location());
+        return key == null || "minecraft".equals(key.identifier().getNamespace()) ? null : LegacyEnchantments.REGISTRY.getValue(key.identifier());
     }
 
     /**
@@ -410,8 +410,8 @@ public final class LegacyEnchantmentViews {
      */
     public static void changedBlock(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity entity, net.minecraft.core.BlockPos pos) {
         if (!OWN_MIXED.computeIfAbsent(LegacyFrostWalkerEnchantment.class, LegacyEnchantmentViews::scanOwn)) return;
-        Holder<Enchantment> frostWalker = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                .getHolder(net.minecraft.world.item.enchantment.Enchantments.FROST_WALKER).orElse(null);
+        Holder<Enchantment> frostWalker = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .get(net.minecraft.world.item.enchantment.Enchantments.FROST_WALKER).orElse(null);
         if (frostWalker == null) return;
         int enchantmentLevel = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(frostWalker, entity);
         if (enchantmentLevel <= 0) return;

@@ -26,7 +26,7 @@ public interface RegistryLegacyNamesMixin {
         Registry<T> self = (Registry<T>) (Object) this;
         if (!(self instanceof DefaultedMappedRegistry<T> defaulted) || !Forge1201Runtime.needed()) return;
         cir.setReturnValue(Identifier.CODEC.flatXmap(
-                id -> DataResult.success(defaulted.get(id)),
+                id -> DataResult.success(defaulted.getValue(id)),
                 value -> {
                     Identifier key = defaulted.getKey(value);
                     return key == null ? DataResult.error(() -> "Unknown registry element " + value) : DataResult.success(key);
@@ -40,7 +40,7 @@ public interface RegistryLegacyNamesMixin {
         Registry<T> self = (Registry<T>) (Object) this;
         if (!(self instanceof DefaultedMappedRegistry<T> defaulted) || !Forge1201Runtime.needed()) return;
         cir.setReturnValue(Identifier.CODEC.flatXmap(
-                id -> DataResult.success(defaulted.getHolder(id).<Holder<T>>map(h -> h).orElseGet(() -> defaulted.getHolderOrThrow(ResourceKey.create(defaulted.key(), defaulted.getDefaultKey())))),
-                holder -> holder.unwrapKey().map(k -> DataResult.success(k.location())).orElseGet(() -> DataResult.error(() -> "Unregistered holder " + holder))));
+                id -> DataResult.success(defaulted.get(id).<Holder<T>>map(h -> h).orElseGet(() -> defaulted.getOrThrow(ResourceKey.create(defaulted.key(), defaulted.getDefaultKey())))),
+                holder -> holder.unwrapKey().map(k -> DataResult.success(k.identifier())).orElseGet(() -> DataResult.error(() -> "Unregistered holder " + holder))));
     }
 }

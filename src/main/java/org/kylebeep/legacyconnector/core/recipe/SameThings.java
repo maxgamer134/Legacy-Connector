@@ -175,7 +175,7 @@ public final class SameThings {
             for (Identifier id : g.items()) {
                 items.add(id.toString());
                 tagOf.put(id.toString(), g.tag().toString());
-                if (BuiltInRegistries.ITEM.get(id) instanceof BlockItem bi) blocks.add(BuiltInRegistries.BLOCK.getKey(bi.getBlock()).toString());
+                if (BuiltInRegistries.ITEM.getValue(id) instanceof BlockItem bi) blocks.add(BuiltInRegistries.BLOCK.getKey(bi.getBlock()).toString());
             }
             putTag(out, "item", g.tag(), items);
             if (!blocks.isEmpty()) putTag(out, "block", g.tag(), blocks);

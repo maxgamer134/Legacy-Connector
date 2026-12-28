@@ -86,13 +86,13 @@ public final class Misc1182 {
             if (registry == null) { // a registry of the world (paintings, banner patterns): another one after each join, so not kept
                 registry = org.kylebeep.legacyconnector.v1_20_1.migrate.RegistryNumbers1201.holding(entry);
                 if (registry == null) throw new io.netty.handler.codec.EncoderException("Not in any registry: " + entry);
-                buf.writeResourceLocation(registry.key().location());
+                buf.writeIdentifier(registry.key().identifier());
                 buf.writeVarInt(org.kylebeep.legacyconnector.v1_20_1.migrate.RegistryNumbers1201.of(registry, registry.key(), entry));
                 return;
             }
             REGISTRY_OF.put(entry.getClass(), registry);
         }
-        buf.writeResourceLocation(registry.key().location());
+        buf.writeIdentifier(registry.key().identifier());
         buf.writeVarInt(registry.getId(entry));
     }
 
@@ -174,7 +174,7 @@ public final class Misc1182 {
     @SuppressWarnings("unchecked")
     private static <T> java.util.Map<net.minecraft.resources.Identifier, java.util.Collection<net.minecraft.core.Holder<T>>> boundTags(
             net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> key) {
-        var registry = (net.minecraft.core.Registry<T>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key.location());
+        var registry = (net.minecraft.core.Registry<T>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(key.identifier());
         if (registry == null) return java.util.Map.of();
         java.util.Map<net.minecraft.resources.Identifier, java.util.Collection<net.minecraft.core.Holder<T>>> out = new java.util.HashMap<>();
         registry.getTags().forEach(p -> out.put(p.getFirst().location(), p.getSecond().stream().toList()));
@@ -235,7 +235,7 @@ public final class Misc1182 {
      */
     public static net.minecraft.advancements.criterion.EntityPredicate.Builder catType(net.minecraft.advancements.criterion.EntityPredicate.Builder builder,
             net.minecraft.resources.Identifier texture) {
-        for (var variant : net.minecraft.core.registries.BuiltInRegistries.CAT_VARIANT.holders().toList()) {
+        for (var variant : net.minecraft.core.registries.BuiltInRegistries.CAT_VARIANT.listElements().toList()) {
             if (variant.value().texture().equals(texture)) return builder.subPredicate(net.minecraft.advancements.criterion.EntitySubPredicates.catVariant(variant));
         }
         return builder;

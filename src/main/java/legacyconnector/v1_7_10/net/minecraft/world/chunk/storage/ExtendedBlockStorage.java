@@ -125,7 +125,7 @@ public class ExtendedBlockStorage {
             return false;
         }
         var modern = chunk == null ? null : chunk.mcc$modern();
-        if (modern == null || yBase < modern.getMinBuildHeight() || yBase >= modern.getMaxBuildHeight()) return false;
+        if (modern == null || yBase < modern.getMinY() || yBase >= (modern.getMaxY() + 1)) return false;
         return modern.getSection(modern.getSectionIndex(yBase)).isRandomlyTickingBlocks();
     }
 

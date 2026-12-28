@@ -14,7 +14,7 @@ public class NarratorChatListener1165 {
 
     public void sayNow(String text) {
         GameNarrator narrator = Minecraft.getInstance().getNarrator();
-        if (narrator != null) narrator.sayNow(text);
+        if (narrator != null) narrator.saySystemNow(text);
     }
 
     /** 1.17's and 1.18's form for a component: its text. */
@@ -36,9 +36,9 @@ public class NarratorChatListener1165 {
         if (narrator == null || type == null || message == null) return;
         switch (type) {
             case CHAT -> narrator.sayChat(message);
-            case SYSTEM -> narrator.say(message);
+            case SYSTEM -> narrator.narrateNotInterruptingMessage(message);
             case GAME_INFO -> {
-                if (Minecraft.getInstance().options.narrator().get() == net.minecraft.client.NarratorStatus.ALL) narrator.say(message);
+                if (Minecraft.getInstance().options.narrator().get() == net.minecraft.client.NarratorStatus.ALL) narrator.narrateNotInterruptingMessage(message);
             }
         }
     }

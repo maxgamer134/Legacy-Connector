@@ -28,7 +28,7 @@ public abstract class CreativeTabDuplicateMixin {
     private void legacyconnector$skipDuplicate(InsertableLinkedOpenCustomHashSet<ItemStack> entries, ItemStack stack, CallbackInfo ci) {
         if (!entries.contains(stack)) return;
         ci.cancel();
-        String key = ((BuildCreativeModeTabContentsEvent) (Object) this).getTabKey().location() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem());
+        String key = ((BuildCreativeModeTabContentsEvent) (Object) this).getTabKey().identifier() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (LEGACYCONNECTOR$REPORTED.add(key)) {
             LEGACYCONNECTOR$LOG.warn("Creative tab {}: a duplicate of {} was skipped (the mod added an equal stack twice)", key.split(" ")[0], key.split(" ")[1]);
         }

@@ -67,7 +67,7 @@ public class BadlandsSurfaceBuilder1165 extends SurfaceBuilder1165 {
         boolean orangeBelow = false;
         int laid = 0;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int y = height; y >= chunk.getMinBuildHeight(); --y) {
+        for (int y = height; y >= chunk.getMinY(); --y) {
             if (laid >= 15) break;
             pos.set(lx, y, lz);
             BlockState current = chunk.getBlockState(pos);
@@ -90,18 +90,18 @@ public class BadlandsSurfaceBuilder1165 extends SurfaceBuilder1165 {
                             BlockState band;
                             if (y >= 64 && y <= 127) band = plainBands ? TERRACOTTA : getBand(x, y, z);
                             else band = ORANGE_TERRACOTTA;
-                            chunk.setBlockState(pos, band, false);
+                            chunk.setBlockState(pos, band, false ? 64 : 0);
                         } else {
-                            chunk.setBlockState(pos, configTop, false);
+                            chunk.setBlockState(pos, configTop, false ? 64 : 0);
                             orangeBelow = true;
                         }
                     } else {
-                        chunk.setBlockState(pos, under, false);
-                        if (COLOURED.contains(under.getBlock())) chunk.setBlockState(pos, ORANGE_TERRACOTTA, false);
+                        chunk.setBlockState(pos, under, false ? 64 : 0);
+                        if (COLOURED.contains(under.getBlock())) chunk.setBlockState(pos, ORANGE_TERRACOTTA, false ? 64 : 0);
                     }
                 } else if (depth > 0) {
                     --depth;
-                    chunk.setBlockState(pos, orangeBelow ? ORANGE_TERRACOTTA : getBand(x, y, z), false);
+                    chunk.setBlockState(pos, orangeBelow ? ORANGE_TERRACOTTA : getBand(x, y, z), false ? 64 : 0);
                 }
                 ++laid;
             }

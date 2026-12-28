@@ -79,7 +79,7 @@ public final class LegacyProfessions {
         if (villager.offers == null) return; // nobody asked for its trades yet: asking here would make them (up to 1.12.2 only a player's click did)
         long slot = villager.level().getGameTime() / RESTOCK_PERIOD;
         var data = villager.getPersistentData();
-        if (data.contains(RESTOCK_KEY) && data.getLong(RESTOCK_KEY) == slot) return;
+        if (data.contains(RESTOCK_KEY) && data.getLongOr(RESTOCK_KEY, 0L) == slot) return;
         data.putLong(RESTOCK_KEY, slot);
         for (MerchantOffer offer : villager.getOffers()) offer.resetUses();
     }
@@ -149,7 +149,7 @@ public final class LegacyProfessions {
 
     private static void clear(com.mojang.blaze3d.platform.NativeImage image, int x0, int y0, int x1, int y1) {
         for (int y = y0; y < Math.min(y1, image.getHeight()); y++) {
-            for (int x = x0; x < Math.min(x1, image.getWidth()); x++) image.setPixelRGBA(x, y, 0);
+            for (int x = x0; x < Math.min(x1, image.getWidth()); x++) image.setPixelABGR(x, y, 0);
         }
     }
 

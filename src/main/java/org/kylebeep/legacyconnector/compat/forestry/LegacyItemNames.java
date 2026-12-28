@@ -108,7 +108,7 @@ final class LegacyItemNames {
                 for (String path : paths[meta].split("\\|")) {
                     Identifier rl = path.indexOf(':') >= 0 ? Identifier.parse(path) : Identifier.fromNamespaceAndPath("forestry", path);
                     if (!BuiltInRegistries.ITEM.containsKey(rl)) continue;
-                    modern[meta] = BuiltInRegistries.ITEM.get(rl);
+                    modern[meta] = BuiltInRegistries.ITEM.getValue(rl);
                     any = true;
                     break;
                 }

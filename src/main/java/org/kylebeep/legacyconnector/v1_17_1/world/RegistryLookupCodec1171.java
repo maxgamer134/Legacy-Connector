@@ -29,13 +29,13 @@ public final class RegistryLookupCodec1171<E> extends MapCodec<Registry<E>> {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <T> DataResult<Registry<E>> decode(DynamicOps<T> ops, MapLike<T> input) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        Registry<E> r = server != null ? server.registryAccess().registry(key).orElse(null) : null;
-        if (r == null) r = (Registry<E>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(((ResourceKey) key).location());
+        Registry<E> r = server != null ? server.registryAccess().lookup(key).orElse(null) : null;
+        if (r == null) r = (Registry<E>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(((ResourceKey) key).identifier());
         if (r == null && ops instanceof net.minecraft.resources.RegistryOps<?> registryOps) r = fromOwner(registryOps.owner((ResourceKey) key).orElse(null));
         if (r != null && net.minecraft.core.registries.Registries.BIOME.equals(key)) {
             org.kylebeep.legacyconnector.v1_16_5.newbiome.LegacyBiomeIds1165.loading((Registry<net.minecraft.world.level.biome.Biome>) (Registry<?>) r);
         }
-        return r != null ? DataResult.success(r) : DataResult.error(() -> "Legacy Connector: no registry " + key.location() + " to read yet");
+        return r != null ? DataResult.success(r) : DataResult.error(() -> "Legacy Connector: no registry " + key.identifier() + " to read yet");
     }
 
     private static final java.util.Map<Class<?>, java.util.Optional<java.lang.reflect.Field>> OUTER = new java.util.concurrent.ConcurrentHashMap<>();

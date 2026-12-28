@@ -92,6 +92,6 @@ final class LegacyBiomeLayout<T> {
 
     /** A number that depends only on the biome's name. */
     private static long salt(ResourceKey<Biome> biome) {
-        return BiomeAreas.mix(biome.location().toString().hashCode());
+        return BiomeAreas.mix(biome.identifier().toString().hashCode());
     }
 }

@@ -109,7 +109,7 @@ public class RenderItem extends Render {
         if (inColor) RenderContext.color(1.0F, 1.0F, 1.0F, 1.0F);
         var gui = RenderContext.gui();
         if (gui != null && mcc$isItemless(stack)) mcc$drawFlat(gui, stack, x, y);
-        else if (gui != null) gui.renderItem(mcc$shown(stack, effect), x, y);
+        else if (gui != null) gui.item(mcc$shown(stack, effect), x, y);
         else drawGuiIconInWorld(stack, x, y, depth);
     }
 
@@ -181,7 +181,7 @@ public class RenderItem extends Render {
 
     public void renderItemOverlayIntoGUI(FontRenderer font, TextureManager tm, ItemStack stack, int x, int y) {
         var gui = RenderContext.gui();
-        if (gui != null && stack != null) raised(() -> gui.renderItemDecorations(mcc$font(font), stack.mcc$modern(), x, y));
+        if (gui != null && stack != null) raised(() -> gui.itemDecorations(mcc$font(font), stack.mcc$modern(), x, y));
     }
 
     public void renderItemOverlayIntoGUI(FontRenderer font, TextureManager tm, ItemStack stack, int x, int y, String text) {

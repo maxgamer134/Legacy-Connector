@@ -177,10 +177,10 @@ public abstract class LegacyNoiseGenerator1152 extends LegacyChunkGenerator1152 
         for (int x = startX; x < startX + 16; x++) {
             for (int z = startZ; z < startZ + 16; z++) {
                 if (roof > 0) {
-                    for (int y = roof; y >= roof - 4; y--) if (y >= roof - random.nextInt(5)) chunk.setBlockState(pos.set(x, y, z), bedrock, false);
+                    for (int y = roof; y >= roof - 4; y--) if (y >= roof - random.nextInt(5)) chunk.setBlockState(pos.set(x, y, z), bedrock, false ? 64 : 0);
                 }
                 if (floor < 256) {
-                    for (int y = floor + 4; y >= floor; y--) if (y <= floor + random.nextInt(5)) chunk.setBlockState(pos.set(x, y, z), bedrock, false);
+                    for (int y = floor + 4; y >= floor; y--) if (y <= floor + random.nextInt(5)) chunk.setBlockState(pos.set(x, y, z), bedrock, false ? 64 : 0);
                 }
             }
         }
@@ -197,8 +197,8 @@ public abstract class LegacyNoiseGenerator1152 extends LegacyChunkGenerator1152 
         }
         Heightmap floor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
         Heightmap surface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
-        int minY = chunk.getMinBuildHeight();
-        int top = Math.min(chunkCountY * chunkHeight, chunk.getMaxBuildHeight()) - 1;
+        int minY = chunk.getMinY();
+        int top = Math.min(chunkCountY * chunkHeight, (chunk.getMaxY() + 1)) - 1;
         for (int y = top; y >= Math.max(0, minY); y--) {
             LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
             int cell = y / chunkHeight;

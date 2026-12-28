@@ -49,7 +49,7 @@ public abstract class NBTBase {
     static String mcc$text(Tag tag) {
         if (tag instanceof CompoundTag compound) {
             StringBuilder out = new StringBuilder("{");
-            for (String key : compound.getAllKeys()) {
+            for (String key : compound.keySet()) {
                 // the layer's own names in an item's tag (ItemBridge.writeLegacyNBT): the text could not be read with a colon in a name, the number says the item
                 if (!key.startsWith("mcc:")) out.append(key).append(':').append(mcc$text(compound.get(key))).append(',');
             }
@@ -60,7 +60,7 @@ public abstract class NBTBase {
             for (int i = 0; i < list.size(); i++) out.append(i).append(':').append(mcc$text(list.get(i))).append(',');
             return out.append(']').toString();
         }
-        if (tag instanceof StringTag) return '"' + tag.getAsString() + '"';
+        if (tag instanceof StringTag) return '"' + org.kylebeep.legacyconnector.core.OldNbt.string(tag) + '"';
         if (tag instanceof ByteArrayTag bytes) return "[" + bytes.size() + " bytes]";
         if (tag instanceof IntArrayTag ints) {
             StringBuilder out = new StringBuilder("[");
@@ -85,7 +85,7 @@ public abstract class NBTBase {
         int content;
         if (tag instanceof CompoundTag compound) {
             content = 0;
-            for (String key : compound.getAllKeys()) content += key.hashCode() ^ mcc$hash(compound.get(key));
+            for (String key : compound.keySet()) content += key.hashCode() ^ mcc$hash(compound.get(key));
         } else if (tag instanceof ListTag list) {
             content = 1;
             for (Tag element : list) content = 31 * content + mcc$hash(element);
@@ -137,7 +137,7 @@ public abstract class NBTBase {
         else if (tag instanceof FloatTag f) out = new NBTTagFloat(f.getAsFloat());
         else if (tag instanceof DoubleTag d) out = new NBTTagDouble(d.getAsDouble());
         else if (tag instanceof ByteArrayTag b) out = new NBTTagByteArray(b.getAsByteArray());
-        else if (tag instanceof StringTag s) out = new NBTTagString(s.getAsString());
+        else if (tag instanceof StringTag s) out = new NBTTagString(org.kylebeep.legacyconnector.core.OldNbt.string(s));
         else if (tag instanceof IntArrayTag i) out = new NBTTagIntArray(i.getAsIntArray());
         else if (tag instanceof LongArrayTag l) out = new NBTTagIntArray(java.util.Arrays.stream(l.getAsLongArray()).mapToInt(v -> (int) v).toArray());
         else return null;

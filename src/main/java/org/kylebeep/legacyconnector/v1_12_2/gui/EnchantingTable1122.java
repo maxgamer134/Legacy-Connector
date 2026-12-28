@@ -53,7 +53,7 @@ public final class EnchantingTable1122 {
     /** The same for a table a mod opens itself ({@code displayGui}, a portable table): {@code own} is the container the mod made for it, or null. */
     public static MenuProvider provider(MenuProvider modern, Level level, net.minecraft.core.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.inventory.Container own) {
-        if (modern == null || level.isClientSide || GuiBridge1122.menuType() == null || !Hooked.OWN_CONTAINER) return modern;
+        if (modern == null || level.isClientSide() || GuiBridge1122.menuType() == null || !Hooked.OWN_CONTAINER) return modern;
         return new Legacy(modern, level, pos, own instanceof ContainerEnchantment table ? table : null);
     }
 

@@ -46,7 +46,7 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
             if (System.nanoTime() - retryAt < 0) return;
             RETRY_AT.remove(be);
         }
-        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         Vec3 origin = RenderEvents1710.legacyOrigin(partialTick); // in third person not the camera
         dispatcher.mcc$setCamera(origin.x, origin.y, origin.z);
         if (be.getLevel() != null && te.worldObj == null) te.worldObj = World.mcc$wrap(be.getLevel());
@@ -220,7 +220,7 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
     @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox(LegacyBlockEntity be) {
         TileEntity te = be.legacy();
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         if (te == null || !placed(be, camera)) return BlockEntityRenderer.super.getRenderBoundingBox(be);
         try {
             var box = te.getRenderBoundingBox();

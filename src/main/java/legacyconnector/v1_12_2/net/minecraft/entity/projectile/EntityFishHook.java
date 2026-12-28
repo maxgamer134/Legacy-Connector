@@ -98,7 +98,7 @@ public class EntityFishHook extends Entity {
         float sinYaw = net.minecraft.util.Mth.sin(-yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
         float cosPitch = -net.minecraft.util.Mth.cos(-pitch * (float) (Math.PI / 180.0));
         float sinPitch = net.minecraft.util.Mth.sin(-pitch * (float) (Math.PI / 180.0));
-        h.moveTo(angler.getX() - sinYaw * 0.3, angler.getEyeY(), angler.getZ() - cosYaw * 0.3, yaw, pitch);
+        h.snapTo(angler.getX() - sinYaw * 0.3, angler.getEyeY(), angler.getZ() - cosYaw * 0.3, yaw, pitch);
         var v = new net.minecraft.world.phys.Vec3(-sinYaw, net.minecraft.util.Mth.clamp(-(sinPitch / cosPitch), -5.0F, 5.0F), -cosYaw);
         double len = v.length();
         var r = h.getRandom();

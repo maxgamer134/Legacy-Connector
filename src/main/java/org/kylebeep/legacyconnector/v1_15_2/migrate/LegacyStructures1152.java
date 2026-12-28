@@ -34,7 +34,7 @@ public final class LegacyStructures1152 {
         if (ENTRIES.isEmpty()) return;
         for (var e : java.util.List.copyOf(BuiltInRegistries.FEATURE.entrySet())) {
             if (!(e.getValue() instanceof LegacyStructureEntry1152 entry) || BuiltInRegistries.STRUCTURE_TYPE.getKey(entry.structure) != null) continue;
-            org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.registerLate(BuiltInRegistries.STRUCTURE_TYPE, e.getKey().location(), entry.structure);
+            org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.registerLate(BuiltInRegistries.STRUCTURE_TYPE, e.getKey().identifier(), entry.structure);
         }
     }
 }

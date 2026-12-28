@@ -23,7 +23,7 @@ public final class MoCreaturesAdvancedSelfTestB173 {
     private static final class Context implements AutoCloseable {
         final net.minecraft.server.level.ServerLevel level;final World world;final ContentB173.Registration registration;final net.minecraft.core.BlockPos origin;
         final List<net.minecraft.world.entity.Entity> entities=new ArrayList<>();final Set<net.minecraft.world.entity.Entity> before;
-        Context(net.minecraft.server.level.ServerLevel level,ContentB173.Registration registration){this.level=level;this.registration=registration;world=World.mcc$wrap(level);origin=level.getSharedSpawnPos().offset(8,24,8);for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)level.getChunk(origin.offset(x*16,0,z*16));before=new HashSet<>(level.getEntities((net.minecraft.world.entity.Entity)null,area()));}
+        Context(net.minecraft.server.level.ServerLevel level,ContentB173.Registration registration){this.level=level;this.registration=registration;world=World.mcc$wrap(level);origin=level.getRespawnData().pos().offset(8,24,8);for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)level.getChunk(origin.offset(x*16,0,z*16));before=new HashSet<>(level.getEntities((net.minecraft.world.entity.Entity)null,area()));}
         net.minecraft.world.phys.AABB area(){return new net.minecraft.world.phys.AABB(origin).inflate(40);}
         LegacyB173Animal spawn(String name,double x)throws ReflectiveOperationException {var type=Class.forName(registration.type().getPackageName()+"."+name,true,registration.type().getClassLoader());var original=(LivingEntity)type.getConstructor(World.class).newInstance(world);original.setPosition(origin.getX()+x,origin.getY(),origin.getZ()+.5);require(world.spawnEntity(original),"original advanced fixture spawn admitted");var host=(LegacyB173Animal)original.mcc$modern;entities.add(host);put(original,"random",new DecisionRandom(-1));require(level.getEntities((net.minecraft.world.entity.Entity)null,area()).contains(host),"advanced fixture enters loaded native query sections");return host;}
         void decision(LegacyB173Animal host,int bound)throws ReflectiveOperationException {put(host.legacy(),"random",new DecisionRandom(bound));}
@@ -76,16 +76,16 @@ public final class MoCreaturesAdvancedSelfTestB173 {
         var previous=new java.util.HashMap<>(setting.values);
         var context=legacyconnector.vb1_7_3.net.minecraft.src.ModSettings.currentContext;
         try {
-            var bear=c.spawn("EntityBear",.5);var wolf=net.minecraft.world.entity.EntityType.WOLF.create(c.level);
+            var bear=c.spawn("EntityBear",.5);var wolf=net.minecraft.world.entity.EntityType.WOLF.create(c.level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             require(wolf!=null,"native wolf fixture constructed");wolf.setPos(c.origin.getX()+3,c.origin.getY(),c.origin.getZ()+.5);wolf.setNoAi(true);c.entities.add(wolf);require(c.level.addFreshEntity(wolf),"native wolf inserted into loaded query sections");
             var select=bear.legacy().getClass().getMethod("getClosestTarget",legacyconnector.vb1_7_3.net.minecraft.entity.Entity.class,double.class);
             setting.values.put(context,true);require(select.invoke(bear.legacy(),bear.legacy(),10D)==EntityViewsB173.wrap(wolf),"original bear accepts visible native wolf when attackwolves enabled");EntityViewsB173.flush();
             setting.values.put(context,false);require(select.invoke(bear.legacy(),bear.legacy(),10D)==null,"original bear protects native wolf when attackwolves disabled");EntityViewsB173.flush();
             // Horse's separate original damage branch refuses wolves and clears their attack target.
             var horse=c.spawn("EntityHorse",6);wolf.setTarget(horse);float health=horse.getHealth();
-            require(!horse.hurt(c.level.damageSources().mobAttack(wolf),2)&&horse.getHealth()==health&&wolf.getTarget()==null,"original horse recognizes native wolf attacker and clears its hostile target");
+            require(!horse.hurtOrSimulate(c.level.damageSources().mobAttack(wolf),2)&&horse.getHealth()==health&&wolf.getTarget()==null,"original horse recognizes native wolf attacker and clears its hostile target");
             bear.discard();wolf.discard();horse.discard();EntityViewsB173.flush();
-            var hunter=c.spawn("EntityWWolf",.5);var cow=net.minecraft.world.entity.EntityType.COW.create(c.level);var sheep=net.minecraft.world.entity.EntityType.SHEEP.create(c.level);
+            var hunter=c.spawn("EntityWWolf",.5);var cow=net.minecraft.world.entity.EntityType.COW.create(c.level, net.minecraft.world.entity.EntitySpawnReason.LOAD);var sheep=net.minecraft.world.entity.EntityType.SHEEP.create(c.level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             require(cow!=null&&sheep!=null,"native cow and sheep fixtures constructed");
             cow.setPos(c.origin.getX()+2,c.origin.getY(),c.origin.getZ()+.5);sheep.setPos(c.origin.getX()+4,c.origin.getY(),c.origin.getZ()+.5);cow.setNoAi(true);sheep.setNoAi(true);c.entities.add(cow);c.entities.add(sheep);require(c.level.addFreshEntity(cow)&&c.level.addFreshEntity(sheep),"native prey enter loaded query sections");
             var prey=hunter.legacy().getClass().getMethod("getClosestTarget",legacyconnector.vb1_7_3.net.minecraft.entity.Entity.class,double.class).invoke(hunter.legacy(),hunter.legacy(),10D);

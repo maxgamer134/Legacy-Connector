@@ -49,7 +49,7 @@ public final class EntityCensus {
                 int chunks = level.getChunkSource().getLoadedChunksCount();
                 if (total < 50 && chunks < 500) continue;
                 var top = types.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(5).toList();
-                LOG.info("Census {}: {} entities, {} loaded chunks; most: {}", level.dimension().location(), total, chunks, top);
+                LOG.info("Census {}: {} entities, {} loaded chunks; most: {}", level.dimension().identifier(), total, chunks, top);
             }
         });
     }

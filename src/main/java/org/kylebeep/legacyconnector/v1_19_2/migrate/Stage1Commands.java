@@ -34,6 +34,6 @@ public final class Stage1Commands {
 
     /** 1.19.0's {@code ServerPlayer.sendSystemMessage(Component, ResourceKey<ChatType>)}: the "game info" type was the line above the hotbar. */
     public static void sendSystemMessage(ServerPlayer player, Component message, ResourceKey<ChatType> type) {
-        player.sendSystemMessage(message, type != null && type.location().getPath().equals("game_info"));
+        player.sendSystemMessage(message, type != null && type.identifier().getPath().equals("game_info"));
     }
 }

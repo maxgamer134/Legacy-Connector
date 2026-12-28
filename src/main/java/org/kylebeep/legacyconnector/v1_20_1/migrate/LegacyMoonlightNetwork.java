@@ -173,11 +173,11 @@ public final class LegacyMoonlightNetwork {
         }
 
         public void sentToAllClientPlayersTrackingEntity(Entity entity, LegacyMlMessage message) {
-            if (!entity.level().isClientSide) PacketDistributor.sendToPlayersTrackingEntity(entity, payload(message));
+            if (!entity.level().isClientSide()) PacketDistributor.sendToPlayersTrackingEntity(entity, payload(message));
         }
 
         public void sentToAllClientPlayersTrackingEntityAndSelf(Entity entity, LegacyMlMessage message) {
-            if (!entity.level().isClientSide) PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, payload(message));
+            if (!entity.level().isClientSide()) PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, payload(message));
         }
 
         public void sendToServer(LegacyMlMessage message) {

@@ -52,8 +52,8 @@ public final class Chunks1165 {
 
     static Registry<Biome> biomes() {
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.registryAccess().registryOrThrow(Registries.BIOME);
-        return Generators1165.builtin().registryOrThrow(Registries.BIOME);
+        if (server != null) return server.registryAccess().lookupOrThrow(Registries.BIOME);
+        return Generators1165.builtin().lookupOrThrow(Registries.BIOME);
     }
 
     /** 1.16's {@code new LevelChunk(level, protoChunk)}: the chunk made from the proto chunk (1.17 added the post-load step; none here). */
@@ -71,7 +71,7 @@ public final class Chunks1165 {
      * what was set through this bit set.
      */
     public static BitSet getOrCreateCarvingMask(ProtoChunk chunk, GenerationStep.Carving step) {
-        return new MaskView(chunk.getOrCreateCarvingMask(step), chunk.getMinBuildHeight(), chunk.getMaxBuildHeight());
+        return new MaskView(chunk.getOrCreateCarvingMask(step), chunk.getMinY(), (chunk.getMaxY() + 1));
     }
 
     /** A 1.16 carving bit set over a 1.18 carving mask. */

@@ -43,7 +43,7 @@ public abstract class HangingEntityLoadLegacy1201Mixin extends BlockAttachedEnti
             super.readAdditionalSaveData(tag);
             return;
         }
-        BlockPos at = new BlockPos(tag.getInt("TileX"), tag.getInt("TileY"), tag.getInt("TileZ"));
+        BlockPos at = new BlockPos(tag.getIntOr("TileX", 0), tag.getIntOr("TileY", 0), tag.getIntOr("TileZ", 0));
         if (!at.closerThan(this.blockPosition(), 16.0)) {
             LEGACYCONNECTOR$LOGGER.error("Hanging entity at invalid position: {}", at);
         } else {

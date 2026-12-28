@@ -192,7 +192,7 @@ final class ProblemsClient {
 
     private static boolean usesMissingSprite(BakedModel model, Direction side, RandomSource random, Identifier missingSprite) {
         for (var quad : model.getQuads(null, side, random)) {
-            if (isMissing(quad.getSprite(), missingSprite) && !org.kylebeep.legacyconnector.core.client.MissingTextures.flat(quad)) return true;
+            if (isMissing(quad.materialInfo().sprite(), missingSprite) && !org.kylebeep.legacyconnector.core.client.MissingTextures.flat(quad)) return true;
         }
         return false;
     }
@@ -204,7 +204,7 @@ final class ProblemsClient {
     private static void scanBlocks(Map<ModelResourceLocation, BakedModel> models, BakedModel missing) {
         Map<String, long[]> perMod = new java.util.HashMap<>(); // blocks, with a model
         for (var entry : BuiltInRegistries.BLOCK.entrySet()) {
-            Identifier id = entry.getKey().location();
+            Identifier id = entry.getKey().identifier();
             if (!LegacyProblems.isLegacyNamespace(id.getNamespace())) continue;
             var block = entry.getValue();
             long[] c = perMod.computeIfAbsent(id.getNamespace(), k -> new long[2]);
@@ -241,7 +241,7 @@ final class ProblemsClient {
         org.kylebeep.legacyconnector.v1_7_10.adapter.ItemCallbacks.QUIET_NAMES.set(Boolean.TRUE);
         try {
         for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            Identifier id = entry.getKey().location();
+            Identifier id = entry.getKey().identifier();
             if (!LegacyProblems.isLegacyNamespace(id.getNamespace())) continue;
             var item = entry.getValue();
             long[] c = perMod.computeIfAbsent(id.getNamespace(), k -> new long[2]);
@@ -300,7 +300,7 @@ final class ProblemsClient {
                 if (entityRenderers != null) {
                     Map<String, long[]> perMod = new java.util.HashMap<>();
                     for (var entry : BuiltInRegistries.ENTITY_TYPE.entrySet()) {
-                        String ns = entry.getKey().location().getNamespace();
+                        String ns = entry.getKey().identifier().getNamespace();
                         if (!LegacyProblems.isLegacyNamespace(ns)) continue;
                         if (entityRenderers.containsKey(entry.getValue())) perMod.computeIfAbsent(ns, k -> new long[1])[0]++;
                     }
@@ -309,7 +309,7 @@ final class ProblemsClient {
                 if (blockEntityRenderers != null) {
                     Map<String, long[]> perMod = new java.util.HashMap<>();
                     for (var entry : BuiltInRegistries.BLOCK_ENTITY_TYPE.entrySet()) {
-                        String ns = entry.getKey().location().getNamespace();
+                        String ns = entry.getKey().identifier().getNamespace();
                         if (!LegacyProblems.isLegacyNamespace(ns)) continue;
                         if (blockEntityRenderers.containsKey(entry.getValue())) perMod.computeIfAbsent(ns, k -> new long[1])[0]++;
                     }

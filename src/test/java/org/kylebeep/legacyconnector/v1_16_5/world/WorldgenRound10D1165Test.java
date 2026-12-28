@@ -223,9 +223,9 @@ class WorldgenRound10D1165Test {
     @Test
     void countOfUniformIntAnswersAUniformInt() {
         CountConfiguration count = FeatureConfigs1165.count(UniformInt.of(1, 3));
-        assertEquals(1, FeatureConfigs1165.countUniform(count).getMinValue());
-        assertEquals(3, FeatureConfigs1165.countUniform(count).getMaxValue());
-        assertEquals(4, FeatureConfigs1165.countUniform(new CountConfiguration(4)).getMaxValue());
+        assertEquals(1, FeatureConfigs1165.countUniform(count).minInclusive());
+        assertEquals(3, FeatureConfigs1165.countUniform(count).maxInclusive());
+        assertEquals(4, FeatureConfigs1165.countUniform(new CountConfiguration(4)).maxInclusive());
     }
 
     @Test
@@ -297,7 +297,7 @@ class WorldgenRound10D1165Test {
     void processorTypeTakesThe116Id() {
         // 1.16: Registry.register(registry, name, value) -> new ResourceLocation(name): a bare name is in the vanilla namespace
         StructureProcessorType<?> type = Processors1165.register("lc_test_schematic", com.mojang.serialization.Codec.unit(() -> null));
-        assertSame(type, net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_PROCESSOR.get(
+        assertSame(type, net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_PROCESSOR.getValue(
                 net.minecraft.resources.Identifier.withDefaultNamespace("lc_test_schematic")));
         // a taken name keeps the type already there (a vanilla type is never replaced)
         assertSame(StructureProcessorType.RULE, Processors1165.register("rule", com.mojang.serialization.Codec.unit(() -> null)));

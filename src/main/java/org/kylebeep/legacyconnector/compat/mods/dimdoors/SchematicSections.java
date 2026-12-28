@@ -31,8 +31,8 @@ public final class SchematicSections {
         var access = world.mcc$access();
         long maxX = (long) x + width - 1, maxY = (long) y + height - 1, maxZ = (long) z + length - 1;
         if (access == null || width <= 0 || height <= 0 || length <= 0 || x < -30000000 || maxX >= 30000000
-                || z < -30000000 || maxZ >= 30000000 || y < 0 || y < access.getMinBuildHeight()
-                || maxY >= access.getMaxBuildHeight() || (y >> 4) + (height >> 4) + 1 >= 16) {
+                || z < -30000000 || maxZ >= 30000000 || y < 0 || y < access.getMinY()
+                || maxY >= (access.getMaxY() + 1) || (y >> 4) + (height >> 4) + 1 >= 16) {
             throw new IllegalStateException("Dimensional Doors schematic outside supported world or legacy section bounds");
         }
         int minChunkX = x >> 4, maxChunkX = (int) (maxX >> 4), minChunkZ = z >> 4, maxChunkZ = (int) (maxZ >> 4);
@@ -42,7 +42,7 @@ public final class SchematicSections {
             var centerChunk = region.getChunk(center.x, center.z);
             if (centerChunk.isUpgrading()) {
                 var generationHeight = centerChunk.getHeightAccessorForGeneration();
-                if (y < generationHeight.getMinBuildHeight() || maxY >= generationHeight.getMaxBuildHeight())
+                if (y < generationHeight.getMinY() || maxY >= (generationHeight.getMaxY() + 1))
                     throw new IllegalStateException("Dimensional Doors schematic exceeds the generation height");
             }
             for (int cx = minChunkX; cx <= maxChunkX; cx++) for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {

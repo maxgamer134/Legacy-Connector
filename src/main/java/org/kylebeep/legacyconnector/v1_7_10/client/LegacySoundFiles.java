@@ -165,8 +165,8 @@ public final class LegacySoundFiles {
         int added = 0;
         for (var event : events.entrySet()) {
             var modern = org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.sound(event.getKey());
-            if (modern == null || registry.containsKey(modern.getLocation())) continue;
-            WeighedSoundEvents weighed = new WeighedSoundEvents(modern.getLocation(), null);
+            if (modern == null || registry.containsKey(modern.location())) continue;
+            WeighedSoundEvents weighed = new WeighedSoundEvents(modern.location(), null);
             Map<Identifier, Resource> cache = soundCache(manager);
             if (cache == null) return added;
             for (URL url : event.getValue()) {
@@ -175,7 +175,7 @@ public final class LegacySoundFiles {
                 cache.putIfAbsent(file.sound().getPath(), new Resource(null, url::openStream));
                 weighed.addSound(file.sound());
             }
-            registry.put(modern.getLocation(), weighed);
+            registry.put(modern.location(), weighed);
             added++;
         }
         return added;

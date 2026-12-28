@@ -745,7 +745,7 @@ public final class LegacyHosts {
                     if (hand != net.minecraft.world.InteractionHand.MAIN_HAND) return net.minecraft.world.InteractionResult.PASS;
                     var p = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(player);
                     return org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldUse.run(part, player.level(), () -> part.interactFirst(p))
-                            ? net.minecraft.world.InteractionResult.sidedSuccess(player.level().isClientSide()) : net.minecraft.world.InteractionResult.PASS;
+                            ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS;
                 }
 
                 @Override

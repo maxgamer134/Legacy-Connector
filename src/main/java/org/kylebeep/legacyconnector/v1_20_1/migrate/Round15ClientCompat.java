@@ -60,7 +60,7 @@ public final class Round15ClientCompat {
      * of the icons sheet, 45 for the hardcore hearts, is a flag of the heart sprite in 1.21.1.
      */
     public static void renderHeart(Gui gui, net.minecraft.client.gui.GuiGraphicsExtractor graphics, Gui.HeartType type, int x, int y, int v, boolean blinking, boolean half) {
-        gui.renderHeart(graphics, type, x, y, v >= 45, blinking, half);
+        gui.extractHeart(graphics, type, x, y, v >= 45, blinking, half);
     }
 
     /** {@code Gui.HeartType.getX(half, blinking)}: the x offset of the heart in the icons sheet (1.21.1 draws sprites instead). */
@@ -145,7 +145,7 @@ public final class Round15ClientCompat {
     private static Holder<BannerPattern> pattern(ResourceKey<BannerPattern> key) {
         var level = Minecraft.getInstance().level;
         if (level == null) return null;
-        return level.registryAccess().registryOrThrow(Registries.BANNER_PATTERN).getHolder(key).orElse(null);
+        return level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN).get(key).orElse(null);
     }
 
     public static Material bannerMaterial(ResourceKey<BannerPattern> key) {
@@ -193,7 +193,7 @@ public final class Round15ClientCompat {
         java.util.Map<com.mojang.authlib.minecraft.MinecraftProfileTexture.Type, Identifier> map =
                 new java.util.EnumMap<>(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.class);
         net.minecraft.world.entity.player.PlayerSkin skin = info.getSkin();
-        if (skin.texture() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN, skin.texture());
+        if (skin.body().texturePath() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN, skin.body().texturePath());
         if (skin.capeTexture() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.CAPE, skin.capeTexture());
         if (skin.elytraTexture() != null) map.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.ELYTRA, skin.elytraTexture());
         return map;
@@ -234,11 +234,11 @@ public final class Round15ClientCompat {
     // ---- minecraft / player / server --------------------------------------------------------------------------------------------
 
     public static float pausePartialTick(Minecraft mc) {
-        return mc.getTimer().getGameTimeDeltaPartialTick(false);
+        return mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     public static net.minecraft.resources.Identifier insecureSkinLocation(SkinManager manager, GameProfile profile) {
-        return manager.getInsecureSkin(profile).texture();
+        return manager.getInsecureSkin(profile).body().texturePath();
     }
 
     public static String serverBrand(LocalPlayer player) {
@@ -334,6 +334,6 @@ public final class Round15ClientCompat {
 
     public static boolean onDrawHighlight(LevelRenderer renderer, Camera camera, net.minecraft.world.phys.HitResult hit, float partialTick,
                                           com.mojang.blaze3d.vertex.PoseStack stack, MultiBufferSource buffers) {
-        return net.neoforged.neoforge.client.ClientHooks.onDrawHighlight(renderer, camera, hit, Minecraft.getInstance().getTimer(), stack, buffers);
+        return net.neoforged.neoforge.client.ClientHooks.onDrawHighlight(renderer, camera, hit, Minecraft.getInstance().getDeltaTracker(), stack, buffers);
     }
 }

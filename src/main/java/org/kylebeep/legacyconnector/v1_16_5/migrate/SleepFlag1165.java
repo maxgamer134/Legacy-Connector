@@ -19,7 +19,7 @@ public final class SleepFlag1165 {
 
     public static boolean allPlayersSleeping(ServerLevel level) {
         return ((ServerLevelSleepStatusAccess) level).legacyconnector$sleepStatus()
-                .areEnoughSleeping(level.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE));
+                .areEnoughSleeping(org.kylebeep.legacyconnector.core.OldRules.of(level).get(GameRules.PLAYERS_SLEEPING_PERCENTAGE));
     }
 
     public static void setAllPlayersSleeping(ServerLevel level, boolean sleeping) {

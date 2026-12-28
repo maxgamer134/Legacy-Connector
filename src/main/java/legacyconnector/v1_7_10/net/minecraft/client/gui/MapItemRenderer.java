@@ -79,7 +79,7 @@ public class MapItemRenderer {
                 int packed = colors == null || i >= colors.length ? 0 : colors[i] & 255;
                 // 1.7.10 left uncoloured pixels a faint checkerboard
                 int abgr = packed / 4 == 0 ? ((i + i / 128 & 1) * 8 + 16) << 24 : net.minecraft.world.level.material.MapColor.getColorFromPackedId(packed);
-                pixels.setPixelRGBA(i % 128, i / 128, abgr);
+                pixels.setPixelABGR(i % 128, i / 128, abgr);
             }
             texture.upload();
         }

@@ -43,10 +43,10 @@ public final class LightUtil1165 {
 
     /** {@code quad.pipe(consumer)}: the quad's attributes, then each vertex's elements the consumer's format has (empty for the others). */
     public static void putBakedQuad(IVertexConsumer1165 consumer, BakedQuad quad) {
-        consumer.setTexture(quad.getSprite());
-        consumer.setQuadOrientation(quad.getDirection());
-        if (quad.isTinted()) consumer.setQuadTint(quad.getTintIndex());
-        consumer.setApplyDiffuseLighting(quad.isShade());
+        consumer.setTexture(quad.materialInfo().sprite());
+        consumer.setQuadOrientation(quad.direction());
+        if (quad.isTinted()) consumer.setQuadTint(quad.materialInfo().tintIndex());
+        consumer.setApplyDiffuseLighting(quad.materialInfo().shade());
         float[] data = new float[4];
         VertexFormat formatFrom = consumer.getVertexFormat();
         VertexFormat formatTo = DefaultVertexFormat.BLOCK;

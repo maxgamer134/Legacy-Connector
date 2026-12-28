@@ -77,7 +77,7 @@ public final class ModAttributeSync1122 {
     public static void changed(AttributeMap map) {
         if (!installed) return;
         LivingEntity entity = map.mcc$living();
-        if (entity != null && !entity.level().isClientSide) PENDING.add(map);
+        if (entity != null && !entity.level().isClientSide()) PENDING.add(map);
     }
 
     private static void flush() {

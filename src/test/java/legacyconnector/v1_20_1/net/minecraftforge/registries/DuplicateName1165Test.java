@@ -36,7 +36,7 @@ class DuplicateName1165Test {
         registry.register(name, first);
         registry.register(name, second);   // threw before
         registry.register(Identifier.fromNamespaceAndPath("legacytest", "other"), next);
-        assertSame(first, raw.get(name), "the first entry stays");
-        assertSame(next, raw.get(Identifier.fromNamespaceAndPath("legacytest", "other")), "the mod's next entry registers");
+        assertSame(first, raw.getValue(name), "the first entry stays");
+        assertSame(next, raw.getValue(Identifier.fromNamespaceAndPath("legacytest", "other")), "the mod's next entry registers");
     }
 }

@@ -148,13 +148,13 @@ public final class RegistryNames1182 {
         Registry hint = last[0];
         if (hint != null) {
             Identifier id = hint.getKey(entry);
-            if (id != null && hint.get(id) == entry) return id;
+            if (id != null && hint.getValue(id) == entry) return id;
         }
         for (Registry registry : BuiltInRegistries.REGISTRY) {
             Optional<ResourceKey> key = registry.getResourceKey(entry);
             if (key.isPresent()) {
                 last[0] = registry;
-                return key.get().location();
+                return key.get().identifier();
             }
         }
         // data driven registries (biomes, enchantments): only while a world runs
@@ -162,7 +162,7 @@ public final class RegistryNames1182 {
         if (server != null) {
             for (var reg : server.registryAccess().registries().toList()) {
                 Optional<ResourceKey> key = ((Registry) reg.value()).getResourceKey(entry);
-                if (key.isPresent()) return key.get().location();
+                if (key.isPresent()) return key.get().identifier();
             }
         }
         // a biome (or another data entry) of the game handed out before any world, as ForgeRegistries.BIOMES gives them to a mod's common setup

@@ -46,11 +46,11 @@ public final class NbtSaveGuard {
      * removes whatever the failed write left, merges {@code lastGood}, records the problem and returns {@code lastGood} unchanged.
      */
     public static CompoundTag guardInPlace(CompoundTag tag, CompoundTag lastGood, Runnable writer, Object owner, Identifier type, String where) {
-        Set<String> before = new HashSet<>(tag.getAllKeys());
+        Set<String> before = new HashSet<>(tag.keySet());
         try {
             writer.run();
             CompoundTag delta = new CompoundTag();
-            for (String key : tag.getAllKeys()) {
+            for (String key : tag.keySet()) {
                 if (!before.contains(key)) delta.put(key, tag.get(key).copy());
             }
             validate(delta);
@@ -62,8 +62,8 @@ public final class NbtSaveGuard {
                 // written up to the failure are all there is, and the mod's reader has always been given those
                 return null;
             }
-            for (String key : new HashSet<>(tag.getAllKeys())) if (!before.contains(key)) tag.remove(key);
-            if (lastGood != null) for (String key : lastGood.getAllKeys()) if (!tag.contains(key)) tag.put(key, lastGood.get(key).copy());
+            for (String key : new HashSet<>(tag.keySet())) if (!before.contains(key)) tag.remove(key);
+            if (lastGood != null) for (String key : lastGood.keySet()) if (!tag.contains(key)) tag.put(key, lastGood.get(key).copy());
             return lastGood;
         }
     }
@@ -72,7 +72,7 @@ public final class NbtSaveGuard {
     private static boolean partialIsWritable(CompoundTag tag, Set<String> before) {
         try {
             CompoundTag partial = new CompoundTag();
-            for (String key : tag.getAllKeys()) {
+            for (String key : tag.keySet()) {
                 if (!before.contains(key)) partial.put(key, tag.get(key).copy());
             }
             validate(partial);

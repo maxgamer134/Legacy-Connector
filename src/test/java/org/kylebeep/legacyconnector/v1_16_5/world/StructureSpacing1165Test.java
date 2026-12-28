@@ -105,7 +105,7 @@ class StructureSpacing1165Test {
         assertEquals(key("ocean_monuments"), out.get(0).unwrapKey().orElseThrow(), "a mod that lists the dimension's sets asks for the name");
         assertTrue(out.get(0) != monuments && out.get(0).is(key("ocean_monuments")) && out.get(0).isBound(), "the dimension's own copy");
         assertEquals(0, out.get(0).tags().count());
-        assertTrue(out.get(0).canSerializeIn(registry.holderOwner()));
+        assertTrue(out.get(0).canSerializeIn(registry));
         assertSame(villages, out.get(1));
         assertEquals(32, ((RandomSpreadStructurePlacement) monuments.value().placement()).spacing(), "the registry's set is untouched");
         assertNull(StructureSpacing1165.apply(List.of(villages), bySet, p -> parts), "nothing changes: the state keeps its list");

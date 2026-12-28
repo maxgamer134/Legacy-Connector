@@ -40,7 +40,7 @@ class LateRootRegistry1192Test {
                 Lifecycle.stable());
         Holder<?> h = Common1192.register((WritableRegistry) BuiltInRegistries.REGISTRY, key, own, Lifecycle.stable());
         assertSame(own, h.value());
-        assertFalse(BuiltInRegistries.REGISTRY.containsKey(key.location()), "the root stays as it was");
+        assertFalse(BuiltInRegistries.REGISTRY.containsKey(key.identifier()), "the root stays as it was");
     }
 
     @Test

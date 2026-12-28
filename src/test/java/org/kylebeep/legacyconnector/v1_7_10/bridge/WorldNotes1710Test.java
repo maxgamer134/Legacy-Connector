@@ -67,7 +67,7 @@ class WorldNotes1710Test {
         before.count = 42;
         var plain = new DummyModContainer(new ModMetadata());
         CompoundTag root = file(lane(plain, before).write());
-        assertEquals(42, root.getCompound("wncoremod").getInt("count"), "beside Data, under the mod id, as Forge");
+        assertEquals(42, root.getCompoundOrEmpty("wncoremod").getIntOr("count", 0), "beside Data, under the mod id, as Forge");
         var lane = lane(plain, after);
         lane.read(root, Path.of("saves", "one"));
         assertEquals(List.of(42), after.read);
@@ -85,7 +85,7 @@ class WorldNotes1710Test {
         var lane = lane(mod);
         lane.read(file(lane.write()), Path.of("saves", "one"));
         mod.broken = true;
-        assertEquals(42, lane.write().get("wncoremod").getInt("count"));
+        assertEquals(42, lane.write().get("wncoremod").getIntOr("count", 0));
         lane.clear();
         assertTrue(lane.write().isEmpty(), "not into the next world");
     }

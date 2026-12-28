@@ -47,7 +47,7 @@ final class EarlyHolder1201<R, T extends R> extends DeferredHolder<R, T> {
     private T dataDriven() {
         ResourceKey<R> key = getKey();
         var live = org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries()
-                .registry(ResourceKey.<R>createRegistryKey(key.registry())).flatMap(r -> r.getOptional(key));
+                .lookup(ResourceKey.<R>createRegistryKey(key.registry())).flatMap(r -> r.getOptional(key));
         if (live.isPresent()) return (T) live.get();
         T own = entry.get();
         org.kylebeep.legacyconnector.v1_20_1.migrate.DataEntryKeys1201.remember(own, key);

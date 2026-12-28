@@ -53,7 +53,7 @@ public abstract class TagPart {
     private Collection<String> keys(Tag... at) {
         if (except == null) return List.of(keys);
         Set<String> out = new LinkedHashSet<>();
-        for (Tag tag : at) if (tag instanceof CompoundTag c) out.addAll(c.getAllKeys());
+        for (Tag tag : at) if (tag instanceof CompoundTag c) out.addAll(c.keySet());
         out.removeAll(except);
         return out;
     }
@@ -78,7 +78,7 @@ public abstract class TagPart {
 
     /** Whether {@link #read} can have anything to say, from the stack's changed components: most stacks have next to none, and are asked very often. */
     protected boolean in(DataComponentPatch changed) {
-        return changed.get(type) != null;
+        return changed.getPatch(type) != null;
     }
 
     /** Every component {@link #in} looks for. */
@@ -115,19 +115,19 @@ public abstract class TagPart {
 
     /** Whether the component is what {@code kept} becomes. */
     private boolean says(ItemStack stack, Tag kept, Tag now) {
-        ItemStack fresh = new ItemStack(stack.getItemHolder());
+        ItemStack fresh = new ItemStack(stack.typeHolder());
         return write(fresh, kept) && now.equals(read(fresh));
     }
 
     /** Whether the old form says all the stack's component says, so nothing has to be carried beside it. */
     public boolean saysAll(ItemStack stack) {
         Tag now = read(stack);
-        ItemStack fresh = new ItemStack(stack.getItemHolder());
+        ItemStack fresh = new ItemStack(stack.typeHolder());
         return now != null && write(fresh, now) && Objects.equals(fresh.get(type), stack.get(type));
     }
 
     final boolean sets(DataComponentPatch patch) {
-        var held = patch.get(type);
+        var held = patch.getPatch(type);
         return held != null && held.isPresent();
     }
 

@@ -242,7 +242,7 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
         var m = modern();
         if (m != null && packetIn instanceof legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketConfirmTransaction confirm && !confirm.wasAccepted()) {
             // the client of 1.12.2 answered a refused click at once and could click again; today's does not know the packet. In a later tick, as the answer came
-            m.player.server.tell(new net.minecraft.server.TickTask(m.player.server.getTickCount(), () -> processConfirmTransaction(
+            m.player.server.schedule(new net.minecraft.server.TickTask(m.player.server.getTickCount(), () -> processConfirmTransaction(
                     new legacyconnector.v1_12_2.net.minecraft.network.play.client.CPacketConfirmTransaction(confirm.getWindowId(), confirm.getActionNumber(), true))));
             return;
         }

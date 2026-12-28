@@ -26,11 +26,11 @@ public final class ShiftedChunkViewSelfTest1122 {
 
     /** Invoke on a disposable server: {@code ShiftedChunkViewSelfTest1122.run(server.overworld())}. */
     public static String run(ServerLevel level) {
-        if (level.getMinBuildHeight() > -64) throw new IllegalArgumentException("fixture requires build height -64");
+        if (level.getMinY() > -64) throw new IllegalArgumentException("fixture requires build height -64");
         int cx = 40_000, cz = 40_000;
         var step = ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES);
         var chunks = new HashMap<ChunkPos, ProtoChunk>();
-        var biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
+        var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
         var cache = StaticCache2D.<GenerationChunkHolder>create(cx, cz, Math.max(4, step.directDependencies().getRadius()), (x, z) -> {
             var pos = new ChunkPos(x, z);
             var chunk = new ProtoChunk(pos, UpgradeData.EMPTY, level, biomes, null);
@@ -51,10 +51,10 @@ public final class ShiftedChunkViewSelfTest1122 {
         var outsideShifted = new BlockPos(((cx + 2) << 4) + 1, -24, (cz << 4) + 1);
         var neighborShifted = new BlockPos(((cx + 1) << 4) + 1, -24, (cz << 4) + 1);
         var normal = new BlockPos((cx << 4) + 2, 40, (cz << 4) + 2);
-        center.setBlockState(shifted, Blocks.DEEPSLATE.defaultBlockState(), false);
-        center.setBlockState(normal, Blocks.STONE.defaultBlockState(), false);
-        outside.setBlockState(outsideShifted, Blocks.DEEPSLATE.defaultBlockState(), false);
-        neighbor.setBlockState(neighborShifted, Blocks.DEEPSLATE.defaultBlockState(), false);
+        center.setBlockState(shifted, Blocks.DEEPSLATE.defaultBlockState(), false ? 64 : 0);
+        center.setBlockState(normal, Blocks.STONE.defaultBlockState(), false ? 64 : 0);
+        outside.setBlockState(outsideShifted, Blocks.DEEPSLATE.defaultBlockState(), false ? 64 : 0);
+        neighbor.setBlockState(neighborShifted, Blocks.DEEPSLATE.defaultBlockState(), false ? 64 : 0);
         var view = Chunk.mcc$of(world, center);
         var neighborView = Chunk.mcc$of(world, neighbor);
         var outsideView = Chunk.mcc$of(world, outside);

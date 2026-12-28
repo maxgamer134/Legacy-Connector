@@ -69,11 +69,11 @@ class Dimensions1165Test {
         });
         assertEquals(0, stems.size());
         var own = new net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator(new net.minecraft.world.level.biome.FixedBiomeSource(
-                biomes.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.WARPED_FOREST)),
-                settings.getHolderOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.NETHER));
+                biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.WARPED_FOREST)),
+                settings.getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.NETHER));
         ModDimensions1165.replaced(stems, key, type, () -> own);
-        assertSame(own, stems.getOrThrow(key).generator());
-        assertEquals(type, stems.getOrThrow(key).type().unwrapKey().orElseThrow());
+        assertSame(own, stems.getValueOrThrow(key).generator());
+        assertEquals(type, stems.getValueOrThrow(key).type().unwrapKey().orElseThrow());
     }
 
     /** While the data is written the built-in registries hold mods' entries alone; the generators name the game's biomes and settings. */
@@ -85,7 +85,7 @@ class Dimensions1165Test {
         Biome own = net.minecraft.data.registries.VanillaRegistries.createLookup().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).getOrThrow(end).value();
         biomes.register(mods, own, net.minecraft.core.RegistrationInfo.BUILT_IN);
         var all = ModDimensions1165.withGames(biomes, end);
-        assertSame(own, all.get(mods));
+        assertSame(own, all.getValue(mods));
         assertTrue(all.containsKey(end) && all.containsKey(net.minecraft.world.level.biome.Biomes.NETHER_WASTES));
         assertSame(all, ModDimensions1165.withGames(all, end), "a world's registry is taken as it is");
         var none = new net.minecraft.core.MappedRegistry<net.minecraft.world.level.levelgen.NoiseGeneratorSettings>(net.minecraft.core.registries.Registries.NOISE_SETTINGS,

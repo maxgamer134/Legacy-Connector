@@ -21,17 +21,17 @@ class OriginalEquipmentTest {
     }
 
     private static CompoundTag upgraded(String equipment) throws Exception {
-        CompoundTag chunk = TagParser.parseTag("{Level:{xPos:0,zPos:0,Sections:[],TerrainPopulated:1b,Entities:[{id:\"Zombie\",Pos:[3.0d,101.0d,5.0d],Equipment:"
+        CompoundTag chunk = TagParser.parseCompoundFully("{Level:{xPos:0,zPos:0,Sections:[],TerrainPopulated:1b,Entities:[{id:\"Zombie\",Pos:[3.0d,101.0d,5.0d],Equipment:"
                 + equipment + "}]}}");
         CompoundTag out = (CompoundTag) DataFixers.getDataFixer()
                 .update(References.CHUNK, new Dynamic<>(NbtOps.INSTANCE, chunk), -1, 3955).getValue();
-        CompoundTag zombie = out.getList("entities", 10).getCompound(0);
+        CompoundTag zombie = org.kylebeep.legacyconnector.core.OldNbt.list(out, "entities", 10).getCompoundOrEmpty(0);
         OriginalPlayers.equipment(zombie);
         return zombie;
     }
 
     private static String id(CompoundTag entity, String list, int slot) {
-        return entity.getList(list, 10).getCompound(slot).getString("id");
+        return org.kylebeep.legacyconnector.core.OldNbt.list(entity, list, 10).getCompoundOrEmpty(slot).getStringOr("id", "");
     }
 
     @Test
@@ -57,7 +57,7 @@ class OriginalEquipmentTest {
         OriginalPlayers.equipment(zombie);
         assertEquals(once, zombie);
         // as the game saves it, and reads it again
-        CompoundTag saved = TagParser.parseTag(once.toString());
+        CompoundTag saved = TagParser.parseCompoundFully(once.toString());
         OriginalPlayers.equipment(saved);
         assertEquals(once, saved);
     }
@@ -65,7 +65,7 @@ class OriginalEquipmentTest {
     @Test
     void aCreatureSavedByAnEarlierBuildStaysAsItWasSaved() throws Exception {
         // swapped and saved by the game since: nothing says that these lists are wrong, so they are not touched
-        CompoundTag swapped = TagParser.parseTag("{id:\"minecraft:zombie\",ArmorItems:[{id:\"minecraft:diamond_sword\",count:1},{},{},{}],"
+        CompoundTag swapped = TagParser.parseCompoundFully("{id:\"minecraft:zombie\",ArmorItems:[{id:\"minecraft:diamond_sword\",count:1},{},{},{}],"
                 + "HandItems:[{id:\"minecraft:diamond_boots\",count:1},{}]}");
         CompoundTag before = swapped.copy();
         OriginalPlayers.equipment(swapped);

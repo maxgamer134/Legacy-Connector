@@ -14,6 +14,6 @@ public final class ColumnBiome {
      * the surface biomes apart is the same at every height. A dimension with a ceiling keeps the height asked for.
      */
     public static int height(Level level, int asked) {
-        return level.dimensionType().hasCeiling() ? asked : level.getMaxBuildHeight() - 1;
+        return level.dimensionType().hasCeiling() ? asked : (level.getMaxY() + 1) - 1;
     }
 }

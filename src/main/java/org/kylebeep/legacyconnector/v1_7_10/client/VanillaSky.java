@@ -21,7 +21,7 @@ public final class VanillaSky {
         Minecraft mc = Minecraft.getInstance();
         if (!RenderSystem.isOnRenderThread() || mc.level == null || mc.levelRenderer == null) return;
         Camera camera = mc.gameRenderer.getMainCamera();
-        var at = camera.getPosition();
+        var at = camera.position();
         boolean foggy = mc.level.effects().isFoggyAt(Mth.floor(at.x), Mth.floor(at.y)) || mc.gui.getBossOverlay().shouldCreateWorldFog();
         float distance = mc.gameRenderer.getRenderDistance();
         around(view -> mc.levelRenderer.renderSky(view, RenderSystem.getProjectionMatrix(), partialTick, camera, foggy,

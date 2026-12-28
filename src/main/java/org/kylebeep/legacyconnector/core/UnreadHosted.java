@@ -60,7 +60,7 @@ public final class UnreadHosted {
     private UnreadHosted() {}
 
     private static Identifier hosted(CompoundTag tag, Predicate<String> isHosted) {
-        Identifier id = Identifier.tryParse(tag.getString("id"));
+        Identifier id = Identifier.tryParse(tag.getStringOr("id", ""));
         return id != null && isHosted.test(id.getNamespace()) ? id : null;
     }
 
@@ -72,7 +72,7 @@ public final class UnreadHosted {
     // ---- block entities: the tags ----
 
     public static boolean hasKept(CompoundTag tag) {
-        return tag.contains(KEY, Tag.TAG_COMPOUND) || tag.contains(DISPLACED_KEY, Tag.TAG_LIST);
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(tag, KEY, Tag.TAG_COMPOUND) || org.kylebeep.legacyconnector.core.OldNbt.contains(tag, DISPLACED_KEY, Tag.TAG_LIST);
     }
 
     /**
@@ -84,8 +84,8 @@ public final class UnreadHosted {
      * @param hasContents whether a stand-in's own data differs from an empty one
      */
     public static <T> Loaded<T> read(CompoundTag tag, Function<CompoundTag, T> load, Supplier<T> fresh, Predicate<CompoundTag> hasContents) {
-        CompoundTag original = tag.contains(KEY, Tag.TAG_COMPOUND) ? tag.getCompound(KEY).copy() : null;
-        ListTag displaced = tag.getList(DISPLACED_KEY, Tag.TAG_COMPOUND).copy();
+        CompoundTag original = org.kylebeep.legacyconnector.core.OldNbt.contains(tag, KEY, Tag.TAG_COMPOUND) ? tag.getCompoundOrEmpty(KEY).copy() : null;
+        ListTag displaced = org.kylebeep.legacyconnector.core.OldNbt.list(tag, DISPLACED_KEY, Tag.TAG_COMPOUND).copy();
         CompoundTag own = tag.copy();
         own.remove(KEY);
         own.remove(DISPLACED_KEY);
@@ -146,7 +146,7 @@ public final class UnreadHosted {
         BlockEntity fresh = fresh(pos, state, tag, isHosted);
         if (!(fresh instanceof Holder)) return null;
         ((Holder) fresh).legacyconnector$keep(tag.copy(), null);
-        report(Identifier.parse(tag.getString("id")), pos.toShortString());
+        report(Identifier.parse(tag.getStringOr("id", "")), pos.toShortString());
         return fresh;
     }
 
@@ -180,7 +180,7 @@ public final class UnreadHosted {
         }
         if (loaded.shelved()) {
             LoggerFactory.getLogger("LegacyConnector/SavedData").warn("The data of {} at {} loads again. What the empty stand-in held in the meantime is not in it;"
-                    + " it is kept in the chunk under {}", tag.getString("id"), pos.toShortString(), DISPLACED_KEY);
+                    + " it is kept in the chunk under {}", tag.getStringOr("id", ""), pos.toShortString(), DISPLACED_KEY);
         }
         return loaded.value();
     }
@@ -213,7 +213,7 @@ public final class UnreadHosted {
     private static void collect(Tag tag, Set<CompoundTag> into) {
         if (!(tag instanceof CompoundTag)) return;
         into.add((CompoundTag) tag);
-        for (Tag passenger : ((CompoundTag) tag).getList("Passengers", Tag.TAG_COMPOUND)) collect(passenger, into);
+        for (Tag passenger : org.kylebeep.legacyconnector.core.OldNbt.list(((CompoundTag) tag), "Passengers", Tag.TAG_COMPOUND)) collect(passenger, into);
     }
 
     /** Whether {@code tag} is one of the saved entities of a chunk that is being read. */
@@ -230,8 +230,8 @@ public final class UnreadHosted {
         if (loaded.isPresent()) {
             Entity entity = loaded.get();
             if (entity.getType() != EntityType.MARKER || !entity.getPersistentData().contains(ENTITY_KEY)) return loaded;
-            CompoundTag kept = entity.getPersistentData().getCompound(ENTITY_KEY);
-            if (hosted(kept, isHosted) == null && !entity.getPersistentData().getBoolean(MISSING_KEY)) return loaded;
+            CompoundTag kept = entity.getPersistentData().getCompoundOrEmpty(ENTITY_KEY);
+            if (hosted(kept, isHosted) == null && !entity.getPersistentData().getBooleanOr(MISSING_KEY, false)) return loaded;
             try {
                 Optional<Entity> again = EntityType.create(kept.copy(), level);
                 return again.isPresent() ? again : loaded;
@@ -241,11 +241,11 @@ public final class UnreadHosted {
         }
         Identifier id = hosted(tag, isHosted);
         if (id == null || !net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id)) return loaded;
-        Entity marker = EntityType.MARKER.create(level);
+        Entity marker = EntityType.MARKER.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         if (marker == null) return loaded;
-        ListTag pos = tag.getList("Pos", Tag.TAG_DOUBLE);
-        marker.setPos(pos.getDouble(0), pos.getDouble(1), pos.getDouble(2));
-        if (tag.hasUUID("UUID")) marker.setUUID(tag.getUUID("UUID"));
+        ListTag pos = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Pos", Tag.TAG_DOUBLE);
+        marker.setPos(pos.getDoubleOr(0, 0.0), pos.getDoubleOr(1, 0.0), pos.getDoubleOr(2, 0.0));
+        if (org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, "UUID")) marker.setUUID(org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "UUID"));
         CompoundTag kept = tag.copy();
         kept.remove("Passengers"); // the riders are loaded, and saved, as entities of their own
         marker.getPersistentData().put(ENTITY_KEY, kept);

@@ -79,7 +79,7 @@ public final class FiskHeroesHooks {
     /** {@code ASMHooks.getHealRate}: the number of ticks between natural heals (regeneration powers scale it). */
     public static int healRate(net.minecraft.world.entity.player.Player player, int rate) {
         if (resolved && absent) return rate;
-        if (!ready() || healRate == null || player.level().isClientSide) return rate;
+        if (!ready() || healRate == null || player.level().isClientSide()) return rate;
         try {
             return (int) healRate.invoke((legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) EntityBridge.wrap(player), rate);
         } catch (Throwable e) {
@@ -91,7 +91,7 @@ public final class FiskHeroesHooks {
     /** {@code ASMHooks.playStepSound}: a hero's suit sounds (Iron Man's walk) are dispatched from the server on every step. */
     public static void stepSound(net.minecraft.world.entity.Entity entity, net.minecraft.core.BlockPos pos) {
         if (resolved && absent) return;
-        if (!(entity instanceof net.minecraft.world.entity.player.Player) || entity.level().isClientSide || !ready() || stepSound == null) return;
+        if (!(entity instanceof net.minecraft.world.entity.player.Player) || entity.level().isClientSide() || !ready() || stepSound == null) return;
         try {
             stepSound.invoke((legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase) EntityBridge.wrap(entity), pos.getX(), pos.getY(), pos.getZ(),
                     (legacyconnector.v1_7_10.net.minecraft.block.Block) null);
@@ -173,7 +173,7 @@ public final class FiskHeroesHooks {
     /** Whether the hero hooks took over this client-side movement step (the travel vector is strafe, up, forward). */
     public static boolean moveEntityWithHeading(LivingEntity entity, Vec3 travel) {
         if (resolved && absent) return false;
-        if (!entity.level().isClientSide || !ready()) return false;
+        if (!entity.level().isClientSide() || !ready()) return false;
         try {
             return (boolean) moveEntityWithHeading.invoke((legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase) EntityBridge.wrap(entity),
                     (float) travel.x, (float) travel.z);

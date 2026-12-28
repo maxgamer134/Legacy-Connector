@@ -73,7 +73,7 @@ public final class Spawner1165 {
     public static Identifier entityId(BaseSpawner spawner) {
         SpawnData next = spawner.nextSpawnData;
         if (next == null) return null;
-        String id = next.getEntityToSpawn().getString("id");
+        String id = next.getEntityToSpawn().getStringOr("id", "");
         return id.isEmpty() ? null : Identifier.tryParse(id);
     }
 

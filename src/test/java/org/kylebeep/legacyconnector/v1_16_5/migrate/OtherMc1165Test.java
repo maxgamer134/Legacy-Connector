@@ -77,7 +77,7 @@ class OtherMc1165Test {
         var packs = new DataPackConfig(List.of("vanilla", "mod"), List.of());
         var settings = OtherMc1165.newLevelSettings("w", GameType.CREATIVE, false, Difficulty.HARD, true, new GameRules(), packs);
         assertEquals(GameType.CREATIVE, settings.gameType());
-        assertEquals(List.of("vanilla", "mod"), settings.getDataConfiguration().dataPacks().getEnabled());
+        assertEquals(List.of("vanilla", "mod"), settings.dataConfiguration().dataPacks().getEnabled());
         assertNull(OtherMc1165.notSet(), "1.17's previous game mode when there is none");
     }
 

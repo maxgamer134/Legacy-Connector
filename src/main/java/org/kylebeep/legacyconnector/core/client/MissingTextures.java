@@ -83,7 +83,7 @@ public final class MissingTextures {
     private static boolean shows(BakedModel model, BlockState state, Direction side, RandomSource random) {
         random.setSeed(42);
         for (BakedQuad quad : model.getQuads(state, side, random, ModelData.EMPTY, null)) {
-            TextureAtlasSprite sprite = quad.getSprite();
+            TextureAtlasSprite sprite = quad.materialInfo().sprite();
             if (sprite != null && MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name()) && !flat(quad)) return true;
         }
         return false;

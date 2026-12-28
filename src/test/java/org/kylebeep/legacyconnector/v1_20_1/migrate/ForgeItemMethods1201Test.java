@@ -45,8 +45,8 @@ class ForgeItemMethods1201Test {
     static void boot() {
         GameForTests.boot();
         if (BuiltInRegistries.ITEM instanceof net.minecraft.core.MappedRegistry<?> r) r.unfreeze();
-        MigrateContext.remember(net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(BuiltInRegistries.ITEM.asLookup(),
-                BuiltInRegistries.DATA_COMPONENT_TYPE.asLookup())));
+        MigrateContext.remember(net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(BuiltInRegistries.ITEM,
+                BuiltInRegistries.DATA_COMPONENT_TYPE)));
         ShareTags1201.hosted = c -> c == BothTicks.class;
         both = Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath("itemmethods", "both"), new BothTicks());
     }

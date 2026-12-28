@@ -64,7 +64,7 @@ public final class DragonApiClientEvents {
         Event ev = ENTITY_RENDERING_LOOP.create(pass, e.getPartialTick().getGameTimeDeltaPartialTick(false));
         if (ev == null) return;
         Minecraft mc = Minecraft.getInstance();
-        var cam = e.getCamera().getPosition();
+        var cam = e.getCamera().position();
         // 1.7.10's origin: the viewing player, also in third person (see RenderEvents1710.legacyOrigin)
         var origin = org.kylebeep.legacyconnector.v1_7_10.client.RenderEvents1710.legacyOrigin(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
         org.kylebeep.legacyconnector.v1_7_10.client.RenderEvents1710.renderPosition(origin);

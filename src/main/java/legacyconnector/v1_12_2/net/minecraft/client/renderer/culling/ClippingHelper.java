@@ -15,7 +15,7 @@ public class ClippingHelper {
         var mc = net.minecraft.client.Minecraft.getInstance();
         var frustum = mc.levelRenderer == null ? null : mc.levelRenderer.getFrustum();
         if (frustum == null) return true;
-        var origin = org.kylebeep.legacyconnector.v1_12_2.client.WorldFrame1122.origin(mc.getTimer().getGameTimeDeltaPartialTick(false));
+        var origin = org.kylebeep.legacyconnector.v1_12_2.client.WorldFrame1122.origin(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         return frustum.isVisible(new net.minecraft.world.phys.AABB(x1 + origin.x, y1 + origin.y, z1 + origin.z, x2 + origin.x, y2 + origin.y, z2 + origin.z));
     }
 }

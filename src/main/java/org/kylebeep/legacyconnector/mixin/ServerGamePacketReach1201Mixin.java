@@ -27,7 +27,7 @@ public abstract class ServerGamePacketReach1201Mixin {
     @ModifyExpressionValue(method = "handleInteract", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerPlayer;canInteractWithEntity(Lnet/minecraft/world/phys/AABB;D)Z"))
     private boolean legacyconnector$entityInReach(boolean near, @Local(argsOnly = true) ServerboundInteractPacket packet) {
-        Entity entity = packet.getTarget(player.serverLevel());
+        Entity entity = packet.getTarget(player.level());
         return entity == null ? near : ForgeReach1201.entityInReach(player, entity, near);
     }
 }

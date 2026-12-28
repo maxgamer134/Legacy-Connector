@@ -409,10 +409,10 @@ public abstract class Entity implements ICommandSender {
         if (mcc$entity != null) mcc$rememberPrev(mcc$entity.getX(), mcc$entity.getY(), mcc$entity.getZ()); // readFromNBT set prevPos too
         // The modern tag holds CustomName as a JSON text component; 1.7.10 mods read it as the plain name (Witchery's broom).
         net.minecraft.nbt.CompoundTag modern = tag.mcc$modern();
-        if (modern.contains("CustomName", 8) && mcc$entity != null) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(modern, "CustomName", 8) && mcc$entity != null) {
             net.minecraft.nbt.CompoundTag plain = modern.copy();
             try {
-                var c = net.minecraft.network.chat.Component.Serializer.fromJson(modern.getString("CustomName"), mcc$entity.registryAccess());
+                var c = net.minecraft.network.chat.Component.Serializer.fromJson(modern.getStringOr("CustomName", ""), mcc$entity.registryAccess());
                 plain.putString("CustomName", c == null ? "" : c.getString());
             } catch (RuntimeException e) {
                 // already plain text
@@ -429,8 +429,8 @@ public abstract class Entity implements ICommandSender {
         // A mod that writes the plain name itself (1.7.10 format) would make the modern loader fail to parse it: write the JSON text
         // component, or nothing for an empty name.
         net.minecraft.nbt.CompoundTag modern = tag.mcc$modern();
-        if (modern.contains("CustomName", 8)) {
-            String s = modern.getString("CustomName");
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(modern, "CustomName", 8)) {
+            String s = modern.getStringOr("CustomName", "");
             if (s.isEmpty()) modern.remove("CustomName");
             else if (s.charAt(0) != '"' && s.charAt(0) != '{' && s.charAt(0) != '[') {
                 modern.putString("CustomName", net.minecraft.network.chat.Component.Serializer.toJson(
@@ -502,11 +502,11 @@ public abstract class Entity implements ICommandSender {
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
             try {
-                var before = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
+                var before = new java.util.HashSet<>(tag.mcc$modern().keySet());
                 mcc$unread.writeShared(id, tag.mcc$modern(), t -> p.saveNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)));
                 // which keys are whose, so that they can be put aside when the mod is missing for a while
                 if (mcc$entity != null && !mcc$hosted()) {
-                    var wrote = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
+                    var wrote = new java.util.HashSet<>(tag.mcc$modern().keySet());
                     wrote.removeAll(before);
                     org.kylebeep.legacyconnector.core.AbsentModData.wrote(mcc$entity.getPersistentData(), id, wrote);
                 }
@@ -1695,7 +1695,7 @@ public abstract class Entity implements ICommandSender {
     public void setLocationAndAngles(double x, double y, double z, float yaw, float pitch) {
         if (mcc$entity != null) {
             mcc$placeShift();
-            mcc$entity.moveTo(x, y, z, yaw, pitch);
+            mcc$entity.snapTo(x, y, z, yaw, pitch);
             mcc$rememberPrev(x, y, z); // 1.7.10 set prevPos with the position here
         } else {
             setPosition(x, y + mcc$yShift(), z);
@@ -1708,7 +1708,7 @@ public abstract class Entity implements ICommandSender {
     public void setPositionAndRotation(double x, double y, double z, float yaw, float pitch) {
         if (mcc$entity != null) {
             double feet = y - mcc$placeShift();
-            mcc$entity.moveTo(x, feet, z, yaw, pitch);
+            mcc$entity.snapTo(x, feet, z, yaw, pitch);
             mcc$rememberPrev(x, feet, z);
         } else {
             setPosition(x, y, z);
@@ -2167,7 +2167,7 @@ public abstract class Entity implements ICommandSender {
     }
 
     public boolean isWet() {
-        return mcc$entity != null && mcc$entity.isInWaterRainOrBubble();
+        return mcc$entity != null && mcc$entity.isInWaterOrRain();
     }
 
     public boolean handleLavaMovement() {
@@ -2210,7 +2210,7 @@ public abstract class Entity implements ICommandSender {
             return h.mcc$superHurt(source.mcc$modern(mcc$entity.level()), amount);
         }
         try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(mcc$entity, org.kylebeep.legacyconnector.core.swap.SwapSlot.HURT)) {
-            return mcc$entity.hurt(source.mcc$modern(mcc$entity.level()), amount);
+            return mcc$entity.hurtOrSimulate(source.mcc$modern(mcc$entity.level()), amount);
         }
     }
 
@@ -2449,7 +2449,7 @@ public abstract class Entity implements ICommandSender {
     public static net.minecraft.nbt.CompoundTag mcc$present(net.minecraft.nbt.CompoundTag tag, org.kylebeep.legacyconnector.core.OldKeys.Held held) {
         return org.kylebeep.legacyconnector.core.OldKeys.present(tag, name -> {
             var attribute = SharedMonsterAttributes.mcc$modern(new legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.RangedAttribute(name, 0.0D, 0.0D, Double.MAX_VALUE));
-            return attribute == null ? null : attribute.unwrapKey().orElseThrow().location().toString();
+            return attribute == null ? null : attribute.unwrapKey().orElseThrow().identifier().toString();
         }, held);
     }
 
@@ -2481,9 +2481,9 @@ public abstract class Entity implements ICommandSender {
         // one of the game's own: what it saved stays, 1.7.10's other keys come beside it (a view's fields are not what the entity holds)
         var saved = new net.minecraft.nbt.CompoundTag();
         mcc$entity.saveWithoutId(saved);
-        for (String key : saved.getAllKeys()) tag.mcc$modern().put(key, saved.get(key));
+        for (String key : saved.keySet()) tag.mcc$modern().put(key, saved.get(key));
         mcc$callWrite(tag);
-        for (String key : saved.getAllKeys()) if (!MCC$OTHER_MEANING.contains(key)) tag.mcc$modern().put(key, saved.get(key));
+        for (String key : saved.keySet()) if (!MCC$OTHER_MEANING.contains(key)) tag.mcc$modern().put(key, saved.get(key));
         EntityList.mcc$noteKind(this, tag);
         org.kylebeep.legacyconnector.core.SavedName.old(tag.mcc$modern(), mcc$entity.registryAccess());
         mcc$addOldKeys(tag);
@@ -2744,7 +2744,7 @@ public abstract class Entity implements ICommandSender {
         if (host != null) {
             host.mcc$superKill();
         } else if (mcc$entity instanceof net.minecraft.world.entity.LivingEntity l) {
-            l.hurt(l.damageSources().fellOutOfWorld(), 4.0F);
+            l.hurtOrSimulate(l.damageSources().fellOutOfWorld(), 4.0F);
         } else {
             setDead();
         }
@@ -2759,10 +2759,10 @@ public abstract class Entity implements ICommandSender {
         if (mcc$entity == null || !(mcc$entity.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
         net.minecraft.world.entity.LightningBolt modern = bolt != null && bolt.mcc$entity instanceof net.minecraft.world.entity.LightningBolt b ? b : null;
         if (modern == null) {
-            modern = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level);
+            modern = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (modern == null) return;
-            if (bolt != null) modern.moveTo(mcc$get$posX(bolt), mcc$get$posY(bolt), mcc$get$posZ(bolt));
-            else modern.moveTo(mcc$entity.position());
+            if (bolt != null) modern.snapTo(mcc$get$posX(bolt), mcc$get$posY(bolt), mcc$get$posZ(bolt));
+            else modern.snapTo(mcc$entity.position());
         }
         var host = mcc$host();
         if (host != null) {

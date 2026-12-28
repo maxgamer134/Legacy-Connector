@@ -58,14 +58,14 @@ public final class DirtySections {
             WAITING.clear();
             waitingIn = area;
         }
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getBlockPosition();
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera().blockPosition();
         int camX = camera.getX() >> 4, camZ = camera.getZ() >> 4, reach = area.getViewDistance();
-        int low = Math.max(minY >> 4, level.getMinSection()), high = Math.min(maxY >> 4, level.getMaxSection() - 1);
+        int low = Math.max(minY >> 4, level.getMinSectionY()), high = Math.min(maxY >> 4, (level.getMaxSectionY() + 1) - 1);
         if (low > high) return;
         add(WAITING, Math.max(minX >> 4, camX - reach), Math.max(minZ >> 4, camZ - reach), Math.min(maxX >> 4, camX + reach),
                 Math.min(maxZ >> 4, camZ + reach), low, high);
         for (int x = camX - 1; x <= camX + 1; x++) {
-            for (int z = camZ - 1; z <= camZ + 1; z++) markColumn(renderer, ChunkPos.asLong(x, z));
+            for (int z = camZ - 1; z <= camZ + 1; z++) markColumn(renderer, ChunkPos.pack(x, z));
         }
         if (!listening) {
             listening = true;
@@ -84,7 +84,7 @@ public final class DirtySections {
         }
         var workers = renderer.getSectionRenderDispatcher();
         int count = workers != null && workers.getToBatchCount() >= BUSY ? WHILE_BUSY : EACH_FRAME;
-        var camera = mc.gameRenderer.getMainCamera().getBlockPosition();
+        var camera = mc.gameRenderer.getMainCamera().blockPosition();
         var frustum = renderer.getFrustum();
         LongPredicate inView = column -> {
             if (frustum == null) return true;
@@ -138,7 +138,7 @@ public final class DirtySections {
     static void add(Long2LongMap waiting, int minX, int minZ, int maxX, int maxZ, int low, int high) {
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
-                long column = ChunkPos.asLong(x, z);
+                long column = ChunkPos.pack(x, z);
                 if (waiting.containsKey(column)) {
                     long old = waiting.get(column);
                     waiting.put(column, span(Math.min(low, low(old)), Math.max(high, high(old))));

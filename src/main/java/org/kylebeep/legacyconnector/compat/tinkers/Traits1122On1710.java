@@ -111,7 +111,7 @@ public final class Traits1122On1710 {
     /** Null for anything but an unbroken 1.7.10 tool with 1.12.2 traits. */
     static Held held(net.minecraft.world.item.ItemStack modern) {
         CompoundTag tag = tag(modern);
-        if (tag == null || tag.getCompound(ToolStats1710.INFI).getBoolean("Broken") || !listed(modern, tag, "Traits", Tag.TAG_STRING)) return null;
+        if (tag == null || tag.getCompoundOrEmpty(ToolStats1710.INFI).getBooleanOr("Broken", false) || !listed(modern, tag, "Traits", Tag.TAG_STRING)) return null;
         try {
             var view = Stacks1122.view(modern);
             List<?> traits = (List<?>) traitsOrdered.invoke(null, view);
@@ -127,15 +127,15 @@ public final class Traits1122On1710 {
         if (!installed || modern == null || modern.isEmpty()) return null;
         CustomData data = modern.get(DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        @SuppressWarnings("deprecation") CompoundTag tag = data.getUnsafe();
-        return tag.contains(ToolStats1710.INFI, Tag.TAG_COMPOUND) ? tag : null;
+        @SuppressWarnings("deprecation") CompoundTag tag = data.tag;
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(tag, ToolStats1710.INFI, Tag.TAG_COMPOUND) ? tag : null;
     }
 
     /** Whether the tool's 1.12.2 list {@code name} has entries. A tool of a carried material that has no lists yet gets them. */
     private static boolean listed(net.minecraft.world.item.ItemStack modern, CompoundTag tag, String name, int type) {
-        if (tag.contains("Traits", Tag.TAG_LIST)) return !tag.getList(name, type).isEmpty();
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Traits", Tag.TAG_LIST)) return !org.kylebeep.legacyconnector.core.OldNbt.list(tag, name, type).isEmpty();
         // made before this layer carried traits, by a command, or found in a chest
-        if (!ToolStandIns1122.carried(tag.getCompound(ToolStats1710.INFI),
+        if (!ToolStandIns1122.carried(tag.getCompoundOrEmpty(ToolStats1710.INFI),
                 org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.legacyItemOf(modern))) return false;
         var view = Stacks1122.fromModern(modern);
         if (view.getItem().mcc$stackView == null || view.getTagCompound() == null) return false;

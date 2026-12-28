@@ -282,7 +282,7 @@ class GenerationReadsTest {
                 for (int y : new int[] {15, 16, 200}) {
                     var before = world.getBlock(x, y, CZ * 16);
                     var other = before == legacyconnector.v1_7_10.net.minecraft.init.Blocks.gold_block ? Blocks.STONE : Blocks.GOLD_BLOCK;
-                    chunk(x >> 4, CZ).setBlockState(new BlockPos(x, y, CZ * 16), other.defaultBlockState(), false);
+                    chunk(x >> 4, CZ).setBlockState(new BlockPos(x, y, CZ * 16), other.defaultBlockState(), false ? 64 : 0);
                     assertSame(BlockBridge.legacyBlock(other.defaultBlockState()), world.getBlock(x, y, CZ * 16));
                 }
             }

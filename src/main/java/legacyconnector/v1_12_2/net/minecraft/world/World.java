@@ -368,7 +368,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         int[] s = SHIFT.get();
         if (s[0] == 0 && s[1] == 0) return false;
         if (!(acc() instanceof net.minecraft.server.level.WorldGenRegion region)) return false;
-        int min = region.getMinBuildHeight();
+        int min = region.getMinY();
         int passes = org.kylebeep.legacyconnector.core.worldgen.OreSpread.deepPasses(min);
         int pass = org.kylebeep.legacyconnector.core.worldgen.OreSpread.passIndex(s[0], min, passes);
         return mcc$refuseOrePartition(region.getBlockState(p), state, pass, s[0] != 0 && s[0] == min, passes, p.getX(), p.getY() - s[0], p.getZ(),
@@ -477,7 +477,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (air) walls.air(p, there);
         else if (!entity) walls.block(p);
         // a block with a tile entity in the floor of the world is one of its ores, and makes no room
-        else if (!there.is(net.minecraft.world.level.block.Blocks.BEDROCK) || p.getY() >= acc().getMinBuildHeight() + 5) walls.opened(p);
+        else if (!there.is(net.minecraft.world.level.block.Blocks.BEDROCK) || p.getY() >= acc().getMinY() + 5) walls.opened(p);
         if (org.kylebeep.legacyconnector.core.worldgen.StructureWalls.veinOrWall(state, there)) return there;
         // a shifted pass keeps its record: what it wrote stands until it is taken back, whatever was refused there since
         if (!shifted()) walls.forget(p);
@@ -640,7 +640,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         Pending p = PENDING.remove(id);
         if (p == null) return false;
         p.spawned.all.remove(p.legacy);
-        var list = p.spawned.byChunk.get(p.modern.chunkPosition().toLong());
+        var list = p.spawned.byChunk.get(p.modern.chunkPosition().pack());
         if (list != null) list.remove(p.modern);
         p.spawned.at.remove(p.modern);
         p.world.mcc$entityListKey = Long.MIN_VALUE;
@@ -770,7 +770,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             java.util.Map<Long, List<net.minecraft.world.entity.Entity>> byChunk = new java.util.HashMap<>();
             for (var e : s.getAllEntities()) {
                 out.add(EntityBridge1122.wrap(e));
-                byChunk.computeIfAbsent(e.chunkPosition().toLong(), k -> new ArrayList<>()).add(e);
+                byChunk.computeIfAbsent(e.chunkPosition().pack(), k -> new ArrayList<>()).add(e);
             }
             w.mcc$liveByChunk = byChunk;
             // entities generators spawned into chunks the level has not added yet (pruned above: none of these is in the level): 1.12 listed them
@@ -1091,7 +1091,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         boolean generating = a != null && !(a instanceof Level);
         if (!org.kylebeep.legacyconnector.core.LegacyConfig.deepWorld1122()) return org.kylebeep.legacyconnector.core.worldgen.WorldFloor.at(pos.getY(), 0, generating);
         if (a == null) return 0;
-        return org.kylebeep.legacyconnector.core.worldgen.WorldFloor.at(modern(pos).getY(), a.getMinBuildHeight(), generating);
+        return org.kylebeep.legacyconnector.core.worldgen.WorldFloor.at(modern(pos).getY(), a.getMinY(), generating);
     }
 
     /**
@@ -1103,7 +1103,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     private boolean mcc$generatedBedrockLayer(BlockPos pos, BlockState read) {
         if (!read.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)) return false;
         if (!(acc() instanceof net.minecraft.server.level.WorldGenRegion region)) return false;
-        int min = region.getMinBuildHeight();
+        int min = region.getMinY();
         if (min >= 0) return false;
         var floor = new net.minecraft.core.BlockPos(pos.getX(), min, pos.getZ());
         return region.hasChunkAt(floor) && region.getBlockState(floor).is(net.minecraft.world.level.block.Blocks.BEDROCK);
@@ -1526,7 +1526,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public boolean isAreaLoaded(int x1, int y1, int z1, int x2, int y2, int z2, boolean allowEmpty) {
-        if (y2 < (acc() == null ? 0 : acc().getMinBuildHeight()) || y1 >= (acc() == null ? 256 : acc().getMaxBuildHeight())) return false;
+        if (y2 < (acc() == null ? 0 : acc().getMinY()) || y1 >= (acc() == null ? 256 : (acc().getMaxY() + 1))) return false;
         for (int cx = x1 >> 4; cx <= x2 >> 4; cx++) {
             for (int cz = z1 >> 4; cz <= z2 >> 4; cz++) {
                 if (!isChunkLoaded(cx, cz, allowEmpty)) return false;
@@ -1545,13 +1545,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
      */
     public int mcc$buildBottom() {
         LevelAccessor a = acc();
-        return a instanceof Level && SHIFT.get()[0] == 0 && org.kylebeep.legacyconnector.core.LegacyConfig.deepWorld1122() ? a.getMinBuildHeight() : 0;
+        return a instanceof Level && SHIFT.get()[0] == 0 && org.kylebeep.legacyconnector.core.LegacyConfig.deepWorld1122() ? a.getMinY() : 0;
     }
 
     /** One above the highest y (see {@link #mcc$buildBottom}); 256 in generation views. */
     public int mcc$buildTop() {
         LevelAccessor a = acc();
-        return a instanceof Level && SHIFT.get()[0] == 0 ? a.getMaxBuildHeight() : 256;
+        return a instanceof Level && SHIFT.get()[0] == 0 ? (a.getMaxY() + 1) : 256;
     }
 
     /** Bound a legacy feature's directional air scan without changing normal out-of-world reads. */
@@ -1560,7 +1560,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         LevelAccessor view = world.acc();
         if (view == null) return true;
         long y = (long) pos.getY() + SHIFT.get()[0];
-        return direction < 0 ? y >= view.getMinBuildHeight() : y < view.getMaxBuildHeight();
+        return direction < 0 ? y >= view.getMinY() : y < (view.getMaxY() + 1);
     }
 
     private boolean mcc$outsideBuildHeight(BlockPos pos) {
@@ -1634,14 +1634,14 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             boolean noLeaves = type == Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
             boolean noFluid = type == Heightmap.Types.OCEAN_FLOOR || type == Heightmap.Types.OCEAN_FLOOR_WG;
             // nothing but air above the chunk's highest filled section (past the region the prediction answers instead of a chunk)
-            int from = far ? region.getMaxBuildHeight() : Chunk.mcc$aboveFilled(region.getChunk(x >> 4, z >> 4));
-            for (int y = from - 1; y >= region.getMinBuildHeight(); y--) {
+            int from = far ? (region.getMaxY() + 1) : Chunk.mcc$aboveFilled(region.getChunk(x >> 4, z >> 4));
+            for (int y = from - 1; y >= region.getMinY(); y--) {
                 var state = far ? org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads.state(region, p.set(x, y, z)) : region.getBlockState(p.set(x, y, z));
                 if (state.isAir()) continue;
                 if (noLeaves && state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) continue;
                 if (type == Heightmap.Types.WORLD_SURFACE || state.blocksMotion() || !noFluid && !state.getFluidState().isEmpty()) return y + 1;
             }
-            return region.getMinBuildHeight();
+            return region.getMinY();
         }
         if (unloaded(new net.minecraft.core.BlockPos(x, 0, z))) return 0;
         return acc().getHeight(type, x, z);
@@ -1681,7 +1681,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         boolean readable = farRegion != null || (acc() instanceof net.minecraft.server.level.WorldGenRegion region ? org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)
                 : acc() != null && !unloaded(new net.minecraft.core.BlockPos(x, 0, z)));
         if (!readable) return y;
-        int min = acc().getMinBuildHeight();
+        int min = acc().getMinY();
         net.minecraft.core.BlockPos.MutableBlockPos p = new net.minecraft.core.BlockPos.MutableBlockPos();
         while (y > min) {
             p.set(x, y - 1, z);
@@ -1715,7 +1715,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** A modern surface height as legacy code sees it, or 1.12's -1 for a column without such a block (the End's void); getHeight answers 0 there. */
     private int mcc$topOrNone(int modern) {
-        return acc() != null && modern <= acc().getMinBuildHeight() ? org.kylebeep.legacyconnector.core.worldgen.WorldFloor.NO_BLOCK : modern;
+        return acc() != null && modern <= acc().getMinY() ? org.kylebeep.legacyconnector.core.worldgen.WorldFloor.NO_BLOCK : modern;
     }
 
     public IBlockState getGroundAboveSeaLevel(BlockPos pos) {
@@ -2661,7 +2661,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             if (spawned.all.size() < LOADED_ENTITY_CAPACITY_LIMIT) {
                 spawned.all.add(entity);
                 if (acc() instanceof net.minecraft.server.level.WorldGenRegion gr) spawned.at.put(modern, (long) gr.getServer().getTickCount());
-                spawned.byChunk.computeIfAbsent(modern.chunkPosition().toLong(), k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(modern);
+                spawned.byChunk.computeIfAbsent(modern.chunkPosition().pack(), k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(modern);
                 long now = System.currentTimeMillis();
                 PENDING.put(modern.getUUID(), new Pending(this, spawned, entity, modern, now));
                 mcc$expirePending(now);
@@ -2685,7 +2685,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if ((long) (x1 - x0 + 1) * (z1 - z0 + 1) > 4096) return out;
         for (int cx = x0; cx <= x1; cx++) {
             for (int cz = z0; cz <= z1; cz++) {
-                long key = net.minecraft.world.level.ChunkPos.asLong(cx, cz);
+                long key = net.minecraft.world.level.ChunkPos.pack(cx, cz);
                 var l = live.get(key);
                 if (l != null) for (var e : l) if (!e.isRemoved() && e.getBoundingBox().intersects(box) && seen.add(e)) out.add(e);
                 var g = spawned.get(key);
@@ -3180,7 +3180,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     /** What the level says, whatever the provider answers. */
     public final boolean mcc$isDaytime() {
-        return mcc$full() != null && mcc$full().isDay();
+        return mcc$full() != null && mcc$full().isBrightOutside();
     }
 
     public boolean isDaytimeNow() {
@@ -3397,7 +3397,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public GameRules getGameRules() {
-        return mcc$full() == null ? new GameRules() : GameRules.mcc$of(mcc$full().getGameRules(), mcc$full().getServer());
+        return mcc$full() == null ? new GameRules() : GameRules.mcc$of(org.kylebeep.legacyconnector.core.OldRules.of(mcc$full()), mcc$full().getServer());
     }
 
     public legacyconnector.v1_12_2.net.minecraft.world.storage.WorldInfo getWorldInfo() {
@@ -3450,8 +3450,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         // While the world generates it is 1.12.2's 256: generators draw heights with nextInt(world.getHeight()), and every pass of one has to draw the same.
         // A generator that is not spread sees the column moved down by its shift (legacy y 0 = modern -64): its top is the modern top minus the shift
         // (384, not 320: veins stopped at modern 256, CustomOreGen #295)
-        if (shifted() && !org.kylebeep.legacyconnector.core.worldgen.OreSpread.enabled()) return acc() == null ? 256 : acc().getMaxBuildHeight() - SHIFT.get()[0];
-        return acc() instanceof Level && !shifted() ? acc().getMaxBuildHeight() : 256;
+        if (shifted() && !org.kylebeep.legacyconnector.core.worldgen.OreSpread.enabled()) return acc() == null ? 256 : (acc().getMaxY() + 1) - SHIFT.get()[0];
+        return acc() instanceof Level && !shifted() ? (acc().getMaxY() + 1) : 256;
     }
 
     /** Whether this thread runs a shifted pass (the provider reports the shifted height only then). */
@@ -3487,7 +3487,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
                 }
             }
         }
-        return BlockPos.mcc$of(mcc$full().getSharedSpawnPos());
+        return BlockPos.mcc$of(mcc$full().getRespawnData().pos());
     }
 
     public void setSpawnPoint(BlockPos pos) {
@@ -4046,7 +4046,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             @SuppressWarnings("unchecked")
             var containers = (it.unimi.dsi.fastutil.longs.Long2ObjectMap<net.minecraft.world.ticks.LevelChunkTicks<net.minecraft.world.level.block.Block>>) field.get(s.getBlockTicks());
             for (var e : containers.long2ObjectEntrySet()) {
-                var cp = new net.minecraft.world.level.ChunkPos(e.getLongKey());
+                var cp = net.minecraft.world.level.ChunkPos.unpack(e.getLongKey());
                 if (cp.getMaxBlockX() < box.minX || cp.getMinBlockX() >= box.maxX || cp.getMaxBlockZ() < box.minZ || cp.getMinBlockZ() >= box.maxZ) continue;
                 var ticks = e.getValue();
                 List<net.minecraft.world.ticks.ScheduledTick<net.minecraft.world.level.block.Block>> matched = new ArrayList<>();

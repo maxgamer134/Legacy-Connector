@@ -45,7 +45,7 @@ class Observers1122Test {
     @BeforeEach
     void place() throws ReflectiveOperationException {
         level = BlocksLevel.of(Map.of(CHANGED, Blocks.STONE.defaultBlockState())).withWorldData().withServer().writable();
-        ticks.addContainer(new ChunkPos(CHANGED), new LevelChunkTicks<>());
+        ticks.addContainer(ChunkPos.containing(CHANGED), new LevelChunkTicks<>());
         Allocated.set(level, ServerLevel.class, "blockTicks", ticks);
         Allocated.set(level, Level.class, "neighborUpdater", new NeighborUpdater() {
             @Override

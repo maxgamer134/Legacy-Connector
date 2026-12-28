@@ -252,7 +252,7 @@ public final class Features1171 {
 
     /** A mod's decorator by its registered id (null when none). */
     public static FeatureDecorator1171<?> decorator(net.minecraft.resources.Identifier id) {
-        return id == null ? null : DECORATORS.get(id);
+        return id == null ? null : DECORATORS.getValue(id);
     }
 
     /** The registered id of a mod's decorator (null when it is not registered). */

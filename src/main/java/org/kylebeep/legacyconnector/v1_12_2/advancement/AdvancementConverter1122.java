@@ -501,26 +501,26 @@ public final class AdvancementConverter1122 {
         JsonObject heldItem(String snbt) {
             net.minecraft.nbt.CompoundTag tag;
             try {
-                tag = net.minecraft.nbt.TagParser.parseTag(snbt);
+                tag = net.minecraft.nbt.TagParser.parseCompoundFully(snbt);
             } catch (com.mojang.brigadier.exceptions.CommandSyntaxException | RuntimeException ex) {
                 return null;
             }
-            if (tag.size() != 1 || !tag.contains("SelectedItem", net.minecraft.nbt.Tag.TAG_COMPOUND)) return null;
-            net.minecraft.nbt.CompoundTag held = tag.getCompound("SelectedItem");
+            if (tag.size() != 1 || !org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "SelectedItem", net.minecraft.nbt.Tag.TAG_COMPOUND)) return null;
+            net.minecraft.nbt.CompoundTag held = tag.getCompoundOrEmpty("SelectedItem");
             JsonObject legacy = new JsonObject();
-            for (String key : held.getAllKeys()) {
+            for (String key : held.keySet()) {
                 switch (key) {
                     case "id" -> {
-                        if (!held.contains("id", net.minecraft.nbt.Tag.TAG_STRING)) return null;
-                        legacy.addProperty("item", held.getString("id"));
+                        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(held, "id", net.minecraft.nbt.Tag.TAG_STRING)) return null;
+                        legacy.addProperty("item", held.getStringOr("id", ""));
                     }
                     case "Damage" -> {
-                        if (!held.contains("Damage", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC)) return null;
-                        legacy.addProperty("data", held.getInt("Damage"));
+                        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(held, "Damage", net.minecraft.nbt.Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return null;
+                        legacy.addProperty("data", held.getIntOr("Damage", 0));
                     }
                     case "Count" -> {
-                        if (!held.contains("Count", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC)) return null;
-                        legacy.addProperty("count", held.getInt("Count"));
+                        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(held, "Count", net.minecraft.nbt.Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return null;
+                        legacy.addProperty("count", held.getIntOr("Count", 0));
                     }
                     default -> {
                         return null; // the stack's own tag, ...: no item predicate field says the same

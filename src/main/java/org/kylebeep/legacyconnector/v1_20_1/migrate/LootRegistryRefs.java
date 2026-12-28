@@ -42,7 +42,7 @@ public final class LootRegistryRefs {
 
     private static boolean absent(JsonElement name, Identifier registry) {
         if (name == null || !name.isJsonPrimitive()) return false;
-        Registry<?> entries = BuiltInRegistries.REGISTRY.get(registry); // null without the mod: its functions are unknown then too
+        Registry<?> entries = BuiltInRegistries.REGISTRY.getValue(registry); // null without the mod: its functions are unknown then too
         Identifier id = Identifier.tryParse(name.getAsString());
         return entries != null && id != null && !entries.containsKey(id);
     }

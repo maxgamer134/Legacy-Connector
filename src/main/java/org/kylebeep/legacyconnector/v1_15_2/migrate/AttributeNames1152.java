@@ -44,9 +44,9 @@ public final class AttributeNames1152 {
     public static Holder<Attribute> find(String name) {
         if (name == null) return null;
         Identifier id = id(name);
-        Holder<Attribute> known = id == null ? null : BuiltInRegistries.ATTRIBUTE.getHolder(id).orElse(null);
+        Holder<Attribute> known = id == null ? null : BuiltInRegistries.ATTRIBUTE.get(id).orElse(null);
         if (known != null) return known;
-        return BuiltInRegistries.ATTRIBUTE.holders().filter(h -> h.value().getDescriptionId().equals(name)).findFirst().orElse(null);
+        return BuiltInRegistries.ATTRIBUTE.listElements().filter(h -> h.value().getDescriptionId().equals(name)).findFirst().orElse(null);
     }
 
     /** {@code attributes.getInstance(name)}: null for an attribute the entity does not have, as before. */
@@ -61,7 +61,7 @@ public final class AttributeNames1152 {
      */
     public static AttributeMap newMap() {
         AttributeSupplier.Builder all = AttributeSupplier.builder();
-        BuiltInRegistries.ATTRIBUTE.holders().forEach(all::add);
+        BuiltInRegistries.ATTRIBUTE.listElements().forEach(all::add);
         return new AttributeMap(all.build());
     }
 

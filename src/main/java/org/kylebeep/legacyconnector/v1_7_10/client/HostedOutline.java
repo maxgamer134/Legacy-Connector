@@ -44,12 +44,12 @@ public final class HostedOutline {
         var pos = e.getTarget().getBlockPos();
         BlockState state = level.getBlockState(pos);
         if (!hosted.test(state.getBlock()) || !translucent(state)) return;
-        var cam = e.getCamera().getPosition();
+        var cam = e.getCamera().position();
         float x = (float) (pos.getX() - cam.x), y = (float) (pos.getY() - cam.y), z = (float) (pos.getZ() - cam.z);
         var pose = e.getPoseStack().last();
         var lines = e.getMultiBufferSource().getBuffer(type(true));
         // as LevelRenderer.renderHitOutline
-        state.getShape(level, pos, CollisionContext.of(e.getCamera().getEntity())).forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+        state.getShape(level, pos, CollisionContext.of(e.getCamera().entity())).forAllEdges((x1, y1, z1, x2, y2, z2) -> {
             float dx = (float) (x2 - x1), dy = (float) (y2 - y1), dz = (float) (z2 - z1);
             float length = net.minecraft.util.Mth.sqrt(dx * dx + dy * dy + dz * dz);
             lines.addVertex(pose, (float) x1 + x, (float) y1 + y, (float) z1 + z).setColor(0.0F, 0.0F, 0.0F, 0.4F)

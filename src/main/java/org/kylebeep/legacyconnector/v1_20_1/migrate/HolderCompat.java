@@ -84,7 +84,7 @@ public final class HolderCompat {
         }
         if (registry != null) {
             var key = registry.getResourceKey(value);
-            if (key.isPresent()) return registry.getHolderOrThrow(key.get());
+            if (key.isPresent()) return registry.getOrThrow(key.get());
         }
         // a data-driven registry of the current world (wolf variants, banner patterns, trim materials: static registries in 1.20.1, loaded from the data
         // pack in 1.21.1): the holder of the world's own entry, so what the method stores can be saved and sent
@@ -101,10 +101,10 @@ public final class HolderCompat {
             if (access == null) return null;
             ResourceKey<? extends net.minecraft.core.Registry<?>> known = DYNAMIC_REGISTRY_OF.get(value.getClass());
             if (known != null) {
-                var r = access.registry((ResourceKey<? extends net.minecraft.core.Registry<Object>>) known);
+                var r = access.lookup((ResourceKey<? extends net.minecraft.core.Registry<Object>>) known);
                 if (r.isPresent()) {
                     var key = r.get().getResourceKey(value);
-                    if (key.isPresent()) return r.get().getHolderOrThrow(key.get());
+                    if (key.isPresent()) return r.get().getOrThrow(key.get());
                 }
                 return null;
             }
@@ -115,7 +115,7 @@ public final class HolderCompat {
                 var key = reg.getResourceKey(value);
                 if (key.isPresent()) {
                     DYNAMIC_REGISTRY_OF.put(value.getClass(), entry.key());
-                    return reg.getHolderOrThrow(key.get());
+                    return reg.getOrThrow(key.get());
                 }
             }
         } catch (RuntimeException e) {
@@ -288,7 +288,7 @@ public final class HolderCompat {
         try {
             return holder(e);
         } catch (IllegalStateException noWorld) {
-            if (MigrateContext.registries().registry(net.minecraft.core.registries.Registries.ENCHANTMENT).isPresent()) throw noWorld;
+            if (MigrateContext.registries().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT).isPresent()) throw noWorld;
             if (!warnedNoWorld) {
                 warnedNoWorld = true;
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201").warn("A mod enchanted a stack before any world was loaded; its own enchantments are"
@@ -426,7 +426,7 @@ public final class HolderCompat {
             lookup = java.util.Optional.empty();
         }
         // before the data-driven registry exists (the data pack contributor asks a mod's compatibility rules): a stand-in that only knows its id
-        if (lookup.isEmpty()) return LegacyEnchantment.ofId(key.location());
+        if (lookup.isEmpty()) return LegacyEnchantment.ofId(key.identifier());
         return LegacyEnchantments.legacy(lookup.get().getOrThrow(key));
     }
 
@@ -457,7 +457,7 @@ public final class HolderCompat {
         for (java.lang.reflect.Field f : net.minecraft.world.item.enchantment.Enchantments.class.getFields()) {
             if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType() != net.minecraft.resources.ResourceKey.class) continue;
             try {
-                ids.add(((net.minecraft.resources.ResourceKey<?>) f.get(null)).location());
+                ids.add(((net.minecraft.resources.ResourceKey<?>) f.get(null)).identifier());
             } catch (ReflectiveOperationException | RuntimeException ignored) {
                 // not a key
             }
@@ -474,8 +474,8 @@ public final class HolderCompat {
             Identifier to = RENAMED_ENCHANTMENTS.get(l);
             return to != null ? to : l;
         }
-        if (arg instanceof net.minecraft.resources.ResourceKey<?> k && k.registry().equals(Registries.ENCHANTMENT.location())) {
-            Identifier to = RENAMED_ENCHANTMENTS.get(k.location());
+        if (arg instanceof net.minecraft.resources.ResourceKey<?> k && k.registry().equals(Registries.ENCHANTMENT.identifier())) {
+            Identifier to = RENAMED_ENCHANTMENTS.get(k.identifier());
             return to != null ? net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, to) : k;
         }
         return arg;
@@ -483,7 +483,7 @@ public final class HolderCompat {
 
     private static Identifier idOf(Object arg) {
         if (arg instanceof Identifier l) return l;
-        if (arg instanceof net.minecraft.resources.ResourceKey<?> k) return k.location();
+        if (arg instanceof net.minecraft.resources.ResourceKey<?> k) return k.identifier();
         return null;
     }
 
@@ -517,12 +517,12 @@ public final class HolderCompat {
                                 : java.util.Optional.of(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, id));
                     }
                     try {
-                        java.util.Optional<net.minecraft.core.Registry<Enchantment>> found = MigrateContext.registries().registry(Registries.ENCHANTMENT);
+                        java.util.Optional<net.minecraft.core.Registry<Enchantment>> found = MigrateContext.registries().lookup(Registries.ENCHANTMENT);
                         if (found.isEmpty()) {
                             // before a world exists (a mod's constructor or config load): 1.21.1 has no enchantment registry yet, only the legacy
                             // mods' own enchantments (LegacyEnchantments.REGISTRY) exist; the vanilla ones join once the world's registries load
                             if (args != null && args.length == 1 && idOf(args[0]) != null && (name.equals("get") || name.equals("getOptional"))) {
-                                LegacyEnchantment own = LegacyEnchantments.REGISTRY.get(idOf(args[0]));
+                                LegacyEnchantment own = LegacyEnchantments.REGISTRY.getValue(idOf(args[0]));
                                 // 1.20.1's vanilla enchantments were static registry entries, there from the start: a mod's config listing them by id
                                 // (read at load) found them. A wrapper by id stands in until the world's registry binds it (equal by id to the later one)
                                 if (own == null && VANILLA_ENCHANTMENTS.contains(idOf(args[0]))) own = LegacyEnchantment.ofId(idOf(args[0]));
@@ -542,7 +542,7 @@ public final class HolderCompat {
                         // client was disconnected)
                         if (args != null && args.length == 1 && (name.equals("getId") || name.equals("getIdOrThrow")) && args[0] instanceof LegacyEnchantment e) {
                             Identifier id = e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
-                            Enchantment entry = id == null ? null : real.get(id);
+                            Enchantment entry = id == null ? null : real.getValue(id);
                             int number = entry == null ? -1 : real.getId(entry);
                             if (number == -1 && name.equals("getIdOrThrow")) throw new IllegalArgumentException("Can't find id for '" + id + "' in map " + real);
                             return number;
@@ -550,7 +550,7 @@ public final class HolderCompat {
                         if (args == null && name.equals("asHolderIdMap")) return RegistryNumbers1201.enchantmentHolders(real);
                         if (args != null && args.length == 1 && (name.equals("byId") || name.equals("byIdOrThrow")) && args[0] instanceof Integer n) {
                             Enchantment entry = real.byId(n);
-                            LegacyEnchantment e = entry == null ? null : real.getResourceKey(entry).map(k -> LegacyEnchantments.lookupLegacy(k.location())).orElse(null);
+                            LegacyEnchantment e = entry == null ? null : real.getResourceKey(entry).map(k -> LegacyEnchantments.lookupLegacy(k.identifier())).orElse(null);
                             if (e != null || name.equals("byId")) return e;
                             throw new IllegalArgumentException("No value with id " + n);
                         }
@@ -587,7 +587,7 @@ public final class HolderCompat {
                             // key-value pairs with the legacy wrappers as values, like the iteration above
                             java.util.Set<java.util.Map.Entry<net.minecraft.resources.ResourceKey<Enchantment>, Object>> entries = new java.util.LinkedHashSet<>();
                             for (net.minecraft.resources.ResourceKey<Enchantment> key : real.registryKeySet()) {
-                                LegacyEnchantment e = LegacyEnchantments.lookupLegacy(key.location());
+                                LegacyEnchantment e = LegacyEnchantments.lookupLegacy(key.identifier());
                                 if (e != null) entries.add(java.util.Map.entry(key, e));
                             }
                             return java.util.Collections.unmodifiableSet(entries);
@@ -603,7 +603,7 @@ public final class HolderCompat {
     @SuppressWarnings("unchecked")
     static net.minecraft.core.Holder<Enchantment> legacyValued(net.minecraft.core.Holder<Enchantment> real) {
         java.util.Optional<net.minecraft.resources.ResourceKey<Enchantment>> key = real.unwrapKey();
-        LegacyEnchantment legacy = key.map(k -> LegacyEnchantments.lookupLegacy(k.location())).orElse(null);
+        LegacyEnchantment legacy = key.map(k -> LegacyEnchantments.lookupLegacy(k.identifier())).orElse(null);
         if (legacy == null) return real;
         return (net.minecraft.core.Holder<Enchantment>) java.lang.reflect.Proxy.newProxyInstance(net.minecraft.core.Holder.class.getClassLoader(),
                 new Class<?>[] {net.minecraft.core.Holder.class}, (proxy, method, args) -> {
@@ -681,11 +681,11 @@ public final class HolderCompat {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Object registryGet(net.minecraft.core.Registry registry, ResourceKey key) {
         if (registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.equals(key)) {
-            Object own = registry.get(key);
+            Object own = registry.getValue(key);
             return own != null ? own : enchantmentRegistry();
         }
-        Object particle = key == null ? null : EffectParticles1201.inRegistry(registry, key.location());
-        return particle != null ? particle : registry.get(key);
+        Object particle = key == null ? null : EffectParticles1201.inRegistry(registry, key.identifier());
+        return particle != null ? particle : registry.getValue(key);
     }
 
     /** {@code Registry.get(name)}: as {@link #registryGet}; the root registry of 1.18.2 to 1.20.1 held the enchantments' registry under its name. */
@@ -693,20 +693,20 @@ public final class HolderCompat {
     public static Object registryGet(net.minecraft.core.Registry registry, net.minecraft.resources.Identifier name) {
         Object particle = EffectParticles1201.inRegistry(registry, name);
         if (particle != null) return particle;
-        Object own = registry.get(name);
-        return own == null && registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.location().equals(name) ? enchantmentRegistry() : own;
+        Object own = registry.getValue(name);
+        return own == null && registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.identifier().equals(name) ? enchantmentRegistry() : own;
     }
 
     /** {@code Registry.containsKey(name)}: as {@link #registryGet}. */
     public static boolean registryContainsKey(net.minecraft.core.Registry<?> registry, net.minecraft.resources.Identifier name) {
-        return registry.containsKey(name) || EffectParticles1201.inRegistry(registry, name) != null || registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.location().equals(name);
+        return registry.containsKey(name) || EffectParticles1201.inRegistry(registry, name) != null || registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.identifier().equals(name);
     }
 
     /** {@code Registry.getOptional(key)}: as {@link #registryGet}. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static java.util.Optional registryGetOptional(net.minecraft.core.Registry registry, ResourceKey key) {
         if (registry == BuiltInRegistries.REGISTRY && Registries.ENCHANTMENT.equals(key)) return java.util.Optional.ofNullable(registryGet(registry, key));
-        Object particle = key == null ? null : EffectParticles1201.inRegistry(registry, key.location());
+        Object particle = key == null ? null : EffectParticles1201.inRegistry(registry, key.identifier());
         return particle != null ? java.util.Optional.of(particle) : registry.getOptional(key);
     }
 
@@ -732,6 +732,6 @@ public final class HolderCompat {
      * answers the same holders.
      */
     public static <T> net.minecraft.core.HolderLookup.RegistryLookup<T> registryLookup(net.minecraft.core.Registry<T> registry) {
-        return registry.asLookup();
+        return registry;
     }
 }

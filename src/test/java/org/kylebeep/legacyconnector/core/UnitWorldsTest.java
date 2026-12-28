@@ -39,7 +39,7 @@ class UnitWorldsTest {
     private static final UnitWorlds.Rule RULE = UnitWorlds.rule(Map.of("magic", "1.12.2"), UNITS, Map.of(), (what, name) -> HAS.contains(name));
 
     private static CompoundTag nbt(String s) throws Exception {
-        return TagParser.parseTag(s);
+        return TagParser.parseCompoundFully(s);
     }
 
     private static CompoundTag saved(List<Map<String, String>> eras) {
@@ -162,7 +162,7 @@ class UnitWorldsTest {
                 UnitWorlds.newerNames(root, Map.of("magic", "minecraft")));
         assertEquals(before, root, "level.dat's own tag stays");
         CompoundTag plain = nbt("{fml:{Registries:{\"minecraft:item\":{ids:[{K:\"magic:slate\",V:1}]}}}}");
-        assertEquals(plain.getCompound("fml"), UnitWorlds.newerNames(plain, Map.of()));
+        assertEquals(plain.getCompoundOrEmpty("fml"), UnitWorlds.newerNames(plain, Map.of()));
     }
 
     @Test
@@ -264,7 +264,7 @@ class UnitWorldsTest {
     }
 
     private String slate(String player) throws IOException {
-        return NbtIo.readCompressed(folder.resolve("playerdata/" + player + ".dat"), NbtAccounter.unlimitedHeap()).getList("Inventory", 10).getCompound(0).getString("id");
+        return org.kylebeep.legacyconnector.core.OldNbt.list(NbtIo.readCompressed(folder.resolve("playerdata/" + player + ".dat"), NbtAccounter.unlimitedHeap()), "Inventory", 10).getCompoundOrEmpty(0).getStringOr("id", "");
     }
 
     private void isTheOlderCopys() throws IOException {
@@ -375,8 +375,8 @@ class UnitWorldsTest {
             // the player who joins now gets the names in memory, and the file saved then is not changed again
             CompoundTag player = nbt(SLATE);
             assertTrue(UnitWorlds.player(player, state));
-            assertEquals("magic_l1122:slate", player.getList("Inventory", 10).getCompound(0).getString("id"));
-            player.getList("Inventory", 10).getCompound(0).putString("id", "magic:slate"); // now the newer copy's
+            assertEquals("magic_l1122:slate", org.kylebeep.legacyconnector.core.OldNbt.list(player, "Inventory", 10).getCompoundOrEmpty(0).getStringOr("id", ""));
+            org.kylebeep.legacyconnector.core.OldNbt.list(player, "Inventory", 10).getCompoundOrEmpty(0).putString("id", "magic:slate"); // now the newer copy's
             UnitWorlds.disk = new UnitWorlds.Disk();
             NbtIo.writeCompressed(player, folder.resolve("playerdata/a.dat"));
             // the newer copy's own dimension, made meanwhile, stays its own
@@ -416,8 +416,8 @@ class UnitWorldsTest {
         var state = UnitWorlds.open(folder, new CompoundTag(), UNITS, Map.of(), (what, name) -> HAS.contains(name), n -> ALONE, n -> BOTH);
         CompoundTag chunk = nbt("{sections:[{block_states:{palette:[{Name:\"magic:altar\"}]}}]}");
         String older = "[{Name:\"magic_l1122:altar\"}]";
-        for (int i = 0; i < 2; i++) assertEquals(older, UnitWorlds.chunk(chunk, state).getList("sections", 10).getCompound(0).getCompound("block_states").getList("palette", 10).toString());
-        assertEquals(state.era(), chunk.getInt(UnitWorlds.STAMP));
+        for (int i = 0; i < 2; i++) assertEquals(older, org.kylebeep.legacyconnector.core.OldNbt.list(org.kylebeep.legacyconnector.core.OldNbt.list(UnitWorlds.chunk(chunk, state), "sections", 10).getCompoundOrEmpty(0).getCompoundOrEmpty("block_states"), "palette", 10).toString());
+        assertEquals(state.era(), chunk.getIntOr(UnitWorlds.STAMP, 0));
         CompoundTag newer = nbt("{legacyconnector_era:1,sections:[{block_states:{palette:[{Name:\"magic:altar\"}]}}]}");
         assertEquals(newer.copy(), UnitWorlds.chunk(newer, state));
     }

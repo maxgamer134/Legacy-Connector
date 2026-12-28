@@ -173,7 +173,7 @@ public class EntityItemFrame extends EntityHanging {
     }
 
     public void dropItemOrSelf(Entity entity, boolean dropSelf) {
-        if (mcc$entity == null || !mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS)) return;
+        if (mcc$entity == null || !org.kylebeep.legacyconnector.core.OldRules.of(mcc$entity.level()).get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) return;
         ItemStack item = getDisplayedItem();
         if (entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p && p.isCreative()) {
             setDisplayedItem(ItemStack.EMPTY);

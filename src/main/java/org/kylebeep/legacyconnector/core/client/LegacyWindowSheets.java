@@ -129,7 +129,7 @@ public final class LegacyWindowSheets {
                 int rows = Math.min(sprite.getHeight(), Math.max(1, sprite.getWidth() * part.h() / part.w()));
                 for (int y = 0; y < height; y++) {
                     for (int x = 0; x < width; x++) {
-                        sheet.setPixelRGBA(left + x, top + y, sprite.getPixelRGBA(x * sprite.getWidth() / width, y * rows / height));
+                        sheet.setPixelABGR(left + x, top + y, sprite.getPixelABGR(x * sprite.getWidth() / width, y * rows / height));
                     }
                 }
             }
@@ -138,7 +138,7 @@ public final class LegacyWindowSheets {
 
     private static boolean empty(NativeImage sheet, int left, int top, int width, int height) {
         for (int y = top; y < top + height; y++) {
-            for (int x = left; x < left + width; x++) if (sheet.getPixelRGBA(x, y) >>> 24 != 0) return false;
+            for (int x = left; x < left + width; x++) if (sheet.getPixelABGR(x, y) >>> 24 != 0) return false;
         }
         return true;
     }

@@ -202,16 +202,16 @@ public final class UnitWorlds {
      */
     static String ownerIn(CompoundTag root, String namespace) {
         String start = namespace + ":";
-        CompoundTag registries = root.getCompound("fml").getCompound("Registries");
+        CompoundTag registries = root.getCompoundOrEmpty("fml").getCompoundOrEmpty("Registries");
         boolean other = false;
-        for (String registry : registries.getAllKeys()) other |= names(registries.getCompound(registry).getList("ids", Tag.TAG_COMPOUND), start);
-        CompoundTag versions = root.getCompound(MissingContent.KEY).getCompound("names");
+        for (String registry : registries.keySet()) other |= names(org.kylebeep.legacyconnector.core.OldNbt.list(registries.getCompoundOrEmpty(registry), "ids", Tag.TAG_COMPOUND), start);
+        CompoundTag versions = root.getCompoundOrEmpty(MissingContent.KEY).getCompoundOrEmpty("names");
         String owner = "";
-        List<String> oldestFirst = new ArrayList<>(versions.getAllKeys());
+        List<String> oldestFirst = new ArrayList<>(versions.keySet());
         oldestFirst.sort(java.util.Comparator.comparing(v -> v.startsWith("b") ? Runtime.Version.parse("1") : Runtime.Version.parse(v))); // as numbers: 1.7.10 is before 1.12.2
         for (String version : oldestFirst) {
-            CompoundTag kinds = versions.getCompound(version);
-            for (MissingContent.Kind kind : MissingContent.Kind.values()) if (names(kinds.getList(kind.key, Tag.TAG_COMPOUND), start)) owner = version; // the newest one
+            CompoundTag kinds = versions.getCompoundOrEmpty(version);
+            for (MissingContent.Kind kind : MissingContent.Kind.values()) if (names(org.kylebeep.legacyconnector.core.OldNbt.list(kinds, kind.key, Tag.TAG_COMPOUND), start)) owner = version; // the newest one
         }
         return !other ? owner : owner.isEmpty() ? OTHER : MIXED + owner;
     }
@@ -222,8 +222,8 @@ public final class UnitWorlds {
      * does not exist is air, so a mod that maps a name by a rule turned the older copy's things into air.
      */
     public static CompoundTag newerNames(CompoundTag root) {
-        CompoundTag fml = root.getCompound("fml");
-        if (!fml.contains("Registries", Tag.TAG_COMPOUND)) return fml;
+        CompoundTag fml = root.getCompoundOrEmpty("fml");
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(fml, "Registries", Tag.TAG_COMPOUND)) return fml;
         try {
             Map<String, String> mixed = new HashMap<>();
             units().forEach((namespace, units) -> {
@@ -241,25 +241,25 @@ public final class UnitWorlds {
     /** {@code mixed}: namespace to the older copy's unit id. */
     static CompoundTag newerNames(CompoundTag root, Map<String, String> mixed) {
         Map<Identifier, Set<String>> older = new HashMap<>();
-        CompoundTag versions = root.getCompound(MissingContent.KEY).getCompound("names");
-        for (String version : versions.getAllKeys()) {
+        CompoundTag versions = root.getCompoundOrEmpty(MissingContent.KEY).getCompoundOrEmpty("names");
+        for (String version : versions.keySet()) {
             for (MissingContent.Kind kind : MissingContent.Kind.values()) {
-                ListTag list = versions.getCompound(version).getList(kind.key, Tag.TAG_COMPOUND);
-                for (int i = 0; i < list.size(); i++) older.computeIfAbsent(kind.registry().key().location(), k -> new HashSet<>()).add(list.getCompound(i).getString("K"));
+                ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(versions.getCompoundOrEmpty(version), kind.key, Tag.TAG_COMPOUND);
+                for (int i = 0; i < list.size(); i++) older.computeIfAbsent(kind.registry().key().identifier(), k -> new HashSet<>()).add(list.getCompoundOrEmpty(i).getStringOr("K", ""));
             }
         }
-        CompoundTag fml = root.getCompound("fml");
+        CompoundTag fml = root.getCompoundOrEmpty("fml");
         if (older.isEmpty() && mixed.isEmpty()) return fml;
         fml = fml.copy();
-        CompoundTag registries = fml.getCompound("Registries");
-        for (String name : registries.getAllKeys()) {
+        CompoundTag registries = fml.getCompoundOrEmpty("Registries");
+        for (String name : registries.keySet()) {
             Identifier key = Identifier.tryParse(name);
-            Registry<?> registry = key == null ? null : BuiltInRegistries.REGISTRY.get(key);
+            Registry<?> registry = key == null ? null : BuiltInRegistries.REGISTRY.getValue(key);
             if (registry == null) continue;
             Set<String> listed = older.getOrDefault(key, Set.of());
             // what the layer itself made for the older copy (spawn eggs, buckets, fluids) is on no list
-            registries.getCompound(name).getList("ids", Tag.TAG_COMPOUND).removeIf(t -> {
-                Identifier id = Identifier.tryParse(((CompoundTag) t).getString("K"));
+            org.kylebeep.legacyconnector.core.OldNbt.list(registries.getCompoundOrEmpty(name), "ids", Tag.TAG_COMPOUND).removeIf(t -> {
+                Identifier id = Identifier.tryParse(((CompoundTag) t).getStringOr("K", ""));
                 if (id == null || registry.containsKey(id)) return false;
                 String unit = mixed.get(id.getNamespace());
                 return listed.contains(id.toString()) || unit != null && registry.containsKey(Identifier.fromNamespaceAndPath(unit, id.getPath()));
@@ -269,7 +269,7 @@ public final class UnitWorlds {
     }
 
     private static boolean names(ListTag list, String start) {
-        for (int i = 0; i < list.size(); i++) if (list.getCompound(i).getString("K").startsWith(start)) return true;
+        for (int i = 0; i < list.size(); i++) if (list.getCompoundOrEmpty(i).getStringOr("K", "").startsWith(start)) return true;
         return false;
     }
 
@@ -291,8 +291,8 @@ public final class UnitWorlds {
 
     /** {@link #NOTE} of this world; a copy of it under another name goes without. */
     private static CompoundTag note(CompoundTag root, Path world) {
-        CompoundTag note = root.getCompound(NOTE);
-        return note.getString("World").equals(folder(world)) ? note : new CompoundTag();
+        CompoundTag note = root.getCompoundOrEmpty(NOTE);
+        return note.getStringOr("World", "").equals(folder(world)) ? note : new CompoundTag();
     }
 
     private static String folder(Path world) {
@@ -322,23 +322,23 @@ public final class UnitWorlds {
         for (Map<String, String> era : eras) rules.add(rule(era, units, back, entries));
         Map<String, String> level = new HashMap<>();
         for (String namespace : units.keySet()) level.put(namespace, before.apply(namespace));
-        int done = saved.getInt("Done");
-        return new State(file, eras, rules, done, saved.contains("Folders") ? saved.getInt("Folders") : done, level, rule(level, units, back, entries));
+        int done = saved.getIntOr("Done", 0);
+        return new State(file, eras, rules, done, saved.contains("Folders") ? saved.getIntOr("Folders", 0) : done, level, rule(level, units, back, entries));
     }
 
     /** Which of two notes about one world is the later one. */
     private static long progress(CompoundTag saved) {
-        return saved.getList("Eras", Tag.TAG_COMPOUND).size() * 1_000_000L + saved.getInt("Done") + saved.getInt("Folders");
+        return org.kylebeep.legacyconnector.core.OldNbt.list(saved, "Eras", Tag.TAG_COMPOUND).size() * 1_000_000L + saved.getIntOr("Done", 0) + saved.getIntOr("Folders", 0);
     }
 
     /** The eras of a world with the one that is open now: {@code before} and {@code now} name the owner of a namespace in the world as it was and today. */
     static List<Map<String, String>> eras(CompoundTag saved, Set<String> units, java.util.function.UnaryOperator<String> before, java.util.function.UnaryOperator<String> now) {
         List<Map<String, String>> eras = new ArrayList<>();
-        ListTag list = saved.getList("Eras", Tag.TAG_COMPOUND);
+        ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(saved, "Eras", Tag.TAG_COMPOUND);
         Set<String> tracked = new TreeSet<>(units);
         for (int i = 0; i < list.size(); i++) {
             Map<String, String> era = new TreeMap<>();
-            for (String namespace : list.getCompound(i).getAllKeys()) era.put(namespace, list.getCompound(i).getString(namespace));
+            for (String namespace : list.getCompoundOrEmpty(i).keySet()) era.put(namespace, list.getCompoundOrEmpty(i).getStringOr(namespace, ""));
             tracked.addAll(era.keySet());
             eras.add(era);
         }
@@ -356,8 +356,8 @@ public final class UnitWorlds {
 
     /** {@link #ownerIn}, or what {@link #NOTE} says: the server that was to change the player did not get that far. */
     static String owner(CompoundTag root, String namespace) {
-        CompoundTag level = root.getCompound(NOTE).getCompound("Level");
-        return level.contains(namespace, Tag.TAG_STRING) ? level.getString(namespace) : ownerIn(root, namespace);
+        CompoundTag level = root.getCompoundOrEmpty(NOTE).getCompoundOrEmpty("Level");
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(level, namespace, Tag.TAG_STRING) ? level.getStringOr(namespace, "") : ownerIn(root, namespace);
     }
 
     private static CompoundTag owners(Map<String, String> era) {
@@ -427,8 +427,8 @@ public final class UnitWorlds {
             case POTION -> BuiltInRegistries.POTION;
             case FLUID -> BuiltInRegistries.FLUID;
             case STAT -> BuiltInRegistries.CUSTOM_STAT;
-            case BIOME -> server == null ? null : server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
-            case ENCHANTMENT -> server == null ? null : server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            case BIOME -> server == null ? null : server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
+            case ENCHANTMENT -> server == null ? null : server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
             case ADVANCEMENT -> null;
         };
     }
@@ -535,7 +535,7 @@ public final class UnitWorlds {
 
     /** {@link #chunk(CompoundTag)} for a chunk the game does not have to upgrade; another one is left for later. */
     public static CompoundTag chunkOfThisVersion(CompoundTag chunk) {
-        return chunk.getInt("DataVersion") == net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion() ? chunk(chunk) : chunk;
+        return chunk.getIntOr("DataVersion", 0) == net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version() ? chunk(chunk) : chunk;
     }
 
     /** A chunk, or the entities of one, was read. Asked twice about one, it changes nothing the second time. */
@@ -546,7 +546,7 @@ public final class UnitWorlds {
     }
 
     static CompoundTag chunk(CompoundTag chunk, State now) {
-        int era = Math.max(0, chunk.getInt(STAMP));
+        int era = Math.max(0, chunk.getIntOr(STAMP, 0));
         if (era == now.era()) return chunk; // saved with the names of today
         Rule rule = era < now.rules.size() ? now.rules.get(era) : null;
         if (rule != null) {
@@ -561,25 +561,25 @@ public final class UnitWorlds {
     }
 
     static void chunk(CompoundTag chunk, Rule rule) {
-        ListTag sections = chunk.getList("sections", Tag.TAG_COMPOUND);
+        ListTag sections = org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "sections", Tag.TAG_COMPOUND);
         for (int i = 0; i < sections.size(); i++) {
-            ListTag palette = sections.getCompound(i).getCompound("block_states").getList("palette", Tag.TAG_COMPOUND);
-            for (int j = 0; j < palette.size(); j++) rename(palette.getCompound(j), "Name", What.BLOCK, rule);
-            ListTag biomes = sections.getCompound(i).getCompound("biomes").getList("palette", Tag.TAG_STRING);
-            for (int j = 0; j < biomes.size(); j++) biomes.set(j, StringTag.valueOf(rule.of(What.BIOME, biomes.getString(j))));
+            ListTag palette = org.kylebeep.legacyconnector.core.OldNbt.list(sections.getCompoundOrEmpty(i).getCompoundOrEmpty("block_states"), "palette", Tag.TAG_COMPOUND);
+            for (int j = 0; j < palette.size(); j++) rename(palette.getCompoundOrEmpty(j), "Name", What.BLOCK, rule);
+            ListTag biomes = org.kylebeep.legacyconnector.core.OldNbt.list(sections.getCompoundOrEmpty(i).getCompoundOrEmpty("biomes"), "palette", Tag.TAG_STRING);
+            for (int j = 0; j < biomes.size(); j++) biomes.set(j, StringTag.valueOf(rule.of(What.BIOME, org.kylebeep.legacyconnector.core.OldNbt.string(biomes, j))));
         }
-        ticks(chunk.getList("block_ticks", Tag.TAG_COMPOUND), What.BLOCK, rule);
-        ticks(chunk.getList("fluid_ticks", Tag.TAG_COMPOUND), What.FLUID, rule);
+        ticks(org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "block_ticks", Tag.TAG_COMPOUND), What.BLOCK, rule);
+        ticks(org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "fluid_ticks", Tag.TAG_COMPOUND), What.FLUID, rule);
         for (String key : List.of("block_entities", "entities", "Entities")) if (chunk.get(key) != null) walk(key, chunk.get(key), rule);
     }
 
     private static void ticks(ListTag ticks, What what, Rule rule) {
-        for (int i = 0; i < ticks.size(); i++) rename(ticks.getCompound(i), "i", what, rule);
+        for (int i = 0; i < ticks.size(); i++) rename(ticks.getCompoundOrEmpty(i), "i", what, rule);
     }
 
     private static void rename(CompoundTag tag, String key, What what, Rule rule) {
-        if (!tag.contains(key, Tag.TAG_STRING)) return;
-        String name = tag.getString(key), now = rule.of(what, name);
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, key, Tag.TAG_STRING)) return;
+        String name = tag.getStringOr(key, ""), now = rule.of(what, name);
         if (!now.equals(name)) tag.putString(key, now);
     }
 
@@ -593,27 +593,27 @@ public final class UnitWorlds {
             return;
         }
         if (!(tag instanceof CompoundTag c)) return;
-        if (c.contains("id", Tag.TAG_STRING)) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", Tag.TAG_STRING)) {
             What what = switch (key) {
                 case "entities", "Entities", "Passengers", "Entity", "entity", "entity_data", "minecraft:entity_data", "minecraft:bucket_entity_data" -> What.ENTITY;
                 case "block_entities", "block_entity_data", "minecraft:block_entity_data" -> What.BLOCK_ENTITY;
-                default -> c.contains("count", Tag.TAG_ANY_NUMERIC) || c.contains("components", Tag.TAG_COMPOUND) ? What.ITEM
+                default -> org.kylebeep.legacyconnector.core.OldNbt.contains(c, "count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) || org.kylebeep.legacyconnector.core.OldNbt.contains(c, "components", Tag.TAG_COMPOUND) ? What.ITEM
                         : c.contains("amplifier") || c.contains("duration") ? What.EFFECT : null;
             };
             if (what != null) rename(c, "id", what, rule);
         }
-        if (c.contains("Name", Tag.TAG_STRING) && key.toLowerCase(java.util.Locale.ROOT).endsWith("state")) rename(c, "Name", What.BLOCK, rule);
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Name", Tag.TAG_STRING) && key.toLowerCase(java.util.Locale.ROOT).endsWith("state")) rename(c, "Name", What.BLOCK, rule);
         if (key.equals("minecraft:potion_contents")) rename(c, "potion", What.POTION, rule);
-        if ((key.equals("minecraft:enchantments") || key.equals("minecraft:stored_enchantments")) && c.contains("levels", Tag.TAG_COMPOUND)) {
-            CompoundTag levels = c.getCompound("levels");
-            for (String name : List.copyOf(levels.getAllKeys())) {
+        if ((key.equals("minecraft:enchantments") || key.equals("minecraft:stored_enchantments")) && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "levels", Tag.TAG_COMPOUND)) {
+            CompoundTag levels = c.getCompoundOrEmpty("levels");
+            for (String name : List.copyOf(levels.keySet())) {
                 String now = rule.of(What.ENCHANTMENT, name);
                 if (now.equals(name)) continue;
                 levels.put(now, levels.get(name));
                 levels.remove(name);
             }
         }
-        for (String name : c.getAllKeys()) if (!name.equals("legacy") && !name.equals("custom_data") && !name.equals("minecraft:custom_data")) walk(name, c.get(name), rule);
+        for (String name : c.keySet()) if (!name.equals("legacy") && !name.equals("custom_data") && !name.equals("minecraft:custom_data")) walk(name, c.get(name), rule);
     }
 
     // ------------------------------------------------------------------ players
@@ -621,13 +621,13 @@ public final class UnitWorlds {
     /** The single player in {@code level.dat} ({@code level}: that file's content), as long as the file is from before the second copy came. */
     public static CompoundTag level(CompoundTag root) {
         try {
-            CompoundTag data = root.getCompound("Data");
-            if (!data.contains("Player", Tag.TAG_COMPOUND)) return root;
+            CompoundTag data = root.getCompoundOrEmpty("Data");
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(data, "Player", Tag.TAG_COMPOUND)) return root;
             Map<String, Map<String, String>> units = units();
             Map<String, String> back = back();
             if (units.isEmpty() && back.isEmpty()) return root;
             Rule rule = rule(erasOf(root, units), units, back, entries());
-            if (rule != null) player(data.getCompound("Player"), rule);
+            if (rule != null) player(data.getCompoundOrEmpty("Player"), rule);
         } catch (RuntimeException | LinkageError e) {
             LOG.error("The names in level.dat's player could not be changed", e);
         }
@@ -635,9 +635,9 @@ public final class UnitWorlds {
     }
 
     static void player(CompoundTag player, Rule rule) {
-        for (String key : List.of("Dimension", "SpawnDimension")) if (player.contains(key, Tag.TAG_STRING)) player.putString(key, rule.anyway(player.getString(key)));
-        CompoundTag death = player.getCompound("LastDeathLocation");
-        if (death.contains("dimension", Tag.TAG_STRING)) death.putString("dimension", rule.anyway(death.getString("dimension")));
+        for (String key : List.of("Dimension", "SpawnDimension")) if (org.kylebeep.legacyconnector.core.OldNbt.contains(player, key, Tag.TAG_STRING)) player.putString(key, rule.anyway(player.getStringOr(key, "")));
+        CompoundTag death = player.getCompoundOrEmpty("LastDeathLocation");
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(death, "dimension", Tag.TAG_STRING)) death.putString("dimension", rule.anyway(death.getStringOr("dimension", "")));
         walk("", player, rule);
     }
 
@@ -662,7 +662,7 @@ public final class UnitWorlds {
 
     /** True when the names were of another era. A file without a number has those of the last era all files were changed to. */
     static boolean player(CompoundTag player, State now) {
-        int era = player.contains(STAMP) ? player.getInt(STAMP) : now.done;
+        int era = player.contains(STAMP) ? player.getIntOr(STAMP, 0) : now.done;
         Rule rule = era >= 0 && era < now.era() ? now.rules.get(era) : null;
         if (rule == null) return false;
         CompoundTag before = player.copy();

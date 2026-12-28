@@ -90,7 +90,7 @@ public final class DimensionEffectsB173 extends DimensionSpecialEffects {
         var dimension = provider();
         if (dimension != null) {
             try {
-                float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+                float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
                 float time = dimension.getTimeOfDay(dimension.world.mcc$level().getDayTime(), partial);
                 var color = dimension.getFogColor(time, partial);
                 if (color != null) return new Vec3(color.x, color.y, color.z);

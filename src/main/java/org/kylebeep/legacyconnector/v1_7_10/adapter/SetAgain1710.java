@@ -93,7 +93,7 @@ public final class SetAgain1710 {
      * redstone wire that works its power out again as it goes); {@code Chunk.func_150807_a} wrote the new block's own once more when that still stood there.
      */
     static void metadataAgain(Level level, BlockPos pos, BlockState newState, Class<?> broken) {
-        if (level.isClientSide || newState.isAir()) return;
+        if (level.isClientSide() || newState.isAir()) return;
         BlockState left = level.getBlockState(pos);
         if (left == newState || BlockBridge.legacyBlock(left) != BlockBridge.legacyBlock(newState) || BlockBridge.legacyMeta(left) == BlockBridge.legacyMeta(newState)) return;
         String version = LegacyCallers.writtenFor(broken);

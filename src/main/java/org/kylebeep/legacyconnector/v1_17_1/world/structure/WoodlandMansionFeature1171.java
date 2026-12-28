@@ -70,7 +70,7 @@ public class WoodlandMansionFeature1171 extends VanillaStructureFeature1171 {
         if (pieces.isEmpty()) return;
         BoundingBox own = pieces.calculateBoundingBox();
         int floor = own.minY();
-        int bottom = level.getMinBuildHeight();
+        int bottom = level.getMinY();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = box.minX(); x <= box.maxX(); ++x) {
             for (int z = box.minZ(); z <= box.maxZ(); ++z) {

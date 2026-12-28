@@ -34,10 +34,10 @@ class Models1144Test {
     void minecraftsRotationComesBackFromTheForgeState() {
         for (BlockModelRotation r : BlockModelRotation.values()) {
             BasicState1144 state = new BasicState1144(TRSRTransformation1144.from(r), false);
-            assertTrue(new org.joml.Matrix4f(r.getRotation().getMatrix()).equals(new org.joml.Matrix4f(state.getRotation().getMatrix()), 1.0E-5F), r.name());
-            Transformation direct = r.getRotation();
-            assertTrue(new org.joml.Matrix4f(States1144.getRotation(state).getRotation().getMatrix())
-                    .equals(new org.joml.Matrix4f(direct.getMatrix()), 1.0E-4F), r.name());
+            assertTrue(new org.joml.Matrix4f(r.transformation().getMatrixCopy()).equals(new org.joml.Matrix4f(state.getRotation().getMatrixCopy()), 1.0E-5F), r.name());
+            Transformation direct = r.transformation();
+            assertTrue(new org.joml.Matrix4f(States1144.getRotation(state).transformation().getMatrixCopy())
+                    .equals(new org.joml.Matrix4f(direct.getMatrixCopy()), 1.0E-4F), r.name());
         }
     }
 
@@ -71,7 +71,7 @@ class Models1144Test {
         }
         BakedQuad quad = Quads1144.create(old, 2, null, null, true, DefaultVertexFormat.BLOCK);
         assertEquals(32, quad.getVertices().length);
-        assertEquals(Direction.UP, quad.getDirection());
+        assertEquals(Direction.UP, quad.direction());
         assertEquals(0xFF112233, quad.getVertices()[8 + 3]);
         assertEquals(0x00F000F0, quad.getVertices()[8 + 6]);
         assertEquals(127 << 8, quad.getVertices()[8 + 7]);

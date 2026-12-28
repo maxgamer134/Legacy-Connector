@@ -310,7 +310,7 @@ public final class FacadeCompat {
             net.minecraft.network.ConnectionProtocol protocol) {
         var intent = protocol == net.minecraft.network.ConnectionProtocol.STATUS ? net.minecraft.network.protocol.handshake.ClientIntent.STATUS
                 : net.minecraft.network.protocol.handshake.ClientIntent.LOGIN;
-        return new net.minecraft.network.protocol.handshake.ClientIntentionPacket(net.minecraft.SharedConstants.getCurrentVersion().getProtocolVersion(), host,
+        return new net.minecraft.network.protocol.handshake.ClientIntentionPacket(net.minecraft.SharedConstants.getCurrentVersion().protocolVersion(), host,
                 port, intent);
     }
 }

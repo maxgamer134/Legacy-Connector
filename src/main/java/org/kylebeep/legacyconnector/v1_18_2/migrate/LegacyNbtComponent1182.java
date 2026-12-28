@@ -27,7 +27,7 @@ public abstract class LegacyNbtComponent1182 extends LegacyBaseComponent1182 {
     }
 
     public boolean isInterpreting() {
-        return nbt().isInterpreting();
+        return nbt().interpreting();
     }
 
     /** {@code NbtComponent.BlockNbtComponent}. */
@@ -41,12 +41,12 @@ public abstract class LegacyNbtComponent1182 extends LegacyBaseComponent1182 {
         }
 
         public String getPos() {
-            return ((BlockDataSource) nbt().getDataSource()).posPattern();
+            return ((BlockDataSource) nbt().dataSource()).posPattern();
         }
 
         @Override
         public Block plainCopy() {
-            return new Block(getNbtPath(), isInterpreting(), getPos(), nbt().getSeparator());
+            return new Block(getNbtPath(), isInterpreting(), getPos(), nbt().separator());
         }
     }
 
@@ -61,12 +61,12 @@ public abstract class LegacyNbtComponent1182 extends LegacyBaseComponent1182 {
         }
 
         public String getSelector() {
-            return ((EntityDataSource) nbt().getDataSource()).selectorPattern();
+            return ((EntityDataSource) nbt().dataSource()).selectorPattern();
         }
 
         @Override
         public Entity plainCopy() {
-            return new Entity(getNbtPath(), isInterpreting(), getSelector(), nbt().getSeparator());
+            return new Entity(getNbtPath(), isInterpreting(), getSelector(), nbt().separator());
         }
     }
 
@@ -81,12 +81,12 @@ public abstract class LegacyNbtComponent1182 extends LegacyBaseComponent1182 {
         }
 
         public Identifier getId() {
-            return ((StorageDataSource) nbt().getDataSource()).id();
+            return ((StorageDataSource) nbt().dataSource()).id();
         }
 
         @Override
         public Storage plainCopy() {
-            return new Storage(getNbtPath(), isInterpreting(), getId(), nbt().getSeparator());
+            return new Storage(getNbtPath(), isInterpreting(), getId(), nbt().separator());
         }
     }
 }

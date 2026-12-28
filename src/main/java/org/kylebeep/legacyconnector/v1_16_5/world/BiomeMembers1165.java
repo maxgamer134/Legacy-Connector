@@ -247,7 +247,7 @@ public final class BiomeMembers1165 {
     /** 1.16 {@code TheEndBiomeSource.biomes}: the world's biome registry. */
     public static Registry<Biome> endBiomes(BiomeSource source) {
         MinecraftServer server = server();
-        return server != null ? server.registryAccess().registryOrThrow(Registries.BIOME) : null;
+        return server != null ? server.registryAccess().lookupOrThrow(Registries.BIOME) : null;
     }
 
     // ---- BiomeManager ----
@@ -295,7 +295,7 @@ public final class BiomeMembers1165 {
         BiomeDefaultFeatures.addDefaultFlowers(generation);
         BiomeDefaultFeatures.addDefaultGrass(generation);
         BiomeDefaultFeatures.addDefaultMushrooms(generation);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(generation);
+        BiomeDefaultFeatures.addNearWaterVegetation(generation);
         BiomeDefaultFeatures.addDefaultSprings(generation);
         BiomeDefaultFeatures.addSurfaceFreezing(generation);
         Biome.BiomeBuilder builder = new Biome.BiomeBuilder().hasPrecipitation(true).temperature(temperature).downfall(downfall)

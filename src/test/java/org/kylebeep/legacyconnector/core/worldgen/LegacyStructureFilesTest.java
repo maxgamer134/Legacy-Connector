@@ -68,9 +68,9 @@ class LegacyStructureFilesTest {
         CompoundTag tag = NbtIo.readCompressed(file(), NbtAccounter.unlimitedHeap());
         assertFalse(tag.toString().contains("x:501"), "the place in the world stays out");
         StructureTemplate template = new StructureTemplate();
-        template.load(BuiltInRegistries.BLOCK.asLookup(), tag);
+        template.load(BuiltInRegistries.BLOCK, tag);
         assertEquals("2x3x2", template.getSize().getX() + "x" + template.getSize().getY() + "x" + template.getSize().getZ());
-        assertEquals(4, tag.getList("blocks", Tag.TAG_COMPOUND).size());
+        assertEquals(4, org.kylebeep.legacyconnector.core.OldNbt.list(tag, "blocks", Tag.TAG_COMPOUND).size());
     }
 
     @Test
@@ -91,7 +91,7 @@ class LegacyStructureFilesTest {
         LegacyStructureFiles.add(TOWER, "start 1", bricks(0, 5), file());
         assertNull(LegacyStructureFiles.add(TOWER, "start 2", bricks(40, 5), file()), "another one, no larger");
         CompoundTag both = LegacyStructureFiles.add(TOWER, "start 1", bricks(16, 5), file());
-        assertEquals(10, both.getList("blocks", Tag.TAG_COMPOUND).size());
-        assertEquals(17, both.getList("size", Tag.TAG_INT).getInt(0));
+        assertEquals(10, org.kylebeep.legacyconnector.core.OldNbt.list(both, "blocks", Tag.TAG_COMPOUND).size());
+        assertEquals(17, org.kylebeep.legacyconnector.core.OldNbt.list(both, "size", Tag.TAG_INT).getIntOr(0, 0));
     }
 }

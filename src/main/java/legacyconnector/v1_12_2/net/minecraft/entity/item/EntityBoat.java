@@ -311,7 +311,7 @@ public class EntityBoat extends Entity {
     private void mcc$paddleSound(int side) {
         var level = mcc$entity.level();
         var sound = getPaddleSound();
-        if (sound == null || !level.isClientSide) return;
+        if (sound == null || !level.isClientSide()) return;
         var look = mcc$entity.getViewVector(1.0F);
         double x = side == 1 ? -look.z : look.z, z = side == 1 ? look.x : -look.x;
         level.playLocalSound(mcc$entity.getX() + x, mcc$entity.getY(), mcc$entity.getZ() + z, sound.mcc$event(), mcc$entity.getSoundSource(), 1.0F,
@@ -322,7 +322,7 @@ public class EntityBoat extends Entity {
     public boolean processInitialInteract(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player,
             legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
         if (!mcc$hosted() || player == null || player.isSneaking()) return false;
-        if (!mcc$entity.level().isClientSide && outOfControlTicks < 60.0F) player.startRiding(this);
+        if (!mcc$entity.level().isClientSide() && outOfControlTicks < 60.0F) player.startRiding(this);
         return true;
     }
 
@@ -470,7 +470,7 @@ public class EntityBoat extends Entity {
     public boolean attackEntityFrom(legacyconnector.v1_12_2.net.minecraft.util.DamageSource source, float amount) {
         if (!mcc$hosted()) return super.attackEntityFrom(source, amount);
         if (isEntityInvulnerable(source)) return false;
-        if (mcc$entity.level().isClientSide || mcc$get$isDead(this)) return true;
+        if (mcc$entity.level().isClientSide() || mcc$get$isDead(this)) return true;
         Entity attacker = source == null ? null : source.getTrueSource();
         if (attacker != null && source.getImmediateSource() != attacker && isPassenger(attacker)) return false;
         setForwardDirection(-getForwardDirection());
@@ -479,7 +479,7 @@ public class EntityBoat extends Entity {
         setDamageTaken(getDamageTaken() + amount * 10.0F);
         boolean creative = attacker instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p && p.isCreative();
         if (!creative && getDamageTaken() <= 40.0F) return true;
-        if (!creative && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS)) {
+        if (!creative && org.kylebeep.legacyconnector.core.OldRules.of(mcc$entity.level()).get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) {
             var item = getItemBoat();
             if (item != null) entityDropItem(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(item), 0.0F);
         }
@@ -763,7 +763,7 @@ public class EntityBoat extends Entity {
                 fall(fallen, 1.0F);
                 if (!world.isRemote && !mcc$get$isDead(this)) {
                     setDead();
-                    if (mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOENTITYDROPS)) {
+                    if (org.kylebeep.legacyconnector.core.OldRules.of(mcc$entity.level()).get(net.minecraft.world.level.gamerules.GameRules.ENTITY_DROPS)) {
                         for (int i = 0; i < 3; i++) {
                             entityDropItem(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.item.Item.getItemFromBlock(
                                     legacyconnector.v1_12_2.net.minecraft.init.Blocks.PLANKS), 1, getBoatType().getMetadata()), 0.0F);

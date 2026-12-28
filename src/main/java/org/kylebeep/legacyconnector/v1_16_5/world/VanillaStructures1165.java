@@ -77,7 +77,7 @@ public final class VanillaStructures1165 {
         LevelHeightAccessor heights = LevelHeightAccessor.create(generator.getMinY(), generator.getGenDepth());
         int before = pieces.size();
         JigsawPlacement.addPieces(org.kylebeep.legacyconnector.v1_18_2.world.structure.Generators1182.randomState(generator), depth, false, generator,
-                templates, heights, Random1182.source(random), registries.registryOrThrow(Registries.TEMPLATE_POOL), start, (List<PoolElementStructurePiece>) pieces,
+                templates, heights, Random1182.source(random), registries.lookupOrThrow(Registries.TEMPLATE_POOL), start, (List<PoolElementStructurePiece>) pieces,
                 Shapes.INFINITY, PoolAliasLookup.EMPTY, LiquidSettings.APPLY_WATERLOGGING);
         for (int i = before; i < pieces.size(); i++) {
             pieces.set(i, JigsawPlacement1182.throughFactory((StructurePiece) pieces.get(i), factory, templates));

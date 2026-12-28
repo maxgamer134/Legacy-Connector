@@ -13,10 +13,10 @@ public final class HostRegistries {
     private HostRegistries() {}
 
     public static <T> T get(Registry<T> registry, Identifier id) {
-        return registry.get(id);
+        return registry.getValue(id);
     }
 
     public static <T> T get(Registry<T> registry, ResourceKey<T> key) {
-        return registry.get(key);
+        return registry.getValue(key);
     }
 }

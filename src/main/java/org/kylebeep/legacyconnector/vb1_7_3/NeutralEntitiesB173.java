@@ -48,7 +48,7 @@ public final class NeutralEntitiesB173 {
         catch(ReflectiveOperationException|LinkageError e){throw new IllegalStateException("Cannot restore admitted original entity "+name,e);}
     }
     public static boolean spawn(net.minecraft.world.level.Level level,Entity original){
-        if(level.isClientSide||original.mcc$modern!=null)return false;
+        if(level.isClientSide()||original.mcc$modern!=null)return false;
         if(!supports(original.getClass())){
             if(REFUSED.add(original.getClass()))org.slf4j.LoggerFactory.getLogger("LegacyConnector/b1.7.3").warn("Beta entity {} is not hosted: {}",original.getClass().getName(),unsupportedReason(original.getClass()));
             return false;

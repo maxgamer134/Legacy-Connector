@@ -125,12 +125,12 @@ public final class WorldBridge1122 {
         if (key == Level.OVERWORLD) id = 0;
         else if (key == Level.NETHER) id = -1;
         else if (key == Level.END) id = 1;
-        else if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location()) != null) {
-            id = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
+        else if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.identifier()) != null) {
+            id = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.identifier());
         } else {
-            id = 1000 + Math.floorMod(key.location().toString().hashCode(), 1_000_000);
+            id = 1000 + Math.floorMod(key.identifier().toString().hashCode(), 1_000_000);
             for (var type : legacyconnector.v1_12_2.net.minecraft.world.DimensionType.values()) {
-                if (type.getName().equals(key.location().getPath())) id = type.getId();
+                if (type.getName().equals(key.identifier().getPath())) id = type.getId();
             }
         }
         IDS.put(key, id);

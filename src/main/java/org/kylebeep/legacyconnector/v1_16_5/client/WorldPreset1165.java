@@ -65,14 +65,14 @@ public class WorldPreset1165 {
 
     /** 1.16's {@code create(registries, seed, generateFeatures, generateBonusChest)}: the preset's dimensions with those options. */
     public WorldGenSettings create(RegistryAccess registries, long seed, boolean generateFeatures, boolean generateBonusChest) {
-        Holder<WorldPreset> preset = registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(key);
+        Holder<WorldPreset> preset = registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(key);
         return new WorldGenSettings(new WorldOptions(seed, generateFeatures, generateBonusChest), preset.value().createWorldDimensions());
     }
 
     /** The listed type of that preset, or a new one described as Forge 36 described a world type. */
     static WorldPreset1165 of(ResourceKey<WorldPreset> key) {
         for (WorldPreset1165 p : current()) if (p.key.equals(key)) return p;
-        Identifier id = key.location();
+        Identifier id = key.identifier();
         return new WorldPreset1165(key, "generator." + id.getNamespace() + "." + id.getPath());
     }
 

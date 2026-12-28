@@ -262,7 +262,7 @@ public final class RegisterOrder1201 {
     private static void release(List<Held> held, List<ResourceKey<? extends Registry<?>>> order) {
         // the listed registries in their order, then the others by name (Forge's order after blocks and items)
         held.sort(Comparator.<Held>comparingInt(h -> order.contains(h.key()) ? order.indexOf(h.key()) : order.size())
-                .thenComparing(h -> h.key().location().toString()));
+                .thenComparing(h -> h.key().identifier().toString()));
         Map<ResourceKey<? extends Registry<?>>, RegisterEvent> events = new HashMap<>();
         for (Held h : held) {
             RegisterEvent e = events.computeIfAbsent(h.key(), RegisterOrder1201::newEvent);
@@ -301,14 +301,14 @@ public final class RegisterOrder1201 {
                 legacyconnector.v1_20_1.ForgeApi1201.registerEventHelper(e, (ResourceKey) l.key(), (Consumer) l.consumer());
             } catch (RuntimeException | LinkageError ex) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201").error("The {} register consumer of {} failed when called again after the block event: {}",
-                        l.key().location(), l.container() == null ? l.consumer().getClass().getName() : l.container().getModId(), ex.toString());
+                        l.key().identifier(), l.container() == null ? l.consumer().getClass().getName() : l.container().getModId(), ex.toString());
             } finally {
                 if (l.container() != null) context.setActiveContainer(before);
             }
             int added = e.getRegistry().size() - size;
             if (added > 0) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201").info("{} {} entr(ies) registered after the block event, as on Forge ({})",
-                        added, l.key().location(), l.container() == null ? l.consumer().getClass().getName() : l.container().getModId());
+                        added, l.key().identifier(), l.container() == null ? l.consumer().getClass().getName() : l.container().getModId());
             }
         }
     }
@@ -338,7 +338,7 @@ public final class RegisterOrder1201 {
     private static volatile Constructor<RegisterEvent> ctor;
 
     static RegisterEvent newEvent(ResourceKey<? extends Registry<?>> key) {
-        Registry<?> registry = BuiltInRegistries.REGISTRY.get(key.location());
+        Registry<?> registry = BuiltInRegistries.REGISTRY.getValue(key.identifier());
         return registry == null ? null : newEvent(key, registry);
     }
 
@@ -352,7 +352,7 @@ public final class RegisterOrder1201 {
             }
             return c.newInstance(key, registry);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201").warn("Cannot replay the register event of {}: {}", key.location(), e.toString());
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Forge1201").warn("Cannot replay the register event of {}: {}", key.identifier(), e.toString());
             return null;
         }
     }

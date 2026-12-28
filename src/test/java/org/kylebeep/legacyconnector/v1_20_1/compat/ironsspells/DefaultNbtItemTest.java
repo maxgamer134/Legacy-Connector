@@ -61,11 +61,11 @@ class DefaultNbtItemTest {
     @Test
     void theBookIsAComponentAndTheRestStaysInTheTag() {
         var written = DefaultNbtItem.written(item);
-        var book = written.get(DataComponents.WRITTEN_BOOK_CONTENT).orElseThrow();
+        var book = written.getPatch(DataComponents.WRITTEN_BOOK_CONTENT).orElseThrow();
         assertEquals(List.of(Component.literal("first"), Component.literal("no json")), book.getPages(false));
         assertEquals("Diary I", book.title().raw());
         assertEquals("Somebody", book.author());
-        CompoundTag rest = written.get(DataComponents.CUSTOM_DATA).orElseThrow().copyTag();
-        assertEquals(java.util.Set.of("own"), rest.getAllKeys());
+        CompoundTag rest = written.getPatch(DataComponents.CUSTOM_DATA).orElseThrow().copyTag();
+        assertEquals(java.util.Set.of("own"), rest.keySet());
     }
 }

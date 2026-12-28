@@ -28,7 +28,7 @@ public final class BiomeSourceB173 extends BiomeSource implements org.kylebeep.l
  private final AtomicLong failures=new AtomicLong();
  public BiomeSourceB173(int dimension,HolderSet<Biome> biomes){
   this.dimension=dimension;this.biomes=biomes;
-  for(var holder:biomes)holder.unwrapKey().ifPresent(key->byKey.put(key.location(),holder));
+  for(var holder:biomes)holder.unwrapKey().ifPresent(key->byKey.put(key.identifier(),holder));
  }
  @Override protected MapCodec<? extends BiomeSource> codec(){return CODEC;}
  @Override protected Stream<Holder<Biome>> collectPossibleBiomes(){return biomes.stream();}

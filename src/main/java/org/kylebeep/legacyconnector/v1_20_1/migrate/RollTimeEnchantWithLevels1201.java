@@ -48,7 +48,7 @@ public final class RollTimeEnchantWithLevels1201 extends LootItemConditionalFunc
     }
 
     LootItemFunction resolved(HolderLookup.Provider registries, List<LootItemCondition> conditions) {
-        var builder = new EnchantWithLevelsFunction.Builder(levels).fromOptions(registries.lookupOrThrow(Registries.ENCHANTMENT)
+        var builder = new EnchantWithLevelsFunction.Builder(levels).withOptions(registries.lookupOrThrow(Registries.ENCHANTMENT)
                 .getOrThrow(treasure ? EnchantmentTags.ON_RANDOM_LOOT : EnchantmentTags.IN_ENCHANTING_TABLE));
         for (LootItemCondition condition : conditions) builder.when(() -> condition);
         return builder.build();

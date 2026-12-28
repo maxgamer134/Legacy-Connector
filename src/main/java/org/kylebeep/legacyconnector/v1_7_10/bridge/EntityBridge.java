@@ -193,10 +193,10 @@ public final class EntityBridge {
     /** Gives a view the extended properties kept in the persistent data; asked also when they saved nothing (mods set their defaults there). */
     private static void readSaved(Entity view, net.minecraft.world.entity.Entity modern) {
         var persistent = modern.getPersistentData();
-        boolean stored = persistent.contains(EXTENDED_KEY, 10);
+        boolean stored = org.kylebeep.legacyconnector.core.OldNbt.contains(persistent, EXTENDED_KEY, 10);
         if (!stored && !org.kylebeep.legacyconnector.core.AbsentModData.any(persistent)) return;
         // also without any property: what a missing mod saved is put aside before the player dies or it is written over
-        var saved = org.kylebeep.legacyconnector.core.AbsentModData.extended(persistent, persistent.getCompound(EXTENDED_KEY), view.mcc$extendedIds());
+        var saved = org.kylebeep.legacyconnector.core.AbsentModData.extended(persistent, persistent.getCompoundOrEmpty(EXTENDED_KEY), view.mcc$extendedIds());
         if (!saved.isEmpty()) persistent.put(EXTENDED_KEY, saved); // what came back stays, should the data be read again
         if (view.mcc$hasExtended() && (stored || !saved.isEmpty())) view.mcc$loadExtended(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(saved));
     }
@@ -376,7 +376,7 @@ public final class EntityBridge {
         if (entity.mcc$entity instanceof ServerPlayer player && entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP legacy) {
             travel.transferPlayerToDimension(legacy, dimension, world.getDefaultTeleporter());
             // no portal could be built (outside the world's border): not left in the rock
-            if (player.serverLevel() == target && !target.noCollision(player)) {
+            if (player.level() == target && !target.noCollision(player)) {
                 var spot = safeSpot(target, player.blockPosition());
                 player.teleportTo(target, spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, player.getYRot(), player.getXRot());
             }
@@ -440,11 +440,11 @@ public final class EntityBridge {
     public static net.minecraft.core.BlockPos safeSpot(ServerLevel level, net.minecraft.core.BlockPos pos) {
         level.getChunk(pos);
         if (fits(level, pos)) return pos;
-        for (int y = pos.getY() + 1; y < level.getMaxBuildHeight() - 1; y++) {
+        for (int y = pos.getY() + 1; y < (level.getMaxY() + 1) - 1; y++) {
             var p = pos.atY(y);
             if (fits(level, p)) return p;
         }
-        for (int y = pos.getY() - 1; y > level.getMinBuildHeight(); y--) {
+        for (int y = pos.getY() - 1; y > level.getMinY(); y--) {
             var p = pos.atY(y);
             if (fits(level, p)) return p;
         }

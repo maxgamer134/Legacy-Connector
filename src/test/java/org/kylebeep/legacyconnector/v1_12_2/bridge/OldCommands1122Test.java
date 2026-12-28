@@ -48,7 +48,7 @@ class OldCommands1122Test {
 
     private CompoundTag data(String old) throws Exception {
         String line = now(old);
-        return TagParser.parseTag(line.substring(line.indexOf('{')));
+        return TagParser.parseCompoundFully(line.substring(line.indexOf('{')));
     }
 
     @Test
@@ -57,12 +57,12 @@ class OldCommands1122Test {
                 + "ArmorItems:[{id:diamond_boots,Count:1,tag:{Unbreakable:1,ench:[{id:0,lvl:5}]}},{},{},{}]}";
         assertTrue(now(line).startsWith("summon minecraft:zombie ~ ~1 ~ {"));
         CompoundTag zombie = data(line);
-        assertEquals("\"Herobrine\"", zombie.getString("CustomName"));
-        CompoundTag boots = zombie.getList("ArmorItems", 10).getCompound(0);
-        assertEquals("minecraft:diamond_boots", boots.getString("id"));
-        assertTrue(boots.getCompound("components").contains("minecraft:enchantments"), boots.toString());
+        assertEquals("\"Herobrine\"", zombie.getStringOr("CustomName", ""));
+        CompoundTag boots = org.kylebeep.legacyconnector.core.OldNbt.list(zombie, "ArmorItems", 10).getCompoundOrEmpty(0);
+        assertEquals("minecraft:diamond_boots", boots.getStringOr("id", ""));
+        assertTrue(boots.getCompoundOrEmpty("components").contains("minecraft:enchantments"), boots.toString());
         CompoundTag pigman = data("/summon zombie_pigman ~ ~ ~ {Silent:1,ActiveEffects:[{Id:14,Amplifier:0,Duration:19980,ShowParticles:1b}]}");
-        assertEquals("minecraft:invisibility", pigman.getList("active_effects", 10).getCompound(0).getString("id"));
+        assertEquals("minecraft:invisibility", org.kylebeep.legacyconnector.core.OldNbt.list(pigman, "active_effects", 10).getCompoundOrEmpty(0).getStringOr("id", ""));
         assertTrue(now("/summon Boat 1 2 3").equals("summon minecraft:boat 1 2 3"));
         assertTrue(now("summon PigZombie ~ ~ ~").equals("summon minecraft:zombified_piglin ~ ~ ~")); // hosted 1.10.2 and older
     }
@@ -70,18 +70,18 @@ class OldCommands1122Test {
     @Test
     void ridersAreConvertedToo() throws Exception {
         CompoundTag bat = data("/summon Bat ~ ~1 ~ {Passengers:[{id:\"tnt\",Fuse:80}]}");
-        CompoundTag tnt = bat.getList("Passengers", 10).getCompound(0);
-        assertEquals("minecraft:tnt", tnt.getString("id"));
-        assertEquals(80, tnt.getShort("fuse"));
-        assertEquals("minecraft:end_crystal", data("/summon xp_orb ~ ~1 ~ {Value:1,Passengers:[{id:\"ender_crystal\"}]}").getList("Passengers", 10).getCompound(0).getString("id"));
-        assertEquals("minecraft:skeleton", data("/summon Bat ~ ~1 ~ {Passengers:[{id:\"Skeleton\"}]}").getList("Passengers", 10).getCompound(0).getString("id"));
+        CompoundTag tnt = org.kylebeep.legacyconnector.core.OldNbt.list(bat, "Passengers", 10).getCompoundOrEmpty(0);
+        assertEquals("minecraft:tnt", tnt.getStringOr("id", ""));
+        assertEquals(80, tnt.getShortOr("fuse", (short) 0));
+        assertEquals("minecraft:end_crystal", org.kylebeep.legacyconnector.core.OldNbt.list(data("/summon xp_orb ~ ~1 ~ {Value:1,Passengers:[{id:\"ender_crystal\"}]}"), "Passengers", 10).getCompoundOrEmpty(0).getStringOr("id", ""));
+        assertEquals("minecraft:skeleton", org.kylebeep.legacyconnector.core.OldNbt.list(data("/summon Bat ~ ~1 ~ {Passengers:[{id:\"Skeleton\"}]}"), "Passengers", 10).getCompoundOrEmpty(0).getStringOr("id", ""));
     }
 
     @Test
     void itemEntitiesAndFrames() throws Exception {
-        assertEquals("minecraft:cookie", data("/summon item ~ ~1 ~ {Item:{id:\"minecraft:cookie\",Count:8b}}").getCompound("Item").getString("id"));
-        assertEquals(8, data("/summon item ~ ~1 ~ {Item:{id:\"minecraft:cookie\",Count:8b}}").getCompound("Item").getInt("count"));
-        assertEquals(3, data("/summon item_frame ~ ~ ~1 {Item:{id:\"minecraft:stick\", Count:1b},Facing:0,ItemRotation:7}").getByte("Facing")); // south
+        assertEquals("minecraft:cookie", data("/summon item ~ ~1 ~ {Item:{id:\"minecraft:cookie\",Count:8b}}").getCompoundOrEmpty("Item").getStringOr("id", ""));
+        assertEquals(8, data("/summon item ~ ~1 ~ {Item:{id:\"minecraft:cookie\",Count:8b}}").getCompoundOrEmpty("Item").getIntOr("count", 0));
+        assertEquals(3, data("/summon item_frame ~ ~ ~1 {Item:{id:\"minecraft:stick\", Count:1b},Facing:0,ItemRotation:7}").getByteOr("Facing", (byte) 0)); // south
     }
 
     @Test

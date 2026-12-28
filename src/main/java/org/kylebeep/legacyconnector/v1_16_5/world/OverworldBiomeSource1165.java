@@ -63,7 +63,7 @@ public class OverworldBiomeSource1165 extends MultiNoiseBiomeSource {
 
     /** 1.16's {@code OverworldBiomeSource(seed, legacyBiomeInitLayer, largeBiomes, biomes)}. */
     public OverworldBiomeSource1165(long seed, boolean legacyBiomeInitLayer, boolean largeBiomes, Registry<Biome> biomes) {
-        this(seed, legacyBiomeInitLayer, largeBiomes, biomes.asLookup(), biomes);
+        this(seed, legacyBiomeInitLayer, largeBiomes, biomes, biomes);
     }
 
     private OverworldBiomeSource1165(long seed, boolean legacyBiomeInitLayer, boolean largeBiomes, HolderGetter<Biome> getter, Registry<Biome> biomes) {

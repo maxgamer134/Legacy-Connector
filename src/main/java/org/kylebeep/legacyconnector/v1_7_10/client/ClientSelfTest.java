@@ -39,7 +39,7 @@ public final class ClientSelfTest {
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Opening e) -> {
             if (done || !(e.getNewScreen() instanceof TitleScreen)) return;
             done = true;
-            Minecraft.getInstance().tell(() -> {
+            Minecraft.getInstance().schedule(() -> {
                 try {
                     run();
                 } catch (RuntimeException ex) {
@@ -106,7 +106,7 @@ public final class ClientSelfTest {
                 for (var modern : item.mcc$variants.values()) {
                     Identifier id = BuiltInRegistries.ITEM.getKey(modern);
                     try {
-                        graphics.renderItem(new net.minecraft.world.item.ItemStack(modern), 0, 0);
+                        graphics.item(new net.minecraft.world.item.ItemStack(modern), 0, 0);
                         graphics.flush();
                     } catch (Throwable ex) {
                         Throwable root = ex;
@@ -173,7 +173,7 @@ public final class ClientSelfTest {
     }
 
     private static boolean shows(java.util.List<net.minecraft.client.resources.model.geometry.BakedQuad> quads, Identifier missing) {
-        for (var q : quads) if (q.getSprite().contents().name().equals(missing)) return true;
+        for (var q : quads) if (q.materialInfo().sprite().contents().name().equals(missing)) return true;
         return false;
     }
 }

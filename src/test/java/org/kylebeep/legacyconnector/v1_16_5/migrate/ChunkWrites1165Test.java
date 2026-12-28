@@ -40,7 +40,7 @@ class ChunkWrites1165Test {
         assertNull(ChunkWrites1165.setBlockState(chunk, solid, Blocks.COBBLESTONE.defaultBlockState(), false));
         assertEquals(Blocks.AIR, chunk.getBlockState(pos).getBlock(), "queued, not written, before the noise step");
         // the noise fill: terrain below y 64, air above
-        chunk.setBlockState(solid, Blocks.STONE.defaultBlockState(), false);
+        chunk.setBlockState(solid, Blocks.STONE.defaultBlockState(), false ? 64 : 0);
         assertEquals(1, ChunkWrites1165.terrainFilled(chunk));
         assertEquals(Blocks.COBBLESTONE, chunk.getBlockState(pos).getBlock(), "where the terrain left air, the mod's block stays (1.16's fill kept it)");
         assertEquals(Blocks.STONE, chunk.getBlockState(solid).getBlock(), "where the terrain is solid, the terrain wins (1.16's fill overwrote it)");

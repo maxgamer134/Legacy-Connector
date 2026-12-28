@@ -117,7 +117,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
             field_148301_e.populationInfo = mcc$legacyText(modern.status);
             field_148301_e.gameVersion = modern.version == null ? "" : modern.version.getString();
             // 1.7.10's protocol is 5: a modern server answering in its own protocol reads as compatible here when it is the game's own
-            field_148301_e.version = modern.protocol == net.minecraft.SharedConstants.getCurrentVersion().getProtocolVersion() ? 5 : modern.protocol;
+            field_148301_e.version = modern.protocol == net.minecraft.SharedConstants.getCurrentVersion().protocolVersion() ? 5 : modern.protocol;
         } else if (state == net.minecraft.client.multiplayer.ServerData.State.UNREACHABLE) {
             field_148301_e.pingToServer = -1L;
             if (modern.motd != null && field_148301_e.serverMOTD != null && field_148301_e.serverMOTD.isEmpty()) field_148301_e.serverMOTD = mcc$legacyText(modern.motd);

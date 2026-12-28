@@ -50,17 +50,17 @@ public final class ComponentTests1182 {
 
     public static boolean isBlockNbt(Object o) {
         return o instanceof LegacyNbtComponent1182.Block || o instanceof MutableComponent c
-                && c.getContents() instanceof NbtContents n && n.getDataSource() instanceof BlockDataSource;
+                && c.getContents() instanceof NbtContents n && n.dataSource() instanceof BlockDataSource;
     }
 
     public static boolean isEntityNbt(Object o) {
         return o instanceof LegacyNbtComponent1182.Entity || o instanceof MutableComponent c
-                && c.getContents() instanceof NbtContents n && n.getDataSource() instanceof EntityDataSource;
+                && c.getContents() instanceof NbtContents n && n.dataSource() instanceof EntityDataSource;
     }
 
     public static boolean isStorageNbt(Object o) {
         return o instanceof LegacyNbtComponent1182.Storage || o instanceof MutableComponent c
-                && c.getContents() instanceof NbtContents n && n.getDataSource() instanceof StorageDataSource;
+                && c.getContents() instanceof NbtContents n && n.dataSource() instanceof StorageDataSource;
     }
 
     public static LegacyTranslatableComponent1182 asTranslatable(Object o) {
@@ -85,36 +85,36 @@ public final class ComponentTests1182 {
 
     public static LegacyScoreComponent1182 asScore(Object o) {
         if (o == null || o instanceof LegacyScoreComponent1182) return (LegacyScoreComponent1182) o;
-        if (o instanceof MutableComponent c && c.getContents() instanceof ScoreContents s) return copy(c, new LegacyScoreComponent1182(s.getName(), s.getObjective()));
+        if (o instanceof MutableComponent c && c.getContents() instanceof ScoreContents s) return copy(c, new LegacyScoreComponent1182(s.getName(), s.objective()));
         throw castFailed(o, "ScoreComponent");
     }
 
     public static LegacySelectorComponent1182 asSelector(Object o) {
         if (o == null || o instanceof LegacySelectorComponent1182) return (LegacySelectorComponent1182) o;
-        if (o instanceof MutableComponent c && c.getContents() instanceof SelectorContents s) return copy(c, new LegacySelectorComponent1182(s.getPattern(), s.getSeparator()));
+        if (o instanceof MutableComponent c && c.getContents() instanceof SelectorContents s) return copy(c, new LegacySelectorComponent1182(s.getPattern(), s.separator()));
         throw castFailed(o, "SelectorComponent");
     }
 
     public static LegacyNbtComponent1182.Block asBlockNbt(Object o) {
         if (o == null || o instanceof LegacyNbtComponent1182.Block) return (LegacyNbtComponent1182.Block) o;
-        if (o instanceof MutableComponent c && c.getContents() instanceof NbtContents n && n.getDataSource() instanceof BlockDataSource s) {
-            return copy(c, new LegacyNbtComponent1182.Block(n.getNbtPath(), n.isInterpreting(), s.posPattern(), n.getSeparator()));
+        if (o instanceof MutableComponent c && c.getContents() instanceof NbtContents n && n.dataSource() instanceof BlockDataSource s) {
+            return copy(c, new LegacyNbtComponent1182.Block(n.getNbtPath(), n.interpreting(), s.posPattern(), n.separator()));
         }
         throw castFailed(o, "NbtComponent.BlockNbtComponent");
     }
 
     public static LegacyNbtComponent1182.Entity asEntityNbt(Object o) {
         if (o == null || o instanceof LegacyNbtComponent1182.Entity) return (LegacyNbtComponent1182.Entity) o;
-        if (o instanceof MutableComponent c && c.getContents() instanceof NbtContents n && n.getDataSource() instanceof EntityDataSource s) {
-            return copy(c, new LegacyNbtComponent1182.Entity(n.getNbtPath(), n.isInterpreting(), s.selectorPattern(), n.getSeparator()));
+        if (o instanceof MutableComponent c && c.getContents() instanceof NbtContents n && n.dataSource() instanceof EntityDataSource s) {
+            return copy(c, new LegacyNbtComponent1182.Entity(n.getNbtPath(), n.interpreting(), s.selectorPattern(), n.separator()));
         }
         throw castFailed(o, "NbtComponent.EntityNbtComponent");
     }
 
     public static LegacyNbtComponent1182.Storage asStorageNbt(Object o) {
         if (o == null || o instanceof LegacyNbtComponent1182.Storage) return (LegacyNbtComponent1182.Storage) o;
-        if (o instanceof MutableComponent c && c.getContents() instanceof NbtContents n && n.getDataSource() instanceof StorageDataSource s) {
-            return copy(c, new LegacyNbtComponent1182.Storage(n.getNbtPath(), n.isInterpreting(), s.id(), n.getSeparator()));
+        if (o instanceof MutableComponent c && c.getContents() instanceof NbtContents n && n.dataSource() instanceof StorageDataSource s) {
+            return copy(c, new LegacyNbtComponent1182.Storage(n.getNbtPath(), n.interpreting(), s.id(), n.separator()));
         }
         throw castFailed(o, "NbtComponent.StorageNbtComponent");
     }

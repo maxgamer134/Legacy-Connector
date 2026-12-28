@@ -74,13 +74,13 @@ public final class OriginalWorld {
 
     /** The Minecraft version of a world that Forge or NeoForge wrote with mods between 1.13 and 1.20.4, or null. */
     static String olderModded(CompoundTag root) {
-        CompoundTag data = root.getCompound("Data");
-        int version = data.getInt("DataVersion");
+        CompoundTag data = root.getCompoundOrEmpty("Data");
+        int version = data.getIntOr("DataVersion", 0);
         if (version <= LAST_WITH_TABLE || version >= FIRST_WITH_COMPONENTS) return null;
-        ListTag mods = root.getCompound("fml").getList("LoadingModList", Tag.TAG_COMPOUND);
+        ListTag mods = org.kylebeep.legacyconnector.core.OldNbt.list(root.getCompoundOrEmpty("fml"), "LoadingModList", Tag.TAG_COMPOUND);
         for (int i = 0; i < mods.size(); i++) {
-            if (!NOT_MODS.contains(mods.getCompound(i).getString("ModId"))) {
-                String name = data.getCompound("Version").getString("Name");
+            if (!NOT_MODS.contains(mods.getCompoundOrEmpty(i).getStringOr("ModId", ""))) {
+                String name = data.getCompoundOrEmpty("Version").getStringOr("Name", "");
                 return name.isEmpty() ? "1.13 to 1.20.4" : name;
             }
         }
@@ -90,21 +90,21 @@ public final class OriginalWorld {
     /** Mod id to the number of its blocks and items the table names; empty for a world that this layer or the modern game has written. */
     static Map<String, Integer> contentByMod(CompoundTag root) {
         Map<String, Integer> out = new TreeMap<>();
-        if (!root.contains("FML", Tag.TAG_COMPOUND)) return out;
-        CompoundTag data = root.getCompound("Data"); // 1.7.10 wrote no DataVersion
-        if (data.contains("DataVersion", Tag.TAG_ANY_NUMERIC) && data.getInt("DataVersion") > LAST_WITH_TABLE) return out;
-        CompoundTag fml = root.getCompound("FML");
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(root, "FML", Tag.TAG_COMPOUND)) return out;
+        CompoundTag data = root.getCompoundOrEmpty("Data"); // 1.7.10 wrote no DataVersion
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(data, "DataVersion", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) && data.getIntOr("DataVersion", 0) > LAST_WITH_TABLE) return out;
+        CompoundTag fml = root.getCompoundOrEmpty("FML");
         // 1.7.x: ItemData, the name behind a character that says block or item
-        ListTag items = fml.getList("ItemData", Tag.TAG_COMPOUND);
-        for (int i = 0; i < items.size(); i++) name(out, items.getCompound(i).getString("K"));
+        ListTag items = org.kylebeep.legacyconnector.core.OldNbt.list(fml, "ItemData", Tag.TAG_COMPOUND);
+        for (int i = 0; i < items.size(); i++) name(out, items.getCompoundOrEmpty(i).getStringOr("K", ""));
         // 1.8 to 1.12.2: one list per registry
         for (String registry : new String[] {"minecraft:blocks", "minecraft:items"}) {
-            ListTag ids = fml.getCompound("Registries").getCompound(registry).getList("ids", Tag.TAG_COMPOUND);
-            for (int i = 0; i < ids.size(); i++) name(out, ids.getCompound(i).getString("K"));
+            ListTag ids = org.kylebeep.legacyconnector.core.OldNbt.list(fml.getCompoundOrEmpty("Registries").getCompoundOrEmpty(registry), "ids", Tag.TAG_COMPOUND);
+            for (int i = 0; i < ids.size(); i++) name(out, ids.getCompoundOrEmpty(i).getStringOr("K", ""));
         }
         // 1.6.4 and older: numbers by mod
-        ListTag old = fml.getList("ModItemData", Tag.TAG_COMPOUND);
-        for (int i = 0; i < old.size(); i++) count(out, old.getCompound(i).getString("ModId"));
+        ListTag old = org.kylebeep.legacyconnector.core.OldNbt.list(fml, "ModItemData", Tag.TAG_COMPOUND);
+        for (int i = 0; i < old.size(); i++) count(out, old.getCompoundOrEmpty(i).getStringOr("ModId", ""));
         return out;
     }
 
@@ -129,11 +129,11 @@ public final class OriginalWorld {
                     file.readFully(data);
                     InputStream in = new ByteArrayInputStream(data);
                     try (var chunk = new DataInputStream(type == 1 ? new GZIPInputStream(in) : new InflaterInputStream(in))) {
-                        ListTag sections = NbtIo.read(chunk, NbtAccounter.unlimitedHeap()).getCompound("Level").getList("Sections", Tag.TAG_COMPOUND);
+                        ListTag sections = org.kylebeep.legacyconnector.core.OldNbt.list(NbtIo.read(chunk, NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("Level"), "Sections", Tag.TAG_COMPOUND);
                         if (sections.isEmpty()) continue;
                         looked++;
                         for (int s = 0; s < sections.size(); s++) {
-                            CompoundTag section = sections.getCompound(s);
+                            CompoundTag section = sections.getCompoundOrEmpty(s);
                             if (!org.kylebeep.legacyconnector.core.original.OriginalSections.readable(section)) return true;
                         }
                     }
@@ -160,7 +160,7 @@ public final class OriginalWorld {
         if (!dimensions.isEmpty()) out.add(new Loss(Lost.DIMENSIONS, some(dimensions)));
         if (mayHaveBiomes(root)) out.add(new Loss(Lost.BIOMES, ""));
         out.add(new Loss(Lost.TICKS, ""));
-        if (root.getCompound("Data").contains("Player", Tag.TAG_COMPOUND) || !list(world.resolve("playerdata")).isEmpty()
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(root.getCompoundOrEmpty("Data"), "Player", Tag.TAG_COMPOUND) || !list(world.resolve("playerdata")).isEmpty()
                 || !list(world.resolve("players")).isEmpty()) {
             out.add(new Loss(Lost.PLAYERS, ""));
         }
@@ -169,10 +169,10 @@ public final class OriginalWorld {
 
     /** 1.8 and later list the biomes; an older world does not say whether a mod added any. */
     private static boolean mayHaveBiomes(CompoundTag root) {
-        CompoundTag registries = root.getCompound("FML").getCompound("Registries");
-        if (!registries.contains("minecraft:biomes", Tag.TAG_COMPOUND)) return true;
-        ListTag ids = registries.getCompound("minecraft:biomes").getList("ids", Tag.TAG_COMPOUND);
-        for (int i = 0; i < ids.size(); i++) if (!ids.getCompound(i).getString("K").startsWith("minecraft:")) return true;
+        CompoundTag registries = root.getCompoundOrEmpty("FML").getCompoundOrEmpty("Registries");
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(registries, "minecraft:biomes", Tag.TAG_COMPOUND)) return true;
+        ListTag ids = org.kylebeep.legacyconnector.core.OldNbt.list(registries.getCompoundOrEmpty("minecraft:biomes"), "ids", Tag.TAG_COMPOUND);
+        for (int i = 0; i < ids.size(); i++) if (!ids.getCompoundOrEmpty(i).getStringOr("K", "").startsWith("minecraft:")) return true;
         return false;
     }
 

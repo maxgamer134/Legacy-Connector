@@ -93,7 +93,7 @@ public final class Variants1165 {
 
     /** {@code fish.getVariant()}: 1.16's packed int (base, pattern, body color, pattern color), the layout 1.21.1 still uses. */
     public static int fishVariant(TropicalFish fish) {
-        return new TropicalFish.Variant(fish.getVariant(), fish.getBaseColor(), fish.getPatternColor()).getPackedId();
+        return new TropicalFish.Variant(fish.getPattern(), fish.getBaseColor(), fish.getPatternColor()).getPackedId();
     }
 
     /** {@code fish.getBaseVariant()}: 0 small, 1 large. */

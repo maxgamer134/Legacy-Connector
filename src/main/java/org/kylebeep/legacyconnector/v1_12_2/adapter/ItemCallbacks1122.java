@@ -295,7 +295,7 @@ public final class ItemCallbacks1122 {
         var key = holder.unwrapKey().orElse(null);
         if (key == null) return null;
         var map = legacyEnchantments;
-        if (map == null || !map.containsKey(key.location()) && map.size() < legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.REGISTRY.getKeys().size()) {
+        if (map == null || !map.containsKey(key.identifier()) && map.size() < legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.REGISTRY.getKeys().size()) {
             java.util.Map<net.minecraft.resources.Identifier, legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment> built = new java.util.HashMap<>();
             for (var name : legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.REGISTRY.getKeys()) {
                 var id = org.kylebeep.legacyconnector.v1_12_2.bridge.Enchantments1122.modernId(name);
@@ -304,7 +304,7 @@ public final class ItemCallbacks1122 {
             }
             legacyEnchantments = map = built;
         }
-        return map.get(key.location());
+        return map.get(key.identifier());
     }
 
     /**
@@ -387,7 +387,7 @@ public final class ItemCallbacks1122 {
     static InteractionResult result(EnumActionResult r, Level level) {
         if (r == null) return InteractionResult.PASS;
         return switch (r) {
-            case SUCCESS -> InteractionResult.sidedSuccess(level.isClientSide);
+            case SUCCESS -> InteractionResult.SUCCESS;
             case FAIL -> InteractionResult.FAIL;
             default -> InteractionResult.PASS;
         };
@@ -450,7 +450,7 @@ public final class ItemCallbacks1122 {
         try {
             return org.kylebeep.legacyconnector.v1_12_2.bridge.FailedClick1122.answered(result(org.kylebeep.legacyconnector.core.worldgen.LegacySearches.click(context.getPlayer(),
                     () -> call.call(p, world(level), BlockPos.mcc$of(pos), hand(context.getHand()), EnumFacing.mcc$of(context.getClickedFace()),
-                            (float) (hit.x - pos.getX()), (float) (hit.y - pos.getY()), (float) (hit.z - pos.getZ()))), level), level.isClientSide);
+                            (float) (hit.x - pos.getX()), (float) (hit.y - pos.getY()), (float) (hit.z - pos.getZ()))), level), level.isClientSide());
         } catch (RuntimeException | LinkageError e) {
             failure(name, e);
             return InteractionResult.PASS;
@@ -715,7 +715,7 @@ public final class ItemCallbacks1122 {
         EntityLivingBase t = living(target);
         if (p == null || t == null) return InteractionResult.PASS;
         try {
-            return legacy.itemInteractionForEntity(Stacks1122.view(stack), p, t, hand(hand)) ? InteractionResult.sidedSuccess(player.level().isClientSide)
+            return legacy.itemInteractionForEntity(Stacks1122.view(stack), p, t, hand(hand)) ? InteractionResult.SUCCESS
                     : InteractionResult.PASS;
         } catch (RuntimeException | LinkageError e) {
             failure("itemInteractionForEntity", e);

@@ -47,10 +47,10 @@ public final class BackportEntities {
     /** A saved entity the game is about to make in {@code level}, with everything it holds and carries. */
     public static void creating(CompoundTag tag, Level level) {
         if (!BackportWorlds.active()) return;
-        boolean dragon = tag.getString("id").equals(MOD + "ender_dragon");
+        boolean dragon = tag.getStringOr("id", "").equals(MOD + "ender_dragon");
         BackportItems.walk(tag, level.registryAccess());
-        if (dragon && level instanceof ServerLevel server && tag.hasUUID("UUID") && tag.getString("id").equals("minecraft:ender_dragon")) {
-            UUID uuid = tag.getUUID("UUID");
+        if (dragon && level instanceof ServerLevel server && org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, "UUID") && tag.getStringOr("id", "").equals("minecraft:ender_dragon")) {
+            UUID uuid = org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "UUID");
             server.getServer().execute(() -> joinFight(server, uuid));
         }
     }
@@ -80,19 +80,19 @@ public final class BackportEntities {
         String to = TYPES.get(name);
         if (to == null) return false;
         c.putString("id", "minecraft:" + to);
-        if (c.contains("attributes", Tag.TAG_LIST)) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "attributes", Tag.TAG_LIST)) {
             ListTag kept = new ListTag();
-            for (Tag t : c.getList("attributes", Tag.TAG_COMPOUND)) if (ATTRIBUTES.contains(((CompoundTag) t).getString("id"))) kept.add(t);
+            for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(c, "attributes", Tag.TAG_COMPOUND)) if (ATTRIBUTES.contains(((CompoundTag) t).getStringOr("id", ""))) kept.add(t);
             c.put("attributes", kept);
         }
         if (!c.contains("Air")) return true; // a spawner's or a command's: only the type, or the game's own keys
         switch (name) {
             case "bee" -> {
-                if (c.contains("HivePos", Tag.TAG_COMPOUND)) c.put("hive_pos", NbtUtils.writeBlockPos(BackportTiles.position(c.getCompound("HivePos"))));
-                if (c.contains("FlowerPos", Tag.TAG_COMPOUND)) c.put("flower_pos", NbtUtils.writeBlockPos(BackportTiles.position(c.getCompound("FlowerPos"))));
-                c.putInt("AngerTime", c.getInt("Anger"));
+                if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "HivePos", Tag.TAG_COMPOUND)) c.put("hive_pos", NbtUtils.writeBlockPos(BackportTiles.position(c.getCompoundOrEmpty("HivePos"))));
+                if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "FlowerPos", Tag.TAG_COMPOUND)) c.put("flower_pos", NbtUtils.writeBlockPos(BackportTiles.position(c.getCompoundOrEmpty("FlowerPos"))));
+                c.putInt("AngerTime", c.getIntOr("Anger", 0));
                 try {
-                    if (!c.getString("HurtBy").isEmpty()) c.putUUID("AngryAt", UUID.fromString(c.getString("HurtBy")));
+                    if (!c.getStringOr("HurtBy", "").isEmpty()) org.kylebeep.legacyconnector.core.OldNbt.putUuid(c, "AngryAt", UUID.fromString(c.getStringOr("HurtBy", "")));
                 } catch (IllegalArgumentException e) {
                     // nobody
                 }
@@ -100,9 +100,9 @@ public final class BackportEntities {
             }
             case "fox" -> { // the other keys are the game's; whom it trusts was text
                 ListTag trusted = new ListTag();
-                for (Tag t : c.getList("Trusted", Tag.TAG_STRING)) {
+                for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(c, "Trusted", Tag.TAG_STRING)) {
                     try {
-                        trusted.add(NbtUtils.createUUID(UUID.fromString(t.getAsString())));
+                        trusted.add(org.kylebeep.legacyconnector.core.OldNbt.uuidTag(UUID.fromString(org.kylebeep.legacyconnector.core.OldNbt.string(t))));
                     } catch (IllegalArgumentException e) {
                         // nobody
                     }
@@ -111,7 +111,7 @@ public final class BackportEntities {
                 remove(c, "FollowOwner");
             }
             case "villager_zombie" -> {
-                VillagerProfession job = VillagerBridge.professionOf(c.getInt("VillagerType"));
+                VillagerProfession job = VillagerBridge.professionOf(c.getIntOr("VillagerType", 0));
                 CompoundTag data = new CompoundTag();
                 data.putString("type", "minecraft:plains");
                 data.putString("profession", BuiltInRegistries.VILLAGER_PROFESSION.getKey(job == null ? VillagerProfession.NONE : job).toString());
@@ -121,12 +121,12 @@ public final class BackportEntities {
             }
             case "brown_mooshroom" -> {
                 c.putString("Type", "brown");
-                CompoundTag own = c.getCompound("NeoForgeData");
-                var effect = PotionBridge.effectOrNull(own.getByte("EffectId") & 255);
-                if (effect != null && own.getByte("EffectId") != 0) {
+                CompoundTag own = c.getCompoundOrEmpty("NeoForgeData");
+                var effect = PotionBridge.effectOrNull(own.getByteOr("EffectId", (byte) 0) & 255);
+                if (effect != null && own.getByteOr("EffectId", (byte) 0) != 0) {
                     CompoundTag stew = new CompoundTag();
-                    stew.putString("id", effect.unwrapKey().orElseThrow().location().toString());
-                    stew.putInt("duration", own.getInt("EffectDuration"));
+                    stew.putString("id", effect.unwrapKey().orElseThrow().identifier().toString());
+                    stew.putInt("duration", own.getIntOr("EffectDuration", 0));
                     ListTag list = new ListTag();
                     list.add(stew);
                     c.put("stew_effects", list);
@@ -134,30 +134,30 @@ public final class BackportEntities {
                 remove(own, "EffectId", "EffectDuration");
             }
             case "snow_golem" -> {
-                c.putBoolean("Pumpkin", c.getBoolean("HasPumpkin"));
+                c.putBoolean("Pumpkin", c.getBooleanOr("HasPumpkin", false));
                 remove(c, "HasPumpkin");
             }
             case "new_boat", "chest_boat" -> boat(c, registries);
             case "tipped_arrow" -> {
-                CompoundTag arrow = BackportTiles.item(c.getCompound("Potion"), registries);
+                CompoundTag arrow = BackportTiles.item(c.getCompoundOrEmpty("Potion"), registries);
                 if (arrow != null) c.put("item", arrow);
                 remove(c, "Potion");
             }
             case "lingering_potion" -> {
-                CompoundTag potion = BackportTiles.item(c.getCompound("Potion"), registries);
+                CompoundTag potion = BackportTiles.item(c.getCompoundOrEmpty("Potion"), registries);
                 if (potion != null) c.put("Item", potion);
                 remove(c, "Potion");
             }
             case "lingering_effect" -> cloud(c, registries);
             case "shulker_candy" -> {
                 for (String key : new String[] {"Owner", "Target"}) {
-                    if (!c.contains(key, Tag.TAG_COMPOUND)) continue;
-                    CompoundTag who = c.getCompound(key);
-                    c.putUUID(key, new UUID(who.getLong("M"), who.getLong("L")));
+                    if (!org.kylebeep.legacyconnector.core.OldNbt.contains(c, key, Tag.TAG_COMPOUND)) continue;
+                    CompoundTag who = c.getCompoundOrEmpty(key);
+                    org.kylebeep.legacyconnector.core.OldNbt.putUuid(c, key, new UUID(who.getLongOr("M", 0L), who.getLongOr("L", 0L)));
                 }
             }
             case "boosting_firework_rocket" -> {
-                CompoundTag rocket = c.contains("FireworksItem", Tag.TAG_COMPOUND) ? BackportTiles.item(c.getCompound("FireworksItem"), registries) : null;
+                CompoundTag rocket = org.kylebeep.legacyconnector.core.OldNbt.contains(c, "FireworksItem", Tag.TAG_COMPOUND) ? BackportTiles.item(c.getCompoundOrEmpty("FireworksItem"), registries) : null;
                 if (rocket != null) c.put("FireworksItem", rocket);
             }
             default -> {
@@ -173,25 +173,25 @@ public final class BackportEntities {
 
     /** The second place of a boat was an entity of its own; whoever sat there is kept, the seat is part of the game's boat. */
     private static boolean seat(CompoundTag c) {
-        ListTag riders = c.getList("Passengers", Tag.TAG_COMPOUND);
+        ListTag riders = org.kylebeep.legacyconnector.core.OldNbt.list(c, "Passengers", Tag.TAG_COMPOUND);
         if (riders.isEmpty()) return false;
-        CompoundTag rider = riders.getCompound(0);
-        for (String key : java.util.List.copyOf(c.getAllKeys())) c.remove(key);
+        CompoundTag rider = riders.getCompoundOrEmpty(0);
+        for (String key : java.util.List.copyOf(c.keySet())) c.remove(key);
         c.merge(rider);
         return true;
     }
 
     private static void boat(CompoundTag c, HolderLookup.Provider registries) {
-        String domain = c.contains("Domain") ? c.getString("Domain") : "minecraft", type = c.getString("Type");
+        String domain = c.contains("Domain") ? c.getStringOr("Domain", "") : "minecraft", type = c.getStringOr("Type", "");
         if (!domain.equals("minecraft") && LOGGED.add(domain + ":" + type)) LOG.warn("There is no boat of {}:{} in this version: it is an oak boat now", domain, type);
-        if (c.contains("Items", Tag.TAG_LIST)) c.put("Items", BackportTiles.items(c.getList("Items", Tag.TAG_COMPOUND), registries));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Items", Tag.TAG_LIST)) c.put("Items", BackportTiles.items(org.kylebeep.legacyconnector.core.OldNbt.list(c, "Items", Tag.TAG_COMPOUND), registries));
         remove(c, "Domain", "Seat");
     }
 
     /** The mod's cloud lasted 600 ticks and shrank with them from 3 blocks to nothing; every use took 100 of them, half a block. */
     private static void cloud(CompoundTag c, HolderLookup.Provider registries) {
-        int ticks = Mth.clamp(c.getInt("Ticks"), 0, 600);
-        CompoundTag potion = BackportTiles.item(c.getCompound("Potion"), registries);
+        int ticks = Mth.clamp(c.getIntOr("Ticks", 0), 0, 600);
+        CompoundTag potion = BackportTiles.item(c.getCompoundOrEmpty("Potion"), registries);
         c.putInt("Age", ticks);
         c.putInt("Duration", 600);
         c.putInt("WaitTime", 0);
@@ -199,8 +199,8 @@ public final class BackportEntities {
         c.putFloat("Radius", 3F * (600 - ticks) / 600);
         c.putFloat("RadiusOnUse", -0.5F);
         c.putFloat("RadiusPerTick", -3F / 600);
-        CompoundTag contents = potion == null ? new CompoundTag() : potion.getCompound("components").getCompound("minecraft:potion_contents");
-        if (c.getInt("colorOverride") > 0) contents.putInt("custom_color", c.getInt("colorOverride"));
+        CompoundTag contents = potion == null ? new CompoundTag() : potion.getCompoundOrEmpty("components").getCompoundOrEmpty("minecraft:potion_contents");
+        if (c.getIntOr("colorOverride", 0) > 0) contents.putInt("custom_color", c.getIntOr("colorOverride", 0));
         if (!contents.isEmpty() && PotionContents.CODEC.parse(NbtOps.INSTANCE, contents).isSuccess()) c.put("potion_contents", contents);
         remove(c, "Potion", "Ticks", "colorOverride");
     }

@@ -21,13 +21,13 @@ public final class Members1201Compat {
 
     /** The 1.20.1 {@code lootTable} field of a minecart or boat with a chest (a {@code Identifier}; 1.21.1 keeps a loot table key). */
     public static Identifier containerLootTable(ContainerEntity entity) {
-        ResourceKey<?> key = entity.getLootTable();
-        return key == null ? null : key.location();
+        ResourceKey<?> key = entity.getContainerLootTable();
+        return key == null ? null : key.identifier();
     }
 
     /** A write of that field: the key of the same id. The seed is left alone, as the field write did. */
     public static void setContainerLootTable(ContainerEntity entity, Identifier id) {
-        entity.setLootTable(id == null ? null : ResourceKey.create(Registries.LOOT_TABLE, id));
+        entity.setContainerLootTable(id == null ? null : ResourceKey.create(Registries.LOOT_TABLE, id));
     }
 
     /** 1.20.1 {@code ContainerEntity.addChestVehicleSaveData(tag)}: 1.21.1 also wants the registries, the entity's own. */
@@ -192,7 +192,7 @@ public final class Members1201Compat {
             net.minecraft.world.item.ItemStack stack, int level, boolean allowTreasure) {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return new java.util.ArrayList<>();
-        var holders = EnchantCandidates1201.rollable(server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).holders(), allowTreasure);
+        var holders = EnchantCandidates1201.rollable(server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).listElements(), allowTreasure);
         return net.minecraft.world.item.enchantment.EnchantmentHelper.selectEnchantment(random, stack, level, holders);
     }
 
@@ -266,7 +266,7 @@ public final class Members1201Compat {
 
     /** 1.20.1 {@code Mob.lootTable} read through a mod's accessor: the mob's own loot table set on it (1.21.1 keeps a resource key), null when none is. */
     public static net.minecraft.resources.Identifier mobLootTable(net.minecraft.world.entity.Mob mob) {
-        return mob.lootTable == null ? null : mob.lootTable.location();
+        return mob.lootTable == null ? null : mob.lootTable.identifier();
     }
 
     /** 1.20.1 {@code Mob.lootTable} written through a mod's accessor (a loot table name; 1.21.1 keeps a resource key). */
@@ -299,7 +299,7 @@ public final class Members1201Compat {
 
     /** 1.20.1 {@code BlockBehaviour.drops} read through a mod's accessor: the loot table key's id (null while the block has not asked for it yet, as then). */
     public static net.minecraft.resources.Identifier blockDrops(net.minecraft.world.level.block.state.BlockBehaviour block) {
-        return block.drops == null ? null : block.drops.location();
+        return block.drops == null ? null : block.drops.identifier();
     }
 
     /**
@@ -363,7 +363,7 @@ public final class Members1201Compat {
         public java.util.Set<java.util.Map.Entry<String, net.minecraft.resources.ResourceKey<?>>> entrySet() {
             java.util.Set<java.util.Map.Entry<String, net.minecraft.resources.ResourceKey<?>>> out = new java.util.LinkedHashSet<>();
             for (net.minecraft.resources.ResourceKey<?> k : net.minecraft.resources.ResourceKey.VALUES.values()) {
-                out.add(java.util.Map.entry(k.registry() + ":" + k.location(), k));
+                out.add(java.util.Map.entry(k.registry() + ":" + k.identifier(), k));
             }
             return java.util.Collections.unmodifiableSet(out);
         }

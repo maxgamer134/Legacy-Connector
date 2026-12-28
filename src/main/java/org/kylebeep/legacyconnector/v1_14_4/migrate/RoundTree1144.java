@@ -126,6 +126,6 @@ public class RoundTree1144 extends TreeFeature1144<NoneFeatureConfiguration> {
     }
 
     private static int minHeight(LevelSimulatedRW level) {
-        return level instanceof net.minecraft.world.level.LevelHeightAccessor heights ? heights.getMinBuildHeight() : 0;
+        return level instanceof net.minecraft.world.level.LevelHeightAccessor heights ? heights.getMinY() : 0;
     }
 }

@@ -110,7 +110,7 @@ public final class ProbeCommand {
     static String build(ServerPlayer player) {
         StringBuilder b = new StringBuilder();
         b.append("Legacy Connector probe, ").append(LocalDateTime.now().withNano(0)).append('\n');
-        b.append("Dimension: ").append(player.level().dimension().location()).append('\n');
+        b.append("Dimension: ").append(player.level().dimension().identifier()).append('\n');
         Vec3 eye = player.getEyePosition();
         Vec3 view = player.getViewVector(1.0F);
         Vec3 end = eye.add(view.scale(REACH));

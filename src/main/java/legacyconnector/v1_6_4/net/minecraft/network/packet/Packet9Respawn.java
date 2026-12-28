@@ -56,6 +56,6 @@ public class Packet9Respawn extends Packet {
     @Override
     public void mcc$send(ServerPlayer player) {
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundRespawnPacket(
-                player.createCommonSpawnInfo(player.serverLevel()), net.minecraft.network.protocol.game.ClientboundRespawnPacket.KEEP_ALL_DATA));
+                player.createCommonSpawnInfo(player.level()), net.minecraft.network.protocol.game.ClientboundRespawnPacket.KEEP_ALL_DATA));
     }
 }

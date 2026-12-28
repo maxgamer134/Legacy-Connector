@@ -15,13 +15,13 @@ class LaterNames1201Test {
 
     @Test
     void aRuleTheGameHasNowIsTheGames() {
-        assertSame(GameRules.RULE_DO_WARDEN_SPAWNING, LaterNames1201.gameRule("doWardenSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true)));
+        assertSame(GameRules.SPAWN_WARDENS, LaterNames1201.gameRule("doWardenSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true)));
     }
 
     @Test
     void anotherNameIsTheModsOwn() {
         var key = LaterNames1201.gameRule("lcTestRule", GameRules.Category.MISC, GameRules.BooleanValue.create(true));
-        assertTrue(new GameRules().getBoolean(key));
+        assertTrue(new GameRules().get(key));
         assertThrows(IllegalStateException.class, () -> LaterNames1201.gameRule("lcTestRule", GameRules.Category.MISC, GameRules.BooleanValue.create(true)), "a mod's name, twice");
     }
 

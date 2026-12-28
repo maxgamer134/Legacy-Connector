@@ -57,7 +57,7 @@ class BiomeFields1152Test {
         assertEquals(-0.5F, loaded.climateSettings().temperature());
         assertEquals(plains.getModifiedClimateSettings().downfall(), loaded.climateSettings().downfall());
         assertFalse(loaded.climateSettings().hasPrecipitation());
-        assertEquals(0x393939, loaded.effects().getWaterColor());
+        assertEquals(0x393939, loaded.effects().waterColor());
         assertEquals(0x050533, loaded.effects().getWaterFogColor());
         // another biome keeps its own
         assertEquals(plains.getSpecialEffects().getFogColor(), loaded.effects().getFogColor());

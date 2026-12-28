@@ -74,7 +74,7 @@ public final class CoremodSitesResults1122 {
     private static final ThreadLocal<Boolean> ASKING = new ThreadLocal<>();
 
     private static Enchantment legacy(Holder<net.minecraft.world.item.enchantment.Enchantment> holder) {
-        Identifier id = holder.unwrapKey().map(ResourceKey::location).orElse(null);
+        Identifier id = holder.unwrapKey().map(ResourceKey::identifier).orElse(null);
         return Enchantments1122.byId(id);
     }
 

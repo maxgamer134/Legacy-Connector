@@ -43,8 +43,8 @@ class DroppedItems1201Test {
             assertEquals(Rarity.COMMON, stack.getRarity());
             assertFalse(stack.has(DataComponents.FIRE_RESISTANT));
         }
-        assertEquals("item.irons_spellbooks.arcane_salvage", BuiltInRegistries.ITEM.get(DroppedItems1201.SALVAGE).getDescriptionId());
-        assertEquals("block.irons_spellbooks.arcane_debris", BuiltInRegistries.ITEM.get(DroppedItems1201.DEBRIS).getDescriptionId());
+        assertEquals("item.irons_spellbooks.arcane_salvage", BuiltInRegistries.ITEM.getValue(DroppedItems1201.SALVAGE).getDescriptionId());
+        assertEquals("block.irons_spellbooks.arcane_debris", BuiltInRegistries.ITEM.getValue(DroppedItems1201.DEBRIS).getDescriptionId());
     }
 
     /** The layer links this class at every start, with or without Iron's Spells. */

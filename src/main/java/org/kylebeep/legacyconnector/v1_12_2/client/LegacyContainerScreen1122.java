@@ -156,7 +156,7 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
 
     @Override
     public void mcc$renderTooltip(int mouseX, int mouseY) {
-        if (graphics != null) renderTooltip(graphics, mouseX, mouseY);
+        if (graphics != null) extractTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
@@ -249,7 +249,7 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     }
 
     @Override
-    protected void renderLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (legacy == null || failed) return;
         RenderContext.beginGui(graphics);
         try {

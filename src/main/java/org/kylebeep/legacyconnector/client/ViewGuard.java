@@ -73,7 +73,7 @@ public final class ViewGuard {
         broken++;
         if (!rotationTold) {
             rotationTold = true;
-            LOG.warn("The camera's angles are no numbers: yaw {}, pitch {}, roll {}, at {}. A broken angle counts as 0", yaw, pitch, roll, camera.getPosition());
+            LOG.warn("The camera's angles are no numbers: yaw {}, pitch {}, roll {}, at {}. A broken angle counts as 0", yaw, pitch, roll, camera.position());
         }
         return false;
     }

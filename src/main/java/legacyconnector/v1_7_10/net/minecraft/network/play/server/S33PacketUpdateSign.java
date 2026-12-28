@@ -57,7 +57,7 @@ public class S33PacketUpdateSign extends Packet {
     /** The sign's block entity already sends its text when it changes; this resends it. */
     @Override
     public void mcc$send(net.minecraft.server.level.ServerPlayer player) {
-        var be = player.serverLevel().getBlockEntity(new net.minecraft.core.BlockPos(field_149352_a, field_149350_b, field_149351_c));
+        var be = player.level().getBlockEntity(new net.minecraft.core.BlockPos(field_149352_a, field_149350_b, field_149351_c));
         if (be != null) {
             var packet = be.getUpdatePacket();
             if (packet != null) player.connection.send(packet);

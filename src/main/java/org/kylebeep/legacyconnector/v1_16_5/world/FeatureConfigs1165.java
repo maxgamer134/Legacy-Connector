@@ -244,7 +244,7 @@ public final class FeatureConfigs1165 {
     /** 1.16's {@code config.count()} as a {@code UniformInt}: the provider itself when it is one, else one over its range. */
     public static net.minecraft.util.valueproviders.UniformInt countUniform(net.minecraft.world.level.levelgen.feature.configurations.CountConfiguration config) {
         net.minecraft.util.valueproviders.IntProvider c = config.count();
-        return c instanceof net.minecraft.util.valueproviders.UniformInt u ? u : net.minecraft.util.valueproviders.UniformInt.of(c.getMinValue(), c.getMaxValue());
+        return c instanceof net.minecraft.util.valueproviders.UniformInt u ? u : net.minecraft.util.valueproviders.UniformInt.of(c.minInclusive(), c.maxInclusive());
     }
 
     /** 1.16's {@code ReplaceBlockConfiguration.state}: the state of its first target (1.16 had exactly one). */
@@ -262,7 +262,7 @@ public final class FeatureConfigs1165 {
                     .orElseGet(Blocks.AIR::defaultBlockState);
         }
         if (!rule.has("block")) return Blocks.AIR.defaultBlockState();
-        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.Identifier.parse(rule.get("block").getAsString())).defaultBlockState();
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse(rule.get("block").getAsString())).defaultBlockState();
     }
 
     /** 1.16's {@code WeightedStateProvider.weightedList}: a copy of its entries as 1.16's weighted list. */

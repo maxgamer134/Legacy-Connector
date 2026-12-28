@@ -47,7 +47,7 @@ class FrontmostLayerTest {
     }
 
     private static long on(List<BakedQuad> quads, Direction d) {
-        return quads.stream().filter(q -> q.getDirection() == d).count();
+        return quads.stream().filter(q -> q.direction() == d).count();
     }
 
     @Test

@@ -32,7 +32,7 @@ public abstract class PlayerSwapAbstractClientMixin {
         if (!(result instanceof net.minecraft.resources.Identifier cape)) return;
         var skin = cir.getReturnValue();
         if (skin != null && !cape.equals(skin.capeTexture())) {
-            cir.setReturnValue(new net.minecraft.world.entity.player.PlayerSkin(skin.texture(), skin.textureUrl(), cape, skin.elytraTexture(), skin.model(), skin.secure()));
+            cir.setReturnValue(new net.minecraft.world.entity.player.PlayerSkin(skin.body().texturePath(), skin.textureUrl(), cape, skin.elytraTexture(), skin.model(), skin.secure()));
         }
     }
 }

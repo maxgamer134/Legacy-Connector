@@ -235,7 +235,7 @@ public final class TileEntityBridge {
             if (pending == null) return null;
             // the placeholder queued when an entity block was placed: build it here, as the region does, but quietly when
             // the legacy block has no tile entity for this metadata (the region warns: Thaumcraft's hilltop stones, IE ores)
-            if ("DUMMY".equals(pending.getString("id"))) {
+            if ("DUMMY".equals(pending.getStringOr("id", ""))) {
                 var state = chunk.getBlockState(pos);
                 if (!(state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock eb)) return null;
                 be = eb.newBlockEntity(pos, state);

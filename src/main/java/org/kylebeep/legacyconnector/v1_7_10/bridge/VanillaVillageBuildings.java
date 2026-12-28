@@ -68,7 +68,7 @@ public final class VanillaVillageBuildings {
                 Direction entrance = Direction.NORTH;
                 int y = 0;
                 for (var info : t.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW)) {
-                    if (info.nbt() != null && ENTRANCE.toString().equals(info.nbt().getString("name"))) {
+                    if (info.nbt() != null && ENTRANCE.toString().equals(info.nbt().getStringOr("name", ""))) {
                         entrance = JigsawBlock.getFrontFacing(info.state());
                         y = info.pos().getY();
                         break;
@@ -151,9 +151,9 @@ public final class VanillaVillageBuildings {
         int total = 0, n = 0;
         for (int[] p : points(plot)) {
             var column = generator.getBaseColumn(p[0], p[1], server, source.randomState());
-            int y = server.getMaxBuildHeight() - 1;
-            while (y > server.getMinBuildHeight() && column.getBlock(y).isAir()) y--;
-            if (y <= server.getMinBuildHeight()) continue; // void here, or the provider could not say
+            int y = (server.getMaxY() + 1) - 1;
+            while (y > server.getMinY() && column.getBlock(y).isAir()) y--;
+            if (y <= server.getMinY()) continue; // void here, or the provider could not say
             total += y + 1;
             n++;
         }
@@ -185,7 +185,7 @@ public final class VanillaVillageBuildings {
         for (int x = Math.max(plot.minX, clip.minX); x <= Math.min(plot.maxX, clip.maxX); x++) {
             for (int z = Math.max(plot.minZ, clip.minZ); z <= Math.min(plot.maxZ, clip.maxZ); z++) {
                 if (level.getBlockState(pos.set(x, baseY, z)).isAir()) continue;
-                for (int y = baseY - 1, depth = 0; depth < 12 && y > level.getMinBuildHeight(); y--, depth++) {
+                for (int y = baseY - 1, depth = 0; depth < 12 && y > level.getMinY(); y--, depth++) {
                     BlockState state = level.getBlockState(pos.set(x, y, z));
                     if (!state.isAir() && !state.liquid() && !state.canBeReplaced()) break;
                     level.setBlock(pos, fill, 2);

@@ -51,7 +51,7 @@ class LateRegistration1201Test {
         var late = LateRegistration1201.open(registry, key("late"),
                 () -> registry.register(key("late"), StructurePieceType.JIGSAW, RegistrationInfo.BUILT_IN));
         assertSame(StructurePieceType.JIGSAW, late.value());
-        assertSame(StructurePieceType.JIGSAW, registry.get(key("late")));
+        assertSame(StructurePieceType.JIGSAW, registry.getValue(key("late")));
         assertTrue(registry.frozen);
         assertThrows(IllegalStateException.class, () -> registry.register(key("other"), StructurePieceType.SWAMPLAND_HUT, RegistrationInfo.BUILT_IN));
     }

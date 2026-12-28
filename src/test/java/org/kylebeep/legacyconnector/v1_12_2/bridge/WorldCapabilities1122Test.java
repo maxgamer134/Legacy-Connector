@@ -162,7 +162,7 @@ class WorldCapabilities1122Test {
     }
 
     private CompoundTag written(String dimension) throws Exception {
-        return NbtIo.readCompressed(file(dimension), NbtAccounter.unlimitedHeap()).getCompound("data");
+        return NbtIo.readCompressed(file(dimension), NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("data");
     }
 
     @Test
@@ -261,7 +261,7 @@ class WorldCapabilities1122Test {
         World.mcc$set$provider(world, new Provider());
         world.getCapability(OWN, null).value = 5; // no mod listens: the provider alone is enough, also for a question before the load
         save(level);
-        assertEquals(5, written("a").getCompound("Parent").getInt("value"));
+        assertEquals(5, written("a").getCompoundOrEmpty("Parent").getIntOr("value", 0));
         assertNotNull(ForgeEventFactory.gatherCapabilities(world, new Saved(OWN)));
         assertNull(ForgeEventFactory.gatherCapabilities(world, null));
     }
@@ -324,8 +324,8 @@ class WorldCapabilities1122Test {
         world = load(level);
         world.getCapability(OWN, null).value = 2;
         save(level);
-        assertEquals(7, written("a").getCompound("legacytest:counter").getInt("value"));
-        assertEquals(2, written("a").getCompound("legacytest:other").getInt("value"));
+        assertEquals(7, written("a").getCompoundOrEmpty("legacytest:counter").getIntOr("value", 0));
+        assertEquals(2, written("a").getCompoundOrEmpty("legacytest:other").getIntOr("value", 0));
 
         broken[0] = true; // cannot read: what the file holds is saved again, however often
         broken[1] = false;
@@ -335,7 +335,7 @@ class WorldCapabilities1122Test {
             assertEquals(0, world.getCapability(COUNTER, null).value);
             assertEquals(2, world.getCapability(OWN, null).value);
             save(level);
-            assertEquals(7, written("a").getCompound("legacytest:counter").getInt("value"));
+            assertEquals(7, written("a").getCompoundOrEmpty("legacytest:counter").getIntOr("value", 0));
         }
         assertEquals(1, Files.list(folder("a")).count(), "no copy at every start");
         broken[0] = false;

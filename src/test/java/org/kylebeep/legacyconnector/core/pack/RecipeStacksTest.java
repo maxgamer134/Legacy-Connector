@@ -68,12 +68,12 @@ class RecipeStacksTest {
         var names = new org.kylebeep.legacyconnector.core.EnchantmentLists.Names() {
             @Override
             public net.minecraft.resources.Identifier modern(int id) {
-                return id == 32 ? Enchantments.EFFICIENCY.location() : null;
+                return id == 32 ? Enchantments.EFFICIENCY.identifier() : null;
             }
 
             @Override
             public int legacy(net.minecraft.resources.Identifier id) {
-                return id.equals(Enchantments.EFFICIENCY.location()) ? 32 : -1;
+                return id.equals(Enchantments.EFFICIENCY.identifier()) ? 32 : -1;
             }
         };
         var entry = new net.minecraft.nbt.CompoundTag();
@@ -150,7 +150,7 @@ class RecipeStacksTest {
         ItemStack stack = tagged(everyKind());
         ItemStack read = ItemStack.CODEC.parse(ops, file(RecipeStacks.encode(stack))).getOrThrow();
         var data = read.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
-        for (String key : everyKind().getAllKeys()) assertEquals(everyKind().get(key), data.get(key), key);
+        for (String key : everyKind().keySet()) assertEquals(everyKind().get(key), data.get(key), key);
         assertEquals(everyKind(), data);
         assertTrue(ItemStack.isSameItemSameComponents(stack, read));
         assertEquals(everyKind(), stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag(), "the given stack keeps its tag");
@@ -168,7 +168,7 @@ class RecipeStacksTest {
         }).getAsJsonObject();
         var wanted = DataComponentPredicate.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, VanillaRegistries.createLookup()), file(json).getAsJsonObject().get("components")).getOrThrow();
         assertTrue(wanted.test(tagged(everyKind())));
-        for (String key : everyKind().getAllKeys()) {
+        for (String key : everyKind().keySet()) {
             var without = everyKind();
             without.remove(key);
             assertFalse(wanted.test(tagged(without)), "without " + key);

@@ -362,11 +362,11 @@ public final class BiomeVariants {
 
             @Override
             public Kind kind(ResourceKey<Biome> biome) {
-                return p.biomes.getHolder(biome).map(BiomeVariants::kindOf).orElse(Kind.LAND);
+                return p.biomes.get(biome).map(BiomeVariants::kindOf).orElse(Kind.LAND);
             }
         };
         ResourceKey<Biome> made = p.rules.at(key, kind, climates.surface(x, z), x, z, land, climates);
-        return made.equals(key) ? own : p.biomes.getHolder(made).<Holder<Biome>>map(h -> h).orElse(own);
+        return made.equals(key) ? own : p.biomes.get(made).<Holder<Biome>>map(h -> h).orElse(own);
     }
 
     /** The biome {@code source} has at a climate, with the legacy biomes in it. */
@@ -409,10 +409,10 @@ public final class BiomeVariants {
         Source from = source;
         try {
             if (from == null || !from.hooked() || org.kylebeep.legacyconnector.core.LegacyConfig.legacyBiomeFrequency() <= 0) return;
-            Registry<Biome> biomes = server.registryAccess().registryOrThrow(Registries.BIOME);
+            Registry<Biome> biomes = server.registryAccess().lookupOrThrow(Registries.BIOME);
             List<LevelStem> stems = new ArrayList<>();
             Set<ResourceKey<Biome>> parents = new LinkedHashSet<>();
-            for (LevelStem stem : server.registryAccess().registryOrThrow(Registries.LEVEL_STEM)) {
+            for (LevelStem stem : server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM)) {
                 if (!stem.type().is(BuiltinDimensionTypes.OVERWORLD) || !(stem.generator().getBiomeSource() instanceof MultiNoiseBiomeSource s)) continue;
                 stems.add(stem);
                 for (Holder<Biome> h : s.possibleBiomes()) h.unwrapKey().ifPresent(parents::add);
@@ -421,7 +421,7 @@ public final class BiomeVariants {
             if (stems.isEmpty()) return;
             parents.removeIf(k -> !biomes.containsKey(k));
             long start = System.nanoTime();
-            Rules rules = new Rules(from, parents, k -> biomes.getHolder(k).filter(h -> h.is(BiomeTags.IS_OCEAN)).isPresent() && from.submerged(k),
+            Rules rules = new Rules(from, parents, k -> biomes.get(k).filter(h -> h.is(BiomeTags.IS_OCEAN)).isPresent() && from.submerged(k),
                     biomes::containsKey, server.getWorldData().worldGenOptions().seed());
             if (rules.all.isEmpty()) return;
             List<MultiNoiseBiomeSource> sources = new ArrayList<>();
@@ -429,7 +429,7 @@ public final class BiomeVariants {
             for (LevelStem stem : stems) {
                 MultiNoiseBiomeSource s = (MultiNoiseBiomeSource) stem.generator().getBiomeSource();
                 Set<Holder<Biome>> possible = new LinkedHashSet<>(s.possibleBiomes());
-                for (ResourceKey<Biome> key : rules.all) possible.add(biomes.getHolderOrThrow(key));
+                for (ResourceKey<Biome> key : rules.all) possible.add(biomes.getOrThrow(key));
                 Set<Holder<Biome>> fixed = java.util.Collections.unmodifiableSet(possible);
                 // trees, ores and structures only generate in biomes the source lists
                 ((BiomeSourcePossibleBiomesAccessor) s).legacyconnector$setPossibleBiomes(() -> fixed);

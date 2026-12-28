@@ -55,7 +55,7 @@ final class DispatchedBlockModel extends BakedModelWrapper<BakedModel> {
     public TextureAtlasSprite getParticleIcon(ModelData data) {
         if (IsbrhBlockModel.drew(data)) {
             List<BakedQuad> quads = drawn.getQuads(null, null, RandomSource.create(42L), data, null);
-            if (!quads.isEmpty()) return quads.get(0).getSprite();
+            if (!quads.isEmpty()) return quads.get(0).materialInfo().sprite();
         }
         return super.getParticleIcon(data);
     }

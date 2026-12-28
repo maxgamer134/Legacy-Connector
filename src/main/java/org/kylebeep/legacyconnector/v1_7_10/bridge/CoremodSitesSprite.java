@@ -150,7 +150,7 @@ public final class CoremodSitesSprite {
     private static AnimationMetadataSection legacyAnimation(net.minecraft.client.renderer.texture.SpriteContents contents, int w, int h, int frames) {
         var section = contents.metadata().getSection(net.minecraft.client.resources.metadata.animation.AnimationMetadataSection.SERIALIZER).orElse(null);
         if (section == null) return null;
-        int time = section.getDefaultFrameTime();
+        int time = section.defaultFrameTime();
         List<AnimationFrame> list = new ArrayList<>();
         section.forEachFrame((index, frameTime) -> list.add(new AnimationFrame(index, frameTime)));
         if (list.isEmpty()) for (int i = 0; i < frames; i++) list.add(new AnimationFrame(i));
@@ -179,7 +179,7 @@ public final class CoremodSitesSprite {
             int[] pixels = new int[w * h];
             for (int y = 0; y < h; y++) {
                 for (int x = 0; x < w; x++) {
-                    int abgr = image.getPixelRGBA(ox + x, oy + y);
+                    int abgr = image.getPixelABGR(ox + x, oy + y);
                     pixels[y * w + x] = abgr & 0xFF00FF00 | (abgr & 0xFF) << 16 | abgr >> 16 & 0xFF;
                 }
             }

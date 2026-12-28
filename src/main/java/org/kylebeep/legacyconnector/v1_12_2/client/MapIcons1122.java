@@ -57,8 +57,8 @@ public final class MapIcons1122 {
                 // an icon smaller than the largest (a resource pack's) is scaled up to its cell
                 for (int y = 0; y < cell; y++) {
                     for (int x = 0; x < cell; x++) {
-                        sheet.setPixelRGBA(i % 4 * cell + x, i / 4 * cell + y,
-                                icons[i].getPixelRGBA(x * icons[i].getWidth() / cell, y * icons[i].getHeight() / cell));
+                        sheet.setPixelABGR(i % 4 * cell + x, i / 4 * cell + y,
+                                icons[i].getPixelABGR(x * icons[i].getWidth() / cell, y * icons[i].getHeight() / cell));
                     }
                 }
             }

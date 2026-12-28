@@ -85,7 +85,7 @@ public final class Calls1182 {
 
     /** {@code NbtUtils.readBlockState(tag)}: 1.19.3 reads the block through a lookup; the built-in block registry is the one 1.18.2 read. */
     public static BlockState readBlockState(CompoundTag tag) {
-        return NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag);
+        return NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag);
     }
 
     /** {@code ItemBlockRenderTypes.canRenderInLayer(state, type)} (Forge 40): whether the block's chunk layers hold the type. */

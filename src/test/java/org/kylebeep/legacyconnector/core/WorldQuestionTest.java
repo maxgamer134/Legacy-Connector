@@ -110,7 +110,7 @@ class WorldQuestionTest {
     void whatTheLayerRenamedIsNoLoss() {
         MissingContent.read(saved("1.7.10", "wtest:item.thing", "wtest:thing"), Map.of("1.7.10", new Lane(m -> {})));
         assertNull(WorldQuestion.take());
-        assertSame(Items.STICK, BuiltInRegistries.ITEM.get(Identifier.parse("wtest:item.thing")));
+        assertSame(Items.STICK, BuiltInRegistries.ITEM.getValue(Identifier.parse("wtest:item.thing")));
     }
 
     @Test

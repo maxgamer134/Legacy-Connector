@@ -95,8 +95,8 @@ public final class Options1165 {
     public static void setEnableVsync(Options o, boolean v) { put(o.enableVsync(), v); }
     public static boolean entityShadows(Options o) { return o.entityShadows().get(); }
     public static void setEntityShadows(Options o, boolean v) { put(o.entityShadows(), v); }
-    public static boolean invertYMouse(Options o) { return o.invertYMouse().get(); }
-    public static void setInvertYMouse(Options o, boolean v) { put(o.invertYMouse(), v); }
+    public static boolean invertYMouse(Options o) { return o.invertMouseY().get(); }
+    public static void setInvertYMouse(Options o, boolean v) { put(o.invertMouseY(), v); }
     public static boolean discreteMouseScroll(Options o) { return o.discreteMouseScroll().get(); }
     public static void setDiscreteMouseScroll(Options o, boolean v) { put(o.discreteMouseScroll(), v); }
     public static boolean realmsNotifications(Options o) { return o.realmsNotifications().get(); }

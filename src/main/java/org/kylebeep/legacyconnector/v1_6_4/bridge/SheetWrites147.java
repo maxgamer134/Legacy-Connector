@@ -75,7 +75,7 @@ public final class SheetWrites147 {
         if (abgr == null || x < 0 || y < 0 || x + width > image.getWidth() || y + height > image.getHeight()) return;
         try {
             for (int row = 0; row < height; row++) {
-                for (int col = 0; col < width; col++) image.setPixelRGBA(x + col, y + row, abgr[row * width + col]);
+                for (int col = 0; col < width; col++) image.setPixelABGR(x + col, y + row, abgr[row * width + col]);
             }
             int tile = image.getWidth() / 16;
             var atlas = StitchedAtlases.blocks();
@@ -124,7 +124,7 @@ public final class SheetWrites147 {
         int x0 = (index & 15) * tile, y0 = (index >> 4) * tile;
         for (int i = 0; i < tile * tile; i++) {
             int y = y0 + i / tile;
-            int c = y < image.getHeight() ? image.getPixelRGBA(x0 + i % tile, y) : 0;
+            int c = y < image.getHeight() ? image.getPixelABGR(x0 + i % tile, y) : 0;
             out[i * 4] = (byte) c;
             out[i * 4 + 1] = (byte) (c >> 8);
             out[i * 4 + 2] = (byte) (c >> 16);

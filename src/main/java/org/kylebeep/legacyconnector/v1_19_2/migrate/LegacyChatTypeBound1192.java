@@ -16,7 +16,7 @@ public record LegacyChatTypeBound1192(int chatType, Component name, Component ta
     /** The message as this chat type decorates it (its translation with the names), or the message itself when the id names no chat type. */
     public Component decorate(Component message, RegistryAccess access) {
         if (access != null) {
-            Optional<Holder.Reference<ChatType>> type = access.registry(Registries.CHAT_TYPE).flatMap(r -> r.getHolder(chatType));
+            Optional<Holder.Reference<ChatType>> type = access.lookup(Registries.CHAT_TYPE).flatMap(r -> r.get(chatType));
             if (type.isPresent()) return new ChatType.Bound(type.get(), name, Optional.ofNullable(targetName)).decorate(message);
         }
         return message;

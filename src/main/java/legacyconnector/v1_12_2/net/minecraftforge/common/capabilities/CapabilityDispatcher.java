@@ -69,7 +69,7 @@ public final class CapabilityDispatcher implements INBTSerializable<NBTTagCompou
             NBTBase tag = mcc$write(x);
             if (tag != null) nbt.setTag(names[x], tag);
         }
-        if (mcc$absent != null) for (String name : mcc$absent.getAllKeys()) nbt.setTag(name, NBTBase.mcc$wrap(mcc$absent.get(name).copy(), null));
+        if (mcc$absent != null) for (String name : mcc$absent.keySet()) nbt.setTag(name, NBTBase.mcc$wrap(mcc$absent.get(name).copy(), null));
         return nbt;
     }
 

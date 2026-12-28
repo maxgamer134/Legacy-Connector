@@ -134,8 +134,8 @@ public class EntityEvokerFangs extends legacyconnector.v1_12_2.net.minecraft.ent
         if (mcc$self() != null && mcc$ownTag(tag)) return;
         if (mcc$self() != null) {
             var saved = mcc$saved();
-            tag.setInteger("Warmup", saved.getInt("Warmup"));
-            if (saved.hasUUID("Owner")) tag.setUniqueId("OwnerUUID", saved.getUUID("Owner"));
+            tag.setInteger("Warmup", saved.getIntOr("Warmup", 0));
+            if (org.kylebeep.legacyconnector.core.OldNbt.hasUuid(saved, "Owner")) tag.setUniqueId("OwnerUUID", org.kylebeep.legacyconnector.core.OldNbt.uuid(saved, "Owner"));
             return;
         }
         tag.setInteger("Warmup", warmupDelayTicks);
@@ -150,7 +150,7 @@ public class EntityEvokerFangs extends legacyconnector.v1_12_2.net.minecraft.ent
         if (mcc$self() != null) mcc$reload(saved -> {
             saved.putInt("Warmup", warmupDelayTicks);
             if (casterUuid == null) saved.remove("Owner");
-            else saved.putUUID("Owner", casterUuid);
+            else org.kylebeep.legacyconnector.core.OldNbt.putUuid(saved, "Owner", casterUuid);
         });
     }
 }

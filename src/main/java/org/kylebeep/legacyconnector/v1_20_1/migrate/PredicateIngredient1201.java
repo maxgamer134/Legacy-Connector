@@ -45,7 +45,7 @@ public record PredicateIngredient1201(Predicate<ItemStack> predicate) implements
     }
 
     @Override
-    public Stream<ItemStack> getItems() {
+    public Stream<ItemStack> items() {
         List<ItemStack> items = new java.util.ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM) {
             ItemStack s = new ItemStack(item);

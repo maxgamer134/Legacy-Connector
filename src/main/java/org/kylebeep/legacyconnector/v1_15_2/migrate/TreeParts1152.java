@@ -172,7 +172,7 @@ public final class TreeParts1152 {
 
     /** Forge's {@code level.getMaxHeight()} of a world generation reader. */
     public static int maxHeight(LevelSimulatedReader level) {
-        return level instanceof LevelHeightAccessor heights ? heights.getMaxBuildHeight() : 256;
+        return level instanceof LevelHeightAccessor heights ? (heights.getMaxY() + 1) : 256;
     }
 
     /** 1.15's {@code treeConfiguration.baseHeight}. */

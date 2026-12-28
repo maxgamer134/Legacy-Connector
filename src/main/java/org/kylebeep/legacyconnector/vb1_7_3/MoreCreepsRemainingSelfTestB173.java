@@ -37,7 +37,7 @@ public final class MoreCreepsRemainingSelfTestB173 {
         final Set<Integer> before=new HashSet<>();final net.minecraft.core.BlockPos origin;final List<Object> previousPlayers;
         Context(ServerLevel level,ContentB173.Registration registration)throws ReflectiveOperationException {
             this.level=level;this.registration=registration;world=World.mcc$wrap(level);for(var e:level.getAllEntities())before.add(e.getId());
-            origin=level.getSharedSpawnPos().offset(8,36,8);level.getChunk(origin);player=actor(level);put(player,"spawnInvulnerableTime",0);player.setPos(origin.getX()+1.5,origin.getY(),origin.getZ()+.5);
+            origin=level.getRespawnData().pos().offset(8,36,8);level.getChunk(origin);player=actor(level);put(player,"spawnInvulnerableTime",0);player.setPos(origin.getX()+1.5,origin.getY(),origin.getZ()+.5);
             previousPlayers=world.players;world.players=new ArrayList<>();try(var scope=EntityViewsB173.callbackScope()){world.players.add(EntityViewsB173.wrap(player));}
         }
         Class<?> type(String name)throws ClassNotFoundException{return Class.forName(registration.type().getPackageName()+"."+name,true,registration.type().getClassLoader());}
@@ -59,7 +59,7 @@ public final class MoreCreepsRemainingSelfTestB173 {
         require(held.count==(count==1?1:count-1),"original thief preserves shared-stack count alias quirk");
         var before=new HashSet<Integer>();for(var e:c.level.getAllEntities())before.add(e.getId());
         // Invoke native death, which must dispatch the actual onKilledBy restitution callback once.
-        thief.invulnerableTime=0;thief.setHealth(1);MenusB173.withActor(c.player,()->thief.hurt(c.level.damageSources().playerAttack(c.player),100));
+        thief.invulnerableTime=0;thief.setHealth(1);MenusB173.withActor(c.player,()->thief.hurtOrSimulate(c.level.damageSources().playerAttack(c.player),100));
         var returned=new ArrayList<net.minecraft.world.entity.item.ItemEntity>();for(var e:c.level.getAllEntities())if(!before.contains(e.getId())&&e instanceof net.minecraft.world.entity.item.ItemEntity dropped&&dropped.getItem().is(item))returned.add(dropped);
         require(returned.size()==1&&returned.getFirst().getItem().getCount()==1,"actual thief death returns exactly stolen quantity through native item drop");
         require(returned.getFirst().getItem().getDamageValue()==(damaged?7:0),"actual thief restitution preserves original damage policy");
@@ -67,7 +67,7 @@ public final class MoreCreepsRemainingSelfTestB173 {
     }
     private static void preacherContact(Context c)throws ReflectiveOperationException {
         var preacher=c.spawn("CREEPSEntityPreacher");put(preacher.legacy(),"getvictim",true);preacher.flushView();c.player.setDeltaMovement(0,0,0);float health=preacher.getHealth();
-        require(preacher.hurt(c.level.damageSources().playerAttack(c.player),7),"actual captured-victim Preacher accepts contact damage");
+        require(preacher.hurtOrSimulate(c.level.damageSources().playerAttack(c.player),7),"actual captured-victim Preacher accepts contact damage");
         require(preacher.getHealth()==health-1,"original captured-victim contact subtracts exactly one health");
         var motion=c.player.getDeltaMovement();double expected=(double)(.5F*1.98F);require(Math.abs(motion.x-expected)<.000001&&Math.abs(motion.y-expected)<.000001&&Math.abs(motion.z-expected)<.000001,"original Preacher contact writes all three attacker velocity components through player view");
     }

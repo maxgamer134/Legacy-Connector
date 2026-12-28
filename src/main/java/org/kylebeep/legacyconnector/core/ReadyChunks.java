@@ -22,7 +22,7 @@ public final class ReadyChunks {
 
     /** The chunk's holder (its loading state) as the chunk cache answers it, or null when the chunk is not loaded at all. */
     public static ChunkHolder holder(ServerLevel level, int cx, int cz) {
-        return level.getChunkSource().getVisibleChunkIfPresent(ChunkPos.asLong(cx, cz));
+        return level.getChunkSource().getVisibleChunkIfPresent(ChunkPos.pack(cx, cz));
     }
 
     public static LevelChunk now(ServerLevel level, int cx, int cz) {

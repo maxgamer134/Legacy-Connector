@@ -49,7 +49,7 @@ public final class DimensionTime1122 {
     }
 
     private static boolean legacyDimension(Level level) {
-        return LEGACY.computeIfAbsent(level.dimension(), key -> Dimensions1122.idOf(key.location()) != null);
+        return LEGACY.computeIfAbsent(level.dimension(), key -> Dimensions1122.idOf(key.identifier()) != null);
     }
 
     private static WorldProvider provider(World view) {
@@ -99,7 +99,7 @@ public final class DimensionTime1122 {
             World view = WorldBridge1122.wrap(level);
             WorldProvider provider = provider(view);
             if (provider == null || !OVERRIDES.get(provider.getClass())[6]) return nativeDarken;
-            float sun = level.isClientSide ? view.mcc$beforeCapabilities(() -> provider.getSunBrightnessFactor(1.0F)) : provider.getSunBrightnessFactor(1.0F);
+            float sun = level.isClientSide() ? view.mcc$beforeCapabilities(() -> provider.getSunBrightnessFactor(1.0F)) : provider.getSunBrightnessFactor(1.0F);
             return Float.isFinite(sun) ? Math.max(0, Math.min(11, (int) ((1.0F - sun) * 11.0F))) : nativeDarken;
         } catch (RuntimeException | LinkageError e) {
             return nativeDarken;

@@ -62,7 +62,7 @@ public final class ModLoaderCallbacks {
 
     /** Taking a crafted stack runs on the client and on the server; a mod of the one-world versions hears of it once, from the server. */
     private static boolean runs(BaseMod mod, EntityPlayer player) {
-        return !Mc125Host.singleWorld(mod) || player == null || player.mcc$entity == null || !player.mcc$entity.level().isClientSide;
+        return !Mc125Host.singleWorld(mod) || player == null || player.mcc$entity == null || !player.mcc$entity.level().isClientSide();
     }
 
     static boolean overrides(Class<?> type, String name, Class<?>... params) {

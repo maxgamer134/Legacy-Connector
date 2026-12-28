@@ -156,7 +156,7 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
         // without a total the game's furnace would never finish: it keeps the one its input gave it
         if (compound.getInteger("CookTimeTotal") > 0) setField(3, compound.getInteger("CookTimeTotal"));
         var level = mcc$furnace.getLevel();
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
         var state = level.getBlockState(mcc$furnace.getBlockPos());
         var lit = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
         if (state.hasProperty(lit) && state.getValue(lit) != burn > 0) level.setBlock(mcc$furnace.getBlockPos(), state.setValue(lit, burn > 0), 3);

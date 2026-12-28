@@ -33,6 +33,6 @@ public abstract class PrimaryLevelDataDragonFight1201Mixin {
 
     @Inject(method = "setTagData", at = @At("RETURN"))
     private void legacyconnector$writeFightKeys(RegistryAccess registries, CompoundTag nbt, CompoundTag player, CallbackInfo ci) {
-        DragonFightNbt1201.writeAdded(endDragonFightData, nbt.getCompound("DragonFight"));
+        DragonFightNbt1201.writeAdded(endDragonFightData, nbt.getCompoundOrEmpty("DragonFight"));
     }
 }

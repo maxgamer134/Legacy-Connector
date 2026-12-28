@@ -368,7 +368,7 @@ public final class SoundBridge {
     public static void play(Level level, Player except, double x, double y, double z, String name, float volume, float pitch, SoundSource fallback) {
         SoundEvent sound = sound(name);
         if (sound == null) return; // no name, or "none"
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             // A 1.7.10 client world played its sounds itself (Thaumcraft's thaumometer ticks, wand charging...): ClientLevel.playSound(null, ...) plays
             // nothing in 1.21 (it only answers the local player's own sounds), so the sound goes out as a local one, unless it excludes the local player.
             if (except != null && except.isLocalPlayer()) return;

@@ -29,7 +29,7 @@ public class GuiIngame extends Gui {
     }
 
     private static net.minecraft.client.DeltaTracker timer() {
-        return net.minecraft.client.Minecraft.getInstance().getTimer();
+        return net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
     }
 
     private static void draw(String element, Object... args) {
@@ -407,7 +407,7 @@ public class GuiIngame extends Gui {
     public void displayTitle(String title, String subTitle, int timeFadeIn, int displayTime, int timeFadeOut) {
         var h = hud();
         if (title == null && subTitle == null && timeFadeIn < 0 && displayTime < 0 && timeFadeOut < 0) {
-            h.clear();
+            h.clearTitles();
             return;
         }
         if (title != null) h.setTitle(net.minecraft.network.chat.Component.literal(title));

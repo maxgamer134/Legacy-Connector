@@ -97,6 +97,6 @@ class EntityTickSwitch1201Test {
         e.off = true;
         EntityTickSwitch1201.save(e, tag);
         assertTrue(tag.contains("CanUpdate"));
-        assertFalse(tag.getBoolean("CanUpdate"));
+        assertFalse(tag.getBooleanOr("CanUpdate", false));
     }
 }

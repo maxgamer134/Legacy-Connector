@@ -53,7 +53,7 @@ public final class ChunkWrites1165 {
             }
             // the terrain is filled and the step's status not yet recorded: nothing else writes the chunk now
         }
-        return chunk.setBlockState(pos, state, moved);
+        return chunk.setBlockState(pos, state, moved ? 64 : 0);
     }
 
     /** The chunk's noise step has finished: its queued writes go in where the terrain left air. Returns how many were written. */
@@ -68,7 +68,7 @@ public final class ChunkWrites1165 {
         for (int i = 0; i < p.positions.size(); i++) {
             BlockPos pos = p.positions.get(i);
             if (!chunk.getBlockState(pos).isAir()) continue;
-            chunk.setBlockState(pos, p.states.get(i), false);
+            chunk.setBlockState(pos, p.states.get(i), false ? 64 : 0);
             written++;
         }
         APPLIED.addAndGet(written);

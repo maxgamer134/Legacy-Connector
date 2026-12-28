@@ -49,14 +49,14 @@ public final class Biomes1182 {
             Optional<ResourceKey<Biome>> key = biome.unwrapKey();
             if (key.isEmpty()) return;
             try {
-                NeoForge.EVENT_BUS.post(new BiomeLoading1182(key.get().location(), BiomeCategory1182.of(biome), builder));
+                NeoForge.EVENT_BUS.post(new BiomeLoading1182(key.get().identifier(), BiomeCategory1182.of(biome), builder));
             } catch (RuntimeException | LinkageError e) {
-                LOG.warn("1.18.2 BiomeLoadingEvent for {} failed: {}", key.get().location(), e.toString());
+                LOG.warn("1.18.2 BiomeLoadingEvent for {} failed: {}", key.get().identifier(), e.toString());
             }
-            if (org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.madeBy1165(key.get().location()))
-                ownLoadedFeatures1165(key.get().location(), builder.getGenerationSettings());
+            if (org.kylebeep.legacyconnector.v1_19_2.migrate.WorldgenData1192.madeBy1165(key.get().identifier()))
+                ownLoadedFeatures1165(key.get().identifier(), builder.getGenerationSettings());
             internDirectFeatures(builder.getGenerationSettings());
-            dropRepeatedFeatures(key.get().location(), builder.getGenerationSettings());
+            dropRepeatedFeatures(key.get().identifier(), builder.getGenerationSettings());
         }
 
         @Override
@@ -171,10 +171,10 @@ public final class Biomes1182 {
     private static String featureName(Holder<PlacedFeature> feature, PlacedFeature value) {
         try {
             var key = feature.unwrapKey();
-            if (key.isPresent()) return key.get().location().toString();
+            if (key.isPresent()) return key.get().identifier().toString();
             var configured = value.feature();
             var ck = configured.unwrapKey();
-            if (ck.isPresent()) return ck.get().location().toString();
+            if (ck.isPresent()) return ck.get().identifier().toString();
             var cf = configured.value();
             return cf == null ? "a placed feature without a configured feature" : String.valueOf(net.minecraft.core.registries.BuiltInRegistries.FEATURE.getKey(cf.feature()));
         } catch (RuntimeException e) {
@@ -206,7 +206,7 @@ public final class Biomes1182 {
         RegistryAccess access = access();
         if (access == null) access = clientAccess();
         if (access == null) return Holder.direct(biome);
-        Registry<Biome> biomes = access.registryOrThrow(Registries.BIOME);
+        Registry<Biome> biomes = access.lookupOrThrow(Registries.BIOME);
         return biomes.wrapAsHolder(biome);
     }
 
@@ -215,7 +215,7 @@ public final class Biomes1182 {
         RegistryAccess access = access();
         if (access == null) access = clientAccess();
         if (access == null) return null;
-        return access.registryOrThrow(Registries.BIOME).getHolder(key).orElse(null);
+        return access.lookupOrThrow(Registries.BIOME).get(key).orElse(null);
     }
 
     /** Every registered biome key (empty when no world is loaded). */
@@ -223,7 +223,7 @@ public final class Biomes1182 {
         RegistryAccess access = access();
         if (access == null) access = clientAccess();
         if (access == null) return Set.of();
-        return access.registryOrThrow(Registries.BIOME).registryKeySet();
+        return access.lookupOrThrow(Registries.BIOME).registryKeySet();
     }
 
     private static RegistryAccess clientAccess() {

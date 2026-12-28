@@ -44,7 +44,7 @@ public final class OptionalTagDefaults1165 {
             Supplier<List<TagLoader.EntryWithSource>> newList) {
         Defaults d = directory == null ? null : BY_DIRECTORY.get(directory);
         if (d == null) return;
-        Registry<?> registry = BuiltInRegistries.REGISTRY.get(d.registry().location());
+        Registry<?> registry = BuiltInRegistries.REGISTRY.getValue(d.registry().identifier());
         for (Map.Entry<Identifier, Set<?>> e : d.tags().entrySet()) {
             if (tags.containsKey(e.getKey())) continue;
             List<TagLoader.EntryWithSource> list = newList.get();

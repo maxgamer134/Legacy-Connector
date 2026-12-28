@@ -42,7 +42,7 @@ public class RenderWorldLast1132 extends Event {
     public static void post(RenderLevelStageEvent e, float partialTicks) {
         if (!heard()) return;
         Entity viewer = Minecraft.getInstance().getCameraEntity();
-        Vec3 camera = e.getCamera().getPosition();
+        Vec3 camera = e.getCamera().position();
         Vec3 feet = viewer != null ? new Vec3(Mth.lerp(partialTicks, viewer.xOld, viewer.getX()), Mth.lerp(partialTicks, viewer.yOld, viewer.getY()),
                 Mth.lerp(partialTicks, viewer.zOld, viewer.getZ())) : camera;
         WorldLastDepth.draw(() -> RenderWorldLast1144.atEnd(fromFeet(e.getModelViewMatrix(), camera, feet), () -> Draw1144.seenFrom(feet,

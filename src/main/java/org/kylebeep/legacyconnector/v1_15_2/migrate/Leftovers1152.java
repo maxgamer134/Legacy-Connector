@@ -92,7 +92,7 @@ public final class Leftovers1152 {
 
     private static void settings(PrimaryLevelData world, String name, boolean commands) {
         LevelSettings old = world.getLevelSettings();
-        LevelSettings changed = new LevelSettings(name, old.gameType(), old.hardcore(), old.difficulty(), commands, old.gameRules(), old.getDataConfiguration());
+        LevelSettings changed = new LevelSettings(name, old.gameType(), old.hardcore(), old.difficulty(), commands, old.gameRules(), old.dataConfiguration());
         try {
             var field = PrimaryLevelData.class.getDeclaredField("settings");
             field.setAccessible(true);

@@ -36,7 +36,7 @@ public final class BridgeHelpers {
         return switch (r) {
             case SUCCESS -> ItemInteractionResult.SUCCESS;
             case CONSUME -> ItemInteractionResult.CONSUME;
-            case CONSUME_PARTIAL -> ItemInteractionResult.CONSUME_PARTIAL;
+            case CONSUME -> ItemInteractionResult.CONSUME_PARTIAL;
             case FAIL -> ItemInteractionResult.FAIL;
             default -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         };
@@ -50,7 +50,7 @@ public final class BridgeHelpers {
             return switch (r) {
                 case SUCCESS -> InteractionResult.SUCCESS;
                 case CONSUME -> InteractionResult.CONSUME;
-                case CONSUME_PARTIAL -> InteractionResult.CONSUME_PARTIAL;
+                case CONSUME_PARTIAL -> InteractionResult.CONSUME;
                 case FAIL -> InteractionResult.FAIL;
                 default -> InteractionResult.PASS;
             };
@@ -66,7 +66,7 @@ public final class BridgeHelpers {
             return switch (item) {
                 case SUCCESS -> InteractionResult.SUCCESS;
                 case CONSUME -> InteractionResult.CONSUME;
-                case CONSUME_PARTIAL -> InteractionResult.CONSUME_PARTIAL;
+                case CONSUME_PARTIAL -> InteractionResult.CONSUME;
                 default -> InteractionResult.FAIL;
             };
         }

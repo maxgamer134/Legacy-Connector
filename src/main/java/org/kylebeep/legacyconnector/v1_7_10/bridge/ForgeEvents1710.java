@@ -89,7 +89,7 @@ public final class ForgeEvents1710 {
             if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.PlaySoundAtEntityEvent.class) || e.getSound() == null) return;
             var entity = EntityBridge.wrap(e.getEntity());
             if (entity == null) return;
-            var key = e.getSound().value().getLocation();
+            var key = e.getSound().value().location();
             String name = key.getNamespace().equals("minecraft") ? key.getPath() : key.toString();
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.PlaySoundAtEntityEvent(entity, name, e.getOriginalVolume(), e.getOriginalPitch());
             if (forge().post(legacy) || legacy.name == null || legacy.name.isEmpty()) {

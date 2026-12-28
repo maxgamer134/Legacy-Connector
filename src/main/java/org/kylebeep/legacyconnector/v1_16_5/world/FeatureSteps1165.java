@@ -105,7 +105,7 @@ public final class FeatureSteps1165 {
             // the game's own constructor derives the flowers and the feature set from the list
             BiomeGenerationSettings fresh = new BiomeGenerationSettings(Map.of(), List.copyOf(sets));
             target.features = written = fresh.features;
-            target.flowerFeatures = fresh.flowerFeatures;
+            target.boneMealFeatures = fresh.boneMealFeatures;
             target.featureSet = fresh.featureSet;
         }
 

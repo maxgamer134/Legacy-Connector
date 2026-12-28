@@ -22,15 +22,15 @@ public final class LateRegistration1201 {
 
     /** One registration on {@code registry}: opened for this entry when it is closed and a legacy mod is the one registering, else {@code vanilla} as it is. */
     public static <T> Holder.Reference<T> register(MappedRegistry<T> registry, ResourceKey<T> key, Supplier<Holder.Reference<T>> vanilla) {
-        if (!registry.frozen || !BuiltInRegistries.REGISTRY.containsKey(registry.key().location()) || !legacyCaller()) return vanilla.get();
+        if (!registry.frozen || !BuiltInRegistries.REGISTRY.containsKey(registry.key().identifier()) || !legacyCaller()) return vanilla.get();
         return open(registry, key, vanilla);
     }
 
     static <T> Holder.Reference<T> open(MappedRegistry<T> registry, ResourceKey<T> key, Supplier<Holder.Reference<T>> vanilla) {
         synchronized (MiscCompat.LATE_REGISTRATION) {
-            var present = registry.getHolder(key);
+            var present = registry.get(key);
             if (present.isPresent()) {
-                MiscCompat.logDuplicate(registry, key.location());
+                MiscCompat.logDuplicate(registry, key.identifier());
                 return present.get();
             }
             boolean frozen = registry.frozen;

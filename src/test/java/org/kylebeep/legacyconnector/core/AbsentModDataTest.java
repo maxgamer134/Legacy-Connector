@@ -30,7 +30,7 @@ class AbsentModDataTest {
         CompoundTag respawned = new CompoundTag();
         AbsentModData.carry(persistent, respawned);
         CompoundTag read = AbsentModData.caps(respawned, rewritten, Set.of("here:bag", "gone:magic"), id -> true);
-        assertEquals("7", read.getCompound("gone:magic").getString("level"));
+        assertEquals("7", read.getCompoundOrEmpty("gone:magic").getStringOr("level", ""));
         assertFalse(rewritten.contains("gone:magic"), "the given tag is not changed");
         assertFalse(AbsentModData.any(respawned));
     }
@@ -58,8 +58,8 @@ class AbsentModDataTest {
         rewritten.put("Bag", tag("size", "3"));
         AbsentModData.extended(persistent, rewritten, Set.of("bag"));
         CompoundTag read = AbsentModData.extended(persistent, rewritten, Set.of("bag", "magic"));
-        assertEquals("7", read.getCompound("MagicData").getString("level"));
-        assertEquals("3", read.getCompound("Bag").getString("size"));
+        assertEquals("7", read.getCompoundOrEmpty("MagicData").getStringOr("level", ""));
+        assertEquals("3", read.getCompoundOrEmpty("Bag").getStringOr("size", ""));
     }
 
     @Test
@@ -92,6 +92,6 @@ class AbsentModDataTest {
         AbsentModData.extended(persistent, tag("MagicData", "old"), Set.of());
         assertTrue(AbsentModData.any(persistent));
         CompoundTag read = AbsentModData.extended(persistent, tag("MagicData", "new"), Set.of("magic"));
-        assertEquals("new", read.getString("MagicData"));
+        assertEquals("new", read.getStringOr("MagicData", ""));
     }
 }

@@ -23,10 +23,10 @@ public final class ModTagKeys {
         /** The component's own saved form. */
         SAME(t -> t, t -> t),
         /** A text in upper case; the component's is in lower case. */
-        UPPER(t -> t instanceof StringTag s ? StringTag.valueOf(s.getAsString().toLowerCase(Locale.ROOT)) : null,
-                t -> StringTag.valueOf(t.getAsString().toUpperCase(Locale.ROOT))),
+        UPPER(t -> t instanceof StringTag s ? StringTag.valueOf(org.kylebeep.legacyconnector.core.OldNbt.string(s).toLowerCase(Locale.ROOT)) : null,
+                t -> StringTag.valueOf(org.kylebeep.legacyconnector.core.OldNbt.string(t).toUpperCase(Locale.ROOT))),
         /** A flag; the component is there or not. */
-        FLAG(t -> t instanceof NumericTag n && n.getAsByte() != 0 ? new CompoundTag() : null, t -> ByteTag.ONE);
+        FLAG(t -> t instanceof NumericTag n && n.byteValue() != 0 ? new CompoundTag() : null, t -> ByteTag.ONE);
 
         private final UnaryOperator<Tag> now, old;
 
@@ -38,13 +38,13 @@ public final class ModTagKeys {
 
     /** The key is the component; nothing happens without the native build, whose component is missing then. */
     public static void add(String key, String component, Form form) {
-        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(Identifier.parse(component));
+        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Identifier.parse(component));
         if (type != null) ItemTagKeys.add(key, type, form.now, form.old);
     }
 
     /** An earlier name of a key, which the 1.20.1 build still read: a value written under it reaches the component; {@code renamed} is {@code old, new} fields. */
     public static void addEarlier(String key, String component, String... renamed) {
-        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(Identifier.parse(component));
+        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Identifier.parse(component));
         if (type == null) return;
         ItemTagKeys.add(key, type, t -> {
             if (!(t instanceof CompoundTag c) || renamed.length == 0) return t;

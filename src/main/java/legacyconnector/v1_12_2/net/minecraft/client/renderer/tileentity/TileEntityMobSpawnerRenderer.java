@@ -36,7 +36,7 @@ public class TileEntityMobSpawnerRenderer extends TileEntitySpecialRenderer<Tile
         try {
             RenderContext.translate(x, y, z);
             net.minecraft.client.renderer.blockentity.SpawnerRenderer.renderEntityInSpawner(partialTicks, pose, buffers, RenderContext.light(), entity,
-                    net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher(), spawner.getoSpin(), spawner.getSpin());
+                    net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher(), spawner.getOSpin(), spawner.getSpin());
         } finally {
             RenderContext.pop();
         }

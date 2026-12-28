@@ -407,7 +407,7 @@ public final class LegacyVillagePoolElement1122 extends StructurePoolElement {
     static void readBack(StructureComponent part, CompoundTag data, World world) {
         try {
             part.readStructureBaseNBT(world, new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data.copy()));
-            part.mcc$yBias(data.getInt("mcc:bias"));
+            part.mcc$yBias(data.getIntOr("mcc:bias", 0));
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("1.12.2 village building {} could not read its data: {}", part.getClass().getName(), e.toString());
         }

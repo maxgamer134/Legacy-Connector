@@ -62,7 +62,7 @@ public final class ExtraChunkTracking {
         return new FarChunkSets.Game<>() {
             @Override
             public boolean inView(ServerPlayer player, long pos) {
-                return player.getChunkTrackingView().contains(new ChunkPos(pos));
+                return player.getChunkTrackingView().contains(ChunkPos.unpack(pos));
             }
 
             @Override
@@ -72,12 +72,12 @@ public final class ExtraChunkTracking {
 
             @Override
             public void hold(ServerPlayer player, long pos) {
-                ((Holder) map).legacyconnector$level().getChunkSource().addRegionTicket(WATCHED, new ChunkPos(pos), WATCH_RADIUS, player.getUUID());
+                ((Holder) map).legacyconnector$level().getChunkSource().addRegionTicket(WATCHED, ChunkPos.unpack(pos), WATCH_RADIUS, player.getUUID());
             }
 
             @Override
             public void free(ServerPlayer player, long pos) {
-                ((Holder) map).legacyconnector$level().getChunkSource().removeRegionTicket(WATCHED, new ChunkPos(pos), WATCH_RADIUS, player.getUUID());
+                ((Holder) map).legacyconnector$level().getChunkSource().removeRegionTicket(WATCHED, ChunkPos.unpack(pos), WATCH_RADIUS, player.getUUID());
             }
 
             @Override
@@ -93,7 +93,7 @@ public final class ExtraChunkTracking {
 
             @Override
             public void forget(ServerPlayer player, long pos) {
-                ((Holder) map).legacyconnector$forget(player, new ChunkPos(pos));
+                ((Holder) map).legacyconnector$forget(player, ChunkPos.unpack(pos));
             }
         };
     }
@@ -104,12 +104,12 @@ public final class ExtraChunkTracking {
 
     /** Starts tracking {@code pos} for the player beyond its view; sends the chunk when it is ready and the view does not hold it (1.16: load). */
     public static void track(ChunkMap map, ServerPlayer player, ChunkPos pos) {
-        sets(map).track(player, pos.toLong());
+        sets(map).track(player, pos.pack());
     }
 
     /** Stops tracking {@code pos} beyond the view; the client forgets the chunk unless the player's own view holds it (1.16: unload). */
     public static void untrack(ChunkMap map, ServerPlayer player, ChunkPos pos) {
-        sets(map).untrack(player, pos.toLong());
+        sets(map).untrack(player, pos.pack());
     }
 
     /**
@@ -119,12 +119,12 @@ public final class ExtraChunkTracking {
      * for the watch (generated when it is new) and stays loaded while anyone watches it: its save passed over the chunks of the player map.
      */
     public static void watch(ChunkMap map, ServerPlayer player, ChunkPos pos) {
-        sets(map).watch(player, pos.toLong());
+        sets(map).watch(player, pos.pack());
     }
 
     /** 1.12's {@code PlayerChunkMapEntry.removePlayer} for a chunk of {@link #watch}; the player's own view stays the game's. */
     public static void unwatch(ChunkMap map, ServerPlayer player, ChunkPos pos) {
-        sets(map).unwatch(player, pos.toLong());
+        sets(map).unwatch(player, pos.pack());
     }
 
     /**
@@ -132,7 +132,7 @@ public final class ExtraChunkTracking {
      * chunk's ticking future, before {@code ChunkMap.getChunkToSend} answers it, so the chunk itself is passed on.
      */
     public static void chunkReady(ChunkMap map, LevelChunk chunk) {
-        sets(map).ready(chunk.getPos().toLong(), player -> ((Holder) map).legacyconnector$send(player, chunk));
+        sets(map).ready(chunk.getPos().pack(), player -> ((Holder) map).legacyconnector$send(player, chunk));
     }
 
     /** Whether the player tracks {@code pos} beyond its view (the chunks given to {@link #track} or {@link #watch}). */
@@ -145,7 +145,7 @@ public final class ExtraChunkTracking {
      * (when a legacy mixin changes it) within the view distance by 1.16's distance test, as 1.16's {@code getPlayers} asked it.
      */
     public static boolean trackedOutsideView(ChunkMap map, ServerPlayer player, int x, int z) {
-        long pos = ChunkPos.asLong(x, z);
+        long pos = ChunkPos.pack(x, z);
         if (player.connection == null || player.connection.chunkSender.isPending(pos)) return false;
         if (tracks(map, player, pos)) return true;
         if (!legacyDistanceHooked()) return false;
@@ -156,7 +156,7 @@ public final class ExtraChunkTracking {
 
     /** Whether the chunk stays on the client when 1.21.1 drops it from the player's view; a {@link #watch} of it ends there. */
     public static boolean keeps(ServerPlayer player, ChunkPos pos) {
-        return player.level() instanceof net.minecraft.server.level.ServerLevel level && sets(level.getChunkSource().chunkMap).leftView(player, pos.toLong());
+        return player.level() instanceof net.minecraft.server.level.ServerLevel level && sets(level.getChunkSource().chunkMap).leftView(player, pos.pack());
     }
 
     /** The player leaves the map (logout, other level): the chunks it tracked beyond its view are forgotten as the view's own are. */

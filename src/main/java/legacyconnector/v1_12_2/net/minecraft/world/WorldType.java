@@ -197,9 +197,9 @@ public class WorldType {
         if (!(generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise)) return null;
         var key = noise.generatorSettings().unwrapKey();
         if (key.isEmpty()) return null;
-        if ("minecraft".equals(key.get().location().getNamespace())) {
+        if ("minecraft".equals(key.get().identifier().getNamespace())) {
             // 1.12's amplified and large biomes types are noise settings of the same name here
-            return switch (key.get().location().getPath()) {
+            return switch (key.get().identifier().getPath()) {
                 case "amplified" -> AMPLIFIED;
                 case "large_biomes" -> LARGE_BIOMES;
                 default -> null;
@@ -213,7 +213,7 @@ public class WorldType {
             byPreset = map;
             byPresetCount = count;
         }
-        return map.get(key.get().location());
+        return map.get(key.get().identifier());
     }
 
     private static int countMod() {
@@ -238,7 +238,7 @@ public class WorldType {
     /** Forge: how far from the spawn point players appear (the spawnRadius game rule). */
     public int getSpawnFuzz(WorldServer world, legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer server) {
         var level = world == null ? null : world.mcc$level();
-        return level == null ? 10 : Math.max(0, level.getGameRules().getInt(net.minecraft.world.level.gamerules.GameRules.RULE_SPAWN_RADIUS));
+        return level == null ? 10 : Math.max(0, org.kylebeep.legacyconnector.core.OldRules.of(level).get(net.minecraft.world.level.gamerules.GameRules.RESPAWN_RADIUS));
     }
 
     /** Forge: the biome provider of a world of this type (layer-based for the vanilla types, flat worlds one biome). */

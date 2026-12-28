@@ -29,7 +29,7 @@ public final class TestWindow {
     /** Hides the window and releases the mouse (call on the render thread; again whenever something showed it). */
     public static void hide(Minecraft mc) {
         if (!hidden()) return;
-        long window = mc.getWindow().getWindow();
+        long window = mc.getWindow().handle();
         if (org.lwjgl.glfw.GLFW.glfwGetWindowAttrib(window, org.lwjgl.glfw.GLFW.GLFW_VISIBLE) != 0) org.lwjgl.glfw.GLFW.glfwHideWindow(window);
         if (mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.releaseMouse();
     }

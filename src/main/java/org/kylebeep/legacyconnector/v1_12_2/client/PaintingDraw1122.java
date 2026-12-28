@@ -22,7 +22,7 @@ public final class PaintingDraw1122 {
         var buffers = RenderContext.buffers();
         Minecraft mc = Minecraft.getInstance();
         if (pose == null || buffers == null || mc == null || mc.level == null) return;
-        var painting = mc.level.registryAccess().registryOrThrow(Registries.PAINTING_VARIANT).get(variant);
+        var painting = mc.level.registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT).getValue(variant);
         if (painting == null) return;
         TextureAtlasSprite front = mc.getPaintingTextures().get(painting);
         TextureAtlasSprite back = mc.getPaintingTextures().getBackSprite();

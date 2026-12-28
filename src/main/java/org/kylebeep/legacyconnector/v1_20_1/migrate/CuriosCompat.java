@@ -306,7 +306,7 @@ public final class CuriosCompat {
     }
 
     private static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || !entity.level().isClientSide) return;
+        if (!(event.getEntity() instanceof LivingEntity entity) || !entity.level().isClientSide()) return;
         CuriosApi.getCuriosInventory(entity).ifPresent(inventory -> inventory.getCurios().forEach((slot, handler) -> {
             for (int i = 0; i < handler.getSlots(); i++) {
                 ItemStack stack = handler.getStacks().getStackInSlot(i);

@@ -20,7 +20,7 @@ public final class KnownPackEntries1201 {
 
     public static RegistrationInfo info(Registry<?> registry, ResourceKey<?> key, Resource resource, RegistrationInfo info) {
         if (info.knownPackInfo().isEmpty() || !org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.needed()) return info;
-        return info(FileToIdConverter.json(Registries.elementsDirPath(registry.key())).idToFile(key.location()), resource, info);
+        return info(FileToIdConverter.json(Registries.elementsDirPath(registry.key())).idToFile(key.identifier()), resource, info);
     }
 
     static RegistrationInfo info(Identifier file, Resource resource, RegistrationInfo info) {

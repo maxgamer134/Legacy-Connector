@@ -45,7 +45,7 @@ public final class OldCommands1710 {
         Vec3 at = entity != null ? entity.position() : block == null ? Vec3.ZERO : new Vec3(block.posX + 0.5D, block.posY, block.posZ + 0.5D);
         // a player typed what a command block holds
         String now = atLeast == 0 && sender instanceof CommandBlockLogic ? line : translate("/" + line), name = now.split(" ", 2)[0];
-        boolean feedback = !(entity instanceof net.minecraft.world.entity.player.Player) || level.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_SENDCOMMANDFEEDBACK);
+        boolean feedback = !(entity instanceof net.minecraft.world.entity.player.Player) || org.kylebeep.legacyconnector.core.OldRules.of(level).get(net.minecraft.world.level.gamerules.GameRules.SEND_COMMAND_FEEDBACK);
         return NativeCommands.run(NativeCommands.source(server, level, at, entity, NativeCommands.permission(p -> p <= atLeast || sender.canCommandSenderUseCommand(p, name)),
                 sender.getCommandSenderName(), feedback, message -> sender.addChatMessage(IChatComponent.mcc$fromModern(message))), now);
     }
@@ -67,8 +67,8 @@ public final class OldCommands1710 {
     static CompoundTag entity(String name, CompoundTag tag) {
         List<CompoundTag> up = new ArrayList<>();
         CompoundTag data = tag;
-        for (String id = name; ; id = data.getString("id")) {
-            CompoundTag mount = data.contains("Riding", Tag.TAG_COMPOUND) ? data.getCompound("Riding") : null;
+        for (String id = name; ; id = data.getStringOr("id", "")) {
+            CompoundTag mount = org.kylebeep.legacyconnector.core.OldNbt.contains(data, "Riding", Tag.TAG_COMPOUND) ? data.getCompoundOrEmpty("Riding") : null;
             EntityType<?> type = MobSpawnerBaseLogic.typeFor(id);
             if (type == null) {
                 if (up.isEmpty()) return null;
@@ -101,7 +101,7 @@ public final class OldCommands1710 {
         public String entity(String name, String tag) {
             CompoundTag old = parse(tag), now = old == null ? null : OldCommands1710.entity(name, old);
             if (now == null) return entityType(name) == null ? null : entityType(name) + " " + tag;
-            String id = now.getString("id");
+            String id = now.getStringOr("id", "");
             now.remove("id");
             return now.isEmpty() ? id : id + " " + now;
         }
@@ -119,7 +119,7 @@ public final class OldCommands1710 {
         @Override
         public String item(String name, int damage, String tag) {
             var stack = stack(name, damage, tag);
-            return stack.isEmpty() ? null : new ItemInput(stack.getItemHolder(), stack.getComponentsPatch()).serialize(MigrateContext.registries());
+            return stack.isEmpty() ? null : new ItemInput(stack.typeHolder(), stack.getComponentsPatch()).serialize(MigrateContext.registries());
         }
 
         @Override

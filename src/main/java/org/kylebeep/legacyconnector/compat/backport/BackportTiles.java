@@ -36,24 +36,24 @@ final class BackportTiles {
         out.putInt("x", pos.getX());
         out.putInt("y", pos.getY());
         out.putInt("z", pos.getZ());
-        if (old.contains("Items", Tag.TAG_LIST)) out.put("Items", items(old.getList("Items", Tag.TAG_COMPOUND), registries));
-        if (!old.getString("CustomName").isEmpty()) out.putString("CustomName", text(old.getString("CustomName"), registries));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(old, "Items", Tag.TAG_LIST)) out.put("Items", items(org.kylebeep.legacyconnector.core.OldNbt.list(old, "Items", Tag.TAG_COMPOUND), registries));
+        if (!old.getStringOr("CustomName", "").isEmpty()) out.putString("CustomName", text(old.getStringOr("CustomName", ""), registries));
         switch (be) {
             case AbstractFurnaceBlockEntity f -> {
-                out.putInt("BurnTime", old.getShort("BurnTime"));
-                out.putInt("CookTime", old.getShort("CookTime"));
+                out.putInt("BurnTime", old.getShortOr("BurnTime", (short) 0));
+                out.putInt("CookTime", old.getShortOr("CookTime", (short) 0));
                 out.putInt("CookTimeTotal", 100); // the mod's smoker and blast furnace, and the recipes of both
             }
             case BrewingStandBlockEntity s -> {
-                out.putShort("BrewTime", old.getShort("BrewTime"));
-                out.putByte("Fuel", (byte) Math.clamp(old.getInt("Fuel"), 0, 127));
+                out.putShort("BrewTime", old.getShortOr("BrewTime", (short) 0));
+                out.putByte("Fuel", (byte) Math.clamp(old.getIntOr("Fuel", 0), 0, 127));
             }
-            case BannerBlockEntity b -> out.put("patterns", patterns(old.getList("Patterns", Tag.TAG_COMPOUND)));
+            case BannerBlockEntity b -> out.put("patterns", patterns(org.kylebeep.legacyconnector.core.OldNbt.list(old, "Patterns", Tag.TAG_COMPOUND)));
             case SignBlockEntity s -> out.put("front_text", signText(old, registries));
             case BeaconBlockEntity b -> {
-                effect(out, "primary_effect", old.getInt("Primary"));
-                effect(out, "secondary_effect", old.getInt("Secondary"));
-                out.putInt("Levels", old.getInt("Levels"));
+                effect(out, "primary_effect", old.getIntOr("Primary", 0));
+                effect(out, "secondary_effect", old.getIntOr("Secondary", 0));
+                out.putInt("Levels", old.getIntOr("Levels", 0));
             }
             case BeehiveBlockEntity h -> hive(out, old, registries);
             default -> {
@@ -65,9 +65,9 @@ final class BackportTiles {
     static ListTag items(ListTag old, HolderLookup.Provider registries) {
         ListTag out = new ListTag();
         for (int i = 0; i < old.size(); i++) {
-            CompoundTag made = item(old.getCompound(i), registries);
+            CompoundTag made = item(old.getCompoundOrEmpty(i), registries);
             if (made == null) continue;
-            made.putByte("Slot", old.getCompound(i).getByte("Slot"));
+            made.putByte("Slot", old.getCompoundOrEmpty(i).getByteOr("Slot", (byte) 0));
             out.add(made);
         }
         return out;
@@ -79,7 +79,7 @@ final class BackportTiles {
         ItemStack stack = BackportItems.legacy(view, () -> registries);
         if (stack == null) stack = ItemStack.loadItemStackFromNBT(view);
         var modern = ItemStack.mcc$toModern(stack);
-        return modern.isEmpty() ? null : (CompoundTag) modern.save(registries);
+        return modern.isEmpty() ? null : (CompoundTag) org.kylebeep.legacyconnector.core.OldStacks.save(modern, registries);
     }
 
     static String text(String plain, HolderLookup.Provider registries) {
@@ -88,7 +88,7 @@ final class BackportTiles {
 
     private static CompoundTag signText(CompoundTag old, HolderLookup.Provider registries) {
         ListTag lines = new ListTag();
-        for (int i = 1; i <= 4; i++) lines.add(StringTag.valueOf(text(old.getString("Text" + i), registries)));
+        for (int i = 1; i <= 4; i++) lines.add(StringTag.valueOf(text(old.getStringOr("Text" + i, ""), registries)));
         CompoundTag out = new CompoundTag();
         out.put("messages", lines);
         out.putString("color", "black");
@@ -98,8 +98,8 @@ final class BackportTiles {
 
     /** 1.7.10's potion number: the game's effects keep that order. */
     private static void effect(CompoundTag out, String key, int potion) {
-        var id = potion <= 0 ? null : BuiltInRegistries.MOB_EFFECT.getHolder(potion - 1).orElse(null);
-        if (id != null) out.putString(key, id.key().location().toString());
+        var id = potion <= 0 ? null : BuiltInRegistries.MOB_EFFECT.get(potion - 1).orElse(null);
+        if (id != null) out.putString(key, id.key().identifier().toString());
     }
 
     /** The pattern codes the mod saves, which are those of 1.8 ({@code BannerPatternFormatFix}). */
@@ -117,11 +117,11 @@ final class BackportTiles {
     static ListTag patterns(ListTag old) {
         ListTag out = new ListTag();
         for (int i = 0; i < old.size(); i++) {
-            String pattern = PATTERNS.get(old.getCompound(i).getString("Pattern"));
+            String pattern = PATTERNS.get(old.getCompoundOrEmpty(i).getStringOr("Pattern", ""));
             if (pattern == null) continue; // the mod draws nothing for a code it does not know
             CompoundTag layer = new CompoundTag();
             layer.putString("pattern", "minecraft:" + pattern);
-            layer.putString("color", DyeColor.byId(old.getCompound(i).getInt("Color")).getName());
+            layer.putString("color", DyeColor.byId(old.getCompoundOrEmpty(i).getIntOr("Color", 0)).getName());
             out.add(layer);
         }
         return out;
@@ -130,22 +130,22 @@ final class BackportTiles {
     static ListTag bees(ListTag before, HolderLookup.Provider registries) {
         ListTag bees = new ListTag();
         for (int i = 0; i < before.size(); i++) {
-            CompoundTag bee = new CompoundTag(), was = before.getCompound(i);
-            bee.put("entity_data", bee(was.getCompound("EntityData"), registries));
-            bee.putInt("ticks_in_hive", was.getInt("TicksInHive"));
-            bee.putInt("min_ticks_in_hive", was.getInt("MinOccupationTicks"));
+            CompoundTag bee = new CompoundTag(), was = before.getCompoundOrEmpty(i);
+            bee.put("entity_data", bee(was.getCompoundOrEmpty("EntityData"), registries));
+            bee.putInt("ticks_in_hive", was.getIntOr("TicksInHive", 0));
+            bee.putInt("min_ticks_in_hive", was.getIntOr("MinOccupationTicks", 0));
             bees.add(bee);
         }
         return bees;
     }
 
     private static void hive(CompoundTag out, CompoundTag old, HolderLookup.Provider registries) {
-        out.put("bees", bees(old.getList("Bees", Tag.TAG_COMPOUND), registries));
-        if (old.contains("FlowerPos")) out.put("flower_pos", NbtUtils.writeBlockPos(position(old.getCompound("FlowerPos"))));
+        out.put("bees", bees(org.kylebeep.legacyconnector.core.OldNbt.list(old, "Bees", Tag.TAG_COMPOUND), registries));
+        if (old.contains("FlowerPos")) out.put("flower_pos", NbtUtils.writeBlockPos(position(old.getCompoundOrEmpty("FlowerPos"))));
     }
 
     static BlockPos position(CompoundTag old) {
-        return new BlockPos(old.getInt("X"), old.getInt("Y"), old.getInt("Z"));
+        return new BlockPos(old.getIntOr("X", 0), old.getIntOr("Y", 0), old.getIntOr("Z", 0));
     }
 
     /** A bee inside a hive: without its place and the hive's, as the game keeps them. */
@@ -155,8 +155,8 @@ final class BackportTiles {
         for (String key : new String[] {"HasNectar", "HasStung", "TicksSincePollination", "CannotEnterHiveTicks", "CropsGrownSincePollination", "Age"}) {
             if (old.contains(key)) out.put(key, old.get(key).copy());
         }
-        if (old.contains("HealF")) out.putFloat("Health", old.getFloat("HealF"));
-        if (!old.getString("CustomName").isEmpty()) out.putString("CustomName", text(old.getString("CustomName"), registries));
+        if (old.contains("HealF")) out.putFloat("Health", old.getFloatOr("HealF", 0.0F));
+        if (!old.getStringOr("CustomName", "").isEmpty()) out.putString("CustomName", text(old.getStringOr("CustomName", ""), registries));
         return out;
     }
 }

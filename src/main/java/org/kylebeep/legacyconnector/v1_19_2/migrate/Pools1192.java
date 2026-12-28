@@ -33,7 +33,7 @@ public final class Pools1192 {
      */
     static StructureTemplatePool placeholder(Identifier id) {
         return PLACEHOLDERS.computeIfAbsent(id, k -> {
-            StructureTemplatePool pool = new StructureTemplatePool(fallback(net.minecraft.data.worldgen.Pools.EMPTY.location()), List.<Pair<StructurePoolElement, Integer>>of());
+            StructureTemplatePool pool = new StructureTemplatePool(fallback(net.minecraft.data.worldgen.Pools.EMPTY.identifier()), List.<Pair<StructurePoolElement, Integer>>of());
             NAMES.put(pool, k);
             handedOut(pool, k);
             return pool;
@@ -46,7 +46,7 @@ public final class Pools1192 {
 
     private static Holder<StructureTemplatePool> fallback(Identifier id) {
         // no fallback name (a copy of a pool whose fallback the mod read as null): the empty pool, 1.18.2's own default for village pools
-        if (id == null) id = net.minecraft.data.worldgen.Pools.EMPTY.location();
+        if (id == null) id = net.minecraft.data.worldgen.Pools.EMPTY.identifier();
         return BuiltinRegistries1192.reference(ResourceKey.create(Registries.TEMPLATE_POOL, id));
     }
 
@@ -95,7 +95,7 @@ public final class Pools1192 {
         }
         Identifier vanilla = BuiltinRegistries1192.vanillaName(pool); // one of the game's pools read before a world
         if (vanilla != null) return vanilla;
-        return net.minecraft.data.worldgen.Pools.EMPTY.location();
+        return net.minecraft.data.worldgen.Pools.EMPTY.identifier();
     }
 
     /**
@@ -104,7 +104,7 @@ public final class Pools1192 {
      * already loaded. Answers the registry's empty pool, or null when it has none.
      */
     public static Holder<StructureTemplatePool> bootstrap(Registry<StructureTemplatePool> registry) {
-        return registry == null ? null : registry.getHolder(net.minecraft.data.worldgen.Pools.EMPTY).orElse(null);
+        return registry == null ? null : registry.get(net.minecraft.data.worldgen.Pools.EMPTY).orElse(null);
     }
 
     /**
@@ -114,15 +114,15 @@ public final class Pools1192 {
     public static Holder<StructureTemplatePool> bootstrap() {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
-        return bootstrap(server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL));
+        return bootstrap(server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL));
     }
 
     /** The holder of {@code key} when the registry already holds it, else null. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static Holder<?> existingHolder(net.minecraft.core.Registry registry, ResourceKey key) {
         if (!registry.containsKey(key)) return null;
-        org.slf4j.LoggerFactory.getLogger("LegacyConnector/Pools1192").debug("registerOrOverride of {} in {}: the registry's entry stays", key.location(), registry.key().location());
-        return (Holder<?>) registry.getHolder(key).orElse(null);
+        org.slf4j.LoggerFactory.getLogger("LegacyConnector/Pools1192").debug("registerOrOverride of {} in {}: the registry's entry stays", key.identifier(), registry.key().identifier());
+        return (Holder<?>) registry.get(key).orElse(null);
     }
 
     /** {@code Pools.register(pool)}: registers the pool under its own name. */
@@ -159,7 +159,7 @@ public final class Pools1192 {
             // --- END ATM8 client gaps
             return BuiltinRegistries1192.register((Registry) registry, key, value);
         }
-        Object existing = registry.get(key);
+        Object existing = registry.getValue(key);
         // a pool a mod registered in code is overridden; a placeholder, or one of the game's pools read before a world (vanillaValue), is the world's
         // data and is extended below
         if (existing != null && !isPlaceholder(existing) && BuiltinRegistries1192.vanillaName(existing) == null)
@@ -168,7 +168,7 @@ public final class Pools1192 {
         int added = 0;
         // a copy of one of the game's pools (read before a world, BuiltinRegistries1192.vanillaValue): its own elements are the world's pool's already
         java.util.Set<StructurePoolElement> own = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        if (BuiltinRegistries1192.vanillaValue(Registries.TEMPLATE_POOL, key.location()) instanceof StructureTemplatePool vanilla) {
+        if (BuiltinRegistries1192.vanillaValue(Registries.TEMPLATE_POOL, key.identifier()) instanceof StructureTemplatePool vanilla) {
             for (Pair<StructurePoolElement, Integer> e : rawTemplates(vanilla)) own.add(e.getFirst());
         }
         synchronized (ADDITIONS) {
@@ -177,7 +177,7 @@ public final class Pools1192 {
                 if (own.contains(e.getFirst())) continue;
                 var json = StructurePoolElement.CODEC.encodeStart(ops, e.getFirst()).result();
                 if (json.isEmpty()) {
-                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/Pools1192").warn("1.19.2 template pool element {} of {} cannot be written as data; left out", e.getFirst(), key.location());
+                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/Pools1192").warn("1.19.2 template pool element {} of {} cannot be written as data; left out", e.getFirst(), key.identifier());
                     continue;
                 }
                 list.add(Pair.of(json.get(), e.getSecond()));
@@ -188,7 +188,7 @@ public final class Pools1192 {
                 net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Pools1192::apply);
             }
         }
-        org.slf4j.LoggerFactory.getLogger("LegacyConnector/Pools1192").debug("{} elements for template pool {} added at server start", added, key.location());
+        org.slf4j.LoggerFactory.getLogger("LegacyConnector/Pools1192").debug("{} elements for template pool {} added at server start", added, key.identifier());
         return Holder.direct(pool);
     }
 
@@ -263,14 +263,14 @@ public final class Pools1192 {
     private static void apply(net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) {
         collectInPlace();
         var access = event.getServer().registryAccess();
-        Registry<StructureTemplatePool> pools = access.registryOrThrow(Registries.TEMPLATE_POOL);
+        Registry<StructureTemplatePool> pools = access.lookupOrThrow(Registries.TEMPLATE_POOL);
         var ops = net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, access);
         var log = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Pools1192");
         synchronized (ADDITIONS) {
             for (var e : ADDITIONS.entrySet()) {
-                StructureTemplatePool pool = pools.get(e.getKey());
+                StructureTemplatePool pool = pools.getValue(e.getKey());
                 if (pool == null) {
-                    log.warn("1.19.2 mods added {} elements to template pool {}, which this world does not have", e.getValue().size(), e.getKey().location());
+                    log.warn("1.19.2 mods added {} elements to template pool {}, which this world does not have", e.getValue().size(), e.getKey().identifier());
                     continue;
                 }
                 if (APPLIED.put(pool, Boolean.TRUE) != null) continue;
@@ -285,7 +285,7 @@ public final class Pools1192 {
                     for (Pair<com.google.gson.JsonElement, Integer> add : e.getValue()) {
                         var element = StructurePoolElement.CODEC.parse(ops, add.getFirst());
                         if (element.result().isEmpty()) {
-                            log.warn("A 1.19.2 element for template pool {} does not read back: {}", e.getKey().location(), element.error().map(Object::toString).orElse("?"));
+                            log.warn("A 1.19.2 element for template pool {} does not read back: {}", e.getKey().identifier(), element.error().map(Object::toString).orElse("?"));
                             continue;
                         }
                         rawList.add(Pair.of(element.result().get(), add.getSecond()));
@@ -293,7 +293,7 @@ public final class Pools1192 {
                     }
                     raw.set(pool, List.copyOf(rawList));
                 } catch (ReflectiveOperationException | RuntimeException ex) {
-                    log.warn("Elements of 1.19.2 mods could not be added to template pool {}: {}", e.getKey().location(), ex.toString());
+                    log.warn("Elements of 1.19.2 mods could not be added to template pool {}: {}", e.getKey().identifier(), ex.toString());
                 }
             }
         }

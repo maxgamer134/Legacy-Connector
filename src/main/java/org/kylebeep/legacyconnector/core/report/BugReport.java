@@ -127,7 +127,7 @@ public final class BugReport {
         String nl = System.lineSeparator();
         b.append("Legacy Connector bug report bundle").append(nl);
         b.append("Legacy Connector: ").append(version("legacyconnector")).append(nl);
-        b.append("Minecraft: ").append(SharedConstants.getCurrentVersion().getName()).append(nl);
+        b.append("Minecraft: ").append(SharedConstants.getCurrentVersion().name()).append(nl);
         b.append("NeoForge: ").append(version("neoforge")).append(nl);
         b.append("Java: ").append(System.getProperty("java.version")).append(" (").append(System.getProperty("java.vendor")).append(')').append(nl);
         b.append("OS: ").append(System.getProperty("os.name")).append(' ').append(System.getProperty("os.version")).append(' ')

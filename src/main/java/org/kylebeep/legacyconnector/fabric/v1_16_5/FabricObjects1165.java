@@ -105,7 +105,7 @@ public final class FabricObjects1165 {
     }
 
     public static Stream<Player> watching(Level level, BlockPos pos) {
-        return watching(level, new ChunkPos(pos));
+        return watching(level, ChunkPos.containing(pos));
     }
 
     public static Stream<Player> around(Level level, Vec3 pos, double radius) {

@@ -119,7 +119,7 @@ public final class WorldGenBridge {
     /** Whether the generator's deep layer runs here, so its ores in legacy y 0-63 are shared with it (World.mcc$splitDrops). */
     /** 0: the generator has no deep layer here (or it does not run, or is not known to keep ores), 1: split by cell, 2: shifted (its ores come from the shifted pass, the normal pass refuses them). */
     private static int oreMode(WorldGenLevel level, Entry e) {
-        return switch (DeepLayer1710.shared(e.generator, level.getMinBuildHeight())) {
+        return switch (DeepLayer1710.shared(e.generator, level.getMinY())) {
             case OFF -> 0;
             case SPLIT -> 1;
             case SHIFTED -> 2;
@@ -223,7 +223,7 @@ public final class WorldGenBridge {
                 }
             } catch (RuntimeException | LinkageError ex) {
                 org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "1.7.10 world generator", e.generator,
-                        "chunk " + chunkX + "," + chunkZ + " of " + level.getLevel().dimension().location(), ex);
+                        "chunk " + chunkX + "," + chunkZ + " of " + level.getLevel().dimension().identifier(), ex);
             } finally {
                 org.kylebeep.legacyconnector.core.worldgen.GenAudit.end(audit);
             }

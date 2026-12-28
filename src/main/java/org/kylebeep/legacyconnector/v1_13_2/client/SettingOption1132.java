@@ -25,7 +25,7 @@ import org.kylebeep.legacyconnector.v1_16_5.client.gui.OptionButton1165;
 public final class SettingOption1132 extends Option1165 {
     private static final List<SettingOption1132> ALL = new ArrayList<>();
 
-    public static final SettingOption1132 INVERT_MOUSE = onOff("INVERT_MOUSE", "options.invertMouse", Options::invertYMouse);
+    public static final SettingOption1132 INVERT_MOUSE = onOff("INVERT_MOUSE", "options.invertMouse", Options::invertMouseY);
     public static final SettingOption1132 SENSITIVITY = slider("SENSITIVITY", "options.sensitivity", 0, 1, 0, Options::sensitivity);
     public static final SettingOption1132 FOV = slider("FOV", "options.fov", 30, 110, 1, Options::fov);
     public static final SettingOption1132 GAMMA = slider("GAMMA", "options.gamma", 0, 1, 0, Options::gamma);

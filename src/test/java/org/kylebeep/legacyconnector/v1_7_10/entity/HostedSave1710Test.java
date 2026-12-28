@@ -79,13 +79,13 @@ class HostedSave1710Test {
         sheep.setFleeceColor(11);
         sheep.setSheared(true);
         var tag = save(sheep);
-        assertEquals(11, tag.getByte("Color"));
+        assertEquals(11, tag.getByteOr("Color", (byte) 0));
         tag.putInt("InLove", 600); // fed: the method for it also tells the players near by
         var back = load(Saved1710.Sheep.class, tag);
         assertEquals(11, back.getFleeceColor());
         assertTrue(back.getSheared());
         assertTrue(back.isInLove());
-        assertEquals(600, save(back).getInt("InLove"));
+        assertEquals(600, save(back).getIntOr("InLove", 0));
     }
 
     @Test
@@ -141,20 +141,20 @@ class HostedSave1710Test {
         zombie.setVillager(true);
         zombie.func_146070_a(true);
         var tag = save(zombie);
-        assertEquals(-1, tag.getInt("ConversionTime"));
+        assertEquals(-1, tag.getIntOr("ConversionTime", 0));
         var back = load(Saved1710.Zombie.class, tag);
         assertTrue(back.isChild());
         assertTrue(back.isVillager());
-        assertTrue(save(back).getBoolean("CanBreakDoors"));
+        assertTrue(save(back).getBooleanOr("CanBreakDoors", false));
     }
 
     @Test
     void aPigZombieKeepsItsAnger() throws ReflectiveOperationException {
         var pigman = mob(Saved1710.PigZombie.class);
         pigman.becomeAngryAt(null);
-        short anger = save(pigman).getShort("Anger");
+        short anger = save(pigman).getShortOr("Anger", (short) 0);
         assertTrue(anger >= 400 && anger < 800);
-        assertEquals(anger, save(load(Saved1710.PigZombie.class, save(pigman))).getShort("Anger"));
+        assertEquals(anger, save(load(Saved1710.PigZombie.class, save(pigman))).getShortOr("Anger", (short) 0));
     }
 
     @Test
@@ -182,6 +182,6 @@ class HostedSave1710Test {
         assertTrue(back.isEatingHaystack());
         assertTrue(back.func_110205_ce());
         tag = save(back);
-        assertTrue(tag.getBoolean("HasReproduced") && tag.getBoolean("Bred") && tag.getBoolean("EatingHaystack"));
+        assertTrue(tag.getBooleanOr("HasReproduced", false) && tag.getBooleanOr("Bred", false) && tag.getBooleanOr("EatingHaystack", false));
     }
 }

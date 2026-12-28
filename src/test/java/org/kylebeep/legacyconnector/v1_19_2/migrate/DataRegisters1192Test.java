@@ -51,7 +51,7 @@ class DataRegisters1192Test {
         assertEquals(0, calls[0], "the entry waits for its first read");
         Registry<PlacedFeature> standIn = (Registry<PlacedFeature>) BuiltinRegistries1192.registry("PLACED_FEATURE");
         ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath("dr1192test", "placed_disk"));
-        Holder.Reference<PlacedFeature> holder = standIn.getHolderOrThrow(key);
+        Holder.Reference<PlacedFeature> holder = standIn.getOrThrow(key);
         assertSame(feature, holder.value());
         assertTrue(standIn.containsKey(Identifier.fromNamespaceAndPath("dr1192test", "placed_disk")));
         assertEquals(1, calls[0]);
@@ -83,7 +83,7 @@ class DataRegisters1192Test {
             sawItself[0] = standIn.containsKey(key);
             return feature;
         });
-        assertSame(feature, standIn.getHolderOrThrow(key).value());
+        assertSame(feature, standIn.getOrThrow(key).value());
         assertEquals(false, sawItself[0]);
     }
 
@@ -102,7 +102,7 @@ class DataRegisters1192Test {
         ConfiguredFeature<?, ?> tree = new ConfiguredFeature<>(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE);
         Holder[] seen = {null};
         DeferredHolder trees = DataRegisters1192.register(placed, "trees", () -> {
-            Holder<ConfiguredFeature<?, ?>> h = configuredStandIn.getHolderOrThrow(treeKey);
+            Holder<ConfiguredFeature<?, ?>> h = configuredStandIn.getOrThrow(treeKey);
             seen[0] = h;
             return new PlacedFeature(h, List.of());
         });
@@ -133,9 +133,9 @@ class DataRegisters1192Test {
     @Test
     void theBuiltinAccessAnswersTheStandInsThroughItsDefaultMethods() {
         var access = BuiltinRegistries1192.access();
-        assertSame(BuiltinRegistries1192.registry("CONFIGURED_FEATURE"), access.registryOrThrow(Registries.CONFIGURED_FEATURE));
+        assertSame(BuiltinRegistries1192.registry("CONFIGURED_FEATURE"), access.lookupOrThrow(Registries.CONFIGURED_FEATURE));
         assertTrue(access.lookup(Registries.PLACED_FEATURE).isPresent());
-        assertSame(net.minecraft.core.registries.BuiltInRegistries.BLOCK, access.registryOrThrow(Registries.BLOCK));
+        assertSame(net.minecraft.core.registries.BuiltInRegistries.BLOCK, access.lookupOrThrow(Registries.BLOCK));
     }
 
     /**
@@ -148,7 +148,7 @@ class DataRegisters1192Test {
         Registry<net.minecraft.world.level.levelgen.NoiseGeneratorSettings> standIn =
                 (Registry<net.minecraft.world.level.levelgen.NoiseGeneratorSettings>) BuiltinRegistries1192.registry("NOISE_GENERATOR_SETTINGS");
         Holder.Reference<net.minecraft.world.level.levelgen.NoiseGeneratorSettings> overworld =
-                standIn.getHolderOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD);
+                standIn.getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD);
         assertEquals(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD, overworld.key());
         var json = net.minecraft.world.level.levelgen.NoiseGeneratorSettings.CODEC.encodeStart(BuiltinRegistries1192.dataOps(com.mojang.serialization.JsonOps.INSTANCE), overworld);
         assertEquals("\"minecraft:overworld\"", json.getOrThrow().toString());

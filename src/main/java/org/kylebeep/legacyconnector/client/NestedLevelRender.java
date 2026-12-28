@@ -133,7 +133,7 @@ public final class NestedLevelRender {
         float[][] planes = new float[6][4];
         Matrix4f used = ClipMesh.active(planes) > 0 ? clipped(whole, planes[0]) : whole;
         Matrix4f rotation = new Matrix4f(view);
-        var position = camera.getPosition();
+        var position = camera.position();
         Frustum cull = frustum(rotation, forCulling(whole), position);
 
         if (!stencilLogged && outer == null) {

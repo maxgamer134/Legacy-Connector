@@ -18,7 +18,7 @@ class BuildHeight1165Test {
             @Override public BlockState getBlockState(BlockPos pos) { return null; }
             @Override public FluidState getFluidState(BlockPos pos) { return null; }
             @Override public int getHeight() { return 384; }
-            @Override public int getMinBuildHeight() { return -64; }
+            @Override public int getMinY() { return -64; }
         };
         assertEquals(-64, BuildHeight1165.bottom(view));
         assertEquals(320, BuildHeight1165.top(view));

@@ -65,10 +65,10 @@ public abstract class TileEntitySpecialRenderer<T extends TileEntity> {
     /** A name plate over the tile entity (1.5 blocks up, centred), facing the camera, within maxDistance of the view entity. */
     protected void drawNameplate(T te, String str, double x, double y, double z, int maxDistance) {
         var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
-        var viewer = camera.getEntity();
+        var viewer = camera.entity();
         if (viewer != null && te.getDistanceSq(viewer.getX(), viewer.getY(), viewer.getZ()) > (double) (maxDistance * maxDistance)) return;
         legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.drawNameplate(getFontRenderer(), str, (float) x + 0.5F, (float) y + 1.5F, (float) z + 0.5F, 0,
-                camera.getYRot(), camera.getXRot(), false, false);
+                camera.yRot(), camera.xRot(), false, false);
     }
 
     /** Forge: renderers that only add quads to a shared buffer (drawn in one batch). */

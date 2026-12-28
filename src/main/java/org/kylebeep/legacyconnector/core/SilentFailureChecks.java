@@ -91,7 +91,7 @@ public final class SilentFailureChecks {
             String name = e.getKey();
             var key = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.tagFor(name));
             java.util.Set<net.minecraft.world.item.Item> inTag = new java.util.HashSet<>();
-            BuiltInRegistries.ITEM.getTag(key).ifPresent(set -> set.forEach(h -> inTag.add(h.value())));
+            BuiltInRegistries.ITEM.get(key).ifPresent(set -> set.forEach(h -> inTag.add(h.value())));
             java.util.Set<net.minecraft.world.item.Item> expected = new java.util.HashSet<>();
             for (legacyconnector.v1_7_10.net.minecraft.item.ItemStack s : e.getValue()) {
                 if (s == null || s.getItem() == null) continue;
@@ -238,7 +238,7 @@ public final class SilentFailureChecks {
      */
     private List<String> livingAttackHook() {
         var level = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().overworld();
-        var pig = EntityType.PIG.create(level);
+        var pig = EntityType.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         if (pig == null) return List.of("could not create a pig");
         var view = (legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(pig);
         boolean cancelled = legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.onLivingAttack(view,
@@ -250,13 +250,13 @@ public final class SilentFailureChecks {
     private List<String> trackerRemovedEntity() {
         var level = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().overworld();
         // in the spawn chunks: those stay loaded (0, 0 is not loaded in a world whose spawn is elsewhere, and the entity would never be added)
-        var spawn = level.getSharedSpawnPos();
+        var spawn = level.getRespawnData().pos();
         net.minecraft.world.entity.Entity pig = null;
         // any tracked entity serves; a mod may refuse a type on purpose (mob-replacement mods cancel vanilla animals joining the world)
         for (var type : List.<EntityType<?>>of(EntityType.PIG, EntityType.ARMOR_STAND)) {
-            var candidate = type.create(level);
+            var candidate = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (candidate == null) continue;
-            candidate.moveTo(spawn.getX() + 0.5, level.getMaxBuildHeight() - 10, spawn.getZ() + 0.5, 0, 0);
+            candidate.snapTo(spawn.getX() + 0.5, (level.getMaxY() + 1) - 10, spawn.getZ() + 0.5, 0, 0);
             if (level.addFreshEntity(candidate)) {
                 pig = candidate;
                 break;
@@ -333,7 +333,7 @@ public final class SilentFailureChecks {
     }
 
     private static void positive(AttributeSupplier map, net.minecraft.core.Holder<Attribute> attr, String name, List<String> out) {
-        String key = attr.unwrapKey().map(k -> k.location().getPath()).orElse("?");
+        String key = attr.unwrapKey().map(k -> k.identifier().getPath()).orElse("?");
         if (!map.hasAttribute(attr)) {
             out.add(name + " lacks attribute " + key);
             return;
@@ -425,14 +425,14 @@ public final class SilentFailureChecks {
     private List<String> registrySanity() {
         List<String> out = new ArrayList<>();
         for (var e : BuiltInRegistries.BLOCK.entrySet()) {
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             if (id.getNamespace().equals("minecraft")) continue;
             var b = e.getValue();
             if (b.defaultBlockState() == null) out.add("block " + id + " has no default state");
             if (BuiltInRegistries.BLOCK.getKey(b) == null || !BuiltInRegistries.BLOCK.getKey(b).equals(id)) out.add("block " + id + " registered under another key");
         }
         for (var e : BuiltInRegistries.ITEM.entrySet()) {
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             if (id.getNamespace().equals("minecraft")) continue;
             var item = e.getValue();
             if (item == net.minecraft.world.item.Items.AIR) out.add("item " + id + " is air");
@@ -442,12 +442,12 @@ public final class SilentFailureChecks {
                     && bi.getBlock() != net.minecraft.world.level.block.Blocks.AIR) out.add("item " + id + " places an unregistered block");
         }
         for (var e : BuiltInRegistries.SOUND_EVENT.entrySet()) {
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             if (id.getNamespace().equals("minecraft")) continue;
             // a mod may register an event under one key and name another sound of its own namespace (sounds.json is keyed by the location): fine
             // so is another name for a sound that exists elsewhere (a vanilla one): only a location nobody registered means the namespace got lost
-            if (e.getValue() == null || !id.getNamespace().equals(e.getValue().getLocation().getNamespace())
-                    && !BuiltInRegistries.SOUND_EVENT.containsKey(e.getValue().getLocation())) out.add("sound " + id + " resolves to " + (e.getValue() == null ? "null" : e.getValue().getLocation()));
+            if (e.getValue() == null || !id.getNamespace().equals(e.getValue().location().getNamespace())
+                    && !BuiltInRegistries.SOUND_EVENT.containsKey(e.getValue().location())) out.add("sound " + id + " resolves to " + (e.getValue() == null ? "null" : e.getValue().location()));
         }
         return out;
     }

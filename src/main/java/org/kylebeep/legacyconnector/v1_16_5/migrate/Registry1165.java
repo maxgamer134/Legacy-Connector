@@ -63,13 +63,13 @@ public final class Registry1165 {
         // outside the event (Forge 36 allowed it until the registries froze): made now, added when NeoForge's event comes
         ResourceKey key = ResourceKey.createRegistryKey(builder.mcc$name());
         Registry registry = builder.mcc$toNeo(key).create();
-        MADE.put(key.location(), registry);
+        MADE.put(key.identifier(), registry);
         builder.mcc$runCreate(key);
         if (builder.mcc$type() != null) org.kylebeep.legacyconnector.v1_20_1.ObjectHolders1201.registryType(builder.mcc$type(), registry);
         org.kylebeep.legacyconnector.v1_18_2.Registry1182.modRegistry(key, builder.mcc$type());
         ModContainer container = ModLoadingContext.get().getActiveContainer();
         IEventBus bus = container == null ? null : container.getEventBus();
-        if (bus == null) LOG.warn("Legacy Connector: registry {} made outside a mod's construction is not added to the game", key.location());
+        if (bus == null) LOG.warn("Legacy Connector: registry {} made outside a mod's construction is not added to the game", key.identifier());
         else bus.addListener(NewRegistryEvent.class, (Consumer<NewRegistryEvent>) e -> e.register(registry));
         return new ForgeRegistryWrapper(registry);
     }
@@ -92,14 +92,14 @@ public final class Registry1165 {
     public static net.minecraft.core.DefaultedRegistry getWrapper(ResourceKey key, com.mojang.serialization.Lifecycle lifecycle, String defaultKey) {
         Registry<?> r = getWrapper(key, lifecycle);
         if (r instanceof net.minecraft.core.DefaultedRegistry d) return d;
-        throw new IllegalStateException("Legacy Connector: registry " + key.location() + " has no default key");
+        throw new IllegalStateException("Legacy Connector: registry " + key.identifier() + " has no default key");
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Registry getWrapper(ResourceKey key, com.mojang.serialization.Lifecycle lifecycle) {
-        Registry<?> r = MADE.get(key.location());
-        if (r == null) r = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key.location());
-        if (r == null) throw new IllegalStateException("Legacy Connector: no registry " + key.location());
+        Registry<?> r = MADE.get(key.identifier());
+        if (r == null) r = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(key.identifier());
+        if (r == null) throw new IllegalStateException("Legacy Connector: no registry " + key.identifier());
         return r;
     }
 

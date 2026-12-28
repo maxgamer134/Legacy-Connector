@@ -15,7 +15,7 @@ public class NarratorChatListener implements IChatListener {
     public void say(ChatType chatTypeIn, ITextComponent message) {
         if (message == null) return;
         if (chatTypeIn == ChatType.CHAT) narrator().sayChat(message.mcc$modern());
-        else narrator().say(message.mcc$modern());
+        else narrator().narrateNotInterruptingMessage(message.mcc$modern());
     }
 
     /** Announces the narrator mode after it was switched (0 off, 1 all, 2 chat, 3 system). */

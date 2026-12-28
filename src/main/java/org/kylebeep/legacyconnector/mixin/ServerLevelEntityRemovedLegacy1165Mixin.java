@@ -45,7 +45,7 @@ public abstract class ServerLevelEntityRemovedLegacy1165Mixin implements EntityR
     /** The entities no chunk file holds leave with their chunk ({@link UnsavedEntities1165}). */
     @Inject(method = "unload", at = @At("HEAD"))
     private void legacyconnector$unsavedLeave(LevelChunk chunk, CallbackInfo ci) {
-        ((UnsavedEntities1165.Sections) ((ServerLevel) (Object) this).entityManager).legacyconnector$chunkGone(chunk.getPos().toLong());
+        ((UnsavedEntities1165.Sections) ((ServerLevel) (Object) this).entityManager).legacyconnector$chunkGone(chunk.getPos().pack());
     }
 
     /** The call {@code unload(chunk)} made for each of its entities. */

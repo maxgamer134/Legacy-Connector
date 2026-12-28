@@ -28,7 +28,7 @@ public final class FabricRegistryEvents {
             if (!listening) NeoForge.EVENT_BUS.addListener(IdMappingEvent.class, FabricRegistryEvents::remapped);
             listening = true;
         }
-        return (Event<RegistryIdRemapCallback<T>>) REMAPS.computeIfAbsent(registry.key().location(), k ->
+        return (Event<RegistryIdRemapCallback<T>>) REMAPS.computeIfAbsent(registry.key().identifier(), k ->
                 EventFactory.<RegistryIdRemapCallback<T>>createArrayBacked(RegistryIdRemapCallback.class, listeners -> state -> {
                     for (RegistryIdRemapCallback<T> l : listeners) l.onRemap(state);
                 }));

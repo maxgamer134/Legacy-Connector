@@ -52,7 +52,7 @@ final class StaleUnloadSequences {
         this.map = StaleUnloadRun.map(false, false, 0);
         ((Queue<?>) StaleUnloadRun.get(this.map, "unloadQueue")).clear();
         StaleUnloadRun.set(ChunkMap.class, this.map, "pendingUnloads", this.pending);
-        this.holder = new ChunkHolder(new ChunkPos(POS), LOADED, LevelHeightAccessor.create(0, 16), null, null, null);
+        this.holder = new ChunkHolder(ChunkPos.unpack(POS), LOADED, LevelHeightAccessor.create(0, 16), null, null, null);
         this.updating = (Long2ObjectLinkedOpenHashMap<ChunkHolder>) StaleUnloadRun.get(this.map, "updatingChunkMap");
         this.updating.put(POS, this.holder);
         this.saveSync = ChunkHolder.class.getDeclaredField("saveSync");

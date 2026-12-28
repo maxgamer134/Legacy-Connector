@@ -77,7 +77,7 @@ public final class StructureFeatures1171 {
         public GenerationStep.Decoration getDecorationStage() {
             MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null) {
-                for (Structure s : server.registryAccess().registryOrThrow(Registries.STRUCTURE)) {
+                for (Structure s : server.registryAccess().lookupOrThrow(Registries.STRUCTURE)) {
                     if (s.type() == type) return s.step();
                 }
             }

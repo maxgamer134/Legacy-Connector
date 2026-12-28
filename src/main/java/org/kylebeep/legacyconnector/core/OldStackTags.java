@@ -26,7 +26,7 @@ public final class OldStackTags {
     /** The stack of an entry in the present shape, or null when it is none: for the old versions' own readers, which mods hand entries of either shape. */
     public static ItemStack present(CompoundTag tag, java.util.function.Supplier<HolderLookup.Provider> registries) {
         if (tag.contains("Count") || !tag.contains("count") && !tag.contains("components")) return null;
-        return ItemStack.parseOptional(registries.get(), tag);
+        return org.kylebeep.legacyconnector.core.OldStacks.parseOptional(registries.get(), tag);
     }
 
     /**
@@ -75,9 +75,9 @@ public final class OldStackTags {
                 for (int j = 0; j < i; j++) out.add(old.get(j));
             }
             var read = stack.apply(entry);
-            int slot = (entry.getByte("Slot") & 255) - first;
+            int slot = (entry.getByteOr("Slot", (byte) 0) & 255) - first;
             if (read.isEmpty() || slot < 0) continue;
-            var made = (CompoundTag) read.save(registries);
+            var made = (CompoundTag) org.kylebeep.legacyconnector.core.OldStacks.save(read, registries);
             if (entry.contains("Slot")) made.putByte("Slot", (byte) slot);
             out.add(made);
         }
@@ -85,20 +85,20 @@ public final class OldStackTags {
     }
 
     private static boolean oldOffers(CompoundTag offers) {
-        for (Tag t : offers.getList("Recipes", Tag.TAG_COMPOUND)) {
-            if (SavedLiving.older(((CompoundTag) t).getCompound("buy")) || SavedLiving.older(((CompoundTag) t).getCompound("sell"))) return true;
+        for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(offers, "Recipes", Tag.TAG_COMPOUND)) {
+            if (SavedLiving.older(((CompoundTag) t).getCompoundOrEmpty("buy")) || SavedLiving.older(((CompoundTag) t).getCompoundOrEmpty("sell"))) return true;
         }
         return false;
     }
 
     private static void put(CompoundTag out, String key, ItemStack stack, HolderLookup.Provider registries) {
-        if (stack.isEmpty()) out.remove(key); else out.put(key, stack.save(registries));
+        if (stack.isEmpty()) out.remove(key); else out.put(key, org.kylebeep.legacyconnector.core.OldStacks.save(stack, registries));
     }
 
     private static CompoundTag shallow(CompoundTag out, CompoundTag tag) {
         if (out != tag) return out;
         CompoundTag copy = new CompoundTag();
-        for (String key : tag.getAllKeys()) copy.put(key, tag.get(key));
+        for (String key : tag.keySet()) copy.put(key, tag.get(key));
         return copy;
     }
 }

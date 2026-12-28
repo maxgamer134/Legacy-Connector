@@ -80,7 +80,7 @@ class RecipeSuperCallGuardTest {
         Recipe<?> recipe = RecipeCompat.fromJson(serializer, ID, smelting());
         SmeltingRecipe smelting = assertInstanceOf(SmeltingRecipe.class, recipe);
         assertEquals(Items.STONE, smelting.getResultItem(RegistryAccess.EMPTY).getItem());
-        assertEquals(200, smelting.getCookingTime());
+        assertEquals(200, smelting.cookingTime());
         assertEquals(1, serializer.calls, "the mod's override ran once");
     }
 

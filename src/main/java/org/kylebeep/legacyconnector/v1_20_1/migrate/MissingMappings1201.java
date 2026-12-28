@@ -70,7 +70,7 @@ public final class MissingMappings1201 {
         private static final Set<Identifier> SINCE_1144 = new HashSet<>();
 
         static {
-            for (var kind : org.kylebeep.legacyconnector.core.MissingContent.Kind.values()) UP_TO_1152.put(kind.registry().key().location(), kind.key);
+            for (var kind : org.kylebeep.legacyconnector.core.MissingContent.Kind.values()) UP_TO_1152.put(kind.registry().key().identifier(), kind.key);
             put(Registries.BIOME, "biome");
             put(Registries.SOUND_EVENT, "sound_event");
             put(Registries.POTION, "potion");
@@ -84,12 +84,12 @@ public final class MissingMappings1201 {
         }
 
         private static void put(ResourceKey<?> key, String name) {
-            UP_TO_1152.put(key.location(), "minecraft:" + name);
+            UP_TO_1152.put(key.identifier(), "minecraft:" + name);
         }
 
         private static void since1144(ResourceKey<?> key, String name) {
             put(key, name);
-            SINCE_1144.add(key.location());
+            SINCE_1144.add(key.identifier());
         }
     }
 
@@ -101,7 +101,7 @@ public final class MissingMappings1201 {
         private static final Map<Identifier, InCode> ALL = new LinkedHashMap<>();
 
         static {
-            for (ResourceKey<?> key : List.of(Registries.BIOME, Registries.PAINTING_VARIANT)) ALL.put(key.location(), new InCode(key));
+            for (ResourceKey<?> key : List.of(Registries.BIOME, Registries.PAINTING_VARIANT)) ALL.put(key.identifier(), new InCode(key));
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
@@ -132,10 +132,10 @@ public final class MissingMappings1201 {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Registry<Object> registry(Identifier name) {
-        Registry<Object> registry = (Registry<Object>) BuiltInRegistries.REGISTRY.get(name);
+        Registry<Object> registry = (Registry<Object>) BuiltInRegistries.REGISTRY.getValue(name);
         if (registry != null) return registry;
         // the layer's own, which the game only has while there are mods for it
-        return LegacyEnchantments.KEY.location().equals(name) ? (Registry) LegacyEnchantments.REGISTRY : InCode.ALL.get(name);
+        return LegacyEnchantments.KEY.identifier().equals(name) ? (Registry) LegacyEnchantments.REGISTRY : InCode.ALL.get(name);
     }
 
     private MissingMappings1201() {
@@ -178,9 +178,9 @@ public final class MissingMappings1201 {
         Saved.UP_TO_1152.forEach((rn, kind) -> {
             Registry<?> registry = registry(rn);
             if (registry == null) return;
-            ListTag ids = fml.getCompound(REGISTRIES).getCompound(rn.toString()).getList("ids", Tag.TAG_COMPOUND);
+            ListTag ids = org.kylebeep.legacyconnector.core.OldNbt.list(fml.getCompoundOrEmpty(REGISTRIES).getCompoundOrEmpty(rn.toString()), "ids", Tag.TAG_COMPOUND);
             for (int i = 0; i < ids.size(); i++) {
-                Identifier key = Identifier.tryParse(ids.getCompound(i).getString("K"));
+                Identifier key = Identifier.tryParse(ids.getCompoundOrEmpty(i).getStringOr("K", ""));
                 if (key == null || !failed.contains(key.getNamespace()) || registry.containsKey(registry.resolve(key))
                         || HANDLED.getOrDefault(rn, Set.of()).contains(key)) continue;
                 org.kylebeep.legacyconnector.core.WorldQuestion.didNotLoad(key.getNamespace());
@@ -191,24 +191,24 @@ public final class MissingMappings1201 {
 
     /** {@code newer}: whether the namespace is now that of a mod for a version that did not ask. */
     static void question(CompoundTag fml, java.util.function.Predicate<String> newer) {
-        CompoundTag asking = fml.getCompound(ASKING), made = fml.getCompound(MADE);
+        CompoundTag asking = fml.getCompoundOrEmpty(ASKING), made = fml.getCompoundOrEmpty(MADE);
         if (asking.isEmpty()) return;
         Map<Identifier, String> compared = new LinkedHashMap<>(Saved.UP_TO_1152);
-        for (String name : made.getAllKeys()) {
+        for (String name : made.keySet()) {
             Identifier rn = Identifier.tryParse(name);
             if (rn == null) continue;
-            String mod = made.getString(name);
+            String mod = made.getStringOr(name, "");
             if (registry(rn) != null) compared.put(rn, name);
             else if (asking.contains(mod) && !newer.test(mod)) org.kylebeep.legacyconnector.core.WorldQuestion.registry(name);
         }
         compared.forEach((rn, kind) -> {
             Registry<?> registry = registry(rn);
             if (registry == null) return;
-            ListTag ids = fml.getCompound(REGISTRIES).getCompound(rn.toString()).getList("ids", Tag.TAG_COMPOUND);
+            ListTag ids = org.kylebeep.legacyconnector.core.OldNbt.list(fml.getCompoundOrEmpty(REGISTRIES).getCompoundOrEmpty(rn.toString()), "ids", Tag.TAG_COMPOUND);
             for (int i = 0; i < ids.size(); i++) {
-                Identifier key = Identifier.tryParse(ids.getCompound(i).getString("K"));
+                Identifier key = Identifier.tryParse(ids.getCompoundOrEmpty(i).getStringOr("K", ""));
                 if (key == null || !asking.contains(key.getNamespace()) || registry.containsKey(registry.resolve(key))) continue;
-                if (Saved.SINCE_1144.contains(rn) && asking.getString(key.getNamespace()).equals("1.13.2")) continue;
+                if (Saved.SINCE_1144.contains(rn) && asking.getStringOr(key.getNamespace(), "").equals("1.13.2")) continue;
                 if (newer.test(key.getNamespace()) || HANDLED.getOrDefault(rn, Set.of()).contains(key)) continue;
                 org.kylebeep.legacyconnector.core.WorldQuestion.add(kind, key.toString());
             }
@@ -231,10 +231,10 @@ public final class MissingMappings1201 {
     /** The registries that come with the world are there, no chunk or stack is read yet: the old names find the entries in them too. */
     public static void onServerStarting(net.minecraft.core.RegistryAccess registries) {
         if (ALIASES.isEmpty()) return;
-        Map<Identifier, ResourceKey<? extends Registry<?>>> data = Map.of(Registries.BIOME.location(), Registries.BIOME,
-                Registries.PAINTING_VARIANT.location(), Registries.PAINTING_VARIANT, LegacyEnchantments.KEY.location(), Registries.ENCHANTMENT);
+        Map<Identifier, ResourceKey<? extends Registry<?>>> data = Map.of(Registries.BIOME.identifier(), Registries.BIOME,
+                Registries.PAINTING_VARIANT.identifier(), Registries.PAINTING_VARIANT, LegacyEnchantments.KEY.identifier(), Registries.ENCHANTMENT);
         ALIASES.forEach((rn, aliases) -> {
-            if (data.containsKey(rn)) registries.registry(data.get(rn)).ifPresent(registry ->
+            if (data.containsKey(rn)) registries.lookup(data.get(rn)).ifPresent(registry ->
                     aliases.forEach((from, to) -> org.kylebeep.legacyconnector.core.MissingContent.alias(registry, from, to)));
         });
     }
@@ -243,7 +243,7 @@ public final class MissingMappings1201 {
         if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.active()) return;
         try {
             clear();
-            apply(fml.getCompound(REGISTRIES), event -> {
+            apply(fml.getCompoundOrEmpty(REGISTRIES), event -> {
                 net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
                 // Forge 1.16.5-1.18.2 mods: the same names as RegistryEvent.MissingMappings on their own buses, before the remaps are read
                 org.kylebeep.legacyconnector.v1_18_2.migrate.MissingMappings1182.post(event, org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds());
@@ -257,8 +257,8 @@ public final class MissingMappings1201 {
     public static void onLevelWrite(CompoundTag root) {
         if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.active()) return;
         try {
-            if (!root.contains(FML, Tag.TAG_COMPOUND)) root.put(FML, new CompoundTag());
-            root.getCompound(FML).put(REGISTRIES, snapshot(contentNamespaces(org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds(),
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(root, FML, Tag.TAG_COMPOUND)) root.put(FML, new CompoundTag());
+            root.getCompoundOrEmpty(FML).put(REGISTRIES, snapshot(contentNamespaces(org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds(),
                     legacyconnector.v1_20_1.ForgeApi1201::originalNamespace, id -> net.neoforged.fml.ModList.get().isLoaded(id))));
             Map<String, String> asking = new LinkedHashMap<>();
             for (String id : org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds()) {
@@ -266,7 +266,7 @@ public final class MissingMappings1201 {
                 if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.before1165(source)) continue;
                 for (String ns : contentNamespaces(Set.of(id), legacyconnector.v1_20_1.ForgeApi1201::originalNamespace, i -> net.neoforged.fml.ModList.get().isLoaded(i))) asking.put(ns, source);
             }
-            writeAsking(root.getCompound(FML), asking);
+            writeAsking(root.getCompoundOrEmpty(FML), asking);
         } catch (Throwable t) {
             LOG.error("Writing the registry snapshot of the world failed", t);
         }
@@ -280,27 +280,27 @@ public final class MissingMappings1201 {
     /** Applies a snapshot ({@code Registries} compound): saved aliases, then one event per registry with names the game lacks, then the remaps. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void apply(CompoundTag registries, Consumer<MissingMappingsEvent> post) {
-        for (String registryName : registries.getAllKeys()) {
+        for (String registryName : registries.keySet()) {
             Identifier rn = Identifier.tryParse(registryName);
             Registry<Object> registry = rn == null ? null : registry(rn);
             if (registry == null) continue;
-            CompoundTag data = registries.getCompound(registryName);
-            ListTag aliases = data.getList("aliases", Tag.TAG_COMPOUND);
+            CompoundTag data = registries.getCompoundOrEmpty(registryName);
+            ListTag aliases = org.kylebeep.legacyconnector.core.OldNbt.list(data, "aliases", Tag.TAG_COMPOUND);
             for (int i = 0; i < aliases.size(); i++) {
-                CompoundTag a = aliases.getCompound(i);
-                Identifier from = Identifier.tryParse(a.getString("K"));
-                Identifier to = Identifier.tryParse(a.getString("V"));
+                CompoundTag a = aliases.getCompoundOrEmpty(i);
+                Identifier from = Identifier.tryParse(a.getStringOr("K", ""));
+                Identifier to = Identifier.tryParse(a.getStringOr("V", ""));
                 if (from != null && to != null) alias(rn, registry, from, to);
             }
             IForgeRegistry<Object> forge = RegistryManager.ACTIVE.getRegistry(rn);
             if (forge == null) forge = new legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper<>((ResourceKey) registry.key());
             List<MissingMappingsEvent.Mapping<?>> missing = new ArrayList<>();
-            ListTag ids = data.getList("ids", Tag.TAG_COMPOUND);
+            ListTag ids = org.kylebeep.legacyconnector.core.OldNbt.list(data, "ids", Tag.TAG_COMPOUND);
             for (int i = 0; i < ids.size(); i++) {
-                CompoundTag e = ids.getCompound(i);
-                Identifier key = Identifier.tryParse(e.getString("K"));
+                CompoundTag e = ids.getCompoundOrEmpty(i);
+                Identifier key = Identifier.tryParse(e.getStringOr("K", ""));
                 if (key == null || registry.containsKey(registry.resolve(key))) continue;
-                missing.add(new MissingMappingsEvent.Mapping<>(forge, registry, key, e.getInt("V")));
+                missing.add(new MissingMappingsEvent.Mapping<>(forge, registry, key, e.getIntOr("V", 0)));
             }
             if (missing.isEmpty()) continue;
             missing.sort(null);
@@ -410,7 +410,7 @@ public final class MissingMappings1201 {
         Map<Identifier, ListTag> out = new LinkedHashMap<>();
         for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
             ListTag ids = collect(registry, namespaces);
-            if (!ids.isEmpty()) out.put(registry.key().location(), ids);
+            if (!ids.isEmpty()) out.put(registry.key().identifier(), ids);
         }
         InCode.ALL.forEach((name, registry) -> {
             ListTag ids = collect(registry, namespaces);

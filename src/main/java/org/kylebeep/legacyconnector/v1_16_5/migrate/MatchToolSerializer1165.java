@@ -18,13 +18,13 @@ public class MatchToolSerializer1165 implements LegacyLootSerializer<LootItemCon
     @Override
     public void serialize(JsonObject json, LootItemCondition value, JsonSerializationContext context) {
         if (!(value instanceof MatchTool tool)) return;
-        JsonElement out = CritCompat.encode(MatchTool.CODEC.codec(), tool);
+        JsonElement out = CritCompat.encode(MatchTool.MAP_CODEC.codec(), tool);
         if (out != null && out.isJsonObject()) out.getAsJsonObject().entrySet().forEach(e -> json.add(e.getKey(), e.getValue()));
     }
 
     @Override
     public LootItemCondition deserialize(JsonObject json, JsonDeserializationContext context) {
-        MatchTool tool = CritCompat.decode(MatchTool.CODEC.codec(), json);
+        MatchTool tool = CritCompat.decode(MatchTool.MAP_CODEC.codec(), json);
         if (tool == null) throw new com.google.gson.JsonSyntaxException("Invalid match_tool condition " + json);
         return tool;
     }

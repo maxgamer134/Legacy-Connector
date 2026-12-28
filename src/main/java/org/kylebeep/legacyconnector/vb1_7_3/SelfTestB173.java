@@ -99,7 +99,7 @@ public final class SelfTestB173 {
                 var tag = host.saveWithFullMetadata(level.registryAccess());
                 var copy = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(pos, level.getBlockState(pos), tag, level.registryAccess());
                 if (copy instanceof LegacyB173BlockEntity h && h.legacy() != null && h.legacy().getClass() == te.getClass()) reloaded++;
-                else failed.add(BuiltInRegistries.BLOCK.getKey(b) + " (" + te.getClass().getSimpleName() + " not reloaded from " + tag.getCompound("legacy").getString("id") + ")");
+                else failed.add(BuiltInRegistries.BLOCK.getKey(b) + " (" + te.getClass().getSimpleName() + " not reloaded from " + tag.getCompoundOrEmpty("legacy").getStringOr("id", "") + ")");
             } catch (RuntimeException | LinkageError e) {
                 failed.add(BuiltInRegistries.BLOCK.getKey(b) + " (" + e + ")");
             } finally {
@@ -279,7 +279,7 @@ public final class SelfTestB173 {
         for (var b : BuiltInRegistries.BLOCK) if (b instanceof LegacyB173Block l) blocks.add(l);
         int items = 0;
         for (var l : ContentB173.items()) if (l.mcc$owner != null && l.mcc$modern != null) items++;
-        BlockPos base = level.getSharedSpawnPos().atY(Math.min(level.getMaxBuildHeight() - 4, 300));
+        BlockPos base = level.getRespawnData().pos().atY(Math.min((level.getMaxY() + 1) - 4, 300));
         int placed = 0, drops = 0;
         List<String> failed = new ArrayList<>();
         int n = 0;

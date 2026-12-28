@@ -142,7 +142,7 @@ class LayerSavedDataTest {
         save(s);
         assertNull(later(storage()), "the first owner is remembered");
         assertEquals(5, old(storage()).day);
-        assertNotNull(NbtIo.readCompressed(dir.resolve("seasons.dat"), net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("data").get("data"), "where it always was");
+        assertNotNull(NbtIo.readCompressed(dir.resolve("seasons.dat"), net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("data").get("data"), "where it always was");
     }
 
     /** As the games up to 1.12.2 wrote it: the mod's fields directly under {@code data}, no {@code DataVersion}. */
@@ -271,8 +271,8 @@ class LayerSavedDataTest {
         save(s);
 
         assertEquals(13, later(storage()).day, "the active layer really was rewritten");
-        CompoundTag saved = NbtIo.readCompressed(path, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("data");
-        assertEquals(oldPart, saved.getCompound("legacyconnector_layers").getCompound("1.7.10"));
+        CompoundTag saved = NbtIo.readCompressed(path, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("data");
+        assertEquals(oldPart, saved.getCompoundOrEmpty("legacyconnector_layers").getCompoundOrEmpty("1.7.10"));
     }
 
     @Test

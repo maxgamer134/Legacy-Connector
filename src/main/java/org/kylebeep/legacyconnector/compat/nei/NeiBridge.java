@@ -372,7 +372,7 @@ public final class NeiBridge {
         if (viewer == null) return; // it reads the list when it comes up
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc == null || !HIDDEN_CHANGED.compareAndSet(false, true)) return;
-        mc.tell(() -> {
+        mc.schedule(() -> {
             HIDDEN_CHANGED.set(false);
             NeiViewer shown = viewer;
             if (shown != null) shown.refreshHidden();
@@ -1565,7 +1565,7 @@ public final class NeiBridge {
         java.util.Set<net.minecraft.world.item.Item> listed = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (List<Candidate> l : out.values()) for (Candidate c : l) listed.add(c.stack().getItem());
         for (var e : net.minecraft.core.registries.BuiltInRegistries.ITEM.entrySet()) {
-            net.minecraft.resources.Identifier key = e.getKey().location();
+            net.minecraft.resources.Identifier key = e.getKey().identifier();
             List<Candidate> l = out.get(key.getNamespace());
             if (l == null || listed.contains(e.getValue())) continue;
             java.util.Set<String> words = new java.util.LinkedHashSet<>(words(key.getPath(), true));

@@ -132,7 +132,7 @@ final class ServerLoad {
                     var chunk = holder.getTickingChunk();
                     if (chunk != null) blockEntities += chunk.getBlockEntities().size();
                 }
-                levels.put(level.dimension().location().toString(), new Level(entities, blockEntities, level.getChunkSource().getLoadedChunksCount(), types, still));
+                levels.put(level.dimension().identifier().toString(), new Level(entities, blockEntities, level.getChunkSource().getLoadedChunksCount(), types, still));
             }
             Runtime rt = Runtime.getRuntime();
             long gc = 0;

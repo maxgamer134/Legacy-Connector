@@ -38,17 +38,17 @@ public class EntityEnderPearl extends EntityThrowable {
                 var t = thrower.mcc$entity;
                 if (t instanceof net.minecraft.server.level.ServerPlayer sp) {
                     if (sp.connection != null && sp.level() == mcc$entity.level() && !sp.isSleeping()) {
-                        if (rand.nextFloat() < 0.05F && mcc$entity.level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOMOBSPAWNING)) {
-                            var mite = net.minecraft.world.entity.EntityType.ENDERMITE.create(mcc$entity.level());
+                        if (rand.nextFloat() < 0.05F && org.kylebeep.legacyconnector.core.OldRules.of(mcc$entity.level()).get(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS)) {
+                            var mite = net.minecraft.world.entity.EntityType.ENDERMITE.create(mcc$entity.level(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
                             if (mite != null) {
-                                mite.moveTo(t.getX(), t.getY(), t.getZ(), t.getYRot(), t.getXRot());
+                                mite.snapTo(t.getX(), t.getY(), t.getZ(), t.getYRot(), t.getXRot());
                                 mcc$entity.level().addFreshEntity(mite);
                             }
                         }
                         if (t.isPassenger()) t.stopRiding();
                         sp.teleportTo(mcc$x(), mcc$y(), mcc$z());
                         t.fallDistance = 0.0F;
-                        t.hurt(t.damageSources().fall(), 5.0F);
+                        t.hurtOrSimulate(t.damageSources().fall(), 5.0F);
                     }
                 } else {
                     t.teleportTo(mcc$x(), mcc$y(), mcc$z());

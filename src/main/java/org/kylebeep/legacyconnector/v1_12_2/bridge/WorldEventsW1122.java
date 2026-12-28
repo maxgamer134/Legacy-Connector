@@ -55,7 +55,7 @@ public final class WorldEventsW1122 {
             boolean watch = listens(ChunkWatchEvent.Watch.class);
             if (!watch && !listens(ChunkWatchEvent.UnWatch.class)) return;
             WATCHED.computeIfAbsent(e.getPlayer(), ignored -> new java.util.concurrent.ConcurrentHashMap<>())
-                    .put(new WatchedChunk(e.getLevel().dimension(), e.getPos().toLong()), new java.lang.ref.WeakReference<>(e.getChunk()));
+                    .put(new WatchedChunk(e.getLevel().dimension(), e.getPos().pack()), new java.lang.ref.WeakReference<>(e.getChunk()));
             if (!watch) return;
             var p = player(e.getPlayer());
             if (p == null) return;
@@ -69,12 +69,12 @@ public final class WorldEventsW1122 {
             // Forge 1.12 gave the chunk being unwatched and mods read its world (The Betweenlands); prefer the chunk this player was sent,
             // then the loaded one; a chunk that is gone already is an empty one at its place (never generate or reload one for the event)
             var watched = WATCHED.get(e.getPlayer());
-            var previous = watched == null ? null : watched.remove(new WatchedChunk(e.getLevel().dimension(), e.getPos().toLong()));
+            var previous = watched == null ? null : watched.remove(new WatchedChunk(e.getLevel().dimension(), e.getPos().pack()));
             net.minecraft.world.level.chunk.LevelChunk chunk = previous == null ? null : previous.get();
             if (chunk == null) chunk = e.getLevel().getChunkSource().getChunkNow(e.getPos().x, e.getPos().z);
             if (chunk == null) {
                 chunk = new net.minecraft.world.level.chunk.EmptyLevelChunk(e.getLevel(), e.getPos(), e.getLevel().registryAccess()
-                        .registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS));
+                        .lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS));
             }
             post(new ChunkWatchEvent.UnWatch(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(WorldBridge1122.wrap(e.getLevel()), chunk), p));
         });

@@ -17,8 +17,8 @@ class RegistryLookupCodec1171Test {
     @Test
     void theRegistryIsFoundBehindItsLookup() {
         MappedRegistry<Object> registry = new MappedRegistry<>(KEY, Lifecycle.stable());
-        assertSame(registry, RegistryLookupCodec1171.fromOwner(registry.asLookup()));
-        assertSame(registry, RegistryLookupCodec1171.fromOwner(registry.holderOwner()));
+        assertSame(registry, RegistryLookupCodec1171.fromOwner(registry));
+        assertSame(registry, RegistryLookupCodec1171.fromOwner(registry));
         assertSame(registry, RegistryLookupCodec1171.fromOwner(registry));
     }
 

@@ -180,7 +180,7 @@ public abstract class EntityAgeable extends EntityCreature {
         var type = egg.getType(modern);
         var level = mcc$entity == null ? null : mcc$entity.level();
         if (type == null || level == null) return false;
-        var probe = type.create(level);
+        var probe = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         if (probe == null) return false;
         try {
             var view = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(probe);

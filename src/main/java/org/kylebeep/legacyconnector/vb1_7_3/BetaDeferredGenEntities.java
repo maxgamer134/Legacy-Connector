@@ -57,27 +57,27 @@ public final class BetaDeferredGenEntities {
         captureInitialState(tag,nodes);
     }
     private static void captureInitialState(CompoundTag tag,Map<UUID,Entity> nodes){
-        var node=nodes.get(tag.getUUID("UUID"));
+        var node=nodes.get(org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "UUID"));
         if(node instanceof B173EntityHost host&&host.legacy()!=null){
             var initial=new CompoundTag();initial.putString("class",host.legacy().getClass().getName());
             initial.put("fields",AnimalRenderStateB173.captureGenerationScalars(host.legacy()));tag.put(INITIAL_STATE,initial);
         }
-        var passengers=tag.getList("Passengers",10);for(int i=0;i<passengers.size();i++)captureInitialState(passengers.getCompound(i),nodes);
+        var passengers=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Passengers",10);for(int i=0;i<passengers.size();i++)captureInitialState(passengers.getCompoundOrEmpty(i),nodes);
     }
     static Runnable prepareInitialState(Object original,CompoundTag initial){
-        if(!initial.getAllKeys().equals(Set.of("class","fields"))||!initial.contains("class",net.minecraft.nbt.Tag.TAG_STRING)
-            ||!initial.getString("class").equals(original.getClass().getName())||!initial.contains("fields",net.minecraft.nbt.Tag.TAG_COMPOUND))
+        if(!initial.keySet().equals(Set.of("class","fields"))||!org.kylebeep.legacyconnector.core.OldNbt.contains(initial, "class",net.minecraft.nbt.Tag.TAG_STRING)
+            ||!initial.getStringOr("class", "").equals(original.getClass().getName())||!org.kylebeep.legacyconnector.core.OldNbt.contains(initial, "fields",net.minecraft.nbt.Tag.TAG_COMPOUND))
             throw new IllegalArgumentException("Deferred original scalar state does not match the restored class");
-        return AnimalRenderStateB173.prepareGenerationScalars(original,initial.getCompound("fields"));
+        return AnimalRenderStateB173.prepareGenerationScalars(original,initial.getCompoundOrEmpty("fields"));
     }
     private static void prepareInitialTree(CompoundTag tag,Map<UUID,Entity> nodes,List<Runnable> changes){
-        var node=nodes.get(tag.getUUID("UUID"));
+        var node=nodes.get(org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "UUID"));
         if(tag.contains(INITIAL_STATE)){
-            if(!tag.contains(INITIAL_STATE,net.minecraft.nbt.Tag.TAG_COMPOUND)||!(node instanceof B173EntityHost host)||host.legacy()==null)
+            if(!org.kylebeep.legacyconnector.core.OldNbt.contains(tag, INITIAL_STATE,net.minecraft.nbt.Tag.TAG_COMPOUND)||!(node instanceof B173EntityHost host)||host.legacy()==null)
                 throw new IllegalArgumentException("Deferred scalar state requires its restored original host");
-            changes.add(prepareInitialState(host.legacy(),tag.getCompound(INITIAL_STATE)));
+            changes.add(prepareInitialState(host.legacy(),tag.getCompoundOrEmpty(INITIAL_STATE)));
         }
-        var passengers=tag.getList("Passengers",10);for(int i=0;i<passengers.size();i++)prepareInitialTree(passengers.getCompound(i),nodes,changes);
+        var passengers=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Passengers",10);for(int i=0;i<passengers.size();i++)prepareInitialTree(passengers.getCompoundOrEmpty(i),nodes,changes);
     }
     /** Bounded tree validation prevents malformed UUIDs, duplicate passengers and oversized nesting from entering storage. */
     static List<UUID> identities(CompoundTag tag){
@@ -85,14 +85,14 @@ public final class BetaDeferredGenEntities {
         return identities(tag,result,seen,0)?List.copyOf(result):null;
     }
     private static boolean identities(CompoundTag tag,List<UUID> result,Set<UUID> seen,int depth){
-        if(depth>16||result.size()>=64||!tag.hasUUID("UUID")||tag.getString("id").isEmpty()||position(tag)==null)return false;
-        UUID id=tag.getUUID("UUID");if(!seen.add(id))return false;result.add(id);
-        var passengers=tag.getList("Passengers",10);for(int i=0;i<passengers.size();i++)if(!identities(passengers.getCompound(i),result,seen,depth+1))return false;
+        if(depth>16||result.size()>=64||!org.kylebeep.legacyconnector.core.OldNbt.hasUuid(tag, "UUID")||tag.getStringOr("id", "").isEmpty()||position(tag)==null)return false;
+        UUID id=org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "UUID");if(!seen.add(id))return false;result.add(id);
+        var passengers=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Passengers",10);for(int i=0;i<passengers.size();i++)if(!identities(passengers.getCompoundOrEmpty(i),result,seen,depth+1))return false;
         return true;
     }
     static BlockPos position(CompoundTag tag){
-        var position=tag.getList("Pos",6);if(position.size()!=3)return null;
-        double x=position.getDouble(0),y=position.getDouble(1),z=position.getDouble(2);
+        var position=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Pos",6);if(position.size()!=3)return null;
+        double x=position.getDoubleOr(0, 0.0),y=position.getDoubleOr(1, 0.0),z=position.getDoubleOr(2, 0.0);
         if(!Double.isFinite(x)||!Double.isFinite(y)||!Double.isFinite(z)||Math.abs(x)>30000000||Math.abs(z)>30000000)return null;
         return BlockPos.containing(x,y,z);
     }
@@ -111,28 +111,28 @@ public final class BetaDeferredGenEntities {
         return ids.stream().allMatch(visible);
     }
     private static boolean ready(ServerLevel level,CompoundTag tag){
-        BlockPos pos=position(tag);if(pos==null)return false;long chunk=ChunkPos.asLong(pos);
+        BlockPos pos=position(tag);if(pos==null)return false;long chunk=ChunkPos.pack(pos);
         if(level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4)==null||!level.areEntitiesLoaded(chunk))return false;
-        var passengers=tag.getList("Passengers",10);for(int i=0;i<passengers.size();i++)if(!ready(level,passengers.getCompound(i)))return false;
+        var passengers=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Passengers",10);for(int i=0;i<passengers.size();i++)if(!ready(level,passengers.getCompoundOrEmpty(i)))return false;
         return true;
     }
     private static void validateVisibleTypes(ServerLevel level,CompoundTag tag){
-        var entity=level.getEntity(tag.getUUID("UUID"));
+        var entity=level.getEntity(org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "UUID"));
         if(entity!=null){
             String type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-            if(!type.equals(tag.getString("id")))throw new IllegalStateException("Generation entity UUID belongs to a different native type");
+            if(!type.equals(tag.getStringOr("id", "")))throw new IllegalStateException("Generation entity UUID belongs to a different native type");
             if(entity instanceof B173EntityHost host&&host.legacy()==null)throw new IllegalStateException("Loaded original generation identity is not restored");
-            if(tag.contains("betaClass")&&entity instanceof B173EntityHost host&&!host.legacy().getClass().getName().equals(tag.getString("betaClass")))throw new IllegalStateException("Generation entity UUID belongs to a different original class");
+            if(tag.contains("betaClass")&&entity instanceof B173EntityHost host&&!host.legacy().getClass().getName().equals(tag.getStringOr("betaClass", "")))throw new IllegalStateException("Generation entity UUID belongs to a different original class");
         }
-        var passengers=tag.getList("Passengers",10);for(int i=0;i<passengers.size();i++)validateVisibleTypes(level,passengers.getCompound(i));
+        var passengers=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Passengers",10);for(int i=0;i<passengers.size();i++)validateVisibleTypes(level,passengers.getCompoundOrEmpty(i));
     }
     private static boolean existingTree(ServerLevel level,CompoundTag tag,Entity parent){
-        var entity=level.getEntity(tag.getUUID("UUID"));if(entity==null)return false;
+        var entity=level.getEntity(org.kylebeep.legacyconnector.core.OldNbt.uuid(tag, "UUID"));if(entity==null)return false;
         String type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-        if(!type.equals(tag.getString("id")))throw new IllegalStateException("Generation entity UUID belongs to a different native type");
-        if(tag.contains("betaClass")&&entity instanceof B173EntityHost host&&(host.legacy()==null||!host.legacy().getClass().getName().equals(tag.getString("betaClass"))))throw new IllegalStateException("Generation entity UUID belongs to a different original class");
+        if(!type.equals(tag.getStringOr("id", "")))throw new IllegalStateException("Generation entity UUID belongs to a different native type");
+        if(tag.contains("betaClass")&&entity instanceof B173EntityHost host&&(host.legacy()==null||!host.legacy().getClass().getName().equals(tag.getStringOr("betaClass", ""))))throw new IllegalStateException("Generation entity UUID belongs to a different original class");
         if(parent!=null&&entity.getVehicle()!=parent)return false;
-        var passengers=tag.getList("Passengers",10);for(int i=0;i<passengers.size();i++)if(!existingTree(level,passengers.getCompound(i),entity))return false;
+        var passengers=org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Passengers",10);for(int i=0;i<passengers.size();i++)if(!existingTree(level,passengers.getCompoundOrEmpty(i),entity))return false;
         return true;
     }
     private static void replay(ServerLevel level){
@@ -170,5 +170,5 @@ public final class BetaDeferredGenEntities {
             }catch(RuntimeException|LinkageError error){warn(level,"generation entity replay failed; durable NBT retained",error);}
         }
     }
-    private static void warn(ServerLevel level,String message,Throwable error){long count=FAILURES.merge(level,1L,Long::sum);if(count<=4||(count&(count-1))==0)LOG.warn("{} in {} ({} retained/rejected attempts)",message,level.dimension().location(),count,error);}
+    private static void warn(ServerLevel level,String message,Throwable error){long count=FAILURES.merge(level,1L,Long::sum);if(count<=4||(count&(count-1))==0)LOG.warn("{} in {} ({} retained/rejected attempts)",message,level.dimension().identifier(),count,error);}
 }

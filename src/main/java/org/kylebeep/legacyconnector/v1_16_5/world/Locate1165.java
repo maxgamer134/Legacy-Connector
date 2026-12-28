@@ -135,7 +135,7 @@ public final class Locate1165 {
     private static boolean isGameStrongholds(net.minecraft.world.level.levelgen.structure.placement.StructurePlacement placement) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return false;
-        return server.registryAccess().registry(net.minecraft.core.registries.Registries.STRUCTURE_SET)
+        return server.registryAccess().lookup(net.minecraft.core.registries.Registries.STRUCTURE_SET)
                 .flatMap(r -> r.getOptional(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.STRONGHOLDS))
                 .map(set -> set.placement() == placement).orElse(false);
     }

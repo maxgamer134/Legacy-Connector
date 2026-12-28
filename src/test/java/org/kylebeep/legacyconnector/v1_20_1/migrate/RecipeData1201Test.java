@@ -43,7 +43,7 @@ class RecipeData1201Test {
         assertEquals(1000, s.getAmount());
         FluidStack tagged = decode("{\"FluidName\":\"minecraft:lava\",\"Amount\":250,\"Tag\":{\"Heat\":3}}");
         assertEquals(250, tagged.getAmount());
-        assertEquals(3, tagged.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Heat"));
+        assertEquals(3, tagged.get(DataComponents.CUSTOM_DATA).copyTag().getIntOr("Heat", 0));
         assertTrue(decode("{\"FluidName\":\"minecraft:empty\",\"Amount\":0}").isEmpty(), "Forge's codec allowed an empty stack");
     }
 

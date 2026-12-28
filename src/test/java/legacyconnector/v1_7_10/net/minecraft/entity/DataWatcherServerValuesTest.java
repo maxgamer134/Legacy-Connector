@@ -31,14 +31,14 @@ class DataWatcherServerValuesTest {
     void slotSixOfAnEntityThatIsNotLivingReachesTheClient() throws ReflectiveOperationException {
         DataWatcher watcher = new DataWatcher(null);
         watcher.addObject(6, Integer.valueOf(41));
-        assertEquals(41, watcher.mcc$toTag().getInt("6"));
+        assertEquals(41, watcher.mcc$toTag().getIntOr("6", 0));
 
         var living = org.kylebeep.legacyconnector.Allocated.of(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityZombie.class);
         DataWatcher own = new DataWatcher(living);
         own.addObject(6, Float.valueOf(1.0F));
         assertFalse(own.mcc$toTag().contains("6"), "the modern entity syncs its health itself");
         own.addObject(6, Integer.valueOf(9));
-        assertEquals(9, own.mcc$toTag().getInt("6"));
+        assertEquals(9, own.mcc$toTag().getIntOr("6", 0));
         assertEquals(9, own.getWatchableObjectInt(6));
     }
 

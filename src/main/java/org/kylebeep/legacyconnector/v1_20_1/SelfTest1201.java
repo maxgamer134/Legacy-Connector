@@ -54,7 +54,7 @@ public final class SelfTest1201 {
         if (!SelfTests.on("blocks") && !SelfTests.on("entities")) return;
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerStartedEvent e) -> {
             ServerLevel level = e.getServer().overworld();
-            BlockPos at = level.getSharedSpawnPos().atY(level.getMaxBuildHeight() - BELOW_LIMIT);
+            BlockPos at = level.getRespawnData().pos().atY((level.getMaxY() + 1) - BELOW_LIMIT);
             if (SelfTests.on("blocks")) blocks(level, at);
             if (SelfTests.on("entities")) entities(level, at);
         });
@@ -85,7 +85,7 @@ public final class SelfTest1201 {
             Identifier id = BuiltInRegistries.BLOCK.getKey(block);
             if (!ours(id) || SelfTests.skips(id.toString())) continue;
             BlockPos pos = spot(at, tried++);
-            player.moveTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() - 1.5, 0.0F, 0.0F);
+            player.snapTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() - 1.5, 0.0F, 0.0F);
             String step = "placing";
             try {
                 clear(level, pos);
@@ -208,19 +208,19 @@ public final class SelfTest1201 {
             boolean creature = false;
             try {
                 clear(level, pos);
-                Entity first = type.create(level);
+                Entity first = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 creature = first instanceof net.minecraft.world.entity.LivingEntity;
                 if (first == null) {
                     problems.put(id.toString(), "create returned null");
                     continue;
                 }
-                first.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+                first.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
                 step = "its spawn";
                 if (first instanceof Mob mob) mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.COMMAND, null);
                 step = "saving";
                 CompoundTag saved = first.saveWithoutId(new CompoundTag());
                 step = "loading";
-                Entity copy = type.create(level);
+                Entity copy = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 if (copy == null) {
                     problems.put(id.toString(), "second create returned null");
                     continue;

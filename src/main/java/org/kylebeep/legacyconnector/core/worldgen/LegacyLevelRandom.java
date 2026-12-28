@@ -56,7 +56,7 @@ public final class LegacyLevelRandom implements RandomSource {
             f.set(level, new LegacyLevelRandom(level.random, server::isSameThread));
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOG.warn("Could not give level {} a random legacy features can draw from off the server thread ({}): such draws stay on the level's random",
-                    level.dimension().location(), e.toString());
+                    level.dimension().identifier(), e.toString());
         }
     }
 

@@ -42,7 +42,7 @@ public class LegacyRandomStroll1192 extends Behavior<PathfinderMob> {
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob mob) {
-        return mayStrollFromWater || !mob.isInWaterOrBubble();
+        return mayStrollFromWater || !mob.isInWater();
     }
 
     @Override

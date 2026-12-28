@@ -51,12 +51,12 @@ public final class PlayerRendererClientB173 {
             PlayerRenderingB173.withClientIdentity(view,local,()->{
             result[0]=PlayerRenderingB173.capture(
                     (PlayerEntityRenderer)info.renderer(),view,partial,hand,
-                    path->PlayerRenderingB173.texture(info,path,player.getSkin().texture()),
+                    path->PlayerRenderingB173.texture(info,path,player.getSkin().body().texturePath()),
                     (part,texture,style,color)->{
                         NativeRendererExtrasB173.applyStyle(style);
                         RenderContext.color(((color>>16)&255)/255F,((color>>8)&255)/255F,(color&255)/255F,((color>>>24)&255)/255F);
                         // the game's skin is 64x64 with Beta's 64x32 layout in its upper half
-                        RenderContext.bindTexture(texture);ModelPartsB173.draw(part,texture.equals(player.getSkin().texture())?0.5F:1F);
+                        RenderContext.bindTexture(texture);ModelPartsB173.draw(part,texture.equals(player.getSkin().body().texturePath())?0.5F:1F);
                     },NativeRendererExtrasB173.create(player,pose,buffers));
             });
           }
@@ -105,9 +105,9 @@ public final class PlayerRendererClientB173 {
         model.rightSleeve.visible=event.getPlayer().isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE);
         model.rightArmPose=net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
         model.leftArmPose=net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
-        model.attackTime=0;model.crouching=false;model.swimAmount=0;
+        model.MODEL_Y_OFFSET=0;model.crouching=false;model.swimAmount=0;
         model.setupAnim(event.getPlayer(),0,0,0,0,0);model.rightArm.xRot=0;
-        var texture=event.getPlayer().getSkin().texture();
+        var texture=event.getPlayer().getSkin().body().texturePath();
         model.rightArm.render(event.getPoseStack(),event.getMultiBufferSource().getBuffer(RenderType.entitySolid(texture)),event.getPackedLight(),OverlayTexture.NO_OVERLAY);
         model.rightSleeve.xRot=0;
         model.rightSleeve.render(event.getPoseStack(),event.getMultiBufferSource().getBuffer(RenderType.entityTranslucent(texture)),event.getPackedLight(),OverlayTexture.NO_OVERLAY);

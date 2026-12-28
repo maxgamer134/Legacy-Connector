@@ -26,7 +26,7 @@ public class LegacySelectorComponent1182 extends LegacyBaseComponent1182 {
     }
 
     public Optional<Component> getSeparator() {
-        return ((SelectorContents) getContents()).getSeparator();
+        return ((SelectorContents) getContents()).separator();
     }
 
     @Override

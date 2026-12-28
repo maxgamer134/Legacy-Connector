@@ -134,7 +134,7 @@ public final class PlayerClassOverridesB173 {
 
     /** The mixin of {@code LivingEntity.travel}: true when the subclass's move-with-heading ran instead of the native one. */
     public static boolean travel(Player player, Vec3 input) {
-        if (DONORS.isEmpty() || !player.level().isClientSide || !DONORS.containsKey(player.getUUID())) return false;
+        if (DONORS.isEmpty() || !player.level().isClientSide() || !DONORS.containsKey(player.getUUID())) return false;
         boolean[] ran = {false};
         run(player, "moveEntityWithHeading", donor -> { donor.travel((float) input.x, (float) input.z); ran[0] = true; }, true, false);
         return ran[0];
@@ -219,7 +219,7 @@ public final class PlayerClassOverridesB173 {
         };
         var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent event) -> {
-            if (event.getEntity() instanceof Player player && player.level().isClientSide && active(player))
+            if (event.getEntity() instanceof Player player && player.level().isClientSide() && active(player))
                 run(player, "jump", donor -> donor.mcc$jump(), true, false);
         });
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingFallEvent event) -> {

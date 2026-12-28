@@ -244,7 +244,7 @@ public final class LegacyZenPlugin implements KubeJSPlugin {
             List<net.minecraft.core.Holder<net.minecraft.world.item.Item>> items = tags.get(net.minecraft.tags.TagKey.create(Registries.ITEM, tag));
             if (items == null) return List.of();
             List<String> out = new ArrayList<>();
-            for (var h : items) h.unwrapKey().ifPresent(k -> out.add(k.location().toString()));
+            for (var h : items) h.unwrapKey().ifPresent(k -> out.add(k.identifier().toString()));
             return out;
         };
     }
@@ -308,7 +308,7 @@ public final class LegacyZenPlugin implements KubeJSPlugin {
                     else file.addTag(tag, new FurnaceFuel(e.getValue()));
                     continue;
                 }
-                var item = BuiltInRegistries.ITEM.get(Identifier.parse(e.getKey()));
+                var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(e.getKey()));
                 if (item == Items.AIR) continue;
                 if (e.getValue() <= 0) file.remove(item);
                 else file.add(item, new FurnaceFuel(e.getValue()));

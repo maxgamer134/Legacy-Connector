@@ -19,17 +19,17 @@ public final class Viewpoint1132 {
 
     /** {@code event.getEntity()}: the entity seen through. */
     public static Entity entity(ViewportEvent event) {
-        return event.getCamera().getEntity();
+        return event.getCamera().entity();
     }
 
     /** {@code event.getBlockState()}. */
     public static BlockState blockState(ViewportEvent event) {
-        return blockState(level(event), event.getCamera().getPosition());
+        return blockState(level(event), event.getCamera().position());
     }
 
     /** {@code event.getFluidState()}. */
     public static FluidState fluidState(ViewportEvent event) {
-        return fluidState(level(event), event.getCamera().getPosition());
+        return fluidState(level(event), event.getCamera().position());
     }
 
     /** {@code ActiveRenderInfo.getBlockStateAtEntityViewpoint(world, entity, partialTicks)}. */
@@ -65,6 +65,6 @@ public final class Viewpoint1132 {
 
     private static Vec3 view(Entity entity, float partialTicks) {
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        return camera.isInitialized() && camera.getEntity() == entity ? camera.getPosition() : entity.getEyePosition(partialTicks);
+        return camera.isInitialized() && camera.entity() == entity ? camera.position() : entity.getEyePosition(partialTicks);
     }
 }

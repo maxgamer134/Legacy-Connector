@@ -64,7 +64,7 @@ public class LegacyImageButton extends ImageButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int v = this.yTexStart;
         if (!this.isActive()) v += this.yDiffTex * 2;
         else if (this.isHoveredOrFocused()) v += this.yDiffTex;

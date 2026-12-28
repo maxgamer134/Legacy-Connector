@@ -82,7 +82,7 @@ public final class ArrowAmmo1710 {
         if (ammo.is(net.minecraft.world.item.Items.ARROW) || !(ammo.getItem() instanceof ArrowItem arrowItem)) return null;
         AbstractArrow made = arrowItem.createArrow(player.level(), ammo, player, player.getMainHandItem());
         if (made == null) return null;
-        made.moveTo(plain.getX(), plain.getY(), plain.getZ(), plain.getYRot(), plain.getXRot());
+        made.snapTo(plain.getX(), plain.getY(), plain.getZ(), plain.getYRot(), plain.getXRot());
         made.setDeltaMovement(plain.getDeltaMovement());
         made.setCritArrow(plain.isCritArrow());
         made.setBaseDamage(plain.getBaseDamage());

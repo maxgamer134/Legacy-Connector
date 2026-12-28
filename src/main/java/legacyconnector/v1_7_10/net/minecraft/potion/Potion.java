@@ -139,13 +139,13 @@ public class Potion {
 
     public void performEffect(EntityLivingBase entity, int amplifier) {
         var effect = mcc$vanillaEffect();
-        if (effect == null || entity == null || entity.mcc$entity == null || entity.mcc$living().level().isClientSide) return;
+        if (effect == null || entity == null || entity.mcc$entity == null || entity.mcc$living().level().isClientSide()) return;
         effect.value().applyEffectTick(entity.mcc$living(), amplifier);
     }
 
     public void affectEntity(EntityLivingBase source, EntityLivingBase target, int amplifier, double potency) {
         var effect = mcc$vanillaEffect();
-        if (effect == null || target == null || target.mcc$entity == null || target.mcc$living().level().isClientSide) return;
+        if (effect == null || target == null || target.mcc$entity == null || target.mcc$living().level().isClientSide()) return;
         net.minecraft.world.entity.Entity src = source == null || source.mcc$entity == null ? null : source.mcc$living();
         effect.value().applyInstantenousEffect(src, src, target.mcc$living(), amplifier, potency);
     }

@@ -210,7 +210,7 @@ public class ChunkBiomeContainer1165 {
             int z = (i >> WIDTH_BITS) & HORIZONTAL_MASK;
             int quartY = i >> (WIDTH_BITS + WIDTH_BITS);
             int blockY = net.minecraft.core.QuartPos.toBlock(quartY);
-            if (blockY < target.getMinBuildHeight() || blockY >= target.getMaxBuildHeight()) continue;
+            if (blockY < target.getMinY() || blockY >= (target.getMaxY() + 1)) continue;
             try {
                 if (registry == null) registry = registry(target);
                 net.minecraft.world.level.chunk.LevelChunkSection section = target.getSection(target.getSectionIndex(blockY));
@@ -246,7 +246,7 @@ public class ChunkBiomeContainer1165 {
 
     private static net.minecraft.core.Registry<Biome> registry(ChunkAccess chunk) {
         if (chunk instanceof net.minecraft.world.level.chunk.LevelChunk lc) {
-            return lc.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+            return lc.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
         }
         return Chunks1165.biomes();
     }

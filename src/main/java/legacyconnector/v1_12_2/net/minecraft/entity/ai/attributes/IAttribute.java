@@ -41,7 +41,7 @@ public interface IAttribute {
         };
         if (modern == null) return null;
         var id = modern.indexOf(':') >= 0 ? net.minecraft.resources.Identifier.parse(modern) : net.minecraft.resources.Identifier.withDefaultNamespace(modern);
-        var holder = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.getHolder(id).orElse(null);
+        var holder = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.get(id).orElse(null);
         if (holder != null) Known.HOLDERS.put(name, holder);
         return holder;
     }

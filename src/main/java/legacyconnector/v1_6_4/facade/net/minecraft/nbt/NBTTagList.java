@@ -7,7 +7,7 @@ public final class NBTTagList {
     /** {@code write(out)}: a byte with the type of the entries (1 for an empty list), their number as an int, then the bare data of each. */
     public static void write(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList self, java.io.DataOutput out) throws java.io.IOException {
         net.minecraft.nbt.ListTag list = self.mcc$modern();
-        out.writeByte(list.isEmpty() ? 1 : list.getElementType());
+        out.writeByte(list.isEmpty() ? 1 : org.kylebeep.legacyconnector.core.OldNbt.elementType(list));
         out.writeInt(list.size());
         for (net.minecraft.nbt.Tag tag : list) tag.write(out);
     }

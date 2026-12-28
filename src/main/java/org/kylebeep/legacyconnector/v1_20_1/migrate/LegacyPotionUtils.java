@@ -108,8 +108,8 @@ public class LegacyPotionUtils {
      * answers the stack's potion: {@code PotionUtils.setPotion(stack, ...)} keeps it in the potion component, which that view does not hold.
      */
     public static Potion getPotion(net.minecraft.nbt.CompoundTag tag) {
-        if (tag != null && tag.contains("Potion", net.minecraft.nbt.Tag.TAG_STRING)) {
-            net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(tag.getString("Potion"));
+        if (tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "Potion", net.minecraft.nbt.Tag.TAG_STRING)) {
+            net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(tag.getStringOr("Potion", ""));
             if (id != null && net.minecraft.core.registries.BuiltInRegistries.POTION.containsKey(id)) return org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.POTION, id);
         }
         if (tag instanceof LiveItemTag live) return getPotion(live.stack());
@@ -123,8 +123,8 @@ public class LegacyPotionUtils {
      */
     public static List<MobEffectInstance> getCustomEffects(net.minecraft.nbt.CompoundTag tag) {
         List<MobEffectInstance> out = new java.util.ArrayList<>();
-        if (tag != null && tag.contains("CustomPotionEffects", net.minecraft.nbt.Tag.TAG_LIST)) {
-            for (net.minecraft.nbt.Tag t : tag.getList("CustomPotionEffects", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+        if (tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "CustomPotionEffects", net.minecraft.nbt.Tag.TAG_LIST)) {
+            for (net.minecraft.nbt.Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(tag, "CustomPotionEffects", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
                 MobEffectInstance effect = ItemTagKeys.effect(t, MigrateContext.provider());
                 if (effect != null) out.add(effect);
             }

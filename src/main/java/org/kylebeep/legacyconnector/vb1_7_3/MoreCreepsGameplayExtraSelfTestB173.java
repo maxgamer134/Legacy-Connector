@@ -52,7 +52,7 @@ public final class MoreCreepsGameplayExtraSelfTestB173 {
         var selected=ContentB173.entities().stream().filter(r->r.type().getPackageName().equals("legacyconnector_b173.morecreepsandweirdos")&&r.type().getSimpleName().equals("CREEPSEntityHunchback")).findFirst();
         if(selected.isEmpty())return;
         var registration=selected.get();var before=new HashSet<Integer>();for(var entity:level.getAllEntities())before.add(entity.getId());
-        var player=actor(level);var world=World.mcc$wrap(level);var origin=level.getSharedSpawnPos().offset(8,40,8);
+        var player=actor(level);var world=World.mcc$wrap(level);var origin=level.getRespawnData().pos().offset(8,40,8);
         for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)level.getChunk((origin.getX()>>4)+dx,(origin.getZ()>>4)+dz);
         try{
             player.setPos(origin.getX()+.5,origin.getY(),origin.getZ()+2.5);level.addNewPlayer(player);

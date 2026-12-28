@@ -219,7 +219,7 @@ public final class PuzzlesLibCompat {
             DeferredRegister register = registers.computeIfAbsent(registryKey, key -> {
                 DeferredRegister created = DeferredRegister.create((ResourceKey) key, modId);
                 IEventBus bus = modBus(modId);
-                if (bus == null) throw new IllegalStateException("No event bus for mod " + modId + " to register " + key.location() + " entries on");
+                if (bus == null) throw new IllegalStateException("No event bus for mod " + modId + " to register " + key.identifier() + " entries on");
                 created.register(bus);
                 return created;
             });

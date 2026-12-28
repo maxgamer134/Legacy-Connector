@@ -71,7 +71,7 @@ final class PlayerInventoryClientB173 {
             }
             if(pending!=null&&pending.epoch()==incomingEpoch&&pending.token()==incomingToken&&pending.request()==request){
                 if(carry!=null&&current&&InventoryPanelB173.matchesContext(incomingToken)&&mc.player.inventoryMenu.getStateId()==stateId)
-                    mc.player.inventoryMenu.setCarried(ItemStack.parseOptional(mc.player.registryAccess(),carry));
+                    mc.player.inventoryMenu.setCarried(org.kylebeep.legacyconnector.core.OldStacks.parseOptional(mc.player.registryAccess(),carry));
                 pending=null;
             }
         });

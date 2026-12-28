@@ -62,7 +62,7 @@ public final class AbstractGaps1192 {
         if (key.isPresent()) return key.get();
         RegistryAccess registries = org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries();
         if (registries == null) return null;
-        Optional<net.minecraft.core.Registry> registry = (Optional) registries.registry(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE);
+        Optional<net.minecraft.core.Registry> registry = (Optional) registries.lookup(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE);
         if (registry.isEmpty()) return null;
         Optional<net.minecraft.resources.ResourceKey> found = registry.get().getResourceKey(holder.value());
         return found.orElse(null);

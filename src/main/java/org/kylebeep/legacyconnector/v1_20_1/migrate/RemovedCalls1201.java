@@ -405,12 +405,12 @@ public final class RemovedCalls1201 {
     public static void createFireworks(Level level, double x, double y, double z, double dx, double dy, double dz, CompoundTag tag) {
         java.util.List<net.minecraft.world.item.component.FireworkExplosion> explosions = new java.util.ArrayList<>();
         if (tag != null) {
-            net.minecraft.nbt.ListTag list = tag.getList("Explosions", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            net.minecraft.nbt.ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Explosions", net.minecraft.nbt.Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag e = list.getCompound(i);
-                explosions.add(new net.minecraft.world.item.component.FireworkExplosion(net.minecraft.world.item.component.FireworkExplosion.Shape.byId(e.getByte("Type")),
-                        new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("Colors")), new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("FadeColors")),
-                        e.getBoolean("Trail"), e.getBoolean("Flicker")));
+                CompoundTag e = list.getCompoundOrEmpty(i);
+                explosions.add(new net.minecraft.world.item.component.FireworkExplosion(net.minecraft.world.item.component.FireworkExplosion.Shape.byId(e.getByteOr("Type", (byte) 0)),
+                        new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("Colors").orElseGet(() -> new int[0])), new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("FadeColors").orElseGet(() -> new int[0])),
+                        e.getBooleanOr("Trail", false), e.getBooleanOr("Flicker", false)));
             }
         }
         level.createFireworks(x, y, z, dx, dy, dz, explosions);
@@ -479,7 +479,7 @@ public final class RemovedCalls1201 {
     public static net.minecraft.network.protocol.game.ClientboundRespawnPacket respawnPacket(net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.DimensionType> type,
             net.minecraft.resources.ResourceKey<Level> dimension, long seed, net.minecraft.world.level.GameType mode, net.minecraft.world.level.GameType previous, boolean debug,
             boolean flat, byte keep, java.util.Optional<net.minecraft.core.GlobalPos> deathPos, int portalCooldown) {
-        var holder = MigrateContext.registries().registryOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE).getHolderOrThrow(type);
+        var holder = MigrateContext.registries().lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE).getOrThrow(type);
         return new net.minecraft.network.protocol.game.ClientboundRespawnPacket(
                 new net.minecraft.network.protocol.game.CommonPlayerSpawnInfo(holder, dimension, seed, mode, previous, debug, flat, deathPos, portalCooldown), keep);
     }
@@ -570,7 +570,7 @@ public final class RemovedCalls1201 {
     /** {@code CrossbowItem.getChargedProjectiles(stack)} (1.20.1, static): the charged projectiles component's items. */
     public static java.util.List<ItemStack> getChargedProjectiles(ItemStack crossbow) {
         var charged = crossbow.get(DataComponents.CHARGED_PROJECTILES);
-        return charged == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(charged.getItems());
+        return charged == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(charged.itemCopies());
     }
 
     /** {@code CrossbowItem.getShootingPower(stack)} (1.20.1, static): 1.6 with a firework charged, else 3.15. */
@@ -582,7 +582,7 @@ public final class RemovedCalls1201 {
     /** {@code CrossbowItem.onCrossbowShot(level, shooter, stack)} (1.20.1, static): the shot trigger and statistic, then the crossbow is unloaded. */
     public static void onCrossbowShot(Level level, LivingEntity shooter, ItemStack crossbow) {
         if (shooter instanceof ServerPlayer player) {
-            if (!level.isClientSide) net.minecraft.advancements.CriteriaTriggers.SHOT_CROSSBOW.trigger(player, crossbow);
+            if (!level.isClientSide()) net.minecraft.advancements.CriteriaTriggers.SHOT_CROSSBOW.trigger(player, crossbow);
             player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(crossbow.getItem()));
         }
         crossbow.set(DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.EMPTY);
@@ -782,9 +782,9 @@ public final class RemovedCalls1201 {
 
     /** A 1.20.1 firework explosion tag ({@code Type}, {@code Colors}, {@code FadeColors}, {@code Trail}, {@code Flicker}) as 1.21.1's component. */
     static net.minecraft.world.item.component.FireworkExplosion fireworkExplosion(CompoundTag e) {
-        return new net.minecraft.world.item.component.FireworkExplosion(net.minecraft.world.item.component.FireworkExplosion.Shape.byId(e.getByte("Type")),
-                new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("Colors")), new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("FadeColors")),
-                e.getBoolean("Trail"), e.getBoolean("Flicker"));
+        return new net.minecraft.world.item.component.FireworkExplosion(net.minecraft.world.item.component.FireworkExplosion.Shape.byId(e.getByteOr("Type", (byte) 0)),
+                new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("Colors").orElseGet(() -> new int[0])), new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("FadeColors").orElseGet(() -> new int[0])),
+                e.getBooleanOr("Trail", false), e.getBooleanOr("Flicker", false));
     }
 
     /**

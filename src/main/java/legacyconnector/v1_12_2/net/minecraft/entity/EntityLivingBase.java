@@ -1252,7 +1252,7 @@ public abstract class EntityLivingBase extends Entity {
     protected void outOfWorld() {
         var host = mcc$host();
         if (host != null) host.mcc$superOutOfWorld();
-        else if (mcc$living() != null) mcc$living().hurt(mcc$living().damageSources().fellOutOfWorld(), 4.0F);
+        else if (mcc$living() != null) mcc$living().hurtOrSimulate(mcc$living().damageSources().fellOutOfWorld(), 4.0F);
     }
 
     // ------------------------------------------------------------------ attributes
@@ -1934,7 +1934,7 @@ public abstract class EntityLivingBase extends Entity {
         var l = mcc$living();
         if (l == null) return 6;
         if (net.minecraft.world.effect.MobEffectUtil.hasDigSpeed(l)) return 6 - (1 + net.minecraft.world.effect.MobEffectUtil.getDigSpeedAmplification(l));
-        var fatigue = l.getEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN);
+        var fatigue = l.getEffect(net.minecraft.world.effect.MobEffects.MINING_FATIGUE);
         return fatigue != null ? 6 + (1 + fatigue.getAmplifier()) * 2 : 6;
     }
 

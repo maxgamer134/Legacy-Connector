@@ -64,7 +64,7 @@ public final class Minecraft1122 {
     }
 
     public static void resize() {
-        mc().resizeDisplay();
+        mc().resizeGui();
     }
 
     /**
@@ -167,11 +167,11 @@ public final class Minecraft1122 {
     }
 
     public static float tickLength() {
-        return mc().getTimer().getGameTimeDeltaTicks();
+        return mc().getDeltaTracker().getGameTimeDeltaTicks();
     }
 
     public static float pausedPartialTicks() {
-        return mc().getTimer().getGameTimeDeltaPartialTick(false);
+        return mc().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     public static boolean isDemo() {

@@ -298,8 +298,8 @@ public final class TopBridge1122 {
         else if (node instanceof TopNode.Progress p) line.append('[').append(p.prefix()).append(p.current()).append('/').append(p.max()).append(p.suffix()).append(']');
         else if (node instanceof TopNode.Entity e) line.append(e.name());
         else if (node instanceof TopNode.Custom c) line.append("<element ").append(c.id()).append('>');
-        else if (node instanceof TopNode.Item i) line.append("<item ").append(i.stack().getString("id")).append('>');
-        else if (node instanceof TopNode.ItemLabel i) line.append("<label ").append(i.stack().getString("id")).append('>');
+        else if (node instanceof TopNode.Item i) line.append("<item ").append(i.stack().getStringOr("id", "")).append('>');
+        else if (node instanceof TopNode.ItemLabel i) line.append("<label ").append(i.stack().getStringOr("id", "")).append('>');
     }
 
     private static void flush(List<String> lines, StringBuilder line) {

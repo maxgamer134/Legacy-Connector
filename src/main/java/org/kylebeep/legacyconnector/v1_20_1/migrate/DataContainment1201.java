@@ -90,7 +90,7 @@ public final class DataContainment1201 {
 
     /** The versions of the element in the packs below the one {@code failed} comes from, the nearest first. */
     public static List<Resource> below(ResourceManager rm, ResourceKey<?> key, Resource failed) {
-        Identifier file = FileToIdConverter.json(Registries.elementsDirPath(ResourceKey.createRegistryKey(key.registry()))).idToFile(key.location());
+        Identifier file = FileToIdConverter.json(Registries.elementsDirPath(ResourceKey.createRegistryKey(key.registry()))).idToFile(key.identifier());
         List<Resource> stack = rm.getResourceStack(file);
         List<Resource> out = new ArrayList<>();
         boolean under = false;
@@ -110,13 +110,13 @@ public final class DataContainment1201 {
     private static void replace(ResourceKey<?> key, Resource used, String reason) {
         if (REPLACED.putIfAbsent(id(key), reason) != null) return;
         String folder = key.registry().getPath();
-        LOG.warn("Legacy Connector: a legacy mod's version of {} {} cannot be loaded by Minecraft 1.21.1 ({}); the one of {} is used instead", folder, key.location(),
+        LOG.warn("Legacy Connector: a legacy mod's version of {} {} cannot be loaded by Minecraft 1.21.1 ({}); the one of {} is used instead", folder, key.identifier(),
                 reason, used.sourcePackId());
-        LegacyProblems.record(LegacyProblems.Kind.DROPPED_DATA, key.location().getNamespace(), folder + "/" + key.location(), reason);
+        LegacyProblems.record(LegacyProblems.Kind.DROPPED_DATA, key.identifier().getNamespace(), folder + "/" + key.identifier(), reason);
     }
 
     private static String id(ResourceKey<?> key) {
-        return key.registry() + "|" + key.location();
+        return key.registry() + "|" + key.identifier();
     }
 
     /** A legacy element failed to decode: leave it out. Returns false (caller rethrows) when the resource is not from a legacy pack. */
@@ -136,8 +136,8 @@ public final class DataContainment1201 {
 
     private static void record(ResourceKey<?> key, String reason) {
         String folder = key.registry().getPath();
-        LOG.warn("Legacy Connector: left out data pack entry {} of {} that Minecraft 1.21.1 cannot load ({}); the rest of the registry loads without it", key.location(), folder, reason);
-        LegacyProblems.record(LegacyProblems.Kind.DROPPED_DATA, key.location().getNamespace(), folder + "/" + key.location(), reason);
+        LOG.warn("Legacy Connector: left out data pack entry {} of {} that Minecraft 1.21.1 cannot load ({}); the rest of the registry loads without it", key.identifier(), folder, reason);
+        LegacyProblems.record(LegacyProblems.Kind.DROPPED_DATA, key.identifier().getNamespace(), folder + "/" + key.identifier(), reason);
     }
 
     /**
@@ -186,7 +186,7 @@ public final class DataContainment1201 {
                 }
                 DROPPED.put(id(c.key), "references " + hit + ", which is left out");
                 record(c.key, "references " + hit + ", which is left out");
-                missing.add(c.key.location().toString());
+                missing.add(c.key.identifier().toString());
                 grew = true;
                 any = true;
             }
@@ -240,7 +240,7 @@ public final class DataContainment1201 {
     public static void countUnresolvedOptionalTagEntries(ResourceManager rm, net.minecraft.core.RegistryAccess access, List<RegistryDataLoader.RegistryData<?>> registries) {
         try {
             for (var rd : registries) {
-                var registry = access.registry(rd.key()).orElse(null);
+                var registry = access.lookup(rd.key()).orElse(null);
                 if (registry == null) continue;
                 FileToIdConverter conv = FileToIdConverter.json(Registries.tagsDirPath(rd.key()));
                 for (var res : conv.listMatchingResources(rm).entrySet()) {
@@ -257,7 +257,7 @@ public final class DataContainment1201 {
                     for (String id : optionalElementIds(text)) {
                         Identifier loc = Identifier.tryParse(id);
                         if (loc == null || registry.containsKey(loc)) continue;
-                        String subject = "tags/" + rd.key().location().getPath() + "/" + tag + " -> " + id;
+                        String subject = "tags/" + rd.key().identifier().getPath() + "/" + tag + " -> " + id;
                         if (!COUNTED_OPTIONAL.add(subject)) continue;
                         LegacyProblems.record(LegacyProblems.Kind.DROPPED_DATA, tag.getNamespace(), subject,
                                 "optional tag entry names " + id + ", which does not exist (left out of the tag)");

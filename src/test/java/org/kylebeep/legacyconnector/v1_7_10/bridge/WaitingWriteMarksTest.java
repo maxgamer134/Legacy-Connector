@@ -80,7 +80,7 @@ class WaitingWriteMarksTest {
         var level = (net.minecraft.server.level.ServerLevel) unsafe.allocateInstance(net.minecraft.server.level.ServerLevel.class);
         set(net.minecraft.server.level.ServerLevel.class, "server", level, server);
         int furnace = Block.getId(Blocks.FURNACE.defaultBlockState());
-        long key = net.minecraft.world.level.ChunkPos.asLong(4, 5);
+        long key = net.minecraft.world.level.ChunkPos.pack(4, 5);
 
         DeferredGenWrites.putBack(level, key, 15, 64, 2, furnace, 1);
         assertEquals(0, tasks.size(), "its own chunk is loaded: a look now would put it back again");
@@ -97,7 +97,7 @@ class WaitingWriteMarksTest {
         unsafeField.setAccessible(true);
         var level = (net.minecraft.server.level.ServerLevel) ((sun.misc.Unsafe) unsafeField.get(null)).allocateInstance(net.minecraft.server.level.ServerLevel.class);
         int furnace = Block.getId(Blocks.FURNACE.defaultBlockState());
-        long key = net.minecraft.world.level.ChunkPos.asLong(4, 5);
+        long key = net.minecraft.world.level.ChunkPos.pack(4, 5);
         String before = DeferredGenWrites.stats().replaceAll("queued=\\d+ ", "");
         DeferredGenWrites.putBack(level, key, 1, 64, 2, furnace, 1);
         DeferredGenWrites.putBack(level, key, 1, 65, 2, furnace, 1);
@@ -131,7 +131,7 @@ class WaitingWriteMarksTest {
         var chest = Blocks.CHEST.defaultBlockState();
         if (Block.BLOCK_STATE_REGISTRY.getId(chest) < 0) Block.BLOCK_STATE_REGISTRY.add(chest);
         var pos = new net.minecraft.core.BlockPos(65, 64, 82);
-        long key = net.minecraft.world.level.ChunkPos.asLong(4, 5);
+        long key = net.minecraft.world.level.ChunkPos.pack(4, 5);
         DeferredGenWrites.putBack(levels[0], key, 1, 64, 2, Block.getId(chest), 1);
         var loot = new net.minecraft.nbt.CompoundTag();
         loot.putString("LootTable", "minecraft:chests/simple_dungeon");
@@ -149,7 +149,7 @@ class WaitingWriteMarksTest {
         var attach = ((Map<Object, Map<Object, java.util.function.Consumer<net.minecraft.world.level.block.entity.BlockEntity>>>) f.get(null)).get(levels[1]).get(pos);
         var placed = new net.minecraft.world.level.block.entity.ChestBlockEntity(pos, chest);
         attach.accept(placed);
-        assertEquals("minecraft:chests/simple_dungeon", placed.getLootTable().location().toString());
+        assertEquals("minecraft:chests/simple_dungeon", placed.getLootTable().identifier().toString());
 
         DeferredGenWrites.overwritten(levels[1], pos);
         assertEquals(0, DeferredGenWrites.tileContents(levels[1]).size(), "a chest built over is not saved");
@@ -166,7 +166,7 @@ class WaitingWriteMarksTest {
         var chest = Blocks.CHEST.defaultBlockState();
         if (Block.BLOCK_STATE_REGISTRY.getId(chest) < 0) Block.BLOCK_STATE_REGISTRY.add(chest);
         var pos = new net.minecraft.core.BlockPos(65, 64, 82);
-        long key = net.minecraft.world.level.ChunkPos.asLong(4, 5);
+        long key = net.minecraft.world.level.ChunkPos.pack(4, 5);
         DeferredGenWrites.putBack(level, key, 1, 64, 2, Block.getId(chest), 1);
         assertEquals("filled", DeferredGenWrites.tile(level, pos, s -> "filled", be -> {}));
 
@@ -202,7 +202,7 @@ class WaitingWriteMarksTest {
         var facing = net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
         var pos = new net.minecraft.core.BlockPos(65, 64, 82);
         assertEquals(false, DeferredGenWrites.metaInReach(level, pos, 5), "nothing waits there: the caller changes the block itself");
-        DeferredGenWrites.putBack(level, net.minecraft.world.level.ChunkPos.asLong(4, 5), 1, 64, 2, Block.getId(furnace), 1);
+        DeferredGenWrites.putBack(level, net.minecraft.world.level.ChunkPos.pack(4, 5), 1, 64, 2, Block.getId(furnace), 1);
 
         int mark = DeferredGenWrites.beginRun();
         assertTrue(DeferredGenWrites.metaInReach(level, pos, 5));
@@ -224,7 +224,7 @@ class WaitingWriteMarksTest {
         try (var access = net.minecraft.world.level.storage.LevelStorageSource.createDefault(saves).createAccess("world")) {
             set(net.minecraft.server.MinecraftServer.class, "storageSource", level.getServer(), access);
             var file = saves.resolve("world").resolve("data").resolve("legacyconnector_deferred.nbt");
-            DeferredGenWrites.putBack(level, net.minecraft.world.level.ChunkPos.asLong(4, 5), 1, 64, 2, Block.getId(Blocks.FURNACE.defaultBlockState()), 1);
+            DeferredGenWrites.putBack(level, net.minecraft.world.level.ChunkPos.pack(4, 5), 1, 64, 2, Block.getId(Blocks.FURNACE.defaultBlockState()), 1);
             DeferredGenWrites.save(level);
             assertTrue(java.nio.file.Files.exists(file));
             assertTrue(keeps("SAVED", level));
@@ -236,7 +236,7 @@ class WaitingWriteMarksTest {
             assertTrue(java.nio.file.Files.exists(file), "a late save knows nothing about the file");
 
             DeferredGenWrites.unloaded(level);
-            DeferredGenWrites.putBack(level, net.minecraft.world.level.ChunkPos.asLong(4, 5), 1, 64, 2, Block.getId(Blocks.FURNACE.defaultBlockState()), 1);
+            DeferredGenWrites.putBack(level, net.minecraft.world.level.ChunkPos.pack(4, 5), 1, 64, 2, Block.getId(Blocks.FURNACE.defaultBlockState()), 1);
             DeferredGenWrites.save(level);
             assertTrue(keeps("SAVED", level));
         } finally {

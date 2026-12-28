@@ -44,7 +44,7 @@ public final class LocateBiomeCommand1165 {
     /** {@code LocateBiomeCommand.locateBiome(source, biomeId)}: the nearest biome of that id, reported as 1.16 did; 1 on success. */
     public static int locateBiome(CommandSourceStack source, Identifier biomeId) throws CommandSyntaxException {
         ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, biomeId);
-        if (source.registryAccess().registryOrThrow(Registries.BIOME).getHolder(key).isEmpty()) throw ERROR_INVALID_BIOME.create(biomeId);
+        if (source.registryAccess().lookupOrThrow(Registries.BIOME).get(key).isEmpty()) throw ERROR_INVALID_BIOME.create(biomeId);
         BlockPos origin = BlockPos.containing(source.getPosition());
         Pair<BlockPos, Holder<Biome>> found = source.getLevel().findClosestBiome3d(h -> h.is(key), origin, RADIUS, STEP, VERTICAL_STEP);
         if (found == null) throw ERROR_BIOME_NOT_FOUND.create(biomeId.toString());
@@ -65,7 +65,7 @@ public final class LocateBiomeCommand1165 {
     private static final class Suggestions {
         /** 1.16's {@code SuggestionProviders.AVAILABLE_BIOMES}: the biome ids of the registry, registered under 1.16's name once. */
         static final SuggestionProvider<CommandSourceStack> AVAILABLE_BIOMES = SuggestionProviders.register(Identifier.withDefaultNamespace("available_biomes"),
-                (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().registryAccess().registryOrThrow(Registries.BIOME).keySet(), builder));
+                (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().registryAccess().lookupOrThrow(Registries.BIOME).keySet(), builder));
     }
 
     public static SuggestionProvider<CommandSourceStack> availableBiomes() {

@@ -31,7 +31,7 @@ class LiveFluidTagTest {
         assertFalse(tag.contains("Potion"));
         assertNull(stored, "asking for the tag gives the stack no data");
         tag.putString("Potion", "minecraft:swiftness");
-        assertEquals("minecraft:swiftness", stored.getString("Potion"));
+        assertEquals("minecraft:swiftness", stored.getStringOr("Potion", ""));
         tag.remove("Potion");
         assertTrue(stored.isEmpty());
     }
@@ -41,9 +41,9 @@ class LiveFluidTagTest {
         CompoundTag child = LiveFluidTag.child(new View().tag(), "Data");
         assertNotNull(stored.get("Data"));
         child.putInt("Level", 3);
-        assertEquals(3, stored.getCompound("Data").getInt("Level"));
-        LiveFluidTag.child(new View().tag(), "Data").getCompound("absent").putInt("x", 1);
-        assertEquals(1, stored.getCompound("Data").size(), "an absent key's compound belongs to no tag");
+        assertEquals(3, stored.getCompoundOrEmpty("Data").getIntOr("Level", 0));
+        LiveFluidTag.child(new View().tag(), "Data").getCompoundOrEmpty("absent").putInt("x", 1);
+        assertEquals(1, stored.getCompoundOrEmpty("Data").size(), "an absent key's compound belongs to no tag");
     }
 
     @Test
@@ -52,8 +52,8 @@ class LiveFluidTagTest {
         LiveFluidTag second = new View().tag();
         first.putInt("a", 1);
         second.putInt("b", 2);
-        assertEquals(1, stored.getInt("a"));
-        assertEquals(2, stored.getInt("b"));
+        assertEquals(1, stored.getIntOr("a", 0));
+        assertEquals(2, stored.getIntOr("b", 0));
     }
 
     @Test
@@ -62,7 +62,7 @@ class LiveFluidTagTest {
         tag.putInt("a", 1);
         CompoundTag otherStack = stored;
         tag.putInt("a", 2);
-        assertEquals(1, otherStack.getInt("a"));
+        assertEquals(1, otherStack.getIntOr("a", 0));
         assertEquals(CompoundTag.class, tag.copy().getClass());
         assertEquals(tag, stored);
     }

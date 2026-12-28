@@ -42,7 +42,7 @@ public final class DimensionHooks1122 {
         try {
             world.mcc$tickVillages();
         } catch (Throwable t) {
-            if (failures++ < 3) LOG.warn("The villages of {} failed to tick", level.dimension().location(), t);
+            if (failures++ < 3) LOG.warn("The villages of {} failed to tick", level.dimension().identifier(), t);
         }
     }
 
@@ -71,12 +71,12 @@ public final class DimensionHooks1122 {
             if (!(e.getEntity() instanceof ServerPlayer sp) || e.isFromEndFight()) return;
             DimensionTransition original = e.getDimensionTransition();
             if (sp.getRespawnPosition() != null && !original.missingRespawnBlock()) return;
-            ServerLevel died = sp.serverLevel();
+            ServerLevel died = sp.level();
             if (died.dimension() == Level.OVERWORLD || !(WorldBridge1122.wrap(died) instanceof WorldServer ws)) return;
             WorldProvider provider = World.mcc$get$provider(ws);
             if (provider == null) return;
             // another version's or a modern mod's dimension: the plain provider standing in for it has no say
-            if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(died.dimension().location()) == null && provider.getClass().getName().startsWith("legacyconnector.")) return;
+            if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(died.dimension().identifier()) == null && provider.getClass().getName().startsWith("legacyconnector.")) return;
             ServerLevel target = died;
             if (!provider.canRespawnHere()) {
                 var player = EntityBridge1122.wrap(sp);
@@ -87,11 +87,11 @@ public final class DimensionHooks1122 {
             if (target == original.newLevel()) return;
             var spot = LegacySpawn1122.playerSpot(target, sp);
             if (spot == null) {
-                var pos = target.getSharedSpawnPos();
+                var pos = target.getRespawnData().pos();
                 target.getChunk(pos);
                 spot = target.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, pos);
             }
-            e.setDimensionTransition(new DimensionTransition(target, Vec3.atBottomCenterOf(spot), Vec3.ZERO, target.getSharedSpawnAngle(), 0.0F,
+            e.setDimensionTransition(new DimensionTransition(target, Vec3.atBottomCenterOf(spot), Vec3.ZERO, target.getRespawnData().yaw(), 0.0F,
                     original.missingRespawnBlock(), original.postDimensionTransition()));
         } catch (Throwable t) {
             if (failures++ < 3) LOG.warn("A world provider's respawn rules failed; the player respawns at the world spawn", t);

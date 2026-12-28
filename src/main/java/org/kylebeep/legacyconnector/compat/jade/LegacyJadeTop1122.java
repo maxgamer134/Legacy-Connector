@@ -123,7 +123,7 @@ final class LegacyJadeTop1122 {
     private static void draw(ITooltip tooltip, CompoundTag serverData, HolderLookup.Provider registries) {
         if (serverData == null || !serverData.contains(TopServer1122.KEY)) return;
         try {
-            TopNode root = TopNode.decode(serverData.getCompound(TopServer1122.KEY));
+            TopNode root = TopNode.decode(serverData.getCompoundOrEmpty(TopServer1122.KEY));
             IElementHelper helper = IElementHelper.get();
             for (List<TopNode> line : TopText1122.flatten(root)) {
                 boolean first = true;
@@ -151,11 +151,11 @@ final class LegacyJadeTop1122 {
         }
         if (node instanceof TopNode.Entity e) return helper.text(Component.literal(e.name()));
         if (node instanceof TopNode.Item i) {
-            ItemStack stack = ItemStack.parse(registries, i.stack()).orElse(ItemStack.EMPTY);
+            ItemStack stack = org.kylebeep.legacyconnector.core.OldStacks.parse(registries, i.stack()).orElse(ItemStack.EMPTY);
             return stack.isEmpty() ? null : helper.smallItem(stack);
         }
         if (node instanceof TopNode.ItemLabel i) {
-            ItemStack stack = ItemStack.parse(registries, i.stack()).orElse(ItemStack.EMPTY);
+            ItemStack stack = org.kylebeep.legacyconnector.core.OldStacks.parse(registries, i.stack()).orElse(ItemStack.EMPTY);
             return stack.isEmpty() ? null : helper.text(stack.getHoverName());
         }
         if (node instanceof TopNode.Progress p) {

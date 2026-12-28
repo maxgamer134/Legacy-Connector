@@ -48,7 +48,7 @@ public final class DimensionHooks1710 {
         try {
             ws.mcc$tickVillages();
         } catch (Throwable t) {
-            if (failures++ < 3) LOG.warn("The villages of {} failed to tick", level.dimension().location(), t);
+            if (failures++ < 3) LOG.warn("The villages of {} failed to tick", level.dimension().identifier(), t);
         }
     }
 
@@ -87,17 +87,17 @@ public final class DimensionHooks1710 {
             DimensionTransition original = e.getDimensionTransition();
             if (diag++ < 12) {
                 LOG.info("respawn position event: died in {}, vanilla transition to {} (missing respawn block: {}, stored respawn {} in {}, forced {})",
-                        sp.serverLevel().dimension().location(), original.newLevel().dimension().location(), original.missingRespawnBlock(), sp.getRespawnPosition(),
-                        sp.getRespawnDimension().location(), sp.isRespawnForced());
+                        sp.level().dimension().identifier(), original.newLevel().dimension().identifier(), original.missingRespawnBlock(), sp.getRespawnPosition(),
+                        sp.getRespawnDimension().identifier(), sp.isRespawnForced());
             }
             // a valid bed (or anchor) decides, as the stored bed of the dimension did (without a stored one the transition is not marked as missing)
             if (sp.getRespawnPosition() != null && !original.missingRespawnBlock()) return;
-            ServerLevel died = sp.serverLevel();
+            ServerLevel died = sp.level();
             if (died.dimension() == Level.OVERWORLD || !(World.mcc$wrap(died) instanceof WorldServer ws)) return;
             WorldProvider provider = World.mcc$get$provider(ws);
             if (provider == null) return;
             // another version's or a modern mod's dimension: the plain provider standing in for it has no say
-            if (org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(died.dimension().location()) == null && provider.getClass().getName().startsWith("legacyconnector.")) return;
+            if (org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(died.dimension().identifier()) == null && provider.getClass().getName().startsWith("legacyconnector.")) return;
             ServerLevel target = died;
             if (!provider.canRespawnHere()) {
                 var player = EntityBridge.wrap(sp);
@@ -108,8 +108,8 @@ public final class DimensionHooks1710 {
             // the layer already lands a death without a bed in the dimension it happened in; only a different answer needs a transition
             if (target == original.newLevel()) return;
             net.minecraft.core.BlockPos spot = LegacySpawn1710.playerSpot(target, sp);
-            if (spot == null) spot = EntityBridge.safeSpot(target, target.getSharedSpawnPos());
-            e.setDimensionTransition(new DimensionTransition(target, Vec3.atBottomCenterOf(spot), Vec3.ZERO, target.getSharedSpawnAngle(), 0.0F,
+            if (spot == null) spot = EntityBridge.safeSpot(target, target.getRespawnData().pos());
+            e.setDimensionTransition(new DimensionTransition(target, Vec3.atBottomCenterOf(spot), Vec3.ZERO, target.getRespawnData().yaw(), 0.0F,
                     original.missingRespawnBlock(), original.postDimensionTransition()));
         } catch (Throwable t) {
             if (failures++ < 3) LOG.warn("A world provider's respawn rules failed; the player respawns at the world spawn", t);

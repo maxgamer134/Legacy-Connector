@@ -30,7 +30,7 @@ public final class BlockBreakParticlesB173 {
     public static void request(World world,int x,int y,int z,int blockId,int metadata){
         if(world==null||world.mcc$level()==null||blockId==0)return;
         var state=BlocksB173.modernState(blockId,metadata);if(state.isAir())return;
-        init();var level=world.mcc$level();var request=new Request(level.dimension().location(),new BlockPos(x,y,z),state);
+        init();var level=world.mcc$level();var request=new Request(level.dimension().identifier(),new BlockPos(x,y,z),state);
         if(level instanceof net.minecraft.server.level.ServerLevel server){
             var payload=new LegacyPayload(FAMILY,"break",0,encode(request));
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(server,null,x+.5,y+.5,z+.5,64,payload);
@@ -45,10 +45,10 @@ public final class BlockBreakParticlesB173 {
     }
     public static byte[] encode(Request request){
         var buffer=new FriendlyByteBuf(Unpooled.buffer());
-        try{buffer.writeResourceLocation(request.dimension());buffer.writeBlockPos(request.position());buffer.writeVarInt(Block.getId(request.state()));byte[] bytes=new byte[buffer.readableBytes()];buffer.readBytes(bytes);return bytes;}finally{buffer.release();}
+        try{buffer.writeIdentifier(request.dimension());buffer.writeBlockPos(request.position());buffer.writeVarInt(Block.getId(request.state()));byte[] bytes=new byte[buffer.readableBytes()];buffer.readBytes(bytes);return bytes;}finally{buffer.release();}
     }
     public static Request decode(byte[] bytes){
         var buffer=new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));
-        try{return new Request(buffer.readResourceLocation(),buffer.readBlockPos(),Block.stateById(buffer.readVarInt()));}finally{buffer.release();}
+        try{return new Request(buffer.readIdentifier(),buffer.readBlockPos(),Block.stateById(buffer.readVarInt()));}finally{buffer.release();}
     }
 }

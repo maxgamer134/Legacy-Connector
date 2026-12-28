@@ -120,7 +120,7 @@ public class GenRegionForTests extends WorldGenRegion {
     @Override public ChunkPos getCenter() { return new ChunkPos(0, 0); }
     @Override public boolean hasChunk(int x, int z) { return true; }
     @Override public ServerLevel getLevel() { return level; }
-    @Override public int getMinBuildHeight() { return -below; }
+    @Override public int getMinY() { return -below; }
     @Override public int getMaxBuildHeight() { return 256 + above; }
     @Override public int getHeight() { return 256 + below + above; }
     @Override public ChunkAccess getChunk(int x, int z) { return chunks.computeIfAbsent(new ChunkPos(x, z), Chunk::new); }

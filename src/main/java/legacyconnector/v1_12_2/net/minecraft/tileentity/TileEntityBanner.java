@@ -56,7 +56,7 @@ public class TileEntityBanner extends TileEntity implements legacyconnector.v1_1
             var key = layer.pattern().unwrapKey();
             if (key.isEmpty()) continue;
             BannerPattern pattern = null;
-            for (BannerPattern p : BannerPattern.values()) if (p.getFileName().equals(key.get().location().getPath())) pattern = p;
+            for (BannerPattern p : BannerPattern.values()) if (p.getFileName().equals(key.get().identifier().getPath())) pattern = p;
             if (pattern == null) continue;
             NBTTagCompound c = new NBTTagCompound();
             c.setString("Pattern", pattern.getHashname());
@@ -182,7 +182,7 @@ public class TileEntityBanner extends TileEntity implements legacyconnector.v1_1
         var pos = banner.getBlockPos();
         var old = banner.getBlockState();
         boolean wall = old.getBlock() instanceof net.minecraft.world.level.block.WallBannerBlock;
-        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
                 net.minecraft.resources.Identifier.withDefaultNamespace(color.getName() + (wall ? "_wall_banner" : "_banner")));
         var state = block.defaultBlockState();
         for (var property : old.getProperties()) state = copy(state, old, property);

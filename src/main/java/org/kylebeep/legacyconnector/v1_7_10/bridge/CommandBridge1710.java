@@ -204,7 +204,7 @@ public final class CommandBridge1710 {
             if (src.getEntity() instanceof ServerPlayer player && !RESENDING.contains(player.getUUID()) && RESEND.add(player.getUUID())) {
                 var server = src.getServer();
                 // tell() always queues (execute() would run it now, still inside placeNewPlayer)
-                server.tell(new TickTask(server.getTickCount(), () -> {
+                server.schedule(new TickTask(server.getTickCount(), () -> {
                     UUID id = player.getUUID();
                     RESEND.remove(id);
                     if (server.getPlayerList().getPlayer(id) != player) return;

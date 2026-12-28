@@ -45,7 +45,7 @@ class OwnItemEntity1710Test {
         EntityItem.mcc$set$lifespan(saved, 9000);
         var tag = new NBTTagCompound();
         saved.writeEntityToNBT(tag);
-        assertEquals(java.util.Set.of("Health", "Age", "Lifespan", "Thrower", "Owner", "Item", "Own"), tag.mcc$modern().getAllKeys());
+        assertEquals(java.util.Set.of("Health", "Age", "Lifespan", "Thrower", "Owner", "Item", "Own"), tag.mcc$modern().keySet());
         assertEquals(5, tag.getShort("Health"));
         assertEquals(120, tag.getShort("Age"));
         assertEquals(9000, tag.getInteger("Lifespan"));
@@ -102,7 +102,7 @@ class OwnItemEntity1710Test {
         assertEquals(java.util.List.of("update"), legacy.calls);
         assertEquals(0, host.getAge(), "the modern item's own tick does not run beside it");
         legacy.calls.clear();
-        assertFalse(host.hurt(new net.minecraft.world.damagesource.DamageSource(types.getOrThrow(net.minecraft.world.damagesource.DamageTypes.CACTUS)), 1.0F));
+        assertFalse(host.hurtOrSimulate(new net.minecraft.world.damagesource.DamageSource(types.getOrThrow(net.minecraft.world.damagesource.DamageTypes.CACTUS)), 1.0F));
         assertEquals(java.util.List.of("attack"), legacy.calls);
         legacy.calls.clear();
         var tag = new CompoundTag();

@@ -170,7 +170,7 @@ public final class Brewing1710 {
         if (!splash && !stack.is(Items.POTION)) return -1;
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         // read in place (copyTag copied the whole tag to read one number; this runs for every potion stack's tag check)
-        if (data != null && data.contains(TAG)) return data.getUnsafe().getInt(TAG);
+        if (data != null && data.contains(TAG)) return data.tag.getIntOr(TAG, 0);
         Integer kept = stack.get(CompatComponents.legacyMeta());
         if (kept != null && kept != Short.MAX_VALUE) return kept;
         PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);

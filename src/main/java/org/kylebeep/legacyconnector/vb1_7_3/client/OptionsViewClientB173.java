@@ -19,7 +19,7 @@ final class OptionsViewClientB173 implements legacyconnector.vb1_7_3.net.minecra
             case "music" -> o.getSoundSourceVolume(SoundSource.MUSIC);
             case "sound" -> o.getSoundSourceVolume(SoundSource.MASTER);
             case "sensitivity" -> o.sensitivity().get().floatValue();
-            case "invertY" -> o.invertYMouse().get();
+            case "invertY" -> o.invertMouseY().get();
             case "bob" -> o.bobView().get();
             case "ao" -> org.kylebeep.legacyconnector.v1_12_2.client.DeferredOption.smoothLighting();
             case "debug" -> org.kylebeep.legacyconnector.core.client.DebugScreen.shown();
@@ -46,7 +46,7 @@ final class OptionsViewClientB173 implements legacyconnector.vb1_7_3.net.minecra
             case "music" -> o.getSoundSourceOptionInstance(SoundSource.MUSIC).set(((Number) value).doubleValue());
             case "sound" -> o.getSoundSourceOptionInstance(SoundSource.MASTER).set(((Number) value).doubleValue());
             case "sensitivity" -> o.sensitivity().set(((Number) value).doubleValue());
-            case "invertY" -> o.invertYMouse().set((Boolean) value);
+            case "invertY" -> o.invertMouseY().set((Boolean) value);
             case "bob" -> o.bobView().set((Boolean) value);
             case "ao" -> org.kylebeep.legacyconnector.v1_12_2.client.DeferredOption.smoothLighting((Boolean) value); // not within a draw: it rebuilds every chunk
             case "debug" -> org.kylebeep.legacyconnector.core.client.DebugScreen.show((Boolean) value);

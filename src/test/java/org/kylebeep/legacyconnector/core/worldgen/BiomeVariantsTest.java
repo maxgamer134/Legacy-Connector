@@ -58,7 +58,7 @@ class BiomeVariantsTest {
 
         @Override
         public boolean submerged(ResourceKey<Biome> biome) {
-            return biome.location().getPath().contains("ocean");
+            return biome.identifier().getPath().contains("ocean");
         }
 
         @Override

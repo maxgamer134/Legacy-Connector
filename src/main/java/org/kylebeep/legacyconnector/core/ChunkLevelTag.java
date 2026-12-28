@@ -27,7 +27,7 @@ public final class ChunkLevelTag {
      */
     public static CompoundTag own(CompoundTag read) {
         CompoundTag own = new CompoundTag();
-        for (String key : read.getAllKeys()) {
+        for (String key : read.keySet()) {
             Tag value = read.get(key);
             own.put(key, OldChunkFormat.TODAYS.contains(key) && !key.equals("block_entities") ? value : value.copy());
         }
@@ -37,9 +37,9 @@ public final class ChunkLevelTag {
     /** Hands {@code root} to listeners of 1.12.2 and older with {@code Level} in it, and leaves only what they put into that. */
     public static void during(CompoundTag root, Consumer<CompoundTag> listeners) {
         CompoundTag level = open(root);
-        boolean populated = !root.contains("Status", Tag.TAG_STRING) || ChunkStatus.byName(root.getString("Status")).isOrAfter(ChunkStatus.INITIALIZE_LIGHT);
+        boolean populated = !org.kylebeep.legacyconnector.core.OldNbt.contains(root, "Status", Tag.TAG_STRING) || ChunkStatus.byName(root.getStringOr("Status", "")).isOrAfter(ChunkStatus.INITIALIZE_LIGHT);
         level.putBoolean("TerrainPopulated", populated);
-        level.putBoolean("LightPopulated", root.getBoolean("isLightOn"));
+        level.putBoolean("LightPopulated", root.getBooleanOr("isLightOn", false));
         // the list itself: what a mod changes in it before the block entities are made counts
         if (root.get("block_entities") instanceof Tag tiles) level.put("TileEntities", tiles);
         try {
@@ -54,7 +54,7 @@ public final class ChunkLevelTag {
     }
 
     private static CompoundTag open(CompoundTag root) {
-        CompoundTag level = root.getCompound(LEVEL);
+        CompoundTag level = root.getCompoundOrEmpty(LEVEL);
         root.put(LEVEL, level);
         for (String key : NUMBERS) if (root.get(key) instanceof Tag number) level.put(key, number.copy());
         return level;
@@ -81,7 +81,7 @@ public final class ChunkLevelTag {
     /** The same for a mod for 1.13 to 1.15.2: Forge gave the saving event the root, but the loading one {@code Level} itself (the root since 1.16). */
     public static CompoundTag dataTo1152(ChunkDataEvent event) {
         CompoundTag root = data1165(event);
-        return event instanceof ChunkDataEvent.Load ? root.getCompound(LEVEL) : root;
+        return event instanceof ChunkDataEvent.Load ? root.getCompoundOrEmpty(LEVEL) : root;
     }
 
     // a mod's call names the event class it listens to, and the translated call asks for a helper that takes exactly that class

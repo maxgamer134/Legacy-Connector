@@ -48,7 +48,7 @@ class PackGaps1192Test {
         }
 
         @Override
-        protected void renderWidget(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {}
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {}
 
         @Override
         protected void updateWidgetNarration(NarrationElementOutput output) {}

@@ -50,7 +50,7 @@ public final class Screens1132 {
 
     /** Forge 25's {@code DrawBlockHighlightEvent.getPlayer()}: whose view is drawn. */
     public static Player highlightPlayer(RenderHighlightEvent event) {
-        return event.getCamera().getEntity() instanceof Player player ? player : Minecraft.getInstance().player;
+        return event.getCamera().entity() instanceof Player player ? player : Minecraft.getInstance().player;
     }
 
     /** Forge 25's {@code DrawBlockHighlightEvent.getSubID()}, always 0. */

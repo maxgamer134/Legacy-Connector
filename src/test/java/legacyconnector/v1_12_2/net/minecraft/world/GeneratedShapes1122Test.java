@@ -70,7 +70,7 @@ class GeneratedShapes1122Test {
         @Override public boolean hasChunk(int x, int z) { return true; }
         @Override public net.minecraft.server.level.ServerLevel getLevel() { return level; }
         @Override public void scheduleTick(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.Block block, int delay) { ticks.add(pos.immutable()); }
-        @Override public int getMinBuildHeight() { return 0; }
+        @Override public int getMinY() { return 0; }
         @Override public int getMaxBuildHeight() { return 256; }
         @Override public int getHeight() { return 256; }
         @Override public net.minecraft.world.level.chunk.ChunkAccess getChunk(int x, int z) { return chunk; }
@@ -149,7 +149,7 @@ class GeneratedShapes1122Test {
     void leavesOfATemplateKeepTheirMarks() throws Exception {
         var region = region();
         var world = over(region);
-        var tag = net.minecraft.nbt.TagParser.parseTag("{DataVersion:1343,size:[3,1,1],entities:[],blocks:[{pos:[0,0,0],state:0},{pos:[1,0,0],state:1},{pos:[2,0,0],state:2}],palette:["
+        var tag = net.minecraft.nbt.TagParser.parseCompoundFully("{DataVersion:1343,size:[3,1,1],entities:[],blocks:[{pos:[0,0,0],state:0},{pos:[1,0,0],state:1},{pos:[2,0,0],state:2}],palette:["
                 + "{Name:\"minecraft:leaves\",Properties:{check_decay:\"false\",decayable:\"false\",variant:\"birch\"}},"
                 + "{Name:\"minecraft:leaves\",Properties:{check_decay:\"true\",decayable:\"true\",variant:\"birch\"}},"
                 + "{Name:\"minecraft:leaves\",Properties:{check_decay:\"false\",decayable:\"true\",variant:\"birch\"}}]}");

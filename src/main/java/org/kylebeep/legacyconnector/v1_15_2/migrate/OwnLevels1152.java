@@ -77,7 +77,7 @@ public final class OwnLevels1152 {
         Level level = shown(type);
         if (level != null) return level.dimensionTypeRegistration();
         ResourceKey<Level> key = dimension(type);
-        return MigrateContext.registries().registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(
+        return MigrateContext.registries().lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(
                 key == Level.NETHER ? BuiltinDimensionTypes.NETHER : key == Level.END ? BuiltinDimensionTypes.END : BuiltinDimensionTypes.OVERWORLD);
     }
 
@@ -174,14 +174,14 @@ public final class OwnLevels1152 {
     public static LevelStem stem(MinecraftServer server, LegacyDimensionType1152 type) {
         ServerLevel of = server.getLevel(dimension(type));
         if (of != null) return new LevelStem(of.dimensionTypeRegistration(), nothing(server));
-        var stems = server.registryAccess().registryOrThrow(Registries.LEVEL_STEM);
-        LevelStem stem = stems.get(Registries.levelToLevelStem(dimension(type)));
+        var stems = server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM);
+        LevelStem stem = stems.getValue(Registries.levelToLevelStem(dimension(type)));
         return stem != null ? stem : new LevelStem(dimensionType(type), nothing(server));
     }
 
     private static ChunkGenerator nothing(MinecraftServer server) {
         return new FlatLevelSource(new FlatLevelGeneratorSettings(Optional.of(HolderSet.direct()),
-                server.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS), List.of()));
+                server.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS), List.of()));
     }
 
     public static List<CustomSpawner> spawners() {

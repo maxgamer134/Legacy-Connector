@@ -453,7 +453,7 @@ public final class MiscCompat {
     // ------------------------------------------------------------------ nbt and containers
 
     public static BlockPos readBlockPos(CompoundTag tag) {
-        return new BlockPos(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z"));
+        return new BlockPos(tag.getIntOr("X", 0), tag.getIntOr("Y", 0), tag.getIntOr("Z", 0));
     }
 
     public static CompoundTag writeBlockPos(BlockPos pos) {
@@ -861,7 +861,7 @@ public final class MiscCompat {
     /** {@code Ingredient.fromNetwork}: the item list, or (count {@code -1}, as in Forge 1.20.1) a serializer's key and its own form ({@code CraftingHelper.write}). */
     public static Ingredient ingredientFromNetwork(FriendlyByteBuf buf) {
         int n = buf.readVarInt();
-        if (n == -1) return legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.getIngredient(buf.readResourceLocation(), buf);
+        if (n == -1) return legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.getIngredient(buf.readIdentifier(), buf);
         if (n == CUSTOM_FORM) return Ingredient.CONTENTS_STREAM_CODEC.decode(registryBuf(buf));
         List<ItemStack> stacks = new ArrayList<>(n);
         for (int i = 0; i < n; i++) stacks.add(readItem(buf));
@@ -1034,7 +1034,7 @@ public final class MiscCompat {
     @SuppressWarnings("unchecked")
     private static <V> net.minecraft.core.Registry<V> writableOf(net.minecraft.core.Registry<V> view, Object value) {
         if (value instanceof LegacyEnchantment) return (net.minecraft.core.Registry<V>) (net.minecraft.core.Registry<?>) LegacyEnchantments.REGISTRY;
-        return (net.minecraft.core.Registry<V>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(view.key().location());
+        return (net.minecraft.core.Registry<V>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(view.key().identifier());
     }
 
     private static <V, T extends V> T registerLateValue(net.minecraft.core.Registry<V> registry, Identifier id, T value) {
@@ -1045,7 +1045,7 @@ public final class MiscCompat {
             // with its own minecraft:crafter)
             if (registry != null && id != null && registry.containsKey(id)) {
                 logDuplicate(registry, id);
-                org.kylebeep.legacyconnector.core.ReplacedRegistrations.note(value, registry.get(id));
+                org.kylebeep.legacyconnector.core.ReplacedRegistrations.note(value, registry.getValue(id));
                 return value;
             }
             if (registry instanceof net.minecraft.core.MappedRegistry<V> mapped && mapped.frozen) {
@@ -1061,9 +1061,9 @@ public final class MiscCompat {
     }
 
     static void logDuplicate(net.minecraft.core.Registry<?> registry, Identifier id) {
-        if (DUPLICATES_LOGGED.add(registry.key().location() + " " + id))
+        if (DUPLICATES_LOGGED.add(registry.key().identifier() + " " + id))
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Registries").warn("Adding duplicate key {} to registry {}: kept the first entry, as Minecraft 1.20.1 went on",
-                    id, registry.key().location());
+                    id, registry.key().identifier());
     }
 
     static final Object LATE_REGISTRATION = new Object();
@@ -1087,7 +1087,7 @@ public final class MiscCompat {
     }
 
     public static <V, T extends V> T registerLate(net.minecraft.core.Registry<V> registry, net.minecraft.resources.ResourceKey<V> key, T value) {
-        return registerLate(registry, key.location(), value);
+        return registerLate(registry, key.identifier(), value);
     }
 
     /** A 1.20.1 state's values ({@code ImmutableMap}) as the map a 1.21.1 state is built with (custom {@code BlockState}/{@code FluidState} constructors). */
@@ -1299,7 +1299,7 @@ public final class MiscCompat {
      * current one included, is answered by the game's fixer as is, so data is still upgraded to 1.21.1.
      */
     public static com.mojang.datafixers.schemas.Schema dataFixerSchema(com.mojang.datafixers.DataFixer fixer, int versionKey) {
-        int current = net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+        int current = net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version();
         if (versionKey >= com.mojang.datafixers.DataFixUtils.makeKey(current + 1)) versionKey = com.mojang.datafixers.DataFixUtils.makeKey(DATA_VERSION_1201);
         return fixer.getSchema(versionKey);
     }
@@ -1540,7 +1540,7 @@ public final class MiscCompat {
     /** {@code EnchantedBookItem.getEnchantments(stack)}: the stored enchantments as the list of {@code {id, lvl}} compounds. */
     public static net.minecraft.nbt.ListTag getBookEnchantments(ItemStack stack) {
         CompoundTag tag = ItemStackNbt.getTag(stack); // the stack's own list, as in 1.20.1
-        return tag == null ? new net.minecraft.nbt.ListTag() : tag.getList("StoredEnchantments", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        return tag == null ? new net.minecraft.nbt.ListTag() : org.kylebeep.legacyconnector.core.OldNbt.list(tag, "StoredEnchantments", net.minecraft.nbt.Tag.TAG_COMPOUND);
     }
 
     public static net.minecraft.world.scores.Team getTeam(Entity entity) {
@@ -1781,12 +1781,12 @@ public final class MiscCompat {
         net.minecraft.core.Registry<net.minecraft.advancements.CriterionTrigger<?>> registry = BuiltInRegistries.TRIGGER_TYPES;
         return new java.util.AbstractMap<>() {
             @Override public net.minecraft.advancements.CriterionTrigger<?> put(Identifier key, net.minecraft.advancements.CriterionTrigger<?> value) {
-                net.minecraft.advancements.CriterionTrigger<?> old = registry.get(key);
+                net.minecraft.advancements.CriterionTrigger<?> old = registry.getValue(key);
                 if (old == null) registerLate((net.minecraft.core.Registry) registry, key, value);
                 return old;
             }
             @Override public net.minecraft.advancements.CriterionTrigger<?> get(Object key) {
-                return key instanceof Identifier id ? registry.get(id) : null;
+                return key instanceof Identifier id ? registry.getValue(id) : null;
             }
             /** Removing a trigger (to replace a vanilla one): registries keep their entries, so the trigger stays; the replacement is refused later. */
             @Override public net.minecraft.advancements.CriterionTrigger<?> remove(Object key) {
@@ -1801,7 +1801,7 @@ public final class MiscCompat {
             @Override public java.util.Set<java.util.Map.Entry<Identifier, net.minecraft.advancements.CriterionTrigger<?>>> entrySet() {
                 java.util.Set<java.util.Map.Entry<Identifier, net.minecraft.advancements.CriterionTrigger<?>>> out = new java.util.LinkedHashSet<>();
                 for (java.util.Map.Entry<net.minecraft.resources.ResourceKey<net.minecraft.advancements.CriterionTrigger<?>>, net.minecraft.advancements.CriterionTrigger<?>> e : registry.entrySet())
-                    out.add(new java.util.AbstractMap.SimpleImmutableEntry<>(e.getKey().location(), e.getValue()));
+                    out.add(new java.util.AbstractMap.SimpleImmutableEntry<>(e.getKey().identifier(), e.getValue()));
                 return java.util.Collections.unmodifiableSet(out);
             }
         };
@@ -1882,7 +1882,7 @@ public final class MiscCompat {
     public static ItemStack enchantItem(net.minecraft.util.RandomSource random, ItemStack stack, int level, boolean allowTreasure) {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return stack;
-        var holders = EnchantCandidates1201.rollable(server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).holders(), allowTreasure);
+        var holders = EnchantCandidates1201.rollable(server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).listElements(), allowTreasure);
         return net.minecraft.world.item.enchantment.EnchantmentHelper.enchantItem(random, stack, level, holders);
     }
 

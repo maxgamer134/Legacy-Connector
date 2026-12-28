@@ -21,7 +21,7 @@ public final class LegacyArrowKnockback {
     }
 
     public static int get(AbstractArrow arrow) {
-        return arrow.getPersistentData().getInt(KEY);
+        return arrow.getPersistentData().getIntOr(KEY, 0);
     }
 
     /** Called by the event bridge of every version that has such arrows; the listener is added once. */

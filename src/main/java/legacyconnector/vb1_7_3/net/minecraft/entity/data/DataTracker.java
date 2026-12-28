@@ -81,31 +81,31 @@ public class DataTracker {
         result.put("entries",entries);bounded(result);return result;
     }
     private static void validateStack(net.minecraft.nbt.CompoundTag item){
-        if(!item.getAllKeys().equals(java.util.Set.of("id","count","damage"))||!item.contains("id",net.minecraft.nbt.Tag.TAG_INT)||!item.contains("count",net.minecraft.nbt.Tag.TAG_INT)||!item.contains("damage",net.minecraft.nbt.Tag.TAG_INT)
-                ||item.getInt("id")<0||item.getInt("id")>=32000||item.getInt("count")<0||item.getInt("count")>127
-                ||item.getInt("damage")<Short.MIN_VALUE||item.getInt("damage")>Short.MAX_VALUE)throw new IllegalArgumentException("Invalid Beta tracked stack");
+        if(!item.keySet().equals(java.util.Set.of("id","count","damage"))||!org.kylebeep.legacyconnector.core.OldNbt.contains(item, "id",net.minecraft.nbt.Tag.TAG_INT)||!org.kylebeep.legacyconnector.core.OldNbt.contains(item, "count",net.minecraft.nbt.Tag.TAG_INT)||!org.kylebeep.legacyconnector.core.OldNbt.contains(item, "damage",net.minecraft.nbt.Tag.TAG_INT)
+                ||item.getIntOr("id", 0)<0||item.getIntOr("id", 0)>=32000||item.getIntOr("count", 0)<0||item.getIntOr("count", 0)>127
+                ||item.getIntOr("damage", 0)<Short.MIN_VALUE||item.getIntOr("damage", 0)>Short.MAX_VALUE)throw new IllegalArgumentException("Invalid Beta tracked stack");
     }
     /** Full validation precedes any mutation; unchanged server values preserve client render choices. */
     public Runnable mcc$prepare(net.minecraft.nbt.CompoundTag previous,net.minecraft.nbt.CompoundTag incoming){
         bounded(incoming);
-        if(!incoming.getAllKeys().equals(java.util.Set.of("entries"))||!incoming.contains("entries",net.minecraft.nbt.Tag.TAG_LIST))throw new IllegalArgumentException("Malformed Beta tracker snapshot");
-        var raw=(net.minecraft.nbt.ListTag)incoming.get("entries");if(raw.size()>32||!raw.isEmpty()&&raw.getElementType()!=net.minecraft.nbt.Tag.TAG_COMPOUND)throw new IllegalArgumentException("Malformed Beta tracker entries");
+        if(!incoming.keySet().equals(java.util.Set.of("entries"))||!org.kylebeep.legacyconnector.core.OldNbt.contains(incoming, "entries",net.minecraft.nbt.Tag.TAG_LIST))throw new IllegalArgumentException("Malformed Beta tracker snapshot");
+        var raw=(net.minecraft.nbt.ListTag)incoming.get("entries");if(raw.size()>32||!raw.isEmpty()&&org.kylebeep.legacyconnector.core.OldNbt.elementType(raw)!=net.minecraft.nbt.Tag.TAG_COMPOUND)throw new IllegalArgumentException("Malformed Beta tracker entries");
         var decoded=new TreeMap<Integer,Object>();var changes=new TreeMap<Integer,Object>();
         var old=new TreeMap<Integer,net.minecraft.nbt.CompoundTag>();
-        if(previous!=null)for(var value:previous.getList("entries",net.minecraft.nbt.Tag.TAG_COMPOUND)){var entry=(net.minecraft.nbt.CompoundTag)value;old.put(entry.getInt("id"),entry);}
+        if(previous!=null)for(var value:org.kylebeep.legacyconnector.core.OldNbt.list(previous, "entries",net.minecraft.nbt.Tag.TAG_COMPOUND)){var entry=(net.minecraft.nbt.CompoundTag)value;old.put(entry.getIntOr("id", 0),entry);}
         for(var value:raw){
             var entry=(net.minecraft.nbt.CompoundTag)value;
-            if(!entry.getAllKeys().equals(java.util.Set.of("id","type","value"))||!entry.contains("id",net.minecraft.nbt.Tag.TAG_INT)||!entry.contains("type",net.minecraft.nbt.Tag.TAG_BYTE))throw new IllegalArgumentException("Malformed Beta tracker entry");
-            int id=entry.getInt("id");Class<?> expected=declaredTypes.get(id);int kind=entry.getByte("type");
+            if(!entry.keySet().equals(java.util.Set.of("id","type","value"))||!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "id",net.minecraft.nbt.Tag.TAG_INT)||!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "type",net.minecraft.nbt.Tag.TAG_BYTE))throw new IllegalArgumentException("Malformed Beta tracker entry");
+            int id=entry.getIntOr("id", 0);Class<?> expected=declaredTypes.get(id);int kind=entry.getByteOr("type", (byte) 0);
             if(expected==null||kind!=type(expected)||decoded.containsKey(id))throw new IllegalArgumentException("Undeclared or changed Beta tracker schema");
             Object next=switch(kind){
-                case 0->{require(entry,net.minecraft.nbt.Tag.TAG_BYTE);yield entry.getByte("value");}
-                case 1->{require(entry,net.minecraft.nbt.Tag.TAG_SHORT);yield entry.getShort("value");}
-                case 2->{require(entry,net.minecraft.nbt.Tag.TAG_INT);yield entry.getInt("value");}
-                case 3->{require(entry,net.minecraft.nbt.Tag.TAG_FLOAT);float number=entry.getFloat("value");if(!Float.isFinite(number))throw new IllegalArgumentException("Nonfinite tracker value");yield number;}
-                case 4->{require(entry,net.minecraft.nbt.Tag.TAG_STRING);String text=entry.getString("value");if(text.length()>MAX_STRING)throw new IllegalArgumentException("Tracker string exceeds bound");yield text;}
-                case 5->{require(entry,net.minecraft.nbt.Tag.TAG_COMPOUND);var item=entry.getCompound("value");validateStack(item);yield new legacyconnector.vb1_7_3.net.minecraft.item.ItemStack(item.getInt("id"),item.getInt("count"),item.getInt("damage"));}
-                case 6->{require(entry,net.minecraft.nbt.Tag.TAG_INT_ARRAY);int[] position=entry.getIntArray("value");if(position.length!=3)throw new IllegalArgumentException("Malformed tracked position");yield new legacyconnector.vb1_7_3.net.minecraft.util.math.Vec3i(position[0],position[1],position[2]);}
+                case 0->{require(entry,net.minecraft.nbt.Tag.TAG_BYTE);yield entry.getByteOr("value", (byte) 0);}
+                case 1->{require(entry,net.minecraft.nbt.Tag.TAG_SHORT);yield entry.getShortOr("value", (short) 0);}
+                case 2->{require(entry,net.minecraft.nbt.Tag.TAG_INT);yield entry.getIntOr("value", 0);}
+                case 3->{require(entry,net.minecraft.nbt.Tag.TAG_FLOAT);float number=entry.getFloatOr("value", 0.0F);if(!Float.isFinite(number))throw new IllegalArgumentException("Nonfinite tracker value");yield number;}
+                case 4->{require(entry,net.minecraft.nbt.Tag.TAG_STRING);String text=entry.getStringOr("value", "");if(text.length()>MAX_STRING)throw new IllegalArgumentException("Tracker string exceeds bound");yield text;}
+                case 5->{require(entry,net.minecraft.nbt.Tag.TAG_COMPOUND);var item=entry.getCompoundOrEmpty("value");validateStack(item);yield new legacyconnector.vb1_7_3.net.minecraft.item.ItemStack(item.getIntOr("id", 0),item.getIntOr("count", 0),item.getIntOr("damage", 0));}
+                case 6->{require(entry,net.minecraft.nbt.Tag.TAG_INT_ARRAY);int[] position=entry.getIntArray("value").orElseGet(() -> new int[0]);if(position.length!=3)throw new IllegalArgumentException("Malformed tracked position");yield new legacyconnector.vb1_7_3.net.minecraft.util.math.Vec3i(position[0],position[1],position[2]);}
                 default->throw new IllegalArgumentException("Unsupported Beta tracker type");
             };
             decoded.put(id,next);if(!entry.equals(old.get(id)))changes.put(id,next);
@@ -113,6 +113,6 @@ public class DataTracker {
         if(!decoded.keySet().equals(declaredTypes.keySet()))throw new IllegalArgumentException("Missing Beta tracker declaration");
         return ()->values.putAll(changes);
     }
-    private static void require(net.minecraft.nbt.CompoundTag entry,int type){if(!entry.contains("value",type))throw new IllegalArgumentException("Beta tracker value type mismatch");}
+    private static void require(net.minecraft.nbt.CompoundTag entry,int type){if(!org.kylebeep.legacyconnector.core.OldNbt.contains(entry, "value",type))throw new IllegalArgumentException("Beta tracker value type mismatch");}
 
 }

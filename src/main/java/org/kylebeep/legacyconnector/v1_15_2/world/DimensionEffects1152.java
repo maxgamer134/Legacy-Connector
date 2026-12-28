@@ -25,7 +25,7 @@ public final class DimensionEffects1152 extends DimensionSpecialEffects {
     public static DimensionSpecialEffects of(Identifier id) {
         if (id == null || !LegacyDimensionType1152.anyOfMods() || !LegacyDimensionType1152.ofMods().containsKey(id)) return null;
         var level = Minecraft.getInstance().level;
-        DimensionSpecialEffects now = level != null && level.dimension().location().equals(id) ? of(level) : null;
+        DimensionSpecialEffects now = level != null && level.dimension().identifier().equals(id) ? of(level) : null;
         return now != null ? now : MADE.get(id);
     }
 
@@ -33,7 +33,7 @@ public final class DimensionEffects1152 extends DimensionSpecialEffects {
     public static DimensionSpecialEffects of(net.minecraft.client.multiplayer.ClientLevel level) {
         LegacyDimension1152 dimension = LegacyDimension1152.ofMod(level);
         if (dimension == null) return null;
-        Identifier id = level.dimension().location();
+        Identifier id = level.dimension().identifier();
         if (MADE.get(id) instanceof DimensionEffects1152 e && e.dimension == dimension) return e;
         try {
             DimensionSpecialEffects made = new DimensionEffects1152(dimension);

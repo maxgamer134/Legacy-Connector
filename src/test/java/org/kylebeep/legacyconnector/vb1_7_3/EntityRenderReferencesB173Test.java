@@ -37,7 +37,7 @@ class EntityRenderReferencesB173Test {
         client.target=b;AnimalRenderStateB173.apply(client,second,second,(id,uuid)->a);assertSame(b,client.target);
         server.target=b;var third=AnimalRenderStateB173.capture(server);AnimalRenderStateB173.apply(client,second,third,(id,uuid)->b);assertSame(b,client.target);
         server.target=null;AnimalRenderStateB173.apply(client,third,AnimalRenderStateB173.capture(server),(id,uuid)->b);assertNull(client.target);
-        assertFalse(first.getAllKeys().stream().anyMatch(key->key.endsWith("#arbitrary")));
+        assertFalse(first.keySet().stream().anyMatch(key->key.endsWith("#arbitrary")));
     }
     @Test void delayedReferentRetriesWithoutMetadataChangeAndRejectsReusedNumericId(){
         var server=new State();var client=new State();var expected=view(81,UUID.randomUUID());server.target=expected;
@@ -52,7 +52,7 @@ class EntityRenderReferencesB173Test {
         AnimalRenderStateB173.apply(client,null,first,(id,uuid)->null);server.target=null;var second=AnimalRenderStateB173.capture(server);
         AnimalRenderStateB173.apply(client,first,second,(id,uuid)->null);AnimalRenderStateB173.retryReferences(client,(id,uuid)->view(id,uuid));assertNull(client.target);
         server.target=view(92,UUID.randomUUID());server.count=8;var malformed=AnimalRenderStateB173.capture(server);
-        String key=malformed.getAllKeys().stream().filter(k->k.endsWith("#target")).findFirst().orElseThrow();malformed.getCompound(key).remove("entityUUID");
+        String key=malformed.keySet().stream().filter(k->k.endsWith("#target")).findFirst().orElseThrow();malformed.getCompoundOrEmpty(key).remove("entityUUID");
         assertThrows(IllegalArgumentException.class,()->AnimalRenderStateB173.apply(client,second,malformed,(id,uuid)->server.target));assertEquals(0,client.count);
     }
     @Test void onlyAssignableLegacyEntityViewsCanSatisfyTypedReference(){

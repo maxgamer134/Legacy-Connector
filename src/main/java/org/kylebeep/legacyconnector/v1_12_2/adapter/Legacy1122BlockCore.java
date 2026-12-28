@@ -730,7 +730,7 @@ public final class Legacy1122BlockCore {
     /** Calls a server callback with the state (see {@link #state(BlockState, Level, BlockPos)}), which the world answers too while it runs. */
     private void handing(BlockState state, Level level, BlockPos pos, java.util.function.Consumer<IBlockState> callback) {
         IBlockState handed = state(state, level, pos);
-        if (level == null || level.isClientSide || !tileHeldProperties()) callback.accept(handed);
+        if (level == null || level.isClientSide() || !tileHeldProperties()) callback.accept(handed);
         else org.kylebeep.legacyconnector.v1_12_2.bridge.HandedState1122.during(level, pos, state, handed, () -> callback.accept(handed));
     }
 
@@ -782,7 +782,7 @@ public final class Legacy1122BlockCore {
         } finally {
             Stacks1122.flushViews();
         }
-        return done ? ItemInteractionResult.sidedSuccess(level.isClientSide) : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        return done ? ItemInteractionResult.sidedSuccess(level.isClientSide()) : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
 
     @HostOverride
@@ -849,7 +849,7 @@ public final class Legacy1122BlockCore {
         if (newState.is(block) || !state.hasBlockEntity() || !newState.hasBlockEntity()) return false;
         if (!(level.getBlockEntity(pos) instanceof Legacy1122BlockEntity host) || !host.getType().isValid(newState)) return false;
         // on the client its data may have arrived without anything having asked for the tile entity yet: in 1.12 it was there from the packet on
-        var tile = level.isClientSide ? host.legacy() : host.mcc$legacyIfPresent();
+        var tile = level.isClientSide() ? host.legacy() : host.mcc$legacyIfPresent();
         if (tile == null) return false;
         try {
             return !Legacy1122BlockEntity.replaces(tile, world(level), pos(pos), state(state), state(newState));
@@ -872,7 +872,7 @@ public final class Legacy1122BlockCore {
             boolean moving) {
         host.mcc$super$neighborChanged(state, level, pos, neighborBlock, from, moving);
         // what a legacy tile offers per side can depend on its neighbours: let cached capabilities (Create, pipes) re-ask
-        if (!level.isClientSide && state.hasBlockEntity()) level.invalidateCapabilities(pos);
+        if (!level.isClientSide() && state.hasBlockEntity()) level.invalidateCapabilities(pos);
         if (!neighbor) return;
         try {
             handing(state, level, pos, s -> legacy.neighborChanged(s, world(level), pos(pos), StatesBridge1122.legacyBlock(neighborBlock.defaultBlockState()), pos(from)));
@@ -1002,7 +1002,7 @@ public final class Legacy1122BlockCore {
     @HostOverride
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         try {
-            if (!level.isClientSide && legacy.isBurning(world(level), pos(pos))) org.kylebeep.legacyconnector.core.BurningBlocks.touch(entity);
+            if (!level.isClientSide() && legacy.isBurning(world(level), pos(pos))) org.kylebeep.legacyconnector.core.BurningBlocks.touch(entity);
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("isBurning", legacy, e, null);
         }
@@ -1164,7 +1164,7 @@ public final class Legacy1122BlockCore {
         }
 
         @Override
-        public int getMinBuildHeight() {
+        public int getMinY() {
             return -64;
         }
     }
@@ -1201,7 +1201,7 @@ public final class Legacy1122BlockCore {
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         if (!(legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.IGrowable g) || !(level instanceof Level l)) return false;
         try {
-            return g.canGrow(world(l), pos(pos), state(state), l.isClientSide);
+            return g.canGrow(world(l), pos(pos), state(state), l.isClientSide());
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("isValidBonemealTarget", legacy, e, null);
             failure("canGrow", e);
@@ -1331,7 +1331,7 @@ public final class Legacy1122BlockCore {
      * voxels it hits between the entry and the exit of each line. The shape is kept for ten ticks. Null when the block never answers.
      */
     private net.minecraft.world.phys.shapes.VoxelShape sampledShape(BlockState state, Level level, BlockPos pos) {
-        var cache = level.isClientSide ? sampledClient : sampledServer;
+        var cache = level.isClientSide() ? sampledClient : sampledServer;
         long now = level.getGameTime();
         Long key = pos.asLong();
         Sampled old = cache.get(key);
@@ -1537,7 +1537,7 @@ public final class Legacy1122BlockCore {
                 float hardness = legacy.getBlockHardness(state(state), world(level), pos(pos));
                 if (hardness < 0.0F) return 0.0F;
                 boolean harvests = net.neoforged.neoforge.event.EventHooks.doPlayerHarvestCheck(player, state, level, pos);
-                return player.getDigSpeed(state, pos) / hardness / (harvests ? 30.0F : 100.0F);
+                return player.getDestroySpeed(state, pos) / hardness / (harvests ? 30.0F : 100.0F);
             } catch (RuntimeException | LinkageError e) {
                 LegacyCall.failed("getDestroyProgress", legacy, e, null);
                 failure("getBlockHardness", e);

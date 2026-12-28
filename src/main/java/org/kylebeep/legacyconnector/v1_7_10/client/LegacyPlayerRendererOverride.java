@@ -92,7 +92,7 @@ public final class LegacyPlayerRendererOverride {
             boolean additions) {
         if (at.length < 4 || at[3] == 0 || boundFailures >= MAX_FAILURES) return false;
         if (!(EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer legacy)) return false;
-        var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position();
         var origin = RenderEvents1710.legacyOrigin(partial);
         LegacyEntityRenderer.updateRenderManager(origin, player);
         pose.pushPose();
@@ -135,7 +135,7 @@ public final class LegacyPlayerRendererOverride {
         if (renderer == null) return false;
         if (!(EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer legacy)) return false;
         boolean additions = renderer instanceof RenderPlayer rp && rp.mcc$stockModel();
-        var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position();
         var origin = RenderEvents1710.legacyOrigin(partial);
         LegacyEntityRenderer.updateRenderManager(origin, player);
         pose.pushPose();

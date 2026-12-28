@@ -51,10 +51,10 @@ class ModHooks1122Test {
             var host = (Entity) unsafe.allocateInstance(hostClass);
             var legacy = new OwnHooks.FireProof(host);
             put(host, hostClass, "legacy", legacy);
-            assertFalse(host.hurt(new DamageSource(types.getOrThrow(DamageTypes.IN_FIRE)), 1.0F));
+            assertFalse(host.hurtOrSimulate(new DamageSource(types.getOrThrow(DamageTypes.IN_FIRE)), 1.0F));
             assertEquals(1, legacy.fire);
             assertEquals(0, legacy.hits, "the fire is no hit unless the mod makes it one");
-            host.hurt(new DamageSource(types.getOrThrow(DamageTypes.ON_FIRE)), 1.0F);
+            host.hurtOrSimulate(new DamageSource(types.getOrThrow(DamageTypes.ON_FIRE)), 1.0F);
             assertEquals(1, legacy.fire);
             assertEquals(1, legacy.hits);
             host.lavaHurt();
@@ -67,7 +67,7 @@ class ModHooks1122Test {
         var host = (MobHost1122) unsafe.allocateInstance(MobHost1122.class);
         put(host, MobHost1122.class, "legacy", unsafe.allocateInstance(OwnHooks.SoftMob.class));
         assertSame(net.minecraft.sounds.SoundEvents.EMPTY, host.getFallSounds().small());
-        assertEquals("entity.generic.explode", host.getFallSounds().big().getLocation().getPath());
+        assertEquals("entity.generic.explode", host.getFallSounds().big().location().getPath());
     }
 
     @Test

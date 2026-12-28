@@ -120,11 +120,11 @@ public final class LoginExchange {
     public record Wrapped(int index, Identifier channel, byte[] data) implements CustomPacketPayload {
         static final StreamCodec<FriendlyByteBuf, Wrapped> CODEC = StreamCodec.of((buf, w) -> {
             buf.writeVarInt(w.index);
-            buf.writeResourceLocation(w.channel);
+            buf.writeIdentifier(w.channel);
             buf.writeBytes(w.data);
         }, buf -> {
             int index = buf.readVarInt();
-            Identifier channel = buf.readResourceLocation();
+            Identifier channel = buf.readIdentifier();
             byte[] data = new byte[buf.readableBytes()];
             buf.readBytes(data);
             return new Wrapped(index, channel, data);

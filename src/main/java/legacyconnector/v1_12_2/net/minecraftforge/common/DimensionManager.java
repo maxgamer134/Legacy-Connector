@@ -86,7 +86,7 @@ public class DimensionManager {
             if (key == net.minecraft.world.level.Level.OVERWORLD) id = 0;
             else if (key == net.minecraft.world.level.Level.NETHER) id = -1;
             else if (key == net.minecraft.world.level.Level.END) id = 1;
-            else id = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
+            else id = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.identifier());
             // Only 1.12-registered worlds were exposed here before. Native-only worlds use a
             // separate ID bridge, so enumerating them would introduce incompatible synthetic IDs.
             if (id != null && DIMENSIONS.containsKey(id)) loaded.add(id);
@@ -108,7 +108,7 @@ public class DimensionManager {
         java.util.Set<Integer> modern = new java.util.HashSet<>();
         MODERN_IDS.forEach((key, number) -> {
             // (the numbering counts the levels of 1.12.2 mods too, which are known by their own id)
-            if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location()) == null) modern.add(number);
+            if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.identifier()) == null) modern.add(number);
         });
         int next = 0;
         while (DIMENSIONS.containsKey(next) || USED.contains(next) || modern.contains(next)) next++;
@@ -143,7 +143,7 @@ public class DimensionManager {
         if (key == null || key == net.minecraft.world.level.Level.OVERWORLD) return 0;
         if (key == net.minecraft.world.level.Level.NETHER) return -1;
         if (key == net.minecraft.world.level.Level.END) return 1;
-        Integer modId = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
+        Integer modId = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.identifier());
         if (modId != null) return modId;
         Integer known = MODERN_IDS.get(key);
         if (known != null) return known;
@@ -160,7 +160,7 @@ public class DimensionManager {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return;
         java.util.List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> keys = new java.util.ArrayList<>(server.levelKeys());
-        keys.sort(java.util.Comparator.comparing(k -> k.location().toString()));
+        keys.sort(java.util.Comparator.comparing(k -> k.identifier().toString()));
         for (var k : keys) {
             if (k == net.minecraft.world.level.Level.OVERWORLD || k == net.minecraft.world.level.Level.NETHER || k == net.minecraft.world.level.Level.END
                     || MODERN_IDS.containsKey(k)) continue;
@@ -185,7 +185,7 @@ public class DimensionManager {
             Integer known;
             if (key == net.minecraft.world.level.Level.NETHER) known = -1;
             else if (key == net.minecraft.world.level.Level.END) known = 1;
-            else known = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
+            else known = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.identifier());
             if (known == null) {
                 synchronized (DimensionManager.class) {
                     known = MODERN_IDS.get(key);

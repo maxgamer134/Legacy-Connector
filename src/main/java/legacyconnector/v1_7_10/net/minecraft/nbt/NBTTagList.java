@@ -106,7 +106,7 @@ public class NBTTagList extends NBTBase {
     }
 
     public void appendTag(NBTBase tag) {
-        if (mcc$list.isEmpty() || mcc$list.getElementType() == tag.getId()) {
+        if (mcc$list.isEmpty() || org.kylebeep.legacyconnector.core.OldNbt.elementType(mcc$list) == tag.getId()) {
             mcc$list.add(tag.mcc$modern());
             if (tag instanceof NBTTagCompound || tag instanceof NBTTagList) tag.mcc$parent = this;
             mcc$markDirty();
@@ -116,7 +116,7 @@ public class NBTTagList extends NBTBase {
 
     public void setTag(int index, NBTBase tag) {
         // 1.7.10 logged an index outside the list and a tag of another kind, and left the list alone
-        if (index < 0 || index >= mcc$list.size() || mcc$list.getElementType() != tag.getId()) return;
+        if (index < 0 || index >= mcc$list.size() || org.kylebeep.legacyconnector.core.OldNbt.elementType(mcc$list) != tag.getId()) return;
         mcc$list.set(index, tag.mcc$modern());
         if (tag instanceof NBTTagCompound || tag instanceof NBTTagList) tag.mcc$parent = this;
         mcc$markDirty();
@@ -152,7 +152,7 @@ public class NBTTagList extends NBTBase {
     public String getStringTagAt(int index) {
         if (index < 0 || index >= mcc$list.size()) return "";
         Tag tag = mcc$list.get(index);
-        return tag instanceof net.minecraft.nbt.StringTag ? tag.getAsString() : NBTBase.mcc$text(tag);
+        return tag instanceof net.minecraft.nbt.StringTag ? org.kylebeep.legacyconnector.core.OldNbt.string(tag) : NBTBase.mcc$text(tag);
     }
 
     public int tagCount() {
@@ -160,7 +160,7 @@ public class NBTTagList extends NBTBase {
     }
 
     public int getTagType() {
-        return mcc$list.getElementType();
+        return org.kylebeep.legacyconnector.core.OldNbt.elementType(mcc$list);
     }
 
     @Override

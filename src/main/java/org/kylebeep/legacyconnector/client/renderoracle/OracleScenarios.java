@@ -74,14 +74,14 @@ final class OracleScenarios {
                 for (int x = 0; x < 16; x++) {
                     boolean a = ((x >> 2) + (y >> 2) & 1) == 0;
                     // ABGR
-                    checker.setPixelRGBA(x, y, a ? 0xFF2828E6 : 0x80E62828 + (y << 8));
+                    checker.setPixelABGR(x, y, a ? 0xFF2828E6 : 0x80E62828 + (y << 8));
                 }
             }
             NativeImage ramp = new NativeImage(NativeImage.Format.RGBA, 16, 16, false);
             for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
                     int alpha = x * 16 + 8, r = y * 16, b = 255 - y * 16;
-                    ramp.setPixelRGBA(x, y, alpha << 24 | b << 16 | 200 << 8 | r);
+                    ramp.setPixelABGR(x, y, alpha << 24 | b << 16 | 200 << 8 | r);
                 }
             }
             t.checkerLocation = RenderOracle.register("checker", checker);

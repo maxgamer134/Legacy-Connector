@@ -45,7 +45,7 @@ public interface RegistryResourceAccess1182 {
             @Override
             public <E> Optional<DataResult<ParsedEntry<E>>> parseElement(DynamicOps<JsonElement> ops, ResourceKey<? extends Registry<E>> registryKey,
                     ResourceKey<E> elementKey, Decoder<E> decoder) {
-                Identifier id = elementKey.location();
+                Identifier id = elementKey.identifier();
                 Identifier file = Identifier.fromNamespaceAndPath(id.getNamespace(), Registries.elementsDirPath(registryKey) + "/" + id.getPath() + ".json");
                 Optional<Resource> resource = manager.getResource(file);
                 if (resource.isEmpty()) return Optional.empty();

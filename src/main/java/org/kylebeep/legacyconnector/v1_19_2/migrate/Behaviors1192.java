@@ -93,7 +93,7 @@ public final class Behaviors1192 {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static BehaviorControl<PathfinderMob> outOfWater(BehaviorControl<PathfinderMob> task) {
-        return (BehaviorControl) BrainTasks1192.runIf(entity -> !entity.isInWaterOrBubble(), (BehaviorControl) task);
+        return (BehaviorControl) BrainTasks1192.runIf(entity -> !entity.isInWater(), (BehaviorControl) task);
     }
 
     /** {@code new SetEntityLookTarget(tag, maxDistance)}: look at an entity of the tagged types. */

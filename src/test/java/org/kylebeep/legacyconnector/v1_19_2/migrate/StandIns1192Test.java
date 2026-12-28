@@ -112,7 +112,7 @@ class StandIns1192Test {
         assertEquals(DamageTypes.IN_FIRE, Damage1192.keyFor("inFire"));
         assertEquals(DamageTypes.FELL_OUT_OF_WORLD, Damage1192.keyFor("outOfWorld"));
         assertEquals(DamageTypes.FALLING_ANVIL, Damage1192.keyFor("anvil"));
-        assertEquals(Identifier.fromNamespaceAndPath("legacyconnector", "mymod.laser"), Damage1192.keyFor("myMod.laser").location());
+        assertEquals(Identifier.fromNamespaceAndPath("legacyconnector", "mymod.laser"), Damage1192.keyFor("myMod.laser").identifier());
         assertEquals("weird_id_", Damage1192.path("Weird Id!"));
     }
 

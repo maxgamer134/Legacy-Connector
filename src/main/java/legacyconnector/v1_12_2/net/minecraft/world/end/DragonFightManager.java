@@ -61,7 +61,7 @@ public class DragonFightManager {
             try {
                 fight = new net.minecraft.world.level.dimension.end.EnderDragonFight(level, level.getSeed(), data);
             } catch (RuntimeException e) {
-                LOG.warn("Could not create the dragon fight of {}: {}", level.dimension().location(), e.toString());
+                LOG.warn("Could not create the dragon fight of {}: {}", level.dimension().identifier(), e.toString());
             }
         }
         this.mcc$modern = fight;
@@ -116,7 +116,7 @@ public class DragonFightManager {
     }
 
     public static java.util.UUID mcc$get$dragonUniqueId(DragonFightManager m) {
-        return m.mcc$modern == null ? null : m.mcc$modern.getDragonUUID();
+        return m.mcc$modern == null ? null : m.mcc$modern.dragonUUID();
     }
 
     public static void mcc$set$dragonUniqueId(DragonFightManager m, java.util.UUID v) {

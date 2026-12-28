@@ -425,7 +425,7 @@ public final class CreativeTabBridge {
             return "\n  modern tabs: rebuilding threw " + e;
         }
         for (var e : TAB_IDS.entrySet()) {
-            CreativeModeTab modern = BuiltInRegistries.CREATIVE_MODE_TAB.get(e.getValue());
+            CreativeModeTab modern = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(e.getValue());
             sb.append("\n  modern ").append(e.getValue()).append(": ")
                     .append(modern == null ? "not registered" : modern.getDisplayItems().size() + " stacks shown, displayed " + modern.shouldDisplay());
         }

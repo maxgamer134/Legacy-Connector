@@ -26,12 +26,12 @@ class PlainNamesTest {
     @Test
     void aNameOnlyTheOlderCopyHasLeadsToIt() {
         var registry = registry("magic:altar", "magic_l1122:altar", "magic_l1122:sigil", "other:sigil", "magic_l1710:rune");
-        assertNull(registry.get(Identifier.parse("magic:sigil")));
+        assertNull(registry.getValue(Identifier.parse("magic:sigil")));
         assertEquals(1, PlainNames.addAliases(registry, UNITS));
-        assertEquals("magic_l1122:sigil", registry.get(Identifier.parse("magic:sigil")));
-        assertEquals("magic:altar", registry.get(Identifier.parse("magic:altar")), "a name both have is the newer copy's");
-        assertEquals("magic_l1122:altar", registry.get(Identifier.parse("magic_l1122:altar")));
-        assertNull(registry.get(Identifier.parse("magic:rune")), "no copy of that version runs");
+        assertEquals("magic_l1122:sigil", registry.getValue(Identifier.parse("magic:sigil")));
+        assertEquals("magic:altar", registry.getValue(Identifier.parse("magic:altar")), "a name both have is the newer copy's");
+        assertEquals("magic_l1122:altar", registry.getValue(Identifier.parse("magic_l1122:altar")));
+        assertNull(registry.getValue(Identifier.parse("magic:rune")), "no copy of that version runs");
         assertFalse(registry.keySet().contains(Identifier.parse("magic:sigil")), "not listed twice");
         assertEquals(0, PlainNames.addAliases(registry, UNITS), "once");
     }
@@ -41,7 +41,7 @@ class PlainNamesTest {
         var registry = registry("magic:orb", "magic_l1122:old_orb");
         registry.addAlias(Identifier.parse("magic:old_orb"), Identifier.parse("magic:orb"));
         assertEquals(0, PlainNames.addAliases(registry, UNITS));
-        assertEquals("magic:orb", registry.get(Identifier.parse("magic:old_orb")));
+        assertEquals("magic:orb", registry.getValue(Identifier.parse("magic:old_orb")));
     }
 
     /** An old world's names are changed only where the newer copy does not have them: an alias of ours does not count as having. */

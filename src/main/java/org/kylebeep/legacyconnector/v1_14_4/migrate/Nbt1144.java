@@ -14,8 +14,8 @@ public final class Nbt1144 {
     /** {@code compound.load(in, depth, accounter)}: the tag's content becomes what the stream holds. */
     public static void load(CompoundTag tag, DataInput in, int depth, NbtAccounter accounter) throws IOException {
         CompoundTag read = CompoundTag.TYPE.load(in, accounter);
-        for (String key : java.util.List.copyOf(tag.getAllKeys())) tag.remove(key);
-        for (String key : read.getAllKeys()) tag.put(key, read.get(key));
+        for (String key : java.util.List.copyOf(tag.keySet())) tag.remove(key);
+        for (String key : read.keySet()) tag.put(key, read.get(key));
     }
 
     /** {@code list.load(in, depth, accounter)}. */

@@ -77,7 +77,7 @@ public final class BlockEntities1171 {
      */
     public static int getType(ClientboundBlockEntityDataPacket packet) {
         CompoundTag tag = packet.getTag();
-        return tag != null ? tag.getInt(TYPE_KEY) : 0;
+        return tag != null ? tag.getIntOr(TYPE_KEY, 0) : 0;
     }
 
     private static BlockEntityType<?> loadedType(Level hint, BlockPos pos) {

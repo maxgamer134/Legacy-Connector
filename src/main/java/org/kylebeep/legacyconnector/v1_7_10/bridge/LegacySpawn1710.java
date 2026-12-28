@@ -109,25 +109,25 @@ public final class LegacySpawn1710 {
 
     /** The first height from {@code spot} up where the player fits, as the old constructor moved it; null for a spot in the void below the level. */
     public static BlockPos clear(ServerLevel level, Entity player, BlockPos spot) {
-        if (spot.getY() < level.getMinBuildHeight() || !level.getWorldBorder().isWithinBounds(spot)) return null;
+        if (spot.getY() < level.getMinY() || !level.getWorldBorder().isWithinBounds(spot)) return null;
         level.getChunk(spot);
         AABB box = player.getDimensions(Pose.STANDING).makeBoundingBox(Vec3.ZERO);
-        while (spot.getY() < level.getMaxBuildHeight() && !level.noCollision(player, box.move(spot.getBottomCenter()))) spot = spot.above();
+        while (spot.getY() < (level.getMaxY() + 1) && !level.noCollision(player, box.move(spot.getBottomCenter()))) spot = spot.above();
         return spot;
     }
 
     /** The top of a column; a column of a sky or void world has none, and the type's own spawn height serves. */
     public static int height(ServerLevel level, int x, int z, int without) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-        return y > level.getMinBuildHeight() ? y : without;
+        return y > level.getMinY() ? y : without;
     }
 
     /** The modern search placed the bonus chest after the spawn; the canceled search does not, so it is placed here. */
     public static void bonusChest(ServerLevel level, BlockPos spawn) {
         var server = level.getServer();
         if (server != null && server.getWorldData().worldGenOptions().generateBonusChest()) {
-            level.registryAccess().registry(Registries.CONFIGURED_FEATURE)
-                    .flatMap(r -> r.getHolder(MiscOverworldFeatures.BONUS_CHEST))
+            level.registryAccess().lookup(Registries.CONFIGURED_FEATURE)
+                    .flatMap(r -> r.get(MiscOverworldFeatures.BONUS_CHEST))
                     .ifPresent(h -> h.value().place(level, level.getChunkSource().getGenerator(), level.random, spawn));
         }
     }
@@ -142,7 +142,7 @@ public final class LegacySpawn1710 {
         @Override
         public boolean dry(int x, int z) {
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-            return y > level.getMinBuildHeight() && level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty();
+            return y > level.getMinY() && level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty();
         }
     }
 

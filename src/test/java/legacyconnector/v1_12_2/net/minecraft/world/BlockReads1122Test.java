@@ -42,10 +42,10 @@ class BlockReads1122Test {
         void load(int x, int z, Block block) throws ReflectiveOperationException {
             var chunk = Allocated.of(Full.class);
             chunk.block = block.defaultBlockState();
-            loaded.put(ChunkPos.asLong(x, z), chunk);
+            loaded.put(ChunkPos.pack(x, z), chunk);
         }
 
-        @Override public LevelChunk getChunkNow(int x, int z) { return loaded.get(ChunkPos.asLong(x, z)); }
+        @Override public LevelChunk getChunkNow(int x, int z) { return loaded.get(ChunkPos.pack(x, z)); }
         @Override public boolean hasChunk(int x, int z) { return getChunkNow(x, z) != null; }
         @Override public net.minecraft.server.level.ChunkHolder getVisibleChunkIfPresent(long pos) { return null; }
 

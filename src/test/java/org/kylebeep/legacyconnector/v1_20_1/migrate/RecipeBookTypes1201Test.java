@@ -35,7 +35,7 @@ class RecipeBookTypes1201Test {
         settings.setOpen(type, true);
         CompoundTag tag = new CompoundTag();
         settings.write(tag);
-        assertTrue(tag.getBoolean("isLctestGrinderGuiOpen"));
+        assertTrue(tag.getBooleanOr("isLctestGrinderGuiOpen", false));
 
         RecipeBookSettings read = RecipeBookSettings.read(tag);
         assertTrue(read.isOpen(type));

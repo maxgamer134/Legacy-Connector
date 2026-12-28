@@ -43,7 +43,7 @@ class DataTrackerPresentationB173Test {
         var server=new TrackedAnimal();server.phase=99;server.dataTracker.set(16,(byte)51);var client=new TrackedAnimal();
         var good=AnimalRenderStateB173.capture(server);
         for(int kind=0;kind<5;kind++){
-            var bad=good.copy();var entries=bad.getCompound("$tracker").getList("entries",Tag.TAG_COMPOUND);var entry=entries.getCompound(0);
+            var bad=good.copy();var entries=org.kylebeep.legacyconnector.core.OldNbt.list(bad.getCompoundOrEmpty("$tracker"), "entries",Tag.TAG_COMPOUND);var entry=entries.getCompoundOrEmpty(0);
             switch(kind){case 0->entry.putInt("id",17);case 1->entries.add(entry.copy());case 2->entries.clear();case 3->entry.putByte("type",(byte)1);case 4->entry.putInt("value",51);}
             assertThrows(IllegalArgumentException.class,()->AnimalRenderStateB173.apply(client,null,bad));
             assertEquals(7,client.phase);assertEquals(0,client.dataTracker.getByte(16));

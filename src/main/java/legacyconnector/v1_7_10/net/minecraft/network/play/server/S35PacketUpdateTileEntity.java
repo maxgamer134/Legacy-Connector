@@ -67,7 +67,7 @@ public class S35PacketUpdateTileEntity extends Packet {
 
     /** The packet {@link #mcc$subclassTag} described, read back with its own {@code readPacketData}; the class comes from the tile's loader. */
     public static S35PacketUpdateTileEntity mcc$readSubclass(net.minecraft.nbt.CompoundTag tag, ClassLoader loader, int x, int y, int z) throws java.io.IOException {
-        String name = tag.getString("mcc$s35Class");
+        String name = tag.getStringOr("mcc$s35Class", "");
         S35PacketUpdateTileEntity packet;
         try {
             // the name is data: the class is only looked up here, and runs code once it is known to be such a packet (the class loader keeps the
@@ -78,11 +78,11 @@ public class S35PacketUpdateTileEntity extends Packet {
         } catch (ReflectiveOperationException | LinkageError e) {
             return null;
         }
-        packet.readPacketData(new legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer(io.netty.buffer.Unpooled.wrappedBuffer(tag.getByteArray("mcc$s35"))));
+        packet.readPacketData(new legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer(io.netty.buffer.Unpooled.wrappedBuffer(tag.getByteArray("mcc$s35").orElseGet(() -> new byte[0]))));
         packet.x = x;
         packet.y = y;
         packet.z = z;
-        if (packet.metadata == 0) packet.metadata = tag.getInt("mcc$type");
+        if (packet.metadata == 0) packet.metadata = tag.getIntOr("mcc$type", 0);
         return packet;
     }
 }

@@ -439,7 +439,7 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
             net.minecraft.util.RandomSource random, net.minecraft.world.level.levelgen.structure.BoundingBox box, ChunkPos chunk, List<StructurePiece> pieces) {
         StructureStartFactory1171<C> factory = getStartFactory();
         if (factory == null) return;
-        ChunkPos origin = new ChunkPos(pieces.get(0).getLocatorPosition());
+        ChunkPos origin = ChunkPos.containing(pieces.get(0).getLocatorPosition());
         StructureStart1171<C> start = factory.create(this, origin.x, origin.z,
                 level.getBiome(origin.getMiddleBlockPosition(generator.getSeaLevel())).value(),
                 net.minecraft.world.level.levelgen.structure.BoundingBox.infinite(), 0, level.getSeed());

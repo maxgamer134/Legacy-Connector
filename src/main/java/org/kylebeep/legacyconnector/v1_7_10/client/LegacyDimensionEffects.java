@@ -36,7 +36,7 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
     /** The provider of the level the player is in, when it is a mod dimension; null otherwise. */
     private static WorldProvider provider() {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || !(level.effects() instanceof LegacyDimensionEffects) || LegacyDimensions.idOf(level.dimension().location()) == null) return null;
+        if (level == null || !(level.effects() instanceof LegacyDimensionEffects) || LegacyDimensions.idOf(level.dimension().identifier()) == null) return null;
         try {
             return World.mcc$get$provider(World.mcc$wrap(level));
         } catch (RuntimeException | LinkageError e) {
@@ -228,7 +228,7 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
         // asked every frame: the reflective override check is cached and a provider whose fog colour failed is not asked again (an exception per frame)
         if (p == null || FAILED.contains(p.getClass().getName() + ":getFogColor") || !overridesCached(p, "getFogColor", float.class, float.class)) return fogColor.multiply(brightness * 0.94F + 0.06F, brightness * 0.94F + 0.06F, brightness * 0.91F + 0.09F);
         try {
-            float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
             var legacy = p.getFogColor(Minecraft.getInstance().level.getTimeOfDay(partial), partial);
             if (legacy != null) return new Vec3(legacy.xCoord, legacy.yCoord, legacy.zCoord);
         } catch (RuntimeException | LinkageError e) {
@@ -300,7 +300,7 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
     private static boolean draw(WorldProvider p, String what, IRenderHandler handler, ClientLevel level, float partialTick, Matrix4f modelView,
             int kind) {
         Minecraft mc = Minecraft.getInstance();
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
         PoseStack pose = handlerPose(handlerMatrix(what, modelView), RenderEvents1710.legacyOrigin(partialTick), camera);
         var buffers = mc.renderBuffers().bufferSource();
         RenderContext.beginWorld(pose, buffers, LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, kind);

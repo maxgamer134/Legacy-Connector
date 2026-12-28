@@ -138,6 +138,6 @@ public final class LateHolder<T> implements Holder<T> {
 
     @Override
     public String toString() {
-        return found == null ? "LateHolder[" + registry.key().location() + "]" : found.toString();
+        return found == null ? "LateHolder[" + registry.key().identifier() + "]" : found.toString();
     }
 }

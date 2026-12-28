@@ -134,7 +134,7 @@ public abstract class EntityCreature extends EntityLiving {
 
     public boolean isWithinHomeDistanceCurrentPosition() {
         PathfinderMob m = mcc$creature();
-        return m == null || m.isWithinRestriction();
+        return m == null || m.isWithinHome();
     }
 
     public boolean isWithinHomeDistance(int x, int y, int z) {

@@ -109,7 +109,7 @@ public class S21PacketChunkData extends Packet {
     /** The modern packet for a chunk the client should reload, or null for chunks not in a live world. */
     static net.minecraft.network.protocol.Packet<?> mcc$modern(net.minecraft.server.level.ServerPlayer player, Chunk chunk) {
         if (chunk == null) return null;
-        var level = player.serverLevel();
+        var level = player.level();
         net.minecraft.world.level.chunk.LevelChunk live = chunk.mcc$modern() instanceof net.minecraft.world.level.chunk.LevelChunk lc ? lc
                 : level.getChunkSource().getChunkNow(chunk.xPosition, chunk.zPosition);
         if (live == null || live.getLevel() != level) return null;

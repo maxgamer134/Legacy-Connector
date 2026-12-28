@@ -80,7 +80,7 @@ final class IsbrhQuads {
             // its shade and gets AO; corners of different colours were lit by the renderer itself and are kept as drawn.
             boolean coloured = false;
             for (int i = 0; i < 4; i++) coloured |= capture.ownColor(q, i);
-            Direction dir = Direction.getNearest(n0, n1, n2);
+            Direction dir = Direction.getApproximateNearest(n0, n1, n2);
             long c0 = (long) capture.get(q, 0, 5);
             boolean uniform = coloured && c0 == (long) capture.get(q, 1, 5) && c0 == (long) capture.get(q, 2, 5) && c0 == (long) capture.get(q, 3, 5);
             float unshade = 1.0F;
@@ -149,9 +149,9 @@ final class IsbrhQuads {
             float plane = plane(base);
             for (int k = i + 1; k < quads.size(); k++) {
                 BakedQuad over = quads.get(k);
-                if (over.getDirection() != base.getDirection() || !(Math.abs(plane(over) - plane) < SAME_PLANE)) continue;
-                if (opaqueColours(over) && opaqueSprite.test(over.getSprite())) continue;
-                if (opaqueSprite.test(base.getSprite())) {
+                if (over.direction() != base.direction() || !(Math.abs(plane(over) - plane) < SAME_PLANE)) continue;
+                if (opaqueColours(over) && opaqueSprite.test(over.materialInfo().sprite())) continue;
+                if (opaqueSprite.test(base.materialInfo().sprite())) {
                     if (out == null) out = new ArrayList<>();
                     out.add(base);
                 }
@@ -176,7 +176,7 @@ final class IsbrhQuads {
      */
     private static float plane(BakedQuad quad) {
         int[] data = quad.getVertices();
-        int axis = quad.getDirection().getAxis().ordinal();
+        int axis = quad.direction().getAxis().ordinal();
         float min = Float.POSITIVE_INFINITY, max = Float.NEGATIVE_INFINITY;
         for (int i = 0; i < 4; i++) {
             float at = Float.intBitsToFloat(data[i * 8 + axis]);

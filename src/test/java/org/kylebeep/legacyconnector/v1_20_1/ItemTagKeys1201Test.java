@@ -98,7 +98,7 @@ class ItemTagKeys1201Test {
 
     private static CompoundTag nbt(String text) {
         try {
-            return TagParser.parseTag(text);
+            return TagParser.parseCompoundFully(text);
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             throw new AssertionError(text, e);
         }
@@ -192,11 +192,11 @@ class ItemTagKeys1201Test {
 
         // the same keys put one by one into the tag a mod asked for
         ItemStack put = new ItemStack(c.item());
-        for (String key : tag.getAllKeys()) ItemStackNbt.getOrCreateTag(put).put(key, tag.get(key).copy());
+        for (String key : tag.keySet()) ItemStackNbt.getOrCreateTag(put).put(key, tag.get(key).copy());
         for (DataComponentType<?> type : c.components()) assertEquals(set.get(type), put.get(type), "getOrCreateTag().put");
 
         // saved and loaded, in 1.21.1's form and in the 1.20.1 form
-        ItemStack loaded = ItemStack.parse(world, set.save(world)).orElseThrow();
+        ItemStack loaded = org.kylebeep.legacyconnector.core.OldStacks.parse(world, org.kylebeep.legacyconnector.core.OldStacks.save(set, world)).orElseThrow();
         assertTrue(ItemStack.isSameItemSameComponents(set, loaded), "saved and loaded: " + loaded.getComponentsPatch());
         assertEquals(tag, tagOf(loaded));
         CompoundTag old = new CompoundTag();
@@ -212,10 +212,10 @@ class ItemTagKeys1201Test {
         whole.putInt("example", 2);
         ItemStackNbt.setTag(set, whole);
         for (int i = 0; i < before.length; i++) assertSame(before[i], set.get(c.components()[i]), "an unrelated write");
-        assertEquals(2, ItemStackNbt.getTag(set).getInt("example"));
+        assertEquals(2, ItemStackNbt.getTag(set).getIntOr("example", 0));
 
         // removed key by key, and as a whole
-        for (String key : tag.getAllKeys()) ItemStackNbt.getOrCreateTag(put).remove(key);
+        for (String key : tag.keySet()) ItemStackNbt.getOrCreateTag(put).remove(key);
         for (DataComponentType<?> type : c.components()) assertEquals(put.getPrototype().get(type), put.get(type), "removed");
         ItemStackNbt.setTag(set, null);
         assertTrue(ItemStack.isSameItemSameComponents(new ItemStack(c.item()), set), "cleared: " + set.getComponentsPatch());
@@ -232,12 +232,12 @@ class ItemTagKeys1201Test {
         ItemStackNbt.getOrCreateTag(bow).putBoolean("Charged", true);
         assertTrue(bow.get(DataComponents.CHARGED_PROJECTILES).contains(Items.ARROW));
         CompoundTag tag = ItemStackNbt.getTag(bow);
-        assertTrue(tag.getBoolean("Charged"));
-        assertEquals("minecraft:arrow", tag.getList("ChargedProjectiles", Tag.TAG_COMPOUND).getCompound(0).getString("id"));
+        assertTrue(tag.getBooleanOr("Charged", false));
+        assertEquals("minecraft:arrow", org.kylebeep.legacyconnector.core.OldNbt.list(tag, "ChargedProjectiles", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("id", ""));
         tag.putBoolean("Charged", false);
         assertTrue(bow.get(DataComponents.CHARGED_PROJECTILES).isEmpty());
-        tag.getList("ChargedProjectiles", Tag.TAG_COMPOUND).clear();
-        assertTrue(ItemStackNbt.getTag(bow).getList("ChargedProjectiles", Tag.TAG_COMPOUND).isEmpty());
+        org.kylebeep.legacyconnector.core.OldNbt.list(tag, "ChargedProjectiles", Tag.TAG_COMPOUND).clear();
+        assertTrue(org.kylebeep.legacyconnector.core.OldNbt.list(ItemStackNbt.getTag(bow), "ChargedProjectiles", Tag.TAG_COMPOUND).isEmpty());
     }
 
     @Test
@@ -245,9 +245,9 @@ class ItemTagKeys1201Test {
         ItemStack bundle = new ItemStack(Items.BUNDLE);
         CompoundTag tag = ItemStackNbt.getOrCreateTag(bundle);
         tag.put("Items", new ListTag());
-        tag.getList("Items", Tag.TAG_COMPOUND).add(0, nbt("{id:\"minecraft:stone\",Count:5b}"));
+        org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Items", Tag.TAG_COMPOUND).add(0, nbt("{id:\"minecraft:stone\",Count:5b}"));
         assertEquals(5, bundle.get(DataComponents.BUNDLE_CONTENTS).getItemUnsafe(0).getCount());
-        assertEquals("minecraft:stone", ItemStackNbt.getTag(bundle).getList("Items", Tag.TAG_COMPOUND).getCompound(0).getString("id"));
+        assertEquals("minecraft:stone", org.kylebeep.legacyconnector.core.OldNbt.list(ItemStackNbt.getTag(bundle), "Items", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("id", ""));
         ItemStackNbt.removeTagKey(bundle, "Items");
         assertTrue(bundle.get(DataComponents.BUNDLE_CONTENTS).isEmpty());
     }
@@ -260,26 +260,26 @@ class ItemTagKeys1201Test {
         ItemStackNbt.setTag(stack, nbt("{Enchantments:[{id:\"minecraft:sharpness\",lvl:3s},{id:\"gone:curse\",lvl:2s}]}"));
         assertEquals(1, stack.getEnchantments().size());
         CompoundTag tag = tagOf(stack);
-        assertEquals(2, tag.getList("Enchantments", Tag.TAG_COMPOUND).size());
+        assertEquals(2, org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Enchantments", Tag.TAG_COMPOUND).size());
         // the known one changes, the unknown one stays, also through a save
-        ItemStackNbt.getTag(stack).getList("Enchantments", Tag.TAG_COMPOUND).getCompound(0).putShort("lvl", (short) 5);
-        ItemStack loaded = ItemStack.parse(world, stack.save(world)).orElseThrow();
-        assertEquals(5, loaded.getEnchantments().getLevel(world.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SHARPNESS)));
+        org.kylebeep.legacyconnector.core.OldNbt.list(ItemStackNbt.getTag(stack), "Enchantments", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).putShort("lvl", (short) 5);
+        ItemStack loaded = org.kylebeep.legacyconnector.core.OldStacks.parse(world, org.kylebeep.legacyconnector.core.OldStacks.save(stack, world)).orElseThrow();
+        assertEquals(5, loaded.getEnchantments().getLevel(world.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS)));
         assertTrue(tagOf(loaded).toString().contains("gone:curse"));
     }
 
     @Test
     void oneChangedEnchantmentListLeavesTheOtherAndTheTooltipFlag() {
         ItemStack stack = new ItemStack(Items.ENCHANTED_BOOK);
-        var sharpness = world.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SHARPNESS);
-        var mending = world.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.MENDING);
+        var sharpness = world.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
+        var mending = world.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING);
         var m = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         m.set(sharpness, 2);
         stack.set(DataComponents.STORED_ENCHANTMENTS, m.toImmutable());
         stack.set(DataComponents.ENCHANTMENTS, m.toImmutable().withTooltip(false));
         ItemEnchantments stored = stack.get(DataComponents.STORED_ENCHANTMENTS);
         CompoundTag whole = tagOf(stack);
-        whole.getList("Enchantments", Tag.TAG_COMPOUND).add(nbt("{id:\"minecraft:mending\",lvl:1s}"));
+        org.kylebeep.legacyconnector.core.OldNbt.list(whole, "Enchantments", Tag.TAG_COMPOUND).add(nbt("{id:\"minecraft:mending\",lvl:1s}"));
         ItemStackNbt.setTag(stack, whole);
         assertSame(stored, stack.get(DataComponents.STORED_ENCHANTMENTS));
         ItemEnchantments now = stack.get(DataComponents.ENCHANTMENTS);
@@ -292,7 +292,7 @@ class ItemTagKeys1201Test {
     void theEnchantmentRenamedSinceIsRead() {
         ItemStack stack = new ItemStack(Items.IRON_SWORD);
         ItemStackNbt.setTag(stack, nbt("{Enchantments:[{id:\"minecraft:sweeping\",lvl:2s}]}"));
-        assertEquals(2, stack.getEnchantments().getLevel(world.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SWEEPING_EDGE)));
+        assertEquals(2, stack.getEnchantments().getLevel(world.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SWEEPING_EDGE)));
     }
 
     @Test
@@ -301,7 +301,7 @@ class ItemTagKeys1201Test {
         ItemStack stack = new ItemStack(Items.STICK);
         ItemStackNbt.setTag(stack, nbt("{Enchantments:[{}]}"));
         assertTrue(stack.hasFoil());
-        assertEquals(1, ItemStackNbt.getTag(stack).getList("Enchantments", Tag.TAG_COMPOUND).size());
+        assertEquals(1, org.kylebeep.legacyconnector.core.OldNbt.list(ItemStackNbt.getTag(stack), "Enchantments", Tag.TAG_COMPOUND).size());
         ItemStackNbt.getTag(stack).remove("Enchantments");
         assertFalse(stack.hasFoil());
         assertNull(stack.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE));
@@ -315,14 +315,14 @@ class ItemTagKeys1201Test {
                 new AttributeModifier(id, 2, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.HAND));
         CompoundTag tag = ItemStackNbt.getTag(stack);
         assertNotNull(tag);
-        tag.getList("AttributeModifiers", Tag.TAG_COMPOUND).add(nbt("{AttributeName:\"generic.armor\",Name:\"x\",Amount:1.0d,Operation:0,UUID:" + UUID_1 + "}"));
-        tag.getList("AttributeModifiers", Tag.TAG_COMPOUND).add(nbt("{AttributeName:\"gone:attribute\",Name:\"x\",Amount:1.0d,Operation:0,UUID:" + UUID_1 + "}"));
+        org.kylebeep.legacyconnector.core.OldNbt.list(tag, "AttributeModifiers", Tag.TAG_COMPOUND).add(nbt("{AttributeName:\"generic.armor\",Name:\"x\",Amount:1.0d,Operation:0,UUID:" + UUID_1 + "}"));
+        org.kylebeep.legacyconnector.core.OldNbt.list(tag, "AttributeModifiers", Tag.TAG_COMPOUND).add(nbt("{AttributeName:\"gone:attribute\",Name:\"x\",Amount:1.0d,Operation:0,UUID:" + UUID_1 + "}"));
         List<ItemAttributeModifiers.Entry> entries = stack.get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers();
         assertEquals(2, entries.size());
         assertEquals(id, entries.get(0).modifier().id());
         assertEquals(EquipmentSlotGroup.HAND, entries.get(0).slot());
         assertEquals(Attributes.ARMOR, entries.get(1).attribute());
-        assertEquals(3, ItemStackNbt.getTag(stack).getList("AttributeModifiers", Tag.TAG_COMPOUND).size());
+        assertEquals(3, org.kylebeep.legacyconnector.core.OldNbt.list(ItemStackNbt.getTag(stack), "AttributeModifiers", Tag.TAG_COMPOUND).size());
     }
 
     @Test
@@ -341,12 +341,12 @@ class ItemTagKeys1201Test {
                 + "CanPlaceOn:[\"minecraft:dirt\",\"gone:block\"],display:{Name:'{broken',other:1b},Trim:{material:\"gone:m\",pattern:\"gone:p\"}}";
         ItemStackNbt.setTag(stack, nbt(text));
         CompoundTag tag = tagOf(stack);
-        assertEquals(2, tag.getCompound("BlockEntityTag").getList("Patterns", Tag.TAG_COMPOUND).size());
-        assertEquals(2, tag.getList("CanPlaceOn", Tag.TAG_STRING).size());
-        assertEquals("{broken", tag.getCompound("display").getString("Name"));
-        assertTrue(tag.getCompound("display").getBoolean("other"));
-        assertEquals("gone:m", tag.getCompound("Trim").getString("material"));
-        ItemStack.parse(world, stack.save(world)).orElseThrow();
+        assertEquals(2, org.kylebeep.legacyconnector.core.OldNbt.list(tag.getCompoundOrEmpty("BlockEntityTag"), "Patterns", Tag.TAG_COMPOUND).size());
+        assertEquals(2, org.kylebeep.legacyconnector.core.OldNbt.list(tag, "CanPlaceOn", Tag.TAG_STRING).size());
+        assertEquals("{broken", tag.getCompoundOrEmpty("display").getStringOr("Name", ""));
+        assertTrue(tag.getCompoundOrEmpty("display").getBooleanOr("other", false));
+        assertEquals("gone:m", tag.getCompoundOrEmpty("Trim").getStringOr("material", ""));
+        org.kylebeep.legacyconnector.core.OldStacks.parse(world, org.kylebeep.legacyconnector.core.OldStacks.save(stack, world)).orElseThrow();
     }
 
     @Test
@@ -356,9 +356,9 @@ class ItemTagKeys1201Test {
         CompoundTag tag = nbt("{author:\"A\",pages:['\"One\"']}");
         tag.putString("title", title);
         ItemStackNbt.setTag(book, tag);
-        ItemStack loaded = ItemStack.parse(world, book.save(world)).orElseThrow();
+        ItemStack loaded = org.kylebeep.legacyconnector.core.OldStacks.parse(world, org.kylebeep.legacyconnector.core.OldStacks.save(book, world)).orElseThrow();
         assertEquals("A", loaded.get(DataComponents.WRITTEN_BOOK_CONTENT).author());
-        assertEquals(title, ItemStackNbt.getTag(loaded).getString("title"));
+        assertEquals(title, ItemStackNbt.getTag(loaded).getStringOr("title", ""));
     }
 
     /** {@code if (!hasTag()) setTag({BlockEntityTag:{}}); getTag().getCompound("BlockEntityTag").put(...)}, as tank items of 1.19.2 mods fill themselves. */
@@ -369,24 +369,24 @@ class ItemTagKeys1201Test {
             ItemStackNbt.setTag(stack, nbt("{BlockEntityTag:{}}"));
             assertTrue(ItemStackNbt.hasTag(stack), () -> item + " has a tag");
             assertEquals(nbt("{BlockEntityTag:{}}"), ItemStackNbt.getTag(stack).copy());
-            ItemStackNbt.getTag(stack).getCompound("BlockEntityTag").put("tank", nbt("{Amount:1000}"));
-            assertEquals(1000, ItemStackNbt.getTag(stack).getCompound("BlockEntityTag").getCompound("tank").getInt("Amount"));
+            ItemStackNbt.getTag(stack).getCompoundOrEmpty("BlockEntityTag").put("tank", nbt("{Amount:1000}"));
+            assertEquals(1000, ItemStackNbt.getTag(stack).getCompoundOrEmpty("BlockEntityTag").getCompoundOrEmpty("tank").getIntOr("Amount", 0));
         }
         ItemStack named = new ItemStack(Items.STICK);
         ItemStackNbt.setTag(named, nbt("{display:{}}"));
         assertTrue(ItemStackNbt.hasTag(named));
-        ItemStackNbt.getTag(named).getCompound("display").putString("Name", "{\"text\":\"x\"}");
+        ItemStackNbt.getTag(named).getCompoundOrEmpty("display").putString("Name", "{\"text\":\"x\"}");
         assertEquals("x", named.get(DataComponents.CUSTOM_NAME).getString());
-        assertEquals(nbt("{display:{Name:'{\"text\":\"x\"}'}}").getCompound("display").getAllKeys(),
-                ItemStackNbt.getTag(named).getCompound("display").getAllKeys());
+        assertEquals(nbt("{display:{Name:'{\"text\":\"x\"}'}}").getCompoundOrEmpty("display").keySet(),
+                ItemStackNbt.getTag(named).getCompoundOrEmpty("display").keySet());
     }
 
     @Test
     void aBlockEntityTagOnAnItemThatPlacesNothingIsKept() {
         ItemStack stack = new ItemStack(Items.STICK);
         ItemStackNbt.setTag(stack, nbt("{BlockEntityTag:{x:1}}"));
-        assertEquals(1, ItemStackNbt.getTag(stack).getCompound("BlockEntityTag").getInt("x"));
-        ItemStack.parse(world, stack.save(world)).orElseThrow();
+        assertEquals(1, ItemStackNbt.getTag(stack).getCompoundOrEmpty("BlockEntityTag").getIntOr("x", 0));
+        org.kylebeep.legacyconnector.core.OldStacks.parse(world, org.kylebeep.legacyconnector.core.OldStacks.save(stack, world)).orElseThrow();
     }
 
     @Test
@@ -414,7 +414,7 @@ class ItemTagKeys1201Test {
         assertEquals("Line", stack.get(DataComponents.LORE).lines().get(0).getString());
         // the tag stays live when the game changes the stack meanwhile, and a later write does not undo that change
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("Named"));
-        assertEquals("\"Named\"", display.getString("Name"));
+        assertEquals("\"Named\"", display.getStringOr("Name", ""));
         display.putInt("color", 5);
         assertEquals("Named", stack.get(DataComponents.CUSTOM_NAME).getString());
         assertEquals(5, stack.get(DataComponents.DYED_COLOR).rgb());
@@ -441,9 +441,9 @@ class ItemTagKeys1201Test {
         var contents = potion.get(DataComponents.POTION_CONTENTS);
         assertEquals(77, contents.customColor().orElseThrow());
         assertTrue(contents.is(net.minecraft.world.item.alchemy.Potions.HEALING));
-        assertEquals("minecraft:healing", ItemStackNbt.getTag(potion).getString("Potion"));
-        assertEquals(77, ItemStackNbt.getTag(potion).getInt("CustomPotionColor"));
-        assertTrue(ItemStackNbt.getTag(potion).contains("CustomPotionColor", Tag.TAG_ANY_NUMERIC));
+        assertEquals("minecraft:healing", ItemStackNbt.getTag(potion).getStringOr("Potion", ""));
+        assertEquals(77, ItemStackNbt.getTag(potion).getIntOr("CustomPotionColor", 0));
+        assertTrue(org.kylebeep.legacyconnector.core.OldNbt.contains(ItemStackNbt.getTag(potion), "CustomPotionColor", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER));
     }
 
     @Test
@@ -459,7 +459,7 @@ class ItemTagKeys1201Test {
             assertFalse(stack.get(DataComponents.UNBREAKABLE).showInTooltip(), "flags first: " + flagsFirst);
             assertFalse(stack.get(DataComponents.CAN_BREAK).showInTooltip());
             assertEquals(stack.getEnchantments().withTooltip(false), stack.getEnchantments());
-            assertEquals(13, ItemStackNbt.getTag(stack).getInt("HideFlags"));
+            assertEquals(13, ItemStackNbt.getTag(stack).getIntOr("HideFlags", 0));
             tag.putInt("HideFlags", 0);
             assertTrue(stack.get(DataComponents.UNBREAKABLE).showInTooltip());
             assertTrue(stack.get(DataComponents.CAN_BREAK).showInTooltip());
@@ -488,7 +488,7 @@ class ItemTagKeys1201Test {
     void theListOfGetEnchantmentTagsIsTheStacks() {
         ItemStack stack = new ItemStack(Items.STICK);
         ItemStackNbt.setTag(stack, nbt("{Enchantments:[{id:\"minecraft:sharpness\",lvl:3s},{id:\"minecraft:mending\",lvl:1s}]}"));
-        org.kylebeep.legacyconnector.v1_20_1.migrate.ApiCompat.enchantmentTags(stack).removeIf(t -> ((CompoundTag) t).getString("id").equals("minecraft:mending"));
+        org.kylebeep.legacyconnector.v1_20_1.migrate.ApiCompat.enchantmentTags(stack).removeIf(t -> ((CompoundTag) t).getStringOr("id", "").equals("minecraft:mending"));
         assertEquals(1, stack.getEnchantments().size());
     }
 
@@ -496,10 +496,10 @@ class ItemTagKeys1201Test {
     void aNestedTagAModHoldsFollowsWhatTheGameChanges() {
         ItemStack stack = new ItemStack(Items.STICK);
         ItemStackNbt.setTag(stack, nbt("{display:{Name:'\"Rod\"',Lore:['\"One\"']}}"));
-        CompoundTag display = ItemStackNbt.getTag(stack).getCompound("display");
-        ListTag lore = display.getList("Lore", Tag.TAG_STRING);
+        CompoundTag display = ItemStackNbt.getTag(stack).getCompoundOrEmpty("display");
+        ListTag lore = org.kylebeep.legacyconnector.core.OldNbt.list(display, "Lore", Tag.TAG_STRING);
         stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(Component.literal("One"), Component.literal("Two"))));
-        assertEquals(2, display.getList("Lore", Tag.TAG_STRING).size());
+        assertEquals(2, org.kylebeep.legacyconnector.core.OldNbt.list(display, "Lore", Tag.TAG_STRING).size());
         assertEquals(2, lore.size(), "the list itself");
         lore.add(StringTag.valueOf("\"Three\""));
         assertEquals(3, stack.get(DataComponents.LORE).lines().size());
@@ -508,7 +508,7 @@ class ItemTagKeys1201Test {
 
     @Test
     void effectsAreNumberedAsBefore() {
-        var speed = net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED;
+        var speed = net.minecraft.world.effect.MobEffects.SPEED;
         assertEquals(1, org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat.effectGetId(speed.value()));
         assertSame(speed.value(), org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat.effectById(1));
         var effect = org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.loadEffect(nbt("{Id:1b,Amplifier:2b,Duration:40}"));
@@ -540,7 +540,7 @@ class ItemTagKeys1201Test {
     @TestFactory
     java.util.stream.Stream<DynamicTest> aCopyMadeInTheWorldHasTheComponents() {
         return java.util.Arrays.stream(WAITING).map(w -> DynamicTest.dynamicTest(w[0], () -> {
-            var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.withDefaultNamespace(w[0]));
+            var item = BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(w[0]));
             ItemStack result = writtenWithoutAWorld(item, w[1]);
             ItemStack early = result.copy();
             ItemStackNbt.unshareCopy(result, early); // what the mixin does
@@ -561,14 +561,14 @@ class ItemTagKeys1201Test {
     void theGamesLevelCountsOverOneThatWaited() {
         ItemStack stack = writtenWithoutAWorld(Items.DIAMOND_SWORD, "{Damage:0,Enchantments:[{id:\"minecraft:sharpness\",lvl:3s},{id:\"gone:e\",lvl:2s}]}");
         MigrateContext.remember(world);
-        var sharpness = world.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+        var sharpness = world.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
         stack.enchant(sharpness, 5);
         assertEquals(nbt("{Damage:0,Enchantments:[{id:\"minecraft:sharpness\",lvl:5s},{id:\"gone:e\",lvl:2s}]}"), ItemStackNbt.getTag(stack).copy());
         assertEquals(5, stack.get(DataComponents.ENCHANTMENTS).getLevel(sharpness));
         CompoundTag held = ItemStackNbt.getTag(stack);
         held.putInt("charge", 7);
-        assertEquals(7, ItemStackNbt.getTag(stack).getInt("charge"));
-        assertEquals("gone:e", ItemStackNbt.getTag(stack).getList("Enchantments", Tag.TAG_COMPOUND).getCompound(1).getString("id"));
+        assertEquals(7, ItemStackNbt.getTag(stack).getIntOr("charge", 0));
+        assertEquals("gone:e", org.kylebeep.legacyconnector.core.OldNbt.list(ItemStackNbt.getTag(stack), "Enchantments", Tag.TAG_COMPOUND).getCompoundOrEmpty(1).getStringOr("id", ""));
     }
 
     /** Custom data of a modern mod that happens to use an old name is not touched by a copy. */
@@ -580,6 +580,6 @@ class ItemTagKeys1201Test {
         ItemStack copy = stack.copy();
         ItemStackNbt.unshareCopy(stack, copy);
         assertEquals(own, copy.get(DataComponents.CUSTOM_DATA).copyTag());
-        assertNull(copy.getComponentsPatch().get(DataComponents.ENCHANTMENTS));
+        assertNull(copy.getComponentsPatch().getPatch(DataComponents.ENCHANTMENTS));
     }
 }

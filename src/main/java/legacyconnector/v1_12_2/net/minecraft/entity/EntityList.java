@@ -366,7 +366,7 @@ public class EntityList {
                 || org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(entry.getEntityClass()) != null)) {
             var info = org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(entry.getEntityClass());
             if (info != null) {
-                var modern = info.type().create(level);
+                var modern = info.type().create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 return modern == null ? null : org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(modern);
             }
             try {
@@ -376,7 +376,7 @@ public class EntityList {
             }
         }
         var type = mcc$modernType(name);
-        var modern = type == null ? null : type.create(level);
+        var modern = type == null ? null : type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         return modern == null ? null : org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(modern);
     }
 

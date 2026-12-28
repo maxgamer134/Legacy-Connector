@@ -22,6 +22,6 @@ class DimensionData1152Test {
         CompoundTag written = data.save(new CompoundTag(), null);
         assertFalse(data.isDirty());
         tag.putLong("time", 6);
-        assertEquals(5, new DimensionData1152(written).get("minecraft:overworld").getLong("time"));
+        assertEquals(5, new DimensionData1152(written).get("minecraft:overworld").getLongOr("time", 0L));
     }
 }

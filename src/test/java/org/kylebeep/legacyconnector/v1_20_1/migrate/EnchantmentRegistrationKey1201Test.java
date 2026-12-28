@@ -39,8 +39,8 @@ class EnchantmentRegistrationKey1201Test {
     void theEnchantmentRegistryAnswersForgesKey() {
         var registry = legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.ENCHANTMENTS;
         assertSame(Registries.ENCHANTMENT, registry.getRegistryKey());
-        assertEquals(Registries.ENCHANTMENT.location(), registry.getRegistryName());
-        assertEquals(LegacyEnchantments.KEY.location(), legacyconnector.v1_20_1.ForgeApi1201.holderCreate(net.minecraft.resources.Identifier.parse("mymod:e"), registry).getKey().registry(),
+        assertEquals(Registries.ENCHANTMENT.identifier(), registry.getRegistryName());
+        assertEquals(LegacyEnchantments.KEY.identifier(), legacyconnector.v1_20_1.ForgeApi1201.holderCreate(net.minecraft.resources.Identifier.parse("mymod:e"), registry).getKey().registry(),
                 "a RegistryObject of it still binds to the layer's registry");
     }
 
@@ -48,7 +48,7 @@ class EnchantmentRegistrationKey1201Test {
     void aHolderMadeUnderTheVanillaKeyBindsToTheLegacyRegistry() {
         Identifier id = Identifier.fromNamespaceAndPath("lctest", "tempting");
         var holder = ForgeApiTail1201.holderCreateWithNamespace(id, Registries.ENCHANTMENT, "lctest");
-        assertEquals(LegacyEnchantments.KEY.location(), holder.getKey().registry());
+        assertEquals(LegacyEnchantments.KEY.identifier(), holder.getKey().registry());
         assertEquals(id, holder.getId());
     }
 
@@ -56,7 +56,7 @@ class EnchantmentRegistrationKey1201Test {
     void aDeferredRegisterUnderTheVanillaKeyUsesTheLegacyRegistry() {
         assertSame(LegacyEnchantments.KEY, ForgeApi1201.createDeferredKey(Registries.ENCHANTMENT, "lctest").getRegistryKey());
         assertSame(Registries.ITEM, ForgeApi1201.createDeferredKey(Registries.ITEM, "lctest").getRegistryKey());
-        assertSame(LegacyEnchantments.KEY, ForgeApi1201.createDeferredOptional(Registries.ENCHANTMENT.location(), "lctest").getRegistryKey());
+        assertSame(LegacyEnchantments.KEY, ForgeApi1201.createDeferredOptional(Registries.ENCHANTMENT.identifier(), "lctest").getRegistryKey());
     }
 
     @Test

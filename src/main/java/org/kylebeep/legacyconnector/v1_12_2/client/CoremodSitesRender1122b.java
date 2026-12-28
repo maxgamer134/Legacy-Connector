@@ -429,11 +429,11 @@ public final class CoremodSitesRender1122b {
             if (width != 64 || (height != 32 && height != 64)) return null;
             try {
                 BufferedImage in = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-                for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) in.setRGB(x, y, swapRedBlue(image.getPixelRGBA(x, y)));
+                for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) in.setRGB(x, y, swapRedBlue(image.getPixelABGR(x, y)));
                 BufferedImage out = new legacyconnector.v1_12_2.net.minecraft.client.renderer.ImageBufferDownload().parseUserSkin(in);
                 if (out == null || out.getWidth() != 64 || out.getHeight() != 64) return null;
                 var result = new com.mojang.blaze3d.platform.NativeImage(64, 64, true);
-                for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) result.setPixelRGBA(x, y, swapRedBlue(out.getRGB(x, y)));
+                for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) result.setPixelABGR(x, y, swapRedBlue(out.getRGB(x, y)));
                 image.close();
                 return result;
             } catch (RuntimeException | LinkageError e) {

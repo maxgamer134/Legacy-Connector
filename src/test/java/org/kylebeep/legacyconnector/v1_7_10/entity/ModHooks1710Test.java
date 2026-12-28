@@ -49,7 +49,7 @@ class ModHooks1710Test {
             var host = (Entity) unsafe.allocateInstance(hostClass);
             var legacy = new OwnHooks1710.FireProof(host);
             put(host, hostClass, "legacy", legacy);
-            assertFalse(host.hurt(new DamageSource(types.getOrThrow(DamageTypes.IN_FIRE)), 1.0F));
+            assertFalse(host.hurtOrSimulate(new DamageSource(types.getOrThrow(DamageTypes.IN_FIRE)), 1.0F));
             assertEquals(1, legacy.fire);
             assertEquals(0, legacy.hits, "the fire is no hit unless the mod makes it one");
             host.lavaHurt();

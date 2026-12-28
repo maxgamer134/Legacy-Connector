@@ -230,7 +230,7 @@ public final class HandlerOverrides164 {
             return legacy;
         }
         if (modern instanceof net.minecraft.network.protocol.game.ServerboundInteractPacket p) {
-            var target = p.getTarget(player.serverLevel());
+            var target = p.getTarget(player.level());
             if (target == null) return null;
             int click = click(p);
             return click < 0 ? null : new Packet7UseEntity(player.getId(), target.getId(), click);

@@ -64,7 +64,7 @@ public class GameRules {
                 found.put(key.getId(), key);
             }
         });
-        found.put("doTileDrops", net.minecraft.world.level.gamerules.GameRules.RULE_DOBLOCKDROPS);
+        found.put("doTileDrops", net.minecraft.world.level.gamerules.GameRules.BLOCK_DROPS);
         MODERN_KEYS = keys = found;
         return keys;
     }

@@ -111,7 +111,7 @@ public final class PlayerApiLifecycleB173 {
             if(before==PlayerApiB173.callbackFailures(view)){
                 CompoundTag written=NbtB173.toModern(tag);
                 if(data.lastGood!=null&&PlayerApiB173.hasUnread(view))
-                    for(String key:data.lastGood.getAllKeys())if(!written.contains(key))written.put(key,data.lastGood.get(key).copy());
+                    for(String key:data.lastGood.keySet())if(!written.contains(key))written.put(key,data.lastGood.get(key).copy());
                 data.lastGood=written;
             }
         }catch(RuntimeException|LinkageError error){report(data,"save",error);}

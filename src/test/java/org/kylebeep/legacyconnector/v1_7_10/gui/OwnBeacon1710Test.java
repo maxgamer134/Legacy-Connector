@@ -60,17 +60,17 @@ class OwnBeacon1710Test {
         BeaconMenu menu = new VanillaWindows1710.Beacon(3, new Inventory(null), tile);
         assertEquals(37, menu.slots.size());
         assertFalse(menu.hasPayment());
-        menu.updateEffects(Optional.of(MobEffects.JUMP), Optional.empty());
+        menu.updateEffects(Optional.of(MobEffects.JUMP_BOOST), Optional.empty());
         assertEquals(0, tile.getPrimaryEffect(), "nothing paid");
 
         tile.setInventorySlotContents(0, new ItemStack(Items.emerald));
         assertTrue(menu.hasPayment());
-        menu.updateEffects(Optional.of(MobEffects.JUMP), Optional.of(MobEffects.REGENERATION));
+        menu.updateEffects(Optional.of(MobEffects.JUMP_BOOST), Optional.of(MobEffects.REGENERATION));
         assertEquals(Potion.jump.id, tile.getPrimaryEffect());
         assertEquals(Potion.regeneration.id, tile.getSecondaryEffect());
         assertNull(tile.getStackInSlot(0));
         assertEquals(4, menu.getLevels());
-        assertEquals(MobEffects.JUMP, menu.getPrimaryEffect());
+        assertEquals(MobEffects.JUMP_BOOST, menu.getPrimaryEffect());
         assertEquals(MobEffects.REGENERATION, menu.getSecondaryEffect());
     }
 

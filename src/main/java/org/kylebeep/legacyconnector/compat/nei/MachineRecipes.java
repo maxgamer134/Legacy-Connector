@@ -140,7 +140,7 @@ final class MachineRecipes {
                     if (offer.isEmpty()) continue;
                     int count = Math.min(16, Math.min(offer.getMaxStackSize(), Math.max(1, s.getMaxStackSize(offer))));
                     ItemStack left = s.safeInsert(offer.copyWithCount(count));
-                    if (left.getCount() < count) given.add(offer.getItemHolder().getRegisteredName());
+                    if (left.getCount() < count) given.add(offer.typeHolder().getRegisteredName());
                 }
                 menu.broadcastChanges();
                 sp.closeContainer();

@@ -44,14 +44,14 @@ class BuiltinNoiseSettings1192Test {
         assertEquals(7, registry().stream().count());
         assertTrue(registry().registryKeySet().contains(NoiseGeneratorSettings.OVERWORLD));
         for (Map.Entry<ResourceKey<NoiseGeneratorSettings>, NoiseGeneratorSettings> e : registry().entrySet())
-            assertEquals(e.getKey().location(), registry().getKey(e.getValue()));
+            assertEquals(e.getKey().identifier(), registry().getKey(e.getValue()));
     }
 
     @Test
     void anEntryIsFoundByKey() {
-        NoiseGeneratorSettings s = registry().getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        NoiseGeneratorSettings s = registry().getValueOrThrow(NoiseGeneratorSettings.OVERWORLD);
         assertNotNull(s);
-        assertSame(s, registry().get(NoiseGeneratorSettings.OVERWORLD));
+        assertSame(s, registry().getValue(NoiseGeneratorSettings.OVERWORLD));
     }
 
     @Test

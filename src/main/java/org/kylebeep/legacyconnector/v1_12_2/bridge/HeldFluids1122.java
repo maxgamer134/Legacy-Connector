@@ -179,7 +179,7 @@ public final class HeldFluids1122 {
 
     /** After a held fluid came or went: the fluid's tick and the neighbours' update (server), the copies of the players, the client's mesh. */
     private static void changed(Level level, LevelChunk chunk, BlockPos pos, FluidState now) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) Client.dirty(pos);
             return;
         }
@@ -204,7 +204,7 @@ public final class HeldFluids1122 {
             return;
         }
         Level level = chunk.getLevel();
-        if (level != null && !level.isClientSide) level.scheduleTick(pos.immutable(), fluid.getType(), fluid.getType().getTickDelay(level));
+        if (level != null && !level.isClientSide()) level.scheduleTick(pos.immutable(), fluid.getType(), fluid.getType().getTickDelay(level));
     }
 
     // ------------------------------------------------------------------ saving and the client copies
@@ -232,13 +232,13 @@ public final class HeldFluids1122 {
         // a full chunk is read as the level chunk itself (wrapped in an ImposterProtoChunk afterwards); a proto chunk never held fluids
         if (!(event.getChunk() instanceof LevelChunk chunk) || !(chunk instanceof Holder holder)) return;
         CompoundTag data = event.getData();
-        if (data == null || !data.contains(NBT, Tag.TAG_LIST)) return;
-        ListTag list = data.getList(NBT, Tag.TAG_COMPOUND);
+        if (data == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(data, NBT, Tag.TAG_LIST)) return;
+        ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(data, NBT, Tag.TAG_COMPOUND);
         Long2ObjectOpenHashMap<FluidState> map = new Long2ObjectOpenHashMap<>();
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
-            FluidState fluid = decode(entry.getString("fluid"));
-            long key = entry.getLong("pos");
+            CompoundTag entry = list.getCompoundOrEmpty(i);
+            FluidState fluid = decode(entry.getStringOr("fluid", ""));
+            long key = entry.getLongOr("pos", 0L);
             if (fluid == null || !accepts(chunk.getBlockState(BlockPos.of(key)))) continue;
             map.put(key, fluid);
         }
@@ -349,7 +349,7 @@ public final class HeldFluids1122 {
     private static FluidState decode(String id) {
         Identifier key = id == null ? null : Identifier.tryParse(id);
         if (key == null || !BuiltInRegistries.FLUID.containsKey(key)) return null;
-        Fluid fluid = BuiltInRegistries.FLUID.get(key);
+        Fluid fluid = BuiltInRegistries.FLUID.getValue(key);
         if (fluid == null || fluid == Fluids.EMPTY) return null;
         return source(fluid.defaultFluidState());
     }

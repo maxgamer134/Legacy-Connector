@@ -162,7 +162,7 @@ public class EntityZombie extends EntityMob {
     @Override
     protected void addRandomArmor() {
         super.addRandomArmor();
-        if (!mcc$hosted() || mcc$entity.level().isClientSide) return;
+        if (!mcc$hosted() || mcc$entity.level().isClientSide()) return;
         if (rand.nextFloat() >= (mcc$entity.level().getDifficulty() == net.minecraft.world.Difficulty.HARD ? 0.05F : 0.01F)) return;
         setCurrentItemOrArmor(0, new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(rand.nextInt(3) == 0
                 ? legacyconnector.v1_7_10.net.minecraft.init.Items.iron_sword : legacyconnector.v1_7_10.net.minecraft.init.Items.iron_shovel));
@@ -518,7 +518,7 @@ public class EntityZombie extends EntityMob {
         if (z == null) return conversionTime;
         var saved = new net.minecraft.nbt.CompoundTag(); // a private field of the modern class
         z.addAdditionalSaveData(saved);
-        return saved.getInt("ConversionTime");
+        return saved.getIntOr("ConversionTime", 0);
     }
 
     @Override

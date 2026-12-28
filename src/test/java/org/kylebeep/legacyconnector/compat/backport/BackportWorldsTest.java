@@ -116,7 +116,7 @@ class BackportWorldsTest {
         t.putInt("y", 64 + y);
         t.putInt("z", -32 + z);
         t.put("legacy", legacy);
-        ListTag all = chunk.getList("block_entities", Tag.TAG_COMPOUND);
+        ListTag all = org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "block_entities", Tag.TAG_COMPOUND);
         all.add(t);
         chunk.put("block_entities", all);
         return t;
@@ -125,7 +125,7 @@ class BackportWorldsTest {
     /** The section as the game reads it. */
     private static PalettedContainer<BlockState> read(CompoundTag chunk) {
         return PalettedContainer.codecRW(Block.BLOCK_STATE_REGISTRY, BlockState.CODEC, PalettedContainer.Strategy.SECTION_STATES, Blocks.AIR.defaultBlockState())
-                .parse(NbtOps.INSTANCE, chunk.getList("sections", Tag.TAG_COMPOUND).getCompound(0).getCompound("block_states")).getOrThrow();
+                .parse(NbtOps.INSTANCE, org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "sections", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getCompoundOrEmpty("block_states")).getOrThrow();
     }
 
     private static void is(String expected, BlockState state) {
@@ -152,7 +152,7 @@ class BackportWorldsTest {
         assertSame(Blocks.GOLD_BLOCK, s.get(4, 0, 0).getBlock());
         assertSame(Blocks.BLACK_CONCRETE, s.get(15, 15, 15).getBlock());
         assertSame(Blocks.STONE, s.get(5, 5, 5).getBlock());
-        assertTrue(chunk.getBoolean("shouldSave"));
+        assertTrue(chunk.getBooleanOr("shouldSave", false));
     }
 
     @Test
@@ -208,9 +208,9 @@ class BackportWorldsTest {
         is("white_wall_banner[facing=north]", read(chunk).get(2, 0, 0));
         is("white_wall_banner[facing=south]", read(chunk).get(3, 0, 0));
         CompoundTag made = at(chunk, 48, 64, -32);
-        assertEquals("minecraft:banner", made.getString("id"));
-        assertEquals("minecraft:creeper", made.getList("patterns", Tag.TAG_COMPOUND).getCompound(0).getString("pattern"));
-        assertEquals("black", made.getList("patterns", Tag.TAG_COMPOUND).getCompound(0).getString("color"));
+        assertEquals("minecraft:banner", made.getStringOr("id", ""));
+        assertEquals("minecraft:creeper", org.kylebeep.legacyconnector.core.OldNbt.list(made, "patterns", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("pattern", ""));
+        assertEquals("black", org.kylebeep.legacyconnector.core.OldNbt.list(made, "patterns", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("color", ""));
         for (String p : BackportTiles.PATTERNS.values()) {
             assertTrue(BackportWorldsTest.class.getResource("/data/minecraft/banner_pattern/" + p + ".json") != null, p);
         }
@@ -218,10 +218,10 @@ class BackportWorldsTest {
 
     private static CompoundTag at(CompoundTag chunk, int x, int y, int z) {
         CompoundTag found = null;
-        ListTag all = chunk.getList("block_entities", Tag.TAG_COMPOUND);
+        ListTag all = org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "block_entities", Tag.TAG_COMPOUND);
         for (int i = 0; i < all.size(); i++) {
-            CompoundTag t = all.getCompound(i);
-            if (t.getInt("x") != x || t.getInt("y") != y || t.getInt("z") != z) continue;
+            CompoundTag t = all.getCompoundOrEmpty(i);
+            if (t.getIntOr("x", 0) != x || t.getIntOr("y", 0) != y || t.getIntOr("z", 0) != z) continue;
             assertNull(found, "two block entities in one place");
             found = t;
         }
@@ -255,14 +255,14 @@ class BackportWorldsTest {
         tile(chunk, 1, 0, 0, smoker);
         BackportWorlds.chunk(chunk, registries);
         CompoundTag made = at(chunk, 48, 64, -32);
-        assertEquals("minecraft:barrel", made.getString("id"));
-        assertEquals("\"Ores\"", made.getString("CustomName"));
-        ListTag now = made.getList("Items", Tag.TAG_COMPOUND);
+        assertEquals("minecraft:barrel", made.getStringOr("id", ""));
+        assertEquals("\"Ores\"", made.getStringOr("CustomName", ""));
+        ListTag now = org.kylebeep.legacyconnector.core.OldNbt.list(made, "Items", Tag.TAG_COMPOUND);
         assertEquals("minecraft:lime_concrete/7/26 minecraft:diamond/3/0", now.stream().map(t -> (CompoundTag) t)
-                .map(t -> t.getString("id") + "/" + t.getInt("count") + "/" + t.getByte("Slot")).reduce((a, b) -> a + " " + b).orElse(""));
+                .map(t -> t.getStringOr("id", "") + "/" + t.getIntOr("count", 0) + "/" + t.getByteOr("Slot", (byte) 0)).reduce((a, b) -> a + " " + b).orElse(""));
         CompoundTag lit = at(chunk, 49, 64, -32);
-        assertEquals("minecraft:smoker 80 40 100", lit.getString("id") + " " + lit.getInt("BurnTime") + " " + lit.getInt("CookTime") + " " + lit.getInt("CookTimeTotal"));
-        assertEquals("minecraft:barrel", at(chunk, 50, 64, -32).getString("id"), "one without saved data gets the game's");
+        assertEquals("minecraft:smoker 80 40 100", lit.getStringOr("id", "") + " " + lit.getIntOr("BurnTime", 0) + " " + lit.getIntOr("CookTime", 0) + " " + lit.getIntOr("CookTimeTotal", 0));
+        assertEquals("minecraft:barrel", at(chunk, 50, 64, -32).getStringOr("id", ""), "one without saved data gets the game's");
     }
 
     @Test
@@ -287,9 +287,9 @@ class BackportWorldsTest {
         is("bee_nest[honey_level=3]", read(chunk).get(0, 0, 0));
         var occupants = net.minecraft.world.level.block.entity.BeehiveBlockEntity.Occupant.LIST_CODEC.parse(NbtOps.INSTANCE, at(chunk, 48, 64, -32).get("bees")).getOrThrow();
         assertEquals(1, occupants.size());
-        assertEquals("12 600 minecraft:bee true 7.0", occupants.get(0).ticksInHive() + " " + occupants.get(0).minTicksInHive() + " " + occupants.get(0).entityData().copyTag().getString("id")
-                + " " + occupants.get(0).entityData().copyTag().getBoolean("HasNectar") + " " + occupants.get(0).entityData().copyTag().getFloat("Health"));
-        assertEquals("minecraft:regeneration", at(chunk, 49, 64, -32).getString("primary_effect"));
+        assertEquals("12 600 minecraft:bee true 7.0", occupants.get(0).ticksInHive() + " " + occupants.get(0).minTicksInHive() + " " + occupants.get(0).entityData().copyTag().getStringOr("id", "")
+                + " " + occupants.get(0).entityData().copyTag().getBooleanOr("HasNectar", false) + " " + occupants.get(0).entityData().copyTag().getFloatOr("Health", 0.0F));
+        assertEquals("minecraft:regeneration", at(chunk, 49, 64, -32).getStringOr("primary_effect", ""));
     }
 
     @Test
@@ -319,11 +319,11 @@ class BackportWorldsTest {
         chunk.put("block_ticks", ticks);
         BackportWorlds.chunk(chunk, registries);
         assertSame(Blocks.MOSSY_STONE_BRICK_WALL, read(chunk).get(5, 6, 7).getBlock());
-        ListTag places = chunk.getList("PostProcessing", Tag.TAG_LIST);
+        ListTag places = org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "PostProcessing", Tag.TAG_LIST);
         assertEquals(9, places.size());
-        short packed = places.getList(8).getShort(0);
+        short packed = places.getListOrEmpty(8).getShortOr(0, (short) 0);
         assertEquals(new net.minecraft.core.BlockPos(53, 70, -25), net.minecraft.world.level.chunk.ProtoChunk.unpackOffsetCoordinates(packed, 4, new net.minecraft.world.level.ChunkPos(3, -2)));
-        assertEquals("minecraft:mossy_stone_brick_wall", chunk.getList("block_ticks", Tag.TAG_COMPOUND).getCompound(0).getString("i"));
+        assertEquals("minecraft:mossy_stone_brick_wall", org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "block_ticks", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getStringOr("i", ""));
     }
 
     @Test
@@ -337,7 +337,7 @@ class BackportWorldsTest {
         for (int i = 0; i < 4096; i++) all.put((i & 15) + "," + (i >> 8) + "," + (i >> 4 & 15), "etfuturum:concrete:" + 5);
         CompoundTag solid = chunk(all);
         BackportWorlds.chunk(solid, registries);
-        assertFalse(solid.getList("sections", Tag.TAG_COMPOUND).getCompound(0).getCompound("block_states").contains("data"));
+        assertFalse(org.kylebeep.legacyconnector.core.OldNbt.list(solid, "sections", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getCompoundOrEmpty("block_states").contains("data"));
         assertSame(Blocks.LIME_CONCRETE, read(solid).get(9, 9, 9).getBlock());
     }
 
@@ -361,7 +361,7 @@ class BackportWorldsTest {
         member.putString("K", "etfuturum:mangrove_leaves"); // no item has this id
         member.putString("N", "etfuturum:leaves");
         member.putInt("M", 4);
-        saved.getCompound("names").getCompound("1.7.10").getList("block", Tag.TAG_COMPOUND).add(member);
+        org.kylebeep.legacyconnector.core.OldNbt.list(saved.getCompoundOrEmpty("names").getCompoundOrEmpty("1.7.10"), "block", Tag.TAG_COMPOUND).add(member);
         BackportWorlds.opened(saved);
         CompoundTag chunk = chunk(Map.of("0,0,0", "etfuturum:mangrove_leaves:12", "1,0,0", "etfuturum:mangrove_leaves"));
         BackportWorlds.chunk(chunk, registries);
@@ -405,8 +405,8 @@ class BackportWorldsTest {
         BackportWorlds.chunk(chunk, registries);
         // the metal one and one without a tile entity keep the mod's block (one the offline game does not have: something else stands in for reading)
         int kept = 0;
-        for (Tag p : chunk.getList("sections", Tag.TAG_COMPOUND).getCompound(0).getCompound("block_states").getList("palette", Tag.TAG_COMPOUND)) {
-            if (!((CompoundTag) p).getString("Name").equals("etfuturum:shulker_box")) continue;
+        for (Tag p : org.kylebeep.legacyconnector.core.OldNbt.list(org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "sections", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getCompoundOrEmpty("block_states"), "palette", Tag.TAG_COMPOUND)) {
+            if (!((CompoundTag) p).getStringOr("Name", "").equals("etfuturum:shulker_box")) continue;
             ((CompoundTag) p).putString("Name", "minecraft:sponge");
             kept++;
         }
@@ -415,11 +415,11 @@ class BackportWorldsTest {
         is("minecraft:light_blue_shulker_box[facing=south]", now.get(1, 1, 1));
         assertTrue(now.get(2, 1, 1).is(Blocks.SPONGE) && now.get(3, 1, 1).is(Blocks.SPONGE));
         CompoundTag box = at(chunk, 49, 65, -31), metal = at(chunk, 50, 65, -31);
-        assertEquals("minecraft:shulker_box", box.getString("id"));
-        assertEquals("\"Tools\"", box.getString("CustomName"));
-        assertEquals(26, box.getList("Items", Tag.TAG_COMPOUND).getCompound(0).getByte("Slot"));
-        assertEquals(5, box.getList("Items", Tag.TAG_COMPOUND).getCompound(0).getInt("count"));
-        assertEquals(BackportWorlds.TILE, metal.getString("id"));
-        assertEquals(1, metal.getCompound("legacy").getByte("Type"));
+        assertEquals("minecraft:shulker_box", box.getStringOr("id", ""));
+        assertEquals("\"Tools\"", box.getStringOr("CustomName", ""));
+        assertEquals(26, org.kylebeep.legacyconnector.core.OldNbt.list(box, "Items", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getByteOr("Slot", (byte) 0));
+        assertEquals(5, org.kylebeep.legacyconnector.core.OldNbt.list(box, "Items", Tag.TAG_COMPOUND).getCompoundOrEmpty(0).getIntOr("count", 0));
+        assertEquals(BackportWorlds.TILE, metal.getStringOr("id", ""));
+        assertEquals(1, metal.getCompoundOrEmpty("legacy").getByteOr("Type", (byte) 0));
     }
 }

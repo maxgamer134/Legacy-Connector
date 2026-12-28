@@ -125,7 +125,7 @@ public final class SimOld1710 implements WorldSim.Old {
             @Override
             public BiomeGenBase getBiomeGenForCoordsBody(int x, int z) {
                 if (area.mine(x, z)) return biome;
-                var there = LegacyEntitySpawns.legacyBiome(area.vanilla(x, z).unwrapKey().orElseThrow().location());
+                var there = LegacyEntitySpawns.legacyBiome(area.vanilla(x, z).unwrapKey().orElseThrow().identifier());
                 return there != null ? there : BiomeGenBase.plains;
             }
         };
@@ -186,7 +186,7 @@ public final class SimOld1710 implements WorldSim.Old {
 
             @Override
             public void set(int x, int y, int z, BlockState state) {
-                chunk.setBlockState(pos.set(x, y, z), state, false);
+                chunk.setBlockState(pos.set(x, y, z), state, false ? 64 : 0);
             }
         });
     }

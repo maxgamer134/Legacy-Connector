@@ -13,7 +13,7 @@ public class Loc {
     public Loc(int x,int y,int z){this((double)x,y,z);}
     public Loc(double x,double z){this(x,0,z);}
     public Loc(double x,double y,double z){this.x=x;this.y=y;this.z=z;}
-    public Loc(World world){this(world.mcc$level().getSharedSpawnPos().getX(),world.mcc$level().getSharedSpawnPos().getY(),world.mcc$level().getSharedSpawnPos().getZ());}
+    public Loc(World world){this(world.mcc$level().getRespawnData().pos().getX(),world.mcc$level().getRespawnData().pos().getY(),world.mcc$level().getRespawnData().pos().getZ());}
     public int x(){return (int)x;}public int y(){return (int)y;}public int z(){return (int)z;}
     public Loc add(int x,int y,int z){return add((double)x,y,z);}
     public Loc add(double x,double y,double z){return new Loc(this.x+x,this.y+y,this.z+z);}

@@ -113,7 +113,7 @@ class HostedOrb1710Test {
         orb.attackEntityFrom(DamageSource.inFire, 3.0F);
         var tag = new CompoundTag();
         orb.mcc$writeEntityToNBT(new NBTTagCompound(tag));
-        assertEquals(2, tag.getShort("Health"));
+        assertEquals(2, tag.getShortOr("Health", (short) 0));
         var back = orb();
         back.mcc$readEntityFromNBT(new NBTTagCompound(tag));
         back.attackEntityFrom(DamageSource.inFire, 1.0F);

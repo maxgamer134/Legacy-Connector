@@ -202,7 +202,7 @@ public final class EnchantmentQueries1201 {
     }
 
     private static Holder<Enchantment> holder(LivingEntity entity, ResourceKey<Enchantment> key) {
-        return entity.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(key).orElse(null);
+        return entity.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key).orElse(null);
     }
 
     /** An entity's level of an enchantment, for what still asks it (loot, mods' calls). */

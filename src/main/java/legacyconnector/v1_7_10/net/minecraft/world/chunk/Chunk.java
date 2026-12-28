@@ -475,7 +475,7 @@ public class Chunk {
         if (mcc$blocks != null || y < 1 || y > 255) return null;
         var live = mcc$liveChunk();
         // isClientSide, not the client level class: a dedicated server refuses (and logs) every load of that class
-        if (live == null || !live.getLevel().isClientSide() || live.getMinBuildHeight() > y || live.getMaxBuildHeight() <= y) return null;
+        if (live == null || !live.getLevel().isClientSide() || live.getMinY() > y || (live.getMaxY() + 1) <= y) return null;
         return org.kylebeep.legacyconnector.core.ChunkBlocks.at(live, wx(x), y, wz(z));
     }
 
@@ -493,7 +493,7 @@ public class Chunk {
         // a full chunk of a server level, or the chunk still being generated (a proto chunk: there are none on a client)
         var live = mcc$liveChunk();
         if (live != null ? live.getLevel().isClientSide() : !(modern instanceof net.minecraft.world.level.chunk.ProtoChunk)) return null;
-        if (modern.getMinBuildHeight() > y || modern.getMaxBuildHeight() <= y) return null;
+        if (modern.getMinY() > y || (modern.getMaxY() + 1) <= y) return null;
         if (legacyconnector.v1_7_10.net.minecraft.world.World.mcc$inDeepPass()) return null;
         if (live == null) {
             // a proto chunk past what the generation region writes: a block placed there is a deferred write, not in the proto chunk yet
@@ -514,7 +514,7 @@ public class Chunk {
         var fast = mcc$directState(x, y, z);
         if (fast != null) {
             // 1.7.10's overworld always had bedrock at y=0 (World.getBlock: mcc$bedrockFloor)
-            if (x == 0 && y == 0 && z == 0 && xPosition == 0 && zPosition == 0 && fast.isAir() && modern.getMinBuildHeight() < 0) return legacyconnector.v1_7_10.net.minecraft.init.Blocks.bedrock;
+            if (x == 0 && y == 0 && z == 0 && xPosition == 0 && zPosition == 0 && fast.isAir() && modern.getMinY() < 0) return legacyconnector.v1_7_10.net.minecraft.init.Blocks.bedrock;
             return org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyBlock(fast);
         }
         if (mcc$blocks != null) {
@@ -668,7 +668,7 @@ public class Chunk {
         var chunk = mcc$liveChunk();
         if (chunk == null || mcc$biomes == null || mcc$biomesRead == null) return;
         if (!(chunk.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
-        var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
         @SuppressWarnings("unchecked")
         net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>[] cells = new net.minecraft.core.Holder[16];
         boolean any = false;
@@ -677,7 +677,7 @@ public class Chunk {
             var legacy = legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiome(mcc$biomes[i] & 255);
             var id = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.modernBiome(legacy);
             if (id == null) continue;
-            var holder = registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, id));
+            var holder = registry.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, id));
             if (holder.isEmpty()) continue;
             int x = i & 15, z = i >> 4;
             cells[(z >> 2) << 2 | (x >> 2)] = holder.get();
@@ -895,8 +895,8 @@ public class Chunk {
     public legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage mcc$sectionOutside(int index) {
         if (mcc$blocks != null || modern == null) return null;
         int y = index << 4;
-        int min = modern.getMinSection();
-        if (y < modern.getMinBuildHeight() || y >= modern.getMaxBuildHeight()) return null;
+        int min = modern.getMinSectionY();
+        if (y < modern.getMinY() || y >= (modern.getMaxY() + 1)) return null;
         if (mcc$outside == null) mcc$outside = new legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage[modern.getSectionsCount()];
         int i = index - min;
         var s = mcc$outside[i];
@@ -923,7 +923,7 @@ public class Chunk {
     public boolean getAreLevelsEmpty(int minY, int maxY) {
         if (modern == null) return true;
         for (int y = minY; y <= maxY; y += 16) {
-            if (y < modern.getMinBuildHeight() || y >= modern.getMaxBuildHeight()) continue;
+            if (y < modern.getMinY() || y >= (modern.getMaxY() + 1)) continue;
             if (!modern.getSection(modern.getSectionIndex(y)).hasOnlyAir()) return false;
         }
         return true;

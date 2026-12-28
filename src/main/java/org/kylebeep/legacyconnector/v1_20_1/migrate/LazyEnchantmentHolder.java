@@ -46,7 +46,7 @@ final class LazyEnchantmentHolder implements Holder<Enchantment> {
 
     @Override
     public boolean is(Identifier location) {
-        return key.location().equals(location);
+        return key.identifier().equals(location);
     }
 
     @Override
@@ -118,6 +118,6 @@ final class LazyEnchantmentHolder implements Holder<Enchantment> {
 
     @Override
     public String toString() {
-        return "LazyEnchantmentHolder{" + key.location() + "}";
+        return "LazyEnchantmentHolder{" + key.identifier() + "}";
     }
 }

@@ -40,7 +40,7 @@ public final class VanillaMobsB173 {
 
     public static boolean spawn(net.minecraft.world.level.Level level,LivingEntity legacy){
         if(!(level instanceof ServerLevel server)||legacy.mcc$modern!=null)return false;
-        Mob mob=TYPES.get(legacy.getClass()).create(server);
+        Mob mob=TYPES.get(legacy.getClass()).create(server, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         if(mob==null)return false;
         boolean added=false;
         try{
@@ -52,7 +52,7 @@ public final class VanillaMobsB173 {
             var wolf=legacy instanceof WolfEntity view?view:null;
             boolean tamed=wolf!=null&&wolf.isTamed(),angry=wolf!=null&&wolf.isAngry(),sitting=wolf!=null&&wolf.isInSittingPose();
             int health=legacy.health;boolean healthSet=health!=freshHealth(legacy);
-            mob.moveTo(legacy.x,legacy.y-legacy.standingEyeHeight,legacy.z,legacy.yaw,legacy.pitch);
+            mob.snapTo(legacy.x,legacy.y-legacy.standingEyeHeight,legacy.z,legacy.yaw,legacy.pitch);
             mob.setYHeadRot(legacy.yaw);mob.setYBodyRot(legacy.yaw);
             // the mob's own equipment (a skeleton's bow); what Beta's object decides itself follows after it
             finalizeSpawn(legacy.world==null?World.mcc$wrap(level):legacy.world,server,mob);

@@ -58,7 +58,7 @@ class VariantTransforms1122Test {
             JsonObject merged = variant(facing);
             assertNull(Assets1122.wholeTransform(merged), facing);
             int x = merged.has("x") ? Math.floorMod(merged.get("x").getAsInt(), 360) : 0, y = merged.has("y") ? Math.floorMod(merged.get("y").getAsInt(), 360) : 0;
-            Matrix4f vanilla = BlockModelRotation.by(x, y).getRotation().getMatrix();
+            Matrix4f vanilla = BlockModelRotation.by(x, y).transformation().getMatrixCopy();
             Matrix4f forge = forge(Assets1122.loaderSource(merged).getAsJsonObject("transform"));
             assertTrue(new Matrix4f(vanilla).setTranslation(0, 0, 0).equals(new Matrix4f(forge).setTranslation(0, 0, 0), 1.0E-4F), facing + ": " + vanilla + forge);
         }
@@ -78,7 +78,7 @@ class VariantTransforms1122Test {
             assertEquals(transform, whole, "without the views");
             JsonObject file = Assets1122.transformedModel("test:block/part", whole, false);
             assertEquals("test:block/part", file.get("parent").getAsString());
-            Matrix4f modern = gson.fromJson(file.get("transform"), Transformation.class).getMatrix();
+            Matrix4f modern = gson.fromJson(file.get("transform"), Transformation.class).getMatrixCopy();
             assertTrue(modern.equals(forge(transform), 1.0E-4F), text + ": " + modern + forge(transform));
         }
     }

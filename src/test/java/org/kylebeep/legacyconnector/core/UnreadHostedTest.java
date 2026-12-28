@@ -18,7 +18,7 @@ class UnreadHostedTest {
     private static final Function<CompoundTag, String> LOAD = t -> {
         assertFalse(t.contains(UnreadHosted.KEY) || t.contains(UnreadHosted.DISPLACED_KEY), "our keys reach the mod's reader");
         READ.add(t);
-        return t.getBoolean("broken") ? null : t.getString("name");
+        return t.getBooleanOr("broken", false) ? null : t.getStringOr("name", "");
     };
 
     private static CompoundTag tag(String name, boolean broken) {
@@ -29,7 +29,7 @@ class UnreadHostedTest {
     }
 
     private static UnreadHosted.Loaded<String> read(CompoundTag tag) {
-        return UnreadHosted.read(tag, LOAD, () -> "fresh", own -> !own.getString("name").equals("empty"));
+        return UnreadHosted.read(tag, LOAD, () -> "fresh", own -> !own.getStringOr("name", "").equals("empty"));
     }
 
     @Test
@@ -48,7 +48,7 @@ class UnreadHostedTest {
         assertEquals("original", loaded.value());
         assertNull(loaded.original());
         assertTrue(loaded.shelved());
-        assertEquals(tag("put in", false), loaded.displaced().getCompound(0));
+        assertEquals(tag("put in", false), loaded.displaced().getCompoundOrEmpty(0));
         // saved again, and loaded as an ordinary block entity: the shelved data is still there, with no second warning
         var next = read(UnreadHosted.write(tag("original", false), loaded.original(), loaded.displaced()));
         assertEquals("original", next.value());

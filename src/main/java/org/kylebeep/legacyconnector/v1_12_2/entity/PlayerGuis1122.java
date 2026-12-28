@@ -261,7 +261,7 @@ public final class PlayerGuis1122 {
         @Override
         public void removed(net.minecraft.world.entity.player.Player viewer) {
             super.removed(viewer);
-            if (viewer.level().isClientSide) return;
+            if (viewer.level().isClientSide()) return;
             var left = payment.remove(payment.getMaxStackSize());
             if (!left.isEmpty()) viewer.drop(left, false);
         }
@@ -336,7 +336,7 @@ public final class PlayerGuis1122 {
         if (merchant instanceof legacyconnector.v1_12_2.net.minecraft.entity.Entity e && e.mcc$entity instanceof net.minecraft.world.entity.npc.villager.AbstractVillager v
                 && !(e.mcc$entity instanceof Host1122)) {
             v.setTradingPlayer(sp);
-            v.openTradingScreen(sp, title, v instanceof net.minecraft.world.entity.npc.villager.Villager villager ? villager.getVillagerData().getLevel() : 1);
+            v.openTradingScreen(sp, title, v instanceof net.minecraft.world.entity.npc.villager.Villager villager ? villager.getVillagerData().level() : 1);
             return;
         }
         Merchant modern = new Merchant(merchant, sp);

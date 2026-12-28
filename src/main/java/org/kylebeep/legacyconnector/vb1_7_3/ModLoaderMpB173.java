@@ -95,13 +95,13 @@ public final class ModLoaderMpB173 {
         if (!net.neoforged.fml.loading.FMLEnvironment.getDist().isClient() || net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != null
                 || MenusB173.localPlayer() == null) return;
         byte[] data = bytes(packet);
-        if (data != null) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new LegacyPayload(FAMILY, "packet", 0, data));
+        if (data != null) net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new LegacyPayload(FAMILY, "packet", 0, data));
     }
 
     /** The packet a tile entity makes of itself ({@code createUpdatePacket}), to the players who see it, as Beta sent it with the chunk and on a change. */
     static void tileChanged(LegacyB173BlockEntity host) {
         if (!(host.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
-        var watching = level.getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(host.getBlockPos()), false);
+        var watching = level.getChunkSource().chunkMap.getPlayers(net.minecraft.world.level.ChunkPos.containing(host.getBlockPos()), false);
         if (watching.stream().anyMatch(ModLoaderMpB173::remote)) sendTile(host, watching);
     }
 

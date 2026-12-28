@@ -469,7 +469,7 @@ public final class MiddleCompat {
 
     /** {@code EntityType.getDefaultLootTable()}. */
     public static net.minecraft.resources.Identifier getDefaultLootTable(net.minecraft.world.entity.EntityType<?> type) {
-        return type.getDefaultLootTable().location();
+        return type.getDefaultLootTable().identifier();
     }
 
     /** {@code EntityType.getAABB(double, double, double)}. */
@@ -730,12 +730,12 @@ public final class MiddleCompat {
 
     /** {@code EnchantmentHelper.getEnchantmentId(CompoundTag)}: the {@code id} of a stored enchantment entry. */
     public static net.minecraft.resources.Identifier getEnchantmentId(CompoundTag entry) {
-        return net.minecraft.resources.Identifier.tryParse(entry.getString("id"));
+        return net.minecraft.resources.Identifier.tryParse(entry.getStringOr("id", ""));
     }
 
     /** {@code EnchantmentHelper.getEnchantmentLevel(CompoundTag)}. */
     public static int getEnchantmentLevel(CompoundTag entry) {
-        return net.minecraft.util.Mth.clamp(entry.getInt("lvl"), 0, 255);
+        return net.minecraft.util.Mth.clamp(entry.getIntOr("lvl", 0), 0, 255);
     }
 
     /** {@code EnchantmentHelper.storeEnchantment(ResourceLocation, int)}. */
@@ -753,7 +753,7 @@ public final class MiddleCompat {
 
     /** {@code EnchantmentHelper.getEnchantmentId(Enchantment)}. */
     public static net.minecraft.resources.Identifier getEnchantmentId(LegacyEnchantment enchantment) {
-        return HolderCompat.holder(enchantment).unwrapKey().map(ResourceKey::location).orElse(null);
+        return HolderCompat.holder(enchantment).unwrapKey().map(ResourceKey::identifier).orElse(null);
     }
 
     public static int getRiptide(ItemStack stack) {

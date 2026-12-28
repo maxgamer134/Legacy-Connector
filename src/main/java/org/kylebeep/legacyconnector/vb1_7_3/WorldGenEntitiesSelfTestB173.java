@@ -33,7 +33,7 @@ public final class WorldGenEntitiesSelfTestB173 {
     private static void run(ServerLevel level){
         var step=ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES);
         int radius=step.directDependencies().getRadius(),cx=20_000,cz=20_000;
-        var biomes=level.registryAccess().registryOrThrow(Registries.BIOME);
+        var biomes=level.registryAccess().lookupOrThrow(Registries.BIOME);
         var chunks=new java.util.HashMap<ChunkPos,ProtoChunk>();
         var cache=StaticCache2D.<GenerationChunkHolder>create(cx,cz,radius,(x,z)->{
             var pos=new ChunkPos(x,z);var chunk=new ProtoChunk(pos,UpgradeData.EMPTY,level,biomes,null);chunk.setPersistedStatus(ChunkStatus.CARVERS);chunks.put(pos,chunk);
@@ -79,9 +79,9 @@ public final class WorldGenEntitiesSelfTestB173 {
             for(var uuid:expected){
                 var entry=data.entityEntries().stream().filter(value->value.uuid().equals(uuid)).findFirst().orElseThrow();
                 require(data.entityReady(entry.sequence()),"completed population makes immutable entity NBT ready");
-                require(entry.nbt().getUUID("UUID").equals(uuid),"durable native entity NBT retains its UUID");
+                require(org.kylebeep.legacyconnector.core.OldNbt.uuid(entry.nbt(), "UUID").equals(uuid),"durable native entity NBT retains its UUID");
                 require(level.getEntity(uuid)==null,"unloaded generation target does not cause a live insertion or chunk load");
-                if(entry.nbt().getString("id").equals("minecraft:item"))require(entry.nbt().getCompound("Item").getInt("count")==3,"final post-spawn native item count survives snapshot");
+                if(entry.nbt().getStringOr("id", "").equals("minecraft:item"))require(entry.nbt().getCompoundOrEmpty("Item").getIntOr("count", 0)==3,"final post-spawn native item count survives snapshot");
             }
         }finally{for(var entry:data.entityEntries())if(expected.contains(entry.uuid()))data.acceptedEntity(entry.sequence());}
         LOG.info("B1.7.3 WORLDGEN ENTITY TEST: original item and arrow stage until population finish, preserve UUID/final item state in committed native NBT, and never insert into proto/live chunks");

@@ -22,7 +22,7 @@ class MissingMappingsQuestionTest {
     }
 
     private static CompoundTag fml(String asking) throws Exception {
-        return TagParser.parseTag("{Registries:{\"minecraft:item\":{ids:[{K:\"oldmod:gone\",V:1},{K:\"newmod:gone\",V:2},{K:\"minecraft:stick\",V:3}]},"
+        return TagParser.parseCompoundFully("{Registries:{\"minecraft:item\":{ids:[{K:\"oldmod:gone\",V:1},{K:\"newmod:gone\",V:2},{K:\"minecraft:stick\",V:3}]},"
                 + "\"minecraft:sound_event\":{ids:[{K:\"oldmod:noise\",V:1}]}}" + asking + "}");
     }
 
@@ -66,9 +66,9 @@ class MissingMappingsQuestionTest {
     /** Forge 1.13.2 to 1.15.2 noted such a name in a list nothing read: neither a question nor a closed world. */
     @Test
     void aModThatAnswersWithFailKeepsNoWorldClosed() throws Exception {
-        CompoundTag world = TagParser.parseTag("{Registries:{\"minecraft:item\":{ids:[{K:\"oldmod:needed\",V:1},{K:\"oldmod:other\",V:2}]}},LegacyConnectorAsking:{oldmod:\"1.15.2\"}}");
+        CompoundTag world = TagParser.parseCompoundFully("{Registries:{\"minecraft:item\":{ids:[{K:\"oldmod:needed\",V:1},{K:\"oldmod:other\",V:2}]}},LegacyConnectorAsking:{oldmod:\"1.15.2\"}}");
         WorldQuestion.begin();
-        MissingMappings1201.apply(world.getCompound("Registries"), event -> event.getAllMappings(net.minecraft.core.registries.Registries.ITEM).stream()
+        MissingMappings1201.apply(world.getCompoundOrEmpty("Registries"), event -> event.getAllMappings(net.minecraft.core.registries.Registries.ITEM).stream()
                 .filter(m -> m.getKey().getPath().equals("needed")).forEach(legacyconnector.v1_20_1.net.minecraftforge.registries.MissingMappingsEvent.Mapping::fail));
         MissingMappings1201.question(world, ns -> false);
         WorldQuestion q = WorldQuestion.take();
@@ -111,11 +111,11 @@ class MissingMappingsQuestionTest {
 
     @Test
     void whatTheForgeOfTheModSavedIsCompared() throws Exception {
-        String now = text(TagParser.parseTag("{Registries:{" + everyRegistry() + "},LegacyConnectorAsking:{oldmod:\"1.15.2\"}}"));
+        String now = text(TagParser.parseCompoundFully("{Registries:{" + everyRegistry() + "},LegacyConnectorAsking:{oldmod:\"1.15.2\"}}"));
         asked(now, true, SAVED_1132);
         asked(now, true, SAVED_SINCE_1144);
         asked(now, false, NOT_SAVED);
-        String older = text(TagParser.parseTag("{Registries:{" + everyRegistry() + "},LegacyConnectorAsking:{oldmod:\"1.13.2\"}}"));
+        String older = text(TagParser.parseCompoundFully("{Registries:{" + everyRegistry() + "},LegacyConnectorAsking:{oldmod:\"1.13.2\"}}"));
         asked(older, true, SAVED_1132);
         asked(older, false, SAVED_SINCE_1144);
         asked(older, false, NOT_SAVED);
@@ -135,21 +135,21 @@ class MissingMappingsQuestionTest {
         MissingMappings1201.resetNames();
         CompoundTag saved = MissingMappings1201.snapshot(java.util.Set.of("oldmod"));
         MissingMappings1201.resetNames();
-        assertTrue(saved.getCompound("minecraft:worldgen/biome").toString().contains("oldmod:hills"), saved.toString());
+        assertTrue(saved.getCompoundOrEmpty("minecraft:worldgen/biome").toString().contains("oldmod:hills"), saved.toString());
 
-        CompoundTag world = TagParser.parseTag("{Registries:{\"minecraft:worldgen/biome\":{ids:[{K:\"oldmod:hills\",V:0},{K:\"oldmod:mounds\",V:1},{K:\"minecraft:plains\",V:2}]}},"
+        CompoundTag world = TagParser.parseCompoundFully("{Registries:{\"minecraft:worldgen/biome\":{ids:[{K:\"oldmod:hills\",V:0},{K:\"oldmod:mounds\",V:1},{K:\"minecraft:plains\",V:2}]}},"
                 + "LegacyConnectorAsking:{oldmod:\"1.14.4\"}}");
         assertTrue(text(world).contains("oldmod (biome): mounds"), text(world));
         assertFalse(text(world).contains("hills"), text(world));
         assertFalse(text(world).contains("plains"), text(world));
         try {
-            MissingMappings1201.apply(world.getCompound("Registries"), event -> event.getAllMappings(biomes).forEach(m -> m.remap(biome)));
+            MissingMappings1201.apply(world.getCompoundOrEmpty("Registries"), event -> event.getAllMappings(biomes).forEach(m -> m.remap(biome)));
             org.junit.jupiter.api.Assertions.assertEquals("", text(world), "the mod named the new one");
             var loaded = new net.minecraft.core.MappedRegistry<>(biomes, com.mojang.serialization.Lifecycle.stable());
             net.minecraft.core.Registry.register(loaded, id, biome);
             MissingMappings1201.onServerStarting(new net.minecraft.core.RegistryAccess.ImmutableRegistryAccess(java.util.List.of(loaded)));
-            org.junit.jupiter.api.Assertions.assertSame(biome, loaded.get(old), "a chunk saved with the old name");
-            assertTrue(MissingMappings1201.snapshot(java.util.Set.of("oldmod")).getCompound("minecraft:worldgen/biome").getList("aliases", 10).toString().contains("oldmod:mounds"));
+            org.junit.jupiter.api.Assertions.assertSame(biome, loaded.getValue(old), "a chunk saved with the old name");
+            assertTrue(org.kylebeep.legacyconnector.core.OldNbt.list(MissingMappings1201.snapshot(java.util.Set.of("oldmod")).getCompoundOrEmpty("minecraft:worldgen/biome"), "aliases", 10).toString().contains("oldmod:mounds"));
         } finally {
             MissingMappings1201.clear();
             MissingMappings1201.resetNames();
@@ -158,8 +158,8 @@ class MissingMappingsQuestionTest {
 
     @Test
     void aRegistryNobodyMakesAnyMoreIsAskedAboutFirstAndAlone() throws Exception {
-        CompoundTag world = TagParser.parseTag("{LegacyConnectorAsking:{oldmod:\"1.14.4\"},LegacyConnectorRegistries:{\"oldmod:runes\":\"oldmod\",\"oldmod:shown\":\"oldmod\"}}");
-        world.put("Registries", TagParser.parseTag("{\"oldmod:runes\":{ids:[{K:\"oldmod:rune\",V:0}]},\"minecraft:item\":{ids:[{K:\"oldmod:gone\",V:1}]}}"));
+        CompoundTag world = TagParser.parseCompoundFully("{LegacyConnectorAsking:{oldmod:\"1.14.4\"},LegacyConnectorRegistries:{\"oldmod:runes\":\"oldmod\",\"oldmod:shown\":\"oldmod\"}}");
+        world.put("Registries", TagParser.parseCompoundFully("{\"oldmod:runes\":{ids:[{K:\"oldmod:rune\",V:0}]},\"minecraft:item\":{ids:[{K:\"oldmod:gone\",V:1}]}}"));
         WorldQuestion.begin();
         MissingMappings1201.question(world, ns -> false);
         WorldQuestion first = WorldQuestion.take();
@@ -183,7 +183,7 @@ class MissingMappingsQuestionTest {
         make("oldmod:on_no_bus", true);
         CompoundTag world = new CompoundTag();
         MissingMappings1201.writeAsking(world, java.util.Map.of("oldmod", "1.15.2"));
-        org.junit.jupiter.api.Assertions.assertEquals(java.util.Set.of("minecraft:menu"), world.getCompound("LegacyConnectorRegistries").getAllKeys());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Set.of("minecraft:menu"), world.getCompoundOrEmpty("LegacyConnectorRegistries").keySet());
         org.junit.jupiter.api.Assertions.assertEquals("", text(world), "one that never reached the game is not missed");
     }
 
@@ -201,15 +201,15 @@ class MissingMappingsQuestionTest {
         var made = new net.minecraft.world.entity.decoration.painting.PaintingVariant(2, 1, net.minecraft.resources.Identifier.parse("oldmod:sea"));
         var register = net.neoforged.neoforge.registries.DeferredRegister.create(paintings, "oldmod");
         legacyconnector.v1_20_1.ForgeApi1201.drRegister(register, "sea", () -> made);
-        CompoundTag world = TagParser.parseTag("{Registries:{\"minecraft:painting_variant\":{ids:[{K:\"oldmod:sea\",V:0},{K:\"oldmod:lake\",V:1}]}},LegacyConnectorAsking:{oldmod:\"1.15.2\"}}");
+        CompoundTag world = TagParser.parseCompoundFully("{Registries:{\"minecraft:painting_variant\":{ids:[{K:\"oldmod:sea\",V:0},{K:\"oldmod:lake\",V:1}]}},LegacyConnectorAsking:{oldmod:\"1.15.2\"}}");
         String text = text(world);
         assertTrue(text.contains("oldmod (motive): lake"), text);
         assertFalse(text.contains("sea"), text);
         MissingMappings1201.resetNames();
         try {
-            assertTrue(MissingMappings1201.snapshot(java.util.Set.of("oldmod")).getCompound("minecraft:painting_variant").toString().contains("oldmod:sea"));
+            assertTrue(MissingMappings1201.snapshot(java.util.Set.of("oldmod")).getCompoundOrEmpty("minecraft:painting_variant").toString().contains("oldmod:sea"));
             java.util.List<String> posted = new java.util.ArrayList<>();
-            MissingMappings1201.apply(world.getCompound("Registries"), event -> event.getAllMappings(paintings).forEach(m -> {
+            MissingMappings1201.apply(world.getCompoundOrEmpty("Registries"), event -> event.getAllMappings(paintings).forEach(m -> {
                 posted.add(m.getKey().toString());
                 m.remap(made);
             }));
@@ -225,8 +225,8 @@ class MissingMappingsQuestionTest {
     @Test
     void theEntriesOfAModsRegistryAreCompared() throws Exception {
         String asking = "Registries:{\"minecraft:menu\":{ids:[{K:\"oldmod:gone\",V:0}]}},LegacyConnectorAsking:{oldmod:\"1.14.4\"}";
-        org.junit.jupiter.api.Assertions.assertEquals("", text(TagParser.parseTag("{" + asking + "}")));
-        String text = text(TagParser.parseTag("{" + asking + ",LegacyConnectorRegistries:{\"minecraft:menu\":\"oldmod\"}}"));
+        org.junit.jupiter.api.Assertions.assertEquals("", text(TagParser.parseCompoundFully("{" + asking + "}")));
+        String text = text(TagParser.parseCompoundFully("{" + asking + ",LegacyConnectorRegistries:{\"minecraft:menu\":\"oldmod\"}}"));
         assertTrue(text.contains("oldmod (menu): gone"), text);
     }
 }

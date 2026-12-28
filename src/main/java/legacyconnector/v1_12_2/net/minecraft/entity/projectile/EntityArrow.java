@@ -462,13 +462,13 @@ public class EntityArrow extends Entity implements IProjectile {
         if (mcc$arrow() != null) {
             if (mcc$ownTag(tag)) return;
             var saved = mcc$saved();
-            boolean stuck = saved.getBoolean("inGround");
+            boolean stuck = saved.getBooleanOr("inGround", false);
             var at = mcc$entity.blockPosition();
             tag.setInteger("xTile", stuck ? at.getX() : -1);
             tag.setInteger("yTile", stuck ? at.getY() : -1);
             tag.setInteger("zTile", stuck ? at.getZ() : -1);
-            var in = saved.contains("inBlockState", 10) ? org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(net.minecraft.nbt.NbtUtils.readBlockState(
-                    net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), saved.getCompound("inBlockState"))) : null;
+            var in = org.kylebeep.legacyconnector.core.OldNbt.contains(saved, "inBlockState", 10) ? org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(net.minecraft.nbt.NbtUtils.readBlockState(
+                    net.minecraft.core.registries.BuiltInRegistries.BLOCK, saved.getCompoundOrEmpty("inBlockState"))) : null;
             var name = in == null ? null : in.getBlock().getRegistryName();
             tag.setString("inTile", name == null ? "" : name.toString());
             tag.setByte("inData", (byte) (in == null ? 0 : in.getBlock().getMetaFromState(in)));

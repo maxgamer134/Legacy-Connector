@@ -54,7 +54,7 @@ public final class LegacyBlockEntityRenderer1122 implements BlockEntityRenderer<
         var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
         dispatcher.prepare(te.getWorld(), dispatcher.renderEngine, null, mc == null ? null : mc.getRenderViewEntity(), null, partialTick);
         WorldFrame1122.tell(mc == null ? null : mc.getRenderManager(), WorldFrame1122.origin(partialTick));
-        var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position();
         var origin = WorldFrame1122.origin(partialTick);
         double x = be.getBlockPos().getX() - origin.x, y = be.getBlockPos().getY() - origin.y, z = be.getBlockPos().getZ() - origin.z;
         boolean virtual = Math.abs(x) > FAR || Math.abs(y) > FAR || Math.abs(z) > FAR || org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(be.getLevel());

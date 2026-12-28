@@ -30,14 +30,14 @@ public final class Merchant1201 {
 
     /** After a villager read its offers: each offer's and the list's old NBT constructor work point, with their tags. */
     public static void loaded(MerchantOffers offers, CompoundTag villager) {
-        if (offers == null || villager == null || !villager.contains("Offers", Tag.TAG_COMPOUND)) return;
-        CompoundTag offersTag = villager.getCompound("Offers");
-        ListTag recipes = offersTag.getList("Recipes", Tag.TAG_COMPOUND);
+        if (offers == null || villager == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(villager, "Offers", Tag.TAG_COMPOUND)) return;
+        CompoundTag offersTag = villager.getCompoundOrEmpty("Offers");
+        ListTag recipes = org.kylebeep.legacyconnector.core.OldNbt.list(offersTag, "Recipes", Tag.TAG_COMPOUND);
         // the codec reads the whole list or nothing; a list of another length is not the one these offers came from
         if (recipes.size() == offers.size()) {
             for (int i = 0; i < offers.size(); i++) {
                 MerchantOffer offer = offers.get(i);
-                if ((Object) offer instanceof LegacyNbtHooks1201.Loaded l) l.lc$loaded(recipes.getCompound(i));
+                if ((Object) offer instanceof LegacyNbtHooks1201.Loaded l) l.lc$loaded(recipes.getCompoundOrEmpty(i));
             }
         }
         if ((Object) offers instanceof LegacyNbtHooks1201.Loaded l) l.lc$loaded(offersTag);
@@ -56,7 +56,7 @@ public final class Merchant1201 {
         CompoundTag villager = new CompoundTag();
         villager.put("Offers", written);
         saved(offers, villager);
-        return villager.getCompound("Offers");
+        return villager.getCompoundOrEmpty("Offers");
     }
 
     /**
@@ -71,17 +71,17 @@ public final class Merchant1201 {
 
     /** After a villager wrote its offers: what the list's old {@code createTag()} adds goes into the {@code Offers} tag, each offer's into its element. */
     public static void saved(MerchantOffers offers, CompoundTag villager) {
-        if (offers == null || villager == null || !villager.contains("Offers", Tag.TAG_COMPOUND)) return;
-        ListTag recipes = villager.getCompound("Offers").getList("Recipes", Tag.TAG_COMPOUND);
+        if (offers == null || villager == null || !org.kylebeep.legacyconnector.core.OldNbt.contains(villager, "Offers", Tag.TAG_COMPOUND)) return;
+        ListTag recipes = org.kylebeep.legacyconnector.core.OldNbt.list(villager.getCompoundOrEmpty("Offers"), "Recipes", Tag.TAG_COMPOUND);
         if ((Object) offers instanceof LegacyNbtHooks1201.Saved list) {
             CompoundTag extra = list.createTag();
-            if (extra != null && !extra.isEmpty()) villager.getCompound("Offers").merge(extra);
+            if (extra != null && !extra.isEmpty()) villager.getCompoundOrEmpty("Offers").merge(extra);
         }
         if (recipes.size() != offers.size()) return;
         for (int i = 0; i < offers.size(); i++) {
             if (!((Object) offers.get(i) instanceof LegacyNbtHooks1201.Saved s)) continue;
             CompoundTag extra = s.createTag();
-            if (extra != null && !extra.isEmpty()) recipes.getCompound(i).merge(extra);
+            if (extra != null && !extra.isEmpty()) recipes.getCompoundOrEmpty(i).merge(extra);
         }
     }
 }

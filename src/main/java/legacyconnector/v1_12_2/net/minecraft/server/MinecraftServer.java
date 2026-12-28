@@ -183,7 +183,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     @Override
     public boolean sendCommandFeedback() {
         var server = modern();
-        return server != null && server.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_SENDCOMMANDFEEDBACK);
+        return server != null && server.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SEND_COMMAND_FEEDBACK);
     }
 
     @Override
@@ -719,7 +719,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
 
     public int getMaxPlayerIdleMinutes() {
         var server = mcc$modern();
-        return server == null ? 0 : server.getPlayerIdleTimeout();
+        return server == null ? 0 : server.playerIdleTimeout();
     }
 
     private String mcc$resourcePack = "";
@@ -756,7 +756,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     /** The build height limit (the overworld's maximum build height). */
     public int getBuildLimit() {
         var server = mcc$modern();
-        return server == null ? 256 : server.overworld().getMaxBuildHeight();
+        return server == null ? 256 : (server.overworld().getMaxY() + 1);
     }
 
     /** 1.12 stored a server-wide build limit; the modern game's is the dimension's height, so only mods' own reads of it are kept. */

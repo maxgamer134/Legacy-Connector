@@ -60,8 +60,8 @@ public final class AskedRespawn {
             return;
         }
         BlockPos spot = asked.spot.apply(asked.level, player);
-        if (spot == null) spot = player.adjustSpawnLocation(asked.level, asked.level.getSharedSpawnPos());
-        e.setDimensionTransition(new DimensionTransition(asked.level, Vec3.atBottomCenterOf(spot), Vec3.ZERO, asked.level.getSharedSpawnAngle(), 0.0F,
+        if (spot == null) spot = player.adjustSpawnLocation(asked.level, asked.level.getRespawnData().pos());
+        e.setDimensionTransition(new DimensionTransition(asked.level, Vec3.atBottomCenterOf(spot), Vec3.ZERO, asked.level.getRespawnData().yaw(), 0.0F,
                 stored && found.missingRespawnBlock(), found.postDimensionTransition()));
     }
 }

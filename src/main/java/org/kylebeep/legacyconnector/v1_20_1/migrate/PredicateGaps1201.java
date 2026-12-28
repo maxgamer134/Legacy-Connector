@@ -205,7 +205,7 @@ public final class PredicateGaps1201 {
         if (set == null) return null;
         if (set instanceof LiveKeyHolderSet<net.minecraft.world.item.enchantment.Enchantment> live) {
             if (live.keys().size() != 1) return null;
-            net.minecraft.resources.Identifier id = live.keys().get(0).location();
+            net.minecraft.resources.Identifier id = live.keys().get(0).identifier();
             LegacyEnchantment found = LegacyEnchantments.lookupLegacy(id);
             return found != null ? found : LegacyEnchantment.ofId(id);
         }

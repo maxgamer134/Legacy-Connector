@@ -47,7 +47,7 @@ class OldLandTest {
             made.incrementAndGet();
             var chunk = new ProtoChunk(new ChunkPos(cx, cz), UpgradeData.EMPTY, HEIGHT, new MappedRegistry<Biome>(Registries.BIOME, com.mojang.serialization.Lifecycle.stable()) {
                 @Override
-                public net.minecraft.core.Holder.Reference<Biome> getHolderOrThrow(net.minecraft.resources.ResourceKey<Biome> key) {
+                public net.minecraft.core.Holder.Reference<Biome> getOrThrow(net.minecraft.resources.ResourceKey<Biome> key) {
                     return null;
                 }
             }, null);
@@ -64,7 +64,7 @@ class OldLandTest {
 
         static void fill(ChunkAccess chunk, int x, int z, int from, int to) {
             var pos = new BlockPos.MutableBlockPos();
-            for (int y = from; y < to; y++) chunk.setBlockState(pos.set(chunk.getPos().getMinBlockX() + x, y, chunk.getPos().getMinBlockZ() + z), Blocks.STONE.defaultBlockState(), false);
+            for (int y = from; y < to; y++) chunk.setBlockState(pos.set(chunk.getPos().getMinBlockX() + x, y, chunk.getPos().getMinBlockZ() + z), Blocks.STONE.defaultBlockState(), false ? 64 : 0);
         }
     }
 

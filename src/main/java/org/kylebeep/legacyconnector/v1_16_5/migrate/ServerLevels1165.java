@@ -101,7 +101,7 @@ public final class ServerLevels1165 {
 
     /** {@code getMaxBuildHeight()}: the overworld's build limit (1.16: the server property, 256). */
     public static int getMaxBuildHeight(MinecraftServer server) {
-        return server.overworld().getMaxBuildHeight();
+        return (server.overworld().getMaxY() + 1);
     }
 
     /** {@code USERID_CACHE_FILE}: the user cache file of the server folder. */

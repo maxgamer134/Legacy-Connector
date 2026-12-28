@@ -37,7 +37,7 @@ public class EntityDragonFireball extends EntityFireball {
         cloud.setRadius(3.0F);
         cloud.setDuration(600);
         cloud.setRadiusPerTick((7.0F - cloud.getRadius()) / cloud.getDuration());
-        cloud.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.HARM, 1, 1));
+        cloud.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INSTANT_DAMAGE, 1, 1));
         m.level().levelEvent(2006, m.blockPosition(), m.isSilent() ? -1 : 1);
         m.level().addFreshEntity(cloud);
         setDead();

@@ -26,7 +26,7 @@ public final class ChunkEntities1165 {
         if (level == null) return sections;
         int x = chunk.getPos().getMinBlockX();
         int z = chunk.getPos().getMinBlockZ();
-        AABB column = new AABB(x, level.getMinBuildHeight(), z, x + 16, level.getMaxBuildHeight(), z + 16);
+        AABB column = new AABB(x, level.getMinY(), z, x + 16, (level.getMaxY() + 1), z + 16);
         for (Entity e : level.getEntities((Entity) null, column, e -> e.chunkPosition().equals(chunk.getPos()))) {
             int section = Math.max(0, Math.min(SECTIONS - 1, (int) Math.floor(e.getY() / 16.0D)));
             sections[section].add(e);

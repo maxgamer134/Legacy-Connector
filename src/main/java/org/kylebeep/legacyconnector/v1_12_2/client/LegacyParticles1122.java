@@ -55,12 +55,12 @@ public final class LegacyParticles1122 {
         var list = effects().mcc$particles();
         if (list.isEmpty()) return;
         var camera = event.getCamera();
-        var cam = camera.getPosition();
+        var cam = camera.position();
         var look = camera.getLookVector();
         Particle.cameraViewDir = new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(look.x(), look.y(), look.z());
         // 1.12's ActiveRenderInfo camera basis, in the order renderParticle takes it
-        double yaw = Math.toRadians(camera.getYRot());
-        double pitch = Math.toRadians(camera.getXRot());
+        double yaw = Math.toRadians(camera.yRot());
+        double pitch = Math.toRadians(camera.xRot());
         float rx = (float) Math.cos(yaw);
         float rz = (float) Math.sin(yaw);
         float ryz = (float) (-rz * Math.sin(pitch));

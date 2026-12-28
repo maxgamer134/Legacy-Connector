@@ -52,7 +52,7 @@ class NbtSaveGuardTest {
             tag.putInt("Health", 20);
             tag.putString("Owner", "kyle");
         }, this, TYPE, "0, 0, 0");
-        assertEquals(20, lastGood.getInt("Health"));
+        assertEquals(20, lastGood.getIntOr("Health", 0));
         assertFalse(lastGood.contains("id"));
 
         CompoundTag second = new CompoundTag();
@@ -62,9 +62,9 @@ class NbtSaveGuardTest {
             throw new IllegalStateException("boom");
         }, this, TYPE, "0, 0, 0");
         assertSame(lastGood, kept);
-        assertEquals(20, second.getInt("Health"));
-        assertEquals("kyle", second.getString("Owner"));
-        assertEquals("mod:thing", second.getString("id"));
+        assertEquals(20, second.getIntOr("Health", 0));
+        assertEquals("kyle", second.getStringOr("Owner", ""));
+        assertEquals("mod:thing", second.getStringOr("id", ""));
         assertEquals(1, LegacyProblems.count("thermalexpansion", Kind.NBT_FAILURE));
     }
 
@@ -77,7 +77,7 @@ class NbtSaveGuardTest {
             throw new NullPointerException("shooter");
         }, this, TYPE, "0, 0, 0");
         assertNull(kept);
-        assertEquals(7, tag.getInt("inTile"));
-        assertEquals("mod:shot", tag.getString("id"));
+        assertEquals(7, tag.getIntOr("inTile", 0));
+        assertEquals("mod:shot", tag.getStringOr("id", ""));
     }
 }

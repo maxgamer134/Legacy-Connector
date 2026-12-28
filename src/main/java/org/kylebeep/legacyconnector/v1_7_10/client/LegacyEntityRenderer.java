@@ -181,8 +181,8 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> {
         RenderManager rm = RenderManager.instance;
         var mc = Minecraft.getInstance();
         var camera = mc.gameRenderer.getMainCamera();
-        rm.playerViewY = camera.getYRot();
-        rm.playerViewX = camera.getXRot();
+        rm.playerViewY = camera.yRot();
+        rm.playerViewX = camera.xRot();
         rm.viewerPosX = origin.x;
         rm.viewerPosY = origin.y;
         rm.viewerPosZ = origin.z;

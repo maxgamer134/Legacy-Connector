@@ -219,14 +219,14 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
 
     @Override
     public boolean mcc$superHurt(DamageSource source, float amount) {
-        return super.hurt(source, amount);
+        return super.hurtOrSimulate(source, amount);
     }
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (legacy == null || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         var p = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) EntityBridge.wrap(player);
-        return org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldUse.run(legacy, level(), () -> legacy.interactFirst(p)) ? InteractionResult.sidedSuccess(level().isClientSide()) : InteractionResult.PASS;
+        return org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldUse.run(legacy, level(), () -> legacy.interactFirst(p)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     /** Entity events from World.setEntityState (a TNT cart priming on the client); modern non-living entities have none of their own. */
@@ -644,8 +644,8 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
     }
 
     @Override
-    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
-        return super.isInvulnerableTo(source)
+    public boolean isInvulnerableToBase(net.minecraft.world.damagesource.DamageSource source) {
+        return super.isInvulnerableToBase(source)
                 || !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && HostForwards1710.invulnerable(legacy);
     }
 

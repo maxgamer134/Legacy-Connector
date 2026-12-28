@@ -55,7 +55,7 @@ public final class Particles1132 {
     public static void render(Object particle, VertexConsumer consumer, Camera camera, float partialTicks) {
         TextureAtlasSprite sprite = SPRITES.get(particle);
         if (sprite == null) return;
-        Vec3 eye = camera.getPosition();
+        Vec3 eye = camera.position();
         double px = Mth.lerp(partialTicks, number(OLD_X, particle), number(X, particle));
         double py = Mth.lerp(partialTicks, number(OLD_Y, particle), number(Y, particle));
         double pz = Mth.lerp(partialTicks, number(OLD_Z, particle), number(Z, particle));

@@ -172,7 +172,7 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
                     + slot.getItem().getCount();
             graphics.fill(x, y, x + 16, y + 16, 0x80FFFFFF);
             var shown = carried.copyWithCount(Math.min(count, max));
-            graphics.renderItem(shown, x, y);
+            graphics.item(shown, x, y);
             graphics.renderItemDecorations(font, shown, x, y, count > max ? net.minecraft.ChatFormatting.YELLOW.toString() + max : null);
         }
         graphics.pose().popPose();
@@ -184,7 +184,7 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
     }
 
     @Override
-    protected void renderLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
     }
 
     @Override
@@ -259,7 +259,7 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
 
     private void send(int slot, int button, net.minecraft.world.inventory.ContainerInput type) {
         if (minecraft != null && minecraft.gameMode != null && minecraft.player != null) {
-            minecraft.gameMode.handleInventoryMouseClick(menu.containerId, slot, button, type, minecraft.player);
+            minecraft.gameMode.handleContainerInput(menu.containerId, slot, button, type, minecraft.player);
         }
     }
 

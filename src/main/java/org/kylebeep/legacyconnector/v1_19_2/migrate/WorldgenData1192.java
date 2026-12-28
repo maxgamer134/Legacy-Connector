@@ -109,7 +109,7 @@ public final class WorldgenData1192 {
     /** An object of a data driven registry other than features ({@link BuiltinRegistries1192}): a file of that registry's folder under {@code id}. */
     static synchronized void other(ResourceKey<? extends Registry<?>> registry, Identifier id, Object value) {
         noteRegistrar(id);
-        OTHER.computeIfAbsent(registry.location(), r -> new LinkedHashMap<>()).put(id, new Other(registry, value));
+        OTHER.computeIfAbsent(registry.identifier(), r -> new LinkedHashMap<>()).put(id, new Other(registry, value));
         contribute();
     }
 
@@ -123,7 +123,7 @@ public final class WorldgenData1192 {
 
     /** The id a mod registered {@code value} under in code into {@code registry} (by identity), or null. */
     public static synchronized Identifier idOf(ResourceKey<? extends Registry<?>> registry, Object value) {
-        Map<Identifier, Other> of = OTHER.get(registry.location());
+        Map<Identifier, Other> of = OTHER.get(registry.identifier());
         if (of == null || value == null) return null;
         for (var e : of.entrySet()) if (e.getValue().value() == value) return e.getKey();
         return null;
@@ -131,7 +131,7 @@ public final class WorldgenData1192 {
 
     /** The object a mod registered in code into {@code registry} under {@code id}, or null. */
     public static synchronized Object recordedValue(ResourceKey<? extends Registry<?>> registry, Identifier id) {
-        Map<Identifier, Other> of = OTHER.get(registry.location());
+        Map<Identifier, Other> of = OTHER.get(registry.identifier());
         Other o = of == null || id == null ? null : of.get(id);
         return o == null ? null : o.value();
     }
@@ -139,7 +139,7 @@ public final class WorldgenData1192 {
     /** What mods registered in code into a data driven registry (other than features), by id (1.17 structures get their structure sets from it). */
     public static synchronized Map<Identifier, Object> recorded(ResourceKey<? extends Registry<?>> registry) {
         Map<Identifier, Object> out = new LinkedHashMap<>();
-        Map<Identifier, Other> of = OTHER.get(registry.location());
+        Map<Identifier, Other> of = OTHER.get(registry.identifier());
         if (of != null) of.forEach((id, o) -> out.put(id, o.value()));
         return out;
     }
@@ -324,16 +324,16 @@ public final class WorldgenData1192 {
             if (data != null) codec = data.elementCodec();
         }
         if (codec == null) {
-            if (WARNED.add(id)) LOG.warn("1.19.2 {} {} registered in code has no data form in 1.21.1 and is left out of the world registries", other.registry().location(), id);
-            loss(id, other.registry().location().getPath(), "registered in code, no data form in 1.21.1: left out");
+            if (WARNED.add(id)) LOG.warn("1.19.2 {} {} registered in code has no data form in 1.21.1 and is left out of the world registries", other.registry().identifier(), id);
+            loss(id, other.registry().identifier().getPath(), "registered in code, no data form in 1.21.1: left out");
             return null;
         }
         // a painting made with a size alone has the picture of its id
         DataResult<JsonElement> result = encode(codec, org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.adapt(other.registry(), id, other.value()));
         if (result.error().isPresent()) {
             if (WARNED.add(id)) LOG.warn("1.19.2 {} {} registered in code cannot be written as data and is left out of the world registries: {}{}",
-                    other.registry().location(), id, result.error().get().message(), registryState(result.error().get().message()));
-            loss(id, other.registry().location().getPath(), "registered in code, cannot be written as data: left out (" + result.error().get().message() + ")");
+                    other.registry().identifier(), id, result.error().get().message(), registryState(result.error().get().message()));
+            loss(id, other.registry().identifier().getPath(), "registered in code, cannot be written as data: left out (" + result.error().get().message() + ")");
             return null;
         }
         return result.result().orElse(null);
@@ -423,7 +423,7 @@ public final class WorldgenData1192 {
         Identifier key = Identifier.tryParse(m.group(1));
         if (key == null) return "";
         try {
-            var registry = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key);
+            var registry = net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(key);
             String late = BuiltinRegistries1192.lateSize(key);
             if (registry == null) return " [registry " + key + ": not in the game" + late + "]";
             // the failing values as printed ("Direct{...}"): one the registry holds a value printed the same for is another instance of it
@@ -433,7 +433,7 @@ public final class WorldgenData1192 {
             while (d.find()) printed.add(d.group(1));
             for (String p : printed) {
                 String match = null;
-                for (var e : registry.entrySet()) if (String.valueOf(e.getValue()).equals(p)) match = e.getKey().location().toString();
+                for (var e : registry.entrySet()) if (String.valueOf(e.getValue()).equals(p)) match = e.getKey().identifier().toString();
                 same.append("; ").append(p).append(match == null ? ": no value printed the same" : ": printed like " + match + " (another instance)");
             }
             return " [registry " + key + ": " + registry.size() + " entries " + registry.keySet() + late + same + "]";
@@ -454,7 +454,7 @@ public final class WorldgenData1192 {
         Identifier configuredId = feature.feature().isBound() ? CONFIGURED_IDS.get(feature.feature().value()) : null;
         if (configuredId == null) {
             var key = feature.feature().unwrapKey();
-            if (key.isPresent()) configuredId = key.get().location();
+            if (key.isPresent()) configuredId = key.get().identifier();
         }
         if (configuredId == null) {
             var result = encode(PlacedFeature.DIRECT_CODEC, feature);

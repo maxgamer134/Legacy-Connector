@@ -266,7 +266,7 @@ public final class StructurePreviews {
     /** The mod's own dimensions first: a structure may ask which one it is in. */
     private static List<ServerLevel> levels(MinecraftServer server, String namespace) {
         List<ServerLevel> out = new ArrayList<>();
-        for (ServerLevel level : server.getAllLevels()) if (level.dimension().location().getNamespace().equals(namespace)) out.add(level);
+        for (ServerLevel level : server.getAllLevels()) if (level.dimension().identifier().getNamespace().equals(namespace)) out.add(level);
         out.add(server.overworld());
         return out;
     }
@@ -287,8 +287,8 @@ public final class StructurePreviews {
 
     private static PreviewGround groundOf(GroundKey key) {
         ServerLevel level = key.level();
-        Registry<Biome> biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
-        Holder<Biome> biome = biomes.getHolder(key.ground().biome()).map(h -> (Holder<Biome>) h).orElseGet(() -> biomes.getHolderOrThrow(Biomes.PLAINS));
+        Registry<Biome> biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
+        Holder<Biome> biome = biomes.get(key.ground().biome()).map(h -> (Holder<Biome>) h).orElseGet(() -> biomes.getOrThrow(Biomes.PLAINS));
         // the mod's ground from y 48 up to the surface, stone under it, air above
         BlockState air = Blocks.AIR.defaultBlockState(), stone = Blocks.STONE.defaultBlockState(), top = key.ground().top();
         return new PreviewGround(level, y -> y >= SURFACE ? air : y >= SURFACE - 16 ? top : stone, biome, biomes);
@@ -396,7 +396,7 @@ public final class StructurePreviews {
         public boolean setBlock(BlockPos pos, BlockState state, int flags, int limit) {
             if (!ensureCanWrite(pos)) return false;
             ChunkAccess chunk = getChunk(pos);
-            chunk.setBlockState(pos, state, false);
+            chunk.setBlockState(pos, state, false ? 64 : 0);
             if (state.getBlock() instanceof EntityBlock block && state.hasBlockEntity()) {
                 var tile = block.newBlockEntity(pos, state);
                 if (tile != null) chunk.setBlockEntity(tile);

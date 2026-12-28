@@ -47,8 +47,8 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
     private legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation lootTable2() {
         var c = mcc$container();
         if (c != null) {
-            var key = c.getLootTable();
-            return key == null ? null : new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(key.location().getNamespace(), key.location().getPath());
+            var key = c.getContainerLootTable();
+            return key == null ? null : new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(key.identifier().getNamespace(), key.identifier().getPath());
         }
         return mcc$table;
     }
@@ -62,7 +62,7 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
 
     public static long mcc$get$lootTableSeed(EntityMinecartContainer c) {
         var m = c.mcc$container();
-        return m != null ? m.getLootTableSeed() : c.mcc$seed;
+        return m != null ? m.getContainerLootTableSeed() : c.mcc$seed;
     }
 
     public static void mcc$set$lootTableSeed(EntityMinecartContainer c, long v) {

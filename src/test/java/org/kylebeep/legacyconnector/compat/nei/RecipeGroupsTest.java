@@ -44,7 +44,7 @@ class RecipeGroupsTest {
         assertEquals(recipes, page.variants().members());
         assertEquals(BOOTS, items(page.inputs().get(page.variants().inputs().get(0))));
         assertEquals(BOOTS, items(page.outputs().get(page.variants().output())));
-        for (ItemStack out : page.outputs().get(0).stacks()) assertTrue(out.get(DataComponents.CUSTOM_DATA).copyTag().getBoolean("jump"));
+        for (ItemStack out : page.outputs().get(0).stacks()) assertTrue(out.get(DataComponents.CUSTOM_DATA).copyTag().getBooleanOr("jump", false));
         // the slots that are the same in all are the first recipe's, in their places
         assertEquals(recipes.get(0).inputs().get(0), page.inputs().get(0));
         assertEquals(recipes.get(0).inputs().get(2), page.inputs().get(2));

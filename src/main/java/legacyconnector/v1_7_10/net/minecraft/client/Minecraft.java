@@ -628,7 +628,7 @@ public class Minecraft {
 
     /** Re-applies the window size to the game (after a mod changed the display mode). */
     public void resetSize() {
-        mc().resizeDisplay();
+        mc().resizeGui();
     }
 
     /** {@code loadWorld(null)} leaves the world (back to the title screen); a client world cannot be swapped in. */

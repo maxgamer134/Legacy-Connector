@@ -49,7 +49,7 @@ public class PlayerControllerMP {
         if (org.kylebeep.legacyconnector.v1_7_10.client.HostSlotClicks.ownedByHost(windowId, slot, mode)) return null;
         if (org.kylebeep.legacyconnector.v1_7_10.client.HostSlotClicks.heldByHost(windowId, slot, button, mode)) return null;
         ContainerInput type = mode >= 0 && mode < ContainerInput.values().length ? ContainerInput.values()[mode] : ContainerInput.PICKUP;
-        m.handleInventoryMouseClick(windowId, slot, button, type, modern);
+        m.handleContainerInput(windowId, slot, button, type, modern);
         return null;
     }
 

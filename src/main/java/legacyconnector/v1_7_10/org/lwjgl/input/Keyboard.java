@@ -26,7 +26,7 @@ public class Keyboard {
         try {
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc == null || mc.getWindow() == null) return false;
-            return com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().getWindow(), glfw);
+            return com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().handle(), glfw);
         } catch (RuntimeException | LinkageError e) {
             return false;
         }

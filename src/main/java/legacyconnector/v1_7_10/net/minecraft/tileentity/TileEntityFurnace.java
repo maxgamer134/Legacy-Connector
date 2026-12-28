@@ -329,7 +329,7 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
                     : mcc$furnace instanceof net.minecraft.world.level.block.entity.SmokerBlockEntity ? net.minecraft.world.item.crafting.RecipeType.SMOKING
                     : net.minecraft.world.item.crafting.RecipeType.SMELTING;
             int time = server.getRecipeManager().getRecipeFor(type, new net.minecraft.world.item.crafting.SingleRecipeInput(stack), server.overworld())
-                    .map(r -> r.value().getCookingTime()).orElse(200);
+                    .map(r -> r.value().cookingTime()).orElse(200);
             tag.putShort("CookTimeTotal", (short) time);
             tag.putShort("CookTime", (short) 0);
         }

@@ -41,7 +41,7 @@ public final class OldMembers1152 {
     public static void resetPos(Entity entity) {
         if (entity instanceof Player) entity.setPose(Pose.STANDING);
         if (entity.level() != null) {
-            for (double y = entity.getY(); y > entity.level().getMinBuildHeight() && y < entity.level().getMaxBuildHeight(); y++) {
+            for (double y = entity.getY(); y > entity.level().getMinY() && y < (entity.level().getMaxY() + 1); y++) {
                 entity.setPos(entity.getX(), y, entity.getZ());
                 if (entity.level().noCollision(entity)) break;
             }

@@ -46,7 +46,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
     /** The registry a packet's numbers belong to: this one's, or while no world is known here the one the running call brought along. */
     private Registry<V> mcc$wireRegistry() {
         Registry<V> r = mcc$registryOrNull();
-        return r != null ? r : org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries().registry(mcc$key()).orElseGet(this::mcc$registry);
+        return r != null ? r : org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries().lookup(mcc$key()).orElseGet(this::mcc$registry);
     }
 
     public int getID(V value) {
@@ -209,7 +209,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
      * "none" marker (Forbidden Arcanus' modifiers, read for every item name; the integrated server stopped at start).
      */
     static <V> V mcc$get(Registry<V> r, Identifier k) {
-        if (org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultKey(r) == null) return r.get(k);
+        if (org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultKey(r) == null) return r.getValue(k);
         Optional<V> v = k == null ? Optional.empty() : r.getOptional(k);
         return v.isPresent() ? v.get() : org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultEntry(r);
     }
@@ -217,7 +217,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
     /** {@code registry.byId(id)} as {@link #mcc$get}: the entry, else the default entry, else null. */
     static <V> V mcc$byId(Registry<V> r, int id) {
         if (org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultKey(r) == null) return r.byId(id);
-        Optional<? extends net.minecraft.core.Holder<V>> h = r.getHolder(id);
+        Optional<? extends net.minecraft.core.Holder<V>> h = r.get(id);
         if (h.isPresent() && h.get().isBound()) return h.get().value();
         return org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultEntry(r);
     }
@@ -280,7 +280,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         if (r == null) return Set.of();
         if (mcc$view() == null) return Collections.unmodifiableSet(r.keySet());
         Set<Identifier> out = new java.util.LinkedHashSet<>();
-        for (var e : r.entrySet()) if (mcc$legacy(e.getValue()) != null) out.add(e.getKey().location());
+        for (var e : r.entrySet()) if (mcc$legacy(e.getValue()) != null) out.add(e.getKey().identifier());
         return Collections.unmodifiableSet(out);
     }
 
@@ -376,11 +376,11 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
     public Optional<Holder.Reference<V>> getHolder(ResourceKey<V> k) {
         Registry<V> r = mcc$registryOrNull();
         if (mcc$particles() && k != null) {
-            var old = org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.byOldName(k.location());
+            var old = org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.byOldName(k.identifier());
             if (old != null) k = (ResourceKey<V>) (Object) org.kylebeep.legacyconnector.v1_20_1.migrate.EffectParticles1201.realKey(old);
             if (k == null) return Optional.empty();
         }
-        return r == null ? Optional.empty() : r.getHolder(k);
+        return r == null ? Optional.empty() : r.get(k);
     }
 
     public Optional<Holder.Reference<V>> getHolder(Identifier location) {
@@ -391,7 +391,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         // the game's registry has the layer's stand-ins under other names than getResourceKey answers
         Registry<V> r = mcc$registryOrNull();
         if (r != null && value != null && (mcc$particles() || org.kylebeep.legacyconnector.v1_20_1.migrate.StandInNames.of(r, value) != null))
-            return r.getResourceKey(mcc$raw(value)).flatMap(key -> r.getHolder(key));
+            return r.getResourceKey(mcc$raw(value)).flatMap(key -> r.get(key));
         return getResourceKey(value).flatMap(this::getHolder);
     }
 
@@ -469,7 +469,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
     }
 
     public Identifier getRegistryName() {
-        return getRegistryKey().location();
+        return getRegistryKey().identifier();
     }
 
     public ITagManager<V> tags() {
@@ -494,7 +494,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
         }
         if (registry instanceof WritableRegistry<V> w) {
             // Forge's registry ignores the same object registered twice under one name (a mod registers the menu types its add-ons build, the add-on does too)
-            if (w.containsKey(k) && w.get(k) == value) return;
+            if (w.containsKey(k) && w.getValue(k) == value) return;
             // a Forge override of a vanilla entry: NeoForge has none, the vanilla entry stays
             if (legacyconnector.v1_20_1.ForgeApi1201.vanillaOverride(w, k, value)) return;
             // a side-by-side copy registering an id its native build holds: the native entry stays
@@ -516,16 +516,16 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
                     DEFERRED.computeIfAbsent(mcc$key(), x -> new java.util.ArrayList<>()).add(new Object[] {k, value});
                 }
             }
-        } else throw new UnsupportedOperationException("The registry " + mcc$key().location() + " cannot be written directly");
+        } else throw new UnsupportedOperationException("The registry " + mcc$key().identifier() + " cannot be written directly");
     }
 
     private static final java.util.Set<String> DUPLICATES_LOGGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private void duplicate(Identifier k) {
-        if (DUPLICATES_LOGGED.add(mcc$key().location() + " " + k))
+        if (DUPLICATES_LOGGED.add(mcc$key().identifier() + " " + k))
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Registries").warn(
                     "Registry {}: a legacy mod registered another object under {}, which is taken; the first entry stays (Forge overrode it, NeoForge has no overrides)",
-                    mcc$key().location(), k);
+                    mcc$key().identifier(), k);
     }
 
     /** Entries registered directly while their registry was frozen, per registry; {@link ForgeRegistryWrapper#flushDeferred} writes them. */
@@ -585,7 +585,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
             if (mcc$registry() instanceof net.minecraft.core.MappedRegistry<V> m) m.freeze();
         } catch (IllegalStateException e) {
             // an entry made while open but never registered (1.20.1's Forge lock did not check): the registry stays frozen, the check is logged
-            org.slf4j.LoggerFactory.getLogger("LegacyConnector").warn("Registry {} closed again after a late registration: {}", mcc$key().location(), e.getMessage());
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector").warn("Registry {} closed again after a late registration: {}", mcc$key().identifier(), e.getMessage());
         }
     }
 

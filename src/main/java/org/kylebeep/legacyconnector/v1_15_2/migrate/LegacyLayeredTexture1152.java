@@ -32,7 +32,7 @@ public class LegacyLayeredTexture1152 extends AbstractTexture {
                 }
                 try (layer) {
                     for (int y = 0; y < Math.min(base.getHeight(), layer.getHeight()); y++) {
-                        for (int x = 0; x < Math.min(base.getWidth(), layer.getWidth()); x++) base.blendPixel(x, y, layer.getPixelRGBA(x, y));
+                        for (int x = 0; x < Math.min(base.getWidth(), layer.getWidth()); x++) base.blendPixel(x, y, layer.getPixelABGR(x, y));
                     }
                 }
             }

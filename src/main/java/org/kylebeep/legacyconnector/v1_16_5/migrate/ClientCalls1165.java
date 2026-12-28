@@ -153,7 +153,7 @@ public final class ClientCalls1165 {
     public static ItemStack handleInventoryMouseClick(MultiPlayerGameMode gameMode, int containerId, int slot, int button, ContainerInput type, Player player) {
         AbstractContainerMenu menu = player != null ? player.containerMenu : null;
         if (menu == null || menu.containerId != containerId) menu = null;
-        return ClickResult1165.around(menu, slot, button, type, () -> gameMode.handleInventoryMouseClick(containerId, slot, button, type, player));
+        return ClickResult1165.around(menu, slot, button, type, () -> gameMode.handleContainerInput(containerId, slot, button, type, player));
     }
 
     // ---- vanilla models built in code (=args tokens of their constructors)
@@ -165,7 +165,7 @@ public final class ClientCalls1165 {
 
     /** {@code new BoatModel()}: the root of vanilla's boat layer. */
     public static ModelPart boatRoot() {
-        return Parts1165.bake(BoatModel.createBodyModel());
+        return Parts1165.bake(BoatModel.createBoatModel());
     }
 
     /** {@code new SpiderModel()}. */
@@ -809,7 +809,7 @@ public final class ClientCalls1165 {
 
     /** 1.16's {@code EntityRendererManager.playerRenderer} (Mojang: {@code defaultPlayerRenderer}): the renderer of the wide ("default") skin. */
     public static net.minecraft.client.renderer.entity.player.PlayerRenderer defaultPlayerRenderer(net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher) {
-        return dispatcher.getSkinMap().get(net.minecraft.world.entity.player.PlayerSkin.Model.WIDE)
+        return dispatcher.getPlayerRenderers().get(net.minecraft.world.entity.player.PlayerSkin.Model.WIDE)
                 instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player ? player : null;
     }
 

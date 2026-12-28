@@ -146,7 +146,7 @@ public final class StaticTagHelper1171<T> {
         /** Forge 37's {@code StaticTags.get(registry name)}: null for a registry without tags (a mod's own registry with a tag folder is not known here). */
         public static StaticTagHelper1171<?> get(Identifier registry) {
             for (StaticTagHelper1171<?> helper : KNOWN) {
-                if (helper.registry.location().equals(registry)) return helper;
+                if (helper.registry.identifier().equals(registry)) return helper;
             }
             return null;
         }

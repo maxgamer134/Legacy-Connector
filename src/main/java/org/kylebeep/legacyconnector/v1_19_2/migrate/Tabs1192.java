@@ -288,7 +288,7 @@ public final class Tabs1192 {
      * screen opens; a mod may walk the tabs earlier, as a recipe viewer does when the player joins).
      */
     static void addModernItems(ResourceKey<CreativeModeTab> key, NonNullList<ItemStack> items) {
-        CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(key);
+        CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(key);
         if (tab == null) return;
         boolean search = key.equals(CreativeModeTabs.SEARCH);
         java.util.Collection<ItemStack> shown = search ? tab.getSearchTabDisplayItems() : tab.getDisplayItems();
@@ -297,7 +297,7 @@ public final class Tabs1192 {
                 CreativeModeTabs.tryRebuildTabContents(AbstractGaps1192.enabledFeatures(null), false,
                         org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries());
             } catch (RuntimeException e) {
-                LOG.debug("1.19.2 creative tab {}: 1.21.1 contents not built ({})", key.location(), e.toString());
+                LOG.debug("1.19.2 creative tab {}: 1.21.1 contents not built ({})", key.identifier(), e.toString());
                 return;
             }
             shown = search ? tab.getSearchTabDisplayItems() : tab.getDisplayItems();

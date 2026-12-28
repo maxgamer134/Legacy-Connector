@@ -109,7 +109,7 @@ public final class LegacyLootDeserializers {
     static JsonObject tagComponents(String snbt) {
         try {
             RegistryAccess registries = MigrateContext.registries();
-            CompoundTag tag = TagParser.parseTag(snbt);
+            CompoundTag tag = TagParser.parseCompoundFully(snbt);
             ItemStack stack = new ItemStack(Items.PAPER);
             ItemStackNbt.setTag(stack, tag);
             JsonElement json = DataComponentPatch.CODEC.encodeStart(RegistryOps.create(JsonOps.INSTANCE, registries), stack.getComponentsPatch()).result().orElse(null);

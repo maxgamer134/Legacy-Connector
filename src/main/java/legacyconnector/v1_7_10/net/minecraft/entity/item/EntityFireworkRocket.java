@@ -36,7 +36,7 @@ public class EntityFireworkRocket extends Entity {
         }
         var data = new net.minecraft.nbt.CompoundTag();
         m.saveWithoutId(data);
-        data.put("FireworksItem", rocket.save(m.registryAccess()));
+        data.put("FireworksItem", org.kylebeep.legacyconnector.core.OldStacks.save(rocket, m.registryAccess()));
         data.putInt("LifeTime", lifetime);
         m.load(data);
     }

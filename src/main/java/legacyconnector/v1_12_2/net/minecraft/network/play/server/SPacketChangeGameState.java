@@ -59,7 +59,7 @@ public class SPacketChangeGameState implements Packet<INetHandlerPlayClient> {
             case 3 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.CHANGE_GAME_MODE;
             case 4 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.WIN_GAME;
             case 5 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.DEMO_EVENT;
-            case 6 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.ARROW_HIT_PLAYER;
+            case 6 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND;
             case 7 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.RAIN_LEVEL_CHANGE;
             case 8 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE;
             case 9 -> net.minecraft.network.protocol.game.ClientboundGameEventPacket.PUFFER_FISH_STING;

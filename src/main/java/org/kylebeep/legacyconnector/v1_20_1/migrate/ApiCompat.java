@@ -166,7 +166,7 @@ public final class ApiCompat {
 
     /** {@code Block.getLootTable()}: the id (1.21.1 answers a resource key). */
     public static Identifier blockLootTable(Block block) {
-        return block.getLootTable().location();
+        return block.getLootTable().identifier();
     }
 
     /** {@code ClientboundBlockEntityDataPacket.create(be, Function<BlockEntity, CompoundTag>)}. */
@@ -179,7 +179,7 @@ public final class ApiCompat {
     public static void invalidateCaps(BlockEntity be) {
         legacyconnector.v1_20_1.Caps1201.invalidate(be);
         Level level = be.getLevel();
-        if (level != null && !level.isClientSide) be.invalidateCapabilities();
+        if (level != null && !level.isClientSide()) be.invalidateCapabilities();
     }
 
     /** {@code BlockEntity.reviveCaps()}, {@code Entity.reviveCaps()}: capabilities have no lifecycle of their own any more. */
@@ -228,7 +228,7 @@ public final class ApiCompat {
     /** Return value of a mod's {@code Item.getBurnTime(stack, type)} override: -1 meant "the vanilla value" in 1.20.1, 1.21.1 throws on it; take the furnace fuel data map's. */
     public static int burnResult(int result, ItemStack stack, RecipeType<?> type) {
         if (result >= 0) return result;
-        var fuel = stack.getItemHolder().getData(net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps.FURNACE_FUELS);
+        var fuel = stack.typeHolder().getData(net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps.FURNACE_FUELS);
         return fuel == null ? 0 : fuel.burnTime();
     }
 
@@ -279,7 +279,7 @@ public final class ApiCompat {
     public static int getBurnTime(ItemStack stack, RecipeType<?> type) {
         // 1.20.1 items answered -1 for "the vanilla value"; 1.21.1 throws on a negative burn time: such an item takes the furnace fuel data map's value
         if (!stack.isEmpty() && stack.getItem().getBurnTime(stack, type) < 0) {
-            var fuel = stack.getItemHolder().getData(net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps.FURNACE_FUELS);
+            var fuel = stack.typeHolder().getData(net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps.FURNACE_FUELS);
             return net.neoforged.neoforge.event.EventHooks.getItemBurnTime(stack, fuel == null ? 0 : fuel.burnTime(), type);
         }
         return stack.getBurnTime(type);
@@ -687,9 +687,9 @@ public final class ApiCompat {
 
     /** {@code SpawnEggItem.getType(CompoundTag)}: the {@code EntityTag.id} of the old stack tag. */
     public static net.minecraft.world.entity.EntityType<?> spawnEggType(net.minecraft.world.item.SpawnEggItem egg, CompoundTag tag) {
-        if (tag != null && tag.contains("EntityTag", Tag.TAG_COMPOUND)) {
-            CompoundTag entity = tag.getCompound("EntityTag");
-            if (entity.contains("id", Tag.TAG_STRING)) return net.minecraft.world.entity.EntityType.byString(entity.getString("id")).orElse(null);
+        if (tag != null && org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "EntityTag", Tag.TAG_COMPOUND)) {
+            CompoundTag entity = tag.getCompoundOrEmpty("EntityTag");
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(entity, "id", Tag.TAG_STRING)) return net.minecraft.world.entity.EntityType.byString(entity.getStringOr("id", "")).orElse(null);
         }
         return egg.getType(new ItemStack(egg));
     }
@@ -702,7 +702,7 @@ public final class ApiCompat {
     /** {@code ItemStack.getEnchantmentTags()}: the {@code Enchantments} list of the 1.20.1 stack tag. */
     public static net.minecraft.nbt.ListTag enchantmentTags(ItemStack stack) {
         CompoundTag tag = ItemStackNbt.getTag(stack); // the stack's own list, as in 1.20.1: an entry taken out of it leaves the stack
-        return tag == null ? new net.minecraft.nbt.ListTag() : tag.getList("Enchantments", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        return tag == null ? new net.minecraft.nbt.ListTag() : org.kylebeep.legacyconnector.core.OldNbt.list(tag, "Enchantments", net.minecraft.nbt.Tag.TAG_COMPOUND);
     }
 
     /** {@code FoodProperties.Builder.meat()} ({@link FoodMeat1201}). */
@@ -743,7 +743,7 @@ public final class ApiCompat {
             for (var entry : stack.getEnchantments().entrySet()) {
                 var key = entry.getKey().unwrapKey().orElse(null);
                 if (key == null) continue;
-                var legacy = LegacyEnchantments.REGISTRY.get(key.location());
+                var legacy = LegacyEnchantments.REGISTRY.getValue(key.identifier());
                 int level = entry.getIntValue();
                 if (legacy != null) protection += legacy.getDamageProtection(level, source);
                 else if (vanillaApplies) {

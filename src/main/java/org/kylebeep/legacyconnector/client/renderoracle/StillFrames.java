@@ -121,12 +121,12 @@ public final class StillFrames {
         target.bindWrite(true);
         FogRenderer.setupNoFog();
         RenderSystem.enableCull();
-        ClientHooks.fireRenderFramePre(mc.getTimer());
-        mc.gameRenderer.render(mc.getTimer(), true);
-        ClientHooks.fireRenderFramePost(mc.getTimer());
+        ClientHooks.fireRenderFramePre(mc.getDeltaTracker());
+        mc.gameRenderer.render(mc.getDeltaTracker(), true);
+        ClientHooks.fireRenderFramePost(mc.getDeltaTracker());
         target.unbindWrite();
         try (NativeImage image = Screenshot.takeScreenshot(target)) {
-            return image.getPixelsRGBA();
+            return image.getPixelsABGR();
         }
     }
 }

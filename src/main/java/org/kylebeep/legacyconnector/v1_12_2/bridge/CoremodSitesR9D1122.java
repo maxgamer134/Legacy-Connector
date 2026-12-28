@@ -105,7 +105,7 @@ public final class CoremodSitesR9D1122 {
             }
             return;
         }
-        if (!level.isClientSide && HeldFluids1122.any()) notifyHeld(level, lower.above(), Direction.DOWN);
+        if (!level.isClientSide() && HeldFluids1122.any()) notifyHeld(level, lower.above(), Direction.DOWN);
     }
 
     /** The bridge's body of the door hook: a held fluid at the position ticks, the neighbours but {@code except} are told. */

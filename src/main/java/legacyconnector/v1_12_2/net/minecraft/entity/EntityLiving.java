@@ -475,7 +475,7 @@ public abstract class EntityLiving extends EntityLivingBase {
             tag.setTag("Leash", leash);
         }
         tag.setBoolean("LeftHanded", isLeftHanded());
-        String table = deathLootTable != null ? deathLootTable.toString() : !own && m.lootTable != null ? m.lootTable.location().toString() : null;
+        String table = deathLootTable != null ? deathLootTable.toString() : !own && m.lootTable != null ? m.lootTable.identifier().toString() : null;
         if (table != null) {
             tag.setString("DeathLootTable", table);
             long seed = deathLootTable != null ? deathLootTableSeed : m.lootTableSeed;

@@ -60,7 +60,7 @@ final class PlacedData1122 {
     private static CompoundTag upgrade(DSL.TypeReference kind, CompoundTag old) {
         return org.kylebeep.legacyconnector.core.flatten.FixerGuard.run("the data of a placed block or entity",
                 () -> (CompoundTag) DataFixers.getDataFixer().update(kind, new Dynamic<>(NbtOps.INSTANCE, old), VERSION_1_12_2,
-                        SharedConstants.getCurrentVersion().getDataVersion().getVersion()).getValue(), () -> old);
+                        SharedConstants.getCurrentVersion().dataVersion().version()).getValue(), () -> old);
     }
 
     /** Keys with a new form that is not made here: owners and other ids of players, held blocks, trades. */
@@ -70,15 +70,15 @@ final class PlacedData1122 {
     private static final List<String> ITEMS = List.of("HandItems", "ArmorItems", "Items", "Inventory", "Item", "SaddleItem", "ArmorItem", "DecorItem", "FireworksItem");
 
     static boolean needsUpgrade(CompoundTag old) {
-        for (String key : old.getAllKeys()) if (UPGRADED.contains(key)) return true;
-        ListTag riders = old.getList("Passengers", Tag.TAG_COMPOUND);
-        for (int i = 0; i < riders.size(); i++) if (needsUpgrade(riders.getCompound(i))) return true;
+        for (String key : old.keySet()) if (UPGRADED.contains(key)) return true;
+        ListTag riders = org.kylebeep.legacyconnector.core.OldNbt.list(old, "Passengers", Tag.TAG_COMPOUND);
+        for (int i = 0; i < riders.size(); i++) if (needsUpgrade(riders.getCompoundOrEmpty(i))) return true;
         return false;
     }
 
     /** An entity of the game in its new form, its id included; another one as it is. */
     static CompoundTag entity(CompoundTag old) {
-        EntityType<?> type = entityType(old.getString("id"));
+        EntityType<?> type = entityType(old.getStringOr("id", ""));
         if (type == null || !EntityType.getKey(type).getNamespace().equals("minecraft")) return old;
         CompoundTag out;
         if (needsUpgrade(old)) {
@@ -101,22 +101,22 @@ final class PlacedData1122 {
     }
 
     private static CompoundTag byHand(CompoundTag entity) {
-        if (entity.contains("CustomName", Tag.TAG_STRING)) entity.putString("CustomName", json(entity.getString("CustomName")));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(entity, "CustomName", Tag.TAG_STRING)) entity.putString("CustomName", json(entity.getStringOr("CustomName", "")));
         for (String key : ITEMS) {
             if (entity.get(key) instanceof CompoundTag one) entity.put(key, item(one));
-            else if (entity.get(key) instanceof ListTag list && list.getElementType() == Tag.TAG_COMPOUND) entity.put(key, each(list, PlacedData1122::item));
+            else if (entity.get(key) instanceof ListTag list && org.kylebeep.legacyconnector.core.OldNbt.elementType(list) == Tag.TAG_COMPOUND) entity.put(key, each(list, PlacedData1122::item));
         }
         if (entity.contains("ArmorItem")) { // a horse's
             entity.put("body_armor_item", entity.get("ArmorItem"));
             entity.remove("ArmorItem");
         }
-        if (entity.contains("Passengers", Tag.TAG_LIST)) entity.put("Passengers", each(entity.getList("Passengers", Tag.TAG_COMPOUND), PlacedData1122::entity));
-        if (entity.contains("Attributes", Tag.TAG_LIST)) {
-            entity.put("attributes", each(entity.getList("Attributes", Tag.TAG_COMPOUND), PlacedData1122::attribute));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(entity, "Passengers", Tag.TAG_LIST)) entity.put("Passengers", each(org.kylebeep.legacyconnector.core.OldNbt.list(entity, "Passengers", Tag.TAG_COMPOUND), PlacedData1122::entity));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(entity, "Attributes", Tag.TAG_LIST)) {
+            entity.put("attributes", each(org.kylebeep.legacyconnector.core.OldNbt.list(entity, "Attributes", Tag.TAG_COMPOUND), PlacedData1122::attribute));
             entity.remove("Attributes");
         }
-        if (entity.contains("ActiveEffects", Tag.TAG_LIST)) {
-            entity.put("active_effects", each(entity.getList("ActiveEffects", Tag.TAG_COMPOUND), PlacedData1122::effect));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(entity, "ActiveEffects", Tag.TAG_LIST)) {
+            entity.put("active_effects", each(org.kylebeep.legacyconnector.core.OldNbt.list(entity, "ActiveEffects", Tag.TAG_COMPOUND), PlacedData1122::effect));
             entity.remove("ActiveEffects");
         }
         return entity;
@@ -126,7 +126,7 @@ final class PlacedData1122 {
     private static ListTag each(ListTag old, UnaryOperator<CompoundTag> form) {
         ListTag out = new ListTag();
         for (int i = 0; i < old.size(); i++) {
-            CompoundTag made = form.apply(old.getCompound(i));
+            CompoundTag made = form.apply(old.getCompoundOrEmpty(i));
             if (made != null) out.add(made);
         }
         return out;
@@ -135,22 +135,22 @@ final class PlacedData1122 {
     private static CompoundTag item(CompoundTag old) {
         if (old.isEmpty()) return old; // an empty place of a list
         ItemStack held = Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(new NBTTagCompound(old.copy())));
-        CompoundTag out = held.isEmpty() ? new CompoundTag() : (CompoundTag) held.save(MigrateContext.registries());
+        CompoundTag out = held.isEmpty() ? new CompoundTag() : (CompoundTag) org.kylebeep.legacyconnector.core.OldStacks.save(held, MigrateContext.registries());
         if (old.contains("Slot") && !held.isEmpty()) out.put("Slot", old.get("Slot"));
         return out;
     }
 
     private static CompoundTag attribute(CompoundTag old) {
-        var attribute = ItemTags1122.ATTRIBUTES.get(old.getString("Name"));
+        var attribute = ItemTags1122.ATTRIBUTES.get(old.getStringOr("Name", ""));
         if (attribute == null) return null;
         CompoundTag out = new CompoundTag();
-        out.putString("id", attribute.unwrapKey().orElseThrow().location().toString());
-        out.putDouble("base", old.getDouble("Base"));
-        ListTag modifiers = each(old.getList("Modifiers", Tag.TAG_COMPOUND), m -> {
-            int operation = m.getInt("Operation");
-            UUID id = new UUID(m.getLong("UUIDMost"), m.getLong("UUIDLeast"));
+        out.putString("id", attribute.unwrapKey().orElseThrow().identifier().toString());
+        out.putDouble("base", old.getDoubleOr("Base", 0.0));
+        ListTag modifiers = each(org.kylebeep.legacyconnector.core.OldNbt.list(old, "Modifiers", Tag.TAG_COMPOUND), m -> {
+            int operation = m.getIntOr("Operation", 0);
+            UUID id = new UUID(m.getLongOr("UUIDMost", 0L), m.getLongOr("UUIDLeast", 0L));
             return operation < 0 || operation > 2 ? null
-                    : new AttributeModifier(HolderCompat.modifierId(id), m.getDouble("Amount"), AttributeModifier.Operation.BY_ID.apply(operation)).save();
+                    : new AttributeModifier(HolderCompat.modifierId(id), m.getDoubleOr("Amount", 0.0), AttributeModifier.Operation.BY_ID.apply(operation)).save();
         });
         if (!modifiers.isEmpty()) out.put("modifiers", modifiers);
         return out;
@@ -169,34 +169,34 @@ final class PlacedData1122 {
     // the way back, of the same keys
 
     static CompoundTag oldEntity(CompoundTag now) {
-        EntityType<?> type = entityType(now.getString("id"));
+        EntityType<?> type = entityType(now.getStringOr("id", ""));
         if (type == null || !EntityType.getKey(type).getNamespace().equals("minecraft")) return now;
         CompoundTag out = now.copy();
         out.putString("id", Registries1122.legacyEntityKey(type).toString());
         rename(out, type, "fuse", "Fuse");
-        if (out.contains("CustomName", Tag.TAG_STRING)) out.putString("CustomName", plain(out.getString("CustomName")));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(out, "CustomName", Tag.TAG_STRING)) out.putString("CustomName", plain(out.getStringOr("CustomName", "")));
         if (out.contains("body_armor_item")) {
             out.put("ArmorItem", out.get("body_armor_item"));
             out.remove("body_armor_item");
         }
         for (String key : ITEMS) {
             if (out.get(key) instanceof CompoundTag one) out.put(key, oldItem(one));
-            else if (out.get(key) instanceof ListTag list && list.getElementType() == Tag.TAG_COMPOUND) out.put(key, each(list, PlacedData1122::oldItem));
+            else if (out.get(key) instanceof ListTag list && org.kylebeep.legacyconnector.core.OldNbt.elementType(list) == Tag.TAG_COMPOUND) out.put(key, each(list, PlacedData1122::oldItem));
         }
-        if (out.contains("Passengers", Tag.TAG_LIST)) out.put("Passengers", each(out.getList("Passengers", Tag.TAG_COMPOUND), PlacedData1122::oldEntity));
-        if (out.contains("attributes", Tag.TAG_LIST)) {
-            out.put("Attributes", each(out.getList("attributes", Tag.TAG_COMPOUND), PlacedData1122::oldAttribute));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(out, "Passengers", Tag.TAG_LIST)) out.put("Passengers", each(org.kylebeep.legacyconnector.core.OldNbt.list(out, "Passengers", Tag.TAG_COMPOUND), PlacedData1122::oldEntity));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(out, "attributes", Tag.TAG_LIST)) {
+            out.put("Attributes", each(org.kylebeep.legacyconnector.core.OldNbt.list(out, "attributes", Tag.TAG_COMPOUND), PlacedData1122::oldAttribute));
             out.remove("attributes");
         }
-        if (out.contains("active_effects", Tag.TAG_LIST)) {
-            out.put("ActiveEffects", each(out.getList("active_effects", Tag.TAG_COMPOUND), PlacedData1122::oldEffect));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(out, "active_effects", Tag.TAG_LIST)) {
+            out.put("ActiveEffects", each(org.kylebeep.legacyconnector.core.OldNbt.list(out, "active_effects", Tag.TAG_COMPOUND), PlacedData1122::oldEffect));
             out.remove("active_effects");
         }
         return out;
     }
 
     private static CompoundTag oldItem(CompoundTag now) {
-        ItemStack held = ItemStack.parseOptional(MigrateContext.registries(), now);
+        ItemStack held = org.kylebeep.legacyconnector.core.OldStacks.parseOptional(MigrateContext.registries(), now);
         if (held.isEmpty()) return new CompoundTag();
         CompoundTag out = Stacks1122.fromModern(held).writeToNBT(new NBTTagCompound()).mcc$modern();
         if (now.contains("Slot")) out.put("Slot", now.get("Slot"));
@@ -206,12 +206,12 @@ final class PlacedData1122 {
     private static CompoundTag oldAttribute(CompoundTag now) {
         String name = null;
         for (var e : ItemTags1122.ATTRIBUTES.entrySet())
-            if (e.getValue().unwrapKey().orElseThrow().location().toString().equals(now.getString("id"))) name = e.getKey();
+            if (e.getValue().unwrapKey().orElseThrow().identifier().toString().equals(now.getStringOr("id", ""))) name = e.getKey();
         if (name == null) return null;
         CompoundTag out = new CompoundTag();
         out.putString("Name", name);
-        out.putDouble("Base", now.getDouble("base"));
-        ListTag modifiers = each(now.getList("modifiers", Tag.TAG_COMPOUND), m -> {
+        out.putDouble("Base", now.getDoubleOr("base", 0.0));
+        ListTag modifiers = each(org.kylebeep.legacyconnector.core.OldNbt.list(now, "modifiers", Tag.TAG_COMPOUND), m -> {
             AttributeModifier modifier = AttributeModifier.load(m);
             if (modifier == null) return null;
             UUID id = MiddleCompat.modifierUuid(modifier);
@@ -275,7 +275,7 @@ final class PlacedData1122 {
             SeededContainerLoot loot = own(stack, DataComponents.CONTAINER_LOOT);
             if (loot == null) return null;
             CompoundTag out = new CompoundTag();
-            out.putString("LootTable", loot.lootTable().location().toString());
+            out.putString("LootTable", loot.lootTable().identifier().toString());
             if (loot.seed() != 0) out.putLong("LootTableSeed", loot.seed());
             return out;
         }
@@ -283,10 +283,10 @@ final class PlacedData1122 {
         @Override
         protected boolean write(ItemStack stack, Tag value) {
             CompoundTag c = (CompoundTag) value;
-            Identifier id = c.contains("LootTable", Tag.TAG_STRING) ? Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(c.getString("LootTable"))) : null;
+            Identifier id = org.kylebeep.legacyconnector.core.OldNbt.contains(c, "LootTable", Tag.TAG_STRING) ? Identifier.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(c.getStringOr("LootTable", ""))) : null;
             if (id == null) return false;
             set(stack, DataComponents.CONTAINER_LOOT, new SeededContainerLoot(ResourceKey.create(Registries.LOOT_TABLE,
-                    legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableList.mcc$game(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.toString()))), c.getLong("LootTableSeed")));
+                    legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableList.mcc$game(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.toString()))), c.getLongOr("LootTableSeed", 0L)));
             return true;
         }
     }
@@ -310,8 +310,8 @@ final class PlacedData1122 {
 
         @Override
         protected boolean write(ItemStack stack, Tag value) {
-            if (!(value instanceof StringTag key) || key.getAsString().isEmpty()) return false;
-            set(stack, DataComponents.LOCK, new LockCode(key.getAsString()));
+            if (!(value instanceof StringTag key) || org.kylebeep.legacyconnector.core.OldNbt.string(key).isEmpty()) return false;
+            set(stack, DataComponents.LOCK, new LockCode(org.kylebeep.legacyconnector.core.OldNbt.string(key)));
             return true;
         }
     }
@@ -353,23 +353,23 @@ final class PlacedData1122 {
             if (out.contains("SpawnData") || out.contains("SpawnPotentials")) out = SpawnerNbt1122.toLegacy(out);
             if (out.get("front_text") instanceof CompoundTag front) {
                 out.remove("front_text");
-                ListTag lines = front.getList("messages", Tag.TAG_STRING);
-                for (int i = 0; i < LINES.length; i++) out.putString(LINES[i], i < lines.size() ? lines.getString(i) : "\"\"");
+                ListTag lines = org.kylebeep.legacyconnector.core.OldNbt.list(front, "messages", Tag.TAG_STRING);
+                for (int i = 0; i < LINES.length; i++) out.putString(LINES[i], i < lines.size() ? org.kylebeep.legacyconnector.core.OldNbt.string(lines, i) : "\"\"");
             }
             if (out.get("RecordItem") instanceof CompoundTag disc) {
-                ItemStack held = ItemStack.parseOptional(MigrateContext.registries(), disc);
+                ItemStack held = org.kylebeep.legacyconnector.core.OldStacks.parseOptional(MigrateContext.registries(), disc);
                 if (!held.isEmpty()) out.put("RecordItem", Stacks1122.fromModern(held).writeToNBT(new NBTTagCompound()).mcc$modern());
             }
             effect(out, "primary_effect", "Primary");
             effect(out, "secondary_effect", "Secondary");
-            if (out.contains("CustomName", Tag.TAG_STRING)) out.putString("CustomName", plain(out.getString("CustomName")));
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(out, "CustomName", Tag.TAG_STRING)) out.putString("CustomName", plain(out.getStringOr("CustomName", "")));
             for (String key : ELSEWHERE) out.remove(key);
             return out.isEmpty() ? null : out;
         }
 
         private static void newEffect(CompoundTag made, String old, String now) {
-            if (!made.contains(old, Tag.TAG_ANY_NUMERIC)) return;
-            Potion effect = Potion.getPotionById(made.getInt(old));
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(made, old, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return;
+            Potion effect = Potion.getPotionById(made.getIntOr(old, 0));
             made.remove(old);
             if (effect != null) made.putString(now, String.valueOf(effect.getRegistryName()));
         }
@@ -378,8 +378,8 @@ final class PlacedData1122 {
             boolean any = false;
             ListTag messages = new ListTag();
             for (String line : LINES) {
-                any |= made.contains(line, Tag.TAG_STRING);
-                messages.add(StringTag.valueOf(json(made.getString(line))));
+                any |= org.kylebeep.legacyconnector.core.OldNbt.contains(made, line, Tag.TAG_STRING);
+                messages.add(StringTag.valueOf(json(made.getStringOr(line, ""))));
             }
             if (!any) return;
             for (String line : LINES) made.remove(line);
@@ -391,8 +391,8 @@ final class PlacedData1122 {
         }
 
         private static void effect(CompoundTag out, String now, String old) {
-            if (!out.contains(now, Tag.TAG_STRING)) return;
-            Potion effect = Potion.getPotionFromResourceLocation(out.getString(now));
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(out, now, Tag.TAG_STRING)) return;
+            Potion effect = Potion.getPotionFromResourceLocation(out.getStringOr(now, ""));
             int number = effect == null ? 0 : Potion.getIdFromPotion(effect);
             out.remove(now);
             if (number > 0) out.putInt(old, number);
@@ -424,7 +424,7 @@ final class PlacedData1122 {
             old.putString("id", id);
             CompoundTag made = needsUpgrade(old) ? upgrade(References.BLOCK_ENTITY, old) : old;
             made.putString("id", id);
-            if (made.contains("CustomName", Tag.TAG_STRING) && made == old) made.putString("CustomName", json(made.getString("CustomName")));
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(made, "CustomName", Tag.TAG_STRING) && made == old) made.putString("CustomName", json(made.getStringOr("CustomName", "")));
             if (made.get("RecordItem") instanceof CompoundTag disc) made.put("RecordItem", item(disc));
             newEffect(made, "Primary", "primary_effect");
             newEffect(made, "Secondary", "secondary_effect");
@@ -441,7 +441,7 @@ final class PlacedData1122 {
         CompoundTag made = entity == null ? null : Block.made(String.valueOf(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType())), old);
         if (made == null) return old;
         made.remove("id");
-        if (made.contains("Items", Tag.TAG_LIST)) made.put("Items", each(made.getList("Items", Tag.TAG_COMPOUND), PlacedData1122::item));
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(made, "Items", Tag.TAG_LIST)) made.put("Items", each(org.kylebeep.legacyconnector.core.OldNbt.list(made, "Items", Tag.TAG_COMPOUND), PlacedData1122::item));
         return made;
     }
 
@@ -486,7 +486,7 @@ final class PlacedData1122 {
             CustomData data = own(stack, DataComponents.ENTITY_DATA);
             CompoundTag out = data == null ? new CompoundTag() : data.copyTag();
             if (stack.getItem() instanceof SpawnEggItem) {
-                if (!out.contains("id", Tag.TAG_STRING)) out.putString("id", EntityType.getKey(own(stack)).toString());
+                if (!org.kylebeep.legacyconnector.core.OldNbt.contains(out, "id", Tag.TAG_STRING)) out.putString("id", EntityType.getKey(own(stack)).toString());
                 out = oldEntity(out);
             } else {
                 out.putString("id", EntityType.getKey(EntityType.ARMOR_STAND).toString());
@@ -498,7 +498,7 @@ final class PlacedData1122 {
 
         /** An egg says an entity in any case: one nobody has here would never be seen again. */
         private static boolean unknown(Tag kept) {
-            return kept instanceof CompoundTag c && !c.getString("id").isEmpty() && entityType(c.getString("id")) == null;
+            return kept instanceof CompoundTag c && !c.getStringOr("id", "").isEmpty() && entityType(c.getStringOr("id", "")) == null;
         }
 
         @Override
@@ -517,7 +517,7 @@ final class PlacedData1122 {
         @Override
         protected boolean write(ItemStack stack, Tag value) {
             CompoundTag old = ((CompoundTag) value).copy();
-            String id = old.getString("id");
+            String id = old.getStringOr("id", "");
             EntityType<?> type = id.isEmpty() || stack.is(Items.ARMOR_STAND) ? own(stack) : entityType(id);
             if (type == null) return false;
             SpawnEggItem egg = SpawnEggItem.byId(type);

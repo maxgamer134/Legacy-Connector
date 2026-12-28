@@ -78,7 +78,7 @@ public final class Round17Compat {
     public static NbtPredicate nbtPredicateFromJson(JsonElement json) {
         if (json == null || json.isJsonNull()) return PredicateCompat.nbtAny();
         try {
-            return new NbtPredicate(TagParser.parseTag(GsonHelper.convertToString(json, "nbt")));
+            return new NbtPredicate(TagParser.parseCompoundFully(GsonHelper.convertToString(json, "nbt")));
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             throw new com.google.gson.JsonSyntaxException("Invalid nbt tag: " + e.getMessage());
         }
@@ -173,13 +173,13 @@ public final class Round17Compat {
     /** {@code ItemStack.appendEnchantmentNames(lines, enchantmentTags)}: the name and level of each {id, lvl} entry. */
     public static void appendEnchantmentNames(List<Component> lines, ListTag tags) {
         for (int i = 0; i < tags.size(); i++) {
-            CompoundTag t = tags.getCompound(i);
-            Identifier id = Identifier.tryParse(t.getString("id"));
+            CompoundTag t = tags.getCompoundOrEmpty(i);
+            Identifier id = Identifier.tryParse(t.getStringOr("id", ""));
             if (id == null) continue;
             LegacyEnchantment enchantment = LegacyEnchantment.ofId(id);
             if (enchantment == null) continue;
             Holder<net.minecraft.world.item.enchantment.Enchantment> holder = HolderCompat.holder(enchantment);
-            if (holder != null) lines.add(net.minecraft.world.item.enchantment.Enchantment.getFullname(holder, t.getInt("lvl")));
+            if (holder != null) lines.add(net.minecraft.world.item.enchantment.Enchantment.getFullname(holder, t.getIntOr("lvl", 0)));
         }
     }
 

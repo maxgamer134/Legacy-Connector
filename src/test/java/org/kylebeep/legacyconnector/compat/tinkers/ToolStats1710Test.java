@@ -27,51 +27,51 @@ class ToolStats1710Test {
     @Test
     void showingAndKeepingChangesNothing() {
         CompoundTag tag = tool();
-        CompoundTag before = tag.getCompound("InfiTool").copy();
+        CompoundTag before = tag.getCompoundOrEmpty("InfiTool").copy();
         for (int i = 0; i < 3; i++) {
             ToolStats1710.show(tag);
             ToolStats1710.keep(tag);
         }
-        assertEquals(before, tag.getCompound("InfiTool"));
-        assertEquals(325, tag.getCompound("Stats").getInt("Durability"));
-        assertEquals(6.33F, tag.getCompound("Stats").getFloat("MiningSpeed"), 1.0E-4F);
-        assertEquals(10.0F, tag.getCompound("Stats").getFloat("Attack"));
+        assertEquals(before, tag.getCompoundOrEmpty("InfiTool"));
+        assertEquals(325, tag.getCompoundOrEmpty("Stats").getIntOr("Durability", 0));
+        assertEquals(6.33F, tag.getCompoundOrEmpty("Stats").getFloatOr("MiningSpeed", 0.0F), 1.0E-4F);
+        assertEquals(10.0F, tag.getCompoundOrEmpty("Stats").getFloatOr("Attack", 0.0F));
     }
 
     @Test
     void whatATraitChangesReachesTheTool() {
         CompoundTag tag = tool();
-        tag.getCompound("InfiTool").putFloat("ModDurability", 1.0F);
-        tag.getCompound("InfiTool").putInt("TotalDurability", 650);
+        tag.getCompoundOrEmpty("InfiTool").putFloat("ModDurability", 1.0F);
+        tag.getCompoundOrEmpty("InfiTool").putInt("TotalDurability", 650);
         ToolStats1710.show(tag);
-        CompoundTag stats = tag.getCompound("Stats");
+        CompoundTag stats = tag.getCompoundOrEmpty("Stats");
         stats.putInt("Durability", 750);
         stats.putFloat("MiningSpeed", 8.5F);
         stats.putFloat("Attack", 14.0F);
         stats.putInt("FreeModifiers", 4);
         stats.putBoolean("Broken", true);
         ToolStats1710.keep(tag);
-        CompoundTag infi = tag.getCompound("InfiTool");
-        assertEquals(750, infi.getInt("TotalDurability"));
+        CompoundTag infi = tag.getCompoundOrEmpty("InfiTool");
+        assertEquals(750, infi.getIntOr("TotalDurability", 0));
         // the 1.7.10 modifiers' own formula gives the same total
-        assertEquals(750, (int) ((infi.getInt("BaseDurability") + infi.getInt("BonusDurability")) * (1 + infi.getFloat("ModDurability"))));
-        assertEquals(850, infi.getInt("MiningSpeed"));
-        assertEquals(7, infi.getInt("Attack"));
-        assertEquals(4, infi.getInt("Modifiers"));
-        assertTrue(infi.getBoolean("Broken"));
-        assertEquals(7, infi.getInt("Damage"));
+        assertEquals(750, (int) ((infi.getIntOr("BaseDurability", 0) + infi.getIntOr("BonusDurability", 0)) * (1 + infi.getFloatOr("ModDurability", 0.0F))));
+        assertEquals(850, infi.getIntOr("MiningSpeed", 0));
+        assertEquals(7, infi.getIntOr("Attack", 0));
+        assertEquals(4, infi.getIntOr("Modifiers", 0));
+        assertTrue(infi.getBooleanOr("Broken", false));
+        assertEquals(7, infi.getIntOr("Damage", 0));
     }
 
     @Test
     void whatTheToolChangesIsShown() {
         CompoundTag tag = tool();
         ToolStats1710.show(tag);
-        tag.getCompound("InfiTool").putBoolean("Broken", true);
+        tag.getCompoundOrEmpty("InfiTool").putBoolean("Broken", true);
         ToolStats1710.show(tag);
-        assertTrue(tag.getCompound("Stats").getBoolean("Broken"));
-        tag.getCompound("InfiTool").putBoolean("Broken", false);
+        assertTrue(tag.getCompoundOrEmpty("Stats").getBooleanOr("Broken", false));
+        tag.getCompoundOrEmpty("InfiTool").putBoolean("Broken", false);
         ToolStats1710.show(tag);
-        assertFalse(tag.getCompound("Stats").contains("Broken"));
+        assertFalse(tag.getCompoundOrEmpty("Stats").contains("Broken"));
     }
 
     @Test
@@ -103,9 +103,9 @@ class ToolStats1710Test {
         now.putInt("FreeModifiers", 3);
         now.putFloat("Attack", 1.5F);
         Modifiers1122On1710.add(stats, was, now, -1);
-        assertEquals(1400, stats.getInt("Durability"));
-        assertEquals(1, stats.getInt("FreeModifiers"));
-        assertEquals(11.5F, stats.getFloat("Attack"));
+        assertEquals(1400, stats.getIntOr("Durability", 0));
+        assertEquals(1, stats.getIntOr("FreeModifiers", 0));
+        assertEquals(11.5F, stats.getFloatOr("Attack", 0.0F));
         assertFalse(stats.contains("MiningSpeed"));
     }
 }

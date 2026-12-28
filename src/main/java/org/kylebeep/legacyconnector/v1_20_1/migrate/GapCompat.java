@@ -36,7 +36,7 @@ public final class GapCompat {
     /** {@code StructureManager.getStructureWithPieceAt(pos, ResourceKey<Structure>)}: the key is looked up in the structure registry. */
     public static StructureStart structureWithPieceAt(StructureManager manager, BlockPos pos, ResourceKey<?> key) {
         @SuppressWarnings("unchecked")
-        Structure structure = manager.registryAccess().registryOrThrow(Registries.STRUCTURE).get((ResourceKey<Structure>) key);
+        Structure structure = manager.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue((ResourceKey<Structure>) key);
         return structure == null ? StructureStart.INVALID_START : manager.getStructureWithPieceAt(pos, structure);
     }
 

@@ -90,7 +90,7 @@ public final class LevelEvents1201 {
         if (type == STOP_RECORD && era > 0 || type == FIREBALL && era == 3 && data > 0) return 0;
         if (type == FIRE_OUT && era >= 2 && data == 1) return ENTITY_FIRE_OUT;
         if (type != PLAY_RECORD || data < 0) return data;
-        Holder<JukeboxSong> song = songs(level).getHolder(data).orElse(null);
+        Holder<JukeboxSong> song = songs(level).get(data).orElse(null);
         if (song == null) return 0;
         for (Item item : BuiltInRegistries.ITEM) {
             var playable = item.components().get(DataComponents.JUKEBOX_PLAYABLE);
@@ -105,7 +105,7 @@ public final class LevelEvents1201 {
     }
 
     private static Registry<JukeboxSong> songs(LevelAccessor level) {
-        return registries(level).registryOrThrow(Registries.JUKEBOX_SONG);
+        return registries(level).lookupOrThrow(Registries.JUKEBOX_SONG);
     }
 
     /** {@code level}: null for a packet the mod makes, which knows no level. */

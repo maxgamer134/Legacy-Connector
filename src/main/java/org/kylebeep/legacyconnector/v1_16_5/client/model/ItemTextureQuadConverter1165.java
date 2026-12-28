@@ -107,7 +107,7 @@ public final class ItemTextureQuadConverter1165 {
 
     private static boolean isVisible(SpriteContents contents, int x, int y) {
         try {
-            int abgr = contents.getOriginalImage().getPixelRGBA(x, y);
+            int abgr = contents.getOriginalImage().getPixelABGR(x, y);
             return (abgr >>> 24 & 255) / 255.0F > 0.1F;
         } catch (RuntimeException e) {
             return !contents.isTransparent(0, x, y);

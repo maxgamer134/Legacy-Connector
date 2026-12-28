@@ -66,9 +66,9 @@ public class ForgeWorldType1165 {
      */
     public net.minecraft.world.level.levelgen.WorldGenSettings createSettings(net.minecraft.core.RegistryAccess registries, long seed, boolean generateStructures,
             boolean generateLoot, String generatorSettings) {
-        Registry<net.minecraft.world.level.dimension.DimensionType> types = registries.registryOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE);
-        Registry<Biome> biomes = registries.registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
-        Registry<NoiseGeneratorSettings> noise = registries.registryOrThrow(net.minecraft.core.registries.Registries.NOISE_SETTINGS);
+        Registry<net.minecraft.world.level.dimension.DimensionType> types = registries.lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE);
+        Registry<Biome> biomes = registries.lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        Registry<NoiseGeneratorSettings> noise = registries.lookupOrThrow(net.minecraft.core.registries.Registries.NOISE_SETTINGS);
         var dimensions = org.kylebeep.legacyconnector.v1_16_5.world.Generators1165.withOverworld(types,
                 org.kylebeep.legacyconnector.v1_16_5.world.DimensionTypes1165.defaultDimensions(types, biomes, noise, seed),
                 createChunkGenerator(biomes, noise, seed, generatorSettings));

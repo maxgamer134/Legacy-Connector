@@ -89,9 +89,9 @@ public class EntitySilverfish extends EntityMob {
             var state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof net.minecraft.world.level.block.InfestedBlock infested)) continue;
             level.setBlock(pos, infested.hostStateByInfested(state), 3);
-            var fish = net.minecraft.world.entity.EntityType.SILVERFISH.create(level);
+            var fish = net.minecraft.world.entity.EntityType.SILVERFISH.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (fish == null) continue;
-            fish.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
+            fish.snapTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
             level.addFreshEntity(fish);
             fish.spawnAnim();
         }

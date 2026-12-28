@@ -239,7 +239,7 @@ public final class TerrainEvents1710 {
             exclusive(() -> world.mcc$reading(() -> denied[0] = postSurface(world, chunk, cx, cz, overworld ? 256 : 128)));
         } catch (RuntimeException | LinkageError e) {
             org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldGen"),
-                    "1.7.10 surface event handler", null, dimension.location() + " chunk " + cx + "," + cz, e);
+                    "1.7.10 surface event handler", null, dimension.identifier() + " chunk " + cx + "," + cz, e);
         }
         return denied[0];
     }
@@ -271,7 +271,7 @@ public final class TerrainEvents1710 {
 
     /** Fills 1.7.10's arrays with the chunk's blocks from 0 up. */
     static void read(net.minecraft.world.level.chunk.ChunkAccess chunk, Block[] blocks, byte[] meta, int height) {
-        int from = Math.max(0, chunk.getMinBuildHeight()), to = Math.min(height, chunk.getMaxBuildHeight());
+        int from = Math.max(0, chunk.getMinY()), to = Math.min(height, (chunk.getMaxY() + 1));
         for (int y0 = from; y0 < to; y0 += 16) {
             var section = chunk.getSection(chunk.getSectionIndex(y0));
             if (section.hasOnlyAir()) continue; // 1.7.10's array holds null for air
@@ -310,16 +310,16 @@ public final class TerrainEvents1710 {
     /** Writes back what changed in the arrays. */
     static void write(net.minecraft.world.level.chunk.ChunkAccess chunk, Block[] blocks, byte[] meta, Block[] oldBlocks, byte[] oldMeta, int height,
             java.util.function.Consumer<net.minecraft.world.level.block.state.BlockState> placed) {
-        int from = Math.max(0, chunk.getMinBuildHeight()), to = Math.min(height, chunk.getMaxBuildHeight()), cx = chunk.getPos().x, cz = chunk.getPos().z;
+        int from = Math.max(0, chunk.getMinY()), to = Math.min(height, (chunk.getMaxY() + 1)), cx = chunk.getPos().x, cz = chunk.getPos().z;
         var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
         for (int i = 0; i < blocks.length; i++) {
             if (blocks[i] == oldBlocks[i] && meta[i] == oldMeta[i]) continue;
             int y = i % height, column = i / height;
             if (y < from || y >= to) continue;
-            if (blocks[i] == Blocks.bedrock && org.kylebeep.legacyconnector.core.worldgen.WorldFloor.oldFloor(y, chunk.getMinBuildHeight())) continue;
+            if (blocks[i] == Blocks.bedrock && org.kylebeep.legacyconnector.core.worldgen.WorldFloor.oldFloor(y, chunk.getMinY())) continue;
             var state = blocks[i] == null ? null : BlockBridge.toModern(blocks[i], meta[i] & 15);
             if (state == null) state = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-            chunk.setBlockState(pos.set((cx << 4) + (column >> 4), y, (cz << 4) + (column & 15)), state, false);
+            chunk.setBlockState(pos.set((cx << 4) + (column >> 4), y, (cz << 4) + (column & 15)), state, false ? 64 : 0);
             placed.accept(state);
         }
     }

@@ -57,7 +57,7 @@ class WorldMembers1152Test {
         var registry = WorldMembers1152.<String>newRegistry();
         var id = net.minecraft.resources.Identifier.parse("testmod:one");
         net.minecraft.core.Registry.register(registry, id, "first");
-        assertEquals("first", registry.get(id));
+        assertEquals("first", registry.getValue(id));
         assertEquals(id, registry.getKey("first"));
         assertNotEquals(registry.key(), WorldMembers1152.newRegistry().key());
     }

@@ -46,8 +46,8 @@ public class ColorMaskTexture1132 extends AbstractTexture {
     static void lay(NativeImage from, NativeImage mask, NativeImage out, int color) {
         for (int y = 0; y < mask.getHeight(); y++) {
             for (int x = 0; x < mask.getWidth(); x++) {
-                int m = mask.getPixelRGBA(x, y);
-                if ((m & 0xFF000000) != 0) out.blendPixel(x, y, (m & 0xFF) << 24 | tint(from.getPixelRGBA(x, y), color));
+                int m = mask.getPixelABGR(x, y);
+                if ((m & 0xFF000000) != 0) out.blendPixel(x, y, (m & 0xFF) << 24 | tint(from.getPixelABGR(x, y), color));
             }
         }
     }

@@ -180,7 +180,7 @@ public final class CoremodSitesMobs {
     public static synchronized void damageCurves() {
         if (!damageCurvesDone && ATTACK_DAMAGE_AMOUNT.listed() && ATTACK_DAMAGE_AMOUNT.active()) {
             damageCurvesDone = true;
-            damageCurve(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, legacyconnector.v1_7_10.net.minecraft.potion.Potion.damageBoost);
+            damageCurve(net.minecraft.world.effect.MobEffects.STRENGTH, legacyconnector.v1_7_10.net.minecraft.potion.Potion.damageBoost);
             damageCurve(net.minecraft.world.effect.MobEffects.WEAKNESS, legacyconnector.v1_7_10.net.minecraft.potion.Potion.weakness);
         }
     }
@@ -261,7 +261,7 @@ public final class CoremodSitesMobs {
     private static SoundEvent soundOr(String legacyName, SoundEvent fallback) {
         SoundEvent s = SoundBridge.soundOrSilence(legacyName);
         // an unknown vanilla-style name falls back to a guessed id that no sound has: keep the game's sound then
-        return s != null && (BuiltInRegistries.SOUND_EVENT.containsKey(s.getLocation()) || !"minecraft".equals(s.getLocation().getNamespace())) ? s : fallback;
+        return s != null && (BuiltInRegistries.SOUND_EVENT.containsKey(s.location()) || !"minecraft".equals(s.location().getNamespace())) ? s : fallback;
     }
 
     /** {@link #PATH_TO_XYZ}: the hooks' path, or null when none answered (the shim then finds its own). Holds the answer in an array (null: "no path"). */

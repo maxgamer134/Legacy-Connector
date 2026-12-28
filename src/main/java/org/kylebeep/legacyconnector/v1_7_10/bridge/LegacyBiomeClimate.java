@@ -172,7 +172,7 @@ public final class LegacyBiomeClimate {
         StringBuilder sb = new StringBuilder();
         for (BiomePlacement.Entry e : entries) {
             if (!sb.isEmpty()) sb.append(", ");
-            sb.append(e.biome().location()).append(" -> ").append(e.analog().location().getPath()).append(' ').append(e.weight());
+            sb.append(e.biome().identifier()).append(" -> ").append(e.analog().identifier().getPath()).append(' ').append(e.weight());
         }
         return sb.toString();
     }

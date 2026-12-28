@@ -127,7 +127,7 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public Set<String> getKeySet() {
-        return mcc$tag.getAllKeys();
+        return mcc$tag.keySet();
     }
 
     public void setTag(String key, NBTBase value) {
@@ -225,35 +225,35 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public boolean hasKey(String key, int type) {
-        return mcc$tag.contains(key, type);
+        return org.kylebeep.legacyconnector.core.OldNbt.contains(mcc$tag, key, type);
     }
 
     public byte getByte(String key) {
-        return mcc$tag.getByte(key);
+        return mcc$tag.getByteOr(key, (byte) 0);
     }
 
     public short getShort(String key) {
-        return mcc$tag.getShort(key);
+        return mcc$tag.getShortOr(key, (short) 0);
     }
 
     public int getInteger(String key) {
-        return mcc$tag.getInt(key);
+        return mcc$tag.getIntOr(key, 0);
     }
 
     public long getLong(String key) {
-        return mcc$tag.getLong(key);
+        return mcc$tag.getLongOr(key, 0L);
     }
 
     public float getFloat(String key) {
-        return mcc$tag.getFloat(key);
+        return mcc$tag.getFloatOr(key, 0.0F);
     }
 
     public double getDouble(String key) {
-        return mcc$tag.getDouble(key);
+        return mcc$tag.getDoubleOr(key, 0.0);
     }
 
     public String getString(String key) {
-        return mcc$tag.getString(key);
+        return mcc$tag.getStringOr(key, "");
     }
 
     public byte[] getByteArray(String key) {

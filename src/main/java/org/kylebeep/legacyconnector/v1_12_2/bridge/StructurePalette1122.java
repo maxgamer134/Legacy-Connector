@@ -47,19 +47,19 @@ public final class StructurePalette1122 {
         if (version >= FLATTENED) return fixer.apply(old);
         Map<Integer, CompoundTag> states = new LinkedHashMap<>();
         CompoundTag copy = old.copy();
-        ListTag blocks = old.getList("blocks", Tag.TAG_COMPOUND), without = copy.getList("blocks", Tag.TAG_COMPOUND);
-        ListTag names = old.getList("palette", Tag.TAG_COMPOUND);
+        ListTag blocks = org.kylebeep.legacyconnector.core.OldNbt.list(old, "blocks", Tag.TAG_COMPOUND), without = org.kylebeep.legacyconnector.core.OldNbt.list(copy, "blocks", Tag.TAG_COMPOUND);
+        ListTag names = org.kylebeep.legacyconnector.core.OldNbt.list(old, "palette", Tag.TAG_COMPOUND);
         for (int i = 0; i < blocks.size(); i++) {
-            CompoundTag tile = blocks.getCompound(i).getCompound("nbt");
+            CompoundTag tile = blocks.getCompoundOrEmpty(i).getCompoundOrEmpty("nbt");
             if (tile.isEmpty()) continue;
             CompoundTag state = plain(tile);
-            if (state != null) without.getCompound(i).remove("nbt");
-            else state = kind(names.getCompound(blocks.getCompound(i).getInt("state")), tile);
+            if (state != null) without.getCompoundOrEmpty(i).remove("nbt");
+            else state = kind(names.getCompoundOrEmpty(blocks.getCompoundOrEmpty(i).getIntOr("state", 0)), tile);
             if (state != null) states.put(i, state);
         }
         if (names.isEmpty()) return complete(old, fixer.apply(old), version);
         CompoundTag fixed = complete(old, fixer.apply(copy), version);
-        ListTag after = fixed.getList("blocks", Tag.TAG_COMPOUND), palette = fixed.getList("palette", Tag.TAG_COMPOUND);
+        ListTag after = org.kylebeep.legacyconnector.core.OldNbt.list(fixed, "blocks", Tag.TAG_COMPOUND), palette = org.kylebeep.legacyconnector.core.OldNbt.list(fixed, "palette", Tag.TAG_COMPOUND);
         if (after.size() != blocks.size()) return fixed;
         states.forEach((i, state) -> {
             int index = palette.indexOf(state);
@@ -67,17 +67,17 @@ public final class StructurePalette1122 {
                 index = palette.size();
                 palette.add(state);
             }
-            after.getCompound(i).putInt("state", index);
+            after.getCompoundOrEmpty(i).putInt("state", index);
         });
         for (int i = 0; i < palette.size(); i++) {
             // a skull without its tile entity: nothing, as in an upgraded chunk
-            String name = palette.getCompound(i).getString("Name");
+            String name = palette.getCompoundOrEmpty(i).getStringOr("Name", "");
             if (name.endsWith(UNNAMED)) palette.set(i, state("air", null, null));
             // 1.12.2 wrote names in small letters, and one no block has was air; the reader of today gives up on a building with a capital in one
             else if (net.minecraft.resources.Identifier.tryParse(name) == null) {
                 String lower = name.toLowerCase(java.util.Locale.ROOT);
                 if (net.minecraft.resources.Identifier.tryParse(lower) == null) palette.set(i, state("air", null, null));
-                else palette.getCompound(i).putString("Name", lower);
+                else palette.getCompoundOrEmpty(i).putString("Name", lower);
             }
         }
         return fixed;
@@ -96,27 +96,27 @@ public final class StructurePalette1122 {
 
     /** The block of today of an old skull, bed or banner, which keeps its tile entity, or null for any other ({@code ChunkPalettedStorageFix}). */
     private static CompoundTag kind(CompoundTag entry, CompoundTag tile) {
-        CompoundTag had = entry.getCompound("Properties");
-        String facing = had.getString("facing");
-        switch (entry.getString("Name")) {
+        CompoundTag had = entry.getCompoundOrEmpty("Properties");
+        String facing = had.getStringOr("facing", "");
+        switch (entry.getStringOr("Name", "")) {
             case "minecraft:skull" -> {
-                int type = tile.getInt("SkullType"), turn = tile.getInt("Rot");
+                int type = tile.getIntOr("SkullType", 0), turn = tile.getIntOr("Rot", 0);
                 boolean floor = facing.equals("up") || facing.equals("down");
                 if (type < 0 || type >= SKULLS.length || floor && (turn < 0 || turn > 15)) return state("skeleton_wall_skull", "facing", "north");
                 String kind = type < 2 ? "skull" : "head";
                 return floor ? state(SKULLS[type] + "_" + kind, "rotation", Integer.toString(turn)) : state(SKULLS[type] + "_wall_" + kind, "facing", facing);
             }
             case "minecraft:bed" -> {
-                int color = tile.getInt("color");
+                int color = tile.getIntOr("color", 0);
                 if (color < 0 || color > 15) return null;
                 CompoundTag bed = state(COLORS[color] + "_bed", "facing", facing);
-                for (String p : new String[] {"occupied", "part"}) bed.getCompound("Properties").putString(p, had.getString(p));
+                for (String p : new String[] {"occupied", "part"}) bed.getCompoundOrEmpty("Properties").putString(p, had.getStringOr(p, ""));
                 return bed;
             }
             case "minecraft:standing_banner", "minecraft:wall_banner" -> {
-                int color = 15 - tile.getInt("Base");
+                int color = 15 - tile.getIntOr("Base", 0);
                 if (color < 0 || color > 15) return null;
-                return facing.isEmpty() ? state(COLORS[color] + "_banner", "rotation", had.getString("rotation")) : state(COLORS[color] + "_wall_banner", "facing", facing);
+                return facing.isEmpty() ? state(COLORS[color] + "_banner", "rotation", had.getStringOr("rotation", "")) : state(COLORS[color] + "_wall_banner", "facing", facing);
             }
             default -> {
                 return null;
@@ -126,16 +126,16 @@ public final class StructurePalette1122 {
 
     /** The state of a flower pot's or note block's old tile entity, or null for any other. */
     private static CompoundTag plain(CompoundTag tile) {
-        String id = tile.getString("id").replaceFirst("^minecraft:", "");
+        String id = tile.getStringOr("id", "").replaceFirst("^minecraft:", "");
         CompoundTag state = new CompoundTag();
         if (id.equals("flower_pot") || id.equals("FlowerPot")) {
-            String plant = POTS.get(tile.getString("Item").replaceFirst("^minecraft:", "") + tile.getInt("Data"));
+            String plant = POTS.get(tile.getStringOr("Item", "").replaceFirst("^minecraft:", "") + tile.getIntOr("Data", 0));
             state.putString("Name", plant == null ? "minecraft:flower_pot" : "minecraft:potted_" + plant);
         } else if (id.equals("noteblock") || id.equals("Music")) {
             state.putString("Name", "minecraft:note_block");
             CompoundTag properties = new CompoundTag();
-            properties.putString("powered", Boolean.toString(tile.getBoolean("powered")));
-            properties.putString("note", Integer.toString(Math.min(Math.max(tile.getByte("note"), 0), 24)));
+            properties.putString("powered", Boolean.toString(tile.getBooleanOr("powered", false)));
+            properties.putString("note", Integer.toString(Math.min(Math.max(tile.getByteOr("note", (byte) 0), 0), 24)));
             state.put("Properties", properties);
         } else {
             return null;
@@ -153,12 +153,12 @@ public final class StructurePalette1122 {
     }
 
     static CompoundTag complete(CompoundTag old, CompoundTag fixed, Function<CompoundTag, CompoundTag> modern) {
-        ListTag before = old.getList("palette", Tag.TAG_COMPOUND);
-        ListTag after = fixed.getList("palette", Tag.TAG_COMPOUND);
+        ListTag before = org.kylebeep.legacyconnector.core.OldNbt.list(old, "palette", Tag.TAG_COMPOUND);
+        ListTag after = org.kylebeep.legacyconnector.core.OldNbt.list(fixed, "palette", Tag.TAG_COMPOUND);
         if (before.size() != after.size()) return fixed;
         for (int i = 0; i < before.size(); i++) {
-            CompoundTag entry = before.getCompound(i);
-            String name = entry.getString("Name");
+            CompoundTag entry = before.getCompoundOrEmpty(i);
+            String name = entry.getStringOr("Name", "");
             if (name.indexOf(':') < 0 || name.startsWith("minecraft:")) continue;
             CompoundTag now = modern.apply(entry);
             if (now != null) after.set(i, now);

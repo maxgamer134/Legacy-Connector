@@ -15,7 +15,7 @@ public abstract class BaseFireBlockBurns1152Mixin {
     @WrapOperation(method = "entityInside", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"), require = 0)
     private boolean legacyconnector$ownBurn(Entity entity, DamageSource source, float amount, Operation<Boolean> original) {
         if (!(entity instanceof Fire1152.Burns own)) return original.call(entity, source, amount);
-        if (!entity.level().isClientSide) own.burn(Math.max(1, Math.round(amount)));
+        if (!entity.level().isClientSide()) own.burn(Math.max(1, Math.round(amount)));
         return true;
     }
 }

@@ -143,7 +143,7 @@ public final class BackportHandshake {
             String own = here.apply(mod);
             if (own == null || own.equals("false")) continue;
             String ns = namespace.apply(mod);
-            long its = unknown.stream().filter(k -> k.location().getNamespace().equals(ns)).count();
+            long its = unknown.stream().filter(k -> k.identifier().getNamespace().equals(ns)).count();
             if (its == 0) continue;
             MutableComponent text = Component.translatable("legacyconnector.backports.missing", name(mod), KEY, own, its);
             return its == unknown.size() ? text : text.append("\n\n").append(original);

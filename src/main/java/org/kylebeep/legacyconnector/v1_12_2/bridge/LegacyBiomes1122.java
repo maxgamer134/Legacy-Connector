@@ -76,7 +76,7 @@ public final class LegacyBiomes1122 {
         // biomes the default overworld places (BiomeManager lists): they keep their analog's vanilla features and carvers and decorate through the legacy decorator
         Map<Identifier, String> placed = new java.util.HashMap<>();
         try {
-            for (var e : LegacyBiomeClimate1122.entries()) placed.put(e.biome().location(), e.analog().location().getPath());
+            for (var e : LegacyBiomeClimate1122.entries()) placed.put(e.biome().identifier(), e.analog().identifier().getPath());
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("Could not read the overworld biome placement: {}", e.toString());
         }
@@ -271,7 +271,7 @@ public final class LegacyBiomes1122 {
         int cx = (chunkX << 4) + 8;
         int cz = (chunkZ << 4) + 8;
         var center = new net.minecraft.core.BlockPos(cx, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, cx, cz), cz);
-        return level.getBiome(center).unwrapKey().map(k -> byModernId(k.location())).orElse(null);
+        return level.getBiome(center).unwrapKey().map(k -> byModernId(k.identifier())).orElse(null);
     }
 
     /** Whether the chunk is decorated as a mod biome: its decorator posts the decoration events then. */
@@ -309,11 +309,11 @@ public final class LegacyBiomes1122 {
     private static void surfaces(net.minecraft.world.level.WorldGenLevel level, int chunkX, int chunkZ) {
         var at = new net.minecraft.core.BlockPos.MutableBlockPos();
         for (Biome legacy : OwnSurface.kinds(chunkX, chunkZ, (x, z) -> level.getBiome(at.set(x,
-                level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z)).unwrapKey().map(k -> byModernId(k.location())).orElse(null))) {
+                level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z)).unwrapKey().map(k -> byModernId(k.identifier())).orElse(null))) {
             var own = new byte[1][];
             if (hasOwnSurface(legacy)) {
                 var world = WorldBridge1122.wrap(level);
-                var ground = OwnSurface.of(level, p -> level.getBiome(p).unwrapKey().map(k -> byModernId(k.location()) == legacy).orElse(false));
+                var ground = OwnSurface.of(level, p -> level.getBiome(p).unwrapKey().map(k -> byModernId(k.identifier()) == legacy).orElse(false));
                 try {
                     org.kylebeep.legacyconnector.core.LegacyModLocks.generation(org.kylebeep.legacyconnector.core.LegacyModLocks.of(legacy),
                             () -> own[0] = ownSurface(legacy, world, level.getSeed(), chunkX, chunkZ, ground));
@@ -416,7 +416,7 @@ public final class LegacyBiomes1122 {
                 int z = (chunkZ << 4) + dz;
                 int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
                 pos.set(x, y, z);
-                if (level.getBiome(pos).unwrapKey().map(k -> byModernId(k.location()) != legacy).orElse(true)) continue;
+                if (level.getBiome(pos).unwrapKey().map(k -> byModernId(k.identifier()) != legacy).orElse(true)) continue;
                 for (int depth = 0; depth < 4; depth++, pos.move(0, -1, 0)) {
                     var s = level.getBlockState(pos);
                     if (depth == 0 && top != null && s.is(grass)) {

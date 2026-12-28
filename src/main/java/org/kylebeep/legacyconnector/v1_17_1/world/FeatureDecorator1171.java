@@ -150,7 +150,7 @@ public class FeatureDecorator1171<DC extends DecoratorConfiguration1171> {
                         RandomOffsetPlacement.vertical(net.minecraft.util.valueproviders.UniformInt.of(3, 9)));
             case "glowstone":
                 // 1.16: nextInt(nextInt(count) + 1) positions, each anywhere in the chunk at y 4 to 123
-                return List.of(CountPlacement.of(net.minecraft.util.valueproviders.BiasedToBottomInt.of(0, Math.max(1, count(c).getMaxValue()) - 1)),
+                return List.of(CountPlacement.of(net.minecraft.util.valueproviders.BiasedToBottomInt.of(0, Math.max(1, count(c).maxInclusive()) - 1)),
                         InSquarePlacement.spread(), HeightRangePlacement.uniform(VerticalAnchor.absolute(4), VerticalAnchor.absolute(123)));
             case "end_island":
                 return endIsland();
@@ -273,7 +273,7 @@ public class FeatureDecorator1171<DC extends DecoratorConfiguration1171> {
      * count that is itself a range), which ends the loop earlier than one draw would.
      */
     public static IntProvider fires(IntProvider count) {
-        int least = Math.max(1, count.getMinValue()), most = Math.max(least, count.getMaxValue());
+        int least = Math.max(1, count.minInclusive()), most = Math.max(least, count.maxInclusive());
         var counts = SimpleWeightedRandomList.<IntProvider>builder();
         double reached = 1;
         for (int i = 0; i < most; i++) {

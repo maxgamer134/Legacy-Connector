@@ -110,11 +110,11 @@ class ShareTags1710Test {
                 .remove(DataComponents.LORE)
                 .build();
         DataComponentPatch sent = ShareTags1710.withoutTag(patch);
-        assertNull(sent.get(DataComponents.CUSTOM_DATA));
-        assertNull(sent.get(DataComponents.CUSTOM_NAME));
-        assertNull(sent.get(DataComponents.REPAIR_COST));
-        assertEquals(java.util.Optional.of(7), sent.get(DataComponents.DAMAGE));
-        assertEquals(java.util.Optional.empty(), sent.get(DataComponents.LORE), "a removal is kept");
+        assertNull(sent.getPatch(DataComponents.CUSTOM_DATA));
+        assertNull(sent.getPatch(DataComponents.CUSTOM_NAME));
+        assertNull(sent.getPatch(DataComponents.REPAIR_COST));
+        assertEquals(java.util.Optional.of(7), sent.getPatch(DataComponents.DAMAGE));
+        assertEquals(java.util.Optional.empty(), sent.getPatch(DataComponents.LORE), "a removal is kept");
         assertEquals(2, sent.size());
     }
 

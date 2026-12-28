@@ -29,7 +29,7 @@ public final class WorldGenSelfTest {
 
     private static void run(MinecraftServer server) {
         ServerLevel level = server.overworld();
-        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos spawn = level.getRespawnData().pos();
         int cx = spawn.getX() >> 4, cz = spawn.getZ() >> 4;
         Map<String, Integer> biomes = new TreeMap<>();
         Map<String, Integer> blocks = new TreeMap<>();
@@ -48,10 +48,10 @@ public final class WorldGenSelfTest {
                         int wx = (x << 4) + dx, wz = (z << 4) + dz;
                         int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, dx, dz);
                         if (dx % 8 == 0 && dz % 8 == 0) {
-                            String b = level.getBiome(pos.set(wx, top, wz)).unwrapKey().map(k -> k.location().toString()).orElse("?");
+                            String b = level.getBiome(pos.set(wx, top, wz)).unwrapKey().map(k -> k.identifier().toString()).orElse("?");
                             biomes.merge(b, 1, Integer::sum);
                         }
-                        for (int y = level.getMinBuildHeight(); y < top - 6; y++) {
+                        for (int y = level.getMinY(); y < top - 6; y++) {
                             var id = BuiltInRegistries.BLOCK.getKey(chunk.getBlockState(pos.set(wx, y, wz)).getBlock());
                             if (!id.getNamespace().equals("minecraft")) underground.merge(id.toString(), 1, Integer::sum);
                         }

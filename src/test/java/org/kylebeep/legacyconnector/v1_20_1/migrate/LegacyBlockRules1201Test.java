@@ -61,8 +61,8 @@ class LegacyBlockRules1201Test {
     /** F3: a profession's job site follows its type's 1.16 predicate; a four-argument type takes only itself. */
     @Test
     void pointTypePredicates() {
-        var armorer = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(PoiTypes.ARMORER);
-        var butcher = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(PoiTypes.BUTCHER);
+        var armorer = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PoiTypes.ARMORER);
+        var butcher = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PoiTypes.BUTCHER);
         PoiType anySmith = Villagers1182.newPoiType("smith", Set.of(), 1, (java.util.function.Predicate<PoiType>) t -> t == armorer.value(), 1);
         assertTrue(Villagers1182.jobSite(anySmith).test(armorer));
         assertFalse(Villagers1182.jobSite(anySmith).test(butcher));

@@ -86,6 +86,6 @@ public final class ScriptEntityDrops {
 
     private static Item item(String id) {
         Identifier key = id == null ? null : Identifier.tryParse(id);
-        return key == null ? Items.AIR : BuiltInRegistries.ITEM.get(key);
+        return key == null ? Items.AIR : BuiltInRegistries.ITEM.getValue(key);
     }
 }

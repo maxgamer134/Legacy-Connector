@@ -125,18 +125,18 @@ class MissingRegistries1122Test {
     }
 
     private static CompoundTag registries(CompoundTag world) {
-        return world.getCompound("names").getCompound("1.12.2").getCompound("registries");
+        return world.getCompoundOrEmpty("names").getCompoundOrEmpty("1.12.2").getCompoundOrEmpty("registries");
     }
 
     private static List<String> names(CompoundTag world, String registry) {
-        return registries(world).getList(registry, Tag.TAG_COMPOUND).stream().map(t -> ((CompoundTag) t).getString("N")).toList();
+        return org.kylebeep.legacyconnector.core.OldNbt.list(registries(world), registry, Tag.TAG_COMPOUND).stream().map(t -> ((CompoundTag) t).getStringOr("N", "")).toList();
     }
 
     /** The world knew an entry that is gone now. */
     private static CompoundTag with(CompoundTag world, String registry, String name) {
         CompoundTag e = new CompoundTag();
         e.putString("N", name);
-        ListTag list = registries(world).getList(registry, Tag.TAG_COMPOUND);
+        ListTag list = org.kylebeep.legacyconnector.core.OldNbt.list(registries(world), registry, Tag.TAG_COMPOUND);
         list.add(e);
         registries(world).put(registry, list);
         return world;
@@ -166,7 +166,7 @@ class MissingRegistries1122Test {
     @Test
     void anEarlierWorldSaysNothing() {
         CompoundTag world = save();
-        world.getCompound("names").getCompound("1.12.2").remove("registries");
+        world.getCompoundOrEmpty("names").getCompoundOrEmpty("1.12.2").remove("registries");
         assertNull(open(world));
         assertNull(open(new CompoundTag()));
     }
@@ -278,7 +278,7 @@ class MissingRegistries1122Test {
             e.putString("N", name);
             items.add(e);
         }
-        world.getCompound("names").getCompound("1.12.2").put("item", items);
+        world.getCompoundOrEmpty("names").getCompoundOrEmpty("1.12.2").put("item", items);
         List<String> asked = new ArrayList<>();
         WorldQuestion.begin();
         MissingContent.read(world, Map.of("1.12.2", new MissingContent1122(e -> e.getAll().forEach(m -> {
@@ -320,7 +320,7 @@ class MissingRegistries1122Test {
         e.putString("K", name);
         ListTag list = new ListTag();
         list.add(e);
-        world.getCompound("names").getCompound("1.12.2").put(kind, list);
+        world.getCompoundOrEmpty("names").getCompoundOrEmpty("1.12.2").put(kind, list);
         return world;
     }
 
@@ -393,17 +393,17 @@ class MissingRegistries1122Test {
         standIn = new Spell();
         assertNull(open(world));
         CompoundTag again = save();
-        assertEquals("1.10.2", again.getCompound("sources").getCompound("1.12.2").getString("mqold"));
+        assertEquals("1.10.2", again.getCompoundOrEmpty("sources").getCompoundOrEmpty("1.12.2").getStringOr("mqold", ""));
         MissingContent.onServerStopped();
         standIn = null;
         assertNull(open(again));
-        assertFalse(save().getCompound("sources").getCompound("1.12.2").contains("mqold"), "not into the next world");
+        assertFalse(save().getCompoundOrEmpty("sources").getCompoundOrEmpty("1.12.2").contains("mqold"), "not into the next world");
     }
 
     @Test
     void theVersionIsSavedWithTheNames() {
         CompoundTag world = MissingContent.write(Map.of("1.12.2", made("1.10.2", false)));
-        assertEquals("1.10.2", world.getCompound("sources").getCompound("1.12.2").getString("mqold"));
+        assertEquals("1.10.2", world.getCompoundOrEmpty("sources").getCompoundOrEmpty("1.12.2").getStringOr("mqold", ""));
     }
 
     @Test
@@ -468,7 +468,7 @@ class MissingRegistries1122Test {
         registry.register(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, id), modern, net.minecraft.core.RegistrationInfo.BUILT_IN);
         MissingContent.onServerStarting(new net.minecraft.core.RegistryAccess.ImmutableRegistryAccess(List.of(registry)));
         var old = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.Identifier.parse("mqtest:long_arm"));
-        assertSame(modern, registry.asLookup().get(old).orElseThrow().value(), "how a saved stack looks it up");
+        assertSame(modern, registry.get(old).orElseThrow().value(), "how a saved stack looks it up");
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -27,9 +27,9 @@ class HorseSlots1201Test {
     private static Map<Integer, String> load(ListTag items) {
         Map<Integer, String> chest = new TreeMap<>();
         for (int i = 0; i < items.size(); i++) {
-            CompoundTag item = items.getCompound(i);
-            int slot = HorseSlots1201.loaded(item.getByte("Slot"), items) & 255;
-            if (slot < CHEST) chest.put(slot, item.getString("id"));
+            CompoundTag item = items.getCompoundOrEmpty(i);
+            int slot = HorseSlots1201.loaded(item.getByteOr("Slot", (byte) 0), items) & 255;
+            if (slot < CHEST) chest.put(slot, item.getStringOr("id", ""));
         }
         return chest;
     }

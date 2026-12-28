@@ -48,7 +48,7 @@ public class PlayerChunkMap {
                 for (int dz = -radius; dz <= radius; dz++) {
                     int x = center.x + dx;
                     int z = center.z + dz;
-                    if (!seen.add(net.minecraft.world.level.ChunkPos.asLong(x, z))) continue;
+                    if (!seen.add(net.minecraft.world.level.ChunkPos.pack(x, z))) continue;
                     var chunk = level.getChunkSource().getChunkNow(x, z);
                     if (chunk != null) out.add(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world, chunk));
                 }

@@ -108,7 +108,7 @@ class AdvancementsB173Test {
         var data=new net.minecraft.nbt.CompoundTag();
         assertEquals(3,AdvancementsB173.count(data,"mod:blocks",3));
         // respawn: only PlayerPersisted is copied
-        var respawned=new net.minecraft.nbt.CompoundTag();respawned.put("PlayerPersisted",data.getCompound("PlayerPersisted").copy());
+        var respawned=new net.minecraft.nbt.CompoundTag();respawned.put("PlayerPersisted",data.getCompoundOrEmpty("PlayerPersisted").copy());
         assertEquals(5,AdvancementsB173.count(respawned,"mod:blocks",2));
         // counters stored at the top level by an earlier build move under PlayerPersisted, added to those already there
         var old=new net.minecraft.nbt.CompoundTag();var top=new net.minecraft.nbt.CompoundTag();top.putInt("mod:blocks",4);old.put("legacyconnector_beta_stats",top);

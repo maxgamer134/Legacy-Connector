@@ -92,7 +92,7 @@ public final class BiomeAmounts {
         double[] climates = new double[5];
         boolean ownGround = !Boolean.getBoolean("ground.off");
         var shares = OldBiomeShares.measure(List.of(source), (x, z) -> {
-            String own = game.getNoiseBiome(x, 64, z, points).unwrapKey().orElseThrow().location().getPath();
+            String own = game.getNoiseBiome(x, 64, z, points).unwrapKey().orElseThrow().identifier().getPath();
             return new OldBiomeShares.Ground(kind(own), points.sample(x, 16, z), !own.contains("ocean") && !own.equals("mushroom_fields"));
         }, (x, z) -> {
             int climate = OldBiomeMap.climate(points.sample(x, 16, z).temperature());
@@ -118,7 +118,7 @@ public final class BiomeAmounts {
                         int qx = from + x * quarts, qz = from + z * quarts, i = z * n + x;
                         int in = (z - b * band) * quarts * wide + (x - bx) * quarts, id = side.keepsRiversOut(none[in]) ? none[in] : rivers[in];
                         old[i] = side.ocean(id) ? 0 : numbers.getOrDefault(id, (byte) 1);
-                        String own = game.getNoiseBiome(qx, 64, qz, sampler).unwrapKey().orElseThrow().location().getPath();
+                        String own = game.getNoiseBiome(qx, 64, qz, sampler).unwrapKey().orElseThrow().identifier().getPath();
                         var kind = kind(own);
                         var at = map.at(qx, qz);
                         laid[i] = own.contains("ocean") ? 0 : at == null ? 1 : numbers.get(at.id());

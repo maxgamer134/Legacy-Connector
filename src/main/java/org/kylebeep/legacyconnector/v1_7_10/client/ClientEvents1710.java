@@ -148,7 +148,7 @@ public final class ClientEvents1710 {
         boolean density = wants(EntityViewRenderEvent.FogDensity.class);
         boolean render = wants(EntityViewRenderEvent.RenderFogEvent.class);
         if (!density && !render) return;
-        if (!(EntityBridge.wrap(e.getCamera().getEntity()) instanceof EntityLivingBase living)) return;
+        if (!(EntityBridge.wrap(e.getCamera().entity()) instanceof EntityLivingBase living)) return;
         LegacyFog.begin();
         try {
             if (density) {
@@ -160,7 +160,7 @@ public final class ClientEvents1710 {
                 }
             }
             if (!render || e.getType() != net.minecraft.world.level.material.FogType.NONE) return;
-            if (e.getCamera().getEntity() instanceof net.minecraft.world.entity.LivingEntity l
+            if (e.getCamera().entity() instanceof net.minecraft.world.entity.LivingEntity l
                     && (l.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS) || l.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS))) return;
             int mode = e.getMode() == net.minecraft.client.renderer.fog.FogRenderer.FogMode.FOG_SKY ? -1 : 0;
             float far = Minecraft.getInstance().gameRenderer.getRenderDistance();
@@ -198,7 +198,7 @@ public final class ClientEvents1710 {
         var block = BlockBridge.legacyBlock(e.getBlockState());
         if (block == null) block = legacyconnector.v1_7_10.net.minecraft.init.Blocks.air;
         var pos = e.getBlockPos();
-        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         RenderContext.beginWorld(e.getPoseStack(), buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         try {
@@ -314,7 +314,7 @@ public final class ClientEvents1710 {
         if (!(LegacyPlayerRendererOverride.registered(player) instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer renderer) || !ownArm(renderer)
                 || !(EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer legacy)) return;
         RenderContext.beginWorld(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
-        RenderContext.bindModernSkin(player.getSkin().texture()); // renderItemInFirstPerson bound the skin before the arm
+        RenderContext.bindModernSkin(player.getSkin().body().texturePath()); // renderItemInFirstPerson bound the skin before the arm
         drawingArm = true;
         try {
             renderer.renderFirstPersonArm(legacy);

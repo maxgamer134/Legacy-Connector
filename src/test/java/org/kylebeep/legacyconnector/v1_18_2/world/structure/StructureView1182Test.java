@@ -64,9 +64,9 @@ class StructureView1182Test {
         StructureStart start = new StructureStart(structure, new ChunkPos(0, 0), 0, new PiecesContainer(List.of()));
         ConfiguredStructureFeature1182<?> seen = Structures1182.getFeature(start);
         assertSame(seen, Structures1182.getFeature(start), "one view while it is held");
-        assertEquals(key.location(), Structures1182.registryKey((net.minecraft.core.Registry) registry, seen));
+        assertEquals(key.identifier(), Structures1182.registryKey((net.minecraft.core.Registry) registry, seen));
         assertEquals(Optional.of(key), Structures1182.registryResourceKey((net.minecraft.core.Registry) registry, seen));
-        assertEquals(key.location(), Structures1182.registryKey((net.minecraft.core.Registry) registry, structure));
+        assertEquals(key.identifier(), Structures1182.registryKey((net.minecraft.core.Registry) registry, structure));
         assertSame(Structures1182.feature(StructureType.STRONGHOLD), seen.feature);
         assertSame(StructureType.STRONGHOLD, seen.type());
         assertSame(Structures1182.configOf(structure), seen.config);

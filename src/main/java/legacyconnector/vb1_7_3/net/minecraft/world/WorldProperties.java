@@ -46,9 +46,9 @@ public final class WorldProperties {
 
     public long getSeed(){return world.getSeed();}
 
-    public int getSpawnX(){return world.mcc$level() instanceof ServerLevel level?level.getSharedSpawnPos().getX():spawnX;}
-    public int getSpawnY(){return world.mcc$level() instanceof ServerLevel level?level.getSharedSpawnPos().getY():spawnY;}
-    public int getSpawnZ(){return world.mcc$level() instanceof ServerLevel level?level.getSharedSpawnPos().getZ():spawnZ;}
+    public int getSpawnX(){return world.mcc$level() instanceof ServerLevel level?level.getRespawnData().pos().getX():spawnX;}
+    public int getSpawnY(){return world.mcc$level() instanceof ServerLevel level?level.getRespawnData().pos().getY():spawnY;}
+    public int getSpawnZ(){return world.mcc$level() instanceof ServerLevel level?level.getRespawnData().pos().getZ():spawnZ;}
     public void setSpawnX(int x){setSpawn(x,getSpawnY(),getSpawnZ());}
     public void setSpawnY(int y){setSpawn(getSpawnX(),y,getSpawnZ());}
     public void setSpawnZ(int z){setSpawn(getSpawnX(),getSpawnY(),z);}

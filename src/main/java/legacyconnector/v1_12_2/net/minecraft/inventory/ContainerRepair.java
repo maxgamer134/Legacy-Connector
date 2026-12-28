@@ -97,7 +97,7 @@ public class ContainerRepair extends Container {
         }
         maximumCost = 0;
         var level = world == null ? null : world.mcc$level();
-        if (level != null && !level.isClientSide) {
+        if (level != null && !level.isClientSide()) {
             var mp = pos.mcc$modern();
             var state = level.getBlockState(mp);
             if (!creative && state.is(net.minecraft.tags.BlockTags.ANVIL) && level.random.nextFloat() < breakChance) {

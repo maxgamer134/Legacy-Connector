@@ -57,7 +57,7 @@ public final class ClientB173 implements MenusB173.Client {
             var mc=Minecraft.getInstance();
             if(mc.getWindow()==null||mc.screen!=null&&!modifier(code))return false;
             int glfw=KeysB173.glfw(code);
-            return glfw>0&&com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().getWindow(),glfw);
+            return glfw>0&&com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().handle(),glfw);
         });
         AnimatedTexturesB173.register(modBus);
         BlockColorsB173.register(modBus);
@@ -217,7 +217,7 @@ public final class ClientB173 implements MenusB173.Client {
     @Override public void remoteFrame(net.minecraft.nbt.CompoundTag frame){
         Minecraft mc=Minecraft.getInstance();mc.execute(()->{
             if(frame.contains("nativeScreen")){
-                Screen target=switch(frame.getString("nativeScreen")){
+                Screen target=switch(frame.getStringOr("nativeScreen", "")){
                     case "ACHIEVEMENTS"->new legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.AchievementsScreen(null);
                     case "STATS"->new legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.StatsScreen(null,null);
                     default->null;
@@ -225,9 +225,9 @@ public final class ClientB173 implements MenusB173.Client {
                 if(target!=null){if(mc.screen instanceof ServerGuiScreenB173 remote)remote.suspendForNativeScreen();setScreen(target);}return;
             }
             // a menu's screen drawn by the server: to the open container screen of that menu, never a screen of its own
-            if(frame.contains("menu")){if(mc.screen instanceof LegacyB173Screen menu&&menu.getMenu().containerId==frame.getInt("menu")&&!frame.getBoolean("closed"))menu.remoteFrame(frame);return;}
-            if(frame.getBoolean("closed")){if(mc.screen instanceof ServerGuiScreenB173 remote&&(frame.getInt("id")==0||remote.sessionId()==frame.getInt("id")))remote.closeFromServer();return;}
-            if(mc.screen instanceof ServerGuiScreenB173 remote&&remote.sessionId()==frame.getInt("id"))remote.frame(frame);
+            if(frame.contains("menu")){if(mc.screen instanceof LegacyB173Screen menu&&menu.getMenu().containerId==frame.getIntOr("menu", 0)&&!frame.getBooleanOr("closed", false))menu.remoteFrame(frame);return;}
+            if(frame.getBooleanOr("closed", false)){if(mc.screen instanceof ServerGuiScreenB173 remote&&(frame.getIntOr("id", 0)==0||remote.sessionId()==frame.getIntOr("id", 0)))remote.closeFromServer();return;}
+            if(mc.screen instanceof ServerGuiScreenB173 remote&&remote.sessionId()==frame.getIntOr("id", 0))remote.frame(frame);
             else mc.setScreen(new ServerGuiScreenB173(frame));
         });
     }

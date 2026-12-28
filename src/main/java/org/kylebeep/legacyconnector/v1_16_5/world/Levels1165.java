@@ -66,8 +66,8 @@ public final class Levels1165 {
     /** 1.16's {@code WorldGenSettings.makeDefaultOverworld(biomes, noiseSettings, seed)}: the overworld's multi-noise biomes on its noise settings. */
     public static NoiseBasedChunkGenerator makeDefaultOverworld(Registry<Biome> biomes, Registry<NoiseGeneratorSettings> settings, long seed) {
         MultiNoiseBiomeSource source = MultiNoiseBiomeSource.createFromList(
-                new MultiNoiseBiomeSourceParameterList(MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD, biomes.asLookup()).parameters());
-        return new NoiseBasedChunkGenerator(source, settings.getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD));
+                new MultiNoiseBiomeSourceParameterList(MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD, biomes).parameters());
+        return new NoiseBasedChunkGenerator(source, settings.getOrThrow(NoiseGeneratorSettings.OVERWORLD));
     }
 
     /** The data registries 1.16 calls read: the running server's, else the game's built-in ones. */
@@ -78,7 +78,7 @@ public final class Levels1165 {
 
     /** 1.16's {@code new DebugLevelSource(biomes)}: the debug world on plains (1.16 placed plains too). */
     public static net.minecraft.world.level.levelgen.DebugLevelSource debugLevelSource(Registry<Biome> biomes) {
-        return new net.minecraft.world.level.levelgen.DebugLevelSource(biomes.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS));
+        return new net.minecraft.world.level.levelgen.DebugLevelSource(biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS));
     }
 
     /** 1.16's {@code debugLevelSource.biomes()}: the biome registry (the server's). */
@@ -163,7 +163,7 @@ public final class Levels1165 {
     /** 1.16's {@code FlatLevelGeneratorSettings.getDefault(biomes)}: the classic flat world. */
     public static net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings flatDefault(Registry<Biome> biomes) {
         var registries = registries();
-        return net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(biomes.asLookup(),
+        return net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(biomes,
                 registries.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET),
                 registries.lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE));
     }
@@ -179,6 +179,6 @@ public final class Levels1165 {
 
     /** The super constructor call of a mod's own debug generator, {@code DebugChunkGenerator(biomes)}: the plains biome it fills with, as 1.21.1 takes it. */
     public static net.minecraft.core.Holder.Reference<Biome> debugBiome(Registry<Biome> biomes) {
-        return biomes.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
+        return biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
     }
 }

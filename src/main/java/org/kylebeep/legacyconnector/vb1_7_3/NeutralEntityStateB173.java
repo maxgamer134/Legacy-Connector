@@ -24,16 +24,16 @@ final class NeutralEntityStateB173 {
         try{
             original.world=World.mcc$wrap(nativeEntity.level());
             original.setPosition(nativeEntity.getX(),nativeEntity.getY()+original.standingEyeHeight,nativeEntity.getZ());
-            if(!rendering&&!nativeEntity.level().isClientSide){var bounds=nativeEntity.getBoundingBox();original.boundingBox=Box.create(bounds.minX,bounds.minY,bounds.minZ,bounds.maxX,bounds.maxY,bounds.maxZ);}
+            if(!rendering&&!nativeEntity.level().isClientSide()){var bounds=nativeEntity.getBoundingBox();original.boundingBox=Box.create(bounds.minX,bounds.minY,bounds.minZ,bounds.maxX,bounds.maxY,bounds.maxZ);}
             var velocity=nativeEntity.getDeltaMovement();original.velocityX=velocity.x;original.velocityY=velocity.y;original.velocityZ=velocity.z;
             original.yaw=nativeEntity.getYRot();original.pitch=nativeEntity.getXRot();
             original.onGround=nativeEntity.onGround();original.dead=nativeEntity.isRemoved();original.fireTicks=nativeEntity.getRemainingFireTicks();
             original.air=nativeEntity.getAirSupply();original.mcc$fallDistance(nativeEntity.fallDistance);original.mcc$environment(nativeEntity.isInWater());
             EntityViewsB173.syncCollisions(original,nativeEntity);
-            if(!rendering&&!nativeEntity.level().isClientSide)original.noClip=nativeEntity.noPhysics;original.blocksSameBlockSpawning=nativeEntity.blocksBuilding;
+            if(!rendering&&!nativeEntity.level().isClientSide())original.noClip=nativeEntity.noPhysics;original.blocksSameBlockSpawning=nativeEntity.blocksBuilding;
             original.vehicle=relation(nativeEntity.getVehicle());original.passenger=relation(nativeEntity.getFirstPassenger());
             if(original instanceof ItemEntity item&&nativeEntity instanceof net.minecraft.world.entity.item.ItemEntity nativeItem){
-                item.stack=StacksB173.toLegacy(nativeItem.getItem());if(!rendering&&!nativeEntity.level().isClientSide){item.itemAge=EntityFieldsB173.itemAge(nativeItem);item.pickupDelay=EntityFieldsB173.pickupDelay(nativeItem);}
+                item.stack=StacksB173.toLegacy(nativeItem.getItem());if(!rendering&&!nativeEntity.level().isClientSide()){item.itemAge=EntityFieldsB173.itemAge(nativeItem);item.pickupDelay=EntityFieldsB173.pickupDelay(nativeItem);}
             }
             EntityViewsB173.refreshReferences(original);
         }finally{syncing=false;}
@@ -105,15 +105,15 @@ final class NeutralEntityStateB173 {
         saved.write(tag,nativeEntity.getType(),nativeEntity.blockPosition(),original,custom->callback(()->original.writeNbt(custom)));
     }
     void load(CompoundTag tag){
-        attach(NeutralEntitiesB173.restore(tag.getString("betaClass"),nativeEntity.level()));
+        attach(NeutralEntitiesB173.restore(tag.getStringOr("betaClass", ""),nativeEntity.level()));
         if(original==null){nativeEntity.discard();return;}
-        sync();saved.read(tag,nativeEntity.getType(),nativeEntity.blockPosition(),original,()->callback(()->original.readNbt(NbtB173.fromModern(tag.getCompound("beta")))));
+        sync();saved.read(tag,nativeEntity.getType(),nativeEntity.blockPosition(),original,()->callback(()->original.readNbt(NbtB173.fromModern(tag.getCompoundOrEmpty("beta")))));
     }
     Entity render(String className,CompoundTag snapshot,float partial){
-        if(className.isEmpty()||!snapshot.getBoolean("$ready"))return null;
+        if(className.isEmpty()||!snapshot.getBooleanOr("$ready", false))return null;
         if(original==null){attach(NeutralEntitiesB173.restore(className,nativeEntity.level()));if(original==null)return null;}
         AnimalRenderStateB173.apply(original,previousSnapshot,snapshot);
-        applyCommon(snapshot.getCompound("$common"),previousSnapshot==null?null:previousSnapshot.getCompound("$common"));
+        applyCommon(snapshot.getCompoundOrEmpty("$common"),previousSnapshot==null?null:previousSnapshot.getCompoundOrEmpty("$common"));
         previousSnapshot=snapshot.copy();
         rendering=true;try{sync();}finally{rendering=false;}
         original.prevX=nativeEntity.xo;original.prevY=nativeEntity.yo+original.standingEyeHeight;original.prevZ=nativeEntity.zo;
@@ -128,16 +128,16 @@ final class NeutralEntityStateB173 {
     }
     private static boolean changed(CompoundTag incoming,CompoundTag previous,String key){return previous==null||!java.util.Objects.equals(incoming.get(key),previous.get(key));}
     private void applyCommon(CompoundTag common,CompoundTag previous){
-        if(changed(common,previous,"width"))original.width=common.getFloat("width");
-        if(changed(common,previous,"height"))original.height=common.getFloat("height");
-        if(changed(common,previous,"eye"))original.standingEyeHeight=common.getFloat("eye");
-        if(changed(common,previous,"age"))original.age=common.getInt("age");
-        if(changed(common,previous,"distance"))original.renderDistanceMultiplier=common.getDouble("distance");
-        if(changed(common,previous,"noClip"))original.noClip=common.getBoolean("noClip");
+        if(changed(common,previous,"width"))original.width=common.getFloatOr("width", 0.0F);
+        if(changed(common,previous,"height"))original.height=common.getFloatOr("height", 0.0F);
+        if(changed(common,previous,"eye"))original.standingEyeHeight=common.getFloatOr("eye", 0.0F);
+        if(changed(common,previous,"age"))original.age=common.getIntOr("age", 0);
+        if(changed(common,previous,"distance"))original.renderDistanceMultiplier=common.getDoubleOr("distance", 0.0);
+        if(changed(common,previous,"noClip"))original.noClip=common.getBooleanOr("noClip", false);
         if(original instanceof ItemEntity item){
-            if(changed(common,previous,"itemAge"))item.itemAge=common.getInt("itemAge");
-            if(changed(common,previous,"pickupDelay"))item.pickupDelay=common.getInt("pickupDelay");
-            if(changed(common,previous,"rotation"))item.initialRotationAngle=common.getFloat("rotation");
+            if(changed(common,previous,"itemAge"))item.itemAge=common.getIntOr("itemAge", 0);
+            if(changed(common,previous,"pickupDelay"))item.pickupDelay=common.getIntOr("pickupDelay", 0);
+            if(changed(common,previous,"rotation"))item.initialRotationAngle=common.getFloatOr("rotation", 0.0F);
         }
         double x=nativeEntity.getX(),y=nativeEntity.getY(),z=nativeEntity.getZ();
         nativeEntity.refreshDimensions();nativeEntity.setPos(x,y,z);

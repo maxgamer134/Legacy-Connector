@@ -17,7 +17,7 @@ public final class WorldStorageB173 {
     public static Path root(Level level){
         if(level==null)throw new IllegalStateException("No native world storage directory available");
         Path nativeRoot=level instanceof net.minecraft.server.level.ServerLevel server?server.getServer().getWorldPath(LevelResource.ROOT).toAbsolutePath():null;
-        return choose(nativeRoot,()->level.isClientSide?client.apply(level):null);
+        return choose(nativeRoot,()->level.isClientSide()?client.apply(level):null);
     }
     static Path choose(Path nativeRoot,Supplier<Path> client){
         Path path=nativeRoot!=null?nativeRoot:client.get();

@@ -65,12 +65,12 @@ class CraftingHelperLateType1201Test {
         CraftingHelper.registerType(registry, id, CraftingHelper.typeFor(serializer));
 
         assertTrue(registry.frozen, "the registry is frozen again afterwards");
-        assertSame(CraftingHelper.typeFor(serializer), registry.get(id));
+        assertSame(CraftingHelper.typeFor(serializer), registry.getValue(id));
         assertTrue(registry.wrapAsHolder(CraftingHelper.typeFor(serializer)).isBound());
 
         // the same id again (Forge's map allowed it): no duplicate key, the first type stays
         CraftingHelper.registerType(registry, id, CraftingHelper.typeFor(new Serializer()));
-        assertSame(CraftingHelper.typeFor(serializer), registry.get(id));
+        assertSame(CraftingHelper.typeFor(serializer), registry.getValue(id));
     }
 
     @Test

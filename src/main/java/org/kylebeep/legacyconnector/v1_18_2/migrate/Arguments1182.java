@@ -237,7 +237,7 @@ public final class Arguments1182 {
         /** The id, then the mod's data with its length: a side that lacks the type can step over it. */
         @Override
         public void serializeToNetwork(Template template, FriendlyByteBuf buf) {
-            buf.writeResourceLocation(template.id);
+            buf.writeIdentifier(template.id);
             FriendlyByteBuf data = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
             try {
                 template.serializer.serializeToNetwork(template.argument, data);
@@ -254,7 +254,7 @@ public final class Arguments1182 {
          */
         @Override
         public Template deserializeFromNetwork(FriendlyByteBuf buf) {
-            Identifier id = buf.readResourceLocation();
+            Identifier id = buf.readIdentifier();
             int length = buf.readVarInt();
             ArgumentSerializer1182 serializer = LATE_BY_ID.get(id);
             if (serializer == null) {

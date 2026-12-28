@@ -20,23 +20,23 @@ public final class ClientGaps1132 {
     }
 
     public static float rotationX() {
-        return Mth.cos(camera().getYRot() * Mth.DEG_TO_RAD);
+        return Mth.cos(camera().yRot() * Mth.DEG_TO_RAD);
     }
 
     public static float rotationXZ() {
-        return Mth.cos(camera().getXRot() * Mth.DEG_TO_RAD);
+        return Mth.cos(camera().xRot() * Mth.DEG_TO_RAD);
     }
 
     public static float rotationZ() {
-        return Mth.sin(camera().getYRot() * Mth.DEG_TO_RAD);
+        return Mth.sin(camera().yRot() * Mth.DEG_TO_RAD);
     }
 
     public static float rotationYZ() {
-        return -rotationZ() * Mth.sin(camera().getXRot() * Mth.DEG_TO_RAD);
+        return -rotationZ() * Mth.sin(camera().xRot() * Mth.DEG_TO_RAD);
     }
 
     public static float rotationXY() {
-        return rotationX() * Mth.sin(camera().getXRot() * Mth.DEG_TO_RAD);
+        return rotationX() * Mth.sin(camera().xRot() * Mth.DEG_TO_RAD);
     }
 
     /** {@code TextureUtil.allocateTexture(id, width, height)}. */

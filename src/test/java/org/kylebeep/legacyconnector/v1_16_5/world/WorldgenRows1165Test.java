@@ -174,7 +174,7 @@ class WorldgenRows1165Test {
             }
 
             @Override
-            public int getMinBuildHeight() {
+            public int getMinY() {
                 return 0;
             }
         };
@@ -281,7 +281,7 @@ class WorldgenRows1165Test {
         }
 
         @Override
-        public int getMinBuildHeight() {
+        public int getMinY() {
             return 0;
         }
     }

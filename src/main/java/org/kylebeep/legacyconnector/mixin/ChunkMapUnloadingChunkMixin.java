@@ -19,7 +19,7 @@ public abstract class ChunkMapUnloadingChunkMixin {
             target = "Lnet/minecraft/world/level/chunk/storage/ChunkSerializer;write(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;)Lnet/minecraft/nbt/CompoundTag;"))
     private CompoundTag legacyconnector$unloading(ServerLevel level, ChunkAccess chunk, Operation<CompoundTag> original) {
         if (!(chunk instanceof LevelChunk going) || going.loaded || going.getBlockEntities().isEmpty()) return original.call(level, chunk);
-        return UnloadingChunk.write(level, chunk.getPos().toLong(), chunk, new UnloadingChunk.Marks() {
+        return UnloadingChunk.write(level, chunk.getPos().pack(), chunk, new UnloadingChunk.Marks() {
             @Override
             public boolean unsaved() {
                 return going.isUnsaved();

@@ -34,39 +34,39 @@ public final class MoreCreepsRosterSelfTestB173 {
                     var preSaveState=AnimalRenderStateB173.capture(host.legacy());
                     var saved=new net.minecraft.nbt.CompoundTag();require(host.save(saved),"Hotdog native registry save");
                     var loaded=net.minecraft.world.entity.EntityType.loadEntityRecursive(saved,level,e->e);require(loaded instanceof LegacyB173Animal,"Hotdog native registry reload host");cleanup.add(loaded);var restored=(LegacyB173Animal)loaded;
-                    require(restored.getUUID().equals(uuid)&&restored.getHealth()==4&&restored.getTags().contains("controlled_hotdog_persistence"),"native UUID health and tags survive round "+round);
+                    require(restored.getUUID().equals(uuid)&&restored.getHealth()==4&&restored.entityTags().contains("controlled_hotdog_persistence"),"native UUID health and tags survive round "+round);
                     require(net.minecraft.world.item.ItemStack.isSameItemSameComponents(item,restored.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)),"native equipment data components survive round "+round);
                     var oracle=(LivingEntity)registration.type().getConstructor(World.class).newInstance(world);
                     AnimalRenderStateB173.apply(oracle,null,preSaveState);
-                    oracle.readNbt(NbtB173.fromModern(saved.getCompound("beta")));
+                    oracle.readNbt(NbtB173.fromModern(saved.getCompoundOrEmpty("beta")));
                     var expected=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();oracle.writeNbt(expected);
                     var actual=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();restored.legacy().writeNbt(actual);
                     require(NbtB173.toModern(expected).equals(NbtB173.toModern(actual)),"Hotdog registry follows original reader oracle at size "+size+" round "+round+": expected="+NbtB173.toModern(expected)+" actual="+NbtB173.toModern(actual));
                     var actualTag=NbtB173.toModern(actual);
-                    require(actualTag.getBoolean("Tamed")&&actualTag.getString("Name").equals("Persistence boundary "+size)
-                            &&actualTag.getInt("Level")==7&&actualTag.getInt("SkillAttack")==2
-                            &&actualTag.getInt("TotalExperience")==123&&actualTag.getInt("WanderState")==1,
+                    require(actualTag.getBooleanOr("Tamed", false)&&actualTag.getStringOr("Name", "").equals("Persistence boundary "+size)
+                            &&actualTag.getIntOr("Level", 0)==7&&actualTag.getIntOr("SkillAttack", 0)==2
+                            &&actualTag.getIntOr("TotalExperience", 0)==123&&actualTag.getIntOr("WanderState", 0)==1,
                             "explicit seeded Hotdog pet stats survive size "+size+" round "+round);
                     float expectedSize=Math.max(.7F,size);String key=registration.type().getName()+"#dogsize";
-                    require(NbtB173.toModern(actual).getFloat("DogSize")==expectedSize,"actual 2.12 minimum size contract");
-                    require(restored.renderState().getFloat(key)==expectedSize,"post-read renderer tracking publishes normalized size");
+                    require(NbtB173.toModern(actual).getFloatOr("DogSize", 0.0F)==expectedSize,"actual 2.12 minimum size contract");
+                    require(restored.renderState().getFloatOr(key, 0.0F)==expectedSize,"post-read renderer tracking publishes normalized size");
                     var packet=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
-                    try{packet.writeNbt(restored.renderState());require(packet.readNbt().getFloat(key)==expectedSize,"renderer size survives packet NBT");}finally{packet.release();}
+                    try{packet.writeNbt(restored.renderState());require(packet.readNbt().getFloatOr(key, 0.0F)==expectedSize,"renderer size survives packet NBT");}finally{packet.release();}
                     var draws=new ArrayList<ModelGeometryB173.Draw>();AnimalRenderingB173.draw(restored,.5F,(draw,texture)->draws.add(draw));require(!draws.isEmpty(),"actual reloaded Hotdog renderer emits geometry");for(var draw:draws)finite(draw.transform());
                     host=restored;
                 }
                 // A missing mod-owned size field leaves native-owned saved health and other base fields intact.
                 // Erasing the entire beta compound instead creates a different native/base-reader ownership fixture.
                 var missingPreSaveState=AnimalRenderStateB173.capture(host.legacy());
-                var missingSaved=new net.minecraft.nbt.CompoundTag();require(host.save(missingSaved),"missing-DogSize fixture save");missingSaved.getCompound("beta").remove("DogSize");
+                var missingSaved=new net.minecraft.nbt.CompoundTag();require(host.save(missingSaved),"missing-DogSize fixture save");missingSaved.getCompoundOrEmpty("beta").remove("DogSize");
                 var missing=(LivingEntity)registration.type().getConstructor(World.class).newInstance(world);
                 AnimalRenderStateB173.apply(missing,null,missingPreSaveState);
-                missing.readNbt(NbtB173.fromModern(missingSaved.getCompound("beta")));
+                missing.readNbt(NbtB173.fromModern(missingSaved.getCompoundOrEmpty("beta")));
                 var missingExpected=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();missing.writeNbt(missingExpected);
                 var emptyLoaded=net.minecraft.world.entity.EntityType.loadEntityRecursive(missingSaved,level,e->e);require(emptyLoaded instanceof LegacyB173Animal,"missing-DogSize native host");cleanup.add(emptyLoaded);
                 var missingActual=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();((LegacyB173Animal)emptyLoaded).legacy().writeNbt(missingActual);
                 require(NbtB173.toModern(missingExpected).equals(NbtB173.toModern(missingActual)),"missing DogSize follows original reader: expected="+NbtB173.toModern(missingExpected)+" actual="+NbtB173.toModern(missingActual));
-                require(NbtB173.toModern(missingActual).getFloat("DogSize")==.7F,"missing DogSize uses original minimum .7");
+                require(NbtB173.toModern(missingActual).getFloatOr("DogSize", 0.0F)==.7F,"missing DogSize uses original minimum .7");
                 LOG.info("B1.7.3 HOTDOG PERSISTENCE TEST: controlled boundary {} passed two native registry loads, original NBT oracle, native UUID/health/tags/item components, post-read renderer packet and missing-DogSize policy",size);
             }
             LOG.info("B1.7.3 HOTDOG PERSISTENCE TEST: all 3 actual-mod controlled API boundaries passed");
@@ -103,7 +103,7 @@ public final class MoreCreepsRosterSelfTestB173 {
             var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);var previous=player.getMainHandItem().copy();var previousPos=player.position();
             try{
                 var world=World.mcc$wrap(level);var original=(LivingEntity)registration.type().getConstructor(World.class).newInstance(world);
-                var position=level.getSharedSpawnPos().offset(12,24,12);index++;level.getChunk(position);
+                var position=level.getRespawnData().pos().offset(12,24,12);index++;level.getChunk(position);
                 original.setPosition(position.getX()+.5,position.getY(),position.getZ()+.5);
                 if(AQUATIC.contains(registration.type().getSimpleName()))for(int x=-3;x<=3;x++)for(int y=-2;y<=3;y++)for(int z=-3;z<=3;z++){
                     var block=position.offset(x,y,z);blocks.put(block,level.getBlockState(block));level.setBlock(block,net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(),3);
@@ -131,12 +131,12 @@ public final class MoreCreepsRosterSelfTestB173 {
                 // Original readers may retain randomized constructor fields (CastleGuard even PUTs BaseTexture while reading).
                 // Compare equal pre-read scalar states, rather than assuming the original restores every saved field.
                 AnimalRenderStateB173.apply(independent,null,AnimalRenderStateB173.capture(restored.legacy()));
-                var randomField=legacyconnector.vb1_7_3.net.minecraft.entity.Entity.class.getDeclaredField("random");randomField.setAccessible(true);randomField.set(independent,new Random(173));randomField.set(restored.legacy(),new Random(173));independent.readNbt(NbtB173.fromModern(tag.getCompound("beta")));restored.readAdditionalSaveData(tag);restoredNbt=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();restored.legacy().writeNbt(restoredNbt);var expectedNbt=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();independent.writeNbt(expectedNbt);
+                var randomField=legacyconnector.vb1_7_3.net.minecraft.entity.Entity.class.getDeclaredField("random");randomField.setAccessible(true);randomField.set(independent,new Random(173));randomField.set(restored.legacy(),new Random(173));independent.readNbt(NbtB173.fromModern(tag.getCompoundOrEmpty("beta")));restored.readAdditionalSaveData(tag);restoredNbt=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();restored.legacy().writeNbt(restoredNbt);var expectedNbt=new legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound();independent.writeNbt(expectedNbt);
                 require(NbtB173.toModern(expectedNbt).equals(NbtB173.toModern(restoredNbt)),"native registry NBT differs from independent original read/write policy: expected="+NbtB173.toModern(expectedNbt)+" actual="+NbtB173.toModern(restoredNbt));
                 stage="original native tick callbacks";for(int tick=0;tick<3;tick++)host.tick();
                 require(Double.isFinite(host.getX())&&Double.isFinite(host.getY())&&Double.isFinite(host.getZ()),"nonfinite original movement");
                 stage="original empty-hand interaction";player.setPos(host.getX()+1,host.getY(),host.getZ());player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);host.mobInteract(player,net.minecraft.world.InteractionHand.MAIN_HAND);host.stopRiding();
-                stage="original/native damage";host.invulnerableTime=0;float health=host.getHealth();host.hurt(level.damageSources().playerAttack(player),1);require(original.health==(int)Math.ceil(host.getHealth()),"health/native original divergence: original="+original.health+" native="+host.getHealth()+" before="+health);if(registration.type().getSimpleName().equals("CREEPSEntityPreacher"))require(original.health==(int)Math.ceil(health)+1,"original Preacher damage1 heals exactly1");
+                stage="original/native damage";host.invulnerableTime=0;float health=host.getHealth();host.hurtOrSimulate(level.damageSources().playerAttack(player),1);require(original.health==(int)Math.ceil(host.getHealth()),"health/native original divergence: original="+original.health+" native="+host.getHealth()+" before="+health);if(registration.type().getSimpleName().equals("CREEPSEntityPreacher"))require(original.health==(int)Math.ceil(health)+1,"original Preacher damage1 heals exactly1");
                 LOG.info("B1.7.3 CREEPS ROSTER TEST: {} baseline passed: original constructor/spawn/identity, {} faces, native spawn+metadata packet, three ticks, empty-hand interaction, damage and registry NBT; specialized AI/gameplay not implied",registration.type().getSimpleName(),faces);
             }catch(ReflectiveOperationException|RuntimeException|LinkageError error){String detail=registration.type().getSimpleName()+" at "+stage+": "+error;failures.add(detail);LOG.error("B1.7.3 CREEPS ROSTER TEST failed: {}",detail,error);}
             finally{var spawned=new ArrayList<net.minecraft.world.entity.Entity>();for(var entity:level.getAllEntities())if(!existingEntities.contains(entity.getId()))spawned.add(entity);for(var entity:spawned)entity.discard();for(var entity:cleanup)entity.discard();blocks.forEach((pos,state)->level.setBlock(pos,state,3));player.stopRiding();player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,previous);player.setPos(previousPos.x,previousPos.y,previousPos.z);EntityViewsB173.flush();}

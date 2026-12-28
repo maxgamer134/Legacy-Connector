@@ -28,7 +28,7 @@ class PoiStateMap1182Test {
 
     @Test
     void aRawTypePutInTheOldMapReachesTheGameAsItsHolder() {
-        PoiType fisherman = BuiltInRegistries.POINT_OF_INTEREST_TYPE.get(PoiTypes.FISHERMAN);
+        PoiType fisherman = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getValue(PoiTypes.FISHERMAN);
         BlockState state = Blocks.DIRT.defaultBlockState();
         Map<BlockState, Holder<PoiType>> game = net.neoforged.neoforge.registries.GameData.getBlockStatePointOfInterestTypeMap();
         Holder<PoiType> before = game.get(state);

@@ -28,7 +28,7 @@ public final class Drops1710 {
         EventBus bus = MinecraftForge.EVENT_BUS;
         boolean player = e.getEntity() instanceof Player;
         if (!org.kylebeep.legacyconnector.core.EventRules.postsDrops(player,
-                e.getEntity().level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY), e.getEntity().isSpectator())) return;
+                org.kylebeep.legacyconnector.core.OldRules.of(e.getEntity().level()).get(GameRules.KEEP_INVENTORY), e.getEntity().isSpectator())) return;
         if (!bus.mcc$hasListeners(player ? PlayerDropsEvent.class : LivingDropsEvent.class)) return;
         if (!(EntityBridge.wrap(e.getEntity()) instanceof EntityLivingBase dying)) return;
         ArrayList<EntityItem> drops = new ArrayList<>();
@@ -60,7 +60,7 @@ public final class Drops1710 {
     private static int special(net.neoforged.neoforge.event.entity.living.LivingDropsEvent e, EntityLivingBase dying, int looting) {
         var modern = e.getEntity();
         if (modern instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyMobHost) return dying.mcc$specialDrop;
-        if (!e.isRecentlyHit() || modern.isBaby() || !modern.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) return 0;
+        if (!e.isRecentlyHit() || modern.isBaby() || !org.kylebeep.legacyconnector.core.OldRules.of(modern.level()).get(GameRules.MOB_DROPS)) return 0;
         return modern.getRandom().nextInt(200) - looting;
     }
 }

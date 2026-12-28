@@ -77,15 +77,15 @@ public final class HudLayoutScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
-        super.render(g, mouseX, mouseY, partial);
-        g.drawCenteredString(font, title, width / 2, 6, 0xFFFFFF);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        super.extractRenderState(g, mouseX, mouseY, partial);
+        g.centeredText(font, title, width / 2, 6, 0xFFFFFF);
         if (listing) {
             renderUnseen(g);
             return;
         }
         if (boxes.isEmpty()) {
-            g.drawCenteredString(font, Component.translatableWithFallback("legacyconnector.hud.none",
+            g.centeredText(font, Component.translatableWithFallback("legacyconnector.hud.none",
                     "No legacy HUD overlay has been drawn yet: play a while, then come back"), width / 2, height / 2 - 4, 0xFFFFFF);
             return;
         }
@@ -95,7 +95,7 @@ public final class HudLayoutScreen extends Screen {
             int color = c.manual ? MANUAL : (o.dx | o.dy) != 0 ? MOVED : c.pinned ? PINNED : IN_PLACE;
             for (int[] r : shown(c)) {
                 if (seen(c)) g.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], (color & 0x00FFFFFF) | 0x30000000);
-                g.renderOutline(r[0], r[1], r[2], r[3], color);
+                g.outline(r[0], r[1], r[2], r[3], color);
             }
             if (inside(c, mouseX, mouseY)) hover = c;
         }

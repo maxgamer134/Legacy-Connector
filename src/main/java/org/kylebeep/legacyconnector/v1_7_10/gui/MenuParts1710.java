@@ -43,7 +43,7 @@ final class MenuParts1710 {
 
     static boolean onClient(AbstractContainerMenu menu) {
         Player p = modernPlayer(menu);
-        return p != null && p.level() != null && p.level().isClientSide;
+        return p != null && p.level() != null && p.level().isClientSide();
     }
 
     private static Player modern(EntityPlayer player) {
@@ -168,7 +168,7 @@ final class MenuParts1710 {
         Player p = modern(player);
         ContainerInput[] types = ContainerInput.values();
         if (p == null || mode < 0 || mode >= types.length) return before;
-        if (p.level().isClientSide) org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.clickOpenMenu(menu.containerId, slotId, button, types[mode]);
+        if (p.level().isClientSide()) org.kylebeep.legacyconnector.v1_7_10.client.ClientGui.clickOpenMenu(menu.containerId, slotId, button, types[mode]);
         else menu.clicked(slotId, button, types[mode], p);
         return before;
     }

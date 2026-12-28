@@ -69,13 +69,13 @@ public final class StructureSpacing1165 {
             if (sets == null) {
                 // the sets placed here have these grids already, or (1.21.1 lists a set for a dimension only when one of its biomes may hold the
                 // set's structures) none of them is placed here
-                LOG.info("1.16 structure grids of {} change no structure set placed in it: {}", level.dimension().location(), bySet.keySet());
+                LOG.info("1.16 structure grids of {} change no structure set placed in it: {}", level.dimension().identifier(), bySet.keySet());
                 return;
             }
             ((ChunkGeneratorStructureStateAccess) state).legacyconnector$setPossibleStructureSets(sets);
-            LOG.info("1.16 structure grids of {}: {}", level.dimension().location(), bySet.keySet());
+            LOG.info("1.16 structure grids of {}: {}", level.dimension().identifier(), bySet.keySet());
         } catch (RuntimeException e) {
-            LOG.warn("1.16 structure grids of {} left out: {}", level.dimension().location(), e.toString());
+            LOG.warn("1.16 structure grids of {} left out: {}", level.dimension().identifier(), e.toString());
         }
     }
 
@@ -129,7 +129,7 @@ public final class StructureSpacing1165 {
         List<Holder<StructureSet>> out = new ArrayList<>(sets.size());
         boolean changed = false;
         for (Holder<StructureSet> h : sets) {
-            JsonObject grid = h.unwrapKey().map(k -> bySet.get(k.location().toString())).orElse(null);
+            JsonObject grid = h.unwrapKey().map(k -> bySet.get(k.identifier().toString())).orElse(null);
             StructurePlacement p = grid == null ? null : placement(h.value().placement(), parts.apply(h.value().placement()), grid);
             if (p == null) {
                 out.add(h);
@@ -144,7 +144,7 @@ public final class StructureSpacing1165 {
     /** The dimension's grids, by the 1.21 structure set each stands for (empty when its settings keep 1.16's own). */
     static Map<String, JsonObject> grids(ResourceManager resources, ResourceKey<Level> dimension) {
         if (resources == null) return Map.of();
-        Identifier dim = dimension.location();
+        Identifier dim = dimension.identifier();
         Optional<Resource> file = resources.getResource(Identifier.fromNamespaceAndPath(dim.getNamespace(), FOLDER + "/" + dim.getPath() + ".json"));
         if (file.isEmpty()) return Map.of();
         try (Reader r = file.get().openAsReader()) {

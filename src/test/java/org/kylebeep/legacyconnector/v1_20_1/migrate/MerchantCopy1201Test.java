@@ -26,7 +26,7 @@ class MerchantCopy1201Test {
         @Override
         public void lc$loaded(CompoundTag tag) {
             loaded = tag;
-            flag = tag.getBoolean("mod$flag");
+            flag = tag.getBooleanOr("mod$flag", false);
         }
     }
 

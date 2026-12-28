@@ -41,7 +41,7 @@ final class ShimArgs {
     private static net.minecraft.world.item.ItemStack modernStack(Z z, ZItem i) {
         String id = i.modernId(z);
         if (id == null) return null;
-        var item = BuiltInRegistries.ITEM.get(Identifier.parse(id));
+        var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
         return new net.minecraft.world.item.ItemStack(item, Math.max(1, i.amount));
     }
 

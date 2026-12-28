@@ -39,10 +39,10 @@ public final class SurfaceBuilders1165 {
         posted = true;
         MappedRegistry<Object> own = OWN;
         ForgeRegistryWrapper registry = new ForgeRegistryWrapper(own);
-        Buses1182.postEach(modIds, () -> new RegistryEvent.Register(KEY.location(), SurfaceBuilder1165.class, registry),
+        Buses1182.postEach(modIds, () -> new RegistryEvent.Register(KEY.identifier(), SurfaceBuilder1165.class, registry),
                 "RegistryEvent.Register<SurfaceBuilder>");
         for (var e : own.entrySet()) {
-            if (e.getValue() instanceof SurfaceBuilder1165 b) BY_ID.put(e.getKey().location().toString(), b);
+            if (e.getValue() instanceof SurfaceBuilder1165 b) BY_ID.put(e.getKey().identifier().toString(), b);
         }
         if (!BY_ID.isEmpty()) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.16.5").info("1.16 surface builders registered: {}", BY_ID.keySet());
@@ -52,7 +52,7 @@ public final class SurfaceBuilders1165 {
     /** The builder registered as {@code id} ({@code minecraft:<name>}: the vanilla one), or null. */
     public static SurfaceBuilder1165 get(String id) {
         SurfaceBuilder1165 b = BY_ID.get(id);
-        if (b == null && OWN.get(Identifier.tryParse(id)) instanceof SurfaceBuilder1165 registered) b = registered;
+        if (b == null && OWN.getValue(Identifier.tryParse(id)) instanceof SurfaceBuilder1165 registered) b = registered;
         if (b == null && id.startsWith("minecraft:")) b = SurfaceBuilder1165.vanilla(id.substring(10));
         return b;
     }

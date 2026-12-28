@@ -129,7 +129,7 @@ public final class Damage1192 {
     private static final AtomicBoolean CONTRIBUTING = new AtomicBoolean();
 
     static void remember(LegacyDamageSource1192 source) {
-        if (source.key.location().getNamespace().equals("minecraft")) return;
+        if (source.key.identifier().getNamespace().equals("minecraft")) return;
         OWN.putIfAbsent(source.key, source);
         if (CONTRIBUTING.compareAndSet(false, true)) GeneratedPack.addContributor(Damage1192::contribute);
     }
@@ -172,7 +172,7 @@ public final class Damage1192 {
         if (type != PackType.SERVER_DATA) return;
         Map<TagKey<DamageType>, List<String>> tagged = new TreeMap<>(java.util.Comparator.comparing(t -> t.location().toString()));
         for (var e : OWN.entrySet()) {
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             byte[] json = typeJson(e.getValue()).toString().getBytes(StandardCharsets.UTF_8);
             out.put("data/" + id.getNamespace() + "/damage_type/" + id.getPath() + ".json", () -> json);
             for (var t : TAGS) if (t.getValue().test(e.getValue())) tagged.computeIfAbsent(t.getKey(), k -> new ArrayList<>()).add(id.toString());
@@ -204,13 +204,13 @@ public final class Damage1192 {
         } catch (RuntimeException | LinkageError e) {
             return null;
         }
-        Registry<DamageType> registry = access.registry(Registries.DAMAGE_TYPE).orElse(null);
+        Registry<DamageType> registry = access.lookup(Registries.DAMAGE_TYPE).orElse(null);
         if (registry == null) return null;
         Cache c = cache;
         if (c == null || c.registry != registry) cache = c = new Cache(registry, new ConcurrentHashMap<>());
         Holder<DamageType> h = c.holders.get(key);
         if (h == null) {
-            h = registry.getHolder(key).orElse(null);
+            h = registry.get(key).orElse(null);
             if (h == null) return null;
             c.holders.put(key, h);
         }

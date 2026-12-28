@@ -34,8 +34,8 @@ class LegacyItemStackCodecTest {
         ItemStack s = json("{\"id\":\"minecraft:stick\",\"Count\":5,\"tag\":{\"mine\":3,\"list\":[\"a\",\"b\"]}}");
         assertTrue(s.is(Items.STICK));
         assertEquals(5, s.getCount());
-        assertEquals(3, ItemStackNbt.getTag(s).getInt("mine"));
-        assertEquals(2, ItemStackNbt.getTag(s).getList("list", 8).size());
+        assertEquals(3, ItemStackNbt.getTag(s).getIntOr("mine", 0));
+        assertEquals(2, org.kylebeep.legacyconnector.core.OldNbt.list(ItemStackNbt.getTag(s), "list", 8).size());
     }
 
     @Test
@@ -43,8 +43,8 @@ class LegacyItemStackCodecTest {
         ItemStack s = json("{\"id\":\"minecraft:written_book\",\"Count\":1,\"tag\":{\"author\":\"me\",\"title\":\"notes\",\"generation\":3,"
                 + "\"pages\":[\"{\\\"text\\\":\\\"one\\\"}\",\"{\\\"text\\\":\\\"two\\\"}\"]}}");
         var tag = ItemStackNbt.getTag(s);
-        assertEquals(2, tag.getList("pages", 8).size());
-        assertEquals(3, tag.getInt("generation"));
+        assertEquals(2, org.kylebeep.legacyconnector.core.OldNbt.list(tag, "pages", 8).size());
+        assertEquals(3, tag.getIntOr("generation", 0));
         assertNotNull(s.get(DataComponents.WRITTEN_BOOK_CONTENT));
     }
 

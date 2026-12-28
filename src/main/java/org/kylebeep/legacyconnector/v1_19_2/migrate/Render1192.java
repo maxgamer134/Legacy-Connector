@@ -146,7 +146,7 @@ public final class Render1192 {
 
     /** {@code BoatModel.createBodyModel(hasChest)}. */
     public static LayerDefinition boatBodyModel(boolean chest) {
-        return chest ? ChestBoatModel.createBodyModel() : BoatModel.createBodyModel();
+        return chest ? ChestBoatModel.createBodyModel() : BoatModel.createBoatModel();
     }
 
     // ------------------------------------------------------------------ bridge tokens

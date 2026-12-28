@@ -11,10 +11,10 @@ public final class Merchants1171 {
     private Merchants1171() {}
 
     public static boolean isClientSide(Object self) {
-        if (self instanceof Entity entity) return entity.level().isClientSide;
+        if (self instanceof Entity entity) return entity.level().isClientSide();
         OwnMethods1201.Own own = OwnMethods1201.nearest(self.getClass(), OwnMethods1201::belowTheGame, "getLevel", Level.class);
-        if (own != null && OwnMethods1201.invoke(own.handle(), self) instanceof Level level) return level.isClientSide;
+        if (own != null && OwnMethods1201.invoke(own.handle(), self) instanceof Level level) return level.isClientSide();
         Player trading = ((Merchant) self).getTradingPlayer();
-        return trading != null && trading.level().isClientSide;
+        return trading != null && trading.level().isClientSide();
     }
 }

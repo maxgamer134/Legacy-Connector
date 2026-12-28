@@ -131,11 +131,11 @@ public final class CoremodSitesModern1122 {
                 if (a == null) return null;
                 var end = context.getTo();
                 if (!(a[0] instanceof legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult r)) {
-                    return net.minecraft.world.phys.BlockHitResult.miss(end, net.minecraft.core.Direction.getNearest(end.x, end.y, end.z),
+                    return net.minecraft.world.phys.BlockHitResult.miss(end, net.minecraft.core.Direction.getApproximateNearest(end.x, end.y, end.z),
                             net.minecraft.core.BlockPos.containing(end));
                 }
                 if (r.mcc$modern() instanceof net.minecraft.world.phys.BlockHitResult hit) return hit;
-                return net.minecraft.world.phys.BlockHitResult.miss(end, net.minecraft.core.Direction.getNearest(end.x, end.y, end.z), net.minecraft.core.BlockPos.containing(end));
+                return net.minecraft.world.phys.BlockHitResult.miss(end, net.minecraft.core.Direction.getApproximateNearest(end.x, end.y, end.z), net.minecraft.core.BlockPos.containing(end));
             } catch (RuntimeException | LinkageError e) {
                 return null;
             }
@@ -369,15 +369,15 @@ public final class CoremodSitesModern1122 {
 
         /** {@link #LIT_PARTICLES}, in the frame of {@link #entitiesDrawn}. */
         public static void particlesDrawn(net.minecraft.client.Camera camera, org.joml.Matrix4f modelView, float partial) {
-            if (!LIT_PARTICLES.listed() || !LIT_PARTICLES.active() || camera.getEntity() == null) return;
-            Object viewer = EntityBridge1122.wrap(camera.getEntity());
+            if (!LIT_PARTICLES.listed() || !LIT_PARTICLES.active() || camera.entity() == null) return;
+            Object viewer = EntityBridge1122.wrap(camera.entity());
             if (viewer != null) inWorldFrame(camera, modelView, partial, () -> LIT_PARTICLES.fire(viewer, partial));
         }
 
         /** Runs {@code draw} in 1.12.2's frame for world drawing (see {@link #entitiesDrawn}). */
         private static void inWorldFrame(net.minecraft.client.Camera camera, org.joml.Matrix4f modelView, float partial, Runnable draw) {
             var mc = net.minecraft.client.Minecraft.getInstance();
-            var cam = camera.getPosition();
+            var cam = camera.position();
             var origin = org.kylebeep.legacyconnector.v1_12_2.client.WorldFrame1122.origin(camera, partial);
             org.kylebeep.legacyconnector.v1_12_2.client.WorldFrame1122.tell(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getRenderManager(), origin);
             var buffers = mc.renderBuffers().bufferSource();

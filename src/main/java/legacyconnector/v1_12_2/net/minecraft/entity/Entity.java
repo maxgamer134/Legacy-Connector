@@ -1342,7 +1342,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.entityNbt(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122.ENTITY_READ, this, tag);
         if (!mcc$hosted()) {
             // a tag from the entity's own save has them in the persistent data, which load has read already
-            if (!tag.mcc$modern().getCompound("NeoForgeData").contains(EntityBridge1122.CAPS_KEY)) mcc$loadExtended(tag);
+            if (!tag.mcc$modern().getCompoundOrEmpty("NeoForgeData").contains(EntityBridge1122.CAPS_KEY)) mcc$loadExtended(tag);
             mcc$callRead(tag);
             mcc$readCaps(tag);
         }
@@ -1500,7 +1500,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     private java.util.Set<String> mcc$local_tags;
 
     public static java.util.Set<String> mcc$get$tags(Entity e) {
-        if (e.mcc$entity != null) return e.mcc$entity.getTags();
+        if (e.mcc$entity != null) return e.mcc$entity.entityTags();
         if (e.mcc$local_tags == null) e.mcc$local_tags = new java.util.HashSet<>();
         return e.mcc$local_tags;
     }
@@ -1638,11 +1638,11 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
             try {
-                var before = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
+                var before = new java.util.HashSet<>(tag.mcc$modern().keySet());
                 mcc$unread.writeShared(id, tag.mcc$modern(), t -> p.saveNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)));
                 // which keys are whose, so that they can be put aside when the mod is missing for a while
                 if (mcc$entity != null && !mcc$hosted()) {
-                    var wrote = new java.util.HashSet<>(tag.mcc$modern().getAllKeys());
+                    var wrote = new java.util.HashSet<>(tag.mcc$modern().keySet());
                     wrote.removeAll(before);
                     org.kylebeep.legacyconnector.core.AbsentModData.wrote(mcc$entity.getPersistentData(), id, wrote);
                 }
@@ -1787,7 +1787,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
                 && m.level() instanceof net.minecraft.server.level.ServerLevel sl && !m.isRemoved()) {
             var server = sl.getServer();
             if (server != null) {
-                server.tell(new net.minecraft.server.TickTask(server.getTickCount(), () -> {
+                server.schedule(new net.minecraft.server.TickTask(server.getTickCount(), () -> {
                     if (mcc$local_isDead) m.discard(); // a mod may have taken it back until then
                 }));
                 return;
@@ -1832,7 +1832,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public void setLocationAndAngles(double x, double y, double z, float yaw, float pitch) {
         var m = mcc$entity;
         if (m != null) {
-            m.moveTo(x, y, z, yaw, pitch);
+            m.snapTo(x, y, z, yaw, pitch);
             mcc$rememberPrev(x, y, z);
         } else {
             mcc$local_posX = mcc$local_prevPosX = mcc$local_lastTickPosX = x;
@@ -2209,7 +2209,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         var host = mcc$host();
         if (host != null) return host.mcc$superHurt(modern, amount);
         try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(m, org.kylebeep.legacyconnector.core.swap.SwapSlot.HURT)) {
-            return m.hurt(modern, amount);
+            return m.hurtOrSimulate(modern, amount);
         }
     }
 
@@ -2430,7 +2430,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public boolean isWet() {
-        return mcc$entity != null && mcc$entity.isInWaterRainOrBubble();
+        return mcc$entity != null && mcc$entity.isInWaterOrRain();
     }
 
     public boolean isOverWater() {
@@ -2604,9 +2604,9 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (mcc$entity == null || !(mcc$entity.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
         net.minecraft.world.entity.LightningBolt modern = bolt != null && bolt.mcc$entity instanceof net.minecraft.world.entity.LightningBolt b ? b : null;
         if (modern == null) {
-            modern = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level);
+            modern = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (modern == null) return;
-            modern.moveTo(mcc$entity.position());
+            modern.snapTo(mcc$entity.position());
         }
         var host = mcc$host();
         if (host != null) host.mcc$superThunderHit(level, modern);

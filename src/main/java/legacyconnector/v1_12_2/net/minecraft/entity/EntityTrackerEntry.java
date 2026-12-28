@@ -44,14 +44,14 @@ public class EntityTrackerEntry {
     public void sendPacketToTrackedPlayers(legacyconnector.v1_12_2.net.minecraft.network.Packet<?> packet) {
         var m = trackedEntity == null ? null : trackedEntity.mcc$entity;
         var modern = packet == null ? null : packet.mcc$modern();
-        if (modern != null && m != null && m.level() instanceof net.minecraft.server.level.ServerLevel level) level.getChunkSource().broadcast(m, modern);
+        if (modern != null && m != null && m.level() instanceof net.minecraft.server.level.ServerLevel level) level.getChunkSource().sendToTrackingPlayers(m, modern);
     }
 
     /** Sends the packet to the players that see the entity, and to the entity when it is a player. */
     public void sendToTrackingAndSelf(legacyconnector.v1_12_2.net.minecraft.network.Packet<?> packet) {
         var m = trackedEntity == null ? null : trackedEntity.mcc$entity;
         var modern = packet == null ? null : packet.mcc$modern();
-        if (modern != null && m != null && m.level() instanceof net.minecraft.server.level.ServerLevel level) level.getChunkSource().broadcastAndSend(m, modern);
+        if (modern != null && m != null && m.level() instanceof net.minecraft.server.level.ServerLevel level) level.getChunkSource().sendToTrackingPlayersAndSelf(m, modern);
     }
 
     /** The modern game decides who sees an entity; the range is only recorded. */

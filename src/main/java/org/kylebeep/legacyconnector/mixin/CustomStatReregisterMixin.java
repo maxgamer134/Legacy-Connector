@@ -23,8 +23,8 @@ public abstract class CustomStatReregisterMixin<T> {
     @SuppressWarnings("unchecked")
     private Holder.Reference<T> legacyconnector$statRegisteredAhead(ResourceKey<T> key, T value, RegistrationInfo info, Operation<Holder.Reference<T>> original) {
         MappedRegistry<T> self = (MappedRegistry<T>) (Object) this;
-        if (value instanceof Identifier id && self.key().equals(Registries.CUSTOM_STAT) && id.equals(key.location())) {
-            var present = self.getHolder(key);
+        if (value instanceof Identifier id && self.key().equals(Registries.CUSTOM_STAT) && id.equals(key.identifier())) {
+            var present = self.get(key);
             if (present.isPresent() && id.equals(present.get().value())) return present.get();
         }
         return original.call(key, value, info);

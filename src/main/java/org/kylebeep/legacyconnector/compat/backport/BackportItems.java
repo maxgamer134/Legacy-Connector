@@ -48,14 +48,14 @@ public final class BackportItems {
     static boolean walk(Tag tag, HolderLookup.Provider registries) {
         boolean changed = false;
         if (tag instanceof ListTag list) {
-            if (list.getElementType() != Tag.TAG_COMPOUND && list.getElementType() != Tag.TAG_LIST) return false;
+            if (org.kylebeep.legacyconnector.core.OldNbt.elementType(list) != Tag.TAG_COMPOUND && org.kylebeep.legacyconnector.core.OldNbt.elementType(list) != Tag.TAG_LIST) return false;
             for (Tag t : list) changed |= walk(t, registries);
             return changed;
         }
         if (!(tag instanceof CompoundTag c)) return false;
-        String id = c.contains("id", Tag.TAG_STRING) ? c.getString("id") : "";
+        String id = org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", Tag.TAG_STRING) ? c.getStringOr("id", "") : "";
         if (id.equals(BackportWorlds.TILE)) return false;
-        for (String key : List.copyOf(c.getAllKeys())) {
+        for (String key : List.copyOf(c.keySet())) {
             changed |= walk(c.get(key), registries);
             String now = RENAMED.get(key);
             if (now == null) continue;
@@ -64,7 +64,7 @@ public final class BackportItems {
             if (!c.contains(now)) c.put(now, level);
             changed = true;
         }
-        if (c.contains("Name", Tag.TAG_STRING) && (c.size() == 1 || c.size() == 2 && c.contains("Properties", Tag.TAG_COMPOUND))) {
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Name", Tag.TAG_STRING) && (c.size() == 1 || c.size() == 2 && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Properties", Tag.TAG_COMPOUND))) {
             var state = BackportWorlds.convert(c);
             if (state != null) {
                 c.remove("Properties");
@@ -73,9 +73,9 @@ public final class BackportItems {
             }
         }
         if (id.isEmpty()) return changed;
-        if (c.contains("count", Tag.TAG_ANY_NUMERIC)) return stack(c, id, registries) | changed;
+        if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "count", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) return stack(c, id, registries) | changed;
         String effect = RENAMED.get(id);
-        if (effect != null && c.contains("duration", Tag.TAG_ANY_NUMERIC)) {
+        if (effect != null && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "duration", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) {
             c.putString("id", effect);
             return true;
         }
@@ -91,9 +91,9 @@ public final class BackportItems {
         }
         BackportWorlds.Named n = BackportWorlds.savedItem(id);
         if (n == null) return false;
-        CompoundTag components = c.getCompound("components");
-        int damage = components.contains(META, Tag.TAG_ANY_NUMERIC) ? components.getInt(META) : Math.max(0, n.meta());
-        Identifier to = target(n.name(), damage, components.getCompound(DATA));
+        CompoundTag components = c.getCompoundOrEmpty("components");
+        int damage = org.kylebeep.legacyconnector.core.OldNbt.contains(components, META, Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER) ? components.getIntOr(META, 0) : Math.max(0, n.meta());
+        Identifier to = target(n.name(), damage, components.getCompoundOrEmpty(DATA));
         if (to == null) return false; // the pack keeps this copy, or it is the mod's own
         components.remove(META);
         special(n.name(), damage, components, registries);
@@ -112,8 +112,8 @@ public final class BackportItems {
 
     private static Identifier target(String name, int damage, CompoundTag data) {
         if (name.equals(BackportBoxes.NAME)) return BackportBoxes.item(data);
-        CompoundTag block = data.getCompound(BLOCK_DATA);
-        if (name.equals(BANNER) && block.contains("Base")) damage = block.getInt("Base");
+        CompoundTag block = data.getCompoundOrEmpty(BLOCK_DATA);
+        if (name.equals(BANNER) && block.contains("Base")) damage = block.getIntOr("Base", 0);
         return BackportWorlds.idOf(false, name, damage);
     }
 
@@ -124,7 +124,7 @@ public final class BackportItems {
     /** Moves what the mod kept in the damage and the tag ({@code minecraft:custom_data} of {@code components}) to the game's own components. */
     private static void special(String name, int damage, CompoundTag components, HolderLookup.Provider registries) {
         if (!isSpecial(name)) return;
-        CompoundTag data = components.getCompound(DATA), block = data.getCompound(BLOCK_DATA);
+        CompoundTag data = components.getCompoundOrEmpty(DATA), block = data.getCompoundOrEmpty(BLOCK_DATA);
         if (name.equals(ARROW) || name.equals(LINGERING)) {
             boolean arrow = name.equals(ARROW);
             if (!components.contains("minecraft:potion_contents")) {
@@ -134,16 +134,16 @@ public final class BackportItems {
             if (arrow) data.remove("Potion");
             data.remove("CustomPotionEffects");
         } else if (name.equals(BANNER)) {
-            ListTag patterns = BackportTiles.patterns(block.getList("Patterns", Tag.TAG_COMPOUND));
+            ListTag patterns = BackportTiles.patterns(org.kylebeep.legacyconnector.core.OldNbt.list(block, "Patterns", Tag.TAG_COMPOUND));
             if (!patterns.isEmpty()) components.put("minecraft:banner_patterns", patterns);
             data.remove(BLOCK_DATA);
         } else if (name.equals(BackportBoxes.NAME)) {
             BackportBoxes.contents(components, data, registries);
         } else {
-            if (block.contains("Bees")) components.put("minecraft:bees", BackportTiles.bees(block.getList("Bees", Tag.TAG_COMPOUND), registries));
+            if (block.contains("Bees")) components.put("minecraft:bees", BackportTiles.bees(org.kylebeep.legacyconnector.core.OldNbt.list(block, "Bees", Tag.TAG_COMPOUND), registries));
             if (block.contains("honeyLevel")) {
                 CompoundTag state = new CompoundTag();
-                state.putString("honey_level", Integer.toString(Math.clamp(block.getInt("honeyLevel"), 0, 5)));
+                state.putString("honey_level", Integer.toString(Math.clamp(block.getIntOr("honeyLevel", 0), 0, 5)));
                 components.put("minecraft:block_state", state);
             }
             data.remove(BLOCK_DATA);
@@ -156,17 +156,17 @@ public final class BackportItems {
      * an arrow and a quarter in a cloud, as the mod did; effects listed one by one last as long as they say, in the mod and in the game.
      */
     static PotionContents contents(int damage, CompoundTag data, boolean arrow) {
-        ListTag own = data.getList("CustomPotionEffects", Tag.TAG_COMPOUND);
-        if (arrow && data.contains("Potion", Tag.TAG_COMPOUND)) {
+        ListTag own = org.kylebeep.legacyconnector.core.OldNbt.list(data, "CustomPotionEffects", Tag.TAG_COMPOUND);
+        if (arrow && org.kylebeep.legacyconnector.core.OldNbt.contains(data, "Potion", Tag.TAG_COMPOUND)) {
             own = new ListTag();
-            own.add(data.getCompound("Potion"));
+            own.add(data.getCompoundOrEmpty("Potion"));
         }
         if (!own.isEmpty()) {
             List<MobEffectInstance> effects = new ArrayList<>();
             for (int i = 0; i < own.size(); i++) {
-                CompoundTag e = own.getCompound(i);
-                Holder<MobEffect> effect = PotionBridge.effectOrNull(e.getByte("Id") & 255);
-                if (effect != null) effects.add(new MobEffectInstance(effect, e.getInt("Duration"), e.getByte("Amplifier"), e.getBoolean("Ambient"), true));
+                CompoundTag e = own.getCompoundOrEmpty(i);
+                Holder<MobEffect> effect = PotionBridge.effectOrNull(e.getByteOr("Id", (byte) 0) & 255);
+                if (effect != null) effects.add(new MobEffectInstance(effect, e.getIntOr("Duration", 0), e.getByteOr("Amplifier", (byte) 0), e.getBooleanOr("Ambient", false), true));
             }
             return new PotionContents(Optional.empty(), Optional.empty(), effects);
         }
@@ -185,30 +185,30 @@ public final class BackportItems {
     public static ItemStack legacy(NBTTagCompound old, java.util.function.Supplier<? extends HolderLookup.Provider> world) {
         if (!BackportSwitches.any()) return null;
         CompoundTag tag = old.mcc$modern();
-        String egg = egg(tag.getString("mcc:item")); // its number is the mob's of that time
+        String egg = egg(tag.getStringOr("mcc:item", "")); // its number is the mob's of that time
         if (egg != null) {
-            var made = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(Identifier.parse(egg)), Math.max(1, tag.getByte("Count")));
+            var made = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(egg)), Math.max(1, tag.getByteOr("Count", (byte) 0)));
             ItemStack out = ItemStack.mcc$wrap(made);
-            if (tag.contains("tag", Tag.TAG_COMPOUND)) out.setTagCompound(new NBTTagCompound(tag.getCompound("tag").copy()));
-            ItemStack.mcc$set$stackSize(out, tag.getByte("Count"));
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "tag", Tag.TAG_COMPOUND)) out.setTagCompound(new NBTTagCompound(tag.getCompoundOrEmpty("tag").copy()));
+            ItemStack.mcc$set$stackSize(out, tag.getByteOr("Count", (byte) 0));
             return out;
         }
-        String name = tag.contains("mcc:legacy") ? tag.getString("mcc:legacy") : tag.contains("id", Tag.TAG_STRING) ? tag.getString("id") : "";
+        String name = tag.contains("mcc:legacy") ? tag.getStringOr("mcc:legacy", "") : org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "id", Tag.TAG_STRING) ? tag.getStringOr("id", "") : "";
         if (!isSpecial(name)) return null;
-        CompoundTag data = tag.getCompound("tag").copy();
-        int damage = Math.max(0, tag.getShort("Damage"));
+        CompoundTag data = tag.getCompoundOrEmpty("tag").copy();
+        int damage = Math.max(0, tag.getShortOr("Damage", (short) 0));
         Identifier to = target(name, damage, data);
         if (to == null) return null;
         HolderLookup.Provider registries = world.get();
         CompoundTag components = new CompoundTag(), made = new CompoundTag();
         if (!data.isEmpty()) components.put(DATA, data);
         special(name, damage, components, registries);
-        CompoundTag rest = components.getCompound(DATA);
+        CompoundTag rest = components.getCompoundOrEmpty(DATA);
         components.remove(DATA);
         made.putString("id", to.toString());
         made.putInt("count", 1);
         if (!components.isEmpty()) made.put("components", components);
-        var modern = net.minecraft.world.item.ItemStack.parse(registries, made).orElse(null);
+        var modern = org.kylebeep.legacyconnector.core.OldStacks.parse(registries, made).orElse(null);
         if (modern == null) return null;
         ItemStack out = ItemStack.mcc$wrap(modern);
         if (!rest.isEmpty()) {
@@ -216,7 +216,7 @@ public final class BackportItems {
             CompoundTag all = out.hasTagCompound() ? out.getTagCompound().mcc$modern().copy() : new CompoundTag();
             out.setTagCompound(new NBTTagCompound(all.merge(rest)));
         }
-        ItemStack.mcc$set$stackSize(out, tag.getByte("Count"));
+        ItemStack.mcc$set$stackSize(out, tag.getByteOr("Count", (byte) 0));
         return out;
     }
 

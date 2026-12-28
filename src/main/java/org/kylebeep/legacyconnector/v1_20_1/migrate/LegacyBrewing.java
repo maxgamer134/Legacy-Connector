@@ -86,7 +86,7 @@ public final class LegacyBrewing {
         static Holder.Reference<?> registeredHolder(Object value) {
             if (value instanceof Holder.Reference<?> holder) return holder;
             if (value instanceof Potion potion) return net.minecraft.core.registries.BuiltInRegistries.POTION.getResourceKey(potion)
-                    .flatMap(net.minecraft.core.registries.BuiltInRegistries.POTION::getHolder)
+                    .flatMap(net.minecraft.core.registries.BuiltInRegistries.POTION::get)
                     .orElseThrow(() -> new IllegalArgumentException("Legacy Connector: potion not registered: " + potion));
             if (value instanceof Item item) return item.builtInRegistryHolder();
             throw new IllegalArgumentException("Legacy Connector: a brewing mix of " + (value == null ? "null" : value.getClass().getName())
@@ -207,7 +207,7 @@ public final class LegacyBrewing {
 
     private static <T> Holder.Reference<T> reference(Holder<T> holder, net.minecraft.core.Registry<T> registry) {
         if (holder instanceof Holder.Reference<T> r) return r;
-        return holder.unwrapKey().flatMap(registry::getHolder).orElse(null);
+        return holder.unwrapKey().flatMap(registry::get).orElse(null);
     }
 
     private static List<Mix<Potion>> vanillaPotionMixes() {

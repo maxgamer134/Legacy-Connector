@@ -42,7 +42,7 @@ public final class OldEntityTags {
     private static CompoundTag shallow(CompoundTag out, CompoundTag tag) {
         if (out != tag) return out;
         CompoundTag copy = new CompoundTag();
-        for (String key : tag.getAllKeys()) copy.put(key, tag.get(key));
+        for (String key : tag.keySet()) copy.put(key, tag.get(key));
         return copy;
     }
 
@@ -51,24 +51,24 @@ public final class OldEntityTags {
         ListTag out = new ListTag();
         for (Tag t : old) {
             if (!(t instanceof CompoundTag c)) return null;
-            if (c.contains("id", Tag.TAG_STRING) && c.contains("base", Tag.TAG_ANY_NUMERIC)) { // AttributeMap.save() of now, under the old key
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(c, "id", Tag.TAG_STRING) && org.kylebeep.legacyconnector.core.OldNbt.contains(c, "base", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER)) { // AttributeMap.save() of now, under the old key
                 out.add(c);
                 continue;
             }
-            if (!c.contains("Name", Tag.TAG_STRING)) return null; // a list of the mod's own
-            String name = c.getString("Name");
+            if (!org.kylebeep.legacyconnector.core.OldNbt.contains(c, "Name", Tag.TAG_STRING)) return null; // a list of the mod's own
+            String name = c.getStringOr("Name", "");
             var attribute = STEP_HEIGHT.contains(name) ? null : AttributeNames1152.find(name);
             if (attribute == null) continue;
             CompoundTag made = new CompoundTag();
-            made.putString("id", attribute.unwrapKey().orElseThrow().location().toString());
-            made.putDouble("base", c.getDouble("Base"));
+            made.putString("id", attribute.unwrapKey().orElseThrow().identifier().toString());
+            made.putDouble("base", c.getDoubleOr("Base", 0.0));
             ListTag modifiers = new ListTag();
-            for (Tag m : c.getList("Modifiers", Tag.TAG_COMPOUND)) {
+            for (Tag m : org.kylebeep.legacyconnector.core.OldNbt.list(c, "Modifiers", Tag.TAG_COMPOUND)) {
                 CompoundTag modifier = (CompoundTag) m;
                 java.util.UUID id = ItemTagKeys.uuid(modifier, "UUID");
-                int operation = modifier.getInt("Operation");
+                int operation = modifier.getIntOr("Operation", 0);
                 if (id == null || operation < 0 || operation > 2) continue;
-                modifiers.add(new AttributeModifier(HolderCompat.modifierId(id), modifier.getDouble("Amount"), AttributeModifier.Operation.BY_ID.apply(operation)).save());
+                modifiers.add(new AttributeModifier(HolderCompat.modifierId(id), modifier.getDoubleOr("Amount", 0.0), AttributeModifier.Operation.BY_ID.apply(operation)).save());
             }
             if (!modifiers.isEmpty()) made.put("modifiers", modifiers);
             out.add(made);
@@ -78,20 +78,20 @@ public final class OldEntityTags {
 
     /** Also a list under the present key whose entries are numbered: the function converter renames the key only. */
     private static ListTag effects(CompoundTag tag) {
-        boolean now = tag.contains("active_effects", Tag.TAG_LIST);
-        ListTag old = tag.getList(now ? "active_effects" : "ActiveEffects", Tag.TAG_COMPOUND);
+        boolean now = org.kylebeep.legacyconnector.core.OldNbt.contains(tag, "active_effects", Tag.TAG_LIST);
+        ListTag old = org.kylebeep.legacyconnector.core.OldNbt.list(tag, now ? "active_effects" : "ActiveEffects", Tag.TAG_COMPOUND);
         boolean numbered = false;
-        for (int i = 0; i < old.size() && !numbered; i++) numbered = numbered(old.getCompound(i));
+        for (int i = 0; i < old.size() && !numbered; i++) numbered = numbered(old.getCompoundOrEmpty(i));
         if (!numbered) return null;
         ListTag out = new ListTag();
         for (int i = 0; i < old.size(); i++) {
-            CompoundTag c = old.getCompound(i);
+            CompoundTag c = old.getCompoundOrEmpty(i);
             if (!numbered(c)) {
                 out.add(c);
                 continue;
             }
             CompoundTag plain = new CompoundTag();
-            for (String key : c.getAllKeys()) {
+            for (String key : c.keySet()) {
                 plain.put(switch (key) {
                     case "duration" -> "Duration";
                     case "amplifier" -> "Amplifier";
@@ -108,7 +108,7 @@ public final class OldEntityTags {
     }
 
     private static boolean numbered(CompoundTag effect) {
-        return !effect.contains("id") && effect.contains("Id", Tag.TAG_ANY_NUMERIC);
+        return !effect.contains("id") && org.kylebeep.legacyconnector.core.OldNbt.contains(effect, "Id", Tag.org.kylebeep.legacyconnector.core.OldNbt.ANY_NUMBER);
     }
 
     private static ListTag items(CompoundTag tag, String key) {
@@ -116,11 +116,11 @@ public final class OldEntityTags {
         ListTag out = null;
         for (int i = 0; i < old.size(); i++) {
             // 1.12.2 and older had the damage beside the tag, and other keys in it: their own classes convert those
-            if (!(old.get(i) instanceof CompoundTag c) || !c.contains("tag", Tag.TAG_COMPOUND) || c.contains("components") || c.contains("Damage")) continue;
+            if (!(old.get(i) instanceof CompoundTag c) || !org.kylebeep.legacyconnector.core.OldNbt.contains(c, "tag", Tag.TAG_COMPOUND) || c.contains("components") || c.contains("Damage")) continue;
             var stack = ItemStackNbt.of(c);
             if (stack.isEmpty()) continue;
             if (out == null) out = shallowList(old);
-            out.set(i, stack.save(MigrateContext.provider()));
+            out.set(i, org.kylebeep.legacyconnector.core.OldStacks.save(stack, MigrateContext.provider()));
         }
         return out;
     }

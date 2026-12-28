@@ -86,7 +86,7 @@ public final class Recipes1165 {
         for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
             Identifier name = ((Registry) registry).getKey(value);
             // a defaulted registry answers its default name for a value it does not hold: only a value it really holds counts
-            if (name != null && ((Registry) registry).containsKey(name) && ((Registry) registry).get(name) == value) return name;
+            if (name != null && ((Registry) registry).containsKey(name) && ((Registry) registry).getValue(name) == value) return name;
         }
         throw new IllegalArgumentException("not a registered value: " + value);
     }

@@ -247,8 +247,8 @@ public final class MapGenStructures1710 {
         for (Field f : net.minecraft.world.level.biome.Biomes.class.getFields()) {
             try {
                 if (Modifier.isStatic(f.getModifiers()) && f.get(null) instanceof net.minecraft.resources.ResourceKey<?> k
-                        && legacy.contains(LegacyEntitySpawns.legacyBiome(k.location()))) {
-                    out.add(k.location());
+                        && legacy.contains(LegacyEntitySpawns.legacyBiome(k.identifier()))) {
+                    out.add(k.identifier());
                 }
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 // skip
@@ -409,7 +409,7 @@ public final class MapGenStructures1710 {
         public Object load(WorldGenLevel level, CompoundTag legacy) {
             World world = World.mcc$wrap(level);
             NBTTagCompound tag = new NBTTagCompound(legacy.copy());
-            return legacy.getBoolean("mcc:start") ? MapGenStructureIO.func_143035_a(tag, world) : MapGenStructureIO.func_143032_b(tag, world);
+            return legacy.getBooleanOr("mcc:start", false) ? MapGenStructureIO.func_143035_a(tag, world) : MapGenStructureIO.func_143032_b(tag, world);
         }
     }
 }

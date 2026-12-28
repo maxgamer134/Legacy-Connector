@@ -21,9 +21,9 @@ class ProviderMusic1122Test {
     @Test
     void aModsDimensionPlaysItsMusic() {
         var music = Minecraft1122.providerMusic(new HotProviders1122.Plain(), MusicType.END);
-        assertEquals("minecraft:music.end", music.getEvent().value().getLocation().toString());
-        assertEquals(6000, music.getMinDelay());
-        assertEquals(24000, music.getMaxDelay());
+        assertEquals("minecraft:music.end", music.getEvent().value().location().toString());
+        assertEquals(6000, music.minDelay());
+        assertEquals(24000, music.maxDelay());
         assertTrue(music.replaceCurrentMusic());
     }
 

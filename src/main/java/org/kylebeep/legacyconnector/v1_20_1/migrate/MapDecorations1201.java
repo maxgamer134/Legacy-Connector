@@ -52,7 +52,7 @@ public final class MapDecorations1201 {
     static Holder<MapDecorationType> extensionHolder(LegacyMapDecorationType t) {
         ResourceKey<MapDecorationType> key = EXTENSION_KEYS.get(t);
         if (key == null) return null;
-        return BuiltInRegistries.MAP_DECORATION_TYPE.getHolder(key).map(h -> (Holder<MapDecorationType>) h).orElse(null);
+        return BuiltInRegistries.MAP_DECORATION_TYPE.get(key).map(h -> (Holder<MapDecorationType>) h).orElse(null);
     }
 
     /** The extension constant a type was registered for (the client's renderer registration), or null. */
@@ -142,16 +142,16 @@ public final class MapDecorations1201 {
         if (keys == null) return type;
         LegacyMapDecorationType legacy = legacyType(type);
         if (legacy == null || keys[legacy.ordinal()] == null) return type;
-        Optional<Holder.Reference<MapDecorationType>> own = BuiltInRegistries.MAP_DECORATION_TYPE.getHolder(keys[legacy.ordinal()]);
+        Optional<Holder.Reference<MapDecorationType>> own = BuiltInRegistries.MAP_DECORATION_TYPE.get(keys[legacy.ordinal()]);
         return own.isPresent() ? own.get() : type;
     }
 
     /** The legacy type of a holder: the one an own type was registered for, a vanilla constant's, or null. */
     public static LegacyMapDecorationType legacyType(Holder<MapDecorationType> type) {
         if (type == null) return null;
-        Object[] own = type.unwrapKey().map(k -> OWN.get(k.location())).orElse(null);
+        Object[] own = type.unwrapKey().map(k -> OWN.get(k.identifier())).orElse(null);
         if (own != null) return (LegacyMapDecorationType) own[1];
-        LegacyMapDecorationType added = type.unwrapKey().map(k -> EXTENSIONS.get(k.location())).orElse(null);
+        LegacyMapDecorationType added = type.unwrapKey().map(k -> EXTENSIONS.get(k.identifier())).orElse(null);
         if (added != null) return added;
         for (LegacyMapDecorationType t : LegacyMapDecorationType.values()) {
             if (t.isExtension()) continue;
@@ -184,7 +184,7 @@ public final class MapDecorations1201 {
 
     static MapDecoration rebuild(MapDecoration d) {
         if (d == null || d.getClass() != MapDecoration.class) return d;
-        Object[] own = d.type().unwrapKey().map(k -> OWN.get(k.location())).orElse(null);
+        Object[] own = d.type().unwrapKey().map(k -> OWN.get(k.identifier())).orElse(null);
         if (own == null) return d;
         try {
             Constructor<?> maker = MAKERS.computeIfAbsent((Class<?>) own[0], MapDecorations1201::maker);

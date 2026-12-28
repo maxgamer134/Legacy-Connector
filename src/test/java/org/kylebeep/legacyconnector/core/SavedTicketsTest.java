@@ -60,7 +60,7 @@ class SavedTicketsTest {
     }
 
     private static List<String> mods(ListTag tickets) {
-        return tickets.stream().map(t -> ((CompoundTag) t).getString("mod")).toList();
+        return tickets.stream().map(t -> ((CompoundTag) t).getStringOr("mod", "")).toList();
     }
 
     private void sharedFile(boolean marked, String... mods) throws Exception {
@@ -69,7 +69,7 @@ class SavedTicketsTest {
         if (marked) data.putBoolean("native", true);
         CompoundTag root = new CompoundTag();
         root.put("data", data);
-        root.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        root.putInt("DataVersion", net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version());
         NbtIo.writeCompressed(root, dir.resolve(SavedTickets.SHARED + ".dat"));
     }
 

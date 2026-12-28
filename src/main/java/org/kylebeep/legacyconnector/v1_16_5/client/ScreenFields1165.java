@@ -84,7 +84,7 @@ public final class ScreenFields1165 {
         if (!widget.active || !widget.isHoveredOrFocused() || net.minecraft.util.Util.getMillis() <= nextNarration(widget)) return;
         String text = net.minecraft.network.chat.Component.translatable("gui.narrate.button", widget.getMessage()).getString();
         if (text.isEmpty()) return;
-        Minecraft.getInstance().getNarrator().sayNow(text);
+        Minecraft.getInstance().getNarrator().saySystemNow(text);
         NEXT_NARRATION.put(widget, Long.MAX_VALUE);
     }
 

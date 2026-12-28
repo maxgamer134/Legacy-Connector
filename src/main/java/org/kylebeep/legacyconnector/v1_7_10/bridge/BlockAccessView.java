@@ -69,7 +69,7 @@ public final class BlockAccessView implements IBlockAccess {
             // lives at the surface, while sea level is inside terrain or a cave biome there: Thaumcraft's Tainted Land soil turned green)
             int bx = x + dx, bz = z + dz;
             int by = reader.hasChunk(bx >> 4, bz >> 4) ? reader.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, bx, bz) : reader.getSeaLevel();
-            var key = reader.getNoiseBiome(bx >> 2, by >> 2, bz >> 2).unwrapKey().map(k -> k.location()).orElse(null);
+            var key = reader.getNoiseBiome(bx >> 2, by >> 2, bz >> 2).unwrapKey().map(k -> k.identifier()).orElse(null);
             var legacy = LegacyEntitySpawns.legacyBiome(key);
             return legacy != null ? legacy : legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.plains;
         } catch (RuntimeException e) {
@@ -247,11 +247,11 @@ public final class BlockAccessView implements IBlockAccess {
 
     /** The getter's build range (render regions span the level's, -64..320 in the overworld), for {@link BuildHeight}. */
     int buildBottom() {
-        return getter.getMinBuildHeight();
+        return getter.getMinY();
     }
 
     int buildTop() {
-        return getter.getMaxBuildHeight();
+        return (getter.getMaxY() + 1);
     }
 
     @Override

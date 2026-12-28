@@ -71,8 +71,8 @@ final class OldBiomeShares {
     @Override
     public String toString() {
         var out = new java.util.TreeMap<String, String>();
-        maps.forEach((biome, n) -> out.put(biome.location().toString(), String.format(java.util.Locale.ROOT, "%.2f maps", n)));
-        swamps.forEach((biome, n) -> out.merge(biome.location().toString(), String.format(java.util.Locale.ROOT, "%.2f of its swamps", n), (a, b) -> a + ", " + b));
+        maps.forEach((biome, n) -> out.put(biome.identifier().toString(), String.format(java.util.Locale.ROOT, "%.2f maps", n)));
+        swamps.forEach((biome, n) -> out.merge(biome.identifier().toString(), String.format(java.util.Locale.ROOT, "%.2f of its swamps", n), (a, b) -> a + ", " + b));
         return out.toString();
     }
 

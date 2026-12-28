@@ -81,7 +81,7 @@ public final class ClientMenus1132 {
         @Override
         protected void init() {
             Minecraft mc = Minecraft.getInstance();
-            mc.tell(() -> {
+            mc.schedule(() -> {
                 if (mc.screen != this) return;
                 // shown again: the way back of a screen that noted, as it was set up, which one was open; that closes the container as Escape does
                 if (next != null && !shown) {

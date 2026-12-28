@@ -26,7 +26,7 @@ public abstract class MantleBlockDropsAttributeGuardMixin {
     private static void legacyconnector$skipUnregisteredExperienceMultiplier(BlockDropsEvent event, CallbackInfo ci) {
         Entity breaker = event.getBreaker();
         if (!(breaker instanceof LivingEntity living)) return;
-        Holder<Attribute> attribute = BuiltInRegistries.ATTRIBUTE.getHolder(LEGACYCONNECTOR$EXPERIENCE_MULTIPLIER)
+        Holder<Attribute> attribute = BuiltInRegistries.ATTRIBUTE.get(LEGACYCONNECTOR$EXPERIENCE_MULTIPLIER)
                 .orElse(null);
         if (attribute != null && !living.getAttributes().hasAttribute(attribute)) {
             // The hook only modifies dropped XP. With no multiplier attribute, preserve the event's vanilla XP.

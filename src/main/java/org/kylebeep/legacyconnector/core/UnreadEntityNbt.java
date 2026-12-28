@@ -17,8 +17,8 @@ public final class UnreadEntityNbt {
     public void read(CompoundTag tag, Consumer<CompoundTag> reader, Consumer<Throwable> failed) {
         CompoundTag source = tag;
         if (tag.contains(KEY)) {
-            source = tag.getCompound(KEY).copy();
-            for (String key : tag.getAllKeys()) if (!key.equals(KEY)) source.put(key, tag.get(key).copy());
+            source = tag.getCompoundOrEmpty(KEY).copy();
+            for (String key : tag.keySet()) if (!key.equals(KEY)) source.put(key, tag.get(key).copy());
         }
         CompoundTag before = source.copy(); // a reader may take parts out of the tag before it fails
         before.remove("Passengers"); // the riders are saved as entities of their own

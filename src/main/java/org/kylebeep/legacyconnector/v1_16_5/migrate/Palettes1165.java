@@ -54,7 +54,7 @@ public final class Palettes1165 {
     public static void read(HashMapPalette palette, ListTag list) {
         Codecs codecs = CODECS.get(palette);
         if (codecs == null) throw new IllegalStateException("Legacy Connector: read(ListTag) of a palette made without its NBT functions");
-        for (int i = 0; i < list.size(); i++) palette.idFor(codecs.reader().apply(list.getCompound(i)));
+        for (int i = 0; i < list.size(); i++) palette.idFor(codecs.reader().apply(list.getCompoundOrEmpty(i)));
     }
 
     /** {@code palette.write(list)}: each value, in id order, as the compound its writer makes. */

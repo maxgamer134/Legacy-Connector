@@ -520,7 +520,7 @@ public final class LegacyRecipes1122 {
         }
 
         @Override
-        public Stream<ItemStack> getItems() {
+        public Stream<ItemStack> items() {
             return stacks.stream();
         }
 
@@ -553,7 +553,7 @@ public final class LegacyRecipes1122 {
         }
 
         @Override
-        public Stream<ItemStack> getItems() {
+        public Stream<ItemStack> items() {
             return stacks.stream();
         }
 

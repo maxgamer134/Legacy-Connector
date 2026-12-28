@@ -36,7 +36,7 @@ public class LegacyOverworldGenerator1152 extends LegacyNoiseGenerator1152 {
         net.minecraft.world.level.ChunkPos center = region.getCenter();
         WorldgenRandom spawnRandom = new WorldgenRandom(new LegacyRandomSource(0L));
         spawnRandom.setDecorationSeed(region.getSeed(), center.getMinBlockX(), center.getMinBlockZ());
-        NaturalSpawner.spawnMobsForChunkGeneration(region, region.getBiome(center.getWorldPosition().atY(region.getMaxBuildHeight() - 1)), center, spawnRandom);
+        NaturalSpawner.spawnMobsForChunkGeneration(region, region.getBiome(center.getWorldPosition().atY((region.getMaxY() + 1) - 1)), center, spawnRandom);
     }
 
     @Override

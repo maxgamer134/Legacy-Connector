@@ -130,18 +130,18 @@ public final class OldChunkFormat {
         } catch (IOException | RuntimeException e) {
             return null; // a mod's own data
         }
-        if (!chunk.contains(SAVED, Tag.TAG_BYTE_ARRAY)) return null;
-        byte[] saved = chunk.getByteArray(SAVED);
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(chunk, SAVED, Tag.TAG_BYTE_ARRAY)) return null;
+        byte[] saved = chunk.getByteArray(SAVED).orElseGet(() -> new byte[0]);
         if (changed(chunk) && TOLD_CHANGED.add(file)) {
             LOG.warn("A mod's change in the saved chunk {}, {} is left out of {}, the chunk is written as the game saved it (told once a file)",
-                    chunk.getCompound("Level").getInt("xPos"), chunk.getCompound("Level").getInt("zPos"), file.getName());
+                    chunk.getCompoundOrEmpty("Level").getIntOr("xPos", 0), chunk.getCompoundOrEmpty("Level").getIntOr("zPos", 0), file.getName());
         }
         return saved;
     }
 
     /** Whether a mod changed a chunk it got from {@link #read}, in {@code Level} or beside it. Takes the marks out of it. */
     static boolean changed(CompoundTag chunk) {
-        int hash = chunk.getInt(SAVED_HASH);
+        int hash = chunk.getIntOr(SAVED_HASH, 0);
         chunk.remove(SAVED);
         chunk.remove(SAVED_HASH);
         return chunk.hashCode() != hash;
@@ -149,30 +149,30 @@ public final class OldChunkFormat {
 
     /** The old shape of {@code chunk}, or null when it is not a chunk of a newer game. */
     public CompoundTag convert(CompoundTag chunk) {
-        int version = chunk.getInt("DataVersion");
+        int version = chunk.getIntOr("DataVersion", 0);
         if (version <= VERSION_1122) return null;
-        int current = SharedConstants.getCurrentVersion().getDataVersion().getVersion();
-        if (version < current && (chunk.contains("Level", Tag.TAG_COMPOUND) || chunk.contains("sections", Tag.TAG_LIST))) {
+        int current = SharedConstants.getCurrentVersion().dataVersion().version();
+        if (version < current && (org.kylebeep.legacyconnector.core.OldNbt.contains(chunk, "Level", Tag.TAG_COMPOUND) || org.kylebeep.legacyconnector.core.OldNbt.contains(chunk, "sections", Tag.TAG_LIST))) {
             // a chunk of an upgraded world that nobody visited since
             chunk = net.minecraft.util.datafix.DataFixTypes.CHUNK.update(net.minecraft.util.datafix.DataFixers.getDataFixer(), chunk, version, current);
         }
-        if (!chunk.contains("sections", Tag.TAG_LIST)) return null;
+        if (!org.kylebeep.legacyconnector.core.OldNbt.contains(chunk, "sections", Tag.TAG_LIST)) return null;
         CompoundTag level = new CompoundTag();
         if (dataVersion == 0) level.putByte("V", (byte) 1);
-        level.putInt("xPos", chunk.getInt("xPos"));
-        level.putInt("zPos", chunk.getInt("zPos"));
-        level.putLong("LastUpdate", chunk.getLong("LastUpdate"));
+        level.putInt("xPos", chunk.getIntOr("xPos", 0));
+        level.putInt("zPos", chunk.getIntOr("zPos", 0));
+        level.putLong("LastUpdate", chunk.getLongOr("LastUpdate", 0L));
         // populated meant: this chunk and its neighbours have their trees and ores, so nothing is added any more
-        level.putBoolean("TerrainPopulated", ChunkStatus.byName(chunk.getString("Status")).isOrAfter(ChunkStatus.INITIALIZE_LIGHT));
-        level.putBoolean("LightPopulated", chunk.getBoolean("isLightOn"));
-        level.putLong("InhabitedTime", chunk.getLong("InhabitedTime"));
+        level.putBoolean("TerrainPopulated", ChunkStatus.byName(chunk.getStringOr("Status", "")).isOrAfter(ChunkStatus.INITIALIZE_LIGHT));
+        level.putBoolean("LightPopulated", chunk.getBooleanOr("isLightOn", false));
+        level.putLong("InhabitedTime", chunk.getLongOr("InhabitedTime", 0L));
 
         CompoundTag[] saved = new CompoundTag[16];
         int topSky = Integer.MIN_VALUE;
-        for (Tag t : chunk.getList("sections", Tag.TAG_COMPOUND)) {
+        for (Tag t : org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "sections", Tag.TAG_COMPOUND)) {
             CompoundTag s = (CompoundTag) t;
-            int y = s.getByte("Y");
-            if (s.contains("SkyLight", Tag.TAG_BYTE_ARRAY)) topSky = Math.max(topSky, y);
+            int y = s.getByteOr("Y", (byte) 0);
+            if (org.kylebeep.legacyconnector.core.OldNbt.contains(s, "SkyLight", Tag.TAG_BYTE_ARRAY)) topSky = Math.max(topSky, y);
             if (y >= 0 && y < 16) saved[y] = s;
         }
         int[] heights = new int[256];
@@ -185,13 +185,13 @@ public final class OldChunkFormat {
         level.putIntArray("HeightMap", heights);
         level.putByteArray("Biomes", biomes(saved, heights));
         level.put("Entities", new ListTag());
-        level.put("TileEntities", chunk.getList("block_entities", Tag.TAG_COMPOUND).copy());
+        level.put("TileEntities", org.kylebeep.legacyconnector.core.OldNbt.list(chunk, "block_entities", Tag.TAG_COMPOUND).copy());
         CompoundTag root = new CompoundTag();
         root.put("Level", level);
         if (dataVersion != 0) root.putInt("DataVersion", dataVersion);
-        for (String key : chunk.getAllKeys()) {
+        for (String key : chunk.keySet()) {
             if (key.equals("Level") && chunk.get(key) instanceof CompoundTag own) {
-                for (String k : own.getAllKeys()) if (!level.contains(k)) level.put(k, own.get(k).copy());
+                for (String k : own.keySet()) if (!level.contains(k)) level.put(k, own.get(k).copy());
             } else if (!TODAYS.contains(key) && !root.contains(key)) {
                 root.put(key, chunk.get(key).copy());
             }
@@ -201,15 +201,15 @@ public final class OldChunkFormat {
 
     /** Null for a section of air, which the old chunk did not have. Sets the heights of the columns whose top block is here. */
     private CompoundTag section(CompoundTag saved, int sectionY, int topSky, int[] heights) {
-        CompoundTag states = saved.getCompound("block_states");
-        ListTag palette = states.getList("palette", Tag.TAG_COMPOUND);
+        CompoundTag states = saved.getCompoundOrEmpty("block_states");
+        ListTag palette = org.kylebeep.legacyconnector.core.OldNbt.list(states, "palette", Tag.TAG_COMPOUND);
         if (palette.isEmpty()) return null;
         int n = palette.size();
         int[] number = new int[n];
         boolean[] dark = new boolean[n];
         boolean any = false;
         for (int i = 0; i < n; i++) {
-            BlockState state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), palette.getCompound(i));
+            BlockState state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, palette.getCompoundOrEmpty(i));
             if (state.isAir()) continue;
             number[i] = numbers.applyAsInt(state);
             dark[i] = state.getLightBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) != 0;
@@ -241,7 +241,7 @@ public final class OldChunkFormat {
     }
 
     private static byte[] light(CompoundTag saved, String key, int otherwise) {
-        byte[] light = saved.getByteArray(key);
+        byte[] light = saved.getByteArray(key).orElseGet(() -> new byte[0]);
         if (light.length == 2048) return light.clone();
         light = new byte[2048];
         Arrays.fill(light, (byte) otherwise);
@@ -256,7 +256,7 @@ public final class OldChunkFormat {
     private static int[] places(CompoundTag container, int paletteSize, int size, int least) {
         int[] places = new int[size];
         if (paletteSize < 2) return places;
-        new SimpleBitStorage(Math.max(least, Mth.ceillog2(paletteSize)), size, container.getLongArray("data")).unpack(places);
+        new SimpleBitStorage(Math.max(least, Mth.ceillog2(paletteSize)), size, container.getLongArray("data").orElseGet(() -> new long[0])).unpack(places);
         return places;
     }
 
@@ -268,20 +268,20 @@ public final class OldChunkFormat {
         for (int i = 0; i < 256; i++) {
             int y = Math.min(heights[i], 255), s = y >> 4;
             if (saved[s] == null) continue;
-            if (known[s] == null) known[s] = biomes(saved[s].getCompound("biomes"));
+            if (known[s] == null) known[s] = biomes(saved[s].getCompoundOrEmpty("biomes"));
             out[i] = (byte) known[s][(y & 15) >> 2 << 4 | i >> 6 << 2 | (i & 15) >> 2];
         }
         return out;
     }
 
     private int[] biomes(CompoundTag container) {
-        ListTag palette = container.getList("palette", Tag.TAG_STRING);
+        ListTag palette = org.kylebeep.legacyconnector.core.OldNbt.list(container, "palette", Tag.TAG_STRING);
         int[] out = new int[64];
         Arrays.fill(out, -1);
         if (palette.isEmpty()) return out;
         int[] number = new int[palette.size()];
         for (int i = 0; i < number.length; i++) {
-            Identifier id = Identifier.tryParse(palette.getString(i));
+            Identifier id = Identifier.tryParse(org.kylebeep.legacyconnector.core.OldNbt.string(palette, i));
             number[i] = id == null ? -1 : biomes.applyAsInt(id);
         }
         int[] places = places(container, number.length, 64, 1);

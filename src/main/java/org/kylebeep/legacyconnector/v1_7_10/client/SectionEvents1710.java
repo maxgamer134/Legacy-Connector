@@ -90,7 +90,7 @@ final class SectionEvents1710 {
             pose.pushPose();
             pose.translate(bx, by, bz);
             for (BakedQuad quad : quads) {
-                var lighter = context.getQuadLighter(quad.hasAmbientOcclusion());
+                var lighter = context.getQuadLighter(quad.materialInfo().ambientOcclusion());
                 lighter.setup(region, pos.immutable(), state);
                 lighter.process(context.getOrCreateChunkBuffer(layer), pose.last(), quad, OverlayTexture.NO_OVERLAY);
             }

@@ -183,7 +183,7 @@ public final class EventBridge1122 {
                 try {
                     WorldBridge1122.wrap(level).mcc$initCapabilities();
                 } catch (RuntimeException | LinkageError ex) {
-                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldCapabilities").error("The capabilities of {} could not be made", level.dimension().location(), ex);
+                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldCapabilities").error("The capabilities of {} could not be made", level.dimension().identifier(), ex);
                 }
             }
             if (e.getLevel() instanceof net.minecraft.world.level.Level level && wants(legacyconnector.v1_12_2.net.minecraftforge.event.world.WorldEvent.Load.class)) {
@@ -375,7 +375,7 @@ public final class EventBridge1122 {
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingDropsEvent e) -> {
             boolean isPlayer = e.getEntity() instanceof net.minecraft.world.entity.player.Player;
             if (!org.kylebeep.legacyconnector.core.EventRules.postsDrops(isPlayer,
-                    e.getEntity().level().getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_KEEPINVENTORY), e.getEntity().isSpectator())) return;
+                    org.kylebeep.legacyconnector.core.OldRules.of(e.getEntity().level()).get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY), e.getEntity().isSpectator())) return;
             Class<? extends Event> type = isPlayer ? legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerDropsEvent.class
                     : legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDropsEvent.class;
             if (!wants(type) && !(isPlayer && wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingDropsEvent.class))) return;
@@ -610,9 +610,9 @@ public final class EventBridge1122 {
         int fortune = 0;
         boolean silk = false;
         if (!tool.isEmpty()) {
-            var enchantments = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
-            fortune = tool.getEnchantmentLevel(enchantments.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE));
-            silk = tool.getEnchantmentLevel(enchantments.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH)) > 0;
+            var enchantments = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            fortune = tool.getEnchantmentLevel(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE));
+            silk = tool.getEnchantmentLevel(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH)) > 0;
         }
         var legacyState = StatesBridge1122.toLegacy(state);
         if (legacyState == null) return null; // a block 1.12 never had: no legacy handler knows it (and none expects a null state)

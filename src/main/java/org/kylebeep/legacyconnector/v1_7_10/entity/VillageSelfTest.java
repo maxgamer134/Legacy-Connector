@@ -41,7 +41,7 @@ public final class VillageSelfTest {
             }
         }
         ServerLevel level = server.overworld();
-        BlockPos found = level.findNearestMapStructure(StructureTags.VILLAGE, level.getSharedSpawnPos(), 60, false);
+        BlockPos found = level.findNearestMapStructure(StructureTags.VILLAGE, level.getRespawnData().pos(), 60, false);
         if (found == null) {
             log.info("VILLAGE TEST: no village within 60 chunks of spawn");
             return;
@@ -53,7 +53,7 @@ public final class VillageSelfTest {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = (cx - 4) << 4; x < (cx + 5) << 4; x++) {
             for (int z = (cz - 4) << 4; z < (cz + 5) << 4; z++) {
-                for (int y = level.getMinBuildHeight(); y < 140; y++) {
+                for (int y = level.getMinY(); y < 140; y++) {
                     var key = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos.set(x, y, z)).getBlock());
                     if (!key.getNamespace().equals("minecraft")) blocks.merge(key.getNamespace(), 1, Integer::sum);
                     if (key.getPath().contains("wall")) blocks.merge(key.toString(), 1, Integer::sum);
@@ -101,9 +101,9 @@ public final class VillageSelfTest {
      * One summary line: {@code VILLAGE TEST SUMMARY: villages, legacy pieces, blocks of mods in them, overlapping}.
      */
     private static void legacyBuildings(ServerLevel level, org.slf4j.Logger log, BlockPos first) {
-        var structures = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var structures = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         java.util.Set<Long> seen = new java.util.HashSet<>();
-        BlockPos origin = level.getSharedSpawnPos();
+        BlockPos origin = level.getRespawnData().pos();
         BlockPos at = first;
         int villages = 0, pieces = 0, modBlocks = 0, modBlocksInBoxes = 0, overlaps = 0, streetless = 0, vanillaPieces = 0;
         int[][] steps = {{2500, 0}, {0, 2500}, {-2500, 0}, {0, -2500}, {2500, 2500}, {-2500, -2500}, {2500, -2500}, {-2500, 2500}};
@@ -116,8 +116,8 @@ public final class VillageSelfTest {
                 at = level.findNearestMapStructure(StructureTags.VILLAGE, origin.offset(d[0] * ring, 0, d[1] * ring), 60, false);
                 if (at == null) continue;
             }
-            net.minecraft.world.level.ChunkPos here = new net.minecraft.world.level.ChunkPos(at);
-            if (!seen.add(here.toLong())) continue;
+            net.minecraft.world.level.ChunkPos here = net.minecraft.world.level.ChunkPos.containing(at);
+            if (!seen.add(here.pack())) continue;
             for (int x = here.x - 4; x <= here.x + 4; x++) for (int z = here.z - 4; z <= here.z + 4; z++) level.getChunk(x, z);
             net.minecraft.world.level.levelgen.structure.StructureStart start = null;
             for (int x = here.x - 8; x <= here.x + 8 && start == null; x++) {

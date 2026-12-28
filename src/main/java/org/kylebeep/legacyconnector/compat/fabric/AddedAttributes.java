@@ -30,7 +30,7 @@ public enum AddedAttributes {
     public double add(LivingEntity entity, double base) {
         if (!asked) {
             // entities exist only once the registries are complete
-            attribute = BuiltInRegistries.ATTRIBUTE.getHolder(id).orElse(null);
+            attribute = BuiltInRegistries.ATTRIBUTE.get(id).orElse(null);
             asked = true;
         }
         AttributeInstance added = attribute == null ? null : entity.getAttribute(attribute);

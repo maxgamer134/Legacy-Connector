@@ -39,12 +39,12 @@ public final class VehiclesB173 {
                 case 2 -> EntityType.FURNACE_MINECART;
                 default -> EntityType.MINECART;
             };
-            nativeEntity = type.create(world.mcc$level());
+            nativeEntity = type.create(world.mcc$level(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
         } else {
-            nativeEntity = EntityType.BOAT.create(world.mcc$level());
+            nativeEntity = EntityType.BOAT.create(world.mcc$level(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
         }
         if (nativeEntity == null) return false;
-        nativeEntity.moveTo(original.x, original.y - original.standingEyeHeight, original.z, original.yaw, original.pitch);
+        nativeEntity.snapTo(original.x, original.y - original.standingEyeHeight, original.z, original.yaw, original.pitch);
         if (!world.mcc$spawnNative(nativeEntity)) return false;
         original.mcc$modern = nativeEntity;
         EntityViewsB173.spawned(nativeEntity, original);

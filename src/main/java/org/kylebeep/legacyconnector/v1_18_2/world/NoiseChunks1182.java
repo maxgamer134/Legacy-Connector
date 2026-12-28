@@ -66,7 +66,7 @@ public final class NoiseChunks1182 {
      */
     public static NormalNoise getOrCreateNoise(SurfaceSystem system, net.minecraft.resources.ResourceKey<NormalNoise.NoiseParameters> key) {
         return (NormalNoise) surfaceCache(system).computeIfAbsent(key, k -> net.minecraft.world.level.levelgen.Noises.instantiate(
-                MigrateContext.registryOrVanilla(Registries.NOISE).asLookup(), system.noiseRandom, key));
+                MigrateContext.registryOrVanilla(Registries.NOISE), system.noiseRandom, key));
     }
 
     /** {@code surfaceSystem.getOrCreateRandomFactory(id)} (1.18.2): {@code RandomState.getOrCreateRandomFactory} since 1.19, made from the same random. */
@@ -87,7 +87,7 @@ public final class NoiseChunks1182 {
      */
     public static NoiseRouter createNoiseRouter(NoiseGeneratorSettings settings, Registry<NormalNoise.NoiseParameters> noises, long seed) {
         Registry<NormalNoise.NoiseParameters> params = noises != null ? noises : MigrateContext.registryOrVanilla(Registries.NOISE);
-        return RandomState.create(settings, params.asLookup(), seed).router();
+        return RandomState.create(settings, params, seed).router();
     }
 
     /**

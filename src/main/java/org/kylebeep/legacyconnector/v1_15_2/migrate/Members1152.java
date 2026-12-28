@@ -104,7 +104,7 @@ public final class Members1152 {
 
     /** 1.14's {@code level.getHorizonHeight()} (the client level's since 1.15). */
     public static double horizonHeight(Level level) {
-        return level.isClientSide ? ClientMembers1152.horizonHeight(level) : 63.0;
+        return level.isClientSide() ? ClientMembers1152.horizonHeight(level) : 63.0;
     }
 
     /** {@code furnace.awardResetAndExperience(player)}: the recipes used and their experience for the player. */

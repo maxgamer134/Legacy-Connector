@@ -157,13 +157,13 @@ public final class TRSRTransformation1144 implements IModelState1144, ITransform
     }
 
     public static Direction rotate(Matrix4f matrix, Direction facing) {
-        var vec = facing.getNormal();
+        var vec = facing.getUnitVec3i();
         Vector4f v = new Vector4f(vec.getX(), vec.getY(), vec.getZ(), 0);
         matrix.transform(v);
         Direction best = facing;
         float bestDot = -Float.MAX_VALUE;
         for (Direction f : Direction.values()) {
-            var d = f.getNormal();
+            var d = f.getUnitVec3i();
             float dot = v.x * d.getX() + v.y * d.getY() + v.z * d.getZ();
             if (dot > bestDot) {
                 bestDot = dot;
@@ -400,7 +400,7 @@ public final class TRSRTransformation1144 implements IModelState1144, ITransform
 
     public static TRSRTransformation1144 from(BlockModelRotation rotation) {
         if (rotation == BlockModelRotation.X0_Y0) return IDENTITY;
-        return new TRSRTransformation1144(aboutBlockCenter(toVecmath(new org.joml.Matrix4f(rotation.getRotation().getMatrix()))));
+        return new TRSRTransformation1144(aboutBlockCenter(toVecmath(new org.joml.Matrix4f(rotation.transformation().getMatrixCopy()))));
     }
 
     public static TRSRTransformation1144 from(Direction facing) {

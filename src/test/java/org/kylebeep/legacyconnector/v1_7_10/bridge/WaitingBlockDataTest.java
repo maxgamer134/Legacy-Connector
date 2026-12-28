@@ -97,7 +97,7 @@ class WaitingBlockDataTest {
         for (int x = 1; x <= 7; x++) {
             for (int z = 2; z <= 8; z++) {
                 chunks.done(x, z);
-                call("arrived", new Class<?>[] {ServerLevel.class, long.class}, chunks.level, ChunkPos.asLong(x, z));
+                call("arrived", new Class<?>[] {ServerLevel.class, long.class}, chunks.level, ChunkPos.pack(x, z));
                 tick(chunks.level);
             }
         }
@@ -111,7 +111,7 @@ class WaitingBlockDataTest {
     }
 
     private static String loot(BlocksLevel level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.getLootTable() != null ? chest.getLootTable().location().toString() : null;
+        return level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.getLootTable() != null ? chest.getLootTable().identifier().toString() : null;
     }
 
     @Test

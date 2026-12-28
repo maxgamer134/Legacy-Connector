@@ -55,6 +55,6 @@ public final class BlockBreaks1201 {
     /** {@code super.onDestroyedByPlayer(...)}: Forge's default (the block's destroy hook, then the fluid's block in its place). */
     public static boolean removedDefault(Object block, BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
         ((Block) block).playerWillDestroy(level, pos, state, player);
-        return level.setBlock(pos, fluid.createLegacyBlock(), level.isClientSide ? 11 : 3);
+        return level.setBlock(pos, fluid.createLegacyBlock(), level.isClientSide() ? 11 : 3);
     }
 }

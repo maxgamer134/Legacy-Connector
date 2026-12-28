@@ -264,19 +264,19 @@ public class WorldInfo {
     public int getSpawnX() {
         if (saved() != null) return saved().getInteger("SpawnX");
         Level level = level();
-        return level == null ? 0 : level.getSharedSpawnPos().getX();
+        return level == null ? 0 : level.getRespawnData().pos().getX();
     }
 
     public int getSpawnY() {
         if (saved() != null) return saved().hasKey("SpawnY") ? saved().getInteger("SpawnY") : 64;
         Level level = level();
-        return level == null ? 64 : level.getSharedSpawnPos().getY();
+        return level == null ? 64 : level.getRespawnData().pos().getY();
     }
 
     public int getSpawnZ() {
         if (saved() != null) return saved().getInteger("SpawnZ");
         Level level = level();
-        return level == null ? 0 : level.getSharedSpawnPos().getZ();
+        return level == null ? 0 : level.getRespawnData().pos().getZ();
     }
 
     public legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType getGameType() {
@@ -327,7 +327,7 @@ public class WorldInfo {
             saved().setInteger("SpawnZ", z);
             return;
         }
-        weather(l -> l.setDefaultSpawnPos(new net.minecraft.core.BlockPos(x, y, z), l.getSharedSpawnAngle()));
+        weather(l -> l.setDefaultSpawnPos(new net.minecraft.core.BlockPos(x, y, z), l.getRespawnData().yaw()));
     }
 
     public void setSpawnX(int x) {

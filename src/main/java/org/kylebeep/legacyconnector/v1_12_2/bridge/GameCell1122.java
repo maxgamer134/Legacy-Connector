@@ -50,7 +50,7 @@ public final class GameCell1122 {
         if (items.contains(item)) return true;
         var holder = item.builtInRegistryHolder();
         for (var tag : tags) if (holder.is(tag)) return true;
-        return "minecraft".equals(holder.key().location().getNamespace()) ? false : null;
+        return "minecraft".equals(holder.key().identifier().getNamespace()) ? false : null;
     }
 
     private record Last(ItemStack stack, Object item, int meta, Object tag, Item modern) {}

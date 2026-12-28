@@ -111,7 +111,7 @@ public final class CapabilityRules implements LegacyCapabilities {
             return null;
         };
         for (var entry : net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.entrySet()) {
-            if (InPlaceMods.isInPlaceNamespace(entry.getKey().location().getNamespace())) event.registerBlockEntity(cap, entry.getValue(), inPlace);
+            if (InPlaceMods.isInPlaceNamespace(entry.getKey().identifier().getNamespace())) event.registerBlockEntity(cap, entry.getValue(), inPlace);
         }
     }
 }

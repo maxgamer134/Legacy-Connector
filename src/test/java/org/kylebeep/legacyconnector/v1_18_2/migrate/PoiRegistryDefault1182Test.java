@@ -33,7 +33,7 @@ class PoiRegistryDefault1182Test {
     }
 
     private static PoiType butcher() {
-        return BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PoiTypes.BUTCHER);
+        return BuiltInRegistries.POINT_OF_INTEREST_TYPE.getValueOrThrow(PoiTypes.BUTCHER);
     }
 
     @Test
@@ -45,7 +45,7 @@ class PoiRegistryDefault1182Test {
         assertSame(PoiTypes1182.none(), types.getValue(UNKNOWN));
         assertSame(PoiTypes1182.none(), types.getValue(UNEMPLOYED));
         assertSame(PoiTypes1182.none(), types.getValue(types.getID(PoiTypes1182.none())), "its number reads back as itself");
-        assertEquals(PoiTypes.BUTCHER.location(), types.getKey(butcher()));
+        assertEquals(PoiTypes.BUTCHER.identifier(), types.getKey(butcher()));
         assertSame(butcher(), types.getValue(types.getID(butcher())));
     }
 
@@ -55,9 +55,9 @@ class PoiRegistryDefault1182Test {
         DefaultedRegistry<PoiType> types = (DefaultedRegistry<PoiType>) PoiTypes1182.registry();
         assertEquals(UNEMPLOYED, types.getDefaultKey());
         assertEquals(UNEMPLOYED, types.getKey(null));
-        assertNull(types.get(UNKNOWN));
-        assertEquals(PoiTypes.BUTCHER.location(), types.getKey(butcher()));
-        assertSame(butcher(), types.get(PoiTypes.BUTCHER));
+        assertNull(types.getValue(UNKNOWN));
+        assertEquals(PoiTypes.BUTCHER.identifier(), types.getKey(butcher()));
+        assertSame(butcher(), types.getValue(PoiTypes.BUTCHER));
         assertEquals("unemployed", Members1182.poiName(PoiTypes1182.none()));
     }
 

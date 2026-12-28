@@ -41,7 +41,7 @@ class PuzzlesLibCompatTest {
 
         @Override
         public void read(CompoundTag tag) {
-            value = tag.getInt("value");
+            value = tag.getIntOr("value", 0);
         }
     }
 

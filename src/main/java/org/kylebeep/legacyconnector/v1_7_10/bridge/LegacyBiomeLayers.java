@@ -116,7 +116,7 @@ public final class LegacyBiomeLayers {
         legacyconnector.v1_7_10.net.minecraft.world.storage.WorldInfo.mcc$overworldType = WorldType.DEFAULT;
         try {
             mode = "none";
-            LevelStem stem = server.registryAccess().registryOrThrow(Registries.LEVEL_STEM).get(LevelStem.OVERWORLD);
+            LevelStem stem = server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM).getValue(LevelStem.OVERWORLD);
             if (stem != null) {
                 var source = stem.generator().getBiomeSource();
                 // mods ask the world type before they generate or spawn something in a flat world
@@ -144,7 +144,7 @@ public final class LegacyBiomeLayers {
     /** A world of a legacy world type created before its preset had its own biome source: it gets the default placement. */
     private static void warnOldLayeredWorld(LevelStem stem) {
         if (!(stem.generator() instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise)) return;
-        WorldType mod = noise.generatorSettings().unwrapKey().map(k -> LegacyWorldPresets.bySettings(k.location())).orElse(null);
+        WorldType mod = noise.generatorSettings().unwrapKey().map(k -> LegacyWorldPresets.bySettings(k.identifier())).orElse(null);
         if (mod != null) {
             LOG.info("This world was created with world type {} before it had its own biome source; new chunks place legacy biomes by climate",
                     mod.getWorldTypeName());
@@ -171,11 +171,11 @@ public final class LegacyBiomeLayers {
             LOG.warn("World type {} of this world is not installed; the overworld uses the multi-noise biomes", source.mcc$worldType());
             return;
         }
-        var registry = server.registryAccess().registryOrThrow(Registries.BIOME);
+        var registry = server.registryAccess().lookupOrThrow(Registries.BIOME);
         Map<Integer, Holder<Biome>> map = new HashMap<>();
         int modCount = 0;
         for (BiomeGenBase b : LegacyBiomes.modBiomes()) {
-            var holder = registry.getHolder(ResourceKey.create(Registries.BIOME, b.mcc$modernId()));
+            var holder = registry.get(ResourceKey.create(Registries.BIOME, b.mcc$modernId()));
             if (holder.isPresent()) {
                 map.put(b.biomeID, holder.get());
                 modCount++;
@@ -199,15 +199,15 @@ public final class LegacyBiomeLayers {
             Map<String, Integer> counts = new java.util.TreeMap<>();
             int total = 0;
             int legacy = 0;
-            var spawn = level.getSharedSpawnPos();
+            var spawn = level.getRespawnData().pos();
             for (int dx = -64; dx <= 64; dx += 4) {
                 for (int dz = -64; dz <= 64; dz += 4) {
                     int qx = (spawn.getX() >> 2) + dx * 16;
                     int qz = (spawn.getZ() >> 2) + dz * 16;
                     Holder<Biome> b = generator.getBiomeSource().getNoiseBiome(qx, 16, qz, sampler);
-                    String id = b.unwrapKey().map(k -> k.location().toString()).orElse("?");
+                    String id = b.unwrapKey().map(k -> k.identifier().toString()).orElse("?");
                     total++;
-                    if (b.unwrapKey().map(k -> LegacyBiomes.byModernId(k.location()) != null).orElse(false)) {
+                    if (b.unwrapKey().map(k -> LegacyBiomes.byModernId(k.identifier()) != null).orElse(false)) {
                         legacy++;
                         counts.merge(id, 1, Integer::sum);
                     }

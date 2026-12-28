@@ -71,7 +71,7 @@ public abstract class TickEvent extends Event {
         public final Player player;
 
         public PlayerTickEvent(Phase phase, Player player) {
-            super(Type.PLAYER, player.level().isClientSide ? LogicalSide.CLIENT : LogicalSide.SERVER, phase);
+            super(Type.PLAYER, player.level().isClientSide() ? LogicalSide.CLIENT : LogicalSide.SERVER, phase);
             this.player = player;
         }
     }

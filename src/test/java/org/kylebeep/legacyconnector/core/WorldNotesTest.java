@@ -108,7 +108,7 @@ class WorldNotesTest {
         tag.setInteger("boss", 3); // after it was handed over
         info.setDimensionData(8, new NBTTagCompound());
         CompoundTag file = reopen();
-        assertFalse(file.getCompound(WorldNotes.KEY).getCompound("DimensionData").contains("8"), "1.12.2 left empty ones out");
+        assertFalse(file.getCompoundOrEmpty(WorldNotes.KEY).getCompoundOrEmpty("DimensionData").contains("8"), "1.12.2 left empty ones out");
         assertEquals(3, WorldInfo.mcc$of(level()).getDimensionData(7).getInteger("boss"));
         assertEquals(3, WorldInfo.mcc$of(overworld).getDimensionData(7).getInteger("boss"), "all worlds share it");
         assertFalse(WorldInfo.mcc$of(level()).getDimensionData(9).hasKey("boss"));
@@ -145,7 +145,7 @@ class WorldNotesTest {
         root.put("Data", data);
         WorldNotes.onLevelRead(root, WORLD);
         assertEquals(Map.of("wnFire", "true"), WorldNotes.rules());
-        assertEquals(3, WorldNotes.dimension(7).getInt("boss"));
+        assertEquals(3, WorldNotes.dimension(7).getIntOr("boss", 0));
 
         CompoundTag bits = new CompoundTag(), list = new CompoundTag();
         bits.putIntArray("DimensionArray", new int[] {1 | 1 << 31, 1 << 2});
@@ -211,7 +211,7 @@ class WorldNotesTest {
         });
         WorldNotes.onLevelWrite(second, WORLD, true);
         assertEquals(first, second, "what was saved last stays");
-        assertEquals(3, second.getCompound(WorldNotes.KEY).getCompound("DimensionData").getCompound("7").getInt("boss"));
+        assertEquals(3, second.getCompoundOrEmpty(WorldNotes.KEY).getCompoundOrEmpty("DimensionData").getCompoundOrEmpty("7").getIntOr("boss", 0));
     }
 
     @Test
@@ -226,8 +226,8 @@ class WorldNotesTest {
         WorldNotes.onLevelRead(file, WORLD);
         CompoundTag same = new CompoundTag(), other = new CompoundTag();
         WorldNotes.onLevelWrite(same, WORLD, false);
-        assertEquals(notes, same.getCompound(WorldNotes.KEY));
-        assertEquals(mod, same.getCompound("wncoremod"));
+        assertEquals(notes, same.getCompoundOrEmpty(WorldNotes.KEY));
+        assertEquals(mod, same.getCompoundOrEmpty("wncoremod"));
         WorldNotes.onLevelWrite(other, OTHER, false); // a new world is made instead
         assertTrue(other.isEmpty(), other.toString());
         assertTrue(WorldNotes.rules().isEmpty());
@@ -246,7 +246,7 @@ class WorldNotesTest {
         root.put("Data", taken);
         WorldNotes.onLevelWrite(root, WORLD, true);
         assertSame(taken, root.get("Data"));
-        assertEquals(List.of(5), List.of(root.getCompound("wncoremod").getInt("n")));
+        assertEquals(List.of(5), List.of(root.getCompoundOrEmpty("wncoremod").getIntOr("n", 0)));
     }
 
     /** Mods write files of their own there: in one folder for all, the dimensions overwrote each other's. */

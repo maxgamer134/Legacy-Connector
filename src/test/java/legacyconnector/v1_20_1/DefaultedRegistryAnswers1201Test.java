@@ -36,13 +36,13 @@ class DefaultedRegistryAnswers1201Test {
         Potion water = Potions.WATER.value(), luck = Potions.LUCK.value();
         assertEquals(EMPTY, potions.getKey(null));
         assertEquals(EMPTY, potions.getKey(new Potion()));
-        assertSame(water, potions.get(UNKNOWN));
-        assertSame(water, potions.get(EMPTY));
-        assertSame(water, potions.get((Identifier) null));
+        assertSame(water, potions.getValue(UNKNOWN));
+        assertSame(water, potions.getValue(EMPTY));
+        assertSame(water, potions.getValue((Identifier) null));
         assertSame(water, potions.byId(-1));
         assertEquals(BuiltInRegistries.POTION.getId(water), potions.getId(new Potion()));
         assertEquals(Identifier.withDefaultNamespace("luck"), potions.getKey(luck));
-        assertSame(luck, potions.get(Identifier.withDefaultNamespace("luck")));
+        assertSame(luck, potions.getValue(Identifier.withDefaultNamespace("luck")));
         assertEquals(BuiltInRegistries.POTION.getId(luck), potions.getId(luck));
         assertEquals(java.util.Optional.empty(), potions.getOptional(UNKNOWN));
     }

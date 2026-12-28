@@ -44,12 +44,12 @@ public final class PlayerPresentationClientB173 {
             var mc=Minecraft.getInstance();lifetime();
             if(mc.getConnection()==null||mc.getConnection().getConnection()!=source||mc.level==null||mc.player==null)return;
             var identity=PlayerPresentationNetworkB173.identity(tag);
-            if(identity==null||!identity.dimension().equals(mc.level.dimension().location()))return;
+            if(identity==null||!identity.dimension().equals(mc.level.dimension().identifier()))return;
             if(identity.subject().equals(mc.player.getUUID())){
-                if(!tag.getBoolean("remove"))applyOwner(tag,identity);
+                if(!tag.getBooleanOr("remove", false))applyOwner(tag,identity);
                 return;
             }
-            if(tag.getBoolean("remove")){
+            if(tag.getBooleanOr("remove", false)){
                 var seen=SEEN.get(identity.subject());
                 if(seen!=null&&seen.player().getId()==identity.entity()&&identity.revision()>=seen.revision()){
                     PlayerViewB173.release(seen.player());SEEN.remove(identity.subject());
@@ -85,11 +85,11 @@ public final class PlayerPresentationClientB173 {
     private static void applyOwner(CompoundTag tag,PlayerPresentationStateB173.Identity identity){
         var mc=Minecraft.getInstance();var player=mc.player;
         long revision=owner==null?0:PlayerPresentationStateB173.ownerRevision(owner.player(),player,owner.revision());
-        if(!PlayerPresentationStateB173.matchesOwner(identity,player.getUUID(),player.getId(),mc.level.dimension().location(),revision))return;
+        if(!PlayerPresentationStateB173.matchesOwner(identity,player.getUUID(),player.getId(),mc.level.dimension().identifier(),revision))return;
         var view=PlayerViewB173.peek(player);if(view==null)view=PlayerViewB173.of(player);
         PlayerApiB173.ensure(view);
         // Never apply owner inventories or write the mirror back to native health/movement here.
-        if(PlayerPresentationStateB173.applyOwnerScalars(view,tag.getCompound("state")))owner=new Seen(player,identity.revision());
+        if(PlayerPresentationStateB173.applyOwnerScalars(view,tag.getCompoundOrEmpty("state")))owner=new Seen(player,identity.revision());
     }
     private static <T>void trim(Map<UUID,T> map,int limit){while(map.size()>limit)map.remove(map.keySet().iterator().next());}
     private static boolean apply(CompoundTag tag){
@@ -98,12 +98,12 @@ public final class PlayerPresentationClientB173 {
         var entity=mc.level.getEntity(identity.entity());if(entity==null)return false;
         if(!(entity instanceof Player player))return true;
         var seen=SEEN.get(identity.subject());long revision=seen!=null&&seen.player()==player?seen.revision():0;
-        if(!PlayerPresentationStateB173.matches(identity,mc.player.getUUID(),player.getUUID(),player.getId(),mc.level.dimension().location(),revision))return true;
+        if(!PlayerPresentationStateB173.matches(identity,mc.player.getUUID(),player.getUUID(),player.getId(),mc.level.dimension().identifier(),revision))return true;
         boolean created=false;
         try{
             var view=PlayerViewB173.peek(player);if(view==null){created=true;view=PlayerViewB173.of(player);}
             // This initializes only registered mirrors if needed; it never runs onLivingUpdate/readEntityFromNBT.
-            if(!PlayerPresentationStateB173.apply(view,tag.getCompound("state"))){if(created)PlayerViewB173.release(player);return true;}
+            if(!PlayerPresentationStateB173.apply(view,tag.getCompoundOrEmpty("state"))){if(created)PlayerViewB173.release(player);return true;}
             var replaced=SEEN.put(identity.subject(),new Seen(player,identity.revision()));
             if(replaced!=null&&replaced.player()!=player)PlayerViewB173.release(replaced.player());
             PlayerPresentationStateB173.trimMirrors(SEEN,MAX_MIRRORS,old->PlayerViewB173.release(old.player()));

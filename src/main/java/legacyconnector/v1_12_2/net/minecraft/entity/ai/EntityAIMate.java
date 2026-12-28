@@ -94,7 +94,7 @@ public class EntityAIMate extends EntityAIBase {
         org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.spawn(world, child);
         if (animal.mcc$entity != null && animal.mcc$entity.level() instanceof net.minecraft.server.level.ServerLevel sl) {
             sl.broadcastEntityEvent(animal.mcc$entity, (byte) 18);
-            if (sl.getGameRules().getBoolean(net.minecraft.world.level.gamerules.GameRules.RULE_DOMOBLOOT)) {
+            if (org.kylebeep.legacyconnector.core.OldRules.of(sl).get(net.minecraft.world.level.gamerules.GameRules.MOB_DROPS)) {
                 net.minecraft.world.entity.ExperienceOrb.award(sl, animal.mcc$entity.position(), animal.getRNG().nextInt(7) + 1);
             }
         }

@@ -149,16 +149,16 @@ public final class DataRegisters1192 {
                     made = BuiltinRegistries1192.register(standIn, key, (R) value);
                 } else {
                     // a data pack registry without a stand-in (biome modifiers): a file of the layer's data pack; the code keeps the object
-                    WorldgenData1192.other(key.registryKey(), key.location(), value);
+                    WorldgenData1192.other(key.registryKey(), key.identifier(), value);
                     made = Holder.direct((R) value);
                 }
             } catch (RuntimeException | LinkageError e) {
                 if (!last && notYet(e)) {
-                    LOG.debug("Legacy Connector: the {} entry {} waits for common setup: {}", key.registry(), key.location(), e.toString());
+                    LOG.debug("Legacy Connector: the {} entry {} waits for common setup: {}", key.registry(), key.identifier(), e.toString());
                     return null;
                 }
                 failed = true;
-                LOG.warn("Legacy Connector: the {} entry {} could not be made: {}", key.registry(), key.location(), e.toString());
+                LOG.warn("Legacy Connector: the {} entry {} could not be made: {}", key.registry(), key.identifier(), e.toString());
             } finally {
                 making = false;
             }
@@ -193,14 +193,14 @@ public final class DataRegisters1192 {
             Holder<R> h = resolve();
             if (h != null) return h;
             if (!failed) return this;
-            throw new IllegalStateException("Legacy Connector: " + key.registry() + " entry " + key.location() + " was not made");
+            throw new IllegalStateException("Legacy Connector: " + key.registry() + " entry " + key.identifier() + " was not made");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public T value() {
             Holder<R> h = resolve();
-            if (h == null) throw new IllegalStateException("Legacy Connector: " + key.registry() + " entry " + key.location() + " is not made yet");
+            if (h == null) throw new IllegalStateException("Legacy Connector: " + key.registry() + " entry " + key.identifier() + " is not made yet");
             return (T) h.value();
         }
 

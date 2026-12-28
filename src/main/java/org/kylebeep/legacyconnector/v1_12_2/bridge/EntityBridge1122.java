@@ -117,11 +117,11 @@ public final class EntityBridge1122 {
     /** Gives a view the extended properties and capabilities kept in the persistent data. */
     private static void readSaved(Entity view, net.minecraft.world.entity.Entity modern) {
         var persistent = modern.getPersistentData();
-        boolean stored = persistent.contains(CAPS_KEY, 10);
+        boolean stored = org.kylebeep.legacyconnector.core.OldNbt.contains(persistent, CAPS_KEY, 10);
         if (!stored && !org.kylebeep.legacyconnector.core.AbsentModData.any(persistent)) return;
         // also without any provider: what a missing mod saved is put aside before the player dies or it is written over
-        var all = persistent.getCompound(CAPS_KEY).copy();
-        var caps = all.getCompound("ForgeCaps");
+        var all = persistent.getCompoundOrEmpty(CAPS_KEY).copy();
+        var caps = all.getCompoundOrEmpty("ForgeCaps");
         all.remove("ForgeCaps");
         all = org.kylebeep.legacyconnector.core.AbsentModData.extended(persistent, all, view.mcc$extendedIds());
         caps = org.kylebeep.legacyconnector.core.AbsentModData.caps(persistent, caps, view.mcc$capNames(), org.kylebeep.legacyconnector.core.AbsentModData::installed);
@@ -301,9 +301,9 @@ public final class EntityBridge1122 {
         if (key == Level.OVERWORLD) return 0;
         if (key == Level.NETHER) return -1;
         if (key == Level.END) return 1;
-        Integer modId = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
+        Integer modId = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.identifier());
         if (modId != null) return modId;
-        String path = key.location().getPath();
+        String path = key.identifier().getPath();
         for (var type : legacyconnector.v1_12_2.net.minecraft.world.DimensionType.values()) {
             if (path.equals(type.getName())) return type.getId();
         }

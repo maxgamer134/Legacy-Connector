@@ -18,7 +18,7 @@ final class LegacyFood1122 {
     static FoodProperties properties(Item item, ItemStack stack) {
         FoodProperties base = stack.get(DataComponents.FOOD);
         // Explicit per-stack component changes belong to the host or another mod.
-        if (base == null || !(item instanceof ItemFood food) || stack.getComponentsPatch().get(DataComponents.FOOD) != null) return base;
+        if (base == null || !(item instanceof ItemFood food) || stack.getComponentsPatch().getPatch(DataComponents.FOOD) != null) return base;
         try {
             var view = Stacks1122.fromModern(stack);
             int nutrition = food.getHealAmount(view);

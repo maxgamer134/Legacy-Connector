@@ -40,11 +40,11 @@ public final class HitRules1201 {
     }
 
     static boolean turned(AbstractHurtingProjectile projectile, DamageSource source) {
-        if (projectile.isInvulnerableTo(source)) return false;
+        if (projectile.isInvulnerableToBase(source)) return false;
         projectile.hurtMarked = true;
         Entity attacker = source.getEntity();
         if (attacker == null) return false;
-        if (!projectile.level().isClientSide) { // the client follows the server, also for a mod up to 1.16.5, whose game moved it on both sides
+        if (!projectile.level().isClientSide()) { // the client follows the server, also for a mod up to 1.16.5, whose game moved it on both sides
             Vec3 look = attacker.getLookAngle();
             Round10Compat.setXPower(projectile, look.x * 0.1);
             Round10Compat.setYPower(projectile, look.y * 0.1);

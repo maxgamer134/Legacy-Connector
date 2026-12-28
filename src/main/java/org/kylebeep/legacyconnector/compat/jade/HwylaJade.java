@@ -93,7 +93,7 @@ final class HwylaJade {
 
     private static net.minecraft.nbt.CompoundTag synced(Accessor<?> jade) {
         var data = jade.getServerData();
-        return data != null && data.contains(HwylaJadeData.DATA_KEY) ? data.getCompound(HwylaJadeData.DATA_KEY) : null;
+        return data != null && data.contains(HwylaJadeData.DATA_KEY) ? data.getCompoundOrEmpty(HwylaJadeData.DATA_KEY) : null;
     }
 
     private static Vec3 viewer(Accessor<?> jade) {
@@ -102,7 +102,7 @@ final class HwylaJade {
     }
 
     private static float partialTick() {
-        return Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 
     /** The plugins' options: Jade's settings hold them; without those (outside a tooltip) the defaults the plugins gave. */
