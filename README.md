@@ -208,6 +208,42 @@ The whole `latest.log` of the client runs that made the pictures in folders 03, 
 - **1.7.10 Thaumcraft village homes**: folder 11
 - **1.7.10 Decocraft**, **1.7.10 Decocraft - wall of props**, **1.7.10 Inventory Tweaks**, **1.7.10 JourneyMap**: folder 03
 
+## 18 1.19.2 screens and models
+
+Build `cd701e3d41`. No performance mods.
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| Inventory with buttons and tooltip frame.png | The survival inventory with Inventory Profiles Next's buttons and the tooltip in Legendary Tooltips' frame | GUI gaps | appliedenergistics2-forge-12.9.8, AE2WTLib-12.9.7, cloth-config-8.3.103, architectury-6.5.85, curios-5.1.4.3, LegendaryTooltips-1.4.0, Iceberg-1.1.4, Prism-1.0.2, InventoryProfilesNext-1.10.9, libIPN-4.0.1 |
+| Structure Compass list.png | The compass mod's list over its own dirt background. The 30 names are made up by the test to fill the list | GUI gaps | StructureCompass-1.19.2-1.4.6, ImmersiveEngineering-1.19.2-9.2.3-167, configured-2.1.1 |
+| Fusion models.png | Models baked by Fusion from a small test pack, from left to right: dirt with gold added by the pack, a block with a moving texture, nine joined tiles that each pick their own texture, and one tile standing alone | model-baking gaps | fusion-1.3.18 |
+
+## 19 1.19.2 natural world generation
+
+Build `cd701e3d41`. No performance mods. Mod files: TerraBlender-forge-1.19.2, CorgiLib-forge-1.19.2, geckolib-forge-1.19, Oh_The_Biomes_You'll_Go-forge-1.19.2-2.0.1.6, DungeonsArise-1.19.2-2.1.56.
+
+| Picture | What it shows | Checklist line in #751 |
+|---|---|---|
+| Oh The Biomes You'll Go - allium fields from above.png | A biome of the mod found in fresh land | world-generation gaps |
+| Oh The Biomes You'll Go - allium fields.png | The same biome from the ground: the mod's flowers and red trees | world-generation gaps |
+| When Dungeons Arise - abandoned temple.png | A structure of the mod, standing complete in fresh land | world-generation gaps |
+| When Dungeons Arise - abandoned temple from above.png | The same structure from above | world-generation gaps |
+
+## 20 1.14.4 and 1.15.2 models and structures
+
+Builds: `cd701e3d41`; the Tropicraft machines and the totem need a newer repair (classes below a mod's own base renderer drew nothing on 1.14.4) and were taken with it; that repair is not merged yet. No performance mods.
+
+| Picture | What it shows | Checklist line in #751 | Mod files |
+|---|---|---|---|
+| 1.14.4 - Benched tables.png | Two table models of the mod | model rendering on 1.14.4 | benched-1.2.2, supermartijn642corelib-1.1.29, supermartijn642configlib-1.1.8, illagers_plus-2.1 |
+| 1.14.4 - Illagers Plus golem.png | A creature with the mod's own model | model rendering on 1.14.4 | the same |
+| 1.14.4 - Tropicraft machines.png | Two machines drawn by the mod's own block renderer | model rendering on 1.14.4 | Tropicraft-8.0.0, Vampirism-1.14.4-1.7.1 |
+| 1.14.4 - Illagers Plus tower from above.png | A structure of the mod in fresh land | actual structure generation on 1.14.4 | the first line's |
+| 1.14.4 - Vampirism totem in a village.png | The mod's totem as a village's middle, with its beam | actual structure generation on 1.14.4 | Vampirism-1.14.4-1.7.1 |
+| 1.15.2 - Benched tables.png | Two table models of the mod | model rendering on 1.15.2 | benched-1.2.2, supermartijn642corelib-1.1.29, supermartijn642configlib-1.1.8, illagers_plus-2.2 |
+| 1.15.2 - Illagers Plus golem.png | A creature with the mod's own model | model rendering on 1.15.2 | the same |
+| 1.15.2 - Illagers Plus tower.png | A structure of the mod in fresh land | actual structure generation on 1.15.2 | the same |
+
 ## Mod files: the pinned ATM9 1.20.1 set
 
 - ScalableCatsForce-NeoForge-3.7.1
