@@ -29,7 +29,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
  * compared on a read only when something was written to it; a byte or int array a mod changes inside the tag is found by the full comparison at
  * the write-back.</p>
  *
- * <p>A stack that cannot be a view (it is the view of another stack already, or the slot holds another one than was put there) is remembered with
+ * <p>A stack that cannot be a view (it is the view of another stack already) is remembered with
  * a snapshot of what it was. A change that only alters the count is applied to the modern stack in place then; other changes replace the slot's
  * stack with the converted legacy one. When vanilla changed the slot in the meantime, a count change is applied as a difference and anything else
  * is dropped.</p>
