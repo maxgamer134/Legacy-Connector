@@ -17,18 +17,22 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 /**
  * Legacy stacks standing for a modern slot (a hand, an equipment slot, a player inventory slot, an item entity's stack). 1.12.2
  * stacks are plain objects converted at the boundary, but mods change the stack they get from a slot in place
- * ({@code player.getHeldItem(hand).shrink(1)}, {@code entityItem.getItem().setCount(0)}): such a stack is remembered with a snapshot
- * of what it was, and its changes are written back to the slot the next time the slot is read through the layer, when a bridge
- * calls {@link #flushAll()} after handing control to legacy code, and at the end of every tick.
+ * ({@code player.getHeldItem(hand).shrink(1)}, {@code entityItem.getItem().setCount(0)}).
  *
- * <p>A change that only alters the count is applied to the modern stack in place (no round trip through the legacy form, which
- * could lose modern components); other changes replace the slot's stack with the converted legacy one. When vanilla changed the
- * slot in the meantime, a count change is applied as a difference and anything else is dropped.</p>
+ * <p>The legacy stack is a live view of the modern one ({@code ItemStack.mcc$bind}) from the moment it is handed out, and stays the slot's stack
+ * for as long as the slot holds that modern stack and somebody reads it, as in 1.12.2, where a slot kept one object. Its count and damage are the
+ * modern stack's at once: the game may move the stack to another slot in the same tick, and what a block just took from it must not be there any
+ * more. Its tag is written the next time the slot is read through the layer, when a bridge calls {@link #flushAll()} after handing control to
+ * legacy code, and at the end of every tick.</p>
  *
- * <p>After the first write-back the legacy stack is a live view of the modern one ({@code ItemStack.mcc$bind}) and stays the slot's stack for
- * as long as the slot holds that modern stack and somebody reads it, as in 1.12.2, where a slot kept one object. Reading such a slot again (a
- * HUD handler, a render layer: hundreds of times per frame) converts, copies and compares nothing. The tag is compared on a read only when
- * something was written to it; a byte or int array a mod changes inside the tag is found by the full comparison at the write-back.</p>
+ * <p>Reading such a slot again (a HUD handler, a render layer: hundreds of times per frame) converts, copies and compares nothing. The tag is
+ * compared on a read only when something was written to it; a byte or int array a mod changes inside the tag is found by the full comparison at
+ * the write-back.</p>
+ *
+ * <p>A stack that cannot be a view (it is the view of another stack already, or the slot holds another one than was put there) is remembered with
+ * a snapshot of what it was. A change that only alters the count is applied to the modern stack in place then; other changes replace the slot's
+ * stack with the converted legacy one. When vanilla changed the slot in the meantime, a count change is applied as a difference and anything else
+ * is dropped.</p>
  */
 public final class LiveStacks1122 {
     /** A modern slot. */
@@ -307,7 +311,7 @@ public final class LiveStacks1122 {
                 if (e != null) slots.remove(key);
                 return legacy;
             }
-            side.track(owner, key, new Entry(slot, legacy, current));
+            side.track(owner, key, live(slot, legacy, current));
             return legacy;
         } finally {
             side.lock.unlock();
@@ -335,6 +339,24 @@ public final class LiveStacks1122 {
         } finally {
             side.lock.unlock();
         }
+    }
+
+    /** A slot's stack that is handed out or was put there: the view of the modern stack the slot holds from the start, where it can be one. */
+    private static Entry live(Slot slot, ItemStack legacy, net.minecraft.world.item.ItemStack modern) {
+        boolean can = canBeView(legacy, modern);
+        if (can) Stacks1122.bind(legacy, modern);
+        Entry e = new Entry(slot, legacy, modern);
+        if (can) seen(e, modern);
+        return e;
+    }
+
+    private static boolean canBeView(ItemStack legacy, net.minecraft.world.item.ItemStack modern) {
+        return !modern.isEmpty() && legacy != ItemStack.EMPTY && legacy.mcc$backing() == null && !legacy.isEmpty();
+    }
+
+    private static void seen(Entry e, net.minecraft.world.item.ItemStack now) {
+        e.modernItem = now.getItem();
+        e.seen = now.getComponentsPatch();
     }
 
     private static Entry holding(Map<Object, Entry> slots, Entry not, net.minecraft.world.item.ItemStack modern) {
@@ -382,7 +404,7 @@ public final class LiveStacks1122 {
             }
             var now = slot.get();
             follow(stack, now); // what the game does to the slot's stack shows on the one the mod holds
-            side.track(owner, key, new Entry(slot, stack, now));
+            side.track(owner, key, live(slot, stack, now));
             stack.mcc$shareCaps(now);
         } finally {
             side.lock.unlock();
@@ -521,7 +543,7 @@ public final class LiveStacks1122 {
     }
 
     /**
-     * A stack written back becomes a live view of the modern stack its slot still holds. Legacy code may hold it for long (a container made when
+     * A stack written back is a live view of the modern stack its slot still holds, also one that was a copy until now. Legacy code may hold it for long (a container made when
      * its GUI opened keeps {@code player.getHeldItemMainhand()} and writes its contents into that stack's tag on every later click, as 1.12's
      * slot held that very object): later changes to it reach that stack ({@link Stacks1122#flushViews()}) instead of a detached copy.
      *
@@ -529,13 +551,11 @@ public final class LiveStacks1122 {
      */
     private static boolean keepLive(Entry e) {
         if (e.isBound()) return !e.modern.isEmpty();
-        if (e.legacy == ItemStack.EMPTY || e.legacy.mcc$backing() != null || e.legacy.isEmpty()) return false;
         var now = e.slot.get();
-        if (now != e.modern || now.isEmpty()) return false;
+        if (now != e.modern || !canBeView(e.legacy, now)) return false;
         Stacks1122.bind(e.legacy, now);
         if (!e.isBound()) return false;
-        e.modernItem = now.getItem();
-        e.seen = now.getComponentsPatch();
+        seen(e, now);
         return true;
     }
 
