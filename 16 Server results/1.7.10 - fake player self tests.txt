@@ -1,0 +1,50 @@
+1.7.10 mods, fake player on a dedicated server, 29 December, build 03116693dd (KyleBeep master), no performance mods.
+The self test places every block, activates it, uses every item and looks again after 60 ticks.
+
+What each finding is, read from the mods' own code:
+- EnderIO, itemcoordselector: not a gameplay failure. The item gets its data from the creative tab; the test used one without. The original reads it unchecked too.
+- EnderIO, SoundEntity and RangeEntity: not a gameplay failure. Helper entities the mod makes itself; the original has no constructor a world could load them with.
+- Thermal, fluidaerotheum and fluidmana left their place: right. Both float up in the original.
+- HBM, corium gone: right. A finite fluid that hardens or vanishes at random.
+- HBM, 66 blocks gone "without a reason": 22 are anvils, a falling block class of the mod's own that the test does not know. The other 44 were not looked up one by one (gases, parts of machines without their core, and others).
+
+==== railcraft
+BLOCK SELF TEST GONE: 2 fell, 3 flowed away, 2 without support, 0 without a reason: []
+BLOCK SELF TEST: 70 placed, 63 still there after 60 ticks, 63 activated, 0 with problems
+ITEM SELF TEST: 0 items with problems
+Legacy content: 1 mods, 476 items, 37 blocks, 26 entity types, 0 spawn eggs
+
+==== enderio
+BLOCK SELF TEST GONE: 2 fell, 7 flowed away, 1 without support, 0 without a reason: []
+BLOCK SELF TEST: 124 placed, 114 still there after 60 ticks, 114 activated, 0 with problems
+ITEM SELF TEST: 1 items with problems
+  enderio:itemcoordselector: use threw java.lang.NullPointerException: Cannot invoke "legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound.getInteger(String)" because "tag" is null at BlockCoord.readFromNBT:111 < ItemCoordSelector.getCoords:208 < ItemCoord
+Legacy entity crazypants.enderio.item.darksteel.SoundEntity failed during construction
+Legacy entity crazypants.enderio.machine.ranged.RangeEntity failed during construction
+Legacy content: 1 mods, 181 items, 62 blocks, 4 entity types, 1 spawn eggs
+
+==== hbm
+BLOCK SELF TEST GONE: 41 fell, 5 flowed away, 3 without support, 66 without a reason: [hbm:block_sulfur, hbm:block_lithium#1, hbm:block_zirconium#1, hbm:block_fiberglass, hbm:floodlight_beam, hbm:floodlight_beam#1, hbm:sand_mix#1, hbm:seal_hatch, hbm:seal_hatch#1, hbm:anvil_iron, hbm:anvil_iron#1, hbm:anvil_lead, hbm:anvil_lead#1, hbm:anvil_steel, hbm:anvil_steel#1, hbm:anvil_desh, hbm:anvil_desh#1, hbm:anvil_ferrouranium, hbm:anvil_ferrouranium#1, hbm:anvil_saturnite, hbm:anvil_saturnite#1, hbm:anvil_bismuth_bronze, hbm:anvil_bismuth_bronze#1, hbm:anvil_arsenic_bronze, hbm:anvil_arsenic_bronze#1, hbm:anvil_schrabidate, hbm:anvil_schrabidate#1, hbm:anvil_dnt, hbm:anvil_dnt#1, hbm:anvil_osmiridium, hbm:anvil_osmiridium#1, hbm:anvil_murky, hbm:anvil_murky#1, hbm:custom_machine, hbm:custom_machine#1, hbm:digamma_matter, hbm:crate_can, hbm:crate_can#1, hbm:corium_block, hbm:corium_block#1, hbm:dummy_block_blast, hbm:dummy_block_blast#1, hbm:dummy_plate_compact_launcher, hbm:dummy_plate_compact_launcher#1, hbm:dummy_port_compact_launcher, hbm:dummy_port_compact_launcher#1, hbm:dummy_plate_launch_table, hbm:dummy_plate_launch_table#1, hbm:dummy_port_launch_table, hbm:dummy_port_launch_table#1, hbm:dummy_plate_cargo, hbm:dummy_plate_cargo#1, hbm:chlorine_gas, hbm:gas_radon, hbm:gas_radon#1, hbm:gas_radon_dense, hbm:gas_radon_dense#1, hbm:gas_meltdown, hbm:gas_monoxide, hbm:gas_asbestos#1, hbm:gas_coal, hbm:gas_coal#1, hbm:gas_flammable, hbm:gas_explosive, hbm:vacuum, hbm:vacuum#1]
+BLOCK SELF TEST: 1615 placed, 1500 still there after 60 ticks, 1500 activated, 1 with problems
+  fluid hbm:corium_block: did not flow: 0 blocks, 3 on its surface after 60 ticks
+ITEM SELF TEST: 0 items with problems
+Legacy content: 1 mods, 5627 items, 1053 blocks, 149 entity types, 29 spawn eggs
+
+==== rftools
+BLOCK SELF TEST GONE: 0 fell, 0 flowed away, 0 without support, 0 without a reason: []
+BLOCK SELF TEST: 150 placed, 150 still there after 60 ticks, 150 activated, 0 with problems
+ITEM SELF TEST: 0 items with problems
+Legacy content: 1 mods, 193 items, 75 blocks, 0 entity types, 0 spawn eggs
+
+==== thermal
+BLOCK SELF TEST GONE: 0 fell, 10 flowed away, 0 without support, 2 without a reason: [thermalfoundation:fluidaerotheum, thermalfoundation:fluidmana]
+BLOCK SELF TEST: 61 placed, 49 still there after 60 ticks, 49 activated, 1 with problems
+  fluid thermalfoundation:fluidaerotheum: did not flow: 0 blocks, 0 on its surface after 60 ticks
+ITEM SELF TEST: 0 items with problems
+Legacy content: 2 mods, 406 items, 32 blocks, 7 entity types, 3 spawn eggs
+
+==== runic
+BLOCK SELF TEST GONE: 2 fell, 0 flowed away, 0 without support, 0 without a reason: []
+BLOCK SELF TEST: 54 placed, 52 still there after 60 ticks, 52 activated, 0 with problems
+ITEM SELF TEST: 0 items with problems
+Legacy content: 1 mods, 68 items, 27 blocks, 1 entity types, 1 spawn eggs

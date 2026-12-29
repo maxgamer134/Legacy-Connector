@@ -1,0 +1,830 @@
+[29Dec2026 11:44:46.441] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.268, --assetIndex, 17, --assetsDir, <home>/assets, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430, --width, 3840, --height, 2160]
+[29Dec2026 11:44:46.445] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: JVM identified as Debian OpenJDK 64-Bit Server VM 21.0.13.1+2-1-deb13u1-Debian
+[29Dec2026 11:44:46.446] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Debian; OS Linux arch amd64 version 7.0.14-25-pve
+[29Dec2026 11:44:46.593] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Configuration file <home>/fml.toml is not correct. Correcting
+[29Dec2026 11:44:46.598] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [disableConfigWatcher] was corrected from null to false
+[29Dec2026 11:44:46.600] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [maxThreads] was corrected from null to -1
+[29Dec2026 11:44:46.600] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [versionCheck] was corrected from null to true
+[29Dec2026 11:44:46.600] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [defaultConfigPath] was corrected from null to defaultconfigs
+[29Dec2026 11:44:46.601] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [disableOptimizedDFU] was corrected from null to true
+[29Dec2026 11:44:46.602] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowProvider] was corrected from null to fmlearlywindow
+[29Dec2026 11:44:46.602] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowWidth] was corrected from null to 854
+[29Dec2026 11:44:46.602] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowHeight] was corrected from null to 480
+[29Dec2026 11:44:46.602] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowFBScale] was corrected from null to 1
+[29Dec2026 11:44:46.602] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowMaximized] was corrected from null to false
+[29Dec2026 11:44:46.605] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[29Dec2026 11:44:46.606] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[29Dec2026 11:44:46.891] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Searching for graphics cards...
+[29Dec2026 11:44:46.905] [main/WARN] [Sodium-GraphicsAdapterProbe/]: Failed to query PCI device name for 0x1a03:0x2000
+java.io.IOException: Cannot run program "lspci": Exec failed, error: 2 (No such file or directory) 
+	at java.base/java.lang.ProcessBuilder.start(ProcessBuilder.java:1170) ~[?:?]
+	at java.base/java.lang.ProcessBuilder.start(ProcessBuilder.java:1089) ~[?:?]
+	at java.base/java.lang.Runtime.exec(Runtime.java:681) ~[?:?]
+	at java.base/java.lang.Runtime.exec(Runtime.java:530) ~[?:?]
+	at LAYER SERVICE/sodium_service@0.8.15+mc1.21.1/net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterProbe.getPciDeviceName$Linux(GraphicsAdapterProbe.java:108) ~[?:?]
+	at LAYER SERVICE/sodium_service@0.8.15+mc1.21.1/net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterProbe.findAdapters$Linux(GraphicsAdapterProbe.java:84) ~[?:?]
+	at LAYER SERVICE/sodium_service@0.8.15+mc1.21.1/net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterProbe.findAdapters(GraphicsAdapterProbe.java:36) ~[?:?]
+	at LAYER SERVICE/sodium_service@0.8.15+mc1.21.1/net.caffeinemc.mods.sodium.service.SodiumWorkarounds.bootstrap(SodiumWorkarounds.java:30) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.ImmediateWindowHandler.lambda$load$2(ImmediateWindowHandler.java:47) ~[loader-4.0.45.jar%23153!/:4.0]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184) ~[?:?]
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197) ~[?:?]
+	at java.base/java.util.ServiceLoader$ProviderSpliterator.tryAdvance(ServiceLoader.java:1499) ~[?:?]
+	at java.base/java.util.Spliterator.forEachRemaining(Spliterator.java:332) ~[?:?]
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509) ~[?:?]
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499) ~[?:?]
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:151) ~[?:?]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:174) ~[?:?]
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234) ~[?:?]
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.ImmediateWindowHandler.load(ImmediateWindowHandler.java:45) ~[loader-4.0.45.jar%23153!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.ModDirTransformerDiscoverer.earlyInitialization(ModDirTransformerDiscoverer.java:42) ~[loader-4.0.45.jar%23153!/:4.0]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformationServicesHandler.lambda$discoverServices$17(TransformationServicesHandler.java:125) ~[modlauncher-11.0.5.jar%23130!/:?]
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75) [?:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformationServicesHandler.discoverServices(TransformationServicesHandler.java:125) [modlauncher-11.0.5.jar%23130!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:83) [modlauncher-11.0.5.jar%23130!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23130!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23130!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23130!/:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+Caused by: java.io.IOException: Exec failed, error: 2 (No such file or directory) 
+	at java.base/java.lang.ProcessImpl.forkAndExec(Native Method) ~[?:?]
+	at java.base/java.lang.ProcessImpl.<init>(ProcessImpl.java:295) ~[?:?]
+	at java.base/java.lang.ProcessImpl.start(ProcessImpl.java:225) ~[?:?]
+	at java.base/java.lang.ProcessBuilder.start(ProcessBuilder.java:1126) ~[?:?]
+	... 32 more
+[29Dec2026 11:44:46.940] [main/WARN] [Sodium-GraphicsAdapterProbe/]: Failed to query PCI device name for 0x1002:0x13c0
+java.io.IOException: Cannot run program "lspci": Exec failed, error: 2 (No such file or directory) 
+	at java.base/java.lang.ProcessBuilder.start(ProcessBuilder.java:1170) ~[?:?]
+	at java.base/java.lang.ProcessBuilder.start(ProcessBuilder.java:1089) ~[?:?]
+	at java.base/java.lang.Runtime.exec(Runtime.java:681) ~[?:?]
+	at java.base/java.lang.Runtime.exec(Runtime.java:530) ~[?:?]
+	at LAYER SERVICE/sodium_service@0.8.15+mc1.21.1/net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterProbe.getPciDeviceName$Linux(GraphicsAdapterProbe.java:108) ~[?:?]
+	at LAYER SERVICE/sodium_service@0.8.15+mc1.21.1/net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterProbe.findAdapters$Linux(GraphicsAdapterProbe.java:84) ~[?:?]
+	at LAYER SERVICE/sodium_service@0.8.15+mc1.21.1/net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterProbe.findAdapters(GraphicsAdapterProbe.java:36) ~[?:?]
+	at LAYER SERVICE/sodium_service@0.8.15+mc1.21.1/net.caffeinemc.mods.sodium.service.SodiumWorkarounds.bootstrap(SodiumWorkarounds.java:30) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.ImmediateWindowHandler.lambda$load$2(ImmediateWindowHandler.java:47) ~[loader-4.0.45.jar%23153!/:4.0]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184) ~[?:?]
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197) ~[?:?]
+	at java.base/java.util.ServiceLoader$ProviderSpliterator.tryAdvance(ServiceLoader.java:1499) ~[?:?]
+	at java.base/java.util.Spliterator.forEachRemaining(Spliterator.java:332) ~[?:?]
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509) ~[?:?]
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499) ~[?:?]
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:151) ~[?:?]
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:174) ~[?:?]
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234) ~[?:?]
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596) ~[?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.ImmediateWindowHandler.load(ImmediateWindowHandler.java:45) ~[loader-4.0.45.jar%23153!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.ModDirTransformerDiscoverer.earlyInitialization(ModDirTransformerDiscoverer.java:42) ~[loader-4.0.45.jar%23153!/:4.0]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformationServicesHandler.lambda$discoverServices$17(TransformationServicesHandler.java:125) ~[modlauncher-11.0.5.jar%23130!/:?]
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75) [?:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformationServicesHandler.discoverServices(TransformationServicesHandler.java:125) [modlauncher-11.0.5.jar%23130!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:83) [modlauncher-11.0.5.jar%23130!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23130!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23130!/:?]
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23130!/:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?]
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+Caused by: java.io.IOException: Exec failed, error: 2 (No such file or directory) 
+	at java.base/java.lang.ProcessImpl.forkAndExec(Native Method) ~[?:?]
+	at java.base/java.lang.ProcessImpl.<init>(ProcessImpl.java:295) ~[?:?]
+	at java.base/java.lang.ProcessImpl.start(ProcessImpl.java:225) ~[?:?]
+	at java.base/java.lang.ProcessBuilder.start(ProcessBuilder.java:1126) ~[?:?]
+	... 32 more
+[29Dec2026 11:44:46.963] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Found graphics adapter: LinuxPciAdapterInfo[vendor=UNKNOWN, name=<unknown>, pciVendorId=0x1a03, pciDeviceId=0x2000]
+[29Dec2026 11:44:46.964] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Found graphics adapter: LinuxPciAdapterInfo[vendor=AMD, name=<unknown>, pciVendorId=0x1002, pciDeviceId=0x13c0]
+[29Dec2026 11:44:46.973] [main/WARN] [Sodium-Workarounds/]: Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
+[29Dec2026 11:44:46.975] [main/WARN] [Sodium-Workarounds/]: This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[29Dec2026 11:44:46.977] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because splash screen is disabled
+[29Dec2026 11:44:47.067] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:<home>/sponge-mixin-0.16.4+mixin.0.8.7.jar%23145!/ Service=ModLauncher Env=CLIENT
+[29Dec2026 11:44:47.080] [main/WARN] [net.neoforged.fml.loading.FMLConfig/CORE]: Configuration file <home>/fml.toml is not correct. Correcting
+[29Dec2026 11:44:47.985] [main/INFO] [Legacy Connector/]: Legacy Connector: development runtime hashed for the translation cache in 725 ms
+[29Dec2026 11:44:47.986] [main/INFO] [Legacy Connector/]: Legacy Connector 0.6.3-snapshot.20261229T164314Z (loader) starting
+[29Dec2026 11:44:48.002] [main/INFO] [Legacy Connector/]: Legacy Connector: this build has no 1.2.5 name table, so Minecraft 1.2.5 jars are reported as unsupported and not loaded (use a release or nightly build, or build with -Pmappings125)
+[29Dec2026 11:44:48.003] [main/INFO] [Legacy Connector/]: Legacy Connector: this build has no 1.1 name table, so Minecraft 1.1 jars are reported as unsupported and not loaded (use a release or nightly build, or build with -Pmappings125)
+[29Dec2026 11:44:48.004] [main/INFO] [Legacy Connector/]: Legacy Connector: this build has no 1.0 name table, so Minecraft 1.0 jars are reported as unsupported and not loaded (use a release or nightly build, or build with -Pmappings125)
+[29Dec2026 11:44:48.223] [main/INFO] [Legacy Connector/]: Legacy Connector: shim index has 8634 legacy API classes
+[29Dec2026 11:44:49.446] [main/INFO] [Legacy Connector/]: Legacy Connector: process id <id> game directory <home>/zz-hd-gap1192-links
+[29Dec2026 11:44:49.454] [main/INFO] [Legacy Connector/]: Legacy Connector: loader switches set to a non-default value: legacyconnector.shimIndex=<home>/legacyconne..., legacyconnector.runtimeClasses=<home>/main, legacyconnector.tmp=<home>/rv-small
+[29Dec2026 11:44:49.507] [main/INFO] [Legacy Connector/]: Legacy Connector: bridging [Bridge[legacyModId=Baubles, apiRoot=baubles/api/, modernModId=curios, configKey=baubles, host=null, part=false], Bridge[legacyModId=Baubles, apiRoot=baubles/common/, modernModId=curios, configKey=baubles, host=null, part=false], Bridge[legacyModId=null, apiRoot=codechicken/lib/, modernModId=jei, configKey=nei, host=null, part=false], Bridge[legacyModId=null, apiRoot=cofh/api/energy/, modernModId=null, configKey=cofhEnergy, host=null, part=false], Bridge[legacyModId=redstoneflux, apiRoot=cofh/redstoneflux/, modernModId=null, configKey=cofhEnergy, host=V1_12_2, part=false], Bridge[legacyModId=null, apiRoot=zone/rong/mixinbooter/, modernModId=null, configKey=mixinbooter, host=null, part=false], Bridge[legacyModId=null, apiRoot=com/gtnewhorizon/gtnhmixins/, modernModId=null, configKey=gtnhmixins, host=null, part=false], Bridge[legacyModId=null, apiRoot=com/gtnewhorizons/angelica/api/, modernModId=null, configKey=angelica, host=null, part=false], Bridge[legacyModId=null, apiRoot=com/mitchej123/hodgepodge/textures/, modernModId=null, configKey=hodgepodge, host=null, part=false], Bridge[legacyModId=fluidlogged_api, apiRoot=git/jbredwards/fluidlogged_api/api/, modernModId=null, configKey=fluidlogged, host=V1_12_2, part=false]] to their modern replacements
+[29Dec2026 11:44:49.613] [main/INFO] [Legacy Connector/]: Legacy Connector: mod ids a modern mod also uses; the legacy mods load as {iceberg=iceberg_legacy}
+[29Dec2026 11:44:49.813] [main/INFO] [Legacy Connector/]: Legacy Connector: 1.20.1 translation key parts: bridges 92680f1c side 50d7026e fmlIds 51b4d9ce sideBySide 795c76c7 fallbackLibs 4f53cda1 aliases e3b0c442 loader 62316463 index 7010671a
+[29Dec2026 11:44:50.735] [main/INFO] [Legacy Connector/]: Legacy Connector: read the classes of 2 1.20.1 jar(s) for the translation in 873 ms
+[29Dec2026 11:44:50.870] [main/INFO] [Legacy Connector/]: Legacy Connector: fusion-1.3.18-forge-mc1.19.2.jar looks like an engine/performance mod (no content registered, 37 of 476 classes are mixins, 29 of them patch the engine, e.g. ExtendedBlockModelDeserializer, BlockModel, BlockRenderDispatcher); it is loaded, but it is not on the engine list (engine-mods.tsv)
+[29Dec2026 11:44:52.222] [Legacy Connector 1.20.1 index/INFO] [LegacyConnector/]: Legacy Connector: read the runtime-providers of 2 jar(s) in 304 ms on 2 thread(s)
+[29Dec2026 11:44:53.249] [Legacy Connector 1.20.1 index/INFO] [LegacyConnector/]: Legacy Connector: read the mixin-facts of 2 jar(s) in 232 ms on 2 thread(s)
+[29Dec2026 11:44:56.467] [legacyconnector-translate-1/INFO] [Legacy Connector/]: Dropped access transformer line for a member 1.21.1 no longer has: net.minecraft.client.renderer.block.model.ItemModelGenerator.processFrames(ILjava/lang/String;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)Ljava/util/List;
+[29Dec2026 11:44:56.472] [legacyconnector-translate-1/INFO] [Legacy Connector/]: Dropped access transformer line for a member 1.21.1 no longer has: net.minecraft.client.renderer.texture.TextureAtlasSprite.mainImage
+[29Dec2026 11:44:56.472] [legacyconnector-translate-1/INFO] [Legacy Connector/]: Dropped access transformer line for a member 1.21.1 no longer has: net.minecraft.client.renderer.texture.TextureAtlasSprite.animatedTexture
+[29Dec2026 11:44:56.473] [legacyconnector-translate-1/INFO] [Legacy Connector/]: Dropped access transformer line for a member 1.21.1 no longer has: net.minecraft.client.renderer.texture.TextureAtlasSprite.createTicker(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacySpriteInfo1192;III)Lnet/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture;
+[29Dec2026 11:44:56.473] [legacyconnector-translate-1/INFO] [Legacy Connector/]: Dropped access transformer line for a member 1.21.1 no longer has: net.minecraft.client.renderer.texture.TextureAtlasSprite.upload(II[Lcom/mojang/blaze3d/platform/NativeImage;)V
+[29Dec2026 11:44:56.473] [legacyconnector-translate-1/INFO] [Legacy Connector/]: Dropped access transformer line for a member 1.21.1 no longer has: net.minecraft.client.renderer.texture.SpriteContents$AnimatedTexture.frame
+[29Dec2026 11:44:56.473] [legacyconnector-translate-1/INFO] [Legacy Connector/]: Dropped access transformer line for a member 1.21.1 no longer has: net.minecraft.client.renderer.texture.SpriteContents$AnimatedTexture.subFrame
+[29Dec2026 11:44:56.473] [legacyconnector-translate-1/INFO] [Legacy Connector/]: Dropped access transformer line for a member 1.21.1 no longer has: net.minecraft.client.renderer.texture.SpriteContents$AnimatedTexture.uploadFrame(I)V
+[29Dec2026 11:44:56.473] [legacyconnector-translate-1/INFO] [Legacy Connector/]: Dropped access transformer line for a member 1.21.1 no longer has: net.minecraft.client.renderer.texture.SpriteContents$InterpolationData.uploadInterpolatedFrame(Lnet/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture;)V
+[29Dec2026 11:44:56.474] [legacyconnector-translate-1/INFO] [Legacy Connector/]: Dropped access transformer line for a member 1.21.1 no longer has: com.mojang.blaze3d.vertex.VertexFormat.offsets
+[29Dec2026 11:44:56.727] [main/INFO] [Legacy Connector/]: Legacy Connector: translated fusion-1.3.18-forge-mc1.19.2.jar (477 classes, 0 JDK fixes, 0 virtual fields, 0 synthesized API classes) in 5849 ms
+[29Dec2026 11:44:56.756] [main/INFO] [Legacy Connector/]: Legacy Connector: translated Iceberg-1.19.2-forge-1.1.4.jar (53 classes, 0 JDK fixes, 0 virtual fields, 0 synthesized API classes) in 6 ms
+[29Dec2026 11:44:56.769] [main/INFO] [Legacy Connector/]: Legacy Connector: 2 jar(s) had no usable translation; reading and translating took 6917 ms
+[29Dec2026 11:44:57.461] [main/INFO] [Legacy Connector/]: Legacy Connector: 1 translated mod(s) read their unchanged files from the installed jars (class-only cache)
+[29Dec2026 11:44:57.480] [main/INFO] [Legacy Connector/]: Legacy Connector: wrote compatibility report to <home>/legacyconnector-report.txt
+[29Dec2026 11:44:57.487] [main/INFO] [Legacy Connector/]: Legacy Connector: development runtime keyed on the 0 class files legacy coremods read (0 ms)
+[29Dec2026 11:44:57.489] [main/INFO] [Legacy Connector/]: Legacy Connector: the record of runtime class files changed; 0 cached file(s) carried over to the new key
+[29Dec2026 11:44:57.491] [main/INFO] [Legacy Connector/]: Legacy Connector: time spent on the legacy jars: tables 223 ms on 2.3 cores, finding jars 1321 ms on 1.2 cores, links between versions 214 ms on 1.7 cores, cache keys 87 ms on 1.3 cores, reading the classes of all jars 895 ms on 1.6 cores, translating 6018 ms on 1.9 cores, generated API 311 ms on 2.4 cores, shared packages 253 ms on 2.6 cores, finishing 159 ms on 1.9 cores; all 9487 ms on 1.8 cores
+[29Dec2026 11:44:57.707] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[29Dec2026 11:44:57.709] [main/INFO] [Legacy Connector/]: Legacy Connector: native mod sodium marks iceberg (,1.3.3) as incompatible; the rule is left out for the hosted legacy iceberg 1.1.4 (the range describes the native builds)
+[29Dec2026 11:44:57.710] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ferrite Core 7.0.3 (ferritecore)
+		Forgified Fabric API Base 0.4.42+d1308ded19 (fabric_api_base)
+		Forgified Fabric BlockView API (v2) 1.0.10+9afaaf8c19 (fabric_block_view_api_v2)
+		Forgified Fabric Renderer API (v1) 3.4.1+9125b6dc19 (fabric_renderer_api_v1)
+		Forgified Fabric Rendering Data Attachment (v1) 0.3.48+73761d2e19 (fabric_rendering_data_attachment_v1)
+		Fusion 1.3.18 (fusion)
+		Iceberg 1.1.4 (iceberg)
+		Legacy Connector 0.6.3-snapshot.20261229T164314Z (legacyconnector)
+		Minecraft 1.21.1 (minecraft)
+		ModernFix 5.28.0+mc1.21.1 (modernfix)
+		NeoForge 21.1.268 (neoforge)
+		Sodium 0.8.15+mc1.21.1 (sodium)
+		TerraBlender 4.1.0.8 (terrablender)
+[29Dec2026 11:44:59.311] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[29Dec2026 11:44:59.328] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[29Dec2026 11:44:59.523] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.268, --gameDir, ., --assetsDir, <home>/assets, --assetIndex, 17, --width, 3840, --height, 2160]
+[29Dec2026 11:44:59.589] [main/WARN] [mixin/]: Reference map 'terrablender.refmap.json' for terrablender.mixins.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.590] [main/WARN] [mixin/]: Reference map 'terrablender.refmap.json' for terrablender_neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.665] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.predicates.mixin.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.679] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.fastmap.mixin.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.696] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.mrl.mixin.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.700] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.dedupmultipart.mixin.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.711] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.blockstatecache.mixin.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.719] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.dedupbakedquad.mixin.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.731] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.threaddetec.mixin.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.741] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.modelsides.mixin.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.744] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.datacomponents.mixin.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.746] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.accessors.mixin.json could not be read. If this is a development environment you can ignore this message
+[29Dec2026 11:44:59.826] [main/INFO] [Sodium/]: Loaded configuration file for Sodium: 45 options available, 0 override(s) found
+[29Dec2026 11:45:00.193] [main/INFO] [ModernFix/]: Loaded configuration file for ModernFix 5.28.0+mc1.21.1: 94 options available, 0 override(s) found
+[29Dec2026 11:45:00.194] [main/INFO] [ModernFix/]: Applying Nashorn fix
+[29Dec2026 11:45:00.195] [main/INFO] [ModernFix/]: Configuring Minecraft's max.bg.threads option with 7 threads
+[29Dec2026 11:45:01.101] [main/WARN] [mixin/]: Error loading class: mezz/jei/neoforge/platform/FluidHelper (java.lang.ClassNotFoundException: mezz.jei.neoforge.platform.FluidHelper)
+[29Dec2026 11:45:01.583] [main/WARN] [mixin/]: Error loading class: dev/architectury/event/EventFactory$EventImpl (java.lang.ClassNotFoundException: dev.architectury.event.EventFactory$EventImpl)
+[29Dec2026 11:45:01.583] [main/WARN] [mixin/]: Error loading class: forestry/apiculture/apiary/ApiaryInventory (java.lang.ClassNotFoundException: forestry.apiculture.apiary.ApiaryInventory)
+[29Dec2026 11:45:01.584] [main/WARN] [mixin/]: Error loading class: me/shedaniel/clothconfig2/impl/builders/KeyCodeBuilder (java.lang.ClassNotFoundException: me.shedaniel.clothconfig2.impl.builders.KeyCodeBuilder)
+[29Dec2026 11:45:01.585] [main/WARN] [mixin/]: Error loading class: dev/architectury/platform/hooks/EventBusesHooks (java.lang.ClassNotFoundException: dev.architectury.platform.hooks.EventBusesHooks)
+[29Dec2026 11:45:01.586] [main/WARN] [mixin/]: Error loading class: dev/architectury/platform/forge/PlatformImpl (java.lang.ClassNotFoundException: dev.architectury.platform.forge.PlatformImpl)
+[29Dec2026 11:45:01.587] [main/WARN] [mixin/]: Error loading class: dev/architectury/registry/registries/forge/RegistrarManagerImpl$Data (java.lang.ClassNotFoundException: dev.architectury.registry.registries.forge.RegistrarManagerImpl$Data)
+[29Dec2026 11:45:01.587] [main/WARN] [mixin/]: Error loading class: org/codehaus/groovy/control/ResolveVisitor (java.lang.ClassNotFoundException: org.codehaus.groovy.control.ResolveVisitor)
+[29Dec2026 11:45:01.587] [main/WARN] [mixin/]: Error loading class: dev/lasm/betterp2p/CommonProxy (java.lang.ClassNotFoundException: dev.lasm.betterp2p.CommonProxy)
+[29Dec2026 11:45:01.587] [main/WARN] [mixin/]: Error loading class: slimeknights/mantle/registration/MantleAttributes (java.lang.ClassNotFoundException: slimeknights.mantle.registration.MantleAttributes)
+[29Dec2026 11:45:01.588] [main/WARN] [mixin/]: Error loading class: com/hbm/inventory/RecipesCommon$TagStack (java.lang.ClassNotFoundException: com.hbm.inventory.RecipesCommon$TagStack)
+[29Dec2026 11:45:01.588] [main/WARN] [mixin/]: Error loading class: stanhebben/zenscript/type/ZenType (java.lang.ClassNotFoundException: stanhebben.zenscript.type.ZenType)
+[29Dec2026 11:45:01.588] [main/WARN] [mixin/]: Error loading class: youyihj/zenutils/impl/zenscript/nat/PartialJavaNativeClassOrPackage (java.lang.ClassNotFoundException: youyihj.zenutils.impl.zenscript.nat.PartialJavaNativeClassOrPackage)
+[29Dec2026 11:45:01.588] [main/WARN] [mixin/]: Error loading class: youyihj/zenutils/impl/zenscript/nat/CraftTweakerBridge (java.lang.ClassNotFoundException: youyihj.zenutils.impl.zenscript.nat.CraftTweakerBridge)
+[29Dec2026 11:45:01.589] [main/WARN] [mixin/]: Error loading class: cofh/thermaldynamics/duct/DuctItem (java.lang.ClassNotFoundException: cofh.thermaldynamics.duct.DuctItem)
+[29Dec2026 11:45:01.589] [main/WARN] [mixin/]: Error loading class: Reika/DragonAPI/Auxiliary/Trackers/IDCollisionTracker (java.lang.ClassNotFoundException: Reika.DragonAPI.Auxiliary.Trackers.IDCollisionTracker)
+[29Dec2026 11:45:01.589] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/kubejs/block/BlockBuilder (java.lang.ClassNotFoundException: dev.latvian.mods.kubejs.block.BlockBuilder)
+[29Dec2026 11:45:01.589] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/kubejs/script/ScriptFileInfo (java.lang.ClassNotFoundException: dev.latvian.mods.kubejs.script.ScriptFileInfo)
+[29Dec2026 11:45:01.590] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/kubejs/script/ScriptFile (java.lang.ClassNotFoundException: dev.latvian.mods.kubejs.script.ScriptFile)
+[29Dec2026 11:45:01.590] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/rhino/NativeJavaMap (java.lang.ClassNotFoundException: dev.latvian.mods.rhino.NativeJavaMap)
+[29Dec2026 11:45:01.590] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/rhino/NativeJavaList (java.lang.ClassNotFoundException: dev.latvian.mods.rhino.NativeJavaList)
+[29Dec2026 11:45:01.590] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/kubejs/block/entity/BlockEntityInfo (java.lang.ClassNotFoundException: dev.latvian.mods.kubejs.block.entity.BlockEntityInfo)
+[29Dec2026 11:45:01.591] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/kubejs/item/ItemBuilder (java.lang.ClassNotFoundException: dev.latvian.mods.kubejs.item.ItemBuilder)
+[29Dec2026 11:45:01.591] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/kubejs/item/ItemModificationKubeEvent$ItemModifications (java.lang.ClassNotFoundException: dev.latvian.mods.kubejs.item.ItemModificationKubeEvent$ItemModifications)
+[29Dec2026 11:45:01.592] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/kubejs/block/entity/BlockEntityTickKubeEvent (java.lang.ClassNotFoundException: dev.latvian.mods.kubejs.block.entity.BlockEntityTickKubeEvent)
+[29Dec2026 11:45:01.592] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/kubejs/script/ConsoleJS (java.lang.ClassNotFoundException: dev.latvian.mods.kubejs.script.ConsoleJS)
+[29Dec2026 11:45:01.592] [main/WARN] [mixin/]: Error loading class: wanion/unidict/integration/IntegrationModule (java.lang.ClassNotFoundException: wanion.unidict.integration.IntegrationModule)
+[29Dec2026 11:45:01.592] [main/WARN] [mixin/]: Error loading class: wanion/unidict/integration/VillagerIntegration (java.lang.ClassNotFoundException: wanion.unidict.integration.VillagerIntegration)
+[29Dec2026 11:45:01.593] [main/WARN] [mixin/]: Error loading class: mod/acgaming/universaltweaks/tweaks/world/loading/UTUnloader (java.lang.ClassNotFoundException: mod.acgaming.universaltweaks.tweaks.world.loading.UTUnloader)
+[29Dec2026 11:45:01.593] [main/WARN] [mixin/]: Error loading class: net/fabricmc/fabric/impl/event/lifecycle/LifecycleEventsImpl (java.lang.ClassNotFoundException: net.fabricmc.fabric.impl.event.lifecycle.LifecycleEventsImpl)
+[29Dec2026 11:45:01.593] [main/WARN] [mixin/]: Error loading class: me/shedaniel/rei/forge/PluginDetectorImpl (java.lang.ClassNotFoundException: me.shedaniel.rei.forge.PluginDetectorImpl)
+[29Dec2026 11:45:01.593] [main/WARN] [mixin/]: Error loading class: com/ishland/c2me/opts/accel/opencl/common/compiler/OpenCLCGen$ContextImpl (java.lang.ClassNotFoundException: com.ishland.c2me.opts.accel.opencl.common.compiler.OpenCLCGen$ContextImpl)
+[29Dec2026 11:45:01.594] [main/WARN] [mixin/]: Error loading class: com/ishland/c2me/rewrites/chunk_serializer/common/ChunkDataSerializer (java.lang.ClassNotFoundException: com.ishland.c2me.rewrites.chunk_serializer.common.ChunkDataSerializer)
+[29Dec2026 11:45:01.594] [main/WARN] [mixin/]: Error loading class: com/seibel/distanthorizons/common/wrappers/worldGeneration/roughSurface/height/DhRoughSurfaceHeightFinder_neoforge (java.lang.ClassNotFoundException: com.seibel.distanthorizons.common.wrappers.worldGeneration.roughSurface.height.DhRoughSurfaceHeightFinder_neoforge)
+[29Dec2026 11:45:01.601] [main/WARN] [mixin/]: Error loading class: com/github/alexthe666/citadel/client/CitadelItemstackRenderer (java.lang.ClassNotFoundException: com.github.alexthe666.citadel.client.CitadelItemstackRenderer)
+[29Dec2026 11:45:01.605] [main/WARN] [mixin/]: Error loading class: dev/devce/rocketnautics/client/SkyHandler (java.lang.ClassNotFoundException: dev.devce.rocketnautics.client.SkyHandler)
+[29Dec2026 11:45:01.606] [main/WARN] [mixin/]: Error loading class: ca/fxco/moreculling/utils/CullingUtils (java.lang.ClassNotFoundException: ca.fxco.moreculling.utils.CullingUtils)
+[29Dec2026 11:45:01.606] [main/WARN] [mixin/]: Error loading class: auroras/util/AHelpers (java.lang.ClassNotFoundException: auroras.util.AHelpers)
+[29Dec2026 11:45:01.607] [main/WARN] [mixin/]: Error loading class: dev/latvian/mods/kubejs/client/KeybindRegistryKubeEvent (java.lang.ClassNotFoundException: dev.latvian.mods.kubejs.client.KeybindRegistryKubeEvent)
+[29Dec2026 11:45:01.607] [main/WARN] [mixin/]: Error loading class: net/threetag/palladiumcore/registry/client/forge/EntityRendererRegistryImpl (java.lang.ClassNotFoundException: net.threetag.palladiumcore.registry.client.forge.EntityRendererRegistryImpl)
+[29Dec2026 11:45:01.616] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CapturedRenderingState (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CapturedRenderingState)
+[29Dec2026 11:45:01.617] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CameraUniforms$CameraPositionTracker (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CameraUniforms$CameraPositionTracker)
+[29Dec2026 11:45:01.617] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/MatrixUniforms$Previous (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.MatrixUniforms$Previous)
+[29Dec2026 11:45:01.618] [main/WARN] [mixin/]: Error loading class: mezz/jei/neoforge/startup/ForgePluginFinder (java.lang.ClassNotFoundException: mezz.jei.neoforge.startup.ForgePluginFinder)
+[29Dec2026 11:45:01.618] [main/WARN] [mixin/]: Error loading class: dev/emi/emi/platform/neoforge/EmiAgnosNeoForge (java.lang.ClassNotFoundException: dev.emi.emi.platform.neoforge.EmiAgnosNeoForge)
+[29Dec2026 11:45:01.618] [main/WARN] [mixin/]: Error loading class: dev/emi/emi/api/EmiApi (java.lang.ClassNotFoundException: dev.emi.emi.api.EmiApi)
+[29Dec2026 11:45:01.712] [main/WARN] [mixin/]: Error loading class: me/jellysquid/mods/sodium/client/render/pipeline/BlockRenderer (java.lang.ClassNotFoundException: me.jellysquid.mods.sodium.client.render.pipeline.BlockRenderer)
+[29Dec2026 11:45:01.713] [main/WARN] [mixin/]: @Mixin target me.jellysquid.mods.sodium.client.render.pipeline.BlockRenderer was not found fusion.mixins.json:rubidium.BlockRendererMixinRubidium from mod fusion
+[29Dec2026 11:45:01.714] [main/WARN] [mixin/]: Error loading class: me/jellysquid/mods/sodium/client/world/WorldSlice (java.lang.ClassNotFoundException: me.jellysquid.mods.sodium.client.world.WorldSlice)
+[29Dec2026 11:45:01.714] [main/WARN] [mixin/]: @Mixin target me.jellysquid.mods.sodium.client.world.WorldSlice was not found fusion.mixins.json:rubidium.WorldSliceMixinRubidium from mod fusion
+[29Dec2026 11:45:02.057] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[29Dec2026 11:45:04.723] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 229 Datafixer optimizations took 704 milliseconds
+[29Dec2026 11:45:04.792] [pool-12-thread-1/INFO] [net.minecraft.server.Bootstrap/]: ModernFix reached bootstrap stage (21.75 s after launch)
+[29Dec2026 11:45:11.185] [pool-12-thread-1/INFO] [STDOUT/]: [org.kylebeep.legacyconnector.mixinplugin.ReplacedTargets:raise:288]: [LegacyConnector] hook of the layer on net.minecraft.world.level.biome.Biome applies as far as a mod's own body has its place: org.kylebeep.legacyconnector.mixin.BiomeColorEventsMixin.legacyconnector$beforeDarkening: net.caffeinemc.mods.sodium.mixin.features.world.biome.BiomeMixin (priority 1000) replaces getGrassColor(DD)I
+[29Dec2026 11:45:16.815] [pool-12-thread-1/INFO] [net.minecraft.server.Bootstrap/]: Vanilla bootstrap took 12021 milliseconds
+[29Dec2026 11:45:20.659] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:<home>/neoforge-21.1.268.jar%23209!/assets/.mcassetsroot' uses unexpected schema
+[29Dec2026 11:45:20.660] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:<home>/neoforge-21.1.268.jar%23209!/data/.mcassetsroot' uses unexpected schema
+[29Dec2026 11:45:20.742] [Legacy Connector class preload/INFO] [LegacyConnector/Perf/]: [LegacyConnector/Perf] class preload: 8881 classes of 3 modules in 3906 ms on 8 threads (458 ms listing them, 14287 ms waiting for the vanilla bootstrap; 6 not loadable; 0 classes of the other side left out)
+[29Dec2026 11:45:20.790] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[29Dec2026 11:45:20.814] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev
+[29Dec2026 11:45:21.262] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.3.3+5
+[29Dec2026 11:45:22.344] [Render thread/INFO] [com.mojang.blaze3d.platform.Window/]: OpenGL Vendor: AMD
+[29Dec2026 11:45:22.344] [Render thread/INFO] [com.mojang.blaze3d.platform.Window/]: OpenGL Renderer: AMD Radeon Graphics (radeonsi, raphael_mendocino, LLVM 19.1.7, DRM 3.64, 7.0.14-25-pve)
+[29Dec2026 11:45:22.344] [Render thread/INFO] [com.mojang.blaze3d.platform.Window/]: OpenGL Version: 4.6 (Core Profile) Mesa 25.0.7-2+deb13u1
+[29Dec2026 11:45:23.077] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[29Dec2026 11:45:23.095] [modloading-worker-0/WARN] [LegacyConnector/Degraded/]: [mixin] fusion: 4 mixin injection(s), 0 injection point(s) and 4 mixin class(es) dropped; e.g. net/minecraft/client/renderer/block/ModelBlockRenderer, net/minecraft/client/renderer/texture/SpriteContents$InterpolationData.uploadInterpolatedFrame(Lnet/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture;)V (mixin injections dropped at translation)
+[29Dec2026 11:45:23.107] [modloading-worker-0/INFO] [LegacyConnector/Forge1201/]: Forge 1.20.1 facades active for 2 mod(s): [fusion, iceberg]
+[29Dec2026 11:45:23.471] [modloading-worker-0/INFO] [LegacyConnector/PalladiumFlight/]: [PalladiumFlightTrace] client bootstrap diagnosticsEnabled=false globalKeyObserverRegistered=false property=legacyconnector.debug.palladiumFlight rawValue=<unset>
+[29Dec2026 11:45:23.856] [modloading-worker-0/INFO] [LegacyConnector/]: Legacy Connector 0.6.3-snapshot.20261229T164314Z (runtime) loaded
+[29Dec2026 11:45:23.860] [modloading-worker-0/INFO] [LegacyConnector/]: Legacy Connector switches set to a non-default value: legacyconnector.screenshotTest=true, legacyconnector.shotScenario=control, legacyconnector.shotBlocksPerMod=12, legacyconnector.shotItemsPerMod=12, legacyconnector.shotTour=0, legacyconnector.shotRenderDistance=4, legacyconnector.shotWorldType=minecraft:flat
+[29Dec2026 11:45:26.428] [modloading-sync-worker/INFO] [org.kylebeep.legacyconnector.v1_18_2.fluids.Fluids1182/]: 1.18.2 fluid attributes: 0 fluid types registered
+[29Dec2026 11:45:28.513] [Render thread/INFO] [net.neoforged.neoforge.gametest.GameTestHooks/]: Enabled Gametest Namespaces: []
+[29Dec2026 11:45:28.596] [Render thread/INFO] [LegacyConnector/b1.7.3/]: b1.7.3 menu screen registered for legacyconnector:legacy_b1_7_3
+[29Dec2026 11:45:29.040] [Render thread/WARN] [ModernFix/]: Failed to initialize Linux Narrator. Make sure you have libflite installed!
+[29Dec2026 11:45:29.350] [Render thread/INFO] [LegacyConnector/Assets/]: [LegacyConnector/Perf] 1.12.2 assets: item models 173 ms, blockstates 0 ms
+[29Dec2026 11:45:29.357] [Render thread/INFO] [LegacyConnector/Assets/]: 1.12.2 render types: 0 cutout, 0 translucent, 0 solid
+[29Dec2026 11:45:29.357] [Render thread/INFO] [LegacyConnector/Assets/]: 1.12.2 blockstates: 0 translated, 0 fell back to a plain model
+[29Dec2026 11:45:30.416] [Render thread/INFO] [LegacyConnector/Flattening/]: [LegacyConnector/Perf] legacy block flattening table built with the data fixers in 900 ms
+[29Dec2026 11:45:30.648] [Render thread/INFO] [LegacyConnector/OreBackgrounds/]: Replaced the stone, netherrack or end stone background of 0 legacy ore textures with the modern textures
+[29Dec2026 11:45:30.997] [Render thread/INFO] [LegacyConnector/Textures/]: Old vanilla art in legacy textures: 0 exact copies and 0 backgrounds replaced by the modern textures (modernizeTextures = false keeps them)
+[29Dec2026 11:45:31.016] [Render thread/INFO] [LegacyConnector/Pack/]: [LegacyConnector/Perf] asset pack built in 1923 ms; contributors over 100 ms: Assets1122=364 Assets1710=1438
+[29Dec2026 11:45:31.021] [Render thread/INFO] [LegacyConnector/Pack/]: Generated 1029 asset file(s) for legacy mods (opened by Minecraft.mixinextras$bridge$openAllSelected$283 < Minecraft.wrapOperation$eil000$legacyconnector$openInitialPacks < Minecraft.<init>)
+[29Dec2026 11:45:31.022] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: legacyconnector_mod_packs, vanilla, mod_resources, mod/sodium, mod/terrablender, mod/fabric_api_base, mod/fabric_renderer_api_v1, mod/ferritecore, mod/fabric_rendering_data_attachment_v1, mod/fusion, mod/iceberg, mod/neoforge, mod/legacyconnector, mod/modernfix, mod/fabric_block_view_api_v2, legacyconnector_legacy_assets, legacyconnector_runtime_packs_1710, legacyconnector_runtime_packs_1122, legacyconnector_chosen_blockstates
+[29Dec2026 11:45:31.199] [NeoForge Version Check/INFO] [net.neoforged.fml.VersionChecker/]: [iceberg] Starting version check at https://mc-update-check.anthonyhilyard.com/520110
+[29Dec2026 11:45:31.398] [Worker-ResourceReload-2/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-15.1.05.hex, loading
+[29Dec2026 11:45:32.186] [Worker-ResourceReload-1/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-15.1.05.hex, loading
+[29Dec2026 11:45:32.552] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 128 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.553] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 135 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.553] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 136 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.553] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 137 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.553] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 138 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.553] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 139 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.553] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 141 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.629] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 142 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.630] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 143 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.630] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 144 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.630] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 145 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.634] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 146 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.639] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 147 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.641] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 148 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.641] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 150 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.643] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 152 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.643] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 153 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.645] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 154 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.649] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 159 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.651] [Render thread/INFO] [LegacyConnector/Biomes/]: No biome has the numeric id 168 (asked for it; claimed ids: 0)
+[29Dec2026 11:45:32.675] [Render thread/WARN] [net.neoforged.fml.DeferredWorkQueue/LOADING]: Mod 'legacyconnector' took 1.232 s to run a deferred task.
+[29Dec2026 11:45:32.687] [Render thread/INFO] [Legacy Connector/]: [LegacyConnector/Perf] phase loadComplete took 0 ms: (no mod over 50 ms)
+[29Dec2026 11:45:33.845] [Worker-ResourceReload-0/INFO] [LegacyConnector/1.18.2/]: The legacy stitch event for minecraft:signs waited 2414 ms for the mods' client setup
+[29Dec2026 11:45:33.848] [Worker-ResourceReload-7/INFO] [LegacyConnector/1.18.2/]: The legacy stitch event for minecraft:blocks waited 2414 ms for the mods' client setup
+[29Dec2026 11:45:33.848] [Worker-ResourceReload-4/INFO] [LegacyConnector/1.18.2/]: The legacy stitch event for minecraft:shield_patterns waited 2405 ms for the mods' client setup
+[29Dec2026 11:45:33.851] [Worker-ResourceReload-6/INFO] [LegacyConnector/1.18.2/]: The legacy stitch event for minecraft:banner_patterns waited 2229 ms for the mods' client setup
+[29Dec2026 11:45:33.856] [Worker-ResourceReload-3/INFO] [LegacyConnector/1.18.2/]: The legacy stitch event for minecraft:chests waited 2068 ms for the mods' client setup
+[29Dec2026 11:45:33.858] [Worker-ResourceReload-8/INFO] [LegacyConnector/1.18.2/]: The legacy stitch event for minecraft:beds waited 1145 ms for the mods' client setup
+[29Dec2026 11:45:33.865] [Worker-ResourceReload-2/INFO] [LegacyConnector/1.18.2/]: The legacy stitch event for minecraft:shulker_boxes waited 1141 ms for the mods' client setup
+[29Dec2026 11:45:33.869] [Worker-ResourceReload-1/INFO] [LegacyConnector/1.18.2/]: The legacy stitch event for minecraft:particles waited 1079 ms for the mods' client setup
+[29Dec2026 11:45:33.867] [Legacy Connector direct memory guard/INFO] [LegacyConnector/Memory/]: Memory: heap 695 / 4096 MB, direct buffers 15 MB (54 buffers)
+[29Dec2026 11:45:33.934] [Render thread/INFO] [LegacyConnector/Forge1201/]: Capabilities of 0 legacy block entity type(s) and 0 item(s) are visible to NeoForge
+[29Dec2026 11:45:34.106] [Render thread/INFO] [LegacyConnector/ItemCaps1122/]: 0 1.12.2 item(s) registered for capability queries
+[29Dec2026 11:45:36.002] [Worker-ResourceReload-6/INFO] [LegacyConnector/Forge1201/]: Legacy 1.20.1 mods: 2 loaded, 0 failed
+[29Dec2026 11:45:36.008] [Worker-ResourceReload-6/INFO] [LegacyConnector/Forge1201/]: 1.20.1 content registered: 0 blocks, 0 items, 0 entity types, 0 block entity types in 2 mod(s)
+  fusion: 0 blocks, 0 items, 0 entities, 0 block entity types
+  iceberg: 0 blocks, 0 items, 0 entities, 0 block entity types
+[29Dec2026 11:45:36.449] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
+[29Dec2026 11:45:36.450] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[29Dec2026 11:45:36.483] [Render thread/INFO] [com.mojang.blaze3d.audio.Library/]: OpenAL initialized on device No Output
+[29Dec2026 11:45:36.484] [Render thread/INFO] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Sound engine started
+[29Dec2026 11:45:36.742] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[29Dec2026 11:45:36.923] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[29Dec2026 11:45:36.925] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[29Dec2026 11:45:36.926] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[29Dec2026 11:45:36.927] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[29Dec2026 11:45:36.972] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/chest.png-atlas
+[29Dec2026 11:45:36.973] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[29Dec2026 11:45:36.974] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[29Dec2026 11:45:36.976] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[29Dec2026 11:45:37.000] [Render thread/INFO] [LegacyConnector/Problems/]: problem scan after model baking took 21 ms
+[29Dec2026 11:45:37.226] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[29Dec2026 11:45:37.229] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[29Dec2026 11:45:37.230] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[29Dec2026 11:45:37.231] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[29Dec2026 11:45:37.231] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[29Dec2026 11:45:37.253] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[29Dec2026 11:45:37.465] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader legacyconnector:legacy_ff_pct_1 could not find sampler named Sampler2 in the specified shader program.
+[29Dec2026 11:45:37.466] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader legacyconnector:legacy_ff_pc_2 could not find sampler named Sampler2 in the specified shader program.
+[29Dec2026 11:45:37.933] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
+[29Dec2026 11:45:38.077] [Render thread/INFO] [LegacyConnector/Degraded/]: Legacy Connector Degraded behaviour (written 2026-12-29T11:45:38): 1 distinct event(s) in 1 place(s) (at: title screen); full list in logs/legacyconnector-degraded.txt
+[29Dec2026 11:45:38.077] [Render thread/INFO] [LegacyConnector/Degraded/]:   fusion
+[29Dec2026 11:45:38.078] [Render thread/INFO] [LegacyConnector/Degraded/]:     mixin not applied: 1 distinct, 1 time(s)
+[29Dec2026 11:45:38.080] [Render thread/INFO] [LegacyConnector/Screenshots/]: Screenshot test: screen opening before the test starts: net.minecraft.client.gui.screens.TitleScreen
+[29Dec2026 11:45:38.295] [Render thread/INFO] [LegacyConnector/Mixins/]: Legacy Connector mixins: 1586 injectors applied, 0 not applied, 449 not checked (target class not loaded, or an optional guard with nothing to hook) (title screen)
+[29Dec2026 11:45:38.327] [Render thread/INFO] [LegacyConnector/Screenshots/]: Creating the screenshot world through the create-world screen (type 'minecraft:flat', seed <seed>), shots go to ./shots
+[29Dec2026 11:45:38.435] [Render thread/INFO] [net.minecraft.server.MinecraftServer/]: Found new data pack legacyconnector_legacy_data, loading it automatically
+[29Dec2026 11:45:38.435] [Render thread/INFO] [net.minecraft.server.MinecraftServer/]: Found new data pack legacyconnector_legacy_recipes, loading it automatically
+[29Dec2026 11:45:38.932] [Render thread/INFO] [LegacyConnector/Pack/]: [LegacyConnector/Perf] data pack built in 495 ms; contributors over 100 ms: LegacyConnector=376
+[29Dec2026 11:45:38.933] [Render thread/INFO] [LegacyConnector/Pack/]: Generated 170 data file(s) for legacy mods (opened by WorldLoader$PackConfig.createResourceManager < WorldLoader.load < CreateWorldScreen.openFresh)
+[29Dec2026 11:45:39.049] [Render thread/INFO] [LegacyConnector/Tags/]: 1.7.10 common tags: 0 entity type tag(s), 0 item tag(s), 0 fluid tag(s)
+[29Dec2026 11:45:39.379] [Render thread/INFO] [LegacyConnector/Tags/]: 1.12.2 common tags: 0 entity type tag(s), 0 item tag(s), 0 fluid tag(s)
+[29Dec2026 11:45:39.436] [Render thread/INFO] [LegacyConnector/Pack/]: [LegacyConnector/Perf] data pack built in 503 ms; contributors over 100 ms: Data1122=350
+[29Dec2026 11:45:39.440] [Render thread/INFO] [LegacyConnector/Pack/]: Generated 17 data file(s) for legacy mods (opened by WorldLoader$PackConfig.createResourceManager < WorldLoader.load < CreateWorldScreen.openFresh)
+[29Dec2026 11:45:41.066] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1290 recipes
+[29Dec2026 11:45:41.449] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1399 advancements
+[29Dec2026 11:45:41.785] [Render thread/WARN] [ModernFix/]: Initial datapack load took 3.378 s
+[29Dec2026 11:45:41.897] [Render thread/WARN] [ModernFix/]: Game took 58.852 seconds to start
+[29Dec2026 11:45:42.381] [Render thread/INFO] [LegacyConnector/Screenshots/]: Creating the world: type Superflat
+[29Dec2026 11:45:42.515] [Render thread/INFO] [LegacyConnector/Pack/]: [LegacyConnector/Perf] data pack built in 26 ms; contributors over 100 ms: none
+[29Dec2026 11:45:42.515] [Render thread/INFO] [LegacyConnector/Pack/]: Generated 170 data file(s) for legacy mods (opened by WorldLoader$PackConfig.createResourceManager < WorldOpenFlows.createLevelFromExistingSettings < CreateWorldScreen.createNewWorld)
+[29Dec2026 11:45:42.521] [Render thread/INFO] [LegacyConnector/Tags/]: 1.7.10 common tags: 0 entity type tag(s), 0 item tag(s), 0 fluid tag(s)
+[29Dec2026 11:45:42.525] [Render thread/INFO] [LegacyConnector/Tags/]: 1.12.2 common tags: 0 entity type tag(s), 0 item tag(s), 0 fluid tag(s)
+[29Dec2026 11:45:42.528] [Render thread/INFO] [LegacyConnector/Pack/]: [LegacyConnector/Perf] data pack built in 12 ms; contributors over 100 ms: none
+[29Dec2026 11:45:42.528] [Render thread/INFO] [LegacyConnector/Pack/]: Generated 17 data file(s) for legacy mods (opened by WorldLoader$PackConfig.createResourceManager < WorldOpenFlows.createLevelFromExistingSettings < CreateWorldScreen.createNewWorld)
+[29Dec2026 11:45:42.743] [Render thread/INFO] [LegacyConnector/Numbers/]: 1.12.2 block numbers: 446 did not fit into the old game's range and are above it; mods that keep a number in a short and ask whether it is above 0 do not find those
+[29Dec2026 11:45:42.886] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 1.21.1
+[29Dec2026 11:45:42.887] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[29Dec2026 11:45:43.152] [Server thread/INFO] [LegacyConnector/]: Command validation (development check, deferred past mod loading): ok
+[29Dec2026 11:45:43.201] [Server thread/INFO] [terrablender/]: Registered region minecraft:overworld to index 0 for type OVERWORLD
+[29Dec2026 11:45:43.203] [Server thread/INFO] [terrablender/]: Registered region minecraft:nether to index 0 for type NETHER
+[29Dec2026 11:45:43.212] [Server thread/INFO] [terrablender/]: Initialized TerraBlender biomes for level stem minecraft:the_nether
+[29Dec2026 11:45:43.874] [Legacy Connector direct memory guard/INFO] [LegacyConnector/Memory/]: Memory: heap 432 / 4096 MB, direct buffers 16 MB (78 buffers)
+[29Dec2026 11:45:45.143] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[29Dec2026 11:45:45.294] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[29Dec2026 11:45:45.719] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 6%
+[29Dec2026 11:45:46.048] [Server thread/INFO] [LegacyConnector/Permissions/]: Registered 0 legacy permission node(s) with NeoForge's permission API
+[29Dec2026 11:45:46.049] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[29Dec2026 11:45:46.051] [Server thread/WARN] [net.neoforged.neoforge.common.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[29Dec2026 11:45:46.056] [Server thread/INFO] [LegacyConnector/Degraded/]: Legacy Connector Degraded behaviour (written 2026-12-29T11:45:46): 1 distinct event(s) in 1 place(s) (at: server started); full list in logs/legacyconnector-degraded.txt
+[29Dec2026 11:45:46.056] [Server thread/INFO] [LegacyConnector/Degraded/]:   fusion
+[29Dec2026 11:45:46.056] [Server thread/INFO] [LegacyConnector/Degraded/]:     mixin not applied: 1 distinct, 1 time(s)
+[29Dec2026 11:45:46.117] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 927 ms
+[29Dec2026 11:45:46.126] [Server thread/INFO] [LegacyConnector/Network/]: Configuration registry packets: 11 registries, 79 KiB uncompressed; largest: minecraft:enchantment 29 KiB, minecraft:worldgen/biome 21 KiB, minecraft:damage_type 5 KiB, minecraft:banner_pattern 4 KiB
+[29Dec2026 11:45:46.300] [NeoForge Version Check/WARN] [net.neoforged.fml.VersionChecker/]: Failed to process update information
+java.net.http.HttpConnectTimeoutException: HTTP connect timed out
+	at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:949) ~[java.net.http:?]
+	at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133) ~[java.net.http:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.openUrlString(VersionChecker.java:129) ~[loader-4.0.45.jar%23153!/:4.0]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.process(VersionChecker.java:162) ~[loader-4.0.45.jar%23153!/:4.0]
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75) [?:?]
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.run(VersionChecker.java:105) [loader-4.0.45.jar%23153!/:4.0]
+Caused by: java.net.http.HttpConnectTimeoutException: HTTP connect timed out
+	at java.net.http/jdk.internal.net.http.ResponseTimerEvent.handle(ResponseTimerEvent.java:68) ~[java.net.http:?]
+	at java.net.http/jdk.internal.net.http.HttpClientImpl.purgeTimeoutsAndReturnNextDeadline(HttpClientImpl.java:1788) ~[java.net.http:?]
+	at java.net.http/jdk.internal.net.http.HttpClientImpl$SelectorManager.run(HttpClientImpl.java:1386) ~[java.net.http:?]
+Caused by: java.net.ConnectException: HTTP connect timed out
+	at java.net.http/jdk.internal.net.http.ResponseTimerEvent.handle(ResponseTimerEvent.java:69) ~[java.net.http:?]
+	at java.net.http/jdk.internal.net.http.HttpClientImpl.purgeTimeoutsAndReturnNextDeadline(HttpClientImpl.java:1788) ~[java.net.http:?]
+	at java.net.http/jdk.internal.net.http.HttpClientImpl$SelectorManager.run(HttpClientImpl.java:1386) ~[java.net.http:?]
+[29Dec2026 11:45:46.495] [Server thread/INFO] [LegacyConnector/Mixins/]: Legacy Connector mixins: 1727 injectors applied, 0 not applied, 308 not checked (target class not loaded, or an optional guard with nothing to hook) (server started)
+[29Dec2026 11:45:46.549] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 4, from 10
+[29Dec2026 11:45:46.549] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 12, from 0
+[29Dec2026 11:45:47.940] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Dev[local:E:ad0e61bc] logged in with entity id 3 at (-6.5, -60.0, -5.5)
+[29Dec2026 11:45:48.440] [Render thread/INFO] [LegacyConnector/Render/]: Batches per frame over 72 frames: 41.3 uploaded, 0.0 in legacy renderers for another type or their end; uniforms: 165.9 sent, 0.0 left out; a target, clear or texture change: 0.0 batches in 0.0 calls (0.0 empty, 0.0 same value, 0.0 same type)
+[29Dec2026 11:45:48.615] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev joined the game
+[29Dec2026 11:45:49.022] [Render thread/INFO] [ChunkBuilder/]: Started 4 worker threads
+[29Dec2026 11:45:49.317] [Render thread/INFO] [LegacyConnector/Problems/]: Legacy Connector problems (joined a world): 11 in 1 mod(s); details in logs/legacyconnector-report.txt, or /legacyconnector problems
+[29Dec2026 11:45:49.332] [Render thread/INFO] [LegacyConnector/Degraded/]: Legacy Connector Degraded behaviour (written 2026-12-29T11:45:49): 1 distinct event(s) in 1 place(s) (at: joined a world); full list in logs/legacyconnector-degraded.txt
+[29Dec2026 11:45:49.336] [Render thread/INFO] [LegacyConnector/Degraded/]:   fusion
+[29Dec2026 11:45:49.336] [Render thread/INFO] [LegacyConnector/Degraded/]:     mixin not applied: 1 distinct, 1 time(s)
+[29Dec2026 11:45:50.471] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 2 advancements
+[29Dec2026 11:45:50.641] [LegacyConnector frame stall watch/WARN] [LegacyConnector/Stall/]: The client froze for 1031 ms (47 samples every 10 ms after the first 250 ms).
+    render thread, 2 of 47 samples:
+        at java.base/java.io.UnixFileSystem.getBooleanAttributes0(Native Method)
+        at java.base/java.io.UnixFileSystem.hasBooleanAttributes(UnixFileSystem.java:194)
+        at java.base/java.io.File.exists(File.java:836)
+        at cpw.mods.securejarhandler/cpw.mods.niofs.union.UnionFileSystem.tryFastPathExists(UnionFileSystem.java:274)
+        at cpw.mods.securejarhandler/cpw.mods.niofs.union.UnionFileSystem.fastPathExists(UnionFileSystem.java:263)
+        at cpw.mods.securejarhandler/cpw.mods.niofs.union.UnionFileSystem.findFirstFiltered(UnionFileSystem.java:295)
+        at cpw.mods.securejarhandler/cpw.mods.niofs.union.UnionFileSystem.exists(UnionFileSystem.java:364)
+        at cpw.mods.securejarhandler/cpw.mods.niofs.union.UnionFileSystemProvider.exists(UnionFileSystemProvider.java:262)
+        at java.base/java.nio.file.Files.exists(Files.java:2515)
+        at cpw.mods.securejarhandler/cpw.mods.jarhandling.impl.JarContentsImpl.lambda$findFile$6(JarContentsImpl.java:151)
+        at java.base/java.util.Optional.filter(Optional.java:218)
+        at cpw.mods.securejarhandler/cpw.mods.jarhandling.impl.JarContentsImpl.findFile(JarContentsImpl.java:151)
+        at cpw.mods.securejarhandler/cpw.mods.jarhandling.impl.Jar.findFile(Jar.java:60)
+        at cpw.mods.securejarhandler/cpw.mods.jarhandling.impl.Jar$JarModuleDataProvider.findFile(Jar.java:135)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.lambda$findResourceList$19(ModuleClassLoader.java:283)
+        at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+        at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+        at java.base/java.util.HashMap$ValueSpliterator.forEachRemaining(HashMap.java:1787)
+        at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+        at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+        at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:575)
+        at java.base/java.util.stream.AbstractPipeline.evaluateToArrayNode(AbstractPipeline.java:260)
+        at java.base/java.util.stream.ReferencePipeline.toArray(ReferencePipeline.java:616)
+        at java.base/java.util.stream.ReferencePipeline.toArray(ReferencePipeline.java:622)
+        at java.base/java.util.stream.ReferencePipeline.toList(ReferencePipeline.java:627)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.findResourceList(ModuleClassLoader.java:286)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.getResource(ModuleClassLoader.java:248)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin$Extension.fromTranslatedJar(LegacyMixinPlugin.java:686)
+    render thread, 2 of 47 samples:
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.nbt.CompoundTag.getTagType(CompoundTag.java:313)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.nbt.CompoundTag.contains(CompoundTag.java:325)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.chunk.LevelChunk.replaceWithPacketData(LevelChunk.java:500)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientChunkCache.replaceWithPacketData$mixinextras$wrapped$31(ClientChunkCache.java:120)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientChunkCache.mixinextras$bridge$replaceWithPacketData$mixinextras$wrapped$31$32(ClientChunkCache.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientChunkCache.md52a029$legacyconnector$lambda$legacyconnector$packetBlockEntities$0$1(ClientChunkCache.java:1038)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.core.ChunkPacketTags.around(ChunkPacketTags.java:45)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientChunkCache.md52a029$legacyconnector$lambda$legacyconnector$packetBlockEntities$1$0(ClientChunkCache.java:1038)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.core.BlockEntityJoins.around(BlockEntityJoins.java:66)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientChunkCache.wrapMethod$dhn000$legacyconnector$packetBlockEntities(ClientChunkCache.java:1038)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientChunkCache.replaceWithPacketData(ClientChunkCache.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.mixinextras$bridge$replaceWithPacketData$229(ClientPacketListener.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.wrapOperation$dho000$legacyconnector$modChunkCache(ClientPacketListener.java:5730)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.updateLevelChunk(ClientPacketListener.java:799)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.handleLevelChunkWithLight(ClientPacketListener.java:751)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket.handle(ClientboundLevelChunkWithLightPacket.java:53)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket.handle(ClientboundLevelChunkWithLightPacket.java:13)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.mixinextras$bridge$handle$230(ClientPacketListener.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.wrapOperation$dlk000$legacyconnector$lc$customClientFactoryBundled(ClientPacketListener.java:7720)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.handleBundlePacket(ClientPacketListener.java:2395)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundBundlePacket.handle(ClientboundBundlePacket.java:18)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundBundlePacket.handle(ClientboundBundlePacket.java:7)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:36)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:151)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1161)
+    render thread, 1 of 47 samples:
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.biome.BiomeManager.getBiome(BiomeManager.java:44)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.LevelReader.getBiome(LevelReader.java:39)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientLevel.doAnimateTick(ClientLevel.java:430)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientLevel.animateTick(ClientLevel.java:388)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.tick(Minecraft.java:1911)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1167)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:813)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136)
+        at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124)
+        at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23)
+        at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118)
+        at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30)
+        at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53)
+        at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71)
+        at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103)
+        at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74)
+        at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26)
+        at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23)
+        at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210)
+        at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at net.neoforged.devlaunch.Main.main(Main.java:57)
+    server thread, 3 of 47 samples:
+        at java.base/jdk.internal.misc.Unsafe.unpark(Native Method)
+        at java.base/java.util.concurrent.locks.LockSupport.unpark(LockSupport.java:181)
+        at java.base/java.util.concurrent.ForkJoinPool.signalWork(ForkJoinPool.java:1717)
+        at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.push(ForkJoinPool.java:1156)
+        at java.base/java.util.concurrent.ForkJoinPool.poolSubmit(ForkJoinPool.java:2370)
+        at java.base/java.util.concurrent.ForkJoinPool.execute(ForkJoinPool.java:2847)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ProcessorMailbox.registerForExecution(ProcessorMailbox.java:115)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ProcessorMailbox.tell(ProcessorMailbox.java:109)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ChunkTaskPriorityQueueSorter.pollTask(ChunkTaskPriorityQueueSorter.java:141)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ChunkTaskPriorityQueueSorter.lambda$pollTask$16(ChunkTaskPriorityQueueSorter.java:149)
+        at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718)
+        at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+        at java.base/java.util.concurrent.CompletableFuture.complete(CompletableFuture.java:2179)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ProcessorHandle$1.tell(ProcessorHandle.java:43)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ChunkTaskPriorityQueueSorter.lambda$message$1(ChunkTaskPriorityQueueSorter.java:51)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:151)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache$MainThreadExecutor.doRunTask(ServerChunkCache.java:565)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache$MainThreadExecutor.pollTask(ServerChunkCache.java:574)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache.pollTask(ServerChunkCache.java:278)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:869)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:858)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:834)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:718)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+    server thread, 3 of 47 samples:
+        at MC-BOOTSTRAP/org.spongepowered.mixin@0.16.4+mixin.0.8.7/org.spongepowered.asm.launch.MixinLaunchPluginLegacy.handlesClass(MixinLaunchPluginLegacy.java:107)
+        at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchPluginHandler.computeLaunchPluginTransformerSet(LaunchPluginHandler.java:75)
+        at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.ClassTransformer.transform(ClassTransformer.java:64)
+        at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.TransformingClassLoader.maybeTransformClassBytes(TransformingClassLoader.java:57)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.readerToClass(ModuleClassLoader.java:190)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.lambda$findClass$20(ModuleClassLoader.java:298)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadFromModule(ModuleClassLoader.java:311)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.findClass(ModuleClassLoader.java:298)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.loadClass(ModuleClassLoader.java:214)
+        at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.EntityType.handler$cdc000$legacyconnector$readingChunk(EntityType.java:2320)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.EntityType.loadEntitiesRecursive(EntityType.java:1155)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.chunk.status.ChunkStatusTasks.postLoadProtoChunk(ChunkStatusTasks.java:228)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.chunk.status.ChunkStatusTasks.lambda$full$1(ChunkStatusTasks.java:199)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.chunk.LevelChunk.runPostLoad(LevelChunk.java:480)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.chunk.status.ChunkStatusTasks.lambda$full$2(ChunkStatusTasks.java:206)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.chunk.status.ChunkStatusTasks.md52a029$modernfix$lambda$createSurrogateFuture$1$d(ChunkStatusTasks.java:1553)
+        at java.base/java.util.concurrent.CompletableFuture$UniApply.tryFire(CompletableFuture.java:646)
+        at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:151)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache$MainThreadExecutor.doRunTask(ServerChunkCache.java:565)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache$MainThreadExecutor.pollTask(ServerChunkCache.java:574)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache.pollTask(ServerChunkCache.java:278)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:869)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:858)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:834)
+    server thread, 1 of 47 samples:
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.Level.getBlockState(Level.java:411)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.SpawnPlacementTypes$1.isValidEmptySpawnBlock(SpawnPlacementTypes.java:40)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.SpawnPlacementTypes$1.isSpawnPositionOk(SpawnPlacementTypes.java:33)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.SpawnPlacements.isSpawnPositionOk(SpawnPlacements.java:70)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.NaturalSpawner.mixinextras$bridge$isSpawnPositionOk$34(NaturalSpawner.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.NaturalSpawner.wrapOperation$cgh000$legacyconnector$coremodSpawnCheck(NaturalSpawner.java:2029)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.NaturalSpawner.wrapOperation$cgh000$legacyconnector$coremodSpawnCheck$mixinextras$bridge$31(NaturalSpawner.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.NaturalSpawner.isValidSpawnPostitionForType(NaturalSpawner.java:247)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.NaturalSpawner.spawnCategoryForPosition(NaturalSpawner.java:185)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.NaturalSpawner.spawnCategoryForChunk(NaturalSpawner.java:125)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.NaturalSpawner.spawnForChunk(NaturalSpawner.java:113)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache.mixinextras$bridge$spawnForChunk$66(ServerChunkCache.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache.md52a029$legacyconnector$lambda$legacyconnector$ordinarySpawns$0$0(ServerChunkCache.java:1606)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.vb1_7_3.SpawnSchedulerB173.ordinary(SpawnSchedulerB173.java:133)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache.wrapOperation$bpm000$legacyconnector$ordinarySpawns(ServerChunkCache.java:1605)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache.tickChunks$mixinextras$wrapped$67(ServerChunkCache.java:370)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache.mixinextras$bridge$tickChunks$mixinextras$wrapped$67$68(ServerChunkCache.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache.wrapMethod$bpm000$legacyconnector$spawnCycle(ServerChunkCache.java:1598)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache.tickChunks(ServerChunkCache.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerChunkCache.tick(ServerChunkCache.java:324)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:382)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1052)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:932)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:113)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.mixinextras$bridge$tickServer$279(MinecraftServer.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.wrapOperation$cig000$legacyconnector$coremodServerTick(MinecraftServer.java:4171)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:713)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267)
+[29Dec2026 11:45:51.620] [Render thread/WARN] [ModernFix/]: Time from main menu to in-game was 9.090706 seconds
+[29Dec2026 11:45:51.620] [Render thread/WARN] [ModernFix/]: Total time to load game and open world was 67.9427 seconds
+[29Dec2026 11:45:53.875] [Legacy Connector direct memory guard/INFO] [LegacyConnector/Memory/]: Memory: heap 952 / 4096 MB, direct buffers 32 MB (110 buffers)
+[29Dec2026 11:45:54.185] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Set own game mode to Spectator Mode]
+[29Dec2026 11:45:54.191] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Set the time to 6000]
+[29Dec2026 11:45:54.191] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Set the weather to clear]
+[29Dec2026 11:45:54.191] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Gamerule doDaylightCycle is now set to: false]
+[29Dec2026 11:45:54.194] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Gamerule doMobSpawning is now set to: false]
+[29Dec2026 11:45:54.196] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Gamerule doWeatherCycle is now set to: false]
+[29Dec2026 11:45:54.267] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set own game mode to Spectator Mode
+[29Dec2026 11:45:54.271] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set the time to 6000
+[29Dec2026 11:45:54.271] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set the weather to clear
+[29Dec2026 11:45:54.272] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gamerule doDaylightCycle is now set to: false
+[29Dec2026 11:45:54.272] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gamerule doMobSpawning is now set to: false
+[29Dec2026 11:45:54.272] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gamerule doWeatherCycle is now set to: false
+[29Dec2026 11:45:54.328] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Teleported Dev to 0.500000, 180.000000, 0.500000]
+[29Dec2026 11:45:54.368] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Teleported Dev to 0.500000, 180.000000, 0.500000
+[29Dec2026 11:45:55.316] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Set own game mode to Creative Mode]
+[29Dec2026 11:45:55.340] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set own game mode to Creative Mode
+[29Dec2026 11:45:55.346] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Set the time to 6000]
+[29Dec2026 11:45:55.425] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set the time to 6000
+[29Dec2026 11:45:55.431] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Set the weather to clear]
+[29Dec2026 11:45:55.461] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set the weather to clear
+[29Dec2026 11:45:55.470] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Gamerule doDaylightCycle is now set to: false]
+[29Dec2026 11:45:55.592] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gamerule doDaylightCycle is now set to: false
+[29Dec2026 11:45:55.613] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Gamerule doMobSpawning is now set to: false]
+[29Dec2026 11:45:55.613] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Teleported Dev to 0.500000, 150.000000, 0.500000]
+[29Dec2026 11:45:55.642] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Gamerule doMobSpawning is now set to: false
+[29Dec2026 11:45:55.643] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Teleported Dev to 0.500000, 150.000000, 0.500000
+[29Dec2026 11:45:57.623] [LegacyConnector frame stall watch/WARN] [LegacyConnector/Stall/]: The client froze for 1047 ms (52 samples every 10 ms after the first 250 ms).
+    render thread, 2 of 52 samples:
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.runtime.linker.Bootstrap.bootstrap(Bootstrap.java:223)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.runtime.linker.Bootstrap.createDynamicInvoker(Bootstrap.java:351)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.runtime.linker.InvokeByName.<init>(InvokeByName.java:86)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.runtime.linker.InvokeByName.<init>(InvokeByName.java:73)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.objects.Global.initBuiltinObjects(Global.java:1248)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.runtime.Context.initGlobal(Context.java:1275)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.api.scripting.NashornScriptEngine.createNashornGlobal(NashornScriptEngine.java:353)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.api.scripting.NashornScriptEngine.<init>(NashornScriptEngine.java:139)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory.newEngine(NashornScriptEngineFactory.java:236)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory.getScriptEngine(NashornScriptEngineFactory.java:214)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.core.DevScript.eval(DevScript.java:20)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.core.DevConsoles.call(DevConsoles.java:33)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.core.DevConsoles.eval(DevConsoles.java:27)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.client.RemoteControl.run(RemoteControl.java:382)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.client.RemoteControl.tick(RemoteControl.java:146)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.client.RemoteControl.accept(RemoteControl.java:49)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.client.RemoteControl.accept(RemoteControl.java:31)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.client.WorldScreenshotTest.lambda$queueScript$31(WorldScreenshotTest.java:560)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.client.WorldScreenshotTest.onTick(WorldScreenshotTest.java:1547)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.client.WorldScreenshotTest.lambda$register$4(WorldScreenshotTest.java:109)
+        at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.ConsumerEventHandler.invoke(ConsumerEventHandler.java:27)
+        at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360)
+        at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:328)
+        at TRANSFORMER/neoforge@21.1.268/net.neoforged.neoforge.client.ClientHooks.fireClientTickPost(ClientHooks.java:1077)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.tick(Minecraft.java:1927)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1167)
+    render thread, 2 of 52 samples:
+        at java.base/java.util.zip.Inflater.inflateBytesBytes(Native Method)
+        at java.base/java.util.zip.Inflater.inflate(Inflater.java:376)
+        at java.base/java.util.zip.InflaterInputStream.read(InflaterInputStream.java:177)
+        at java.base/java.io.InputStream.readNBytes(InputStream.java:412)
+        at java.base/java.io.InputStream.readAllBytes(InputStream.java:349)
+        at jdk.zipfs/jdk.nio.zipfs.ZipFileSystem.newByteChannel(ZipFileSystem.java:980)
+        at jdk.zipfs/jdk.nio.zipfs.ZipPath.newByteChannel(ZipPath.java:870)
+        at jdk.zipfs/jdk.nio.zipfs.ZipFileSystemProvider.newByteChannel(ZipFileSystemProvider.java:247)
+        at java.base/java.nio.file.Files.newByteChannel(Files.java:380)
+        at java.base/java.nio.file.Files.newByteChannel(Files.java:432)
+        at cpw.mods.securejarhandler/cpw.mods.niofs.union.UnionFileSystem.byteChannel(UnionFileSystem.java:393)
+        at java.base/java.util.Optional.map(Optional.java:260)
+        at cpw.mods.securejarhandler/cpw.mods.niofs.union.UnionFileSystem.newReadByteChannel(UnionFileSystem.java:380)
+        at cpw.mods.securejarhandler/cpw.mods.niofs.union.UnionFileSystemProvider.newByteChannel(UnionFileSystemProvider.java:169)
+        at java.base/java.nio.file.Files.newByteChannel(Files.java:380)
+        at java.base/java.nio.file.Files.newByteChannel(Files.java:432)
+        at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:420)
+        at java.base/java.nio.file.Files.newInputStream(Files.java:160)
+        at cpw.mods.securejarhandler/cpw.mods.jarhandling.impl.Jar$JarModuleDataProvider.lambda$open$0(Jar.java:140)
+        at cpw.mods.securejarhandler/cpw.mods.util.LambdaExceptionUtils.lambda$rethrowFunction$2(LambdaExceptionUtils.java:42)
+        at java.base/java.util.Optional.map(Optional.java:260)
+        at cpw.mods.securejarhandler/cpw.mods.jarhandling.impl.Jar$JarModuleDataProvider.open(Jar.java:140)
+        at cpw.mods.securejarhandler/cpw.mods.cl.JarModuleFinder$JarModuleReader.open(JarModuleFinder.java:78)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.lambda$getClassBytes$15(ModuleClassLoader.java:182)
+        at cpw.mods.securejarhandler/cpw.mods.util.LambdaExceptionUtils.lambda$rethrowFunction$2(LambdaExceptionUtils.java:42)
+        at java.base/java.util.Optional.flatMap(Optional.java:289)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.getClassBytes(ModuleClassLoader.java:182)
+        at cpw.mods.securejarhandler/cpw.mods.cl.ModuleClassLoader.readerToClass(ModuleClassLoader.java:190)
+    render thread, 1 of 52 samples:
+        at java.base/java.util.BitSet.trimToSize(BitSet.java:1118)
+        at java.base/java.util.BitSet.clone(BitSet.java:1099)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.Label$Stack.getSymbolBoundaryCopy(Label.java:248)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.Label$Stack.clone(Label.java:304)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.Label.joinFrom(Label.java:541)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.MethodEmitter.joinTo(MethodEmitter.java:1889)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.MethodEmitter.breakLabel(MethodEmitter.java:1911)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.MethodEmitter.label(MethodEmitter.java:1897)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.CodeGenerator.enterBlock(CodeGenerator.java:1260)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.ir.Block.accept(Block.java:235)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.ir.LexicalContextNode$Acceptor.accept(LexicalContextNode.java:57)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.ir.Block.accept(Block.java:507)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.ir.FunctionNode.accept(FunctionNode.java:405)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.ir.LexicalContextNode$Acceptor.accept(LexicalContextNode.java:57)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.ir.LexicalContextExpression.accept(LexicalContextExpression.java:47)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.ir.FunctionNode.accept(FunctionNode.java:57)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.CompilationPhase.transformFunction(CompilationPhase.java:618)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.CompilationPhase$BytecodeGenerationPhase.transform(CompilationPhase.java:424)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.CompilationPhase.apply(CompilationPhase.java:614)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.codegen.Compiler.compile(Compiler.java:641)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.runtime.Context.compile(Context.java:1531)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.runtime.Context.compileScript(Context.java:1451)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.internal.runtime.Context.compileScript(Context.java:761)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.api.scripting.NashornScriptEngine.compileImpl(NashornScriptEngine.java:528)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.api.scripting.NashornScriptEngine.compileImpl(NashornScriptEngine.java:517)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.api.scripting.NashornScriptEngine.evalImpl(NashornScriptEngine.java:395)
+        at MC-BOOTSTRAP/org.openjdk.nashorn/org.openjdk.nashorn.api.scripting.NashornScriptEngine.eval(NashornScriptEngine.java:151)
+        at java.scripting/javax.script.AbstractScriptEngine.eval(AbstractScriptEngine.java:262)
+    server thread, 44 of 52 samples:
+        at java.base/jdk.internal.misc.Unsafe.park(Native Method)
+        at java.base/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:269)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.wrapOperation$fdl000$modernfix$waitLongerForTasks(MinecraftServer.java:2190)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.waitForTasks(MinecraftServer.java:842)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:136)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.managedBlock(MinecraftServer.java:830)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.mixinextras$bridge$managedBlock$277(MinecraftServer.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.wrapOperation$fdl000$modernfix$managedBlock(MinecraftServer.java:2181)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:835)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:718)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+    server thread, 1 of 52 samples:
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.core.NonNullList.get(NonNullList.java:69)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.LivingEntity.getLastArmorItem(LivingEntity.java:2685)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.LivingEntity.collectEquipmentChanges(LivingEntity.java:2598)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.LivingEntity.detectEquipmentUpdates(LivingEntity.java:2582)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.LivingEntity.tick(LivingEntity.java:2482)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.Mob.tick(Mob.java:357)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerLevel.mixinextras$bridge$tick$216(ServerLevel.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerLevel.wrapOperation$cma000$legacyconnector$swapEntityTick(ServerLevel.java:10983)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerLevel.tickNonPassenger(ServerLevel.java:777)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.Level.mixinextras$bridge$accept$179(Level.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.Level.wrapOperation$bcm000$legacyconnector$containSoftLink(Level.java:3885)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.Level.guardEntityTick(Level.java:610)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerLevel.lambda$tick$2(ServerLevel.java:423)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.entity.EntityTickList.forEach(EntityTickList.java:53)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:403)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1052)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:932)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:113)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.mixinextras$bridge$tickServer$279(MinecraftServer.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.wrapOperation$cig000$legacyconnector$coremodServerTick(MinecraftServer.java:4171)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:713)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+    server thread, 1 of 52 samples:
+        at java.base/java.util.concurrent.ConcurrentHashMap.get(ConcurrentHashMap.java:936)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(LegacyDimensions.java:154)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.emptyPlaceholder(LegacyDimensions.java:270)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.worldTick(EventBridge1710.java:1794)
+        at TRANSFORMER/legacyconnector@0.6.3-snapshot.20261229T164314Z/org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.lambda$register$7(EventBridge1710.java:219)
+        at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.ConsumerEventHandler.invoke(ConsumerEventHandler.java:27)
+        at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360)
+        at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:328)
+        at TRANSFORMER/neoforge@21.1.268/net.neoforged.neoforge.event.EventHooks.fireLevelTickPre(EventHooks.java:1003)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1049)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:932)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:113)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.mixinextras$bridge$tickServer$279(MinecraftServer.java)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.wrapOperation$cig000$legacyconnector$coremodServerTick(MinecraftServer.java:4171)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:713)
+        at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+[29Dec2026 11:45:58.429] [Render thread/INFO] [LegacyConnector/Render/]: Batches per frame over 111 frames: 25.9 uploaded, 0.0 in legacy renderers for another type or their end; uniforms: 122.5 sent, 0.0 left out
+[29Dec2026 11:46:01.131] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Set the time to 6000]
+[29Dec2026 11:46:01.175] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Set the time to 6000
+[29Dec2026 11:46:02.237] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Successfully filled 289 block(s)]
+[29Dec2026 11:46:02.291] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Successfully filled 289 block(s)
+[29Dec2026 11:46:03.463] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Changed the block at -1, 149, 2]
+[29Dec2026 11:46:03.474] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Changed the block at -1, 149, 2
+[29Dec2026 11:46:03.879] [Legacy Connector direct memory guard/INFO] [LegacyConnector/Memory/]: Memory: heap 636 / 4096 MB, direct buffers 32 MB (112 buffers)
+[29Dec2026 11:46:04.513] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Changed the block at 1, 149, 2]
+[29Dec2026 11:46:04.550] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Changed the block at 1, 149, 2
+[29Dec2026 11:46:05.573] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Changed the block at 3, 149, 2]
+[29Dec2026 11:46:05.607] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Changed the block at 3, 149, 2
+[29Dec2026 11:46:06.646] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Teleported Dev to 0.500000, 149.000000, -1.500000]
+[29Dec2026 11:46:06.697] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Teleported Dev to 0.500000, 149.000000, -1.500000
+[29Dec2026 11:46:08.485] [Render thread/INFO] [LegacyConnector/Render/]: Batches per frame over 241 frames: 34.2 uploaded, 0.0 in legacy renderers for another type or their end; uniforms: 157.4 sent, 0.0 left out
+[29Dec2026 11:46:10.932] [Render thread/INFO] [LegacyConnector/Assets/]: [LegacyConnector/Perf] 1.12.2 assets: item models 0 ms, blockstates 0 ms
+[29Dec2026 11:46:10.932] [Render thread/INFO] [LegacyConnector/Assets/]: 1.12.2 render types: 0 cutout, 0 translucent, 0 solid
+[29Dec2026 11:46:10.932] [Render thread/INFO] [LegacyConnector/Assets/]: 1.12.2 blockstates: 0 translated, 0 fell back to a plain model
+[29Dec2026 11:46:11.025] [Render thread/INFO] [LegacyConnector/OreBackgrounds/]: Replaced the stone, netherrack or end stone background of 0 legacy ore textures with the modern textures
+[29Dec2026 11:46:11.213] [Render thread/INFO] [LegacyConnector/Pack/]: [LegacyConnector/Perf] asset pack built in 285 ms; contributors over 100 ms: Assets1710=224
+[29Dec2026 11:46:11.214] [Render thread/INFO] [LegacyConnector/Pack/]: Generated 1030 asset file(s) for legacy mods (opened by Minecraft.reloadResourcePacks < Minecraft.reloadResourcePacks < Script$Recompilation$5$1$\^eval\_.L:1)
+[29Dec2026 11:46:11.214] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: legacyconnector_mod_packs, vanilla, mod_resources, mod/sodium, mod/terrablender, mod/fabric_api_base, mod/fabric_renderer_api_v1, mod/ferritecore, mod/fabric_rendering_data_attachment_v1, mod/fusion, mod/iceberg, mod/neoforge, mod/legacyconnector, mod/modernfix, mod/fabric_block_view_api_v2, legacyconnector_legacy_assets, legacyconnector_runtime_packs_1710, legacyconnector_runtime_packs_1122, file/lclinks, legacyconnector_chosen_blockstates
+[29Dec2026 11:46:11.266] [Worker-ResourceReload-3/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-15.1.05.hex, loading
+[29Dec2026 11:46:11.348] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[29Dec2026 11:46:11.597] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[LegacyConnectorShots1798562741842]'/minecraft:overworld
+[29Dec2026 11:46:11.724] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[LegacyConnectorShots1798562741842]'/minecraft:the_end
+[29Dec2026 11:46:11.728] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[LegacyConnectorShots1798562741842]'/minecraft:the_nether
+[29Dec2026 11:46:11.891] [Worker-ResourceReload-3/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-15.1.05.hex, loading
+[29Dec2026 11:46:12.308] [Worker-ResourceReload-9/INFO] [LegacyConnector/Models/]: 0 blockstate and 2 model file(s) of unlisted 1.18.2/1.19.2 packs listed (3884 models read)
+[29Dec2026 11:46:12.942] [Worker-ResourceReload-10/INFO] [LegacyConnector/Models/]: 2 block-atlas texture(s) of unlisted 1.18.2/1.19.2 packs added (3884 models read)
+[29Dec2026 11:46:13.636] [Worker-ResourceReload-11/WARN] [LegacyConnector/SoftLink/]: Soft-linked symbol executed (first time): net.minecraft.client.renderer.block.model.BlockElementFace in mod fusion
+[29Dec2026 11:46:13.642] [Worker-ResourceReload-11/WARN] [LegacyConnector/Degraded/]: [soft_link] fusion: member missing in 1.21.1, thrown (the mod was built for 1.19.2) (net.minecraft.client.renderer.block.model.BlockElementFace)
+[29Dec2026 11:46:13.643] [Worker-ResourceReload-11/WARN] [LegacyConnector/SoftLink/]: The hook com.supermartijn642.fusion.mixin.BlockModelMixin.getMaterials$mcc1201 cannot run here and is left out: org.kylebeep.legacyconnector.v1_20_1.migrate.SoftLinkException: Legacy Connector: mod 'fusion' uses net.minecraft.client.renderer.block.model.BlockElementFace, in a form that Minecraft 1.21.1 / NeoForge does not have (the class or the member signature the mod was built against in 1.19.2 is missing; the class itself may still exist); the feature that needs it is unavailable
+[29Dec2026 11:46:13.888] [Legacy Connector direct memory guard/INFO] [LegacyConnector/Memory/]: Memory: heap 618 / 4096 MB, direct buffers 32 MB (115 buffers)
+[29Dec2026 11:46:14.923] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
+[29Dec2026 11:46:14.924] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[29Dec2026 11:46:14.939] [Render thread/INFO] [com.mojang.blaze3d.audio.Library/]: OpenAL initialized on device No Output
+[29Dec2026 11:46:14.940] [Render thread/INFO] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Sound engine started
+[29Dec2026 11:46:15.170] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[29Dec2026 11:46:15.183] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[29Dec2026 11:46:15.184] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[29Dec2026 11:46:15.185] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[29Dec2026 11:46:15.186] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[29Dec2026 11:46:15.193] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/chest.png-atlas
+[29Dec2026 11:46:15.194] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[29Dec2026 11:46:15.194] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[29Dec2026 11:46:15.195] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[29Dec2026 11:46:15.213] [Render thread/INFO] [LegacyConnector/Problems/]: problem scan after model baking took 17 ms
+[29Dec2026 11:46:15.239] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[29Dec2026 11:46:15.240] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[29Dec2026 11:46:15.241] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[29Dec2026 11:46:15.241] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[29Dec2026 11:46:15.242] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[29Dec2026 11:46:15.287] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[29Dec2026 11:46:15.473] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader legacyconnector:legacy_ff_pct_5 could not find sampler named Sampler2 in the specified shader program.
+[29Dec2026 11:46:15.475] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader legacyconnector:legacy_ff_pc_6 could not find sampler named Sampler2 in the specified shader program.
+[29Dec2026 11:46:15.725] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
+[29Dec2026 11:46:15.743] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[29Dec2026 11:46:15.752] [Render thread/INFO] [ChunkBuilder/]: Started 4 worker threads
+[29Dec2026 11:46:18.520] [Render thread/INFO] [LegacyConnector/Render/]: Batches per frame over 187 frames: 31.2 uploaded, 0.0 in legacy renderers for another type or their end; uniforms: 143.1 sent, 0.0 left out
+[29Dec2026 11:46:23.888] [Legacy Connector direct memory guard/INFO] [LegacyConnector/Memory/]: Memory: heap 981 / 4096 MB, direct buffers 32 MB (112 buffers)
+[29Dec2026 11:46:25.862] [Server thread/INFO] [LegacyConnector/Census/]: Census: 3 levels, 3 entities, 1225 loaded chunks in all
+[29Dec2026 11:46:25.866] [Server thread/INFO] [LegacyConnector/Census/]: Census minecraft:overworld: 3 entities, 1225 loaded chunks; most: [minecraft:cow=2, minecraft:player=1]
+[29Dec2026 11:46:28.564] [Render thread/INFO] [LegacyConnector/Render/]: Batches per frame over 263 frames: 13.5 uploaded, 0.0 in legacy renderers for another type or their end; uniforms: 71.5 sent, 0.0 left out
+[29Dec2026 11:46:31.222] [Render thread/WARN] [LegacyConnector/SoftLink/]: Soft-linked symbol executed (first time): net.neoforged.neoforge.client.ClientHooks.getTooltipFont(Lnet.minecraft.client.gui.Font;Lnet.minecraft.world.item.ItemStack;Lnet.minecraft.client.gui.Font;)Lnet.minecraft.client.gui.Font; in mod iceberg
+[29Dec2026 11:46:31.222] [Render thread/WARN] [LegacyConnector/Degraded/]: [soft_link] iceberg: member missing in 1.21.1, thrown (the mod was built for 1.19.2) (net.neoforged.neoforge.client.ClientHooks.getTooltipFont(Lnet.minecraft.client.gui.Font;Lnet.minecraft.world.item.ItemStack;Lnet.minecraft.client.gui.Font;)Lnet.minecraft.client.gui.Font;)
+[29Dec2026 11:46:33.889] [Legacy Connector direct memory guard/INFO] [LegacyConnector/Memory/]: Memory: heap 1035 / 4096 MB, direct buffers 32 MB (111 buffers)
+[29Dec2026 11:46:38.610] [Render thread/INFO] [LegacyConnector/Render/]: Batches per frame over 312 frames: 9.0 uploaded, 0.0 in legacy renderers for another type or their end; uniforms: 52.0 sent, 0.0 left out
+[29Dec2026 11:46:43.891] [Legacy Connector direct memory guard/INFO] [LegacyConnector/Memory/]: Memory: heap 504 / 4096 MB, direct buffers 32 MB (111 buffers)
+[29Dec2026 11:46:48.145] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Stopping!
+[29Dec2026 11:46:48.149] [Server thread/INFO] [net.minecraft.server.network.ServerGamePacketListenerImpl/]: Dev lost connection: Disconnected
+[29Dec2026 11:46:48.149] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev left the game
+[29Dec2026 11:46:48.164] [Server thread/INFO] [LegacyConnector/B173Dimensions/]: Dev saved at (0.5, 149.0, -1.5) in minecraft:overworld
+[29Dec2026 11:46:48.177] [Server thread/INFO] [net.minecraft.server.network.ServerCommonPacketListenerImpl/]: Stopping singleplayer server as player logged out
+[29Dec2026 11:46:48.211] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[29Dec2026 11:46:48.215] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[29Dec2026 11:46:48.215] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[29Dec2026 11:46:48.483] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[LegacyConnectorShots1798562741842]'/minecraft:overworld
+[29Dec2026 11:46:48.537] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[LegacyConnectorShots1798562741842]'/minecraft:the_end
+[29Dec2026 11:46:48.544] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[LegacyConnectorShots1798562741842]'/minecraft:the_nether
+[29Dec2026 11:46:48.566] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (LegacyConnectorShots1798562741842): All chunks are saved
+[29Dec2026 11:46:48.566] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[29Dec2026 11:46:48.567] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[29Dec2026 11:46:48.567] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
+[29Dec2026 11:46:48.619] [Render thread/INFO] [LegacyConnector/Render/]: Batches per frame over 300 frames: 8.8 uploaded, 0.0 in legacy renderers for another type or their end; uniforms: 51.7 sent, 0.0 left out
+[29Dec2026 11:46:48.700] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads

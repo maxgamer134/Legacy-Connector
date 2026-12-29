@@ -82,6 +82,8 @@ NeoForge 21.1.268, without performance mods. Nothing was drawn on or changed.
 | Extra Utilities 2 - blocks 2.png | 32 more blocks | Retest Extra Utilities 2 custom model loading | extrautils2-1.12-1.9.9 |
 | Extra Utilities 2 - blocks 3.png | 32 more blocks | Retest Extra Utilities 2 custom model loading | extrautils2-1.12-1.9.9 |
 | Extra Utilities 2 - blocks 1 after reloading resources.png | The same wall after F3+T | Retest Extra Utilities 2 custom model loading | extrautils2-1.12-1.9.9 |
+| Extra Utilities 2 - compressed blocks from run-time sprites.png | Compressed cobblestone (below), dirt and sand: their sprites are made by the mod while the game loads. The darkest are the highest compressions | Verify the relevant model bake events; Verify runtime-generated sprites | extrautils2-1.12-1.9.9 |
+| Extra Utilities 2 - compressed blocks after reloading resources.png | The same after F3+T, pixel for pixel | Verify the relevant model bake events; Verify runtime-generated sprites | extrautils2-1.12-1.9.9 |
 | Extra Utilities 2 - items.png | 54 items | Retest Extra Utilities 2 custom model loading | extrautils2-1.12-1.9.9 |
 
 ## 05 1.20.1 ATM9 pinned mods
@@ -217,6 +219,7 @@ The whole `latest.log` of the client runs that made the pictures in folders 01, 
 - **1.7.10 Thaumcraft village homes**: folder 11
 - **1.7.10 Decocraft**, **1.7.10 Decocraft - wall of props**, **1.7.10 Inventory Tweaks**, **1.7.10 JourneyMap**: folder 03
 - **1.7.10 HBM substations** (folder 01), **1.7.10 Custom Main Menu** (folder 03): 29 December, commit `cd701e3d41`, two separate starts with the same mods (HBM, Custom Main Menu, Thermal, The Betweenlands)
+- **1.12.2 Extra Utilities 2 - bake events** (folder 04), **1.19.2 Fusion - models with elements** (folder 18): 29 December, commit `cd701e3d41`
 - **Hooks - by-version**, **-old**, **-pre17**, **-lifted**: the four scenes of folder 21, 29 December, commit `cd701e3d41`
 
 ## 18 1.19.2 screens and models
@@ -228,6 +231,7 @@ Build `cd701e3d41`. No performance mods.
 | Inventory with buttons and tooltip frame.png | The survival inventory with Inventory Profiles Next's buttons and the tooltip in Legendary Tooltips' frame | GUI gaps | appliedenergistics2-forge-12.9.8, AE2WTLib-12.9.7, cloth-config-8.3.103, architectury-6.5.85, curios-5.1.4.3, LegendaryTooltips-1.4.0, Iceberg-1.1.4, Prism-1.0.2, InventoryProfilesNext-1.10.9, libIPN-4.0.1 |
 | Structure Compass list.png | The compass mod's list over its own dirt background. The 30 names are made up by the test to fill the list | GUI gaps | StructureCompass-1.19.2-1.4.6, ImmersiveEngineering-1.19.2-9.2.3-167, configured-2.1.1 |
 | Fusion models.png | Models baked by Fusion from a small test pack, from left to right: dirt with gold added by the pack, a block with a moving texture, nine joined tiles that each pick their own texture, and one tile standing alone | model-baking gaps | fusion-1.3.18 |
+| Fusion models with elements of their own.png | The iron and the gold block are half as high as a block: a Fusion model of a small test pack that brings its own elements and textures. Diamond stands beside it as the normal size. Tinted, glowing and separate parts were not tested. Taken with Sodium, FerriteCore and ModernFix | model-baking gaps | fusion-1.3.18 |
 
 ## 19 1.19.2 natural world generation
 
@@ -242,7 +246,7 @@ Build `cd701e3d41`. No performance mods. Mod files: TerraBlender-forge-1.19.2, C
 
 ## 20 1.14.4 and 1.15.2 models and structures
 
-Builds: `cd701e3d41`; the Tropicraft machines and the totem need a newer repair (classes below a mod's own base renderer drew nothing on 1.14.4) and were taken with it; that repair is not merged yet. No performance mods.
+Builds: `cd701e3d41`; the Tropicraft machines and the totem need a newer repair (classes below a mod's own base renderer drew nothing on 1.14.4) and were taken with it; that repair is in the fork's master since 29 December. No performance mods.
 
 | Picture | What it shows | Checklist line in #751 | Mod files |
 |---|---|---|---|
