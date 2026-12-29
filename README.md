@@ -29,6 +29,9 @@ NeoForge 21.1.268, without performance mods. Nothing was drawn on or changed.
 | Runic Dungeons - open portal.png | The open portal with its ring of runes | Configure and retest the Runic Dungeons portal | RunicDungeons-1.1.7b |
 | Runic Dungeons - brick pattern.png | The brick pattern on the floor before the portal is opened | Configure and retest the Runic Dungeons portal | RunicDungeons-1.1.7b |
 | Runic Dungeons - back home.png | The player after coming back | Configure and retest the Runic Dungeons portal | RunicDungeons-1.1.7b |
+| HBM - substations, front.png | Two substations and two poles joined with the mod's own wire tool, seen from the front | Configure and retest HBM substations | HBM-NTM 1.0.27_X5687 |
+| HBM - substations, corner.png | Two substations and two poles joined with the mod's own wire tool, seen from the corner | Configure and retest HBM substations | HBM-NTM 1.0.27_X5687 |
+| HBM - substations, back.png | Two substations and two poles joined with the mod's own wire tool, seen from the back | Configure and retest HBM substations | HBM-NTM 1.0.27_X5687 |
 
 ## 02 1.7.10 anvils
 
@@ -53,6 +56,12 @@ NeoForge 21.1.268, without performance mods. Nothing was drawn on or changed.
 | Decocraft - wall of props 2.png | 32 more props | Check Decocraft models | Decocraft-2.4.2 |
 | Decocraft - wall of props 3.png | 32 more props | Check Decocraft models | Decocraft-2.4.2 |
 | Decocraft - wall of props 1 after reloading resources.png | The same wall after F3+T | Check Decocraft models | Decocraft-2.4.2 |
+| Custom Main Menu - main menu.png | The mod's default menu | Check Custom Main Menu button interactions | CustomMainMenu-MC1.7.10-1.9.2 |
+| Custom Main Menu - Singleplayer opened.png | The screen its Singleplayer button opens | Check Custom Main Menu button interactions | CustomMainMenu-MC1.7.10-1.9.2 |
+| Custom Main Menu - Multiplayer opened.png | The screen its Multiplayer button opens; the black box covers the test machine's network address | Check Custom Main Menu button interactions | CustomMainMenu-MC1.7.10-1.9.2 |
+| Custom Main Menu - Mods opened.png | The screen its Mods button opens | Check Custom Main Menu button interactions | CustomMainMenu-MC1.7.10-1.9.2 |
+| Custom Main Menu - Options opened.png | The screen its Options button opens | Check Custom Main Menu button interactions | CustomMainMenu-MC1.7.10-1.9.2 |
+| Custom Main Menu - language button opened.png | The screen its language button opens | Check Custom Main Menu button interactions | CustomMainMenu-MC1.7.10-1.9.2 |
 
 ## 04 1.12.2 custom models
 
@@ -201,12 +210,14 @@ Result lines of the dedicated server runs, start and reload times, and the known
 
 ## 17 Game logs
 
-The whole `latest.log` of the client runs that made the pictures in folders 03, 05 and 11 (27 December, commit 1893b99b38, no performance mods). Folders, addresses and ids of the test machine are replaced by `<home>`, `<checkout>`, `<address>` and `<uuid>`; nothing else is changed. No log holds a renderer that was given up, a missing method or a crash report. The second ATM9 log shows two faults that are still open: five Thermal recipes for a mod that is not installed are read instead of skipped, and Blood Magic's overlay failed once on the first join (caught; the game went on).
+The whole `latest.log` of the client runs that made the pictures in folders 01, 03, 05, 11 and 21 (27 December, commit 1893b99b38, unless a line below says otherwise; no performance mods). Folders, addresses and ids of the test machine are replaced by `<home>`, `<checkout>`, `<address>` and `<uuid>`; nothing else is changed. No log holds a renderer that was given up, a missing method or a crash report. The second ATM9 log shows two faults that are still open: five Thermal recipes for a mod that is not installed are read instead of skipped, and Blood Magic's overlay failed once on the first join (caught; the game went on).
 
 - **1.20.1 ATM9 pinned mods - models, creatures, reload**: the run with the block, creature and reload pictures of folder 05
 - **1.20.1 ATM9 pinned mods - play and rejoin**: the run with the Thermal machines and the second join of folder 05
 - **1.7.10 Thaumcraft village homes**: folder 11
 - **1.7.10 Decocraft**, **1.7.10 Decocraft - wall of props**, **1.7.10 Inventory Tweaks**, **1.7.10 JourneyMap**: folder 03
+- **1.7.10 HBM substations** (folder 01), **1.7.10 Custom Main Menu** (folder 03): 29 December, commit `cd701e3d41`, two separate starts with the same mods (HBM, Custom Main Menu, Thermal, The Betweenlands)
+- **Hooks - by-version**, **-old**, **-pre17**, **-lifted**: the four scenes of folder 21, 29 December, commit `cd701e3d41`
 
 ## 18 1.19.2 screens and models
 
@@ -243,6 +254,24 @@ Builds: `cd701e3d41`; the Tropicraft machines and the totem need a newer repair 
 | 1.15.2 - Benched tables.png | Two table models of the mod | model rendering on 1.15.2 | benched-1.2.2, supermartijn642corelib-1.1.29, supermartijn642configlib-1.1.8, illagers_plus-2.2 |
 | 1.15.2 - Illagers Plus golem.png | A creature with the mod's own model | model rendering on 1.15.2 | the same |
 | 1.15.2 - Illagers Plus tower.png | A structure of the mod in fresh land | actual structure generation on 1.15.2 | the same |
+
+## 21 Hooks of old mods, every version
+
+Build: `cd701e3d41`. Small test mods of our own, one per version, 18 versions in one game start. No performance mods.
+
+| Version | Kind of hook | Applied and called | Values that arrived right | Visible result |
+|---|---|---|---|---|
+| 1.4.7, 1.5.2, 1.6.4, 1.7.2, 1.7.10 | class transformer | yes | tick: the entity; block placing: x, y, z in order | an arrow is lifted |
+| 1.8.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2 | class transformer | yes | the same | a pig is lifted |
+| 1.13.2, 1.14.4 | JavaScript coremod | yes | health; x, y, z and both angles in order | a pig is lifted |
+| 1.15.2, 1.16.5, 1.17.1, 1.18.2, 1.19.2, 1.20.1 | mixin | yes | the same | a pig is lifted |
+
+Four faults were planted in every version, and each was reported as what it was: target not loaded, injector not applied, callback never called, called with wrong values.
+
+- `lifted by hooks, 1.4.7 to 1.20.1.png`: 17 of the 18 lifted ones and 2 of the 3 controls on the ground; the row is wider than the frame. The test itself counted all 18 and all 3.
+- The scene for 1.4.7, 1.5.2 and 1.6.4 ends with FAIL in its log: it expected one mod's change, but three mods add theirs together (5.25, 10.25, 15.25). The expectation was corrected and compared with the recorded values; the scene was not run again.
+- 1.2.5 and Beta 1.7.3 have no such hooks (FML's loading plugins came later).
+- Not covered: published mods, a dedicated server, performance mods.
 
 ## Mod files: the pinned ATM9 1.20.1 set
 
