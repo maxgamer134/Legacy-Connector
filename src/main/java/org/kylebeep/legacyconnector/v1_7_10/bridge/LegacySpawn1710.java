@@ -150,9 +150,11 @@ public final class LegacySpawn1710 {
     public static final class Search {
         private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Spawn");
 
-        /** Each step of the walk is usually another chunk, generated for the question: about a third of what the modern search may load. */
+        /**
+         * Each step of the walk is usually another chunk, generated for the question: about a third of what the modern search may load. The only limit: the
+         * spawn is saved, and one of time would give a slow computer another spawn for the same seed.
+         */
         static final int MAX_CHUNKS = 48;
-        static final long MAX_MILLIS = 20_000;
 
         private Search() {}
 
@@ -177,10 +179,6 @@ public final class LegacySpawn1710 {
          * the chunks the search may load, the first one on dry land serves, else the biome provider's own.
          */
         public static int[] choose(long seed, BiomePosition biomes, Column column, Terrain terrain) {
-            return choose(seed, biomes, column, terrain, MAX_MILLIS);
-        }
-
-        static int[] choose(long seed, BiomePosition biomes, Column column, Terrain terrain, long maxMillis) {
             Random random = new Random(seed);
             int[] found = biomes.find(0, 0, 256, random);
             int x = 0;
@@ -194,13 +192,10 @@ public final class LegacySpawn1710 {
             int[] first = {x, z};
             int[] dry = null;
             java.util.Set<Long> chunks = new java.util.HashSet<>();
-            long start = System.nanoTime();
             for (int tries = 0; tries < 1000; tries++) {
                 if (chunks.add((long) (x >> 4) << 32 | (z >> 4) & 0xFFFFFFFFL)) {
-                    if (chunks.size() > MAX_CHUNKS || System.nanoTime() - start > maxMillis * 1_000_000L) break;
+                    if (chunks.size() > MAX_CHUNKS) break;
                     terrain.load(x >> 4, z >> 4);
-                    // the level's first chunk also waits for the places of all strongholds, once and wherever the search goes
-                    if (chunks.size() == 1) start = System.nanoTime();
                 }
                 if (column.canSpawn(x, z)) return new int[] {x, z};
                 if (dry == null && terrain.dry(x, z)) dry = new int[] {x, z};
@@ -208,8 +203,8 @@ public final class LegacySpawn1710 {
                 z += random.nextInt(64) - random.nextInt(64);
             }
             int[] answer = dry != null ? dry : first;
-            LOG.warn("The world provider accepted no spawn column in {} chunks ({} ms); the spawn is at {} {}, {}", Math.min(chunks.size(), MAX_CHUNKS),
-                    (System.nanoTime() - start) / 1_000_000L, answer[0], answer[1], dry != null ? "the first dry land of the search" : "where the search began");
+            LOG.warn("The world provider accepted no spawn column in {} chunks; the spawn is at {} {}, {}", Math.min(chunks.size(), MAX_CHUNKS),
+                    answer[0], answer[1], dry != null ? "the first dry land of the search" : "where the search began");
             return answer;
         }
     }
