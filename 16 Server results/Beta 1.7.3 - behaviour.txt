@@ -1,0 +1,111 @@
+Beta 1.7.3, dedicated server without a client. Build: master 1893b99b38 plus one change that touches 1.18.2 only.
+One mob at a time beside a survival player; the vanilla zombie is the control. Compared with the original's code, not with a running Beta game.
+
+
+## Mo' Creatures: attacks, and spawning in the Nether
+
+== launch 1 rc=0
+BETA SPAWN difficulty NORMAL
+BETA SPAWN ATTACK minecraft:zombie: hurt 18 times, health lost 54, nearest 0.4, alive true
+BETA SPAWN ATTACK b173_mocreatures:werewolf: hurt 10 times, health lost 20, nearest 0.6, alive true
+BETA SPAWN ATTACK b173_mocreatures:ogre: hurt 41 times, health lost 155, nearest 1.1, alive true
+BETA SPAWN ATTACK b173_mocreatures:caveogre: hurt 43 times, health lost 153, nearest 1.2, alive true
+BETA SPAWN ATTACK b173_mocreatures:fireogre: hurt 42 times, health lost 154, nearest 1.2, alive true
+BETA SPAWN ATTACK b173_mocreatures:wraith: hurt 33 times, health lost 99, nearest 1.5, alive true
+BETA SPAWN ATTACK b173_mocreatures:flamewraith: hurt 0 times, health lost 0, nearest 2.2, alive true
+BETA SPAWN ATTACK b173_mocreatures:rat: hurt 18 times, health lost 18, nearest 0.5, alive true
+BETA SPAWN ATTACK b173_mocreatures:hellrat: hurt 18 times, health lost 36, nearest 0.6, alive true
+BETA SPAWN ATTACK b173_mocreatures:wildwolf: hurt 36 times, health lost 180, nearest 0.7, alive true
+BETA SPAWN ATTACK b173_mocreatures:bigcat: hurt 38 times, health lost 152, nearest 0.4, alive true
+BETA SPAWN ATTACK b173_mocreatures:bear: hurt 0 times, health lost 0, nearest 4.6, alive true
+BETA SPAWN ATTACK b173_mocreatures:polarbear: hurt 36 times, health lost 180, nearest 0.6, alive true
+BETA SPAWN ATTACK b173_mocreatures:shark: hurt 0 times, health lost 0, nearest 4.4, alive true
+BETA SPAWN NETHER place 0 minecraft:crimson_forest: b173_mocreatures:hellrat 124 (walked 102); vanilla mobs 63
+BETA SPAWN NETHER place 1 minecraft:warped_forest: b173_mocreatures:hellrat 148 (walked 64); vanilla mobs 147
+BETA SPAWN NETHER place 2 minecraft:soul_sand_valley: b173_mocreatures:hellrat 123 (walked 112); vanilla mobs 55
+BETA SPAWN SNOW day: b173_mocreatures:bigcat 1 (walked 1), b173_mocreatures:mouse 8 (walked 8), b173_mocreatures:werewolf 34 (walked 31), b173_mocreatures:duck 2 (walked 2), b173_mocreatures:rat 115 (walked 110), b173_mocreatures:boar 1 (walked 1), b173_mocreatures:deer 5 (walked 5), b173_mocreatures:bird 10 (walked 10), b173_mocreatures:kitty 1 (walked 1), b173_mocreatures:ogre 12 (walked 7), b173_mocreatures:bear 2
+BETA SPAWN SNOW night: b173_mocreatures:duck 1 (walked 1), b173_mocreatures:boar 1 (walked 1), b173_mocreatures:bird 7 (walked 7), b173_mocreatures:rat 89 (walked 76), b173_mocreatures:wraith 13 (walked 9), b173_mocreatures:werewolf 38 (walked 34), b173_mocreatures:fishy 51 (walked 34), b173_mocreatures:ogre 5 (walked 5), b173_mocreatures:shark 6 (walked 4), b173_mocreatures:dolphin 3 (walked 3), b173_mocreatures:cav
+BETA SPAWN DONE more
+== launch 2 rc=0
+BETA SPAWN difficulty NORMAL
+BETA SPAWN ATTACK minecraft:zombie: hurt 18 times, health lost 54, nearest 0.2, alive true
+BETA SPAWN ATTACK b173_mocreatures:werewolf: hurt 4 times, health lost 8, nearest 0.7, alive true
+BETA SPAWN ATTACK b173_mocreatures:ogre: hurt 42 times, health lost 152, nearest 1.1, alive true
+BETA SPAWN ATTACK b173_mocreatures:caveogre: hurt 43 times, health lost 171, nearest 1.1, alive true
+BETA SPAWN ATTACK b173_mocreatures:fireogre: hurt 41 times, health lost 150, nearest 1.2, alive true
+BETA SPAWN ATTACK b173_mocreatures:wraith: hurt 0 times, health lost 0, nearest 2.3, alive true
+BETA SPAWN ATTACK b173_mocreatures:flamewraith: hurt 0 times, health lost 0, nearest 1.9, alive true
+BETA SPAWN ATTACK b173_mocreatures:rat: hurt 18 times, health lost 18, nearest 0.5, alive true
+BETA SPAWN ATTACK b173_mocreatures:hellrat: hurt 18 times, health lost 36, nearest 0.4, alive true
+BETA SPAWN ATTACK b173_mocreatures:wildwolf: hurt 36 times, health lost 180, nearest 0.7, alive true
+BETA SPAWN ATTACK b173_mocreatures:bigcat: hurt 0 times, health lost 0, nearest 1, alive true
+BETA SPAWN ATTACK b173_mocreatures:bear: hurt 0 times, health lost 0, nearest 4.6, alive true
+BETA SPAWN ATTACK b173_mocreatures:polarbear: hurt 36 times, health lost 180, nearest 0.7, alive true
+BETA SPAWN ATTACK b173_mocreatures:shark: hurt 0 times, health lost 0, nearest 4.4, alive true
+BETA SPAWN NETHER place 0 minecraft:crimson_forest: b173_mocreatures:hellrat 162 (walked 148); vanilla mobs 37
+BETA SPAWN NETHER place 1 minecraft:warped_forest: b173_mocreatures:hellrat 48 (walked 43); vanilla mobs 165
+BETA SPAWN NETHER place 2 minecraft:soul_sand_valley: b173_mocreatures:hellrat 154 (walked 142); vanilla mobs 39
+BETA SPAWN SNOW day: b173_mocreatures:werewolf 54 (walked 53), b173_mocreatures:bird 10 (walked 10), b173_mocreatures:rat 108 (walked 101), b173_mocreatures:wraith 17 (walked 8), b173_mocreatures:boar 9 (walked 9), b173_mocreatures:caveogre 1 (walked 1), b173_mocreatures:mouse 2 (walked 2), b173_mocreatures:wildwolf 1 (walked 1), b173_mocreatures:kitty 4 (walked 4), b173_mocreatures:duck 1 (walked 1), b173_mocreature
+BETA SPAWN SNOW night: b173_mocreatures:werewolf 31 (walked 30), b173_mocreatures:bird 6 (walked 5), b173_mocreatures:rat 79 (walked 66), b173_mocreatures:wraith 19 (walked 10), b173_mocreatures:boar 2 (walked 2), b173_mocreatures:kitty 2 (walked 2), b173_mocreatures:shark 8 (walked 8), b173_mocreatures:fishy 50 (walked 31), b173_mocreatures:bunny 1 (walked 1), b173_mocreatures:ogre 7 (walked 6), b173_mocreatures:wil
+BETA SPAWN DONE more
+
+## Tropicraft: walking, and the same mob after a restart
+
+== launch 1 rc=0
+BETA MOBS: 2 kinds hosted, 0 registered ones not
+BETA MOB b173_palmleaves:iguana EntityIguana: ticks 600, walked 26.5 blocks, up 0.0, turned yes, alive yes, reach 9.2
+BETA MOB b173_palmleaves:starfish EntityStarfish: ticks 600, walked 2.1 blocks, up 0.5, turned yes, alive yes, reach 2.1
+BETA MOBS DONE first launch
+== launch 2 rc=0
+BETA MOBS: 2 kinds hosted, 0 registered ones not
+BETA MOB REOPENED b173_palmleaves:iguana: the same
+BETA MOB REOPENED b173_palmleaves:starfish: the same
+BETA MOB b173_palmleaves:iguana EntityIguana: ticks 600, walked 18.9 blocks, up 0.0, turned yes, alive yes, reach 12.0
+BETA MOB b173_palmleaves:starfish EntityStarfish: ticks 600, walked 0.0 blocks, up 0.0, turned no, alive yes, reach 0.0
+BETA MOBS DONE second launch
+
+## Tropicraft iguana: gets angry (the WRONG lines ask for a bite on flat ground, see the next run)
+
+== launch 1 rc=0
+BETA MOB IGUANA difficulty NORMAL
+BETA MOB IGUANA left alone for 20 seconds: angry false false false, 0 bites {} ok
+BETA MOB IGUANA hit by the player's hand (near, 7 blocks further, 32 blocks further): damage 1.0, angry true true false ok
+BETA MOB IGUANA a minute after the hit: 0 bites {}, alive true true true WRONG
+BETA MOB IGUANA hit by the player's arrow: angry true true false ok
+BETA MOB IGUANA half a minute after the arrow: 1 bites {"2":1} ok
+BETA MOB IGUANA hit by a husk: angry false false false ok
+BETA MOB IGUANA 20 seconds after the husk's hit: 0 bites {}, husk health 0 of 20 ok
+BETA MOB IGUANA saved, angry true true false
+== launch 2 rc=0
+BETA MOB IGUANA difficulty NORMAL
+BETA MOB IGUANA after the restart: true>true true>true false>false ok
+BETA MOB IGUANA half a minute after the restart: 0 bites {} WRONG
+
+## Tropicraft iguana: bites, measured every tick
+
+== launch 1 rc=0
+BETA MOB IGUANA2 flat ground 1: leaps 3, nearest 1.33, ticks in reach 4, longest in reach without a bite 2, bites 1
+BETA MOB IGUANA2 flat ground 2: leaps 4, nearest 0.47, ticks in reach 19, longest in reach without a bite 8, bites 2
+BETA MOB IGUANA2 flat ground 3: leaps 3, nearest 0.78, ticks in reach 8, longest in reach without a bite 6, bites 1
+BETA MOB IGUANA2 flat ground 4: leaps 3, nearest 0.50, ticks in reach 9, longest in reach without a bite 7, bites 1
+BETA MOB IGUANA2 flat ground 5: leaps 3, nearest 1.68, ticks in reach 0, longest in reach without a bite 0, bites 0
+BETA MOB IGUANA2 flat ground 6: leaps 3, nearest 1.32, ticks in reach 4, longest in reach without a bite 2, bites 1
+BETA MOB IGUANA2 flat ground 7: leaps 3, nearest 1.69, ticks in reach 0, longest in reach without a bite 0, bites 0
+BETA MOB IGUANA2 flat ground 8: leaps 3, nearest 1.68, ticks in reach 0, longest in reach without a bite 0, bites 0
+BETA MOB IGUANA2 flat ground 9: leaps 3, nearest 1.61, ticks in reach 0, longest in reach without a bite 0, bites 0
+BETA MOB IGUANA2 flat ground 10: leaps 3, nearest 1.68, ticks in reach 0, longest in reach without a bite 0, bites 0
+BETA MOB IGUANA2 player a block lower: leaps 3, nearest 0.08, ticks in reach 11, longest in reach without a bite 9, bites 2
+BETA MOB IGUANA2 flat ground together: leaps 31, ticks in reach 44, bites 6
+== launch 2 rc=0
+BETA MOB IGUANA2 flat ground 1: leaps 3, nearest 1.36, ticks in reach 3, longest in reach without a bite 1, bites 1
+BETA MOB IGUANA2 flat ground 2: leaps 3, nearest 0.47, ticks in reach 10, longest in reach without a bite 8, bites 1
+BETA MOB IGUANA2 flat ground 3: leaps 3, nearest 1.05, ticks in reach 7, longest in reach without a bite 5, bites 1
+BETA MOB IGUANA2 flat ground 4: leaps 2, nearest 1.68, ticks in reach 0, longest in reach without a bite 0, bites 0
+BETA MOB IGUANA2 flat ground 5: leaps 3, nearest 1.55, ticks in reach 0, longest in reach without a bite 0, bites 0
+BETA MOB IGUANA2 flat ground 6: leaps 3, nearest 1.28, ticks in reach 4, longest in reach without a bite 2, bites 1
+BETA MOB IGUANA2 flat ground 7: leaps 3, nearest 0.68, ticks in reach 8, longest in reach without a bite 6, bites 1
+BETA MOB IGUANA2 flat ground 8: leaps 3, nearest 1.59, ticks in reach 0, longest in reach without a bite 0, bites 0
+BETA MOB IGUANA2 flat ground 9: leaps 3, nearest 1.26, ticks in reach 4, longest in reach without a bite 2, bites 1
+BETA MOB IGUANA2 flat ground 10: leaps 3, nearest 1.21, ticks in reach 6, longest in reach without a bite 4, bites 1
+BETA MOB IGUANA2 player a block lower: leaps 4, nearest 0.71, ticks in reach 17, longest in reach without a bite 9, bites 2
+BETA MOB IGUANA2 flat ground together: leaps 29, ticks in reach 42, bites 7

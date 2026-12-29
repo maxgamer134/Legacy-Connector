@@ -1,8 +1,8 @@
 # Proof pictures for KyleBeep/Legacy-Connector issue 751
 
-Every picture is a plain 3840x2160 screenshot from a real client (hidden window, real graphics card), Legacy Connector built from master `1893b99b38`,
+Every picture is a plain 3840x2160 screenshot from a real client (hidden window, real graphics card), Legacy Connector built from master `1893b99b38` (folders 12 and later name their own build),
 NeoForge 21.1.268, without performance mods. Nothing was drawn on or changed. 
-86 pictures.
+108 pictures.
 
 ## 01 1.7.10 machines, screens and portals
 
@@ -144,6 +144,60 @@ NeoForge 21.1.268, without performance mods. Nothing was drawn on or changed.
 | Village home with a tall roof.png | Thaumcraft's banker home; each home keeps the look it was given | Run the `village1710-looks` real-client scenario; Verify Thaumcraft banker homes with different saved appearances; Verify that banker homes retain their appearance after chunk unload and revisit | Thaumcraft-1.7.10-4.2.3.5, Baubles-1.7.10 |
 | Village home with a low roof.png | A banker home in another village, with its other roof | Run the `village1710-looks` real-client scenario; Verify Thaumcraft banker homes with different saved appearances; Verify that banker homes retain their appearance after chunk unload and revisit | Thaumcraft-1.7.10-4.2.3.5, Baubles-1.7.10 |
 | Village home with a tall roof, seen again.png | The same home after the player went far away, its chunks were unloaded and loaded again; every block is as before | Run the `village1710-looks` real-client scenario; Verify Thaumcraft banker homes with different saved appearances; Verify that banker homes retain their appearance after chunk unload and revisit | Thaumcraft-1.7.10-4.2.3.5, Baubles-1.7.10 |
+
+## 12 1.18.2 natural world generation
+
+Build `2503c8d143`. Mod files: BiomesOPlenty-1.18.2-16.0.0.134, TerraBlender-1.18.2-1.2.0.126, DungeonsArise-1.18.2-2.1.52.
+
+| Picture | What it shows | Checklist line in #751 |
+|---|---|---|
+| Biomes O Plenty - shrubland from above.png | A biome of the mod found in fresh land, with its own bushes | natural world generation |
+| When Dungeons Arise - Mushroom Village.png | A structure of the mod, standing complete in fresh land | natural world generation |
+| When Dungeons Arise - Mushroom Village from above.png | The same structure from above | natural world generation |
+
+## 13 1.19.2 Nether structures
+
+Build `efaaa86b76`. Mod files: YungsBetterNetherFortresses-1.19.2-1.0.6, YungsApi-1.19.2-3.8.10.
+
+| Picture | What it shows | Checklist line in #751 |
+|---|---|---|
+| Basalt deltas beside the fortress 1.png | The land around the mod's fortress: basalt, blackstone, magma and lava are there | world-generation gaps |
+| Basalt deltas beside the fortress 2.png | The same land from another side: the wall on the right is basalt | world-generation gaps |
+| The same place before the fix.png | The same view on the build before the fix (972bfa5855): the wall on the right is bare netherrack | world-generation gaps |
+
+## 14 1.16.5 biomes in all three dimensions
+
+Build `2503c8d143` (land) and `d4a72cb2a8` (Nether, End). Mod files: Oh The Biomes You'll Go 1.3.6.
+
+| Picture | What it shows | Checklist line in #751 |
+|---|---|---|
+| Land - cold swamplands.png | A biome of the mod with its own ground, trees and plants | remaining biome-generation limits |
+| Land - autumnal valley.png | Another biome of the mod, with its pumpkin patches | remaining biome-generation limits |
+| Land - seasonal forest.png | Another biome of the mod | remaining biome-generation limits |
+| Nether - a biome of the game 1.png | One of the game's own Nether biomes, which stood no chance beside the mod's before the fix | remaining dimension-generation limits |
+| Nether - a biome of the game 2.png | One of the game's own Nether biomes, which stood no chance beside the mod's before the fix | remaining dimension-generation limits |
+| Nether - a biome of the game 3.png | One of the game's own Nether biomes, which stood no chance beside the mod's before the fix | remaining dimension-generation limits |
+| End - a biome of the mod 1.png | A biome of the mod on its own ground | remaining dimension-generation limits |
+| End - a biome of the mod 2.png | A biome of the mod on its own ground | remaining dimension-generation limits |
+
+## 15 1.4.7 Portal Gun and crafting table
+
+Build `1893b99b38`. Mod files: PortalGun 1.4.7v5; TubeStuff 52.3.2, Immibis Core 52.4.6.
+
+| Picture | What it shows | Checklist line in #751 |
+|---|---|---|
+| Portal Gun - in the hand.png | The gun held by the player | Retest the newer Portal Gun fixes |
+| Portal Gun - first portal.png | One portal set with the left button; dark, since it has no partner yet | Retest the newer Portal Gun fixes |
+| Portal Gun - second portal.png | The partner set with the right button; it is light now that both stand | Retest the newer Portal Gun fixes |
+| Portal Gun - companion cubes.png | The mod's cubes standing in the room | Retest the newer Portal Gun fixes |
+| Automatic Crafting Table MkII - placed.png | The table as a block | Retest the Automatic Crafting Table MkII fixes |
+| Automatic Crafting Table MkII - recipe set.png | Four planks set as the recipe, 32 planks in the hand; setting it costs none | Retest the Automatic Crafting Table MkII fixes |
+| Automatic Crafting Table MkII - result.png | The table made from the planks in its stock | Retest the Automatic Crafting Table MkII fixes |
+| Automatic Crafting Table MkII - after leaving and joining again.png | Recipe and stock are kept and it goes on working | Retest the Automatic Crafting Table MkII fixes |
+
+## 16 Server results
+
+Result lines of the dedicated server runs, start and reload times, and the known limits of Beta 1.7.3 and 1.16.5 world generation, as text.
 
 ## Mod files: the pinned ATM9 1.20.1 set
 

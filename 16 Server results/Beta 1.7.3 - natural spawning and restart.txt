@@ -1,0 +1,71 @@
+Beta 1.7.3, dedicated server without a client. Build: master 1893b99b38 plus one change that touches 1.18.2 only.
+Mo' Creatures 2.12.2; Tropicraft (alone). Eight Overworld places by day and by night, two launches of one world.
+"natural": spawned by itself; "walked a of b": moved more than two blocks; "KEPT": found again after the restart.
+
+
+## Mo' Creatures
+
+== launch 1 rc=0
+BETA SPAWN place 0 minecraft:forest
+BETA SPAWN place 1 minecraft:plains
+BETA SPAWN place 2 minecraft:forest
+BETA SPAWN place 3 minecraft:ocean
+BETA SPAWN place 4 minecraft:forest
+BETA SPAWN place 5 minecraft:plains
+BETA SPAWN place 6 minecraft:sunflower_plains
+BETA SPAWN place 7 minecraft:forest
+BETA SPAWN KIND b173_mocreatures:wraith: natural 103, with new land 0, other 0, walked 45 of 103, biomes forest plains beach swamp windswept_savanna sunflower_plains flower_forest birch_forest old_growth_birch_forest
+BETA SPAWN KIND b173_mocreatures:mouse: natural 27, with new land 0, other 0, walked 27 of 27, biomes forest ocean windswept_savanna sunflower_plains
+BETA SPAWN KIND b173_mocreatures:rat: natural 742, with new land 0, other 0, walked 703 of 742, biomes forest meadow plains river old_growth_birch_forest ocean windswept_savanna swamp beach sunflower_plains flower_forest birch_forest taiga windswept_hills
+BETA SPAWN KIND b173_mocreatures:werewolf: natural 230, with new land 0, other 0, walked 219 of 230, biomes forest dripstone_caves plains river old_growth_birch_forest ocean windswept_savanna beach sunflower_plains flower_forest windswept_forest taiga birch_forest windswept_hills
+BETA SPAWN KIND b173_mocreatures:ogre: natural 93, with new land 0, other 0, walked 79 of 93, biomes forest dripstone_caves plains beach river ocean swamp sunflower_plains flower_forest birch_forest
+BETA SPAWN KIND b173_mocreatures:duck: natural 13, with new land 0, other 0, walked 13 of 13, biomes forest plains
+BETA SPAWN KIND b173_mocreatures:kitty: natural 4, with new land 0, other 0, walked 4 of 4, biomes forest
+BETA SPAWN KIND b173_mocreatures:fox: natural 4, with new land 0, other 0, walked 4 of 4, biomes forest
+BETA SPAWN KIND b173_mocreatures:bear: natural 5, with new land 0, other 0, walked 5 of 5, biomes forest plains birch_forest
+BETA SPAWN KIND b173_mocreatures:bird: natural 30, with new land 0, other 0, walked 30 of 30, biomes forest
+BETA SPAWN KIND b173_mocreatures:deer: natural 2, with new land 0, other 0, walked 2 of 2, biomes forest
+BETA SPAWN KIND b173_mocreatures:fishy: natural 225, with new land 0, other 0, walked 221 of 225, biomes forest river plains ocean beach sunflower_plains flower_forest birch_forest
+BETA SPAWN KIND b173_mocreatures:shark: natural 22, with new land 0, other 0, walked 21 of 22, biomes forest river plains
+BETA SPAWN KIND b173_mocreatures:dolphin: natural 39, with new land 0, other 0, walked 36 of 39, biomes forest river plains ocean beach birch_forest old_growth_birch_forest
+BETA SPAWN KIND b173_mocreatures:caveogre: natural 35, with new land 0, other 0, walked 31 of 35, biomes forest plains river ocean sunflower_plains flower_forest birch_forest old_growth_birch_forest
+BETA SPAWN KIND b173_mocreatures:wildwolf: natural 89, with new land 0, other 0, walked 79 of 89, biomes forest plains old_growth_birch_forest windswept_savanna beach sunflower_plains flower_forest birch_forest
+BETA SPAWN KIND b173_mocreatures:horse: natural 14, with new land 0, other 0, walked 14 of 14, biomes forest
+BETA SPAWN KIND b173_mocreatures:bunny: natural 7, with new land 0, other 0, walked 7 of 7, biomes forest
+BETA SPAWN KIND b173_mocreatures:boar: natural 8, with new land 0, other 0, walked 8 of 8, biomes forest
+BETA SPAWN KIND b173_mocreatures:bigcat: natural 10, with new land 0, other 0, walked 10 of 10, biomes forest
+BETA SPAWN DONE first launch, 107 alive
+== launch 2 rc=0
+BETA SPAWN KEPT 106 of 107 gone {"b173_mocreatures:dolphin":1}
+BETA SPAWN DONE second launch
+
+## Tropicraft
+
+== launch 1 rc=0
+BETA SPAWN place 0 minecraft:forest
+BETA SPAWN place 1 minecraft:plains
+BETA SPAWN place 2 minecraft:forest
+BETA SPAWN place 3 minecraft:ocean
+BETA SPAWN place 4 minecraft:forest
+BETA SPAWN place 5 minecraft:plains
+BETA SPAWN place 6 minecraft:sunflower_plains
+BETA SPAWN place 7 minecraft:forest
+BETA SPAWN KIND b173_palmleaves:iguana: natural 48, with new land 0, other 0, walked 48 of 48, biomes forest old_growth_birch_forest
+BETA SPAWN KIND b173_palmleaves:starfish: natural 38, with new land 0, other 0, walked 14 of 38, biomes forest plains river beach sunflower_plains birch_forest
+BETA SPAWN DONE first launch, 12 alive
+== launch 2 rc=0
+BETA SPAWN KEPT 12 of 12 gone {}
+BETA SPAWN DONE second launch
+
+## Mo' Creatures polar bear: none without, 36 with snow at the place where the mod itself looks for it (x = height, z = 0 and -1)
+
+== launch 1 rc=0
+BETA SPAWN POLAR kind entity.b173_mocreatures.polarbear
+BETA SPAWN POLAR minecraft:snowy_plains -4088 -2212: polar bears 0 (on snow 0), rule on snow 0 of 192, rule on other ground 0 of 97, others {"minecraft:sheep":2,"minecraft:squid":209,"shark":103,"minecraft:cow":11,"minecraft:cod":442,"minecraft:salmon":244,"minecraft:glow_squid":190,"minecraft:bat":472,"minecraft:skeleton":477,"minecraft:zombie":484,"minecraft:spider":139,"minecraft:rabbit":8,"rat":353,"duck":160,"mi
+BETA SPAWN POLAR minecraft:snowy_plains+snow-near-origin -4088 -2212: polar bears 36 (on snow 17), rule on snow 86 of 192, rule on other ground 2 of 97, others {"minecraft:squid":213,"minecraft:bat":472,"deer":106,"fishy":559,"shark":123,"minecraft:cow":3,"minecraft:salmon":194,"minecraft:cod":493,"minecraft:glow_squid":198,"mouse":236,"fox":26,"minecraft:skeleton":425,"minecraft:sheep":7,"minecraft:creeper":560,"big
+BETA SPAWN DONE polar
+== launch 2 rc=0
+BETA SPAWN POLAR kind entity.b173_mocreatures.polarbear
+BETA SPAWN POLAR minecraft:snowy_plains -4088 -2212: polar bears 2 (on snow 1), rule on snow 23 of 192, rule on other ground 0 of 97, others {"minecraft:squid":219,"rat":456,"minecraft:cod":440,"minecraft:salmon":255,"dolphin":96,"fishy":502,"minecraft:creeper":510,"werewolf":169,"minecraft:glow_squid":205,"minecraft:bat":466,"minecraft:skeleton":417,"minecraft:spider":119,"minecraft:zombie":515,"bird":107,"mouse":22
+BETA SPAWN POLAR minecraft:snowy_plains+snow-near-origin -4088 -2212: polar bears 34 (on snow 13), rule on snow 86 of 192, rule on other ground 2 of 97, others {"minecraft:squid":221,"minecraft:zombie":508,"minecraft:bat":477,"minecraft:salmon":224,"minecraft:cod":448,"minecraft:skeleton":390,"werewolf":147,"fishy":530,"shark":111,"dolphin":118,"minecraft:glow_squid":203,"kitty":59,"mouse":235,"minecraft:creeper":558
+BETA SPAWN DONE polar

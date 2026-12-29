@@ -1,0 +1,10 @@
+Suite mc1132 on a dedicated server (headless self test). Build 1cc18007c5. Result: PASS.
+
+HealingBed 1.13.2                       loads
+EmbellishCraft 1.13.2-0.0.1             loads
+CreaturesLoveBeacons 1.13.2-2.0-beta1   loads
+XercaMusic 1.13.2-1.3                   loads
+Mo Glowstone 1.13.2-2.0.1               left out: it needs the library ctdcore, which the suite does not have
+Scarecrows 1.13.2-v1.0.6                does not load, expected: its main class uses a class that only a client has
+
+162 blocks placed, 0 problems, no crash report.

@@ -1,0 +1,16 @@
+The original Forge server against Legacy Connector: two dedicated servers, the same mods, the same test seed, the same places. Build 1893b99b38.
+Read at 400 places of the Overworld, 100 of the Nether and 100 of the End, and from the structure starts of about 213000 Overworld and 53000 Nether chunks.
+
+1.18.2: Biomes O' Plenty 16.0.0.134, When Dungeons Arise 2.1.52, YUNG's Better Nether Fortresses 1.0.0, TerraBlender 1.2.0.126 (original) and 4.1.0.8 for NeoForge (here)
+  Overworld  same biome at 398 of 400 places, 37.0 % biomes of the mods in both
+  Nether     same biome at 100 of 100 places, 48.0 % biomes of the mods in both
+  Structures of the mods: the same number, or one apart
+
+1.19.2: Biomes O' Plenty, YUNG's Better mods, TerraBlender 2.0.1.166 (original) and 4.1.0.8 for NeoForge (here)
+  Overworld  same biome at 400 of 400 places, 36.8 % biomes of the mods in both
+  Nether     same biome at 100 of 100 places, 48.0 % biomes of the mods in both
+  Structures: the same number, or one or two apart; YUNG's underground dungeons 4 to 13 % more
+
+Different in both: the End, the same biome at only 42 of 100 places (small islands come out as end barrens).
+The cause is TerraBlender 4.1.0.8 itself: with it and no old mod at all the End has 0 small islands at these places,
+without it 41, 24 highlands, 26 midlands and 9 barrens, which are the original's numbers.

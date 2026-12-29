@@ -1,0 +1,13 @@
+1.2.5 IndustrialCraft 2 1.103 (server build), dedicated server, two starts of one world. Build 34c404abec.
+A generator burns coal and feeds a macerator through a cable; stopped and started again.
+
+== start 1
+SERVERSCRIPT: place CONSUME CONSUME CONSUME
+SERVERSCRIPT: FIRST filled: facing 2 2, coal 3, fuel 0, stored 0, ore 1, dust 0, energy 0, progress 0
+SERVERSCRIPT: FIRST after 680 ticks: facing 2 2, coal 1, fuel 156, stored 4000, ore 0, dust 2 of mod_ic2:itemdustiron, energy 800, progress 0
+PASS an iron ore became two dust [facing 2 2, coal 1, fuel 156, stored 4000, ore 0, dust 2 of mod_ic2:itemdustiron, energy 800, progress 0]
+== start 2
+SERVERSCRIPT: SECOND saved: facing 2 2, coal 1, fuel 156, stored 4000, ore 0, dust 2 of mod_ic2:itemdustiron, energy 800, progress 0
+PASS machines, facing, coal, ore and dust as they were saved
+SERVERSCRIPT: SECOND after 680 ticks: facing 2 2, coal 2, fuel 0, stored 4000, ore 0, dust 4 of mod_ic2:itemdustiron, energy 800, progress 0
+PASS the machines work on: two more dust [facing 2 2, coal 2, fuel 0, stored 4000, ore 0, dust 4 of mod_ic2:itemdustiron, energy 800, progress 0]
