@@ -4,6 +4,8 @@ import java.lang.ref.WeakReference;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import org.kylebeep.legacyconnector.core.LegacyModLocks;
+import org.kylebeep.legacyconnector.core.ServerWork;
 import org.kylebeep.legacyconnector.core.StoppedServerViews;
 
 /**
@@ -77,9 +79,13 @@ public final class RegionRef {
     /**
      * Whether another thread than the one that generated with the region uses it now that it is over ({@link RegionChunks#over}): a mod's own thread that
      * works on the chunks its generator was handed (Mystcraft's profiler, #308). Costs the generating thread one comparison.
+     *
+     * <p>A thread that generates itself is none of those: a generator can keep the world of an earlier chunk and run on another worker with it. The full
+     * level would make it wait for the chunk it is making. A step of the game's generation is known by {@link ServerWork}, also when it had to run without
+     * its mod's lock; what runs beside a step (the biomes) by the lock.</p>
      */
     public boolean overElsewhere(WorldGenRegion own) {
-        return maker != Thread.currentThread().threadId() && RegionChunks.over(own);
+        return maker != Thread.currentThread().threadId() && !ServerWork.serverSide() && RegionChunks.over(own) && !LegacyModLocks.holdsAny();
     }
 
     /** The view is used although its region is over. */

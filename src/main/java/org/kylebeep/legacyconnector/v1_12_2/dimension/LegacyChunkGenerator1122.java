@@ -501,7 +501,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         try {
             return CompletableFuture.supplyAsync(() -> {
                 try {
-                    return terrain(chunk);
+                    return org.kylebeep.legacyconnector.core.ServerWork.step(() -> terrain(chunk)); // the step itself is over by then
                 } finally {
                     chunkDone();
                 }

@@ -1,17 +1,22 @@
 package org.kylebeep.legacyconnector.core.worldgen;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -24,6 +29,9 @@ import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.GenRegionForTests;
 import org.kylebeep.legacyconnector.NumberTablesReset;
+import org.kylebeep.legacyconnector.core.LegacyModLocks;
+import org.kylebeep.legacyconnector.core.ServerWork;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites;
 
 /** A mod's own thread goes on with the world its generator was handed after the generation has ended (Mystcraft's profiler of ages, #308). */
 @ExtendWith(NumberTablesReset.class)
@@ -34,6 +42,9 @@ class EndedRegionTest {
     @BeforeAll
     static void boot() throws ReflectiveOperationException {
         GameForTests.boot();
+        // the state ids are filled when the registries are baked, which a unit test never does
+        var bricks = Blocks.BRICKS.defaultBlockState();
+        if (Block.BLOCK_STATE_REGISTRY.getId(bricks) < 0) Block.BLOCK_STATE_REGISTRY.add(bricks);
         done = Allocated.of(LevelChunk.class);
     }
 
@@ -136,6 +147,51 @@ class EndedRegionTest {
                 }
             }
         });
+    }
+
+    /** How a thread that generates is known: the game's step it runs in, or a mod's lock. */
+    private static List<Consumer<Runnable>> generating() {
+        return List.of(run -> ServerWork.step(() -> {
+            run.run();
+            return null;
+        }), run -> LegacyModLocks.generation(LegacyModLocks.of(EndedRegionTest.class), run));
+    }
+
+    /**
+     * A generator that keeps the world of an earlier chunk runs on another worker with it: that region is over, but the full level would make the worker wait
+     * for the chunk it is making. What it writes past the region is placed later, as before.
+     */
+    private static void keptByAGenerator(WorldGenRegion region, Supplier<LevelAccessor> access, Consumer<BlockPos> bricks) throws Exception {
+        reached(region, 0, 0, ChunkStatus.FULL);
+        var far = new BlockPos(100, 70, 100);
+        for (var as : generating()) {
+            elsewhere(() -> {
+                DeferredGenWrites.dropped(() -> as.accept(() -> {
+                    assertSame(region, access.get(), "another worker's own generation");
+                    bricks.accept(far);
+                    var waits = DeferredGenWrites.pendingState(region.getLevel(), far);
+                    assertNotNull(waits, "the block waits for its chunk");
+                    assertSame(Blocks.BRICKS, waits.getBlock());
+                }));
+                return null;
+            });
+            assertSame(region.getLevel(), elsewhere(access::get), "a thread that generates nothing");
+        }
+    }
+
+    @Test
+    void aGeneratorOnAnotherWorkerKeepsTheRegionOf1710() throws Exception {
+        var region = region();
+        var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(region);
+        keptByAGenerator(region, world::mcc$access, p -> world.setBlock(p.getX(), p.getY(), p.getZ(), legacyconnector.v1_7_10.net.minecraft.init.Blocks.brick_block, 0, 2));
+    }
+
+    @Test
+    void aGeneratorOnAnotherWorkerKeepsTheRegionOf1122() throws Exception {
+        var region = region();
+        var world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap((LevelAccessor) region);
+        keptByAGenerator(region, world::mcc$access, p -> world.setBlockState(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(p.getX(), p.getY(), p.getZ()),
+                legacyconnector.v1_12_2.net.minecraft.init.Blocks.BRICK_BLOCK.getDefaultState(), 2));
     }
 
     /** The region's own answer for a chunk it does not hand out is an error with a whole crash report, once for each block asked for. */
