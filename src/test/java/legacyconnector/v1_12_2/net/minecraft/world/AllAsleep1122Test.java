@@ -15,7 +15,7 @@ import org.kylebeep.legacyconnector.GameForTests;
 class AllAsleep1122Test {
     @BeforeAll
     static void registries() {
-        GameForTests.boot();
+        GameForTests.living();
     }
 
     @Test
