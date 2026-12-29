@@ -199,6 +199,15 @@ Build `1893b99b38`. Mod files: PortalGun 1.4.7v5; TubeStuff 52.3.2, Immibis Core
 
 Result lines of the dedicated server runs, start and reload times, and the known limits of Beta 1.7.3 and 1.16.5 world generation, as text.
 
+## 17 Game logs
+
+The whole `latest.log` of the client runs that made the pictures in folders 03, 05 and 11 (27 December, commit 1893b99b38, no performance mods). Folders, addresses and ids of the test machine are replaced by `<home>`, `<checkout>`, `<address>` and `<uuid>`; nothing else is changed. No log holds a renderer that was given up, a missing method or a crash report. The second ATM9 log shows two faults that are still open: five Thermal recipes for a mod that is not installed are read instead of skipped, and Blood Magic's overlay failed once on the first join (caught; the game went on).
+
+- **1.20.1 ATM9 pinned mods - models, creatures, reload**: the run with the block, creature and reload pictures of folder 05
+- **1.20.1 ATM9 pinned mods - play and rejoin**: the run with the Thermal machines and the second join of folder 05
+- **1.7.10 Thaumcraft village homes**: folder 11
+- **1.7.10 Decocraft**, **1.7.10 Decocraft - wall of props**, **1.7.10 Inventory Tweaks**, **1.7.10 JourneyMap**: folder 03
+
 ## Mod files: the pinned ATM9 1.20.1 set
 
 - ScalableCatsForce-NeoForge-3.7.1
