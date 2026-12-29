@@ -323,11 +323,13 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * regions, so such deferred work reached the live world; the dead region threw "Requested chunk unavailable during world generation"
      * on every read. A region lives only while a generation step runs on it, and a step on the server thread binds it ({@link
      * #mcc$enterRegion}): on the server thread any other region is over and the full level answers (also while its chunk still waits
-     * for a later step, which is when Artifice's queue usually runs). Generation threads pay one thread check.
+     * for a later step, which is when Artifice's queue usually runs). A thread of the mod's own is told by the region's centre
+     * ({@code RegionRef.overElsewhere}): not every step binds its region, so being unbound says nothing there. Generation threads pay two thread checks.
      */
-    private static boolean mcc$regionOver(net.minecraft.server.level.WorldGenRegion region) {
+    private boolean mcc$regionOver(net.minecraft.server.level.WorldGenRegion region) {
         ServerLevel full = region.getLevel();
-        return full.getServer().isSameThread() && (REGION.get() != region || mcc$chunkReady(full, region.getCenter().x, region.getCenter().z));
+        if (!full.getServer().isSameThread()) return mcc$level.overElsewhere(region) && REGION.get() != region;
+        return REGION.get() != region || mcc$chunkReady(full, region.getCenter().x, region.getCenter().z);
     }
 
     /** Phantom: redirected to {@link #mcc$get$villageCollectionObj}. */
@@ -1069,9 +1071,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return mcc$chunkReady(sl, cx, cz) || mcc$tileWaits(sl, cx, cz);
     }
 
-    /** {@link #mcc$hasChunkAt} for a read that loaded the chunk in 1.7.10; {@code blockExists} and its like only look. */
+    /**
+     * {@link #mcc$hasChunkAt} for a read that loaded the chunk in 1.7.10; {@code blockExists} and its like only look. A generation region is asked for the
+     * chunk itself: its {@code hasChunk} goes by the distance alone, and a read it refuses then builds a whole crash report.
+     */
     private boolean mcc$readable(BlockPos p) {
-        return lvl() instanceof ServerLevel sl ? mcc$readyInTick(sl, p.getX() >> 4, p.getZ() >> 4) : lvl().hasChunkAt(p);
+        LevelAccessor here = lvl();
+        return here instanceof ServerLevel sl ? mcc$readyInTick(sl, p.getX() >> 4, p.getZ() >> 4)
+                : org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(here, p.getX() >> 4, p.getZ() >> 4);
     }
 
     /** For reads the level itself answers without the chunk (light, height): waits first where a tile entity's own tick waits. */
