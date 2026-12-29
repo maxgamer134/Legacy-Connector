@@ -14,6 +14,7 @@ import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.junit.jupiter.api.BeforeAll;
@@ -27,9 +28,13 @@ import org.kylebeep.legacyconnector.NumberTablesReset;
 /** A mod's own thread goes on with the world its generator was handed after the generation has ended (Mystcraft's profiler of ages, #308). */
 @ExtendWith(NumberTablesReset.class)
 class EndedRegionTest {
+    /** What the last step makes of a chunk. */
+    private static LevelChunk done;
+
     @BeforeAll
-    static void boot() {
+    static void boot() throws ReflectiveOperationException {
         GameForTests.boot();
+        done = Allocated.of(LevelChunk.class);
     }
 
     /** A chunk's place in the region's cache: how far the chunk is, null once it was let go. */
@@ -42,7 +47,10 @@ class EndedRegionTest {
             this.chunk = chunk;
         }
 
-        @Override public ChunkAccess getChunkIfPresentUnchecked(ChunkStatus status) { return reached != null && status.isOrBefore(reached) ? chunk : null; }
+        @Override public ChunkAccess getChunkIfPresentUnchecked(ChunkStatus status) {
+            return reached == null || !status.isOrBefore(reached) ? null : status == ChunkStatus.FULL ? done : chunk;
+        }
+
         @Override public int getTicketLevel() { return 0; }
         @Override public int getQueueLevel() { return 0; }
     }
