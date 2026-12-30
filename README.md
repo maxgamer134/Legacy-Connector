@@ -2,7 +2,7 @@
 
 Every picture is a plain 3840x2160 screenshot from a real client (hidden window, real graphics card), Legacy Connector built from master `1893b99b38` (folders 12 and later name their own build),
 NeoForge 21.1.268, without performance mods. Nothing was drawn on or changed. 
-108 pictures.
+160 pictures.
 
 ## 01 1.7.10 machines, screens and portals
 
@@ -276,6 +276,65 @@ Four faults were planted in every version, and each was reported as what it was:
 - The scene for 1.4.7, 1.5.2 and 1.6.4 ends with FAIL in its log: it expected one mod's change, but three mods add theirs together (5.25, 10.25, 15.25). The expectation was corrected and compared with the recorded values; the scene was not run again.
 - 1.2.5 and Beta 1.7.3 have no such hooks (FML's loading plugins came later).
 - Not covered: published mods, a dedicated server, performance mods.
+
+## 22 The Betweenlands 1.7.10
+
+Build: `cd701e3d41 plus one model file repair`. Mod: TheBetweenlands-1.0.6-alpha-universal.
+
+| Picture | What it shows | Checklist line in #751 |
+|---|---|---|
+| Mire snail born by the world.png | A mire snail in the swamp; nothing was summoned. The swamp is this dark | Retest natural mob spawning on 1.7.10 |
+| Items in the inventory.png | One of 21 inventory pages. The empty place is an item the mod deletes in the overworld when it wraps no other item | Retest item models on 1.7.10 |
+
+## 23 1.11.2, 1.10.2, 1.9.4 and 1.8.9 gameplay
+
+Build: `cd701e3d41`. Mods: Mekanism-1.11.2-9.3.5.206; Mekanism-1.10.2-9.2.4.103 with MCMultiPart-1.4.0; ActuallyAdditions-1.9.4-r45; rftools-1.8.9-4.23beta40 with mcjtylib-1.8.9-1.8.1beta10.
+
+| Picture | What it shows | Checklist line in #751 |
+|---|---|---|
+| 1.11.2 Mekanism - recipe on a crafting table.png | The mod's own recipe gives the crusher | Cover recipe behavior on 1.11.2 |
+| 1.11.2 Mekanism - crusher in the hand.png | The crafted crusher, taken with the mouse | Cover registration behavior on 1.11.2 |
+| 1.11.2 Mekanism - crusher placed.png | The placed crusher with its own model | Cover model behavior on 1.11.2 |
+| 1.11.2 Mekanism - crusher at work.png | Two stone going in; the scene gave the energy, no generator | Record representative real-client gameplay for 1.11.2 |
+| 1.11.2 Mekanism - crusher done.png | Two cobblestone made, the input place is really empty | Cover empty-stack behavior on 1.11.2 |
+| 1.10.2 Mekanism - crusher at work.png | The same on 1.10.2 | Repeat the same coverage for 1.10.2 |
+| 1.9.4 Actually Additions - recipe on a crafting table.png | The mod's own recipe gives the Display Stand | Repeat the same coverage for 1.9.4 |
+| 1.9.4 Actually Additions - display stand with a block.png | The stand took the last cobblestone out of the hand | Repeat the same coverage for 1.9.4 |
+| 1.8.9 RFTools - recipe on a crafting table.png | The mod's own recipe gives the Coal Generator | Repeat the same coverage for 1.8.9 |
+| 1.8.9 RFTools - generator burning.png | The front turns red while it burns coal | Repeat the same coverage for 1.8.9 |
+| 1.8.9 RFTools - generator window.png | Its window, opened with an empty hand | Repeat the same coverage for 1.8.9 |
+
+## 24 1.5.2 and 1.4.7 gameplay
+
+Build: `cd701e3d41; the two Mekanism pictures d1a6b9a482`. Mods: buildcraft-A-1.5.2-3.7.3, twilightforest-1.18.2 (1.5.2), Mekanism-v5.5.6.64 (1.5.2); DivineRPG-1.3.0.4 (1.4.7), Twilight Forest 1.15.1 (1.4.7), Mekanism-v5.3 (1.4.7).
+
+| Picture | What it shows | Checklist line in #751 |
+|---|---|---|
+| 1.5.2 BuildCraft - pipes and engine.png | A redstone engine moves cobblestone from chest to chest | Cover machines or pipes for each version |
+| 1.5.2 BuildCraft - automatic workbench.png | Two planks show four sticks | Cover GUIs for each version |
+| 1.5.2 Twilight Forest - wild boar.png | The boar, with the unlit portal pool behind it | Cover entities for each version |
+| 1.5.2 Mekanism - enrichment chamber window.png | Eight iron ore laid in by clicks. The machine does not run: see the comment | Select representative, previously unverified mods for 1.5.2 |
+| 1.4.7 DivineRPG - mobs 1.png | Twelve mobs, held still | Cover entities for each version |
+| 1.4.7 DivineRPG - mobs 2.png | Twelve more | Cover entities for each version |
+| 1.4.7 Twilight Forest - portal lit.png | The pool turned into the portal | Cover entities for each version |
+| 1.4.7 Mekanism - enrichment chamber window.png | Eight iron ore laid in by clicks. The mod loads in part only: see the comment | Select representative, previously unverified mods for 1.4.7 |
+
+## 25 Tinkers' and Create 1.20.1
+
+Build: `6af3ae0790`. Mods: TConstruct 3.12.1, Mantle 1.11.128 (both 1.20.1) beside the native Create 6.0.10.
+
+| Picture | What it shows | Checklist line in #751 |
+|---|---|---|
+| Create menu with Tinkers' installed.png | The dark cogs are the same without Tinkers' (colours compared) | Reconcile the Tinkers' Construct retest notes |
+
+## 26 1.7.10 with other performance settings
+
+Build: `cd701e3d41`. Mods: CoFHCore 3.1.4, ThermalFoundation 1.2.6, ThermalExpansion 4.1.5, ThermalDynamics 1.2.1. The start with Lithium 0.15.4 and the start without dynamic resources, both beside the usual performance mods.
+
+| Picture | What it shows | Checklist line in #751 |
+|---|---|---|
+| Thermal machines with Lithium.png | No difference to the start without it | Check Lithium where applicable |
+| Thermal machines with dynamic resources off.png | No difference to the start with ModernFix's dynamic resources on | Check ModernFix Dynamic Resources where applicable |
 
 ## Mod files: the pinned ATM9 1.20.1 set
 
