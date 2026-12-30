@@ -292,6 +292,21 @@ public class OreDictionary {
         return out;
     }
 
+    /** The answer of {@link #getOres(String)} without some of its stacks: the same kind of list; a recipe made with it still takes them ({@link #mcc$wholeName}). */
+    public static ArrayList<ItemStack> mcc$without(ArrayList<ItemStack> ores, java.util.function.Predicate<ItemStack> left) {
+        if (ores == null || ores.stream().noneMatch(left)) return ores;
+        ArrayList<ItemStack> rest = new ArrayList<>(ores);
+        rest.removeIf(left);
+        UnmodifiableArrayList<ItemStack> out = new UnmodifiableArrayList<>(rest, ores instanceof UnmodifiableArrayList<ItemStack> u ? u.list : rest, oreNameOf(ores));
+        out.shortened = true;
+        return out;
+    }
+
+    /** The name to ask again for a recipe's ore list: one made while the name had nothing yet, or without stacks its mod does not know; null for any other. */
+    public static String mcc$wholeName(List<?> list) {
+        return list.isEmpty() || list instanceof UnmodifiableArrayList<?> u && u.shortened ? oreNameOf(list) : null;
+    }
+
     /** What a name's lookup answered and what it was made from. Forge kept its lists; recipes ask for them for every slot they compare. */
     private record Answer(ItemStack[] registered, List<ItemStack> modern, int stamp, ArrayList<ItemStack> all) {}
 
@@ -325,6 +340,8 @@ public class OreDictionary {
         private final ArrayList<E> list;
         /** The name this list was asked for (set by {@link #getOres(String)}): a copy taken while vanilla tags were still unbound can be asked again later. */
         String oreName;
+        /** Stacks were left out ({@link #mcc$without}). */
+        boolean shortened;
 
         UnmodifiableArrayList(ArrayList<E> list) {
             super(list);

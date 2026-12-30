@@ -39,8 +39,10 @@ public final class FurnaceRecipes {
             @Override
             public java.util.Set<Entry<Object, Object>> entrySet() {
                 java.util.Set<Entry<Object, Object>> out = new java.util.LinkedHashSet<>();
+                var left = Ids.leftOut();
                 for (Object o : self.getSmeltingList().entrySet()) {
                     Entry<?, ?> e = (Entry<?, ?>) o;
+                    if (left != null && (left.test((ItemStack) e.getKey()) || left.test((ItemStack) e.getValue()))) continue;
                     if (e.getKey() instanceof ItemStack in && in.getItem() != null && in.getItemDamage() == 32767) {
                         out.add(new java.util.AbstractMap.SimpleEntry<>(Ids.itemId(in.getItem()), e.getValue()));
                     }

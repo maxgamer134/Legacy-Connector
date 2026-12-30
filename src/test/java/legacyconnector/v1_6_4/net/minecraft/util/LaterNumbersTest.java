@@ -13,6 +13,7 @@ import java.util.Map;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.block.material.Material;
 import legacyconnector.v1_7_10.net.minecraft.item.Item;
+import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraftforge.common.config.Configuration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -186,5 +187,86 @@ class LaterNumbersTest {
         assertTrue(empty(404));
         assertEquals(404, Ids.itemId(Ids.item(404)));
         assertNotNull(Ids.itemsList()[404]);
+    }
+
+    private static java.util.List<?> recipes() {
+        return legacyconnector.v1_6_4.facade.net.minecraft.item.crafting.CraftingManager.mcc$legacy$getRecipeList(
+                legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager.getInstance());
+    }
+
+    /** What a mod that takes a recipe out does: every entry, and the number of what it makes. */
+    private static java.util.Set<Integer> made() {
+        var out = new java.util.HashSet<Integer>();
+        for (Object o : recipes()) {
+            ItemStack made = ((legacyconnector.v1_7_10.net.minecraft.item.crafting.IRecipe) o).getRecipeOutput();
+            if (made != null) out.add(Ids.itemId(made.getItem()));
+        }
+        return out;
+    }
+
+    private static java.util.Set<Object> smelted() {
+        var list = legacyconnector.v1_7_10.net.minecraft.item.crafting.FurnaceRecipes.smelting();
+        var out = new java.util.HashSet<Object>(legacyconnector.v1_6_4.facade.net.minecraft.item.crafting.FurnaceRecipes.mcc$legacy$getSmeltingList(list).keySet());
+        for (Object key : legacyconnector.v1_6_4.forward.Forward164.getMetaSmeltingList(list).keySet()) out.add(((java.util.List<?>) key).get(0));
+        return out;
+    }
+
+    private static java.util.Set<Integer> ores(String name) {
+        var out = new java.util.HashSet<Integer>();
+        for (ItemStack s : legacyconnector.v1_6_4.facade.net.minecraftforge.oredict.OreDictionary.mcc$legacy$getOres(name)) out.add(Ids.itemId(s.getItem()));
+        return out;
+    }
+
+    /** A mod that walks the recipes leaves the places empty for the next one that looks there. */
+    @Test
+    void aWalkOverTheRecipesShowsNothingLater() {
+        legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.registerOre("laterNumbers", legacyconnector.v1_7_10.net.minecraft.init.Blocks.quartz_ore);
+        legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.registerOre("laterNumbers", legacyconnector.v1_7_10.net.minecraft.init.Blocks.gold_ore);
+        for (String version : new String[] {"1.4.7", "1.5.2"}) {
+            Ids.enter(version, null);
+            var made = made();
+            assertTrue(made.contains(54), version + ": the chest");
+            boolean old = version.equals("1.4.7");
+            assertEquals(!old, made.contains(404), version + ": the comparator");
+            assertTrue(!made.contains(170) && !made.contains(159), version);
+            assertEquals(!old, smelted().contains(153), version + ": quartz ore");
+            assertTrue(smelted().contains(15), version + ": iron ore");
+            assertEquals(old ? java.util.Set.of(14) : java.util.Set.of(14, 153), ores("laterNumbers"));
+            for (int id : old ? new int[] {146, 150, 153, 154, 158, 404, 406} : new int[] {159, 170, 172}) assertTrue(empty(id), version + ": " + id);
+        }
+        Ids.enter("1.6.4", null);
+        assertTrue(made().containsAll(java.util.List.of(54, 404, 170)), "1.6.4 had them all");
+        assertSame(legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager.getInstance().getRecipeList(), recipes());
+        assertTrue(smelted().contains(153));
+        assertEquals(java.util.Set.of(14, 153), ores("laterNumbers"));
+    }
+
+    /** What a mod adds stands at the end of its list and of everybody's; what it takes out is gone from both. */
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void aChangeOfTheListReachesTheWholeOne() {
+        Ids.enter("1.4.7", null);
+        java.util.List all = legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager.getInstance().getRecipeList(), list = recipes();
+        assertSame(list, recipes());
+        assertEquals(all.size(), list.size());
+        var own = new legacyconnector.v1_7_10.net.minecraft.item.crafting.ShapelessRecipes(new ItemStack(Ids.item(280)), new java.util.ArrayList<>(java.util.List.of(new ItemStack(Ids.item(404)))));
+        list.add(own);
+        assertSame(own, list.get(list.size() - 1), "its own recipe is never hidden");
+        assertSame(own, all.get(all.size() - 1));
+        for (var it = list.iterator(); it.hasNext();) if (it.next() == own) it.remove();
+        assertTrue(!all.contains(own) && !list.contains(own));
+        assertEquals(all.size(), list.size());
+    }
+
+    /** A recipe made with a shortened list takes every stack of the name. */
+    @Test
+    void aShortenedOreListKeepsItsName() {
+        Ids.enter("1.4.7", null);
+        legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.registerOre("laterNumbersName", legacyconnector.v1_7_10.net.minecraft.init.Blocks.quartz_ore);
+        legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.registerOre("laterNumbersName", legacyconnector.v1_7_10.net.minecraft.init.Blocks.gold_ore);
+        var some = legacyconnector.v1_6_4.facade.net.minecraftforge.oredict.OreDictionary.mcc$legacy$getOres("laterNumbersName");
+        assertEquals(1, some.size());
+        assertEquals("laterNumbersName", legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.mcc$wholeName(some));
+        assertNull(legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.mcc$wholeName(legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.getOres("laterNumbersName")));
     }
 }

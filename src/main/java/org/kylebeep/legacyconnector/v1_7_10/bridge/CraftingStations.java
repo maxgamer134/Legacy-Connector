@@ -452,7 +452,7 @@ public final class CraftingStations {
                             if (method.equals("findMatchingRecipe")) {
                                 scan.findMatching = true;
                                 scan.lookupMethods.add(self);
-                            } else if (method.equals("getRecipeList")) {
+                            } else if (method.equals("getRecipeList") || method.equals("mcc$legacy$getRecipeList")) {
                                 scan.recipeList = recipeList = true;
                             }
                         } else if (owner.endsWith("/item/crafting/IRecipe") && method.equals("matches")) {

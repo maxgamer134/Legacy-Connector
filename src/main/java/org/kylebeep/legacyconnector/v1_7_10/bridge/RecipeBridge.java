@@ -691,7 +691,7 @@ public final class RecipeBridge {
         if (o instanceof Block block) return ingredient(new ItemStack(block, 1, OreDictionary.WILDCARD_VALUE));
         if (o instanceof List<?> list) {
             // an ore list taken while vanilla tags were not bound yet (a mod's init) is empty: its name resolves now
-            String oreName = list.isEmpty() ? OreDictionary.oreNameOf(list) : null;
+            String oreName = OreDictionary.mcc$wholeName(list);
             if (oreName != null) return ingredient(oreName);
             List<JsonElement> alternatives = new ArrayList<>();
             for (Object e : list) alternatives.add(ingredient(e));

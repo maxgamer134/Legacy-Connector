@@ -224,6 +224,25 @@ public class CraftingManager {
         withVanilla.sync(List.of());
     }
 
+    private final java.util.Map<String, OfTheTime> ofTheTime = new java.util.HashMap<>();
+
+    /**
+     * {@link #getRecipeList} for the mods of a release that lacked some of what the game has now: where {@code hiding}, a recipe with a thing the
+     * release lacked shows as one that makes nothing. The same list object for every mod of the {@code release}.
+     */
+    @SuppressWarnings("rawtypes")
+    public synchronized List mcc$recipeList(String release, java.util.function.BooleanSupplier hiding, java.util.function.Predicate<ItemStack> lacks) {
+        if (!(getRecipeList() instanceof WithVanilla all)) return recipes;
+        OfTheTime list = ofTheTime.get(release);
+        if (list == null || list.all != all) ofTheTime.put(release, list = new OfTheTime(all, hiding, lacks));
+        return list;
+    }
+
+    /** Whether it is the game's own recipe list, as some mod gets it. */
+    public synchronized boolean mcc$isGames(Object list) {
+        return list == getRecipeList() || list != null && ofTheTime.containsValue(list);
+    }
+
     /**
      * A list a mod swapped in (see {@link #getRecipeList}: the mod casts the answer to its own class, so it is handed out as it is) holds the vanilla
      * views as well, first, as 1.7.10's list did: mods that look a grid up by walking the list (crafting tables that list every result a grid
@@ -315,6 +334,19 @@ public class CraftingManager {
             backingMods = backing.mcc$mods();
         }
 
+        /** Entries set in place; the list's own count of changes leaves them out. */
+        private int replaced;
+
+        /** Another number after every change. */
+        long changes() {
+            fresh();
+            return (long) replaced << 32 | modCount & 0xFFFFFFFFL;
+        }
+
+        boolean ofMod(int index) {
+            return ofMods.get(index);
+        }
+
         /** Takes over what was registered another way since (Applied Energistics of 1.6.4 stopped in postInit: its position was past the copy's end). */
         @Override
         protected void fresh() {
@@ -390,6 +422,7 @@ public class CraftingManager {
             if (!ofMods.get(index)) return rawGet(index);
             backing.set(inBacking(index), o);
             Object old = rawSet(index, o);
+            replaced++;
             synced();
             return old;
         }
@@ -412,6 +445,127 @@ public class CraftingManager {
                 if (ofMod) backing.set(n++, rawGet(i));
             }
             synced();
+        }
+    }
+
+    /**
+     * The list as a release without some of the game's things shows it (see {@link #mcc$recipeList}). An entry stands at the same position as in the
+     * whole list, and every change goes to that one. The mods wrote their recipes themselves: of those only one with a stack of such a thing is
+     * hidden, not one whose ore name also has it.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static final class OfTheTime extends org.kylebeep.legacyconnector.core.LiveArrayList<Object> {
+        private final WithVanilla all;
+        private final java.util.function.BooleanSupplier hiding;
+        private final java.util.function.Predicate<ItemStack> lacks;
+        /** What stands here for each entry of the whole list. */
+        private java.util.Map<Object, Object> shown = new java.util.IdentityHashMap<>();
+        private boolean hid;
+        private boolean filled;
+        private long seen;
+
+        OfTheTime(WithVanilla all, java.util.function.BooleanSupplier hiding, java.util.function.Predicate<ItemStack> lacks) {
+            this.all = all;
+            this.hiding = hiding;
+            this.lacks = lacks;
+        }
+
+        @Override
+        protected void fresh() {
+            boolean hide = hiding.getAsBoolean();
+            long now = all.changes();
+            if (filled && now == seen && hide == hid) return;
+            java.util.Map<Object, Object> known = hide ? shown : java.util.Map.of(), next = new java.util.IdentityHashMap<>();
+            List<Object> entries = new ArrayList<>(all.size());
+            for (int i = 0; i < all.size(); i++) {
+                Object recipe = all.get(i);
+                Object entry = recipe == null || !hide ? recipe : known.get(recipe);
+                if (entry == null && recipe != null) entry = lacking(recipe, !all.ofMod(i)) ? new NoRecipe() : recipe;
+                next.put(recipe, entry);
+                entries.add(entry);
+            }
+            shown = hide ? next : new java.util.IdentityHashMap<>();
+            rawReplace(entries);
+            filled = true;
+            hid = hide;
+            seen = now;
+        }
+
+        private boolean lacking(Object o, boolean ofGame) {
+            if (!(o instanceof IRecipe recipe)) return false;
+            try {
+                if (lacks.test(recipe.getRecipeOutput())) return true;
+                Object[] cells = o instanceof ShapedRecipes s ? s.recipeItems : o instanceof ShapelessRecipes s ? s.recipeItems.toArray()
+                        : o instanceof legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapedOreRecipe s ? s.getInput()
+                        : o instanceof legacyconnector.v1_7_10.net.minecraftforge.oredict.ShapelessOreRecipe s ? s.getInput().toArray() : new Object[0];
+                for (Object cell : cells) {
+                    if (cell instanceof ItemStack stack && lacks.test(stack)) return true;
+                    if (ofGame && cell instanceof List<?> any) for (Object e : any) if (e instanceof ItemStack stack && lacks.test(stack)) return true;
+                }
+            } catch (RuntimeException | LinkageError e) {
+                return false; // a mod's own recipe that cannot say what it makes yet
+            }
+            return false;
+        }
+
+        private void written() {
+            seen = all.changes();
+        }
+
+        @Override
+        public boolean add(Object o) {
+            fresh();
+            all.add(o);
+            shown.put(o, o); // the mod wrote it
+            rawAdd(rawSize(), o);
+            written();
+            return true;
+        }
+
+        @Override
+        public void add(int index, Object o) {
+            fresh();
+            all.add(index, o);
+            shown.put(o, o);
+            fresh();
+        }
+
+        @Override
+        public boolean addAll(int index, Collection c) {
+            fresh();
+            List<Object> added = new ArrayList<>(c);
+            boolean changed = all.addAll(index, added);
+            for (Object o : added) shown.put(o, o);
+            fresh();
+            return changed;
+        }
+
+        @Override
+        public Object remove(int index) {
+            fresh();
+            all.remove(index);
+            Object old = rawRemove(index);
+            written();
+            return old;
+        }
+
+        @Override
+        public Object set(int index, Object o) {
+            fresh();
+            all.set(index, o);
+            if (all.get(index) != o) return rawGet(index); // the game's own stay
+            shown.put(o, o);
+            Object old = rawSet(index, o);
+            written();
+            return old;
+        }
+
+        @Override
+        public void sort(java.util.Comparator c) {
+            fresh();
+            java.util.Map<Object, Object> now = shown;
+            all.sort(c == null ? null : (a, b) -> c.compare(now.getOrDefault(a, a), now.getOrDefault(b, b)));
+            fresh();
         }
     }
 

@@ -466,6 +466,37 @@ public final class Ids {
         return version != null && id > lastOwn(version, block);
     }
 
+    /**
+     * The number space of the asking mod when the lists of the game's things (recipes, smelting, ore names) hold some its release did not have, else null.
+     * A mod that walks one and asks each entry for its number would bring those into {@link #itemsList} while other mods still look for free places.
+     */
+    public static synchronized String lacking() {
+        reg();
+        return lastOwn(NEWEST.getOrDefault(currentVersion, currentVersion), true) == Integer.MAX_VALUE ? null : currentVersion;
+    }
+
+    /** Whether such lists leave those out: while mods load. In an open world every number is given away. */
+    public static boolean leavesOut(String space) {
+        return !worlds.containsKey(space);
+    }
+
+    /** Whether the game got the stack's item after the newest release among the mods of the number space ({@link #lacking}). */
+    public static synchronized boolean lacks(String space, legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
+        Item item = stack == null ? null : stack.getItem();
+        if (item == null) return false;
+        IdRegistry r = space(space).registry;
+        int id = r.itemId(item);
+        boolean block = id < 256;
+        return id > 122 && id < 2256 && id > lastOwn(NEWEST.getOrDefault(space, space), block)
+                && "minecraft".equals(r.ownerOf(block ? IdRegistry.Kind.BLOCK : IdRegistry.Kind.ITEM, id));
+    }
+
+    /** What such a list leaves out for the asking mod now; null when nothing. */
+    public static java.util.function.Predicate<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> leftOut() {
+        String space = lacking();
+        return space == null || !leavesOut(space) ? null : stack -> lacks(space, stack);
+    }
+
     private static void again(Object[] moved) {
         if (moved == null) return;
         if (moved[0] instanceof Block block) choose(block, -1);

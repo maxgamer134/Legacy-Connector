@@ -353,8 +353,10 @@ public final class Forward164 {
             @Override
             public java.util.Set<Entry<Object, Object>> entrySet() {
                 java.util.Set<Entry<Object, Object>> out = new java.util.LinkedHashSet<>();
+                var left = legacyconnector.v1_6_4.net.minecraft.util.Ids.leftOut();
                 for (Object o : recipes.getSmeltingList().entrySet()) {
                     Entry<?, ?> e = (Entry<?, ?>) o;
+                    if (left != null && (left.test((legacyconnector.v1_7_10.net.minecraft.item.ItemStack) e.getKey()) || left.test((legacyconnector.v1_7_10.net.minecraft.item.ItemStack) e.getValue()))) continue;
                     if (e.getKey() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemStack in && in.getItem() != null) {
                         out.add(new java.util.AbstractMap.SimpleEntry<>(java.util.Arrays.asList(legacyconnector.v1_6_4.net.minecraft.util.Ids.itemId(in.getItem()), in.getItemDamage()), e.getValue()));
                     }
