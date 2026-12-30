@@ -77,6 +77,7 @@ class ForgeOneApiTest {
     @Test
     void oreHandlersAreNotToldTheGamesOwnNames() {
         org.kylebeep.legacyconnector.GameForTests.boot();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         List<String> names = new ArrayList<>();
         legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.registerOre("oreOfAMod1234", new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(legacyconnector.v1_7_10.net.minecraft.init.Items.apple));
         MinecraftForge.registerOreHandler((name, stack) -> names.add(name));
