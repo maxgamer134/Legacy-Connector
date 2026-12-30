@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
 import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
@@ -36,6 +37,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  * </ul>
  * <p>Two more y sources: a tile entity's local derived from {@code yCoord} ({@link #tileLocals}), and the {@code double y} of an
  * instance method {@code (double x, double y, double z, ...)} of a class holding one world field (rays, {@link #doubleY}).</p>
+ * <p>So is the height of a position object the method also reads the world with ({@link #positionY}).</p>
  * <p>{@code (int)} of an entity's {@code posY} and of that ray {@code y} becomes floor (see {@link #floorPosY}).</p>
  * <p>{@code y == 0} tests and comparisons against other constants are left alone. Every rewrite keeps the stack empty at the
  * branch, so the existing stack map frames stay valid; the method's max stack grows by one. The runtime answers 0..256 for
@@ -75,6 +77,7 @@ public final class BuildHeightRewriter {
             rewritten += voidViewY(m);
             // IGuiHandler's (id, player, world, x, y, z): y is a marker there, not a height (Railcraft's entity GUIs pass x = entity id, y = -1)
             if (m.name.equals("getServerGuiElement") || m.name.equals("getClientGuiElement")) continue;
+            rewritten += positionY(m, t -> worldLike.computeIfAbsent(t, n -> isWorldLike(n, world, access, hierarchy, 0)), helperArg);
             int[] slots = slots(m, t -> worldLike.computeIfAbsent(t, n -> isWorldLike(n, world, access, hierarchy, 0)));
             if (slots == null) {
                 int[] dSlots = doubleSlots(m, t -> worldLike.computeIfAbsent(t, n -> isWorldLike(n, world, access, hierarchy, 0)));
@@ -318,6 +321,106 @@ public final class BuildHeightRewriter {
             found = f.name + " " + f.desc;
         }
         return found;
+    }
+
+    /**
+     * A height kept in a position object: RedPower's {@code FrameSolver.step()} takes its next {@code WorldCoord} and gives up when {@code pos.y < 0 ||
+     * pos.y >= world.getHeight() - 1}, so a frame motor below y=0 turned and moved nothing. Which field is the height shows in the method itself: it hands
+     * {@code pos.x, pos.y, pos.z} of the same local to a call right after a world. The tests of that field against 0, 255 and 256 then ask that world.
+     * Left alone: fields of {@code this} (a target of the object's own, where a negative height often means "none"), and a position whose x or z is
+     * tested against 0 as well (the same sort of mark). Returns the number of comparisons rewritten.
+     */
+    private static int positionY(MethodNode m, java.util.function.Predicate<String> isWorld, String helperArg) {
+        InsnList insns = m.instructions;
+        Map<String, List<AbstractInsnNode>> worldOf = new HashMap<>();
+        java.util.Set<String> marks = new java.util.HashSet<>();
+        for (AbstractInsnNode insn = insns.getFirst(); insn != null; insn = insn.getNext()) {
+            FieldInsnNode x = intFieldOfLocal(insn);
+            if (x == null) continue;
+            AbstractInsnNode after = real(x.getNext());
+            if (after != null && after.getOpcode() >= Opcodes.IFLT && after.getOpcode() <= Opcodes.IFLE) marks.add(key(insn, x));
+            FieldInsnNode y = after == null ? null : intFieldOfLocal(after);
+            AbstractInsnNode third = y == null ? null : real(y.getNext());
+            FieldInsnNode z = third == null ? null : intFieldOfLocal(third);
+            if (z == null || !x.owner.equals(y.owner) || !y.owner.equals(z.owner) || x.name.equals(y.name) || y.name.equals(z.name) || x.name.equals(z.name)) continue;
+            int local = ((VarInsnNode) insn).var;
+            if (((VarInsnNode) after).var != local || ((VarInsnNode) third).var != local) continue;
+            List<AbstractInsnNode> world = worldBefore(m, insn, isWorld);
+            if (world == null) continue;
+            worldOf.putIfAbsent(key(insn, y), world);
+            marks.add("x " + key(insn, y) + " " + key(insn, x));
+            marks.add("x " + key(insn, y) + " " + key(insn, z));
+        }
+        if (worldOf.isEmpty()) return 0;
+        int n = 0;
+        for (AbstractInsnNode insn = insns.getFirst(); insn != null; insn = insn.getNext()) {
+            FieldInsnNode y = intFieldOfLocal(insn);
+            List<AbstractInsnNode> world = y == null ? null : worldOf.get(key(insn, y));
+            if (world == null) continue;
+            String prefix = "x " + key(insn, y) + " ";
+            if (marks.stream().anyMatch(s -> s.startsWith(prefix) && marks.contains(s.substring(prefix.length())))) continue;
+            AbstractInsnNode next = real(y.getNext());
+            if (next == null) break;
+            int op = next.getOpcode();
+            String name;
+            if (op >= Opcodes.IFLT && op <= Opcodes.IFLE) {
+                name = "bottom";
+                ((JumpInsnNode) next).setOpcode(op - Opcodes.IFLT + Opcodes.IF_ICMPLT);
+            } else {
+                AbstractInsnNode jump = op == Opcodes.SIPUSH ? real(next.getNext()) : null;
+                int limit = op == Opcodes.SIPUSH ? ((IntInsnNode) next).operand : 0;
+                if (limit != 255 && limit != 256 || jump == null || jump.getOpcode() < Opcodes.IF_ICMPEQ || jump.getOpcode() > Opcodes.IF_ICMPLE) continue;
+                name = limit == 256 ? "top" : "lastY";
+                insns.remove(next);
+            }
+            InsnList l = new InsnList();
+            for (AbstractInsnNode w : world) l.add(w.clone(Map.of()));
+            l.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, name, helperArg, false));
+            insns.insert(y, l);
+            n++;
+        }
+        if (n > 0) m.maxStack += 1;
+        return n;
+    }
+
+    /** {@code aload p; getfield owner.f : I} of a local other than {@code this}, from its load; else null. */
+    private static FieldInsnNode intFieldOfLocal(AbstractInsnNode load) {
+        if (load.getOpcode() != Opcodes.ALOAD || ((VarInsnNode) load).var == 0) return null;
+        return real(load.getNext()) instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && f.desc.equals("I") ? f : null;
+    }
+
+    private static String key(AbstractInsnNode load, FieldInsnNode f) {
+        return ((VarInsnNode) load).var + " " + f.owner + "." + f.name;
+    }
+
+    /** The load of a world directly before {@code insn}: a parameter that is never stored to, or a world field of {@code this}; else null. */
+    private static List<AbstractInsnNode> worldBefore(MethodNode m, AbstractInsnNode insn, java.util.function.Predicate<String> isWorld) {
+        AbstractInsnNode before = realBefore(insn.getPrevious());
+        if (before instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && f.desc.startsWith("L") && isWorld.test(f.desc.substring(1, f.desc.length() - 1))) {
+            AbstractInsnNode self = realBefore(f.getPrevious());
+            boolean ofThis = (m.access & Opcodes.ACC_STATIC) == 0 && self != null && self.getOpcode() == Opcodes.ALOAD && ((VarInsnNode) self).var == 0;
+            return ofThis ? List.of(self, f) : null;
+        }
+        if (before == null || before.getOpcode() != Opcodes.ALOAD) return null;
+        int slot = (m.access & Opcodes.ACC_STATIC) != 0 ? 0 : 1;
+        for (Type arg : Type.getArgumentTypes(m.desc)) {
+            if (slot == ((VarInsnNode) before).var) {
+                return arg.getSort() == Type.OBJECT && isWorld.test(arg.getInternalName()) && !storesTo(m, slot) ? List.of(before) : null;
+            }
+            slot += arg.getSize();
+        }
+        return null;
+    }
+
+    /** The instruction itself or the first real one after it (no label, line number or frame). */
+    private static AbstractInsnNode real(AbstractInsnNode insn) {
+        while (insn != null && insn.getOpcode() < 0) insn = insn.getNext();
+        return insn;
+    }
+
+    private static AbstractInsnNode realBefore(AbstractInsnNode insn) {
+        while (insn != null && insn.getOpcode() < 0) insn = insn.getPrevious();
+        return insn;
     }
 
     /**

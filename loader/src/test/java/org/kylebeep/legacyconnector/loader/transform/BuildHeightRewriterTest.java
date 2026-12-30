@@ -514,6 +514,76 @@ class BuildHeightRewriterTest implements Opcodes {
         }
     }
 
+    private static final String COORD = "mod/Coord";
+
+    private static void position(MethodNode m, int local, String... fields) {
+        for (String f : fields) {
+            m.visitVarInsn(ALOAD, local);
+            m.visitFieldInsn(GETFIELD, COORD, f, "I");
+        }
+    }
+
+    /** RedPower's frame solver: {@code if (pos.y < 0 || pos.y > 255) return; world.getBlock(pos.x, pos.y, pos.z)} with the world in a field or a parameter. */
+    @Test
+    void theHeightOfAPositionTheWorldIsReadWithIsAHeight() {
+        for (boolean field : new boolean[] {true, false}) {
+            ClassNode n = node();
+            if (field) n.visitField(ACC_PRIVATE, "worldObj", "L" + WORLD + ";", null, null);
+            MethodNode m = method(n, ACC_PUBLIC, field ? "(L" + COORD + ";)V" : "(L" + COORD + ";L" + WORLD + ";)V");
+            m.maxStack = 4;
+            Label out = new Label();
+            position(m, 1, "y");
+            m.visitJumpInsn(IFLT, out);
+            position(m, 1, "y");
+            m.visitIntInsn(SIPUSH, 255);
+            m.visitJumpInsn(IF_ICMPGT, out);
+            m.visitVarInsn(ALOAD, field ? 0 : 2);
+            if (field) m.visitFieldInsn(GETFIELD, "mod/Placer", "worldObj", "L" + WORLD + ";");
+            position(m, 1, "x", "y", "z");
+            m.visitMethodInsn(INVOKEVIRTUAL, WORLD, "getBlockId", "(III)I", false);
+            m.visitInsn(POP);
+            m.visitLabel(out);
+            m.visitInsn(RETURN);
+
+            assertEquals(2, BuildHeightRewriter.apply(n, hierarchy(), LegacyVersion.V1_7_10), "world in a field: " + field);
+            List<String> world = field ? List.of(ALOAD + " 0", String.valueOf(GETFIELD)) : List.of(ALOAD + " 2");
+            List<String> want = new ArrayList<>(List.of(ALOAD + " 1", String.valueOf(GETFIELD)));
+            want.addAll(world);
+            want.addAll(List.of(helperCall("bottom"), String.valueOf(IF_ICMPLT), ALOAD + " 1", String.valueOf(GETFIELD)));
+            want.addAll(world);
+            want.addAll(List.of(helperCall("lastY"), String.valueOf(IF_ICMPGT)));
+            assertEquals(want, ops(m).subList(0, want.size()));
+        }
+    }
+
+    /** No world call with the position, a position of the object itself, or one whose x is tested against 0 too ("no position"): the test stays. */
+    @Test
+    void otherPositionsKeepTheirZeroTest() {
+        for (int kind = 0; kind < 3; kind++) {
+            ClassNode n = node();
+            MethodNode m = method(n, ACC_PUBLIC, "(L" + COORD + ";L" + WORLD + ";)V");
+            m.maxStack = 4;
+            int local = kind == 1 ? 0 : 1;
+            Label out = new Label();
+            if (kind == 2) {
+                position(m, local, "x");
+                m.visitJumpInsn(IFLT, out);
+            }
+            position(m, local, "y");
+            m.visitJumpInsn(IFLT, out);
+            if (kind != 0) m.visitVarInsn(ALOAD, 2);
+            position(m, local, "x", "y", "z");
+            m.visitMethodInsn(kind == 0 ? INVOKESTATIC : INVOKEVIRTUAL, kind == 0 ? COORD : WORLD, "getBlockId", "(III)I", false);
+            m.visitInsn(POP);
+            m.visitLabel(out);
+            m.visitInsn(RETURN);
+            List<String> before = ops(m);
+
+            assertEquals(0, BuildHeightRewriter.apply(n, hierarchy(), LegacyVersion.V1_7_10), "kind " + kind);
+            assertEquals(before, ops(m));
+        }
+    }
+
     /** Starminer's burning screen: {@code double y = player.getPosition(f).yCoord; if (y < -20.0D) draw red}: the threshold counts from the bottom of the viewed world. */
     @Test
     void voidThresholdOnTheCameraPositionHeightIsShifted() {

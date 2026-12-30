@@ -1,0 +1,30 @@
+# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): a frame motor below y=0 (a flat world, the deepslate) turned and moved nothing. The setup of
+# redpower147-frame-chest at y -57: the frame, its chest and its barrel move to one side and back.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /fill -14 -58 -6 14 -58 14 minecraft:stone
+cmd /fill -14 -57 -6 14 -50 14 minecraft:air
+cmd /tp @s 0.5 -55 1.5 0 15
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('CARRY '+o);return o;}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dMove=function(r,x){return dS(function(w,p){var t=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(w.getBlockEntity(new dPos(x,-57,6)));if(t==null)return 'NO MOTOR';var I=Java.type('java.lang.Integer'),B=Java.type('java.lang.Boolean');dField(t,'Rotation',I.valueOf(r));var m=t.getClass().getDeclaredMethod('pickFrame');m.setAccessible(true);m.invoke(t);dField(t,'Active',B.TRUE);t.updateBlock();return 'MOVE '+dField(t,'MovePos')+' side '+dField(t,'MoveDir');});}; 'ready'
+js dHeld=function(){return dS(function(w,p){var o='';for(var x=-3;x<=3;x++)for(var y=-57;y<=-54;y++)for(var z=4;z<=8;z++){var b=w.getBlockEntity(new dPos(x,y,z));if(b!=null&&/Chest|Barrel/.test(b.getClass().getSimpleName()))o+=b.getClass().getSimpleName()+'@'+x+' '+b.getItem(3)+' ';}return 'HELD '+o;});}; 'ready'
+cmd /setblock 0 -57 6 redpowermachine:machine[meta=7]
+cmd /setblock 0 -56 6 redpowermachine:frame[meta=0]
+cmd /setblock 0 -56 5 minecraft:chest{Items:[{Slot:3b,id:"minecraft:diamond",count:7}]}
+cmd /setblock 0 -55 6 minecraft:barrel{Items:[{Slot:3b,id:"minecraft:apple",count:5}]}
+wait 40
+expect ^HELD (?=.*ChestBlockEntity@0 7 minecraft:diamond)(?=.*BarrelBlockEntity@0 5 minecraft:apple) :: dHeld()
+expect ^MOVE :: dMove(0,0)
+wait 8
+shot redpower147-frame-below-zero-moving
+wait 40
+expect ^HELD (?=.*ChestBlockEntity@-1 7 minecraft:diamond)(?=.*BarrelBlockEntity@-1 5 minecraft:apple) :: dHeld()
+shot redpower147-frame-below-zero-after

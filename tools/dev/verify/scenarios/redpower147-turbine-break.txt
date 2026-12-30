@@ -1,0 +1,193 @@
+# KyleBeep/Legacy-Connector#889 (a), RedPower 2.0pr6 (1.4.7): breaking a Wooden Wind Turbine with blades ended the server with a StackOverflowError
+# (teardownBlades -> MultiLib.removeRelays -> setBlock(relay, 0) -> BlockMultiblock.breakBlock -> onMultiRemoval -> teardownBlades ...).
+# Three setups at y=100: A the wind turbine (blades item type 1, 7x7x7 = 343 relay blocks above it), B the wind mill (the same block with blades
+# item type 2, 17x17 = 289 relay blocks in a plane one block behind it), C one relay block of a turbine broken instead of the turbine.
+# Placement is the mod's own: a player uses the machine block item (meta 9) on the floor (ItemExtended.placeBlockAt -> onBlockPlaced takes Rotation
+# from the player). The blades go in through the mod's GUI by shift-click, and the mod deploys them itself (onTileTick -> tryDeployBlades).
+# Drops are the mod's: TileExtended.addHarvestContents (one machine, damage 9) from BlockExtended.removeBlockByPlayer (survival only) and
+# TileWindTurbine.onBlockRemoval / onMultiRemoval (the blades, damaged by 1 since TileWindTurbine.g() first ran them).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh redpower147-turbine-break
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+js dPos=Java.type('net.minecraft.core.BlockPos'); dStack=Java.type('net.minecraft.world.item.ItemStack'); dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries'); dIB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge'); dTB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'); dBox=Java.type('net.minecraft.world.phys.AABB'); dDrop=Java.type('net.minecraft.world.entity.item.ItemEntity'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('TURB '+o);return o;}; 'ready'
+js dField=function(t,n){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+# what a stack is, asked of the legacy item behind it (the modern ids of the unregistered blade items are not relied on)
+js dInfo=function(s){var li=dIB.legacyItemOf(s),k=dReg.ITEM.getKey(s.getItem());if(li==null)return 'other '+k;var n=String(li.getClass().getSimpleName()),d=dIB.legacyDamage(li,s);if(n=='ItemWindmill')return 'blades'+li.windmillType+' d'+d;if(n=='ItemExtended'&&d==9&&String(k.getNamespace())=='redpowermachine')return 'machine9';return 'other '+k;}; 'ready'
+js dGive=function(want){return dS(function(w,p){var it=dReg.ITEM.iterator();while(it.hasNext()){var i=it.next(),k=dReg.ITEM.getKey(i);if(String(k.getNamespace()).indexOf('redpower')!=0)continue;var s=new dStack(i);if(dInfo(s).indexOf(want)==0){p.getInventory().setItem(0,s);p.inventoryMenu.broadcastChanges();return 'GIVE '+k+' '+dInfo(s);}}return 'NO ITEM '+want;});}; 'ready'
+js dSee=function(x){return dS(function(w,p){var q=new dPos(x,100,0),s=String(w.getBlockState(q)),be=w.getBlockEntity(q);if(be==null)return 'TURBINE '+s+' no tile';var t=dTB.viewOf(be),c=dField(t,'contents');return 'TURBINE '+s+' rot '+dField(t,'Rotation')+' blades '+dField(t,'hasBlades')+' type '+dField(t,'windmillType')+' slot '+(c[0]==null?'empty':'full');});}; 'ready'
+# RELAYS <blocks that are not air> <TileMultiblock entities> in a box that holds nothing but relays
+js dRel=function(x0,y0,z0,x1,y1,z1){return dS(function(w,p){var b=0,t=0;for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++)for(var z=z0;z<=z1;z++){var q=new dPos(x,y,z);if(!w.getBlockState(q).isAir())b++;var be=w.getBlockEntity(q);if(be!=null){var v=dTB.viewOf(be);if(v!=null&&String(v.getClass().getSimpleName())=='TileMultiblock')t++;}}return 'RELAYS '+b+' '+t;});}; 'ready'
+# every item around a setup, on the ground or picked up by the player (items of the game itself, the pickaxe, left out)
+js dDrops=function(cx){return dS(function(w,p){var all=[],o=[],add=function(s){if(!s.isEmpty()&&String(dReg.ITEM.getKey(s.getItem()).getNamespace())!='minecraft')all.push(dInfo(s)+' x'+s.getCount());};var l=w.getEntitiesOfClass(dDrop.class,new dBox(cx-14,88,-14,cx+15,120,15));for(var i=0;i<l.size();i++)add(l.get(i).getItem());var v=p.getInventory();for(var j=0;j<v.getContainerSize();j++)add(v.getItem(j));all.sort();return 'DROPS '+(all.length?all.join(', '):'none');});}; 'ready'
+js dTake=function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,m.slots.size()-9,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);return 'moved';}; 'ready'
+js dHit=function(){var h=mc.hitResult;return 'HIT '+h.getType()+' '+(h.getBlockPos?h.getBlockPos().toShortString():'entity');}; 'ready'
+js dNow=function(){return Number(server.overworld().getGameTime());}; 'ready'
+# ---- A: wooden wind turbine at 0 100 0, on a floor at y=99 with a trench east of it (the player breaks it from below the relay blocks)
+cmd /tp @s 0.5 112 0.5
+wait 60
+cmd /fill -8 100 -8 8 111 8 minecraft:air
+cmd /fill -8 99 -8 8 99 8 minecraft:stone
+cmd /fill 1 99 0 3 99 0 minecraft:air
+cmd /fill 1 98 0 3 98 0 minecraft:stone
+cmd /setblock 1 101 0 minecraft:stone
+cmd /tp @s 1.5 102 0.5 90 60
+wait 20
+expect ^GIVE \S+ machine9$ :: dGive('machine9')
+slot 0
+useat 0 99 0
+wait 10
+expect ^TURBINE Block\{redpowermachine:machine\}\[.*meta=9\b.* rot 0 blades false type 0 slot empty$ :: dSee(0)
+cmd /setblock 1 101 0 minecraft:air
+cmd /tp @s 2.5 99 0.5 90 5
+wait 20
+# control: the box is empty before the blades go in
+expect ^RELAYS 0 0$ :: dRel(-3,101,-3,3,107,3)
+expect ^GIVE \S+ blades1 d0$ :: dGive('blades1')
+slot 0
+wait 5
+useat 0 100 0
+# the mod's GUI: its one blade slot and the player's 36
+expect within 10 ^slots 37$ :: 'slots ' + mc.player.containerMenu.slots.size()
+js dTake()
+wait 10
+close
+# the mod deploys the blades on its own tick (every 20 ticks)
+expect within 15 ^TURBINE .* rot 0 blades true type 1 slot full$ :: dSee(0)
+expect within 15 ^RELAYS 343 343$ :: dRel(-3,101,-3,3,107,3)
+cmd /tp @s 13.5 103 13.5 135 0
+wait 40
+shot redpower147-turbine-before
+# break it as a player does: survival, pickaxe, left button held
+cmd /clear @s
+cmd /kill @e[type=minecraft:item]
+cmd /give @s minecraft:diamond_pickaxe
+cmd /gamemode survival @s
+cmd /tp @s 2.5 99 0.5 90 5
+slot 0
+wait 20
+expect ^HIT BLOCK 0, 100, 0$ :: dHit()
+js dT=dNow(); 'ready'
+attack 40
+wait 60
+expect ^TURBINE Block\{minecraft:air\} no tile$ :: dSee(0)
+expect ^RELAYS 0 0$ :: dRel(-3,101,-3,3,107,3)
+expect ^DROPS blades1 d1 x1, machine9 x1$ :: dDrops(0)
+expect ^TICKS ok$ :: dNow()-dT>=40?'TICKS ok':'TICKS '+(dNow()-dT)
+logabsent StackOverflowError
+shot redpower147-turbine-after
+cmd /gamemode creative @s
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+# ---- B: wind mill at 40 100 0 on a pillar, floor at y=90; Rotation 5 puts the wheel in the plane x=39, spread along z and y 92..108
+cmd /tp @s 40.5 112 0.5
+wait 60
+cmd /fill 28 91 -12 52 111 12 minecraft:air
+cmd /fill 28 90 -12 52 90 12 minecraft:stone
+cmd /fill 40 91 0 40 99 0 minecraft:stone
+cmd /fill 41 98 0 43 98 0 minecraft:stone
+cmd /setblock 37 99 0 minecraft:stone
+cmd /tp @s 37.5 100 0.5 -90 30
+wait 20
+expect ^GIVE \S+ machine9$ :: dGive('machine9')
+slot 0
+useat 40 99 0
+wait 10
+expect ^TURBINE Block\{redpowermachine:machine\}\[.*meta=9\b.* rot 5 blades false type 0 slot empty$ :: dSee(40)
+cmd /setblock 37 99 0 minecraft:air
+cmd /tp @s 42.5 99 0.5 90 5
+wait 20
+# control: the box is empty before the blades go in
+expect ^RELAYS 0 0$ :: dRel(39,92,-8,39,108,8)
+expect ^GIVE \S+ blades2 d0$ :: dGive('blades2')
+slot 0
+wait 5
+useat 40 100 0
+# the mod's GUI: its one blade slot and the player's 36
+expect within 10 ^slots 37$ :: 'slots ' + mc.player.containerMenu.slots.size()
+js dTake()
+wait 10
+close
+# the mod deploys the blades on its own tick (every 20 ticks)
+expect within 15 ^TURBINE .* rot 5 blades true type 2 slot full$ :: dSee(40)
+expect within 15 ^RELAYS 289 289$ :: dRel(39,92,-8,39,108,8)
+cmd /tp @s 22.5 99 0.5 -90 0
+wait 40
+shot redpower147-windmill-before
+cmd /clear @s
+cmd /kill @e[type=minecraft:item]
+cmd /give @s minecraft:diamond_pickaxe
+cmd /gamemode survival @s
+cmd /tp @s 42.5 99 0.5 90 5
+slot 0
+wait 20
+expect ^HIT BLOCK 40, 100, 0$ :: dHit()
+js dT=dNow(); 'ready'
+attack 40
+wait 60
+expect ^TURBINE Block\{minecraft:air\} no tile$ :: dSee(40)
+expect ^RELAYS 0 0$ :: dRel(39,92,-8,39,108,8)
+expect ^DROPS blades2 d1 x1, machine9 x1$ :: dDrops(40)
+expect ^TICKS ok$ :: dNow()-dT>=40?'TICKS ok':'TICKS '+(dNow()-dT)
+logabsent StackOverflowError
+shot redpower147-windmill-after
+cmd /gamemode creative @s
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+# ---- C: a second wind turbine at -40 100 0; one of its relay blocks is broken, the turbine stays and gives its blades back
+cmd /tp @s -39.5 112 0.5
+wait 60
+cmd /fill -48 100 -8 -32 111 8 minecraft:air
+cmd /fill -48 99 -8 -32 99 8 minecraft:stone
+cmd /fill -39 99 0 -37 99 0 minecraft:air
+cmd /fill -39 98 0 -37 98 0 minecraft:stone
+cmd /setblock -39 101 0 minecraft:stone
+cmd /tp @s -38.5 102 0.5 90 60
+wait 20
+expect ^GIVE \S+ machine9$ :: dGive('machine9')
+slot 0
+useat -40 99 0
+wait 10
+expect ^TURBINE Block\{redpowermachine:machine\}\[.*meta=9\b.* rot 0 blades false type 0 slot empty$ :: dSee(-40)
+cmd /setblock -39 101 0 minecraft:air
+cmd /tp @s -37.5 99 0.5 90 5
+wait 20
+# control: the box is empty before the blades go in
+expect ^RELAYS 0 0$ :: dRel(-43,101,-3,-37,107,3)
+expect ^GIVE \S+ blades1 d0$ :: dGive('blades1')
+slot 0
+wait 5
+useat -40 100 0
+# the mod's GUI: its one blade slot and the player's 36
+expect within 10 ^slots 37$ :: 'slots ' + mc.player.containerMenu.slots.size()
+js dTake()
+wait 10
+close
+# the mod deploys the blades on its own tick (every 20 ticks)
+expect within 15 ^TURBINE .* rot 0 blades true type 1 slot full$ :: dSee(-40)
+expect within 15 ^RELAYS 343 343$ :: dRel(-43,101,-3,-37,107,3)
+cmd /clear @s
+cmd /kill @e[type=minecraft:item]
+cmd /gamemode survival @s
+# from the floor east of the box, level: the first thing in the crosshair is a relay block (y=101), not the turbine (y=100)
+cmd /tp @s -35.5 100 0.5 90 0
+slot 0
+wait 20
+expect ^HIT BLOCK -(3[7-9]|4[0-3]), 101, 0$ :: dHit()
+js dT=dNow(); 'ready'
+attack 40
+wait 60
+expect ^RELAYS 0 0$ :: dRel(-43,101,-3,-37,107,3)
+expect ^TURBINE Block\{redpowermachine:machine\}\[.*meta=9\b.* rot 0 blades false type 1 slot empty$ :: dSee(-40)
+expect ^DROPS blades1 d1 x1$ :: dDrops(-40)
+expect ^TICKS ok$ :: dNow()-dT>=40?'TICKS ok':'TICKS '+(dNow()-dT)
+logabsent StackOverflowError
+shot redpower147-turbine-relay-broken
