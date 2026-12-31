@@ -1,0 +1,40 @@
+# code models of 1.8.9 in the hand: BuildCraft's pipe is built in code. The numbers are read from the matrix the model asks for.
+failures: all
+mods: 1.8.9 buildcraft-7.2.8.jar
+world: minecraft:flat
+wait 100
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:smooth_stone
+cmd /fill -6 149 8 6 154 8 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js mc.options.bobView().set(false); mc.options.hideGui=false; 'options'
+js lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcS=Java.type('net.minecraft.world.item.ItemStack'); lcE=Java.type('net.minecraft.world.entity.EquipmentSlot'); 'types'
+js ids=[]; lcR.ITEM.keySet().forEach(function(k){if(/^buildcraft/.test(String(k.getNamespace()))&&/pipe/i.test(String(k.getPath())))ids.push(String(k));}); ids.sort(); log.info('PIPES '+ids.join(' ')); pipe=ids.filter(function(x){return /stone|cobble|wood/i.test(x);})[0]||ids[0]; ''+pipe
+expect ^buildcraft :: ''+pipe
+js stack=function(){return new lcS(lcR.ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse(pipe)));}; 'stack'
+js probe=function(ctx,left){var ps=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))();var m=mc.getItemRenderer().getModel(stack(),mc.level,mc.player,0);m.applyTransform(Java.type('net.minecraft.world.item.ItemDisplayContext')[ctx],ps,left);var v=ps.last().pose().transformPosition(new (Java.type('org.joml.Vector3f'))(0.5,0.5,0.5));return m.getClass().getSimpleName()+' '+v.x.toFixed(2)+' '+v.y.toFixed(2)+' '+v.z.toFixed(2);}; 'probe'
+expect ^ModernView :: probe('GUI',false)
+expect ^ModernView 0\.28 0\.20 -?0\.00$ :: probe('FIRST_PERSON_RIGHT_HAND',false)
+expect ^ModernView 0\.2[67] 0\.20 0\.18$ :: probe('THIRD_PERSON_RIGHT_HAND',false)
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.setItemSlot(lcE.MAINHAND,stack());p.setItemSlot(lcE.OFFHAND,stack());p.getInventory().setItem(9,stack());}); 'held'
+cmd /summon minecraft:armor_stand 0.5 149 3.0 {ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,Tags:["lc"],Rotation:[180f,0f]}
+wait 20
+js server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains('lc')){e.setItemSlot(lcE.MAINHAND,stack());e.setItemSlot(lcE.OFFHAND,stack());}}}); 'stand'
+wait 20
+shot pipe-fp-and-stand
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'front'
+cmd /tp @s 0.5 149 -3 0 0
+wait 20
+shot pipe-tp-front
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+inv
+wait 20
+shot pipe-inventory
+# the chute has a warning of its own while the models are baked (a face without a sprite, before the sheet is there)
+logabsent asking a legacy model \S*[pP]ipe|perspective transform

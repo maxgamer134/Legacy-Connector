@@ -1,0 +1,5 @@
+{"suite": "k-drawing-1201",
+ "jars": [
+  {"line": ["1.20.1", "monsterexpansion-1.20.1-v0.7.6"], "file": "monsterexpansion-1.20.1-v0.7.6.jar", "project": "OSlNyqiW", "version": "360wT97X", "size": 18448166, "sha1": "8c28505124423307736cc0a3585034ceb3a8a452", "sha512": "9dbe8b0cd3f3d5d5ff5f51e57cec1feb48b4dc9ed097a7557a18e3b3830ed68771cb167333a0409d634fb9ce505d9da5c8b061ec4b397f28b54ba7ead69b8d69", "url": "https://cdn.modrinth.com/data/OSlNyqiW/versions/360wT97X/monsterexpansion-1.20.1-v0.7.6.jar"}
+ ],
+ "missing": []}

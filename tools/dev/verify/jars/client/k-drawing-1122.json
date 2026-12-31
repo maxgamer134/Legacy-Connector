@@ -1,0 +1,6 @@
+{"suite": "k-drawing-1122",
+ "jars": [
+  {"line": ["1.12.2", "mcw-paintings-1.0.5"], "file": "mcw-paintings-1.0.5-1.12.2forge.jar", "project": "okE6QVAY", "version": "2Ae8gzln", "size": 141397, "sha1": "477aed0296677292c218e03d1469f1b67b677982", "sha512": "1d78ecaf2146c3224ef805eb88510348c363839c55801abc9039300786dafe8713b6e7fd13b85e94dfafa9ad3eca80659a0e2ccd3025a60f0059c37831d742d1", "url": "https://cdn.modrinth.com/data/okE6QVAY/versions/2Ae8gzln/mcw-paintings-1.0.5-1.12.2forge.jar"},
+  {"line": ["1.12.2", "ActuallyAdditions-1.12.2-r152"], "file": "ActuallyAdditions-1.12.2-r152.jar", "project": "4K7Q3nqd", "version": "iShpAIK6", "size": 2958699, "sha1": "6e5f7deda0d3cf196b38f57eb60ef18a85b0ca2d", "sha512": "0b52e7d517d304cf3ddc258ed0ce3963c90955a91b31df7ba1dc59b7cacfcd1d118858efeaa4e730ffbdd4abcfbbaebb443a0d340346937a85d64f467318764a", "url": "https://cdn.modrinth.com/data/4K7Q3nqd/versions/iShpAIK6/ActuallyAdditions-1.12.2-r152.jar"}
+ ],
+ "missing": []}

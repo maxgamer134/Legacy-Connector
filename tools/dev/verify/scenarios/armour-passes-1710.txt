@@ -1,0 +1,131 @@
+# 542e7aaa, 1.7.10: RenderPlayerEvent.SetArmorModel for every pass, empty slots too. Tinkers' glove and belt are not in vanilla slots: the mod draws them from that event.
+# Run: SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh armour-passes-1710     Control: 2e996484d6
+failures: all
+mods: 1.7.10 TConstruct-1.7.10-1.8.8
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+world: minecraft:flat
+wait 100
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:smooth_stone
+cmd /fill -6 149 8 6 154 8 minecraft:white_concrete
+cmd /fill -6 149 -7 6 154 -7 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js mc.options.bobView().set(false); mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.hideGui=false; slotZero=mc.player.getInventory().selected; 'options'
+js lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcS=Java.type('net.minecraft.world.item.ItemStack'); lcE=Java.type('net.minecraft.world.entity.EquipmentSlot'); 'types'
+js lcId=function(ns,res){var a=[];var it=lcR.ITEM.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getNamespace())==ns)a.push(k);}a.sort(function(x,y){return String(x)<String(y)?-1:1;});for(var i=0;i<res.length;i++){for(var j=0;j<a.length;j++){if(res[i].test(String(a[j].getPath())))return a[j];}}log.info('IDS '+ns+' '+a.join(' '));return null;}; 'lcId'
+js lcStack=function(id){return id==null?lcS.EMPTY:new lcS(lcR.ITEM.get(id));}; lcMe=function(slot,id){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).setItemSlot(lcE[slot],lcStack(id));});return slot+' '+id;}; 'lcMe'
+js lcTag=function(tag,slot,id){var n=0;server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains(tag)){e.setItemSlot(lcE[slot],lcStack(id));n++;}}});return 'SET '+n;}; 'lcTag'
+js lcCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);mc.options.hideGui=false;return n;}; 'lcCam'
+js lcSeen=function(tag){var it=mc.level.entitiesForRendering().iterator();var f=null;while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf(tag)>=0)f=e;}return f;}; 'lcSeen'
+js dUse=function(on){if(on)Java.type('net.minecraft.client.KeyMapping').click(mc.options.keyUse.getKey());mc.options.keyUse.setDown(on);return 'use '+on;}; 'dUse'
+js lcProbe=function(ent){var seen=[];var real=mc.renderBuffers().bufferSource();var ps=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))();var src=new (Java.type('net.minecraft.client.renderer.MultiBufferSource'))({getBuffer:function(t){var m=ps.last().pose();seen.push({t:String(t),s:Math.pow(Math.abs(m.determinant3x3()),1/3)});return real.getBuffer(t);}});mc.getEntityRenderDispatcher().render(ent,0.0,0.0,0.0,0.0,1.0,ps,src,15728880);real.endBatch();return seen;}; 'lcProbe'
+js lc_glove=lcId('tconstruct',[/travel_?gloves?$/]); ''+lc_glove
+expect ^tconstruct:.+$ :: ''+lc_glove
+js lc_belt=lcId('tconstruct',[/travel_?belt$/]); ''+lc_belt
+expect ^tconstruct:.+$ :: ''+lc_belt
+js lc_wings=lcId('tconstruct',[/travel_?wings$/]); ''+lc_wings
+expect ^tconstruct:.+$ :: ''+lc_wings
+js lc_vest=lcId('tconstruct',[/travel_?vest$/]); ''+lc_vest
+expect ^tconstruct:.+$ :: ''+lc_vest
+js lc_boots=lcId('tconstruct',[/travel_?boots$/]); ''+lc_boots
+expect ^tconstruct:.+$ :: ''+lc_boots
+js lc_goggles=lcId('tconstruct',[/travel_?goggles$/]); ''+lc_goggles
+expect ^tconstruct:.+$ :: ''+lc_goggles
+js lcExt=function(on){var cl=lcR.ITEM.get(lc_glove).legacyItem().getClass().getClassLoader();var f=cl.loadClass('tconstruct.armor.ArmorProxyClient').getDeclaredField('armorExtended');f.setAccessible(true);var x=f.get(null);if(x==null){x=cl.loadClass('tconstruct.armor.player.ArmorExtended').newInstance();f.set(null,x);}var inv=x.getClass().getField('inventory').get(x);var A=Java.type('java.lang.reflect.Array');var W=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack')['mcc$wrap'];A.set(inv,1,on?W(lcStack(lc_glove)):null);A.set(inv,3,on?W(lcStack(lc_belt)):null);return 'EXT '+(A.get(inv,1)!=null)+' '+(A.get(inv,3)!=null);}; 'lcExt'
+js lcTex=function(){var n=0,all={};lcProbe(mc.player).forEach(function(c){all[c.t.replace(/^.*texture=Optional\[([^\]]*)\].*$/,'$1')]=1;if(/tinker|tconstruct/.test(c.t))n++;});log.info('TEX '+Object.keys(all).join(' | '));return n;}; 'lcTex'
+expect ^EXT false false$ :: lcExt(false)
+expect ^TINKER 0$ :: 'TINKER '+lcTex()
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+wait 20
+shot bare-back
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot bare-side
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
+shot bare-front
+js lcExt(true)
+wait 10
+expect ^TINKER [1-9][0-9]*$ :: 'TINKER '+lcTex()
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+wait 20
+shot glove-belt-back
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot glove-belt-side
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
+shot glove-belt-front
+js lcMe('MAINHAND',lcId('minecraft',[/^iron_pickaxe$/]))
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 40
+wait 10
+shot glove-belt-fp
+js lcMe('MAINHAND',null)
+js lcExt(true); lcMe('HEAD',lc_goggles); lcMe('LEGS',lc_wings); lcMe('FEET',lc_boots)
+wait 20
+expect ^true$ :: ''+(String(mc.player.getItemBySlot(lcE.LEGS).getItem())==String(lc_wings))
+expect ^WINGS [1-9][0-9]*$ :: 'WINGS '+lcProbe(mc.player).filter(function(c){return /travel_wings/.test(c.t);}).length
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+wait 20
+shot wings-goggles-boots-back
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot wings-goggles-boots-side
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
+shot wings-goggles-boots-front
+js lcMe('LEGS',null); lcMe('CHEST',lc_vest); lcMe('HEAD',null)
+wait 20
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+wait 20
+shot vest-boots-back
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot vest-boots-side
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
+shot vest-boots-front
+js lcMe('CHEST',lcId('minecraft',[/^leather_chestplate$/])); lcMe('FEET',lcId('minecraft',[/^leather_boots$/]))
+wait 20
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+wait 20
+shot leather-back
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot leather-side
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
+shot leather-front
+js lcExt(false); lcMe('CHEST',null); lcMe('FEET',null)
+logabsent A legacy armor pass failed to render
+logabsent legacy mod\(s\) (failed to load|partly loaded)
+logabsent Legacy item renderer .* failed

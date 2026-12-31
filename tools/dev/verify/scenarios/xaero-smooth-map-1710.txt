@@ -1,0 +1,17 @@
+# Xaero's Minimap 1.7.10 gives the texture its map is drawn from a linear filter, as a float (ImprovedFramebuffer.setFramebufferFilter calls
+# glTexParameterf(GL_TEXTURE_2D, 10241 and 10240, 9729.0F) once, at its start). Every draw set it back to nearest: the map had jagged edges.
+# Control: any commit before the repair; the filter is asked for after the map was drawn and is 9728 there. The picture shows the difference:
+# a chessboard turned by 30 degrees, whose edges are smooth or stepped.
+mods: 1.7.10 Xaeros_Minimap_21.10.44
+expect ^loaded true$ :: "loaded "+(Java.type("xaero.common.XaeroMinimapSession").getCurrentSession()!=null)
+cmd /fill -20 148 -20 20 148 20 minecraft:white_concrete
+js (function(){server.executeBlocking(function(){var l=server.overworld(),B=Java.type("net.minecraft.world.level.block.Blocks"),P=Java.type("net.minecraft.core.BlockPos");for(var x=-20;x<=20;x++)for(var z=-20;z<=20;z++)if(((x+40>>2)+(z+40>>2))%2==0)l.setBlock(new P(x,148,z),B.BLACK_CONCRETE.defaultBlockState(),3);});return "board";})()
+cmd /tp @s 0.5 149 0.5 30 0
+wait 120
+expect ^buffer true filter 9729 9729$ :: (function(){var r="not run";mc.executeBlocking(function(){try{function get(o,c,n){var f=Java.type(c).class.getDeclaredField(n);f.setAccessible(true);return f.get(o);}var p=Java.type('xaero.common.XaeroMinimapSession').getCurrentSession().getMinimapProcessor();var fr=get(p,"xaero.common.minimap.MinimapProcessor","minimapInterface").getMinimapFBORenderer();var id=get(fr,"xaero.common.minimap.render.MinimapFBORenderer","rotationFramebuffer").getFramebufferTexture();var S=Java.type("com.mojang.blaze3d.platform.GlStateManager"),G=Java.type("org.lwjgl.opengl.GL11C");var was=G.glGetInteger(0x8069);S._bindTexture(id);r="buffer "+fr.isLoadedFBO()+" filter "+G.glGetTexParameteri(3553,10241)+" "+G.glGetTexParameteri(3553,10240);S._bindTexture(was);}catch(e){r="error "+e;}});log.info("XAEROFILTER "+r);return r;})()
+shot xaero-smooth-map
+cmd /tp @s 0.5 149 0.5 75 0
+wait 40
+expect ^buffer true filter 9729 9729$ :: (function(){var r="not run";mc.executeBlocking(function(){try{function get(o,c,n){var f=Java.type(c).class.getDeclaredField(n);f.setAccessible(true);return f.get(o);}var p=Java.type('xaero.common.XaeroMinimapSession').getCurrentSession().getMinimapProcessor();var fr=get(p,"xaero.common.minimap.MinimapProcessor","minimapInterface").getMinimapFBORenderer();var id=get(fr,"xaero.common.minimap.render.MinimapFBORenderer","rotationFramebuffer").getFramebufferTexture();var S=Java.type("com.mojang.blaze3d.platform.GlStateManager"),G=Java.type("org.lwjgl.opengl.GL11C");var was=G.glGetInteger(0x8069);S._bindTexture(id);r="buffer "+fr.isLoadedFBO()+" filter "+G.glGetTexParameteri(3553,10241)+" "+G.glGetTexParameteri(3553,10240);S._bindTexture(was);}catch(e){r="error "+e;}});log.info("XAEROFILTER "+r);return r;})()
+shot xaero-smooth-map-turned
+logabsent FBO mode not supported
