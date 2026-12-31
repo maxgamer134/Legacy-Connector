@@ -184,6 +184,8 @@ public final class RenderContext {
         boolean cullSet;
         int cullFace = 1029; // GL_BACK
         int frontFace = 2305; // GL_CCW
+        /** Set while what is drawn is a mirror image ({@link RenderContext#mirror}): frontFace is the other way round than the legacy code set it. */
+        boolean mirrored;
         /** glShadeModel(GL_FLAT): every corner of a primitive takes its provoking vertex's colour (see quad). */
         boolean flat;
         /**
@@ -1770,6 +1772,7 @@ public final class RenderContext {
         s.cull = true;
         s.cullFace = 1029; // GL_BACK
         s.frontFace = 2305; // GL_CCW
+        s.mirrored = false;
         com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_DEPTH_TEST); // the state cache can be out of step with GL
         com.mojang.blaze3d.systems.RenderSystem.depthFunc(515);
@@ -2153,7 +2156,7 @@ public final class RenderContext {
             // the old game drew with it on; that this layer draws a context's model boxes from both sides until told otherwise is not the mod's business
             case 0x0B44 -> s.cull || !s.cullSet ? 1 : 0; // GL_CULL_FACE
             case 0x0B45 -> s.cullFace; // GL_CULL_FACE_MODE
-            case 0x0B46 -> s.frontFace; // GL_FRONT_FACE
+            case 0x0B46 -> frontFaceSet(s); // GL_FRONT_FACE
             default -> Float.NaN;
         };
     }
@@ -2475,9 +2478,32 @@ public final class RenderContext {
         org.lwjgl.opengl.GL11.glCullFace(mode);
     }
 
+    /**
+     * Begins (true) and ends a mirror image: an item of the left hand, which 1.7.10 did not have. Its corners run the other way round on the screen, so the other
+     * side is the front, or a renderer that culls shows the inside of its model.
+     */
+    static void mirror(boolean on) {
+        State s = st();
+        if (s.mirrored == on) return;
+        s.mirrored = on;
+        s.frontFace = GL_CW + GL_CCW - s.frontFace;
+    }
+
+    static boolean mirrored() {
+        return st().mirrored;
+    }
+
+    private static final int GL_CW = 2304, GL_CCW = 2305;
+
+    /** glFrontFace as the legacy code knows it. */
+    private static int frontFaceSet(State s) {
+        return s.mirrored ? GL_CW + GL_CCW - s.frontFace : s.frontFace;
+    }
+
     /** glFrontFace: carried by the render types while culling is on (see stated); the real call follows as before. */
     public static void mcc$frontFace(int mode) {
         State s = st();
+        if (s.mirrored) mode = GL_CW + GL_CCW - mode;
         if (mode != s.frontFace) {
             if (s.cull && gui(s) != null) mcc$flushIfRenderThread(s, "culling");
             s.frontFace = mode;
@@ -3065,6 +3091,7 @@ public final class RenderContext {
         s.cull = false;
         s.cullFace = 1029;
         s.frontFace = 2305;
+        s.mirrored = false;
         s.flat = false;
         s.smooth = false;
         s.provoking = 3;
@@ -3187,7 +3214,7 @@ public final class RenderContext {
         boolean gl = RenderSystem.isOnRenderThread();
         s.attribs.push(new Attribs(mask, s.texture2d, s.blend, s.blendSrc, s.blendDst, s.legacyDepthTest, s.depthTest, s.depthFunc, s.depthWrite,
                 s.colorWrite, s.lighting, s.alphaTest, s.alphaFunc, s.alphaRef, s.r, s.g, s.b, s.a, s.activeUnit, s.lightmap, s.texture, s.sheet,
-                s.fog, s.cull, s.startCulled, s.cullSet, s.cullFace, s.frontFace, s.flat, s.smooth,
+                s.fog, s.cull, s.startCulled, s.cullSet, s.cullFace, frontFaceSet(s), s.flat, s.smooth,
                 // the scissor test, its box and the viewport go to GL at once (not batched): read back from GL, only when the mask saves them
                 // and only on the render thread (the one with a GL context)
                 gl && (mask & (GL_ENABLE_BIT | GL_SCISSOR_BIT)) != 0 && org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST),
@@ -3266,7 +3293,7 @@ public final class RenderContext {
             st.polygonFront = s.polygonFront();
             st.polygonBack = s.polygonBack();
             if (s.cullFace() != st.cullFace) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glCullFace(s.cullFace());
-            if (s.frontFace() != st.frontFace) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glFrontFace(s.frontFace());
+            if (s.frontFace() != frontFaceSet(st)) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glFrontFace(s.frontFace());
         }
         if ((m & GL_LIGHTING_BIT) != 0) { // glShadeModel
             st.flat = s.flat();
