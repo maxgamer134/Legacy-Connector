@@ -487,7 +487,10 @@ reported and not run. In 1.7.10 `@ModifyReturnValue`, a `@ModifyConstant` of one
   constants, locals, ordinals, slices), a method the shim class does not declare itself, an `@Overwrite` that works on a field of the class (the layer keeps that state in the modern
   object), and all handlers of a config whose choice is not known (a config plugin, a condition). A mod can move state of the game into fields of its mixins, so
   `MixinState1710` also leaves out a handler that only throws, one that empties a field of the class when it is made, handlers that share a mixin field with one that is
-  not applied (together or not at all), and one that calls an interface which its mixin did not get onto the class. `checkLegacyMod -Pcoremods=true` prints a line per
+  not applied (together or not at all), and one that calls an interface which its mixin did not get onto the class. It follows calls through the
+  mod's own helper classes, and applies what a mixin saves and what it loads together or not at all. Limit: state in a static field of a helper class is not followed
+  (31 Dec: 5 applied handlers of 4 of 89 surveyed mods read one that a left out handler fills: LoTAS, e4mc, Et Futurum Requiem, Stereoscopic), nor are methods that a subclass
+  of a helper overrides. `checkLegacyMod -Pcoremods=true` prints a line per
   handler (`mixin handler:`, with kind, class, method and verdict), so two builds can be compared over real jars. An `@Inject` handler that fails on something the shim object lacks is
   logged once (`MixinFaults`) and the method goes on.
 - **The server's loop.** `CoremodSitesServer.SERVER_RUN`, `SERVER_RUN_END` and `SERVER_LEVELS` are the first and the last thing of `MinecraftServer.run` on the server

@@ -134,7 +134,8 @@ final class MixinState1710 {
                 if (e.getValue().stream().anyMatch(i -> !runs(changes.get(i), result))) {
                     why = name.equals(SAVED) ? "it saves or loads in a form whose other half is not applied" : "it shares the field " + name + " with a change that is not applied";
                 }
-                else if (writers.stream().allMatch(i -> changes.get(i).constructor && !changes.get(i).everywhere)) why = "the field " + name + " is not filled by every constructor of the layer's class";
+                // (whoever else fills it: often that is the reader itself, which gives up when it finds nothing)
+                else if (writers.stream().anyMatch(i -> changes.get(i).constructor && !changes.get(i).everywhere)) why = "the field " + name + " is not filled by every constructor of the layer's class";
                 if (why != null) for (int i : e.getValue()) changed |= drop(changes.get(i), why, result);
             }
             for (Change c : changes) {
