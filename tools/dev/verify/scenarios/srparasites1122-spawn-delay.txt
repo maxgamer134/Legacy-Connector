@@ -1,0 +1,147 @@
+# #749: Scape and Run Parasites' option "Mobs ticks required" (spawnDays) set to seven days made the player's server slow, 0 did not. Its own spawner asks for a mob again and
+# again; while the delay runs none may appear, the mob cap is never reached and the spawner never rests. This scene COUNTS the mobs built and dropped, reads the tick times and
+# samples the server thread, with the option off and on in one start. It judges no speed: read the DELAY lines of the log.
+failures: all
+mods: 1.12.2 SRParasites-1.10.9
+world: minecraft:normal
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning true
+cmd /difficulty normal
+cmd /time set 18000
+cmd /gamemode creative @s
+wait 20
+js T=Java.type;C=T('com.dhanantry.scapeandrunparasites.util.config.SRPConfig');CW=T('com.dhanantry.scapeandrunparasites.util.config.SRPConfigWorld');CS=T('com.dhanantry.scapeandrunparasites.util.config.SRPConfigSystems');SD=T('com.dhanantry.scapeandrunparasites.world.SRPSaveData');SP=T('com.dhanantry.scapeandrunparasites.init.SRPSpawning');AI=T('java.util.concurrent.atomic.AtomicInteger');dSay=function(s){log.info('DELAY '+s);return s;};dOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(x){o='error '+x;}});return dSay(o);};dW=function(){return T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld());};dState=function(){var s=SD.get(dW(),1),n=0;server.overworld().getAllEntities().forEach(function(e){if(String(e.getType()).indexOf('srparasites')>=0)n++;});return 'delay '+C.spawnDays+' origin '+CW.originActivated+' evolution '+CS.useEvolution+' own spawner '+CS.phaseCustomSpawner+' phase '+s.getEvolutionPhase(0)+' game time '+server.overworld().getGameTime()+' awake '+SP.totalParasites+' parasites '+n+' cap '+C.worldSpawningMobCap;};'ready'
+js dSet=function(name,days,origin,phase){return dOn(function(){dName=name;C.spawnDays=days;CW.originActivated=origin;if(phase!=null)SD.get(dW(),1).setEvolutionPhase(0,phase,true,dW());var gone=[];server.overworld().getAllEntities().forEach(function(e){if(String(e.getType()).indexOf('srparasites')>=0)gone.push(e);});gone.forEach(function(e){e.discard();});SP.totalParasites=true;return 'SET '+name+' '+dState();});};'ready'
+js dBuilt=new AI(0);dAsked=new AI(0);dBus=T('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;dPr=T('net.neoforged.bus.api.EventPriority').NORMAL;dCo=T('java.util.function.Consumer');dB=new dCo({accept:function(e){var x=e.getEntity();if(!x.level().isClientSide()&&String(x.getType()).indexOf('srparasites')>=0)dBuilt.incrementAndGet();}});dA=new dCo({accept:function(e){dAsked.incrementAndGet();}});dCount=function(on){return dOn(function(){if(on){dBuilt.set(0);dAsked.set(0);dT0=server.getTickCount();dBus.addListener(dPr,false,T('net.neoforged.neoforge.event.entity.EntityEvent$EntityConstructing').class,dB);dBus.addListener(dPr,false,T('net.neoforged.neoforge.event.entity.living.MobSpawnEvent$PositionCheck').class,dA);return 'counting '+dName;}dBus.unregister(dB);dBus.unregister(dA);var t=server.getTickCount()-dT0;return 'COUNT '+dName+' ticks '+t+' built '+dBuilt.get()+' asked '+dAsked.get()+' per tick '+(dBuilt.get()/t).toFixed(2)+' / '+dState();});};'ready'
+js dAll=[];dLast=0;dTimes=function(what){return dOn(function(){if(what=='start'){dAll=[];dLast=server.getTickCount();return 'timing '+dName;}if(what=='take'){var n=Math.min(100,server.getTickCount()-dLast),a=server.getTickTimesNanos(),c=server.getTickCount();for(var i=1;i<=n;i++)dAll.push(a[(c-i)%100]/1e6);dLast=c;return 'took '+n;}var s=dAll.slice().sort(function(x,y){return x-y;}),m=0;s.forEach(function(v){m+=v;});return 'TIMES '+dName+' ticks '+s.length+' mean '+(m/s.length).toFixed(2)+' ms middle '+s[s.length>>1].toFixed(2)+' 95% '+s[Math.floor(s.length*0.95)].toFixed(2)+' / '+dState();});};'ready'
+js dMb=T('java.lang.management.ManagementFactory').getPlatformMBeanServer();dDepth=function(){try{var S=T('java.lang.String[]'),a=new S(1);a[0]='stackdepth=300';var sg=new S(1);sg[0]=T('java.lang.String[]').class.getName();var O=T('java.lang.Object[]'),o=new O(1);o[0]=a;return dSay('depth '+dMb.invoke(new (T('javax.management.ObjectName'))('com.sun.management:type=DiagnosticCommand'),'jfrConfigure',o,sg));}catch(x){return dSay('depth error '+x);}};dRec=function(){rec=new (T('jdk.jfr.Recording'))();rec.enable('jdk.ExecutionSample').withPeriod(T('java.time.Duration').ofMillis(10));rec.start();return dSay('recording '+dName);};dStop=function(){dFile=mc.gameDirectory.toPath().resolve('delay.jfr');rec.stop();rec.dump(dFile);rec.close();return 'written';};dRead=function(){var RF=T('jdk.jfr.consumer.RecordingFile'),f=new RF(dFile),server_=0,own=0,cut=0,inc={},self={},all={};while(f.hasMoreEvents()){var e=f.readEvent();if(e.getEventType().getName()!='jdk.ExecutionSample')continue;var th=e.getThread('sampledThread');if(th==null||String(th.getJavaName())!='Server thread')continue;var st=e.getStackTrace();if(st==null)continue;server_++;if(st.isTruncated())cut++;var fr=st.getFrames(),n=fr.size(),names=[],at=-1;for(var i=0;i<n;i++){var m=fr.get(i).getMethod(),k=String(m.getType().getName());names.push(k.substring(k.lastIndexOf('.')+1)+'#'+m.getName());if(at<0&&k.indexOf('SRPWorldParasiteSpawner')>=0)at=i;}var seen={};for(var i=0;i<n;i++)if(!seen[names[i]]){seen[names[i]]=1;all[names[i]]=(all[names[i]]||0)+1;}if(at>=0){own++;self[names[0]]=(self[names[0]]||0)+1;var s2={};for(var i=0;i<=at;i++)if(!s2[names[i]]){s2[names[i]]=1;inc[names[i]]=(inc[names[i]]||0)+1;}}}f.close();var top=function(o,k){return Object.keys(o).sort(function(a,b){return o[b]-o[a];}).slice(0,k).map(function(x){return x+'='+o[x];});};var put=function(h,l){for(var i=0;i<l.length;i+=15)dSay(h+' '+dName+' '+l.slice(i,i+15).join(' | '));};put('UNDER',top(inc,75));put('SELF',top(self,30));put('ALL',top(all,75));return dSay('SAMPLES '+dName+' server '+server_+' cut '+cut+' under the spawner '+own);};'ready'
+js dDepth()
+js dOn(function(){server.getPlayerList().setViewDistance(10);return 'view distance '+server.getPlayerList().getViewDistance();})
+js dOn(function(){return 'AS FOUND '+dState();})
+wait 1200
+
+# --- own-0
+js dSet('own-0',0,true,null)
+wait 200
+js dCount(true)
+wait 400
+expect ^COUNT own-0 ticks [1-9]\d* built \d+ .* :: dCount(false)
+js dTimes('start')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+expect ^TIMES own-0 ticks [1-9]\d* mean .* :: dTimes('end')
+
+# --- own-7days
+js dSet('own-7days',168000,true,null)
+wait 200
+js dCount(true)
+wait 400
+expect ^COUNT own-7days ticks [1-9]\d* built \d+ .* :: dCount(false)
+js dTimes('start')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+expect ^TIMES own-7days ticks [1-9]\d* mean .* :: dTimes('end')
+
+# --- open-0
+js dSet('open-0',0,false,1)
+wait 200
+js dCount(true)
+wait 400
+expect ^COUNT open-0 ticks [1-9]\d* built \d+ .* :: dCount(false)
+js dTimes('start')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+expect ^TIMES open-0 ticks [1-9]\d* mean .* :: dTimes('end')
+js dRec()
+wait 800
+js dStop()
+expect ^SAMPLES open-0 server [1-9]\d* .* :: dRead()
+
+# --- open-7days
+js dSet('open-7days',168000,false,1)
+wait 200
+js dCount(true)
+wait 400
+expect ^COUNT open-7days ticks [1-9]\d* built \d+ .* :: dCount(false)
+js dTimes('start')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+expect ^TIMES open-7days ticks [1-9]\d* mean .* :: dTimes('end')
+js dRec()
+wait 800
+js dStop()
+expect ^SAMPLES open-7days server [1-9]\d* .* :: dRead()
+
+# --- again-0
+js dSet('again-0',0,false,1)
+wait 200
+js dCount(true)
+wait 400
+expect ^COUNT again-0 ticks [1-9]\d* built \d+ .* :: dCount(false)
+js dTimes('start')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+expect ^TIMES again-0 ticks [1-9]\d* mean .* :: dTimes('end')
+
+# --- again-7days
+js dSet('again-7days',168000,false,1)
+wait 200
+js dCount(true)
+wait 400
+expect ^COUNT again-7days ticks [1-9]\d* built \d+ .* :: dCount(false)
+js dTimes('start')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+wait 100
+js dTimes('take')
+expect ^TIMES again-7days ticks [1-9]\d* mean .* :: dTimes('end')
+
+# the mechanism: with the delay nothing appears and the spawner stays awake
+expect ^AWAKE true parasites 0$ :: dOn(function(){return dState().replace(/.* awake (\w+) parasites (\d+) .*/,'AWAKE $1 parasites $2');})
