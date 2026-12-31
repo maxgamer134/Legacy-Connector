@@ -1,0 +1,6 @@
+{"suite": "animania1122-advancement-list",
+ "jars": [
+  {"line": ["1.12.2", "animania-1.12.2-base-2.0.3.28"], "file": "animania-1.12.2-base-2.0.3.28.jar", "project": "curseforge", "version": "3213136", "size": 1626689, "sha1": "bc5624de13f26fe83e7a99431a812531c8f558a9", "sha512": "eb6d1c6c03c00591e54631d60cb2c817909e7f5a320c4e118bf9ef6e94044cc22e4fb6572990e83b7b02f361121b27e0312eeee5a5f46e22d0fcdc73470b1892", "url": "https://mediafilez.forgecdn.net/files/3213/136/animania-1.12.2-base-2.0.3.28.jar"},
+  {"line": ["1.12.2", "CraftStudioAPI-universal-1.0.1.95"], "file": "CraftStudioAPI-universal-1.0.1.95-mc1.12-alpha.jar", "project": "curseforge", "version": "2661859", "size": 90465, "sha1": "868d96028427e39495f441e43e60a9b77225b5ad", "sha512": "d301e1596934489c801d86af176a64527cb53ebddca3ef81a69d79006e40f52048be2f8e6f923bf01e4485223839949373d8cf38835d3c822da10a3becf3ce4e", "url": "https://mediafilez.forgecdn.net/files/2661/859/CraftStudioAPI-universal-1.0.1.95-mc1.12-alpha.jar"}
+ ],
+ "missing": []}

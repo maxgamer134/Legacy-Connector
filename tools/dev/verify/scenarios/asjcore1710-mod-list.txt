@@ -1,0 +1,21 @@
+# ASJCore 1.7.0.3 (1.7.10) hooks the end of FML's GuiModList.initGui and takes the "Disable" button out of its list of buttons ("fixInGameModOptions").
+# Forge's jar holds that class with Minecraft's obfuscated names (initGui is b()); the place waits for func_73866_w_, so the loader has to show the class to
+# coremods under those names. Place: CoremodSitesEdits.Client.MOD_LIST, for FML's own list a mod opens and for the game's list of mods.
+# Checks: the option is on, the place has its hook, FML's list has "Done" and "Config" and no "Disable" button.
+# judge: -game: the game's own list of mods, complete, its buttons all there; -fml: what a mod gets that opens FML's list.
+mods: 1.7.10 ASJCore-1.7.0.3
+world: minecraft:flat
+wait 40
+expect ^option true$ :: 'option '+Java.type('alexsocol.patcher.PatcherConfigHandler').INSTANCE.getFixInGameModOptions()
+expect ^place true$ :: 'place '+Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits$Client').MOD_LIST.active()
+expect ^BUTTONS 6 20 disable made true$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var G=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList'),M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft'),S=Java.type('legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen').class,g=new G(null);g.setWorldAndResolution(M.getMinecraft(),427,240);var f=null,k=S;f=k.getDeclaredField('buttonList');f.setAccessible(true);var ids=[];f.get(g).forEach(function(b){ids.push(b.id);});var d=g.getClass().getDeclaredField('disableModButton');d.setAccessible(true);r='BUTTONS '+ids.join(' ')+' disable made '+(d.get(g)!==null);}catch(e){r='ERR '+e;}});log.info('PLACES '+r);return r;})()
+js mc.execute(function(){mc.setScreen(new (Java.type('net.neoforged.neoforge.client.gui.ModListScreen'))(null));}); 'open'
+wait 30
+expect ModListScreen :: mc.screen == null ? 'none' : mc.screen.getClass().getName()
+shot asjcore1710-mod-list-game
+close
+js mc.execute(function(){Java.type('legacyconnector.v1_7_10.cpw.mods.fml.client.FMLClientHandler').instance().showGuiScreen(new (Java.type('legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList'))(null));}); 'open'
+wait 30
+shot asjcore1710-mod-list-fml
+close
+logabsent A coremod hook failed

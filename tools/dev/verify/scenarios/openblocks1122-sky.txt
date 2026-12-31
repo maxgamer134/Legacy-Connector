@@ -1,0 +1,22 @@
+# OpenBlocks 1.8.1 (1.12.2): a Sky block draws the sky. The mod turns that on only when Open Mods Lib's transformer noted that it put its hook into
+# EntityRenderer.renderWorldPass (PreWorldRenderHookVisitor.active, set while Minecraft is patched, asked later by the mod), and the hook, called between
+# the sky and the terrain, keeps a copy of the frame. Places: the transformer's static state (CoremodStaticState), CoremodSitesRender1122b.SKY_DRAWN.
+# judge: three blocks in a stone wall, from the left a powered one, an inverted one and a plain one: the first two are holes to the sky, the third is a solid block.
+mods: 1.12.2 OpenModsLib-1.12.2-0.12.2
+mods: 1.12.2 OpenBlocks-1.12.2-1.8.1
+cmd /fill -4 148 -4 4 148 8 minecraft:stone
+cmd /fill -4 149 -6 4 153 -6 minecraft:stone
+cmd /setblock -2 150 -5 openblocks:sky[meta=0]
+cmd /setblock -2 150 -6 minecraft:redstone_block
+cmd /setblock 0 150 -5 openblocks:sky[meta=1]
+cmd /setblock 2 150 -5 openblocks:sky[meta=0]
+cmd /tp @s 0.5 149 0.5 180 10
+wait 60
+expect ^blocks sky sky sky$ :: (function(){var P=Java.type("net.minecraft.core.BlockPos"),R=Java.type("net.minecraft.core.registries.BuiltInRegistries");var f=function(x){return R.BLOCK.getKey(mc.level.getBlockState(new P(x,150,-5)).getBlock()).getPath();};return "blocks "+f(-2)+" "+f(0)+" "+f(2);})()
+expect ^hook noted true$ :: 'hook noted '+Java.type('openmods.renderer.PreWorldRenderHookVisitor').isActive()
+expect ^sky kept true$ :: 'sky kept '+Java.type('openblocks.client.renderer.SkyBlockRenderer').INSTANCE.hasSkyTexture()
+shot openblocks1122-sky
+# ten by ten points in the middle of each block's front: how many have the sky's colour
+expect ^SKY powered 100 inverted 100 plain 0$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var m=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),s=m.getWidth()/640,f=function(cx){var n=0;for(var y=137;y<147;y++)for(var x=cx-5;x<cx+5;x++){var c=m.getPixelRGBA(Math.floor(x*s),Math.floor(y*s));if(((c>>16)&255)>200&&((c>>16)&255)>(c&255)+20)n++;}return n;};r='SKY powered '+f(206)+' inverted '+f(320)+' plain '+f(434);m.close();}catch(e){r='ERR '+e;}});log.info('PLACES '+r);return r;})()
+logabsent A coremod hook failed
+logabsent Pre-world render hook not active
