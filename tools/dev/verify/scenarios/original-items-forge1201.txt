@@ -64,7 +64,9 @@ expect ^0=5\x20cobblestone#7,4=2\x20diamond#8$ :: lcOn(function(){return lcIn(lc
 expect ^4=2\x20diamond#8$ :: lcOn(function(){return lcList(lcPot());})
 expect ^20\x20false$ :: lcOn(function(){return Math.round(lcHp().getValue())+' '+(lcHC.getModifier(lcHp(),lcU)!=null);})
 logabsent InvalidInjectionException|MixinApplyError
+shot original-items-forge1201-place
 # the chest over the player's bag
 js lcOn(function(){server.getPlayerList().getPlayers().get(0).openMenu(lcChest(1));return 'open';})
 wait 40
+expect ^true$ :: ''+(mc.screen!=null)
 shot original-items-forge1201
