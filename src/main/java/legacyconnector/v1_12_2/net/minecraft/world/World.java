@@ -3053,13 +3053,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         }
         org.kylebeep.legacyconnector.core.worldgen.GenerationTraders.deferTrades(acc(), modern);
         if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.spawnedInPreview(acc(), modern)) return true;
-        boolean waits = org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.beyond(acc(), modern);
-        boolean added = waits
+        boolean added = org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.beyond(acc(), modern)
                 ? org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.entity((net.minecraft.server.level.WorldGenRegion) acc(), modern)
                 : acc().addFreshEntity(modern);
         org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(added ? org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.ENTITY_SPAWNED : org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.ENTITY_REJECTED);
-        if (added && acc() instanceof net.minecraft.server.level.WorldGenRegion region) {
-            if (!waits) org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.entityAdded(region, modern);
+        if (added && acc() instanceof net.minecraft.server.level.WorldGenRegion) {
             Spawned spawned = mcc$spawnedForMore();
             if (spawned.all.size() < LOADED_ENTITY_CAPACITY_LIMIT) {
                 spawned.all.add(entity);
