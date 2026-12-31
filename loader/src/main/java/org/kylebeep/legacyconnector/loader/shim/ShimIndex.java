@@ -29,6 +29,8 @@ import java.util.TreeMap;
  * <p>The game and library classes above the shim classes follow in the same form with {@code P}, {@code m} and {@code f}. They are no shim classes
  * ({@link #contains} does not know them): the loader cannot see the game's classes while it links, and with a parent it cannot look at, a member the shim
  * class lacks would count as "perhaps the parent's" ({@link #parent}).</p>
+ *
+ * <p>An {@code H} line is the key of a place of Minecraft 1.7.10's code at which the run time calls a coremod's or a mixin's hook ({@link #places}).</p>
  */
 public final class ShimIndex {
     public static final String RESOURCE = "legacyconnector/shim-index.txt";
@@ -38,14 +40,25 @@ public final class ShimIndex {
 
     private final Map<String, ClassInfo> classes;
     private final Map<String, ClassInfo> parents;
+    private final java.util.Set<String> places;
 
     public ShimIndex(Map<String, ClassInfo> classes) {
         this(classes, Map.of());
     }
 
     public ShimIndex(Map<String, ClassInfo> classes, Map<String, ClassInfo> parents) {
+        this(classes, parents, java.util.Set.of());
+    }
+
+    public ShimIndex(Map<String, ClassInfo> classes, Map<String, ClassInfo> parents, java.util.Set<String> places) {
         this.classes = classes;
         this.parents = parents;
+        this.places = places;
+    }
+
+    /** The keys of the run time's places for 1.7.10 hooks ({@code <class>.<srg method><desc>#<where>}); empty when the index does not know them. */
+    public java.util.Set<String> places() {
+        return places;
     }
 
     /** A game or library class above a shim class, or null. */
@@ -76,11 +89,16 @@ public final class ShimIndex {
     public static ShimIndex read(InputStream in) throws IOException {
         Map<String, ClassInfo> classes = new HashMap<>();
         Map<String, ClassInfo> parents = new HashMap<>();
+        java.util.Set<String> places = new java.util.HashSet<>();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
             ClassInfo current = null;
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.isEmpty()) continue;
+                if (line.startsWith("H ")) { // a key can have spaces
+                    places.add(line.substring(2));
+                    continue;
+                }
                 String[] p = line.split(" ");
                 switch (p[0]) {
                     case "C", "P" -> {
@@ -94,13 +112,14 @@ public final class ShimIndex {
                 }
             }
         }
-        return new ShimIndex(classes, parents);
+        return new ShimIndex(classes, parents, places);
     }
 
     public void write(Writer out) throws IOException {
         BufferedWriter w = new BufferedWriter(out);
         write(w, classes, "C ", "M ", "F ");
         write(w, parents, "P ", "m ", "f ");
+        for (String place : new java.util.TreeSet<>(places)) w.write("H " + place + "\n");
         w.flush();
     }
 

@@ -1869,6 +1869,15 @@ public final class LegacyJarInspector {
         }
     }
 
+    /** As FML read it: 0 when it is missing or no number. */
+    static int tweakOrder(String value) {
+        try {
+            return value == null ? 0 : Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     private static void readManifest(ZipFile zip, LegacyJar jar) throws IOException {
         ZipEntry entry = zip.getEntry(JarFile.MANIFEST_NAME);
         if (entry == null) return;
@@ -1877,6 +1886,7 @@ public final class LegacyJarInspector {
             jar.coreModClass = attrs.getValue("FMLCorePlugin");
             jar.coreModContainsMod = "true".equalsIgnoreCase(attrs.getValue("FMLCorePluginContainsFMLMod"));
             jar.tweakClass = attrs.getValue("TweakClass");
+            jar.tweakOrder = tweakOrder(attrs.getValue("TweakOrder"));
             jar.mixinConfigs = attrs.getValue("MixinConfigs");
             jar.accessTransformer = attrs.getValue("FMLAT");
         } catch (IOException | RuntimeException e) {

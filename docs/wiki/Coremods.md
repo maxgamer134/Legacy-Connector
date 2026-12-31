@@ -461,13 +461,13 @@ coremod found nothing.
 
 ## Handlers of mixins on Minecraft's classes
 
-A 1.7.10 or 1.12.2 mixin on a Minecraft class cannot be applied to 1.21.1's class, which is another one, and many cannot be applied to the shim class either (of
-the mixins a coremod lists in code only the accessors and the added interfaces are). Such a mixin's `@Inject` handlers at the start, the end or the return of a method and its `@Redirect`s of a call are hooks like a transformer's.
+A 1.7.10 or 1.12.2 mixin on a Minecraft class cannot be applied to 1.21.1's class, which is another one, and many cannot be applied to the shim class either. Such a mixin's `@Inject` handlers at the start, the end or the return of a method and its `@Redirect`s of a call are hooks like a transformer's.
 A handler that answers for the method (`CallbackInfoReturnable`) is carried at the start (its result ends the method, null and false included) and at the end (it
 gets the result, the one it sets is returned), also on Forge's own classes. After `RenderBlocks.renderBlockByRenderType` has set the bounds a handler may draw the
 block itself and gets the render type; at the start of `ForgeHooksClient.renderInventoryItem`, `renderEntityItem` and `renderEquippedItem` it may draw the item
 (asked for items an `IItemRenderer` draws; item frames, the left hand and the head keep their usual path). A handler that captures any other local variable is
-reported and not run; one carried for a method the layer has no place in does nothing.
+reported and not run. In 1.7.10 `@ModifyReturnValue`, a `@ModifyConstant` of one number and a `@ModifyVariable` of a method's only parameter of its type (at
+`HEAD`, `argsOnly`) are hooks too.
 `VanillaMixinHooks` (loader) copies them into static methods of the jar and lists them under the same keys; a place that exists calls them.
 
 - **The patched object.** A handler that uses `this`, a shadowed or an inherited member gets the object as its first parameter (a replaced call: as its last), and
@@ -475,10 +475,30 @@ reported and not run; one carried for a method the layer has no place in does no
   `super` call, or a member the shim does not have or only has as a placeholder (it would run half); the translation report says which.
 - **A list in code.** GTNH's `IEarlyMixinLoader.getMixins` picks the mixins at every start, by side, config file and the other coremods. The run time asks the
   coremod for that list anyway (`CoreModPlugins.askForMixins`), so the hook list names the config and the mixin of such a handler (eighth column), and a place calls
-  it only when this start's answer has that mixin. The lists of late loaders (`ILateMixinLoader`) and of config plugins are not asked for.
+  it only when this start's answer has that mixin. The lists of config plugins are not asked for.
+- **Late loaders.** A 1.7.10 mod's `@LateMixin` class (`ILateMixinLoader`) picks its mixins on other mods' classes by the installed mods, the side and its settings.
+  `LateMixinLists1710` (loader) asks it before the translation, with stand-ins for the library's API, and puts the named mixins into the config's list; the early
+  list is asked there too, for the next point. The lines of the mod's own config files that its code names are part of the translation cache key. A loader that
+  fails is named in the report.
+- **Applied to the layer's class (1.7.10).** The shim index lists the run time's places (`H` lines, read from the string constants of the runtime's classes). A
+  handler without a place can still be applied by Mixin to the shim class when it means the same whatever code the method has (`MixinsInPlace1710`): `@Overwrite`,
+  `@WrapMethod`, `@Inject` at `HEAD`, `RETURN` or `TAIL`, `@ModifyReturnValue`, `@ModifyVariable` of an argument at `HEAD`. Mods' calls and mods' own subclasses
+  run it there; the modern game's own code does not go through these methods. Not applied, and named with the reason in the report: every point inside a method (calls,
+  constants, locals, ordinals, slices), a method the shim class does not declare itself, an `@Overwrite` that works on a field of the class (the layer keeps that state in the modern
+  object), and all handlers of a config whose choice is not known (a config plugin, a condition). A mod can move state of the game into fields of its mixins, so
+  `MixinState1710` also leaves out a handler that only throws, one that empties a field of the class when it is made, handlers that share a mixin field with one that is
+  not applied (together or not at all), and one that calls an interface which its mixin did not get onto the class. `checkLegacyMod -Pcoremods=true` prints a line per
+  handler (`mixin handler:`, with kind, class, method and verdict), so two builds can be compared over real jars. An `@Inject` handler that fails on something the shim object lacks is
+  logged once (`MixinFaults`) and the method goes on.
 - **The server's loop.** `CoremodSitesServer.SERVER_RUN`, `SERVER_RUN_END` and `SERVER_LEVELS` are the first and the last thing of `MinecraftServer.run` on the server
   thread and the first thing of `updateTimeLightAndEntities` (1.21.1: `runServer` and `tickChildren`). Library mods keep the server and run the tasks other
   threads left for it there.
+
+## A manifest's own tweaker
+
+FML ran the `TweakClass` of a 1.7.10 jar's manifest before the first class was loaded, in the order of `TweakOrder`. A tweaker of the mod's own (not Mixin's, FML's or
+LiteLoader's) runs with the coremod plugins: the transformers it registers change the mods' classes before the translation and are scanned for hooks like a coremod's.
+At the start of the game it is made once more (`CoreModPlugins.runTweakers`), for what the mod's code asks of it. 1.12.2 manifests' tweakers are not run.
 
 ## Adding a place
 
