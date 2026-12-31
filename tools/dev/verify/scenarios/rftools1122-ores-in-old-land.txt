@@ -5,7 +5,8 @@
 #   list needs. Back at A: the chunks that were only read have their ore, as many blocks as new land got. Saved and read once more: no more and no less.
 # Control: the build before the repair (the chunks that were only read have next to no ore, and the note).
 #   NOPERF=1 tools/dev/verify-client.sh rftools1122-ores-in-old-land
-mods: 1.12.2 rftools mcjtylib
+mods: 1.12.2 rftools-1.12
+mods: 1.12.2 mcjtylib-1.12
 failures: all
 world: minecraft:normal
 cmd /gamemode spectator @s
