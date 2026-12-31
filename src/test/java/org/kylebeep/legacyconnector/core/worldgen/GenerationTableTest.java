@@ -170,6 +170,57 @@ class GenerationTableTest {
         assertTrue(row[7].contains("any mod's"), row[7]);
     }
 
+    static class SetsUpOnce {
+        boolean ready;
+        int[] table;
+
+        int generate(int x) {
+            if (!ready) {
+                table = new int[] {1, 2, 3};
+                ready = true;
+            }
+            return table[0] + x;
+        }
+    }
+
+    /** When a world is loaded. */
+    static class Empties {
+        void onWorldLoad(SetsUpOnce g) {
+            g.ready = false;
+        }
+    }
+
+    /** Its own block does it. */
+    static class EmptyingBlock {
+        void onBlockAdded(SetsUpOnce g) {
+            g.ready = false;
+        }
+    }
+
+    static class MayEmpty {
+        void onWorldLoad(SetsUpOnce g, boolean to) {
+            g.ready = to;
+        }
+    }
+
+    @Test
+    void whatTheFirstCallSetsUpAndOtherCodeWritesIsShared() {
+        String[] alone = table(node(SetsUpOnce.class, "IWorldGenerator")).get("generate");
+        assertEquals("free", alone[2], String.join("|", alone));
+        assertTrue(alone[3].contains("SetsUpOnce.ready"), String.join("|", alone));
+        for (Class<?> other : List.of(Empties.class, MayEmpty.class)) {
+            String[] row = table(node(SetsUpOnce.class, "IWorldGenerator"), node(other, null)).get("generate");
+            assertEquals("turn", row[2], String.join("|", row));
+            assertTrue(row[7].contains("SetsUpOnce.ready (set up by the first call, written"), row[7]);
+        }
+    }
+
+    @Test
+    void whatTheFirstCallSetsUpAndABlockEmptiesIsShared() {
+        String[] row = table(node(SetsUpOnce.class, "IWorldGenerator"), block(EmptyingBlock.class)).get("generate");
+        assertEquals("turn", row[2], String.join("|", row));
+    }
+
     @Test
     void aJarWithoutGeneratorsHasNoTable() {
         assertNull(GenerationTable.of(List.of(node(Command.class, null)), OUTSIDE));

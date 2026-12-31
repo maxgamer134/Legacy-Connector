@@ -174,6 +174,34 @@ class BesideTurnsTest {
         assertEquals(2, handled.get());
     }
 
+    /** A handler of the mod runs under the lock of placed blocks, and a call of the mod wants to place such a block: the handler goes on, the call waits. */
+    @Test
+    void aHandlerDoesNotWaitForACallThatStandsAtTheLockItHas() throws Exception {
+        var placed = new RingLock();
+        var has = new CountDownLatch(1);
+        var inside = new CountDownLatch(1);
+        var handled = new AtomicBoolean();
+        Thread call = thread(() -> LegacyModLocks.beside(mod, () -> {
+            inside.countDown();
+            await(has);
+            ReentrantLock turn = placed.enter();
+            assertTrue(handled.get(), "the block's code ran beside the handler");
+            turn.unlock();
+        }));
+        Thread handler = thread(() -> {
+            await(inside);
+            ReentrantLock block = placed.enter();
+            has.countDown();
+            var turn = LegacyModLocks.forHandler(mod);
+            handled.set(true);
+            turn.unlock();
+            block.unlock();
+        });
+        call.start();
+        handler.start();
+        join(handler, call);
+    }
+
     @Test
     void aCallWithinACallAndOneThatThrowsLeaveNothingBehind() throws Exception {
         LegacyModLocks.beside(mod, () -> LegacyModLocks.beside(mod, () -> LegacyModLocks.generation(mod, () -> LegacyModLocks.beside(mod, () -> { }))));

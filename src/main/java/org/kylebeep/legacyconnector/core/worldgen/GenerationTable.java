@@ -95,6 +95,7 @@ public final class GenerationTable {
         for (ClassNode c : jar) if (state.isPlaced(c.name)) judged.add(c.name);
         if (entries.isEmpty() && judged.isEmpty()) return new Answers(out, placed, judged);
         for (String[] e : entries) out.add(state.verdict(e[0], e[1], e[2]));
+        Set<String> changed = state.writtenElsewhere(); // before the blocks are read: what they write is written elsewhere too
         List<GenerationState.Verdict> blocks = state.placed();
         Set<String> elsewhere = state.readElsewhere(), maybe = state.writtenUnread();
         // by field: who writes it where every generator sees it; by generator class and field: who writes the generator's own
@@ -120,6 +121,10 @@ public final class GenerationTable {
             for (String at : v.once()) written.putIfAbsent(at.substring(Math.max(at.indexOf(' '), at.lastIndexOf('>')) + 1), v.root());
             for (Set<String> read : List.of(v.reads(), v.ownReads(), v.shared().keySet())) for (String field : read) elsewhere.add(bare(field));
         }
+        for (List<GenerationState.Verdict> all : List.of(out, blocks)) for (GenerationState.Verdict v : all) {
+            changed.addAll(v.shared().keySet());
+            changed.addAll(v.statics());
+        }
         for (GenerationState.Verdict v : blocks) {
             List<String> why = new ArrayList<>(v.shared().keySet());
             why.addAll(v.statics());
@@ -142,6 +147,13 @@ public final class GenerationTable {
             }
             for (Set<String> scratch : List.of(v.own(), v.statics())) for (String field : scratch) {
                 if (elsewhere.contains(bare(field))) shared.putIfAbsent(field, "read by other code of the mod");
+            }
+            // the first call sets it up; when other code writes it too (a world is loaded, a config read again), several may find it empty and set it up at once
+            for (String at : v.once()) {
+                String field = at.substring(Math.max(at.indexOf(' '), at.lastIndexOf('>')) + 1);
+                boolean inside = !bare(field).equals(field) && elsewhere.contains(bare(field)); // whoever has the collection may empty it
+                if (inside || changed.contains(field) || changed.contains(bare(field))) shared.putIfAbsent(field, "set up by the first call, written by other code of the mod");
+                else if (maybe != null && (maybe.contains(field) || maybe.contains(bare(field)))) shared.putIfAbsent(field, "set up by the first call, perhaps written by code that could not be followed");
             }
             for (String field : v.own()) if (ownRead.containsKey(type + field)) shared.putIfAbsent(field, "own, read by " + ownRead.get(type + field));
             if (shared.size() > v.shared().size()) out.set(i, v.with(shared));
