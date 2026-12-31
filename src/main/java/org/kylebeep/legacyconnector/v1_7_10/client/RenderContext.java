@@ -918,6 +918,11 @@ public final class RenderContext {
         if (m != null) org.kylebeep.legacyconnector.core.glsl.MatrixBuffers.put(m, out);
     }
 
+    /** Whether legacy code has replaced the game's projection by its own: the camera is then not in the game's model-view, which is empty, but in the pose. */
+    public static boolean ownProjection() {
+        return st().projection != null;
+    }
+
     /**
      * The legacy camera as GL holds it now: the model-view (the pose, with the modern camera rotation when no legacy projection replaced
      * the modern one, as {@link #readModelView}) and the projection (as {@link #readProjection}). False outside a legacy frame. Used to
@@ -2593,7 +2598,9 @@ public final class RenderContext {
     public static RenderType userAttributeType(java.util.function.UnaryOperator<RenderType> program) {
         flushPending();
         State s = st();
-        ResourceLocation texture = s.texture2d ? s.texture : WHITE_TEXTURE;
+        var bound = org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentUsable();
+        // the texture switch is for the fixed fragment stage: a mod's own reads what is bound
+        ResourceLocation texture = s.texture2d || bound != null && !bound.fixedFragment() ? s.texture : WHITE_TEXTURE;
         RenderType base;
         if (s.blend && s.additiveAlpha) base = LegacyRenderTypes.additiveAlpha(texture, s.depthTest);
         else if (s.blend && s.additive) base = LegacyRenderTypes.additiveCutout(texture);
@@ -2734,6 +2741,13 @@ public final class RenderContext {
     }
 
     static void quad(State s, double[] v0, double[] v1, double[] v2, double[] v3, float nx, float ny, float nz) {
+        if (!s.texture2d && s.capture == null) {
+            var program = org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentReadingTexture();
+            if (program != null) {
+                programQuad(s, program.fixedFragment(), v0, v1, v2, v3, nx, ny, nz);
+                return;
+            }
+        }
         if (s.texture2d && s.texGenMask == 0 && ownQ(v0, v1, v2, v3)) {
             int n = Q_GRID;
             for (int i = 0; i < n; i++) {
@@ -2861,6 +2875,23 @@ public final class RenderContext {
         emitCorner(s, buffer, last, entity, overlay, v3, nx, ny, nz);
     }
 
+    /**
+     * A quad drawn with GL_TEXTURE_2D off by a mod's program that reads coordinates or a texture: GL gave it both all the same. Untextured types have no
+     * room for them, so the quad is drawn as with the switch on, from the texture that is bound; from a white one for the fixed fragment stage, which
+     * leaves the texture out.
+     */
+    private static void programQuad(State s, boolean white, double[] v0, double[] v1, double[] v2, double[] v3, float nx, float ny, float nz) {
+        ResourceLocation bound = s.texture;
+        s.texture2d = true;
+        if (white) s.texture = WHITE_TEXTURE;
+        try {
+            quad(s, v0, v1, v2, v3, nx, ny, nz);
+        } finally {
+            s.texture2d = false;
+            s.texture = bound;
+        }
+    }
+
     /** A corner lit by the normal of {@code lit} (null: its own), or by the quad's where that corner has none. */
     private static void emitOwnNormal(State s, VertexConsumer buffer, PoseStack.Pose last, int overlay, double[] corner, double[] lit, float nx, float ny,
             float nz) {
@@ -2944,8 +2975,10 @@ public final class RenderContext {
 
     private static void emitCorner(State s, VertexConsumer buffer, PoseStack.Pose last, boolean entity, int overlay, double[] x, float nx, float ny, float nz) {
         int argb = (int) (s.flat ? s.flatColor : color(s, x));
+        // a mod's own vertex stage does the lighting itself: it gets the colour and the normal as they were given
+        boolean program = entity && org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.ownVertexStage();
         // the sky types have the entity format but no light: nothing was cut off that the colour would have to make up for
-        if (entity && s.lighting && !inSky(s) && LitTint.tinted(argb) && gui(s) == null && s.slotLight == null) {
+        if (entity && !program && s.lighting && !inSky(s) && LitTint.tinted(argb) && gui(s) == null && s.slotLight == null) {
             org.joml.Vector3f[] lights = tintLights(s);
             if (lights != null) {
                 org.joml.Vector3f n = last.transformNormal(nx, ny, nz, new org.joml.Vector3f());
@@ -2963,8 +2996,9 @@ public final class RenderContext {
             // In a slot the item lights (flat or 3D) are neither the world's nor 1.7.10's: SlotLight finds the normal that takes the old
             // brightness, full for an unlit draw (straight up it took only the ambient light: Reika's sprite-sheet items at 40 %).
             // Lit without a normal of its own: GL's current normal, facing the viewer (0.84; ChromatiCraft's info fragments).
-            SlotLight slot = shaderLight(s);
-            if (slot != null) {
+            SlotLight slot = program ? null : shaderLight(s);
+            if (program) vc.setNormal(last, nx, ny, nz);
+            else if (slot != null) {
                 if (!s.lighting) slot.unlit(vc);
                 else if (s.noOwnNormal) slot.lit(vc, oldLights(s), 0.0F, 0.0F, 1.0F);
                 else {
@@ -3363,13 +3397,28 @@ public final class RenderContext {
     public static VertexConsumer modelBuffer(PartLayers part, PoseStack.Pose pose) {
         State s = st();
         if (s.armorGlint != null) return CornerByCorner.of(s.armorGlint.getBuffer(RenderType.armorEntityGlint()));
+        var program = s.texture2d ? null : org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentReadingTexture();
+        if (program != null) { // see programQuad
+            ResourceLocation bound = s.texture;
+            s.texture2d = true;
+            if (program.fixedFragment()) s.texture = WHITE_TEXTURE;
+            try {
+                return modelBuffer(part, pose);
+            } finally {
+                s.texture2d = false;
+                s.texture = bound;
+            }
+        }
         if (s.startCulled && !s.cull && s.blend && gui(s) == null) return flatModelBuffer(part, pose); // see startCulled
         VertexConsumer drawn = modelBuffer(s), buffer = drawn;
         if (buffer == DISCARD) return buffer;
         // GL_LIGHTING off in the world: the boxes take the unlit normal raw geometry takes there (vertex emission above), not their face
         // normals, which the entity shader shaded (a blade core drawn white with lighting off showed a grey side)
+        // a mod's own vertex stage gets the normals and the colour as they were given
         SlotLight slot = shaderLight(s);
-        if (slot != null) buffer = new SlotNormalConsumer(buffer, slot, s.lighting, oldLights(s));
+        boolean own = org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.ownVertexStage();
+        if (own) buffer = drawn;
+        else if (slot != null) buffer = new SlotNormalConsumer(buffer, slot, s.lighting, oldLights(s));
         else if (!s.lighting && gui(s) == null) buffer = new UnlitNormalConsumer(buffer, unlitNormal(s));
         else if (gui(s) == null && (s.r < 0.999F || s.g < 0.999F || s.b < 0.999F)) {
             org.joml.Vector3f[] lights = tintLights(s);

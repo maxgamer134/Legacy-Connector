@@ -74,4 +74,18 @@ class BossStatusBarTest {
         bar.tick(s);
         assertEquals(0, s.time);
     }
+
+    /** A mod's HUD in place of the game's draws the bar itself and counts its time down in every frame, as 1.7.10's did. */
+    @Test
+    void aMirroredBarThatIsDrawnStaysAMirror() {
+        var s = new State();
+        var bar = new BossStatusBar(s);
+        s.game = Map.entry("Wither", 1.0F);
+        bar.tick(s);
+        s.time -= 3;
+        s.game = Map.entry("Wither", 0.5F);
+        bar.tick(s);
+        assertEquals(0.5F, s.health, "the game's health, at once");
+        assertEquals(100, s.time);
+    }
 }

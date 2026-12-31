@@ -202,6 +202,7 @@ public class EffectRenderer {
         boolean stepped = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_NEXT_LAYER.active();
         int end = stepped ? fxLayers.length : 3;
         // 1.7.10's renderParticles: glAlphaFunc(GL_GREATER, 0.003921569F) before its layers, 0.1F after them; the lit layer is drawn at 0.1
+        // (depth writing off and blending on for each of these layers, the other way round after it: see mcc$renderLayers)
         RenderContext.setAlphaFunc(516, org.kylebeep.legacyconnector.client.FaintParticles.LIMIT);
         for (int layer = 0; layer < end; layer = stepped ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.nextParticleLayer(layer) : layer + 1) {
             if (layer == 3) continue; // the lit layer is drawn by its own pass
@@ -257,7 +258,12 @@ public class EffectRenderer {
             // the default of 1.7.10's switch: a layer a coremod adds draws from the particle sheet too, unless its hook binds another
             if (layer == 0 || layer > 3) RenderContext.bindTexture(TextureLocations.modern(particleTextures.getResourceDomain(), particleTextures.getResourcePath()));
             if (layer == 1 || layer == 2) RenderContext.bindTexture(TextureLocations.modern(BLOCKS.getResourceDomain(), BLOCKS.getResourcePath()));
-            if (layer != 3) RenderContext.color(1.0F, 1.0F, 1.0F, 1.0F); // renderParticles reset the colour per layer: a particle's glColor tinted the next layers
+            if (layer != 3) {
+                RenderContext.color(1.0F, 1.0F, 1.0F, 1.0F); // renderParticles reset the colour per layer: a particle's glColor tinted the next layers
+                RenderContext.setDepthWrite(false);
+                RenderContext.setBlend(true);
+                RenderContext.setBlendFunc(770, 771);
+            }
             if (layer != 3 && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_LAYER_TEXTURE.active())
                 org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_LAYER_TEXTURE.fire(layer);
             List<EntityFX> snapshot = mcc$snapshot == null ? new ArrayList<>() : mcc$snapshot;
@@ -286,6 +292,10 @@ public class EffectRenderer {
             }
             snapshot.clear(); // else the last frame's particles hold the world they were in after it is left
             mcc$snapshot = snapshot;
+            if (layer != 3) {
+                RenderContext.setBlend(false);
+                RenderContext.setDepthWrite(true);
+            }
         }
     }
 
