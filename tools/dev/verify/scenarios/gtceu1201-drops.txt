@@ -1,0 +1,35 @@
+# GregTech CEu 1.20.1: ores and surface rocks drop what the mod's code says, in a world just opened (no /reload before), and the crafting recipes its code adds are
+# there. The code names data generation classes; Silk Touch and Fortune need the enchantments of the world being loaded. The expected values: gtceu1201-drops.js.
+# judge: the first picture shows three ores and a surface rock; the second what lies there after a plain, a Silk Touch and a Fortune pickaxe and the rock (raw ore,
+# the ore block, raw ore, tiny dust); the third a crafting table with an item filter's recipe laid out and its result.
+mods: 1.20.1 gtceu-1.20.1-7.2.0
+mods: 1.20.1 ldlib-forge-1.20.1-1.0.45
+mods: 1.20.1 configuration-forge-1.20.1-3.1.0
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gtceu1201-drops.js").normalize().toAbsolutePath())); "loaded"
+expect ^object$ :: typeof GD
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 148 -4 9 148 8 minecraft:stone
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance infinite 5
+cmd /tp @s 1.5 149 -1.5 0 25
+wait 20
+expect ^placed$ :: GD.place()
+wait 30
+shot gtceu1201-drops-placed
+expect ^DUG raw_bauxite(\+stone_dust)? \| bauxite_ore \| raw_bauxite(\+stone_dust)? \| tiny_bauxite_dust$ :: GD.dig()
+wait 30
+shot gtceu1201-drops-dug
+expect ^ORE gtceu:raw_bauxite 1\.\.1 in 60, gtceu:stone_dust 1\.\.1 in [0-9]+$ :: GD.ore('plain')
+expect ^ORE gtceu:bauxite_ore 1\.\.1 in 60$ :: GD.ore('silk')
+expect ^ORE gtceu:raw_bauxite 1\.\.1 in 60, gtceu:stone_dust [12]\.\.2 in [0-9]+$ :: GD.ore('fortune')
+expect ^ROCK gtceu:tiny_bauxite_dust 3\.\.5 in 60$ :: GD.rock('plain')
+expect ^ROCK gtceu:tiny_bauxite_dust [0-9]+\.\.([6-9][0-9]|10[0-5]) in 60$ :: GD.rock('fortune')
+expect ^RECIPES 92 OF 92$ :: GD.recipes()
+expect ^MADE ([0-9]+) OF \1$ :: GD.made()
+expect ^TYPES :: GD.types()
+expect ^TABLE gtceu:item_filter$ :: GD.table('item_filter')
+wait 20
+shot gtceu1201-drops-table

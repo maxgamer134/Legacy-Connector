@@ -1,0 +1,10 @@
+# ElementalCraft 1.16.5: a pickaxe infused with fire smelts what it breaks and gives ores its Fortune, by a loot function the mod keeps in a static since the game
+# started. That function has to ask for the enchantment of the world that is open. Ancient debris is the ore that drops itself: one scrap, more with Fortune.
+mods: 1.16.5 elementalcraft-1.16.5
+mods: 1.16.5 dpanvil-1.16.5
+world: minecraft:flat
+js globalThis.EC=function(level100){var o='';server.executeBlocking(function(){try{var T=Java.type,L=server.overworld(),RL=T('net.minecraft.resources.ResourceLocation'),R=T('net.minecraft.core.registries.Registries'),E=T('net.minecraft.world.item.enchantment.Enchantments'),B=T('net.minecraft.world.level.block.Blocks');var s=new (T('net.minecraft.world.item.ItemStack'))(T('net.minecraft.world.item.Items').NETHERITE_PICKAXE);if(level100)s.enchant(L.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(E.FORTUNE),100);var H=T('sirttas.elementalcraft.infusion.tool.ToolInfusionHelper');H.setInfusion(s,T('sirttas.elementalcraft.api.ElementalCraftApi').TOOL_INFUSION_MANAGER.get(RL.parse('elementalcraft:autosmelt')));if(!H.hasAutoSmelt(s))throw 'no infusion';var lo=1e9,hi=0,names={};for(var i=0;i<60;i++){var n=0;T('net.minecraft.world.level.block.Block').getDrops(B.ANCIENT_DEBRIS.defaultBlockState(),L,new (T('net.minecraft.core.BlockPos'))(0,149,4),null,server.getPlayerList().getPlayers().get(0),s).forEach(function(d){n+=d.getCount();names[String(d.getItem())]=1;});lo=Math.min(lo,n);hi=Math.max(hi,n);}o='DROPS '+Object.keys(names).sort().join('+')+' '+lo+'..'+hi;}catch(x){o='failed '+x;}});return o;}; "ready"
+wait 40
+expect ^DROPS minecraft:netherite_scrap 1\.\.1$ :: EC(false)
+expect ^DROPS minecraft:netherite_scrap [0-9]+\.\.([5-9][0-9]|10[0-1])$ :: EC(true)
+shot elementalcraft1165-fortune
