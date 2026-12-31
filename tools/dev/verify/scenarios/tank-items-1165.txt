@@ -1,0 +1,165 @@
+# 1.16.5: a fluid kept in an item is one amount, whether the mod reads the stack's tag (key "Fluid") or the item's fluid handler.
+# Forge 1.16.5's FluidHandlerItemStack keeps the fluid in stack.getTag().Fluid. If the layer keeps it in a data component, the item has two amounts.
+# The first check proves the mods are loaded, the second defines the helpers.
+# 1 Immersive Engineering's jerrycan places water by right clicks; 2 its chemthrower is held down; 3 Industrial Foregoing's meat feeder feeds a hungry
+# player; 4 a metal barrel is broken and placed again; 5 the world is saved, left and opened again. Each check prints what it saw.
+# From the mods' classes: jerrycan 10000 mB, 1000 for a placed source; chemthrower 2000 mB, 10 mB a tick, taken at the release; meat feeder
+# 128000 mB, 400 for one point of food; metal barrel 12000 mB, its drop keeps the tag "tank".
+mods: 1.16.5 ImmersiveEngineering-1.16.5-5.1.0-148
+mods: 1.16.5 industrial-foregoing-1.16.5-3.2.14.7-16
+mods: 1.16.5 titanium-1.16.5-3.2.8.7-22
+world: minecraft:flat
+player: safe
+failures: all
+expect ^LOADED true true true$ :: var L=Java.type('net.neoforged.fml.ModList').get(); 'LOADED '+L.isLoaded('immersiveengineering')+' '+L.isLoaded('industrialforegoing')+' '+L.isLoaded('titanium')
+expect ^helpers ok$ :: var Held=(function(){ var T=function(n){return Java.type(n);}; var BR=T('net.minecraft.core.registries.BuiltInRegistries'),RL=T('net.minecraft.resources.ResourceLocation'),FS=T('net.neoforged.neoforge.fluids.FluidStack'),GO=T('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction').EXECUTE,Cap=T('net.neoforged.neoforge.capabilities.Capabilities$FluidHandler'),Nbt=T('org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt'),BP=T('net.minecraft.core.BlockPos'); var F={}; F.shots=new (T('java.util.concurrent.atomic.AtomicInteger'))(); F.on=function(f){var r='none';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){r='err '+e;}});return r;}; F.at=function(p,i){return p.getInventory().getItem(i);}; F.amount=function(s){var h=s.getCapability(Cap.ITEM);return h==null?'nohandler':h.getFluidInTank(0).getAmount();}; F.tag=function(s){var t=Nbt.getTag(s);return t!=null&&t.contains('Fluid')?t.getCompound('Fluid').getInt('Amount'):'none';}; F.state=function(s){var h=s.getCapability(Cap.ITEM),t=Nbt.getTag(s),f=t!=null&&t.contains('Fluid')?t.getCompound('Fluid'):null;return BR.ITEM.getKey(s.getItem()).getPath()+' h='+F.amount(s)+' t='+F.tag(s)+' hfluid='+(h==null?'none':BR.FLUID.getKey(h.getFluidInTank(0).getFluid()))+' tfluid='+(f==null?'none':f.getString('FluidName'));}; F.can=function(i){return F.on(function(p,l){return F.state(F.at(p,i));});}; F.load=function(i,id,mb){return F.on(function(p,l){var s=F.at(p,i),h=s.getCapability(Cap.ITEM);if(h==null)return 'no handler on '+s;var n=h.fill(new FS(BR.FLUID.get(RL.parse(id)),mb),GO);p.inventoryMenu.broadcastChanges();return 'took '+n+' '+F.state(s);});}; F.sources=function(){return F.on(function(p,l){var n=0;for(var x=-10;x<=10;x++)for(var z=2;z<=10;z++){if(l.getFluidState(new BP(x,-60,z)).isSource())n++;}return n;});}; F.tank=function(x,y,z){return F.on(function(p,l){var q=new BP(x,y,z),h=l.getCapability(Cap.BLOCK,q,null),n=BR.BLOCK.getKey(l.getBlockState(q).getBlock()).getPath();if(h==null)return n+' no handler';var f=h.getFluidInTank(0);return n+' tank='+f.getAmount()+' '+BR.FLUID.getKey(f.getFluid());});}; F.barrel=function(){return F.on(function(p,l){var found=[];var see=function(where,s){if(String(BR.ITEM.getKey(s.getItem()).getPath())!='metal_barrel')return;var t=Nbt.getTag(s),k=t!=null&&t.contains('tank')?t.getCompound('tank'):null;found.push(where+' count='+s.getCount()+' tank='+(k==null?'none':k.getInt('Amount')+' '+k.getString('FluidName')));};var list=l.getEntitiesOfClass(T('net.minecraft.world.entity.item.ItemEntity').class,new (T('net.minecraft.world.phys.AABB'))(-6,-62,8,7,-55,19));for(var i=0;i<list.size();i++)see('ground',list.get(i).getItem());for(var j=0;j<36;j++)see('slot'+j,p.getInventory().getItem(j));return 'BARREL '+(found.length==0?'none':found.join(' | '));});}; F.tip=function(i){var lines=mc.player.getInventory().getItem(i).getTooltipLines(T('net.minecraft.world.item.Item$TooltipContext').of(mc.level),mc.player,T('net.minecraft.world.item.TooltipFlag').NORMAL),o=[];for(var k=0;k<lines.size();k++)o.push(String(lines.get(k).getString()));return o.join(' / ');}; F.hover=function(menuSlot){var s=mc.screen;if(s==null)return 'no screen';var q=s.getMenu().getSlot(menuSlot),k=mc.getWindow().getGuiScale(),D=T('double').class;var M=mc.mouseHandler.getClass().getDeclaredMethod('onMove',T('long').class,D,D);M.setAccessible(true);M.invoke(mc.mouseHandler,mc.getWindow().getWindow(),(s.getGuiLeft()+q.x+8)*k,(s.getGuiTop()+q.y+8)*k);return 'hover '+q.getItem();}; var N=T('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; N.addListener(T('net.neoforged.bus.api.EventPriority').NORMAL,false,T('net.neoforged.neoforge.event.entity.EntityJoinLevelEvent').class,new (T('java.util.function.Consumer'))({accept:function(e){if(!e.getLevel().isClientSide()&&String(BR.ENTITY_TYPE.getKey(e.getEntity().getType())).indexOf('chemthrower')>=0)F.shots.incrementAndGet();}})); return F;})(); 'helpers ok'
+cmd /difficulty easy
+cmd /fill -12 -61 -4 12 -61 18 minecraft:bedrock
+cmd /fill -9 -60 0 9 -60 1 minecraft:stone
+cmd /time set 6000
+cmd /tp @s -5.5 -59 1.5 0 53
+cmd /gamemode survival @s
+cmd /clear @s
+
+# part 1: jerrycan. 3000 mB by the capability, then right clicks on the floor, each on another spot
+cmd /item replace entity @s hotbar.0 with immersiveengineering:jerrycan
+slot 0
+wait 10
+expect ^took 3000 jerrycan  :: Held.load(0,'minecraft:water',3000)
+wait 10
+expect ^jerrycan h=3000 t=3000 hfluid=minecraft:water tfluid=minecraft:water$ :: Held.can(0)
+expect ^TIP ok  :: var x=Held.tip(0); 'TIP '+(x.indexOf('Water: 3000/10000mB')>=0?'ok':'BAD')+' '+x
+cmd /tp @s -5.5 -59 1.5 0 53
+wait 15
+button 1 2
+wait 20
+expect ^jerrycan h=2000 t=2000  :: Held.can(0)
+expect ^SOURCES 1$ :: 'SOURCES '+Held.sources()
+cmd /tp @s -1.5 -59 1.5 0 53
+wait 15
+button 1 2
+wait 20
+expect ^jerrycan h=1000 t=1000  :: Held.can(0)
+expect ^SOURCES 2$ :: 'SOURCES '+Held.sources()
+cmd /tp @s 2.5 -59 1.5 0 53
+wait 15
+button 1 2
+wait 20
+expect ^jerrycan h=0 t=(0|none)  :: Held.can(0)
+expect ^SOURCES 3$ :: 'SOURCES '+Held.sources()
+shot tank-items-jerrycan
+cmd /tp @s 6.5 -59 1.5 0 53
+wait 15
+button 1 2
+wait 20
+# the empty can: nothing more
+expect ^SOURCES 3 jerrycan h=0 t=(0|none)  :: 'SOURCES '+Held.sources()+' '+Held.can(0)
+cmd /fill -12 -60 2 12 -60 10 minecraft:air
+wait 10
+
+# part 2: chemthrower. 1000 mB, holding use in the open for 20 ticks takes 10 mB a tick at the release
+cmd /clear @s
+cmd /tp @s 0.5 -59 1.5 0 0
+cmd /item replace entity @s hotbar.0 with immersiveengineering:chemthrower
+slot 0
+wait 20
+expect ^took 1000 chemthrower  :: Held.load(0,'minecraft:water',1000)
+wait 10
+expect ^chemthrower h=1000 t=1000  :: Held.can(0)
+expect ^TIP ok  :: var x=Held.tip(0); 'TIP '+(x.indexOf('Water: 1000/2000mB')>=0?'ok':'BAD')+' '+x
+js Held.shots.set(0); 'shots reset'
+holduse 20
+wait 30
+expect ^SHOT ticks=(1[5-9]|2[0-5]) h=(\d+) t=\2 shots=[1-9]\d*$ :: Held.on(function(p,l){var s=Held.at(p,0),h=Held.amount(s);return 'SHOT ticks='+((1000-h)/10)+' h='+h+' t='+Held.tag(s)+' shots='+Held.shots.get();})
+expect ^TIP ok  :: var h=Held.on(function(p,l){return ''+Held.amount(Held.at(p,0));}),x=Held.tip(0); 'TIP '+(x.indexOf('Water: '+h+'/2000mB')>=0?'ok':'BAD')+' h='+h+' '+x
+inv
+js Held.hover(36)
+wait 10
+shot tank-items-chemthrower-tooltip
+close
+wait 10
+# empty it: the mod's own releaseUsing with exactly the ticks the rest is good for (a held key cannot hit one tick; one tick more and the mod
+# stops the use itself and takes nothing)
+js Held.on(function(p,l){var s=Held.at(p,0),k=Held.amount(s)/10;s.releaseUsing(l,p,s.getUseDuration(p)-k);p.inventoryMenu.broadcastChanges();return 'released after '+k+' ticks';})
+wait 10
+expect ^chemthrower h=0 t=(0|none)  :: Held.can(0)
+js Held.shots.set(0); 'shots reset'
+holduse 20
+wait 30
+expect ^EMPTY shots=0 chemthrower h=0 t=(0|none)  :: 'EMPTY shots='+Held.shots.get()+' '+Held.can(0)
+
+# part 3: meat feeder. Food 20 and saturation 10 first, so that it feeds only when told
+cmd /clear @s
+js Held.on(function(p,l){p.getFoodData().setFoodLevel(20);p.getFoodData().setSaturation(10);return 'fed';})
+cmd /item replace entity @s hotbar.0 with industrialforegoing:meat_feeder
+slot 0
+wait 20
+expect ^took 5000 meat_feeder  :: Held.load(0,'industrialforegoing:meat',5000)
+wait 10
+expect ^meat_feeder h=5000 t=5000  :: Held.can(0)
+expect ^TIP ok  :: var x=Held.tip(0); 'TIP '+(/5,000.{0,3}\/.{0,3}128,000/.test(x)?'ok':'BAD')+' '+x
+inv
+js Held.hover(36)
+wait 10
+shot tank-items-feeder-full-tooltip
+close
+wait 10
+# hunger 17: three feedings of 400 mB
+js Held.on(function(p,l){p.getFoodData().setSaturation(10);p.getFoodData().setFoodLevel(17);return 'hungry';})
+expect within 15 ^FED food=20 meat_feeder h=3800 t=3800  :: Held.on(function(p,l){return 'FED food='+p.getFoodData().getFoodLevel()+' '+Held.state(Held.at(p,0));})
+wait 20
+expect ^TIP ok  :: var x=Held.tip(0); 'TIP '+(/3,800.{0,3}\/.{0,3}128,000/.test(x)?'ok':'BAD')+' '+x
+inv
+js Held.hover(36)
+wait 10
+shot tank-items-feeder-fed-tooltip
+close
+wait 10
+
+# part 4: metal barrel (a block's tank): fill, mine with an iron pickaxe by holding attack, take the drop, place it by a right click
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:iron_pickaxe
+cmd /tp @s 0.5 -60 11.5 0 29
+cmd /setblock 0 -60 13 immersiveengineering:metal_barrel
+slot 0
+wait 20
+expect ^took 5000 metal_barrel tank=5000 minecraft:water$ :: Held.on(function(p,l){var h=l.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$FluidHandler').BLOCK,new (Java.type('net.minecraft.core.BlockPos'))(0,-60,13),null);var n=h.fill(new (Java.type('net.neoforged.neoforge.fluids.FluidStack'))(Java.type('net.minecraft.world.level.material.Fluids').WATER,5000),Java.type('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction').EXECUTE);return 'took '+n+' '+'metal_barrel tank='+h.getFluidInTank(0).getAmount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').FLUID.getKey(h.getFluidInTank(0).getFluid());})
+wait 10
+shot tank-items-barrel-filled
+button 0 60
+wait 5
+expect within 10 ^air tank|^air no handler :: Held.tank(0,-60,13)
+expect within 10 ^BARREL (ground|slot\d+) count=1 tank=5000 minecraft:water$ :: Held.barrel()
+cmd /tp @s 0.5 -60 13.5 0 29
+wait 40
+expect within 10 ^BARREL slot1 count=1 tank=5000 minecraft:water$ :: Held.barrel()
+cmd /tp @s 0.5 -60 11.5 0 39
+slot 1
+wait 20
+button 1 2
+wait 20
+expect ^metal_barrel tank=5000 minecraft:water$ :: Held.tank(0,-60,13)
+expect ^BARREL none$ :: Held.barrel()
+shot tank-items-barrel-placed-again
+
+# part 5: the barrel in the world and a filled jerrycan in the inventory, saved, left, opened again
+cmd /item replace entity @s hotbar.3 with immersiveengineering:jerrycan
+wait 10
+expect ^took 4000 jerrycan  :: Held.load(3,'minecraft:water',4000)
+wait 10
+expect ^BEFORE jerrycan h=4000 t=4000 hfluid=minecraft:water tfluid=minecraft:water metal_barrel tank=5000 minecraft:water$ :: 'BEFORE '+Held.can(3)+' '+Held.tank(0,-60,13)
+reload
+wait 80
+expect within 30 ^AFTER jerrycan h=4000 t=4000 hfluid=minecraft:water tfluid=minecraft:water metal_barrel tank=5000 minecraft:water$ :: 'AFTER '+Held.can(3)+' '+Held.tank(0,-60,13)
+expect ^TIP ok  :: var x=Held.tip(3); 'TIP '+(x.indexOf('Water: 4000/10000mB')>=0?'ok':'BAD')+' '+x
+slot 3
+wait 10
+shot tank-items-after-reload
+inv
+js Held.hover(39)
+wait 10
+shot tank-items-after-reload-tooltip
+close
+wait 5
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError
+logabsent Exception ticking|Skipping BlockEntity
