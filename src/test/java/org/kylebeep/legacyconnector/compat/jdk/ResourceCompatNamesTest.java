@@ -25,6 +25,17 @@ class ResourceCompatNamesTest {
         assertNull(ResourceCompat.original("com/example/models/a.json"));
     }
 
+    /** The jar's own pack files; by class path the client's own pack.png came first. */
+    @Test
+    void thePackFilesOfAJarAreKeptToo() {
+        assertEquals("legacyconnector_raw/pack.mcmeta", ResourceCompat.original("pack.mcmeta"));
+        assertEquals("legacyconnector_raw/pack.png", ResourceCompat.original("/pack.png"));
+        assertEquals("legacyconnector_raw/pack.mcmeta", ResourceCompat.originalOnClassPath("/pack.mcmeta", false));
+        assertNull(ResourceCompat.originalOnClassPath("/pack.png", false));
+        assertEquals("legacyconnector_raw/pack.png", ResourceCompat.originalOnClassPath("/pack.png", true));
+        assertNull(ResourceCompat.original("assets/mod/pack.png"));
+    }
+
     /** Read through a class loader: the kept original first, the converted copy when there is none. */
     @Test
     void theOriginalComesBeforeTheConvertedCopy(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {

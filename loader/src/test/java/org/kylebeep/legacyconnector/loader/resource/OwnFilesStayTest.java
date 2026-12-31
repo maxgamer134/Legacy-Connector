@@ -43,6 +43,15 @@ class OwnFilesStayTest {
         assertArrayEquals(" \n".getBytes(StandardCharsets.UTF_8), out.get(LegacyResourceConverter.RAW_ROOT + "assets/m/blockstates/unused.json"));
     }
 
+    /** The game reads neither from a mod's jar; the mod's own resource pack does. */
+    @Test
+    void theJarsPackFilesAreKeptOutsideTheGamesReach() {
+        var out = convert(Map.of("pack.mcmeta", "{\"pack\":{\"pack_format\":3}}", "pack.png", "picture"));
+        assertFalse(out.containsKey("pack.mcmeta") || out.containsKey("pack.png"));
+        assertArrayEquals("picture".getBytes(StandardCharsets.UTF_8), out.get(LegacyResourceConverter.RAW_ROOT + "pack.png"));
+        assertTrue(out.containsKey(LegacyResourceConverter.RAW_ROOT + "pack.mcmeta"));
+    }
+
     /** In whatever folder: at its own path, or among the originals the lookups ask first. */
     @Test
     void noFileUnderAssetsIsLost() {

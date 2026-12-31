@@ -110,6 +110,7 @@ public final class LegacyResourceConverter {
 
     private boolean accept(String path, byte[] data, boolean modernCopy) {
         if (path.equals("pack.mcmeta") || path.equals("pack.png")) {
+            output.putIfAbsent(RAW_ROOT + path, data); // for the mod's own reads
             return true; // NeoForge synthesizes mod pack metadata; a pack_format 1 file only confuses it.
         }
         if (!path.startsWith("assets/")) return false;
