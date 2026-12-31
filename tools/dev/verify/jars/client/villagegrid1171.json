@@ -1,0 +1,6 @@
+{"suite": "villagegrid1171",
+ "jars": [
+  {"line": ["1.17.1", "libraryferret"], "file": "libraryferret-forge-1.17.1-4.0.0.jar", "project": "DOB2l4oJ", "version": "jYmomrY7", "size": 239074, "sha1": "6d8f4138cb7c6a77a964b3862c602fb8d37c15d5", "sha512": "70b28f50c8e79ec36c6f044170e23453d84a04fb8862e617c065e006871c59b78601441cb2b4d244b4693c064d4882ea4a375e2edc3f92bebb19ddad62b40aaa", "url": "https://cdn.modrinth.com/data/DOB2l4oJ/versions/jYmomrY7/libraryferret-forge-1.17.1-4.0.0.jar"},
+  {"line": ["1.17.1", "bettervillage"], "file": "bettervillage-forge-1.17.1-3.3.1.jar", "project": "dGVX5JbJ", "version": "8iaM9BFL", "size": 2423401, "sha1": "c9fd84fe1ed199ca0606aed1a23997e0ee37c017", "sha512": "84bdc82ea33f96afd9bbbaf676a5aa0f05f9216a3e981a7325e76e589a7a97fddcf6a297a77ee80fd04dbc1fc7edad9881a541c2260e147b8ecded8a6ebf66fe", "url": "https://cdn.modrinth.com/data/dGVX5JbJ/versions/8iaM9BFL/bettervillage-forge-1.17.1-3.3.1.jar"}
+ ],
+ "missing": []}
