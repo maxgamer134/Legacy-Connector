@@ -30,12 +30,12 @@ expect ^swaps=1,fail=$ :: 'swaps='+SWAPS+',fail='+FAIL
 expect ^screen=LegacyContainerScreen,menu=MerchantMenu,offers=1$ :: (function(){var s=mc.screen, m=mc.player.containerMenu, n=m.getClass().getSimpleName(); return 'screen='+(s==null?'none':s.getClass().getSimpleName())+',menu='+n+',offers='+(n=='MerchantMenu'?m.getOffers().size():'none');})()
 js ON(function(){var m=SP().containerMenu; m.setSelectionHint(0); m.tryMoveItems(0); m.broadcastChanges(); return 'paid='+m.getSlot(0).getItem();})
 wait 20
-expect ^1xminecraft:diamond$ :: ''+mc.player.containerMenu.getSlot(2).getItem()
+expect ^1 minecraft:diamond$ :: ''+mc.player.containerMenu.getSlot(2).getItem()
 # judge: the trading window with one trade, dirt in the left slot and a diamond in the result slot. Wrong: no trade shown, empty slots.
 shot merchant1710-offers
 js (function(){var s=mc.screen, x=Math.floor((mc.getWindow().getGuiScaledWidth()-176)/2)+128, y=Math.floor((mc.getWindow().getGuiScaledHeight()-166)/2)+61; s.mouseClicked(x,y,0); s.mouseReleased(x,y,0); return 'clicked '+x+','+y;})()
 wait 30
-expect ^carried=1xminecraft:diamond,dirt=63$ :: ON(function(){var p=SP(), m=p.containerMenu, D=Java.type('net.minecraft.world.item.Items').DIRT, pay=m.getSlot(0).getItem(); return 'carried='+m.getCarried()+',dirt='+(p.getInventory().countItem(D)+(pay.is(D)?pay.getCount():0));})
-expect ^1xminecraft:diamond$ :: ''+mc.player.containerMenu.getCarried()
+expect ^carried=1 minecraft:diamond,dirt=63$ :: ON(function(){var p=SP(), m=p.containerMenu, D=Java.type('net.minecraft.world.item.Items').DIRT, pay=m.getSlot(0).getItem(); return 'carried='+m.getCarried()+',dirt='+(p.getInventory().countItem(D)+(pay.is(D)?pay.getCount():0));})
+expect ^1 minecraft:diamond$ :: ''+mc.player.containerMenu.getCarried()
 # judge: exactly one diamond on the cursor. Wrong: none, or two.
 shot merchant1710-bought

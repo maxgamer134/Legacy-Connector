@@ -13,13 +13,14 @@ wait 3
 
 js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'ready'
 js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); 'ready'
-js HS=function(){return 'health='+Math.round(mc.player.getHealth())+',slot='+mc.player.getInventory().selected;}; 'ready'
+# .selected in JavaScript is getSelected(), the stack in the hand: the slot number is read and set through its field.
+js SEL=Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected'); HS=function(){return 'health='+Math.round(mc.player.getHealth())+',slot='+SEL.getInt(mc.player.getInventory());}; 'ready'
 slot 0
 wait 20
 js mc.player.setHealth(3); HS()
 wait 10
 # The client is now wrong and the server's slot moved without telling: only a resend can put both right.
-js ON(function(){SP().getInventory().selected=4; return 'server slot 4';})
+js ON(function(){SEL.setInt(SP().getInventory(),4); return 'server slot 4';})
 wait 10
 expect ^health=3,slot=0$ :: HS()
 js ON(function(){J('net.minecraftforge.fml.common.FMLCommonHandler').instance().getMinecraftServerInstance().getPlayerList().syncPlayerInventory(EB.wrap(SP())); return 'synced';})

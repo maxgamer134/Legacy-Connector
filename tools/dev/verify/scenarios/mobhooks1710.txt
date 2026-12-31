@@ -18,13 +18,14 @@ cmd /scoreboard objectives add owed dummy
 wait 10
 js ON(function(){var b=new (J('net.minecraft.scoreboard.Scoreboard'))(server.getScoreboard()); return ''+b.getValueFromObjective('Nobody',b.getObjective('owed')).getScorePoints();})
 expect ^entries=1$ :: ON(function(){var b=server.getScoreboard(); return 'entries='+b.listPlayerScores(b.getObjective('owed')).size();})
-js HS=function(){return 'health='+Math.round(mc.player.getHealth())+',slot='+mc.player.getInventory().selected;}; 'ready'
+# .selected in JavaScript is getSelected(), the stack in the hand: the slot number is read and set through its field.
+js SEL=Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected'); HS=function(){return 'health='+Math.round(mc.player.getHealth())+',slot='+SEL.getInt(mc.player.getInventory());}; 'ready'
 slot 0
 wait 20
 js mc.player.setHealth(3); HS()
 wait 10
 # The client is now wrong and the server's slot moved without telling: only a resend can put both right.
-js ON(function(){SP().getInventory().selected=4; return 'server slot 4';})
+js ON(function(){SEL.setInt(SP().getInventory(),4); return 'server slot 4';})
 wait 10
 expect ^health=3,slot=0$ :: HS()
 js ON(function(){J('net.minecraft.server.MinecraftServer').getServer().getConfigurationManager().syncPlayerInventory(EB.wrap(SP())); return 'synced';})

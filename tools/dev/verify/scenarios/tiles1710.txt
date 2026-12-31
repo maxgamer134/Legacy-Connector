@@ -35,7 +35,7 @@ expect ^has=true$ :: ON(function(){return 'has='+INV().hasItemStack(new (J('net.
 cmd /clear @s
 wait 3
 js ON(function(){var T=J('net.minecraft.nbt.NBTTagCompound'), l=new (J('net.minecraft.nbt.NBTTagList'))(), c=new T(); c.setByte('Slot',9); c.setShort('id',J('net.minecraft.item.Item').getIdFromItem(Items.diamond)); c.setByte('Count',3); c.setShort('Damage',0); l.appendTag(c); INV().readFromNBT(l); return 'read';})
-expect ^slot9=3xdiamond$ :: ON(function(){var s=INV().getStackInSlot(9); return s==null?'slot9=empty':'slot9='+s.stackSize+'x'+(s.getItem()==Items.diamond?'diamond':'other');})
+expect ^slot9=3xdiamond$ :: ON(function(){var s=INV().getStackInSlot(9); return s==null?'slot9=empty':'slot9='+J('net.minecraft.item.ItemStack').mcc$get$stackSize(s)+'x'+(s.getItem()==Items.diamond?'diamond':'other');})
 
 cmd /clear @s
 cmd /setblock 4 -60 4 minecraft:air
