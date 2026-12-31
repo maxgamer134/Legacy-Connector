@@ -1,0 +1,52 @@
+# With Sodium, which meshes sections in a task of its own: is a slope that its mod draws with the chunk there, as without it (littletiles1122-slope)?
+# 1.12.2's RenderChunk.rebuildChunk and uploadChunk ran the mod's hooks; Sodium's ChunkBuilderMeshingTask has to run them at the same places.
+# Without the repair (control): the stone floor and the sky show through where the slopes are.
+mods: 1.12.2 CreativeCore_v1.10.28_mc1.12.2
+mods: 1.12.2 LittleTiles_v1.5.0-pre199_64_mc1.12.2
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+failures: all
+expect ^sodium true, littletiles true$ :: 'sodium '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sodium')+', littletiles '+Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader').isModLoaded('littletiles')
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 14 148 8 minecraft:stone
+cmd /fill -4 149 -4 14 154 8 minecraft:air
+cmd /tp @s 0.5 149 5.2 -145 25
+wait 40
+js lcOn=function(where,f){var r='not run';where.executeBlocking(function(){try{r=f();}catch(e){r='error '+e;}});return r;}; 'ready'
+js lcSlope=function(y){return lcOn(server,function(){var P='com.creativemd.littletiles.common.',w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld()),at=new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(2,y,2);w.setBlockState(at,Java.type(P+'block.BlockTile').getState(false,false),3);var te=w.getTileEntity(at),n=te.getContext().size,S=Java.type(P+'tile.math.box.slice.LittleSlice'),s=S.Z_WD_EU_RIGHT;if(!/D/.test(String(s.getFilledCorner())))s=S.Z_WD_EU_LEFT;var t=new (Java.type(P+'tile.LittleTile'))(Java.type('legacyconnector.v1_12_2.net.minecraft.init.Blocks').PLANKS,0);t.setBox(new (Java.type(P+'tile.math.box.LittleTransformableBox'))(0,0,0,n,n,n,s));te.updateTiles(function(i){i.noneStructureTiles().add(t);});return 'slope '+s+', filled '+s.getFilledCorner()+', grid '+n;});}; 'ready'
+js lcSeen=function(){return lcOn(mc,function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());try{var w=i.getWidth()/2|0,h=i.getHeight()/2|0,r=0,b=0;[[-14,-14],[14,-14],[-14,14],[14,14]].forEach(function(o){var c=i.getPixelRGBA(w+o[0],h+o[1]);r+=(c&255)/4;b+=(c>>16&255)/4;});return (r-b>25?'wood':'no wood')+(r>60?', lit':', dark')+' red '+(r|0)+' blue '+(b|0);}finally{i.close();}});}; 'ready'
+expect ^slope Z_WD_EU_\w+, filled \w*D\w*, grid \d+$ :: lcSlope(149)
+# a section (y 160 to 175) with nothing else in it; under it, in another one, stone to look at instead of grass
+cmd /fill 4 155 -4 28 155 8 minecraft:stone
+expect ^slope Z_WD_EU_\w+, filled \w*D\w*, grid \d+$ :: lcSlope(166)
+wait 20
+expect within 10 ^1 tile$ :: lcOn(mc,function(){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),te=w.getTileEntity(new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(2,149,2));return te.size()+' tile';})
+shot slope-sodium-from-the-side
+cmd /gamemode spectator @s
+cmd /tp @s 0.6 149.3 2.5 -90 36.8
+wait 20
+shot slope-sodium-close-from-the-front
+expect within 10 ^wood, lit :: lcSeen()
+cmd /tp @s 3.6 148.98 0.4 27.6 24.9
+wait 20
+shot slope-sodium-close-from-the-side
+expect within 10 ^wood, lit :: lcSeen()
+# the chunk compiled anew (a block beside it changes) has it still
+cmd /setblock 2 149 6 minecraft:stone
+wait 20
+expect within 10 ^wood, lit :: lcSeen()
+# alone in its section
+cmd /tp @s 0.6 166.3 2.5 -90 36.8
+wait 20
+shot slope-sodium-alone-in-its-section
+expect within 10 ^wood, lit :: lcSeen()
+# taken away it is no longer drawn
+cmd /setblock 2 166 2 minecraft:air
+wait 20
+expect within 10 ^no wood :: lcSeen()
+cmd /gamemode creative @s
