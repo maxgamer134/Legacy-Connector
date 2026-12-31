@@ -27,14 +27,16 @@ expect ^DRY rail torch wire station chamber items=0$ :: lcOn(function(l){var the
 shot wk-dry
 js lcOn(function(l){for(var n=0;n<lcNames.length;n++)l.setBlock(new lcP(2*n,101,0),lcMB.WATER.defaultBlockState(),3);return "water";})
 wait 100
-js lcSee=function(n){return lcOn(function(l){var st=l.getBlockState(new lcP(2*n,101,1)),d={};l.getEntitiesOfClass(lcItem.class,new lcArea(2*n-0.9,99,-1,2*n+1.9,104,3)).forEach(function(e){var k=(""+lcR.ITEM.getKey(e.getItem().getItem())).replace(/^.*:/,"");d[k]=(d[k]||0)+e.getItem().getCount();});return "SEE "+lcNames[n]+" "+(st.getBlock()==lcWas[n]?"stays":st.getFluidState().isEmpty()?"is "+st:"water")+" drops="+(Object.keys(d).sort().map(function(k){return k+"*"+d[k];}).join(",")||"none");});}; "see"
-expect ^SEE rail stays drops=none$ :: lcSee(0)
-expect ^SEE torch water drops=[a-z0-9_.]*torch[a-z0-9_.]*\*1$ :: lcSee(1)
-expect ^SEE wire water drops=[a-z0-9_.]*petn[a-z0-9_.]*\*1$ :: lcSee(2)
-expect ^SEE station stays drops=none$ :: lcSee(3)
+js lcSee=function(n){return lcOn(function(l){var st=l.getBlockState(new lcP(2*n,101,1));return "SEE "+lcNames[n]+" "+(st.getBlock()==lcWas[n]?"stays":st.getFluidState().isEmpty()?"is "+st:"water");});}; lcDrops=function(){return lcOn(function(l){var d={};l.getEntitiesOfClass(lcItem.class,new lcArea(-2,99,-2,20,104,4)).forEach(function(e){var k=(""+lcR.ITEM.getKey(e.getItem().getItem())).replace(/^.*:/,"");d[k]=(d[k]||0)+e.getItem().getCount();});return "DROPS "+(Object.keys(d).sort().map(function(k){return k+"*"+d[k];}).join(",")||"none");});}; "see"
+expect ^SEE rail stays$ :: lcSee(0)
+expect ^SEE torch water$ :: lcSee(1)
+expect ^SEE wire water$ :: lcSee(2)
+expect ^SEE station stays$ :: lcSee(3)
 # this one puts what it holds into the item it gives, from breakBlock, and nothing through its drops: one item, not two
-expect ^SEE chamber water drops=[a-z0-9_.]*evolution_chamber\*1$ :: lcSee(4)
-expect ^PACKED items=1 diamonds=true$ :: lcOn(function(l){var e=l.getEntitiesOfClass(lcItem.class,new lcArea(7.1,99,-1,9.9,104,3));return "PACKED items="+e.size()+" diamonds="+(e.size()>0&&/minecraft:diamond/.test(""+e.get(0).getItem().save(l.registryAccess())));})
+expect ^SEE chamber water$ :: lcSee(4)
+# everything that lies there, whichever stall it hopped out of: each block and its contents once
+expect ^DROPS decoration\.stonetorch\*1,evolution_chamber\*1,petn_powder\*1$ :: lcDrops()
+expect ^PACKED items=1 diamonds=true$ :: lcOn(function(l){var e=[];l.getEntitiesOfClass(lcItem.class,new lcArea(-2,99,-2,20,104,4)).forEach(function(i){if(/evolution_chamber$/.test(""+lcR.ITEM.getKey(i.getItem().getItem())))e.push(i);});return "PACKED items="+e.length+" diamonds="+(e.length>0&&/minecraft:diamond/.test(""+e[0].getItem().save(l.registryAccess())));})
 shot wk-wet
 cmd /tp @s 2 103 -2 0 40
 wait 20

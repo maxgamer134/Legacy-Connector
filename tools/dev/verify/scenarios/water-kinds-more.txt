@@ -28,10 +28,12 @@ expect ^DRY candle1710 candle1122 button items=0$ :: lcOn(function(l){var there=
 shot wk-dry
 js lcOn(function(l){for(var n=0;n<lcNames.length;n++)l.setBlock(new lcP(2*n,101,0),lcMB.WATER.defaultBlockState(),3);return "water";})
 wait 100
-js lcSee=function(n){return lcOn(function(l){var st=l.getBlockState(new lcP(2*n,101,1)),d={};l.getEntitiesOfClass(lcItem.class,new lcArea(2*n-0.9,99,-1,2*n+1.9,104,3)).forEach(function(e){var k=(""+lcR.ITEM.getKey(e.getItem().getItem())).replace(/^.*:/,"");d[k]=(d[k]||0)+e.getItem().getCount();});return "SEE "+lcNames[n]+" "+(st.getBlock()==lcWas[n]?"stays":st.getFluidState().isEmpty()?"is "+st:"water")+" drops="+(Object.keys(d).sort().map(function(k){return k+"*"+d[k];}).join(",")||"none");});}; "see"
-expect ^SEE candle1710 stays drops=none$ :: lcSee(0)
-expect ^SEE candle1122 stays drops=none$ :: lcSee(1)
-expect ^SEE button water drops=[a-z0-9_.]*button[a-z0-9_.]*\*1,diamond\*3$ :: lcSee(2)
+js lcSee=function(n){return lcOn(function(l){var st=l.getBlockState(new lcP(2*n,101,1));return "SEE "+lcNames[n]+" "+(st.getBlock()==lcWas[n]?"stays":st.getFluidState().isEmpty()?"is "+st:"water");});}; lcDrops=function(){return lcOn(function(l){var d={};l.getEntitiesOfClass(lcItem.class,new lcArea(-2,99,-2,20,104,4)).forEach(function(e){var k=(""+lcR.ITEM.getKey(e.getItem().getItem())).replace(/^.*:/,"");d[k]=(d[k]||0)+e.getItem().getCount();});return "DROPS "+(Object.keys(d).sort().map(function(k){return k+"*"+d[k];}).join(",")||"none");});}; "see"
+expect ^SEE candle1710 stays$ :: lcSee(0)
+expect ^SEE candle1122 stays$ :: lcSee(1)
+expect ^SEE button water$ :: lcSee(2)
+# everything that lies there, whichever stall it hopped out of: each block and its contents once
+expect ^DROPS bigbutton\*1,diamond\*3$ :: lcDrops()
 shot wk-wet
 cmd /tp @s 2 103 -2 0 40
 wait 20
