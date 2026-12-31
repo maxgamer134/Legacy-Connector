@@ -1,0 +1,73 @@
+# GregTech 5.09.54.279 with what it asks for: does each of its loading phases end, are its machines there, and does one open its screen?
+# judge: gt-row: machine casings with their fronts, not magenta; gt-screen: a ModularUI screen with slots and readable text.
+mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
+mods: 1.7.10 gregtech-5.09.54.279
+mods: 1.7.10 industrialcraft-2-2.2.828-experimental
+mods: 1.7.10 appliedenergistics2-rv3-beta-1104-GTNH
+mods: 1.7.10 gtnhlib-0.11.60
+mods: 1.7.10 modularui-1.3.5
+mods: 1.7.10 modularui2-2.3.99-1.7.10
+mods: 1.7.10 structurelib-1.4.47
+mods: 1.7.10 postea-1.2.9
+mods: 1.7.10 falsepatternlib-mc1.7.10-1.12.2
+mods: 1.7.10 endlessids-mc1.7.10-1.7.4
+mods: 1.7.10 chunkapi-mc1.7.10-0.8.4
+mods: 1.7.10 CodeChickenCore-1.4.24
+mods: 1.7.10 NotEnoughItems-2.8.178-GTNH
+mods: 1.7.10 YAMCore-0.7.5
+mods: 1.7.10 EnhancedLootBags-1.3.5
+mods: 1.7.10 BiomesOPlenty-1.7.10-2.1.0.2308-universal
+mods: 1.7.10 malisisdoors-1.19.13-GTNH
+mods: . jei-1.21.1-neoforge-19.70.0.469
+mods: . Jade-1.21.1-NeoForge-15.10.6
+world: minecraft:flat
+failures: all
+cmd /gamemode creative
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -12 148 -6 12 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+expect ^all there$ :: (function(){var L=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.Loader');var no=['gregtech','IC2','appliedenergistics2','gtnhlib','modularui','modularui2','structurelib','postea','endlessids','chunkapi','bartworks','tectech','miscutils','GoodGenerator','enhancedlootbags','BiomesOPlenty','malisisdoors'].filter(function(i){return !L.isModLoaded(i)});return no.length?'absent '+no.join(','):'all there'})()
+expect ^phases true true true true$ :: (function(){var A=Java.type('gregtech.api.GregTechAPI');return 'phases '+A.sPreloadFinished+' '+A.sLoadFinished+' '+A.sPostloadFinished+' '+A.sFullLoadFinished})()
+expect ^machines [1-9]\d{3,}$ :: (function(){var A=Java.type('gregtech.api.GregTechAPI').METATILEENTITIES,n=0;for(var i=0;i<A.length;i++)if(A[i]!=null)n++;return 'machines '+n})()
+expect ^recipes macerator [1-9]\d{2,} assembler [1-9]\d{2,}$ :: (function(){var M=Java.type('gregtech.api.recipe.RecipeMaps');return 'recipes macerator '+M.maceratorRecipes.getAllRecipes().size()+' assembler '+M.assemblerRecipes.getAllRecipes().size()})()
+expect ^given 3$ :: (function(){var I=Java.type('gregtech.api.enums.ItemList'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge'),n=0;server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory();[I.Machine_LV_Macerator,I.Machine_LV_E_Furnace,I.Machine_LV_Assembler].forEach(function(e,i){var s=(function(l){return l==null?null:l.mcc$modern?l.mcc$modern():B.toModern(l.getItem(),1,l.getItemDamage())})(e.get(1));if(s!=null&&!s.isEmpty()){inv.setItem(i,s);n++}})});return 'given '+n})()
+wait 10
+slot 0
+useat -2 148 3
+wait 10
+slot 1
+useat 0 148 3
+wait 10
+slot 2
+useat 2 148 3
+wait 20
+expect ^stand 3 of 3$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),n=0;[-2,0,2].forEach(function(x){if(mc.level.getBlockEntity(new P(x,149,3))!=null)n++});return 'stand '+n+' of 3'})()
+look 0 20
+wait 20
+shot gt-row
+slot 8
+useat 0 149 3
+wait 30
+expect ^screen (?!none).+ :: mc.screen==null?'screen none':'screen '+mc.screen.getClass().getName()
+shot gt-screen
+js mc.setScreen(null); "closed"
+wait 10
+# Enhanced Loot Bags reads its groups through JAXB
+expect ^groups [1-9]\d*$ :: (function(){var g=Java.type('eu.usrv.enhancedlootbags.EnhancedLootBags').LootGroupHandler.getLootGroups();return 'groups '+(g==null?'none':g.getLootTable().size())})()
+# doors of the game run Malisis Doors' code and hold its tile
+cmd /setblock 6 149 3 minecraft:oak_door[half=lower]
+cmd /setblock 6 150 3 minecraft:oak_door[half=upper]
+wait 20
+expect ^door host .+DoorTileEntity$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),t=mc.level.getBlockEntity(new P(6,149,3));if(t==null)return 'door host none';var l=t.legacy?t.legacy():null;return 'door host '+(l==null?t.getClass().getName():l.getClass().getName())})()
+cmd /tp @s 6.5 149 0.5 0 5
+wait 20
+shot door-closed
+useat 6 149 3
+wait 30
+shot door-open
+logabsent legacy mod\(s\) failed to load
+logabsent VerifyError|StackOverflowError|OutOfMemoryError|NoSuchMethodError|NoSuchFieldError|AbstractMethodError
+logabsent worldChunkMgr

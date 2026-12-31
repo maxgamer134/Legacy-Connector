@@ -1,0 +1,32 @@
+# IC2 experimental 1.7.10: a generator burns coal and gives its energy to the macerator beside it, which turns iron ore into crushed ore; after the world was
+# closed and opened again both go on working (IC2 puts its block entities into the world's list by itself).
+mods: 1.7.10 industrialcraft-2-2.2.828-experimental
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+expect ^given 2$ :: (function(){var n=0,I=Java.type('ic2.core.Ic2Items');server.executeBlocking(function(){var v=server.getPlayerList().getPlayers().get(0).getInventory();[I.generator,I.macerator].forEach(function(l,i){var s=l.mcc$modern();if(!s.isEmpty()){v.setItem(i,s.copy());n++}})});return 'given '+n})()
+wait 10
+slot 0
+useat 0 148 3
+wait 10
+slot 1
+useat 1 148 3
+wait 20
+expect ^loaded 1 2$ :: (function(){var r='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),N=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),w=server.overworld(),g=w.getBlockEntity(new P(0,149,3)).legacy(),m=w.getBlockEntity(new P(1,149,3)).legacy();g.fuelSlot.put(L.mcc$wrap(new N(I.COAL,1)));m.inputSlot.put(L.mcc$wrap(new N(I.IRON_ORE,2)));r='loaded '+L.mcc$get$stackSize(g.fuelSlot.get(0))+' '+L.mcc$get$stackSize(m.inputSlot.get(0))}catch(e){r='error '+e}});return r})()
+wait 60
+expect ^running true true true true$ :: (function(){var r='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),N=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),w=server.overworld(),g=w.getBlockEntity(new P(0,149,3)).legacy(),m=w.getBlockEntity(new P(1,149,3)).legacy();r='running '+(g.fuel>0)+' '+m.getActive()+' '+(m.energy>0)+' '+(m.progress>0)}catch(e){r='error '+e}});return r})()
+shot ic2-running
+wait 400
+expect ^out 2 .*[cC]rushed.* in 1$ :: (function(){var r='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),N=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),w=server.overworld(),g=w.getBlockEntity(new P(0,149,3)).legacy(),m=w.getBlockEntity(new P(1,149,3)).legacy();var o=m.outputSlot.get(0),i=m.inputSlot.get(0);r='out '+(o==null?'nothing':L.mcc$get$stackSize(o)+' '+o.getUnlocalizedName())+' in '+(i==null?0:L.mcc$get$stackSize(i))}catch(e){r='error '+e}});return r})()
+reload
+wait 60
+expect ^out [24] .*[cC]rushed.* in [01]$ :: (function(){var r='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),N=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),w=server.overworld(),g=w.getBlockEntity(new P(0,149,3)).legacy(),m=w.getBlockEntity(new P(1,149,3)).legacy();var o=m.outputSlot.get(0),i=m.inputSlot.get(0);r='out '+(o==null?'nothing':L.mcc$get$stackSize(o)+' '+o.getUnlocalizedName())+' in '+(i==null?0:L.mcc$get$stackSize(i))}catch(e){r='error '+e}});return r})()
+wait 500
+expect ^out 4 .*[cC]rushed.* in 0$ :: (function(){var r='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),N=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),w=server.overworld(),g=w.getBlockEntity(new P(0,149,3)).legacy(),m=w.getBlockEntity(new P(1,149,3)).legacy();var o=m.outputSlot.get(0),i=m.inputSlot.get(0);r='out '+(o==null?'nothing':L.mcc$get$stackSize(o)+' '+o.getUnlocalizedName())+' in '+(i==null?0:L.mcc$get$stackSize(i))}catch(e){r='error '+e}});return r})()
+logabsent legacy mod\(s\) failed to load
+logabsent VerifyError|NoSuchMethodError|NoSuchFieldError|AbstractMethodError

@@ -1,0 +1,7 @@
+{"suite": "integrateddynamics1122-cables",
+ "jars": [
+  {"line": ["1.12.2", "IntegratedDynamics-1.12.2-1.1.11"], "file": "IntegratedDynamics-1.12.2-1.1.11.jar", "project": "curseforge", "version": "3159505", "size": 3049509, "sha1": "f487ae4ec3455e5bc9e3e771db0056590c906d34", "sha512": "0a9d4cce8ae836302dc8411904e5c4d6d5531e8a250fadcf08ee9576a94e64acf535e33ac55ecd8b9746555fd585943d62f4307566f27251316f3d5959a9db14", "url": "https://mediafilez.forgecdn.net/files/3159/505/IntegratedDynamics-1.12.2-1.1.11.jar"},
+  {"line": ["1.12.2", "CyclopsCore-1.12.2-1.6.7"], "file": "CyclopsCore-1.12.2-1.6.7.jar", "project": "curseforge", "version": "3159497", "size": 1060985, "sha1": "29939475b84a3771d8675dd48cd7d9c74b0771d8", "sha512": "db510290e35d52f0a64446cc6162e2be6f2601ad556cdd40f6e941cf135f6a0a9e8407db9edf87c464ccd81a5d936dcbefeebececd2becb6f4e617b2faa06393", "url": "https://mediafilez.forgecdn.net/files/3159/497/CyclopsCore-1.12.2-1.6.7.jar"},
+  {"line": ["1.12.2", "CommonCapabilities-1.12.2-2.4.8"], "file": "CommonCapabilities-1.12.2-2.4.8.jar", "project": "curseforge", "version": "3053017", "size": 361018, "sha1": "1f9554d8595d7833f983e5dcd973081bdd725825", "sha512": "2212ac210aa2fdc06e2321cc952bdf5e65edcb5ca10e14a32b4e14cbe49df9346c5563c85baefff70a8ce021ec81724b4136a4a82470b04b17fd740f84455824", "url": "https://mediafilez.forgecdn.net/files/3053/17/CommonCapabilities-1.12.2-2.4.8.jar"}
+ ],
+ "missing": []}
