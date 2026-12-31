@@ -1,0 +1,22 @@
+# Galosphere 1.20.1: the fog of its astral effect closes in over 22 ticks instead of being there at once.
+# judge: the second picture has a dense fog, the first none.
+mods: 1.20.1 Galosphere-1.20.1-1.5.2
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 5
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+js FOG=[];T('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(T('net.neoforged.bus.api.EventPriority').LOWEST,true,T('net.neoforged.neoforge.client.event.ViewportEvent$RenderFog').class,new (T('java.util.function.Consumer'))({accept:function(e){if(String(e.getMode())=='FOG_TERRAIN'&&FOG.length<4000)FOG.push(e.getFarPlaneDistance());}}));'listening'
+wait 5
+shot before
+js FOG=[];'cleared'
+cmd /effect give @s galosphere:astral 60
+wait 60
+# the distance of the fog's far end, frame by frame: far, several steps on the way, near
+expect ^FADES true .*$ :: (function(){var a=FOG.slice(),hi=Math.max.apply(null,a),lo=a[a.length-1],m={};for(var i=0;i<a.length;i++)if(a[i]<hi-1&&a[i]>lo+1)m[a[i].toFixed(1)]=1;var n=Object.keys(m).length;return 'FADES '+(n>=4&&lo<20)+' from '+hi.toFixed(1)+' to '+lo.toFixed(1)+' steps '+n+' frames '+a.length;})()
+shot after

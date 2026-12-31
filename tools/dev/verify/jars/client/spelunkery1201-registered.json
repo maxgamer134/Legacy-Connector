@@ -1,0 +1,6 @@
+{"suite": "spelunkery1201-registered",
+ "jars": [
+  {"line": ["1.20.1", "spelunkery-1.20.1-0.3.16"], "file": "spelunkery-1.20.1-0.3.16-forge.jar", "project": "krskFMfA", "version": "jW8j0zdc", "size": 2754568, "sha1": "d6de614c207775d0522e53d88dea75226e34955b", "sha512": "ad89ff6fc6f3734725fedef065b43bda848766fe5ea5cde83149e3f47421f653f64e9eaececcbc79e25587a4e01523062ccc7dbcdaaf1a15f20c0aa1a8f3b8ab", "url": "https://cdn.modrinth.com/data/krskFMfA/versions/jW8j0zdc/spelunkery-1.20.1-0.3.16-forge.jar"},
+  {"line": [".", "moonlight-1.21.1-3.9.9"], "file": "moonlight-1.21.1-3.9.9-neoforge.jar", "project": "twkfQtEc", "version": "vTcxyqHZ", "size": 2394646, "sha1": "8c7172db5247c06d7ca47c8863a66c3827e835bc", "sha512": "920572eb7c49bd69e7f3cdce129b81547d2e5bb062c47e4e144de918a7589ea850b64a3f447216d0a7790f9faaeeed4d967634b4a8d7f2edc8302ac1fd62ead5", "url": "https://cdn.modrinth.com/data/twkfQtEc/versions/vTcxyqHZ/moonlight-1.21.1-3.9.9-neoforge.jar"}
+ ],
+ "missing": []}

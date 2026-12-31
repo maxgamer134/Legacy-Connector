@@ -1,0 +1,29 @@
+# 1.15.2 mods write what a block does at random in its tick. Advent of Ascension's grass spreads over its own soil and dies under a cover; XercaMod's rice does not
+# stay where there is no water, and its tomatoes grow.
+mods: 1.15.2 AoA3-3.4.9-1.15.2
+mods: 1.15.2 xercamod-1.15.2-2.6
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 3.5 -60 -3.5 0 30
+wait 20
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+cmd /fill 0 -60 0 6 -60 6 aoa3:celevian_dirt
+cmd /setblock 3 -60 3 aoa3:celevian_grass
+cmd /setblock 9 -60 3 aoa3:celevian_grass
+cmd /setblock 9 -59 3 minecraft:stone
+cmd /fill 12 -61 3 14 -61 3 minecraft:farmland[moisture=7]
+js SV(function(){var L=server.overworld();L.setBlock(new BP(12,-60,3),B.BLOCK.get(RL.parse('xercamod:block_rice_plant')).defaultBlockState(),18);L.setBlock(new BP(14,-60,3),B.BLOCK.get(RL.parse('xercamod:block_tomato_plant')).defaultBlockState(),18);return 'planted';})
+js GRASS=function(){var n=0;for(var x=0;x<7;x++)for(var z=0;z<7;z++)if(BLK(server.overworld(),x,-60,z)=='aoa3:celevian_grass')n++;return n;};'ready'
+expect ^START 1 aoa3:celevian_grass xercamod:block_rice_plant xercamod:block_tomato_plant$ :: 'START '+GRASS()+' '+BLK(server.overworld(),9,-60,3)+' '+BLK(server.overworld(),12,-60,3)+' '+BLK(server.overworld(),14,-60,3)
+shot before
+cmd /gamerule randomTickSpeed 300
+expect within 60 ^SPREAD true$ :: 'SPREAD '+(GRASS()>=20)
+expect within 30 ^COVERED aoa3:celevian_dirt$ :: 'COVERED '+BLK(server.overworld(),9,-60,3)
+expect within 30 ^RICE minecraft:air$ :: 'RICE '+BLK(server.overworld(),12,-60,3)
+cmd /gamerule randomTickSpeed 0
+shot after

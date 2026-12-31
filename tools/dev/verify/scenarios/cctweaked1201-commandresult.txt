@@ -1,0 +1,27 @@
+# CC: Tweaked 1.20.1: a command computer is typed into (the keys reach the server) and tells a command that worked from one that did not.
+mods: 1.20.1 cc-tweaked-1.20.1-forge-1.116
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+cmd /setblock 0 -60 2 computercraft:computer_command
+wait 10
+useat 0 -60 2
+expect within 20 (?i)command computer|craftos :: (function(){try{var t=mc.screen.getMenu().getTerminal(),o='';for(var i=0;i<t.getHeight();i++)o+=t.getLine(i).toString().trim()+'|';return o;}catch(e){return 'error '+e;}})()
+type exec time set 6000
+key 257
+expect within 20 \|Success\| :: (function(){try{var t=mc.screen.getMenu().getTerminal(),o='';for(var i=0;i<t.getHeight();i++)o+=t.getLine(i).toString().trim()+'|';return o;}catch(e){return 'error '+e;}})()
+type clear
+key 257
+wait 20
+type exec kill @e[type=minecraft:cow]
+key 257
+expect within 20 \|Failed\| :: (function(){try{var t=mc.screen.getMenu().getTerminal(),o='';for(var i=0;i<t.getHeight();i++)o+=t.getLine(i).toString().trim()+'|';return o;}catch(e){return 'error '+e;}})()
+shot commandcomputer
+close

@@ -1,0 +1,11 @@
+# Limitless Vehicle 1.20.1 names the ingredient type minecraft:item in the ammunition of its weapons: all of them are read.
+mods: 1.20.1 ywzj_vehicle-1.20.1-forge-1.0.0
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+wait 40
+expect ^WEAPONS [1-9][0-9]*$ :: 'WEAPONS '+Java.type('org.ywzj.vehicle.custom.CommonAssetsManager').vehicleWeaponManager().getIndexes().size()
+logabsent ingredient_serializer.*minecraft:item

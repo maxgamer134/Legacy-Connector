@@ -1,0 +1,22 @@
+# Alex's Caves 1.20.1: its fish swims in the mod's own acid. The path finder asks the fish's own rule whether it is in a liquid.
+# judge: a fish in a glass basin of green acid.
+mods: 1.20.1 alexscaves-2.0.2
+mods: . citadel-2.7.1-1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 4.5 -60 -3.5 0 10
+wait 20
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+cmd /fill 0 -60 0 8 -57 6 minecraft:glass
+cmd /fill 1 -60 1 7 -57 5 alexscaves:acid
+wait 10
+expect ^spawned$ :: SV(function(){var L=server.overworld(),e=B.ENTITY_TYPE.get(RL.parse('alexscaves:radgill')).create(L);e.moveTo(1.7,-59,3.5,0,0);e.setPersistenceRequired();e.removeAllGoals(new (T('java.util.function.Predicate'))({test:function(g){return true;}}));L.addFreshEntity(e);FISH=e;return 'spawned';})
+wait 20
+expect ^PATH true$ :: SV(function(){return 'PATH '+FISH.getNavigation().moveTo(6.5,-59,3.5,1.0);})
+expect within 15 ^SWAM true$ :: SV(function(){return 'SWAM '+(FISH.getX()>4.5);})
+shot radgill

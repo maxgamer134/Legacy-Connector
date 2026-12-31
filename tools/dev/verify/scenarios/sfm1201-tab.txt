@@ -1,0 +1,14 @@
+# Super Factory Manager 1.20.1: its creative tab shows its items in the order in which they were registered, and the printing press keeps the line of its own in its tooltip.
+mods: 1.20.1 (SFM)-MC1.20.1-4.26.0
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 20
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+expect ^TAB [1-9][0-9]* same$ :: (function(){var r='';mc.executeBlocking(function(){try{T('net.minecraft.world.item.CreativeModeTabs').tryRebuildTabContents(mc.level.enabledFeatures(),false,mc.level.registryAccess());var d=B.CREATIVE_MODE_TAB.get(RL.parse('sfm:main')).getDisplayItems().iterator(),a=[];while(d.hasNext())a.push(ID(d.next()));var b=[],i=B.ITEM.keySet().iterator();while(i.hasNext()){var k=String(i.next());if(k.indexOf('sfm:')==0)b.push(k);}r='TAB '+a.length+(a.join()==b.join()?' same':' shown '+a.join()+' registered '+b.join());}catch(x){r='failed '+x;}});return r;})()
+expect ^TIP [2-9] .* true$ :: (function(){var r='';mc.executeBlocking(function(){try{var l=new IS(B.ITEM.get(RL.parse('sfm:printing_press'))).getTooltipLines(T('net.minecraft.world.item.Item$TooltipContext').of(mc.level),mc.player,T('net.minecraft.world.item.TooltipFlag').NORMAL),w=T('net.minecraft.client.resources.language.I18n').get('block.sfm.printing_press.tooltip'),a=[];for(var i=0;i<l.size();i++)a.push(l.get(i).getString());r='TIP '+a.length+' '+a.join(' / ')+' '+(a.indexOf(String(w))>0);}catch(x){r='failed '+x;}});return r;})()

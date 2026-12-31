@@ -1,0 +1,5 @@
+{"suite": "framedblocks1201-camo",
+ "jars": [
+  {"line": ["1.20.1", "FramedBlocks-9.4.2"], "file": "FramedBlocks-9.4.2.jar", "project": "wbgfS34j", "version": "7rttes4D", "size": 4251277, "sha1": "68b8301c8124dd00ea70c216066b1fe207e25345", "sha512": "51229b5b63a2b631682a0702a8525bdf54e53a1ecb6410331086073aa058040cde9724304cf29bce08583bebdd0c2eb6f103cd192fc10b2f246d19af05701fc5", "url": "https://cdn.modrinth.com/data/wbgfS34j/versions/7rttes4D/FramedBlocks-9.4.2.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,22 @@
+# Nature's Spirit 1.20.1: its hanging sign can be placed and has its own block entity.
+# judge: a redwood hanging sign with its board and chains under a stone.
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+mods: 1.20.1 natures_spirit-2.2.5-1.20.1
+mods: 1.20.1 friendsandfoes-forge-5.0.9
+mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
+mods: 1.20.1 Paper_Kite_Manor-1.0.2-bugfix
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.0 0 -10
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+cmd /setblock 0 -58 2 minecraft:stone
+cmd /setblock 0 -59 2 natures_spirit:redwood_hanging_sign
+wait 20
+expect ^SIGN NSHangingSignBlockEntity$ :: (function(){var b=mc.level.getBlockEntity(new BP(0,-59,2));return 'SIGN '+(b==null?'none':b.getClass().getSimpleName());})()
+shot hangingsign

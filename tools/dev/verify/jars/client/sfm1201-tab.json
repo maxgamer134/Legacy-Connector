@@ -1,0 +1,5 @@
+{"suite": "sfm1201-tab",
+ "jars": [
+  {"line": ["1.20.1", "(SFM)-MC1.20.1-4.26.0"], "file": "Super Factory Manager (SFM)-MC1.20.1-4.26.0.jar", "project": "aecUorJQ", "version": "JHBl4rLT", "size": 1424824, "sha1": "02ad842fb5b81e124db59bded01cf22952ddc10c", "sha512": "62d5812760ac0d825f7b48677acd64323f33be473ab83c30274a72bf501826d2dede496a395cdd489937b9eb64a8a8da7b4dbd780d54a513c44a9b0b4567faea", "url": "https://cdn.modrinth.com/data/aecUorJQ/versions/JHBl4rLT/Super%20Factory%20Manager%20%28SFM%29-MC1.20.1-4.26.0.jar"}
+ ],
+ "missing": []}
