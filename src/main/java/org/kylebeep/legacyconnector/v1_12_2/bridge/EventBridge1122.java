@@ -728,6 +728,8 @@ public final class EventBridge1122 {
                 if (listener != null) connected(listener.getConnection());
             });
             bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) -> connected(e.getConnection()));
+            bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.Clone e) ->
+                    org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.takeOver(e.getOldPlayer(), e.getNewPlayer()));
             bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
                 if (e.getConnection() == null) return;
                 connectedPostedFor = null;

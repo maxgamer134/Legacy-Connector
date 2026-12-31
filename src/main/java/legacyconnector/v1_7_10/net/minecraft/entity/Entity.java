@@ -341,6 +341,7 @@ public abstract class Entity implements ICommandSender {
 
     /** Forge's EntityConstructing (legacy fired it at the end of the base constructor). */
     public final void mcc$fireConstructing() {
+        if (dataWatcher != null) dataWatcher.mcc$ownDone();
         try {
             legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
                     new legacyconnector.v1_7_10.net.minecraftforge.event.entity.EntityEvent.EntityConstructing(this));

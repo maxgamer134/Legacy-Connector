@@ -10,8 +10,8 @@ import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer;
 
 /**
- * An entity's synchronized values (health, flags, mod data) by key. Kept on the legacy entity; values a mod sets are read back the same
- * way on this side (they are not sent to clients by this layer).
+ * An entity's synchronized values (health, flags, mod data) by key. Kept on the legacy entity; a mod's own entity sends them through its host,
+ * one of the game's through {@link org.kylebeep.legacyconnector.core.ForeignData}.
  */
 public class EntityDataManager {
     private static final Map<Class<? extends Entity>, Integer> NEXT_ID_MAP = new HashMap<>();
@@ -19,6 +19,23 @@ public class EntityDataManager {
     private final Map<Integer, DataEntry<?>> entries = new LinkedHashMap<>();
     private boolean empty = true;
     private boolean dirty;
+    private boolean mcc$ownDone, mcc$foreign;
+
+    /** The entity is made; mods may add to it now. */
+    public void mcc$ownDone() {
+        mcc$ownDone = true;
+    }
+
+    /** Whether one of the game's entities holds something here that its own data does not: a value a mod added, or one that changed. */
+    public boolean mcc$foreign() {
+        return mcc$foreign;
+    }
+
+    private void mcc$changed() {
+        if (entity == null || entity.mcc$entity == null || entity.mcc$entity instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122) return;
+        mcc$foreign = true;
+        org.kylebeep.legacyconnector.core.ForeignData.changed(entity.mcc$entity);
+    }
 
     public EntityDataManager(Entity entity) {
         this.entity = entity;
@@ -73,6 +90,7 @@ public class EntityDataManager {
         if (existing != null && existing.getValue() != null) value = (T) existing.getValue();
         entries.put(id, new DataEntry<>(key, value));
         empty = false;
+        if (mcc$ownDone) mcc$foreign = true;
     }
 
     /** The zero value of a serializer's type, null for types without an obvious one. */
@@ -125,6 +143,7 @@ public class EntityDataManager {
             e.setDirty(true);
             dirty = true;
         }
+        mcc$changed();
     }
 
     public synchronized <T> void setDirty(DataParameter<T> key) {
@@ -134,6 +153,7 @@ public class EntityDataManager {
         }
         getEntry(key).setDirty(true);
         dirty = true;
+        mcc$changed();
     }
 
     /** Removes the value kept here for {@code key} and returns it (null when there is none): the modern entity holds it from now on. */
@@ -219,7 +239,14 @@ public class EntityDataManager {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public synchronized void setEntryValues(List<DataEntry<?>> list) {
+    public void setEntryValues(List<DataEntry<?>> list) {
+        mcc$putValues(list);
+        if (entity == null) return;
+        for (DataEntry<?> e : list) if (mcc$entry(e.getKey()) != null) entity.notifyDataManagerChange(e.getKey()); // outside the lock: a mod's code
+    }
+
+    /** The values alone, for who tells the entity of each. */
+    public synchronized void mcc$putValues(List<DataEntry<?>> list) {
         for (DataEntry<?> e : list) {
             DataEntry existing = entries.get(e.getKey().getId());
             if (existing != null) setEntryValue(existing, e);

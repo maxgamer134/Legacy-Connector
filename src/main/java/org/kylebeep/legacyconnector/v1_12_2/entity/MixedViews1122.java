@@ -31,8 +31,8 @@ import org.slf4j.LoggerFactory;
  *     interaction is cancelled with a success;</li>
  *     <li>what the view writes in {@code writeEntityToNBT} is kept in the entity's persistent data (saved with it) and read back when the
  *     view is made after loading;</li>
- *     <li>values the mod keeps in the view's data manager (armour stack, chest flag) travel to the clients tracking the entity, as the
- *     data watcher did.</li>
+ *     <li>values the mod keeps in the view's data manager (armour stack, chest flag) travel to the clients as those of every other view do
+ *     ({@link org.kylebeep.legacyconnector.core.ForeignData}).</li>
  * </ul>
  *
  * The entity's own behaviour is untouched: the modern entity still ticks, interacts and saves as vanilla does.
@@ -178,6 +178,20 @@ public final class MixedViews1122 {
 
     public static void register(net.neoforged.bus.api.IEventBus game) {
         LegacyNetwork.registerReceiver(FAMILY, MixedViews1122::receive);
+        org.kylebeep.legacyconnector.core.ForeignData.add(new org.kylebeep.legacyconnector.core.ForeignData.Kind() {
+            @Override
+            public LegacyPayload changed(net.minecraft.world.entity.Entity modern) {
+                Entity v = EntityBridge1122.existing(modern);
+                return v == null || v.mcc$hosted() ? null : payload(modern, DataSync1122.changed(v));
+            }
+
+            @Override
+            public LegacyPayload all(net.minecraft.world.entity.Entity modern) {
+                Entity v = EntityBridge1122.existing(modern);
+                if (v == null || v.mcc$hosted() || !isMixed(v.getClass()) && (v.getDataManager() == null || !v.getDataManager().mcc$foreign())) return null;
+                return payload(modern, DataSync1122.encode(v));
+            }
+        });
         game.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> view(e.getEntity(), true));
         game.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
             if (!any) return;
@@ -188,12 +202,6 @@ public final class MixedViews1122 {
                 v.onUpdate();
                 if (v instanceof EntityLivingBase l) l.onLivingUpdate();
             });
-            if (!modern.level().isClientSide()) {
-                CompoundTag data = DataSync1122.changed(v);
-                if (data != null) {
-                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(modern, payload(modern, data));
-                }
-            }
         });
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
             Entity v = view(e.getTarget(), false);
@@ -205,13 +213,6 @@ public final class MixedViews1122 {
                 e.setCancellationResult(InteractionResult.SUCCESS);
                 e.setCanceled(true);
             }
-        });
-        game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking e) -> {
-            if (!(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-            Entity v = view(e.getTarget(), false);
-            if (v == null) return;
-            CompoundTag data = DataSync1122.encode(v);
-            if (data != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, payload(e.getTarget(), data));
         });
         game.addListener((net.neoforged.neoforge.event.level.LevelEvent.Save e) -> saveAll());
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> saveAll());
@@ -225,21 +226,30 @@ public final class MixedViews1122 {
         if (v != null) save(modern, v);
     }
 
+    /** The client's new player (another dimension, a new life) starts with the values of the one before, as 1.12.2's did. */
+    public static void takeOver(net.minecraft.world.entity.Entity before, net.minecraft.world.entity.Entity now) {
+        Entity old = EntityBridge1122.existing(before);
+        if (old == null || old.getDataManager() == null || !old.getDataManager().mcc$foreign()) return;
+        var values = old.getDataManager().getAll();
+        if (values != null && EntityBridge1122.wrap(now) instanceof Entity next && next.getDataManager() != null) next.getDataManager().setEntryValues(values);
+    }
+
     private static LegacyPayload payload(net.minecraft.world.entity.Entity modern, CompoundTag data) {
+        if (data == null) return null;
         // the revisions (id, revision pairs) go as text in the channel field, which this family does not use for routing
         StringBuilder revisions = new StringBuilder();
         for (int r : data.getIntArray("r")) revisions.append(revisions.isEmpty() ? "" : ",").append(r);
         return new LegacyPayload(FAMILY, revisions.toString(), modern.getId(), data.getByteArray("d"));
     }
 
-    /** Client: data manager values of a mixed view, from the server. */
+    /** Client: data manager values of a view, from the server. */
     private static void receive(LegacyPayload payload, net.neoforged.neoforge.network.handling.IPayloadContext context) {
         context.enqueueWork(() -> {
             var level = context.player() == null ? null : context.player().level();
             if (level == null || !level.isClientSide()) return;
             var modern = level.getEntity(payload.discriminator());
-            Entity v = view(modern, true);
-            if (v == null) return;
+            Entity v = EntityBridge1122.wrap(modern);
+            if (v == null || v.mcc$hosted()) return;
             CompoundTag tag = new CompoundTag();
             tag.putByteArray("d", payload.data());
             if (!payload.channel().isEmpty()) {
