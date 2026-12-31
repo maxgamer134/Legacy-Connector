@@ -32,6 +32,24 @@ expect within 10 ^1 tile$ :: lcOn(mc,function(){var w=Java.type('org.kylebeep.le
 cmd /tp @s 0.5 149 5.2 -145 25
 wait 20
 shot slope-from-the-side
+# ---- it is drawn: planks where the slope is. The mod meshes its tiles itself and adds them to the chunk's layers while the chunk is compiled and uploaded
+# without the repair (control): the stone floor shows through, only the outline is there
+js lcSeen=function(){return lcOn(mc,function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());try{var w=i.getWidth()/2|0,h=i.getHeight()/2|0,r=0,b=0;[[-14,-14],[14,-14],[-14,14],[14,14]].forEach(function(o){var c=i.getPixelRGBA(w+o[0],h+o[1]);r+=(c&255)/4;b+=(c>>16&255)/4;});return (r-b>25?'wood':'no wood')+(r>60?', lit':', dark')+' red '+(r|0)+' blue '+(b|0);}finally{i.close();}});}; 'ready'
+cmd /gamemode spectator @s
+cmd /tp @s 0.6 149.3 2.5 -90 36.8
+wait 20
+shot slope-close-from-the-front
+expect ^wood, lit :: lcSeen()
+cmd /tp @s 3.6 148.98 0.4 27.6 24.9
+wait 20
+shot slope-close-from-the-side
+expect ^wood, lit :: lcSeen()
+# the chunk compiled anew (a block beside it changes) has it still
+cmd /setblock 2 149 6 minecraft:stone
+wait 20
+expect ^wood, lit :: lcSeen()
+cmd /setblock 2 149 6 minecraft:air
+cmd /gamemode creative @s
 # ---- walk up
 cmd /gamemode survival @s
 cmd /tp @s 0.5 149 2.5 -90 10
