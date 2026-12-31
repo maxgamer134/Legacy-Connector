@@ -1,0 +1,21 @@
+# Alex's Mobs 1.20.1: the animals drawn in the pages of its book are lit from the front (the normals of a model drawn in a screen).
+# judge: right: the grizzly bear on the page in its full brown; wrong: a nearly black bear.
+mods: 1.20.1 alexsmobs-1.22.9
+mods: . citadel-2.7.1-1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 10
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+expect ^BOOK open$ :: (function(){var r='';mc.executeBlocking(function(){var s=new IS(B.ITEM.get(RL.parse('alexsmobs:animal_dictionary')));mc.setScreen(new (T('com.github.alexthe666.alexsmobs.client.gui.GUIAnimalDictionary'))(s,'grizzly_bear'));r='BOOK open';});return r;})()
+wait 40
+expect ^SCREEN GUIAnimalDictionary$ :: 'SCREEN '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())
+shot dictionary
+js FACE=function(){var r='';mc.executeBlocking(function(){var i=T('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());try{var g=mc.getWindow().getGuiScale(),w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight(),x0=(w-390)/2+45,y0=(h-245)/2+45,n=0,d=0;for(var y=Math.floor(y0*g);y<(y0+100)*g;y++)for(var x=Math.floor(x0*g);x<(x0+110)*g;x++){if(x<0||y<0||x>=i.getWidth()||y>=i.getHeight())continue;var c=i.getPixelRGBA(x,y),m=Math.max(c&255,(c>>8)&255,(c>>16)&255);n++;if(m<45)d++;}r='DARK '+Math.round(1000*d/n)+' per mille of '+n;}finally{i.close();}});log.info(r);return r;};'ready'
+expect ^DARK [0-9]{1,2} per mille :: FACE()
+close

@@ -1,0 +1,28 @@
+# Alex's Mobs 1.20.1. The ghostly pickaxe drops what it carries when it breaks: its own damageItem is told who holds it. A shovel used on a snowy bison
+# (ItemStack.hurt) heeds Unbreaking.
+mods: 1.20.1 alexsmobs-1.22.9
+mods: . citadel-2.7.1-1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode survival @s
+cmd /tp @s 0.5 -60 0.5 0 45
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+slot 0
+expect ^WEAR (?!0)[0-9]+$ :: SV(function(){var P=SP(),i=B.ITEM.get(RL.parse('alexsmobs:ghostly_pickaxe')),s=new IS(i),C=T('net.minecraft.world.item.component.CustomData'),D=T('net.minecraft.core.component.DataComponents');s.set(D.CUSTOM_DATA,C.of(T('net.minecraft.nbt.TagParser').parseTag('{Items:[{id:"minecraft:diamond",Count:3b}]}')));s.setDamageValue(s.getMaxDamage()-1);P.getInventory().setItem(0,s);return 'WEAR '+s.getDamageValue();})
+cmd /setblock 0 -60 2 minecraft:stone
+wait 10
+expect ^PICKAXE worn [0-9]+ DIAMONDS 0$ :: SV(function(){var P=SP(),L=server.overworld(),A=T('net.minecraft.world.phys.AABB');var s=P.getMainHandItem(),d=L.getEntitiesOfClass(T('net.minecraft.world.entity.item.ItemEntity').class,new A(-6,-62,-6,7,-50,7)),n=0;for(var i=0;i<d.size();i++)if(ID(d.get(i).getItem())=='minecraft:diamond')n+=d.get(i).getItem().getCount();return 'PICKAXE '+(s.isEmpty()?'gone':'worn '+s.getDamageValue())+' DIAMONDS '+n;})
+js SV(function(){return 'mined '+SP().gameMode.destroyBlock(new BP(0,-60,2));})
+wait 3
+expect ^PICKAXE gone DIAMONDS 3$ :: SV(function(){var P=SP(),L=server.overworld(),A=T('net.minecraft.world.phys.AABB');var s=P.getMainHandItem(),d=L.getEntitiesOfClass(T('net.minecraft.world.entity.item.ItemEntity').class,new A(-6,-62,-6,7,-50,7)),n=0;for(var i=0;i<d.size();i++)if(ID(d.get(i).getItem())=='minecraft:diamond')n+=d.get(i).getItem().getCount();return 'PICKAXE '+(s.isEmpty()?'gone':'worn '+s.getDamageValue())+' DIAMONDS '+n;})
+shot ghostlypickaxe
+cmd /kill @e[type=item]
+cmd /clear @s
+js SHOVEL=function(cmp){return SV(function(){var L=server.overworld(),P=SP(),m=B.ENTITY_TYPE.get(RL.parse('alexsmobs:bison')).create(L);m.moveTo(2.5,-60,2.5,0,0);m.setNoAi(true);L.addFreshEntity(m);m.setSnowy(true);var s=new IS(T('net.minecraft.world.item.Items').IRON_SHOVEL);if(cmp)s.enchant(L.registryAccess().registryOrThrow(T('net.minecraft.core.registries.Registries').ENCHANTMENT).getHolderOrThrow(T('net.minecraft.world.item.enchantment.Enchantments').UNBREAKING),255);P.getInventory().setItem(0,s);var r=m.mobInteract(P,T('net.minecraft.world.InteractionHand').MAIN_HAND),a='SHOVEL '+r+' snowy '+m.isSnowy()+' worn '+P.getMainHandItem().getDamageValue();m.discard();return a;});};'ready'
+expect ^SHOVEL SUCCESS snowy false worn 1$ :: SHOVEL(false)
+expect ^SHOVEL SUCCESS snowy false worn 0$ :: SHOVEL(true)

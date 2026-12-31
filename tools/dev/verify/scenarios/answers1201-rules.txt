@@ -1,0 +1,55 @@
+# 1.20.1 mods: rules of a mod's blocks, items and containers that 1.21.1 asks another way. Farmer's Delight's cabinet catches fire; Mending repairs Alex's Mobs'
+# dimensional carver by its own ratio; Cosmopolitan's cake that may only be placed is not eaten; Quark's crate hands out its own item handler.
+mods: . blueprint-1.21.1
+mods: . citadel-2.7.1-1.21.1
+mods: 1.20.1 alexsmobs-1.22.9
+mods: 1.20.1 FarmersDelight-1.20.1-1.3.4
+mods: 1.20.1 cosmopolitan-1.20.1-1.5.4
+mods: 1.20.1 Zeta-1.0-30
+mods: 1.20.1 Quark-4.0-462
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /tp @s 0.5 149 -9.5 0 15
+wait 60
+js mc.setScreen(null); 'no screen'
+js lcT=Java.type; lcRL=lcT('net.minecraft.resources.ResourceLocation'); lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries'); lcBP=lcT('net.minecraft.core.BlockPos'); lcBlock=function(i){return lcBR.BLOCK.get(lcRL.parse(i));}; lcId=function(p){return ''+lcBR.BLOCK.getKey(server.overworld().getBlockState(p).getBlock());}; lcPut=function(p,i,f){server.overworld().setBlock(p,lcBlock(i).defaultBlockState(),f);}; lcTick=function(p,n){var l=server.overworld();for(var i=0;i<n;i++){var s=l.getBlockState(p);s.randomTick(l,p,l.random);}}; lcOn=function(f){return server.submit(new (lcT('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'error '+e;}}})).join();}; 'ready'
+js lcK=new lcBP(-6,149,0); lcPl=function(){return server.getPlayerList().getPlayers().get(0);}; 'pos'
+js lcOn(function(){lcPut(lcK,'farmersdelight:oak_cabinet',2);lcPut(lcK.offset(0,0,3),'minecraft:oak_planks',2);return 'built';})
+expect ^lit\x20true\x20catches\x20true\x20planks\x20true\x20stone\x20false$ :: lcOn(function(){var l=server.overworld(),f=lcBlock('minecraft:fire'),up=lcT('net.minecraft.core.Direction').UP;return 'lit '+l.getBlockState(lcK).ignitedByLava()+' catches '+f.canCatchFire(l,lcK,up)+' planks '+f.canCatchFire(l,lcK.offset(0,0,3),up)+' stone '+f.canCatchFire(l,lcK.below(),up);})
+cmd /tp @s 0.5 149 -9.5 0 15
+cmd /item replace entity @s weapon.mainhand with alexsmobs:dimensional_carver[max_damage=1000,damage=900,enchantments={levels:{"minecraft:mending":1}}]
+wait 10
+cmd /execute at @s run summon minecraft:experience_orb ~ ~0.5 ~ {Value:1}
+wait 40
+expect ^carver\x20800$ :: lcOn(function(){return 'carver '+lcPl().getMainHandItem().getDamageValue();})
+cmd /item replace entity @s weapon.mainhand with minecraft:iron_pickaxe[damage=100,enchantments={levels:{"minecraft:mending":1}}]
+wait 10
+cmd /execute at @s run summon minecraft:experience_orb ~ ~0.5 ~ {Value:1}
+wait 40
+expect ^pickaxe\x2098$ :: lcOn(function(){return 'pickaxe '+lcPl().getMainHandItem().getDamageValue();})
+js lcC=new lcBP(3,149,0); lcOn(function(){lcPut(lcC,'minecraft:stone',2);lcPut(lcC.above(),'minecraft:stone',2);return 'built';})
+js lcCfg=function(v){var i=lcBR.ITEM.get(lcRL.parse('cosmopolitan:wheatgrass_cubecake'));var f=i.getClass().getClassLoader().loadClass('com.gumillea.cosmopolitan.CosmoConfig$Common').getField('PLACEABLE_FOOD_SETTING').get(null);f.set(lcT('java.lang.Integer').valueOf(v));return i;}; lcEat=function(v){var p=lcPl(),IS=lcT('net.minecraft.world.item.ItemStack'),H=lcT('net.minecraft.world.InteractionHand').MAIN_HAND,i=lcCfg(v),st=new IS(i,2);p.stopUsingItem();p.setItemInHand(H,st);var hit=new (lcT('net.minecraft.world.phys.BlockHitResult'))(lcT('net.minecraft.world.phys.Vec3').atCenterOf(lcC),lcT('net.minecraft.core.Direction').UP,lcC,false);var r=st.useOn(new (lcT('net.minecraft.world.item.context.UseOnContext'))(p,H,hit));var u=p.isUsingItem();p.stopUsingItem();return 'food '+st.has(lcT('net.minecraft.core.component.DataComponents').FOOD)+' '+r+' using '+u;}; 'ready'
+expect ^food\x20true\x20CONSUME_PARTIAL\x20using\x20true$ :: lcOn(function(){return lcEat(1);})
+expect ^food\x20true\x20FAIL\x20using\x20false$ :: lcOn(function(){return lcEat(2);})
+js lcOn(function(){lcCfg(1);return 'setting back';})
+js lcQ=new lcBP(-3,149,0); lcOn(function(){lcPut(lcQ,'quark:crate',3);return 'built';})
+wait 20
+expect ^crate\x20CrateItemHandler\x20cabinet\x20InvWrapper$ :: lcOn(function(){var C=lcT('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').BLOCK,l=server.overworld(),h=function(p){var x=l.getCapability(C,p,null);return x==null?'none':x.getClass().getSimpleName();};return 'crate '+h(lcQ)+' cabinet '+h(lcK);})
+expect ^took\x20true\x20left\x20true$ :: lcOn(function(){var p=lcPl(),IS=lcT('net.minecraft.world.item.ItemStack'),s=p.inventoryMenu.getSlot(36);s.set(new IS(lcT('net.minecraft.world.item.Items').STONE,5));var t=s.tryRemove(64,64,p);return 'took '+(t.isPresent()&&t.get().getCount()==5)+' left '+s.getItem().isEmpty();})
+cmd /fill 2 149 3 10 151 9 minecraft:glass
+cmd /fill 3 149 4 9 151 8 minecraft:water
+js lcMobs=[]; lcSpawn=function(n,x){var l=server.overworld(),T=lcT('net.minecraft.world.entity.EntityType'),m=T[n].create(l);m.moveTo(x,149.5,6.5,0,0);l.addFreshEntity(m);lcMobs.push(m);}; lcOn(function(){lcSpawn('COW',4.5);lcSpawn('COD',5.5);lcSpawn('BEE',6.5);lcSpawn('FROG',3.5);return 'in the pool';})
+wait 20
+expect ^paths\x20true\x20true\x20true\x20true$ :: lcOn(function(){var s='paths';for(var i=0;i<lcMobs.length;i++){var n=lcMobs[i].getNavigation(),p=n.createPath(new lcBP(8,149,6),0);if(p!=null&&i==3)n.moveTo(p,1.0);s+=' '+(p!=null);}return s;})
+wait 40
+logabsent InvalidInjectionException|MixinApplyError
+shot lost1201-answers

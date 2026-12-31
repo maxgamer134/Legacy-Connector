@@ -1,0 +1,31 @@
+# Alien Evolution 1.20.1 (Palladium): the edit button in the inventory is Palladium's own pencil, and a hovered watch keeps its icon.
+# judge: in both, the edit button in the corner of the player's picture is a pencil (Palladium's own widgets.png), not a piece of another picture;
+# judge: -off: the icon whole; -prototype: the same icon under the veil, no purple and black squares, the tooltip beside it.
+mods: 1.20.1 AlienEvo-1.1.3
+mods: 1.20.1 palladium-4.5.10
+mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
+mods: . kubejs-neoforge-2101.7.2
+mods: . rhino-2101.2.8-build.91
+mods: . architectury-13.0.12-neoforge
+mods: . Pehkui-3.8.3
+wait 60
+cmd /gamerule fallDamage false
+cmd /fill -3 148 -3 3 148 3 minecraft:smooth_stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /item replace entity @s hotbar.2 with alienevo:prototype_omnitrix
+wait 20
+js mv=function(x,y){var o="none";mc.executeBlocking(function(){var g=mc.getWindow().getGuiScale(),m=Java.type("net.minecraft.client.MouseHandler").class.getDeclaredMethod("onMove",java.lang.Long.TYPE,java.lang.Double.TYPE,java.lang.Double.TYPE);m.setAccessible(true);m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),x*g,y*g);o="mouse "+x+" "+y;});return o;};slotAt=function(re){var s=mc.screen,f=null,L=s.getMenu().slots;for(var i=0;i<L.size();i++)if(re.test(String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(L.get(i).getItem().getItem()))))f=L.get(i);if(f==null)throw "no slot";return [s.getGuiLeft()+f.x+8,s.getGuiTop()+f.y+8];};"ready"
+inv
+wait 20
+js mv(3,3)
+wait 10
+shot omnitrix-off
+# Palladium's edit button is a grey pencil on black. Read with the game's own field of the same name it was a cut-out of the game's widgets, with blue and white in it.
+expect ^BUTTON pencil true foreign 0$ :: (function(){var r='no button',f=null;mc.screen.children().forEach(function(c){if(c instanceof Java.type('net.threetag.palladium.client.screen.components.EditButton'))f=c;});if(f==null)return r;mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());try{var g=mc.getWindow().getGuiScale(),lit=0,bad=0;for(var y=Math.floor(f.getY()*g);y<(f.getY()+f.getHeight())*g;y++)for(var x=Math.floor(f.getX()*g);x<(f.getX()+f.getWidth())*g;x++){var c=i.getPixelRGBA(x,y),R=c&255,G=(c>>8)&255,B=(c>>16)&255,hi=Math.max(R,G,B),lo=Math.min(R,G,B);if(hi>60)lit++;if(hi-lo>30||lo>230)bad++;}r='BUTTON pencil '+(lit>0)+' foreign '+bad;}finally{i.close();}});log.info(r+' at '+f.getX()+'/'+f.getY()+' '+f.getWidth()+'x'+f.getHeight());return r;})()
+expect ^mouse :: (function(){var a=slotAt(/prototype_omnitrix/);return mv(a[0],a[1]);})()
+wait 10
+expect ^hovered alienevo:prototype_omnitrix$ :: (function(){var h=mc.screen.getSlotUnderMouse();return 'hovered '+(h==null?'none':Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(h.getItem().getItem()));})()
+shot omnitrix-prototype
+close

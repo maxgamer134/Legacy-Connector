@@ -1,0 +1,27 @@
+# Mekanism 1.20.1: a machine of several blocks answers a click on any of them. Its upper part passes the click on to the machine's own block (Block.use called on another state).
+mods: 1.20.1 Mekanism-1.20.1-10.4.15.75
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+slot 0
+cmd /item replace entity @s weapon.mainhand with mekanism:seismic_vibrator
+look 0 40
+wait 5
+use
+wait 10
+expect ^PLACED mekanism:seismic_vibrator mekanism:bounding_block$ :: 'PLACED '+BLK(mc.level,0,-60,2)+' '+BLK(mc.level,0,-59,2)
+cmd /clear @s
+look 0 0
+wait 10
+expect ^AIMS mekanism:bounding_block$ :: 'AIMS '+(mc.hitResult.getBlockPos?BLK(mc.level,mc.hitResult.getBlockPos().getX(),mc.hitResult.getBlockPos().getY(),mc.hitResult.getBlockPos().getZ()):'nothing')
+use
+expect within 10 ^SCREEN GuiSeismicVibrator$ :: 'SCREEN '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())
+shot upperpart
+close

@@ -1,0 +1,5 @@
+{"suite": "conquest1152-stairs",
+ "jars": [
+  {"line": ["1.15.2", "ConquestReforged-mc1.15.2-4.1.1"], "file": "ConquestReforged-mc1.15.2-4.1.1.jar", "project": "s93iojuG", "version": "RN1JpzyP", "size": 90105396, "sha1": "92c2029c9d1e2afa86d4d52400662f1f457b6b8d", "sha512": "2e7673f46a7699fca1f8aaecff9aeac5c6d2b25ee494c9430dd4544b98344aa093ef06681106f237369acc2f860108f2162270a963720af04266f1ff4f838fff", "url": "https://cdn.modrinth.com/data/s93iojuG/versions/RN1JpzyP/ConquestReforged-mc1.15.2-4.1.1.jar"}
+ ],
+ "missing": []}

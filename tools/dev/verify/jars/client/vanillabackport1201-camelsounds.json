@@ -1,0 +1,6 @@
+{"suite": "vanillabackport1201-camelsounds",
+ "jars": [
+  {"line": ["1.20.1", "VanillaBackport-forge-1.20.1-1.2.2"], "file": "VanillaBackport-forge-1.20.1-1.2.2.jar", "project": "6xwxDTgf", "version": "oWVWW4Xg", "size": 65155299, "sha1": "122ce6162aa86d15234a20543537fb3e140096b4", "sha512": "ff4c122de81df16efbaf35218291b6ba4494ef04661b969ba2e8d3d9f61ca8d8c2cc63e9d1f7d467a00eaa75681138507313d8dbd99d2f204bf9e6c443f3d8fa", "url": "https://cdn.modrinth.com/data/6xwxDTgf/versions/oWVWW4Xg/VanillaBackport-forge-1.20.1-1.2.2.jar"},
+  {"line": ["1.20.1", "Platform-forge-1.20.1-1.4.2"], "file": "Platform-forge-1.20.1-1.4.2.jar", "project": "i6fiqm5y", "version": "28ghzOb2", "size": 1197800, "sha1": "877808377db94106517625b7831f537f07e53b5d", "sha512": "b099c176b277d85ef2fd991ca3a741b7fe95482b579857c252e6995ce984055fca1608943c8f588aa3c82833e21eb49754cc1d52d0e35ef8c2e6cfd09a1cc7d8", "url": "https://cdn.modrinth.com/data/i6fiqm5y/versions/28ghzOb2/Platform-forge-1.20.1-1.4.2.jar"}
+ ],
+ "missing": []}

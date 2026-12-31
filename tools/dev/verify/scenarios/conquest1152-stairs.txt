@@ -1,0 +1,37 @@
+# Conquest Reforged 1.15.2: stairs made of grass or mycelium die under a cover, spread and melt when their block ticks at random, as the block they are made of.
+mods: 1.15.2 ConquestReforged-mc1.15.2-4.1.1
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /tp @s 0.5 149 -9.5 0 15
+wait 60
+js mc.setScreen(null); 'no screen'
+js lcT=Java.type; lcRL=lcT('net.minecraft.resources.ResourceLocation'); lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries'); lcBP=lcT('net.minecraft.core.BlockPos'); lcBlock=function(i){return lcBR.BLOCK.get(lcRL.parse(i));}; lcId=function(p){return ''+lcBR.BLOCK.getKey(server.overworld().getBlockState(p).getBlock());}; lcPut=function(p,i,f){server.overworld().setBlock(p,lcBlock(i).defaultBlockState(),f);}; lcTick=function(p,n){var l=server.overworld();for(var i=0;i<n;i++){var s=l.getBlockState(p);s.randomTick(l,p,l.random);}}; lcOn=function(f){return server.submit(new (lcT('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'error '+e;}}})).join();}; 'ready'
+js lcG=new lcBP(-6,149,0); lcM=new lcBP(-3,149,0); lcO=new lcBP(0,149,0); lcS=new lcBP(5,149,0); 'pos'
+js lcOn(function(){lcPut(lcG,'conquest:grass_block_stairs',2);lcPut(lcG.above(),'minecraft:stone',2);lcPut(lcM,'conquest:mycelium_stairs',2);lcPut(lcM.above(),'minecraft:stone',2);lcPut(lcO,'conquest:grass_block_stairs',2);lcPut(lcS,'conquest:grass_block_stairs',2);for(var x=-1;x<=1;x++)for(var z=-1;z<=1;z++)if(x||z)lcPut(lcS.offset(x,0,z),'minecraft:dirt',2);return 'built';})
+expect ^conquest:grass_block_stairs\x20on\x20minecraft:grass_block\x20conquest:mycelium_stairs\x20on\x20minecraft:mycelium$ :: lcId(lcG)+' on '+lcBR.BLOCK.getKey(lcBlock('conquest:grass_block_stairs').baseState.getBlock())+' '+lcId(lcM)+' on '+lcBR.BLOCK.getKey(lcBlock('conquest:mycelium_stairs').baseState.getBlock())
+js 'asks for random ticks (information only): '+lcBlock('conquest:grass_block_stairs').defaultBlockState().isRandomlyTicking()
+wait 20
+js lcOn(function(){lcTick(lcG,1);lcTick(lcM,1);lcTick(lcO,1);return 'ticked';})
+expect ^covered\x20minecraft:dirt\x20minecraft:dirt$ :: 'covered '+lcId(lcG)+' '+lcId(lcM)
+expect ^open\x20conquest:grass_block_stairs$ :: 'open '+lcId(lcO)
+js lcOn(function(){lcTick(lcS,200);return 'ticked';})
+expect ^spread\x20[1-8]\x20stair\x20conquest:grass_block_stairs$ :: (function(){var n=0;for(var x=-1;x<=1;x++)for(var z=-1;z<=1;z++)if((x||z)&&lcId(lcS.offset(x,0,z))=='minecraft:grass_block')n++;return 'spread '+n+' stair '+lcId(lcS);})()
+js lcSwap=function(st,base){var S=lcT('net.minecraft.world.level.block.StairBlock'),B=lcT('org.kylebeep.legacyconnector.v1_20_1.migrate.StairBases1201'),s=lcBlock(base).defaultBlockState();B.setPrivateValue(S.class,lcBlock(st),new (lcT('java.util.function.Supplier'))({get:function(){return s;}}),'stateSupplier');B.resolvePending();return ''+lcBR.BLOCK.getKey(lcBlock(st).baseState.getBlock());}; 'ready'
+expect ^minecraft:ice$ :: lcOn(function(){return lcSwap('conquest:grass_covered_limestone_stairs','minecraft:ice');})
+js lcI=new lcBP(-6,149,6); lcD=new lcBP(6,149,6); 'pos'
+js lcOn(function(){lcPut(lcI,'conquest:grass_covered_limestone_stairs',2);lcPut(lcI.south(),'minecraft:glowstone',3);lcPut(lcI.above(),'minecraft:glowstone',3);lcPut(lcD,'conquest:grass_covered_limestone_stairs',2);return 'built';})
+wait 40
+expect ^light\x201[1-5]\x20[0-9]$ :: (function(){var L=lcT('net.minecraft.world.level.LightLayer').BLOCK,l=server.overworld();return 'light '+l.getBrightness(L,lcI)+' '+l.getBrightness(L,lcD);})()
+js lcOn(function(){lcTick(lcI,1);lcTick(lcD,1);return 'ticked';})
+expect ^ice\x20minecraft:water\x20dark\x20conquest:grass_covered_limestone_stairs$ :: 'ice '+lcId(lcI)+' dark '+lcId(lcD)
+logabsent InvalidInjectionException|MixinApplyError
+shot lost1152-stairs

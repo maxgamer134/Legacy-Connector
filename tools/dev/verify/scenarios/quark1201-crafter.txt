@@ -1,0 +1,23 @@
+# Quark's crafter (1.20.1) asks the recipe manager what a craft leaves behind and takes one item from each slot that the answer covers: the honey bottle in
+# slot 4 is used up and an empty bottle comes out with the sugar.
+mods: 1.20.1 Quark-4.0-462
+mods: 1.20.1 Zeta-1.0-30
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /gamemode creative
+cmd /tp @s 3.6 -58.5 3.6 180 45
+cmd /fill -2 -61 -2 8 -61 8 minecraft:smooth_stone
+cmd /setblock 2 -60 1 quark:crafter[facing=east]
+cmd /item replace block 2 -60 1 container.4 with minecraft:honey_bottle
+expect within 5 ^honey_bottle 1 at 4$ :: server.submit(new (Java.type("java.util.function.Supplier"))({get:function(){var b=server.overworld().getBlockEntity(new (Java.type("net.minecraft.core.BlockPos"))(2,-60,1)),r=[];if(b==null)return "no tile";for(var i=0;i<9;i++){var s=b.getItem(i);if(!s.isEmpty())r.push((s.getItem()+" "+s.getCount()+" at "+i).replace("minecraft:",""))}return r.length?r.join(", "):"empty"}})).get(10,Java.type("java.util.concurrent.TimeUnit").SECONDS)
+shot before
+cmd /setblock 1 -60 1 minecraft:redstone_block
+wait 40
+expect within 5 ^empty$ :: server.submit(new (Java.type("java.util.function.Supplier"))({get:function(){var b=server.overworld().getBlockEntity(new (Java.type("net.minecraft.core.BlockPos"))(2,-60,1)),r=[];if(b==null)return "no tile";for(var i=0;i<9;i++){var s=b.getItem(i);if(!s.isEmpty())r.push((s.getItem()+" "+s.getCount()+" at "+i).replace("minecraft:",""))}return r.length?r.join(", "):"empty"}})).get(10,Java.type("java.util.concurrent.TimeUnit").SECONDS)
+expect ^glass_bottle 1, sugar [1-9]$ :: server.submit(new (Java.type("java.util.function.Supplier"))({get:function(){var I=Java.type("net.minecraft.world.entity.item.ItemEntity").class,A=Java.type("net.minecraft.world.phys.AABB"),l=server.overworld().getEntitiesOfClass(I,new A(-4,-62,-4,9,-55,9)),m={},r=[];for(var i=0;i<l.size();i++){var s=l.get(i).getItem(),k=String(s.getItem()).replace("minecraft:","");m[k]=(m[k]||0)+s.getCount()}for(var k in m)r.push(k+" "+m[k]);return r.sort().join(", ")}})).get(10,Java.type("java.util.concurrent.TimeUnit").SECONDS)
+# sugar and one empty bottle east (right) of the crafter
+shot after
+logabsent Exception ticking world|crashed while ticking|failed while ticking

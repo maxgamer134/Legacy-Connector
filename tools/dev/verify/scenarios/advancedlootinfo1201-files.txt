@@ -1,0 +1,15 @@
+# Advanced Loot Info 1.20.1 reads the fields of loot functions and conditions in their 1.20.1 types while it builds its loot pages at the start of the server.
+mods: 1.20.1 AdvancedLootInfo-forge-1.20.1-3.0.0
+mods: 1.20.1 AdvancedCoreInfo-forge-1.20.1-1.7.0
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 10
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');DC=T('net.minecraft.core.component.DataComponents');TAGP=T('net.minecraft.nbt.TagParser');SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='ERR '+x;}});return r;};FIND=function(id){var out=null;server.overworld().getAllEntities().forEach(function(e){if(String(B.ENTITY_TYPE.getKey(e.getType()))==id)out=e;});return out;};
+wait 100
+expect ^CHUNKS [1-9]\d*$ :: SV(function(){var cl=mc.getClass().getClassLoader();var A=cl.loadClass('com.yanny.ali.forge.AliMod');var s=A.getField('SERVER').get(null);return 'CHUNKS '+s.getChunks().size();})
+logabsent (Failed to parse \S+ loot table|NoSuchFieldError)

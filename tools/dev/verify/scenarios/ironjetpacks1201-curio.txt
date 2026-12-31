@@ -1,0 +1,28 @@
+# Iron Jetpacks 1.20.1 in a Curios slot: the slot's tick passes on to the item's armour tick (ItemStack.onArmorTick), which carries the player.
+mods: 1.20.1 Cucumber-1.20.1-7.0.15
+mods: 1.20.1 IronJetpacks-1.20.1-7.0.9
+mods: . curios-neoforge-9.6.1
+player: real
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode survival @s
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+js WEAR=function(hover){return SV(function(){var R=T('com.blakebr0.ironjetpacks.registry.JetpackRegistry').getInstance(),j=R.getJetpackById(RL.parse('ironjetpacks:creative')),U=T('com.blakebr0.ironjetpacks.util.JetpackUtils'),s=U.getItemForJetpack(j);j.curios=true;if(!U.isEngineOn(s))U.toggleEngine(s);if(U.isHovering(s)!=hover)U.toggleHover(s);T('top.theillusivec4.curios.api.CuriosApi').getCuriosInventory(SP()).get().setEquippedCurio('body',0,s);return 'WEARS '+j.name+' engine '+U.isEngineOn(s)+' hover '+U.isHovering(s);});};FELL=function(){return Math.round(120-mc.player.getY());};'ready'
+expect ^WEARS creative engine true hover true$ :: WEAR(true)
+wait 5
+expect ^FOUND ironjetpacks:jetpack$ :: SV(function(){return 'FOUND '+ID(T('com.blakebr0.ironjetpacks.util.JetpackUtils').getEquippedJetpack(SP()));})
+cmd /tp @s 0.5 120 0.5 0 20
+wait 40
+expect ^FELL -?[0-9]$ :: 'FELL '+FELL()
+shot hovers
+# the same height without hovering
+cmd /effect give @s minecraft:resistance 60 255
+expect ^WEARS creative engine true hover false$ :: WEAR(false)
+cmd /tp @s 0.5 120 0.5 0 20
+wait 40
+expect ^FELL [2-9][0-9]$ :: 'FELL '+FELL()

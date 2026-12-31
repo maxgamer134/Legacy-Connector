@@ -1,0 +1,23 @@
+# Vanilla Backport 1.20.1 changes the sounds a camel makes for its camel husk: it sits down and stands up with its own.
+mods: 1.20.1 VanillaBackport-forge-1.20.1-1.2.2
+mods: 1.20.1 Platform-forge-1.20.1-1.4.2
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 10
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');DC=T('net.minecraft.core.component.DataComponents');TAGP=T('net.minecraft.nbt.TagParser');SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='ERR '+x;}});return r;};FIND=function(id){var out=null;server.overworld().getAllEntities().forEach(function(e){if(String(B.ENTITY_TYPE.getKey(e.getType()))==id)out=e;});return out;};
+cmd /summon minecraft:camel_husk 0.5 -60 4.5 {NoAI:1b,PersistenceRequired:1b}
+wait 40
+expect ^listening$ :: (function(){lcHeard=new (T('java.util.concurrent.CopyOnWriteArrayList'))();var PS=T('net.neoforged.neoforge.client.event.sound.PlaySoundEvent');var P=T('net.neoforged.bus.api.EventPriority');var C=T('java.util.function.Consumer');T('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(P.NORMAL,false,PS.class,new C({accept:function(e){var s=e.getOriginalSound();if(s==null)return;var id=String(s.getLocation());if(id.indexOf('camel')>=0&&(id.indexOf('.sit')>0||id.indexOf('.stand')>0))lcHeard.add(id);}}));return 'listening';})()
+js SV(function(){var e=FIND('minecraft:camel_husk');if(e==null)return 'NOCAMEL';e.sitDown();return 'sat';})
+wait 60
+expect ^SIT minecraft:entity\.camel_husk\.sit$ :: 'SIT '+T('java.lang.String').join(' ',lcHeard)
+# judge: right = a camel husk (desert zombie look) lying down; wrong = no entity, a plain camel skin, a missing texture
+shot vanillabackport-camelhusk
+js lcHeard.clear();SV(function(){FIND('minecraft:camel_husk').standUp();return 'up';})
+wait 30
+expect ^STAND minecraft:entity\.camel_husk\.stand$ :: 'STAND '+T('java.lang.String').join(' ',lcHeard)

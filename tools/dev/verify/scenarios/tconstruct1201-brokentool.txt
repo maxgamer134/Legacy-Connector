@@ -1,0 +1,39 @@
+# Tinkers' Construct 1.20.1: a tool that breaks stays in the hand and is broken. Quark's harvest with a hoe wears the tool as a 1.20.1 mod does (ItemStack.hurtAndBreak with a callback).
+# In creative mode nothing wears.
+mods: 1.20.1 Mantle-1.20.1-1.11.128
+mods: 1.20.1 TConstruct-1.20.1-3.12.1.231
+mods: 1.20.1 Zeta-1.0-30
+mods: 1.20.1 Quark-4.0-462
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode survival @s
+cmd /tp @s 0.5 -60 0.5 0 45
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+js T('org.violetmoon.quark.content.tweaks.module.SimpleHarvestModule').harvestingCostsDurability=true;'a harvest costs durability'
+slot 0
+cmd /setblock 0 -61 2 minecraft:farmland[moisture=7]
+cmd /setblock 0 -60 2 minecraft:wheat[age=7]
+expect ^made$ :: SV(function(){var P=SP(),I=B.ITEM.get(RL.parse('tconstruct:kama')),V=T('slimeknights.tconstruct.library.materials.definition.MaterialVariantId'),b=new (T('slimeknights.tconstruct.library.tools.nbt.MaterialNBT$Builder'))();b.add(V.parse('tconstruct:iron'));b.add(V.parse('tconstruct:wood'));b.add(V.parse('tconstruct:wood'));var t=T('slimeknights.tconstruct.library.tools.nbt.ToolStack').createTool(I,I.getToolDefinition(),b.build()),s=t.createStack();s.setDamageValue(s.getMaxDamage()-1);P.getInventory().setItem(0,s);return 'made';})
+wait 10
+expect ^TOOL tconstruct:kama broken false left 1$ :: SV(function(){var s=SP().getMainHandItem();if(s.isEmpty())return 'TOOL gone';var U=T('slimeknights.tconstruct.library.tools.helper.ToolDamageUtil'),k=T('slimeknights.tconstruct.library.tools.nbt.ToolStack').from(s);return 'TOOL '+ID(s)+' broken '+U.isBroken(s)+' left '+k.getCurrentDurability();})
+look 0 42
+wait 5
+use
+wait 10
+expect ^CROP minecraft:wheat 0$ :: 'CROP '+BLK(server.overworld(),0,-60,2)+' '+server.overworld().getBlockState(new BP(0,-60,2)).getValue(T('net.minecraft.world.level.block.CropBlock').AGE)
+expect ^TOOL tconstruct:kama broken true left 0$ :: SV(function(){var s=SP().getMainHandItem();if(s.isEmpty())return 'TOOL gone';var U=T('slimeknights.tconstruct.library.tools.helper.ToolDamageUtil'),k=T('slimeknights.tconstruct.library.tools.nbt.ToolStack').from(s);return 'TOOL '+ID(s)+' broken '+U.isBroken(s)+' left '+k.getCurrentDurability();})
+shot brokentool
+cmd /gamemode creative @s
+cmd /setblock 0 -61 2 minecraft:farmland[moisture=7]
+cmd /setblock 0 -60 2 minecraft:wheat[age=7]
+expect ^made$ :: SV(function(){var P=SP(),I=B.ITEM.get(RL.parse('tconstruct:kama')),V=T('slimeknights.tconstruct.library.materials.definition.MaterialVariantId'),b=new (T('slimeknights.tconstruct.library.tools.nbt.MaterialNBT$Builder'))();b.add(V.parse('tconstruct:iron'));b.add(V.parse('tconstruct:wood'));b.add(V.parse('tconstruct:wood'));var t=T('slimeknights.tconstruct.library.tools.nbt.ToolStack').createTool(I,I.getToolDefinition(),b.build()),s=t.createStack();s.setDamageValue(s.getMaxDamage()-1);P.getInventory().setItem(0,s);return 'made';})
+wait 10
+use
+wait 10
+expect ^CROP minecraft:wheat 0$ :: 'CROP '+BLK(server.overworld(),0,-60,2)+' '+server.overworld().getBlockState(new BP(0,-60,2)).getValue(T('net.minecraft.world.level.block.CropBlock').AGE)
+expect ^TOOL tconstruct:kama broken false left 1$ :: SV(function(){var s=SP().getMainHandItem();if(s.isEmpty())return 'TOOL gone';var U=T('slimeknights.tconstruct.library.tools.helper.ToolDamageUtil'),k=T('slimeknights.tconstruct.library.tools.nbt.ToolStack').from(s);return 'TOOL '+ID(s)+' broken '+U.isBroken(s)+' left '+k.getCurrentDurability();})
