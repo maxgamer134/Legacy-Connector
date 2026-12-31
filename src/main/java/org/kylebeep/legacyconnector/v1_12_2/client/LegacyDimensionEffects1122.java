@@ -76,6 +76,12 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
         return handler != null && draw(p, "clouds", handler, level, partialTick, modelView, RenderContext.KIND_WORLD);
     }
 
+    /** Whether a mod's own renderer draws this level's weather: the provider's of a mod dimension, or one given to a dimension of the game. */
+    public static boolean hasWeather(ClientLevel level) {
+        WorldProvider p = level.effects() instanceof LegacyDimensionEffects1122 ? provider() : hosted(level);
+        return p != null && usable(p, "weather", p.getWeatherRenderer()) != null;
+    }
+
     public static boolean hostedWeather(ClientLevel level, float partialTick) {
         WorldProvider p = hosted(level);
         IRenderHandler handler = p == null ? null : usable(p, "weather", p.getWeatherRenderer());

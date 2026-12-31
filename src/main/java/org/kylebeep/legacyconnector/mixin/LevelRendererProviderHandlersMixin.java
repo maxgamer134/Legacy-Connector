@@ -27,6 +27,9 @@ public abstract class LevelRendererProviderHandlersMixin {
     @Shadow
     private ClientLevel level;
 
+    @Shadow
+    public abstract void renderClouds(PoseStack poseStack, Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTick, double camX, double camY, double camZ);
+
     @Inject(method = "renderSky", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$providerSky(Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTick, Camera camera, boolean foggy,
                                              Runnable fogSetup, CallbackInfo ci) {
@@ -37,19 +40,23 @@ public abstract class LevelRendererProviderHandlersMixin {
     @Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$providerClouds(PoseStack pose, Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTick, double camX, double camY,
                                                 double camZ, CallbackInfo ci) {
-        if (legacyconnector.v1_12_2.net.minecraft.world.WorldProvider.mcc$anyRenderer && LegacyDimensionEffects1122.hostedClouds(level, partialTick, frustumMatrix)
+        if (EarlyWeather.cloudsAlreadyDrawn()
+                || legacyconnector.v1_12_2.net.minecraft.world.WorldProvider.mcc$anyRenderer && LegacyDimensionEffects1122.hostedClouds(level, partialTick, frustumMatrix)
                 || legacyconnector.v1_7_10.net.minecraft.world.WorldProvider.mcc$anyRenderer && LegacyDimensionEffects.hostedClouds(level, partialTick, frustumMatrix)) ci.cancel();
     }
 
     /**
      * Both branches of {@code renderLevel} name this step right before the translucent blocks. Not required: without it (another mod rebuilt the
-     * method) the weather is drawn at the game's own place below.
+     * method) the weather is drawn at the game's own place below. The clouds go through {@code renderClouds}, so another mod's clouds do too.
      */
     @Inject(method = "renderLevel", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V",
             args = "ldc=translucent"), require = 0)
     private void legacyconnector$providerWeatherFirst(DeltaTracker delta, boolean outline, Camera camera, GameRenderer gameRenderer, LightTexture lightTexture,
                                                       Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci) {
-        EarlyWeather.beforeTranslucent(level, delta.getGameTimeDeltaPartialTick(false));
+        float partialTick = delta.getGameTimeDeltaPartialTick(false);
+        var eye = camera.getPosition();
+        EarlyWeather.beforeTranslucent(level, partialTick, eye.y, net.minecraft.client.Minecraft.getInstance().options.getCloudsType() == net.minecraft.client.CloudStatus.OFF
+                ? null : () -> renderClouds(new PoseStack(), frustumMatrix, projectionMatrix, partialTick, eye.x, eye.y, eye.z));
     }
 
     @Inject(method = "renderSnowAndRain", at = @At("HEAD"), cancellable = true, require = 0)
