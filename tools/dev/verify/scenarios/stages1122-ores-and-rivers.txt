@@ -1,7 +1,7 @@
 # Ore Stages (1.12.2) puts its own model into the game's list of block models: a player without the stage sees stone where coal ore stands, one with it sees the ore.
 # In the same client: BuildCraft's own resource folders are no broken packs, and Streams' river blocks, which
 # no Forge fluid names, are water with a current of their own.
-# judge: -hidden: two stone blocks and no ore in front of the player; -seen: coal ore at the left; -river: a channel of water, no magenta.
+# judge: -hidden: two stone blocks and no ore in front of the player; -seen: coal ore at the left; -river and -river-close: holes in the floor full of water, no magenta and no dark empty hole.
 mods: 1.12.2 Bookshelf-1.12.2-2.3.581
 mods: 1.12.2 GameStages-1.12.2-2.0.123
 mods: 1.12.2 OreStages-1.12.2-2.0.37
@@ -39,6 +39,9 @@ expect ^WATER 11 of 11 own currents [1-9]\d*$ :: (function(){var P=Java.type('ne
 cmd /tp @s 0.5 150 4.5 0 45
 wait 60
 shot stages1122-river
+cmd /tp @s 0.5 149 5.6 0 60
+wait 20
+shot stages1122-river-close
 logabsent as a separate file system
 logabsent bakedModelStore
 logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError
