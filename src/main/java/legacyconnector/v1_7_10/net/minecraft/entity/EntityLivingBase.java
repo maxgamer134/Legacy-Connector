@@ -210,10 +210,18 @@ public abstract class EntityLivingBase extends Entity {
 
     public EntityLivingBase(World world) {
         super(world);
-        applyEntityAttributes();
+        if (!mcc$existingNativeView() || mcc$ownAttributes(getClass())) applyEntityAttributes();
         mcc$applyLegacyMaxHealth();
         // a view of an entity that exists already (a class swap) leaves its health alone
         if (mcc$entity instanceof LivingEntity && !mcc$existingNativeView()) mcc$startHealth();
+    }
+
+    /** Whether a mod's class below the game's own gives its mob attributes. */
+    private static boolean mcc$ownAttributes(Class<?> type) {
+        for (Class<?> c = type; c != null && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
+            if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "applyEntityAttributes")) return true;
+        }
+        return false;
     }
 
     private static final java.util.Set<String> mcc$startHealthFailed = java.util.concurrent.ConcurrentHashMap.newKeySet();

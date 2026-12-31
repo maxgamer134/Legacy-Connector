@@ -404,6 +404,8 @@ public final class FluidBridge1122 {
         BUCKETS.put(name, bucket);
         BUCKET_FLUIDS.put(bucket, name);
         GENERATED.put(bucket, name);
+        // it stands for Forge's universal bucket, whose constructor gave it the dispenser behaviour that places the fluid
+        net.minecraft.world.level.block.DispenserBlock.registerBehavior(bucket, net.neoforged.neoforge.fluids.DispenseFluidContainer.getInstance());
         return true;
     }
 

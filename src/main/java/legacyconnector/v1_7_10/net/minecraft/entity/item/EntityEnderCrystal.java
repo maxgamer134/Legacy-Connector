@@ -27,7 +27,7 @@ public class EntityEnderCrystal extends Entity {
         yOffset = mcc$get$height(this) / 2.0F;
         mcc$posYShift = yOffset;
         health = 5;
-        mcc$set$innerRotation(this, rand.nextInt(100000));
+        if (!mcc$existingNativeView()) mcc$set$innerRotation(this, rand.nextInt(100000));
     }
 
     public EntityEnderCrystal(World world, double x, double y, double z) {

@@ -24,7 +24,7 @@ public class EntityBat extends EntityAmbientCreature {
     public EntityBat(World world) {
         super(world);
         mcc$kindSize(0.5F, 0.9F);
-        setIsBatHanging(true);
+        if (!mcc$existingNativeView()) setIsBatHanging(true);
     }
 
     @Override

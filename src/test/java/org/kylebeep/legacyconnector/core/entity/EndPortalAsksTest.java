@@ -44,7 +44,7 @@ class EndPortalAsksTest {
 
     /** The game's {@code Entity.handlePortal} with the layer's three hooks in it. */
     private static Entity handlePortal(Object portal, Entity entity, Supplier<Object> lookup, boolean withinLevel, Supplier<Entity> move) {
-        EndPortalAsks.destination(portal, entity, lookup);
+        EndPortalAsks.destination(portal, entity, lookup, lookup::get);
         Entity out = EndPortalAsks.move(entity, withinLevel, move);
         EndPortalAsks.finish(entity);
         return out;
@@ -92,7 +92,7 @@ class EndPortalAsksTest {
     void whatWaitsHappensBeforeTheEntityMoves() {
         var order = new java.util.ArrayList<String>();
         handlePortal(Blocks.END_PORTAL, stand, () -> {
-            if (!EndPortalAsks.later(stand, EndPortalAsks.Change.PLATFORM, () -> order.add("platform"))) order.add("at once");
+            if (!EndPortalAsks.later(stand, EndPortalAsks.Change.PLATFORM)) order.add("platform");
             return null;
         }, false, () -> {
             order.add("asked");
@@ -101,7 +101,7 @@ class EndPortalAsksTest {
             return null;
         });
         assertEquals(java.util.List.of("asked", "platform", "moved"), order);
-        assertEquals(false, EndPortalAsks.later(stand, EndPortalAsks.Change.PLATFORM, () -> order.add("never")), "no journey is under way");
+        assertEquals(false, EndPortalAsks.later(stand, EndPortalAsks.Change.PLATFORM), "no journey is under way");
     }
 
     @Test
@@ -123,7 +123,7 @@ class EndPortalAsksTest {
         var order = new java.util.ArrayList<String>();
         handlePortal(Blocks.END_PORTAL, stand, () -> null, false, () -> {
             event(true);
-            order.add(EndPortalAsks.later(stand, EndPortalAsks.Change.PLATFORM, () -> order.add("lost")) ? "waits" : "at once");
+            order.add(EndPortalAsks.later(stand, EndPortalAsks.Change.PLATFORM) ? "waits" : "at once");
             return null;
         });
         assertEquals(java.util.List.of("at once"), order);
@@ -157,7 +157,7 @@ class EndPortalAsksTest {
         org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> handlePortal(Blocks.END_PORTAL, stand, () -> null, false, () -> {
             throw new IllegalStateException();
         }));
-        assertEquals(false, EndPortalAsks.later(stand, EndPortalAsks.Change.PLATFORM, () -> {}));
+        assertEquals(false, EndPortalAsks.later(stand, EndPortalAsks.Change.PLATFORM));
     }
 
     @Test

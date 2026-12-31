@@ -75,6 +75,9 @@ public class ModelLoaderRegistry {
             // Forge's own loader of "forge:fluid" / "forge:block/fluid" (a blockstate's fluid layer: The Betweenlands' underwater reeds); the custom data
             // picks the fluid. It is not a mod loader, so without this the location became a json model that is not there: a cube of the missing texture.
             model = ModelFluid.WATER;
+        } else if (loader == null && mcc$isForgeBucket(actual)) {
+            // Forge's own loader of "forge:forgebucket" (a blockstate's variant for a mod's fluid container); retexture and the custom data set it up
+            model = ModelDynBucket.MODEL;
         } else if (loader != null) {
             // Forge made its model loader before it loaded any model; mods read VanillaLoader's private field for it (AE2's light-mapped models)
             if (net.minecraft.client.Minecraft.getInstance() != null) ModelLoader.VanillaLoader.INSTANCE.getLoader();
@@ -100,6 +103,11 @@ public class ModelLoaderRegistry {
             REQUESTED.add(location);
         }
         return new GameModel(location);
+    }
+
+    /** Whether Forge's ModelDynBucket.LoaderDynBucket accepted a location: namespace "forge", a path holding "forgebucket". */
+    public static boolean mcc$isForgeBucket(ResourceLocation location) {
+        return !(location instanceof ModelResourceLocation) && "forge".equals(location.getNamespace()) && location.getPath().contains("forgebucket");
     }
 
     private static boolean isForgeFluid(ResourceLocation location) {

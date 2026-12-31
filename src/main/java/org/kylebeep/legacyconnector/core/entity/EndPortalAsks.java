@@ -1,8 +1,7 @@
 package org.kylebeep.legacyconnector.core.entity;
 
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.world.entity.Entity;
@@ -19,7 +18,8 @@ import net.minecraft.world.level.block.EndPortalBlock;
  *
  * <p>1.21.1 also looks the destination up before anybody is asked, and that lookup changes the world: it rebuilds the End platform, and the way out of the
  * End takes a charge from the player's respawn anchor. 1.20.1 did both only once the event had let the entity go. During an end portal's journey they wait
- * for that ({@link #later}); a journey an old mod refuses changes nothing, however often it is asked.</p>
+ * for that ({@link #later}); a journey an old mod refuses changes nothing, however often it is asked. Then the destination is looked up once more and that
+ * lookup changes the world: the calls themselves cannot be kept, a hook's operation and what other hooks on it take from the method end with the lookup.</p>
  */
 public final class EndPortalAsks {
     private EndPortalAsks() {}
@@ -31,8 +31,10 @@ public final class EndPortalAsks {
         final Entity entity;
         final Level from;
         final Journey outer;
-        /** One of a kind: a destination looked up twice before the event still changes the world once. */
-        final Map<Change, Runnable> waiting = new EnumMap<>(Change.class);
+        /** The lookup once more. */
+        final Runnable again;
+        /** What the lookups before the event left out; however many there were, one more makes up for them. */
+        final Set<Change> waiting = EnumSet.noneOf(Change.class);
         /** What waited has happened: a later lookup of the same journey changes the world itself. */
         boolean settled;
         /** An old mod's handler of {@code changeDimension} ran; its listener refused. */
@@ -41,7 +43,8 @@ public final class EndPortalAsks {
         boolean allowed, otherRefused;
         boolean withinLevel;
 
-        Journey(Entity entity, Journey outer) {
+        Journey(Entity entity, Journey outer, Runnable again) {
+            this.again = again;
             this.entity = entity;
             this.from = entity.level();
             this.outer = outer;
@@ -53,10 +56,9 @@ public final class EndPortalAsks {
         }
 
         void settle() {
+            if (settled) return;
             settled = true;
-            List<Runnable> now = List.copyOf(waiting.values());
-            waiting.clear();
-            now.forEach(Runnable::run);
+            if (!waiting.isEmpty()) again.run();
         }
     }
 
@@ -72,10 +74,10 @@ public final class EndPortalAsks {
         else CURRENT.set(journey.outer);
     }
 
-    /** The game's {@code getPortalDestination} call: an end portal's journey starts here. {@code portal} is the game's portal object. */
-    public static <T> T destination(Object portal, Entity entity, Supplier<T> game) {
+    /** The game's {@code getPortalDestination} call: an end portal's journey starts here. {@code portal} is the game's portal object; {@code again} makes the call anew. */
+    public static <T> T destination(Object portal, Entity entity, Supplier<T> game, Runnable again) {
         if (!(portal instanceof EndPortalBlock)) return game.get();
-        CURRENT.set(new Journey(entity, CURRENT.get()));
+        CURRENT.set(new Journey(entity, CURRENT.get(), again));
         return guarded(entity, game);
     }
 
@@ -97,20 +99,20 @@ public final class EndPortalAsks {
         }
     }
 
-    /** What the lookup would change in the world now: true when it waits until the entity is let go, false when no end portal's journey is under way or its entity has been let go. */
-    public static boolean later(Entity entity, Change kind, Runnable change) {
+    /** Whether what the lookup would change in the world now is left out: true when it waits until the entity is let go, false when no end portal's journey is under way or its entity has been let go. */
+    public static boolean later(Entity entity, Change kind) {
         Journey journey = of(entity);
         if (journey == null || journey.settled) return false;
-        journey.waiting.put(kind, change);
+        journey.waiting.add(kind);
         return true;
     }
 
     /**
      * The way out of the End. {@code game} looks the respawn place up; its argument is whether a respawn anchor keeps its charge. With an anchor it is asked
-     * without taking the charge, and the call that takes it waits.
+     * without taking the charge, and the lookup that takes it waits.
      */
     public static <T> T wayOut(Entity player, boolean keepsCharge, boolean anchor, Function<Boolean, T> game) {
-        if (keepsCharge || !anchor || !later(player, Change.CHARGE, () -> game.apply(false))) return game.apply(keepsCharge);
+        if (keepsCharge || !anchor || !later(player, Change.CHARGE)) return game.apply(keepsCharge);
         return game.apply(true);
     }
 
@@ -127,10 +129,13 @@ public final class EndPortalAsks {
     public static void finish(Entity entity) {
         Journey journey = of(entity);
         if (journey == null) return;
-        leave(journey);
-        if (journey.keptByOldMod()) entity.setPortalCooldown(0);
-        // nobody was asked at all (the level is closed, or a 1.21.1 mod's own way): as in 1.21.1
-        if (!journey.oldAsked && !journey.oldRefused) journey.settle();
+        try {
+            if (journey.keptByOldMod()) entity.setPortalCooldown(0);
+            // nobody was asked at all (the level is closed, or a 1.21.1 mod's own way): as in 1.21.1
+            if (!journey.oldAsked && !journey.oldRefused) journey.settle();
+        } finally {
+            leave(journey);
+        }
     }
 
     /** An old mod's handler of {@code changeDimension} is asked about the journey under way; does nothing outside of an end portal's. */

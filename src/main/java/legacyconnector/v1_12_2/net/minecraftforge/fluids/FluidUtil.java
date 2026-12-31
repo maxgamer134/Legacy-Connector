@@ -254,6 +254,7 @@ public class FluidUtil {
         Fluid fluid = fluidStack.getFluid();
         if (fluid == FluidRegistry.WATER || "water".equals(fluid.getName())) return new ItemStack(Items.WATER_BUCKET);
         if (fluid == FluidRegistry.LAVA || "lava".equals(fluid.getName())) return new ItemStack(Items.LAVA_BUCKET);
+        if ("milk".equals(fluid.getName())) return new ItemStack(Items.MILK_BUCKET);
         return org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.legacyFilledBucket(fluid);
     }
 

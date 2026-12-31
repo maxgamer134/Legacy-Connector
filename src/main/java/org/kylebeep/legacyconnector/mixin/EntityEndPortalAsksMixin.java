@@ -19,7 +19,8 @@ public abstract class EntityEndPortalAsksMixin {
             target = "Lnet/minecraft/world/entity/PortalProcessor;getPortalDestination(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)"
                     + "Lnet/minecraft/world/level/portal/DimensionTransition;"))
     private DimensionTransition legacyconnector$journeyStarts(PortalProcessor process, ServerLevel level, Entity entity, Operation<DimensionTransition> original) {
-        return EndPortalAsks.destination(process.portal, entity, () -> original.call(process, level, entity));
+        return EndPortalAsks.destination(process.portal, entity, () -> original.call(process, level, entity),
+                () -> process.getPortalDestination(level, entity));
     }
 
     @WrapOperation(method = "handlePortal", require = 0, at = @At(value = "INVOKE",

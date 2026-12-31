@@ -44,7 +44,7 @@ public class EntityWither extends EntityMob implements IBossDisplayData, IRanged
 
     public EntityWither(World world) {
         super(world);
-        setHealth(getMaxHealth());
+        if (!mcc$existingNativeView()) setHealth(getMaxHealth());
         mcc$kindSize(0.9F, 4.0F);
         this.isImmuneToFire = true;
         getNavigator().setCanSwim(true);

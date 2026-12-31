@@ -50,7 +50,9 @@ public final class CustomModels1122 {
     }
 
     private static boolean anyLoader() {
-        return !org.kylebeep.legacyconnector.v1_12_2.bridge.ClientRegistrations1122.modelLoaders().isEmpty();
+        // Forge had its own loaders too: the dynamic bucket needs these passes without any mod loader
+        return !org.kylebeep.legacyconnector.v1_12_2.bridge.ClientRegistrations1122.modelLoaders().isEmpty()
+                || org.kylebeep.legacyconnector.v1_12_2.Assets1122.hasDynamicBuckets();
     }
 
     /**
@@ -514,7 +516,9 @@ public final class CustomModels1122 {
             com.google.common.collect.ImmutableMap<String, String> custom, com.google.gson.JsonElement transform, int x, int y) {
         /** The model set up as Forge's variant loader did: retextured, then given the custom data (Techguns' OBJ guns need their flip-v). */
         IModel apply(IModel loaded) {
-            IModel out = loaded;
+            // Forge's one bucket model serves every location; a copy each, as VARIANT_OF tells their transforms apart by instance
+            IModel out = loaded instanceof legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelDynBucket bucket
+                    ? bucket.retexture(com.google.common.collect.ImmutableMap.of()) : loaded;
             if (!textures.isEmpty()) out = out.retexture(textures);
             if (!custom.isEmpty()) out = out.process(custom);
             return out;
@@ -544,7 +548,7 @@ public final class CustomModels1122 {
             String path = parsed.getPath();
             if (!path.startsWith("block/") && !path.startsWith("item/")) path = "block/" + path;
             ResourceLocation actual = new ResourceLocation(parsed.getNamespace(), "models/" + path);
-            if (ModelLoaderRegistry.mcc$loaderFor(actual) == null) return null;
+            if (ModelLoaderRegistry.mcc$loaderFor(actual) == null && !ModelLoaderRegistry.mcc$isForgeBucket(actual)) return null;
             // the defaults' textures and custom data, then the variant's own on top (Forge's ForgeBlockStateV1 merge)
             java.util.Map<String, String> textures = new java.util.LinkedHashMap<>();
             java.util.Map<String, String> custom = new java.util.LinkedHashMap<>();

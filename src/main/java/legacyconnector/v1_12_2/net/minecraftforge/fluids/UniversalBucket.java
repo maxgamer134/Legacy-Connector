@@ -23,6 +23,7 @@ public class UniversalBucket extends Item {
         setMaxStackSize(1);
         setCreativeTab(legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs.MISC);
         setHasSubtypes(true);
+        legacyconnector.v1_12_2.net.minecraft.block.BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(this, DispenseFluidContainer.getInstance());
     }
 
     /**

@@ -138,6 +138,12 @@ public final class BridgeHelpers {
         return in;
     }
 
+    /** Remembers the grid an input was made from, for a legacy recipe that is handed the input back ({@link #container}). */
+    static CraftingInput madeFrom(CraftingInput input, CraftingContainer grid) {
+        CRAFT_ORIGINS.put(input, grid);
+        return input;
+    }
+
     /** A grid's last input with the stacks it was made from (the same objects, and copies to see a stack changed in place). */
     private record LastInput(CraftingInput input, ItemStack[] stacks, ItemStack[] copies) {
         static LastInput of(CraftingInput input, CraftingContainer cc) {

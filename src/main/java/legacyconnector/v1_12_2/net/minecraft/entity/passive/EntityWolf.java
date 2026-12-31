@@ -19,7 +19,7 @@ public class EntityWolf extends EntityTameable {
     public EntityWolf(World world) {
         super(world);
         mcc$kindSize(0.6F, 0.85F);
-        setTamed(false);
+        if (!mcc$existingNativeView()) setTamed(false);
     }
 
     protected EntityWolf(net.minecraft.world.entity.LivingEntity modern) {

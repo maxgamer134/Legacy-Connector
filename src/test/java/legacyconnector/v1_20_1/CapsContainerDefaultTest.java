@@ -101,6 +101,26 @@ class CapsContainerDefaultTest {
         }
     }
 
+    /** A container that keeps its items in the handler it makes, and nowhere else. */
+    static class Crate extends HeldBox {
+        int made;
+
+        protected net.neoforged.neoforge.items.IItemHandler createUnSidedHandler() {
+            made++;
+            return new net.neoforged.neoforge.items.ItemStackHandler(3);
+        }
+    }
+
+    @Test
+    void aContainersOwnHandlerIsTheOneAskedAndKept() {
+        Crate crate = new Crate();
+        Object first = Caps1201.getCapability(crate, ForgeCapabilities.ITEM_HANDLER, null).orElse(null);
+        assertInstanceOf(net.neoforged.neoforge.items.ItemStackHandler.class, first);
+        org.junit.jupiter.api.Assertions.assertSame(first, Caps1201.getCapability(crate, ForgeCapabilities.ITEM_HANDLER, net.minecraft.core.Direction.UP).orElse(null));
+        org.junit.jupiter.api.Assertions.assertEquals(1, crate.made);
+        assertInstanceOf(net.neoforged.neoforge.items.wrapper.InvWrapper.class, Caps1201.defaultUnSidedHandler(crate));
+    }
+
     private static boolean freed(java.lang.ref.WeakReference<?> gone) throws InterruptedException {
         for (int i = 0; i < 50 && gone.get() != null; i++) {
             System.gc();

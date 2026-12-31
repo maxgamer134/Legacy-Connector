@@ -194,8 +194,9 @@ public final class Caps1201 {
     }
 
     /**
-     * Forge 1.19.2/1.20.1's {@code BaseContainerBlockEntity.getCapability}: {@code ITEM_HANDLER} answered by an unsided {@code InvWrapper} of the
-     * container (until the block entity is removed), ahead of attached providers. A mod's container block entity that does not answer the capability
+     * Forge 1.19.2/1.20.1's {@code BaseContainerBlockEntity.getCapability}: {@code ITEM_HANDLER} answered by what the container's
+     * {@code createUnSidedHandler} makes ({@link #OWN_HANDLER a mod's own}, else {@link #defaultUnSidedHandler}), made once and kept (until the block
+     * entity is removed), ahead of attached providers. A chest answers for both halves. A mod's container block entity that does not answer the capability
      * itself was seen by item pipes through it. A furnace subclass answered a side with Forge's {@code AbstractFurnaceBlockEntity} sided wrappers
      * (up, down, the sides as north). Block entity types of Minecraft itself keep NeoForge's handlers (chests, furnaces: sided ones).
      * Null when this does not apply.
@@ -218,12 +219,45 @@ public final class Caps1201 {
             }
             return LazyOptional.of(() -> (T) s);
         }
+        if (be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest && be.getLevel() != null
+                && be.getBlockState().getBlock() instanceof net.minecraft.world.level.block.ChestBlock block) {
+            // not kept: the other half comes and goes
+            var both = net.minecraft.world.level.block.ChestBlock.getContainer(block, be.getBlockState(), be.getLevel(), be.getBlockPos(), true);
+            return LazyOptional.of(() -> (T) new net.neoforged.neoforge.items.wrapper.InvWrapper(both == null ? chest : both));
+        }
         IItemHandler h;
         synchronized (held) {
-            if (held.container == null) held.container = new net.neoforged.neoforge.items.wrapper.InvWrapper(be);
+            if (held.container == null) {
+                var own = OWN_HANDLER.get(be.getClass());
+                held.container = own.isPresent() ? (IItemHandler) org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201.invoke(own.get(), be)
+                        : defaultUnSidedHandler(be);
+            }
             h = held.container;
         }
-        return LazyOptional.of(() -> (T) h);
+        return LazyOptional.ofNullable((T) h);
+    }
+
+    /**
+     * Per class, the {@code createUnSidedHandler()} a mod's container (or a mixin into one of the game's) declares. A container may keep its items in that
+     * handler and nowhere else (Quark's crate): with another one in its place everything put in was gone at the next question.
+     */
+    private static final ClassValue<java.util.Optional<java.lang.invoke.MethodHandle>> OWN_HANDLER = new ClassValue<>() {
+        @Override
+        protected java.util.Optional<java.lang.invoke.MethodHandle> computeValue(Class<?> type) {
+            var own = org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201.nearest(type, c -> true, "createUnSidedHandler", IItemHandler.class);
+            return own == null ? java.util.Optional.empty() : java.util.Optional.of(own.handle());
+        }
+    };
+
+    /** Forge's own {@code createUnSidedHandler()} bodies: a shulker box from above, a hopper with its cooldown, every other container as it is. */
+    public static IItemHandler defaultUnSidedHandler(Object container) {
+        if (container instanceof net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity box) {
+            return new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(box, Direction.UP);
+        }
+        if (container instanceof net.minecraft.world.level.block.entity.HopperBlockEntity hopper) {
+            return new net.neoforged.neoforge.items.VanillaHopperItemHandler(hopper);
+        }
+        return new net.neoforged.neoforge.items.wrapper.InvWrapper((net.minecraft.world.Container) container);
     }
 
     private static Object context(BaseCapability<?, ?> c, Direction side) {
