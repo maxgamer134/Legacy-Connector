@@ -1,6 +1,6 @@
 name: Regression suites
 
-# The server regression suites (tools/dev/verify.sh) on GitHub's runners, started by hand. Every mod jar is downloaded at run time from Modrinth (or MCArchive) as the
+# The server regression suites (tools/dev/verify.sh) on GitHub's runners, started by hand. Every mod jar is downloaded at run time from Modrinth (else MCArchive or CurseForge) as the
 # exact file named in tools/dev/verify/jars/<suite>.json (version id, SHA-512), lives only on the runner, and is neither cached nor uploaded.
 # (A failed suite's whole game log is uploaded for a few days; logs only.) A suite with
 # jars that have no such source says so and is not compared with its baseline. docs/wiki/Development.md, "Suites on GitHub's runners".
