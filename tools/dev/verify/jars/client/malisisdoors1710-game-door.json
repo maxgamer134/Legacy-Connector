@@ -1,0 +1,6 @@
+{"suite": "malisisdoors1710-game-door",
+ "jars": [
+  {"line": ["1.7.10", "malisisdoors-1.7.10-1.13.2"], "file": "malisisdoors-1.7.10-1.13.2.jar", "project": "curseforge", "version": "2284380", "size": 1645689, "sha1": "807b996f029ea3e09dd578c1d97f8ea95ecf49f9", "sha512": "1c6336e20cca791908d1df504cb1cfebfe9a1c38a92bcd03fb03abef088b64ac1c6991a952409d2d6755c2415ee3756c096f8927818c0b56dde30fadfde1a3cd", "url": "https://mediafilez.forgecdn.net/files/2284/380/malisisdoors-1.7.10-1.13.2.jar"},
+  {"line": ["1.7.10", "malisiscore-1.7.10-0.14.3"], "file": "malisiscore-1.7.10-0.14.3.jar", "project": "curseforge", "version": "2283267", "size": 648081, "sha1": "eb0b67c3606735da9a04545091128c882deb38a9", "sha512": "71ac04c37ca63af494d8049af82c4ffff951473c9bcafa18bb100565f52fa4179a5543e0a36e1ec0877eb5a74e5251507327ebee81c2288d1b34cd56ded5e724", "url": "https://mediafilez.forgecdn.net/files/2283/267/malisiscore-1.7.10-0.14.3.jar"}
+ ],
+ "missing": []}
