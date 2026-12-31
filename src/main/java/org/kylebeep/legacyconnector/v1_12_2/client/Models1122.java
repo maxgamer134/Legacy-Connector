@@ -1,11 +1,13 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Function;
 import javax.vecmath.Matrix4f;
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
@@ -39,12 +41,28 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
  * model of each item subtype registered with it).
  */
 public final class Models1122 {
-    private static final Map<BakedModel, IBakedModel> LEGACY = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<IBakedModel, BakedModel> MODERN = Collections.synchronizedMap(new WeakHashMap<>());
-    /** A new bake: each wrapper holds the model it is kept under, so the weak maps alone never let the old ones go. */
+    // the values are weak too: a wrapper holds the model it is kept under, and a model baked for one draw (an animated item) must go
+    private static final Map<BakedModel, WeakReference<IBakedModel>> LEGACY = new WeakHashMap<>();
+    private static final Map<IBakedModel, WeakReference<BakedModel>> MODERN = new WeakHashMap<>();
+
+    /** The wrapper kept for a model, the same one for as long as somebody holds it. */
+    private static <K, V> V wrapper(Map<K, WeakReference<V>> kept, K model, Function<K, V> make) {
+        synchronized (kept) {
+            var known = kept.get(model);
+            V wrapper = known == null ? null : known.get();
+            if (wrapper == null) kept.put(model, new WeakReference<>(wrapper = make.apply(model)));
+            return wrapper;
+        }
+    }
+
+    /** A new bake. */
     static void reloaded() {
-        LEGACY.clear();
-        MODERN.clear();
+        synchronized (LEGACY) {
+            LEGACY.clear();
+        }
+        synchronized (MODERN) {
+            MODERN.clear();
+        }
         BLOCK_ONLY.clear();
     }
 
@@ -76,7 +94,7 @@ public final class Models1122 {
     public static IBakedModel legacy(BakedModel modern) {
         if (modern == null) return null;
         if (modern instanceof ModernView view) return view.legacy;
-        return LEGACY.computeIfAbsent(modern, LegacyView::new);
+        return wrapper(LEGACY, modern, LegacyView::new);
     }
 
     /**
@@ -123,7 +141,7 @@ public final class Models1122 {
     public static BakedModel modern(IBakedModel legacy) {
         if (legacy == null) return null;
         if (legacy instanceof LegacyView view) return view.modern;
-        return MODERN.computeIfAbsent(legacy, ModernView::new);
+        return wrapper(MODERN, legacy, ModernView::new);
     }
 
     private static final ThreadLocal<java.util.Set<Object>> BLOCK_ONLY_ACTIVE = ThreadLocal.withInitial(java.util.HashSet::new);
