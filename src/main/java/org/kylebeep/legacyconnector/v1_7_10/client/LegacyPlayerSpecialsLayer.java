@@ -32,7 +32,12 @@ public class LegacyPlayerSpecialsLayer extends RenderLayer<AbstractClientPlayer,
         else EventBridge1710.drawReplacedHat(player, getParentModel(), pose, buffers, light); // a mod's own hat part, drawn in the main pass in 1.7.10
         if (!EventBridge1710.wantsPlayerSpecials()) return;
         if (!first && HiddenSpecials.takeRefused()) return; // 1.7.10 left the whole step then, its end included
-        LegacyPlayerPose.whilePosed(EventBridge1710.playerRenderer().modelBipedMain, getParentModel(),
-                () -> EventBridge1710.postPlayerSpecials(player, partialTick, pose, buffers, light, first));
+        boolean overSkin = RenderContext.setOverSkin(true);
+        try {
+            LegacyPlayerPose.whilePosed(EventBridge1710.playerRenderer().modelBipedMain, getParentModel(),
+                    () -> EventBridge1710.postPlayerSpecials(player, partialTick, pose, buffers, light, first));
+        } finally {
+            RenderContext.setOverSkin(overSkin);
+        }
     }
 }

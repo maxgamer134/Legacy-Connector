@@ -252,6 +252,8 @@ public final class RenderContext {
         boolean noOwnNormal;
         /** Set while RenderBlocks draws a standard block's faces (see {@link Capture#smooth}). */
         boolean armorLayering;
+        /** Set while legacy code draws on a player ({@link RenderContext#setOverSkin}). */
+        boolean overSkin;
         /** The buffers of the glint pass over a piece of legacy armor ({@link #drawArmorGlint}), else null. */
         MultiBufferSource armorGlint;
         /** Set while a model is drawn whose layers are known to lie on each other ({@link #setLayersMatch}). */
@@ -2357,7 +2359,7 @@ public final class RenderContext {
     // change or a depth clear first draws what was batched under the previous state.
 
     private record Stated(RenderType base, int depthFunc, boolean depthWrite, int colorWrite, int blendSrc, int blendDst, int worldDepthFunc,
-            int cullFace, int frontFace, int logicOp) {}
+            int cullFace, int frontFace, int logicOp, boolean overSkin) {}
     /** Bounded: a sky with its own fog has a new base type for every fog colour. A type dropped here is made again with the same state. */
     private static final java.util.Map<Stated, RenderType> STATED = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>(64, 0.75F, true) {
         @Override
@@ -2662,10 +2664,11 @@ public final class RenderContext {
         int worldDepthFunc = !depthState && s.depthTest && s.depthFunc != 515 ? s.depthFunc : -1;
         // GL_CULL_FACE on: the types draw both sides
         int cullFace = cullable && culled(s) ? s.cullFace : -1;
-        if (!depthState && !blendState && worldDepthFunc < 0 && cullFace < 0 && logicOp < 0) return base;
+        boolean overSkin = s.overSkin && !s.armorLayering;
+        if (!depthState && !blendState && worldDepthFunc < 0 && cullFace < 0 && logicOp < 0 && !overSkin) return base;
         // -1: the part is not carried, the base type's own state stays
         Stated key = new Stated(base, depthState ? s.depthFunc : -1, !depthState || s.depthWrite, depthState ? s.colorWrite : 0xF,
-                blendState ? s.blendSrc : NO_BLEND, blendState ? s.blendDst : NO_BLEND, worldDepthFunc, cullFace, cullFace < 0 ? 2305 : s.frontFace, logicOp);
+                blendState ? s.blendSrc : NO_BLEND, blendState ? s.blendDst : NO_BLEND, worldDepthFunc, cullFace, cullFace < 0 ? 2305 : s.frontFace, logicOp, overSkin);
         RenderType known = STATED.get(key);
         if (known != null) return known;
         return STATED.computeIfAbsent(key, k -> withBatchingClass(base, new RenderType(
@@ -2673,10 +2676,11 @@ public final class RenderContext {
                         + (k.blendSrc() == NO_BLEND ? "" : "/legacy_blend_" + k.blendSrc() + "_" + k.blendDst())
                         + (k.worldDepthFunc() < 0 ? "" : "/legacy_depthfunc_" + k.worldDepthFunc())
                         + (k.cullFace() < 0 ? "" : "/legacy_cull_" + k.cullFace() + "_" + k.frontFace())
-                        + (k.logicOp() < 0 ? "" : "/legacy_logic_" + k.logicOp()), base.format(), base.mode(),
+                        + (k.logicOp() < 0 ? "" : "/legacy_logic_" + k.logicOp()) + (k.overSkin() ? "/legacy_over_skin" : ""), base.format(), base.mode(),
                 base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(), () -> {
                     if (k.depthFunc() >= 0) st().held.drawing(com.mojang.blaze3d.platform.GlStateManager.DEPTH.mask);
                     base.setupRenderState();
+                    if (k.overSkin()) LegacyRenderTypes.nearer(true);
                     if (k.depthFunc() >= 0) {
                         RenderSystem.depthFunc(k.depthFunc());
                         RenderSystem.depthMask(k.depthWrite());
@@ -2697,6 +2701,7 @@ public final class RenderContext {
                         com.mojang.blaze3d.platform.GlStateManager._logicOp(k.logicOp());
                     }
                 }, () -> {
+                    if (k.overSkin()) LegacyRenderTypes.nearer(false);
                     base.clearRenderState();
                     if (k.logicOp() >= 0) RenderSystem.disableColorLogicOp();
                     if (k.depthFunc() >= 0) {
@@ -3595,6 +3600,17 @@ public final class RenderContext {
     }
 
     /**
+     * Legacy code draws on a player, from an event of its renderer: nearer to the viewer, as the game draws armour. A 1.7.10 skin was the bare body; today's
+     * has sleeves, jacket and trousers a quarter pixel above it, which is where such code puts a glove, and the two showed in stripes. Returns what it was.
+     */
+    static boolean setOverSkin(boolean on) {
+        State s = st();
+        boolean before = s.overSkin;
+        s.overSkin = on;
+        return before;
+    }
+
+    /**
      * For a model that is drawn in several layers at the same place, known before the first is drawn: a dyed piece of armor with its overlay, the
      * enchantment glint. All of them are computed alike, or they flicker through each other ({@link CornerByCorner}).
      */
@@ -3624,7 +3640,7 @@ public final class RenderContext {
     /** Everything a display list's output depends on that it does not set itself: the emulated state at the call and the frame's light. */
     record BakeState(ResourceLocation texture, String sheet, boolean texture2d, boolean blend, boolean depthTest, boolean additive,
             boolean additiveAlpha, boolean lighting, boolean lightmap, boolean legacyDepthTest, boolean depthWrite, int polygonFront, int polygonBack, float lineWidth,
-            boolean armorLayering, boolean exactDepthState, boolean compatPack, int forcedLight, int blendSrc, int blendDst, int depthFunc,
+            boolean armorLayering, boolean overSkin, boolean exactDepthState, boolean compatPack, int forcedLight, int blendSrc, int blendDst, int depthFunc,
             int colorWrite, int light, int overlay, int kind, float r, float g, float b, float a, boolean alphaTest, int alphaFunc, float alphaRef,
             boolean fog, boolean cull, boolean startCulled, int cullFace, int frontFace, boolean flat, boolean smooth, LegacyFog.WorldFog worldFog,
             LegacyFog.SkyFog skyFog, boolean projected) {}
@@ -3719,7 +3735,7 @@ public final class RenderContext {
             return null;
         }
         return new BakeState(s.texture, s.sheet, s.texture2d, s.blend, s.depthTest, s.additive, s.additiveAlpha, s.lighting, s.lightmap,
-                s.legacyDepthTest, s.depthWrite, s.polygonFront, s.polygonBack, s.lineWidth, s.armorLayering, f.exactDepthState, IrisState.overridingShaders(), s.forcedLight,
+                s.legacyDepthTest, s.depthWrite, s.polygonFront, s.polygonBack, s.lineWidth, s.armorLayering, s.overSkin, f.exactDepthState, IrisState.overridingShaders(), s.forcedLight,
                 s.blendSrc, s.blendDst, s.depthFunc, s.colorWrite, f.light, overlay(s, f), f.kind, s.r, s.g, s.b, s.a, s.alphaTest, s.alphaFunc, s.alphaRef,
                 s.fog, s.cull, s.startCulled, s.cullFace, s.frontFace, s.flat, s.smooth, LegacyFog.worldFog(), bakeSkyFog(s, f), projected(s));
     }
@@ -3892,7 +3908,7 @@ public final class RenderContext {
     /** The same state with the colour left out of the comparison. */
     static BakeState withoutColor(BakeState k) {
         return new BakeState(k.texture(), k.sheet(), k.texture2d(), k.blend(), k.depthTest(), k.additive(), k.additiveAlpha(), k.lighting(), k.lightmap(),
-                k.legacyDepthTest(), k.depthWrite(), k.polygonFront(), k.polygonBack(), k.lineWidth(), k.armorLayering(), k.exactDepthState(), k.compatPack(), k.forcedLight(), k.blendSrc(),
+                k.legacyDepthTest(), k.depthWrite(), k.polygonFront(), k.polygonBack(), k.lineWidth(), k.armorLayering(), k.overSkin(), k.exactDepthState(), k.compatPack(), k.forcedLight(), k.blendSrc(),
                 k.blendDst(), k.depthFunc(), k.colorWrite(), k.light(), k.overlay(), k.kind(), 0, 0, 0, 0, k.alphaTest(), k.alphaFunc(), k.alphaRef(),
                 k.fog(), k.cull(), k.startCulled(), k.cullFace(), k.frontFace(), k.flat(), k.smooth(), k.worldFog(), k.skyFog(), k.projected());
     }
@@ -3921,6 +3937,7 @@ public final class RenderContext {
         s.polygonFront = before.polygonFront();
         s.polygonBack = before.polygonBack();
         s.armorLayering = before.armorLayering();
+        s.overSkin = before.overSkin();
         s.forcedLight = before.forcedLight();
         s.blendSrc = before.blendSrc();
         s.blendDst = before.blendDst();
@@ -3987,7 +4004,7 @@ public final class RenderContext {
 
     static BakeState bakeStateNow(State s, Frame f) {
         return new BakeState(s.texture, s.sheet, s.texture2d, s.blend, s.depthTest, s.additive, s.additiveAlpha, s.lighting, s.lightmap,
-                s.legacyDepthTest, s.depthWrite, s.polygonFront, s.polygonBack, s.lineWidth, s.armorLayering, f.exactDepthState, IrisState.overridingShaders(), s.forcedLight,
+                s.legacyDepthTest, s.depthWrite, s.polygonFront, s.polygonBack, s.lineWidth, s.armorLayering, s.overSkin, f.exactDepthState, IrisState.overridingShaders(), s.forcedLight,
                 s.blendSrc, s.blendDst, s.depthFunc, s.colorWrite, f.light, overlay(s, f), f.kind, s.r, s.g, s.b, s.a, s.alphaTest, s.alphaFunc, s.alphaRef,
                 s.fog, s.cull, s.startCulled, s.cullFace, s.frontFace, s.flat, s.smooth, LegacyFog.worldFog(), bakeSkyFog(s, f), projected(s));
     }
