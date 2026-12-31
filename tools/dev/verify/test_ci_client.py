@@ -1,6 +1,7 @@
 """python -m unittest test_ci_client (in tools/dev/verify): the client pilot's verdict and pins, without a download, Gradle or a game."""
 import contextlib
 import io
+import json
 import os
 import re
 import sys
@@ -62,6 +63,57 @@ class Plan(unittest.TestCase):
             self.assertLessEqual(len(names), ci_client.PER_CLIENT)
             self.assertEqual(1, len({(ci_client.load(n).world, str(ci_client.manifest(n)["jars"])) for n in names}), names)
             self.assertEqual([names], client.plan_units(names))   # client.py makes the same group of it
+
+    def test_a_job_plays_a_few_clients_of_one_kind(self):
+        plan = ci_client.jobs(ci_client.known())
+        packed = ci_client.pack(plan)
+        self.assertEqual(sorted(plan), sorted(names for job in packed for names in job))
+        for job in packed:
+            self.assertLessEqual(len(job), ci_client.PER_JOB)
+            flat = [n for names in job for n in names]
+            self.assertEqual(job, ci_client.jobs(flat))              # the job makes the same clients of its names
+            self.assertEqual([job], ci_client.pack(ci_client.jobs(flat)))
+            if len(job) > 1:
+                self.assertEqual(1, len({ci_client.job_kind(names) for names in job}), job)
+                self.assertFalse([n for n in flat if ci_client.load(n).original or ci_client.load(n).server is not None])
+        with mock.patch.object(ci_client, "job_kind", lambda names: None if names[0] == "alone" else "a"):
+            for count, sizes in ((1, [1]), (3, [3]), (4, [2, 2]), (7, [2, 2, 3])):
+                self.assertEqual(sizes, [len(job) for job in ci_client.pack([[str(i)] for i in range(count)])])
+            self.assertEqual([[["alone"]], [["b"], ["c"]]], ci_client.pack([["b"], ["alone"], ["c"]]))
+        self.assertEqual([{"first": "a", "name": "a and 2 more", "scenarios": "a b c"}, {"first": "d", "name": "d", "scenarios": "d"}],
+                         ci_client.matrix([[["a", "b"], ["c"]], [["d"]]])["include"])
+
+    def play(self, plan, *answers, times=(0,) * 9):
+        """(exit code, result.json, the time limits given) of run_all over clients that answer like this."""
+        limits, left, clock = [], list(answers), iter(times)
+
+        def one(names, scs, limit):
+            limits.append(limit)
+            answer = left.pop(0)
+            if isinstance(answer, BaseException):
+                raise answer
+            return answer[0], [{"scenario": n, "status": "FAIL" if answer[1] else "PASS", "problems": answer[1], "expects": []} for n in names]
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()), mock.patch.dict(os.environ, GITHUB_STEP_SUMMARY=""), \
+                mock.patch.multiple(ci_client, ROOT=d, OUT=os.path.join(d, "out")):
+            code = ci_client.run_all(plan, dict.fromkeys(n for names in plan for n in names), one, lambda: next(clock))
+            with open(os.path.join(d, "out", "result.json"), encoding="utf-8") as f:
+                return code, json.load(f), limits
+
+    def test_clients_follow_each_other_and_every_scenario_has_a_result(self):
+        good, plan = ([], []), [["a", "b"], ["c"], ["d"]]
+        code, result, limits = self.play(plan, good, good, good)
+        self.assertEqual((0, "PASS", ["a", "b", "c", "d"], [ci_client.RUN_TIMEOUT] * 3), (code, result["status"], [r["scenario"] for r in result["scenarios"]], limits))
+        for answers in ((([], ["x"]), good, good), (good, SystemExit("no jar"), good), (good, good, (["crash report"], []))):
+            code, result, limits = self.play(plan, *answers)
+            self.assertEqual((1, "FAIL", 3, 4), (code, result["status"], len(limits), len(result["scenarios"])))
+        self.assertEqual(["d: crash report"], result["client"])
+
+    def test_a_client_there_was_no_time_for_is_a_failure(self):
+        good = ([], [])
+        code, result, limits = self.play([["a"], ["b"], ["c"]], good, good, times=(0, 0, 3700, ci_client.JOB_TIMEOUT))
+        self.assertEqual((1, [3600, 500]), (code, limits))
+        self.assertEqual(["PASS", "PASS", "FAIL"], [r["status"] for r in result["scenarios"]])
+        self.assertIn("not played", result["scenarios"][2]["problems"][0])
 
     def test_only_pictures_are_published(self):
         with tempfile.TemporaryDirectory() as d:
