@@ -1,0 +1,66 @@
+# 1.7.10: new land of Biomes O' Plenty's own world type, whose biomes plant with the game's old generators (flowers, tall plants, grass, dead bushes, reeds, vines,
+# melons, pumpkins, lily pads). These ask the game's plants where they may stand and get 1.7.10's answer; what was planted still stands after leaving and rejoining.
+# judge: from above: ground without holes, the biome's plants on it, no floating or missing halves; -after-rejoin the same as the picture before it.
+mods: 1.7.10 BiomesOPlenty-1.7.10-2.1.0.2308
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/old-plants-land.js").normalize().toAbsolutePath())); "loaded"
+js mc.options.hideGui = true; mc.level.disconnect(); mc.disconnect(new (Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"))(Java.type("net.minecraft.network.chat.Component").translatable("menu.savingLevel"))); mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); "left"
+expect within 60 ^true$ :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js PL.create("biomesoplenty:biomesop")
+expect within 180 ^Player$ :: mc.player == null || mc.level == null || mc.screen != null ? "none" : "Player"
+wait 60
+expect ^SEED 1711$ :: "SEED " + server.overworld().getSeed()
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doFireTick false
+cmd /time set 6000
+cmd /gamemode spectator @s
+expect ^at :: PL.go(/[:_](outback|desert|mesa|badlands|steppe|shrubland|dead_forest)$/)
+wait 60
+expect within 240 ^land 81$ :: PL.load(4)
+js PL.clear()
+wait 200
+expect ^plants .*[1-9] :: PL.count(3)
+expect ^plant drops :: PL.drops()
+js PL.above(24)
+wait 120
+shot old-plants1710-land-dry
+expect ^at :: PL.go(/[:_](marsh|bog|swampland|swamp|wetland|lush_swamp|bayou)$/)
+wait 60
+expect within 240 ^land 81$ :: PL.load(4)
+js PL.clear()
+wait 200
+expect ^plants .*[1-9] :: PL.count(3)
+expect ^plant drops :: PL.drops()
+js PL.above(24)
+wait 120
+shot old-plants1710-land-wet
+expect ^at :: PL.go(/[:_](meadow|prairie|grassland|flower_field|flower_forest|woodland)$/)
+wait 60
+expect within 240 ^land 81$ :: PL.load(4)
+js PL.clear()
+wait 200
+expect ^plants .*[1-9] :: PL.count(3)
+expect ^plant drops :: PL.drops()
+js PL.above(24)
+wait 120
+shot old-plants1710-land-green
+# leaving and coming back: every plant is read from the saved chunk and ticks again; none may fall
+cmd /kill @e[type=item]
+wait 20
+expect ^plants .*[1-9] :: PL.count(3)
+reload
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/old-plants-land.js").normalize().toAbsolutePath())); "loaded"
+expect within 240 ^land 81$ :: PL.load(4)
+wait 300
+expect ^all there :: PL.still(3)
+expect ^plant drops 0 :: PL.drops()
+shot old-plants1710-land-after-rejoin
+# the generator itself: 1.7.10 let a dead bush stand on hardened clay
+expect ^dead_bush [1-9] :: PL.on(function (p, l) { var w = PL.world1710(l), g = new (Java.type("legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDeadBush"))(Java.type("legacyconnector.v1_7_10.net.minecraft.init.Blocks").deadbush); return PL.ask(l, Java.type("net.minecraft.world.level.block.Blocks").TERRACOTTA.defaultBlockState(), function (r, at) { g.generate(w, r, at[0], at[1], at[2]); }); })
+# a mod that ticks plants, as growth accelerators do: a flower the game lets stand on moss stays
+expect ^standing 25$ :: PL.on(function (p, l) { var w = PL.world1710(l), r = new (Java.type("java.util.Random"))(1); return PL.moss(l, function (x, y, z) { w.getBlock(x, y, z).updateTick(w, x, y, z, r); }); })
+js PL.wipe()
+logabsent Exception generating new chunk
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError)
