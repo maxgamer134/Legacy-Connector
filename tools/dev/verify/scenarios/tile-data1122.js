@@ -18,7 +18,7 @@ var TD = (function () {
     ['arc lamp, neither, own packet', 'galacticraftcore:arclamp', '', true, false, true, int('Facing', 2).put, int('Facing', 2).get],
     // its tag is the plain one too; the amount a client shows (clientAmount, never saved) comes by the mod's own packet, at markDirty and when the client's tile loads
     ['bin, plain tag, own packet', 'mekanism:basicblock', 'meta=6', true, true, true, function (n) { n.setInteger('itemCount', 64); n.setTag('itemType', item(false)); },
-      function (n, t, client) { return 'amount ' + (client ? t.clientAmount : n.getInteger('itemCount')); }],
+      function (n, t, client) { return 'amount ' + (client ? t.clientAmount : t.getItemCount()); }],
     ['generator, only the tag', 'galacticraftcore:machine', 'meta=0', false, false, true, int('itemCookTime', 300).put, int('itemCookTime', 300).get],
     ['pedestal, only the packet', 'lycanitesmobs:summoningpedestal', '', false, true, false,
       function (n) { n.setString('OwnerUUID', '00000000-0000-0001-0000-000000000002'); n.setString('OwnerName', 'tester'); }, function (n) { return 'owner ' + n.getString('OwnerUUID'); }],
@@ -45,7 +45,7 @@ var TD = (function () {
     b.getStateDefinition().getPossibleStates().forEach(function (s) { if (found == null && new RegExp('[\\[,]' + r[2] + '[\\],]').test('' + s)) found = s; });
     return found;
   }
-  var before = [], after = [];
+  var before = [], after = [], changed = '';
   function check(which, only) {
     var bad = [], n = 0;
     rows.forEach(function (r, i) {
@@ -71,6 +71,7 @@ var TD = (function () {
     },
     before: function () { before = rows.map(function (r, i) { return read(mc.level, i); }); return 'BEFORE ' + before.join('; '); },
     change: function () {
+      if (changed) return changed; // asked again: not written twice
       var o = on(function (l) {
         after = rows.map(function (r, i) {
           var t = tile(l, i), p = new BP(pos(i)[0], pos(i)[1], pos(i)[2]);
@@ -83,7 +84,7 @@ var TD = (function () {
         return after.join('; ');
       });
       var same = rows.filter(function (r, i) { return after[i] === before[i]; }).map(function (r) { return r[0]; });
-      return 'CHANGED ' + (rows.length - same.length) + ' OF ' + rows.length + ' ' + o + (same.length ? ' unchanged: ' + same.join('; ') : '');
+      return changed = 'CHANGED ' + (rows.length - same.length) + ' OF ' + rows.length + ' ' + o + (same.length ? ' unchanged: ' + same.join('; ') : '');
     },
     check: check,
     gone: function () { var p = pos(0); return 'gone ' + mc.level.getBlockState(new BP(p[0], p[1], p[2])).isAir(); }
