@@ -5,10 +5,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.Encoder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,8 +19,9 @@ import net.minecraft.world.item.ItemStack;
  * {@code tag}; 1.21.1's are {@code id}, an optional {@code count} and {@code components}, and it passes over the names it does not know: a stack from a
  * mod's data file or an old save came back as one item without its data (the hint books of a mod's structures were empty).
  * <p>
- * Reading takes both forms (the old one when the map has {@code Count} or {@code tag}). Writing uses 1.21.1's, as {@code ItemStack.save} does in this
- * layer; an empty stack is allowed both ways, as 1.20.1 allowed air.
+ * Reading takes both forms (the old one when the map has {@code Count} or {@code tag}). Writing gives the old one, which the mod may look into; a stack with
+ * something the old form has no place for (a newer mod's component) gets 1.21.1's {@code components} beside it, and is read from them with the old
+ * {@code Count} and {@code tag} as they are then. An empty stack is allowed both ways, as 1.20.1 allowed air.
  */
 public final class LegacyItemStackCodec {
     private LegacyItemStackCodec() {}
@@ -32,11 +35,36 @@ public final class LegacyItemStackCodec {
                 CompoundTag.CODEC.optionalFieldOf("tag").forGetter(s -> Optional.ofNullable(ItemStackNbt.getTag(s)))
         ).apply(i, LegacyItemStackCodec::stack));
 
-        private static final Codec<ItemStack> CODEC = Codec.of(ItemStack.OPTIONAL_CODEC, new Decoder<>() {
+        /** As 1.20.1 wrote it: {@code Count} always. */
+        private static final Codec<ItemStack> WRITTEN = RecordCodecBuilder.create(i -> i.group(
+                BuiltInRegistries.ITEM.byNameCodec().fieldOf("id").forGetter(ItemStack::getItem),
+                Codec.INT.fieldOf("Count").forGetter(ItemStack::getCount),
+                CompoundTag.CODEC.optionalFieldOf("tag").forGetter(LegacyItemStackCodec::tag)
+        ).apply(i, LegacyItemStackCodec::stack));
+
+        private static final Codec<ItemStack> CODEC = Codec.of(new Encoder<>() {
+            @Override
+            public <T> DataResult<T> encode(ItemStack stack, DynamicOps<T> ops, T prefix) {
+                DataResult<T> old = WRITTEN.encode(stack, ops, prefix);
+                if (stack.isEmpty() || ItemStack.isSameItemSameComponents(stack, stack(stack.getItem(), 1, tag(stack)))) return old;
+                DynamicOps<T> today = withRegistries(ops);
+                Optional<T> components = ItemStack.CODEC.encodeStart(today, stack.copyWithCount(1)).result().flatMap(t -> today.get(t, "components").result());
+                return components.isEmpty() ? old : old.flatMap(t -> ops.mergeToMap(t, ops.createString("components"), components.get()));
+            }
+        }, new Decoder<>() {
             @Override
             public <T> DataResult<Pair<ItemStack, T>> decode(DynamicOps<T> ops, T input) {
                 boolean old = ops.getMap(input).result().map(m -> m.get("Count") != null || m.get("tag") != null).orElse(false);
-                return old ? OLD.decode(ops, input) : ItemStack.OPTIONAL_CODEC.decode(ops, input);
+                if (!old) return ItemStack.OPTIONAL_CODEC.decode(ops, input);
+                DataResult<Pair<ItemStack, T>> read = OLD.decode(ops, input);
+                if (ops.get(input, "components").result().isEmpty() || read.result().isEmpty() || read.result().get().getFirst().isEmpty()) return read;
+                Optional<ItemStack> whole = ItemStack.CODEC.parse(withRegistries(ops), input).result();
+                if (whole.isEmpty()) return read;
+                ItemStack said = read.result().get().getFirst(), stack = whole.get();
+                stack.setCount(said.getCount());
+                Optional<CompoundTag> tag = ops.get(input, "tag").result().flatMap(t -> CompoundTag.CODEC.parse(ops, t).result());
+                if (!tag.equals(tag(stack))) ItemStackNbt.setTag(stack, tag.orElse(null));
+                return DataResult.success(Pair.of(stack, read.result().get().getSecond()));
             }
         });
     }
@@ -44,6 +72,16 @@ public final class LegacyItemStackCodec {
     /** {@code ItemStack.CODEC} of 1.20.1. */
     public static Codec<ItemStack> legacyCodec() {
         return Codecs.CODEC;
+    }
+
+    private static Optional<CompoundTag> tag(ItemStack stack) {
+        CompoundTag tag = ItemStackNbt.getTag(stack);
+        return tag == null ? Optional.empty() : Optional.of(tag.copy());
+    }
+
+    /** A 1.20.1 mod gives plain {@code NbtOps} or {@code JsonOps}; some components are entries of the world's registries. */
+    private static <T> DynamicOps<T> withRegistries(DynamicOps<T> ops) {
+        return ops instanceof RegistryOps<T> ? ops : MigrateContext.provider().createSerializationContext(ops);
     }
 
     private static ItemStack stack(Item item, int count, Optional<CompoundTag> tag) {

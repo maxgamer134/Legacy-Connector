@@ -62,6 +62,8 @@ net/minecraft/world/level/chunk/ImposterProtoChunk	getLiquidTicks	()Lorg/kylebee
 # answers the tag (=retarg), other calls save the whole block entity into the tag. The data packet names the block entity type instead of a number.
 net/minecraft/world/level/block/entity/BlockEntity	save	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;@special	=retarg	saveAdditional	(Lnet/minecraft/nbt/CompoundTag;)V
 net/minecraft/world/level/block/entity/BlockEntity	save	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;@virtual	org/kylebeep/legacyconnector/v1_17_1/migrate/BlockEntities1171	save	(Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;
+# the mod's own override (@own: called as it is, the helper gets its answer): the game's part no longer writes the id, the position and Forge's data
+net/minecraft/world/level/block/entity/BlockEntity	save	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;@own	org/kylebeep/legacyconnector/v1_17_1/migrate/BlockEntities1171	ownSave	(Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;
 net/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket	<init>	(Lnet/minecraft/core/BlockPos;ILnet/minecraft/nbt/CompoundTag;)V	org/kylebeep/legacyconnector/v1_17_1/migrate/BlockEntities1171	dataPacket@this	(Lnet/minecraft/core/BlockPos;ILnet/minecraft/nbt/CompoundTag;Ljava/lang/Object;)Lnet/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket;
 # getBiome(pos) answered the biome; 1.18.2 answers its holder (Levels1171)
 net/minecraft/world/level/LevelReader	getBiome	(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/biome/Biome;	org/kylebeep/legacyconnector/v1_17_1/migrate/Levels1171	getBiome	(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/biome/Biome;
@@ -449,6 +451,7 @@ net/neoforged/neoforge/client/gui/ScreenUtils	drawHoveringText	(Lnet/minecraft/w
 net/neoforged/neoforge/client/event/sound/PlaySoundEvent	getResultSound	()Lnet/minecraft/client/resources/sounds/SoundInstance;	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	resultSound	-
 net/neoforged/neoforge/client/event/sound/PlaySoundEvent	setResultSound	(Lnet/minecraft/client/resources/sounds/SoundInstance;)V	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	setResultSound	-
 net/neoforged/neoforge/client/event/ClientPlayerNetworkEvent	getNetworkManager	()Lnet/minecraft/network/Connection;	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	networkManager	-
+net/neoforged/neoforge/client/event/ClientPlayerNetworkEvent	getController	()Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	controller	-
 net/neoforged/neoforge/client/event/RenderTooltipEvent$Pre	getMaxWidth	()I	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	maxWidth	-
 net/neoforged/neoforge/client/event/RenderTooltipEvent$Pre	setMaxWidth	(I)V	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	setMaxWidth	-
 net/neoforged/neoforge/client/event/RenderTooltipEvent	getLines	()Ljava/util/List;	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	lines	-

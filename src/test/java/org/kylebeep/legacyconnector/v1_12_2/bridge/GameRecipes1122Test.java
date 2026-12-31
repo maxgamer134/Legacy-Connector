@@ -306,6 +306,16 @@ class GameRecipes1122Test {
             assertFalse(GameRecipes1122.gone(stick));
             GameRecipes1122.tagsBound();
             assertTrue(GameRecipes1122.gone(stick));
+            // the pattern recipe has no recipe of the game behind it that a data pack could take out: it stays, and a banner with a stripe is made of it
+            assertFalse(GameRecipes1122.gone(game("banneraddpattern")));
+            ItemStack[] cells = new ItemStack[9];
+            java.util.Arrays.fill(cells, ItemStack.EMPTY);
+            cells[1] = new ItemStack(Items.BANNER, 1, 15);
+            for (int i = 6; i < 9; i++) cells[i] = new ItemStack(Items.DYE, 1, 1);
+            ItemStack striped = CraftingManager.findMatchingResult(grid(cells), null);
+            assertSame(Items.BANNER, striped.getItem());
+            var pattern = striped.getSubCompound("BlockEntityTag").getTagList("Patterns", 10).getCompoundTagAt(0);
+            assertEquals("bs 1", pattern.getString("Pattern") + " " + pattern.getInteger("Color"));
         } finally {
             org.kylebeep.legacyconnector.core.ReloadRecipes.applied(null, null);
             GameRecipes1122.tagsBound();

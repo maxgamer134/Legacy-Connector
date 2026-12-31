@@ -58,9 +58,12 @@ public final class BiomeTerrain1165 {
         if (id != null) CATEGORY_BY_ID.put(ResourceLocation.parse(id), category);
     }
 
-    /** The {@code BiomeCategory1182} the biome registered under {@code id} was built with in code, or null. */
+    /** The {@code BiomeCategory1182} of the biome {@code id}: its file's ({@link BiomeFiles1165}), else the one it was built with in code; or null. */
     public static Object categoryOf(ResourceLocation id) {
-        return CATEGORY_BY_ID.get(id);
+        Object category = CATEGORY_BY_ID.get(id);
+        if (category != null || id == null) return category;
+        BiomeFiles1165.Entry file = BiomeFiles1165.of(id.toString());
+        return file == null ? null : file.category();
     }
 
     /** The {@code BiomeCategory1182} a biome object was built with in code, or null (its id need not be known yet). */
@@ -133,19 +136,27 @@ public final class BiomeTerrain1165 {
         return PENDING_STARTS.getOrDefault(generationBuilder, java.util.List.of());
     }
 
-    /** The ids of the 1.16 biomes built in code that have a surface builder (a copy). */
+    /** The ids of the 1.16 biomes that have a surface builder, from code or their file (a copy). */
     static java.util.List<String> surfaceIds() {
-        return java.util.List.copyOf(SURFACE_BY_ID.keySet());
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>(SURFACE_BY_ID.keySet());
+        BiomeFiles1165.all().forEach((id, file) -> {
+            if (file.surface() != null) ids.add(id);
+        });
+        return java.util.List.copyOf(ids);
     }
 
     /** Whether any 1.16 biome brought its own surface builder. */
     public static boolean hasSurfaces() {
-        return !SURFACE_BY_ID.isEmpty();
+        return !surfaceIds().isEmpty();
     }
 
-    /** The configured surface builder (a {@code ConfiguredSurfaceBuilder1165}) the biome {@code id} was built with in code, or null. */
+    /** The configured surface builder (a {@code ConfiguredSurfaceBuilder1165}) the biome {@code id} was built with in code or has in its file, or null. */
     public static Object surface(String id) {
         Object surface = SURFACE_BY_ID.get(id);
+        if (surface == null) {
+            surface = BiomeFiles1165.surface(id);
+            if (surface != null) SURFACE_BY_ID.put(id, surface);
+        }
         Object resolved = resolve(surface);
         if (resolved != surface && resolved != null) SURFACE_BY_ID.put(id, resolved);
         return resolved;
@@ -258,11 +269,13 @@ public final class BiomeTerrain1165 {
     /** A biome object registered under {@code id} (any registration path of the layer): its recorded terrain, if any, gets the id. */
     public static void named(ResourceLocation id, Object value) {
         if (!(value instanceof Biome biome)) return;
+        // a biome file of that id replaced what the code registered (often only a placeholder)
+        BiomeFiles1165.Entry file = BiomeFiles1165.of(id.toString());
         Object category = BUILT_CATEGORY.get(biome);
-        if (category != null) CATEGORY_BY_ID.put(id, category);
+        if (category != null && (file == null || file.category() == null)) CATEGORY_BY_ID.put(id, category);
         float[] terrain = BUILT.get(biome);
-        if (terrain != null) BY_ID.put(id.toString(), terrain);
-        Object surface = BUILT_SURFACE.get(biome);
+        if (terrain != null && (file == null || Float.isNaN(file.depth()))) BY_ID.put(id.toString(), terrain);
+        Object surface = file != null && file.surface() != null ? null : BUILT_SURFACE.get(biome);
         if (surface != null) {
             SURFACE_BY_ID.put(id.toString(), surface);
             SurfaceExtensions1165.surfaceRecorded();
@@ -289,12 +302,16 @@ public final class BiomeTerrain1165 {
 
     public static float depth(String id) {
         float[] t = recorded(id);
-        return t != null && !Float.isNaN(t[0]) ? t[0] : infer(id)[0];
+        if (t != null && !Float.isNaN(t[0])) return t[0];
+        BiomeFiles1165.Entry file = BiomeFiles1165.of(id);
+        return file != null && !Float.isNaN(file.depth()) ? file.depth() : infer(id)[0];
     }
 
     public static float scale(String id) {
         float[] t = recorded(id);
-        return t != null && !Float.isNaN(t[1]) ? t[1] : infer(id)[1];
+        if (t != null && !Float.isNaN(t[1])) return t[1];
+        BiomeFiles1165.Entry file = BiomeFiles1165.of(id);
+        return file != null && !Float.isNaN(file.scale()) ? file.scale() : infer(id)[1];
     }
 
     /** 1.16's depth and scale for a biome of the kind its name says (the vanilla biome of that kind), a forest-like biome otherwise. */

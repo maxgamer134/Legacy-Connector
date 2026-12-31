@@ -862,7 +862,7 @@ public final class BlockBridge {
      * The mod an id-era block or item that was never registered belongs to: the mod whose phase constructed it, as FML 1.4.7-1.6.4 gave the id
      * to the active mod. Only an object made outside any phase falls back to its class's package; an instance of a shim class itself
      * ({@code new Block(id, material)}) names no mod package and has no owner then. The package alone is ambiguous when several mods of a jar
-     * share it (each module's main class in one package): the first of them in discovery order took every module's blocks.
+     * share it (each module's main class in one package): the first of them in the mod list took every module's blocks.
      */
     public static org.kylebeep.legacyconnector.core.LegacyModRecord implicitOwner(Object obj) {
         org.kylebeep.legacyconnector.core.LegacyModRecord owner = legacyconnector.v1_6_4.net.minecraft.util.Ids.constructedBy(obj);
@@ -915,12 +915,34 @@ public final class BlockBridge {
         return best;
     }
 
-    /** The legacy mod whose main class shares the longest package prefix with {@code cls}. */
+    /** The legacy mod whose main class shares the longest package prefix with {@code cls}; of several, one of the class's own jar. */
     static org.kylebeep.legacyconnector.core.LegacyModRecord ownerOf(Class<?> cls) {
-        org.kylebeep.legacyconnector.core.LegacyModRecord best = null;
+        return ofOwnJar(closestByPackage(cls.getName(), org.kylebeep.legacyconnector.core.LegacyMods.all()), cls.getModule().getName());
+    }
+
+    /** The mods {@link #ownerOf} chooses from: before that choice was made by the jar, any of them could be the owner. */
+    static java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> possibleOwners(Class<?> cls) {
+        return closestByPackage(cls.getName(), org.kylebeep.legacyconnector.core.LegacyMods.all());
+    }
+
+    private static org.kylebeep.legacyconnector.core.LegacyModRecord ofOwnJar(java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> mods, String module) {
+        if (mods.size() > 1 && module != null) {
+            for (var m : mods) {
+                try {
+                    if (m.container != null && module.equals(m.container.getModInfo().getOwningFile().moduleName())) return m;
+                } catch (RuntimeException e) {
+                    // a mod without a file of its own
+                }
+            }
+        }
+        return mods.isEmpty() ? null : mods.get(0);
+    }
+
+    /** The mods whose main class shares the longest package prefix with the class {@code name}, in the order of {@code mods}. */
+    static java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> closestByPackage(String name, java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> mods) {
+        java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord> best = new java.util.ArrayList<>();
         int bestLen = -1;
-        String name = cls.getName();
-        for (var m : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
+        for (var m : mods) {
             String main = m.mainClassName == null ? "" : m.mainClassName;
             int i = 0;
             int n = Math.min(main.length(), name.length());
@@ -929,10 +951,10 @@ public final class BlockBridge {
                 if (main.charAt(i) == '.') lastDot = i;
                 i++;
             }
-            if (lastDot > bestLen) {
-                bestLen = lastDot;
-                best = m;
-            }
+            if (lastDot < bestLen) continue;
+            if (lastDot > bestLen) best.clear();
+            bestLen = lastDot;
+            best.add(m);
         }
         return best;
     }
@@ -1397,9 +1419,12 @@ public final class BlockBridge {
     }
 
     /** Whether a 1.7.10 block of the game has the name. */
-    static synchronized boolean oldName(String name) {
-        ensureVanilla();
-        Block b = BY_NAME.get(name);
+    static boolean oldName(String name) {
+        ensureVanilla(); // before the lock: each constant takes it
+        Block b;
+        synchronized (BlockBridge.class) {
+            b = BY_NAME.get(name);
+        }
         return b != null && b.mcc$vanilla != null && b.mcc$vanilla.legacyId() >= 0;
     }
 
@@ -1423,8 +1448,8 @@ public final class BlockBridge {
         // below FIRST_MOD_ID as well: in a world of the original game a mod's block may have any number the game left free, from 165 on
         int at = world == null ? 0 : world.blocks().at(id);
         if (at < 0) return rawLegacyBlock(BuiltInRegistries.BLOCK.byId(-at - 1).defaultBlockState());
+        ensureVanilla(); // before the lock: each constant takes it
         synchronized (BlockBridge.class) {
-            ensureVanilla();
             // nobody has the number in this world: neither has who had it at the start
             b = at > 0 ? BY_ID.get(at - 1) : world != null && (id >= FIRST_MOD_ID && world.blocks().knows(id) || world.blocks().kept(id)) ? null : BY_ID.get(id);
         }
@@ -1450,7 +1475,7 @@ public final class BlockBridge {
     }
 
     /** The generated Blocks class creates every vanilla wrapper; make sure it ran before any lookup. */
-    private static void ensureVanilla() {
+    static void ensureVanilla() {
         if (vanillaReady) return;
         try {
             Class.forName("legacyconnector.v1_7_10.net.minecraft.init.Blocks", true, BlockBridge.class.getClassLoader());
@@ -1480,8 +1505,8 @@ public final class BlockBridge {
         Block b = item instanceof ItemBlock ib ? ib.mcc$block() : item == null ? null : ItemBridge.blockOf(item);
         if (b != null) return b;
         if (vanillaReady && AbsentNames.closed()) return BY_ID.get(0);
+        ensureVanilla();
         synchronized (BlockBridge.class) {
-            ensureVanilla();
             return BY_ID.get(0);
         }
     }
@@ -1521,11 +1546,13 @@ public final class BlockBridge {
                 slot.legacyconnector$setSlot1710(PER_STATE);
                 return perStateBlock(state);
             }
+            ensureVanilla(); // before the lock: each constant takes it
             Block made = legacyBlockLocked(state);
             slot.legacyconnector$setSlot1710(made);
             return made;
         }
         if (VanillaFlattening.splitsAcrossIds(modern)) return perStateBlock(state);
+        ensureVanilla();
         return legacyBlockLocked(state);
     }
 
@@ -1542,8 +1569,8 @@ public final class BlockBridge {
         if (known != null) return known;
         int key = VanillaFlattening.nearestLegacyKey(state);
         Block b = null;
+        ensureVanilla();
         if (key >= 0) {
-            ensureVanilla();
             synchronized (BlockBridge.class) {
                 b = BY_ID.get(key >> 4);
             }

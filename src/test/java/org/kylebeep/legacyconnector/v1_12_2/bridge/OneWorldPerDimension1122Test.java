@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
@@ -265,6 +266,101 @@ class OneWorldPerDimension1122Test {
         }
         assertEquals(outside.nextInt(100), world.rand.nextInt(100), "the world's own random goes on");
         assertFalse(org.kylebeep.legacyconnector.core.worldgen.StepRandom.inStep());
+    }
+
+    /** The delay of the one tick waiting at {@link #PLACE} in the level, or -1. */
+    private static long delay(net.minecraft.world.ticks.LevelChunkTicks<net.minecraft.world.level.block.Block> ticks) {
+        var all = ticks.getAll().toList();
+        return all.size() == 1 && all.getFirst().pos().equals(PLACE) ? all.getFirst().triggerTick() : -1;
+    }
+
+    /** The level's own list of waiting block ticks, with stone at {@link #PLACE}. */
+    private static net.minecraft.world.ticks.LevelChunkTicks<net.minecraft.world.level.block.Block> ticks(GenRegionForTests region) throws ReflectiveOperationException {
+        var level = (BlocksLevel) region.getLevel();
+        level.put(PLACE, Blocks.STONE.defaultBlockState());
+        var all = new net.minecraft.world.ticks.LevelTicks<net.minecraft.world.level.block.Block>(chunk -> true, () -> net.minecraft.util.profiling.InactiveProfiler.INSTANCE);
+        var here = new net.minecraft.world.ticks.LevelChunkTicks<net.minecraft.world.level.block.Block>();
+        all.addContainer(new net.minecraft.world.level.ChunkPos(PLACE), here);
+        Allocated.set(level, net.minecraft.server.level.ServerLevel.class, "blockTicks", all);
+        return here;
+    }
+
+    private static void schedule(World world) {
+        world.scheduleUpdate(new BlockPos(3, 60, 3), legacyconnector.v1_12_2.net.minecraft.init.Blocks.STONE, 5);
+    }
+
+    /** Generators turn immediate updates on while a liquid flows. One that fails there must not leave the dimension without delays. */
+    @Test
+    void aFailingGeneratorLeavesNoImmediateUpdatesBehind() throws Exception {
+        var region = region();
+        var ticks = ticks(region);
+        World world = WorldBridge1122.wrap(region.getLevel());
+        run(region, (random, x, z, w, generator, provider) -> {
+            assertSame(world, w);
+            World.mcc$set$scheduledUpdatesAreImmediate(w, true);
+            throw new IllegalStateException("a mod's fault");
+        });
+        schedule(world);
+        assertEquals(5, delay(ticks), "the update waits for its delay");
+        try (var step = WorldBridge1122.generation(region)) {
+            assertThrows(IllegalStateException.class, () -> step.world().mcc$building("a generator", () -> {
+                World.mcc$set$scheduledUpdatesAreImmediate(step.world(), true);
+                throw new IllegalStateException("a mod's fault");
+            }));
+            assertFalse(World.mcc$get$scheduledUpdatesAreImmediate(step.world()), "nor the next generator of the chunk");
+        }
+    }
+
+    /** While a thread generates with immediate updates, the updates of the running world keep their delay. */
+    @Test
+    void anotherThreadsGeneratorDoesNotTakeTheDelayAway() throws Exception {
+        var region = region();
+        var ticks = ticks(region);
+        World world = WorldBridge1122.wrap(region.getLevel());
+        var on = new java.util.concurrent.CountDownLatch(1);
+        var goOn = new java.util.concurrent.CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(1)) {
+            var generating = pool.submit(() -> {
+                try (var step = WorldBridge1122.generation(region)) {
+                    World.mcc$set$scheduledUpdatesAreImmediate(step.world(), true);
+                    World.mcc$set$captureBlockSnapshots(step.world(), true);
+                    World.mcc$set$restoringBlockSnapshots(step.world(), true);
+                    on.countDown();
+                    assertTrue(goOn.await(30, TimeUnit.SECONDS));
+                    return World.mcc$get$scheduledUpdatesAreImmediate(step.world()) && World.mcc$get$captureBlockSnapshots(step.world())
+                            && World.mcc$get$restoringBlockSnapshots(step.world());
+                }
+            });
+            try {
+                assertTrue(on.await(30, TimeUnit.SECONDS));
+                schedule(world);
+                assertEquals(5, delay(ticks), "the update waits for its delay");
+            } finally {
+                goOn.countDown();
+            }
+            assertTrue(generating.get(60, TimeUnit.SECONDS), "the generator keeps what it set");
+        }
+    }
+
+    /** Forge's snapshot switches too: a generator's stay with its step. */
+    @Test
+    void snapshotSwitchesStayWithTheStep() throws Exception {
+        var first = region();
+        var second = region().beside(first);
+        try (var step = WorldBridge1122.generation(first)) {
+            World world = step.world();
+            World.mcc$set$captureBlockSnapshots(world, true);
+            World.mcc$set$restoringBlockSnapshots(world, true);
+            try (var again = WorldBridge1122.generation(first)) {
+                assertTrue(World.mcc$get$captureBlockSnapshots(again.world()), "the same region goes on as it was");
+                World.mcc$set$captureBlockSnapshots(world, false);
+            }
+            assertTrue(World.mcc$get$captureBlockSnapshots(world), "the outer step's own is back");
+        }
+        try (var step = WorldBridge1122.generation(second)) {
+            assertFalse(World.mcc$get$captureBlockSnapshots(step.world()));
+            assertFalse(World.mcc$get$restoringBlockSnapshots(step.world()));
+        }
     }
 
     @Test

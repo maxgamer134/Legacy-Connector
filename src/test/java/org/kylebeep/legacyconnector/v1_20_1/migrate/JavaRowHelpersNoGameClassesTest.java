@@ -44,7 +44,7 @@ import org.objectweb.asm.tree.TypeInsnNode;
  */
 class JavaRowHelpersNoGameClassesTest {
     /** The JDK methods every class calls; rows on them run in any legacy class, at any time. */
-    private static final Set<String> EVERYWHERE = Set.of("toString", "valueOf", "hashCode", "equals", "concat");
+    private static final Set<String> EVERYWHERE = Set.of("toString", "valueOf", "hashCode", "equals", "concat", "append", "format");
 
     @Test
     void helpersOfRowsOnMethodsEveryClassCallsNameNoGameClass() throws Exception {

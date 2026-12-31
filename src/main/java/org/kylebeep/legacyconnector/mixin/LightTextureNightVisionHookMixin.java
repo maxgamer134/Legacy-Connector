@@ -8,7 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
+import org.kylebeep.legacyconnector.client.LightMapTicks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
@@ -25,17 +25,12 @@ public abstract class LightTextureNightVisionHookMixin {
             target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/core/Holder;)Z"), require = 0)
     private boolean legacyconnector$coremodNightVision(LocalPlayer player, Holder<MobEffect> effect, Operation<Boolean> original) {
         boolean has = original.call(player, effect);
-        if (effect.equals(MobEffects.NIGHT_VISION) && CoremodSites.Client.NIGHT_VISION_ACTIVE.listed()) return CoremodSites.Client.nightVisionActive(has);
-        return has;
+        return effect.equals(MobEffects.NIGHT_VISION) ? LightMapTicks.nightVisionActive(has) : has;
     }
 
     @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/GameRenderer;getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"), require = 0)
     private float legacyconnector$coremodNightVisionAmount(LivingEntity entity, float partialTick, Operation<Float> original) {
-        // vanilla's scale needs the effect; without it (a hook turned night vision on) the base amount is nothing
-        boolean counts = entity.hasEffect(MobEffects.NIGHT_VISION)
-                && (!CoremodSites.Client.NIGHT_VISION_GATE.listed() || CoremodSites.Client.nightVisionCounts(entity));
-        float amount = counts ? original.call(entity, partialTick) : 0.0F;
-        return CoremodSites.Client.NIGHT_VISION_AMOUNT.listed() ? CoremodSites.Client.nightVisionAmount(entity, amount, partialTick) : amount;
+        return LightMapTicks.nightVisionAmount(entity, partialTick, () -> original.call(entity, partialTick));
     }
 }

@@ -25,4 +25,11 @@ public interface LevelTimeAccess1710Mixin {
         phase = org.kylebeep.legacyconnector.v1_12_2.dimension.DimensionTime1122.moonPhase((LevelTimeAccess) this, phase);
         if (phase != current) callback.setReturnValue(phase);
     }
+
+    @Inject(method = "getMoonBrightness", at = @At("RETURN"), cancellable = true)
+    private void legacyconnector$changedMoon(CallbackInfoReturnable<Float> callback) {
+        float current = callback.getReturnValueF();
+        float brightness = org.kylebeep.legacyconnector.v1_12_2.dimension.DimensionTime1122.moonBrightness((LevelTimeAccess) this, current);
+        if (brightness != current) callback.setReturnValue(brightness);
+    }
 }

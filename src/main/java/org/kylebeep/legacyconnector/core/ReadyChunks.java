@@ -25,6 +25,17 @@ public final class ReadyChunks {
         return level.getChunkSource().getVisibleChunkIfPresent(ChunkPos.asLong(cx, cz));
     }
 
+    /**
+     * Whether the game holds anything of the chunk: finished, in the making, read from its save only as far as new land beside it needs, or dropped and not
+     * saved yet. The old games had a chunk in their table from the moment it was read or made until the step that saved it, so what a mod keeps for a chunk
+     * belongs to it all that time and is saved with it. Not whether the chunk can be read, which {@link #ready} says. Dropped chunks are the server thread's own.
+     */
+    public static boolean inMemory(ServerLevel level, int cx, int cz) {
+        if (holder(level, cx, cz) != null) return true;
+        return level.getServer().isSameThread() && level.getChunkSource().chunkMap instanceof org.kylebeep.legacyconnector.mixin.ChunkMapDroppedChunksAccess map
+                && map.legacyconnector$droppedChunks().containsKey(ChunkPos.asLong(cx, cz));
+    }
+
     public static LevelChunk now(ServerLevel level, int cx, int cz) {
         var holder = holder(level, cx, cz);
         if (holder != null && holder.getChunkIfPresent(ChunkStatus.FULL) instanceof LevelChunk chunk) return chunk;

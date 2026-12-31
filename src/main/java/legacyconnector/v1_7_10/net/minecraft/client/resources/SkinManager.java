@@ -67,12 +67,13 @@ public class SkinManager {
     public ResourceLocation loadSkin(MinecraftProfileTexture texture, final MinecraftProfileTexture.Type type, final SkinAvailableCallback callback) {
         var hooks = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.SKIN_LOAD;
         if (hooks.active()) hooks.fire(texture, type, callback);
-        final ResourceLocation location = new ResourceLocation("skins/" + texture.getHash());
+        // the name at the end of the address, as 1.7.10's authlib took it: today's refuses what is no whole address
+        String hash = org.apache.commons.io.FilenameUtils.getBaseName(texture.getUrl());
+        final ResourceLocation location = new ResourceLocation("skins/" + hash);
         if (textureManager.getTexture(location) != null) {
             if (callback != null) callback.onSkinAvailable(type, location);
             return location;
         }
-        String hash = texture.getHash();
         File dir = new File(skinCacheDir, hash.length() > 2 ? hash.substring(0, 2) : "xx");
         File file = new File(dir, hash);
         final ImageBufferDownload skinFixer = type == MinecraftProfileTexture.Type.SKIN ? new ImageBufferDownload() : null;

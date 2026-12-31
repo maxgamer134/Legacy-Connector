@@ -306,14 +306,27 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
         if (instance != null) net.minecraft.client.Minecraft.getInstance().getSoundManager().stop(instance);
     }
 
-    /** The legacy sounds still playing, for the sound manager's {@code playingSounds} view (keyed by an id of the sound, as 1.7.10 keyed them by a UUID string). */
+    /** The sounds still playing, the game's own too, for the sound manager's {@code playingSounds} view (keyed by an id of the sound, as 1.7.10 keyed them by a UUID string). */
     java.util.Map<String, ISound> mcc$playingSounds() {
-        java.util.List<ISound> sounds;
+        return mcc$playingSounds(org.kylebeep.legacyconnector.core.client.EngineSounds.now(), this::isSoundPlaying);
+    }
+
+    java.util.Map<String, ISound> mcc$playingSounds(java.util.Collection<SoundInstance> engine, java.util.function.Predicate<ISound> plays) {
+        java.util.List<ISound> sounds, games = new java.util.ArrayList<>();
         synchronized (playing) {
             sounds = new java.util.ArrayList<>(playing.keySet());
+            var known = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<SoundInstance, Boolean>());
+            for (SoundInstance one : playing.values()) known.add(org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.playing(one));
+            for (SoundInstance one : engine) {
+                if (known.contains(one)) continue;
+                ISound view = mcc$legacy(one);
+                playing.put(view, one); // so that a mod can ask for it and stop it
+                games.add(view);
+            }
         }
         java.util.Map<String, ISound> out = new java.util.LinkedHashMap<>();
-        for (ISound s : sounds) if (s != null && isSoundPlaying(s)) out.put(Integer.toHexString(System.identityHashCode(s)), s);
+        for (ISound s : sounds) if (s != null && plays.test(s)) out.put(Integer.toHexString(System.identityHashCode(s)), s);
+        for (ISound s : games) out.put(Integer.toHexString(System.identityHashCode(s)), s);
         return out;
     }
 

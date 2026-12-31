@@ -31,6 +31,14 @@ public final class RingLock extends ReentrantLock {
         return getOwner();
     }
 
+    private List<Thread> holders() {
+        List<Thread> out = new ArrayList<>(2);
+        Thread owner = getOwner(), worker = lent.holder();
+        if (owner != null) out.add(owner);
+        if (worker != null) out.add(worker);
+        return out;
+    }
+
     /** What to unlock, or null when this thread goes on without. */
     public ReentrantLock enter() {
         return enter(LegacyModLocks.onServerThread() ? serverNanos : Long.MAX_VALUE);
@@ -66,11 +74,7 @@ public final class RingLock extends ReentrantLock {
                     interrupted = true; // the game stops its workers this way; what they are in the middle of is still built one after the other
                 }
                 if (System.nanoTime() - start >= nanos) return null;
-                List<Thread> before = new ArrayList<>(2);
-                Thread owner = getOwner();
-                if (owner != null) before.add(owner);
-                if (lent.holder() != null) before.add(lent.holder());
-                var behind = LegacyModLocks.behind(before, self, true, owner);
+                var behind = LegacyModLocks.behind(this::holders, self, true, getOwner());
                 if (behind == LegacyModLocks.Behind.SELF) return null;
                 // somebody behind whom the holder stands waits for a chunk, perhaps for the one this thread makes
                 if (behind == LegacyModLocks.Behind.NOTHING) chunkWait = 0;

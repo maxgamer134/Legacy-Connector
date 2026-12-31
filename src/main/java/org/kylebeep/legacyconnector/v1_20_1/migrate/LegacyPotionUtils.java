@@ -110,7 +110,7 @@ public class LegacyPotionUtils {
     public static Potion getPotion(net.minecraft.nbt.CompoundTag tag) {
         if (tag != null && tag.contains("Potion", net.minecraft.nbt.Tag.TAG_STRING)) {
             net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(tag.getString("Potion"));
-            if (id != null && net.minecraft.core.registries.BuiltInRegistries.POTION.containsKey(id)) return org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.POTION, id);
+            if (org.kylebeep.legacyconnector.core.host.HostRegistries.has(net.minecraft.core.registries.BuiltInRegistries.POTION, id)) return org.kylebeep.legacyconnector.core.host.HostRegistries.get(net.minecraft.core.registries.BuiltInRegistries.POTION, id);
         }
         if (tag instanceof LiveItemTag live) return getPotion(live.stack());
         return Potions.WATER.value();

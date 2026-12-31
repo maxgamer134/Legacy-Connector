@@ -86,6 +86,10 @@ public class NetherFortressFeature1171 extends VanillaStructureFeature1171 {
 
         public void generatePieces(RegistryAccess registries, ChunkGenerator generator, StructureTemplateManager templates, int chunkX, int chunkZ, Biome biome,
                 NoneFeatureConfiguration config) {
+            org.kylebeep.legacyconnector.core.worldgen.PieceLayouts.alone(() -> layOut(generator, chunkX, chunkZ));
+        }
+
+        private void layOut(ChunkGenerator generator, int chunkX, int chunkZ) {
             NetherFortressPieces.StartPiece start = new NetherFortressPieces.StartPiece(this.random, (chunkX << 4) + 2, (chunkZ << 4) + 2);
             this.pieces.add(start);
             start.addChildren(start, this, this.random);

@@ -32,6 +32,7 @@
   "legacyconnector.options.legacy_mod_settings": "Legacy Mod Settings",
   "legacyconnector.spawn_egg_prefix": "Spawn",
   "legacyconnector.spawn_egg": "%s Spawn Egg",
+  "legacyconnector.waila.hold_for_more": "Hold %s for more info",
   "config.jade.plugin_legacyconnector.legacy_waila_blocks": "Legacy mod blocks (Waila)",
   "config.jade.plugin_legacyconnector.legacy_waila_entities": "Legacy mod entities (Waila)",
   "config.jade.plugin_legacyconnector.legacy_waila_blocks_1122": "Legacy 1.12.2 mod blocks (Waila)",

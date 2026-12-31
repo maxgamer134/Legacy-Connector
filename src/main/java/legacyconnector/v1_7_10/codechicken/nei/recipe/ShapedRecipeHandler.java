@@ -8,7 +8,8 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 
 /**
  * NEI's shaped crafting handler. Mods extend it for their own shaped recipes (adding to {@link #arecipes}); the vanilla
- * recipe list itself is JEI's.
+ * recipe list itself is the recipe viewer's: asked for {@code "crafting"} or for an item, this class alone lists nothing. Every lookup still goes
+ * NEI's way ({@code "item"} to {@code loadCraftingRecipes(ItemStack)}), so a mod's handler that calls {@code super} gets it.
  */
 public class ShapedRecipeHandler extends TemplateRecipeHandler {
     public class CachedShapedRecipe extends CachedRecipe {
@@ -81,10 +82,5 @@ public class ShapedRecipeHandler extends TemplateRecipeHandler {
     @Override
     public Class<? extends GuiContainer> getGuiClass() {
         return null;
-    }
-
-    @Override
-    public void loadCraftingRecipes(String outputId, Object... results) {
-        // The base handler would list the vanilla recipes, which JEI already has; mods override this for theirs.
     }
 }

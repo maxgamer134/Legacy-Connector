@@ -125,7 +125,12 @@ public final class Vanilla1122 {
      * the modern one, mapping back to it (stack conversions, the addon API). It joins the legacy item registry, as the wrapper, the first time
      * its number is asked for ({@link #adoptStandIn}).
      */
-    public static synchronized Item standIn(net.minecraft.world.item.Item modern) {
+    public static Item standIn(net.minecraft.world.item.Item modern) {
+        ensureLoaded(); // before the lock, see there
+        return standInLocked(modern);
+    }
+
+    private static synchronized Item standInLocked(net.minecraft.world.item.Item modern) {
         Item existing = STAND_INS.get(modern);
         if (existing != null) return existing;
         // the same legacy object as the registered wrapper, once there is one: two objects for one modern item never compare equal
@@ -146,12 +151,22 @@ public final class Vanilla1122 {
     }
 
     /** Registers a stand-in made by {@link #standIn} as the item's legacy wrapper (the same object); anything else stays as it is. */
-    static synchronized void adoptStandIn(Item item) {
+    static void adoptStandIn(Item item) {
+        ensureLoaded(); // before the lock, see there
+        adoptStandInLocked(item);
+    }
+
+    private static synchronized void adoptStandInLocked(Item item) {
         if (item.mcc$vanillaModern instanceof net.minecraft.world.item.Item m && STAND_INS.get(m) == item) itemForModern(m);
     }
 
     /** The legacy wrapper of a modern vanilla item (made on first use). */
-    public static synchronized Item itemForModern(net.minecraft.world.item.Item modern) {
+    public static Item itemForModern(net.minecraft.world.item.Item modern) {
+        ensureLoaded(); // before the lock, see there
+        return itemForModernLocked(modern);
+    }
+
+    private static synchronized Item itemForModernLocked(net.minecraft.world.item.Item modern) {
         Item existing = ITEM_REVERSE.get(modern);
         if (existing != null) return existing;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(modern);
@@ -184,7 +199,12 @@ public final class Vanilla1122 {
         ITEM_REVERSE.put(modern, legacy);
     }
 
-    public static synchronized Item item(String field) {
+    public static Item item(String field) {
+        ensureLoaded(); // before the lock, see there
+        return itemLocked(field);
+    }
+
+    private static synchronized Item itemLocked(String field) {
         String legacy = legacyPath(field);
         ResourceLocation id = find(BuiltInRegistries.ITEM, ITEM_NAMES.getOrDefault(field, BLOCK_NAMES.getOrDefault(field, legacy)));
         var modern = id == null ? null : org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
@@ -581,7 +601,12 @@ public final class Vanilla1122 {
     }
 
     /** The legacy wrapper of a modern vanilla block (made on first use, named after the modern block). */
-    public static synchronized Block blockForModern(net.minecraft.world.level.block.Block modern) {
+    public static Block blockForModern(net.minecraft.world.level.block.Block modern) {
+        ensureLoaded(); // before the lock, see there
+        return blockForModernLocked(modern);
+    }
+
+    private static synchronized Block blockForModernLocked(net.minecraft.world.level.block.Block modern) {
         Block existing = BLOCK_REVERSE.get(modern);
         if (existing != null) return existing;
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(modern);
@@ -598,7 +623,12 @@ public final class Vanilla1122 {
      * An unregistered legacy block standing for a modern block 1.12.2 never had (a barrel, a modern mod's block), mapping back to it: legacy code
      * reads a solid block there instead of air. A named registry lookup may expose the same wrapper.
      */
-    public static synchronized Block standInBlock(net.minecraft.world.level.block.Block modern) {
+    public static Block standInBlock(net.minecraft.world.level.block.Block modern) {
+        ensureLoaded(); // before the lock, see there
+        return standInBlockLocked(modern);
+    }
+
+    private static synchronized Block standInBlockLocked(net.minecraft.world.level.block.Block modern) {
         Block existing = BLOCK_REVERSE.get(modern); // the registered one, once there is one
         if (existing != null || (existing = STAND_IN_BLOCKS.get(modern)) != null) return existing;
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(modern);
@@ -1080,7 +1110,12 @@ public final class Vanilla1122 {
     }
 
     /** {legacy item, meta} of a modern item that is a metadata variant of a 1.12 vanilla item or of a bound one, or null. */
-    public static synchronized Object[] legacyVariant(net.minecraft.world.item.Item modern) {
+    public static Object[] legacyVariant(net.minecraft.world.item.Item modern) {
+        ensureLoaded(); // before the lock, see there
+        return legacyVariantLocked(modern);
+    }
+
+    private static synchronized Object[] legacyVariantLocked(net.minecraft.world.item.Item modern) {
         Object[] bound = BOUND_VARIANTS.get(modern);
         if (bound != null) return bound;
         if (variantReverse == null) {
@@ -1278,18 +1313,23 @@ public final class Vanilla1122 {
         return false;
     }
 
-    private static boolean loaded;
+    private static volatile boolean loaded;
 
-    /** Creates the generated Blocks/Items wrappers once (they register themselves by name). */
+    /**
+     * Creates the generated Blocks/Items wrappers once (they register themselves by name). To be called before this class's or a registry's lock is
+     * taken: each constant takes them, so whoever holds one and waits for another thread's initializer waits for good. Each class's last constant
+     * is null while the initializer of that class is what calls, and the thread goes on with it.
+     */
     public static void ensureLoaded() {
         if (loaded) return;
-        loaded = true;
         try {
-            Class.forName("legacyconnector.v1_12_2.net.minecraft.init.Blocks", true, Vanilla1122.class.getClassLoader());
-            Class.forName("legacyconnector.v1_12_2.net.minecraft.init.Items", true, Vanilla1122.class.getClassLoader());
-        } catch (ClassNotFoundException | LinkageError e) {
+            // the blocks first: the items need them
+            if (legacyconnector.v1_12_2.net.minecraft.init.Blocks.YELLOW_SHULKER_BOX == null) return;
+            if (legacyconnector.v1_12_2.net.minecraft.init.Items.WRITTEN_BOOK == null) return;
+        } catch (LinkageError e) {
             // the lookups simply find nothing
         }
+        loaded = true;
     }
 
     /**

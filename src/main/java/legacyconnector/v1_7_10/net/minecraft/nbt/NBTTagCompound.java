@@ -275,7 +275,7 @@ public class NBTTagCompound extends NBTBase {
     public String getString(String key) {
         // a tag of another kind gives its text, as in 1.7.10 ("17L")
         Tag tag = mcc$tag.get(key);
-        return tag == null ? "" : tag instanceof net.minecraft.nbt.StringTag ? tag.getAsString() : NBTBase.mcc$text(tag);
+        return tag == null ? "" : tag instanceof net.minecraft.nbt.StringTag ? org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.saved(tag.getAsString()) : NBTBase.mcc$text(tag);
     }
 
     public byte[] getByteArray(String key) {

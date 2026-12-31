@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * A mob of the base game that original code builds itself ({@code new EntityCreeper(world)}) and spawns: the game's own mob of that kind
@@ -32,7 +33,7 @@ public final class VanillaMobsB173 {
     /** The health the constructor of that Beta class gives. */
     static int freshHealth(LivingEntity legacy){
         try{
-            var fresh=(LivingEntity)legacy.getClass().getConstructor(World.class).newInstance(legacy.world);
+            var fresh=(LivingEntity)Declared.publicConstructor(legacy.getClass(), World.class).newInstance(legacy.world);
             if(fresh instanceof SlimeEntity slime)slime.setSize(((SlimeEntity)legacy).getSize());
             return fresh.health;
         }catch(ReflectiveOperationException error){return legacy.health;}

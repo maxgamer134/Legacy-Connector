@@ -358,6 +358,7 @@ public class GL11 extends GL11Guard {
             case 3553: return org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.unitTexture2d();
             case 2896: case 3008: case 2912: return RenderContext.fixedFunctionEnabled(cap); // GL_LIGHTING, GL_ALPHA_TEST, GL_FOG
             case 32826: return RenderContext.rescaleNormal();
+            case 2977: return RenderContext.normalizeNormals();
             case 2852: return RenderContext.lineStipple();
             case 0x8458: return RenderContext.mcc$colorSum(); // GL_COLOR_SUM
             case 2903: return org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.current().colorMaterial(); // GL_COLOR_MATERIAL
@@ -366,7 +367,7 @@ public class GL11 extends GL11Guard {
             case 3168: case 3169: case 3170: case 3171: return RenderContext.mcc$texGenEnabled(cap - 3168); // GL_TEXTURE_GEN_S..Q
             case 0x8074: case 0x8075: case 0x8076: case 0x8077: case 0x8078: case 0x8079: case 0x8457: case 0x845E: // GL_VERTEX_ARRAY .. GL_EDGE_FLAG_ARRAY, fog, secondary colour
                 return org.kylebeep.legacyconnector.v1_7_10.client.ClientArrays.isEnabled(cap);
-            case 2977: case 3552:
+            case 3552:
                 return false;
             default:
                 if (cap >= 0x4000 && cap <= 0x4007) return false; // GL_LIGHT0..7
@@ -949,6 +950,7 @@ public class GL11 extends GL11Guard {
             case 2896 -> org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setLighting(on); // GL_LIGHTING
             case 2912 -> org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setFog(on); // GL_FOG
             case 32826 -> RenderContext.setRescaleNormal(on); // GL_RESCALE_NORMAL
+            case 2977 -> RenderContext.setNormalizeNormals(on); // GL_NORMALIZE
             case 2852 -> RenderContext.setLineStipple(on); // GL_LINE_STIPPLE
             case 3058 -> RenderContext.setLogic(on); // GL_COLOR_LOGIC_OP
             case 0x8458 -> RenderContext.mcc$colorSum(on); // GL_COLOR_SUM

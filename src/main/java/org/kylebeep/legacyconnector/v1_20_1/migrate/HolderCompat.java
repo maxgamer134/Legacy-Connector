@@ -574,6 +574,12 @@ public final class HolderCompat {
                             if (e != null || name.equals("byId")) return e;
                             throw new IllegalArgumentException("No value with id " + n);
                         }
+                        if (name.equals("wrapAsHolder") && args != null && args.length == 1 && args[0] instanceof LegacyEnchantment e) {
+                            // the registry's own holder, which has the tags; asked for the wrapper the registry made one without
+                            ResourceLocation id = e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
+                            var entry = id == null ? null : real.getHolder(id).orElse(null);
+                            return entry == null ? net.minecraft.core.Holder.direct(e) : legacyValued(entry);
+                        }
                         if (args != null && args.length == 1) {
                             ResourceLocation id = idOf(args[0]);
                             if (id != null && name.equals("get")) return LegacyEnchantments.lookupLegacy(id);

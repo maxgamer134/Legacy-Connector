@@ -145,7 +145,10 @@ public abstract class Container {
      * the hosting menu for every click and reach it through {@code super.slotClick}. Without a menu (no window shows it) it is 1.12.2's.
      */
     public ItemStack slotClick(int slotId, int dragType, ClickType clickType, EntityPlayer player) {
-        if (mcc$menu == null) return mcc$click(slotId, dragType, clickType, player);
+        if (mcc$menu == null) {
+            return org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesClicks.clickRefused(this, slotId, dragType, clickType, player) ? ItemStack.EMPTY
+                    : mcc$click(slotId, dragType, clickType, player);
+        }
         ItemStack before = slotId >= 0 && slotId < inventorySlots.size() ? inventorySlots.get(slotId).getStack().copy() : ItemStack.EMPTY;
         if (mcc$menu instanceof org.kylebeep.legacyconnector.v1_12_2.gui.LegacyMenu1122 menu) menu.mcc$modernClick(slotId, dragType, clickType);
         return before;

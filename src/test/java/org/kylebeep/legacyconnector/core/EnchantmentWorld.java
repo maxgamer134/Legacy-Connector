@@ -49,6 +49,10 @@ public final class EnchantmentWorld {
         return this;
     }
 
+    public RegistryAccess access() {
+        return access;
+    }
+
     public static void leave() {
         MigrateContext.reset();
     }

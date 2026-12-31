@@ -59,6 +59,7 @@ public class BlockRendererDispatcher {
     }
 
     public boolean renderBlock(IBlockState state, BlockPos pos, IBlockAccess blockAccess, BufferBuilder bufferBuilderIn) {
+        if (org.kylebeep.legacyconnector.v1_12_2.client.MeshReplaced1122.handedOn(state, pos, bufferBuilderIn)) return true;
         try {
             var redirectSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.BLOCK_MESH_REDIRECT; // coremod hook site (no-op unless listed)
             if (redirectSite.listed() && redirectSite.active()) {

@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
 import net.neoforged.neoforge.fluids.FluidStack;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.FluidBridge;
 
 /**
@@ -103,7 +104,7 @@ public final class CofhGuiTanks {
                 if (!a.tank().isInstance(element)) continue;
                 Object tank = a.tankField().get(element);
                 if (tank == null) continue;
-                var getFluid = tank.getClass().getMethod("getFluid");
+                var getFluid = Declared.publicMethod(tank.getClass(), "getFluid");
                 getFluid.setAccessible(true); // a tank class that is not public (a mod's own inner class) still answers
                 Object stack = getFluid.invoke(tank);
                 if (stack == null) continue;

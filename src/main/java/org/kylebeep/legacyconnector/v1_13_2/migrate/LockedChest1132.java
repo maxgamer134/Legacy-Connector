@@ -74,7 +74,7 @@ public final class LockedChest1132 implements LockableContainer1132, MenuProvide
 
     @Override
     public int getMaxStackSize() {
-        return inventory.getMaxStackSize();
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.StackLimits1201.ofContainer(inventory);
     }
 
     @Override

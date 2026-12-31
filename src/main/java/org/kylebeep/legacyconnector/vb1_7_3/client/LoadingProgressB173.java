@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.kylebeep.legacyconnector.core.synth.Synth;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -57,7 +58,7 @@ public final class LoadingProgressB173 {
                 // is redrawn every frame, so the renderer's own rate limit (it skips a draw within 20 ms of the last) would leave some frames
                 // without its additions, which shows as flicker on a fast display.
                 resetRateLimit(renderer);
-                renderer.getClass().getMethod("progressStagePercentage", int.class).invoke(renderer, percent(screen));
+                Declared.publicMethod(renderer.getClass(), "progressStagePercentage", int.class).invoke(renderer, percent(screen));
             } finally {
                 ClientGuiB173.end();
             }
@@ -79,7 +80,7 @@ public final class LoadingProgressB173 {
     }
 
     private static void call(Object renderer, String method, String text) throws ReflectiveOperationException {
-        renderer.getClass().getMethod(method, String.class).invoke(renderer, text);
+        Declared.publicMethod(renderer.getClass(), method, String.class).invoke(renderer, text);
     }
 
     /** The chunk preparation progress in percent, or -1 (no bar) where the native screen has none. */

@@ -1,11 +1,13 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Function;
 import javax.vecmath.Matrix4f;
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
@@ -39,12 +41,28 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
  * model of each item subtype registered with it).
  */
 public final class Models1122 {
-    private static final Map<BakedModel, IBakedModel> LEGACY = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<IBakedModel, BakedModel> MODERN = Collections.synchronizedMap(new WeakHashMap<>());
-    /** A new bake: each wrapper holds the model it is kept under, so the weak maps alone never let the old ones go. */
+    // the values are weak too: a wrapper holds the model it is kept under, and a model baked for one draw (an animated item) must go
+    private static final Map<BakedModel, WeakReference<IBakedModel>> LEGACY = new WeakHashMap<>();
+    private static final Map<IBakedModel, WeakReference<BakedModel>> MODERN = new WeakHashMap<>();
+
+    /** The wrapper kept for a model, the same one for as long as somebody holds it. */
+    private static <K, V> V wrapper(Map<K, WeakReference<V>> kept, K model, Function<K, V> make) {
+        synchronized (kept) {
+            var known = kept.get(model);
+            V wrapper = known == null ? null : known.get();
+            if (wrapper == null) kept.put(model, new WeakReference<>(wrapper = make.apply(model)));
+            return wrapper;
+        }
+    }
+
+    /** A new bake. */
     static void reloaded() {
-        LEGACY.clear();
-        MODERN.clear();
+        synchronized (LEGACY) {
+            LEGACY.clear();
+        }
+        synchronized (MODERN) {
+            MODERN.clear();
+        }
         BLOCK_ONLY.clear();
     }
 
@@ -76,7 +94,7 @@ public final class Models1122 {
     public static IBakedModel legacy(BakedModel modern) {
         if (modern == null) return null;
         if (modern instanceof ModernView view) return view.legacy;
-        return LEGACY.computeIfAbsent(modern, LegacyView::new);
+        return wrapper(LEGACY, modern, LegacyView::new);
     }
 
     /**
@@ -123,7 +141,7 @@ public final class Models1122 {
     public static BakedModel modern(IBakedModel legacy) {
         if (legacy == null) return null;
         if (legacy instanceof LegacyView view) return view.modern;
-        return MODERN.computeIfAbsent(legacy, ModernView::new);
+        return wrapper(MODERN, legacy, ModernView::new);
     }
 
     private static final ThreadLocal<java.util.Set<Object>> BLOCK_ONLY_ACTIVE = ThreadLocal.withInitial(java.util.HashSet::new);
@@ -368,8 +386,17 @@ public final class Models1122 {
         List<net.minecraft.client.resources.model.ModelResourceLocation> viaMapper = viaCurrentMapper(location);
         if (viaMapper != null) return viaMapper;
         if (variant.equals("normal") && namedFiles.contains(id)) return List.of(net.minecraft.client.resources.model.ModelResourceLocation.standalone(id));
+        if (id.getNamespace().equals("minecraft") && !"inventory".equals(variant)) {
+            List<net.minecraft.client.resources.model.ModelResourceLocation> old = VANILLA.computeIfAbsent(location.toString(),
+                    name -> org.kylebeep.legacyconnector.v1_12_2.VanillaLooks1122.named(id.getPath(), variant).stream()
+                            .map(net.minecraft.client.renderer.block.BlockModelShaper::stateToModelLocation).toList());
+            if (!old.isEmpty()) return old;
+        }
         return List.of(new net.minecraft.client.resources.model.ModelResourceLocation(id, variant.equals("normal") ? "" : variant));
     }
+
+    /** The places of the game's own blocks by 1.12.2's names, as they were asked for; the same for every bake. */
+    private static final Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> VANILLA = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The metadata value each value of a block is drawn as, or null when all of them have states of their own (see Assets1122.metaAliases). */
     private static int[] metaAliases(Block block) {
@@ -547,9 +574,10 @@ public final class Models1122 {
          */
         private List<net.minecraft.client.renderer.block.model.BakedQuad> ofLayer(BlockState state, net.minecraft.core.Direction side, long rand) {
             var layer = legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getRenderLayer();
-            if (layer != null && state != null) {
+            // a layer a mod added has no render type here: the model gives all it has, as 1.12's own models did whatever the layer
+            var type = legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$type(layer);
+            if (type != null && state != null) {
                 var none = net.neoforged.neoforge.client.model.data.ModelData.EMPTY;
-                var type = type(layer);
                 var quads = modern.getQuads(state, side, RandomSource.create(rand), none, type);
                 if (!quads.isEmpty()) return quads;
                 var types = modern.getRenderTypes(state, RandomSource.create(rand), none);
@@ -629,24 +657,11 @@ public final class Models1122 {
         return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.SOLID;
     }
 
-    private static net.minecraft.client.renderer.RenderType type(legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer layer) {
-        return switch (layer) {
-            case SOLID -> net.minecraft.client.renderer.RenderType.solid();
-            case CUTOUT_MIPPED -> net.minecraft.client.renderer.RenderType.cutoutMipped();
-            case CUTOUT -> net.minecraft.client.renderer.RenderType.cutout();
-            case TRANSLUCENT -> net.minecraft.client.renderer.RenderType.translucent();
-        };
-    }
-
     /** The layers a block asks to be drawn in; null for none or only the solid one, the default: the layer the model's own json gave stays. */
     private static net.neoforged.neoforge.client.ChunkRenderTypeSet askedLayers(IBlockState state) {
         if (state == null) return null;
-        List<net.minecraft.client.renderer.RenderType> types = new ArrayList<>(4);
         var block = state.getBlock();
-        for (var layer : legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.values()) {
-            if (!block.canRenderInLayer(state, layer)) continue;
-            types.add(type(layer));
-        }
+        List<net.minecraft.client.renderer.RenderType> types = legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$types(layer -> block.canRenderInLayer(state, layer));
         if (types.isEmpty() || types.size() == 1 && types.get(0) == net.minecraft.client.renderer.RenderType.solid()) return null;
         return net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types.toArray(new net.minecraft.client.renderer.RenderType[0]));
     }

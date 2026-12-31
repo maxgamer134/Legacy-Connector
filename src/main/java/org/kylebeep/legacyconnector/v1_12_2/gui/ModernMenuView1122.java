@@ -25,6 +25,12 @@ public interface ModernMenuView1122 {
     /** Runs the view's detectAndSendChanges when a legacy listener was added to it. */
     void mcc$tickListeners();
 
+    /**
+     * An old screen over this container opens or closes. A window whose slots the game has moved since puts them where the old screen draws them, and back:
+     * the game's own window is announced to mods with the same container and needs its own places.
+     */
+    default void mcc$oldScreen(boolean open) {}
+
     static net.minecraft.world.entity.player.Player modern(EntityPlayer player) {
         return player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p ? p : null;
     }

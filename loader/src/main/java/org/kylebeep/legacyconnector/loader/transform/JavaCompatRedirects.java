@@ -595,6 +595,24 @@ public final class JavaCompatRedirects {
                 || !owner.startsWith("java/") && (owner.endsWith("Exception") || owner.endsWith("Error"));
     }
 
+    private static final String MOVED = "Llegacyconnector_extra/";
+
+    /**
+     * The redirect of a library's method, null for none. A jar that brings the library has the classes the game's release lacks in a package of its own, and
+     * the call then names those ({@code Futures.immediateCheckedFuture} and its {@code CheckedFuture}): it is still that method.
+     */
+    private static MethodInsnNode redirect(String owner, String name, String desc) {
+        MethodInsnNode target = INVOKES.get(owner + "." + name + desc);
+        if (target != null || !desc.contains(MOVED)) return target;
+        StringBuilder original = new StringBuilder();
+        int from = 0;
+        for (int at; (at = desc.indexOf(MOVED, from)) >= 0; ) {
+            original.append(desc, from, at + 1);
+            from = desc.indexOf('/', at + MOVED.length()) + 1; // behind the jar's own folder
+        }
+        return INVOKES.get(owner + "." + name + original.append(desc, from, desc.length()));
+    }
+
     /**
      * Method references to a redirected library method ({@code Property::getValue} in a lambda's bootstrap arguments) take the redirect the call
      * would: a virtual method turned static becomes a static handle whose first parameter is the receiver (LambdaMetafactory accepts it, the
@@ -608,7 +626,7 @@ public final class JavaCompatRedirects {
             if (!(indy.bsmArgs[i] instanceof Handle h)) continue;
             int tag = h.getTag();
             if (tag != Opcodes.H_INVOKEVIRTUAL && tag != Opcodes.H_INVOKEINTERFACE && tag != Opcodes.H_INVOKESTATIC) continue;
-            MethodInsnNode target = INVOKES.get(h.getOwner() + "." + h.getName() + h.getDesc());
+            MethodInsnNode target = redirect(h.getOwner(), h.getName(), h.getDesc());
             if (target == null) continue;
             int newTag = switch (target.getOpcode()) {
                 case Opcodes.INVOKESTATIC -> Opcodes.H_INVOKESTATIC;
@@ -659,7 +677,7 @@ public final class JavaCompatRedirects {
                         count++;
                         continue;
                     }
-                    MethodInsnNode target = INVOKES.get(call.owner + "." + call.name + call.desc);
+                    MethodInsnNode target = redirect(call.owner, call.name, call.desc);
                     // Only virtual call sites are rewritten for virtual methods; super calls stay intact.
                     if (target != null && (call.getOpcode() != Opcodes.INVOKESPECIAL || call.owner.equals("org/apache/logging/log4j/core/Logger"))) {
                         MethodInsnNode replacement = (MethodInsnNode) target.clone(null);

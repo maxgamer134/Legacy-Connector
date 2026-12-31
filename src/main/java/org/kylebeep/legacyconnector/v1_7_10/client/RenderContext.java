@@ -216,13 +216,18 @@ public final class RenderContext {
         boolean lighting = true;
         /** GL_RESCALE_NORMAL, and a glNormal shorter than one set while it is on (x, y, z, length 0..1), else null: see {@link #currentNormal}. */
         boolean rescaleNormal;
-        /** A slot icon is being drawn in the world ({@link #guiItemInWorld}), and the lights a mod set under a flattened matrix there, or null. */
+        /** A slot icon is being drawn in the world ({@link #guiItemInWorld}). */
         boolean guiItemInWorld;
-        SlotLight.Lights worldLights;
         float[] shortNormal;
+        /** GL_NORMALIZE. */
+        boolean normalizeNormals;
+        /** The last matrix a corner was lit under by {@link #placedLights}, kept for the next corner. */
+        GlNormals glNormals;
+        /** Legacy code set the GUI lights while drawing in the world (a slot icon on a block's face): {@link #oldLights} holds them. */
+        boolean worldGuiLights;
         /** In a slot: the lights it is drawn with (see {@link #beginSlotItem}), else null. */
         SlotLight slotLight;
-        /** The old lights as RenderHelper set them under a matrix of the item or screen being drawn; null: those of the item's slot. */
+        /** The old lights as RenderHelper set them under a matrix of the item or screen being drawn; null: those of the item's slot, in the world the level's. */
         SlotLight.Lights oldLights;
         /** Legacy code switched GL lighting on or off in this screen; until then the flag says nothing (screens began with it off). */
         boolean guiLighting;
@@ -250,8 +255,12 @@ public final class RenderContext {
         boolean flatGuiQuad;
         /** Set while a quad the legacy code gave no normal is emitted (LegacyVertices). */
         boolean noOwnNormal;
+        /** Set while a quad of a draw the legacy code gave a normal is emitted (LegacyVertices). */
+        boolean ownNormal;
         /** Set while RenderBlocks draws a standard block's faces (see {@link Capture#smooth}). */
-        boolean armorLayering;
+        boolean armorLayering, cullBeforeArmor;
+        /** Set while legacy code draws on a player ({@link RenderContext#setOverSkin}). */
+        boolean overSkin;
         /** The buffers of the glint pass over a piece of legacy armor ({@link #drawArmorGlint}), else null. */
         MultiBufferSource armorGlint;
         /** Set while a model is drawn whose layers are known to lie on each other ({@link #setLayersMatch}). */
@@ -1954,8 +1963,31 @@ public final class RenderContext {
 
     /** The lights the shader has where the old game had others: in slots, and in screens whose code set the lighting; else null. */
     private static SlotLight shaderLight(State s) {
-        if (gui(s) == null) return s.slotLight;
+        return shaderLight(s, placedLights(s));
+    }
+
+    private static SlotLight shaderLight(State s, SlotLight.Lights placed) {
+        if (gui(s) == null) return s.slotLight != null || placed == null ? s.slotLight : SlotLight.inWorld();
         return s.guiLighting && RenderSystem.isOnRenderThread() ? SlotLight.current() : null;
+    }
+
+    /**
+     * The lights a lit surface of a world draw takes as GL gave them ({@link GlNormals}), not as the level's shader does: the GUI lights legacy code set, under
+     * any matrix; and for a slot icon under a flattened matrix those the mod set there, else the level's. Null for all other draws.
+     */
+    private static SlotLight.Lights placedLights(State s) {
+        if (!s.lighting || !s.worldGuiLights && !s.guiItemInWorld || s.capture != null || gui(s) != null || s.slotLight != null) return null;
+        if (s.worldGuiLights) return oldLights(s);
+        PoseStack p = pose(s);
+        if (p == null || !GlNormals.stretched(p.last())) return null;
+        return s.oldLights != null ? s.oldLights : SlotLight.WORLD;
+    }
+
+    /** In the world under {@link #placedLights} GL lit by normals of the matrix's own length: the consumer works them out from the matrix. */
+    private static VertexConsumer slotNormals(State s, VertexConsumer buffer, SlotLight slot) {
+        SlotLight.Lights placed = placedLights(s);
+        return placed == null ? new SlotNormalConsumer(buffer, slot, s.lighting, oldLights(s))
+                : new SlotNormalConsumer(buffer, slot, placed, pose(s), s.rescaleNormal, s.normalizeNormals);
     }
 
     /**
@@ -1968,12 +2000,7 @@ public final class RenderContext {
         // a buffer of modelBuffer() has it already
         if (buffer instanceof SlotNormalConsumer || buffer instanceof UnlitNormalConsumer || buffer instanceof TextureMatrixConsumer) return buffer;
         SlotLight slot = shaderLight(s);
-        if (slot != null) return new SlotNormalConsumer(buffer, slot, s.lighting, oldLights(s));
-        if (s.guiItemInWorld && s.lighting && pose(s) != null) {
-            SlotLight world = SlotLight.inWorld();
-            GlNormals stretched = world == null ? null : GlNormals.of(pose(s).last(), s.worldLights != null ? s.worldLights : SlotLight.WORLD, s.rescaleNormal);
-            if (stretched != null) return new SlotNormalConsumer(buffer, world, true, SlotLight.WORLD, stretched);
-        }
+        if (slot != null) return slotNormals(s, buffer, slot);
         return s.lighting || gui(s) != null ? buffer : new UnlitNormalConsumer(buffer, unlitNormal(s));
     }
 
@@ -2011,8 +2038,8 @@ public final class RenderContext {
     }
 
     /**
-     * RenderHelper's lights switched on: GL turned them by the model-view matrix of the call and kept them there. Followed in slots and screens; the
-     * world's lights are where the old game had them.
+     * RenderHelper's lights switched on: GL turned them by the model-view matrix of the call and kept them there. Followed in slots and screens, and
+     * in the world for the GUI lights; the standard lights there are the level's own, where the old game had them.
      */
     public static void standardLights(boolean slotLights) {
         setLighting(true);
@@ -2020,9 +2047,10 @@ public final class RenderContext {
         s.smooth = false; // the original ends with glShadeModel(GL_FLAT)
         PoseStack p = pose(s);
         if (gui(s) == null && s.slotLight == null) {
-            // under a flattened matrix a mod puts the lights where they suit the icon it draws next
-            s.worldLights = p == null || !GlNormals.stretched(p.last()) ? null
-                    : slotLights ? SlotLight.Lights.underGui(p.last().pose()) : SlotLight.Lights.under(p.last().pose());
+            s.worldGuiLights = slotLights && p != null;
+            // the standard lights are the level's own, but under a flattened matrix a mod puts them where they suit the icon it draws next
+            s.oldLights = p == null ? null : slotLights ? SlotLight.Lights.underGui(p.last().pose())
+                    : GlNormals.stretched(p.last()) ? SlotLight.Lights.under(p.last().pose()) : null;
             return;
         }
         if (p == null) return;
@@ -2035,6 +2063,15 @@ public final class RenderContext {
         State s = st();
         s.rescaleNormal = on;
         s.shortNormal = null;
+    }
+
+    /** GL_NORMALIZE. */
+    public static void setNormalizeNormals(boolean on) {
+        st().normalizeNormals = on;
+    }
+
+    public static boolean normalizeNormals() {
+        return st().normalizeNormals;
     }
 
     /**
@@ -2295,6 +2332,13 @@ public final class RenderContext {
         }
         if (!s.texture2d) {
             if (additive) return buffers.getBuffer(stated(s, RenderType.lightning(), LegacyFixedFunction.Kind.LIGHTNING));
+            // GL lit faces without a texture like any other: the plain colour types have no normal and no light, and every side of a model came out the
+            // same flat colour (#787). As model boxes do; a draw that sets no normal keeps the plain colour, and a mod's own program does its own lighting
+            if (!gui && s.lighting && s.ownNormal && org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentUsable() == null) {
+                s.whiteTextured = true;
+                return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.translucent(WHITE_TEXTURE, false) : RenderType.entityCutoutNoCull(WHITE_TEXTURE),
+                        LegacyFixedFunction.Kind.LIT));
+            }
             return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.untextured() : LegacyRenderTypes.untexturedSolid(), LegacyFixedFunction.Kind.COLOR));
         }
         if (additive) return buffers.getBuffer(stated(s, LegacyRenderTypes.additiveCutout(texture), LegacyFixedFunction.Kind.LIT));
@@ -2361,7 +2405,7 @@ public final class RenderContext {
     // change or a depth clear first draws what was batched under the previous state.
 
     private record Stated(RenderType base, int depthFunc, boolean depthWrite, int colorWrite, int blendSrc, int blendDst, int worldDepthFunc,
-            int cullFace, int frontFace, int logicOp) {}
+            int cullFace, int frontFace, int logicOp, boolean overSkin) {}
     /** Bounded: a sky with its own fog has a new base type for every fog colour. A type dropped here is made again with the same state. */
     private static final java.util.Map<Stated, RenderType> STATED = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>(64, 0.75F, true) {
         @Override
@@ -2666,10 +2710,11 @@ public final class RenderContext {
         int worldDepthFunc = !depthState && s.depthTest && s.depthFunc != 515 ? s.depthFunc : -1;
         // GL_CULL_FACE on: the types draw both sides
         int cullFace = cullable && culled(s) ? s.cullFace : -1;
-        if (!depthState && !blendState && worldDepthFunc < 0 && cullFace < 0 && logicOp < 0) return base;
+        boolean overSkin = s.overSkin && !s.armorLayering;
+        if (!depthState && !blendState && worldDepthFunc < 0 && cullFace < 0 && logicOp < 0 && !overSkin) return base;
         // -1: the part is not carried, the base type's own state stays
         Stated key = new Stated(base, depthState ? s.depthFunc : -1, !depthState || s.depthWrite, depthState ? s.colorWrite : 0xF,
-                blendState ? s.blendSrc : NO_BLEND, blendState ? s.blendDst : NO_BLEND, worldDepthFunc, cullFace, cullFace < 0 ? 2305 : s.frontFace, logicOp);
+                blendState ? s.blendSrc : NO_BLEND, blendState ? s.blendDst : NO_BLEND, worldDepthFunc, cullFace, cullFace < 0 ? 2305 : s.frontFace, logicOp, overSkin);
         RenderType known = STATED.get(key);
         if (known != null) return known;
         return STATED.computeIfAbsent(key, k -> withBatchingClass(base, new RenderType(
@@ -2677,10 +2722,11 @@ public final class RenderContext {
                         + (k.blendSrc() == NO_BLEND ? "" : "/legacy_blend_" + k.blendSrc() + "_" + k.blendDst())
                         + (k.worldDepthFunc() < 0 ? "" : "/legacy_depthfunc_" + k.worldDepthFunc())
                         + (k.cullFace() < 0 ? "" : "/legacy_cull_" + k.cullFace() + "_" + k.frontFace())
-                        + (k.logicOp() < 0 ? "" : "/legacy_logic_" + k.logicOp()), base.format(), base.mode(),
+                        + (k.logicOp() < 0 ? "" : "/legacy_logic_" + k.logicOp()) + (k.overSkin() ? "/legacy_over_skin" : ""), base.format(), base.mode(),
                 base.bufferSize(), base.affectsCrumbling(), base.sortOnUpload(), () -> {
                     if (k.depthFunc() >= 0) st().held.drawing(com.mojang.blaze3d.platform.GlStateManager.DEPTH.mask);
                     base.setupRenderState();
+                    if (k.overSkin()) LegacyRenderTypes.nearer(true);
                     if (k.depthFunc() >= 0) {
                         RenderSystem.depthFunc(k.depthFunc());
                         RenderSystem.depthMask(k.depthWrite());
@@ -2701,6 +2747,7 @@ public final class RenderContext {
                         com.mojang.blaze3d.platform.GlStateManager._logicOp(k.logicOp());
                     }
                 }, () -> {
+                    if (k.overSkin()) LegacyRenderTypes.nearer(false);
                     base.clearRenderState();
                     if (k.logicOp() >= 0) RenderSystem.disableColorLogicOp();
                     if (k.depthFunc() >= 0) {
@@ -3008,7 +3055,8 @@ public final class RenderContext {
         // a mod's own vertex stage does the lighting itself: it gets the colour and the normal as they were given
         boolean program = entity && org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.ownVertexStage();
         // the sky types have the entity format but no light: nothing was cut off that the colour would have to make up for
-        if (entity && !program && s.lighting && !inSky(s) && LitTint.tinted(argb) && gui(s) == null && s.slotLight == null) {
+        SlotLight.Lights placed = entity && !program ? placedLights(s) : null;
+        if (entity && !program && s.lighting && !inSky(s) && LitTint.tinted(argb) && gui(s) == null && s.slotLight == null && !s.worldGuiLights && placed == null) {
             org.joml.Vector3f[] lights = tintLights(s);
             if (lights != null) {
                 org.joml.Vector3f n = last.transformNormal(nx, ny, nz, new org.joml.Vector3f());
@@ -3026,10 +3074,17 @@ public final class RenderContext {
             // In a slot the item lights (flat or 3D) are neither the world's nor 1.7.10's: SlotLight finds the normal that takes the old
             // brightness, full for an unlit draw (straight up it took only the ambient light: Reika's sprite-sheet items at 40 %).
             // Lit without a normal of its own: GL's current normal, facing the viewer (0.84; ChromatiCraft's info fragments).
-            SlotLight slot = program ? null : shaderLight(s);
+            SlotLight slot = program ? null : shaderLight(s, placed);
             if (program) vc.setNormal(last, nx, ny, nz);
             else if (slot != null) {
                 if (!s.lighting) slot.unlit(vc);
+                else if (placed != null) {
+                    if (s.glNormals == null || !s.glNormals.fits(last, placed, s.rescaleNormal, s.normalizeNormals)) {
+                        s.glNormals = GlNormals.of(last, placed, s.rescaleNormal, s.normalizeNormals);
+                    }
+                    // without a normal of its own: GL's current normal at its start, (0, 0, 1)
+                    slot.put(vc, s.noOwnNormal ? s.glNormals.ofModel(0.0F, 0.0F, 1.0F) : s.glNormals.ofModel(nx, ny, nz));
+                }
                 else if (s.noOwnNormal) slot.lit(vc, oldLights(s), 0.0F, 0.0F, 1.0F);
                 else {
                     org.joml.Vector3f n = last.transformNormal(nx, ny, nz, new org.joml.Vector3f());
@@ -3082,10 +3137,11 @@ public final class RenderContext {
         s.additiveAlpha = false;
         s.lighting = true;
         s.rescaleNormal = false;
+        s.normalizeNormals = false;
         s.shortNormal = null;
         s.guiLighting = false;
+        s.worldGuiLights = false;
         s.oldLights = null;
-        s.worldLights = null;
         s.forcedLight = -1;
         s.activeUnit = 0;
         ClientArrays.clientUnit(0x84C0); // 1.7.10's Tessellator selected the default unit after every lit draw
@@ -3118,7 +3174,7 @@ public final class RenderContext {
             boolean depthTest, int depthFunc, boolean depthWrite, int colorWrite, boolean lighting, boolean alphaTest, int alphaFunc, float alphaRef, float r, float g, float b, float a,
             int activeUnit, boolean lightmap, ResourceLocation texture, String sheet, boolean fog, boolean cull, boolean startCulled, boolean cullSet, int cullFace, int frontFace, boolean flat, boolean smooth,
             boolean scissor, int[] scissorBox, int[] viewport, int clipMask, float[][] clipPlanes, float lineWidth,
-            boolean lineStipple, int stippleFactor, int stipplePattern, boolean logic, int logicOp, boolean rescaleNormal,
+            boolean lineStipple, int stippleFactor, int stipplePattern, boolean logic, int logicOp, boolean worldGuiLights, SlotLight.Lights oldLights, boolean rescaleNormal, boolean normalizeNormals,
             boolean colorSum, float[] secondary, boolean polygonStipple, int[] stippleRows, float[] rasterAt, float[] rasterColour,
             boolean rasterValid, float zoomX, float zoomY, boolean fogCoord, boolean colorMaterial, int colorMaterialMode,
             PixelTransfer.Modes pixels, Evaluators.Saved evaluators, float fogAt, boolean edge, Buffers buffers,
@@ -3226,7 +3282,7 @@ public final class RenderContext {
                 gl && (mask & GL_VIEWPORT_BIT) != 0 ? viewport() : null,
                 // user clip planes: their enables are GL_ENABLE_BIT and GL_TRANSFORM_BIT state, the planes GL_TRANSFORM_BIT state
                 s.clipMask, (mask & GL_TRANSFORM_BIT) != 0 ? copyPlanes(s.clipPlanes) : null, s.lineWidth,
-                s.lineStipple, s.stippleFactor, s.stipplePattern, s.logic, s.logicOp, s.rescaleNormal,
+                s.lineStipple, s.stippleFactor, s.stipplePattern, s.logic, s.logicOp, s.worldGuiLights, s.oldLights, s.rescaleNormal, s.normalizeNormals,
                 s.colorSum, (mask & GL_CURRENT_BIT) != 0 ? s.secondary.clone() : null, s.polygonStipple, (mask & GL_POLYGON_STIPPLE_BIT) != 0 ? s.stippleRows.clone() : null,
                 (mask & GL_CURRENT_BIT) != 0 ? PixelDraws.position() : null, (mask & GL_CURRENT_BIT) != 0 ? PixelDraws.colour() : null, PixelDraws.get(0x0B08) != 0, PixelDraws.get(0x0D16), PixelDraws.get(0x0D17), s.fogCoord,
                 org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.current().colorMaterial(), org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.current().colorMaterialMode(),
@@ -3299,11 +3355,16 @@ public final class RenderContext {
             if (s.cullFace() != st.cullFace) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glCullFace(s.cullFace());
             if (s.frontFace() != frontFaceSet(st)) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glFrontFace(s.frontFace());
         }
-        if ((m & GL_LIGHTING_BIT) != 0) { // glShadeModel
+        if ((m & GL_LIGHTING_BIT) != 0) { // glShadeModel, and where the lights stand
             st.flat = s.flat();
             st.smooth = s.smooth();
+            st.worldGuiLights = s.worldGuiLights();
+            st.oldLights = s.oldLights();
         }
-        if ((m & (GL_ENABLE_BIT | GL_TRANSFORM_BIT)) != 0) st.rescaleNormal = s.rescaleNormal();
+        if ((m & (GL_ENABLE_BIT | GL_TRANSFORM_BIT)) != 0) { // GL_RESCALE_NORMAL, GL_NORMALIZE
+            if (st.rescaleNormal != s.rescaleNormal()) setRescaleNormal(s.rescaleNormal());
+            st.normalizeNormals = s.normalizeNormals();
+        }
         if ((m & GL_LINE_BIT) != 0) st.lineWidth = s.lineWidth();
         if ((m & (GL_ENABLE_BIT | GL_LINE_BIT)) != 0) st.lineStipple = s.lineStipple();
         if ((m & GL_LINE_BIT) != 0) {
@@ -3449,7 +3510,7 @@ public final class RenderContext {
         SlotLight slot = shaderLight(s);
         boolean own = org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.ownVertexStage();
         if (own) buffer = drawn;
-        else if (slot != null) buffer = new SlotNormalConsumer(buffer, slot, s.lighting, oldLights(s));
+        else if (slot != null) buffer = slotNormals(s, buffer, slot);
         else if (!s.lighting && gui(s) == null) buffer = new UnlitNormalConsumer(buffer, unlitNormal(s));
         else if (gui(s) == null && (s.r < 0.999F || s.g < 0.999F || s.b < 0.999F)) {
             org.joml.Vector3f[] lights = tintLights(s);
@@ -3535,11 +3596,7 @@ public final class RenderContext {
         // GL_TEXTURE_2D off: the boxes are drawn in the current colour alone. Left on the bound texture they showed whatever was
         // bound last (Advanced Lightsabers' crystals, coloured but with another block's pixels)
         ResourceLocation texture = s.texture2d ? s.texture : WHITE_TEXTURE;
-        // faded armour parts (a suit's glow or beam model at a glColor alpha below 1) blend; the armour type drew them solid, or dropped them below 0.1
-        if (s.armorLayering && s.blend && s.a < 0.99F) {
-            return buffers.getBuffer(fixed(s, statedState(s, LegacyRenderTypes.armorTranslucent(texture), cullable), LegacyFixedFunction.Kind.LIT));
-        }
-        if (s.armorLayering) return buffers.getBuffer(fixed(s, RenderType.armorCutoutNoCull(texture), LegacyFixedFunction.Kind.ARMOR));
+        if (s.armorLayering) return buffers.getBuffer(armorType(s, texture));
         // untextured and unlit under a shader pack: the program raw geometry of that state takes, or one white blade is lit in some places only
         if (!s.texture2d && !s.lighting && !(s.blend && s.additive) && s.depthTest && packItem(s)) {
             return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.untextured() : LegacyRenderTypes.untexturedSolid(), LegacyFixedFunction.Kind.COLOR));
@@ -3571,6 +3628,20 @@ public final class RenderContext {
         return buffers.getBuffer(fixed(s, statedState(s, solid, cullable), LegacyFixedFunction.Kind.LIT));
     }
 
+    /**
+     * What a box of a worn piece is drawn with. The armour type knows no blending: with GL_BLEND on, a suit whose texture has half see-through pixels, a
+     * faded part ({@code glColor4f} with less alpha) or additive light on it was solid. It stays where blending would give the same picture, so such a suit is
+     * still in the depth buffer of a shader pack. The depth mask goes along in both cases: a see-through suit hid what was drawn behind it later.
+     */
+    static RenderType armorType(ResourceLocation texture) {
+        return armorType(st(), texture);
+    }
+
+    private static RenderType armorType(State s, ResourceLocation texture) {
+        if (s.blend && !binaryAlphaOverlay(s)) return fixed(s, statedState(s, LegacyRenderTypes.armorTranslucent(texture), s.cull), LegacyFixedFunction.Kind.LIT);
+        return fixed(s, statedState(s, RenderType.armorCutoutNoCull(texture), s.cull), LegacyFixedFunction.Kind.ARMOR);
+    }
+
     /** Model boxes: the legacy alpha test and fog (see LegacyFixedFunction). */
     private static RenderType fixed(State s, RenderType type, LegacyFixedFunction.Kind kind) {
         RenderType programmed = programmed(s, type);
@@ -3592,10 +3663,26 @@ public final class RenderContext {
 
     /**
      * Drawing legacy armor: models go in front of the body they lie on, as modern armor does (Fisk's Heroes' suits use the
-     * body's own boxes and lost to the skin at the same depth).
+     * body's own boxes and lost to the skin at the same depth). 1.7.10's RendererLivingEntity had GL_CULL_FACE off around all of a living thing, also in
+     * the figure of a screen, which has it on.
      */
     public static void setArmorLayering(boolean on) {
-        st().armorLayering = on;
+        State s = st();
+        if (on == s.armorLayering) return;
+        s.armorLayering = on;
+        if (on) s.cullBeforeArmor = s.cull;
+        s.cull = !on && s.cullBeforeArmor;
+    }
+
+    /**
+     * Legacy code draws on a player, from an event of its renderer: nearer to the viewer, as the game draws armour. A 1.7.10 skin was the bare body; today's
+     * has sleeves, jacket and trousers a quarter pixel above it, which is where such code puts a glove, and the two showed in stripes. Returns what it was.
+     */
+    static boolean setOverSkin(boolean on) {
+        State s = st();
+        boolean before = s.overSkin;
+        s.overSkin = on;
+        return before;
     }
 
     /**
@@ -3628,7 +3715,7 @@ public final class RenderContext {
     /** Everything a display list's output depends on that it does not set itself: the emulated state at the call and the frame's light. */
     record BakeState(ResourceLocation texture, String sheet, boolean texture2d, boolean blend, boolean depthTest, boolean additive,
             boolean additiveAlpha, boolean lighting, boolean lightmap, boolean legacyDepthTest, boolean depthWrite, int polygonFront, int polygonBack, float lineWidth,
-            boolean armorLayering, boolean exactDepthState, boolean compatPack, int forcedLight, int blendSrc, int blendDst, int depthFunc,
+            boolean armorLayering, boolean overSkin, boolean exactDepthState, boolean compatPack, int forcedLight, int blendSrc, int blendDst, int depthFunc,
             int colorWrite, int light, int overlay, int kind, float r, float g, float b, float a, boolean alphaTest, int alphaFunc, float alphaRef,
             boolean fog, boolean cull, boolean startCulled, int cullFace, int frontFace, boolean flat, boolean smooth, LegacyFog.WorldFog worldFog,
             LegacyFog.SkyFog skyFog, boolean projected) {}
@@ -3716,14 +3803,14 @@ public final class RenderContext {
         Frame f = s.frames.peek();
         int no = f == null ? 1 : f.gui != null ? 2 : f.buffers == null || s.armorGlint != null ? 3 : s.capture != null ? 4 : s.projection != null ? 5
                 : s.textureMatrix != null && !projected(s) ? 6 : s.texGenMask != 0 && !projected(s) || s.lineStipple || s.logic ? 7 : s.bounds != null ? 8 : s.matrixMode != GL_MODELVIEW ? 9
-                : s.activeUnit != 0 ? 10 : s.immediate.isDrawing() ? 11 : !s.itemBrightness.isEmpty() || s.slotLight != null ? 12 : s.frames.size() > 4 ? 13
+                : s.activeUnit != 0 ? 10 : s.immediate.isDrawing() ? 11 : !s.itemBrightness.isEmpty() || s.slotLight != null || s.worldGuiLights || s.guiItemInWorld && f.pose != null && GlNormals.stretched(f.pose.last()) ? 12 : s.frames.size() > 4 ? 13
                 : IrisState.compatShadowPass() ? 14 : unkept() ? 15 : 0;
         if (no != 0) {
             NOT_ELIGIBLE[no]++;
             return null;
         }
         return new BakeState(s.texture, s.sheet, s.texture2d, s.blend, s.depthTest, s.additive, s.additiveAlpha, s.lighting, s.lightmap,
-                s.legacyDepthTest, s.depthWrite, s.polygonFront, s.polygonBack, s.lineWidth, s.armorLayering, f.exactDepthState, IrisState.overridingShaders(), s.forcedLight,
+                s.legacyDepthTest, s.depthWrite, s.polygonFront, s.polygonBack, s.lineWidth, s.armorLayering, s.overSkin, f.exactDepthState, IrisState.overridingShaders(), s.forcedLight,
                 s.blendSrc, s.blendDst, s.depthFunc, s.colorWrite, f.light, overlay(s, f), f.kind, s.r, s.g, s.b, s.a, s.alphaTest, s.alphaFunc, s.alphaRef,
                 s.fog, s.cull, s.startCulled, s.cullFace, s.frontFace, s.flat, s.smooth, LegacyFog.worldFog(), bakeSkyFog(s, f), projected(s));
     }
@@ -3829,6 +3916,20 @@ public final class RenderContext {
         return st().depthWrite;
     }
 
+    /**
+     * Whether a draw is one see-through flat particle that writes depth: a blended quad with a colour below full strength or a soft texture. 1.7.10 left
+     * depth writing on for the lit layer (3), so such smoke cut squares out of the smoke behind it. Here it is drawn without, on purpose unlike the old
+     * game. Solid particles and those made of more than one quad (models) keep it, they would show their far sides.
+     */
+    public static boolean seeThroughParticle(int mode, java.util.List<double[]> corners) {
+        State s = st();
+        Frame frame = s.frames.peek();
+        if (frame == null || frame.kind != KIND_PARTICLES || !s.depthWrite || !s.blend || mode != 7 || corners.size() != 4) return false;
+        for (double[] corner : corners) if ((corner[7] != 0.0D ? (int) (long) corner[5] : argbQuiet(s)) >>> 24 != 255) return true;
+        // the block sheet is not scanned: what it shows is taken as solid
+        return s.texture2d && !net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS.equals(s.texture) && !TextureAlpha.binary(s.texture);
+    }
+
     /** The caller's pose as a number: the same for two draws that put the same corners in the same places. */
     static int poseKey() {
         PoseStack.Pose pose = callerPose();
@@ -3896,7 +3997,7 @@ public final class RenderContext {
     /** The same state with the colour left out of the comparison. */
     static BakeState withoutColor(BakeState k) {
         return new BakeState(k.texture(), k.sheet(), k.texture2d(), k.blend(), k.depthTest(), k.additive(), k.additiveAlpha(), k.lighting(), k.lightmap(),
-                k.legacyDepthTest(), k.depthWrite(), k.polygonFront(), k.polygonBack(), k.lineWidth(), k.armorLayering(), k.exactDepthState(), k.compatPack(), k.forcedLight(), k.blendSrc(),
+                k.legacyDepthTest(), k.depthWrite(), k.polygonFront(), k.polygonBack(), k.lineWidth(), k.armorLayering(), k.overSkin(), k.exactDepthState(), k.compatPack(), k.forcedLight(), k.blendSrc(),
                 k.blendDst(), k.depthFunc(), k.colorWrite(), k.light(), k.overlay(), k.kind(), 0, 0, 0, 0, k.alphaTest(), k.alphaFunc(), k.alphaRef(),
                 k.fog(), k.cull(), k.startCulled(), k.cullFace(), k.frontFace(), k.flat(), k.smooth(), k.worldFog(), k.skyFog(), k.projected());
     }
@@ -3925,6 +4026,7 @@ public final class RenderContext {
         s.polygonFront = before.polygonFront();
         s.polygonBack = before.polygonBack();
         s.armorLayering = before.armorLayering();
+        s.overSkin = before.overSkin();
         s.forcedLight = before.forcedLight();
         s.blendSrc = before.blendSrc();
         s.blendDst = before.blendDst();
@@ -3991,7 +4093,7 @@ public final class RenderContext {
 
     static BakeState bakeStateNow(State s, Frame f) {
         return new BakeState(s.texture, s.sheet, s.texture2d, s.blend, s.depthTest, s.additive, s.additiveAlpha, s.lighting, s.lightmap,
-                s.legacyDepthTest, s.depthWrite, s.polygonFront, s.polygonBack, s.lineWidth, s.armorLayering, f.exactDepthState, IrisState.overridingShaders(), s.forcedLight,
+                s.legacyDepthTest, s.depthWrite, s.polygonFront, s.polygonBack, s.lineWidth, s.armorLayering, s.overSkin, f.exactDepthState, IrisState.overridingShaders(), s.forcedLight,
                 s.blendSrc, s.blendDst, s.depthFunc, s.colorWrite, f.light, overlay(s, f), f.kind, s.r, s.g, s.b, s.a, s.alphaTest, s.alphaFunc, s.alphaRef,
                 s.fog, s.cull, s.startCulled, s.cullFace, s.frontFace, s.flat, s.smooth, LegacyFog.worldFog(), bakeSkyFog(s, f), projected(s));
     }

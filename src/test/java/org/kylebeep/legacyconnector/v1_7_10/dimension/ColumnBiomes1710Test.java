@@ -37,6 +37,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.worldgen.OldLand;
 import org.kylebeep.legacyconnector.core.worldgen.RegionRef;
 import testmod1710.Border1710;
 
@@ -150,6 +151,38 @@ class ColumnBiomes1710Test {
         for (int x = 4; x < 8; x++) assertSame(BiomeGenBase.jungle, world.getBiomeGenForCoords(x, 1), "column " + x);
         assertSame(BiomeGenBase.desert, world.getBiomeGenForCoords(4, 4), "the cell beside it");
         assertSame(BiomeGenBase.desert, world.getBiomeGenForCoords(3, 1));
+    }
+
+    /** The land an old mod shapes must not depend on whether the chunk is loaded: then the manager's answer holds, as for a worker. */
+    @Test
+    void shapedLandDoesNotLookAtTheLoadedChunk() throws Exception {
+        var manager = new Border1710();
+        var source = source(manager);
+        source.getNoiseBiome(0, 0, 0, null);
+        var loaded = chunk(source);
+        var world = world(source, manager, loaded);
+        loaded.written.put(1, VanillaRegistries.createLookup().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.JUNGLE));
+        assertSame(BiomeGenBase.jungle, world.getBiomeGenForCoords(6, 1));
+        var seen = new java.util.ArrayList<Object>();
+        new OldLand.Land(new OldLand.Maker() {
+            @Override
+            public OldLand.Bare bare(int cx, int cz) {
+                return new OldLand.Bare(new ChunkPos(cx, cz), net.minecraft.world.level.LevelHeightAccessor.create(0, 256),
+                        new net.minecraft.core.MappedRegistry<Biome>(Registries.BIOME, com.mojang.serialization.Lifecycle.stable()) {
+                            @Override
+                            public Holder.Reference<Biome> getHolderOrThrow(net.minecraft.resources.ResourceKey<Biome> key) {
+                                return null;
+                            }
+                        });
+            }
+
+            @Override
+            public void shape(ChunkAccess chunk) {
+                seen.add(world.getBiomeGenForCoords(6, 1));
+            }
+        }).column(6, 1);
+        assertEquals(java.util.List.of(BiomeGenBase.plains), seen);
+        assertSame(BiomeGenBase.jungle, world.getBiomeGenForCoords(6, 1));
     }
 
     @Test

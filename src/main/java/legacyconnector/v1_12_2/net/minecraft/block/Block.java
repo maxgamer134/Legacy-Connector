@@ -224,7 +224,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
 
     /** Forge: whether the state has a tile entity (BlockContainer says yes). */
     public boolean hasTileEntity(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        if (hasTileEntity()) return true; // Forge: an ITileEntityProvider (mcjtylib's GenericBlock is one without being a BlockContainer) has one
+        if (hasTileEntity || this instanceof ITileEntityProvider) return true; // Forge: an ITileEntityProvider (mcjtylib's GenericBlock is one without being a BlockContainer) has one
         // a game block or a modern mod's block with a block entity (a barrel, a chest): legacy code asks before it looks for the tile entity
         return mcc$modern instanceof net.minecraft.world.level.block.EntityBlock
                 && !(mcc$modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block);
@@ -321,10 +321,10 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         this.slipperiness = slipperiness;
     }
 
-    /** Vanilla's form: whether the block is a tile entity provider (Forge asks {@link #hasTileEntity(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState)}). */
+    /** Vanilla's form, which Forge hands on: what the block answers for its default state. */
     @Deprecated
     public boolean hasTileEntity() {
-        return hasTileEntity || this instanceof ITileEntityProvider;
+        return hasTileEntity(getDefaultState());
     }
 
     /** Set by BlockContainer (vanilla's tile entity blocks). */
@@ -558,6 +558,13 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         boolean[] told = {false};
         org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.plain(this, "neighborChanged", () -> told[0] = world.mcc$tellGame(pos, this, neighbor, from));
         return told[0];
+    }
+
+    /** Whether this block's updates are code of its own: a mod's block, also one that took the place of a block of the game. */
+    public final boolean mcc$ownCode() {
+        if (!(mcc$modern instanceof net.minecraft.world.level.block.Block modern) || modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) return true;
+        var swap = org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.swapOf(modern);
+        return swap != null && swap.replacement() == this;
     }
 
     /**
@@ -947,7 +954,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     public int quantityDropped(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, int fortune, java.util.Random random) {
-        if (mcc$vanilla != null && fortune == 0) {
+        if (mcc$vanilla != null && fortune == 0 && !org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodGetters1122.plainQuantityChanged(getClass())) {
             var v = mcc$vanilla.integer(mcc$vmeta(state), "qty");
             if (v != null) return v;
         }

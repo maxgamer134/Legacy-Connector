@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
@@ -139,9 +140,9 @@ public final class LegacyTraits1122 {
         Object t = trait(name, level);
         if (t != null) {
             try {
-                Object id = t.getClass().getMethod("getIdentifier").invoke(t);
+                Object id = Declared.publicMethod(t.getClass(), "getIdentifier").invoke(t);
                 if (id instanceof String s) return s;
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
                 // falls back to the name
             }
         }
@@ -177,7 +178,7 @@ public final class LegacyTraits1122 {
 
     private static boolean hasMethod(Object o, String name) {
         try {
-            for (Method m : o.getClass().getMethods()) if (m.getName().equals(name)) return true;
+            for (Method m : Declared.publicMethods(o.getClass())) if (m.getName().equals(name)) return true;
         } catch (LinkageError e) { // see find
             for (Class<?> c : interfaces(o.getClass(), new java.util.LinkedHashSet<>()))
                 for (Method m : c.getMethods()) if (m.getName().equals(name)) return true;

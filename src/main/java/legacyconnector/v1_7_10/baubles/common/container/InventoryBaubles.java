@@ -1,101 +1,169 @@
 package legacyconnector.v1_7_10.baubles.common.container;
 
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Arrays;
+import legacyconnector.v1_7_10.baubles.api.IBauble;
+import legacyconnector.v1_7_10.baubles.api.expanded.BaubleExpandedSlots;
+import legacyconnector.v1_7_10.baubles.common.lib.PlayerHandler;
+import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
+import legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
+import legacyconnector.v1_7_10.net.minecraft.inventory.Container;
 import legacyconnector.v1_7_10.net.minecraft.inventory.IInventory;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
+import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList;
+import legacyconnector.v1_7_10.net.minecraft.util.MathHelper;
+import legacyconnector.v1_7_10.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.PlainBaubles;
 
-/** Baubles' internal inventory class, which mods such as Botania reach through PlayerHandler; backed by the Curios bridge. */
+/**
+ * Baubles' inventory. A new one is empty and on its own, as in Baubles (mods make them for players who are not in the game and for their own
+ * containers); the one {@link PlayerHandler} has for a player stands for the slots the player has here: its array follows them, and what is
+ * written into the array goes to them. Baubles are called at the moment a stack is put in or taken out, unless {@link #blockEvents} is set.
+ */
 public class InventoryBaubles implements IInventory {
-    public legacyconnector.v1_7_10.net.minecraft.inventory.Container eventHandler;
-    public EntityPlayer player;
-    /** Baubles raised its change events through this; Curios has its own, so it only has to exist. */
+    public Container eventHandler;
+    public WeakReference<EntityPlayer> player;
     public boolean blockEvents;
-    private final IInventory backing;
-    /**
-     * Baubles' slot array, which mods read directly (Tinkers' bows search it for ammo): the Curios slots when this inventory was made
-     * ({@code PlayerHandler} makes one per call). A mod that writes an entry and then calls {@link #markDirty} or {@link #syncSlotToClients}
-     * has it written back to the slot.
-     */
+    /** Baubles' slot array, which mods read, write and share between inventories. */
     public ItemStack[] stackList;
+    /** The player's slots this stands for; null for one on its own. */
+    private IInventory mcc$slots;
+    /** What {@link #stackList} and the slots both held when they were last compared. */
     private ItemStack[] mcc$seen;
 
     public InventoryBaubles(EntityPlayer player) {
-        this.player = player;
-        this.backing = legacyconnector.v1_7_10.baubles.api.BaublesApi.getBaubles(player);
-        mcc$mirror();
+        this.player = new WeakReference<>(player);
+        this.stackList = new ItemStack[BaubleExpandedSlots.slotsCurrentlyUsed()];
     }
 
-    private void mcc$mirror() {
-        int size = getSizeInventory();
-        stackList = new ItemStack[size];
-        for (int i = 0; i < size; i++) {
-            try {
-                stackList[i] = backing == null ? null : backing.getStackInSlot(i);
-            } catch (RuntimeException ex) {
-                stackList[i] = null;
-            }
-        }
-        mcc$seen = stackList.clone();
+    /** The inventory over the slots that hold the player's baubles. */
+    public InventoryBaubles(EntityPlayer player, IInventory slots) {
+        this.player = new WeakReference<>(player);
+        this.stackList = new ItemStack[slots.getSizeInventory()];
+        this.mcc$slots = slots;
+        this.mcc$seen = new ItemStack[stackList.length];
+        mcc$refresh();
+    }
+
+    /** Stands for these slots from now on and fills them with what it holds. */
+    public void mcc$attach(EntityPlayer player, IInventory slots) {
+        this.player = new WeakReference<>(player);
+        if (stackList.length < slots.getSizeInventory()) stackList = Arrays.copyOf(stackList, slots.getSizeInventory());
+        mcc$slots = slots;
+        mcc$seen = new ItemStack[stackList.length];
+        for (int i = 0; i < slots.getSizeInventory(); i++) mcc$seen[i] = slots.getStackInSlot(i);
+        mcc$refresh();
+    }
+
+    /** On its own from now on, with what the slots held last. */
+    public void mcc$detach() {
+        if (mcc$slots == null) return;
+        mcc$refresh();
+        mcc$slots = null;
+        mcc$seen = null;
     }
 
     /** Entries of {@link #stackList} a mod replaced go to their slots. */
-    private void mcc$writeBack() {
-        if (backing == null || stackList == null || mcc$seen == null) return;
+    public void mcc$writeBack() {
+        if (mcc$slots == null) return;
         for (int i = 0; i < Math.min(stackList.length, mcc$seen.length); i++) {
-            if (stackList[i] != mcc$seen[i]) {
-                backing.setInventorySlotContents(i, stackList[i]);
-                mcc$seen[i] = stackList[i];
-            }
+            if (stackList[i] == mcc$seen[i]) continue;
+            mcc$seen[i] = stackList[i];
+            mcc$slots.setInventorySlotContents(i, stackList[i]);
         }
     }
 
-    public void setEventHandler(legacyconnector.v1_7_10.net.minecraft.inventory.Container handler) {
+    /** Brings the array and the slots together: what was written into the array first, then what the slots hold now. */
+    public void mcc$refresh() {
+        if (mcc$slots == null) return;
+        mcc$writeBack();
+        for (int i = 0; i < Math.min(stackList.length, mcc$seen.length); i++) stackList[i] = mcc$seen[i] = mcc$slots.getStackInSlot(i);
+    }
+
+    /** {@link #mcc$refresh}, also for an inventory on its own that a mod gave the player's own array. */
+    private void mcc$sync() {
+        if (mcc$slots != null) {
+            mcc$refresh();
+            return;
+        }
+        InventoryBaubles owner = player == null ? null : PlayerHandler.mcc$sharing(player.get(), this);
+        if (owner != null) owner.mcc$refresh();
+    }
+
+    private EntityPlayer mcc$player() {
+        return player == null ? null : player.get();
+    }
+
+    private void mcc$tellHandler() {
+        if (eventHandler != null) eventHandler.onCraftMatrixChanged(this);
+    }
+
+    public Container getEventHandler() {
+        return eventHandler;
+    }
+
+    public void setEventHandler(Container handler) {
         this.eventHandler = handler;
     }
 
+    /** Curios sends the slots to the clients by itself; what a mod wrote into the array has to be in them for that. */
     public void syncSlotToClients(int slot) {
-        mcc$writeBack();
-    }
-
-    /** Persistence is Curios'; the legacy NBT form is neither read nor written. */
-    public void readNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
-    }
-
-    public void saveNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
-    }
-
-    public void dropItems(java.util.ArrayList<?> drops) {
+        mcc$sync();
     }
 
     @Override
     public int getSizeInventory() {
-        return backing == null ? 8 : backing.getSizeInventory();
+        return stackList.length;
     }
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        return backing == null ? null : backing.getStackInSlot(slot);
-    }
-
-    @Override
-    public ItemStack decrStackSize(int slot, int amount) {
-        return backing == null ? null : backing.decrStackSize(slot, amount);
+        mcc$sync();
+        return slot < 0 || slot >= stackList.length ? null : stackList[slot];
     }
 
     @Override
     public ItemStack getStackInSlotOnClosing(int slot) {
-        return backing == null ? null : backing.getStackInSlotOnClosing(slot);
+        ItemStack held = getStackInSlot(slot);
+        if (held == null) return null;
+        stackList[slot] = null;
+        mcc$sync();
+        return held;
+    }
+
+    @Override
+    public ItemStack decrStackSize(int slot, int amount) {
+        ItemStack held = getStackInSlot(slot);
+        if (held == null) return null;
+        boolean all = ItemStack.mcc$get$stackSize(held) <= amount;
+        ItemStack taken = all ? held : held.splitStack(amount);
+        // Baubles called this also while its events were blocked
+        if (taken != null && taken.getItem() instanceof IBauble bauble) bauble.onUnequipped(taken, mcc$player());
+        if (all || ItemStack.mcc$get$stackSize(held) == 0) stackList[slot] = null;
+        mcc$sync();
+        mcc$tellHandler();
+        return taken;
     }
 
     @Override
     public void setInventorySlotContents(int slot, ItemStack stack) {
-        if (backing != null) backing.setInventorySlotContents(slot, stack);
-        if (stackList != null && slot >= 0 && slot < stackList.length) stackList[slot] = mcc$seen[slot] = stack;
+        ItemStack held = getStackInSlot(slot);
+        if (slot < 0 || slot >= stackList.length) return;
+        // Baubles cast the item unchecked; a Curios slot can hold a modern curio, which is not called
+        if (!blockEvents && held != null && held.getItem() instanceof IBauble bauble) bauble.onUnequipped(held, mcc$player());
+        stackList[slot] = stack;
+        mcc$sync();
+        if (!blockEvents && stack != null && stack.getItem() instanceof IBauble bauble) bauble.onEquipped(stack, mcc$player());
+        mcc$tellHandler();
+        mcc$sync();
     }
 
     @Override
     public String getInventoryName() {
-        return "baubles";
+        return "";
     }
 
     @Override
@@ -110,7 +178,9 @@ public class InventoryBaubles implements IInventory {
 
     @Override
     public void markDirty() {
-        mcc$writeBack();
+        mcc$sync();
+        EntityPlayer owner = mcc$player();
+        if (owner != null && owner.inventory != null) owner.inventory.markDirty();
     }
 
     @Override
@@ -128,6 +198,65 @@ public class InventoryBaubles implements IInventory {
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
-        return backing == null || backing.isItemValidForSlot(slot, stack);
+        if (stack == null || !(stack.getItem() instanceof IBauble bauble) || !bauble.canEquip(stack, mcc$player())) return false;
+        return mcc$slots != null ? mcc$slots.isItemValidForSlot(slot, stack) : PlainBaubles.takes(slot, stack);
+    }
+
+    public void saveNBT(EntityPlayer player) {
+        saveNBT(player.getEntityData());
+    }
+
+    public void saveNBT(NBTTagCompound tags) {
+        mcc$sync();
+        NBTTagList list = new NBTTagList();
+        for (int i = 0; i < stackList.length; i++) {
+            if (stackList[i] == null) continue;
+            NBTTagCompound entry = new NBTTagCompound();
+            entry.setByte("Slot", (byte) i);
+            stackList[i].writeToNBT(entry);
+            list.appendTag(entry);
+        }
+        tags.setTag("Baubles.Inventory", list);
+    }
+
+    public void readNBT(EntityPlayer player) {
+        readNBT(player.getEntityData());
+    }
+
+    /** Sets the slots the list names and leaves the others, without calling any bauble. */
+    public void readNBT(NBTTagCompound tags) {
+        mcc$sync();
+        NBTTagList list = tags.getTagList("Baubles.Inventory", 10);
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound entry = list.getCompoundTagAt(i);
+            int slot = entry.getByte("Slot") & 255;
+            ItemStack stack = ItemStack.loadItemStackFromNBT(entry);
+            if (stack != null && slot < stackList.length) stackList[slot] = stack;
+        }
+        mcc$sync();
+    }
+
+    public void dropItems(ArrayList<EntityItem> drops) {
+        EntityPlayer owner = mcc$player();
+        if (owner != null) dropItemsAt(drops, owner);
+    }
+
+    /** Adds the worn stacks to {@code drops} as items lying at the entity, and empties the slots without calling any bauble. */
+    public void dropItemsAt(ArrayList<EntityItem> drops, Entity at) {
+        mcc$sync();
+        World world = Entity.mcc$get$worldObj(at);
+        for (int i = 0; i < stackList.length; i++) {
+            if (stackList[i] == null) continue;
+            EntityItem item = new EntityItem(world, Entity.mcc$get$posX(at), Entity.mcc$get$posY(at) + at.getEyeHeight(), Entity.mcc$get$posZ(at), stackList[i].copy());
+            EntityItem.mcc$set$delayBeforeCanPickup(item, 40);
+            float speed = world.rand.nextFloat() * 0.5F;
+            float angle = world.rand.nextFloat() * (float) Math.PI * 2.0F;
+            Entity.mcc$set$motionX(item, -MathHelper.sin(angle) * speed);
+            Entity.mcc$set$motionZ(item, MathHelper.cos(angle) * speed);
+            Entity.mcc$set$motionY(item, 0.2F);
+            drops.add(item);
+            stackList[i] = null;
+        }
+        mcc$sync();
     }
 }

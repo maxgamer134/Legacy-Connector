@@ -58,6 +58,18 @@ class ItemExpiryTest {
         assertEquals(50, event.getExtraLife());
     }
 
+    /** Forge 1.20.1: {@code int hook = onItemExpire(this, item); if (hook < 0) discard();} and the hook answers a cancelled event's extra life. */
+    @Test
+    void aLifeBelowNothingEndsTheItemThoughCancelled() throws ReflectiveOperationException {
+        var event = expiring(6000);
+        assertTrue(ForgeApi1201.eventIsCancelable(event));
+        ForgeApi1201.eventSetCanceled(event, true);
+        ForgeApi1201.itemExpireSetExtraLife(event, -1);
+        assertEquals(0, event.getExtraLife());
+        ForgeApi1201.itemExpireSetExtraLife(event, 0);
+        assertEquals(1, event.getExtraLife(), "asked again on the next tick");
+    }
+
     @Test
     void cancellingAloneGivesTheLifespanAgain() throws ReflectiveOperationException {
         var event = expiring(6000);

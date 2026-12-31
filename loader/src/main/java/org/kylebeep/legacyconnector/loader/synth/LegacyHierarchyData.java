@@ -50,6 +50,12 @@ public final class LegacyHierarchyData {
         return packages.contains(name) && !entries.containsKey(name) && !entries.containsKey(name + "$");
     }
 
+    /** Whether the version had a class or package whose name begins so ({@code net/minecraft/entity/monster/Entity}). Goes through all names. */
+    public boolean hasNameStartingWith(String prefix) {
+        for (String name : entries.keySet()) if (name.startsWith(prefix)) return true;
+        return false;
+    }
+
     public static LegacyHierarchyData forVersion(LegacyVersion version) {
         return CACHE.computeIfAbsent(version, LegacyHierarchyData::load);
     }

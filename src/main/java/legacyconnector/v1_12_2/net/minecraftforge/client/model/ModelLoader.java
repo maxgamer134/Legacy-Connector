@@ -575,6 +575,11 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
             return animation == null ? java.util.Optional.empty() : java.util.Optional.ofNullable(animation.getClips().get(name));
         }
 
+        /** Whether the armature of the model has joints: without one no animation moves it. */
+        public boolean mcc$jointed() {
+            return animation != null && !animation.mcc$joints().isEmpty();
+        }
+
         /** Whether the state moves an element of the model through its joints. */
         boolean mcc$movedBy(legacyconnector.v1_12_2.net.minecraftforge.common.model.IModelState state) {
             var elements = model.getElements();
@@ -599,8 +604,7 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
             String path = location.getPath();
             if (path.startsWith("builtin/")) return null;
             try {
-                var resource = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
-                        .getResource(new ResourceLocation(location.getNamespace(), (path.startsWith("models/") ? path : "models/" + path) + ".json"));
+                var resource = legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(new ResourceLocation(location.getNamespace(), (path.startsWith("models/") ? path : "models/" + path) + ".json"));
                 try (java.io.Reader reader = new java.io.InputStreamReader(resource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
                     var parent = legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelBlock.deserialize(reader);
                     parent.name = location.toString();
@@ -689,7 +693,19 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
                             legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType.class);
             transforms.putAll(PerspectiveMapWrapper.getTransforms(model.getAllTransforms()));
             transforms.putAll(PerspectiveMapWrapper.getTransforms(state));
-            return new PerspectiveMapWrapper(builder.makeBakedModel(), com.google.common.collect.ImmutableMap.copyOf(transforms));
+            // Forge's: the item overrides of a baked json model bake it again for a stack with an animation
+            return new PerspectiveMapWrapper(builder.makeBakedModel(), com.google.common.collect.ImmutableMap.copyOf(transforms)) {
+                private legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemOverrideList overrides;
+
+                @Override
+                public legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemOverrideList getOverrides() {
+                    if (overrides == null) {
+                        overrides = new legacyconnector.v1_12_2.net.minecraftforge.client.model.animation.AnimationItemOverrideList(
+                                VanillaModelWrapper.this, state, format, getter, super.getOverrides());
+                    }
+                    return overrides;
+                }
+            };
         }
     }
 }

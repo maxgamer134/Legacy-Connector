@@ -152,7 +152,7 @@ public final class GeneratorLock {
                 // outside this monitor: the look asks other generators for their holders
                 if (!optional) continue;
                 if (System.nanoTime() - start >= nanos) return false;
-                var behind = LegacyModLocks.behind(holders(), self, false, null);
+                var behind = LegacyModLocks.behind(this::holders, self, false, null);
                 if (behind == LegacyModLocks.Behind.SELF) return false;
                 if (behind == LegacyModLocks.Behind.NOTHING) chunkWait = 0;
                 else if (chunkWait == 0) chunkWait = System.nanoTime();

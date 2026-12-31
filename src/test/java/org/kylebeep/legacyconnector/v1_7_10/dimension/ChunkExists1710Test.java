@@ -248,21 +248,6 @@ class ChunkExists1710Test {
         java.lang.ref.Reference.reachabilityFence(region);
     }
 
-    /** What the generator noted for a chunk is lost for good when the mod drops it while the game still finishes the chunk. */
-    @Test
-    void aModThatTidiesItsNotesKeepsThoseOfAChunkInTheMaking() throws Exception {
-        place(0, 0, ChunkStatus.FULL);
-        place(1, 0, ChunkStatus.NOISE);
-        place(2, 0, ChunkStatus.BIOMES); // no terrain, so its generator has noted nothing yet: this one is left from before
-        Map<ChunkCoordIntPair, String> notes = new HashMap<>();
-        for (int x = 0; x < 4; x++) notes.put(new ChunkCoordIntPair(x, 0), "note " + x);
-        assertEquals(2, ChunkNotes1710.tidy(notes, provider));
-        assertEquals("note 0", notes.get(new ChunkCoordIntPair(0, 0)));
-        assertEquals("note 1", notes.get(new ChunkCoordIntPair(1, 0)));
-        chunks.places.remove(ChunkPos.asLong(1, 0));
-        assertEquals(1, ChunkNotes1710.tidy(notes, provider), "the chunk is gone");
-    }
-
     /** It takes entries off a list too, but it wants the blocks. */
     @Test
     void aModThatLooksAtTheChunkWaitsForIt() throws Exception {

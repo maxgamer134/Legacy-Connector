@@ -34,6 +34,7 @@ class GeneratorLockTest {
     @AfterEach
     void reset() {
         LegacyModLocks.serverForTests = null;
+        LegacyModLocks.looksAt = null;
         assertTrue(GeneratorLock.WAITS.isEmpty());
     }
 
@@ -175,6 +176,90 @@ class GeneratorLockTest {
         join(far, server);
         assertTrue(got.get());
         assertEquals(2, ran.get());
+    }
+
+    /** Runs {@code body} once, when the look comes to {@code whom}: between what it knew of that thread and the thread's state. */
+    private static void whenLookedAt(Thread whom, Runnable body) {
+        var once = new AtomicBoolean();
+        LegacyModLocks.looksAt = id -> {
+            if (id == whom.threadId() && once.compareAndSet(false, true)) body.run();
+        };
+    }
+
+    /** Until {@code thread} stands at something this thread has, or is through already. */
+    private void standsAtMine(Thread thread) {
+        var threads = java.lang.management.ManagementFactory.getThreadMXBean();
+        while (ran.get() == 0) {
+            var info = threads.getThreadInfo(thread.threadId());
+            if (info != null && info.getLockOwnerId() == Thread.currentThread().threadId()) return;
+            Thread.yield();
+        }
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            assertTrue(latch.await(10, TimeUnit.SECONDS));
+        } catch (InterruptedException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** The one with the generator lines up for the mod's turn in the middle of the far read's look: it gives way by itself, so the read waits. */
+    @Test
+    void oneThatLinesUpDuringTheLookIsNoRing() throws Exception {
+        ReentrantLock mod = LegacyModLocks.of(MOD);
+        var both = new CyclicBarrier(2);
+        var looked = new CountDownLatch(1);
+        Thread terrain = new Thread(() -> withGenerator(() -> {
+            meet(both);
+            await(looked);
+            LegacyModLocks.generation(mod, ran::incrementAndGet);
+        }));
+        terrain.setDaemon(true);
+        whenLookedAt(terrain, () -> {
+            looked.countDown();
+            standsAtMine(terrain);
+        });
+        Thread far = start(() -> LegacyModLocks.generation(mod, () -> {
+            meet(both);
+            farRead();
+        }));
+        terrain.start();
+        join(far, terrain);
+        assertTrue(got.get(), "the far read needs what the generator makes");
+        assertEquals(1, ran.get());
+    }
+
+    /** The generator is given back in the middle of the look, and then its holder stops at a monitor of the far read: nothing is in the way any more. */
+    @Test
+    void oneThatGaveTheGeneratorBackDuringTheLookIsNoRing() throws Exception {
+        Object block = new Object();
+        var both = new CyclicBarrier(2);
+        var looked = new CountDownLatch(1);
+        Thread terrain = new Thread(() -> {
+            withGenerator(() -> {
+                meet(both);
+                await(looked);
+            });
+            synchronized (block) {
+                ran.incrementAndGet();
+            }
+        });
+        terrain.setDaemon(true);
+        whenLookedAt(terrain, () -> {
+            looked.countDown();
+            standsAtMine(terrain);
+        });
+        Thread far = start(() -> {
+            synchronized (block) {
+                meet(both);
+                farRead();
+            }
+        });
+        terrain.start();
+        join(far, terrain);
+        assertTrue(got.get(), "the generator is free");
+        assertEquals(1, ran.get());
     }
 
     /** Nobody else can open a ring through a monitor: the far read does without. */

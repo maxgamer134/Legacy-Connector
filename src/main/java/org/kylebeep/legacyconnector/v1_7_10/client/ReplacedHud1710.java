@@ -114,6 +114,11 @@ public final class ReplacedHud1710 {
         return true;
     }
 
+    /** As Hud1122.beforeLayer: a layer drawn within a mod's HUD begins with the state 1.7.10's own HUD gave its elements. */
+    public static void beforeLayer() {
+        if (gameLayers != null) org.kylebeep.legacyconnector.v1_12_2.client.Hud1122.neutral();
+    }
+
     public static boolean leavesOut(ResourceLocation name) {
         return leftOut && DRAWN.contains(name);
     }

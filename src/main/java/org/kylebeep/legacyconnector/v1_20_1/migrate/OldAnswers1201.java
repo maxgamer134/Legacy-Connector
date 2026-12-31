@@ -76,6 +76,11 @@ public final class OldAnswers1201 {
         return Asks.REPAIR_RATIO.of(stack.getItem()) != null;
     }
 
+    /** What an orb of {@code value} keeps after repairing: up to 1.20.1 two points cost one, whatever ratio the item had ({@code left}: 1.21.1's answer). */
+    public static int xpLeft(ItemStack stack, int value, int repaired, int left) {
+        return oldRepairRatio(stack) ? value - repaired / 2 : left;
+    }
+
     /** {@code stack.getXpRepairRatio()} read by a mod of up to 1.20.1. */
     public static float repairRatio(ItemStack stack) {
         return oldRepairRatio(stack) ? stack.getXpRepairRatio() : stack.getXpRepairRatio() * 2.0F;

@@ -28,6 +28,8 @@ expect ^BOUND 0 150 6$ :: (function(){var d=mc.player.getMainHandItem().get(Java
 js mc.executeBlocking(function(){Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').start();}); 'counting'
 wait 10
 expect ^HANDLERS called VERTICES sent .* [1-9]\d* depth copies\)$ :: Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').answer()
+# the formats of the two depth buffers are asked for when one of them is new, not at every copy (about a dozen questions to the driver each time)
+expect ^DEPTH copies [1-9]\d* asked [01]$ :: Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').depth()
 expect ^LINES many x=0\.(4[6-9]|5[0-4]) y=0\.(4[4-9]|5[0-7])$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var n=0,sx=0,sy=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(Math.max(r,g,b)-Math.min(r,g,b)>50){n++;sx+=x;sy+=y;}}im.close();out='LINES '+(n>=40?'many':n)+' x='+(n?(sx/n/w).toFixed(2):'-')+' y='+(n?(sy/n/h).toFixed(2):'-');});return out;})()
 shot bound-ahead
 look 20 0
@@ -37,5 +39,13 @@ shot bound-left
 look -20 0
 wait 20
 expect ^LINES many x=0\.6\d y=0\.(4[4-9]|5[0-7])$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var n=0,sx=0,sy=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(Math.max(r,g,b)-Math.min(r,g,b)>50){n++;sx+=x;sy+=y;}}im.close();out='LINES '+(n>=40?'many':n)+' x='+(n?(sx/n/w).toFixed(2):'-')+' y='+(n?(sy/n/h).toFixed(2):'-');});return out;})()
+look 0 0
+# a mod asks for a stencil: the screen gets another depth buffer, and the copy with it
+js mc.executeBlocking(function(){Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').start();}); 'counting'
+js mc.executeBlocking(function(){mc.getMainRenderTarget().enableStencil();}); 'stencil ' + mc.getMainRenderTarget().isStencilEnabled()
+wait 40
+expect ^DEPTH copies [1-9]\d* asked [12]$ :: Java.type('org.kylebeep.legacyconnector.client.WorldLastCount').depth()
+expect ^LINES many x=0\.(4[6-9]|5[0-4]) y=0\.(4[4-9]|5[0-7])$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var n=0,sx=0,sy=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(Math.max(r,g,b)-Math.min(r,g,b)>50){n++;sx+=x;sy+=y;}}im.close();out='LINES '+(n>=40?'many':n)+' x='+(n?(sx/n/w).toFixed(2):'-')+' y='+(n?(sy/n/h).toFixed(2):'-');});return out;})()
+shot bound-stencil
 js mc.options.hideGui = false; 'shown'
 logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

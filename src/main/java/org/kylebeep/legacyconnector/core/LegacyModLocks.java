@@ -9,6 +9,7 @@ import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * One lock per legacy mod. 1.7.10 ran world generation, packet handlers and commands on the server thread, so mods keep
@@ -358,8 +359,7 @@ public final class LegacyModLocks {
 
     /** Whether a thread in the middle of generation stands at a Java monitor of {@code self}, itself or behind others. */
     private static boolean generationStandsAt(Thread self) {
-        List<Thread> generating = ServerWork.threads();
-        return !generating.isEmpty() && behind(generating, self, false, self, true) == Behind.SELF;
+        return behind(ServerWork::threads, self, false, self, true) == Behind.SELF;
     }
 
     /** Whether {@code thread} stands still until workers are through: it waits for a chunk they make, or for the turns it lent them. */
@@ -427,12 +427,14 @@ public final class LegacyModLocks {
     }
 
     private static void generating(ReentrantLock lock, Runnable body) {
-        Turn turn = turn((OwnedLock) lock, Long.MAX_VALUE);
-        try {
-            body.run();
-        } finally {
-            if (turn != null) turn.unlock();
-        }
+        org.kylebeep.legacyconnector.core.worldgen.GenerationHolds.during(() -> {
+            Turn turn = turn((OwnedLock) lock, Long.MAX_VALUE);
+            try {
+                body.run();
+            } finally {
+                if (turn != null) turn.unlock();
+            }
+        });
     }
 
     /** Whether this thread is in the middle of a lent turn, of any mod. */
@@ -577,21 +579,24 @@ public final class LegacyModLocks {
     static final long CHUNK_WAIT_NANOS = TimeUnit.SECONDS.toNanos(5);
 
     /**
-     * What {@code from} waits for.
+     * What {@code from} waits for. The look goes from one thread to the next while all of them go on, so what it finds need never have been true at one time:
+     * a ring counts only when {@link #stands} finds it again.
      *
+     * @param from who has it now: asked once more before a ring counts
      * @param turns whether a mod's turn or a generator that {@code self} has counts too (one that wants a mod's turn at a generator sees a ring itself)
      * @param lends whose own chunk wait does not count, as it lends what it has; may be null
      */
-    static Behind behind(List<Thread> from, Thread self, boolean turns, Thread lends) {
+    static Behind behind(Supplier<List<Thread>> from, Thread self, boolean turns, Thread lends) {
         return behind(from, self, turns, lends, false);
     }
 
     /** @param monitors whether of what {@code self} has only Java monitors count: they are never lent */
-    private static Behind behind(List<Thread> from, Thread self, boolean turns, Thread lends, boolean monitors) {
+    private static Behind behind(Supplier<List<Thread>> from, Thread self, boolean turns, Thread lends, boolean monitors) {
         Behind out = Behind.NOTHING;
-        var threads = java.lang.management.ManagementFactory.getThreadMXBean();
         var seen = new java.util.HashSet<Thread>();
-        var todo = new java.util.ArrayDeque<>(from);
+        var todo = new java.util.ArrayDeque<>(from.get());
+        var before = new java.util.HashMap<Long, Long>(); // who was found to wait for whom
+        for (Thread thread : todo) before.put(thread.threadId(), NOBODY);
         while (!todo.isEmpty()) {
             Thread thread = todo.pop();
             if (thread == self || !seen.add(thread)) continue;
@@ -603,19 +608,20 @@ public final class LegacyModLocks {
             OwnedLock turn = WAITS.get(thread);
             if (made != null || turn != null) {
                 List<Thread> next = made != null ? made.holders() : turnHolders(turn);
-                if (turns && next.contains(self)) return Behind.SELF;
+                if (turns && next.contains(self) && stands(thread.threadId(), before, from, self, turns, monitors)) return Behind.SELF;
+                for (Thread one : next) before.putIfAbsent(one.threadId(), thread.threadId());
                 todo.addAll(next);
                 continue;
             }
             long id = thread.threadId();
             for (int step = 0; step < 64; step++) {
-                var info = threads.getThreadInfo(id);
-                long owner = info == null ? -1 : info.getLockOwnerId();
-                if (owner == -1) break;
+                long owner = standsAt(id, self, monitors);
+                if (owner == NOBODY) break;
                 if (owner == self.threadId()) {
-                    if (monitors && info.getThreadState() != Thread.State.BLOCKED) break;
-                    return Behind.SELF;
+                    if (stands(id, before, from, self, turns, monitors)) return Behind.SELF;
+                    break;
                 }
+                before.putIfAbsent(owner, id);
                 id = owner;
                 if (ownerWaitsForWorkers(owner)) {
                     out = Behind.A_CHUNK_WAIT;
@@ -629,6 +635,49 @@ public final class LegacyModLocks {
             }
         }
         return out;
+    }
+
+    private static final long NOBODY = -1;
+    /** Told the thread whose state is read next: the tests let it go on just then. */
+    static java.util.function.LongConsumer looksAt;
+
+    /** Who has the lock or monitor the thread stands at. */
+    private static long standsAt(long id, Thread self, boolean monitors) {
+        if (looksAt != null) looksAt.accept(id);
+        var info = java.lang.management.ManagementFactory.getThreadMXBean().getThreadInfo(id);
+        if (info == null || monitors && info.getLockOwnerId() == self.threadId() && info.getThreadState() != Thread.State.BLOCKED) return NOBODY;
+        return info.getLockOwnerId();
+    }
+
+    /** Counted when a thread has written down in {@link #WAITS} what it stands in line for, before it does. */
+    private static final java.util.concurrent.atomic.AtomicLong LINED_UP = new java.util.concurrent.atomic.AtomicLong();
+
+    /**
+     * Whether the ring from {@code last}, who waits for {@code self}, back to one of {@code from} is there at one time. It is followed from its end: {@code self}
+     * gives nothing back meanwhile, so {@code last} stays where it is, so what {@code last} has stays taken, and so on. The first look goes the other way: a
+     * thread it found in the way may have gone on before the next one stopped, or may only have lined up for a mod's turn, which it gives up by itself, between
+     * the look at {@link #WAITS} and the one at its state.
+     */
+    private static boolean stands(long last, Map<Long, Long> before, Supplier<List<Thread>> from, Thread self, boolean turns, boolean monitors) {
+        long next = self.threadId();
+        for (long at = last; at != NOBODY; next = at, at = before.get(at)) {
+            long linedUp = LINED_UP.get();
+            Thread waits = waiting(at);
+            if (waits != null) {
+                if (next == self.threadId() && !turns) return false;
+                GeneratorLock made = GeneratorLock.WAITS.get(waits);
+                OwnedLock turn = WAITS.get(waits);
+                if (!hasId(made != null ? made.holders() : turn != null ? turnHolders(turn) : List.of(), next)) return false;
+            } else if (standsAt(at, self, monitors) != next || LINED_UP.get() != linedUp) {
+                return false;
+            }
+        }
+        return hasId(from.get(), next);
+    }
+
+    private static boolean hasId(List<Thread> threads, long id) {
+        for (Thread thread : threads) if (thread.threadId() == id) return true;
+        return false;
     }
 
     /** {@link #waitsForWorkers(Thread)} for a thread known by its id. */
@@ -672,6 +721,7 @@ public final class LegacyModLocks {
         }
         Thread self = Thread.currentThread();
         OwnedLock before = WAITS.put(self, lock);
+        LINED_UP.incrementAndGet();
         try {
             return standInLine(lock, limit);
         } finally {

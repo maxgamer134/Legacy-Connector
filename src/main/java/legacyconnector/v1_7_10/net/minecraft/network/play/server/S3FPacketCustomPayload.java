@@ -19,7 +19,7 @@ public class S3FPacketCustomPayload extends Packet {
     public S3FPacketCustomPayload(String channel, byte[] data) {
         this.channel = channel;
         this.data = data;
-        if (data != null && data.length >= 1048576) throw new IllegalArgumentException("Payload may not be larger than 1048576 bytes");
+        if (data != null && data.length > 2097050) throw new IllegalArgumentException("Payload may not be larger than 2097050 bytes");
     }
 
     public static byte[] mcc$bytes(io.netty.buffer.ByteBuf buf) {
@@ -33,14 +33,14 @@ public class S3FPacketCustomPayload extends Packet {
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
         channel = buf.readStringFromBuffer(20);
-        data = new byte[buf.readUnsignedShort()];
+        data = new byte[legacyconnector.v1_7_10.cpw.mods.fml.common.network.ByteBufUtils.readVarShort(buf)];
         buf.readBytes(data);
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
         buf.writeStringToBuffer(channel);
-        buf.writeShort(data.length);
+        legacyconnector.v1_7_10.cpw.mods.fml.common.network.ByteBufUtils.writeVarShort(buf, data.length);
         buf.writeBytes(data);
     }
 

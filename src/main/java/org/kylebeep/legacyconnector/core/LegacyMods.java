@@ -89,16 +89,23 @@ public final class LegacyMods {
         return List.copyOf(PLATFORMS.values());
     }
 
+    /** Coremod jars first, then by id; the same id in two versions: the older one first, as {@link #compatible} takes the last. */
+    private static final Comparator<LegacyModRecord> STABLE = Comparator.comparing((LegacyModRecord m) -> !m.inCoreModJar())
+            .thenComparing(m -> m.legacyId, String.CASE_INSENSITIVE_ORDER).thenComparing(m -> new org.apache.maven.artifact.versioning.DefaultArtifactVersion(m.version));
+
     static synchronized void add(LegacyModRecord mod) {
         if (mod.flag("clientSideOnly") && net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer()) {
             org.apache.logging.log4j.LogManager.getLogger("LegacyConnector").info("Skipping the client-only legacy mod {} on a dedicated server", mod.legacyId);
             return;
         }
-        MODS.add(mod);
+        // FML constructs the mods side by side: they come here in another order in every start, and who asks for "the first that fits" got another mod
+        int at = MODS.size();
+        while (at > 0 && STABLE.compare(mod, MODS.get(at - 1)) < 0) at--;
+        MODS.add(at, mod);
         added++;
         orderCache = null;
         families = null;
-        BY_LEGACY_ID.put(mod.legacyId.toLowerCase(Locale.ROOT), mod);
+        BY_LEGACY_ID.merge(mod.legacyId.toLowerCase(Locale.ROOT), mod, (known, added) -> STABLE.compare(known, added) > 0 ? known : added);
     }
 
     /** Whether a dependency instruction holds the word; FML 1.12.2 took them in any order ({@code after-required}, {@code required-after-client}). */
@@ -124,9 +131,7 @@ public final class LegacyMods {
         if (orderCache != null && orderCache.matches()) return new ArrayList<>(orderCache.order());
         long aliasRevision = LegacyConfig.modAliasRevision();
         Map<String, LegacyModRecord> byId = new LinkedHashMap<>();
-        List<LegacyModRecord> stable = MODS.stream().sorted(Comparator.comparing((LegacyModRecord m) -> !m.inCoreModJar())
-                        .thenComparing(m -> m.legacyId, String.CASE_INSENSITIVE_ORDER))
-                .toList();
+        List<LegacyModRecord> stable = MODS.stream().sorted(STABLE).toList();
         stable.stream()
                 .forEach(m -> byId.put(key(m.version, m.legacyId), m));
         // Preserve the old duplicate-key behavior: the last stable entry wins.
@@ -351,6 +356,7 @@ public final class LegacyMods {
         return compatible(MODS, id, version);
     }
 
+    /** All mods, in the same order in every start. */
     public static synchronized List<LegacyModRecord> all() {
         return Collections.unmodifiableList(new ArrayList<>(MODS));
     }

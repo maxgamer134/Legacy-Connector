@@ -39,8 +39,12 @@ public class ElementProgress extends BaseElement {
                 int unit = 1000;
                 if (in < unit) return in + " " + sfx;
                 int exp = (int) (Math.log(in) / Math.log(unit));
-                char pre = " kmgtpe".charAt(exp);
-                return String.format(java.util.Locale.ROOT, "%.1f %s%s", in / Math.pow(unit, exp), pre, sfx);
+                double shown = in / Math.pow(unit, exp);
+                if (sfx.startsWith("m")) { // thousandths, as in mB: one step less
+                    sfx = sfx.substring(1);
+                    return String.format(java.util.Locale.ROOT, "%.1f %s", shown, exp < 2 ? "" : "kMGTPE".charAt(exp - 2)) + sfx;
+                }
+                return String.format(java.util.Locale.ROOT, "%.1f %s", shown, "kMGTPE".charAt(exp - 1)) + sfx;
             }
             case COMMAS:
                 return java.text.NumberFormat.getInstance(java.util.Locale.ROOT).format(in) + sfx;

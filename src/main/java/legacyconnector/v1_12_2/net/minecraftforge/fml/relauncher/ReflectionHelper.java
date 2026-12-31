@@ -295,6 +295,8 @@ public class ReflectionHelper {
         Exception last = null;
         for (String name : classNames) {
             try {
+                Class<?> game = org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat.gameClass1122(name);
+                if (game != null) return game;
                 return Class.forName(name, false, loader);
             } catch (Exception e) {
                 last = e; // try the next name

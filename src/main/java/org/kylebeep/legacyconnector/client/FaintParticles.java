@@ -35,12 +35,20 @@ public final class FaintParticles {
 
     private static volatile ShaderInstance program;
 
-    private static final ClassValue<String> VERSION = new ClassValue<>() {
+    private static final ClassValue<Sheets> SHEETS = new ClassValue<>() {
         @Override
-        protected String computeValue(Class<?> type) {
-            return LegacyCallers.sourceVersion(type);
+        protected Sheets computeValue(Class<?> type) {
+            String version = LegacyCallers.sourceVersion(type);
+            return new Sheets(sheet(version, ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT), sheet(version, ParticleRenderType.TERRAIN_SHEET));
         }
     };
+
+    /** What the particles of a class are drawn as, worked out once: it is asked for every particle that is made. */
+    record Sheets(ParticleRenderType translucent, ParticleRenderType blocks) {}
+
+    static Sheets sheets(Class<?> particle) {
+        return SHEETS.get(particle);
+    }
 
     private static final IrisFixedState.Source FOR_PACK = state -> {
         state.alphaFunc = IrisFixedState.GL_GREATER;
@@ -76,8 +84,8 @@ public final class FaintParticles {
 
     /** The type the engine keeps {@code particle} under: {@code type}, or its double with the limit of the version the particle's mod was written for. */
     public static ParticleRenderType typeOf(Particle particle, ParticleRenderType type) {
-        if (type != ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT && type != ParticleRenderType.TERRAIN_SHEET) return type;
-        return sheet(VERSION.get(particle.getClass()), type);
+        if (type == ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT) return sheets(particle.getClass()).translucent();
+        return type == ParticleRenderType.TERRAIN_SHEET ? sheets(particle.getClass()).blocks() : type;
     }
 
     static ParticleRenderType sheet(String version, ParticleRenderType type) {

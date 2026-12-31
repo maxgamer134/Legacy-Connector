@@ -166,18 +166,24 @@ public final class GapCompat {
         if (game == null) {
             xp = block.getExpDrop(state, accessor, pos, blockEntity, null, tool);
         } else {
-            try {
-                xp = (int) game.invoke(block, state, accessor, pos, blockEntity, (net.minecraft.world.entity.Entity) null, tool);
-            } catch (RuntimeException | Error e) {
-                throw e;
-            } catch (Throwable e) {
-                throw new IllegalStateException(e);
-            }
+            xp = gameExpDrop(block, state, accessor, pos, blockEntity, null, tool);
         }
         if (accessor instanceof net.minecraft.world.level.ServerLevelAccessor server) {
             return net.minecraft.world.item.enchantment.EnchantmentHelper.processBlockExperience(server.getLevel(), tool, xp);
         }
         return silkTouch > 0 ? 0 : xp;
+    }
+
+    /** NeoForge's {@code getExpDrop} of the game class a mod's block extends, without the mod's own. */
+    static int gameExpDrop(net.minecraft.world.level.block.Block block, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockEntity blockEntity, net.minecraft.world.entity.Entity breaker, ItemStack tool) {
+        try {
+            return (int) GAME_EXP_DROP.get(block.getClass()).invoke(block, state, level, pos, blockEntity, breaker, tool);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**

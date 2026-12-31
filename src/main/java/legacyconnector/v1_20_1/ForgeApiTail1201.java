@@ -368,6 +368,8 @@ public final class ForgeApiTail1201 {
 
     public static int breakGetExpToDrop(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) {
         if (e.isCanceled()) return 0;
+        Integer asked = EXP.containsKey(e) ? null : org.kylebeep.legacyconnector.v1_20_1.migrate.BlockExperience1201.asked(e.getLevel(), e.getPos(), e.getState().getBlock());
+        if (asked != null) EXP.put(e, asked);
         return EXP.computeIfAbsent(e, key -> e.getLevel() instanceof net.minecraft.world.level.Level level
                 ? org.kylebeep.legacyconnector.core.BreakExperience.of(e.getPlayer(), level, e.getPos(), e.getState()) : 0);
     }

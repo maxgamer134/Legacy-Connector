@@ -228,6 +228,12 @@ public final class LegacyResourceConverter {
                 }
                 addVineModels(data);
             }
+            // The mod's own code read the file as it stands in its archive, names of its game and layout included. Kept apart from RAW_ROOT: what stands in for
+            // the game's own model loader reads those originals too, but needs today's names in every other file.
+            if (!java.util.Arrays.equals(written, data)) {
+                if (strictJson(written) && sameJson(written, data)) data = written; // only laid out anew: one file serves both
+                else if (!output.containsKey(RAW_ROOT + modern)) output.putIfAbsent(WRITTEN_ROOT + modern, written);
+            }
             VanillaModelShims.collect(data, modelRefs);
         }
         if (modernCopy && modern.matches("assets/minecraft/textures/(blocks|items)/.+\\.png(\\.mcmeta)?")) {
@@ -297,6 +303,19 @@ public final class LegacyResourceConverter {
      * the path below it is the original one.
      */
     public static final String RAW_ROOT = "legacyconnector_raw/";
+
+    /** Folder (in the translated jar) holding every other model and block state as the mod wrote it, where the game's copy says something else. */
+    public static final String WRITTEN_ROOT = "legacyconnector_written/";
+
+    /** Whether the game's readers take the text as it is: no comment, single quote or byte order mark that only a lenient reader passes over. */
+    static boolean strictJson(byte[] data) {
+        try (var reader = new com.google.gson.stream.JsonReader(new java.io.StringReader(new String(data, StandardCharsets.UTF_8)))) {
+            GSON.getAdapter(JsonElement.class).read(reader);
+            return reader.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT;
+        } catch (java.io.IOException | RuntimeException e) {
+            return false;
+        }
+    }
 
     /** False for JSON whose top level is not an object: no model loader can read it (a model is always an object). */
     static boolean isVanillaShapedModel(byte[] data) {

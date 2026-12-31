@@ -10,6 +10,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemBlock;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary;
 import org.kylebeep.legacyconnector.compat.nei.NeiBridge;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge;
 
 /**
@@ -91,14 +92,14 @@ public final class RedPowerNei {
             }
         } else if (o != null && o.getClass().getSimpleName().equals("OreStack")) {
             try {
-                String name = (String) o.getClass().getField("material").get(o);
-                int count = o.getClass().getField("quantity").getInt(o);
+                String name = (String) Declared.publicField(o.getClass(), "material").get(o);
+                int count = Declared.publicField(o.getClass(), "quantity").getInt(o);
                 for (ItemStack s : OreDictionary.getOres(name)) {
                     ItemStack c = s.copy();
                     ItemStack.mcc$set$stackSize(c, count);
                     out.add(c);
                 }
-            } catch (ReflectiveOperationException | RuntimeException e) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 LOG.debug("Unreadable RedPower ore ingredient: {}", e.toString());
             }
         }

@@ -13,6 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemArmor;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122;
 
 /**
@@ -113,9 +114,9 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
     /** Dyeable armour's colour (ItemArmor.hasOverlay/getColor, leather by default), or -1 for undyed armour. */
     private static int mcc$dyeColor(ItemArmor armor, ItemStack stack) {
         try {
-            Method has = armor.getClass().getMethod("hasOverlay", ItemStack.class);
+            Method has = Declared.publicMethod(armor.getClass(), "hasOverlay", ItemStack.class);
             if (!(boolean) has.invoke(armor, stack)) return -1;
-            Method get = armor.getClass().getMethod("getColor", ItemStack.class);
+            Method get = Declared.publicMethod(armor.getClass(), "getColor", ItemStack.class);
             return (int) get.invoke(armor, stack);
         } catch (NoSuchMethodException e) {
             if (!"leather".equals(armor.getArmorMaterial().getName())) return -1;
@@ -123,6 +124,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
             if (tag != null && tag.hasKey("display", 10) && tag.getCompoundTag("display").hasKey("color", 3)) return tag.getCompoundTag("display").getInteger("color");
             return 10511680;
         } catch (ReflectiveOperationException | RuntimeException e) {
+            RenderErrors1122.report("asking " + armor.getClass().getName() + " for its armour colour", e);
             return -1;
         }
     }
@@ -212,7 +214,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
     private static String mcc$itemTexture(ItemArmor item, ItemStack stack, Entity entity, EntityEquipmentSlot slot, String type) {
         Method m = TEXTURE_HOOKS.computeIfAbsent(item.getClass(), c -> {
             try {
-                return c.getMethod("getArmorTexture", ItemStack.class, Entity.class, EntityEquipmentSlot.class, String.class);
+                return Declared.publicMethod(c, "getArmorTexture", ItemStack.class, Entity.class, EntityEquipmentSlot.class, String.class);
             } catch (NoSuchMethodException e) {
                 return NONE;
             }
