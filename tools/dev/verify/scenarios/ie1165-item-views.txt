@@ -1,0 +1,47 @@
+# 1.16.5: items whose model file holds a "transform" per display context (Forge 1.14 to 1.18). Forge put them round every baked model
+# (ModelLoaderRegistry.bakeHelper), whether its geometry is an OBJ file (toolbox, workbench, windmill, turret) or plain elements with a parent (curtain, coke oven).
+# CONTROL, the build without that step: SLOT toolbox and SLOT sizes FAIL; the items lie outside their slots.
+# judge: item-views-chest: each of the six items inside its own slot. item-views-hands: a toolbox in both hands. item-views-third: the same from the front, each toolbox at its hand. item-views-ground: frames and dropped items.
+failures: all
+mods: 1.16.5 ImmersiveEngineering-1.16.5
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -6 149 -6 6 149 6 minecraft:smooth_stone
+cmd /fill -6 150 -6 6 156 6 minecraft:air
+cmd /fill -6 150 6 6 155 6 minecraft:gray_concrete
+cmd /tp @s 0.5 150 1.5 0 12
+cmd /clear @s
+wait 40
+js lcT=Java.type; lcReg=lcT('net.minecraft.core.registries.BuiltInRegistries').ITEM; lcRL=lcT('net.minecraft.resources.ResourceLocation'); lcIS=lcT('net.minecraft.world.item.ItemStack'); lcPS=lcT('com.mojang.blaze3d.vertex.PoseStack'); lcCtx=lcT('net.minecraft.world.item.ItemDisplayContext'); 'types'
+js lcSlot=function(id){var p=new lcPS(),s=lcReg.get(lcRL.parse('immersiveengineering:'+id)).getDefaultInstance();mc.getItemRenderer().getModel(s,null,null,0).applyTransform(lcCtx.GUI,p,false);return p.last().pose();}; lcSize=function(id){var m=lcSlot(id);return Math.sqrt(m.m00()*m.m00()+m.m01()*m.m01()+m.m02()*m.m02());}; 'functions'
+# the matrix of the "display" the mod's 1.20.1 build names for the same item: turned -180, -56.25, -180, moved -10/16, 12/16, 0, size 0.875
+expect ^SLOT toolbox right :: (function(){var m=lcSlot('toolbox'),g=[m.m00(),m.m02(),m.m11(),m.m20(),m.m22(),m.m30(),m.m31(),m.m32()],w=[-0.4861,0.7275,0.875,-0.7275,-0.4861,-0.625,0.75,0],o=true;for(var i=0;i<8;i++){if(Math.abs(g[i]-w[i])>0.002)o=false;}return 'SLOT toolbox '+(o?'right ':'wrong ')+g.map(function(v){return v.toFixed(3);}).join(' ');})()
+# the "scale" of each file's own "gui"
+expect ^SLOT sizes right :: (function(){var n=['workbench','strip_curtain','coke_oven','windmill','turret_gun'],w=[0.5,0.625,0.2063,0.1172,0.375],o=true,t=[];for(var i=0;i<n.length;i++){var s=lcSize(n[i]);t.push(n[i]+' '+s.toFixed(3));if(Math.abs(s/w[i]-1)>0.02)o=false;}return 'SLOT sizes '+(o?'right ':'wrong ')+t.join(', ');})()
+cmd /setblock 0 150 -3 minecraft:chest{Items:[{Slot:0b,id:"immersiveengineering:toolbox",count:1},{Slot:2b,id:"immersiveengineering:workbench",count:1},{Slot:4b,id:"immersiveengineering:strip_curtain",count:1},{Slot:6b,id:"immersiveengineering:coke_oven",count:1},{Slot:8b,id:"immersiveengineering:windmill",count:1},{Slot:19b,id:"immersiveengineering:turret_gun",count:1},{Slot:21b,id:"minecraft:stone",count:1}]}
+wait 20
+js server.submit(new (lcT('java.util.function.Supplier'))({get:function(){server.getPlayerList().getPlayers().get(0).openMenu(server.overworld().getBlockEntity(new (lcT('net.minecraft.core.BlockPos'))(0,150,-3)));return 'open';}})).join()
+wait 40
+expect ^SCREEN true$ :: 'SCREEN '+(mc.screen!=null)
+shot item-views-chest
+js mc.execute(function(){mc.player.closeContainer();}); 'closed'
+cmd /item replace entity @s weapon.mainhand with immersiveengineering:toolbox
+cmd /item replace entity @s weapon.offhand with immersiveengineering:toolbox
+wait 40
+expect ^HANDS toolbox toolbox$ :: 'HANDS '+lcReg.getKey(mc.player.getMainHandItem().getItem()).getPath()+' '+lcReg.getKey(mc.player.getOffhandItem().getItem()).getPath()
+shot item-views-hands
+js mc.execute(function(){mc.options.setCameraType(lcT('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);}); 'front'
+wait 20
+expect ^VIEW THIRD_PERSON_FRONT$ :: 'VIEW '+mc.options.getCameraType().name()
+shot item-views-third
+js mc.execute(function(){mc.options.setCameraType(lcT('net.minecraft.client.CameraType').FIRST_PERSON);}); 'first'
+cmd /clear @s
+cmd /summon minecraft:item_frame 1 152 5 {Facing:2b,Fixed:1b,Item:{id:"immersiveengineering:toolbox",count:1}}
+cmd /summon minecraft:item_frame -1 152 5 {Facing:2b,Fixed:1b,Item:{id:"immersiveengineering:workbench",count:1}}
+cmd /summon minecraft:item 1.5 150 4.5 {PickupDelay:32767,Age:-32768,Item:{id:"immersiveengineering:toolbox",count:1}}
+cmd /summon minecraft:item -0.5 150 4.5 {PickupDelay:32767,Age:-32768,Item:{id:"immersiveengineering:turret_gun",count:1}}
+wait 40
+shot item-views-ground
