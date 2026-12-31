@@ -1,0 +1,80 @@
+# 1.12.2: new land of Realistic Terrain Generation's world type, which plants dead bushes, reeds, flowers, tall plants and pumpkins with the game's old generators, and
+# Quark's fossils in the Nether, which ask for the game's structures by their old names (fossils/fossil_spine_01). What was planted still stands after leaving and rejoining.
+# judge: from above: ground without holes, plants on it, no floating or missing halves; -after-rejoin the same as the picture before it; -fossil: a whole skull or spine of bones.
+mods: 1.12.2 RTG-1.12.2-9.0.4
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/old-plants-land.js").normalize().toAbsolutePath())); "loaded"
+js mc.options.hideGui = true; mc.level.disconnect(); mc.disconnect(new (Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"))(Java.type("net.minecraft.network.chat.Component").translatable("menu.savingLevel"))); mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); "left"
+expect within 60 ^true$ :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js PL.create("rtg:rtg")
+expect within 180 ^Player$ :: mc.player == null || mc.level == null || mc.screen != null ? "none" : "Player"
+wait 60
+expect ^SEED 1711$ :: "SEED " + server.overworld().getSeed()
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doFireTick false
+cmd /time set 6000
+cmd /gamemode spectator @s
+expect ^at :: PL.go(/[:_]desert$/)
+wait 60
+expect within 240 ^land 81$ :: PL.load(4)
+js PL.clear()
+wait 200
+expect ^plants .*[1-9] :: PL.count(3)
+expect ^plant drops :: PL.drops()
+js PL.above(24)
+wait 120
+shot old-plants1122-land-dry
+expect ^at :: PL.go(/[:_](swamp|jungle)$/)
+wait 60
+expect within 240 ^land 81$ :: PL.load(4)
+js PL.clear()
+wait 200
+expect ^plants .*[1-9] :: PL.count(3)
+expect ^plant drops :: PL.drops()
+js PL.above(24)
+wait 120
+shot old-plants1122-land-wet
+expect ^at :: PL.go(/[:_](plains|forest|flower_forest)$/)
+wait 60
+expect within 240 ^land 81$ :: PL.load(4)
+js PL.clear()
+wait 200
+expect ^plants .*[1-9] :: PL.count(3)
+expect ^plant drops :: PL.drops()
+js PL.above(24)
+wait 120
+shot old-plants1122-land-green
+# leaving and coming back: every plant is read from the saved chunk and ticks again; none may fall
+cmd /kill @e[type=item]
+wait 20
+expect ^plants .*[1-9] :: PL.count(3)
+reload
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/old-plants-land.js").normalize().toAbsolutePath())); "loaded"
+expect within 240 ^land 81$ :: PL.load(4)
+wait 300
+expect ^all there :: PL.still(3)
+expect ^plant drops 0 :: PL.drops()
+shot old-plants1122-land-after-rejoin
+# the generators themselves: pumpkins have a face, as in 1.12.2; the numbers of the others are for comparing two builds
+expect ^carved_pumpkin [1-9][0-9]*$ :: PL.on(function (p, l) { var w = PL.world1122(l), g = new (Java.type("legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenPumpkin"))(); return PL.ask(l, Java.type("net.minecraft.world.level.block.Blocks").GRASS_BLOCK.defaultBlockState(), function (r, at) { g.generate(w, r, PL.pos1122(at)); }); })
+expect ^dead_bush [1-9] :: PL.on(function (p, l) { var w = PL.world1122(l), g = new (Java.type("legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDeadBush"))(); return PL.ask(l, Java.type("net.minecraft.world.level.block.Blocks").SAND.defaultBlockState(), function (r, at) { g.generate(w, r, PL.pos1122(at)); }); })
+expect ^melon [1-9] :: PL.on(function (p, l) { var w = PL.world1122(l), g = new (Java.type("legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenMelon"))(); return PL.ask(l, Java.type("net.minecraft.world.level.block.Blocks").GRASS_BLOCK.defaultBlockState(), function (r, at) { g.generate(w, r, PL.pos1122(at)); }); })
+expect ^lily_pad [1-9] :: PL.on(function (p, l) { var w = PL.world1122(l), g = new (Java.type("legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenWaterlily"))(); return PL.ask(l, Java.type("net.minecraft.world.level.block.Blocks").WATER.defaultBlockState(), function (r, at) { g.generate(w, r, PL.pos1122(at)); }); })
+expect ^dead_bush [1-9] :: PL.on(function (p, l) { var w = PL.world1122(l), g = new (Java.type("legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenTallGrass"))(Java.type("legacyconnector.v1_12_2.net.minecraft.block.BlockTallGrass$EnumType").DEAD_BUSH); return PL.ask(l, Java.type("net.minecraft.world.level.block.Blocks").GRASS_BLOCK.defaultBlockState(), function (r, at) { g.generate(w, r, PL.pos1122(at)); }); })
+# a mod that ticks plants, as growth accelerators do: a flower the game lets stand on moss stays
+expect ^standing 25$ :: PL.on(function (p, l) { var w = PL.world1122(l), r = new (Java.type("java.util.Random"))(1); return PL.moss(l, function (x, y, z) { var at = PL.pos1122([x, y, z]), s = w.getBlockState(at); s.getBlock().updateTick(w, at, s, r); }); })
+js PL.wipe()
+# the Nether: one fossil in 25 chunks, over lava
+expect ^in :: PL.nether()
+wait 60
+expect within 300 ^land 441$ :: PL.load(10)
+expect ^bones [1-9] :: PL.bones(9)
+js PL.toBone()
+wait 120
+shot old-plants1122-land-fossil
+logabsent Exception generating new chunk
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError)
