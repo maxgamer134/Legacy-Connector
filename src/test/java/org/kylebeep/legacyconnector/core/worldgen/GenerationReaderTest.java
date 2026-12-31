@@ -167,6 +167,69 @@ class GenerationReaderTest {
         }
     }
 
+    /** A mod's table, which its own code may forget again. */
+    static class Tables {
+        public static boolean ready;
+        public static int[] table;
+        public int left;
+
+        void setUp() {
+            if (!ready) {
+                table = new int[] {1, 2, 3};
+                ready = true;
+            }
+        }
+    }
+
+    static class Forgets {
+        void onWorldLoad() {
+            Tables.ready = false;
+        }
+    }
+
+    static class CallsTables implements IWorldGenerator {
+        void generate(java.util.Random random, int x, int z) {
+            new Tables().setUp();
+        }
+    }
+
+    static class ExtendsTables extends Tables implements IWorldGenerator {
+        void generate(java.util.Random random, int x, int z) {
+            left = x;
+            left += z;
+        }
+    }
+
+    @Test
+    void aFieldOfAnotherModIsNotTheGeneratorsOwn() throws IOException {
+        for (Class<?> generator : List.of(CallsTables.class, ExtendsTables.class)) {
+            Map<String, String> names = Map.of(name(IWorldGenerator.class), "legacyconnector/v1_7_10/cpw/mods/fml/common/IWorldGenerator", name(Tables.class), "main/Tables", name(Forgets.class), "main/Forgets",
+                    name(generator), "addon/Generator");
+            String of = generator.getSimpleName();
+            var one = jar(of + "-one.jar", names, generator, Tables.class);
+            GenerationReader.read(set(one), one, dir.resolve(of + "-one"));
+            assertTrue(line(dir.resolve(of + "-one")).contains("\tfree\t"), "all in one mod: " + line(dir.resolve(of + "-one")));
+            var addon = jar(of + "-addon.jar", names, generator);
+            for (var main : List.of(jar(of + "-main.jar", names, Tables.class, Forgets.class), jar(of + "-quiet.jar", names, Tables.class))) {
+                Path kept = dir.resolve(main.name());
+                GenerationReader.read(set(addon, main), addon, kept);
+                assertTrue(line(kept).contains("\tturn\t") && line(kept).contains("in a field of another mod"), line(kept));
+            }
+        }
+    }
+
+    /** A library or a coremod: no mod of the game's list, found by the loader's own. */
+    @Test
+    void aJarWithoutAModIsReadToo() throws IOException {
+        Map<String, String> names = Map.of(name(SetsUp.class), "main/SetsUp", name(Empties.class), "library/Empties");
+        var library = jar("library.jar", names, Empties.class);
+        assertEquals(library.parents(), GenerationReader.plain(library.path()).parents());
+        assertEquals(library.interfaces(), GenerationReader.plain(library.path()).interfaces());
+        assertEquals(null, set(library).unreadable());
+        Path broken = Files.writeString(dir.resolve("broken.jar"), "no zip");
+        assertEquals("broken.jar", set(library, GenerationReader.plain(broken)).unreadable());
+    }
+
     /** A jar of the set that cannot be read: nobody knows what it does with the fields. */
     @Test
     void whileOneJarCannotBeAskedNothingIsFree() throws IOException {

@@ -288,6 +288,7 @@ How they behave:
 | `legacyconnector.mc125.active` | string | `unset` | both | Set by the loader to true once a 1.2.5 jar is hosted. |
 | `legacyconnector.missingDependencies` | string | empty | both | Set by the loader: mods with missing dependencies (shown in the load report). |
 | `legacyconnector.nativeCalled` | string | empty | both | Set by the loader: the legacy ids of hosted mods whose classes native 1.21.1 mods call; their postInit and loadComplete run after the native mods' common setup. |
+| `legacyconnector.oldJars` | string | empty | both | Set by the loader: the translated jars it handed to the game, one path per line, with the ones that hold no mod (coremods, libraries, the classes several mods share). |
 | `legacyconnector.overlayOriginals` | string | empty | both | Set by the loader: one line per class-only translated jar, the translated jar and the user's jar it reads its unchanged files from, tab separated. |
 | `legacyconnector.presentLegacyMods` | string | empty | both | Set by the loader: ids of the legacy mods and APIs present in the pack. |
 | `legacyconnector.presentLegacyVersions` | string | empty | both | Set by the loader: versions of the legacy mods present in the pack. |

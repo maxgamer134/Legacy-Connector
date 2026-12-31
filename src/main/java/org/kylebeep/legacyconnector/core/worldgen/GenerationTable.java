@@ -164,10 +164,26 @@ public final class GenerationTable {
             for (Set<String> scratch : List.of(v.own(), v.statics())) for (String field : scratch) {
                 if (code.touched(bare(field)).contains("r")) shared.putIfAbsent(field, "read by the code of another mod");
             }
+            // a field of another mod's class: what that mod's own code does with it is not read here
+            for (String at : v.once()) {
+                if (foreign(at.substring(at.indexOf(' ') + 1), code)) shared.putIfAbsent(at.substring(Math.max(at.indexOf(' '), at.lastIndexOf('>')) + 1), "set up by the first call, in a field of another mod");
+            }
+            for (Set<String> scratch : List.of(v.own(), v.statics(), v.copies())) for (String at : scratch) {
+                if (foreign(at, code)) shared.putIfAbsent(at.substring(at.lastIndexOf('>') + 1), "scratch in a field of another mod");
+            }
             for (String field : v.own()) if (ownRead.containsKey(type + field)) shared.putIfAbsent(field, "own, read by " + ownRead.get(type + field));
             if (shared.size() > v.shared().size()) out.set(i, v.with(shared));
         }
         return new Answers(out, placed, judged);
+    }
+
+    /** Whether a step of the path is a field that another old mod's class declares. */
+    private static boolean foreign(String path, GenerationState.Code code) {
+        for (String step : path.split(">")) {
+            int dot = step.lastIndexOf('.');
+            if (dot > 0 && code.foreign(step.substring(0, dot))) return true;
+        }
+        return false;
     }
 
     /** The field without what is meant of it. */

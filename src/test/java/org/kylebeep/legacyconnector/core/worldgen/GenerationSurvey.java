@@ -125,6 +125,13 @@ public final class GenerationSurvey {
             }
         }
 
+        private java.util.Set<String> own = java.util.Set.of();
+
+        @Override
+        public boolean foreign(String name) {
+            return !own.contains(name) && !name.startsWith("legacyconnector/") && places.getOrDefault(name, List.of()).stream().anyMatch(jar -> version(jar).equals(version));
+        }
+
         @Override
         public String touched(String field) {
             FieldUse.Index index = uses.get(version);
@@ -240,6 +247,7 @@ public final class GenerationSurvey {
                 int here = 0, freeHere = 0;
                 long start = System.nanoTime();
                 code.of(jar);
+                code.own = classes.stream().map(c -> c.name).collect(java.util.stream.Collectors.toSet());
                 List<GenerationState.Verdict> all = GenerationTable.verdicts(classes, code);
                 for (GenerationState.Verdict v : all) {
                     here++;

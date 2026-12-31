@@ -83,6 +83,10 @@ public final class GenerationReader {
             Path folder = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector/generation");
             String game = rules() + " " + net.minecraft.SharedConstants.getCurrentVersion().getName() + " " + net.neoforged.fml.ModList.get().getModContainerById("neoforge").map(m -> m.getModInfo().getVersion().toString()).orElse("");
             Set set = new Set(jars(), GenerationReader.class.getClassLoader(), game);
+            if (set.unreadable() != null) {
+                LOG.warn("{} cannot be read, and nobody knows what its code does with other mods' fields: every old generator takes turns", set.unreadable());
+                return;
+            }
             List<Jar> left = new ArrayList<>();
             for (Jar jar : set.jars) if (!known(set, jar, folder)) left.add(jar);
             STARTED.await();
@@ -109,10 +113,18 @@ public final class GenerationReader {
     private static List<Jar> jars() {
         List<Jar> out = new ArrayList<>();
         java.util.Set<Object> seen = new java.util.HashSet<>();
+        java.util.Set<Path> paths = new java.util.HashSet<>();
+        java.util.Set<String> classes = new java.util.HashSet<>();
         for (LegacyModRecord mod : LegacyMods.all()) {
             if (mod.container == null) continue;
             var file = mod.container.getModInfo().getOwningFile().getFile();
-            if (!seen.add(file) || file.getFilePath().getFileSystem() != java.nio.file.FileSystems.getDefault() || !Files.isRegularFile(file.getFilePath())) continue;
+            if (!seen.add(file)) continue;
+            Path path = file.getFilePath();
+            paths.add(path.toAbsolutePath().normalize());
+            if (path.getFileSystem() != java.nio.file.FileSystems.getDefault() || !Files.isRegularFile(path)) {
+                out.add(new Jar(file.getFileName(), path, Map.of(), Map.of())); // not to be read
+                continue;
+            }
             Map<String, String> parents = new LinkedHashMap<>();
             Map<String, List<String>> interfaces = new HashMap<>();
             for (var c : file.getScanResult().getClasses()) {
@@ -120,9 +132,39 @@ public final class GenerationReader {
                 parents.put(name, c.parent() == null ? "java/lang/Object" : c.parent().getInternalName());
                 interfaces.put(name, c.interfaces().stream().map(org.objectweb.asm.Type::getInternalName).toList());
             }
-            out.add(new Jar(file.getFileName(), file.getFilePath(), parents, interfaces));
+            out.add(new Jar(file.getFileName(), path, parents, interfaces));
+            classes.addAll(parents.keySet());
+        }
+        // the ones without a mod: coremods, libraries, classes that several mods brought and the loader keeps once
+        for (String line : org.kylebeep.legacyconnector.core.flags.Flags.OLD_JARS.get("").split("\n")) {
+            if (line.isBlank() || !paths.add(Path.of(line).normalize())) continue;
+            Jar jar = plain(Path.of(line));
+            if (jar != null && (jar.parents.isEmpty() || !classes.containsAll(jar.parents.keySet()))) out.add(jar); // else the same file by another path
         }
         return out;
+    }
+
+    /** A jar the game knows no mod of; null when it is one of a newer mod, whose code runs as the game's own. */
+    static Jar plain(Path path) {
+        Map<String, String> parents = new LinkedHashMap<>();
+        Map<String, List<String>> interfaces = new HashMap<>();
+        try (java.util.jar.JarFile jar = new java.util.jar.JarFile(path.toFile(), false)) {
+            var manifest = jar.getManifest();
+            if (manifest != null && "1.20.1".equals(manifest.getMainAttributes().getValue("LegacyConnector-Legacy-Version"))) return null;
+            for (ZipEntry e : java.util.Collections.list(jar.entries())) {
+                if (!e.getName().endsWith(".class") || e.getName().startsWith("META-INF/") || e.getName().endsWith("module-info.class")) continue;
+                try (InputStream in = jar.getInputStream(e)) {
+                    ClassReader c = new ClassReader(in);
+                    if (!e.getName().equals(c.getClassName() + ".class")) continue;
+                    parents.put(c.getClassName(), c.getSuperName() == null ? "java/lang/Object" : c.getSuperName());
+                    interfaces.put(c.getClassName(), List.of(c.getInterfaces()));
+                }
+            }
+            return new Jar(path.getFileName().toString(), path, parents, interfaces);
+        } catch (IOException | RuntimeException e) {
+            LOG.warn("The old jar {} cannot be read: {}", path.getFileName(), e.toString());
+            return new Jar(path.getFileName().toString(), path, Map.of(), Map.of());
+        }
     }
 
     /** The old mods of the pack, and what may be asked of the code outside one of them. */
@@ -160,6 +202,12 @@ public final class GenerationReader {
                     return "unreadable";
                 }
             });
+        }
+
+        /** The name of a jar that cannot be read, or null. */
+        String unreadable() {
+            for (Jar jar : jars) if (content(jar).equals("unreadable")) return jar.name;
+            return null;
         }
 
         private final Map<Jar, Map<String, String>> uses = new HashMap<>();
@@ -344,6 +392,12 @@ public final class GenerationReader {
             if (set.places.get(field.substring(0, field.lastIndexOf('.'))) != of) return "";
             questions.add("f " + field);
             return set.touched(field);
+        }
+
+        @Override
+        public boolean foreign(String name) {
+            Jar at = set.places.get(name);
+            return at != null && at != of;
         }
 
         private static ClassNode node(byte[] bytes) {
