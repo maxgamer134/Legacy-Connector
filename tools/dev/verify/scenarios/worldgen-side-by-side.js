@@ -3,7 +3,7 @@ var CFG = Java.type("org.kylebeep.legacyconnector.core.LegacyConfig").class.getD
 var SBS = { runs: {}, futures: [], round: 0, kept: null };
 SBS.TT = Java.type("net.minecraft.server.level.TicketType"); SBS.CP = Java.type("net.minecraft.world.level.ChunkPos");
 SBS.ST = Java.type("net.minecraft.world.level.chunk.status.ChunkStatus"); SBS.PLAN = Java.type("org.kylebeep.legacyconnector.core.worldgen.GenerationPlan");
-SBS.GENS = ["mekanism.common.world.GenHandler", "techreborn.world.OilLakeGenerator", "techreborn.world.TechRebornWorldGen", "com.blakebr0.mysticalagriculture.world.OreGeneration", "blusunrize.immersiveengineering.common.world.IEWorldGen"];
+SBS.GENS = ["mekanism.common.world.GenHandler", "com.blakebr0.mysticalagriculture.world.OreGeneration", "blusunrize.immersiveengineering.common.world.IEWorldGen"];
 SBS.field = function (n) { var f = SBS.PLAN.class.getDeclaredField(n); f.setAccessible(true); return f.get(null); };
 SBS.on = function (f) { return server.submit(new (Java.type("java.util.function.Supplier"))({ get: function () { try { return f(server.overworld()); } catch (e) { return "error: " + e; } } })).get(); };
 SBS.known = function () { var r = SBS.field("ROWS"); return SBS.GENS.map(function (g) { var v = r.get(g + " generate"); return v === null ? "unknown" : v[2]; }).join(" "); };
@@ -38,14 +38,15 @@ SBS.go = function () {
 /** Nothing is known of the old generators, as in a pack's first start; the answers come back while the generators run. */
 SBS.forget = function () { var rows = SBS.field("ROWS"); SBS.kept = new (Java.type("java.util.HashMap"))(rows); rows.clear(); SBS.field("PLANS").clear(); return "forgotten " + SBS.known(); };
 SBS.arrived = function () { return SBS.arrivedAt >= 40 && SBS.arrivedAt < 250 ? "arrived in the middle" : "arrived at " + SBS.arrivedAt; };
-/** Every block that is not the plain land, and every tile entity's saved data, of the 4 by 4 chunks around each place: 32 places a call. */
-SBS.dump = function (name) {
+/** Every block that is not the plain land, and every tile entity's saved data, of the 4 by 4 chunks around each place: some places a call. */
+SBS.dump = function (name) { var t = Date.now(), a = ""; while (Date.now() - t < 8000 && a != "read all" && a.indexOf("error") != 0) a = SBS.part(name); return a; };
+SBS.part = function (name) {
   if (SBS.read === null) { SBS.read = 0; SBS.runs[name] = {}; }
   var B = Java.type("net.minecraft.world.level.block.Blocks"), stone = B.STONE.defaultBlockState(), air = B.AIR.defaultBlockState(), run = SBS.runs[name];
   var fail = SBS.on(function (l) {
     var names = new (Java.type("java.util.IdentityHashMap"))(), min = l.getMinBuildHeight(), P = Java.type("java.util.function.Predicate");
     var odd = function (p) { return new P({ test: function (b) { return b !== p; } }); }, notStone = odd(stone), notAir = odd(air);
-    SBS.places().slice(SBS.read, SBS.read + 32).forEach(function (c) { for (var cx = c[0] - 1; cx < c[0] + 3; cx++) for (var cz = c[1] - 1; cz < c[1] + 3; cz++) {
+    SBS.places().slice(SBS.read, SBS.read + 4).forEach(function (c) { for (var cx = c[0] - 1; cx < c[0] + 3; cx++) for (var cz = c[1] - 1; cz < c[1] + 3; cz++) {
       var chunk = l.getChunk(cx, cz, SBS.ST.EMPTY, true), sections = chunk.getSections();
       chunk.getBlockEntitiesPos().forEach(function (p) { run[p.getX() + "," + p.getY() + "," + p.getZ() + " tile"] = String(chunk.getBlockEntityNbtForSaving(p, l.registryAccess())); });
       for (var i = 0; i < sections.length; i++) {
@@ -62,7 +63,7 @@ SBS.dump = function (name) {
     return "";
   });
   if (fail != "") return fail;
-  SBS.read += 32;
+  SBS.read += 4;
   if (SBS.read < 256) return "read " + SBS.read;
   var out = [], kinds = {};
   for (var k in run) { out.push(k + "\t" + run[k]); var o = / tile$/.test(k) ? "tile entities" : run[k].split(":")[0]; kinds[o] = (kinds[o] || 0) + 1; }
