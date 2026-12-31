@@ -63,4 +63,21 @@ wait 30
 # judge: on the grass, LEFT: exactly two items, one caduceus and one demon heart. RIGHT: exactly two items, one frog leg and one stick.
 # judge: wrong: a second or third caduceus on the left (the control has three), a doubled frog leg or stick, a missing item, purple/black textures.
 shot mobdrops1122-drops
+# what the client has there, by whom it is drawn, and the same view without the mod's own drawing of dropped items, then with a stick from a command
+js EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); EI=Java.type('legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem'); RM=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager'); 'ready'
+js SEEN=function(){var l=mc.level.getEntitiesOfClass(IE.class, new AB(-4,-61,-1,5,-57,7)), o=[]; for(var i=0;i<l.size();i++){var m=l.get(i), v=EB.wrap(m); o.push(''+m.getItem()+' age='+v.getAge()+' life='+EI.mcc$get$lifespan(v)+' ticks='+m.tickCount+' as='+v.getClass().getSimpleName()+' own='+RM.mcc$instance().mcc$replacement(v.getClass())+' by='+mc.getEntityRenderDispatcher().getRenderer(m).getClass().getSimpleName()+' invisible='+m.isInvisible());} return o.join(' | ');}; 'ready'
+js W='ITEMS '+SEEN(); log.info(W); W
+js MAP=RM.mcc$instance().entityRenderMap; OLD=MAP.remove(EI.class); 'taken out '+OLD
+wait 10
+shot mobdrops1122-game
+js MAP.put(EI.class, OLD); 'back'
+cmd /summon minecraft:item 0.5 -60 3.0 {Item:{id:"minecraft:stick",count:1},PickupDelay:32767,Motion:[0.0,0.0,0.0]}
+wait 15
+shot mobdrops1122-stick
+js W='ITEMS '+SEEN(); log.info(W); W
+
+# Patchouli finds the books of the mods (CraftingHelper.findFiles gives paths from the root of the jar). MUST FAIL without claude/gaps-book-paths: book=false
+js BOOKS='books='+Java.type('vazkii.patchouli.common.book.BookRegistry').INSTANCE.books.keySet(); log.info(BOOKS); BOOKS
+expect bewitchment:book_of_shadows :: BOOKS
+logabsent Error iterating the files of
 logabsent dropping its loot

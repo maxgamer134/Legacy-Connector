@@ -10,6 +10,8 @@ failures: all
 wait 5
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
+# the husk is a monster: a peaceful world removes it
+cmd /difficulty normal
 cmd /gamerule sendCommandFeedback false
 cmd /time set day
 cmd /kill @e[type=!minecraft:player]
