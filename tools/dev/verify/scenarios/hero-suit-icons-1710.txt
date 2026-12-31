@@ -1,0 +1,45 @@
+# Icons of suits, of the bare pieces and of a deepslate ore, before and after F3+T: the same pictures each time, none missing.
+failures: all
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative
+cmd /clear @s
+js mc.options.pauseOnLostFocus=false; mc.options.guiScale().set(4); mc.resizeDisplay(); 'gui'
+expect ^icons 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var Str=Java.type('java.lang.String');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:captain_america');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){p.inventory.setInventorySlotContents(i,create.invoke(null,h.getItem(i),h,false));k++;}r='icons '+k;}catch(e){r='err '+e;}});return r;})()
+cmd /item replace entity @s hotbar.4 with fiskheroes:superhero_helmet
+cmd /item replace entity @s hotbar.5 with fiskheroes:superhero_chestplate
+cmd /item replace entity @s hotbar.6 with fiskheroes:superhero_leggings
+cmd /item replace entity @s hotbar.7 with fiskheroes:superhero_boots
+cmd /item replace entity @s hotbar.8 with fiskheroes:vibranium_ore_deepslate
+js pics=function(tag){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var t=[],bad=0;for(var i=0;i<9;i++){var s=mc.player.getInventory().getItem(i);var n='empty';try{n=''+mc.getItemRenderer().getModel(s,mc.level,mc.player,0).getParticleIcon().contents().name();}catch(e){n='err '+e;}if(s.isEmpty()||n.indexOf('missingno')>=0||n.indexOf('err')==0)bad++;t.push(s.getItem()+'='+n);}log.info('ICONS '+tag+' bad '+bad+' '+t.join(' | '));return 'bad '+bad;}})).get();}; 'ready'
+wait 40
+expect ^bad 0$ :: pics('start')
+shot bar-start
+inv
+wait 20
+shot inv-start
+js mc.execute(new (Java.type('java.lang.Runnable'))({run:function(){mc.setScreen(null);}})); 'closed'
+wait 10
+js mc.reloadResourcePacks(); 'reloading'
+wait 260
+wait 40
+expect ^bad 0$ :: pics('reload1')
+shot bar-reload1
+inv
+wait 20
+shot inv-reload1
+js mc.execute(new (Java.type('java.lang.Runnable'))({run:function(){mc.setScreen(null);}})); 'closed'
+wait 10
+js mc.reloadResourcePacks(); 'reloading'
+wait 260
+wait 40
+expect ^bad 0$ :: pics('reload2')
+shot bar-reload2
+inv
+wait 20
+shot inv-reload2
+js mc.execute(new (Java.type('java.lang.Runnable'))({run:function(){mc.setScreen(null);}})); 'closed'
+wait 10

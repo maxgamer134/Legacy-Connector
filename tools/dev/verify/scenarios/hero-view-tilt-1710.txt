@@ -1,0 +1,221 @@
+# A superhero in a right and a left curve, seen in first person, from behind and from the front: the view leans as the old game leaned it.
+failures: all
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule fallDamage false
+cmd /time set 6000
+cmd /gamemode survival
+cmd /clear @s
+js mc.options.renderDistance().set(10); mc.options.enableVsync().set(false); mc.options.framerateLimit().set(260); mc.options.pauseOnLostFocus=false; mc.options.sensitivity().set(0.5); 'unlimited'
+js lcF=function(c,n){var k=c;while(k!=null){try{var f=k.getDeclaredField(n);f.setAccessible(true);return f;}catch(e){k=k.getSuperclass();}}throw 'no field '+n;}; NT=function(){return Java.type('java.lang.System').nanoTime();}; lcErr=null; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); V=Java.type('com.fiskmods.heroes.common.data.var.Vars'); PP=Java.type('com.fiskmods.heroes.common.data.type.PlayerPerspective'); OM=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft(); MH=mc.mouseHandler; fDX=lcF(MH.getClass(),'accumulatedDX'); fX=lcF(MH.getClass(),'xpos'); fG=lcF(MH.getClass(),'mouseGrabbed'); FM=Java.type('com.fiskmods.heroes.client.FlightMouseManager').class; fR=lcF(FM,'roll'); fP=lcF(FM,'prevRoll'); EN=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'); fQ=lcF(FM,'rollTarget'); EP=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer').class; gM=Java.type('com.fiskmods.heroes.util.SHClientUtils').class.getMethod('getMotion',EP); fT=lcF(Java.type('com.fiskmods.heroes.common.event.ClientRenderHandler').class,'renderTick'); CAM=mc.gameRenderer.getMainCamera(); fE=lcF(CAM.getClass(),'eyeHeight'); fO=lcF(CAM.getClass(),'eyeHeightOld'); 'helpers'
+js on=false; fed=0; mouse=0; acc=0; last=0; last2=0; n=0; ang=0; part=0; ph=''; rows=[]; t0=NT(); r5=function(v){return Math.round(v*100000)/100000;}; Con=Java.type('java.util.function.Consumer'); BUS=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; 'state'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles').class, new Con({accept:function(e){ang++;part=e.getPartialTick();}})); 'angles'
+js BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent.Post').class, new Con({accept:function(e){try{var t=NT();if(on){var p=mc.player,q=CAM.getPosition(),w=EB.wrap(p),mo=gM.invoke(null,w),lk=w.getLook(fT.get(null));rows.push([Math.round((t-t0)/1000),p.tickCount,r5(part),r5(fT.get(null)),ang,r5(q.x),r5(q.y),r5(q.z),r5(CAM.getYRot()),r5(CAM.getXRot()),r5(CAM.getRoll()),r5(p.xo),r5(p.getX()),r5(p.yo),r5(p.getY()),r5(p.zo),r5(p.getZ()),r5(PP.eyeHeight),r5(fR.get(null)),r5(fP.get(null)),r5(w.mcc$appliedEyeChange()),r5(fO.get(CAM)),r5(fE.get(CAM)),OM.entityRenderer.getClass().getSimpleName().indexOf('SH')==0?1:0,r5(p.getYRot()),r5(p.getXRot()),fed,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$mouseHelper(OM).deltaX,r5(OM.entityRenderer.thirdPersonDistance),mc.options.getCameraType().isFirstPerson()?1:0,r5(fQ.get(null)),r5(mo.xCoord),r5(mo.zCoord),r5(lk.xCoord),r5(lk.zCoord),r5(EN.mcc$get$posX(w)-EN.mcc$get$prevPosX(w)),r5(EN.mcc$get$posZ(w)-EN.mcc$get$prevPosZ(w)),r5(lean()),r5(p.yBodyRot)].join(' '));}ang=0;last2=t;}catch(x){if(lcErr==null)lcErr=String(x);}try{var t=NT();fed=0;mc.setWindowActive(true);fG.setBoolean(MH,true);if(last>0){acc+=(t-last)/1e9*mouse;var d=Math.floor(acc);acc-=d;fed=d;fDX.setDouble(MH,fDX.getDouble(MH)+d);fX.setDouble(MH,fX.getDouble(MH)+d);}last=t;}catch(x){if(lcErr==null)lcErr=String(x);}}})); 'frames'
+js lean=function(){var u=new (Java.type('org.joml.Quaternionf'))(CAM.rotation()).conjugate().transform(new (Java.type('org.joml.Vector3f'))(0,1,0));return Math.atan2(-u.x(),u.y())*180/Math.PI;}; 'lean'
+js turned=function(){var d=0;for(var i=1;i<rows.length;i++){var a=parseFloat(rows[i].split(' ')[24])-parseFloat(rows[i-1].split(' ')[24]);d+=(a+540)%360-180;}return 'frames '+(rows.length>7?'many':rows.length)+' turned '+(d>30?'right':d<-30?'left':'hardly '+d)+' error '+lcErr;}; 'turned'
+js start=function(name){ph=name;rows=[];on=true;return 'on '+name;}; stop=function(){on=false;var f=rows.length,a=f?rows[0].split(' ')[0]:0,b=f?rows[f-1].split(' ')[0]:0;for(var i=0;i<f;i+=60)log.info('LCROW '+ph+' '+rows.slice(i,i+60).join(';'));return ph+' frames '+f+' a second '+Math.round((f-1)*1e6/(b-a))+' error '+lcErr;}; fly=function(){return 'flying '+V.FLYING.get(EB.wrap(mc.player))+' boost '+(V.FLIGHT_BOOST_TIMER.get(EB.wrap(mc.player))>0.9);}; 'recorder'
+expect ^flight suit 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Java.type('java.lang.String').class).invoke(null,'fiskheroes:falcon');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=EB.wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='flight suit '+k;}catch(e){r='err '+e;}});return r;})()
+wait 40
+js signs=function(){var g=0,b=0,m=0;for(var i=0;i<rows.length;i++){var c=rows[i].split(' '),want=parseFloat(c[19])+(parseFloat(c[18])-parseFloat(c[19]))*parseFloat(c[3]),seen=parseFloat(c[37]);if(Math.abs(want)<2)continue;m+=want;if(want*seen>0)g++;else b++;}return (b==0&&g>4?'leans right way':'LEANS WRONG')+' '+(m>0?'to the right':'to the left')+' good '+g+' bad '+b;}; 'signs'
+js fixed=null; BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent.Pre').class, new Con({accept:function(e){if(fixed!=null){fR.setFloat(null,fixed*1.5);fP.setFloat(null,fixed);}}})); 'fixed'
+js leans=function(w){var a=lean(),k=CAM.getXRot();return (Math.abs(a-w)<0.5?'leans '+w:'LEANS '+r5(a)+' for '+w)+' pitch '+Math.round(k)+' yaw '+Math.round(((CAM.getYRot()%360)+360)%360);}; 'leans'
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill 8 -60 20 8 -30 20 minecraft:red_concrete
+cmd /fill -8 -60 20 -8 -30 20 minecraft:blue_concrete
+cmd /fill 8 -60 -20 8 -30 -20 minecraft:red_concrete
+cmd /fill -8 -60 -20 -8 -30 -20 minecraft:blue_concrete
+wait 30
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'view'
+js mc.player.setYRot(0); mc.player.setXRot(0); mc.player.xRotO=0; mc.player.yRotO=0; fixed=0; 0
+wait 6
+expect ^leans 0 pitch 0 yaw (0|360)$ :: leans(0)
+js mc.player.setYRot(0); mc.player.setXRot(0); mc.player.xRotO=0; mc.player.yRotO=0; fixed=20; 0
+wait 6
+shot fixed-first-person-0
+expect ^leans 20 pitch 0 yaw (0|360)$ :: leans(20)
+js mc.player.setYRot(0); mc.player.setXRot(0); mc.player.xRotO=0; mc.player.yRotO=0; fixed=-20; 0
+wait 6
+expect ^leans -20 pitch 0 yaw (0|360)$ :: leans(-20)
+js mc.player.setYRot(0); mc.player.setXRot(45); mc.player.xRotO=45; mc.player.yRotO=0; fixed=0; 0
+wait 6
+expect ^leans 0 pitch 45 yaw (0|360)$ :: leans(0)
+js mc.player.setYRot(0); mc.player.setXRot(45); mc.player.xRotO=45; mc.player.yRotO=0; fixed=20; 0
+wait 6
+shot fixed-first-person-45
+expect ^leans 20 pitch 45 yaw (0|360)$ :: leans(20)
+js mc.player.setYRot(0); mc.player.setXRot(45); mc.player.xRotO=45; mc.player.yRotO=0; fixed=-20; 0
+wait 6
+expect ^leans -20 pitch 45 yaw (0|360)$ :: leans(-20)
+js mc.player.setYRot(0); mc.player.setXRot(-45); mc.player.xRotO=-45; mc.player.yRotO=0; fixed=0; 0
+wait 6
+expect ^leans 0 pitch -45 yaw (0|360)$ :: leans(0)
+js mc.player.setYRot(0); mc.player.setXRot(-45); mc.player.xRotO=-45; mc.player.yRotO=0; fixed=20; 0
+wait 6
+shot fixed-first-person--45
+expect ^leans 20 pitch -45 yaw (0|360)$ :: leans(20)
+js mc.player.setYRot(0); mc.player.setXRot(-45); mc.player.xRotO=-45; mc.player.yRotO=0; fixed=-20; 0
+wait 6
+expect ^leans -20 pitch -45 yaw (0|360)$ :: leans(-20)
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'view'
+js mc.player.setYRot(0); mc.player.setXRot(0); mc.player.xRotO=0; mc.player.yRotO=0; fixed=0; 0
+wait 6
+expect ^leans 0 pitch 0 yaw (0|360)$ :: leans(0)
+js mc.player.setYRot(0); mc.player.setXRot(0); mc.player.xRotO=0; mc.player.yRotO=0; fixed=20; 0
+wait 6
+shot fixed-third-person-back-0
+expect ^leans 20 pitch 0 yaw (0|360)$ :: leans(20)
+js mc.player.setYRot(0); mc.player.setXRot(0); mc.player.xRotO=0; mc.player.yRotO=0; fixed=-20; 0
+wait 6
+expect ^leans -20 pitch 0 yaw (0|360)$ :: leans(-20)
+js mc.player.setYRot(0); mc.player.setXRot(45); mc.player.xRotO=45; mc.player.yRotO=0; fixed=0; 0
+wait 6
+expect ^leans 0 pitch 45 yaw (0|360)$ :: leans(0)
+js mc.player.setYRot(0); mc.player.setXRot(45); mc.player.xRotO=45; mc.player.yRotO=0; fixed=20; 0
+wait 6
+shot fixed-third-person-back-45
+expect ^leans 20 pitch 45 yaw (0|360)$ :: leans(20)
+js mc.player.setYRot(0); mc.player.setXRot(45); mc.player.xRotO=45; mc.player.yRotO=0; fixed=-20; 0
+wait 6
+expect ^leans -20 pitch 45 yaw (0|360)$ :: leans(-20)
+js mc.player.setYRot(0); mc.player.setXRot(-45); mc.player.xRotO=-45; mc.player.yRotO=0; fixed=0; 0
+wait 6
+expect ^leans 0 pitch -45 yaw (0|360)$ :: leans(0)
+js mc.player.setYRot(0); mc.player.setXRot(-45); mc.player.xRotO=-45; mc.player.yRotO=0; fixed=20; 0
+wait 6
+shot fixed-third-person-back--45
+expect ^leans 20 pitch -45 yaw (0|360)$ :: leans(20)
+js mc.player.setYRot(0); mc.player.setXRot(-45); mc.player.xRotO=-45; mc.player.yRotO=0; fixed=-20; 0
+wait 6
+expect ^leans -20 pitch -45 yaw (0|360)$ :: leans(-20)
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'view'
+js mc.player.setYRot(0); mc.player.setXRot(0); mc.player.xRotO=0; mc.player.yRotO=0; fixed=0; 0
+wait 6
+expect ^leans 0 pitch 0 yaw (180)$ :: leans(0)
+js mc.player.setYRot(0); mc.player.setXRot(0); mc.player.xRotO=0; mc.player.yRotO=0; fixed=20; 0
+wait 6
+shot fixed-third-person-front-0
+expect ^leans 20 pitch 0 yaw (180)$ :: leans(20)
+js mc.player.setYRot(0); mc.player.setXRot(0); mc.player.xRotO=0; mc.player.yRotO=0; fixed=-20; 0
+wait 6
+expect ^leans -20 pitch 0 yaw (180)$ :: leans(-20)
+js mc.player.setYRot(0); mc.player.setXRot(45); mc.player.xRotO=45; mc.player.yRotO=0; fixed=0; 0
+wait 6
+expect ^leans 0 pitch -45 yaw (180)$ :: leans(0)
+js mc.player.setYRot(0); mc.player.setXRot(45); mc.player.xRotO=45; mc.player.yRotO=0; fixed=20; 0
+wait 6
+shot fixed-third-person-front-45
+expect ^leans 20 pitch -45 yaw (180)$ :: leans(20)
+js mc.player.setYRot(0); mc.player.setXRot(45); mc.player.xRotO=45; mc.player.yRotO=0; fixed=-20; 0
+wait 6
+expect ^leans -20 pitch -45 yaw (180)$ :: leans(-20)
+js mc.player.setYRot(0); mc.player.setXRot(-45); mc.player.xRotO=-45; mc.player.yRotO=0; fixed=0; 0
+wait 6
+expect ^leans 0 pitch 45 yaw (180)$ :: leans(0)
+js mc.player.setYRot(0); mc.player.setXRot(-45); mc.player.xRotO=-45; mc.player.yRotO=0; fixed=20; 0
+wait 6
+shot fixed-third-person-front--45
+expect ^leans 20 pitch 45 yaw (180)$ :: leans(20)
+js mc.player.setYRot(0); mc.player.setXRot(-45); mc.player.xRotO=-45; mc.player.yRotO=0; fixed=-20; 0
+wait 6
+expect ^leans -20 pitch 45 yaw (180)$ :: leans(-20)
+js fixed=null; mc.player.setXRot(0); 0
+cmd /fill 8 -60 20 8 -30 20 minecraft:air
+cmd /fill -8 -60 20 -8 -30 20 minecraft:air
+cmd /fill 8 -60 -20 8 -30 -20 minecraft:air
+cmd /fill -8 -60 -20 -8 -30 -20 minecraft:air
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); mouse=0; mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'view'
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -43 0.5 0 0
+wait 30
+expect ^double tap$ :: (function(){var k=mc.options.keyJump;var t=new java.lang.Thread(function(){k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);java.lang.Thread.sleep(120);k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);});t.setDaemon(true);t.start();return 'double tap';})()
+wait 25
+expect ^flying true boost false$ :: fly()
+js mc.player.setXRot(0); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); 'go'
+wait 50
+expect ^flying true boost true$ :: fly()
+js mouse=600; 0
+wait 25
+js start('FIRST_PERSON-right')
+wait 20
+shot first-person-right
+expect ^frames many turned right error null$ :: turned()
+js stop()
+expect ^leans right way to the right :: signs()
+js 'body '+r5(mc.player.yBodyRot-mc.player.getYRot())
+js mouse=-600; 0
+wait 25
+js start('FIRST_PERSON-left')
+wait 20
+shot first-person-left
+expect ^frames many turned left error null$ :: turned()
+js stop()
+expect ^leans right way to the left :: signs()
+js 'body '+r5(mc.player.yBodyRot-mc.player.getYRot())
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); mouse=0; mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'view'
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -43 0.5 0 0
+wait 30
+js V.FLYING.set(EB.wrap(mc.player),java.lang.Boolean.TRUE).sync(); 'fly'
+wait 10
+expect ^flying true boost false$ :: fly()
+js mc.player.setXRot(0); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); 'go'
+wait 50
+expect ^flying true boost true$ :: fly()
+js mouse=600; 0
+wait 25
+js start('THIRD_PERSON_BACK-right')
+wait 20
+shot third-person-back-right
+expect ^frames many turned right error null$ :: turned()
+js stop()
+expect ^leans right way to the right :: signs()
+js 'body '+r5(mc.player.yBodyRot-mc.player.getYRot())
+js mouse=-600; 0
+wait 25
+js start('THIRD_PERSON_BACK-left')
+wait 20
+shot third-person-back-left
+expect ^frames many turned left error null$ :: turned()
+js stop()
+expect ^leans right way to the left :: signs()
+js 'body '+r5(mc.player.yBodyRot-mc.player.getYRot())
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); mouse=0; mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'view'
+cmd /tp @s 0.5 -44 0.5 0 0
+cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -43 0.5 0 0
+wait 30
+js V.FLYING.set(EB.wrap(mc.player),java.lang.Boolean.TRUE).sync(); 'fly'
+wait 10
+expect ^flying true boost false$ :: fly()
+js mc.player.setXRot(0); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); 'go'
+wait 50
+expect ^flying true boost true$ :: fly()
+js mouse=600; 0
+wait 25
+js start('THIRD_PERSON_FRONT-right')
+wait 20
+shot third-person-front-right
+expect ^frames many turned right error null$ :: turned()
+js stop()
+expect ^leans right way to the right :: signs()
+js 'body '+r5(mc.player.yBodyRot-mc.player.getYRot())
+js mouse=-600; 0
+wait 25
+js start('THIRD_PERSON_FRONT-left')
+wait 20
+shot third-person-front-left
+expect ^frames many turned left error null$ :: turned()
+js stop()
+expect ^leans right way to the left :: signs()
+js 'body '+r5(mc.player.yBodyRot-mc.player.getYRot())
+js mc.options.keySprint.setDown(false); mc.options.keyUp.setDown(false); mouse=0; 0
+expect ^errors null$ :: 'errors '+lcErr
