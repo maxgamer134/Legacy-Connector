@@ -19,6 +19,8 @@
     "CommandResultContext1201Mixin",
     "LootingCountOlderNeoForge1201Mixin",
     "LootingChanceOlderNeoForge1201Mixin",
+    "KeptBonusCount1201Mixin",
+    "KeptBonusLevel1201Mixin",
     "BlockPredicateLegacyBlocksMixin",
     "EntityPushthrough1165Mixin",
     "FallingBlockPlace1710Mixin",

@@ -1510,14 +1510,14 @@ public final class Forge1201Transformer {
         // a class whose super class is in another jar of the set: the hierarchy (peers) says whether that one is a world generation class
         Datagen1201.Stats datagen = Datagen1201.apply(nodes, hierarchy::isExtensiblePeer, RuntimeProviders1201::keep,
                 name -> hierarchy.minecraftAncestors(name).stream().anyMatch(a -> a.startsWith("net/minecraft/world/level/levelgen/")),
-                hierarchy::plainPeerFamily);
+                hierarchy::plainPeerFamily, new DatagenCounterparts1201(tables(), hierarchy::minecraftAncestors)::has);
         if (datagen.classes + datagen.methods > 0) result.notes.add("Data generation code dropped (dead in a running game): " + datagen);
         // every method taken away is named: one judged data generation code by mistake (a guide book's advancement sync message) is a loss the report must show
         for (var e : datagen.lost.entrySet()) {
             String cls = e.getKey().replace('/', '.');
             result.notes.add("Loss: " + cls + (datagen.shelled.contains(e.getKey())
                     ? " is data generation code: a shell without its " + e.getValue().size() + " instance method(s) ("
-                    : " has " + e.getValue().size() + " data generation method(s) emptied, answering the default value if run-time code calls them (")
+                    : " has " + e.getValue().size() + " method(s) with data generation code emptied, answering the default value if run-time code calls them, or left without the calls named (")
                     + String.join(", ", e.getValue()) + ")");
         }
         if (!datagen.kept.isEmpty()) result.notes.add("Data generation code kept (run-time code builds it): " + datagen.kept.size() + " class(es): "
@@ -2311,7 +2311,7 @@ public final class Forge1201Transformer {
             boolean captured = CapturedArguments.apply(node) > 0;
             interfaceFlagsFixed += InterfaceFlags.apply(node, n -> kindChanged.contains(n) ? null : hierarchy.exactInterface(n));
             byte[] bytes;
-            if (migrated.get(node) > 0 || softened == 2) {
+            if (migrated.get(node) > 0 || softened == 2 || datagen.reframed.contains(node.name)) {
                 // the stack at branch targets changed: frames are computed again
                 try {
                     ClassWriter writer = hierarchy.frameWriter();

@@ -29,7 +29,8 @@ import org.objectweb.asm.tree.TypeInsnNode;
  *       constructor to call);</li>
  *   <li>a method reference to an instance method of a shell (gone with the shell's methods) points to a generated method of the referring class that does nothing;</li>
  *   <li>a method of any other class that takes a {@code GatherDataEvent}, or whose body uses only-datagen classes (recipe/advancement builders, providers), keeps its
- *       signature and returns the default value.</li>
+ *       signature and returns the default value. In a run-time class only what 1.21.1 has no counterpart for counts ({@link DatagenCounterparts1201}), and
+ *       only the statements that use it go where the rest of the method can do without them ({@link DatagenStatements1201}).</li>
  * </ul>
  * Nothing in a running game calls these; the jar's own resources (data pack JSON) are untouched.
  *
@@ -53,6 +54,8 @@ final class Datagen1201 {
         final Set<String> shells = new HashSet<>();
         /** Methods emptied as data generation code ({@code owner.name+desc}). */
         final Set<String> emptied = new HashSet<>();
+        /** Classes with a method some statements were taken out of ({@link DatagenStatements1201}): their frames are computed again. */
+        final Set<String> reframed = new HashSet<>();
         /**
          * Every method this pass took away, by class: a shell's dropped or emptied methods, methods emptied in other classes, method references pointed at a
          * stub, abstract methods removed. Each class gets a loss note ({@code Forge1201Transformer}): a method misjudged as data generation code would otherwise
@@ -110,7 +113,7 @@ final class Datagen1201 {
             "net/minecraft/data/recipes/RecipeBuilder", "net/minecraft/data/recipes/CraftingRecipeBuilder", "net/minecraft/data/recipes/ShapedRecipeBuilder",
             "net/minecraft/data/recipes/ShapelessRecipeBuilder", "net/minecraft/data/recipes/SimpleCookingRecipeBuilder",
             "net/minecraft/data/recipes/SingleItemRecipeBuilder", "net/minecraft/data/recipes/SmithingTransformRecipeBuilder",
-            "net/minecraft/data/recipes/SmithingTrimRecipeBuilder");
+            "net/minecraft/data/recipes/SmithingTrimRecipeBuilder", "net/minecraft/data/recipes/SpecialRecipeBuilder");
 
     /**
      * Of {@link #RUNTIME_VALUES}, those that are run-time API only outside a data generation provider: the recipe builders and the block families; and the
@@ -122,7 +125,7 @@ final class Datagen1201 {
             "net/minecraft/data/recipes/RecipeBuilder", "net/minecraft/data/recipes/CraftingRecipeBuilder", "net/minecraft/data/recipes/ShapedRecipeBuilder",
             "net/minecraft/data/recipes/ShapelessRecipeBuilder", "net/minecraft/data/recipes/SimpleCookingRecipeBuilder",
             "net/minecraft/data/recipes/SingleItemRecipeBuilder", "net/minecraft/data/recipes/SmithingTransformRecipeBuilder",
-            "net/minecraft/data/recipes/SmithingTrimRecipeBuilder");
+            "net/minecraft/data/recipes/SmithingTrimRecipeBuilder", "net/minecraft/data/recipes/SpecialRecipeBuilder");
 
     /**
      * A static method of a provider shell that builds recipes ({@code planksFromLogs}, {@code generateForEnabledBlockFamilies}: a mod's copy of
@@ -353,13 +356,22 @@ final class Datagen1201 {
     /** {@code plainPeer} answers whether a class of another jar is a plain builder family there ({@link Mc1201Hierarchy#plainPeerFamily}). */
     static Stats apply(List<ClassNode> nodes, java.util.function.Predicate<String> peerSuper, java.util.function.Predicate<String> keepAlso,
             java.util.function.Predicate<String> levelgenOutside, java.util.function.Predicate<String> plainPeer) {
+        return apply(nodes, peerSuper, keepAlso, levelgenOutside, plainPeer, in -> false);
+    }
+
+    /** {@code counterpart}: whether an instruction using a data generation class of the game works in 1.21.1 ({@link DatagenCounterparts1201#has}). */
+    static Stats apply(List<ClassNode> nodes, java.util.function.Predicate<String> peerSuper, java.util.function.Predicate<String> keepAlso,
+            java.util.function.Predicate<String> levelgenOutside, java.util.function.Predicate<String> plainPeer,
+            java.util.function.Predicate<AbstractInsnNode> counterpart) {
         LEVELGEN_OUTSIDE.set(levelgenOutside);
         PLAIN_PEER.set(plainPeer);
+        COUNTERPART.set(counterpart);
         try {
             return applyWith(nodes, peerSuper, keepAlso);
         } finally {
             LEVELGEN_OUTSIDE.remove();
             PLAIN_PEER.remove();
+            COUNTERPART.remove();
         }
     }
 
@@ -368,6 +380,9 @@ final class Datagen1201 {
      * whatever its name says. Asked outside the name cache, which is shared by all jars.
      */
     private static final ThreadLocal<java.util.function.Predicate<String>> PLAIN_PEER = ThreadLocal.withInitial(() -> name -> false);
+
+    /** See {@link #apply}: none outside an {@code apply}. */
+    private static final ThreadLocal<java.util.function.Predicate<AbstractInsnNode>> COUNTERPART = ThreadLocal.withInitial(() -> in -> false);
 
     private static boolean datagenElsewhere(String owner) {
         return datagenName(owner) && !PLAIN_PEER.get().test(owner);
@@ -436,7 +451,7 @@ final class Datagen1201 {
             if (!keptOrNested(n.name, keep)) for (MethodNode m : n.methods) {
                 // a method the kept code calls (directly or through other such methods) runs too
                 if (spared.contains(n.name + "." + m.name + m.desc)) continue;
-                String cause = emptyIfDatagen(n, m, byName, datagen);
+                String cause = emptyIfDatagen(n, m, byName, datagen, stats);
                 if (cause != null) {
                     stats.methods++;
                     stats.emptied.add(n.name + "." + m.name + m.desc);
@@ -1275,11 +1290,26 @@ final class Datagen1201 {
      * Empties a data generation method; answers why (the data generation type its signature or body uses, for the loss note), or null when the method
      * stays.
      */
-    private static String emptyIfDatagen(ClassNode owner, MethodNode m, Map<String, ClassNode> byName, Set<String> datagenClasses) {
+    private static String emptyIfDatagen(ClassNode owner, MethodNode m, Map<String, ClassNode> byName, Set<String> datagenClasses, Stats stats) {
         Set<String> jar = byName.keySet();
         if (m.instructions == null || m.instructions.size() == 0 || (m.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0) return null;
         if (m.name.equals("<init>") || m.name.equals("<clinit>")) return null;
         String cause = descriptorDatagenType(m.desc);
+        // a run-time class is judged use by use: what 1.21.1 still does, or the layer translates, is no reason to take its code away
+        if (cause == null && !datagenClasses.contains(owner.name) && !datagenPackage(owner.name)) {
+            java.util.function.Predicate<AbstractInsnNode> lacking = in -> datagenRef(in, jar, datagenClasses) != null && !COUNTERPART.get().test(in);
+            boolean any = false;
+            for (AbstractInsnNode in : m.instructions) any |= lacking.test(in);
+            if (!any) return null;
+            if (!buildsRunTimeObject(m, jar, datagenClasses) && !nullGuardedDatagen(m) && !dropDatagenCalls(m, jar, datagenClasses)) {
+                Set<String> dropped = DatagenStatements1201.drop(owner.name, m, lacking);
+                if (dropped != null) {
+                    stats.reframed.add(owner.name);
+                    stats.lose(owner.name, m.name + " (only without: " + String.join(", ", dropped) + ")");
+                    return null;
+                }
+            }
+        }
         if (cause == null) {
             cause = usesDatagenOnly(m, jar, datagenClasses);
             if (cause != null && buildsRunTimeObject(m, jar, datagenClasses)) cause = null;

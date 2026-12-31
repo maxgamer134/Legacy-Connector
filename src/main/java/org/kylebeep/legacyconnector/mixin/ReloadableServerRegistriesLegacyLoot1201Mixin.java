@@ -36,6 +36,8 @@ public abstract class ReloadableServerRegistriesLegacyLoot1201Mixin {
             LegacyLootData.reloaded(registries);
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Loot").warn("Legacy loot hooks failed; the loot data packs load without them", e);
+        } finally {
+            LootTableRegistries.loadEnds();
         }
     }
 }

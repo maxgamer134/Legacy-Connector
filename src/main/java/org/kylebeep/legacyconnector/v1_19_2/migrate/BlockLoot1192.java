@@ -20,7 +20,8 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
  * The static loot table helpers of Minecraft 1.16.5's to 1.19.2's {@code BlockLoot} (forward stage C, mc-calls.tsv), which 1.19.3 turned into instance methods of
  * {@code BlockLootSubProvider}. Run-time code builds tables with them (a library writing the loot tables of a dynamic resource pack); data generation is
  * removed before this matters ({@code Datagen1201}, which lets these calls through). Each helper asks one sub-provider that generates nothing. The
- * enchantment conditions (silk touch, fortune) look their enchantments up in the running server's registries, or in the vanilla ones before a server runs.
+ * enchantment conditions (silk touch, fortune) look their enchantments up in the registries of the loot load or the server that is running
+ * ({@code BlockLoot1201.REGISTRIES}).
  */
 public final class BlockLoot1192 {
     private BlockLoot1192() {}
@@ -162,30 +163,12 @@ public final class BlockLoot1192 {
         }
     }
 
-    private static volatile Helpers serverHelpers;
-    private static volatile Object serverKey;
-    private static volatile Helpers vanillaHelpers;
+    private static final class One {
+        static final Helpers HELPERS = new Helpers(org.kylebeep.legacyconnector.v1_20_1.migrate.BlockLoot1201.REGISTRIES);
+    }
 
     private static Helpers helpers() {
-        net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) {
-            HolderLookup.Provider access = server.registryAccess();
-            Helpers h = serverHelpers;
-            if (h == null || serverKey != access) {
-                h = new Helpers(access);
-                serverHelpers = h;
-                serverKey = access;
-            }
-            return h;
-        }
-        Helpers h = vanillaHelpers;
-        if (h == null) {
-            synchronized (BlockLoot1192.class) {
-                h = vanillaHelpers;
-                if (h == null) vanillaHelpers = h = new Helpers(net.minecraft.data.registries.VanillaRegistries.createLookup());
-            }
-        }
-        return h;
+        return One.HELPERS;
     }
 
     public static LootTable.Builder createSingleItemTable(ItemLike item) {

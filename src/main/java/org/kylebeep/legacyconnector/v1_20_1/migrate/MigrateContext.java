@@ -138,6 +138,8 @@ public final class MigrateContext {
 
     /** The registry access to use for NBT and component conversion. Never null once a server or a client level exists; a vanilla-only empty one before. */
     public static HolderLookup.Provider provider() {
+        RegistryAccess first = firstLoad();
+        if (first != null) return LootTableRegistries.tagAdding(first); // tags are bound after the loot
         HolderLookup.Provider p = current();
         if (p != null) return p;
         return registries();
@@ -152,7 +154,20 @@ public final class MigrateContext {
         return new net.minecraft.network.RegistryFriendlyByteBuf(buf, registries());
     }
 
+    /**
+     * The registries of a world that is being loaded for the first time, while its loot tables are read, or null. There is no server yet, and what is
+     * remembered is another world's or none's: a bonus or a condition a mod builds in code then (a LootTableLoadEvent handler, its own tables) would hold an
+     * enchantment that is on no tool of this world, so Fortune and Silk Touch did nothing until the next /reload. (The registries a LootTableLoadEvent
+     * brings are no RegistryAccess, so {@link #registries()} did not see them.)
+     */
+    private static RegistryAccess firstLoad() {
+        RegistryAccess loading = LootTableRegistries.building();
+        return loading != null && ServerLifecycleHooks.getCurrentServer() == null ? loading : null;
+    }
+
     public static RegistryAccess registries() {
+        RegistryAccess first = firstLoad();
+        if (first != null) return first;
         HolderLookup.Provider p = current();
         if (p instanceof RegistryAccess ra && !worldless(ra)) return ra;
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
