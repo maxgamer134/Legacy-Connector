@@ -1,0 +1,45 @@
+# Owed scene, claude/gaps-mob-gear 785ec08e87: a mob weighs a 1.7.10 mod's sword and armour against vanilla ones.
+# Real mod: Twilight Forest (fiery sword material damage 4: better than diamond 3; ironwood chestplate 7: better than iron 6).
+# Husks, not zombies, so daylight cannot burn them. A: diamond sword, fiery sword on the ground. B: fiery sword, wooden sword.
+# C: iron chestplate, ironwood chestplate. D: ironwood chestplate, leather chestplate.
+# MUST FAIL on 1fce4a028f: A (control keeps minecraft:diamond_sword), B (takes minecraft:wooden_sword), C (chest stays iron), D (chest becomes leather).
+mods: 1.7.10 twilightforest-1.7.10
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule mobGriefing true
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /difficulty normal
+cmd /tp @s 0.5 -60 -6.5 0 20
+wait 3
+cmd /kill @e[type=!minecraft:player]
+wait 3
+
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); ES=Java.type('net.minecraft.world.entity.EquipmentSlot'); 'ready'
+js STACK=function(id){return new (Java.type('net.minecraft.world.item.ItemStack'))(R.ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse(id)));}; TF=function(n){var G=J('cpw.mods.fml.common.registry.GameRegistry'); return new (J('net.minecraft.item.ItemStack'))(G.findItem('TwilightForest',n)).mcc$modern();}; 'ready'
+js SET=function(tag,x,slot,has,ground){var l=server.overworld(); var e=Java.type('net.minecraft.world.entity.EntityType').create(Java.type('net.minecraft.nbt.TagParser').parseTag('{id:"minecraft:husk",NoAI:1b,PersistenceRequired:1b,CanPickUpLoot:1b,HandDropChances:[0f,0f],ArmorDropChances:[0f,0f,0f,0f],Tags:["'+tag+'"]}'),l).get(); e.moveTo(x,-60,3.5,180,0); e.setYHeadRot(180); e.setYBodyRot(180); e.setItemSlot(slot,has.copy()); l.addFreshEntity(e); var i=new (Java.type('net.minecraft.world.entity.item.ItemEntity'))(l,x,-60,3.5,ground.copy()); i.setDeltaMovement(0,0,0); i.setPickUpDelay(0); l.addFreshEntity(i);}; 'ready'
+js GEAR=function(tag){var it=server.overworld().getAllEntities().iterator(); while(it.hasNext()){var e=it.next(); if(e.getTags().contains(tag)){var h=e.getMainHandItem(), c=e.getItemBySlot(ES.CHEST); return 'hand='+(h.getItem()==SWORD.getItem()?'fiery':R.ITEM.getKey(h.getItem()))+',chest='+(c.getItem()==PLATE.getItem()?'ironwood':R.ITEM.getKey(c.getItem()));}} return 'gone';}; 'ready'
+js SWORD=TF('item.fierySword'); PLATE=TF('item.ironwoodPlate'); 'ready'
+expect ^false,false$ :: ON(function(){return SWORD.isEmpty()+','+PLATE.isEmpty();})
+
+js ON(function(){SET('gearA',-5.5,ES.MAINHAND,STACK('minecraft:diamond_sword'),SWORD); SET('gearB',-1.5,ES.MAINHAND,SWORD,STACK('minecraft:wooden_sword')); SET('gearC',2.5,ES.CHEST,STACK('minecraft:iron_chestplate'),PLATE); SET('gearD',6.5,ES.CHEST,PLATE,STACK('minecraft:leather_chestplate')); return 'set';})
+wait 40
+expect ^hand=fiery, :: ON(function(){return GEAR('gearA');})
+expect ^hand=fiery, :: ON(function(){return GEAR('gearB');})
+expect ,chest=ironwood$ :: ON(function(){return GEAR('gearC');})
+expect ,chest=ironwood$ :: ON(function(){return GEAR('gearD');})
+
+cmd /tp @s -3.5 -60 0.8 0 12
+wait 10
+# judge: both husks hold the fiery sword (dark blade with orange). Wrong: diamond or wooden sword, purple/black item.
+shot gear1710-swords
+cmd /tp @s 4.5 -60 0.8 0 12
+wait 10
+# judge: both husks wear the ironwood chestplate (not plain iron, not brown leather). Wrong: missing armour texture.
+shot gear1710-armor
+
+cmd /kill @e[type=!minecraft:player]

@@ -1,0 +1,11 @@
+# CraftingHelper.findFiles looks in the mod's own file (claude/gaps-own-asset-files): Applied Energistics 2 reads its grinder and inscriber recipes with it.
+# The control passes the first two lines as well: they show that nothing got lost. The pack line fails there.
+mods: 1.12.2 appliedenergistics2-rv6-stable-7
+world: minecraft:flat
+failures: all
+wait 40
+js REG=Java.type('appeng.api.AEApi').instance().registries(); 'ready'
+expect ^grinder=[1-9][0-9]*$ :: 'grinder='+REG.grinder().getRecipes().size()
+expect ^inscriber=[1-9][0-9]*$ :: 'inscriber='+REG.inscriber().getRecipes().size()
+expect ^pack=true$ :: (function(){var RC=Java.type('org.kylebeep.legacyconnector.compat.jdk.ResourceCompat'), c=Java.type('appeng.core.AppEng').class, i=RC.getResourceAsStream(c,'/pack.mcmeta'); var s=i==null?'':String(new (Java.type('java.lang.String'))(i.readAllBytes())); return 'pack='+(s.indexOf('pack_format')>=0);})()
+logabsent (NoSuchMethodError|Error iterating the files)

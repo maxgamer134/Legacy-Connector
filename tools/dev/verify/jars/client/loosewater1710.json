@@ -1,0 +1,6 @@
+{"suite": "loosewater1710",
+ "jars": [
+  {"line": ["1.7.10", "OpenModsLib-1.7.10-0.10.1"], "file": "OpenModsLib-1.7.10-0.10.1.jar", "project": "curseforge", "version": "2765573", "size": 2162732, "sha1": "208922b8f7983aa2a0ad21fae3459439a6a79e95", "sha512": "e868bc5fe198d7e825e6898c88b1f6a17a254d0e2bbf3763bb684e54047662918d8d4bc60f04ad7072a221277e50878c5f7b5bbbae1259a8c93f87e84759a31d", "url": "https://mediafilez.forgecdn.net/files/2765/573/OpenModsLib-1.7.10-0.10.1.jar"},
+  {"line": ["1.7.10", "OpenBlocks-1.7.10-1.6"], "file": "OpenBlocks-1.7.10-1.6.jar", "project": "curseforge", "version": "2386733", "size": 2799187, "sha1": "36fc3d194aa24101e49c2e6cf755e2f5f84f9c9c", "sha512": "4964e95cba4be38e37b6e7834f96e060484ffd4fea1fd238eafc4934a4b83aaf0b36690454e489d9664a53c3dec9f667c59003d2baecd3f0911a58f2598d03d0", "url": "https://mediafilez.forgecdn.net/files/2386/733/OpenBlocks-1.7.10-1.6.jar"}
+ ],
+ "missing": []}

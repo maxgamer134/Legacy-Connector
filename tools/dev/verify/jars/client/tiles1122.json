@@ -1,0 +1,5 @@
+{"suite": "tiles1122",
+ "jars": [
+  {"line": ["1.12.2", "hopperducts-mc1.12"], "file": "hopperducts-mc1.12-1.5.jar", "project": "curseforge", "version": "2454832", "size": 45612, "sha1": "b7ba0e9b0f6cad27f67b5ddf110f248e639b3eb8", "sha512": "ec9504c96aad34c6fd9da2e2c8dfc58afe062d323195faf917673c75cdc40c0dafd1818aff92429b105e26954b8a049eb9c35afb078558820593c987a76d2a67", "url": "https://mediafilez.forgecdn.net/files/2454/832/hopperducts-mc1.12-1.5.jar"}
+ ],
+ "missing": []}

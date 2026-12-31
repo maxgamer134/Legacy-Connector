@@ -1,6 +1,7 @@
 # The gear drop chances a mod's own mob sets in its array (EntityLiving.equipmentDropChances of 1.7.10, inventoryHandsDropChances of 1.12.2) decide what it
 # drops and are saved with it. A hundred of each, with an iron hoe in the hand, killed by the player: Twilight Forest's Minoshroom and Quark's Ashen set 0,
 # a rat of Rats gets 1 when it is tamed, a kobold leaves the usual 8.5 in a hundred, and an item a mob picked up drops for certain.
+failures: all
 mods: 1.7.10 twilightforest-1.7.10-2.3.7
 mods: 1.12.2 Quark-r1.5
 mods: 1.12.2 AutoRegLib

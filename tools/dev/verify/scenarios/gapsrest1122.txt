@@ -1,0 +1,106 @@
+# claude/gaps-rest-1122 ace3c2b4dd, one start for all of its repairs. Control: 51e61a1445. Expected values from 1.12.2's bytecode (facts.md).
+# Real mods: OpenBlocks 1.8.1 (EntityGlyph, a hung thing of its own, on one of its blocks), CreativeCore 1.10.28 (its tinting ExtendedRenderItem).
+# The rest is the shim's own classes from JavaScript. "MUST FAIL" lines fail on the control; "guard" lines pass on both sides.
+mods: 1.12.2 OpenBlocks-1.12.2-1.8.1
+mods: 1.12.2 OpenModsLib-1.12.2-0.12.2
+mods: 1.12.2 CreativeCore_v1.10.28
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /kill @e[type=!minecraft:player]
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 40
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos'); RL=function(s){return Java.type('net.minecraft.resources.ResourceLocation').parse(s);}; 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); ST=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'); M=J('net.minecraft.client.Minecraft'); EF=J('net.minecraft.util.EnumFacing'); LBP=J('net.minecraft.util.math.BlockPos'); LW=function(){return J('net.minecraftforge.fml.common.FMLCommonHandler').instance().getMinecraftServerInstance().getWorld(0);}; MOB=function(id,x,y,z){var e=R.ENTITY_TYPE.get(RL(id)).create(server.overworld()); e.moveTo(x,y,z,0,0); if(e.setNoAi) e.setNoAi(true); server.overworld().addFreshEntity(e); return e;}; STACK=function(id){return ST.fromModern(new (Java.type('net.minecraft.world.item.ItemStack'))(R.ITEM.get(RL(id))));}; 'ready'
+
+# ---- a hung thing asks the block behind: a solid material or a solid side holds, though the modern shape is not solid
+js HANG=ON(function(){var G=Java.type('openblocks.common.entity.EntityGlyph'); var L=server.overworld(), w=LW(); var front=new LBP(3,-59,5), behind=new BP(3,-59,4), lb=new LBP(3,-59,4); var g=new G(w,front,EF.SOUTH,0,8,8); var air=g.onValidSurface(); var name='none'; var it=R.BLOCK.keySet().iterator(); while(it.hasNext()){var k=it.next(); if(''+k.getNamespace()!='openblocks') continue; var st=R.BLOCK.get(k).defaultBlockState(); if(st.isAir()||st.isSolid()) continue; L.setBlock(behind,st,18); var ls=w.getBlockState(lb); if(L.getBlockState(behind).getBlock()===st.getBlock() && (ls.getMaterial().isSolid()||ls.isSideSolid(w,lb,EF.SOUTH))){name=''+k; break;}} var held=name=='none'?'no candidate':''+g.onValidSurface(); L.removeBlock(behind,false); return 'air='+air+',held='+held+' block='+name;})
+# MUST FAIL on control: air=false,held=false. "no candidate" means OpenBlocks has no such block: the point is then not judged.
+expect ^air=false,held=true :: HANG
+
+# ---- pushOutOfBlocks asks blocks alone: a pig standing in a boat in open air
+js PUSH=ON(function(){var m=MOB('minecraft:pig',-8.5,-60,8.5); var b=MOB('minecraft:boat',-8.5,-60,8.5); var free=server.overworld().noCollision(m,m.getBoundingBox().deflate(1.0E-7)); var V=Java.type('net.minecraft.world.phys.Vec3'); m.setDeltaMovement(V.ZERO); var moved=EB.wrap(m).pushOutOfBlocks(-8.5,-59.6,8.5); var kick=m.getDeltaMovement().length()>0.01; m.discard(); b.discard(); return 'boatcounts='+(!free)+',pushed='+moved+',kick='+kick;})
+# MUST FAIL on control: pushed=true,kick=true
+expect ^boatcounts=true,pushed=false,kick=false$ :: PUSH
+
+# ---- a target task ends for the own team object only: a tamed wolf set on its owner keeps the target when neither has a team
+cmd /gamemode survival @s
+cmd /team add red
+wait 10
+js WOLF=null; ON(function(){WOLF=MOB('minecraft:wolf',2.5,-60,2.5); WOLF.tame(SP()); return 'tamed';})
+wait 10
+js CONT=function(){return ON(function(){var w=EB.wrap(WOLF); var task=new (J('net.minecraft.entity.ai.EntityAIHurtByTarget'))(w,false,Java.to([],'java.lang.Class[]')); w.setAttackTarget(EB.wrap(SP())); return 'onSameTeam='+w.isOnSameTeam(EB.wrap(SP()))+',continues='+task.shouldContinueExecuting()+' '+w.getClass().getSimpleName();});}; NOTEAM=CONT()
+# MUST FAIL on control: onSameTeam=true,continues=false
+expect ^onSameTeam=true,continues=true :: NOTEAM
+cmd /team join red @s
+wait 10
+js TEAM=CONT()
+# guard: the owner's team is the wolf's team, the task ends on both sides
+expect continues=false :: TEAM
+cmd /team leave @s
+cmd /gamemode creative @s
+js ON(function(){WOLF.discard(); return 'gone';})
+
+# ---- limited crafting: a recipe not in the book gives nothing in a legacy workbench
+cmd /gamerule doLimitedCrafting true
+cmd /recipe take @s *
+wait 10
+js CRAFT=function(){return ON(function(){var p=EB.wrap(SP()); var c=new (J('net.minecraft.inventory.ContainerWorkbench'))(J('net.minecraft.entity.player.EntityPlayer').mcc$get$inventory(p),LW(),new LBP(0,-60,2)); var slots=[0,1,3,4]; for(var i=0;i<4;i++) c.craftMatrix.setInventorySlotContents(slots[i],STACK('minecraft:oak_planks')); var o=c.craftResult.getStackInSlot(0); return 'out='+(o.isEmpty()?'empty':''+ST.toModern(o).getItem());});}; LOCKED=CRAFT()
+# MUST FAIL on control: out=minecraft:crafting_table
+expect ^out=empty$ :: LOCKED
+cmd /recipe give @s minecraft:crafting_table
+wait 10
+js OPEN=CRAFT()
+# guard: unlocked, it crafts
+expect ^out=minecraft:crafting_table$ :: OPEN
+cmd /gamerule doLimitedCrafting false
+
+# ---- advancement predicates: the old entity names, the item's own getMetadata
+js PIG=ON(function(){var m=MOB('minecraft:zombified_piglin',-6.5,-60,6.5); var EP=J('net.minecraft.advancements.critereon.EntityPredicate'), P=Java.type('com.google.gson.JsonParser'); var v=EB.wrap(m); var r='old='+EP.deserialize(P.parseString('{"type":"minecraft:zombie_pigman"}')).test(null,v)+',new='+EP.deserialize(P.parseString('{"type":"minecraft:zombified_piglin"}')).test(null,v); m.discard(); return r;})
+# MUST FAIL on control: old=false,new=true
+expect ^old=true,new=false$ :: PIG
+js META='not run'; try{var It=J('net.minecraft.item.Item'), IP=J('net.minecraft.advancements.critereon.ItemPredicate'), P=Java.type('com.google.gson.JsonParser'); var Three=Java.extend(It,{getMetadata:function(s){return 3;}}); var stack=new (J('net.minecraft.item.ItemStack'))(new Three()); META='three='+IP.deserialize(P.parseString('{"data":3}')).test(stack)+',zero='+IP.deserialize(P.parseString('{"data":0}')).test(stack);}catch(e){META='ERR '+e;} META
+# MUST FAIL on control: three=false,zero=true
+expect ^three=true,zero=false$ :: META
+
+# ---- two events told once (listeners registered from JavaScript, as scenes31's merchant scene does)
+js NT=0; NS=0; HOOK='not run'; try{var IEL=J('net.minecraftforge.fml.common.eventhandler.IEventListener'), PRI=J('net.minecraftforge.fml.common.eventhandler.EventPriority'), BUS=J('net.minecraftforge.common.MinecraftForge').EVENT_BUS; var f=BUS.getClass().getDeclaredField('busID'); f.setAccessible(true); var ID=f.getInt(BUS); var on=function(ev,fn){ev.getListenerList().register(ID,PRI.NORMAL,new IEL({invoke:fn}));}; on(new (J('net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent'))(null,null),function(e){NT++;}); on(new (J('net.minecraftforge.event.entity.PlaySoundAtEntityEvent'))(null,null,null,1,1),function(e){NS++;}); HOOK='listening';}catch(e){HOOK='ERR '+e;} HOOK
+# guard: both listeners are registered
+expect ^listening$ :: HOOK
+js TOLD=ON(function(){var z=MOB('minecraft:zombie',-6.5,-60,4.5), p=MOB('minecraft:pig',-4.5,-60,4.5); NT=0; J('net.minecraftforge.common.ForgeHooks').onLivingSetAttackTarget(EB.wrap(z),EB.wrap(p)); var t=NT; NS=0; var snd=Java.type('org.kylebeep.legacyconnector.v1_12_2.entity.Sounds1122').legacy(R.SOUND_EVENT.get(RL('minecraft:entity.pig.ambient'))); J('net.minecraftforge.event.ForgeEventFactory').onPlaySoundAtEntity(EB.wrap(p),snd,J('net.minecraft.util.SoundCategory').NEUTRAL,1,1); var s=NS; z.discard(); p.discard(); return 'target='+t+',sound='+s;})
+# MUST FAIL on control: target=2,sound=2
+expect ^target=1,sound=1$ :: TOLD
+
+# ---- a view of the game's beacon takes its powers from NBT
+cmd /setblock 6 -60 6 minecraft:beacon{primary_effect:"minecraft:speed"}
+wait 10
+js BEA=ON(function(){var pos=new LBP(6,-60,6); var v=LW().getTileEntity(pos); var t=new (J('net.minecraft.nbt.NBTTagCompound'))(); t.setInteger('x',6); t.setInteger('y',-60); t.setInteger('z',6); t.setInteger('Primary',3); t.setInteger('Secondary',0); t.setInteger('Levels',1); v.readFromNBT(t); var L=server.overworld(); return 'primary='+L.getBlockEntity(new BP(6,-60,6)).saveWithoutMetadata(L.registryAccess()).getString('primary_effect');})
+# MUST FAIL on control: primary=minecraft:speed
+expect ^primary=minecraft:haste$ :: BEA
+
+# ---- FaceBakery: a uv-locked turned quad keeps 1.12.2's corner order (up face: west-north, west-south, east-south, east-north)
+js FACE='not run'; try{var FB=new (J('net.minecraft.client.renderer.block.model.FaceBakery'))(); var V3=J('org.lwjgl.util.vector.Vector3f'), MR=J('net.minecraft.client.renderer.block.model.ModelRotation'); var uv=new (J('net.minecraft.client.renderer.block.model.BlockFaceUV'))(Java.to([0,0,16,16],'float[]'),0); var face=new (J('net.minecraft.client.renderer.block.model.BlockPartFace'))(EF.UP,-1,'all',uv); ORDER=function(lock){var d=FB.makeBakedQuad(new V3(0,0,0),new V3(16,16,16),face,null,EF.UP,MR.X0_Y90,null,lock,true).getVertexData(); var n=d.length/4, o=[], F=Java.type('java.lang.Float'); for(var i=0;i<4;i++){var c=[]; for(var k=0;k<3;k++) c.push(Math.round(F.intBitsToFloat(d[i*n+k]))); o.push(c.join(''));} return o.join(' ');}; FACE='ok';}catch(e){FACE='ERR '+e;} FACE
+# MUST FAIL on control: the same four corners starting elsewhere
+expect ^010 011 111 110$ :: ORDER(true)
+# guard: without uv lock the game's own rotation already kept the order
+expect ^010 011 111 110$ :: ORDER(false)
+
+# ---- RenderItem asks a subclass's model methods, and names the holder
+js RI='not run'; try{var Sub=Java.extend(J('net.minecraft.client.renderer.RenderItem'),{getItemModelWithOverrides:function(s,w,e){HOLDER=e==null?'none':(J('net.minecraft.entity.player.EntityPlayer').class.isInstance(e)?'player':'other'); return null;},renderItemModelIntoGUI:function(s,x,y,m){CALLS++;}}); var sub=new Sub(null,null,null); var stack=STACK('minecraft:diamond'); CALLS=0; HOLDER='unasked'; sub.renderItemIntoGUI(stack,5,5); var a=CALLS+'/'+HOLDER; CALLS=0; HOLDER='unasked'; sub.renderItemAndEffectIntoGUI(stack,5,5); RI='plain='+a+',effect='+CALLS+'/'+HOLDER;}catch(e){RI='ERR '+e;} RI
+# MUST FAIL on control: plain=0/unasked,effect=0/unasked
+expect ^plain=1/none,effect=1/player$ :: RI
+
+# ---- picture: CreativeCore's ExtendedRenderItem tinted red beside the game's own renderer, both drawing a diamond on the HUD
+js DRAWN=0; FAIL=''; HUD='not run'; try{var IEL=J('net.minecraftforge.fml.common.eventhandler.IEventListener'), PRI=J('net.minecraftforge.fml.common.eventhandler.EventPriority'), BUS=J('net.minecraftforge.common.MinecraftForge').EVENT_BUS; var f=BUS.getClass().getDeclaredField('busID'); f.setAccessible(true); var ID=f.getInt(BUS); var RGO=J('net.minecraftforge.client.event.RenderGameOverlayEvent'), Post=Java.type('legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderGameOverlayEvent$Post'), ET=Java.type('legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderGameOverlayEvent$ElementType'); var mcc=M.getMinecraft(); var tint=new (Java.type('com.creativemd.creativecore.common.gui.GuiRenderHelper$ExtendedRenderItem'))(mcc); tint.color=-65536; var gem=STACK('minecraft:diamond'); var ev=new Post(new RGO(0.0,null),ET.ALL); ev.getListenerList().register(ID,PRI.NORMAL,new IEL({invoke:function(e){if(''+e.getType()!='ALL') return; try{var x=Math.floor(mc.getWindow().getGuiScaledWidth()/2), y=Math.floor(mc.getWindow().getGuiScaledHeight()/2)-30; tint.renderItemIntoGUI(gem,x-24,y); mcc.getRenderItem().renderItemIntoGUI(gem,x+8,y); DRAWN++;}catch(z){FAIL=''+z;}}})); HUD='listening';}catch(e){HUD='ERR '+e;} HUD
+wait 40
+# guard: the overlay ran and nothing was thrown
+expect ^drawn=true,fail=$ :: 'drawn='+(DRAWN>0)+',fail='+FAIL
+# judge: two diamonds above the crosshair. LEFT one red (CreativeCore's tint), RIGHT one the normal pale blue. Control: both pale blue.
+# Wrong too: left missing, black, white, or a garbled shape. Crop to the middle of the picture and enlarge before judging.
+shot gapsrest1122-tint

@@ -1,0 +1,5 @@
+{"suite": "findfiles1122-ae2",
+ "jars": [
+  {"line": ["1.12.2", "appliedenergistics2-rv6-stable-7"], "file": "appliedenergistics2-rv6-stable-7.jar", "project": "curseforge", "version": "2747063", "size": 4062630, "sha1": "e5c3c11eafc5daf73652a2dabe855e3759caa8b5", "sha512": "555253dd18082391def24ad8be13d79dc0733dc2fea238173e4187e088c4e5aad77947373b230ec9f83fcf9cfa10af813e59ec7122430c3ac3512156893b7606", "url": "https://mediafilez.forgecdn.net/files/2747/63/appliedenergistics2-rv6-stable-7.jar"}
+ ],
+ "missing": []}

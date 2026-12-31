@@ -1,0 +1,123 @@
+# claude/gaps-rest-1710 5b27d0a7bf, one start for all of its repairs. Control: 51e61a1445. Expected values from 1.7.10's bytecode (facts.md).
+# Real mods: Twilight Forest 2.3.7 (naga: path with avoidWater; boar: pushOutOfBlocks), Chisel 2.9.5.11 (carvable beacon: full-beacon achievement).
+# Every "MUST FAIL" line fails on the control; "guard" lines pass on both sides. All actions are in js lines, the expect lines only read.
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+mods: 1.7.10 Chisel-2.9.5.11
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /fill -12 98 -12 12 98 12 minecraft:stone
+cmd /fill -12 99 -12 12 99 12 minecraft:stone
+cmd /tp @s 0.5 100 -11.5
+wait 40
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); WS=function(){return J('net.minecraft.server.MinecraftServer').getServer().worldServerForDimension(0);}; 'ready'
+
+# ---- one ScoreObjective object per name (original: scoreObjectives map)
+cmd /scoreboard objectives add owed dummy
+wait 10
+js SCORE=ON(function(){var b=new (J('net.minecraft.scoreboard.Scoreboard'))(server.getScoreboard()); var a=b.getObjective('owed'), c=b.getObjective('owed'); var l=b.getScoreObjectives().iterator().next(); return 'twice='+(a===c)+',list='+(a===l);})
+# MUST FAIL on control: twice=false,list=false
+expect ^twice=true,list=true$ :: SCORE
+
+# ---- PotionHelper names: field_77925_n is the colour cache, potionPrefixes the 32 names
+js POT=ON(function(){var PH=J('net.minecraft.potion.PotionHelper'); var H=Java.type('java.util.HashMap'); var map=PH.field_77925_n instanceof H; var names=PH.potionPrefixes?PH.potionPrefixes.length:'none'; var kept=false; if(map){PH.field_77925_n.clear(); PH.func_77915_a(8193,false); kept=PH.field_77925_n.size()==1;} return 'map='+map+',names='+names+',kept='+kept;})
+# MUST FAIL on control: map=false,names=none,kept=false
+expect ^map=true,names=32,kept=true$ :: POT
+
+# ---- Tessellator: draw() answers bytes (32 a vertex); the float colour setters go through setColorRGBA
+js DRAWN='not run'; try{var TR=Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator$mcc$Recorder'); var t=new TR(); t.startDrawingQuads(); t.addVertex(0,0,0); t.addVertex(1,0,0); t.addVertex(1,1,0); t.addVertex(0,1,0); DRAWN='bytes='+t.draw();}catch(e){DRAWN='ERR '+e;} DRAWN
+# MUST FAIL on control: bytes=4
+expect ^bytes=128$ :: DRAWN
+js GOT=''; try{var S=Java.extend(J('net.minecraft.client.renderer.Tessellator'),{setColorRGBA:function(r,g,b,al){GOT+=r+' '+g+' '+b+' '+al+';';}}); var s=new S(); s.startDrawingQuads(); s.setColorOpaque_F(1,0.5,0); s.setColorRGBA_F(0,1,0,0.5);}catch(e){GOT='ERR '+e;} GOT
+# MUST FAIL on control: empty (the float setters write past an overriding setColorRGBA)
+expect ^255 127 0 255;0 255 0 127;$ :: GOT
+
+# ---- Village ends when its bell is gone
+cmd /setblock 8 100 -9 minecraft:bell[attachment=floor]
+cmd /setblock 4 100 -10 minecraft:red_bed[facing=south,part=foot]
+cmd /setblock 4 100 -9 minecraft:red_bed[facing=south,part=head]
+cmd /setblock 6 100 -10 minecraft:red_bed[facing=south,part=foot]
+cmd /setblock 6 100 -9 minecraft:red_bed[facing=south,part=head]
+wait 20
+js VIL=function(){return ON(function(){var l=WS().getVillageCollection().getVillageList(); var n=0,d=0; for(var i=0;i<l.size();i++){var v=l.get(i), c=v.getCenter(); if(Math.abs(c.posX-6)<20&&Math.abs(c.posZ+9)<20&&Math.abs(c.posY-100)<8){n++; d+=v.getNumVillageDoors();}} return 'villages='+n+',doors='+d;});}; VIL()
+# guard: the two beds are the village's homes
+expect ^villages=1,doors=2$ :: VIL()
+cmd /setblock 4 100 -9 minecraft:air
+cmd /setblock 4 100 -10 minecraft:air
+cmd /setblock 6 100 -9 minecraft:air
+cmd /setblock 6 100 -10 minecraft:air
+# MUST FAIL on control: villages=1,doors=2 (beds gone: the bell alone counts, one door)
+expect within 20 ^villages=1,doors=1$ :: VIL()
+cmd /setblock 8 100 -9 minecraft:air
+# MUST FAIL on control: villages=1,doors=2 (bell gone: the village ends)
+expect within 20 ^villages=0,doors=0$ :: VIL()
+
+# ---- setStorageArrays on a loaded chunk (chunk 10,10; section 5 = heights 80-95)
+cmd /forceload add 160 160
+wait 40
+js CH=ON(function(){var c=WS().getChunkFromChunkCoords(10,10); var E=J('net.minecraft.world.chunk.storage.ExtendedBlockStorage'); var a=new (Java.type('legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage[]'))(16); a[5]=new E(80,true); a[5].func_150818_a(1,2,3,J('net.minecraft.init.Blocks').planks); a[5].setExtBlockMetadata(1,2,3,2); c.setStorageArrays(a); return 'block='+R.BLOCK.getKey(server.overworld().getBlockState(new BP(161,82,163)).getBlock());})
+# MUST FAIL on control: block=minecraft:air
+expect ^block=minecraft:birch_planks$ :: CH
+cmd /forceload remove 160 160
+
+# ---- pushOutOfBlocks asks blocks alone: a Twilight Forest boar standing in a boat in open air is not kicked
+js SPAWN=function(part,x,y,z){var id=null, it=R.ENTITY_TYPE.keySet().iterator(); while(it.hasNext()){var k=it.next(); var s=''+k; if(s.indexOf('twilight')>=0 && s.toLowerCase().replace(/^.*[:.\/_]/,'')==part){id=k; break;}} if(id===null) throw 'no entity type ending in '+part; var e=R.ENTITY_TYPE.get(id).create(server.overworld()); e.moveTo(x,y,z,0,0); e.setNoAi(true); server.overworld().addFreshEntity(e); return e;}; 'ready'
+js PUSH=ON(function(){var m=SPAWN('boar',-8.5,100,8.5); var b=Java.type('net.minecraft.world.entity.EntityType').BOAT.create(server.overworld()); b.moveTo(-8.5,100,8.5,0,0); server.overworld().addFreshEntity(b); var free=server.overworld().noCollision(m,m.getBoundingBox().deflate(1.0E-7)); var V=Java.type('net.minecraft.world.phys.Vec3'); m.setDeltaMovement(V.ZERO); m.mcc$legacy().pushOutOfBlocks(-8.5,100.4,8.5); var kick=m.getDeltaMovement().length()>0.01; m.discard(); b.discard(); return 'boatcounts='+(!free)+',kick='+kick;})
+# MUST FAIL on control: boatcounts=true,kick=true
+expect ^boatcounts=true,kick=false$ :: PUSH
+
+# ---- avoidWater: a naga's path goes around a water strip (x -11..6), as 1.7.10's PathFinder shut water off
+cmd /fill -11 99 -1 6 99 1 minecraft:water
+wait 40
+js NAGA=ON(function(){var m=SPAWN('naga',-0.5,100,-6.5); m.setOnGround(true); var L=server.overworld(); var p=WS().getEntityPathToXYZ(m.mcc$legacy(),0,100,6,48,true,false,true,false); m.discard(); if(p==null) return 'no path'; var wet=0,n=p.getCurrentPathLength(); for(var i=0;i<n;i++){var q=p.getPathPointFromIndex(i); for(var dx=0;dx<2;dx++) for(var dz=0;dz<2;dz++) for(var dy=-1;dy<1;dy++){if(!L.getFluidState(new BP(q.xCoord+dx,q.yCoord+dy,q.zCoord+dz)).isEmpty()) wet++;}} var f=p.getFinalPathPoint(); return 'wet='+(wet>0)+',arrives='+(f.zCoord>=5)+' points='+n+' cells='+wet;})
+# MUST FAIL on control: wet=true,arrives=true
+expect ^wet=false,arrives=true :: NAGA
+cmd /fill -11 99 -1 6 99 1 minecraft:stone
+
+# ---- EntityTracker.trackedEntities holds an entry per tracked entity
+cmd /tp @s 0.5 100 -11.5
+js TRK_M=null; ON(function(){TRK_M=SPAWN('boar',0.5,100,-7.5); return 'spawned';})
+wait 20
+js TRK=ON(function(){var t=WS().getEntityTracker().trackedEntities; var mine=TRK_M.mcc$legacy(), found=false; var it=t.iterator(); while(it.hasNext()){if(it.next().myEntity===mine) found=true;} return 'some='+(t.size()>0)+',boar='+found;})
+# MUST FAIL on control: some=false,boar=false
+expect ^some=true,boar=true$ :: TRK
+
+# ---- full-beacon achievement from Chisel's carvable beacon (its parents granted first, as 1.7.10's StatisticsFile asks)
+cmd /fill 26 106 -4 34 106 4 minecraft:iron_block
+cmd /fill 27 107 -3 33 107 3 minecraft:iron_block
+cmd /fill 28 108 -2 32 108 2 minecraft:iron_block
+cmd /fill 29 109 -1 31 109 1 minecraft:iron_block
+cmd /tp @s 30.5 110 1.5
+wait 20
+js AL=J('net.minecraft.stats.AchievementList'); EARNED=function(){return ON(function(){return EB.wrap(SP()).hasAchievementUnlocked(AL.fullBeacon);});}; ON(function(){var ep=EB.wrap(SP()); var chain=[]; for(var p=AL.fullBeacon.parentAchievement;p;p=p.parentAchievement) chain.unshift(p); for(var i=0;i<chain.length;i++) ep.addStat(chain[i],1); return 'parents '+chain.length;})
+# guard: not earned yet, parent earned
+expect ^before=false,parent=true$ :: 'before='+EARNED()+',parent='+ON(function(){return EB.wrap(SP()).hasAchievementUnlocked(AL.fullBeacon.parentAchievement);})
+js PLACED=ON(function(){var id=null, it=R.BLOCK.keySet().iterator(); while(it.hasNext()){var k=it.next(); if(''+k.getNamespace()=='chisel' && ''+k.getPath()=='beacon') id=k;} if(id===null) return 'no chisel:beacon'; server.overworld().setBlock(new BP(30,110,0),R.BLOCK.get(id).defaultBlockState(),3); return 'placed';})
+wait 110
+# guard: the mod's tile counted the four layers
+expect ^TileEntityCarvableBeacon,levels=4$ :: ON(function(){var t=WS().getTileEntity(30,110,0); return t.getClass().getSimpleName()+',levels='+t.getLevels();})
+# MUST FAIL on control: earned=false
+expect ^earned=true$ :: 'earned='+EARNED()
+
+# ---- a view of the game's beacon writes and reads its powers as NBT
+cmd /fill 26 106 16 34 106 24 minecraft:iron_block
+cmd /fill 27 107 17 33 107 23 minecraft:iron_block
+cmd /fill 28 108 18 32 108 22 minecraft:iron_block
+cmd /fill 29 109 19 31 109 21 minecraft:iron_block
+cmd /setblock 30 110 20 minecraft:beacon{primary_effect:"minecraft:speed",secondary_effect:"minecraft:regeneration",Levels:4}
+wait 110
+js NBT=function(){return new (J('net.minecraft.nbt.NBTTagCompound'))();}; WR=ON(function(){var t=NBT(); WS().getTileEntity(30,110,20).writeToNBT(t); return 'primary='+t.getInteger('Primary')+',secondary='+t.getInteger('Secondary')+',levels='+t.getInteger('Levels');})
+# MUST FAIL on control: primary=0,secondary=0 (speed is 1, regeneration 10 in 1.7.10)
+expect ^primary=1,secondary=10,levels=4$ :: WR
+js RD=ON(function(){var v=WS().getTileEntity(30,110,20); var t=NBT(); v.writeToNBT(t); t.setInteger('Primary',3); t.setInteger('Secondary',3); t.setInteger('Levels',4); v.readFromNBT(t); return 'primary='+v.getPrimaryEffect();})
+# MUST FAIL on control: primary=1 (readFromNBT changes nothing in the game)
+expect ^primary=3$ :: RD
+# guard
+logabsent The villages of .* failed to tick

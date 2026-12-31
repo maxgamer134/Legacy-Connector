@@ -1,0 +1,42 @@
+# claude/gaps-hoppers-and-water c6e5bd3406 (dd5096a86b), 1.12.2 part. Control: fd37ee3ffa (the parent of dd5096a86b).
+# Real mod: HeatAndClimate 3.9.11, its display shelf. Read in the jar (javap): TileDisplayShelf is an IInventory of 3 slots (isItemValidForSlot: true); its
+# getCapability answers TileDisplayShelf$1, an InvWrapper whose insertItem hands every stack back and whose extractItem gives nothing; DCLockableTE's
+# hasCapability says yes to the item handler. Forge 1.12.2's insertHook then lets the hopper go on to the IInventory.
+# MUST FAIL on control: the "shelf=5,hopper=0" line (control: shelf=0,hopper=5). Every other line is a guard or the premise and passes on both sides.
+mods: 1.12.2 HeatAndClimateLib_1.12.2-3.9.3
+mods: 1.12.2 HeatAndClimateMod_1.12.2-3.9.11
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /kill @e[type=!minecraft:player]
+cmd /tp @s 2.5 -60 1.5 0 20
+wait 20
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; ST=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'); EF=J('net.minecraft.util.EnumFacing'); LBP=J('net.minecraft.util.math.BlockPos'); LW=function(){return J('net.minecraftforge.fml.common.FMLCommonHandler').instance().getMinecraftServerInstance().getWorld(0);}; SHELF=function(){return LW().getTileEntity(new LBP(2,-60,4));}; 'ready'
+js SUM=function(){return ON(function(){var t=SHELF(), n=0; for(var i=0;i<t.getSizeInventory();i++){var s=t.getStackInSlot(i); if(!s.isEmpty()) n+=s.getCount();} var h=server.overworld().getBlockEntity(new BP(2,-59,4)), m=0; for(var k=0;k<h.getContainerSize();k++) m+=h.getItem(k).getCount(); return 'shelf='+n+',hopper='+m;});}; 'ready'
+
+# ---- the mod is there and the shelf is what the bytecode says
+cmd /setblock 2 -60 4 dcs_climate:dcs_device_display_shelf
+wait 10
+expect ^TileDisplayShelf$ :: ON(function(){return SHELF().getClass().getSimpleName();})
+# premise: it has an item handler on top, and that handler hands the item back
+expect ^has=true,left=1$ :: ON(function(){var t=SHELF(), C=J('net.minecraftforge.items.CapabilityItemHandler').ITEM_HANDLER_CAPABILITY; var one=ST.fromModern(new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').DIAMOND)); var left=J('net.minecraftforge.items.ItemHandlerHelper').insertItem(t.getCapability(C,EF.UP),one,true); return 'has='+t.hasCapability(C,EF.UP)+',left='+left.getCount();})
+
+# ---- the game's hopper on top of it, five diamonds
+cmd /setblock 2 -59 4 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:diamond",count:5}]}
+wait 80
+# MUST FAIL on control: shelf=0,hopper=5
+expect within 15 ^shelf=5,hopper=0$ :: SUM()
+# judge: the shelf under the hopper, close up; with the repair the mod's renderer may show the diamonds on it (not decided by this picture)
+shot hopperpush1122-shelf
+
+# ---- guard: taking out goes by the handler alone on both sides, a hopper below gets nothing
+cmd /setblock 2 -61 4 minecraft:hopper[facing=down]
+wait 40
+expect ^below=0$ :: ON(function(){var h=server.overworld().getBlockEntity(new BP(2,-61,4)), m=0; for(var k=0;k<h.getContainerSize();k++) m+=h.getItem(k).getCount(); return 'below='+m;})

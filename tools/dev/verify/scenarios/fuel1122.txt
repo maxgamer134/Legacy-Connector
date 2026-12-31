@@ -1,0 +1,23 @@
+# Owed scene, claude/gaps-fuel-times 93db56277c (1.12.2): a mod's IFuelHandler CAN change coal (ForgeEventFactory.getItemBurnTime asks the event,
+# then the handlers, the game's table last). API only: the handler is registered from JavaScript.
+# The handler cannot be unregistered, so it answers only while the flag FUEL_ON is set. Vulcanite is there only to start the 1.12.2 layer.
+# MUST FAIL on 1fce4a028f: "coal=100" (control answers coal=1600).
+mods: 1.12.2 vulcanite-1.5.2
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+wait 3
+
+js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js Items=J('net.minecraft.init.Items'); IS=J('net.minecraft.item.ItemStack'); FUR=J('net.minecraft.tileentity.TileEntityFurnace'); FUEL_ON=true; 'ready'
+expect ^coal=1600$ :: ON(function(){return 'coal='+FUR.getItemBurnTime(new IS(Items.COAL));})
+js ON(function(){var H=new (J('net.minecraftforge.fml.common.IFuelHandler'))({getBurnTime:function(s){if(!FUEL_ON) return 0; return s.getItem()==Items.COAL?100:0;}}); J('net.minecraftforge.fml.common.registry.GameRegistry').registerFuelHandler(H); return 'registered';})
+
+expect ^coal=100$ :: ON(function(){return 'coal='+FUR.getItemBurnTime(new IS(Items.COAL));})
+# The modern furnace asks the same way.
+expect ^coal=100$ :: ON(function(){var M=Java.type('net.minecraft.world.item.ItemStack'), I=Java.type('net.minecraft.world.item.Items'), T=Java.type('net.minecraft.world.item.crafting.RecipeType').SMELTING; return 'coal='+new M(I.COAL).getBurnTime(T);})
+
+js FUEL_ON=false; 'off'
+expect ^coal=1600$ :: ON(function(){return 'coal='+FUR.getItemBurnTime(new IS(Items.COAL));})

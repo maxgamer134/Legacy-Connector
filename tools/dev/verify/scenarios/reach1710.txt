@@ -1,0 +1,30 @@
+# claude/gaps-reach-1710 db16f476dc. Botania r1.8-249's ring of far reach adds 3.5 to the server's block reach and takes it away again through its
+# proxy (ItemReachRing.onEquippedOrLoadedIntoWorld / onUnequipped call exactly these two); called from JavaScript instead of wearing the ring.
+# The numbers are the modern attribute of the server player (base, and value with creative's +0.5). MUST FAIL on cefbaf7da2:
+# "old=5.0,base=8.0,value=8.5" (control: base=8.5,value=9.0) and after it "old=5.0,base=4.5,value=5.0" (control: base 5.5, value 6.0).
+mods: 1.7.10 Botania+r1.8-249
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+wait 3
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'ready'
+js EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); EPM=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP'); PX=Java.type('vazkii.botania.common.Botania').proxy; A=Java.type('net.minecraft.world.entity.ai.attributes.Attributes').BLOCK_INTERACTION_RANGE; REACH=function(){return ON(function(){var a=SP().getAttribute(A); return 'old='+EPM.mcc$get$theItemInWorldManager(EB.wrap(SP())).getBlockReachDistance()+',base='+a.getBaseValue()+',value='+a.getValue();});}; 'ready'
+expect ^old=5(\.0)?,base=4\.5,value=5(\.0)?$ :: REACH()
+js ON(function(){PX.setExtraReach(EB.wrap(SP()),3.5); return 'on';})
+expect ^old=8\.5,base=8(\.0)?,value=8\.5$ :: REACH()
+# The longer reach in use: a block 6.5 blocks from the eyes is broken in creative (also reachable on the control: not a telling line).
+cmd /setblock 0 -59 7 minecraft:stone
+cmd /tp @s 0.5 -60 0.5 0 5
+wait 20
+attack
+wait 10
+expect ^air$ :: ON(function(){var B=Java.type('net.minecraft.core.BlockPos'); return server.overworld().getBlockState(new B(0,-59,7)).isAir()?'air':'stone';})
+js ON(function(){PX.setExtraReach(EB.wrap(SP()),-3.5); return 'off';})
+expect ^old=5(\.0)?,base=4\.5,value=5(\.0)?$ :: REACH()
