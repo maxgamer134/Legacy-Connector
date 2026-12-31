@@ -41,6 +41,10 @@ class PlacedTileEntityTest {
     }
 
     public static class Old1710 extends legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity {
+        public Old1710() {
+            if (byId) here("constructor");
+        }
+
         @Override
         public void validate() {
             super.validate();
@@ -61,6 +65,10 @@ class PlacedTileEntityTest {
     }
 
     public static class Quiet1710 extends legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity {
+        public Quiet1710() {
+            if (byId) here("constructor");
+        }
+
         @Override
         public void validate() {
             super.validate();
@@ -81,6 +89,10 @@ class PlacedTileEntityTest {
     }
 
     public static class Old1122 extends legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity {
+        public Old1122() {
+            if (byId) here("constructor");
+        }
+
         @Override
         public void validate() {
             super.validate();
@@ -101,6 +113,10 @@ class PlacedTileEntityTest {
     }
 
     public static class Quiet1122 extends legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity {
+        public Quiet1122() {
+            if (byId) here("constructor");
+        }
+
         @Override
         public void validate() {
             super.validate();
@@ -119,6 +135,9 @@ class PlacedTileEntityTest {
             here("readFromNBT");
         }
     }
+
+    /** Only the loading by a saved id is asked about: a generator's own "new" is the generator's code and stands outside this turn. */
+    private static volatile boolean byId;
 
     @BeforeAll
     static void boot() throws ReflectiveOperationException {
@@ -150,7 +169,38 @@ class PlacedTileEntityTest {
         type1122.set(null, before1122);
     }
 
-    private static int together(Runnable generator) throws InterruptedException {
+    /** Tile entities made by their saved id alone: nothing but the constructor and the reading runs. */
+    @Test
+    void theConstructorHasTheTurnToo() throws InterruptedException {
+        for (String id : List.of("placed_test_1710", "placed_test_1710_quiet")) {
+            assertEquals(id.endsWith("quiet"), constructors(() -> TileEntityBridge.create(id)) > 1, id);
+        }
+    }
+
+    @Test
+    void theConstructorHasTheTurnTooIn1122() throws InterruptedException {
+        for (String id : List.of("placed_test_1122", "placed_test_1122_quiet")) {
+            assertEquals(id.endsWith("quiet"), constructors(() -> {
+                var tag = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
+                tag.setString("id", id);
+                TileEntityBridge1122.createAndLoad(null, null, null, tag);
+            }) > 1, id);
+        }
+    }
+
+    private static int constructors(Runnable generator) throws InterruptedException {
+        byId = true;
+        int most;
+        try {
+            most = atOnce(generator);
+        } finally {
+            byId = false;
+        }
+        assertEquals(3, ASKED.stream().filter("constructor"::equals).count(), ASKED.toString());
+        return most;
+    }
+
+    private static int atOnce(Runnable generator) throws InterruptedException {
         INSIDE.set(0);
         MOST.set(0);
         ASKED.clear();
@@ -171,6 +221,11 @@ class PlacedTileEntityTest {
         }
         assertTrue(done.await(60, TimeUnit.SECONDS));
         assertEquals(List.of(), List.copyOf(failed));
+        return MOST.get();
+    }
+
+    private static int together(Runnable generator) throws InterruptedException {
+        atOnce(generator);
         assertEquals(java.util.Set.of("validate", "invalidate", "readFromNBT"), java.util.Set.copyOf(ASKED));
         assertEquals(9, ASKED.size(), ASKED.toString());
         return MOST.get();

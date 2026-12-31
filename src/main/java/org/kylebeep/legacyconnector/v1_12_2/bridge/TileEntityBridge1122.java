@@ -100,13 +100,16 @@ public final class TileEntityBridge1122 {
         if (te == null && tag.hasKey("id")) {
             Class<? extends TileEntity> cls = BY_NAME.get(tag.getString("id"));
             if (cls != null) {
-                try {
-                    var ctor = cls.getDeclaredConstructor();
-                    ctor.setAccessible(true);
-                    te = ctor.newInstance();
-                } catch (ReflectiveOperationException e) {
-                    LOG.error("Cannot create the legacy tile entity {}", cls.getName(), e);
-                }
+                te = PlacedCode.ofClass(cls, () -> {
+                    try {
+                        var ctor = cls.getDeclaredConstructor();
+                        ctor.setAccessible(true);
+                        return ctor.newInstance();
+                    } catch (ReflectiveOperationException e) {
+                        LOG.error("Cannot create the legacy tile entity {}", cls.getName(), e);
+                        return null;
+                    }
+                });
             }
         }
         if (te != null) {

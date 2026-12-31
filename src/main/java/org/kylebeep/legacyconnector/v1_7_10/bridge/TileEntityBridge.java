@@ -154,14 +154,17 @@ public final class TileEntityBridge {
             LOG.warn("Skipping legacy tile entity with unknown id {}", id);
             return null;
         }
-        try {
-            var ctor = Declared.constructor(cls);
-            ctor.setAccessible(true);
-            return ctor.newInstance();
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            LOG.error("Failed to create legacy tile entity {}", cls.getName(), e);
-            return null;
-        }
+        Class<? extends TileEntity> type = cls;
+        return org.kylebeep.legacyconnector.core.worldgen.PlacedCode.ofClass(type, () -> {
+            try {
+                var ctor = Declared.constructor(type);
+                ctor.setAccessible(true);
+                return ctor.newInstance();
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                LOG.error("Failed to create legacy tile entity {}", type.getName(), e);
+                return null;
+            }
+        });
     }
 
     /** Whether a registered (or findable) tile entity class goes by this saved id. */

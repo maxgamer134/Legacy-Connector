@@ -54,6 +54,11 @@ public final class PlacedCode {
 
     /** Runs code of {@code owner}, a block or a tile entity. */
     public static <T> T get(Object owner, Supplier<T> body) {
+        return ofClass(owner.getClass(), body);
+    }
+
+    /** The same for the constructor of a class: there is no object to ask yet. */
+    public static <T> T ofClass(Class<?> owner, Supplier<T> body) {
         if (!GenerationCall.running()) return body.get();
         if (!on) {
             WITHOUT.incrementAndGet(); // written before the switch is read again: one of the two sees the other
@@ -63,7 +68,7 @@ public final class PlacedCode {
                 WITHOUT.decrementAndGet();
             }
         }
-        if (harmless(owner.getClass())) return body.get();
+        if (harmless(owner)) return body.get();
         ReentrantLock turn = ONE.enter();
         try {
             return body.get();
