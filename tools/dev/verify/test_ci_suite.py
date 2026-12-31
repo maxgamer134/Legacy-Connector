@@ -202,7 +202,7 @@ class Manifests(unittest.TestCase):
                 suite_jars.fetch("mc189", d)
             self.assertEqual([], [f for _, _, files in os.walk(d) for f in files])
 
-    def test_three_sources_and_no_other(self):
+    def test_the_sources_and_no_other(self):
         sha = "ab" * 32
         old = {"line": ["1.3.1", "Timber"], "file": "[1.3.1] Timber.zip", "project": "mcarchive", "version": sha, "sha512": "0" * 128, "size": 1,
                "url": "https://b2.mcarchive.net/file/mcarchive/" + sha + "/%5B1.3.1%5D%20Timber.zip"}
@@ -238,6 +238,32 @@ class Manifests(unittest.TestCase):
         for sha1, (number, name) in suite_jars.curse_files().items():
             self.assertRegex(sha1, r"^[0-9a-f]{40}$")
             self.assertRegex(number, r"^[1-9][0-9]{3,9}$")
+            self.assertRegex(name, suite_jars.FILE)
+
+    def test_a_release_counts_only_from_a_listed_owner_with_the_same_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "renamed.jar")
+            with open(path, "wb") as f:
+                f.write(b"the mod")
+            sha256 = suite_jars.digest(path, "sha256")
+            files = {sha256: ("GTNewHorizons/A-Mod/1.0-GTNH", "a+mod-1.0.jar")}
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"the mod")):
+                entry = suite_jars.released(path, files)
+                self.assertEqual("https://github.com/GTNewHorizons/A-Mod/releases/download/1.0-GTNH/a%2Bmod-1.0.jar", entry["url"])
+                self.assertTrue(suite_jars.known_source(entry))
+                self.assertIsNone(suite_jars.released(path, {}))
+                self.assertIsNone(suite_jars.released(path, {sha256: ("Somebody/A-Mod/1.0-GTNH", "a+mod-1.0.jar")}))
+            for change in ({"url": entry["url"] + "?x"}, {"url": entry["url"].replace("github.com", "github.com.example.org")}, {"url": entry["url"].replace("1.0-GTNH", "1.1-GTNH")},
+                           {"version": "Somebody/A-Mod/1.0-GTNH", "url": entry["url"].replace("GTNewHorizons", "Somebody")}, {"version": "GTNewHorizons/../1.0-GTNH"},
+                           {"version": "GTNewHorizons/A-Mod"}, {"sha256": "0"}, {"project": "curseforge"}):
+                self.assertFalse(suite_jars.known_source(dict(entry, **change)), change)
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"another")):
+                self.assertIsNone(suite_jars.released(path, files))
+
+    def test_every_release_in_the_table_can_be_an_address(self):
+        for sha256, (where, name) in suite_jars.release_files().items():
+            self.assertRegex(sha256, r"^[0-9a-f]{64}$")
+            self.assertIsNotNone(suite_jars.release_url(where, name), where)
             self.assertRegex(name, suite_jars.FILE)
 
     def test_a_name_inside_a_longer_word_is_another_mod(self):
