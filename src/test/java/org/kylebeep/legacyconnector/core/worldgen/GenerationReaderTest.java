@@ -167,6 +167,128 @@ class GenerationReaderTest {
         }
     }
 
+    /** A mod's table, which its own code may forget again. */
+    static class Tables {
+        public static boolean ready;
+        public static int[] table;
+        public int left;
+
+        void setUp() {
+            if (!ready) {
+                table = new int[] {1, 2, 3};
+                ready = true;
+            }
+        }
+    }
+
+    static class Forgets {
+        void onWorldLoad() {
+            Tables.ready = false;
+        }
+    }
+
+    static class CallsTables implements IWorldGenerator {
+        void generate(java.util.Random random, int x, int z) {
+            new Tables().setUp();
+        }
+    }
+
+    static class ExtendsTables extends Tables implements IWorldGenerator {
+        void generate(java.util.Random random, int x, int z) {
+            left = x;
+            left += z;
+        }
+    }
+
+    @Test
+    void aFieldOfAnotherModIsNotTheGeneratorsOwn() throws IOException {
+        for (Class<?> generator : List.of(CallsTables.class, ExtendsTables.class)) {
+            Map<String, String> names = Map.of(name(IWorldGenerator.class), "legacyconnector/v1_7_10/cpw/mods/fml/common/IWorldGenerator", name(Tables.class), "main/Tables", name(Forgets.class), "main/Forgets",
+                    name(generator), "addon/Generator");
+            String of = generator.getSimpleName();
+            var one = jar(of + "-one.jar", names, generator, Tables.class);
+            GenerationReader.read(set(one), one, dir.resolve(of + "-one"));
+            assertTrue(line(dir.resolve(of + "-one")).contains("\tfree\t"), "all in one mod: " + line(dir.resolve(of + "-one")));
+            var addon = jar(of + "-addon.jar", names, generator);
+            for (var main : List.of(jar(of + "-main.jar", names, Tables.class, Forgets.class), jar(of + "-quiet.jar", names, Tables.class))) {
+                Path kept = dir.resolve(main.name());
+                GenerationReader.read(set(addon, main), addon, kept);
+                assertTrue(line(kept).contains("\tturn\t") && line(kept).contains("in a field of another mod"), line(kept));
+            }
+        }
+    }
+
+    /** A coremod's or a library's code counts like a mod's: as the one that empties a mod's table, and as the one whose table a generator sets up. */
+    @Test
+    void aLibraryTakesPartWithoutAModOfItsOwn() throws IOException {
+        Map<String, String> names = Map.of(name(IWorldGenerator.class), "legacyconnector/v1_7_10/cpw/mods/fml/common/IWorldGenerator", name(SetsUp.class), "main/SetsUp", name(Empties.class), "library/Empties",
+                name(Tables.class), "library/Tables", name(CallsTables.class), "main/CallsTables");
+        var sets = jar("sets.jar", names, SetsUp.class);
+        GenerationReader.read(set(sets, GenerationReader.plain(jar("empties.jar", names, Empties.class).path())), sets, dir.resolve("emptied"));
+        assertTrue(line(dir.resolve("emptied")).contains("\tturn\t") && line(dir.resolve("emptied")).contains("written by the code of another mod"), line(dir.resolve("emptied")));
+        var calls = jar("calls.jar", names, CallsTables.class);
+        GenerationReader.read(set(calls, GenerationReader.plain(jar("tables.jar", names, Tables.class).path())), calls, dir.resolve("called"));
+        assertTrue(line(dir.resolve("called")).contains("\tturn\t") && line(dir.resolve("called")).contains("in a field of another mod"), line(dir.resolve("called")));
+    }
+
+    static class BiomeGenBase {
+        public int topBlock;
+    }
+
+    static class Swamp extends BiomeGenBase {
+        private int mine;
+
+        void genTerrainBlocks(java.util.Random random, int x) {
+            topBlock = random.nextInt(2);
+            mine = topBlock + x;
+            mine++;
+        }
+    }
+
+    static class Meadow extends BiomeGenBase {
+        private int mine;
+
+        void genTerrainBlocks(java.util.Random random, int x) {
+            mine = topBlock + x;
+            mine++;
+        }
+    }
+
+    /** A biome's top block is read by everybody who asks the world for the biome: a call with a copy of the biome would leave another value there. */
+    @Test
+    void whatABiomeShowsTheWorldIsNoScratch() throws IOException {
+        Map<String, String> names = Map.of(name(BiomeGenBase.class), "legacyconnector/v1_7_10/net/minecraft/world/biome/BiomeGenBase", name(Swamp.class), "main/Swamp", name(Meadow.class), "main/Meadow");
+        var swamp = jar("swamp.jar", names, Swamp.class);
+        GenerationReader.read(set(swamp), swamp, dir.resolve("swamp"));
+        assertTrue(line(dir.resolve("swamp")).contains("\tturn\t") && line(dir.resolve("swamp")).contains("BiomeGenBase.topBlock (a biome's"), line(dir.resolve("swamp")));
+        var meadow = jar("meadow.jar", names, Meadow.class);
+        GenerationReader.read(set(meadow), meadow, dir.resolve("meadow"));
+        assertTrue(line(dir.resolve("meadow")).contains("\tfree\t"), line(dir.resolve("meadow")));
+    }
+
+    /** A library or a coremod: no mod of the game's list, found by the loader's own. */
+    @Test
+    void aJarWithoutAModIsReadToo() throws IOException {
+        Map<String, String> names = Map.of(name(SetsUp.class), "main/SetsUp", name(Empties.class), "library/Empties");
+        var library = jar("library.jar", names, Empties.class);
+        assertEquals(library.parents(), GenerationReader.plain(library.path()).parents());
+        assertEquals(library.interfaces(), GenerationReader.plain(library.path()).interfaces());
+        assertEquals(null, set(library).unreadable());
+        // a file that is no class is no code; the rest of its jar counts
+        Path odd = dir.resolve("odd.jar");
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(odd))) {
+            out.putNextEntry(new ZipEntry("a/Odd.class"));
+            out.write(new byte[] {1, 2, 3});
+            out.putNextEntry(new ZipEntry("library/Empties.class"));
+            try (var zip = new java.util.zip.ZipFile(library.path().toFile()); var in = zip.getInputStream(zip.getEntry("library/Empties.class"))) {
+                in.transferTo(out);
+            }
+        }
+        assertEquals(library.parents(), GenerationReader.plain(odd).parents());
+        Path broken = Files.writeString(dir.resolve("broken.jar"), "no zip");
+        assertEquals("broken.jar", set(library, GenerationReader.plain(broken)).unreadable());
+    }
+
     /** A jar of the set that cannot be read: nobody knows what it does with the fields. */
     @Test
     void whileOneJarCannotBeAskedNothingIsFree() throws IOException {

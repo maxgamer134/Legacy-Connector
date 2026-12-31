@@ -281,6 +281,8 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             if (keep != null) keep.add(split.sharedLibrary());
             pipeline.addPath(split.sharedLibrary(), ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
         }
+        List<String> old = new ArrayList<>();
+        if (split.sharedLibrary() != null) old.add(split.sharedLibrary().toAbsolutePath().toString());
         Map<Path, Path> served = new LinkedHashMap<>();
         var nativePackages = NestedLibraryClash.holdersOnce(nativeArchives);
         int firstTranslated = nativeModArchives.isEmpty() ? 0 : 1 + nativeModArchives.size(); // before them: the runtime jar and the native archives
@@ -289,6 +291,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             if (keep != null) keep.add(resolved);
             Path path = keep == null || i < firstTranslated ? resolved : NestedLibraryClash.isolate(resolved, nativePackages, resolved.toAbsolutePath().getParent());
             if (keep != null) keep.add(path);
+            if (i >= firstTranslated) old.add(path.toAbsolutePath().toString());
             // the stripped copy of a class-only translation keeps its index (SplitPackageResolver copies every entry but moved classes)
             Path original = i < inputs.size() ? overlayOriginals.get(inputs.get(i)) : null;
             if (original != null && OverlayJars.isOverlay(path)) {
@@ -306,6 +309,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             pipeline.addPath(path, ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR)
                     .ifPresent(file -> SingleArchiveResources.record(file, path));
         }
+        LoaderFlags.OLD_JARS.set(String.join("\n", old));
         LoaderFlags.OVERLAY_ORIGINALS.set(OverlayJars.describe(served));
         if (!served.isEmpty()) LOG.info("Legacy Connector: {} translated mod(s) read their unchanged files from the installed jars (class-only cache)", served.size());
     }

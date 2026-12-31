@@ -64,6 +64,11 @@ public final class GenerationState {
         default String touched(String field) {
             return "";
         }
+
+        /** Whether a class belongs to another old mod. */
+        default boolean foreign(String name) {
+            return false;
+        }
     }
 
     /** Where a value may come from. {@code path}: the fields it was read through, outermost first. */
