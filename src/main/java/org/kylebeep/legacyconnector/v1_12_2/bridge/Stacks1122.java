@@ -229,6 +229,8 @@ public final class Stacks1122 {
     static {
         org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(SERVER_TOUCHED::clear);
         org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(CLIENT_TOUCHED::clear);
+        // Pool threads can remain live indefinitely, even if no further tick flushes their views.
+        org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(WORKERS_TOUCHED::clear);
     }
 
     private static java.util.Set<ItemStack> views() {

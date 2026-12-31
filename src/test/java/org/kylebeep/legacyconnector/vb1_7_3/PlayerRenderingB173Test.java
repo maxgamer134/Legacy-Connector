@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.vb1_7_3;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.ArrayList;
 import java.util.List;
+import legacyconnector.vb1_7_3.net.minecraft.client.Minecraft;
 import legacyconnector.vb1_7_3.net.minecraft.client.model.ModelPart;
 import legacyconnector.vb1_7_3.net.minecraft.client.render.entity.PlayerEntityRenderer;
 import legacyconnector.vb1_7_3.net.minecraft.entity.Entity;
@@ -14,6 +15,20 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 class PlayerRenderingB173Test {
+    @Test void logoutInvalidatesBothNestedPlayerBindings(){
+        Player old=new Player(),next=new Player();
+        try(var outer=Minecraft.mcc$context(null,old)){
+            Minecraft.mcc$set$player(Minecraft.mcc$instance(),old);
+            try(var inner=Minecraft.mcc$context(null,null)){
+                org.kylebeep.legacyconnector.core.WorldStateReset.clientLoggedOut();
+            }
+            assertNull(Minecraft.mcc$currentPlayerContext());
+            Minecraft.mcc$set$player(Minecraft.mcc$instance(),next);
+        }
+        try{assertSame(next,Minecraft.mcc$currentPlayerContext());}
+        finally{Minecraft.mcc$set$player(Minecraft.mcc$instance(),null);}
+    }
+
     private static final ResourceLocation SKIN=ResourceLocation.withDefaultNamespace("skin");
     private static final class Player extends legacyconnector.vb1_7_3.net.minecraft.entity.player.ClientPlayerEntity {Player(){super(null);}}
     private static class Original extends PlayerEntityRenderer {

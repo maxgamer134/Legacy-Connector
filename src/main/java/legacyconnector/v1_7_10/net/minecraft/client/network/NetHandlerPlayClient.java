@@ -31,6 +31,8 @@ public class NetHandlerPlayClient implements legacyconnector.v1_7_10.net.minecra
     /** The client left its server: the next connection starts with empty client-side saved data. */
     public static synchronized void mcc$connectionClosed() {
         clientStorage = null;
+        players = new PlayerInfos();
+        playersOf.clear();
     }
 
     public static void mcc$set$mapStorageOrigin(NetHandlerPlayClient handler, legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage storage) {

@@ -30,6 +30,24 @@ class SmeltingExperience1710Test {
     }
 
     @Test
+    void lateResultsCannotReachTheNextManagersCache() throws Exception {
+        var owner = FurnaceRecipes.class.getDeclaredField("mcc$cacheOwner");
+        var results = FurnaceRecipes.class.getDeclaredField("MCC$MODERN");
+        owner.setAccessible(true);
+        results.setAccessible(true);
+        for (Runnable reset : java.util.List.<Runnable>of(org.kylebeep.legacyconnector.core.WorldStateReset::clientLoggedOut,
+                org.kylebeep.legacyconnector.core.WorldStateReset::serverStopped)) {
+            owner.set(null, new Object());
+            @SuppressWarnings("unchecked")
+            var old = (java.util.Map<net.minecraft.world.item.Item, net.minecraft.world.item.ItemStack>) results.get(null);
+            reset.run();
+            old.put(net.minecraft.world.item.Items.STICK, net.minecraft.world.item.ItemStack.EMPTY);
+            org.junit.jupiter.api.Assertions.assertNull(owner.get(null));
+            org.junit.jupiter.api.Assertions.assertTrue(((java.util.Map<?, ?>) results.get(null)).isEmpty());
+        }
+    }
+
+    @Test
     void theItemsOwnAnswerComesFirst() {
         ItemStack rich = new ItemStack(new Rich(), 1, 0);
         assertEquals(2.5F, FurnaceRecipes.smelting().getSmeltingExperience(rich));

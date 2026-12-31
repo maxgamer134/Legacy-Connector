@@ -158,25 +158,25 @@ public final class TerrainEvents1122 {
         @Override
         public boolean denies(WorldGenLevel level, int chunkX, int chunkZ, Object event) {
             boolean[] denied = new boolean[1];
-            var step = WorldBridge1122.generation(level);
-            World world = step.world();
-            try {
-                WorldEvents1122.earlyLoad(level, chunkX, chunkZ); // handlers saw a loaded chunk (once per chunk, whoever comes first)
-            } catch (RuntimeException | LinkageError e) { // the kind still goes out, as in the population pass
-                org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "1.12.2 chunk load events", null,
-                        "chunk " + chunkX + "," + chunkZ, e);
-            }
-            legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$beginPopulating(chunkX, chunkZ);
-            try {
-                Random rand = populateRandom(level.getSeed(), chunkX, chunkZ);
-                // decoration kinds each draw their own numbers: handlers that build something would put all of it at one spot otherwise
-                if (event instanceof DecorateBiomeEvent.Decorate.EventType type) rand.setSeed(rand.nextLong() + type.ordinal() * 0x9E3779B97F4A7C15L);
-                exclusive(() -> denied[0] = event instanceof PopulateChunkEvent.Populate.EventType populate
-                        ? !TerrainGen.populate(GeneratorProviders1122.forWorld(world, null), world, rand, chunkX, chunkZ, false, populate)
-                        : !TerrainGen.decorate(world, rand, new ChunkPos(chunkX, chunkZ), (DecorateBiomeEvent.Decorate.EventType) event));
-            } finally {
-                legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$endPopulating();
-                step.close();
+            try (var step = WorldBridge1122.generation(level)) {
+                World world = step.world();
+                try {
+                    WorldEvents1122.earlyLoad(level, chunkX, chunkZ); // handlers saw a loaded chunk (once per chunk, whoever comes first)
+                } catch (RuntimeException | LinkageError e) { // the kind still goes out, as in the population pass
+                    org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "1.12.2 chunk load events", null,
+                            "chunk " + chunkX + "," + chunkZ, e);
+                }
+                legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$beginPopulating(chunkX, chunkZ);
+                try {
+                    Random rand = populateRandom(level.getSeed(), chunkX, chunkZ);
+                    // decoration kinds each draw their own numbers: handlers that build something would put all of it at one spot otherwise
+                    if (event instanceof DecorateBiomeEvent.Decorate.EventType type) rand.setSeed(rand.nextLong() + type.ordinal() * 0x9E3779B97F4A7C15L);
+                    exclusive(() -> denied[0] = event instanceof PopulateChunkEvent.Populate.EventType populate
+                            ? !TerrainGen.populate(GeneratorProviders1122.forWorld(world, null), world, rand, chunkX, chunkZ, false, populate)
+                            : !TerrainGen.decorate(world, rand, new ChunkPos(chunkX, chunkZ), (DecorateBiomeEvent.Decorate.EventType) event));
+                } finally {
+                    legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$endPopulating();
+                }
             }
             return denied[0];
         }

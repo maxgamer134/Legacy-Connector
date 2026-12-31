@@ -85,6 +85,33 @@ class ThreadRegionTest {
     }
 
     @Test
+    void stopDuringConstructionCannotRepopulateAnIdleWorker() throws Exception {
+        var server = Allocated.of(DedicatedServer.class);
+        var old = region(server);
+        var next = region(Allocated.of(DedicatedServer.class));
+        var views = new ThreadRegion<Object>();
+        var started = new java.util.concurrent.CountDownLatch(1);
+        var resume = new java.util.concurrent.CompletableFuture<Void>();
+        try (var worker = Executors.newSingleThreadExecutor()) {
+            var work = worker.submit(() -> views.view(old, r -> {
+                started.countDown();
+                resume.join();
+                return r;
+            }));
+            try {
+                assertTrue(started.await(10, java.util.concurrent.TimeUnit.SECONDS));
+                ThreadRegion.release(server);
+            } finally {
+                resume.complete(null);
+            }
+            assertSame(old, work.get());
+            assertSame(null, worker.submit(views::region).get());
+            assertSame(next, worker.submit(() -> views.view(next, r -> r)).get());
+            assertSame(next, worker.submit(views::region).get());
+        }
+    }
+
+    @Test
     void of1710() throws Exception {
         aWorkerLetsGo(legacyconnector.v1_7_10.net.minecraft.world.World::mcc$wrap);
         nothingIsKept(legacyconnector.v1_7_10.net.minecraft.world.World::mcc$wrap);

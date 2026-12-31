@@ -3292,7 +3292,8 @@ public final class Forge1201Transformer {
     /** Nested libraries NeoForge 1.21.1 ships itself: a second (older) copy would split the module. */
     static boolean providedByHost(String path) {
         String n = path.substring(path.lastIndexOf('/') + 1).toLowerCase();
-        return n.startsWith("mixinextras");
+        // build tools put the loader or the group in front of the name ("forge-mixinextras-forge-0.5.5.jar")
+        return n.startsWith("mixinextras") || n.matches(".*[-_.+]mixinextras([-_.+].*)");
     }
 
     /**

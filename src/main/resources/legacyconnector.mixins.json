@@ -1023,6 +1023,7 @@
     "LevelRendererLegacyRainMixin1710",
     "ItemRendererPerspectiveDrawMixin1122",
     "ItemRendererSlotLightMixin",
+    "ItemRendererSlotStacks1165Mixin",
     "ItemRendererDrawnSpritesMixin",
     "ModelBlockRendererDrawnSpritesMixin",
     "ItemRendererHolderMixin1710",

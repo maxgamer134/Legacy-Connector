@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.kylebeep.legacyconnector.core.WorldLocal;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootData;
 
 /**
@@ -14,7 +15,7 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyLootData;
  */
 final class LootLoading {
     /** What the listeners added to the table this thread is loading. */
-    private static final ThreadLocal<Pending> PENDING = new ThreadLocal<>();
+    private static final WorldLocal<Pending> PENDING = new WorldLocal<>(null, true);
 
     private record Pending(ResourceKey<LootTable> key, LegacyLootTableBuilder additions) {}
 
@@ -25,10 +26,11 @@ final class LootLoading {
             for (LegacyLootLoadingCallback callback : callbacks) callback.onLootTableLoading(resources, manager, id, table, setter);
         });
         LootTableEvents.REPLACE.register((key, original, source) -> {
+            long started = PENDING.generation();
             PENDING.remove();
             LootTable[] set = new LootTable[1];
             LegacyLootTableBuilder additions = call(event, key, original, set);
-            if (set[0] == null) PENDING.set(new Pending(key, additions));
+            if (set[0] == null) PENDING.setIfCurrent(started, new Pending(key, additions));
             return set[0];
         });
         LootTableEvents.MODIFY.register((key, builder, source) -> {

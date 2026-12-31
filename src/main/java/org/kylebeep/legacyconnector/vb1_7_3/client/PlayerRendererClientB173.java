@@ -32,6 +32,7 @@ public final class PlayerRendererClientB173 {
         bus.addListener(EventPriority.LOWEST,PlayerRendererClientB173::arm);
         // A different event subscriber can cancel after Pre; such recordings must not retain player views.
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Pre event)->PENDING.clear());
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(PENDING::clear);
     }
     private static RenderersB173.Info info(){
         return RenderersB173.info(legacyconnector.vb1_7_3.net.minecraft.entity.player.PlayerEntity.class);

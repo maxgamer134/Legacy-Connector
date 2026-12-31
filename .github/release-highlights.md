@@ -141,3 +141,4 @@
 - **Chunk loaders in worlds of the original 1.7.10 and 1.12.2 keep running** after the world is opened with their mods.
 - **Icons of 1.12.2 items with 3D models** such as Blood Magic's altar sit in the middle of their slot again.
 - **Every kind of a 1.7.10 mod's item is there again** when the mod spreads them over several creative tabs or adds kinds to one of the game's own items: Mariculture's ingots, machine parts and fish each have their own picture, name and recipes. The pages of 1.7.10 machines push the item list of EMI aside, as they do with JEI.
+- **The GUI scale stays as you set it** with mods for 1.18.2 and older that add keys late; it went back to 2 at every start. Items of 1.15 to 1.19.2 mods that draw their own slot picture have it again, and mods that fade things out by an alpha limit no longer crash the game (not yet checked in a client).

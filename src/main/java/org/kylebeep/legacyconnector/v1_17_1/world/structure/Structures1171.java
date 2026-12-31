@@ -58,6 +58,14 @@ public final class Structures1171 {
     private static final Set<StructureFeature1171<?>> ADAPTS = ConcurrentHashMap.newKeySet();
     private static final Map<Object, HolderSet<Biome>> RESOLVED = new ConcurrentHashMap<>();
     private static volatile Object resolvedFor;
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> {
+            synchronized (RESOLVED) {
+                resolvedFor = null;
+                RESOLVED.clear();
+            }
+        });
+    }
     private static volatile boolean warnedNoContext;
     private static volatile StructureSettings1171 shared;
     private static volatile boolean installed;
@@ -327,8 +335,13 @@ public final class Structures1171 {
         RegistryAccess access = server.registryAccess();
         Registry<Biome> registry = access.registryOrThrow(Registries.BIOME);
         if (resolvedFor != registry) {
-            RESOLVED.clear();
-            resolvedFor = registry;
+            synchronized (RESOLVED) {
+                if (org.kylebeep.legacyconnector.core.LevelReleases.isDead(server)) return null;
+                if (resolvedFor != registry) {
+                    RESOLVED.clear();
+                    resolvedFor = registry;
+                }
+            }
         }
         HolderSet<Biome> known = RESOLVED.get(structure);
         if (known != null) return known;
@@ -342,7 +355,9 @@ public final class Structures1171 {
         Set<ResourceLocation> out = TAKEN_OUT.get(structure);
         if (out != null) holders.removeIf(h -> h.unwrapKey().map(k -> out.contains(k.location())).orElse(false));
         HolderSet<Biome> set = HolderSet.direct(new ArrayList<>(holders));
-        RESOLVED.put(structure, set);
+        synchronized (RESOLVED) {
+            if (resolvedFor == registry) RESOLVED.put(structure, set);
+        }
         return set;
     }
 

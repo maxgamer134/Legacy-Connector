@@ -54,13 +54,22 @@ public final class PageSize {
     /** By handler and the places of the slots: recipes laid out alike have the same background. Client thread only. */
     private static final Map<String, Map<List<Integer>, Size>> KNOWN = new HashMap<>();
 
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            FIRST.clear();
+            INSETS.clear();
+            TORN.clear();
+            KNOWN.clear();
+        });
+    }
+
     private PageSize() {}
 
     /** The recipes a handler has in a viewer. The first of them says for all how far the handler draws to the left and up. */
     public static void listed(TemplateRecipeHandler handler, List<NeiBridge.Recipe> recipes) {
-        if (recipes.isEmpty()) return;
         String key = NeiBridge.keyName(handler);
-        FIRST.put(key, recipes.get(0));
+        if (recipes.isEmpty()) FIRST.remove(key);
+        else FIRST.put(key, recipes.get(0));
         INSETS.remove(key);
         TORN.remove(key);
     }

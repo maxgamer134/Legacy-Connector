@@ -24,6 +24,13 @@ public final class LightSets1122 {
     private static final LongLinkedOpenHashSet SET = new LongLinkedOpenHashSet();
     private static volatile Level pending;
 
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            pending = null;
+            SET.clear();
+        });
+    }
+
     /** The light engine of a level writes the light of a block. */
     public static void set(BlockGetter getter, long pos) {
         if (!(getter instanceof Level level) || !level.isClientSide) return;

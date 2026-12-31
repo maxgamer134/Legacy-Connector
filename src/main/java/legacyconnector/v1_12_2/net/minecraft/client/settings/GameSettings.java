@@ -1063,8 +1063,8 @@ public class GameSettings {
     public void loadOptions() {
         net.minecraft.client.Minecraft mc = mc();
         if (mc == null) return;
-        if (!mc.isSameThread() || mc.getGpuWarnlistManager() == null || mc.getSoundManager() == null) mc.tell(() -> mc.options.load());
-        else mc.options.load();
+        if (!mc.isSameThread() || mc.getGpuWarnlistManager() == null || mc.getSoundManager() == null) mc.tell(() -> org.kylebeep.legacyconnector.core.client.OptionsFile.load(mc.options));
+        else org.kylebeep.legacyconnector.core.client.OptionsFile.load(mc.options);
     }
 
     public void setOptionKeyBinding(KeyBinding key, int keyCode) {

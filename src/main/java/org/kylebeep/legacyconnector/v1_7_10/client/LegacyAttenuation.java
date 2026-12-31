@@ -77,6 +77,9 @@ public final class LegacyAttenuation implements TickableSoundInstance {
 
     /** Plays of this client tick by what they play and where; cleared when the tick changes. */
     private static final java.util.Map<String, SoundInstance> THIS_TICK = new java.util.HashMap<>();
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(LegacyAttenuation::stoppingAll);
+    }
     private static int thisTick = Integer.MIN_VALUE;
 
     /**

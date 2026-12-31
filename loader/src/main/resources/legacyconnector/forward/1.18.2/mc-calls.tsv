@@ -246,6 +246,8 @@ net/minecraft/server/packs/resources/FallbackResourceManager	$get$fallbacks	()Lj
 # setSoundCategoryVolume, go to v1_18_2/client/Options1182.
 net/minecraft/client/Options	$get$renderDistance	()I	org/kylebeep/legacyconnector/v1_16_5/client/Options1165	renderDistance	-
 net/minecraft/client/Options	$set$renderDistance	(I)V	org/kylebeep/legacyconnector/v1_16_5/client/Options1165	setRenderDistance	-
+# the GUI scale of the file was taken as it stands; 1.19 limits it to the window of the moment (OptionsFile)
+net/minecraft/client/Options	load	()V	org/kylebeep/legacyconnector/core/client/OptionsFile	load	-
 net/minecraft/client/Options	$get$guiScale	()I	org/kylebeep/legacyconnector/v1_16_5/client/Options1165	guiScale	-
 net/minecraft/client/Options	$set$guiScale	(I)V	org/kylebeep/legacyconnector/v1_16_5/client/Options1165	setGuiScale	-
 net/minecraft/client/Options	$get$framerateLimit	()I	org/kylebeep/legacyconnector/v1_16_5/client/Options1165	framerateLimit	-

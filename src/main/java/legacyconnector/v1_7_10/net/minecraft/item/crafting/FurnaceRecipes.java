@@ -88,7 +88,19 @@ public class FurnaceRecipes {
     }
 
     private static volatile Object mcc$cacheOwner;
-    private static final Map<net.minecraft.world.item.Item, net.minecraft.world.item.ItemStack> MCC$MODERN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile Map<net.minecraft.world.item.Item, net.minecraft.world.item.ItemStack> MCC$MODERN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile long mcc$generation;
+
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(FurnaceRecipes::mcc$forgetResults);
+    }
+
+    private static synchronized void mcc$forgetResults() {
+        mcc$generation++;
+        mcc$cacheOwner = null;
+        // A recipe callback may still be computing in the old map. Never clear and reuse it.
+        MCC$MODERN = new java.util.concurrent.ConcurrentHashMap<>();
+    }
 
     /**
      * The vanilla smelting recipes 1.7.10's table held live in the modern recipe manager: once a server runs, an input no legacy
@@ -96,17 +108,23 @@ public class FurnaceRecipes {
      * built on {@code getSmeltingResult} smelt ores and food as before.
      */
     private static ItemStack mcc$modernResult(ItemStack input) {
+        long started = mcc$generation;
         if (input == null || input.getItem() == null) return null;
         var level = mcc$recipeLevel();
         if (level == null) return null;
         var manager = level.getRecipeManager();
-        if (mcc$cacheOwner != manager) {
-            MCC$MODERN.clear();
-            mcc$cacheOwner = manager;
+        Map<net.minecraft.world.item.Item, net.minecraft.world.item.ItemStack> results;
+        synchronized (FurnaceRecipes.class) {
+            if (started != mcc$generation) return null;
+            if (mcc$cacheOwner != manager) {
+                MCC$MODERN = new java.util.concurrent.ConcurrentHashMap<>();
+                mcc$cacheOwner = manager;
+            }
+            results = MCC$MODERN;
         }
         net.minecraft.world.item.ItemStack modern = ItemStack.mcc$toModern(input);
         if (modern.isEmpty()) return null;
-        net.minecraft.world.item.ItemStack result = MCC$MODERN.computeIfAbsent(modern.getItem(), item -> {
+        net.minecraft.world.item.ItemStack result = results.computeIfAbsent(modern.getItem(), item -> {
             try {
                 var in = new net.minecraft.world.item.crafting.SingleRecipeInput(new net.minecraft.world.item.ItemStack(item));
                 return manager.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, in, level)

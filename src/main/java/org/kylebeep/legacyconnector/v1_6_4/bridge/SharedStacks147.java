@@ -21,6 +21,14 @@ public final class SharedStacks147 {
     private static Object gui;
     private static ItemStack[] stacks;
     private static ItemStack[] before;
+    private static long generation;
+
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            generation++;
+            clear();
+        });
+    }
 
     /** A legacy GUI opens ({@code legacy}: the mod's GuiScreen). */
     public static void opened(Object legacy) {
@@ -45,7 +53,10 @@ public final class SharedStacks147 {
         ItemStack[] seen = stacks, was = before;
         clear();
         // the closing event comes before the GUI's own onGuiClosed, where many GUIs write what was entered: looked at when that has run
-        Minecraft.getInstance().tell(() -> send(seen, was));
+        long started = generation;
+        Minecraft.getInstance().tell(() -> {
+            if (started == generation) send(seen, was);
+        });
     }
 
     private static void send(ItemStack[] seen, ItemStack[] was) {

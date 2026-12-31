@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.kylebeep.legacyconnector.core.WorldLocal;
 
 /**
  * In-game HUD calls of 1.16 whose shape 1.17 changed (forward stage A1, {@code forward/1.16.5/mc-calls.tsv}).
@@ -60,15 +61,16 @@ public final class GuiCalls1165 {
     public static boolean bossPlayMusic(ClientboundBossEventPacket packet) { return read(packet).playMusic; }
     public static boolean bossCreateWorldFog(ClientboundBossEventPacket packet) { return read(packet).createWorldFog; }
 
-    private static final ThreadLocal<Read> LAST = new ThreadLocal<>();
+    private static final WorldLocal<Read> LAST = new WorldLocal<>(null, true);
 
     private static Read read(ClientboundBossEventPacket packet) {
+        long started = LAST.generation();
         Read last = LAST.get();
         if (last != null && last.packet == packet) return last;
         Read read = new Read();
         read.packet = packet;
         packet.dispatch(read);
-        LAST.set(read);
+        LAST.setIfCurrent(started, read);
         return read;
     }
 

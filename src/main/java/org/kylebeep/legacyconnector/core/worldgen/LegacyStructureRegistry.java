@@ -303,10 +303,11 @@ public final class LegacyStructureRegistry {
     private static final org.kylebeep.legacyconnector.core.WorldLocal<Decoration> DECORATION = new org.kylebeep.legacyconnector.core.WorldLocal<>();
 
     private static Decoration decoration(WorldGenLevel level) {
+        long started = DECORATION.generation();
         Decoration d = DECORATION.get();
         if (d == null || d.level.get() != level) {
             d = new Decoration(level);
-            DECORATION.set(d);
+            DECORATION.setIfCurrent(started, d);
         }
         return d;
     }

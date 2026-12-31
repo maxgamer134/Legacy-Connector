@@ -124,8 +124,10 @@ public final class ClientEvents1122 {
             org.kylebeep.legacyconnector.core.client.ReplacedInput.drain(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mcc$replacedTasks());
         });
         bus.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) -> Minecraft1122.recordFrame());
-        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() ->
-                org.kylebeep.legacyconnector.core.client.ReplacedInput.discard(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mcc$replacedTasks()));
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            specialsOpen = null;
+            org.kylebeep.legacyconnector.core.client.ReplacedInput.discard(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mcc$replacedTasks());
+        });
         bus.addListener(ClientEvents1122::onHand);
         bus.addListener(ClientEvents1122::onBlockOverlay);
         bus.addListener(ClientEvents1122::onItemInFrame);

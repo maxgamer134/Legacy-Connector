@@ -2003,7 +2003,10 @@ public class Block {
             return null;
         }
         captureDrops.set(Boolean.FALSE);
-        return capturedDrops.get();
+        // Transfer ownership to the caller. A registered block outlives the captured stacks.
+        var drops = capturedDrops.get();
+        capturedDrops.remove();
+        return drops;
     }
 
     protected void dropBlockAsItem(World world, int x, int y, int z, ItemStack stack) {

@@ -332,6 +332,42 @@ public final class RenderTypes1165 {
         }
     }
 
+    /**
+     * 1.16's {@code RenderType.dragonExplosionAlpha(texture, cutoff)} (1.15's {@code entityAlpha}): a texture whose pixels are drawn where their alpha is
+     * above {@code cutoff}, not blended, both sides, without light. 1.17 took the cut-off away: its type compares with the vertex alpha instead and draws
+     * nothing of the vertex colour.
+     */
+    public static RenderType dragonExplosionAlpha(net.minecraft.resources.ResourceLocation texture, float cutoff) {
+        return ALPHA_TYPES.computeIfAbsent(new AlphaType(texture, cutoff), k -> AlphaTypes1165.make(k.texture, k.cutoff));
+    }
+
+    private record AlphaType(net.minecraft.resources.ResourceLocation texture, float cutoff) {}
+
+    /** The last ones asked for: an entity that dissolves asks for a new cut-off every tick. */
+    static final int ALPHA_TYPES_KEPT = 64;
+
+    private static final Map<AlphaType, RenderType> ALPHA_TYPES = Collections.synchronizedMap(new java.util.LinkedHashMap<>(16, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<AlphaType, RenderType> eldest) {
+            return size() > ALPHA_TYPES_KEPT;
+        }
+    });
+
+    /** Reaches the protected state shards (a subclass of RenderType, never constructed). */
+    private abstract static class AlphaTypes1165 extends RenderType {
+        private AlphaTypes1165() {
+            super(null, null, null, 0, false, false, null, null);
+        }
+
+        static RenderType make(net.minecraft.resources.ResourceLocation texture, float cutoff) {
+            RenderType.CompositeState.CompositeStateBuilder state = RenderType.CompositeState.builder()
+                    .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                    .setCullState(NO_CULL);
+            ignore(state, new AlphaStateShard1165(cutoff));
+            return RenderTypes1165.create("entity_alpha", DefaultVertexFormat.NEW_ENTITY, 7, 256, composite(state, true));
+        }
+    }
+
     static Holder holderForTest(RenderType.CompositeState state) {
         return SHADERS.get(state);
     }

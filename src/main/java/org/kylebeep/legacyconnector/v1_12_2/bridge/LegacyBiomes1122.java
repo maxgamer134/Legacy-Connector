@@ -289,19 +289,19 @@ public final class LegacyBiomes1122 {
         Biome legacy = chunkBiome(level, chunkX, chunkZ);
         if (legacy == null) return false;
         if (DECORATED.incrementAndGet() <= 5) LOG.info("1.12.2 overworld decoration of chunk {} {} in {}", chunkX, chunkZ, BiomeBridge1122.modernId(legacy));
-        var step = WorldBridge1122.generation(level);
-        legacyconnector.v1_12_2.net.minecraft.world.World world = step.world();
-        legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$beginPopulating(chunkX, chunkZ);
-        try {
-            // ChunkGeneratorOverworld.populate's seeding
-            java.util.Random rand = new java.util.Random(level.getSeed());
-            long a = rand.nextLong() / 2L * 2L + 1L;
-            long b = rand.nextLong() / 2L * 2L + 1L;
-            rand.setSeed((long) chunkX * a + (long) chunkZ * b ^ level.getSeed());
-            decorateLocked(legacy, world, rand, new BlockPos(chunkX << 4, 0, chunkZ << 4));
-        } finally {
-            legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$endPopulating();
-            step.close();
+        try (var step = WorldBridge1122.generation(level)) {
+            legacyconnector.v1_12_2.net.minecraft.world.World world = step.world();
+            legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$beginPopulating(chunkX, chunkZ);
+            try {
+                // ChunkGeneratorOverworld.populate's seeding
+                java.util.Random rand = new java.util.Random(level.getSeed());
+                long a = rand.nextLong() / 2L * 2L + 1L;
+                long b = rand.nextLong() / 2L * 2L + 1L;
+                rand.setSeed((long) chunkX * a + (long) chunkZ * b ^ level.getSeed());
+                decorateLocked(legacy, world, rand, new BlockPos(chunkX << 4, 0, chunkZ << 4));
+            } finally {
+                legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$endPopulating();
+            }
         }
         return true;
     }

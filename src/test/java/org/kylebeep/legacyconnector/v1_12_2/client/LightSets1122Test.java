@@ -17,6 +17,18 @@ import org.kylebeep.legacyconnector.GameForTests;
 import testmod1122.WatchfulMobs1122;
 
 class LightSets1122Test {
+    @Test
+    void logoutDropsAnUnfinishedLightRun() throws Exception {
+        var level = Allocated.of(net.minecraft.client.multiplayer.ClientLevel.class);
+        Allocated.set(level, net.minecraft.world.level.Level.class, "isClientSide", true);
+        var pending = LightSets1122.class.getDeclaredField("pending");
+        pending.setAccessible(true);
+        LightSets1122.set(level, 1L);
+        org.junit.jupiter.api.Assertions.assertSame(level, pending.get(null));
+        org.kylebeep.legacyconnector.core.WorldStateReset.clientLoggedOut();
+        org.junit.jupiter.api.Assertions.assertNull(pending.get(null));
+    }
+
     @BeforeAll
     static void boot() {
         GameForTests.boot();

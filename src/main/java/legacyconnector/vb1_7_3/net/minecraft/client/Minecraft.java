@@ -99,16 +99,30 @@ public class Minecraft {
     private legacyconnector.vb1_7_3.net.minecraft.client.util.Timer timer=new legacyconnector.vb1_7_3.net.minecraft.client.util.Timer(20.0F);
     public legacyconnector.vb1_7_3.net.minecraft.client.gui.hud.toast.AchievementToast toast=new legacyconnector.vb1_7_3.net.minecraft.client.gui.hud.toast.AchievementToast(this);
     public legacyconnector.vb1_7_3.net.minecraft.stat.PlayerStats stats=new legacyconnector.vb1_7_3.net.minecraft.stat.PlayerStats();
+    // Preserve the legacy ThreadLocal field descriptors while using generation-aware writes internally.
+    private static <T> org.kylebeep.legacyconnector.core.WorldLocal<T> mcc$slot(ThreadLocal<T> local){
+        return (org.kylebeep.legacyconnector.core.WorldLocal<T>)local;
+    }
     public static final class ContextScope implements AutoCloseable {
+        private final long contextGeneration=mcc$slot(CONTEXT).generation(),playerGeneration=mcc$slot(PLAYER_OVERRIDE).generation();
+        private void restore(){
+            mcc$slot(CONTEXT).setIfCurrent(contextGeneration,previous);
+            mcc$slot(PLAYER_OVERRIDE).setIfCurrent(playerGeneration,override);
+        }
         private final Context previous;private final legacyconnector.vb1_7_3.net.minecraft.entity.player.ClientPlayerEntity override;
         private final org.kylebeep.legacyconnector.vb1_7_3.HookActorStateB173.Scope actor;
         private ContextScope(World world,legacyconnector.vb1_7_3.net.minecraft.entity.Entity focus){
             previous=CONTEXT.get();override=PLAYER_OVERRIDE.get();World previousWorld=mcc$get$world(mcc$instance());
-            CONTEXT.set(new Context(world,focus));if(world!=null)mcc$set$world(mcc$instance(),world);PLAYER_OVERRIDE.remove();
+            mcc$slot(CONTEXT).setIfCurrent(contextGeneration,new Context(world,focus));
+            if(world!=null&&contextGeneration==mcc$slot(CONTEXT).generation())mcc$set$world(mcc$instance(),world);
+            mcc$slot(PLAYER_OVERRIDE).setIfCurrent(playerGeneration,null);
             try{actor=org.kylebeep.legacyconnector.vb1_7_3.HookActorStateB173.forContext(world,focus);}
-            catch(RuntimeException|Error error){mcc$set$world(mcc$instance(),previousWorld);if(previous==null)CONTEXT.remove();else CONTEXT.set(previous);if(override==null)PLAYER_OVERRIDE.remove();else PLAYER_OVERRIDE.set(override);throw error;}
+            catch(RuntimeException|Error error){
+                if(contextGeneration==mcc$slot(CONTEXT).generation())mcc$set$world(mcc$instance(),previousWorld);
+                restore();throw error;
+            }
         }
-        @Override public void close(){try{actor.close();}finally{if(previous==null)CONTEXT.remove();else CONTEXT.set(previous);if(override==null)PLAYER_OVERRIDE.remove();else PLAYER_OVERRIDE.set(override);}}
+        @Override public void close(){try{actor.close();}finally{restore();}}
     }
     public static ContextScope mcc$context(World world,legacyconnector.vb1_7_3.net.minecraft.entity.Entity focus){return new ContextScope(world,focus);}
     /** Existing callback actor only: directory lookup must never refresh a player view midway through a callback. */

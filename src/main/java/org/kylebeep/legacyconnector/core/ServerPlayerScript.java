@@ -80,6 +80,9 @@ public final class ServerPlayerScript {
 
     /** The survival player that hovers: once it stands somewhere, it can fly no more. */
     private static ServerPlayer lent;
+    static {
+        WorldStateReset.onServerStopped(() -> lent = null);
+    }
 
     private static boolean dropsBelow(ServerPlayer player) {
         return !player.onGround() && !player.isPassenger() && !player.isSleeping() && !player.isFallFlying() && !player.isInFluidType() && !player.onClimbable()

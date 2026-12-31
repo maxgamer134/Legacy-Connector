@@ -197,7 +197,7 @@ public final class SlotLight {
     }
 
     /** The world's projection, not a screen's or the hotbar's. */
-    static boolean perspective(Matrix4f projection) {
+    public static boolean perspective(Matrix4f projection) {
         return projection != null && Math.abs(projection.m33()) < 1.0E-3F && Math.abs(projection.m23()) > 0.5F;
     }
 

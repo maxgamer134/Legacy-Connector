@@ -70,6 +70,9 @@ public class BlockFalling extends Block {
     private record Leaving(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos from, net.minecraft.world.entity.Entity falling) {}
 
     private static Leaving mcc$leaving;
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(BlockFalling::mcc$updateTickOver);
+    }
 
     /**
      * A write of legacy code to the live level. 1.12's falling entity took its block away on its own first tick, and died when the block was no longer there: a mod's

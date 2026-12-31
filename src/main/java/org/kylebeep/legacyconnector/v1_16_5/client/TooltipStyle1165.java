@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.kylebeep.legacyconnector.core.WorldLocal;
 
 /**
  * Forge 36's tooltip maximum width and colours over NeoForge 21.1's tooltip events.
@@ -32,13 +33,13 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class TooltipStyle1165 {
     private static final ThreadLocal<Drawing> DRAWING = new ThreadLocal<>();
     /** The last gathering's final elements and width, until the game's tooltip code takes its result ({@link #gathered}). */
-    private static final ThreadLocal<Gathering> PENDING = new ThreadLocal<>();
+    private static final WorldLocal<Gathering> PENDING = new WorldLocal<>(null, true);
     /** The gathering whose result the tooltip being drawn is. */
-    private static final ThreadLocal<Gathering> CURRENT = new ThreadLocal<>();
+    private static final WorldLocal<Gathering> CURRENT = new WorldLocal<>(null, true);
     /** A {@code Pre} listener's {@code setMaxWidth}: the event and the width. */
-    private static final ThreadLocal<Request> REQUESTED = new ThreadLocal<>();
+    private static final WorldLocal<Request> REQUESTED = new WorldLocal<>(null, true);
     /** The components wrapped again after {@code Pre}, for the rest of the drawing. */
-    private static final ThreadLocal<List<ClientTooltipComponent>> REWRAPPED = new ThreadLocal<>();
+    private static final WorldLocal<List<ClientTooltipComponent>> REWRAPPED = new WorldLocal<>(null, true);
     private static volatile boolean installed;
 
     /** A {@code drawHoveringText} call's maximum width (-1: none) and colours ({@code colours} false: the event's own). */
@@ -94,16 +95,16 @@ public final class TooltipStyle1165 {
             PENDING.remove();
             return;
         }
-        PENDING.set(new Gathering(event.getItemStack(), List.copyOf(event.getTooltipElements()), event.getMaxWidth(), event.getScreenWidth(), null));
+        PENDING.setIfCurrent(PENDING.generation(), new Gathering(event.getItemStack(), List.copyOf(event.getTooltipElements()), event.getMaxWidth(), event.getScreenWidth(), null));
     }
 
     /** The game's tooltip code got {@code components} from the gathering just posted: the tooltip it draws next is that one. */
     public static List<ClientTooltipComponent> gathered(List<ClientTooltipComponent> components) {
         if (!installed) return components;
+        long started = CURRENT.generation();
         Gathering g = PENDING.get();
         PENDING.remove();
-        if (g != null) CURRENT.set(g.withResult(components));
-        else CURRENT.remove();
+        CURRENT.setIfCurrent(started, g == null ? null : g.withResult(components));
         return components;
     }
 
@@ -138,13 +139,14 @@ public final class TooltipStyle1165 {
      */
     public static void afterPre(RenderTooltipEvent.Pre pre, List<ClientTooltipComponent> components, int mouseX) {
         if (!installed) return;
+        long started = REWRAPPED.generation();
         Request r = REQUESTED.get();
         REQUESTED.remove();
         REWRAPPED.remove();
         if (r == null || r.event() != pre || pre.isCanceled()) return;
         Gathering g = CURRENT.get();
         if (g == null || g.result() != components || r.width() == g.maxWidth()) return;
-        REWRAPPED.set(wrap(g.elements(), pre.getFont(), mouseX, g.screenWidth(), r.width()));
+        REWRAPPED.setIfCurrent(started, wrap(g.elements(), pre.getFont(), mouseX, g.screenWidth(), r.width()));
     }
 
     /** The components the tooltip is drawn with from {@code Pre} on. */

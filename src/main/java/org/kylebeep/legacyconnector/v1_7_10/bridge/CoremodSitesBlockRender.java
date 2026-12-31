@@ -177,7 +177,10 @@ public final class CoremodSitesBlockRender {
     private static final int MAX_SECTIONS = 1 << 16;
     /** Client-thread time per frame for posting the hooks of queued sections. */
     private static final long BUDGET_NANOS = 2_000_000L;
-    private static volatile Object waterLevel;
+    private static volatile java.lang.ref.WeakReference<Object> waterLevel = new java.lang.ref.WeakReference<>(null);
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> resetWater(null));
+    }
     private static int waterFailures;
 
     /**
@@ -190,7 +193,7 @@ public final class CoremodSitesBlockRender {
         if (pos == null || !ownWorld(getter) || !WATER_COLOR.active()) return modern;
         net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return modern;
-        if (waterLevel != level) resetWater(level);
+        if (waterLevel.get() != level) resetWater(level);
         long section = net.minecraft.core.SectionPos.asLong(pos.getX() >> 4, pos.getY() >> 4, pos.getZ() >> 4);
         Object entry = WATER.get(section);
         if (entry == null) {
@@ -209,11 +212,11 @@ public final class CoremodSitesBlockRender {
     }
 
     private static synchronized void resetWater(Object level) {
-        if (waterLevel == level) return;
+        if (level != null && waterLevel.get() == level) return;
         WATER.clear();
         PENDING.clear();
         QUEUE.clear();
-        waterLevel = level;
+        waterLevel = new java.lang.ref.WeakReference<>(level);
     }
 
     private static void request(long section) {
@@ -232,7 +235,7 @@ public final class CoremodSitesBlockRender {
             PENDING.clear();
             return;
         }
-        if (waterLevel != level) resetWater(level);
+        if (waterLevel.get() != level) resetWater(level);
         if (WATER.size() > MAX_SECTIONS) WATER.clear(); // far sections come back as they are meshed again
         long start = System.nanoTime();
         Long section;

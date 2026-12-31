@@ -19,6 +19,9 @@ public final class LootTableRegistries {
     private static final boolean IN_EVENT = HostHas.method(LootTableLoadEvent.class, "getRegistries");
 
     private static volatile RegistryAccess loading;
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(LootTableRegistries::parsed);
+    }
 
     private LootTableRegistries() {}
 

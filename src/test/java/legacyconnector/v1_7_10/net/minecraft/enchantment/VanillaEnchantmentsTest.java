@@ -37,6 +37,20 @@ class VanillaEnchantmentsTest {
             """;
 
     @Test
+    void repeatedBookRegistrationDoesNotAccumulateReferences() throws ReflectiveOperationException {
+        var field = Enchantment.class.getDeclaredField("BOOK_LIST");
+        assertEquals(List.class, field.getType());
+        field.setAccessible(true);
+        var compatibilityList = (List<?>) field.get(null);
+        var before = new ArrayList<>(compatibilityList);
+        var books = Enchantment.enchantmentsBookList.clone();
+        Enchantment.addToBookList(Enchantment.sharpness);
+        Enchantment.addToBookList(Enchantment.sharpness);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(books, Enchantment.enchantmentsBookList);
+        assertEquals(before, field.get(null));
+    }
+
+    @Test
     void allAnswerWhatTheGameDid() {
         for (String line : GAME.lines().toList()) {
             int id = Integer.parseInt(line.substring(0, line.indexOf(' ')));

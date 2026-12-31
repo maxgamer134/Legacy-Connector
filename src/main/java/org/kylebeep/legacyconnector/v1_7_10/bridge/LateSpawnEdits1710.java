@@ -36,6 +36,14 @@ public final class LateSpawnEdits1710 {
     private static volatile Map<BiomeGenBase, Map<EnumCreatureType, List<Entry>>> baseline = Map.of();
     private static final Map<BiomeGenBase, Edits> EDITS = new IdentityHashMap<>();
     private static final Map<Holder<Biome>, java.util.Optional<BiomeGenBase>> BIOMES = new HashMap<>();
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> {
+            synchronized (EDITS) {
+                BIOMES.clear();
+                EDITS.clear();
+            }
+        });
+    }
     private static boolean logged;
 
     private LateSpawnEdits1710() {}

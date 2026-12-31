@@ -19,6 +19,16 @@ class DeepslateOreDrops1710Test {
     }
 
     @Test
+    void aCompletedCaptureBelongsToTheCallerNotTheBlock() {
+        var block = legacyconnector.v1_7_10.net.minecraft.init.Blocks.iron_ore;
+        block.captureDrops(true);
+        var captured = block.capturedDrops.get();
+        assertSame(captured, block.captureDrops(false));
+        block.captureDrops(true);
+        org.junit.jupiter.api.Assertions.assertNotSame(captured, block.captureDrops(false));
+    }
+
+    @Test
     void aDeepslateOreIsTheOreLegacyCodeAsksAbout() {
         var iron = legacyconnector.v1_7_10.net.minecraft.init.Blocks.iron_ore;
         assertTrue(iron.mcc$showsAs(Blocks.IRON_ORE.defaultBlockState(), 0));

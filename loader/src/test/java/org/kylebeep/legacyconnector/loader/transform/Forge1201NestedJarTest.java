@@ -16,6 +16,9 @@ class Forge1201NestedJarTest {
     void onlyHostProvidedMixinExtrasLibrariesAreDropped() {
         assertTrue(Forge1201Transformer.providedByHost("META-INF/jars/mixinextras-forge-0.2.0.jar"));
         assertTrue(Forge1201Transformer.providedByHost("META-INF/jarjar/MixinExtras-Forge-0.5.0.jar"));
+        assertTrue(Forge1201Transformer.providedByHost("META-INF/jarjar/forge-mixinextras-forge-0.5.5.jar"));
+        assertTrue(Forge1201Transformer.providedByHost("META-INF/jarjar/io.github.llamalad7.mixinextras-forge-0.4.1.jar"));
+        assertFalse(Forge1201Transformer.providedByHost("META-INF/jarjar/mymixinextraslib-1.0.jar"));
         assertFalse(Forge1201Transformer.providedByHost("META-INF/jars/player-animation-lib-forge-1.0.2-rc1+1.20.jar"));
         assertFalse(Forge1201Transformer.providedByHost("META-INF/jars/palladiumcore-forge-1.0.1.jar"));
     }

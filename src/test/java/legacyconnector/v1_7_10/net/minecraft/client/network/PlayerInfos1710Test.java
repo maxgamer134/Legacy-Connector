@@ -12,6 +12,19 @@ import org.junit.jupiter.api.Test;
 /** The client's list of players and the same entries by name: mods look a ping up by name and replace entries by their own. */
 class PlayerInfos1710Test {
     @Test
+    void disconnectDetachesCustomEntriesBeforeTheNextConnection() throws Exception {
+        var field = NetHandlerPlayClient.class.getDeclaredField("players");
+        field.setAccessible(true);
+        var old = (NetHandlerPlayClient.PlayerInfos) field.get(null);
+        old.update(Map.of("Anna", 20));
+        NetHandlerPlayClient.mcc$connectionClosed();
+        var next = (NetHandlerPlayClient.PlayerInfos) field.get(null);
+        assertTrue(next.map.isEmpty());
+        assertTrue(next.list.isEmpty());
+        assertEquals(1, old.list.size());
+    }
+
+    @Test
     void anEntryIsFoundByNameAndKeepsItsPing() {
         var players = new NetHandlerPlayClient.PlayerInfos();
         players.update(Map.of("Anna", 20));

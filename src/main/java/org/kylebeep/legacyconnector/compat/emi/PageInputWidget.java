@@ -23,6 +23,7 @@ final class PageInputWidget extends Widget {
     private static long hoveredAt;
 
     static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> hovered = null);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.MouseScrolled.Pre e) -> {
             int scroll = (int) Math.signum(e.getScrollDeltaY());
             PageInputWidget over = hovered;

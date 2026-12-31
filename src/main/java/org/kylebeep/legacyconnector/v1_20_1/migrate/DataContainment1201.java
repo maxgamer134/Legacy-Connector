@@ -50,7 +50,7 @@ public final class DataContainment1201 {
     /** Packs translated mods added themselves ({@link #ownPack}). */
     private static final Set<String> OWN_PACKS = ConcurrentHashMap.newKeySet();
     /** The error map of the last failed registry load, as logged by {@code RegistryDataLoader.logErrors}. */
-    public static final ThreadLocal<Map<ResourceKey<?>, Exception>> LAST_ERRORS = new ThreadLocal<>();
+    public static final ThreadLocal<Map<ResourceKey<?>, Exception>> LAST_ERRORS = new org.kylebeep.legacyconnector.core.WorldLocal<>(null, true);
 
     private DataContainment1201() {}
 

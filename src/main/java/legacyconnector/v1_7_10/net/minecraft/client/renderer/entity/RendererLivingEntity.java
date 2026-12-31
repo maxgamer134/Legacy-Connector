@@ -347,6 +347,9 @@ public abstract class RendererLivingEntity extends Render {
 
     /** The entity last drawn here whose name tag a RenderLivingEvent.Specials.Pre handler took over (render thread only). */
     private static EntityLivingBase mcc$tagHidden;
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> mcc$tagHidden = null);
+    }
 
     /** Whether a handler hid the name tag in the draw of the entity that is under way (for the player renderer that draws its own). */
     static boolean mcc$isTagHidden(EntityLivingBase entity) {

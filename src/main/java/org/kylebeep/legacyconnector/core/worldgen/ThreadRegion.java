@@ -9,6 +9,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import org.kylebeep.legacyconnector.core.LevelReleases;
+import org.kylebeep.legacyconnector.core.WorldStateReset;
 
 /**
  * The generation region each thread works in, with its legacy view: the view holds the region weakly ({@link RegionRef}), so the thread has to hold it. A worker
@@ -22,9 +23,13 @@ public final class ThreadRegion<W> {
 
     /** The places of the threads that live. */
     private static final Set<AtomicReference<Held>> PLACES = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+    private static volatile long generation;
 
     static {
         LevelReleases.onServerStopped(ThreadRegion::release);
+        WorldStateReset.onServerStopped(() -> {
+            if (!LevelReleases.enabled()) release(null);
+        });
     }
 
     private final ThreadLocal<AtomicReference<Held>> place = ThreadLocal.withInitial(() -> {
@@ -36,11 +41,17 @@ public final class ThreadRegion<W> {
     /** This thread's view of the region, made when it works in another one. */
     @SuppressWarnings("unchecked")
     public W view(LevelAccessor region, Function<LevelAccessor, W> make) {
+        long started = generation;
         var own = place.get();
         Held held = own.get();
         if (held != null && held.region == region) return (W) held.view;
         W view = make.apply(region);
-        own.set(new Held(region, view));
+        // Only this worker reads its slot. Recheck after publishing so a stop that scanned
+        // the slot during construction cannot leave the finished view on an idle worker.
+        Held made = new Held(region, view);
+        own.set(made);
+        if (started != generation || region instanceof WorldGenLevel gen && gen.getLevel() != null
+                && LevelReleases.isDead(gen.getLevel().getServer())) own.compareAndSet(made, null);
         return view;
     }
 
@@ -58,9 +69,12 @@ public final class ThreadRegion<W> {
     /** Lets every thread's region of a stopped server go. */
     static void release(MinecraftServer server) {
         synchronized (PLACES) {
+            generation++;
             for (var place : PLACES) {
                 Held held = place.get();
-                if (held != null && held.region instanceof WorldGenLevel region && region.getLevel() != null && region.getLevel().getServer() == server) place.compareAndSet(held, null);
+                if (held == null) continue;
+                if (server == null || !(held.region instanceof WorldGenLevel region) || region.getLevel() == null
+                        || region.getLevel().getServer() == server) place.compareAndSet(held, null);
             }
         }
     }

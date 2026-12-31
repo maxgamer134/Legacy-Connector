@@ -19,6 +19,9 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class CreativeGaps {
     private static final Map<ResourceLocation, List<ItemStack>> LISTED = new ConcurrentHashMap<>();
+    static {
+        WorldStateReset.onClientLogout(LISTED::clear);
+    }
 
     private CreativeGaps() {}
 

@@ -83,6 +83,7 @@ public abstract class RegistryDataLoaderContainmentMixin {
         // 1.16 generators built while the dimensions decode take their noise settings from these (Generators1165.worldRegistries)
         org.kylebeep.legacyconnector.v1_16_5.world.Generators1165.registriesLoading(access);
         for (int attempt = 0; ; attempt++) {
+            DataContainment1201.LAST_ERRORS.remove();
             try {
                 RegistryAccess.Frozen loaded = original.call(rm, access, data);
                 DataContainment1201.countUnresolvedOptionalTagEntries(rm, loaded, data);
@@ -92,6 +93,8 @@ public abstract class RegistryDataLoaderContainmentMixin {
                 return loaded;
             } catch (IllegalStateException e) {
                 if (attempt >= 5 || !DataContainment1201.prepareRetry(rm, data)) throw e;
+            } finally {
+                DataContainment1201.LAST_ERRORS.remove();
             }
         }
     }

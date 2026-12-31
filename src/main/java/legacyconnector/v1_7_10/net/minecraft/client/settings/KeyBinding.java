@@ -149,15 +149,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     private static void addLate(KeyBinding key) {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc == null || mc.options == null) return;
-        KeyMapping m = key.mcc$modern();
-        for (KeyMapping existing : mc.options.keyMappings) if (existing == m) return;
-        mc.options.keyMappings = org.apache.commons.lang3.ArrayUtils.add(mc.options.keyMappings, m);
-        try {
-            mc.options.load();
-        } catch (RuntimeException e) {
-            // keeps its default key
-        }
-        KeyMapping.resetMapping();
+        org.kylebeep.legacyconnector.core.client.OptionsFile.addKey(mc.options, key.mcc$modern());
     }
 
     /** The modern mapping, created on first use. */

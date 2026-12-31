@@ -73,8 +73,8 @@ public class TileEntitySign extends TileEntity {
      * sign and never mark it changed (a tavern's name sign): the sign was the tile entity itself, so that was enough. Here they are
      * written back when the generation step ends ({@link #mcc$flushGenerated}).
      */
-    private static final ThreadLocal<java.util.Set<TileEntitySign>> mcc$GENERATED =
-            ThreadLocal.withInitial(() -> java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+    private static final ThreadLocal<java.util.Set<TileEntitySign>> mcc$GENERATED = new org.kylebeep.legacyconnector.core.WorldLocal<>(
+            () -> java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
 
     /** Remembers this view for the write-back at the end of the generation step running on this thread. */
     public void mcc$generated() {

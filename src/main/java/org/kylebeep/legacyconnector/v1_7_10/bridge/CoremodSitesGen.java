@@ -264,13 +264,14 @@ public final class CoremodSitesGen {
      */
     public static boolean canSeeSky(legacyconnector.v1_7_10.net.minecraft.world.World world, legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk chunk,
             int x, int y, int z, boolean sky) {
+        long started = SKY_CHUNK.generation();
         if (chunk == null || !CAN_SEE_SKY.active()) return sky;
         ChunkAccess access = chunk.mcc$modern();
         if (access == null) return sky; // an empty stand-in chunk: nothing to ask about
         SkyChunk own = SKY_CHUNK.get();
         if (own == null || own.world() != world || own.access() != access) {
             own = new SkyChunk(world, access, new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(world, access));
-            SKY_CHUNK.set(own);
+            SKY_CHUNK.setIfCurrent(started, own);
         }
         legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk view = own.view();
         int lx = x & 15, lz = z & 15;

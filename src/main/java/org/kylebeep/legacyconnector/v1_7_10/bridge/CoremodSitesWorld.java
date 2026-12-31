@@ -1079,12 +1079,13 @@ public final class CoremodSitesWorld {
     /** {@link #VILLAGE_PIECES} for the village whose start is at that chunk, or null without an answer. */
     public static java.util.List<?> villagePieces(java.util.Random rand, int chunkX, int chunkZ) {
         if (!VILLAGE_PIECES.active()) return null;
+        long started = VILLAGE_LIST.generation();
         long key = net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ);
         Object[] cached = VILLAGE_LIST.get();
         if (cached != null && (long) cached[0] == key && cached[1] == rand) return (java.util.List<?>) cached[2];
         Object[] a = VILLAGE_PIECES.answer(rand, 0, new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenVillage.Start(null, rand, chunkX, chunkZ, 0));
         java.util.List<?> list = a != null && a[0] instanceof java.util.List<?> l ? l : null;
-        VILLAGE_LIST.set(new Object[] {key, rand, list});
+        VILLAGE_LIST.setIfCurrent(started, new Object[] {key, rand, list});
         return list;
     }
 

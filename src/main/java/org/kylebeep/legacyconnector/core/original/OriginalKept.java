@@ -33,6 +33,10 @@ final class OriginalKept {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/OriginalWorld");
     /** Kept file to what it holds once the chunk that was just read with its content has loaded. */
     private static final Map<Path, CompoundTag> PENDING = new ConcurrentHashMap<>();
+    static {
+        // Do not mark an unloaded chunk restored on disk. The next read must retry it.
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(PENDING::clear);
+    }
     /** Places whose old data was left aside and said so, once a session. */
     private static final java.util.Set<Long> LEFT = ConcurrentHashMap.newKeySet();
     private static final AtomicBoolean LISTENING = new AtomicBoolean();

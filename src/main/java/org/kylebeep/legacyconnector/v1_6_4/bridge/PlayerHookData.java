@@ -31,6 +31,7 @@ final class PlayerHookData {
     private static final String KEY = "legacyconnector:player_hooks";
 
     static void listen() {
+        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(Client::forget);
         IEventBus bus = NeoForge.EVENT_BUS;
         // right before the player is written: an autosave writes the player files before LevelEvent.Save, which left each file one save behind
         org.kylebeep.legacyconnector.core.EntityLegacyData.keep(entity -> {
