@@ -104,6 +104,7 @@ In game they can be edited from Mods -> Legacy Connector -> Config: a toggle or 
 | `perf.entityViewCache` | `true` | The 1.7.10 view of an entity is kept on the entity (no weak map lookup per legacy event or callback) |
 | `perf.reuseBlockPos` | `true` | 1.7.10 `getBlock`/`getBlockMetadata` read with one mutable position per thread instead of a new `BlockPos` per call |
 | `perf.generationReads` | `true` | Block and biome reads of one 1.7.10 world generator run share its generation region, height shift and chunks (no thread-local and shared counter lookups per read) |
+| `render.steadyFrameCounters` | `true` | Times that 1.7.10 and 1.12.2 mods count in drawn frames (how long an overlay or title stays) get at most 60 steps a second, so they last as long at 144 frames a second as at 60, and angles, fades and glides that mods move by a fixed part in each frame go by the time that passed; at 60 and below nothing changes. `false`: a step in each frame, as in the old game |
 | `perf.screenRectangles` | `true` | Plain rectangles a 1.7.10 screen draws one after the other are sent to the graphics card together |
 | `perf.hookOverrideCache` | `true` | "Does this legacy entity class override hook X" is answered per class without building a key or lambda per call |
 

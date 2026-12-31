@@ -375,6 +375,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.NativeMods.startOptional("sable", () -> org.kylebeep.legacyconnector.compat.sable.SableCompat.init());
         org.kylebeep.legacyconnector.core.NativeMods.startOptional("biolith", () -> org.kylebeep.legacyconnector.compat.biolith.BiolithEnd.init());
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.StitchedAtlases.register(modBus);
+        if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.FrameStart.register();
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.FrameStallLog.register();
         else org.kylebeep.legacyconnector.core.problems.StuckThreads.watchServerStart();
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.DrawStats.install();

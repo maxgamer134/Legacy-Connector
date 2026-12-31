@@ -407,6 +407,10 @@ public final class LegacyConfig {
             perf.generationReads = true
             # "Does this legacy entity class override hook X" answers are cached per class without allocating per call.
             perf.hookOverrideCache = true
+            # Some 1.7.10 and 1.12.2 mods count how long an overlay, a title or an animation lasts in drawn frames. true (default): such a time gets at
+            # most 60 steps a second, so it lasts as long on a 144 Hz display as at 60 frames a second, and what moves by a fixed fraction in each frame
+            # moves by the time that passed. At 60 frames a second and fewer nothing changes. false: a step in each frame, as in the old game.
+            render.steadyFrameCounters = true
             # Client performance switches (see the Performance page of the wiki). Each can be turned off on its own.
             # Plain rectangles a 1.7.10 screen draws one after the other (a map painted cell by cell) go to the graphics card together.
             perf.screenRectangles = true
@@ -1149,6 +1153,11 @@ public final class LegacyConfig {
      */
     public static boolean perfBiomeJarCache() {
         return bool("perf.biomeJarCache", true);
+    }
+
+    /** {@code render.steadyFrameCounters}: times that mods count in drawn frames get at most 60 steps a second ({@link FrameSteps}). */
+    public static boolean steadyFrameCounters() {
+        return bool("render.steadyFrameCounters", true);
     }
 
     /**
