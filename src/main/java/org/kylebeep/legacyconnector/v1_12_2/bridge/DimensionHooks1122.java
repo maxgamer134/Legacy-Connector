@@ -23,6 +23,7 @@ public final class DimensionHooks1122 {
 
     public static void register(IEventBus bus) {
         bus.addListener(DimensionHooks1122::onRespawnPosition);
+        org.kylebeep.legacyconnector.core.SpawnPoints.register(bus, location -> org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(location) != null);
         bus.addListener(LegacySpawn1122::onCreateSpawn);
         org.kylebeep.legacyconnector.v1_12_2.compat.StructureMarkers1122.register(bus);
         bus.addListener((LevelTickEvent.Post e) -> {
@@ -66,9 +67,35 @@ public final class DimensionHooks1122 {
                 level != null ? level : server.overworld(), LegacySpawn1122::playerSpot);
     }
 
+    /** The old game made a player who died in a mod's dimension anew where its provider says, never asking for a bed elsewhere; true for such a dimension ({@link org.kylebeep.legacyconnector.core.SpawnPoints}). */
+    static boolean ownPoint(PlayerRespawnPositionEvent e, ServerPlayer sp) {
+        ServerLevel died = sp.serverLevel();
+        if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(died.dimension().location()) == null || !(WorldBridge1122.wrap(died) instanceof WorldServer ws)) return false;
+        WorldProvider provider = World.mcc$get$provider(ws);
+        if (provider == null) return false;
+        ServerLevel target = died;
+        if (!provider.canRespawnHere()) {
+            int dim = EntityBridge1122.wrap(sp) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP mp ? provider.getRespawnDimension(mp) : 0;
+            target = WorldBridge1122.levelOf(died.getServer(), dim);
+        }
+        // no such world: the overworld
+        org.kylebeep.legacyconnector.core.SpawnPoints.bringTo(e, target != null ? target : died.getServer().overworld(), LegacySpawn1122::playerSpot);
+        return true;
+    }
+
+    /** The number 1.12.2 mods know a dimension by. */
+    public static int number(net.minecraft.server.MinecraftServer server, net.minecraft.resources.ResourceKey<Level> dimension) {
+        if (Level.OVERWORLD.equals(dimension)) return 0;
+        ServerLevel level = server == null ? null : server.getLevel(dimension);
+        if (level != null) return EntityBridge1122.dimensionId(level);
+        Integer id = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(dimension.location());
+        return id == null ? Integer.MIN_VALUE : id;
+    }
+
     private static void onRespawnPosition(PlayerRespawnPositionEvent e) {
         try {
             if (!(e.getEntity() instanceof ServerPlayer sp) || e.isFromEndFight()) return;
+            if (ownPoint(e, sp)) return;
             DimensionTransition original = e.getDimensionTransition();
             if (sp.getRespawnPosition() != null && !original.missingRespawnBlock()) return;
             ServerLevel died = sp.serverLevel();

@@ -34,6 +34,7 @@ public final class DimensionHooks1710 {
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(DimensionHooks1710::onRespawnPosition);
+        org.kylebeep.legacyconnector.core.SpawnPoints.register(gameBus, location -> org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(location) != null);
         gameBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.core.AskedRespawn::place);
         gameBus.addListener((LevelTickEvent.Post e) -> {
             // 1.7.10 asked the teleporters on every tick; their own work is a modulo 100 check, so every 20th tick is plenty
@@ -81,6 +82,22 @@ public final class DimensionHooks1710 {
                 level != null ? level : server.overworld(), LegacySpawn1710::playerSpot);
     }
 
+    /** The old game made a player who died in a mod's dimension anew where its provider says, never asking for a bed elsewhere; true for such a dimension ({@link org.kylebeep.legacyconnector.core.SpawnPoints}). */
+    static boolean ownPoint(PlayerRespawnPositionEvent e, ServerPlayer sp) {
+        ServerLevel died = sp.serverLevel();
+        if (org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(died.dimension().location()) == null || !(World.mcc$wrap(died) instanceof WorldServer ws)) return false;
+        WorldProvider provider = World.mcc$get$provider(ws);
+        if (provider == null) return false;
+        ServerLevel target = died;
+        if (!provider.canRespawnHere()) {
+            int dim = EntityBridge.wrap(sp) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP mp ? provider.getRespawnDimension(mp) : 0;
+            target = DimensionBridge.level(died.getServer(), dim);
+        }
+        // no such world: the overworld
+        org.kylebeep.legacyconnector.core.SpawnPoints.bringTo(e, target != null ? target : died.getServer().overworld(), LegacySpawn1710::playerSpot);
+        return true;
+    }
+
     private static void onRespawnPosition(PlayerRespawnPositionEvent e) {
         try {
             if (!(e.getEntity() instanceof ServerPlayer sp) || e.isFromEndFight()) return;
@@ -90,6 +107,7 @@ public final class DimensionHooks1710 {
                         sp.serverLevel().dimension().location(), original.newLevel().dimension().location(), original.missingRespawnBlock(), sp.getRespawnPosition(),
                         sp.getRespawnDimension().location(), sp.isRespawnForced());
             }
+            if (ownPoint(e, sp)) return;
             // a valid bed (or anchor) decides, as the stored bed of the dimension did (without a stored one the transition is not marked as missing)
             if (sp.getRespawnPosition() != null && !original.missingRespawnBlock()) return;
             ServerLevel died = sp.serverLevel();

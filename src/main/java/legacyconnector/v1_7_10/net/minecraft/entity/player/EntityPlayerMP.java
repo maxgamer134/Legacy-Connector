@@ -227,7 +227,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
 
     /** Whether the player respawns at their spawn point even without a bed or anchor there (the point was set by a command). */
     public boolean isSpawnForced(int dimension) {
-        return mcc$serverPlayer().isRespawnForced();
+        return super.isSpawnForced(dimension);
     }
 
     /** The per-tick update of the player (the host's: containers, health, experience and chunk data are sent). */

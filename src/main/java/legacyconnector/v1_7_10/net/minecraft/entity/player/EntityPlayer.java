@@ -417,9 +417,10 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         mcc$player().setScore(score);
     }
 
-    /** Whether the spawn point of that dimension holds without a bed (a server player only); a player has one spawn point now, in one dimension. */
+    /** Whether the spawn point of that dimension holds without a bed (a server player only). */
     public boolean isSpawnForced(int dimension) {
-        return mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp && sp.isRespawnForced() && dimension == mcc$spawnDimension();
+        var point = mcc$spawnPoint(dimension);
+        return point != null && point.forced();
     }
 
     /** The angle (degrees) the view is turned to while sleeping: the bed's side the head lies on (0 when not in bed). */
@@ -879,11 +880,11 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         return PlayerCapabilities.mcc$get$disableDamage(capabilities) ? 0 : 80;
     }
 
+    /** The spawn point of that dimension alone; null takes it away. */
     public void setSpawnChunk(ChunkCoordinates coordinates, boolean forced, int dimension) {
-        if (coordinates == null || !(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        var target = org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.level(sp.server, dimension);
-        var key = target == null ? sp.level().dimension() : target.dimension();
-        if (key != null) sp.setRespawnPosition(key, new BlockPos(coordinates.posX, coordinates.posY, coordinates.posZ), 0.0F, forced, false);
+        if (!(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
+        var level = org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.level(sp.server, dimension);
+        if (level != null) org.kylebeep.legacyconnector.core.SpawnPoints.set(sp, level.dimension(), coordinates == null ? null : new BlockPos(coordinates.posX, coordinates.posY, coordinates.posZ), forced);
     }
 
     public void mcc$addStat(String name) {
@@ -1106,15 +1107,15 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         if (mcc$entity != null && target != null && target.mcc$entity != null) mcc$player().magicCrit(target.mcc$entity);
     }
 
-    /** The player's spawn point in that dimension; the modern player has one, so none in the others. */
+    /** The player's spawn point in that dimension, or null. */
     public legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates getBedLocation(int dimension) {
-        if (mcc$entity instanceof net.minecraft.server.level.ServerPlayer sp && sp.getRespawnPosition() != null) {
-            var level = org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.loaded(sp.server, dimension);
-            if (level == null || level.dimension() != sp.getRespawnDimension()) return null;
-            var pos = sp.getRespawnPosition();
-            return new legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates(pos.getX(), pos.getY(), pos.getZ());
-        }
-        return null;
+        var point = mcc$spawnPoint(dimension);
+        return point == null ? null : new legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates(point.pos().getX(), point.pos().getY(), point.pos().getZ());
+    }
+
+    private org.kylebeep.legacyconnector.core.SpawnPoints.Point mcc$spawnPoint(int dimension) {
+        return mcc$entity instanceof net.minecraft.server.level.ServerPlayer sp
+                ? org.kylebeep.legacyconnector.core.SpawnPoints.of(sp, dimension, legacyconnector.v1_7_10.net.minecraft.world.WorldProvider::dimensionId) : null;
     }
 
     /** The particles of a critical hit around the target. */
@@ -1379,7 +1380,6 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         tag.setInteger("XpLevel", mcc$get$experienceLevel(this));
         tag.setInteger("XpTotal", mcc$get$experienceTotal(this));
         tag.setInteger("Score", getScore());
-        // the modern player has one spawn point, in one dimension
         if (getBedLocation(0) != null) {
             var home = getBedLocation(0);
             tag.setInteger("SpawnX", home.posX);
@@ -1388,8 +1388,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
             tag.setBoolean("SpawnForced", isSpawnForced(0));
         }
         var spawns = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList();
-        int away = mcc$spawnDimension();
-        if (away != 0 && getBedLocation(away) != null) {
+        for (int away : mcc$spawnDimensions()) {
             var home = getBedLocation(away);
             var spawn = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
             spawn.setInteger("Dim", away);
@@ -1417,7 +1416,6 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         mcc$set$experienceTotal(this, tag.getInteger("XpTotal"));
         setScore(tag.getInteger("Score"));
         if (tag.getBoolean("Sleeping")) wakeUpPlayer(true, true, false); // whoever was asleep wakes, there as here
-        // the modern player keeps one spawn point: the last set here, so the overworld's comes after the others
         var spawns = tag.getTagList("Spawns", 10);
         for (int i = 0; i < spawns.tagCount(); i++) {
             var spawn = spawns.getCompoundTagAt(i);
@@ -1431,10 +1429,15 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         if (tag.hasKey("EnderItems", 9)) getInventoryEnderChest().loadInventoryFromNBT(tag.getTagList("EnderItems", 10));
     }
 
-    private int mcc$spawnDimension() {
-        if (!(mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) || sp.getRespawnPosition() == null) return 0;
-        var home = sp.server.getLevel(sp.getRespawnDimension());
-        return home == null ? 0 : legacyconnector.v1_7_10.net.minecraft.world.WorldProvider.dimensionId(home.dimension());
+    /** The dimensions other than the overworld the player has a spawn point in. */
+    private java.util.Set<Integer> mcc$spawnDimensions() {
+        var out = new java.util.TreeSet<Integer>();
+        if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) {
+            for (var key : org.kylebeep.legacyconnector.core.SpawnPoints.dimensions(sp)) out.add(legacyconnector.v1_7_10.net.minecraft.world.WorldProvider.dimensionId(key));
+        }
+        out.remove(0);
+        out.removeIf(away -> getBedLocation(away) == null);
+        return out;
     }
 
     /** The worn armour takes its share of a hit (mods that work out their own damage call it). */

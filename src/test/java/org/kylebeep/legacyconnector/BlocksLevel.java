@@ -224,7 +224,7 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     public BlocksLevel withWorldData() throws ReflectiveOperationException {
         var data = (net.minecraft.world.level.storage.WritableLevelData) java.lang.reflect.Proxy.newProxyInstance(BlocksLevel.class.getClassLoader(),
                 new Class<?>[] {net.minecraft.world.level.storage.ServerLevelData.class}, (p, m, a) -> m.getReturnType() == long.class ? (Object) 0L
-                        : m.getReturnType() == int.class ? (Object) 0 : m.getReturnType() == boolean.class ? (Object) false
+                        : m.getReturnType() == int.class ? (Object) 0 : m.getReturnType() == float.class ? (Object) 0.0F : m.getReturnType() == boolean.class ? (Object) false
                         : m.getReturnType() == net.minecraft.world.level.GameRules.class ? new net.minecraft.world.level.GameRules()
                         : m.getReturnType() == net.minecraft.world.Difficulty.class ? net.minecraft.world.Difficulty.NORMAL : null);
         Allocated.set(this, net.minecraft.world.level.Level.class, "levelData", data);
