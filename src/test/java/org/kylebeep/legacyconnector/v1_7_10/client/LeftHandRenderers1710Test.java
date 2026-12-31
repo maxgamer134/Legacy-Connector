@@ -76,6 +76,15 @@ class LeftHandRenderers1710Test {
     void theFirstPersonTakesTheHandOfItsOwnSide() {
         PoseStack hand = new PoseStack();
         hand.translate(0, 3, 0);
+        Object before = FirstPersonPose.begin(hand, 0, 1);
+        try {
+            takesTheHandOfItsOwnSide(hand);
+        } finally {
+            FirstPersonPose.end(before); // both hands as they were: other tests ask for them too
+        }
+    }
+
+    private static void takesTheHandOfItsOwnSide(PoseStack hand) {
         FirstPersonPose.hand(hand, InteractionHand.MAIN_HAND, false, 1, 0, true);
         FirstPersonPose.hand(new PoseStack(), InteractionHand.OFF_HAND, true, 0.5F, 0.25F, true);
         PoseStack right = new PoseStack(), left = new PoseStack(), want = new PoseStack();
