@@ -743,6 +743,9 @@ public final class LibraryBridges {
         List<Bridge> out = new ArrayList<>(active);
         out.removeIf(b -> org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges.ONLY_INSTALLED.contains(b.configKey)
                 && legacy.stream().noneMatch(j -> bridgedBy(j, List.of(b)) != null));
+        out.removeIf(b -> b.legacyModId != null && org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges.ONLY_WHEN_ASKED.contains(b.legacyModId)
+                && legacy.stream().noneMatch(j -> requires(j, b.legacyModId) || j.mods.stream().anyMatch(m -> m.legacyId.equalsIgnoreCase(b.legacyModId))
+                        || j.containerModIds.stream().anyMatch(b.legacyModId::equalsIgnoreCase)));
         for (Bridge b : active) {
             if (!b.part || legacy.stream().noneMatch(j -> bridgedBy(j, List.of(b)) != null)) continue;
             for (LegacyJar j : legacy) {

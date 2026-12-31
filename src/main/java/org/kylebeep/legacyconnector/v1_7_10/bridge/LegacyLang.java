@@ -202,6 +202,11 @@ public final class LegacyLang {
             String slot = "curios.identifier." + key.substring("tag.item.curios.".length());
             if (lang.has(slot)) return lang.getOrDefault(slot, key);
         }
+        if (key.startsWith("curios.identifier.")) {
+            String slot = org.kylebeep.legacyconnector.compat.curios.BaubleSlotLayout.nameOf(key.substring("curios.identifier.".length()),
+                    k -> lang.has(k) ? lang.getOrDefault(k, k) : null);
+            if (slot != null) return slot;
+        }
         String generic = VanillaNames.genericName(key);
         if (generic != null) return generic;
         String modern = legacyconnector.v1_7_10.net.minecraft.util.StatCollector.mcc$modernKey(key);

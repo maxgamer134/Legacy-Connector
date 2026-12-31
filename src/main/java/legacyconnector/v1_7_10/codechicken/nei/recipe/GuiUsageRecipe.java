@@ -11,8 +11,8 @@ public class GuiUsageRecipe {
         return org.kylebeep.legacyconnector.compat.nei.NeiBridge.openLookup(true, inputId, ingredients);
     }
 
+    /** Adds the handler, unless there is one of its kind. */
     public static void registerUsageHandler(IUsageHandler handler) {
-        usagehandlers.add(handler);
         org.kylebeep.legacyconnector.compat.nei.NeiBridge.registerUsageHandler(handler);
     }
 }

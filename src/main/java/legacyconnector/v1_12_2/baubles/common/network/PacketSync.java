@@ -58,9 +58,14 @@ public class PacketSync implements IMessage {
     }
 
     /** Apart, so that a server never loads the client's classes. */
-    private static final class Client {
+    static final class Client {
         static void run(Runnable task) {
             net.minecraft.client.Minecraft.getInstance().execute(task);
+        }
+
+        static EntityPlayer self() {
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            return player != null && EntityBridge1122.wrap(player) instanceof EntityPlayer p ? p : null;
         }
 
         static EntityPlayer player(int id) {

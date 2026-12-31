@@ -149,6 +149,11 @@ public class OreDictionary {
     /** Ore ids registered for an item at any metadata (see getOreIDs). */
     private static final Map<Item, java.util.Set<Integer>> itemToIds = new HashMap<>();
 
+    /** The kinds (see {@link #kind}) scripts took out of a name, by ore id: the name's tag and the other legacy versions do not bring them back. */
+    private static final Map<Integer, java.util.Set<Object>> TAKEN_OUT = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Ore ids that show another id's list because a script mirrored it: MineTweaker put the one list at both ids. */
+    private static final Map<Integer, Integer> SHOWN = new java.util.concurrent.ConcurrentHashMap<>();
+
     /** How many of each name's first stacks are the game's own. */
     private static final List<Integer> VANILLA_ENTRIES;
 
@@ -253,20 +258,55 @@ public class OreDictionary {
             }
         }
         List<Integer> out = new ArrayList<>(found);
+        // What a script took out of a name stays out, whatever the item is tagged with.
         // Names from the modern item's tags (a modern mod's or vanilla's copper in c:ingots/copper). Tags cannot tell metadata apart: a
         // name this item was registered under at some metadata is in the tag of the whole item (Mariculture's materials item carried every
         // one of its subtypes' names, dyes included, on each subtype), and the metadata-exact entries above have already answered for it.
         java.util.Set<Integer> own = itemToIds.get(stack.getItem());
         for (String name : OreDictBridge.modernNamesFor(stack)) {
             int id = getOreID(name);
-            if (own != null && own.contains(id)) continue;
+            if (own != null && own.contains(id) || tookOut(id, stack)) continue;
             if (!out.contains(id)) out.add(id);
         }
         for (String name : org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames(stack)) {
             int id = getOreID(name);
-            if (!out.contains(id)) out.add(id);
+            if (!out.contains(id) && !tookOut(id, stack)) out.add(id);
         }
-        return out.stream().mapToInt(Integer::intValue).toArray();
+        return shown(out).stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /** The id whose list this one shows: itself, unless a script mirrored another name to it. */
+    private static int listOf(int id) {
+        return SHOWN.isEmpty() ? id : SHOWN.getOrDefault(id, id);
+    }
+
+    /** The ids that show the lists of these ids. */
+    private static List<Integer> shown(List<Integer> lists) {
+        if (SHOWN.isEmpty()) return lists;
+        List<Integer> out = new ArrayList<>();
+        for (int id : lists) if (listOf(id) == id) out.add(id);
+        for (var e : new java.util.TreeMap<>(SHOWN).entrySet()) if (lists.contains(e.getValue())) out.add(e.getKey());
+        return out;
+    }
+
+    private static Object kind(ItemStack stack) {
+        return List.of(stack.getItem(), stack.getItemDamage());
+    }
+
+    /** Whether a script took the stack's kind out of the id's list. */
+    private static boolean tookOut(int id, ItemStack stack) {
+        java.util.Set<Object> out = TAKEN_OUT.get(id);
+        if (out == null || out.isEmpty() || stack == null || stack.getItem() == null) return false;
+        Item item = stack.getItem();
+        if (out.contains(kind(stack)) || out.contains(List.of(item, WILDCARD_VALUE))) return true;
+        // a tag holds the item, not its damage: a worn tool, and any metadata of an item with one kind, is what was taken out
+        return (stack.getItemDamage() == WILDCARD_VALUE || !item.getHasSubtypes()) && out.contains(List.of(item, 0));
+    }
+
+    /** Whether the items of the name's own tag stay out of it: a script took the stack out, or the name shows another one's list. */
+    public static boolean mcc$refuses(String name, ItemStack stack) {
+        Integer id = nameToId.get(name);
+        return id != null && (listOf(id) != id || tookOut(id, stack));
     }
 
     @Deprecated
@@ -291,14 +331,14 @@ public class OreDictionary {
      */
     public static ArrayList<ItemStack> getOres(String name) {
         drainPending();
-        ArrayList<ItemStack> view = idToStackUn.get(getOreID(name));
+        ArrayList<ItemStack> view = mcc$view(name);
         if (view.isEmpty()) org.kylebeep.legacyconnector.core.degraded.Ledgers.missName("ore", String.valueOf(name));
         return view;
     }
 
     /** {@link #getOres(String)} for a recipe that only keeps the list: nothing is looked up yet, so an empty name is not reported as missed. */
     static ArrayList<ItemStack> mcc$view(String name) {
-        return idToStackUn.get(getOreID(name));
+        return idToStackUn.get(listOf(getOreID(name)));
     }
 
     /**
@@ -385,6 +425,8 @@ public class OreDictionary {
                 int own = now.size();
                 boolean settled = addOthers(oreName, now);
                 if (takenOut != null) now.subList(own, now.size()).removeIf(this::takenOut);
+                int id = getOreID(oreName);
+                if (TAKEN_OUT.containsKey(id)) now.subList(own, now.size()).removeIf(o -> tookOut(id, o));
                 if (!settled) expires = System.nanoTime() + 2_000_000_000L | 1;
             }
             apply(now);
@@ -562,6 +604,7 @@ public class OreDictionary {
         byItem.forEach((item, metas) -> {
             int itemId = Item.getIdFromItem(item);
             metas.forEach((meta, ids) -> {
+                if (ids.isEmpty()) return;
                 int key = meta < 0 ? itemId : itemId | (meta + 1) << 16;
                 List<Integer> list = baked.computeIfAbsent(key, k -> new ArrayList<>());
                 for (Integer id : ids) if (!list.contains(id)) list.add(id);
@@ -632,19 +675,17 @@ public class OreDictionary {
         }
         drainPending();
         if (name == null || name.isEmpty() || ore == null || ore.getItem() == null) return;
-        int id = getOreID(name);
+        int id = listOf(getOreID(name));
         ItemStack copy = ore.copy();
         if (idToStack.get(id) instanceof Registered list) list.register(copy);
         else idToStack.get(id).add(copy);
         registeredCount.set(id, registeredCount.get(id) + 1);
-        int key = Item.getIdFromItem(copy.getItem());
-        if (copy.getItemDamage() != WILDCARD_VALUE) key |= (copy.getItemDamage() + 1) << 16;
-        List<Integer> ids = stackToId.computeIfAbsent(key, k -> new ArrayList<>());
-        if (!ids.contains(id)) ids.add(id);
-        int meta = copy.getItemDamage() == WILDCARD_VALUE ? -1 : copy.getItemDamage();
-        List<Integer> mine = byItem.computeIfAbsent(copy.getItem(), k -> new HashMap<>()).computeIfAbsent(meta, k -> new ArrayList<>());
-        if (!mine.contains(id)) mine.add(id);
-        itemToIds.computeIfAbsent(copy.getItem(), k -> new java.util.HashSet<>()).add(id);
+        index(id, copy);
+        java.util.Set<Object> takenOut = TAKEN_OUT.get(id);
+        if (takenOut != null) { // a registration brings back what was taken out
+            if (copy.getItemDamage() == WILDCARD_VALUE) takenOut.removeIf(k -> ((List<?>) k).get(0) == copy.getItem());
+            else takenOut.remove(kind(copy));
+        }
         OreDictBridge.onRegister(name, copy);
         org.kylebeep.legacyconnector.core.crossversion.CrossOreDict.changed("1.7.10");
         if (name.startsWith("stone") && copy.getItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock stone && copy.getItemDamage() != WILDCARD_VALUE) {
@@ -658,11 +699,130 @@ public class OreDictionary {
         MinecraftForge.EVENT_BUS.post(new OreRegisterEvent(name, copy));
     }
 
+    /** Notes a registered stack in the tables {@link #getOreIDs} and mods read. */
+    private static void index(int id, ItemStack stack) {
+        int meta = stack.getItemDamage() == WILDCARD_VALUE ? -1 : stack.getItemDamage();
+        List<Integer> ids = stackToId.computeIfAbsent(tableKey(stack.getItem(), meta), k -> new ArrayList<>());
+        if (!ids.contains(id)) ids.add(id);
+        List<Integer> mine = byItem.computeIfAbsent(stack.getItem(), k -> new HashMap<>()).computeIfAbsent(meta, k -> new ArrayList<>());
+        if (!mine.contains(id)) mine.add(id);
+        itemToIds.computeIfAbsent(stack.getItem(), k -> new java.util.HashSet<>()).add(id);
+    }
+
+    private static int tableKey(Item item, int meta) {
+        int key = Item.getIdFromItem(item);
+        return meta < 0 ? key : key | (meta + 1) << 16;
+    }
+
+    /** Gives an id these registrations. Nothing is registered: no event, and the count and the tables say what the list holds. */
+    private static void setList(int id, List<ItemStack> stacks) {
+        ArrayList<ItemStack> list = idToStack.get(id);
+        java.util.Set<Item> touched = new java.util.HashSet<>();
+        for (ItemStack s : list) if (s != null && s.getItem() != null) touched.add(s.getItem());
+        // a mod changed the list itself: the tables can still name items that are gone from it
+        if (CHANGED.contains(id)) itemToIds.forEach((item, ids) -> {
+            if (ids.contains(id)) touched.add(item);
+        });
+        list.clear();
+        list.addAll(stacks);
+        registeredCount.set(id, stacks.size());
+        for (Item item : touched) {
+            java.util.Set<Integer> ids = itemToIds.get(item);
+            if (ids != null) ids.remove(id);
+            Map<Integer, List<Integer>> metas = byItem.get(item);
+            if (metas != null) metas.forEach((meta, of) -> {
+                of.remove(Integer.valueOf(id));
+                int key = tableKey(item, meta);
+                List<Integer> table = stackToId.get(key);
+                if (table != null && table.remove(Integer.valueOf(id)) && table.isEmpty()) stackToId.remove(key);
+            });
+        }
+        for (ItemStack s : stacks) if (s != null && s.getItem() != null) index(id, s);
+        if (list instanceof Registered) CHANGED.remove(id);
+        org.kylebeep.legacyconnector.core.crossversion.CrossOreDict.changed("1.7.10");
+    }
+
+    /**
+     * A script takes these kinds of stacks out of a name (MineTweaker took them out of Forge's own list, which was all there was). They stay
+     * out although the name's modern tag or another legacy version has them; the tag itself is not touched. Returns what undoes it.
+     */
+    public static Runnable mcc$takeOut(String name, List<ItemStack> stacks) {
+        drainPending();
+        int id = listOf(getOreID(name));
+        java.util.Set<Object> kinds = new java.util.HashSet<>();
+        for (ItemStack s : stacks) if (s != null && s.getItem() != null) kinds.add(kind(s));
+        java.util.Set<Object> takenOut = TAKEN_OUT.computeIfAbsent(id, k -> java.util.concurrent.ConcurrentHashMap.newKeySet());
+        List<Object> marked = new ArrayList<>();
+        for (Object kind : kinds) if (takenOut.add(kind)) marked.add(kind);
+        List<ItemStack> kept = new ArrayList<>();
+        Map<Integer, ItemStack> gone = new java.util.TreeMap<>(); // by place
+        List<ItemStack> list = idToStack.get(id);
+        for (int i = 0; i < list.size(); i++) {
+            ItemStack s = list.get(i);
+            // Forge refused a second registration of the same kind, here there can be several
+            if (s != null && s.getItem() != null && kinds.contains(kind(s))) gone.put(i, s);
+            else kept.add(s);
+        }
+        setList(id, kept);
+        return () -> {
+            marked.forEach(takenOut::remove);
+            List<ItemStack> now = new ArrayList<>(idToStack.get(id));
+            gone.forEach((place, s) -> now.add(Math.min(place, now.size()), s));
+            setList(id, now);
+        };
+    }
+
+    /** A script registers these stacks under a name. Returns what undoes it: a stack the name did not have before is then not in it, tagged or not. */
+    public static Runnable mcc$add(String name, List<ItemStack> stacks) {
+        List<ItemStack> had = List.copyOf(getOres(name));
+        int id = listOf(getOreID(name));
+        java.util.Set<Object> takenOut = TAKEN_OUT.computeIfAbsent(id, k -> java.util.concurrent.ConcurrentHashMap.newKeySet());
+        java.util.Set<Object> back = new java.util.HashSet<>(takenOut);
+        java.util.Set<ItemStack> added = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        java.util.Set<ItemStack> before = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        before.addAll(idToStack.get(id));
+        java.util.Set<Object> kinds = new java.util.HashSet<>();
+        for (ItemStack s : List.copyOf(stacks)) {
+            registerOre(name, s);
+            if (s.getItem() == null) continue;
+            kinds.add(kind(s));
+            boolean known = false;
+            for (ItemStack h : had) known |= itemMatches(h, s, false);
+            if (!known) back.add(kind(s));
+        }
+        for (ItemStack s : idToStack.get(id)) if (s != null && s.getItem() != null && !before.contains(s) && kinds.contains(kind(s))) added.add(s);
+        back.removeAll(takenOut); // what it brought back, and what is new to the name
+        return () -> {
+            takenOut.addAll(back);
+            List<ItemStack> now = new ArrayList<>(idToStack.get(id));
+            now.removeIf(added::contains);
+            setList(id, now);
+        };
+    }
+
+    /** A script makes a name show another one's list, as it is now and as it becomes; what is registered under either is in both. Returns what undoes it. */
+    public static Runnable mcc$mirror(String name, String from) {
+        drainPending();
+        int id = getOreID(name), list = listOf(getOreID(from));
+        Integer before = SHOWN.get(id);
+        show(id, list == id ? null : list);
+        return () -> show(id, before);
+    }
+
+    private static void show(int id, Integer list) {
+        if (list == null) SHOWN.remove(id);
+        else SHOWN.put(id, list);
+        org.kylebeep.legacyconnector.core.crossversion.CrossOreDict.changed("1.7.10");
+    }
+
     /** Snapshot of every legacy registration, for tag generation. */
     public static Map<String, List<ItemStack>> mcc$registrations() {
         drainPending();
         Map<String, List<ItemStack>> out = new HashMap<>();
-        for (int i = 0; i < idToName.size(); i++) if (!idToStack.get(i).isEmpty()) out.put(idToName.get(i), idToStack.get(i));
+        for (int i = 0; i < idToName.size(); i++) {
+            List<ItemStack> list = idToStack.get(listOf(i));
+            if (!list.isEmpty()) out.put(idToName.get(i), list);
+        }
         return out;
     }
 

@@ -87,6 +87,7 @@ public final class ClientEvents1710 {
             if (!org.kylebeep.legacyconnector.core.LegacyMods.hasFamily("1.7.10")) return;
             org.kylebeep.legacyconnector.core.client.ReplacedInput.drain(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().mcc$replacedTasks());
             if (net.minecraft.client.Minecraft.getInstance().player != null) tickEquipped();
+            org.kylebeep.legacyconnector.compat.nei.NeiBridge.followHandlers();
         });
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickRenderer());
         bus.addListener(ClientEvents1710::onItemInFrame);

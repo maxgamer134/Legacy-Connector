@@ -758,6 +758,15 @@ public abstract class EntityPlayer extends EntityLivingBase {
         return null;
     }
 
+    private Object mcc$baubleSlots;
+
+    /** The player's one handler of Baubles' slots, made at the first call: what a mod sets on it (blocked events) holds until it is set back. */
+    @SuppressWarnings("unchecked")
+    public <T> T mcc$baubleSlots(java.util.function.Function<EntityPlayer, T> make) {
+        if (mcc$baubleSlots == null) mcc$baubleSlots = make.apply(this);
+        return (T) mcc$baubleSlots;
+    }
+
     /** Baubles' slots, answered from Curios; without it a player has empty ones, as every player had slots in Baubles (Super Sound Muffler reads them unchecked). */
     private static boolean mcc$baubles(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<?> capability) {
         return capability != null && capability == legacyconnector.v1_12_2.baubles.api.cap.BaublesCapabilities.CAPABILITY_BAUBLES;

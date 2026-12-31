@@ -142,6 +142,24 @@ class BridgeHostsTest {
         assertEquals(List.of("Botania", "jei"), LegacyJarTransformer.presentFor(present, LegacyVersion.V1_12_2));
     }
 
+    /** Baubles Expanded has two mod ids; its second one counts as loaded only in a pack that has or requires that edition. */
+    @Test
+    void theOtherEditionsIdIsThereOnlyWhenAskedFor() throws IOException {
+        List<LibraryBridges.Bridge> active = LibraryBridges.active(modsWith("curios"));
+        LegacyJar plain = jar(LegacyVersion.V1_7_10, null, "Baubles", null, "baubles/api/IBauble");
+        LegacyJar expanded = jar(LegacyVersion.V1_7_10, null, "Baubles", null, "baubles/api/IBauble", "baubles/api/expanded/IBaubleExpanded");
+        LegacyModDecl second = new LegacyModDecl();
+        second.legacyId = "Baubles|Expanded";
+        expanded.mods.add(second);
+        LegacyJar needs = jar(LegacyVersion.V1_7_10, null, "needs", "required-after:Baubles|Expanded", "a/Needs");
+        java.util.function.Function<List<LegacyJar>, List<String>> ids = jars -> LibraryBridges.withoutOutgrown(jars, active, (v, c) -> true).stream()
+                .map(LibraryBridges.Bridge::taggedId).filter(i -> i != null && i.toLowerCase(java.util.Locale.ROOT).contains("baubles")).distinct().sorted().toList();
+        assertEquals(List.of("Baubles"), ids.apply(List.of(plain)));
+        assertEquals(List.of("1.7.10:Baubles|Expanded", "Baubles"), ids.apply(List.of(expanded)));
+        assertEquals(List.of("1.7.10:Baubles|Expanded", "Baubles"), ids.apply(List.of(plain, needs)));
+        assertNotNull(LibraryBridges.bridgedBy(expanded, active));
+    }
+
     @Test
     void aBridgeWithPartOfAnApiStandsDownForAModThatNeedsMore() throws IOException {
         LibraryBridges.Bridge part = new LibraryBridges.Bridge("biglib", "x/biglib/", "biglib", "x", LegacyVersion.V1_12_2, true);
