@@ -150,7 +150,13 @@ public class TileEntityBeacon extends TileEntityLockable implements legacyconnec
     @Override
     public void readFromNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
         super.readFromNBT(compound);
-        if (mcc$beacon != null) return;
+        if (mcc$beacon != null) {
+            if (!compound.hasKey("Primary")) return; // the game's own tag, which it has read itself
+            setField(1, compound.getInteger("Primary"));
+            setField(2, compound.getInteger("Secondary"));
+            setField(0, compound.getInteger("Levels"));
+            return;
+        }
         primaryEffect = isBeaconEffect(compound.getInteger("Primary"));
         secondaryEffect = isBeaconEffect(compound.getInteger("Secondary"));
         levels = compound.getInteger("Levels");

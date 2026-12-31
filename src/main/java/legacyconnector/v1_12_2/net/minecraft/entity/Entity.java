@@ -2760,10 +2760,15 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         }
     }
 
+    /** 1.12.2 asked blocks alone (World.collidesWithAnyBlock): neither boats and shulkers nor the world border count. */
+    static boolean mcc$meetsNoBlock(net.minecraft.world.level.CollisionGetter level, net.minecraft.world.phys.AABB box) {
+        return level.noBlockCollision(null, box);
+    }
+
     /** Stuck in a block: speeds up towards the nearest side with room (1.12.2's rules); false when nothing collides. */
     public boolean pushOutOfBlocks(double x, double y, double z) {
         var m = mcc$entity;
-        if (m == null || m.level().noCollision(m, m.getBoundingBox().deflate(1.0E-7D))) return false;
+        if (m == null || mcc$meetsNoBlock(m.level(), m.getBoundingBox().deflate(1.0E-7D))) return false;
         var level = m.level();
         var pos = net.minecraft.core.BlockPos.containing(x, y, z);
         double fx = x - pos.getX(), fy = y - pos.getY(), fz = z - pos.getZ();

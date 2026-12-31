@@ -447,7 +447,12 @@ public class EntityList {
 
     /** Forge: whether the entity is registered under that name. */
     public static boolean isMatchingName(Entity entity, ResourceLocation name) {
-        return entity != null && name != null && name.equals(getKey(entity));
+        if (entity == null || name == null) return false;
+        // 1.12.2 registered no player, and answered for one by this name
+        if (entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) {
+            return "minecraft".equals(name.getNamespace()) && "player".equals(name.getPath());
+        }
+        return name.equals(getKey(entity));
     }
 
     /** 1.8: the name of a numeric entity id. */
