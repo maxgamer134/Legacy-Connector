@@ -23,5 +23,9 @@ wait 10
 expect ^AIMS mekanism:bounding_block$ :: 'AIMS '+(mc.hitResult.getBlockPos?BLK(mc.level,mc.hitResult.getBlockPos().getX(),mc.hitResult.getBlockPos().getY(),mc.hitResult.getBlockPos().getZ()):'nothing')
 use
 expect within 10 ^SCREEN GuiSeismicVibrator$ :: 'SCREEN '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())
+# the picture itself: the middle of every empty slot of the window is darker than the window's light grey (a slot drawn somewhere else leaves the light grey)
+wait 5
+expect ^SLOTS [1-9][0-9]* light 0$ :: (function(){var r='';mc.executeBlocking(function(){try{var im=T('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),g=mc.getWindow().getGuiScale(),s=mc.screen,l=s.getMenu().slots,n=0,b=0;for(var i=0;i<l.size();i++){var o=l.get(i);if(o.hasItem()||!o.isActive())continue;n++;var c=im.getPixelRGBA(Math.floor((s.getGuiLeft()+o.x+8)*g),Math.floor((s.getGuiTop()+o.y+8)*g));if((c&255)>170)b++;}im.close();r='SLOTS '+n+' light '+b;}catch(x){r='failed '+x;}});return r;})()
+# judge: right: the vibrator's window with its slots inside it; wrong: slots beside or below the window.
 shot upperpart
 close

@@ -14,6 +14,12 @@ expect ^DIST [34]\.[0-9]$ :: (function(){return 'DIST '+mc.gameRenderer.getMainC
 cmd /item replace entity @s armor.head with species:wicked_mask[custom_data={id:"minecraft:ghast"}]
 wait 60
 expect ^DIST ([5-9]|1[0-9])\.[0-9]$ :: (function(){return 'DIST '+mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition()).toFixed(1);})()
-# judge: right: a whole ghast seen from far enough back, with a wide shadow under it; wrong: the camera inside or against the ghast, or a player-sized shadow.
+# judge: right: a ghast's body seen from far enough back (its arms are below the ground it stands on, as in 1.20.1); wrong: the camera inside or against the ghast.
 shot wickedghast
+cmd /item replace entity @s armor.head with species:wicked_mask[custom_data={id:"minecraft:ravager"}]
+wait 60
+cmd /tp @s 0.5 -60 0.5 0 40
+wait 10
+# judge: right: a whole ravager whose round shadow reaches past its legs; wrong: no shadow, or one as small as a player's.
+shot wickedravager
 js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON)

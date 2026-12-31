@@ -20,9 +20,9 @@ cmd /tp @s 0.5 120 0.5 0 20
 wait 40
 expect ^FELL -?[0-9]$ :: 'FELL '+FELL()
 shot hovers
-# the same height without hovering
+# the same height without hovering: 20 blocks or more, down to the ground on a slow computer
 cmd /effect give @s minecraft:resistance 60 255
 expect ^WEARS creative engine true hover false$ :: WEAR(false)
 cmd /tp @s 0.5 120 0.5 0 20
 wait 40
-expect ^FELL [2-9][0-9]$ :: 'FELL '+FELL()
+expect ^FELL ([2-9][0-9]|1[0-9][0-9])$ :: 'FELL '+FELL()

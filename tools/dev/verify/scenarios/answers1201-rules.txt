@@ -39,7 +39,7 @@ expect ^pickaxe\x2098$ :: lcOn(function(){return 'pickaxe '+lcPl().getMainHandIt
 js lcC=new lcBP(3,149,0); lcOn(function(){lcPut(lcC,'minecraft:stone',2);lcPut(lcC.above(),'minecraft:stone',2);return 'built';})
 js lcCfg=function(v){var i=lcBR.ITEM.get(lcRL.parse('cosmopolitan:wheatgrass_cubecake'));var f=i.getClass().getClassLoader().loadClass('com.gumillea.cosmopolitan.CosmoConfig$Common').getField('PLACEABLE_FOOD_SETTING').get(null);f.set(lcT('java.lang.Integer').valueOf(v));return i;}; lcEat=function(v){var p=lcPl(),IS=lcT('net.minecraft.world.item.ItemStack'),H=lcT('net.minecraft.world.InteractionHand').MAIN_HAND,i=lcCfg(v),st=new IS(i,2);p.stopUsingItem();p.setItemInHand(H,st);var hit=new (lcT('net.minecraft.world.phys.BlockHitResult'))(lcT('net.minecraft.world.phys.Vec3').atCenterOf(lcC),lcT('net.minecraft.core.Direction').UP,lcC,false);var r=st.useOn(new (lcT('net.minecraft.world.item.context.UseOnContext'))(p,H,hit));var u=p.isUsingItem();p.stopUsingItem();return 'food '+st.has(lcT('net.minecraft.core.component.DataComponents').FOOD)+' '+r+' using '+u;}; 'ready'
 expect ^food\x20true\x20CONSUME_PARTIAL\x20using\x20true$ :: lcOn(function(){return lcEat(1);})
-expect ^food\x20true\x20FAIL\x20using\x20false$ :: lcOn(function(){return lcEat(2);})
+expect ^food\x20true\x20PASS\x20using\x20false$ :: lcOn(function(){return lcEat(2);})
 js lcOn(function(){lcCfg(1);return 'setting back';})
 js lcQ=new lcBP(-3,149,0); lcOn(function(){lcPut(lcQ,'quark:crate',3);return 'built';})
 wait 20

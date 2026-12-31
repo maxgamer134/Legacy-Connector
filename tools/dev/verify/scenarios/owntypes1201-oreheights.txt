@@ -1,0 +1,17 @@
+# Two 1.20.1 mods whose ores name a height type of their own: Immersive Engineering's is a bare number under "value", Mekanism's has its fields next to the type.
+# Every ore of both is read, and an ore of each is found in the ground.
+mods: 1.20.1 ImmersiveEngineering-1.20.1-10.2.0-183
+mods: 1.20.1 Mekanism-1.20.1-10.4.15.75
+world: minecraft:normal
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+wait 100
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+js HEIGHTS=function(ns){return SV(function(){var P=server.registryAccess().registryOrThrow(T('net.minecraft.core.registries.Registries').PLACED_FEATURE),n=0,own={},it=P.entrySet().iterator();while(it.hasNext()){var e=it.next();if(String(e.getKey().location().getNamespace())!=ns)continue;n++;var l=e.getValue().placement();for(var i=0;i<l.size();i++){var c=l.get(i);if(String(c.getClass().getSimpleName())=='HeightRangePlacement')own[String(c.height.getClass().getSimpleName())]=1;}}return ns+' '+n+' '+Object.keys(own).join(',');});};'ready'
+expect ^immersiveengineering 7 IEHeightProvider$ :: HEIGHTS('immersiveengineering')
+expect ^mekanism 22 .*ConfigurableHeightProvider.*$ :: HEIGHTS('mekanism')
+js FOUND=function(ns){return SV(function(){var L=server.overworld(),n=0,p=SP().chunkPosition(),names={};for(var cx=-3;cx<=3;cx++)for(var cz=-3;cz<=3;cz++){var c=L.getChunk(p.x+cx,p.z+cz),s=c.getSections();for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir())continue;s[i].getStates().getAll(new (T('java.util.function.Consumer'))({accept:function(b){var k=String(B.BLOCK.getKey(b.getBlock()));if(k.indexOf(ns+':')==0&&k.indexOf('ore')>=0)names[k]=1;}}));}}return ns+' '+Object.keys(names).length;});};'ready'
+expect within 30 ^immersiveengineering [1-9][0-9]*$ :: FOUND('immersiveengineering')
+expect within 30 ^mekanism [1-9][0-9]*$ :: FOUND('mekanism')
