@@ -61,6 +61,7 @@ public class DynamicTexture extends AbstractTexture {
         if (!texture.draw()) return;
         if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) {
             texture.show();
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacyTextureFilters.uploaded(texture);
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$boundById(texture.getId()); // it stays bound, as after TextureUtil.uploadTexture
         } else if (!uploadQueued) {
             // made while mods load (LOTR's connected-texture icons in registerBlockIcons): no GL context on this thread, a native call
@@ -71,6 +72,7 @@ public class DynamicTexture extends AbstractTexture {
                 var m = (Modern) modern;
                 if (m == null) return; // deleted meanwhile
                 m.show();
+                org.kylebeep.legacyconnector.v1_7_10.client.LegacyTextureFilters.uploaded(m);
                 getGlTextureId();
             });
         }

@@ -588,6 +588,10 @@ public class GL11 extends GL11Guard {
     }
 
     public static void glTexParameterf(int target, int pname, float param) {
+        if (pname == org.lwjgl.opengl.GL11.GL_TEXTURE_MIN_FILTER || pname == org.lwjgl.opengl.GL11.GL_TEXTURE_MAG_FILTER) {
+            glTexParameteri(target, pname, (int) param); // the same call to GL; that one remembers the filter, which a draw resets
+            return;
+        }
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glTexParameterf", target, pname, param);
         if (DisplayLists.recording() && DisplayLists.record(() -> glTexParameterf(target, pname, param))) return;
         if (!RenderSystem.isOnRenderThread()) {
