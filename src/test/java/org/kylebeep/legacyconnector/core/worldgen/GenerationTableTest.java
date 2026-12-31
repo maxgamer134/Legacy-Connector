@@ -84,6 +84,13 @@ class GenerationTableTest {
         public List<String> parents(String name) {
             return name.startsWith("game/") || name.equals("net/minecraft/block/Block") || name.equals("java/lang/Object") ? List.of() : null;
         }
+
+        @Override
+        public ClassNode layer(String name) { // the game's types of these tests write no field
+            ClassNode c = new ClassNode();
+            c.name = name;
+            return name.startsWith("game/") ? c : null;
+        }
     };
 
     private static ClassNode block(Class<?> type) {
@@ -233,6 +240,123 @@ class GenerationTableTest {
     void whatTheFirstCallSetsUpAndABlockEmptiesIsShared() {
         String[] row = table(node(SetsUpOnce.class, "IWorldGenerator"), block(EmptyingBlock.class)).get("generate");
         assertEquals("turn", row[2], String.join("|", row));
+    }
+
+    /** Like a biome: many classes with one field, handed out by a list everybody has. */
+    static class Ground {
+        static final Ground[] ALL = new Ground[8];
+        int top;
+
+        int make(int x) {
+            return top + x;
+        }
+    }
+
+    static class Sand extends Ground {
+        Sand() {
+            top = 5;
+        }
+
+        int generate(int x) {
+            return top + x;
+        }
+    }
+
+    /** Changes its own while it works. */
+    static class Mixed extends Ground {
+        @Override
+        int make(int x) {
+            top = x;
+            return top;
+        }
+    }
+
+    static class MixedToo extends Mixed {
+        int generate(int x) {
+            return top + x;
+        }
+    }
+
+    static class Makes {
+        int generate(int x) {
+            return Ground.ALL[x].make(x);
+        }
+    }
+
+    static class Paints {
+        static void paint(Sand sand) {
+            sand.top = 7;
+        }
+    }
+
+    static class PaintsAny {
+        static void paint(Ground ground) {
+            ground.top = 7;
+        }
+    }
+
+    private static String verdict(Class<?> of, Class<?>... entries) {
+        List<ClassNode> jar = new java.util.ArrayList<>();
+        for (Class<?> c : List.of(Ground.class, Sand.class, Mixed.class, MixedToo.class, Makes.class)) jar.add(node(c, c == of || c == Makes.class ? "IWorldGenerator" : null));
+        for (Class<?> c : entries) jar.add(node(c, null));
+        String name = of.getName().replace('.', '/');
+        return GenerationTable.of(jar, OUTSIDE).lines().filter(l -> l.startsWith(name + "\tgenerate\t")).findFirst().orElseThrow();
+    }
+
+    @Test
+    void aFieldOnlyConstructorsWriteIsTheSameForEveryCall() {
+        assertTrue(verdict(Makes.class).contains("\tturn\t"), "the lists' objects are changed: " + verdict(Makes.class));
+        assertTrue(verdict(Sand.class).contains("\tfree\t"), "another class changes its own: " + verdict(Sand.class));
+        assertTrue(verdict(MixedToo.class).contains("\tturn\t"), "it inherits the method that changes it: " + verdict(MixedToo.class));
+        assertTrue(verdict(Sand.class, Paints.class).contains("\tturn\t"), "somebody else changes it: " + verdict(Sand.class, Paints.class));
+        assertTrue(verdict(Sand.class, PaintsAny.class).contains("\tturn\t"), "somebody else may change it: " + verdict(Sand.class, PaintsAny.class));
+    }
+
+    static class Leaf {
+        int size;
+
+        Leaf(int size) {
+            this.size = size;
+        }
+
+        /** Not its own. */
+        Leaf(Leaf other) {
+            other.size = 3;
+        }
+    }
+
+    static class HasALeaf {
+        final Leaf leaf = new Leaf(4);
+
+        int generate(int x) {
+            return leaf.size + x;
+        }
+    }
+
+    static class MakesLeaves {
+        int generate(int x) {
+            return new Leaf(x).size;
+        }
+    }
+
+    static class ChangesLeaves {
+        static Leaf last;
+
+        int generate(int x) {
+            return new Leaf(last).size;
+        }
+    }
+
+    /** Code too long to be followed: a new object it makes is nobody else's, one it hands to a constructor may be. */
+    @Test
+    void aConstructorInUnreadCodeOnlyMakesItsOwnObject() {
+        for (Class<?> c : List.of(MakesLeaves.class, ChangesLeaves.class)) {
+            ClassNode unread = node(c, "IWorldGenerator");
+            for (var m : unread.methods) if (m.name.equals("generate")) for (int i = 0; i < 20_001; i++) m.instructions.insert(new org.objectweb.asm.tree.InsnNode(org.objectweb.asm.Opcodes.NOP));
+            String name = HasALeaf.class.getName().replace('.', '/');
+            String row = GenerationTable.of(List.of(node(Leaf.class, null), node(HasALeaf.class, "IWorldGenerator"), unread), OUTSIDE).lines().filter(l -> l.startsWith(name + "\t")).findFirst().orElseThrow();
+            assertTrue(row.contains(c == MakesLeaves.class ? "\tfree\t" : "\tturn\t"), c.getSimpleName() + ": " + row);
+        }
     }
 
     @Test

@@ -211,7 +211,7 @@ class GenerationReaderTest {
             assertTrue(line(dir.resolve(of + "-one")).contains("\tfree\t"), "all in one mod: " + line(dir.resolve(of + "-one")));
             var addon = jar(of + "-addon.jar", names, generator);
             for (var main : List.of(jar(of + "-main.jar", names, Tables.class, Forgets.class), jar(of + "-quiet.jar", names, Tables.class))) {
-                Path kept = dir.resolve(main.name());
+                Path kept = dir.resolve(main.name() + "-kept");
                 GenerationReader.read(set(addon, main), addon, kept);
                 assertTrue(line(kept).contains("\tturn\t") && line(kept).contains("in a field of another mod"), line(kept));
             }

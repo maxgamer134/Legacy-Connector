@@ -65,6 +65,11 @@ public final class GenerationState {
             return "";
         }
 
+        /** A class of the layer, followed or not, or null when it cannot be read. */
+        default ClassNode layer(String name) {
+            return null;
+        }
+
         /** Whether a class belongs to another old mod. */
         default boolean foreign(String name) {
             return false;
@@ -1314,14 +1319,15 @@ public final class GenerationState {
             queued.clear();
             return Verdict.not(name, "too much code to follow", exhausted);
         }
-        return sorted(name, effects, exposed, guards);
+        return sorted(owner, name, effects, exposed, guards);
     }
 
-    private static Verdict sorted(String name, Map<Src, Integer> effects, Set<Src> exposed, Set<Src> guards) {
+    private Verdict sorted(String owner, String name, Map<Src, Integer> effects, Set<Src> exposed, Set<Src> guards) {
         Map<String, String> shared = new TreeMap<>();
         Set<String> scratch = new TreeSet<>(), statics = new TreeSet<>(), running = new TreeSet<>(), reads = new TreeSet<>(), once = new TreeSet<>(), copies = new TreeSet<>(), ownReads = new TreeSet<>();
         Map<String, Set<Kind>> kinds = new HashMap<>();
         Map<String, Set<String>> ways = new HashMap<>();
+        Set<String> through = new HashSet<>();
         for (Src s : effects.keySet()) {
             kinds.computeIfAbsent(s.last(), k -> new HashSet<>()).add(s.kind);
             ways.computeIfAbsent(s.last(), k -> new HashSet<>()).add(s.path);
@@ -1335,6 +1341,7 @@ public final class GenerationState {
             String at = s.last();
             if ((e.getValue() & WRITE) == 0) {
                 if ((e.getValue() & ONCE) == 0) (s.kind == Kind.PARAM ? ownReads : reads).add(at);
+                if (s.kind == Kind.PARAM && (s.param != 0 || !s.path.equals(at))) through.add(at);
                 continue;
             }
             boolean seen = exposed.contains(s) || s.path.endsWith(DEEP);
@@ -1355,6 +1362,7 @@ public final class GenerationState {
         reads.removeAll(shared.keySet());
         ownReads.removeAll(shared.keySet());
         ownReads.removeAll(scratch);
+        ownReads.removeIf(at -> !through.contains(at) && neverChanges(owner, at));
         return new Verdict(name, scratch, copies, statics, once, running, shared, reads, ownReads);
     }
 
@@ -1379,7 +1387,7 @@ public final class GenerationState {
             for (AbstractInsnNode i : m.instructions) {
                 if (i instanceof FieldInsnNode f) {
                     boolean writes = f.getOpcode() == Opcodes.PUTFIELD || f.getOpcode() == Opcodes.PUTSTATIC;
-                    if (writes) out.add(step(f.owner, f.name));
+                    if (writes && !making(k.owner, m).contains(f)) out.add(step(f.owner, f.name));
                     if (!f.desc.startsWith("[") && !f.desc.startsWith("Ljava/util/")) continue;
                     if (looked == null) looked = onlyLooked(k.owner, m);
                     if (!looked.contains(f)) out.add(step(f.owner, f.name) + (f.desc.startsWith("[") ? ELEMENT : INSIDE));
@@ -1394,6 +1402,89 @@ public final class GenerationState {
             }
         }
         return out;
+    }
+
+    private final Map<MethodNode, Set<AbstractInsnNode>> making = new java.util.IdentityHashMap<>(), itself = new java.util.IdentityHashMap<>();
+
+    /** The writes a constructor does to the object it makes: nobody else has that object yet. */
+    private Set<AbstractInsnNode> making(String owner, MethodNode m) {
+        return m.name.equals("<init>") ? making.computeIfAbsent(m, k -> toItself(owner, m)) : Set.of();
+    }
+
+    /** The writes to fields that a method does to its own object, also through the two methods a field of the old game may be kept behind. */
+    private static Set<AbstractInsnNode> toItself(String owner, MethodNode m) {
+        Set<AbstractInsnNode> out = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        if ((m.access & Opcodes.ACC_STATIC) != 0 || m.instructions.size() > 5000) return out;
+        for (AbstractInsnNode i : m.instructions) if (i.getOpcode() == Opcodes.ASTORE && ((org.objectweb.asm.tree.VarInsnNode) i).var == 0) return out;
+        Frame<org.objectweb.asm.tree.analysis.SourceValue>[] frames;
+        try {
+            frames = new Analyzer<>(new org.objectweb.asm.tree.analysis.SourceInterpreter()).analyze(owner, m);
+        } catch (AnalyzerException | RuntimeException e) {
+            return out;
+        }
+        for (int n = 0; n < frames.length; n++) {
+            AbstractInsnNode i = m.instructions.get(n);
+            if (frames[n] == null || !(i.getOpcode() == Opcodes.PUTFIELD || i instanceof MethodInsnNode c && setter(c))) continue;
+            Set<AbstractInsnNode> from = frames[n].getStack(frames[n].getStackSize() - 2).insns;
+            if (!from.isEmpty() && from.stream().allMatch(a -> a.getOpcode() == Opcodes.ALOAD && ((org.objectweb.asm.tree.VarInsnNode) a).var == 0)) out.add(i);
+        }
+        return out;
+    }
+
+    /** A field of the old game that is written by a method of the layer. */
+    private static boolean setter(MethodInsnNode c) {
+        return c.getOpcode() == Opcodes.INVOKESTATIC && c.name.startsWith("mcc$set$") && Type.getArgumentTypes(c.desc).length == 2;
+    }
+
+    /** Where a field is written: in a method of which class, to its own object or to one of which type. */
+    private record Written(String type, boolean itself) {}
+
+    /** By field: everything in the jar that writes it, but for constructors at work on their own object. */
+    private Map<String, List<Written>> sites;
+
+    /**
+     * Whether nothing writes a field of an object of the class once it is made. A field that only constructors write is the same for every call, whoever else has
+     * a class with the same field: a biome's own top block, though another biome changes its own while it makes ground.
+     */
+    boolean neverChanges(String type, String field) {
+        int dot = field.lastIndexOf('.');
+        if (dot < 0 || INNER.stream().anyMatch(field::endsWith)) return false;
+        String declaring = field.substring(0, dot), name = field.substring(dot + 1);
+        if (!own.containsKey(declaring) && !(game(declaring) && Set.of("BiomeGenBase", "Biome").contains(simple(declaring)))) return false;
+        if (sites == null) {
+            sites = new HashMap<>();
+            for (ClassNode c : own.values()) for (MethodNode m : c.methods) {
+                Set<AbstractInsnNode> mine = null;
+                for (AbstractInsnNode i : m.instructions) {
+                    String to, at;
+                    if (i.getOpcode() == Opcodes.PUTFIELD) {
+                        FieldInsnNode f = (FieldInsnNode) i;
+                        to = step(f.owner, f.name);
+                        at = f.owner;
+                    } else if (i instanceof MethodInsnNode s && setter(s)) {
+                        to = s.owner + "." + s.name.substring(8);
+                        at = Type.getArgumentTypes(s.desc)[0].getInternalName();
+                    } else continue;
+                    if (mine == null) mine = itself.computeIfAbsent(m, k -> toItself(c.name, m));
+                    if (mine.contains(i) && m.name.equals("<init>")) continue;
+                    sites.computeIfAbsent(to, k -> new ArrayList<>()).add(mine.contains(i) ? new Written(c.name, true) : new Written(at, false));
+                }
+            }
+        }
+        Set<String> up = above(type);
+        for (Written s : sites.getOrDefault(field, List.of())) if (up.contains(s.type) || !s.itself && !own.containsKey(s.type) && !game(s.type)) return false;
+        if (code.touched(field).contains("w")) return false;
+        // what the class is built on, outside the jar
+        for (String n : up) {
+            if (own.containsKey(n) || library(n)) continue;
+            if (!game(n)) return false;
+            ClassNode c = code.layer(n);
+            if (c == null) return false;
+            for (MethodNode m : c.methods) for (AbstractInsnNode i : m.instructions) {
+                if (i.getOpcode() == Opcodes.PUTFIELD && ((FieldInsnNode) i).name.equals(name) && !making(n, m).contains(i)) return false;
+            }
+        }
+        return true;
     }
 
     private static final Set<String> LOOKS = Set.of("get", "size", "isEmpty", "contains", "containsKey", "containsValue", "getOrDefault", "indexOf", "equals", "hashCode", "toString");
@@ -1446,7 +1537,7 @@ public final class GenerationState {
             for (AbstractInsnNode i : m.instructions) {
                 if (i.getOpcode() != Opcodes.PUTFIELD && i.getOpcode() != Opcodes.PUTSTATIC) continue;
                 FieldInsnNode f = (FieldInsnNode) i;
-                if (m.name.equals("<init>") && f.getOpcode() == Opcodes.PUTFIELD && f.owner.equals(c.name)) continue;
+                if (making(c.name, m).contains(f)) continue;
                 out.add(step(f.owner, f.name));
             }
         }

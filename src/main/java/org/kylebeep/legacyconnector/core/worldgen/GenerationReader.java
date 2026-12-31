@@ -289,6 +289,13 @@ public final class GenerationReader {
                     List<String> up = parents(name);
                     return up == null ? "-" : String.join(" ", up);
                 }
+                case 'l': {
+                    byte[] bytes = outside(name);
+                    if (bytes == null) return "-";
+                    CRC32 crc = new CRC32();
+                    crc.update(bytes);
+                    return Long.toHexString(crc.getValue());
+                }
                 case 'f':
                     return touched(name);
                 default:
@@ -331,6 +338,7 @@ public final class GenerationReader {
         private final Map<String, java.util.Optional<ClassNode>> read = new HashMap<>();
         private final Map<String, java.util.Optional<List<String>>> up = new HashMap<>();
         private final Map<Jar, ZipFile> open = new HashMap<>();
+        private final Map<String, ClassNode> layers = new HashMap<>();
 
         Asked(Set set, Jar of) {
             this.set = set;
@@ -394,6 +402,14 @@ public final class GenerationReader {
             if (set.places.get(field.substring(0, field.lastIndexOf('.'))) != of) return "";
             questions.add("f " + field);
             return set.touched(field);
+        }
+
+        @Override
+        public ClassNode layer(String name) {
+            if (set.places.containsKey(name)) return null;
+            questions.add("l " + name);
+            byte[] bytes = set.outside(name);
+            return bytes == null ? null : layers.computeIfAbsent(name, n -> node(bytes));
         }
 
         @Override

@@ -128,6 +128,11 @@ public final class GenerationSurvey {
         private java.util.Set<String> own = java.util.Set.of();
 
         @Override
+        public ClassNode layer(String name) {
+            return load(name);
+        }
+
+        @Override
         public boolean foreign(String name) {
             return !own.contains(name) && !name.startsWith("legacyconnector/") && places.getOrDefault(name, List.of()).stream().anyMatch(jar -> version(jar).equals(version));
         }
