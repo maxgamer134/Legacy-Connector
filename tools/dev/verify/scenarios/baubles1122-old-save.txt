@@ -1,0 +1,28 @@
+# Baubles worn in every slot a player has, and what Curios saves of them: the text a newer build has to read.
+mods: 1.12.2 Botania+r1.10-364.4
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /difficulty peaceful
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5
+wait 40
+expect ^put botania:cloudpendant$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'necklace',0,'botania:cloudpendant')
+expect ^put botania:magnetring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',0,'botania:magnetring')
+expect ^put botania:reachring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',1,'botania:reachring')
+expect ^put botania:travelbelt$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'belt',0,'botania:travelbelt')
+expect ^put botania:itemfinder$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'head',0,'botania:itemfinder')
+expect ^put botania:holycloak$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'body',0,'botania:holycloak')
+expect ^put botania:goddesscharm$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'charm',0,'botania:goddesscharm')
+wait 40
+expect ^SAVED 0 of \d+ \[.*\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server,0)
+expect ^SAVED 1 of \d+ \[.*\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server,1)
+expect ^SAVED 2 of \d+ \[.*\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server,2)
+expect ^SAVED 3 of \d+ \[.*\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server,3)
+expect ^SAVED 4 of \d+ \[.*\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server,4)
+expect ^SAVED 5 of \d+ \[.*\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server,5)
+expect ^SAVED 6 of \d+ \[.*\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server,6)
+expect ^SAVED 7 of \d+ \[.*\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server,7)
+expect ^SAVED 8 of \d+ \[.*\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server,8)
+expect .+ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:magnetring','botania:reachring','botania:travelbelt','botania:itemfinder','botania:holycloak','botania:goddesscharm'])

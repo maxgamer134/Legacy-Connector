@@ -1,0 +1,121 @@
+// Helpers of the scenes baubles1710-slots-and-login, baubles1710-saved-before and baubles1122-login: load(<this file>).
+(function () {
+    var Curios = Java.type('top.theillusivec4.curios.api.CuriosApi'), Items = Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;
+    var Stack = Java.type('net.minecraft.world.item.ItemStack'), System = Java.type('java.lang.System'), Id = Java.type('net.minecraft.resources.ResourceLocation');
+    function first(server) { return server.getPlayerList().getPlayers().get(0); }
+    function stacks(player, slot) {
+        var handler = Curios.getCuriosInventory(player).get().getStacksHandler(slot);
+        return handler.isPresent() ? handler.get().getStacks() : null;
+    }
+    function onServer(server, run) {
+        var out = ['no answer'];
+        server.executeBlocking(function () { try { out[0] = run(first(server)); } catch (e) { out[0] = 'error ' + e; } });
+        return out[0];
+    }
+    return {
+        // counts the sound a bauble makes when it is put on, over worlds
+        listen: function (sound) {
+            System.setProperty('lc.worn', '0');
+            var Consumer = Java.type('java.util.function.Consumer'), Priority = Java.type('net.neoforged.bus.api.EventPriority');
+            var heard = new Consumer(function (e) {
+                if (e.getLevel().isClientSide() || e.getSound() == null) return;
+                if (String(e.getSound().value().getLocation()).toLowerCase() == sound) System.setProperty('lc.worn', String(java.lang.Integer.parseInt(System.getProperty('lc.worn')) + 1));
+            });
+            var bus = Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;
+            bus.addListener(Priority.LOWEST, true, Java.type('net.neoforged.neoforge.event.PlayLevelSoundEvent$AtEntity').class, heard);
+            bus.addListener(Priority.LOWEST, true, Java.type('net.neoforged.neoforge.event.PlayLevelSoundEvent$AtPosition').class, heard);
+            return 'listening';
+        },
+        // as the window does it: the slot is written, Curios finds the bauble in its next tick
+        put: function (server, slot, index, id) {
+            return onServer(server, function (player) {
+                var item = Items.get(Id.parse(id));
+                if (String(Items.getKey(item)) != id) return 'no item ' + id;
+                stacks(player, slot).setStackInSlot(index, new Stack(item));
+                return 'put ' + id;
+            });
+        },
+        putStack: function (server, slot, stack) {
+            return onServer(server, function (player) { stacks(player, slot).setStackInSlot(0, stack); return 'put ' + stack.getCount() + ' ' + (stack.isEmpty() ? 'nothing' : 'of it'); });
+        },
+        maxHealth: function (server) { return onServer(server, function (player) { return 'max health ' + Math.round(player.getMaxHealth()); }); },
+        calls: function () { return 'put on ' + System.getProperty('lc.worn') + ' times'; },
+        worn: function (server, slot, index) {
+            return onServer(server, function (player) { return 'worn ' + Items.getKey(stacks(player, slot).getStackInSlot(index).getItem()); });
+        },
+        // what the baubles of the client's own player were told is in the slot
+        clientTold: function (mc, key) {
+            var field = Java.type('org.kylebeep.legacyconnector.compat.curios.CuriosBaubles').class.getDeclaredField('TOLD');
+            field.setAccessible(true);
+            var told = field.get(null), wearers = told.getClass().getDeclaredField('wearers');
+            wearers.setAccessible(true);
+            var slots = wearers.get(told).get(mc.player), stack = slots == null ? null : slots.get(key);
+            return 'client told ' + (stack == null ? 'nothing' : String(Items.getKey(stack.getItem())));
+        },
+        slots: function () {
+            return 'slots ' + Java.from(Java.type('legacyconnector.v1_7_10.baubles.api.expanded.BaubleExpandedSlots').getCurrentSlotAssignments()).join(' ');
+        },
+        // the player's slots as a build saved them that gave everybody a head, body, charm and trinket slot, here with a third ring as well: read by
+        // Curios as at login
+        savedBefore: function (server) {
+            return onServer(server, function (player) {
+                var Parser = Java.type('net.minecraft.nbt.TagParser');
+                function kind(id, items) {
+                    return '{Identifier:"' + id + '",StacksHandler:{SavedBaseSize:' + items.length + ',Stacks:{Size:' + items.length + ',Items:['
+                        + items.map(function (item, i) { return '{Slot:' + i + ',id:"' + item + '",count:1}'; }).join(',') + ']},Cosmetics:{Size:' + items.length + ',Items:[]}}}';
+                }
+                var tag = Parser.parseTag('{Curios:[' + [kind('ring', ['botania:magnetring', 'botania:reachring', 'botania:swapring']), kind('head', ['minecraft:emerald']),
+                    kind('body', ['minecraft:gold_ingot']), kind('charm', ['minecraft:iron_ingot']), kind('curio', ['minecraft:diamond'])].join(',') + ']}');
+                Curios.getCuriosInventory(player).get().readTag(tag);
+                return 'saved before';
+            });
+        },
+        // what the player's file holds of Curios, in pieces of 400 characters
+        savedNow: function (server, piece) {
+            return onServer(server, function (player) {
+                var all = player.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))());
+                var text = String(all.getCompound('neoforge:attachments').get('curios:inventory'));
+                return 'SAVED ' + piece + ' of ' + text.length + ' [' + text.substring(piece * 400, piece * 400 + 400) + ']';
+            });
+        },
+        // the player is loaded from a file in which Curios' part is this text, as an older build wrote it
+        loadSaved: function (server, text) {
+            return onServer(server, function (player) {
+                var all = player.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))());
+                if (!all.contains('neoforge:attachments')) all.put('neoforge:attachments', new (Java.type('net.minecraft.nbt.CompoundTag'))());
+                all.getCompound('neoforge:attachments').put('curios:inventory', Java.type('net.minecraft.nbt.TagParser').parseTag(text));
+                player.load(all);
+                return 'loaded';
+            });
+        },
+        // each of these items: how many are in slots, in the bag and on the ground
+        whereAll: function (server, ids) {
+            return onServer(server, function (player) {
+                return ids.map(function (id) {
+                    var item = Items.get(Id.parse(id)), worn = 0, ground = 0;
+                    if (String(Items.getKey(item)) != id) return 'no item ' + id;
+                    Curios.getCuriosInventory(player).get().getCurios().forEach(function (slot, handler) {
+                        for (var i = 0; i < handler.getStacks().getSlots(); i++) if (handler.getStacks().getStackInSlot(i).is(item)) worn += handler.getStacks().getStackInSlot(i).getCount();
+                    });
+                    player.serverLevel().getAllEntities().forEach(function (e) { if (e instanceof Java.type('net.minecraft.world.entity.item.ItemEntity') && e.getItem().is(item)) ground += e.getItem().getCount(); });
+                    return id.split(':')[1] + ' ' + worn + '/' + player.getInventory().countItem(item) + '/' + ground;
+                }).join(' ');
+            });
+        },
+        fill: function (server) {
+            return onServer(server, function (player) {
+                var items = player.getInventory().items;
+                for (var i = 0; i < items.size(); i++) items.set(i, new Stack(Items.get(Id.parse('minecraft:stone')), 64));
+                return 'free slot ' + player.getInventory().getFreeSlot();
+            });
+        },
+        // where the diamonds are: in the bag, on the ground, in the slot
+        diamonds: function (server, slot) {
+            return onServer(server, function (player) {
+                var diamond = Items.get(Id.parse('minecraft:diamond')), bag = player.getInventory().countItem(diamond), ground = 0, there = stacks(player, slot);
+                player.serverLevel().getAllEntities().forEach(function (e) { if (e instanceof Java.type('net.minecraft.world.entity.item.ItemEntity') && e.getItem().is(diamond)) ground += e.getItem().getCount(); });
+                return 'bag ' + bag + ' ground ' + ground + ' slot ' + (there == null ? 'gone' : there.getStackInSlot(0).is(diamond) ? 'holds it' : 'empty');
+            });
+        }
+    };
+})()
