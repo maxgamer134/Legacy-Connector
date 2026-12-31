@@ -19,7 +19,8 @@ import org.slf4j.LoggerFactory;
 public final class EntityEvents1122 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Events");
     private static final java.util.Map<Class<?>, Long> LAST_WARNING = new java.util.concurrent.ConcurrentHashMap<>();
-    /** Set while a target handler runs: a handler that sets the target itself fires the modern target event again. */
+    /** Set while the modern target event is fired for a change the legacy handlers were already told of ({@link #mcc$targetTold}). */
+    private static final ThreadLocal<Boolean> IN_TARGET = ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static boolean registered;
 
     /** Runs what fires the modern target event for a change the legacy handlers were already told of. */
@@ -201,7 +202,7 @@ public final class EntityEvents1122 {
         });
         // 1.12.2 posted it after the target was set; a handler that wants no target sets it again (setAttackTarget(null)), which is what goes through here
         bus.addListener(EventPriority.LOWEST, (net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent e) -> {
-            if (e.isCanceled() || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent.class)) return;
+            if (e.isCanceled() || mcc$targetWasTold() || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent.class)) return;
             EntityLivingBase mob = living(e.getEntity());
             if (mob == null) return;
             var target = living(e.getNewAboutToBeSetTarget());

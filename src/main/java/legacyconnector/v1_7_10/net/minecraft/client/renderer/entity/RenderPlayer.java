@@ -313,7 +313,7 @@ public class RenderPlayer extends RendererLivingEntity {
 
     /** The cape alone, with the texture that is bound. */
     public void mcc$drawCape(EntityPlayer player, float partialTicks) {
-        if (modelBipedMain == null || !(player.mcc$entity instanceof net.minecraft.world.entity.player.Player p)) return;
+        if (modelBipedMain == null || org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.pose() == null) return;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.push();
         try {
             float pt = partialTicks;
