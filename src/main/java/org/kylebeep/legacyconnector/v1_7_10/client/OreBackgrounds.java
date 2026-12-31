@@ -156,9 +156,9 @@ public final class OreBackgrounds {
         if (out.containsKey(file)) return;
         byte[] original = LegacySprites.modTexture(domain, "textures/" + path + ".png");
         try {
-            byte[] deep = original == null ? null : onDeepslate(original, path); // as at the first load, an ore without a rock of its own too
-            if (deep != null) {
-                out.put(file, () -> deep);
+            byte[] ore = original == null ? null : onDeepslate(original, path); // as at the first load, an ore without a rock of its own too
+            if (ore != null) {
+                out.put(file, () -> ore);
                 copyAnimation(domain, path, file, out);
             }
         } catch (RuntimeException e) {
