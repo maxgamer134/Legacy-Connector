@@ -1,6 +1,6 @@
 # Water let loose beside old mods' blocks: one of a kind today's game has does as today's does, every other goes by its material as in the original,
 # and what is washed away gives itself and what it held, once. Each block stands in a stall of its own, with a source of water put in front of it.
-# Also what a mob's path takes for solid. The candles, a button that holds something and a light fluid: water-kinds-more.
+# The candles, a button that holds something and what a mob's path takes for solid: water-kinds-more.
 mods: 1.7.10 TConstruct-1.7.10-1.8.8
 mods: 1.7.10 Mantle-1.7.10-0.3.2b
 mods: 1.7.10 NovaCraft-V1.6.1-1.7.10
@@ -44,6 +44,3 @@ shot wk-wet-left
 cmd /tp @s 6 103 -2 0 40
 wait 20
 shot wk-wet-right
-# a wooden slab for crafting blocks movement, so a mob goes over it and not into it
-js lcOn(function(l){lcOW.mcc$wrap(l).setBlock(0,101,8,lcT.craftingSlabWood,0,2);return "low";})
-expect ^PATH slab=BLOCKED$ :: lcOn(function(l){return "PATH slab="+Java.type("net.minecraft.world.level.pathfinder.WalkNodeEvaluator").getPathTypeFromState(l,new lcP(0,101,8));})
