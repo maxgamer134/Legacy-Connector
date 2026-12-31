@@ -45,7 +45,7 @@ public abstract class ServerChunkCacheReadyOffThreadMixin {
         }
         var holder = cache.getVisibleChunkIfPresent(ChunkPos.asLong(x, z));
         if (holder != null && holder.getChunkIfPresent(ChunkStatus.FULL) instanceof LevelChunk chunk) cir.setReturnValue(chunk);
-        else if (ServerWork.active() || LegacyModLocks.holdsAny()) {
+        else if (ServerWork.active() || org.kylebeep.legacyconnector.core.worldgen.GenerationCall.running() || LegacyModLocks.holdsAny()) {
             cir.setReturnValue(GenerationChunkWait.await(cache.getChunkFuture(x, z, status, load), x, z, load));
         }
     }

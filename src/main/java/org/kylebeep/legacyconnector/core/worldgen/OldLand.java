@@ -146,11 +146,11 @@ public final class OldLand {
         }
 
         /**
-         * The column at a place, null for the game's own. A thread that holds a mod's lock gets the game's answer, as before: the old code may wait for
-         * that lock, and what such a generator reads must not depend on which chunks were asked for earlier.
+         * The column at a place, null for the game's own. A thread in the middle of an old generator, or with a mod's lock, gets the game's answer: the old code may
+         * wait for that lock, and what such a generator reads must not depend on which chunks were asked for earlier.
          */
         public Column column(int x, int z) {
-            if (BUSY.get() != null || LegacyModLocks.holdsAny()) return null;
+            if (BUSY.get() != null || GenerationCall.running() || LegacyModLocks.holdsAny()) return null;
             long key = ChunkPos.asLong(x >> 4, z >> 4);
             Column[] found;
             synchronized (chunks) {

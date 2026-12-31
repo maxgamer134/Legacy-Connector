@@ -258,7 +258,8 @@ public class LegacyChunkGenerator extends ChunkGenerator
                             synchronized (biomeLock(provider)) {
                                 Chunk.mcc$beginDetached();
                                 try {
-                                    generated = terrainRandom(provider).terrain(provider, chunkSeed(cx, cz), () -> provider.provideChunk(cx, cz));
+                                    generated = terrainRandom(provider).terrain(provider, chunkSeed(cx, cz), () -> org.kylebeep.legacyconnector.core.worldgen.GenerationCall.get(
+                                            org.kylebeep.legacyconnector.core.worldgen.GenerationCall.Kind.TERRAIN, () -> provider.provideChunk(cx, cz)));
                                 } finally {
                                     Chunk.mcc$endDetached();
                                 }
@@ -647,6 +648,15 @@ public class LegacyChunkGenerator extends ChunkGenerator
         }
     }
 
+    /** A population has sand fall at once and ends that itself, but not when it throws: then sand would never fall as an entity again. */
+    static void falling(Runnable population) {
+        try {
+            population.run();
+        } finally {
+            legacyconnector.v1_7_10.net.minecraft.block.BlockFalling.fallInstantly = false;
+        }
+    }
+
     /** The legacy {@code populate} of one chunk, then (unless a vanilla feature runs them in this dimension) the mods' world generators. */
     void populate(WorldGenLevel level, ChunkAccess chunk, boolean worldGenerators) {
         IChunkProvider provider = legacy();
@@ -674,7 +684,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
                                         synchronized (biomeLock(provider)) {
                                             World shared = legacyWorld();
                                             org.kylebeep.legacyconnector.core.worldgen.TerrainRandom.population(provider, chunkSeed(chunk.getPos().x, chunk.getPos().z), shared == null ? null : shared.rand);
-                                            provider.populate(provider, chunk.getPos().x, chunk.getPos().z);
+                                            falling(() -> provider.populate(provider, chunk.getPos().x, chunk.getPos().z));
                                             ModernTerrain1710 modern = decidedModern();
                                             if (modern != null) modern.populated.incrementAndGet();
                                             stopped[0] = intercept(chunk.getPos().x, chunk.getPos().z, provider);

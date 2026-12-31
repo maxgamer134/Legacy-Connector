@@ -346,7 +346,7 @@ public final class LegacyModLocks {
         org.kylebeep.legacyconnector.core.worldgen.GenerationHolds.during(() -> {
             Turn turn = turn((OwnedLock) lock, Long.MAX_VALUE);
             try {
-                body.run();
+                org.kylebeep.legacyconnector.core.worldgen.GenerationCall.run(org.kylebeep.legacyconnector.core.worldgen.GenerationCall.Kind.DECORATION, body);
             } finally {
                 if (turn != null) turn.unlock();
             }

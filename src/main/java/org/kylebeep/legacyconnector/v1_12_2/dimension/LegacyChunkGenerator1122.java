@@ -614,7 +614,8 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                 order.writeLock().lock();
                 try {
                     synchronized (generator) {
-                        generated = terrainRandom(generator).terrain(generator, chunkSeed(cx, cz), () -> generator.generateChunk(cx, cz));
+                        generated = terrainRandom(generator).terrain(generator, chunkSeed(cx, cz), () -> org.kylebeep.legacyconnector.core.worldgen.GenerationCall.get(
+                                org.kylebeep.legacyconnector.core.worldgen.GenerationCall.Kind.TERRAIN, () -> generator.generateChunk(cx, cz)));
                     }
                 } finally {
                     order.writeLock().unlock();
@@ -623,7 +624,8 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                 order.readLock().lock();
                 try {
                     synchronized (lane) {
-                        generated = lane.generateChunk(cx, cz);
+                        generated = org.kylebeep.legacyconnector.core.worldgen.GenerationCall.get(
+                                org.kylebeep.legacyconnector.core.worldgen.GenerationCall.Kind.TERRAIN, () -> lane.generateChunk(cx, cz));
                     }
                 } finally {
                     order.readLock().unlock();
@@ -731,6 +733,15 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         }
     }
 
+    /** A population has sand fall at once and ends that itself, but not when it throws: then sand would never fall as an entity again. */
+    static void falling(Runnable population) {
+        try {
+            population.run();
+        } finally {
+            legacyconnector.v1_12_2.net.minecraft.block.BlockFalling.fallInstantly = false;
+        }
+    }
+
     private void populate(IChunkGenerator generator, int cx, int cz) {
         order.writeLock().lock();
         try {
@@ -738,9 +749,9 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                 org.kylebeep.legacyconnector.core.worldgen.TerrainRandom.population(generator, chunkSeed(cx, cz), legacyLevel == null ? null : WorldBridge1122.wrap(legacyLevel).rand);
                 // 1.8's populate is handed the world's chunk provider
                 if (generator instanceof legacyconnector.v1_12_2.net.minecraft.world.gen.IChunkProvider189 old && legacyLevel != null) {
-                    old.populate(WorldBridge1122.wrap(legacyLevel).mcc$serverChunkProvider(), cx, cz);
+                    falling(() -> old.populate(WorldBridge1122.wrap(legacyLevel).mcc$serverChunkProvider(), cx, cz));
                 } else {
-                    generator.populate(cx, cz);
+                    falling(() -> generator.populate(cx, cz));
                 }
             }
         } finally {

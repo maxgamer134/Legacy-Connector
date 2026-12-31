@@ -37,7 +37,7 @@ class OldLandTest {
     }
 
     /** Stone up to 60 everywhere; the old code puts a cliff to 100 with a hole at 70 to 79 into column 3, 5 of each chunk. */
-    private static class Cliff implements OldLand.Maker {
+    static class Cliff implements OldLand.Maker {
         final AtomicInteger made = new AtomicInteger(), reads = new AtomicInteger();
         java.util.function.Consumer<ChunkAccess> also = c -> {};
 
