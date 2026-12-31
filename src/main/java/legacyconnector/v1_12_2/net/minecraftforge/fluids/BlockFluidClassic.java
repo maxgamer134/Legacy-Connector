@@ -153,7 +153,15 @@ public class BlockFluidClassic extends BlockFluidBase {
     }
 
     protected boolean canFlowInto(IBlockAccess world, BlockPos pos) {
-        return world.getBlockState(pos).getBlock() == this || canDisplace(world, pos);
+        if (world.isAirBlock(pos)) return true;
+        IBlockState state = world.getBlockState(pos);
+        if (state.getBlock() == this) return true;
+        if (displacements.containsKey(state.getBlock())) return displacements.get(state.getBlock());
+        Material material = state.getMaterial();
+        if (material.blocksMovement() || material == Material.WATER || material == Material.LAVA || material == Material.PORTAL) return false;
+        int otherDensity = getDensity(world, pos);
+        if (otherDensity == Integer.MAX_VALUE) return true;
+        return this.density > otherDensity;
     }
 
     protected int getLargerQuanta(IBlockAccess world, BlockPos pos, int compare) {

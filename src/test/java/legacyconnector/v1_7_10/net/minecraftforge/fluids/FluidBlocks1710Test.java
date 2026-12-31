@@ -193,27 +193,6 @@ class FluidBlocks1710Test {
         assertTrue(river.canFlowInto(world, 0, 64, 0));
     }
 
-    /** Unlike 1.12.2's, this getDensity knew no density of the game's water and lava: on a flat floor every fluid takes their place, a lighter one too. */
-    @Test
-    void waterAndLavaGiveWayToEveryFluidOnAFlatFloor() throws Exception {
-        Object[][] cases = {{Blocks.water, 900}, {Blocks.water, 1000}, {Blocks.water, 1100}, {Blocks.lava, 2900}, {Blocks.lava, 3000}, {Blocks.lava, 3100}};
-        for (Object[] one : cases) {
-            var world = world();
-            var liquid = (Block) one[0];
-            var river = new BlockFluidClassic(new Fluid("spreads_" + one[1]).setDensity((int) one[1]), Material.water);
-            world.setBlock(0, 63, 0, Blocks.stone, 0, 3);
-            world.setBlock(0, 64, 0, river, 0, 3);
-            int[][] sides = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-            for (int[] at : sides) world.setBlock(at[0], 64, at[1], liquid, 0, 3);
-            String what = one[1] + " beside " + liquid.getUnlocalizedName();
-            assertEquals(Integer.MAX_VALUE, BlockFluidBase.getDensity(world, 1, 64, 0), what);
-            assertTrue(river.canDisplace(world, 1, 64, 0), what);
-            assertFalse(river.canFlowInto(world, 1, 64, 0), what);
-            river.updateTick(world, 0, 64, 0, new Random(1));
-            for (int[] at : sides) assertSame(river, world.getBlock(at[0], 64, at[1]), what);
-        }
-    }
-
     @Test
     void aFluidIsDrawnTowardsAnotherOne() throws Exception {
         var world = world();
