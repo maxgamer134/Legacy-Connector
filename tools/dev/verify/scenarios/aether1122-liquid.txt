@@ -22,10 +22,16 @@ wait 40
 cmd /tp @s 11.5 83 8.5 90 45
 wait 20
 shot aether-liquid1122-pocket
-# generated Aether land: water sources beside air that never ran (a number to compare between the two builds, not judged here)
-js tOn(function(){var l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location()).indexOf('aether_i')>=0)l=k;}tAe=l;var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,-11640.5,170.0,-11520.5,-90.0,35.0);return 'moved to '+l.dimension().location();})
-wait 600
-js tCount=function(cx0){var src=0,still=0,W=T('net.minecraft.world.level.block.Blocks').WATER,D=T('net.minecraft.core.Direction');for(var cx=cx0;cx<cx0+4;cx++)for(var cz=-724;cz<-716;cz++){var c=tAe.getChunk(cx,cz);for(var x=0;x<16;x++)for(var z=0;z<16;z++)for(var y=0;y<160;y++){var p=new BP(cx*16+x,y,cz*16+z),s=c.getBlockState(p);if(String(s.getBlock())!=String(W)||!s.getFluidState().isSource())continue;src++;var sides=[D.NORTH,D.SOUTH,D.EAST,D.WEST];for(var i=0;i<4;i++)if(tAe.getBlockState(p.relative(sides[i])).isAir()){still++;break;}}}return 'chunks '+cx0+' sources '+src+' beside-air '+still;};'ready'
-js tOn(function(){return tCount(-732);})
-js tOn(function(){return tCount(-728);})
+# generated Aether land: the first water source the generator left beside an open side, looked at from there (water beside air that never ran is counted
+# in the chunks searched, a number to compare between the two builds, not judged here)
+js tOn(function(){var l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location()).indexOf('aether_i')>=0)l=k;}tAe=l;tSpot=null;tNext=0;tSrc=0;tStill=0;tRing=[];for(var r=0;r<=14;r++)for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z+=(Math.abs(x)==r?1:2*r))tRing.push([x,z]);return 'searches '+l.dimension().location()+' chunks '+tRing.length;})
+js tFind=function(){var W=T('net.minecraft.world.level.block.Blocks').WATER,D=T('net.minecraft.core.Direction'),sides=[D.NORTH,D.SOUTH,D.EAST,D.WEST],till=Math.min(tNext+120,tRing.length);for(;tNext<till&&tSpot==null;tNext++){var cx=tRing[tNext][0],cz=tRing[tNext][1],c=tAe.getChunk(cx,cz);for(var x=0;x<16;x++)for(var z=0;z<16;z++)for(var y=1;y<150;y++){var p=new BP(cx*16+x,y,cz*16+z),s=c.getBlockState(p);if(String(s.getBlock())!=String(W)||!s.getFluidState().isSource())continue;tSrc++;for(var i=0;i<4;i++){if(tAe.getBlockState(p.relative(sides[i])).isAir()){tStill++;}var free=true;for(var n=1;n<=6&&free;n++){var b=tAe.getBlockState(p.relative(sides[i],n));free=b.isAir()||String(b.getBlock())==String(W);}if(free&&tAe.getBlockState(p.relative(sides[i],6)).isAir()&&tAe.getBlockState(p.relative(sides[i],6).above()).isAir()&&tSpot==null)tSpot=[p,sides[i]];}}}return 'chunks '+tNext+' sources '+tSrc+' beside-air '+tStill+' spot '+(tSpot==null?'none':tSpot[0].toShortString()+' '+tSpot[1]);};'ready'
+js tOn(tFind)
+js tOn(tFind)
+js tOn(tFind)
+js tOn(tFind)
+expect ^found true$ :: 'found '+(tSpot!=null)
+js tOn(function(){var p=server.getPlayerList().getPlayers().get(0),c=tSpot[0].relative(tSpot[1],6);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(tAe,c.getX()+0.5,c.getY()-0.5,c.getZ()+0.5,tSpot[1].getOpposite().toYRot(),8.0);return 'moved to '+c.toShortString();})
+js mc.options.hideGui=true; 'hud'
+wait 300
 shot aether-liquid1122-land
