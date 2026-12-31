@@ -285,6 +285,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.vb1_7_3.PlayerInventoryNetworkB173.install();
 
         CompatComponents.REGISTER.register(modBus);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.AddedParticle1122.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.data.CompatEnchantments.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.vb1_7_3.SpawnOverrideModifierB173.REGISTER.register(modBus);
         org.kylebeep.legacyconnector.core.worldgen.LegacySpawnListModifier.init();

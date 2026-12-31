@@ -200,6 +200,7 @@ public final class Client1122 {
         org.kylebeep.legacyconnector.core.client.SuffixedSprites.install(modBus);
         modBus.addListener(ClientGui1122::onRegisterScreens);
         LegacyParticles1122.register();
+        modBus.addListener(LegacyParticles1122::onRegisterProviders);
         ParticleDraw1122.install();
         ScreenEvents1122.register();
         ClientEvents1122.register();
