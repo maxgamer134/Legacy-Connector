@@ -40,6 +40,8 @@ shot dimension-packets-overworld
 js tOn(function(){tGo('deeperdarker:otherside');return 'there';})
 wait 200
 expect ^same true player -?\d+ provider -?\d+$ :: tOn(tDims)
+# the number a mod reads from the player leads back to this dimension's world, not to the overworld
+expect ^world deeperdarker:otherside$ :: tOn(function(){var p=server.getPlayerList().getPlayers().get(0),n=T('legacyconnector.v1_12_2.net.minecraft.entity.Entity').mcc$get$dimension(T('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p));return 'world '+T('legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLCommonHandler').instance().getMinecraftServerInstance().getWorld(n).mcc$levelObject().dimension().location();})
 js tBuilt=tOn(tBuild)
 expect ^built chisel:auto_chisel tile TileAutoChisel$ :: tBuilt
 wait 60

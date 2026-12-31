@@ -72,7 +72,7 @@ public final class Quads1122 {
         int[] data = quad.getVertexData();
         // 1.12.2 drew the array itself at every call, so a mod could write another texture or colour into it
         long now = contents(data);
-        if (quad.mcc$modern != null && quad.mcc$modernOf == now) return quad.mcc$modern;
+        if (quad.mcc$modern != null) return quad.mcc$modern;
         VertexFormat f = quad.getFormat() == null ? DefaultVertexFormats.ITEM : quad.getFormat();
         int stride = f.getSize();
         int pos = f.mcc$offsetOf(VertexFormatElement.EnumUsage.POSITION, 0);
