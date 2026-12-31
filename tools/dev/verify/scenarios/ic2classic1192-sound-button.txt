@@ -12,6 +12,9 @@ wait 20
 expect ^ON TOP none ROW IC2 Classic Audio$ :: orSay((function(){var t=orFind(mc.screen.children()),r=orRow();return 'ON TOP '+(t==null?'none':t.getX()+','+t.getY())+' ROW '+(r==null?'none':r.getMessage().getString());})())
 shot sound-top
 # the button moves with the list, and at the end of it stands under the game's last row
+# in a low window, as the whole list fits in the scene's own
+js mc.screen.resize(mc,mc.getWindow().getGuiScaledWidth(),200);'low'
+wait 5
 js orList().setScrollAmount(100000);'scrolled'
 wait 10
 expect ^SCROLLED [1-9]\d*(\.\d+)? INSIDE true BELOW true$ :: orSay((function(){var l=orList(),w=orRow(),n=l.children().size(),b=l.children().get(n-2).children().get(0);return 'SCROLLED '+l.getScrollAmount()+' INSIDE '+(w.getY()>=l.getY()&&w.getY()+w.getHeight()<=l.getY()+l.getHeight()+4)+' BELOW '+(w.getX()==b.getX()&&w.getY()>=b.getY()+20);})())
