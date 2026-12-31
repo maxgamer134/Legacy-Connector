@@ -36,7 +36,7 @@ var GD = (function () {
     var st = block(id).defaultBlockState(), all = {}, i;
     for (i = 0; i < n; i++) {
       var one = {};
-      B.getDrops(st, level, new BP(0, 149, 4), null, player, pick).forEach(function (s) { one[name(s)] = (one[name(s)] || 0) + s.getCount(); });
+      B.getDrops(st, level, new BP(0, 149, 4), null, player, pick).forEach(function (s) { if (!s.isEmpty()) one[name(s)] = (one[name(s)] || 0) + s.getCount(); });
       for (var k in one) (all[k] = all[k] || []).push(one[k]);
     }
     return Object.keys(all).sort().map(function (k) { var a = all[k]; return k + ' ' + Math.min.apply(null, a) + '..' + Math.max.apply(null, a) + ' in ' + a.length; }).join(', ') || 'nothing';
