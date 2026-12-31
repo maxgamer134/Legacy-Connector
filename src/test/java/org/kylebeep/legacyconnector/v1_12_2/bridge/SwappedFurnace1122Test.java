@@ -159,7 +159,9 @@ class SwappedFurnace1122Test {
         assertEquals("Forge One", tile.getName());
 
         // saved as the host's from then on: the game's own way of loading reads it
-        var saved = host.saveWithFullMetadata(level.registryAccess());
+        // the test's type has no registry name, with which the game writes the id
+        var saved = host.saveWithoutMetadata(level.registryAccess());
+        saved.putString("id", String.valueOf(BlockEntityType.getKey(host.getType())));
         assertNull(SwappedTiles.load(SwappedTiles.of(state(false)), AT, state(false), saved, level.registryAccess()));
         var again = new Legacy1122BlockEntity(AT, state(false));
         again.loadWithComponents(saved, level.registryAccess());
