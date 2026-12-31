@@ -1,0 +1,79 @@
+# 1.7.10: a mod's mob made by /summon or a spawner reads the data it was given (CommandSummon, MobSpawnerBaseLogic). Thaumcraft's Pech saves its kind as
+# PechType (0 forager, 1 mage, 2 stalker) and draws another texture for each.
+# Run: SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh summoned-data-1710     Control: f7a8ec3743 (every given key is lost: kinds 0, item type 3, shard not fragile)
+# left to right plain forager, summoned mage, summoned stalker with Pos, UUID and Tags, then the spawner's stalker in front of its spawner.
+failures: all
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+world: minecraft:flat
+wait 100
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -8 148 -4 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 8 8 154 8 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /clear @s
+wait 20
+js mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.hideGui=true; 'options'
+js lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE; lcPech=(function(){var it=lcR.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(/^thaumcraft:(.*[._])?pech$/.test(k))return k;}return 'none';})(); lcPech
+expect ^thaumcraft: :: lcPech
+js lcDo=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),c);});return c;}; 'lcDo'
+js lcStill="NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f]"; 'still'
+js lcAt=function(x,z){var r=[];server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(String(lcR.getKey(e.getType()))==lcPech&&Math.abs(e.getX()-x)<1&&Math.abs(e.getZ()-z)<1.6)r.push(e);}});return r;}; 'lcAt'
+js lcKind=function(x,z){var a=lcAt(x,z);if(a.length!=1)return 'MOBS '+a.length;var l=a[0].mcc$legacy();return 'KIND '+l.getPechType()+' ANGER '+l.getAnger();}; 'lcKind'
+js lcDo('summon '+lcPech+' -4.5 149 5.5 {}')
+js lcDo('data merge entity @e[type='+lcPech+',limit=1] {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}')
+js lcDo('summon '+lcPech+' -1.5 149 5.5 {'+lcStill+',PechType:1b}')
+js lcDo('summon '+lcPech+' 1.5 149 5.5 {'+lcStill+',PechType:2b,Pos:[40.0d,149.0d,40.0d],UUID:[I;1,2,3,4],Tags:["own"]}')
+js lcDo('setblock 5 149 6 minecraft:spawner{Delay:20s,MinSpawnDelay:9999s,MaxSpawnDelay:9999s,SpawnCount:4s,SpawnRange:1s,MaxNearbyEntities:1s,RequiredPlayerRange:32s,SpawnData:{entity:{id:"'+lcPech+'",'+lcStill+',PechType:2b},custom_spawn_rules:{block_light_limit:{min_inclusive:0,max_inclusive:15},sky_light_limit:{min_inclusive:0,max_inclusive:15}}}}')
+wait 60
+# a guard only, 0 on both builds: a tag that names nothing but the mob is not read
+expect ^KIND 0 ANGER 0$ :: lcKind(-4.5,5.5)
+expect ^KIND 1 ANGER 0$ :: lcKind(-1.5,5.5)
+expect ^KIND 2 ANGER 0$ :: lcKind(1.5,5.5)
+expect ^OWN true 00000001-0000-0002-0000-000300000004$ :: (function(){var e=lcAt(1.5,5.5)[0];return 'OWN '+e.getTags().contains('own')+' '+e.getUUID().toString();})()
+expect within 400 ^SPAWNED [1-9][0-9]* KINDS 2$ :: (function(){var n=0,k={};server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(String(lcR.getKey(e.getType()))==lcPech&&e.getX()>3){n++;k[e.mcc$legacy().getPechType()]=1;}}});return 'SPAWNED '+n+' KINDS '+Object.keys(k).join(',');})()
+cmd /tick freeze
+wait 20
+# the hosts of a mod's item entity and projectile (constructor: type 3, not fragile); frozen, so that neither moves on
+js lcNamed=function(re){var it=lcR.keySet().iterator();while(it.hasNext()){var k=String(it.next());if(re.test(k))return k;}return 'none';}; lcItem=lcNamed(/^thaumcraft:.*follow(ing)?_?item$/); lcShard=lcNamed(/^thaumcraft:.*frost_?shard$/); lcItem+' '+lcShard
+expect ^thaumcraft:\S+ thaumcraft:\S+$ :: lcItem+' '+lcShard
+js lcDo('summon '+lcItem+' -6.5 152 5.5 {type:7s,Item:{id:"minecraft:diamond",count:1}}')
+js lcDo('summon '+lcShard+' 6.5 153 3.5 {fragile:1b,NoGravity:1b}')
+js lcOld=function(id){var r=null;server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(String(lcR.getKey(e.getType()))==id)r=e.mcc$legacy();}});return r;}; 'lcOld'
+expect ^ITEM type 7$ :: (function(){var l=lcOld(lcItem);if(l==null)return 'ITEM none';var f=l.getClass().getDeclaredField('type');f.setAccessible(true);return 'ITEM type '+f.get(l);})()
+expect ^SHARD fragile true$ :: (function(){var l=lcOld(lcShard);return l==null?'SHARD none':'SHARD fragile '+l.fragile;})()
+js lcDo('kill @e[type='+lcItem+']'); lcDo('kill @e[type='+lcShard+']')
+shot summoned-row
+cmd /tp @s -1.5 149 2.5 0 15
+wait 20
+shot summoned-mage
+cmd /tp @s 1.5 149 2.5 0 15
+wait 20
+shot summoned-stalker
+cmd /tp @s 4.5 149 2.5 0 15
+wait 20
+shot summoned-spawner
+cmd /tick unfreeze
+wait 20
+# saved with the world and read again: every mob keeps its kind
+expect ^WORLD .+$ :: 'WORLD '+(lcWorld=String(server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).toAbsolutePath().normalize().getFileName()))
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js mc.createWorldOpenFlows().openWorld(lcWorld, function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+expect within 300 Player :: mc.player == null ? "none" : "Player"
+wait 100
+expect ^KIND 0 ANGER 0$ :: lcKind(-4.5,5.5)
+expect ^KIND 1 ANGER 0$ :: lcKind(-1.5,5.5)
+expect ^KIND 2 ANGER 0$ :: lcKind(1.5,5.5)
+expect ^SPAWNED [1-9][0-9]* KINDS 2$ :: (function(){var n=0,k={};server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(String(lcR.getKey(e.getType()))==lcPech&&e.getX()>3){n++;k[e.mcc$legacy().getPechType()]=1;}}});return 'SPAWNED '+n+' KINDS '+Object.keys(k).join(',');})()
+cmd /tp @s 0.5 149 0.5 0 5
+js mc.options.hideGui=true; 'gui off'
+wait 40
+shot summoned-row-rejoined
+logabsent threw while reading its NBT

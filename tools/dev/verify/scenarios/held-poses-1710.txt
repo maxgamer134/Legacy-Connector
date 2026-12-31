@@ -1,0 +1,251 @@
+# cedb426f, 1.7.10: a blocking sword and a drawn bow, first and third person, right and left hand.
+# Run: SEARCH_EXTRA=<test jars dir>/suite-jars tools/dev/verify-client.sh held-poses-1710     Control: e783506360
+failures: all
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+mods: 1.7.10 EnderZoo-1.7.10-1.0.15.32
+world: minecraft:flat
+wait 100
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:smooth_stone
+cmd /fill -6 149 8 6 154 8 minecraft:white_concrete
+cmd /fill -6 149 -7 6 154 -7 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js mc.options.bobView().set(false); mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.hideGui=false; slotZero=mc.player.getInventory().selected; 'options'
+js lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcS=Java.type('net.minecraft.world.item.ItemStack'); lcE=Java.type('net.minecraft.world.entity.EquipmentSlot'); 'types'
+js lcId=function(ns,res){var a=[];var it=lcR.ITEM.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getNamespace())==ns)a.push(k);}a.sort(function(x,y){return String(x)<String(y)?-1:1;});for(var i=0;i<res.length;i++){for(var j=0;j<a.length;j++){if(res[i].test(String(a[j].getPath())))return a[j];}}log.info('IDS '+ns+' '+a.join(' '));return null;}; 'lcId'
+js lcStack=function(id){return id==null?lcS.EMPTY:new lcS(lcR.ITEM.get(id));}; lcMe=function(slot,id){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).setItemSlot(lcE[slot],lcStack(id));});return slot+' '+id;}; 'lcMe'
+js lcTag=function(tag,slot,id){var n=0;server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains(tag)){e.setItemSlot(lcE[slot],lcStack(id));n++;}}});return 'SET '+n;}; 'lcTag'
+js lcCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);mc.options.hideGui=false;return n;}; 'lcCam'
+js lcSeen=function(tag){var it=mc.level.entitiesForRendering().iterator();var f=null;while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf(tag)>=0)f=e;}return f;}; 'lcSeen'
+js dUse=function(on){if(on)Java.type('net.minecraft.client.KeyMapping').click(mc.options.keyUse.getKey());mc.options.keyUse.setDown(on);return 'use '+on;}; 'dUse'
+js lc_sword=lcId('thaumcraft',[/^itemswordthaumium$/]); ''+lc_sword
+expect ^thaumcraft:.+$ :: ''+lc_sword
+js lc_zbow=lcId('enderzoo',[/guardian.*bow/,/bow/]); ''+lc_zbow
+expect ^enderzoo:.+$ :: ''+lc_zbow
+js lc_bbow=lcId('thaumcraft',[/^itembowbone$/]); ''+lc_bbow
+expect ^thaumcraft:.+$ :: ''+lc_bbow
+js lcMe('MAINHAND',lc_sword)
+cmd /give @s minecraft:arrow 64
+wait 10
+js mc.options.mainHand().set(Java.type('net.minecraft.world.entity.HumanoidArm').RIGHT); mc.options.broadcastOptions(); lcMe('OFFHAND',null); lcMe('MAINHAND',lc_sword)
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot sword-right-fp-rest
+js dUse(true)
+wait 30
+expect ^USE true MAIN_HAND BLOCK$ :: 'USE '+mc.player.isUsingItem()+' '+mc.player.getUsedItemHand()+' '+mc.player.getUseItem().getUseAnimation()
+shot sword-right-fp-use
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot sword-right-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot sword-right-tp-back
+js dUse(false)
+wait 10
+js lcMe('MAINHAND',null); lcMe('OFFHAND',lc_sword)
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot sword-left-fp-rest
+js dUse(true)
+wait 30
+expect ^USE true OFF_HAND BLOCK$ :: 'USE '+mc.player.isUsingItem()+' '+mc.player.getUsedItemHand()+' '+mc.player.getUseItem().getUseAnimation()
+shot sword-left-fp-use
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot sword-left-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot sword-left-tp-back
+js dUse(false)
+wait 10
+js lcMe('OFFHAND',null); lcMe('MAINHAND',lc_sword); mc.options.mainHand().set(Java.type('net.minecraft.world.entity.HumanoidArm').LEFT); mc.options.broadcastOptions(); 'left-handed'
+wait 20
+expect ^LEFT$ :: ''+mc.player.getMainArm()
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot sword-lefty-fp-rest
+js dUse(true)
+wait 30
+expect ^USE true MAIN_HAND BLOCK$ :: 'USE '+mc.player.isUsingItem()+' '+mc.player.getUsedItemHand()+' '+mc.player.getUseItem().getUseAnimation()
+shot sword-lefty-fp-use
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot sword-lefty-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot sword-lefty-tp-back
+js dUse(false)
+wait 10
+js mc.options.mainHand().set(Java.type('net.minecraft.world.entity.HumanoidArm').RIGHT); mc.options.broadcastOptions(); 'right-handed'
+js mc.options.mainHand().set(Java.type('net.minecraft.world.entity.HumanoidArm').RIGHT); mc.options.broadcastOptions(); lcMe('OFFHAND',null); lcMe('MAINHAND',lc_zbow)
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot zbow-right-fp-rest
+js dUse(true)
+wait 30
+expect ^USE true MAIN_HAND BOW$ :: 'USE '+mc.player.isUsingItem()+' '+mc.player.getUsedItemHand()+' '+mc.player.getUseItem().getUseAnimation()
+shot zbow-right-fp-use
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot zbow-right-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot zbow-right-tp-back
+js dUse(false)
+wait 10
+js lcMe('MAINHAND',null); lcMe('OFFHAND',lc_zbow)
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot zbow-left-fp-rest
+js dUse(true)
+wait 30
+expect ^USE true OFF_HAND BOW$ :: 'USE '+mc.player.isUsingItem()+' '+mc.player.getUsedItemHand()+' '+mc.player.getUseItem().getUseAnimation()
+shot zbow-left-fp-use
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot zbow-left-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot zbow-left-tp-back
+js dUse(false)
+wait 10
+js lcMe('OFFHAND',null); lcMe('MAINHAND',lc_zbow); mc.options.mainHand().set(Java.type('net.minecraft.world.entity.HumanoidArm').LEFT); mc.options.broadcastOptions(); 'left-handed'
+wait 20
+expect ^LEFT$ :: ''+mc.player.getMainArm()
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot zbow-lefty-fp-rest
+js dUse(true)
+wait 30
+expect ^USE true MAIN_HAND BOW$ :: 'USE '+mc.player.isUsingItem()+' '+mc.player.getUsedItemHand()+' '+mc.player.getUseItem().getUseAnimation()
+shot zbow-lefty-fp-use
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot zbow-lefty-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot zbow-lefty-tp-back
+js dUse(false)
+wait 10
+js mc.options.mainHand().set(Java.type('net.minecraft.world.entity.HumanoidArm').RIGHT); mc.options.broadcastOptions(); 'right-handed'
+js mc.options.mainHand().set(Java.type('net.minecraft.world.entity.HumanoidArm').RIGHT); mc.options.broadcastOptions(); lcMe('OFFHAND',null); lcMe('MAINHAND',lc_bbow)
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot bbow-right-fp-rest
+js dUse(true)
+wait 30
+expect ^USE true MAIN_HAND BOW$ :: 'USE '+mc.player.isUsingItem()+' '+mc.player.getUsedItemHand()+' '+mc.player.getUseItem().getUseAnimation()
+shot bbow-right-fp-use
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot bbow-right-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot bbow-right-tp-back
+js dUse(false)
+wait 10
+js lcMe('MAINHAND',null); lcMe('OFFHAND',lc_bbow)
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot bbow-left-fp-rest
+js dUse(true)
+wait 30
+expect ^USE true OFF_HAND BOW$ :: 'USE '+mc.player.isUsingItem()+' '+mc.player.getUsedItemHand()+' '+mc.player.getUseItem().getUseAnimation()
+shot bbow-left-fp-use
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot bbow-left-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot bbow-left-tp-back
+js dUse(false)
+wait 10
+js lcMe('OFFHAND',null); lcMe('MAINHAND',lc_bbow); mc.options.mainHand().set(Java.type('net.minecraft.world.entity.HumanoidArm').LEFT); mc.options.broadcastOptions(); 'left-handed'
+wait 20
+expect ^LEFT$ :: ''+mc.player.getMainArm()
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot bbow-lefty-fp-rest
+js dUse(true)
+wait 30
+expect ^USE true MAIN_HAND BOW$ :: 'USE '+mc.player.isUsingItem()+' '+mc.player.getUsedItemHand()+' '+mc.player.getUseItem().getUseAnimation()
+shot bbow-lefty-fp-use
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot bbow-lefty-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot bbow-lefty-tp-back
+js dUse(false)
+wait 10
+js mc.options.mainHand().set(Java.type('net.minecraft.world.entity.HumanoidArm').RIGHT); mc.options.broadcastOptions(); 'right-handed'
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+js lcMe('MAINHAND',null); lcMe('OFFHAND',null)
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /summon minecraft:armor_stand 0.5 149 3.0 {ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:["lc"],Rotation:[180f,0f]}
+cmd /summon minecraft:husk 2.2 149 3.0 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,Tags:["lch"],Rotation:[180f,0f]}
+wait 20
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_sword)
+expect ^SET 1$ :: lcTag('lch','MAINHAND',lc_sword)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_zbow)
+expect ^SET 1$ :: lcTag('lch','OFFHAND',lc_zbow)
+wait 20
+shot mobs-sword-bow
+logabsent legacy mod\(s\) (failed to load|partly loaded)
+logabsent Legacy item renderer .* failed

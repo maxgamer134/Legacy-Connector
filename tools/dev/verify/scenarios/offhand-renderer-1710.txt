@@ -1,0 +1,38 @@
+# claude/offhand-player-renderer-1710 8004890b13, 1.7.10: the left hand's item on a player a mod's own RenderPlayer draws.
+# CONTROL f7a8ec3743: OFF must FAIL (atlas 0). The OVERRIDE line proves the mod's renderer draws the player; if it fails on both, Galacticraft is the wrong mod.
+failures: all
+mods: 1.7.10 Galacticraft-1.7-3.0.12.504
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:smooth_stone
+cmd /fill -6 149 8 6 154 8 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js mc.options.bobView().set(false); 'options'
+expect ^OVERRIDE true$ :: 'OVERRIDE '+(Java.type('org.kylebeep.legacyconnector.v1_7_10.client.LegacyPlayerRendererOverride').registered(mc.player)!=null)
+js lcCount=function(){var a=0;var real=mc.renderBuffers().bufferSource();var ps=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))();var src=new (Java.type('net.minecraft.client.renderer.MultiBufferSource'))({getBuffer:function(t){if(String(t).indexOf('atlas/blocks')>=0)a++;return real.getBuffer(t);}});mc.getEntityRenderDispatcher().render(mc.player,0.0,0.0,0.0,0.0,1.0,ps,src,15728880);real.endBatch();return a;}; 'lcCount'
+expect ^EMPTY 0$ :: 'EMPTY '+lcCount()
+cmd /item replace entity @s weapon.offhand with minecraft:stone
+wait 20
+expect ^OFF [1-9][0-9]* :: 'OFF '+lcCount()+' '
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'front'
+wait 20
+shot offhand-block-front
+cmd /item replace entity @s weapon.offhand with minecraft:shield
+wait 20
+shot offhand-shield-front
+js mc.options.keyUse.setDown(true); Java.type('net.minecraft.client.KeyMapping').click(mc.options.keyUse.getKey()); 'use'
+wait 20
+expect ^true OFF_HAND$ :: mc.player.isUsingItem()+' '+mc.player.getUsedItemHand()
+shot offhand-shield-blocking
+js mc.options.keyUse.setDown(false); 'released'
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+logabsent legacy mod\(s\) (failed to load|partly loaded)

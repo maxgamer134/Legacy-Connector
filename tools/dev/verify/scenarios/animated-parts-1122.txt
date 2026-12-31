@@ -1,0 +1,66 @@
+# claude/animated-parts-1122 7326feeff7, 1.12.2: parts a blockstate marks static=false are drawn and moved by the block's AnimationTESR.
+# CONTROL 91e26f32a3: PILLAR MOVED and PUMP MOVED must FAIL (pillar stands still, pump has no head).
+# pillar-a/b/c differ and the pillar is seen once, not twice. pump-rest: both pumps have a head (facing west and east). pump-out: the left one's head is pushed out.
+failures: all
+mods: 1.12.2 BloodMagic-1.12.2-2.4.3
+mods: 1.12.2 Guide-API-1.12-2.1.8
+mods: 1.12.2 Botania r1.10-363
+mods: 1.12.2 Baubles-1.12-1.5
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -8 148 -4 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 8 8 155 8 minecraft:black_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.bobView().set(false); mc.options.fov().set(java.lang.Integer.valueOf(70)); mc.options.fovEffectScale().set(java.lang.Double.valueOf(0)); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); mc.options.hideGui=true; 'options'
+js lcGrab=function(cx,cy,cz,hx,hy){var out=[];mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),cam=mc.gameRenderer.getMainCamera().getPosition(),t=2*Math.tan(35*Math.PI/180),d=cz-cam.z,u=function(x){return Math.floor(w*(0.5-(x-cam.x)/d/(t*w/h)));},v=function(y){return Math.floor(h*(0.5-(y-cam.y)/d/t));};for(var y=v(cy+hy);y<v(cy-hy);y+=2){for(var x=u(cx+hx);x<u(cx-hx);x+=2){var c=im.getPixelRGBA(x,y);out.push(((c&255)+((c>>8)&255)+((c>>16)&255))/3);}}im.close();});return out;}; 'lcGrab'
+js lcDiff=function(a,b){var n=0;for(var i=0;i<a.length;i++){if(Math.abs(a[i]-b[i])>12)n++;}return a.length?n/a.length:0;}; 'lcDiff'
+cmd /setblock -2 150 4 bloodmagic:inversion_pillar[meta=0]
+cmd /setblock 1 150 4 botania:pump[meta=5]
+cmd /setblock 3 150 4 botania:pump[meta=4]
+wait 80
+js lcAt=function(x){return mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(x,150,4));}; lcId=function(x){return String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(x,150,4)).getBlock()));}; 'lcAt'
+expect ^bloodmagic:inversion_pillar botania:pump botania:pump$ :: lcId(-2)+' '+lcId(1)+' '+lcId(3)
+expect ^TILE TileInversionPillar TilePump$ :: 'TILE '+lcAt(-2).legacy().getClass().getSimpleName()+' '+lcAt(3).legacy().getClass().getSimpleName()
+js lcA=lcGrab(-1.5,150.5,4.0,0.7,1.0); ''+lcA.length
+shot pillar-a
+wait 13
+js lcB=lcGrab(-1.5,150.5,4.0,0.7,1.0); ''+lcB.length
+shot pillar-b
+wait 14
+js lcC=lcGrab(-1.5,150.5,4.0,0.7,1.0); ''+lcC.length
+shot pillar-c
+expect ^PILLAR MOVED true :: 'PILLAR MOVED '+(Math.max(lcDiff(lcA,lcB),lcDiff(lcA,lcC))>0.02)+' '+lcDiff(lcA,lcB).toFixed(3)+' '+lcDiff(lcA,lcC).toFixed(3)
+# frozen, with the mod's own animation parameter (TilePump.move, 0 to 0.5) at its two ends: the ring swings by itself, and it makes smoke
+cmd /tick freeze
+js lcMove=function(v){mc.executeBlocking(function(){var t=lcAt(3).legacy(),f=t.getClass().getDeclaredField('move');f.setAccessible(true);f.get(t).setValue(v);mc.particleEngine.setLevel(mc.level);});return 'move '+v;}; lcMove(0.0)
+wait 20
+js lcR=lcGrab(3.5,150.5,4.0,1.0,0.6); ''+lcR.length
+shot pump-rest
+js lcMove(0.5)
+wait 20
+js lcO=lcGrab(3.5,150.5,4.0,1.0,0.6); ''+lcO.length
+shot pump-out
+expect ^PUMP MOVED true :: 'PUMP MOVED '+(lcDiff(lcR,lcO)>0.02)+' '+lcDiff(lcR,lcO).toFixed(3)
+js lcMove(0.0)
+cmd /tick unfreeze
+js mc.reloadResourcePacks(); 'reloading'
+wait 200
+expect ^ready$ :: mc.getOverlay()==null?'ready':'loading'
+js lcA=lcGrab(-1.5,150.5,4.0,0.7,1.0); ''+lcA.length
+wait 13
+js lcB=lcGrab(-1.5,150.5,4.0,0.7,1.0); ''+lcB.length
+wait 14
+js lcC=lcGrab(-1.5,150.5,4.0,0.7,1.0); ''+lcC.length
+shot reloaded
+expect ^PILLAR MOVED true :: 'PILLAR MOVED '+(Math.max(lcDiff(lcA,lcB),lcDiff(lcA,lcC))>0.02)
+js mc.options.hideGui=false; 'restored'
+logabsent legacy mod\(s\) (failed to load|partly loaded)
