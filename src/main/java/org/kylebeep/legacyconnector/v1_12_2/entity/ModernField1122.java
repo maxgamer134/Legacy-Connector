@@ -77,6 +77,16 @@ public final class ModernField1122 {
         }
     }
 
+    /** Writes a field that holds no number. */
+    public void setObject(Object o, Object value) {
+        Field f = field();
+        try {
+            if (f != null && f.getType().isInstance(value)) f.set(o, value);
+        } catch (IllegalAccessException e) {
+            // keeps the game's value
+        }
+    }
+
     public void setBoolean(Object o, boolean value) {
         Field f = field();
         try {

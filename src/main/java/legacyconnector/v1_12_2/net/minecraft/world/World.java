@@ -40,8 +40,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     private Level level;
 
     public final boolean isRemote;
-    /** 1.12's {@code World.advancementManager} (a mod reads it reflectively): the one manager of the server. */
-    protected final legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager advancementManager =
+    /** 1.12's {@code World.advancementManager} (a mod reads it reflectively, or puts its own there): the one manager of the server. */
+    protected legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager advancementManager =
             legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager.INSTANCE;
     /** True while the world looks for a player's spawn point (1.12 sets it around its own search; mods read it to skip work). */
     public boolean findingSpawnPoint;
@@ -275,6 +275,12 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** Whether this thread is outside a mod dimension's chunk generation (where a synchronous chunk load must not happen). */
     public static boolean mcc$notGenerating() {
         return REGION.get() == null;
+    }
+
+    /** The region this thread's access to the level's world goes to now, or null. */
+    public static LevelAccessor mcc$regionIn(Level full) {
+        var region = REGION.get();
+        return full != null && region != null && !(region instanceof Level) && region.getLevel() == full ? region : null;
     }
 
     /** Whether this thread's access to the level's world goes to that region now ({@link #mcc$enterRegion}). */
@@ -898,7 +904,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     private static final class TickableList extends ArrayList<TileEntity> {
         @Override
         public boolean add(TileEntity te) {
-            if (te != null) te.mcc$untickable = false;
+            if (te != null) {
+                // one of the game's own that was marked for removal has no ticker any more
+                if (te.mcc$untickable && te.mcc$unlisted) org.kylebeep.legacyconnector.v1_12_2.bridge.StoppedTiles1122.ticks(te);
+                te.mcc$untickable = false;
+            }
             return super.add(te);
         }
 
@@ -1052,6 +1062,12 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         int cx = p.getX() >> 4, cz = p.getZ() >> 4;
         mcc$loadForAction(sl, cx, cz);
         return !sl.getChunkSource().hasChunk(cx, cz) || mcc$mustNotWait(sl, cx, cz);
+    }
+
+    /** For a read the level waits for a chunk with: whether that chunk cannot come while this thread waits ({@code LegacyModLocks.waitForRead}); else it is there now. */
+    private boolean mcc$neverArrives(int x, int z) {
+        return acc() instanceof ServerLevel sl && sl.getServer().isSameThread() && sl.getServer().isRunning()
+                && !org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(sl, x, z);
     }
 
     /** Whether the chunk is not ready and the server thread must not wait for it now. */
@@ -1819,7 +1835,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             }
             return region.getMinBuildHeight();
         }
-        if (unloaded(new net.minecraft.core.BlockPos(x, 0, z))) return 0;
+        if (unloaded(new net.minecraft.core.BlockPos(x, 0, z)) || mcc$neverArrives(x, z)) return 0;
         return acc().getHeight(type, x, z);
     }
 
@@ -1862,7 +1878,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     private int mcc$walkDown(int x, int z, int y, SurfaceBlock wanted) {
         var farRegion = acc() instanceof net.minecraft.server.level.WorldGenRegion g && !shifted() && outsideRegion(new net.minecraft.core.BlockPos(x, 0, z)) ? g : null;
         boolean readable = farRegion != null || (acc() instanceof net.minecraft.server.level.WorldGenRegion region ? org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)
-                : acc() != null && !unloaded(new net.minecraft.core.BlockPos(x, 0, z)));
+                : acc() != null && !unloaded(new net.minecraft.core.BlockPos(x, 0, z)) && !mcc$neverArrives(x, z));
         // a finished generation region a mod kept: the live land, whose height came from there too
         net.minecraft.world.level.LevelReader land = readable ? acc() : acc() instanceof net.minecraft.server.level.WorldGenRegion ? mcc$land(new net.minecraft.core.BlockPos(x, 0, z)) : null;
         if (land == null) return y;
@@ -1885,7 +1901,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public BlockPos getTopSolidOrLiquidBlock(BlockPos pos) {
         // 1.12 loaded (or generated) the chunk it asked: a teleporter placing a player in another dimension reads the surface of a chunk nobody has loaded yet
         if (REGIONS.get() == 0 && acc() instanceof ServerLevel sl && sl.getServer().isSameThread()
-                && org.kylebeep.legacyconnector.core.worldgen.LegacySearches.mayLoad(sl, pos.getX() >> 4, pos.getZ() >> 4)) sl.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+                && org.kylebeep.legacyconnector.core.worldgen.LegacySearches.mayLoad(sl, pos.getX() >> 4, pos.getZ() >> 4)) org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(sl, pos.getX(), pos.getZ());
         // 1.12 went down to the first block whose material blocks movement and that is neither leaves nor foliage: through water and lava, so under the sea the answer is
         // the water just above the floor (mods test that for liquid to keep structures off the sea, Techguns among them)
         int x = pos.getX(), z = pos.getZ();
@@ -1914,10 +1930,12 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         // a chunk being generated has no light yet and canSeeSky reads the sky light: the heightmap answers, as 1.12's did (#326)
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion) {
             // past the region the terrain is read as it will be, as for blocks; a chunk nobody has sees no sky (1.12.2's EmptyChunk)
-            if (outsideRegion(p) && !shifted()) return p.getY() >= surface(p.getX(), p.getZ(), Heightmap.Types.MOTION_BLOCKING);
-            var land = mcc$land(p);
-            if (land != acc()) return land != null && land.canSeeSky(p);
-            return p.getY() >= acc().getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ());
+            // (the map by light, as in Chunk.canSeeSky: glass, fences and torches hide no sky, cobwebs do)
+            if (!outsideRegion(p) || shifted()) {
+                var land = mcc$land(p);
+                if (land != acc()) return land != null && land.canSeeSky(p);
+            }
+            return p.getY() >= getHeight(p.getX(), p.getZ());
         }
         return !unloaded(p) && acc().canSeeSky(p);
     }
@@ -2156,6 +2174,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (acc() instanceof ServerLevel live && live.getServer().isSameThread() && org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.of(live) == null) {
             var chunk = live.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4);
             if (chunk != null) {
+                var written = org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkBiomes1122.written(chunk, p.getX(), p.getZ());
+                if (written != null) return written;
                 // a column has one biome, except under a ceiling (ColumnBiome)
                 int top = live.dimensionType().hasCeiling() ? p.getY() : chunk.getHeight(Heightmap.Types.WORLD_SURFACE, p.getX() & 15, p.getZ() & 15) + 1;
                 return org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.legacy(mcc$biomeIn(live, chunk, p.atY(top)));
@@ -2171,13 +2191,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (exact != null) return exact;
         try {
             boolean region = acc() instanceof net.minecraft.server.level.WorldGenRegion;
-            if (!acc().dimensionType().hasCeiling() && (region || acc().hasChunk(p.getX() >> 4, p.getZ() >> 4))) {
+            if (!acc().dimensionType().hasCeiling() && (region || acc().hasChunk(p.getX() >> 4, p.getZ() >> 4) && !mcc$neverArrives(p.getX(), p.getZ()))) {
                 p = p.atY(acc().getHeight(region ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.WORLD_SURFACE, p.getX(), p.getZ()));
             }
             if (region) {
                 return org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.legacy(acc().getNoiseBiome(p.getX() >> 2, p.getY() >> 2, p.getZ() >> 2));
             }
-            return org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.legacy(acc().getBiome(p));
+            return org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.legacy(mcc$biomeAt(p));
         } catch (RuntimeException e) {
             Biome generated = mcc$generatorBiome(pos.getX(), pos.getY(), pos.getZ());
             return generated != null ? generated : legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS;
@@ -2189,7 +2209,24 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             net.minecraft.core.BlockPos p) {
         int cx = p.getX() >> 4, cz = p.getZ() >> 4;
         return level.getBiomeManager().withDifferentSource((x, y, z) -> x >> 2 == cx && z >> 2 == cz ? chunk.getNoiseBiome(x, y, z)
-                : mcc$mustNotWait(level, x >> 2, z >> 2) ? level.getUncachedNoiseBiome(x, y, z) : level.getNoiseBiome(x, y, z)).getBiome(p);
+                : mcc$biomeCell(level, x, y, z)).getBiome(p);
+    }
+
+    /** One cell for the server thread: the chunk's, or the generator's where that chunk is still being made and cannot come while this thread waits. */
+    private static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> mcc$biomeCell(ServerLevel level, int x, int y, int z) {
+        var cell = mcc$mustNotWait(level, x >> 2, z >> 2) ? null : org.kylebeep.legacyconnector.core.LegacyChunkRead.biome(level, x, y, z);
+        return cell != null ? cell : level.getUncachedNoiseBiome(x, y, z);
+    }
+
+    /** {@code Level.getBiome}, which on the server thread never stands still ({@link #mcc$biomeCell}). */
+    private net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> mcc$biomeAt(net.minecraft.core.BlockPos p) {
+        return acc() instanceof ServerLevel sl && sl.getServer().isSameThread()
+                ? sl.getBiomeManager().withDifferentSource((x, y, z) -> mcc$biomeCell(sl, x, y, z)).getBiome(p) : acc().getBiome(p);
+    }
+
+    /** The biome in what {@link #mcc$land} answered: this world's own, or the live land's where a mod kept a finished generation region. */
+    private net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> mcc$biomeAt(net.minecraft.world.level.LevelReader land, net.minecraft.core.BlockPos p) {
+        return land == acc() ? mcc$biomeAt(p) : land.getBiome(p);
     }
 
     /** The biome of a column of a chunk that is here ({@code LegacyBiomeSource1122.exact}), or null when the modern chunk says it. */
@@ -2200,8 +2237,12 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             int qx = p.getX() >> 2, qy = p.getY() >> 2, qz = p.getZ() >> 2;
             var chunk = acc() instanceof ServerLevel sl ? sl.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) : null;
             if (chunk == null && acc() instanceof ServerLevel) return null; // not here: the caller asked the provider
+            if (chunk != null && level.getServer().isSameThread()) {
+                var written = org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkBiomes1122.written(chunk, p.getX(), p.getZ());
+                if (written != null) return written;
+            }
             var cell = chunk != null ? chunk.getNoiseBiome(qx, qy, qz) : acc().getNoiseBiome(qx, qy, qz);
-            return org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.exact(level, cell, p.getX(), p.getZ());
+            return org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.exact(level, chunk, cell, p.getX(), p.getZ());
         } catch (RuntimeException e) {
             return null;
         }
@@ -2283,7 +2324,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** The light in a chunk being generated, all of it or one kind; what no chunk was answered (EmptyChunk) where none can be read. */
     private int mcc$unlit(net.minecraft.core.BlockPos p, EnumSkyBlock kind) {
         if (kind != null && kind != EnumSkyBlock.SKY) return acc().getBrightness(kind.mcc$modern(), p);
-        if (outsideRegion(p) && !shifted()) return p.getY() >= surface(p.getX(), p.getZ(), Heightmap.Types.MOTION_BLOCKING) ? 15 : 0;
+        if (outsideRegion(p) && !shifted()) return p.getY() >= getHeight(p.getX(), p.getZ()) ? 15 : 0; // (as canSeeSky)
         var land = mcc$land(p);
         if (land == null) return kind == null ? 0 : kind.defaultLightValue;
         if (land != acc()) return kind == null ? land.getRawBrightness(p, 0) : land.getBrightness(kind.mcc$modern(), p);
@@ -2664,7 +2705,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (acc() != null && (outsideRegion(p) || waitsInRegion(p))) {
             return deferredTile(p, pos);
         }
-        if (acc() == null || unloaded(p)) return null;
+        if (acc() == null || unloaded(p) || mcc$neverArrives(p.getX(), p.getZ())) return null;
         var land = mcc$land(p);
         if (land != acc()) { // a region a mod kept: 1.12 had the live world there
             var kept = land == null ? null : land.getBlockEntity(p);
@@ -2844,7 +2885,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     /** 1.12.2's addTileEntity put it on the lists of the loaded and of the ticked ones, a marked and dropped one ({@link #mcc$dropMarked}) again. */
     private void mcc$listed(TileEntity tile) {
         if (!tile.mcc$unlisted && !tile.mcc$untickable) return;
+        boolean dropped = tile.mcc$unlisted;
         tile.mcc$unlisted = tile.mcc$untickable = false;
+        if (dropped) org.kylebeep.legacyconnector.v1_12_2.bridge.StoppedTiles1122.ticks(tile);
         mcc$tileListKey = Long.MIN_VALUE;
     }
 
@@ -2874,8 +2917,12 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public final void mcc$dropMarked() {
         if (mcc$removals == null || mcc$removals.isEmpty()) return;
         var marked = new ArrayList<>(mcc$removals);
-        for (TileEntity tile : marked) if (tile != null) tile.onChunkUnload();
-        for (TileEntity tile : marked) if (tile != null) tile.mcc$unlisted = tile.mcc$untickable = true;
+        for (TileEntity tile : marked) if (tile != null) org.kylebeep.legacyconnector.v1_12_2.bridge.StoppedTiles1122.unloads(tile);
+        for (TileEntity tile : marked) {
+            if (tile == null) continue;
+            tile.mcc$unlisted = tile.mcc$untickable = true;
+            org.kylebeep.legacyconnector.v1_12_2.bridge.StoppedTiles1122.stops(tile);
+        }
         if (mcc$accessRef == null && mcc$tileList != null) mcc$tileList.removeAll(marked); // a mod's own world keeps its list
         mcc$removals.clear();
         mcc$tileListKey = Long.MIN_VALUE;
@@ -3659,7 +3706,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (mcc$full() == null) return false;
         var p = modern(pos);
         var land = mcc$land(p);
-        return land != null && land.getBiome(p).value().shouldFreeze(land, p, !noWaterAdj);
+        return land != null && mcc$biomeAt(land, p).value().shouldFreeze(land, p, !noWaterAdj);
     }
 
     public boolean canSnowAt(BlockPos pos, boolean checkLight) {
@@ -3673,7 +3720,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (land == null) return false;
         return org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.worldAnswer(
                 org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.SNOW_AT, this, pos,
-                checkLight ? land.getBiome(p).value().shouldSnow(land, p) : land.getBiome(p).value().coldEnoughToSnow(p)); // without the light: the cold alone
+                checkLight ? mcc$biomeAt(land, p).value().shouldSnow(land, p) : mcc$biomeAt(land, p).value().coldEnoughToSnow(p)); // without the light: the cold alone
     }
 
     /** One step of the game's own weather. */
@@ -4260,7 +4307,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
      */
     public legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult rayTraceBlocks(Vec3d start, Vec3d end, boolean stopOnLiquid,
             boolean ignoreBlockWithoutBoundingBox, boolean returnLastUncollidableBlock) {
-        if (start == null || end == null || acc() == null) return null;
+        if (start == null || end == null) return null;
+        if (acc() == null) return org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldTrace1122.trace(this, start, end, stopOnLiquid, ignoreBlockWithoutBoundingBox, returnLastUncollidableBlock);
         if (Double.isNaN(start.x) || Double.isNaN(start.y) || Double.isNaN(start.z) || Double.isNaN(end.x) || Double.isNaN(end.y) || Double.isNaN(end.z)) {
             return null;
         }

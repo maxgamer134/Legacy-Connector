@@ -31,6 +31,14 @@ public class TileEntitySkull extends TileEntity implements ITickable, org.kylebe
     }
 
     @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.SkullBlockEntity skull)) return;
+        mcc$skull = skull;
+        mcc$refresh();
+    }
+
+    @Override
     public void mcc$refresh() {
         if (mcc$skull == null) return;
         var state = mcc$skull.getBlockState();

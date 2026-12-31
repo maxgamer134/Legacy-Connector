@@ -71,7 +71,7 @@ public class LegacyEndChunkGenerator extends NoiseBasedChunkGenerator implements
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
         if (central(chunk)) return legacy.fillFromNoise(blender, random, structures, chunk);
-        return super.fillFromNoise(blender, random, structures, chunk).thenApply(done -> legacy.fill(done, true));
+        return super.fillFromNoise(blender, random, structures, chunk).thenApply(done -> org.kylebeep.legacyconnector.core.ServerWork.step(() -> legacy.fill(done, true)));
     }
 
     @Override

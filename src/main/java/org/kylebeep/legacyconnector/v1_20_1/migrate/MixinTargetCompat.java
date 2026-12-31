@@ -1594,6 +1594,15 @@ public final class MixinTargetCompat {
         return bee instanceof net.minecraft.world.entity.animal.Bee b && b.hasNectar();
     }
 
+    /** 0 not asked yet, 1 no translated mixin hooks the put-back {@code Sheep.onSheared} (1.21.1's path), 2 one does (1.20.1's path); decided once. */
+    private static byte sheepSheared;
+
+    public static boolean sheepShearedHooked() {
+        byte b = sheepSheared;
+        if (b == 0) sheepSheared = b = org.kylebeep.legacyconnector.mixinplugin.LegacyHookTargets.hooked("net/minecraft/world/entity/animal/Sheep", "onSheared", "(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)Ljava/util/List;") ? (byte) 2 : (byte) 1;
+        return b == 2;
+    }
+
     /** The fortune level 1.20.1 Forge's shears passed to {@code onSheared(player, stack, level, pos, fortune)}: the stack's Fortune enchantment. */
     public static int shearFortune(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level level) {
         if (stack == null || stack.isEmpty() || level == null) return 0;

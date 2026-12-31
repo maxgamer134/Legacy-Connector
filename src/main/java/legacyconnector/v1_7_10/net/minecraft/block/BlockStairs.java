@@ -63,7 +63,7 @@ public class BlockStairs extends Block {
     // stair's model is a plain vanilla block and the stair itself acts natively, so its delegations only matter for resistance.
 
     /** The model block of a mod's stairs; null for vanilla stairs and stairs without a model. */
-    private Block mcc$modModel() {
+    public final Block mcc$modModel() {
         return mcc$vanilla == null ? field_150149_b : null;
     }
 

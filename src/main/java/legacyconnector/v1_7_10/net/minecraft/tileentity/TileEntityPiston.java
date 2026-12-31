@@ -18,7 +18,7 @@ public class TileEntityPiston extends TileEntity {
     private boolean shouldHeadBeRendered;
     private float progress;
     private float lastProgress;
-    private final PistonMovingBlockEntity mcc$moving;
+    private PistonMovingBlockEntity mcc$moving;
 
     public TileEntityPiston() {
         this.mcc$moving = null;
@@ -36,6 +36,13 @@ public class TileEntityPiston extends TileEntity {
     /** View of a modern moving piston. */
     public TileEntityPiston(PistonMovingBlockEntity moving) {
         this.mcc$moving = moving;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof PistonMovingBlockEntity moving)) return;
+        mcc$moving = moving;
     }
 
     public Block getStoredBlockID() {
@@ -170,11 +177,19 @@ public class TileEntityPiston extends TileEntity {
     }
 
     /** The modern moving piston this legacy one becomes when legacy code puts it at a moving-piston block. */
-    public net.minecraft.world.level.block.entity.BlockEntity mcc$toModern(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
-        if (mcc$moving != null) return mcc$moving;
-        if (storedBlock == null) return null;
-        var moved = BlockBridge.toModern(storedBlock, storedMetadata);
-        var direction = net.minecraft.core.Direction.from3DDataValue(storedOrientation);
-        return net.minecraft.world.level.block.piston.MovingPistonBlock.newMovingBlockEntity(pos, state, moved, direction, extending, shouldHeadBeRendered);
+    public net.minecraft.world.level.block.entity.BlockEntity mcc$toModern(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.core.HolderLookup.Provider registries) {
+        if (mcc$moving != null && mcc$moving.getBlockPos().equals(pos) && !mcc$moving.isRemoved()) return mcc$moving;
+        if (mcc$moving == null && storedBlock == null) return null;
+        var moved = mcc$moving != null ? mcc$moving.getMovedState() : BlockBridge.toModern(storedBlock, storedMetadata);
+        var direction = net.minecraft.core.Direction.from3DDataValue(getPistonOrientation());
+        var made = net.minecraft.world.level.block.piston.MovingPistonBlock.newMovingBlockEntity(pos, state, moved, direction, isExtending(), shouldPistonHeadBeRendered());
+        float under = func_145860_a(0.0F);
+        if (under > 0.0F && registries != null) {
+            var tag = made.saveCustomOnly(registries);
+            tag.putFloat("progress", under);
+            made.loadCustomOnly(tag, registries);
+        }
+        return made;
     }
 }

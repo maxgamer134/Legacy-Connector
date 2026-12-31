@@ -84,6 +84,18 @@ public final class Asked1122 {
         }
     }
 
+    /** A rail: iron, two sixteenths high, with no offset. */
+    public static class Thin extends Block {
+        public Thin(Material material) {
+            super(material);
+        }
+
+        @Override
+        public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
+            return new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.125D, 1.0D);
+        }
+    }
+
     public static class Hider extends Block {
         public boolean hides;
         public final List<String> asked = new ArrayList<>();

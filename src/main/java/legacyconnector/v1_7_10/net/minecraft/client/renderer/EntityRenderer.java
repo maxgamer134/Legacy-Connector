@@ -75,6 +75,27 @@ public class EntityRenderer implements legacyconnector.v1_7_10.net.minecraft.cli
         if (camera != null && camera.isInitialized()) ActiveRenderInfo.mcc$update(camera.getYRot(), camera.getXRot());
     }
 
+    /**
+     * Turns the matrix by the camera, for code that set up a projection and an empty model-view of its own (a sky drawn with another far plane; mods open this
+     * by reflection). Roll, pitch and yaw are the modern camera's, with what mods' handlers and the view behind or before the player made of them. As in 1.7.10
+     * the matrix then stands where the world is drawn from, the viewer's eye, also in third person. Under the game's own projection the camera is in the
+     * game's model-view already, and nothing is done.
+     */
+    private void orientCamera(float partialTicks) {
+        if (!org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.ownProjection()) return;
+        var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
+        mcc$orient(camera.getRoll(), camera.getXRot(), camera.getYRot(),
+                org.kylebeep.legacyconnector.v1_7_10.client.RenderEvents1710.legacyOrigin(camera, partialTicks).subtract(camera.getPosition()));
+    }
+
+    /** {@link #orientCamera} from a camera's angles; {@code origin}: where the world is drawn from, as seen from the camera. */
+    public static void mcc$orient(float roll, float pitch, float yaw, net.minecraft.world.phys.Vec3 origin) {
+        GL11.glRotatef(roll, 0.0F, 0.0F, 1.0F);
+        GL11.glRotatef(pitch, 1.0F, 0.0F, 0.0F);
+        GL11.glRotatef(yaw + 180.0F, 0.0F, 1.0F, 0.0F);
+        GL11.glTranslated(origin.x, origin.y, origin.z);
+    }
+
     /** One tick of rain splashes and the rain sound around the camera (the modern level renderer's rain tick, which 1.7.10's did). */
     public void addRainParticles() {
         var mc = net.minecraft.client.Minecraft.getInstance();

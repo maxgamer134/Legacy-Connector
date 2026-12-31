@@ -30,8 +30,10 @@ import net.minecraft.sounds.SoundEvents;
 public class EntityWither extends legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityMob implements legacyconnector.v1_12_2.net.minecraft.entity.IRangedAttackMob {
     public EntityWither(World world) {
         super(world);
-        bossInfo = new legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer(getDisplayName(), legacyconnector.v1_12_2.net.minecraft.world.BossInfo.Color.PURPLE, legacyconnector.v1_12_2.net.minecraft.world.BossInfo.Overlay.PROGRESS);
-        bossInfo.setDarkenSky(true);
+        if (mcc$self() == null) { // the game's wither has its bar already
+            mcc$local_bossInfo = new legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer(getDisplayName(), legacyconnector.v1_12_2.net.minecraft.world.BossInfo.Color.PURPLE, legacyconnector.v1_12_2.net.minecraft.world.BossInfo.Overlay.PROGRESS);
+            mcc$local_bossInfo.setDarkenSky(true);
+        }
         if (!mcc$existingNativeView()) setHealth(getMaxHealth());
         mcc$kindSize(0.9F, 3.5F);
         if (getNavigator() instanceof legacyconnector.v1_12_2.net.minecraft.pathfinding.PathNavigateGround ground) ground.setCanSwim(true);
@@ -57,8 +59,31 @@ public class EntityWither extends legacyconnector.v1_12_2.net.minecraft.entity.m
     private final float[] yRotationHeads = new float[2];
     private final int[] nextHeadUpdate = new int[2];
     private final int[] idleHeadUpdates = new int[2];
-    /** Null in a view of the game's wither, which has the game's bar. */
+    /** Phantom: the bar the players see; in a view of the game's wither a legacy view of the game's bar. Mods read and replace it by reflection. */
+    @Deprecated
     private legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer bossInfo;
+    private legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer mcc$local_bossInfo;
+    private static final org.kylebeep.legacyconnector.v1_12_2.entity.ModernField1122 MCC$BAR =
+            new org.kylebeep.legacyconnector.v1_12_2.entity.ModernField1122(net.minecraft.world.entity.boss.wither.WitherBoss.class, "bossEvent");
+
+    public static legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer mcc$get$bossInfo(EntityWither wither) {
+        var self = wither.mcc$self();
+        if (self == null || !(MCC$BAR.getObject(self) instanceof net.minecraft.server.level.ServerBossEvent bar)) return wither.mcc$local_bossInfo;
+        var known = wither.mcc$local_bossInfo;
+        if (known == null || known.mcc$modern() != bar) wither.mcc$local_bossInfo = known = legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer.mcc$wrap(bar);
+        return known;
+    }
+
+    /** The mod's bar takes the place of the game's: the wither fills it from now on, and who saw the old one sees it. */
+    public static void mcc$set$bossInfo(EntityWither wither, legacyconnector.v1_12_2.net.minecraft.world.BossInfoServer value) {
+        wither.mcc$local_bossInfo = value;
+        var self = wither.mcc$self();
+        if (self == null || value == null || !(MCC$BAR.getObject(self) instanceof net.minecraft.server.level.ServerBossEvent bar) || bar == value.mcc$modern()) return;
+        var watching = java.util.List.copyOf(bar.getPlayers());
+        bar.removeAllPlayers();
+        MCC$BAR.setObject(self, value.mcc$modern());
+        for (var player : watching) value.mcc$modern().addPlayer(player);
+    }
 
     protected EntityWither(net.minecraft.world.entity.LivingEntity modern) {
         super(modern);
@@ -240,7 +265,7 @@ public class EntityWither extends legacyconnector.v1_12_2.net.minecraft.entity.m
             if (breaking == 0 && ForgeEventFactory.getMobGriefingEvent(world, this)) mcc$breakBlocks(world, MathHelper.floor(posX), MathHelper.floor(posY), MathHelper.floor(posZ));
         }
         if (age % 20 == 0) heal(1.0F);
-        bossInfo.setPercent(getHealth() / getMaxHealth());
+        mcc$local_bossInfo.setPercent(getHealth() / getMaxHealth());
     }
 
     private void mcc$breakBlocks(World world, int x, int y, int z) {
@@ -333,19 +358,19 @@ public class EntityWither extends legacyconnector.v1_12_2.net.minecraft.entity.m
     @Override
     public void addTrackingPlayer(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP player) {
         super.addTrackingPlayer(player);
-        if (mcc$hosted()) bossInfo.addPlayer(player);
+        if (mcc$hosted()) mcc$local_bossInfo.addPlayer(player);
     }
 
     @Override
     public void removeTrackingPlayer(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP player) {
         super.removeTrackingPlayer(player);
-        if (mcc$hosted()) bossInfo.removePlayer(player);
+        if (mcc$hosted()) mcc$local_bossInfo.removePlayer(player);
     }
 
     @Override
     public void setCustomNameTag(String name) {
         super.setCustomNameTag(name);
-        if (mcc$hosted() && bossInfo != null) bossInfo.setName(getDisplayName());
+        if (mcc$hosted() && mcc$local_bossInfo != null) mcc$local_bossInfo.setName(getDisplayName());
     }
 
     public static boolean canDestroyBlock(legacyconnector.v1_12_2.net.minecraft.block.Block block) {
@@ -444,7 +469,7 @@ public class EntityWither extends legacyconnector.v1_12_2.net.minecraft.entity.m
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
         if (mcc$hosted() || mcc$self() == null) setInvulTime(tag.getInteger("Invul"));
-        if (mcc$hosted() && hasCustomName()) bossInfo.setName(getDisplayName());
+        if (mcc$hosted() && hasCustomName()) mcc$local_bossInfo.setName(getDisplayName());
     }
 
     @Override

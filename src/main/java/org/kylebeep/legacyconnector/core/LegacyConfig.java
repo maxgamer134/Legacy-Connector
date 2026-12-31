@@ -181,6 +181,12 @@ public final class LegacyConfig {
             # (commands, existing worlds). Client and server need the same setting.
             dimensions.names = default
 
+            # Fixed numbers of modern dimensions for 1.12.2 mods, which know dimensions by number only: comma separated modid:dimension=number
+            # entries, e.g. "othermod:mars=201". For mods whose own files name a dimension by number (a planet list). Dimensions not listed get a free
+            # number that the world remembers. A number a 1.12.2 mod registers for a dimension of its own stays that mod's (see the log).
+            # Client and server need the same setting.
+            dimensions.modernNumbers =
+
             # Names of legacy mod biomes (biomes.names) and blocks/items (blocks.names), the same way: comma separated
             # modid:legacyIdOrName:name entries rename one mod's biome or block (and its item) to <mod namespace>:<name>; "default" stands
             # for the shipped mapping lists (legacyconnector/names/*.tsv, docs/wiki/Name-Mappings.md), "none" uses the mods' own names.
@@ -685,6 +691,11 @@ public final class LegacyConfig {
     /** A name mapping list ({@code dimensions.names}, {@code biomes.names}, {@code blocks.names}; {@code default}), see {@link NameMappings}. */
     public static String names(String key) {
         return string(key, "default");
+    }
+
+    /** {@code dimensions.modernNumbers} (empty): fixed numbers of modern dimensions for 1.12.2 mods (v1_12_2/dimension/ModernNumbers1122). */
+    public static String modernNumbers() {
+        return string("dimensions.modernNumbers", "");
     }
 
     /** {@code textures.style}: auto (default), modern or legacy; see core/pack/TextureStyle. */

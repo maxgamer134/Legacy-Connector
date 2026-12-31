@@ -133,13 +133,10 @@ public final class JeiCompat {
         return ids;
     }
 
-    /** The recipe ids of one recipe manager (a reload makes a new one), for wrapping recipes one at a time. */
-    private static volatile Object[] cachedIds = {null, java.util.Map.of()};
-
     /**
      * One recipe as {@link #holders} answers it for a list: the holder of its id when the type holds {@code RecipeHolder}s (a 1.20.1 mod handing JEI 19 a
-     * recipe it got from {@link #lookupStream}), else the object unchanged. The id map is kept per recipe manager, so a caller going through every recipe
-     * does not rebuild it each time.
+     * recipe it got from {@link #lookupStream}), else the object unchanged. {@link RecipeCompat#indexedId} keeps the ids of a manager's recipes, so a caller
+     * going through every recipe does not walk over all of them each time, also on a client whose server has reloaded.
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     static Object holder(mezz.jei.api.recipe.RecipeType<?> type, Object recipe) {
@@ -147,10 +144,7 @@ public final class JeiCompat {
                 || recipe instanceof net.minecraft.world.item.crafting.RecipeHolder<?> || !(recipe instanceof net.minecraft.world.item.crafting.Recipe<?> r)) {
             return recipe;
         }
-        net.minecraft.world.item.crafting.RecipeManager manager = manager();
-        Object[] cached = cachedIds;
-        if (cached[0] != manager) cachedIds = cached = new Object[]{manager, ids(manager)};
-        net.minecraft.resources.ResourceLocation id = ((java.util.Map<Object, net.minecraft.resources.ResourceLocation>) cached[1]).get(r);
+        net.minecraft.resources.ResourceLocation id = RecipeCompat.indexedId(manager(), r);
         if (id == null) return holders(type, java.util.List.of(recipe)).get(0);
         return new net.minecraft.world.item.crafting.RecipeHolder(id, r);
     }

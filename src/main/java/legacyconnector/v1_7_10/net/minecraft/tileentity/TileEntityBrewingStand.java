@@ -5,7 +5,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaOps;
 
 /** View of a vanilla brewing stand: its slots through the inventory view (sided like the modern stand), plus the brew time. */
 public class TileEntityBrewingStand extends VanillaInventoryTile implements legacyconnector.v1_7_10.net.minecraft.inventory.ISidedInventory {
-    private final net.minecraft.world.level.block.entity.BrewingStandBlockEntity mcc$stand;
+    private net.minecraft.world.level.block.entity.BrewingStandBlockEntity mcc$stand;
 
     /** Own brew time when this is a mod's subclass (no vanilla stand behind it). */
     private int mcc$ownBrewTime;
@@ -29,6 +29,13 @@ public class TileEntityBrewingStand extends VanillaInventoryTile implements lega
         var taken = getStackInSlotOnClosing(slot);
         if (taken != null && mcc$stand != null) mcc$stand.setChanged();
         return taken;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity stand)) return;
+        mcc$stand = stand;
     }
 
     /** Ticks left of the brew (400 at the start, 0 when idle). */

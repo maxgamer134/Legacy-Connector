@@ -22,6 +22,7 @@ import org.kylebeep.legacyconnector.compat.jei.Jei1122Host.Page;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Host.Recipe;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Overlay;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Viewer;
+import org.kylebeep.legacyconnector.compat.jei.VanillaPages;
 import org.kylebeep.legacyconnector.compat.jei.VanillaRecipes;
 
 /**
@@ -41,6 +42,8 @@ final class Emi1122Viewer implements Jei1122Viewer {
     private final Map<Object, VanillaRecipes.Modern> vanilla = new IdentityHashMap<>();
     private final List<Object> vanillaOrder = new ArrayList<>();
     private final Set<Object> vanillaHidden = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    /** Recipes of EMI's own (the game's, a data pack's) that are hidden, by the wrapper the plugin hid. */
+    private final Map<Object, VanillaPages.Twin> twins = new IdentityHashMap<>();
     private final List<EmiStack> listed = new ArrayList<>(), unlisted = new ArrayList<>();
     private volatile Map<Object, List<EmiStack>> hidden = Map.of();
 
@@ -59,6 +62,7 @@ final class Emi1122Viewer implements Jei1122Viewer {
         vanilla.clear();
         vanillaOrder.clear();
         vanillaHidden.clear();
+        twins.clear();
         listed.clear();
         unlisted.clear();
     }
@@ -119,23 +123,61 @@ final class Emi1122Viewer implements Jei1122Viewer {
 
     @Override
     public boolean removeVanilla(Object recipe) {
-        if (!vanilla.containsKey(recipe)) return false;
+        if (!vanilla.containsKey(recipe) && !host.vanilla.isRegistered(recipe)) return false;
         if (vanillaHidden.add(recipe)) changed();
         return true;
     }
 
     @Override
-    public void showVanilla(Object recipe) {
-        if (vanilla.containsKey(recipe) && vanillaHidden.remove(recipe)) changed();
+    public boolean showVanilla(Object recipe) {
+        if (!vanillaHidden.remove(recipe)) return vanilla.containsKey(recipe) || host.vanilla.isRegistered(recipe);
+        changed();
+        return true;
+    }
+
+    @Override
+    public void twinHidden(Object wrapper, VanillaPages.Twin recipe, boolean hide) {
+        if (hide ? twins.put(wrapper, recipe) == null : twins.remove(wrapper) != null) changed();
+    }
+
+    /** Whether a plugin hid this recipe of EMI's own. */
+    java.util.function.Predicate<EmiRecipe> hiddenTwins() {
+        Map<EmiRecipeCategory, Map<Object, List<VanillaPages.Twin>>> known = new IdentityHashMap<>();
+        for (var twin : twins.values()) {
+            var category = host.categoryOf(twin.uid());
+            var byKey = known.computeIfAbsent(category, k -> new java.util.HashMap<>());
+            Set<Object> keys = new java.util.HashSet<>(twin.ids());
+            if (keys.isEmpty()) for (var slot : twin.parts().in()) for (Object o : slot) keys.add(kind(o));
+            for (Object key : keys) byKey.computeIfAbsent(key, k -> new ArrayList<>()).add(twin);
+        }
+        return known.isEmpty() ? null : recipe -> {
+            var byKey = known.get(recipe.getCategory());
+            if (byKey == null) return false;
+            if (recipe.getId() != null && byKey.containsKey(recipe.getId())) return true;
+            var in = Emi1122Stacks.slots(recipe.getInputs());
+            if (in.isEmpty()) return false;
+            List<List<Object>> made = null;
+            for (Object o : in.get(0)) {
+                for (var twin : byKey.getOrDefault(kind(o), List.of())) {
+                    if (made == null) made = Emi1122Stacks.slots(recipe.getOutputs());
+                    if (twin.is(recipe.getId(), in, made)) return true;
+                }
+            }
+            return false;
+        };
+    }
+
+    private static Object kind(Object stack) {
+        return stack instanceof net.minecraft.world.item.ItemStack s ? s.getItem() : stack instanceof net.neoforged.neoforge.fluids.FluidStack f ? f.getFluid() : stack.getClass();
     }
 
     boolean vanillaHidden(Object recipe) {
         return vanillaHidden.contains(recipe);
     }
 
-    List<VanillaRecipes.Modern> vanillaAdded() {
-        List<VanillaRecipes.Modern> out = new ArrayList<>();
-        for (Object o : vanillaOrder) if (!vanillaHidden.contains(o)) out.add(vanilla.get(o));
+    List<Map.Entry<Object, VanillaRecipes.Modern>> vanillaAdded() {
+        List<Map.Entry<Object, VanillaRecipes.Modern>> out = new ArrayList<>();
+        for (Object o : vanillaOrder) if (!vanillaHidden.contains(o)) out.add(Map.entry(o, vanilla.get(o)));
         return out;
     }
 

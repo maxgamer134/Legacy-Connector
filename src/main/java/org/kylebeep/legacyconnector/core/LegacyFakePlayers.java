@@ -130,6 +130,7 @@ public final class LegacyFakePlayers {
     static final class Placed extends FakePlayer {
         Placed(ServerLevel level, GameProfile profile) {
             super(level, profile);
+            org.kylebeep.legacyconnector.v1_20_1.migrate.FakePlayers1201.seated(this);
         }
 
         @Override

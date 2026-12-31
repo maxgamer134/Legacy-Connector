@@ -117,14 +117,16 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
         boolean plain = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.plainGuiItem;
         org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.plainGuiItem = true;
         try {
-            renderGui(stack, x, y);
+            if (mcc$ownGuiModel(getClass())) renderItemModelIntoGUI(stack, x, y, getItemModelWithOverrides(stack, null, null));
+            else renderGui(stack, x, y, null);
         } finally {
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.plainGuiItem = plain;
         }
     }
 
     public void renderItemAndEffectIntoGUI(ItemStack stack, int xPosition, int yPosition) {
-        renderItemAndEffectIntoGUI(null, stack, xPosition, yPosition);
+        var minecraft = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+        renderItemAndEffectIntoGUI(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$player(minecraft), stack, xPosition, yPosition);
     }
 
     public void renderItemAndEffectIntoGUI(EntityLivingBase entity, ItemStack stack, int x, int y) {
@@ -132,25 +134,30 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
         // Vanilla raised this entry point by 50; world renderers include that depth in their face transforms.
         zLevel += 50.0F;
         try {
-            renderGui(stack, x, y);
+            if (stack == null || stack.isEmpty()) return;
+            if (mcc$ownGuiModel(getClass())) renderItemModelIntoGUI(stack, x, y, getItemModelWithOverrides(stack, null, entity));
+            else renderGui(stack, x, y, entity);
         } finally {
             zLevel = previousZ;
         }
     }
 
     /** Through the screen's GuiGraphics (the item is drawn at once, in front of what came before, at the legacy z level). */
-    private void renderGui(ItemStack stack, int x, int y) {
+    private void renderGui(ItemStack stack, int x, int y, EntityLivingBase entity) {
         if (stack == null || stack.isEmpty()) return;
         var gui = RenderContext.gui();
         if (gui == null) {
-            renderGuiInWorld(stack, x, y);
+            var holder = entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.LivingEntity l ? l : null;
+            renderGuiInWorld(stack, x, y, modernRenderer().getModel(Stacks1122.toModern(stack), net.minecraft.client.Minecraft.getInstance().level, holder, 0));
             return;
         }
         gui.pose().pushPose();
         try {
             // GuiGraphics already starts at 150; the legacy base transform starts at 100.
             if (zLevel != 50.0F) gui.pose().translate(0.0F, 0.0F, zLevel - 50.0F);
-            gui.renderItem(Stacks1122.toModern(stack), x, y);
+            // the holder the caller named decides what a model shows (a drawn bow, a compass); with none, the game draws it for nobody
+            if (entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.LivingEntity l) gui.renderItem(l, Stacks1122.toModern(stack), x, y, 0);
+            else gui.renderFakeItem(Stacks1122.toModern(stack), x, y);
         } catch (RuntimeException e) {
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("drawing an item in a screen", e);
         } finally {
@@ -162,10 +169,6 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
      * A GUI item drawn from a world renderer: 1.12's method was only a transform and the model, so tile entity renderers scaled the matrix to a
      * pixel and drew the slot icon flat onto a block face (Thermal Expansion's Cache, #311).
      */
-    private void renderGuiInWorld(ItemStack stack, int x, int y) {
-        renderGuiInWorld(stack, x, y, null);
-    }
-
     private void renderGuiInWorld(ItemStack stack, int x, int y, net.minecraft.client.resources.model.BakedModel given) {
         var pose = RenderContext.pose();
         var buffers = RenderContext.buffers();
@@ -341,6 +344,28 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
         } catch (RuntimeException e) {
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("drawing an item model", e);
         }
+    }
+
+    private static final ClassValue<Boolean> OWN_GUI_MODEL = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != RenderItem.class; c = c.getSuperclass()) {
+                try {
+                    c.getDeclaredMethod("renderItemModelIntoGUI", ItemStack.class, int.class, int.class, IBakedModel.class);
+                    return true;
+                } catch (NoSuchMethodException e) {
+                    // the class above may have it
+                } catch (LinkageError e) {
+                    return false;
+                }
+            }
+            return false;
+        }
+    };
+
+    /** Whether a mod's item renderer draws GUI items its own way, so the two entry points have to ask it, as 1.12.2's did. */
+    static boolean mcc$ownGuiModel(Class<?> type) {
+        return OWN_GUI_MODEL.get(type);
     }
 
     /** Draws a stack with the given model in a GUI slot at (x, y), as the screen draws items (16x16, GUI transform, flat lighting for 2D models). */

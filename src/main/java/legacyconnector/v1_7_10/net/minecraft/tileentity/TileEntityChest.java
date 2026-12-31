@@ -23,7 +23,7 @@ public class TileEntityChest extends TileEntity implements IInventory {
     public float prevLidAngle;
     public int numPlayersUsing;
     private int ticksSinceSync;
-    private final net.minecraft.world.Container mcc$inv;
+    private net.minecraft.world.Container mcc$inv;
     /** Set while a chunk's load event is posted: the chunk cannot be fetched yet. */
     public static final ThreadLocal<Boolean> MCC_CHUNK_LOADING = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
@@ -43,6 +43,17 @@ public class TileEntityChest extends TileEntity implements IInventory {
     public TileEntityChest(net.minecraft.world.Container modern) {
         this.mcc$inv = modern;
         this.chestContents = new ItemStack[modern.getContainerSize()];
+        mcc$refresh();
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest)) return;
+        mcc$inv = chest;
+        cachedChestType = -1;
+        chestContents = new ItemStack[chest.getContainerSize()];
+        mcc$seen = chestContents.clone(); // nothing to write back while the items cannot be read
         mcc$refresh();
     }
 

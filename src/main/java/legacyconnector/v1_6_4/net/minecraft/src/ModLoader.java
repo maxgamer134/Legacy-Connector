@@ -776,8 +776,9 @@ public class ModLoader {
 
     /**
      * The in-game tick hooks of the mods: server ticks to {@code onTickInGame(MinecraftServer)} (the 1.2.5 server declared it {@code void}: the loader adds the
-     * boolean method next to a mod's void override, {@code return-bridges.tsv}), render ticks to {@code onTickInGame(float, Minecraft)}. {@code useClock} hooks run once per world
-     * tick, not once per frame, and a hook whose callback answers false is unregistered, as ModLoader's {@code onTick} did.
+     * boolean method next to a mod's void override, {@code return-bridges.tsv}), render ticks to {@code onTickInGame(float, Minecraft)}. {@code useClock} hooks run once per
+     * tick, not once per frame, and a hook whose callback answers false is unregistered, as ModLoader's {@code onTick} and FML's {@code BaseModTicker} did.
+     * A tick is a change of the world's time in ModLoader 1.2.5, a tick of the client (a paused one has them too) in FML's.
      */
     private static final class Ticks implements ITickHandler {
         private static final Ticks SERVER = new Ticks(Side.SERVER);
@@ -789,6 +790,8 @@ public class ModLoader {
         private final ModLoaderHooks125.Hooks<BaseMod> game = new ModLoaderHooks125.Hooks<>();
         private final ModLoaderHooks125.Hooks<BaseMod> gui = new ModLoaderHooks125.Hooks<>();
         private long clock;
+        /** A client tick has ended since the last frame. */
+        private boolean ticked;
 
         private Ticks(Side side) {
             this.side = side;
@@ -825,6 +828,7 @@ public class ModLoader {
                 World world = Minecraft.mcc$get$theWorld(mc);
                 CLIENT.game.runEach(m -> !org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.singleWorld(m), m -> m.onTickInGame(0F, mc));
                 CLIENT.clock = world.getTotalWorldTime();
+                CLIENT.ticked = false;
             } catch (RuntimeException e) {
                 LOG.warning("A ModLoader world-load tick hook failed: " + e);
             }
@@ -852,16 +856,23 @@ public class ModLoader {
                 if (side == Side.SERVER) {
                     MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
                     game.runInTurns(m -> m.onTickInGame(server));
+                } else if (type.contains(TickType.CLIENT)) {
+                    ticked = true;
                 } else {
                     Minecraft mc = Minecraft.getMinecraft();
                     float partial = tickData.length > 0 && tickData[0] instanceof Float f ? f : 0F;
                     World world = Minecraft.mcc$get$theWorld(mc);
                     long now = world != null ? world.getTotalWorldTime() : 0L; // 1.2.5 world time advanced every tick; the modern day time stops with doDaylightCycle off
                     boolean changed = now != clock;
-                    if (world != null) game.run(changed, m -> org.kylebeep.legacyconnector.v1_6_4.bridge.SharedStacks125.during(m, () -> m.onTickInGame(partial, mc)));
+                    boolean tick = ticked;
+                    ticked = false;
+                    java.util.function.Predicate<BaseMod> due = m -> org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.singleWorld(m) ? changed || world == null : tick;
+                    if (world != null) game.run(m -> true, due, m -> org.kylebeep.legacyconnector.v1_6_4.bridge.SharedStacks125.during(m, () -> m.onTickInGame(partial, mc)));
                     GuiScreen screen = Minecraft.mcc$get$currentScreen(mc);
                     // ModLoader skips a useClock GUI hook only when the clock is unchanged AND a world exists (on the title screen it runs every frame)
-                    if (screen != null) gui.run(changed || world == null, m -> org.kylebeep.legacyconnector.v1_6_4.bridge.SharedStacks125.during(m, () -> m.onTickInGUI(partial, mc, screen)));
+                    // FML asked a GUI hook without a screen, too (it got null), and one that uses the clock only while there is a world
+                    gui.run(m -> screen != null || !org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.singleWorld(m),
+                            m -> due.test(m) && (world != null || org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.singleWorld(m)), m -> org.kylebeep.legacyconnector.v1_6_4.bridge.SharedStacks125.during(m, () -> m.onTickInGUI(partial, mc, screen)));
                     mcc$checkPacks();
                     org.kylebeep.legacyconnector.v1_6_4.bridge.ModKeys125.poll(screen != null);
                     clock = now;
@@ -873,7 +884,7 @@ public class ModLoader {
 
         @Override
         public EnumSet<TickType> ticks() {
-            return side == Side.SERVER ? EnumSet.of(TickType.SERVER) : EnumSet.of(TickType.RENDER);
+            return side == Side.SERVER ? EnumSet.of(TickType.SERVER) : EnumSet.of(TickType.RENDER, TickType.CLIENT);
         }
 
         @Override

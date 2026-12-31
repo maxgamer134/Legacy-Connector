@@ -1049,7 +1049,12 @@ public final class LiveItemTag extends CompoundTag {
     /** True when the 1.20.1 tag held more than the shared map: a shown compound key or a number key that lives in a component. */
     private boolean holdsMore() {
         if (!stack.isComponentsPatchEmpty() || !stack.getPrototype().getOrDefault(DataComponents.ENCHANTMENTS, net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY).isEmpty())
-            for (ItemTagKeys.Key key : ItemTagKeys.all()) if (key.present(stack) && key.on(stack) && shown(key) != null) return true;
+            for (ItemTagKeys.Key key : ItemTagKeys.all()) {
+                if (!key.present(stack) || !key.on(stack)) continue;
+                // handed out before, or with a rest in the custom data: as before
+                Boolean told = (seen == null || !seen.containsKey(key.name)) && !tags.containsKey(key.name) ? key.bare(stack) : null;
+                if (told != null ? told : shown(key) != null) return true;
+            }
         for (String key : ROUTED) {
             if (routes(key) && super.get(key) == null && read(key) != null) return true;
         }

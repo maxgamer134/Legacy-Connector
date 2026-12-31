@@ -65,7 +65,11 @@ public final class SpawnerNbt1122 {
         CompoundTag copy = PlacedData1122.entity(entity);
         if (copy == entity) copy = entity.copy();
         String id = copy.getString("id");
-        if (!id.isEmpty()) copy.putString("id", Registries1122.modernEntityId(id));
+        if (id.isEmpty()) return copy;
+        String now = Registries1122.modernEntityId(id);
+        // the spawner reads the id at every spawn and throws at one that can be none; the old one made nothing
+        if (net.minecraft.resources.ResourceLocation.tryParse(now) == null) copy.remove("id");
+        else copy.putString("id", now);
         return copy;
     }
 

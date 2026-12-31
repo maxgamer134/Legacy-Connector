@@ -85,18 +85,24 @@ public class Item {
 
     // ------------------------------------------------------------------ static lookups
 
-    /** The block face the player is looking at (reach 5 in every game mode), or null. */
+    /** The block face the player is looking at (as far as {@link #mcc$reach}), or null. */
     protected legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition getMovingObjectPositionFromPlayer(
             legacyconnector.v1_7_10.net.minecraft.world.World world, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, boolean liquids) {
         var hooked = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.itemRayTrace(world, player, liquids);
         if (hooked != null) return hooked;
-        double reach = 5.0D;
+        double reach = mcc$reach(player);
         var eye = player.mcc$player().getEyePosition(1.0F);
         var look = player.mcc$player().getViewVector(1.0F);
         return world.rayTraceBlocks(
                 legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x, eye.y, eye.z),
                 legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x + look.x * reach, eye.y + look.y * reach, eye.z + look.z * reach),
                 liquids, !liquids, false);
+    }
+
+    /** How far a held item looks: 5.0, on the server what the player's manager says (Forge's {@code blockReachDistance}, which mods set). */
+    public static double mcc$reach(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
+        return player instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP server
+                ? legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP.mcc$get$theItemInWorldManager(server).getBlockReachDistance() : 5.0D;
     }
 
     public static int getIdFromItem(Item item) {

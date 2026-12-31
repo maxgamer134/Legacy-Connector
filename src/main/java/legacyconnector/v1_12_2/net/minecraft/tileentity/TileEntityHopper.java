@@ -23,7 +23,7 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
     private NonNullList<ItemStack> inventory = NonNullList.withSize(5, ItemStack.EMPTY);
     private int transferCooldown = -1;
     private long tickedGameTime;
-    private final net.minecraft.world.level.block.entity.HopperBlockEntity mcc$hopper;
+    private net.minecraft.world.level.block.entity.HopperBlockEntity mcc$hopper;
 
     public TileEntityHopper() {
         this.mcc$hopper = null;
@@ -33,6 +33,15 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
     public TileEntityHopper(net.minecraft.world.level.block.entity.HopperBlockEntity hopper) {
         this.mcc$hopper = hopper;
         this.inventory = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(hopper);
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.HopperBlockEntity hopper)) return;
+        mcc$hopper = hopper;
+        inventory = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(hopper);
+        mcc$refresh();
     }
 
     private static java.lang.reflect.Field cooldownField;

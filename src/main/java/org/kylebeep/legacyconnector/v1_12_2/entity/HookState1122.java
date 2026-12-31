@@ -140,10 +140,6 @@ final class HookState1122 {
         }
     }
 
-    static boolean customWalking(Entity legacy) {
-        return Hosts1122.answers(legacy.getClass(), "canTriggerWalking");
-    }
-
     static boolean customFallState(Entity legacy) {
         return Hosts1122.answers(legacy.getClass(), "updateFallState", double.class, boolean.class,
                 legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class);

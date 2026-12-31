@@ -117,9 +117,23 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
         return 4096.0D;
     }
 
-    /** The box the renderer culls with: the block itself. */
+    /**
+     * Forge's default: the block's collision box. As in the original a block without one ends in the box from one block before to one after, one
+     * high (its missing box was moved and that failure caught); beacon, structure block and no block at all are never culled.
+     */
     public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getRenderBoundingBox() {
-        return new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(pos, pos.add(1, 1, 1));
+        Block type = getBlockType();
+        BlockPos at = getPos();
+        if (type == legacyconnector.v1_12_2.net.minecraft.init.Blocks.ENCHANTING_TABLE) return new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(at, at.add(1, 1, 1));
+        if (type == legacyconnector.v1_12_2.net.minecraft.init.Blocks.CHEST || type == legacyconnector.v1_12_2.net.minecraft.init.Blocks.TRAPPED_CHEST) {
+            return new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(at.add(-1, 0, -1), at.add(2, 2, 2));
+        }
+        if (type == null || type == legacyconnector.v1_12_2.net.minecraft.init.Blocks.STRUCTURE_BLOCK || type == legacyconnector.v1_12_2.net.minecraft.init.Blocks.BEACON) return INFINITE_EXTENT_AABB;
+        try {
+            return world.getBlockState(at).getCollisionBoundingBox(world, at).offset(at);
+        } catch (Exception e) {
+            return new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(at.add(-1, 0, -1), at.add(1, 1, 1));
+        }
     }
 
     public boolean shouldRenderInPass(int pass) {
@@ -366,6 +380,14 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
         this.world = worldIn;
         this.pos = posIn;
         this.mcc$host = host;
+    }
+
+    /**
+     * A mod set this tile entity on a block of the game: from here on it shows that one's block entity, which has taken over what it held, and no longer
+     * the one it was read from. A class that keeps its block entity, or something of it, in fields of its own changes them here.
+     */
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        mcc$host = be;
     }
 
     // ------------------------------------------------------------------ capabilities

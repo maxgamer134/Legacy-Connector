@@ -165,6 +165,12 @@ public class GL11 extends GL11Guard {
     private static final int GL_CURRENT_COLOR = 0x0B00;
     private static final int GL_CURRENT_PROGRAM = 0x8B8D;
 
+    /** Kept for {@code GL_COLOR_CLEAR_VALUE} (see {@code LegacyFog.keepClearColor}). */
+    public static void glClearColor(float red, float green, float blue, float alpha) {
+        org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.keepClearColor(red, green, blue, alpha);
+        GL11Guard.glClearColor(red, green, blue, alpha);
+    }
+
     /** The matrix stack is emulated, so the current model-view and projection matrices come from the render context. */
     public static void glGetFloat(int pname, FloatBuffer params) {
         if (pname == GL_MODELVIEW_MATRIX) {
@@ -176,6 +182,10 @@ public class GL11 extends GL11Guard {
             RenderContext.currentColor(params);
         } else if (pname == org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.GL_FOG_COLOR) {
             org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.currentColor(params);
+        } else if (pname == org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.GL_COLOR_CLEAR_VALUE
+                && org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.clearColor() != null) {
+            float[] clear = org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.clearColor();
+            for (int i = 0; i < 4 && i < params.remaining(); i++) params.put(params.position() + i, clear[i]);
         } else if (pname == GL_CURRENT_RASTER_POSITION || pname == GL_CURRENT_RASTER_COLOR) {
             float[] raster = pname == GL_CURRENT_RASTER_POSITION ? PixelDraws.position() : PixelDraws.colour();
             for (int i = 0; i < 4 && i < params.remaining(); i++) params.put(params.position() + i, raster[i]);
@@ -245,6 +255,10 @@ public class GL11 extends GL11Guard {
     public static float glGetFloat(int pname) {
         if (pname == 2849) return RenderContext.lineWidth(); // GL_LINE_WIDTH: the layer's own, GL's stays 1 (see GL11Guard.glLineWidth)
         if (emulatedSwitch(pname)) return glIsEnabled(pname) ? 1F : 0F;
+        if (pname == org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.GL_COLOR_CLEAR_VALUE) {
+            float[] clear = org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.clearColor();
+            if (clear != null) return clear[0];
+        }
         float tracked = RenderContext.tracked(pname);
         if (!Float.isNaN(tracked)) return tracked;
         if (legacyOnly(pname)) {

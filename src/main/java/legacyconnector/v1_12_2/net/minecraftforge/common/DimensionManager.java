@@ -44,9 +44,9 @@ public class DimensionManager {
         }
         DIMENSIONS.put(id, type);
         if (id >= 0) USED.add(id);
-        // a modern dimension that was numbered with this id gets another number the next time it is asked for
-        MODERN_IDS.values().remove(id);
+        NUMBERS.registered(id);
         org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.registered(id, type.getId());
+        ON_NUMBERS.forEach(action -> action.accept(true)); // a modern dimension may have had this number
     }
 
     public static synchronized void unregisterDimension(int id) {
@@ -54,7 +54,20 @@ public class DimensionManager {
         DIMENSIONS.remove(id);
     }
 
+    /**
+     * In Forge every world a mod could see was registered, so the running server's modern dimensions are too: mods ask this before they send
+     * somebody to one, and before they take a number for a dimension of their own. The layer's own question is {@link #mcc$ownRegistered}.
+     */
     public static synchronized boolean isDimensionRegistered(int dim) {
+        if (DIMENSIONS.containsKey(dim)) return true;
+        var levels = mcc$levels.get();
+        if (levels == null) return mcc$servers.contains(dim);
+        NUMBERS.number(levels, DimensionManager::own);
+        return NUMBERS.isOf(dim, levels, DimensionManager::own);
+    }
+
+    /** Whether the number is the game's own or was registered by a 1.12.2 mod (not a modern dimension's). */
+    public static synchronized boolean mcc$ownRegistered(int dim) {
         return DIMENSIONS.containsKey(dim);
     }
 
@@ -104,14 +117,10 @@ public class DimensionManager {
 
     public static synchronized int getNextFreeDimId() {
         // the modern mods' dimensions have numbers too (mcc$idOf): a mod that got one of them would be sent to that dimension instead of its own
-        numberServerLevels();
-        java.util.Set<Integer> modern = new java.util.HashSet<>();
-        MODERN_IDS.forEach((key, number) -> {
-            // (the numbering counts the levels of 1.12.2 mods too, which are known by their own id)
-            if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location()) == null) modern.add(number);
-        });
+        var levels = mcc$levels.get();
+        if (levels != null) NUMBERS.number(levels, DimensionManager::own);
         int next = 0;
-        while (DIMENSIONS.containsKey(next) || USED.contains(next) || modern.contains(next)) next++;
+        while (DIMENSIONS.containsKey(next) || USED.contains(next) || NUMBERS.reserved(next)) next++;
         return next;
     }
 
@@ -126,52 +135,96 @@ public class DimensionManager {
 
     // ------------------------------------------------------------------ modern levels
 
-    /** Numeric ids of modern dimensions that are not vanilla's: first come, first numbered, from 2 up (skipping registered ids). */
-    private static final Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, Integer> MODERN_IDS = new java.util.HashMap<>();
+    /** Numeric ids of modern dimensions that are not vanilla's, from 2 up (skipping the ids of 1.12.2 mods). */
+    private static final org.kylebeep.legacyconnector.v1_12_2.dimension.ModernNumbers1122 NUMBERS = new org.kylebeep.legacyconnector.v1_12_2.dimension.ModernNumbers1122(
+            org.kylebeep.legacyconnector.core.LegacyConfig::modernNumbers, DIMENSIONS::containsKey, USED::contains);
+
+    /** The dimensions of the running server other than the game's three, those it is about to make included; null without a server (replaced by tests). */
+    public static volatile java.util.function.Supplier<java.util.Set<net.minecraft.resources.ResourceLocation>> mcc$levels = org.kylebeep.legacyconnector.core.ServerDimensions::added;
 
     static {
-        // the ids are numbered from the levels of the server that is running: the next world of the same session numbers its own (as after a restart)
-        org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(() -> {
-            synchronized (DimensionManager.class) {
-                MODERN_IDS.clear();
-            }
+        // the numbers belong to the world: the next one of the same session has its own
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(DimensionManager::forgetNumbers);
+        // a player who leaves a world of this game: its server still saves it, with the numbers
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            if (mcc$levels.get() == null) forgetNumbers();
         });
     }
 
-    /** The legacy dimension id of a modern level key. */
+    private static synchronized void forgetNumbers() {
+        NUMBERS.clear();
+        mcc$used(null); // also the world's: the server joined next counts without them
+        mcc$servers = java.util.Set.of();
+        // the stopping server still answers here (NeoForge forgets it after the event): a listener that asked would number its dimensions for the next world
+        ON_NUMBERS.forEach(action -> action.accept(false));
+    }
+
+    /** A dimension of a 1.12.2 mod, known by the number its mod gave it. */
+    private static boolean own(net.minecraft.resources.ResourceLocation key) {
+        return org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key) != null;
+    }
+
+    /** The numbers of modern dimensions saved with the world that opens. */
+    public static synchronized void mcc$modernNumbers(Map<String, Integer> saved) {
+        NUMBERS.remember(saved);
+        ON_NUMBERS.forEach(action -> action.accept(true));
+    }
+
+    public static synchronized Map<String, Integer> mcc$modernNumbers() {
+        var levels = mcc$levels.get();
+        if (levels != null) NUMBERS.number(levels, DimensionManager::own);
+        return NUMBERS.toSave(DimensionManager::own);
+    }
+
+    /** On the client of a server elsewhere: the numbers of that server's modern dimensions. */
+    private static java.util.Set<Integer> mcc$servers = java.util.Set.of();
+
+    /** What a joining client is told. Numbers of dimensions whose mod is missing stay here. */
+    public static synchronized Map<String, Integer> mcc$sentNumbers() {
+        var levels = mcc$levels.get();
+        if (levels == null) return Map.of();
+        Map<String, Integer> out = mcc$modernNumbers();
+        out.keySet().removeIf(key -> !levels.contains(net.minecraft.resources.ResourceLocation.parse(key)));
+        return out;
+    }
+
+    public static synchronized void mcc$serversNumbers(Map<String, Integer> sent) {
+        NUMBERS.fromServer(sent);
+        mcc$servers = java.util.Set.copyOf(sent.values());
+        ON_NUMBERS.forEach(action -> action.accept(true));
+    }
+
+    /**
+     * Asked again whenever the numbers of modern dimensions become known or may have changed (true), or are forgotten (false: there is no world, and none may
+     * be asked for a number); no mod's code.
+     */
+    private static final java.util.List<java.util.function.Consumer<Boolean>> ON_NUMBERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void mcc$onNumbers(java.util.function.Consumer<Boolean> action) {
+        ((java.util.concurrent.CopyOnWriteArrayList<java.util.function.Consumer<Boolean>>) ON_NUMBERS).addIfAbsent(action);
+    }
+
+    /** The number of a dimension that the running server, or the one joined, has; null if it has none of that name, and outside a world. */
+    public static synchronized Integer mcc$worldsNumber(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> key) {
+        var levels = mcc$levels.get();
+        if (levels != null) return levels.contains(key.location()) ? mcc$idOf(key) : null;
+        if (mcc$servers.isEmpty()) return null;
+        Integer known = NUMBERS.known(key.location());
+        return known != null && mcc$servers.contains(known) ? known : null;
+    }
+
+    /** The legacy dimension id of a modern level key. The client of a server elsewhere was sent the numbers. */
     public static synchronized int mcc$idOf(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> key) {
         if (key == null || key == net.minecraft.world.level.Level.OVERWORLD) return 0;
         if (key == net.minecraft.world.level.Level.NETHER) return -1;
         if (key == net.minecraft.world.level.Level.END) return 1;
         Integer modId = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
         if (modId != null) return modId;
-        Integer known = MODERN_IDS.get(key);
+        Integer known = NUMBERS.known(key.location());
         if (known != null) return known;
-        numberServerLevels();
-        known = MODERN_IDS.get(key);
-        if (known != null) return known;
-        int id = nextModernId();
-        MODERN_IDS.put(key, id);
-        return id;
-    }
-
-    /** A stable id across restarts when possible: the levels the server has, in key order. */
-    private static void numberServerLevels() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server == null) return;
-        java.util.List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> keys = new java.util.ArrayList<>(server.levelKeys());
-        keys.sort(java.util.Comparator.comparing(k -> k.location().toString()));
-        for (var k : keys) {
-            if (k == net.minecraft.world.level.Level.OVERWORLD || k == net.minecraft.world.level.Level.NETHER || k == net.minecraft.world.level.Level.END
-                    || MODERN_IDS.containsKey(k)) continue;
-            MODERN_IDS.put(k, nextModernId());
-        }
-    }
-
-    private static int nextModernId() {
-        int id = 2;
-        while (DIMENSIONS.containsKey(id) || MODERN_IDS.containsValue(id)) id++;
-        return id;
+        var levels = mcc$levels.get();
+        if (levels != null) NUMBERS.number(levels, DimensionManager::own);
+        return NUMBERS.number(key.location());
     }
 
     /** A loaded modern level, without causing a registered dimension to load. */
@@ -188,7 +241,7 @@ public class DimensionManager {
             else known = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
             if (known == null) {
                 synchronized (DimensionManager.class) {
-                    known = MODERN_IDS.get(key);
+                    known = NUMBERS.known(key.location());
                 }
             }
             if (known == null || known != id) continue;

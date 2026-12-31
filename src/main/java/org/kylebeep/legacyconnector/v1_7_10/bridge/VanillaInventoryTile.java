@@ -8,10 +8,17 @@ import net.minecraft.world.Container;
 
 /** Legacy view of any modern block entity that is a {@link Container} (furnaces, hoppers, barrels, modern mods). */
 public class VanillaInventoryTile extends TileEntity implements IInventory {
-    private final Container inv;
+    private Container inv;
 
     public VanillaInventoryTile(Container inv) {
         this.inv = inv;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof Container container)) return;
+        inv = container;
     }
 
     @Override
@@ -48,7 +55,7 @@ public class VanillaInventoryTile extends TileEntity implements IInventory {
 
     @Override
     public void setInventorySlotContents(int slot, ItemStack stack) {
-        inv.setItem(slot, ItemStack.mcc$toModern(stack));
+        org.kylebeep.legacyconnector.core.BlockEntitiesInGeneration.slot(inv, slot, ItemStack.mcc$toModern(stack));
     }
 
     @Override

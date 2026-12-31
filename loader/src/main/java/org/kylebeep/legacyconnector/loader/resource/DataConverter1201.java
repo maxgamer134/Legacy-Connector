@@ -2663,6 +2663,59 @@ public final class DataConverter1201 {
         }
     }
 
+    /**
+     * One predicate of 1.20.1 and older that a mod's own code reads ({@code ItemPredicate.fromJson} and its siblings, in a trigger, loot condition or
+     * recipe of its own), converted as the ones in data files are; one already in 1.21.1's shape comes back as it was. The runtime reaches this by name.
+     *
+     * @param kind item, entity, location, damage or block
+     */
+    public static String legacyPredicate(String kind, String json) {
+        JsonElement e = com.google.gson.JsonParser.parseString(json);
+        Ctx c = new Ctx();
+        presentNames(e, c);
+        if (e.isJsonArray()) { // an entity predicate as a list of loot conditions
+            for (JsonElement x : e.getAsJsonArray()) if (x.isJsonObject() && isString(x.getAsJsonObject().get("condition"))) lootCondition(x.getAsJsonObject(), c);
+            itemPredicates(e, c);
+            return e.toString();
+        }
+        if (!e.isJsonObject()) return json;
+        JsonObject o = e.getAsJsonObject();
+        switch (kind) {
+            case "item" -> itemPredicate(o, c);
+            case "location" -> locationPredicate(o, c);
+            case "block" -> holderPredicate(o, "block", "blocks", c);
+            case "entity" -> {
+                entityPredicate(o, c);
+                itemPredicates(o, c);
+            }
+            case "damage" -> {
+                damageSourcePredicate(o, c);
+                itemPredicates(o, c);
+            }
+            default -> {
+            }
+        }
+        return o.toString();
+    }
+
+    /** The {@code forge:} tags and renamed ids among the values, as {@link #generic} has them in a data file. */
+    private static void presentNames(JsonElement e, Ctx c) {
+        if (e.isJsonArray()) {
+            var list = e.getAsJsonArray();
+            for (int i = 0; i < list.size(); i++) {
+                if (isString(list.get(i))) list.set(i, new com.google.gson.JsonPrimitive(mapValue(list.get(i).getAsString(), c)));
+                else presentNames(list.get(i), c);
+            }
+        } else if (e.isJsonObject()) {
+            JsonObject o = e.getAsJsonObject();
+            for (String k : new ArrayList<>(o.keySet())) {
+                JsonElement v = o.get(k);
+                if (isString(v)) o.addProperty(k, k.equals("tag") && v.getAsString().startsWith("forge:") ? mapTag(v.getAsString()) : mapValue(v.getAsString(), c));
+                else presentNames(v, c);
+            }
+        }
+    }
+
     /** The one item a legacy item predicate names, or null (a tag, a list, none). */
     private static String predicateItem(JsonObject o) {
         JsonElement items = o.has("items") ? o.get("items") : o.get("item");

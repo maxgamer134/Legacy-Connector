@@ -49,6 +49,10 @@ public class CrashReportCategory {
         category.addDetail("Block location", () -> getCoordinateInfo(pos));
     }
 
+    Map<String, String> mcc$details() {
+        return details;
+    }
+
     public void addCrashSection(String name, Object value) {
         details.put(name, String.valueOf(value));
     }

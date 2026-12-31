@@ -41,6 +41,50 @@ public final class LegacyDurability {
         }
     }
 
+    /** An item whose modern maximum is one higher than the number its old mod states ({@link #modern}). */
+    public interface OneMore {
+        /** False for an item whose maximum is the mod's own number (one that only its stacks know, 1.12.2). */
+        default boolean mcc$oneMore() {
+            return true;
+        }
+    }
+
+    /** The maximum an old mod's item states, from {@code modernMax}, that of the modern stack; any other item's as it is. */
+    public static int stated(ItemStack stack, int modernMax) {
+        return modernMax > 1 && modernMax != UNBREAKING && stack.getItem() instanceof OneMore item && item.mcc$oneMore() ? modernMax - 1 : modernMax;
+    }
+
+    /**
+     * Sets the damage of {@code result}, made of two worn stacks of one item. The game adds what is left of both and a twentieth of the maximum; with the
+     * maximum one higher than the mod's both had one use more left, and the result was one better than up to 1.12.2 (two where the twentieth grew too).
+     */
+    public static void combined(ItemStack first, ItemStack second, ItemStack result) {
+        if (result.isEmpty() || result.getCount() != 1 || !(result.getItem() instanceof OneMore item) || !item.mcc$oneMore() || !first.is(result.getItem())
+                || !second.is(result.getItem()) || !first.isDamageableItem() || !first.isRepairable() || !second.isRepairable()) return;
+        int max1 = first.getMaxDamage(), max2 = second.getMaxDamage();
+        if (max1 == UNBREAKING || max2 == UNBREAKING) return;
+        max1 = stated(first, max1);
+        max2 = stated(second, max2);
+        int max = Math.max(max1, max2);
+        int left = max1 - first.getDamageValue() + max2 - second.getDamageValue() + max * 5 / 100;
+        int damage = Math.max(max - left, 0);
+        if (result.getDamageValue() != damage) result.setDamageValue(damage);
+    }
+
+    /** {@link #combined} for the crafting grid's two stacks. */
+    public static void combinedInGrid(List<ItemStack> grid, ItemStack result) {
+        if (result.isEmpty() || !(result.getItem() instanceof OneMore)) return;
+        ItemStack first = null;
+        for (ItemStack stack : grid) {
+            if (stack.isEmpty()) continue;
+            if (first != null) {
+                combined(first, stack, result);
+                return;
+            }
+            first = stack;
+        }
+    }
+
     public static int modern(int legacyMax) {
         return legacyMax > 0 && legacyMax < Integer.MAX_VALUE ? legacyMax + 1 : legacyMax;
     }

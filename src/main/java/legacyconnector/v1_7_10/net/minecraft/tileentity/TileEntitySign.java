@@ -15,7 +15,7 @@ public class TileEntitySign extends TileEntity {
     /** The player allowed to edit the sign (the one who placed it). */
     private EntityPlayer field_145917_k;
     /** The modern sign this is a view of; null for mod signs. */
-    private final net.minecraft.world.level.block.entity.SignBlockEntity mcc$sign;
+    private net.minecraft.world.level.block.entity.SignBlockEntity mcc$sign;
 
     public TileEntitySign() {
         this.mcc$sign = null;
@@ -24,6 +24,14 @@ public class TileEntitySign extends TileEntity {
     /** View of a vanilla sign. */
     public TileEntitySign(net.minecraft.world.level.block.entity.SignBlockEntity sign) {
         this.mcc$sign = sign;
+        mcc$refresh();
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) return;
+        mcc$sign = sign;
         mcc$refresh();
     }
 
@@ -134,6 +142,7 @@ public class TileEntitySign extends TileEntity {
             signText[i] = tag.getString("Text" + (i + 1));
             if (signText[i].length() > 15) signText[i] = signText[i].substring(0, 15);
         }
+        mcc$flush();
     }
 
     @Override

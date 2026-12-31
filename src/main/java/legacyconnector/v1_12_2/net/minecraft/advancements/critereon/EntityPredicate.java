@@ -62,10 +62,8 @@ public class EntityPredicate {
         if (entity == null) return false;
         var modern = entity.mcc$modern();
         if (modern == null) return false;
-        if (type != null) {
-            var key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(modern.getType());
-            if (!key.toString().equals(type.toString())) return false;
-        }
+        // by the name 1.12.2 knew the entity by (zombie_pigman, not zombified_piglin)
+        if (type != null && !legacyconnector.v1_12_2.net.minecraft.entity.EntityList.isMatchingName(entity, type)) return false;
         if (distance != null && player != null && player.mcc$modern() != null) {
             var p = player.mcc$modern();
             double dx = p.getX() - modern.getX(), dy = p.getY() - modern.getY(), dz = p.getZ() - modern.getZ();

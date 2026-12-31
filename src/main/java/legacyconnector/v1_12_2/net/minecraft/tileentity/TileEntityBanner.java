@@ -24,7 +24,7 @@ public class TileEntityBanner extends TileEntity implements legacyconnector.v1_1
     private List<BannerPattern> patternList;
     private List<EnumDyeColor> colorList;
     private String patternResourceLocation;
-    private final net.minecraft.world.level.block.entity.BannerBlockEntity mcc$banner;
+    private net.minecraft.world.level.block.entity.BannerBlockEntity mcc$banner;
 
     public TileEntityBanner() {
         this.mcc$banner = null;
@@ -48,15 +48,20 @@ public class TileEntityBanner extends TileEntity implements legacyconnector.v1_1
         patternDataSet = true;
     }
 
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.BannerBlockEntity banner)) return;
+        mcc$banner = banner;
+        mcc$refresh();
+    }
+
     /** Modern banner layers as a 1.12 {@code Patterns} list. */
     private static NBTTagList mcc$patternsTag(net.minecraft.world.level.block.entity.BannerPatternLayers layers) {
         NBTTagList list = new NBTTagList();
         if (layers == null) return list;
         for (var layer : layers.layers()) {
-            var key = layer.pattern().unwrapKey();
-            if (key.isEmpty()) continue;
-            BannerPattern pattern = null;
-            for (BannerPattern p : BannerPattern.values()) if (p.getFileName().equals(key.get().location().getPath())) pattern = p;
+            BannerPattern pattern = BannerPattern.mcc$of(layer.pattern());
             if (pattern == null) continue;
             NBTTagCompound c = new NBTTagCompound();
             c.setString("Pattern", pattern.getHashname());
@@ -145,23 +150,29 @@ public class TileEntityBanner extends TileEntity implements legacyconnector.v1_1
             net.minecraft.world.level.block.entity.BannerBlockEntity target = mcc$banner;
             var level = target.getLevel();
             var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-            net.minecraft.core.HolderLookup.Provider lookup = level != null ? level.registryAccess() : server != null ? server.registryAccess() : null;
+            var access = getWorld() == null ? null : getWorld().mcc$access(); // a chunk that is generated: the banner has no level yet
+            net.minecraft.core.HolderLookup.Provider lookup = level != null ? level.registryAccess() : access != null ? access.registryAccess() : server != null ? server.registryAccess() : null;
             if (lookup == null) return;
-            var registry = lookup.lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);
             var builder = new net.minecraft.world.level.block.entity.BannerPatternLayers.Builder();
-            if (patterns != null) {
+            if (patterns != null && !patterns.isEmpty()) {
+                var registry = lookup.lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);
                 for (int i = 0; i < patterns.tagCount(); ++i) {
                     NBTTagCompound c = patterns.getCompoundTagAt(i);
                     BannerPattern p = BannerPattern.byHash(c.getString("Pattern"));
                     if (p == null) continue;
                     var color = net.minecraft.world.item.DyeColor.byId(EnumDyeColor.byDyeDamage(c.getInteger("Color")).getMetadata());
                     registry.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BANNER_PATTERN,
-                            net.minecraft.resources.ResourceLocation.withDefaultNamespace(p.getFileName()))).ifPresent(h -> builder.add(h, color));
+                            p.mcc$id())).ifPresent(h -> builder.add(h, color));
                 }
             }
             var base = net.minecraft.world.item.DyeColor.byId(baseColor.getMetadata());
             if (target.getBaseColor() != base) target = mcc$recolor(target, base);
             if (target == null) return;
+            if (target != mcc$banner) { // a banner of another colour is another block
+                mcc$banner = target;
+                mcc$host = target;
+                org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.adopt(target, this);
+            }
             var carrier = new net.minecraft.world.item.ItemStack(net.minecraft.world.level.block.BannerBlock.byColor(base).asItem());
             carrier.set(net.minecraft.core.component.DataComponents.BANNER_PATTERNS, builder.build());
             if (hasCustomName()) carrier.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(name));

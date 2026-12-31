@@ -22,9 +22,8 @@ class JukeboxNbt1710Test {
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
     }
 
-    /** Counts the discs put in: each one starts its song. */
+    /** Counts the discs put in through the game's setter, which starts the song. */
     private static final class Box extends JukeboxBlockEntity {
-        private net.minecraft.world.item.ItemStack disc = net.minecraft.world.item.ItemStack.EMPTY;
         int put;
 
         Box() {
@@ -32,13 +31,8 @@ class JukeboxNbt1710Test {
         }
 
         @Override
-        public net.minecraft.world.item.ItemStack getTheItem() {
-            return disc;
-        }
-
-        @Override
         public void setTheItem(net.minecraft.world.item.ItemStack stack) {
-            disc = stack;
+            item = stack;
             put++;
         }
     }
@@ -46,19 +40,18 @@ class JukeboxNbt1710Test {
     @Test
     void theDiscIsSavedAndReadBack() {
         Box from = new Box(), to = new Box();
-        from.disc = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MUSIC_DISC_CAT);
+        from.item = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MUSIC_DISC_CAT);
         var tag = new NBTTagCompound();
         new BlockJukebox.TileEntityJukebox(from).writeToNBT(tag);
         assertSame(Items.record_cat, ItemStack.loadItemStackFromNBT(tag.getCompoundTag("RecordItem")).getItem());
         assertEquals(Item.getIdFromItem(Items.record_cat), tag.getInteger("Record"));
         var view = new BlockJukebox.TileEntityJukebox(to);
         view.readFromNBT(tag);
-        assertSame(net.minecraft.world.item.Items.MUSIC_DISC_CAT, to.disc.getItem());
-        assertEquals(1, to.put);
+        assertSame(net.minecraft.world.item.Items.MUSIC_DISC_CAT, to.getTheItem().getItem());
         view.readFromNBT(tag);
-        assertEquals(1, to.put, "the song does not start again");
+        assertEquals(0, to.put, "reading a tag starts no song: 1.7.10's game does that when the disc is put in");
         view.readFromNBT(new NBTTagCompound());
-        assertFalse(to.disc.isEmpty(), "a tag without a disc says nothing of it");
+        assertFalse(to.getTheItem().isEmpty(), "a tag without a disc says nothing of it");
     }
 
     @Test

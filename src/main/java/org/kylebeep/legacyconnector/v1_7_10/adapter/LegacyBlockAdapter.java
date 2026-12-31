@@ -14,7 +14,8 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  */
 public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.world.level.block.Fallable,
         org.kylebeep.legacyconnector.core.HostedBeds.Host, org.kylebeep.legacyconnector.core.BeyondCell, org.kylebeep.legacyconnector.core.SolidFaces,
-        org.kylebeep.legacyconnector.core.CodeNames.Named, org.kylebeep.legacyconnector.core.RayPassed {
+        org.kylebeep.legacyconnector.core.CodeNames.Named, org.kylebeep.legacyconnector.core.RayPassed,
+        org.kylebeep.legacyconnector.core.FluidProof {
     /** A modern falling block entity landed: the legacy BlockFalling hook (landing sound). */
     @Override
     default void onLand(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, BlockState state, BlockState replaced,
@@ -29,6 +30,12 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
     default boolean mcc$passedByRays(BlockState state, boolean liquids) {
         LegacyBlockCore core = mcc$core();
         return core != null && core.mcc$passedByRays(state, liquids);
+    }
+
+    @Override
+    default boolean mcc$fluidProof(BlockState state) {
+        LegacyBlockCore core = mcc$core();
+        return core != null && core.mcc$fluidProof();
     }
 
     /** The host of a legacy block: a rail for a mod's track, an entity block when the legacy block has tile entities. */

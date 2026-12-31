@@ -68,6 +68,19 @@ class BehaviorSuperSwap1192Test {
         assertEquals(List.of(STROLL, STROLL), owners(node, "other"));
     }
 
+    /** 1.20.1: the class was a factory already, which a mod's own factory extends for its static methods. */
+    @Test
+    void aFactoryOfTheModsOwnVersionStays() {
+        ClassNode node = subclass(STROLL);
+        node.methods.getFirst().instructions.clear();
+        node.methods.getFirst().instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, STROLL, "<init>", "()V", false));
+        Mc1201Migration.Counts counts = new Mc1201Migration.Counts();
+        Mc1201Migration.swapBehaviorSuper(node, counts);
+        assertEquals(STROLL, node.superName);
+        assertEquals(List.of(STROLL), owners(node, "<init>"));
+        assertEquals(0, counts.standInSuperCalls.size());
+    }
+
     @Test
     void aClassWithAnotherSuperclassIsLeftAlone() {
         ClassNode node = subclass("java/lang/Object");

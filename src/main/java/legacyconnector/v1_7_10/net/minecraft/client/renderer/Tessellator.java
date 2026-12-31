@@ -206,9 +206,10 @@ public class Tessellator {
             // compiling a display list: the draw is kept and replayed by glCallList (also run now when compiling and executing)
             var draw = vertices.take();
             if (!DisplayLists.recording() || !DisplayLists.record(() -> LegacyVertices.emit(draw))) LegacyVertices.emit(draw);
-            return draw.vertices().size();
+            return draw.vertices().size() * 32;
         }
-        return vertices.end();
+        // 1.7.10 returns the bytes drawn: eight ints a vertex
+        return vertices.end() * 32;
     }
 
     /** Whether a draw begun now would hold nothing but what is added to it, so what it drew may be kept and drawn again ({@code GroupObject}). */
@@ -246,7 +247,7 @@ public class Tessellator {
             if (draw.mode() != LegacyVertices.GL_QUADS || n % 4 != 0) plain = false;
             for (double[] v : draw.vertices()) if (v.length < 10 || v[7] != 0.0D || v[8] != 0.0D) plain = false;
             kept.addAll(draw.vertices());
-            return n;
+            return n * 32;
         }
 
         /** x, y, z, u, v and the normal of each vertex; null when something else than uncoloured quads was drawn, or nothing. */
@@ -343,13 +344,12 @@ public class Tessellator {
 
     public void setColorOpaque_F(float r, float g, float b) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("T7.setColorOpaque_F", this, r, g, b);
-        setColorRGBA_F(r, g, b, 1.0F);
+        setColorOpaque((int) (r * 255.0F), (int) (g * 255.0F), (int) (b * 255.0F));
     }
 
     public void setColorRGBA_F(float r, float g, float b, float a) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("T7.setColorRGBA_F", this, r, g, b, a);
-        v().color(r, g, b, a);
-        own(to255(r), to255(g), to255(b), to255(a));
+        setColorRGBA((int) (r * 255.0F), (int) (g * 255.0F), (int) (b * 255.0F), (int) (a * 255.0F));
     }
 
     public void setColorOpaque(int r, int g, int b) {

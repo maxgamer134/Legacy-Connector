@@ -455,6 +455,7 @@ public final class VanillaSwap1122 {
 
     public static boolean stepOn(BlockSwap s, Level level, BlockPos pos, Entity entity, Runnable vanilla) {
         if (!s.walk) return false;
+        if (!org.kylebeep.legacyconnector.core.entity.Footsteps.walks(entity)) return true; // canTriggerWalking() came first
         forward("stepOn", s, vanilla, () -> s.replacement.onEntityWalk(world(level), pos(pos), entity(entity)));
         return true;
     }

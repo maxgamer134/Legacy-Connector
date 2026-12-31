@@ -47,7 +47,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class UnitWorlds {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/UnitWorlds");
-    static final String FILE = "legacyconnector_units.dat";
+    public static final String FILE = "legacyconnector_units.dat";
     /** In a saved chunk: the era it was saved in. */
     static final String STAMP = "legacyconnector_era";
     /** An owner that is no mod of the legacy versions with names in {@link MissingContent}: the 1.20.1 family or a mod of the game's own version. */
@@ -102,16 +102,17 @@ public final class UnitWorlds {
     }
 
     /**
-     * What is in {@code level.dat} for a while: the world's file, when that could not be written, and whose the names of its player are until the server has
-     * changed them. The game writes {@code level.dat} before the server starts, with the names of the content there is now ({@link #ownerIn}).
+     * In {@code level.dat}: what the world's file says, for a file that is damaged, lost or could not be written, and for a while whose the names of its player
+     * are, until the server has changed them. The game writes {@code level.dat} before the server starts, with the names of the content there is now ({@link #ownerIn}).
      */
     static final String NOTE = "legacyconnector_units";
 
     /**
      * What the open world knows; null without a namespace that has or had two copies. {@code owners}: whose the namespaces were when the player in
-     * {@code level.dat} was saved, {@code level} what changes in it; both null once that is done.
+     * {@code level.dat} was saved, {@code level} what changes in it; both null once that is done. {@code writes}: false when the file is damaged and there is no
+     * copy of it, then it is left as it is.
      */
-    record State(Path file, List<Map<String, String>> eras, List<Rule> rules, int done, int folders, Map<String, String> owners, Rule level) {
+    record State(Path file, List<Map<String, String>> eras, List<Rule> rules, int done, int folders, Map<String, String> owners, Rule level, boolean writes) {
         int era() {
             return eras.size() - 1;
         }
@@ -122,7 +123,7 @@ public final class UnitWorlds {
 
         /** The players' files and the dimension folders have the names of these eras, the player in {@code level.dat} those of today. */
         State at(int done, int folders) {
-            return new State(file, eras, rules, done, folders, null, null);
+            return new State(file, eras, rules, done, folders, null, null, writes);
         }
     }
 
@@ -159,6 +160,14 @@ public final class UnitWorlds {
     private static volatile State state;
     /** The world's file does not say yet what is known: written with {@code level.dat}. */
     private static volatile boolean unwritten;
+    /** Of a world whose eras nobody knows any more: {@link #NOTE} as it was read, for the next save. Null otherwise. */
+    private static volatile CompoundTag lost;
+    private static volatile Path lostWorld;
+    /**
+     * The {@link #STAMP} of what is saved in such a world: later than every era. It has the names of today; without a number it would count as of era 0 when the
+     * file is there again, and names of the newer copy would become the older one's.
+     */
+    static final int UNTOLD = 1_000_000;
 
     private UnitWorlds() {}
 
@@ -277,16 +286,22 @@ public final class UnitWorlds {
 
     /** {@code level.dat} was read ({@code world}: the world's folder). */
     public static void onLevelRead(CompoundTag root, Path world) {
-        state = null;
-        unwritten = false;
+        onServerStopped();
         try {
             Map<String, Map<String, String>> units = units();
             if (units.isEmpty() && !Files.exists(world.resolve("data").resolve(FILE)) && !note(root, world).contains("Eras")) return;
             state = open(world, note(root, world), units, back(), entries(), namespace -> owner(root, namespace), UnitWorlds::ownerNow);
             unwritten = true;
         } catch (IOException | RuntimeException | LinkageError e) {
-            LOG.error("Cannot tell which of a mod's two versions the names in this world belong to; names both have are read as the newer version's", e);
+            LOG.error("Cannot tell which of a mod's two versions the names in this world belong to; names both have are read as the newer version's. A backup of data/{} from before "
+                    + "tells it again", FILE, e);
+            if (Files.exists(world.resolve("data").resolve(FILE))) lose(root, world);
         }
+    }
+
+    static void lose(CompoundTag root, Path world) {
+        lost = root.getCompound(NOTE).copy();
+        lostWorld = world;
     }
 
     /** {@link #NOTE} of this world; a copy of it under another name goes without. */
@@ -302,11 +317,14 @@ public final class UnitWorlds {
     /** {@code level.dat} is written: the file first, so that never only {@code level.dat} says that the namespaces have new owners. */
     public static void onLevelWrite(CompoundTag root) {
         State now = state;
-        if (now == null) return;
+        if (now == null) {
+            CompoundTag kept = lost;
+            if (kept != null && !kept.isEmpty()) root.put(NOTE, kept.copy());
+            return;
+        }
         if (unwritten) unwritten = !write(now, false);
-        CompoundTag note = unwritten ? saved(now) : new CompoundTag();
+        CompoundTag note = saved(now); // always: a damaged file is read from here
         if (now.owners != null) note.put("Level", owners(now.owners));
-        if (note.isEmpty()) return;
         note.putString("World", folder(now.world()));
         root.put(NOTE, note);
     }
@@ -315,7 +333,19 @@ public final class UnitWorlds {
     static State open(Path world, CompoundTag note, Map<String, Map<String, String>> units, Map<String, String> back, Entries entries, java.util.function.UnaryOperator<String> before,
             java.util.function.UnaryOperator<String> now) throws IOException {
         Path file = world.resolve("data").resolve(FILE);
-        CompoundTag saved = Files.exists(file) ? NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()) : new CompoundTag();
+        CompoundTag saved = new CompoundTag();
+        boolean writes = true;
+        if (Files.exists(file)) {
+            try {
+                saved = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+                if (saved.getList("Eras", Tag.TAG_COMPOUND).isEmpty()) throw new IOException("It names no owners");
+            } catch (IOException | RuntimeException e) {
+                writes = SavedDataFiles.keepCopy(file);
+                if (note.getList("Eras", Tag.TAG_COMPOUND).isEmpty()) throw e;
+                LOG.error("{} cannot be read; what level.dat says about it is used", FILE, e);
+                saved = new CompoundTag();
+            }
+        }
         if (progress(note) > progress(saved)) saved = note;
         List<Map<String, String>> eras = eras(saved, units.keySet(), before, now);
         List<Rule> rules = new ArrayList<>();
@@ -323,7 +353,7 @@ public final class UnitWorlds {
         Map<String, String> level = new HashMap<>();
         for (String namespace : units.keySet()) level.put(namespace, before.apply(namespace));
         int done = saved.getInt("Done");
-        return new State(file, eras, rules, done, saved.contains("Folders") ? saved.getInt("Folders") : done, level, rule(level, units, back, entries));
+        return new State(file, eras, rules, done, saved.contains("Folders") ? saved.getInt("Folders") : done, level, rule(level, units, back, entries), writes);
     }
 
     /** Which of two notes about one world is the later one. */
@@ -436,9 +466,12 @@ public final class UnitWorlds {
     /** Before the first level is made: what is changed at once, and the file. */
     public static void onServerStarting() {
         State now = state;
-        if (now == null) return;
-        // the single player: read before there were enchantments (level)
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (now == null) {
+            if (lost != null) lostStarts(server == null ? lostWorld : server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT));
+            return;
+        }
+        // the single player: read before there were enchantments (level)
         if (server != null && !folder(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)).equals(folder(now.world()))) {
             state = null; // a world was read and not opened, and this one is new
             unwritten = false;
@@ -447,6 +480,16 @@ public final class UnitWorlds {
         CompoundTag single = server == null ? null : server.getWorldData().getLoadedPlayerTag();
         if (single != null && now.level != null) player(single, now.level);
         state = change(now, units(), single != null);
+    }
+
+    static void lostStarts(Path world) {
+        if (!folder(world).equals(folder(lostWorld))) {
+            lost = null; // as above: another world
+            return;
+        }
+        CompoundTag kept = lost.copy();
+        kept.remove("Level"); // the player had its names changed when it was read, and is saved with them from now on
+        lost = kept;
     }
 
     /**
@@ -480,6 +523,7 @@ public final class UnitWorlds {
     }
 
     private static boolean write(State now, boolean tell) {
+        if (!now.writes) return false;
         try {
             Files.createDirectories(now.file.getParent());
             disk.write(now.file, bytes(saved(now)));
@@ -493,6 +537,8 @@ public final class UnitWorlds {
     public static void onServerStopped() {
         state = null;
         unwritten = false;
+        lost = null;
+        lostWorld = null;
     }
 
     private static byte[] bytes(CompoundTag tag) throws IOException {
@@ -505,14 +551,20 @@ public final class UnitWorlds {
 
     /** A chunk, or the entities of one, is about to be written. */
     public static void stamp(CompoundTag chunk) {
+        int era = eraNow();
+        if (era >= 0 && chunk != null) chunk.putInt(STAMP, era);
+    }
+
+    /** The number for what is saved now; below 0: none. */
+    private static int eraNow() {
         State now = state;
-        if (now != null && chunk != null) chunk.putInt(STAMP, now.era());
+        return now != null ? now.era() : lost != null ? UNTOLD : -1;
     }
 
     /** The same for a chunk C2ME writes without a tag: {@code writer} is its {@code NbtWriter}, inside the chunk's compound. */
     public static void stampRaw(Object writer) {
-        State now = state;
-        if (now != null) stampRaw(writer, now.era());
+        int era = eraNow();
+        if (era >= 0) stampRaw(writer, era);
     }
 
     private static volatile boolean rawFailed;

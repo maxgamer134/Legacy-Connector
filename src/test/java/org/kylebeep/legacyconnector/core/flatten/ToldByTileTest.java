@@ -4,14 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SkullBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,19 +27,7 @@ class ToldByTileTest {
 
     /** A level that makes a new block entity for another block, or, as a chunk that is generated, keeps the old one's. */
     private static BlocksLevel level(BlockState state, boolean keeps) throws Exception {
-        var level = BlocksLevel.of(Map.of(AT, state)).writable().withServer();
-        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true); // one that stops makes no tile entities
-        level.madeTiles = new HashMap<>() {
-            @Override
-            public BlockEntity computeIfAbsent(BlockPos pos, Function<? super BlockPos, ? extends BlockEntity> make) {
-                var now = level.getBlockState(pos);
-                var old = get(pos);
-                if (!(now.getBlock() instanceof EntityBlock)) return null;
-                if (old == null || !keeps && !old.getBlockState().is(now.getBlock())) put(pos, make.apply(pos));
-                return get(pos);
-            }
-        };
-        return level;
+        return BlocksLevel.withTiles(Map.of(AT, state), keeps);
     }
 
     @ParameterizedTest

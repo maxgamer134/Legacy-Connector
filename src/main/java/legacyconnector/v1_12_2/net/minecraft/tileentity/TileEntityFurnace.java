@@ -34,7 +34,7 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
     private int cookTime;
     private int totalCookTime;
     private String furnaceCustomName;
-    private final net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity mcc$furnace;
+    private net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity mcc$furnace;
     private net.minecraft.world.inventory.ContainerData mcc$data;
     IItemHandler handlerTop = new SidedInvWrapper(this, EnumFacing.UP);
     IItemHandler handlerBottom = new SidedInvWrapper(this, EnumFacing.DOWN);
@@ -46,6 +46,17 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 
     /** A view of a game furnace. */
     public TileEntityFurnace(net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace) {
+        mcc$furnace(furnace);
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace)) return;
+        mcc$furnace(furnace);
+    }
+
+    private void mcc$furnace(net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace) {
         this.mcc$furnace = furnace;
         this.furnaceItemStacks = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(furnace);
         try {

@@ -29,6 +29,7 @@ public abstract class AbstractAttributeMap {
     protected IAttributeInstance mcc$modernInstance(IAttribute attribute) {
         LivingEntity l = mcc$entity.get();
         if (l == null || attribute == null) return null;
+        if (attribute instanceof RangedAttribute ranged) ranged.mcc$carryLimits();
         var holder = attribute.mcc$modern();
         if (holder == null) return null;
         var instance = l.getAttribute(holder);
@@ -58,18 +59,31 @@ public abstract class AbstractAttributeMap {
 
     public IAttributeInstance registerAttribute(IAttribute attribute) {
         if (attribute == null) return null;
-        if (attributesByName.containsKey(attribute.getName())) {
-            IAttributeInstance modern = mcc$modernInstance(attribute);
-            return modern != null ? modern : attributesByName.get(attribute.getName());
+        mcc$hold(attribute);
+        IAttributeInstance modern = mcc$modernInstance(attribute);
+        return modern != null ? modern : attributesByName.get(attribute.getName());
+    }
+
+    /** {@link #registerAttribute} for the game's own classes, which drop its answer: no view is made for it. A map class of a mod is asked as ever. */
+    public final void mcc$register(IAttribute attribute) {
+        if (getClass() != AttributeMap.class) {
+            registerAttribute(attribute);
+            return;
         }
+        mcc$hold(attribute);
+        // the modern entity makes its instance when it is first asked for one
+        LivingEntity l = mcc$entity.get();
+        if (l != null && attribute.mcc$modern() != null) l.getAttribute(attribute.mcc$modern());
+    }
+
+    private void mcc$hold(IAttribute attribute) {
+        if (attributesByName.containsKey(attribute.getName())) return;
         IAttributeInstance instance = createInstance(attribute);
         attributes.put(attribute, instance);
         attributesByName.put(attribute.getName(), instance);
         for (IAttribute parent = attribute.getParent(); parent != null; parent = parent.getParent()) {
             attributes.putIfAbsent(parent, instance);
         }
-        IAttributeInstance modern = mcc$modernInstance(attribute);
-        return modern != null ? modern : instance;
     }
 
     protected abstract IAttributeInstance createInstance(IAttribute attribute);

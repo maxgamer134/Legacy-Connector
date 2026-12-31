@@ -591,7 +591,7 @@ public final class EntityAi1165 {
     public static java.util.stream.Stream<net.minecraft.world.phys.shapes.VoxelShape> entityCollisions(net.minecraft.world.level.LevelAccessor level,
             Entity entity, net.minecraft.world.phys.AABB box, java.util.function.Predicate<Entity> filter) {
         if (box.getSize() < 1.0E-7) return java.util.stream.Stream.empty();
-        return level.getEntities(entity, box.inflate(1.0E-7), e -> (filter == null || filter.test(e)) && (entity == null || entity.canCollideWith(e)))
+        return level.getEntities(entity, box.inflate(1.0E-7), Level1165.solidFor(entity, filter))
                 .stream().map(e -> net.minecraft.world.phys.shapes.Shapes.create(e.getBoundingBox()));
     }
 

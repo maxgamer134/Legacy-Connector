@@ -253,6 +253,17 @@ class SavedNumbersTest {
         assertThrows(java.io.IOException.class, () -> joiner.add(pieces.get(1)));
     }
 
+    @Test
+    void dimensionNumbersArriveAsSent() {
+        CompoundTag numbers = new CompoundTag(), version = new CompoundTag();
+        version.putInt("mod:mars", 201);
+        numbers.put("1.12.2", version);
+        var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        NumbersSync.Dimensions.CODEC.encode(buf, new NumbersSync.Dimensions(numbers));
+        assertEquals(numbers, NumbersSync.Dimensions.CODEC.decode(buf).numbers());
+        assertEquals(0, buf.readableBytes());
+    }
+
     private static CompoundTag playedWith(String... mods) {
         CompoundTag root = written(true), fml = new CompoundTag();
         var list = new net.minecraft.nbt.ListTag();

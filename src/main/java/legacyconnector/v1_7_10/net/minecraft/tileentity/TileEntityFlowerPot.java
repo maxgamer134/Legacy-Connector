@@ -12,8 +12,8 @@ public class TileEntityFlowerPot extends TileEntity implements org.kylebeep.lega
     private Item flowerPotItem;
     private int flowerPotData;
     /** The modern flower pot this views; null for a standalone tile entity. */
-    private final net.minecraft.world.level.LevelAccessor mcc$level;
-    private final net.minecraft.core.BlockPos mcc$pos;
+    private net.minecraft.world.level.LevelAccessor mcc$level;
+    private net.minecraft.core.BlockPos mcc$pos;
 
     public TileEntityFlowerPot() {
         this.mcc$level = null;
@@ -30,7 +30,19 @@ public class TileEntityFlowerPot extends TileEntity implements org.kylebeep.lega
     public TileEntityFlowerPot(net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos) {
         this.mcc$level = level;
         this.mcc$pos = pos.immutable();
+        this.mcc$said = mcc$pos.asLong();
+        xCoord = pos.getX();
+        yCoord = pos.getY();
+        zCoord = pos.getZ();
         mcc$from(level.getBlockState(pos));
+    }
+
+    /** A mod set this tile entity on that pot: its plant stands there from here on, and another one it is given as well. */
+    public void mcc$show(net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos) {
+        mcc$level = level;
+        mcc$pos = pos.immutable();
+        mcc$said = net.minecraft.core.BlockPos.asLong(xCoord, yCoord, zCoord); // the old generators' shifted passes have another height
+        mcc$plant();
     }
 
     @Override
@@ -42,7 +54,9 @@ public class TileEntityFlowerPot extends TileEntity implements org.kylebeep.lega
 
     @Override
     public void readFromNBT(NBTTagCompound tag) {
+        mcc$shows();
         super.readFromNBT(tag);
+        mcc$said = net.minecraft.core.BlockPos.asLong(xCoord, yCoord, zCoord);
         this.flowerPotItem = Item.getItemById(tag.getInteger("Item"));
         this.flowerPotData = tag.getInteger("Data");
         if (mcc$level != null) mcc$plant();
@@ -74,8 +88,21 @@ public class TileEntityFlowerPot extends TileEntity implements org.kylebeep.lega
         return org.kylebeep.legacyconnector.core.flatten.ToldByTile.pot(now, plant == null ? null : plant.getBlock());
     }
 
+    /** Where the data says it stands that a mod read into this. That is no move: a schematic's tile has the coordinates of the place it was saved at. */
+    private long mcc$said;
+
+    /** Whether this shows its pot. A mod that gives it another place takes it along with its plant: the old pot is no longer its own. */
+    private boolean mcc$shows() {
+        if (mcc$level == null) return false;
+        long at = net.minecraft.core.BlockPos.asLong(xCoord, yCoord, zCoord);
+        if (at == mcc$pos.asLong() || at == mcc$said) return true;
+        mcc$level = null;
+        return false;
+    }
+
     /** Replaces the modern pot by the pot holding the plant's block (the empty pot when the plant cannot be potted). */
     private void mcc$plant() {
+        if (!mcc$shows()) return;
         if (!(mcc$level.getBlockState(mcc$pos).getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock current)) return;
         var then = mcc$told(current.defaultBlockState());
         if (then.getBlock() != current) mcc$level.setBlock(mcc$pos, then, 3);

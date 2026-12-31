@@ -146,6 +146,62 @@ class PlacedByMods1710Test {
         assertEquals("minecraft:zombie", mob(level, AT), "written over itself it stays");
     }
 
+    private static void holdsNobody(SpawnerBlockEntity block, String how) {
+        var saved = block.getSpawner().save(new net.minecraft.nbt.CompoundTag());
+        assertEquals("", saved.getCompound("SpawnData").getCompound("entity").getString("id"), how);
+        assertFalse(saved.toString().contains("minecraft:"), how + ": nor does the list it draws the next one from: " + saved);
+    }
+
+    /** MobSpawnerBaseLogic looked the name up at every spawn and made nothing when there was no such mob. */
+    @Test
+    void aMobNobodyKnowsIsNoPig() throws ReflectiveOperationException {
+        var level = BlocksLevel.of(Map.of()).withServer().withWorldData();
+        level.writes = true;
+        level.madeTiles = new HashMap<>();
+        World.mcc$wrap(level).setBlock(AT.getX(), AT.getY(), AT.getZ(), Blocks.mob_spawner, 0, 2);
+        var block = (SpawnerBlockEntity) level.getBlockEntity(AT);
+        var tile = new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityMobSpawner(block);
+        var logic = tile.func_145881_a();
+        assertEquals("minecraft:pig", mob(level, AT));
+        logic.setEntityName("NoSuchMob");
+        holdsNobody(block, "setEntityName");
+        logic.setEntityName("Zombie");
+        assertEquals("minecraft:zombie", mob(level, AT));
+        logic.setEntityName(null);
+        holdsNobody(block, "no name");
+        logic.setEntityName("Zombie");
+        tile.setMobID("NoSuchMob");
+        holdsNobody(block, "1.4.7's setMobID");
+        logic.setEntityName("Zombie");
+        logic.setRandomEntity(logic.new WeightedRandomMinecart(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(), "NoSuchMob"));
+        holdsNobody(block, "setRandomEntity");
+        logic.setRandomEntity(logic.new WeightedRandomMinecart(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(), "Zombie"));
+        logic.setEntityName("NoSuchMob");
+        assertEquals("minecraft:zombie", mob(level, AT), "the entry goes before the name");
+        for (String name : new String[] {"NoSuchMob", ""}) {
+            logic.setRandomEntity(null);
+            logic.setEntityName("Zombie");
+            var saved = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
+            if (!name.isEmpty()) saved.setString("EntityId", name);
+            saved.setShort("Delay", (short) 20);
+            logic.readFromNBT(saved);
+            holdsNobody(block, "readFromNBT '" + name + "'");
+        }
+    }
+
+    @Test
+    void norIsTheOneOfATileOfTheModsOwn() throws ReflectiveOperationException {
+        var level = BlocksLevel.of(Map.of()).withServer().withWorldData();
+        level.writes = true;
+        level.madeTiles = new HashMap<>();
+        World.mcc$wrap(level).setBlock(AT.getX(), AT.getY(), AT.getZ(), Blocks.mob_spawner, 0, 2);
+        var block = (SpawnerBlockEntity) level.getBlockEntity(AT);
+        var own = new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityMobSpawner();
+        own.func_145881_a().setEntityName("NoSuchMob");
+        assertTrue(TileEntityBridge.fill(block, own, level.registryAccess()));
+        holdsNobody(block, "setTileEntity");
+    }
+
     static class Bushy extends Block {
         Bushy() {
             super(Material.wood);

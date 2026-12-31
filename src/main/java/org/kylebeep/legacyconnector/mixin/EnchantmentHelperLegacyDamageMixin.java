@@ -22,7 +22,9 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class EnchantmentHelperLegacyDamageMixin {
     @ModifyReturnValue(method = "modifyDamage", at = @At("RETURN"), require = 0)
     private static float legacyconnector$enchantmentDamage(float total, ServerLevel level, ItemStack tool, Entity target, DamageSource source, float damage) {
-        if (target == null || !(source.getDirectEntity() instanceof LivingEntity attacker) || source.getEntity() != attacker || tool.getTagEnchantments().isEmpty()) return total;
+        if (target == null || !(source.getDirectEntity() instanceof LivingEntity attacker) || source.getEntity() != attacker) return total;
+        if (attacker instanceof net.minecraft.world.entity.Mob && LegacyMods.hasFamily("1.7.10")) total += org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.heldByMobBonus(tool);
+        if (tool.getTagEnchantments().isEmpty()) return total;
         if (LegacyMods.hasFamily("1.12.2")) total += Enchantments1122.meleeBonus(tool, target);
         if (LegacyMods.hasFamily("1.7.10")) total += Enchantments1710.meleeBonus(tool, target);
         return total;

@@ -108,6 +108,30 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     /**
+     * What completes a typed line: the commands and their arguments after a slash or for a command block ({@code hasTargetBlock}), the players' names in any
+     * other line.
+     */
+    public java.util.List<String> getTabCompletions(legacyconnector.v1_12_2.net.minecraft.command.ICommandSender sender, String input,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, boolean hasTargetBlock) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        boolean slash = input.startsWith("/");
+        String line = slash ? input.substring(1) : input;
+        if (!slash && !hasTargetBlock) {
+            String last = line.substring(line.lastIndexOf(' ') + 1);
+            var players = getPlayerList();
+            if (players != null) {
+                for (String name : players.getOnlinePlayerNames()) {
+                    if (legacyconnector.v1_12_2.net.minecraft.command.CommandBase.doesStringStartWith(last, name)) out.add(name);
+                }
+            }
+            return out;
+        }
+        boolean names = !line.contains(" ");
+        for (String option : getCommandManager().getTabCompletions(sender, line, pos)) out.add(names && !hasTargetBlock ? "/" + option : option);
+        return out;
+    }
+
+    /**
      * Null until a server runs, as in 1.12.2, where a dedicated server made its list after the mods had loaded: a mod may ask for it while they load and
      * takes a server with a list for one from before 1.8, whose list was a {@code java.util.List}.
      */
@@ -420,7 +444,8 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     // ---- area F: advancements and the worlds array
 
     public legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager getAdvancementManager() {
-        return legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager.INSTANCE;
+        var first = mcc$get$worlds(this);
+        return first.length > 0 && first[0] != null ? first[0].getAdvancementManager() : legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager.INSTANCE;
     }
 
     // ------------------------------------------------------------------ the start of the server
@@ -688,7 +713,9 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
 
     public void saveAllWorlds(boolean isSilent) {
         var server = mcc$modern();
-        if (server != null) server.saveAllChunks(isSilent, false, false);
+        if (server == null) return;
+        for (var level : server.getAllLevels()) org.kylebeep.legacyconnector.core.UnchangedChunkSaves.beforeFullSave(level);
+        server.saveAllChunks(isSilent, false, false);
     }
 
     public void setAllowFlight(boolean allow) {

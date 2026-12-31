@@ -224,60 +224,74 @@ public class CraftingHelper {
         }
     }
 
+    public static boolean findFiles(legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer mod, String base,
+            java.util.function.Function<java.nio.file.Path, Boolean> preprocessor,
+            java.util.function.BiFunction<java.nio.file.Path, java.nio.file.Path, Boolean> processor) {
+        return findFiles(mod, base, preprocessor, processor, false, false);
+    }
+
+    public static boolean findFiles(legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer mod, String base,
+            java.util.function.Function<java.nio.file.Path, Boolean> preprocessor,
+            java.util.function.BiFunction<java.nio.file.Path, java.nio.file.Path, Boolean> processor, boolean defaultUnfoundRoot) {
+        return findFiles(mod, base, preprocessor, processor, defaultUnfoundRoot, false);
+    }
+
     /**
-     * Visits the files under {@code base} (for example "assets/mod/recipes") of the mod's jar: the preprocessor gets the root, the processor each file
-     * with the root. Returns false when a callback failed or nothing was found and {@code defaultUnfoundRoot} is false.
+     * Visits what is under {@code base} (for example "assets/mod/recipes") in the mod's own file, folders included: the preprocessor gets the root, the
+     * processor the root and each path. {@code defaultUnfoundRoot} when the file has no such folder; a callback that says no, or nothing, ends the
+     * visit with a no (the processor's only at the end with {@code visitAllFiles}). Without a mod: in every jar.
      */
     public static boolean findFiles(legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer mod, String base,
             java.util.function.Function<java.nio.file.Path, Boolean> preprocessor,
             java.util.function.BiFunction<java.nio.file.Path, java.nio.file.Path, Boolean> processor, boolean defaultUnfoundRoot, boolean visitAllFiles) {
-        boolean success = true;
-        boolean found = false;
+        if (mod != null && "minecraft".equals(mod.getModId())) return true;
         try {
-            ClassLoader loader = Thread.currentThread().getContextClassLoader();
-            java.util.Enumeration<java.net.URL> urls = loader.getResources(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownPath(base));
-            while (urls.hasMoreElements()) {
-                java.net.URL url = urls.nextElement();
-                java.nio.file.Path root;
-                try {
-                    java.net.URI uri = url.toURI();
-                    if ("jar".equals(uri.getScheme())) {
-                        java.nio.file.FileSystem fs;
-                        try {
-                            fs = java.nio.file.FileSystems.getFileSystem(uri);
-                        } catch (java.nio.file.FileSystemNotFoundException e) {
-                            fs = java.nio.file.FileSystems.newFileSystem(uri, java.util.Map.of());
-                        }
-                        root = fs.getPath(uri.getSchemeSpecificPart().substring(uri.getSchemeSpecificPart().indexOf("!/") + 1));
-                    } else {
-                        root = java.nio.file.Paths.get(uri);
-                    }
-                } catch (java.net.URISyntaxException | java.io.IOException | RuntimeException e) {
-                    continue;
-                }
-                if (!java.nio.file.Files.exists(root)) continue;
-                found = true;
-                if (preprocessor != null) {
-                    Boolean ok = preprocessor.apply(root);
-                    if (ok != null && !ok) return false;
-                }
-                if (processor != null) {
-                    final java.nio.file.Path base0 = root;
-                    try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(root)) {
-                        for (java.nio.file.Path file : (Iterable<java.nio.file.Path>) walk.filter(java.nio.file.Files::isRegularFile)::iterator) {
-                            Boolean ok = processor.apply(base0, file);
-                            if (ok != null && !ok) {
-                                success = false;
-                                if (!visitAllFiles) return false;
-                            }
-                        }
+            java.util.List<java.nio.file.Path> roots = new java.util.ArrayList<>();
+            var owner = mod == null ? null : org.kylebeep.legacyconnector.core.LegacyMods.find(mod.getModId());
+            if (owner != null && owner.container != null) {
+                String path = org.kylebeep.legacyconnector.core.Ids.normalizePath(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownPath(base));
+                String[] parts = java.util.Arrays.stream(path.split("/")).filter(p -> !p.isEmpty()).toArray(String[]::new);
+                roots.add(owner.container.getModInfo().getOwningFile().getFile().findResource(parts));
+            } else {
+                var urls = Thread.currentThread().getContextClassLoader().getResources(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownPath(base));
+                while (urls.hasMoreElements()) roots.add(folderOf(urls.nextElement()));
+            }
+            roots.removeIf(root -> root == null || !java.nio.file.Files.exists(root));
+            if (roots.isEmpty()) return defaultUnfoundRoot;
+            boolean success = true;
+            for (java.nio.file.Path root : roots) {
+                if (preprocessor != null && !Boolean.TRUE.equals(preprocessor.apply(root))) return false;
+                if (processor == null) continue;
+                try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(root)) {
+                    for (java.nio.file.Path file : (Iterable<java.nio.file.Path>) walk::iterator) {
+                        if (Boolean.TRUE.equals(processor.apply(root, file))) continue;
+                        if (!visitAllFiles) return false;
+                        success = false;
                     }
                 }
             }
+            return success;
         } catch (java.io.IOException | RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.12.2").error("Error iterating the files of {} under {}", mod == null ? null : mod.getModId(), base, e);
             return false;
         }
-        return found ? success : defaultUnfoundRoot;
+    }
+
+    /** The path of a folder on the class path, or null when it cannot be opened. */
+    private static java.nio.file.Path folderOf(java.net.URL url) {
+        try {
+            java.net.URI uri = url.toURI();
+            if (!"jar".equals(uri.getScheme())) return java.nio.file.Paths.get(uri);
+            java.nio.file.FileSystem fs;
+            try {
+                fs = java.nio.file.FileSystems.getFileSystem(uri);
+            } catch (java.nio.file.FileSystemNotFoundException e) {
+                fs = java.nio.file.FileSystems.newFileSystem(uri, java.util.Map.of());
+            }
+            return fs.getPath(uri.getSchemeSpecificPart().substring(uri.getSchemeSpecificPart().indexOf("!/") + 1));
+        } catch (java.net.URISyntaxException | java.io.IOException | RuntimeException e) {
+            return null;
+        }
     }
 
     /** Forge's names and key type: SuperMartijn642's core lib adds its conditions to {@code conditions} by reflection. */

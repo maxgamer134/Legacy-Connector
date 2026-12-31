@@ -18,12 +18,17 @@ public class BlockStateContainer {
     private final ImmutableList<IBlockState> validStates;
 
     public BlockStateContainer(Block block, IProperty<?>... properties) {
+        this(block, properties, null);
+    }
+
+    /** Forge's {@code ExtendedBlockState} super call: listed properties plus unlisted ones, which every state is made with (null: a plain container). */
+    public BlockStateContainer(Block block, IProperty<?>[] properties, ImmutableMap<legacyconnector.v1_12_2.net.minecraftforge.common.property.IUnlistedProperty<?>, java.util.Optional<?>> unlistedProperties) {
         this.block = block;
         List<IProperty<?>> sorted = new ArrayList<>(List.of(properties));
         sorted.sort((a, b) -> a.getName().compareTo(b.getName()));
         this.properties = ImmutableList.copyOf(sorted);
         List<StateImplementation> states = new ArrayList<>();
-        combine(states, new LinkedHashMapHolder(), 0);
+        combine(states, new LinkedHashMapHolder(), 0, unlistedProperties);
         StateSpace space = StateSpace.of(this.properties, states);
         if (space != null) {
             // states enumerate in mixed-radix order (combine): a neighbour is one index step, no map copy and hash per lookup
@@ -32,7 +37,7 @@ public class BlockStateContainer {
                 s.mcc$space = space;
                 s.mcc$index = i;
                 // a mod's own state class may read the field; the plain ones make their table when asked (all of them held 260 MB in a large pack)
-                if (s.getClass() != StateImplementation.class) s.propertyValueTable = space.table(i);
+                if (!s.mcc$standard()) s.propertyValueTable = space.table(i);
             }
         } else {
             // a mod's createState returned states whose values do not follow the enumeration: look neighbours up by their values
@@ -147,12 +152,6 @@ public class BlockStateContainer {
         return name;
     }
 
-    /** Forge's {@code ExtendedBlockState} super call: listed properties plus unlisted ones (unlisted values live in the states' extended part). */
-    public BlockStateContainer(Block block, IProperty<?>[] properties,
-            ImmutableMap<legacyconnector.v1_12_2.net.minecraftforge.common.property.IUnlistedProperty<?>, java.util.Optional<?>> unlistedProperties) {
-        this(block, properties);
-    }
-
     /** Forge's builder: listed properties, plus unlisted ones (which make it an {@code ExtendedBlockState}). */
     public static class Builder {
         private final Block block;
@@ -197,15 +196,16 @@ public class BlockStateContainer {
         final Map<IProperty<?>, Comparable<?>> values = new java.util.LinkedHashMap<>();
     }
 
-    private void combine(List<StateImplementation> out, LinkedHashMapHolder current, int index) {
+    private void combine(List<StateImplementation> out, LinkedHashMapHolder current, int index,
+            ImmutableMap<legacyconnector.v1_12_2.net.minecraftforge.common.property.IUnlistedProperty<?>, java.util.Optional<?>> unlisted) {
         if (index == properties.size()) {
-            out.add(createState(block, ImmutableMap.copyOf(current.values), null));
+            out.add(createState(block, ImmutableMap.copyOf(current.values), unlisted));
             return;
         }
         IProperty<?> p = properties.get(index);
         for (Comparable<?> v : p.getAllowedValues()) {
             current.values.put(p, v);
-            combine(out, current, index + 1);
+            combine(out, current, index + 1, unlisted);
         }
         current.values.remove(p);
     }
@@ -249,6 +249,19 @@ public class BlockStateContainer {
                 com.google.common.collect.ImmutableTable<IProperty<?>, Comparable<?>, IBlockState> propertyValueTable) {
             this(block, values);
             this.propertyValueTable = propertyValueTable;
+        }
+
+        /** Whether this is one of the layer's own state classes: no mod's class, so nothing else reads or changes how its states find each other. */
+        public boolean mcc$standard() {
+            return getClass() == StateImplementation.class;
+        }
+
+        /** For a state with unlisted values, which is none of the container's own: it finds the other states from where {@code listed}, the one without them, is. */
+        protected final void mcc$standsAt(StateImplementation listed) {
+            mcc$space = listed.mcc$space;
+            mcc$index = listed.mcc$index;
+            neighbours = listed.neighbours;
+            propertyValueTable = listed.propertyValueTable;
         }
 
         /** The state for each other value of each property (vanilla's neighbour table; mods' state classes read it); null in a plain state of a {@link StateSpace}. */

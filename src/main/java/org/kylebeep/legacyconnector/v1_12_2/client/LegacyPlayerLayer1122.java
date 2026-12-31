@@ -42,6 +42,7 @@ public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, Pla
         if (!(EntityBridge1122.wrap(player) instanceof legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer legacy)) return;
         LegacyEntityRenderer1122.updateView(RenderManager.mcc$instance(), partialTicks);
         pose(renderer.getMainModel(), getParentModel(), player);
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer.mcc$outerLayer(renderer.getMainModel(), legacy::isWearing); // the model is shared
         RenderContext.beginWorld(pose, buffers, light, OverlayTexture.NO_OVERLAY);
         var outer = LayerArmorBase.mcc$armoredByTheGame;
         LayerArmorBase.mcc$armoredByTheGame = legacy;
@@ -90,6 +91,14 @@ public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, Pla
         copy(modern.leftSleeve, legacy.bipedLeftArmwear);
         copy(modern.rightPants, legacy.bipedRightLegwear);
         copy(modern.leftPants, legacy.bipedLeftLegwear);
+        if (lifted(modern.crouching, player == null || player.isShiftKeyDown())) {
+            // today the parts of a crouching player stand 3.2 pixels lower; 1.12.2 moved the matrix by that (0.2) instead, and so does every layer
+            for (ModelRenderer part : new ModelRenderer[] {legacy.bipedHead, legacy.bipedHeadwear, legacy.bipedBody, legacy.bipedRightArm, legacy.bipedLeftArm,
+                    legacy.bipedRightLeg, legacy.bipedLeftLeg, legacy.bipedBodyWear, legacy.bipedRightArmwear, legacy.bipedLeftArmwear, legacy.bipedRightLegwear,
+                    legacy.bipedLeftLegwear}) {
+                if (part != null) part.rotationPointY -= 3.2F;
+            }
+        }
         legacy.isSneak = modern.crouching;
         legacy.isChild = modern.young;
         legacy.isRiding = modern.riding;
@@ -99,6 +108,11 @@ public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, Pla
         // the body held a gun up
         legacy.leftArmPose = ClientEvents1122.legacyPose(modern.leftArmPose);
         legacy.rightArmPose = ClientEvents1122.legacyPose(modern.rightArmPose);
+    }
+
+    /** The layers move down only while the player sneaks ({@code isSneaking}); today one that let go of the key under a low ceiling crouches on. */
+    static boolean lifted(boolean crouching, boolean sneaking) {
+        return crouching && sneaking;
     }
 
     private static void copy(ModelPart from, ModelRenderer to) {

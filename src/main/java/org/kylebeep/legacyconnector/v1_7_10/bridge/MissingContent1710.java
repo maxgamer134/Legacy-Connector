@@ -42,7 +42,7 @@ public final class MissingContent1710 implements MissingContent.Lane {
         ours.addAll(ItemBridge.modItems());
         for (var modern : BuiltInRegistries.ITEM) {
             var id = BuiltInRegistries.ITEM.getKey(modern);
-            if (id.getNamespace().equals("minecraft")) continue;
+            if (id.getNamespace().equals("minecraft") || modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.TwinOreItem1710) continue; // core/TwinNames
             ItemStack stack = new ItemStack(modern);
             Item item = ItemBridge.legacyItemOf(stack);
             String name = item == null || !ours.contains(item) ? null : ItemBridge.nameOf(item);

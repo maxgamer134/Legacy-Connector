@@ -51,6 +51,13 @@ class AskedByTheGame1710Test {
         assertFalse(RayPassed.passed(LegacyBlockAdapter.create(new Asked1710.Plain()).block().defaultBlockState(), false));
     }
 
+    /** BlockDynamicLiquid.func_149807_p named the portals' material, which does not block movement. */
+    @Test
+    void waterStopsAtAPortalOfAMod() {
+        assertTrue(org.kylebeep.legacyconnector.core.FluidProof.refuses(LegacyBlockAdapter.create(new Asked1710.Portal()).block().defaultBlockState()));
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.refuses(LegacyBlockAdapter.create(new Asked1710.Plain()).block().defaultBlockState()));
+    }
+
     @Test
     void theClientTellsTheItemAfterTheBlockWent() throws Exception {
         var registry = RegistryAsItWas.open(BuiltInRegistries.ITEM);

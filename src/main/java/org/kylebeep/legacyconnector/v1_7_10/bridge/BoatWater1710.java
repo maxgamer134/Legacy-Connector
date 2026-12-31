@@ -3,7 +3,6 @@ package org.kylebeep.legacyconnector.v1_7_10.bridge;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.block.material.Material;
 import legacyconnector.v1_7_10.net.minecraftforge.fluids.BlockFluidFinite;
-import legacyconnector.v1_7_10.net.minecraftforge.fluids.IFluidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -26,7 +25,9 @@ public final class BoatWater1710 {
 
     /** Null for a block no boat floats on. */
     static FluidState of(Block block, int meta) {
-        if (!(block instanceof IFluidBlock) || block.getMaterial() != Material.water) return null;
+        if (!org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockCore.ownLiquid(block) || block.getMaterial() != Material.water) return null;
+        // up to 1.5.2 the metadata of such a block may tell liquids apart instead
+        if (block instanceof legacyconnector.v1_6_4.net.minecraftforge.liquids.ILiquid liquid && liquid.isMetaSensitive()) return Fluids.WATER.getSource(false);
         // a finite fluid counts its layers, a flowing one how far it is from its source
         int layers = block instanceof BlockFluidFinite ? meta + 1 : 8 - meta;
         return layers >= 8 ? Fluids.WATER.getSource(false) : Fluids.FLOWING_WATER.getFlowing(Math.max(1, layers), false);

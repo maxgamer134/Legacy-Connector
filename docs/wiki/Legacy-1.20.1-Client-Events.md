@@ -62,7 +62,9 @@ Added by this audit (22 call rewrite rows and their helpers in `ForgeApiTailClie
    neither. The call goes to `ForgeApiTailClient1201.levelStagePose`: the event's matrix without what RenderSystem holds, one pose per event for all listeners, the event's own when nothing is missing
    or a mod filled it. Nothing is asked by the stage's name, so it also holds for stages that mods add and for a renderer that posts them elsewhere (a shadow pass).
    `VertexBuffer.drawWithShader` takes the whole model view and RenderSystem's is not added: where a mod gives it a pose's own matrix (directly or through a local variable), the call goes to
-   `LevelPose1201.drawWithShader` (loader `PoseDraw1201Pass`), which multiplies the rotation in while RenderSystem holds exactly the camera's. **Left:** the same with a copy of the matrix, a field
+   `LevelPose1201.drawWithShader` (loader `PoseDraw1201Pass`), which multiplies the rotation in while RenderSystem holds exactly the camera's. A jar that fills the matrices of its own GL
+   programs (`glUniformMatrix4fv`, by itself or through `GlStateManager`/`RenderSystem`) gets the pose from `StageModelView1201.pose` instead (loader `RawPose1201Pass`): with the rotation at every stage, and
+   RenderSystem's model view is the identity until its listener ends (annotated or added with `addListener`: `LoadGuard1201` enters both), as both were in 1.20.1; the game's buffers are drawn before and after. **Left:** the same with a copy of the matrix, a field
    or a parameter (it may have the rotation already), and a shadow pass, whose view is not the camera's. `Stage` itself has every 1.20.1 constant. Older events of this kind: 1.15.2 to 1.18.2 `RenderLevelLast1182` (this pose),
    1.14.4 `RenderWorldLast1144` (no pose; the model view is turned while the handlers run), 1.13.2 `RenderWorldLast1132` (the same, seen from the view entity's feet), 1.12.2 and 1.7.10
    `RenderContext.stagePose`.

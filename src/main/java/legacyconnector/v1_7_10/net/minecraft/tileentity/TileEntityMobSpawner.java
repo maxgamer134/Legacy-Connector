@@ -75,6 +75,13 @@ public class TileEntityMobSpawner extends TileEntity {
         this.logic = new MobSpawnerBaseLogic(host);
     }
 
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof SpawnerBlockEntity spawner)) return;
+        logic.mcc$show(spawner);
+    }
+
     public MobSpawnerBaseLogic getSpawnerBaseLogic() {
         return logic;
     }

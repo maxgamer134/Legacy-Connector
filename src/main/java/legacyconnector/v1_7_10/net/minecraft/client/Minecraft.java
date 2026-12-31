@@ -80,7 +80,7 @@ public class Minecraft {
     /** The achievement popup (mods announce achievements they award themselves). */
     public final legacyconnector.v1_7_10.net.minecraft.client.gui.achievement.GuiAchievement guiAchievement =
             new legacyconnector.v1_7_10.net.minecraft.client.gui.achievement.GuiAchievement();
-    public final legacyconnector.v1_7_10.net.minecraft.client.gui.GuiIngame ingameGUI = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiIngame();
+    public legacyconnector.v1_7_10.net.minecraft.client.gui.GuiIngame ingameGUI = new legacyconnector.v1_7_10.net.minecraftforge.client.GuiIngameForge();
     /** Mods replace it with their own subclass (by reflection, as it was a plain field). */
     public legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP playerController = new legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP();
     public legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal renderGlobal = new legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal();

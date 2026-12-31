@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.StageModelView1201;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,12 +53,16 @@ public final class EventPoseGuard {
         PoseStack pose = poseOf(event);
         if (pose == null) return null;
         int depth = depth(pose);
-        return depth <= 0 ? null : new Object[] {pose, depth};
+        if (depth <= 0) return null;
+        // the listener may ask for the pose with the model view as it was up to 1.20.1
+        if (event instanceof RenderLevelStageEvent stage) return StageModelView1201.enter(pose, depth, stage);
+        return new Object[] {pose, depth};
     }
 
     /** Pops what the listener left above the depth {@link #before} saw (for a pair, what the mod's Pre and Post listeners left together). */
     public static void after(Object[] state, String modId, Object event) {
         if (state == null) return;
+        if (state.length > 2) StageModelView1201.leave(state);
         PoseStack pose = (PoseStack) state[0];
         int start = (Integer) state[1];
         Class<?> type = event.getClass();

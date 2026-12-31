@@ -23,7 +23,7 @@ public abstract class EntityMob extends EntityCreature implements IMob {
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        getAttributeMap().registerAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
+        getAttributeMap().mcc$register(SharedMonsterAttributes.ATTACK_DAMAGE);
     }
 
     @Override

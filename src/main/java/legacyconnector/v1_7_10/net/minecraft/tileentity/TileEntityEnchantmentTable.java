@@ -22,7 +22,7 @@ public class TileEntityEnchantmentTable extends TileEntity {
     public float field_145924_q;
     private String field_145922_s;
     private final Random mcc$rand = new Random();
-    private final net.minecraft.world.level.block.entity.EnchantingTableBlockEntity mcc$table;
+    private net.minecraft.world.level.block.entity.EnchantingTableBlockEntity mcc$table;
 
     public TileEntityEnchantmentTable() {
         this.mcc$table = null;
@@ -42,6 +42,22 @@ public class TileEntityEnchantmentTable extends TileEntity {
         this.bookRotationPrev = table.oRot;
         this.field_145924_q = table.tRot;
         if (table.hasCustomName()) this.field_145922_s = table.getCustomName().getString();
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.EnchantingTableBlockEntity table)) return;
+        mcc$table = table;
+        if (hasCustomInventoryName()) mcc$name();
+        else if (table.hasCustomName()) field_145922_s = table.getCustomName().getString();
+    }
+
+    /** The game's table has the name too: its screen shows it. */
+    private void mcc$name() {
+        if (mcc$table == null) return;
+        mcc$table.setCustomName(hasCustomInventoryName() ? net.minecraft.network.chat.Component.literal(field_145922_s) : null);
+        mcc$table.setChanged();
     }
 
     @Override
@@ -102,6 +118,7 @@ public class TileEntityEnchantmentTable extends TileEntity {
 
     public void func_145920_a(String name) {
         this.field_145922_s = name;
+        mcc$name();
     }
 
     @Override
@@ -113,6 +130,6 @@ public class TileEntityEnchantmentTable extends TileEntity {
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
-        if (tag.hasKey("CustomName", 8)) field_145922_s = tag.getString("CustomName");
+        if (tag.hasKey("CustomName", 8)) func_145920_a(tag.getString("CustomName"));
     }
 }

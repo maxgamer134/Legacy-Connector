@@ -62,14 +62,17 @@ public abstract class WorldProvider {
         // 1.12: biomeProvider = terrainType.getBiomeProvider(world). Only for the world types the layer hosts (their generator asks the provider's biomes);
         // the plain ones keep the biomes of the world itself.
         // (the base implementation answers world.getBiomeProvider(), i.e. this very provider's: only a type's own override counts)
-        if (org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnGenerator(terrainType)) {
+        // A mod's provider that makes the overworld's land has the type's as well: no modern biomes lie under its land.
+        boolean makesTheOverworld = dimensionId == 0 && !world.isRemote && org.kylebeep.legacyconnector.v1_12_2.dimension.SwitchGenerator1122.makesTerrain(getClass());
+        if (makesTheOverworld || org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnGenerator(terrainType)) {
             try {
-                BiomeProvider own = org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnBiomeProvider(terrainType)
+                BiomeProvider own = terrainType == WorldType.FLAT || terrainType == WorldType.DEBUG_ALL_BLOCK_STATES
+                        || org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnBiomeProvider(terrainType)
                         ? terrainType.getBiomeProvider(world) : new BiomeProvider(world.getWorldInfo()); // 1.12's vanilla layers
                 if (own != null) this.biomeProvider = own;
             } catch (RuntimeException | LinkageError e) {
                 // the world's biomes stay
-                org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldTypes").error("The biome provider of world type {} could not be made: its world has the game's biomes", terrainType.getName(), e);
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldTypes").error("The biome provider of world type {} could not be made: its world has the game's biomes", terrainType == null ? "default" : terrainType.getName(), e);
             }
         }
     }
@@ -232,7 +235,7 @@ public abstract class WorldProvider {
 
     /** The dimension's type. Abstract in 1.12; 1.8's providers have none (their dimension is registered with a provider id), so they get the registered one. */
     public DimensionType getDimensionType() {
-        return legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.isDimensionRegistered(dimensionId)
+        return legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$ownRegistered(dimensionId)
                 ? legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.getProviderType(dimensionId) : DimensionType.OVERWORLD;
     }
 

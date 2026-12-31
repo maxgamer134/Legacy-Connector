@@ -185,13 +185,15 @@ public class WorldType {
     private static volatile java.util.Map<net.minecraft.resources.ResourceLocation, WorldType> byPreset;
     private static volatile int byPresetCount = -1;
 
-    /** The mod world type whose preset the generator was created from (its noise settings), or null. */
+    /** The world type whose preset the generator was created from (its noise settings) or that it hosts, or null for the default one. */
     public static WorldType mcc$ofSettings(net.minecraft.world.level.chunk.ChunkGenerator generator) {
         if (generator instanceof org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyChunkGenerator1122 hosted) {
             // the mod's own generator hosts the overworld of its type (LegacyWorldPresets1122)
             String name = hosted.mcc$worldType();
             if (name.isEmpty()) return null;
             for (WorldType t : WORLD_TYPES) if (t != null && t.mcc$owner != null && name.equals(t.name)) return t;
+            // a mod's provider makes the land of a world of the game's own types too (SwitchGenerator1122.forOverworld)
+            for (WorldType t : new WorldType[] {FLAT, LARGE_BIOMES, AMPLIFIED, DEBUG_ALL_BLOCK_STATES}) if (name.equals(t.name)) return t;
             return null;
         }
         if (!(generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise)) return null;

@@ -13,7 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 public class TileEntityDispenser extends TileEntityLockableLoot {
     private static final Random RNG = new Random();
     private NonNullList<ItemStack> stacks = NonNullList.withSize(9, ItemStack.EMPTY);
-    protected final net.minecraft.world.level.block.entity.DispenserBlockEntity mcc$dispenser;
+    protected net.minecraft.world.level.block.entity.DispenserBlockEntity mcc$dispenser;
 
     public TileEntityDispenser() {
         this.mcc$dispenser = null;
@@ -23,6 +23,14 @@ public class TileEntityDispenser extends TileEntityLockableLoot {
     public TileEntityDispenser(net.minecraft.world.level.block.entity.DispenserBlockEntity dispenser) {
         this.mcc$dispenser = dispenser;
         this.stacks = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(dispenser);
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity dispenser)) return;
+        mcc$dispenser = dispenser;
+        stacks = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(dispenser);
     }
 
     @Override

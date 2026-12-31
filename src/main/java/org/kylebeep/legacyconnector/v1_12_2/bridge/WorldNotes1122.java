@@ -54,6 +54,26 @@ public final class WorldNotes1122 implements WorldNotes.Lane {
         return DimensionManager.mcc$used();
     }
 
+    @Override
+    public void modernDimensions(Map<String, Integer> numbers) {
+        DimensionManager.mcc$modernNumbers(numbers);
+    }
+
+    @Override
+    public Map<String, Integer> modernDimensions() {
+        return DimensionManager.mcc$modernNumbers();
+    }
+
+    @Override
+    public Map<String, Integer> sentDimensions() {
+        return DimensionManager.mcc$sentNumbers();
+    }
+
+    @Override
+    public void serversDimensions(Map<String, Integer> numbers) {
+        DimensionManager.mcc$serversNumbers(numbers);
+    }
+
     /** Before any world is made, as in Forge. Not called for a new world, which has no file yet. */
     @Override
     public void read(CompoundTag file, Path world) {

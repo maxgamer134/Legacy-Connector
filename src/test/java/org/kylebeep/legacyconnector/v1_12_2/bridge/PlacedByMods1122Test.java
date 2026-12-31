@@ -238,6 +238,109 @@ class PlacedByMods1122Test {
         assertEquals("minecraft:zombie", mob(level, AT), "written over itself it stays");
     }
 
+    private static legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag(String text) {
+        try {
+            return new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(net.minecraft.nbt.TagParser.parseTag(text));
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            throw new AssertionError(text, e);
+        }
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.tileentity.MobSpawnerBaseLogic placed(BlocksLevel level) {
+        var world = WorldBridge1122.wrap(level);
+        world.setBlockState(BlockPos.mcc$of(AT), Blocks.MOB_SPAWNER.getDefaultState(), 2);
+        assertEquals("minecraft:pig", mob(level, AT));
+        return ((legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityMobSpawner) world.getTileEntity(BlockPos.mcc$of(AT))).getSpawnerBaseLogic();
+    }
+
+    /** MobSpawnerBaseLogic made nothing of an id without a mob. */
+    @Test
+    void aMobNobodyKnowsIsNoPig() throws ReflectiveOperationException {
+        var level = writing();
+        var logic = placed(level);
+        logic.setEntityId(new ResourceLocation("nosuch", "mob"));
+        assertEquals("", mob(level, AT));
+        assertEquals("nosuch:mob", logic.getEntityId().toString());
+        logic.setEntityId(new ResourceLocation("zombie"));
+        assertEquals("minecraft:zombie", mob(level, AT));
+        logic.setEntityId(null);
+        assertEquals("minecraft:zombie", mob(level, AT), "no id changes nothing");
+        logic.setNextSpawnData(new legacyconnector.v1_12_2.net.minecraft.util.WeightedSpawnerEntity(1, tag("{id:\"nosuch:mob\",Fire:3s}")));
+        assertEquals("", mob(level, AT));
+        logic.setEntityId(new ResourceLocation("zombie"));
+        logic.setNextSpawnData(new legacyconnector.v1_12_2.net.minecraft.util.WeightedSpawnerEntity(1, tag("{Fire:3s}")));
+        assertEquals("", mob(level, AT), "an entry without an id");
+        var own = new legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityMobSpawner();
+        own.getSpawnerBaseLogic().setEntityId(new ResourceLocation("nosuch", "mob"));
+        logic.setEntityId(new ResourceLocation("zombie"));
+        org.junit.jupiter.api.Assertions.assertTrue(TileViews1122.fill(WorldBridge1122.wrap(level), level.getBlockEntity(AT), own, level.registryAccess()));
+        assertEquals("", mob(level, AT), "setTileEntity");
+    }
+
+    /** MobSpawnerBaseLogic.readFromNBT: without SpawnData one of the list at once. */
+    @Test
+    void aListWithoutANextMobGivesOneOfItAtOnce() throws ReflectiveOperationException {
+        String list = "SpawnPotentials:[{Weight:1,Entity:{id:\"minecraft:zombie\"}},{Weight:1,Entity:{id:\"minecraft:skeleton\",Fire:3s}}]";
+        var seen = new java.util.TreeSet<String>();
+        for (int i = 0; i < 60; i++) {
+            var level = writing();
+            placed(level).readFromNBT(tag("{Delay:20s," + list + "}"));
+            seen.add(mob(level, AT));
+            var potentials = ((SpawnerBlockEntity) level.getBlockEntity(AT)).getSpawner().save(new net.minecraft.nbt.CompoundTag()).getList("SpawnPotentials", 10);
+            assertEquals("minecraft:zombie", potentials.getCompound(0).getCompound("data").getCompound("entity").getString("id"), "the list stays as it was");
+            assertEquals("minecraft:skeleton", potentials.getCompound(1).getCompound("data").getCompound("entity").getString("id"));
+        }
+        assertEquals(new java.util.TreeSet<>(List.of("minecraft:skeleton", "minecraft:zombie")), seen);
+        var level = writing();
+        placed(level).readFromNBT(tag("{SpawnData:{id:\"minecraft:spider\"}," + list + "}"));
+        assertEquals("minecraft:spider", mob(level, AT));
+        placed(level = writing()).readFromNBT(tag("{Delay:20s,SpawnPotentials:[]}"));
+        assertEquals("minecraft:pig", mob(level, AT), "an empty list changes nothing");
+    }
+
+    /** A mod's code that hands a spawner its data; the test loads it from a jar of its own. */
+    public static final class SpawnerReader implements java.util.function.BiConsumer<legacyconnector.v1_12_2.net.minecraft.tileentity.MobSpawnerBaseLogic,
+            legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound> {
+        @Override
+        public void accept(legacyconnector.v1_12_2.net.minecraft.tileentity.MobSpawnerBaseLogic logic, legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
+            logic.readFromNBT(tag);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static java.util.function.BiConsumer<legacyconnector.v1_12_2.net.minecraft.tileentity.MobSpawnerBaseLogic,
+            legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound> readerOf(java.nio.file.Path dir, String name, String source) throws Exception {
+        String type = SpawnerReader.class.getName(), entry = type.replace('.', '/') + ".class";
+        var jar = dir.resolve(name + ".jar");
+        try (var out = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(jar)); var in = SpawnerReader.class.getClassLoader().getResourceAsStream(entry)) {
+            out.putNextEntry(new java.util.zip.ZipEntry(entry));
+            out.write(in.readAllBytes());
+            out.putNextEntry(new java.util.zip.ZipEntry("META-INF/legacyconnector/provenance.json"));
+            out.write(("{\"legacyVersion\": \"1.12.2\"" + (source == null ? "" : ", \"sourceVersion\": \"" + source + "\"") + "}").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        var boot = ModuleLayer.boot();
+        var configuration = boot.configuration().resolve(java.lang.module.ModuleFinder.of(jar), java.lang.module.ModuleFinder.of(), List.of(name));
+        return (java.util.function.BiConsumer<legacyconnector.v1_12_2.net.minecraft.tileentity.MobSpawnerBaseLogic, legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound>)
+                boot.defineModulesWithOneLoader(configuration, SpawnerReader.class.getClassLoader()).findLoader(name).loadClass(type).getConstructor().newInstance();
+    }
+
+    /** 1.8.9 wrote the name beside the data. */
+    @Test
+    void whatA189ModSavesIsRead(@org.junit.jupiter.api.io.TempDir(cleanup = org.junit.jupiter.api.io.CleanupMode.NEVER) java.nio.file.Path dir) throws Exception {
+        var old = readerOf(dir, "oldspawners", "1.8.9");
+        var level = writing();
+        readerOf(dir, "newspawners", null).accept(placed(level), tag("{EntityId:\"Zombie\",Delay:20s}"));
+        assertEquals("minecraft:pig", mob(level, AT), "1.12.2 did not know the key");
+        old.accept(placed(level = writing()), tag("{EntityId:\"Zombie\",Delay:20s}"));
+        assertEquals("minecraft:zombie", mob(level, AT));
+        old.accept(placed(level = writing()), tag("{EntityId:\"Skeleton\",SpawnData:{Fire:3s},SpawnPotentials:[{Type:\"Zombie\",Weight:2,Properties:{Fire:4s}}]}"));
+        assertEquals("minecraft:skeleton", mob(level, AT));
+        var saved = ((SpawnerBlockEntity) level.getBlockEntity(AT)).getSpawner().save(new net.minecraft.nbt.CompoundTag());
+        assertEquals("minecraft:zombie", saved.getList("SpawnPotentials", 10).getCompound(0).getCompound("data").getCompound("entity").getString("id"));
+        old.accept(placed(level = writing()), tag("{EntityId:\"No such mob\"}"));
+        assertEquals("", mob(level, AT));
+    }
+
     @Test
     void soDoesOneWrittenIntoItsChunk() throws ReflectiveOperationException {
         var region = GenRegionForTests.empty().withTiles();

@@ -15,6 +15,10 @@ public class CrashReportCategory {
         this.name = name;
     }
 
+    Map<String, String> mcc$sections() {
+        return sections;
+    }
+
     public void addCrashSection(String key, Object value) {
         sections.put(key, String.valueOf(value));
     }

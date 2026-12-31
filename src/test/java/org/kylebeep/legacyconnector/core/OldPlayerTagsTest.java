@@ -229,6 +229,49 @@ class OldPlayerTagsTest {
         assertEquals(entry(stick, 1), read(out).getList("Inventory", 10).get(1));
     }
 
+    /** Nothing in the file shows the form of its items then, only its version. */
+    @Test
+    void aStackAddedToAnEmptyPlayerOf1122() throws Exception {
+        for (int version : new int[] {3837, 3953, 3955}) {
+            saved.putInt("DataVersion", version);
+            saved.put("Inventory", new ListTag());
+            var tag = legacyconnector.v1_12_2.net.minecraft.nbt.CompressedStreamTools.readCompressed(new ByteArrayInputStream(bytes(saved)));
+            for (String list : new String[] {"Inventory", "EnderItems"}) {
+                var added = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
+                added.setByte("Slot", (byte) 1);
+                added.setString("id", "minecraft:stick");
+                added.setByte("Count", (byte) 3);
+                added.setShort("Damage", (short) 0);
+                tag.getTagList(list, 10).appendTag(added);
+            }
+            var out = new ByteArrayOutputStream();
+            legacyconnector.v1_12_2.net.minecraft.nbt.CompressedStreamTools.writeCompressed(tag, out);
+            for (String list : new String[] {"Inventory", "EnderItems"}) {
+                assertEquals(entry(new ItemStack(Items.STICK, 3), 1), read(out).getList(list, 10).get(0), version + " " + list);
+            }
+        }
+    }
+
+    @Test
+    void aStackAddedToAnEmptyPlayerOf1710() throws Exception {
+        for (int version : new int[] {3837, 3953, 3955}) {
+            saved.putInt("DataVersion", version);
+            saved.put("Inventory", new ListTag());
+            var tag = legacyconnector.v1_7_10.net.minecraft.nbt.CompressedStreamTools.readCompressed(new ByteArrayInputStream(bytes(saved)));
+            for (String list : new String[] {"Inventory", "EnderItems"}) {
+                var added = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
+                new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(legacyconnector.v1_7_10.net.minecraft.init.Items.stick, 3, 0).writeToNBT(added);
+                added.setByte("Slot", (byte) 1);
+                tag.getTagList(list, 10).appendTag(added);
+            }
+            var out = new ByteArrayOutputStream();
+            legacyconnector.v1_7_10.net.minecraft.nbt.CompressedStreamTools.writeCompressed(tag, out);
+            for (String list : new String[] {"Inventory", "EnderItems"}) {
+                assertEquals(entry(new ItemStack(Items.STICK, 3), 1), read(out).getList(list, 10).get(0), version + " " + list);
+            }
+        }
+    }
+
     /** A mod opens the file, which empties it, and then hands the tag over: one entry nobody can convert must not cost the player. */
     @Test
     void anEntryThatCannotBeConvertedStopsNothing() {

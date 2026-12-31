@@ -22,6 +22,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import org.kylebeep.legacyconnector.core.save.SaveVersion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,6 +34,8 @@ import org.slf4j.LoggerFactory;
  * <p>{@link MissingContent} and {@code MissingMappings1201} fill it while {@code level.dat} is read, which writes nothing. The client asks on a screen; a
  * dedicated server waits for {@code /fml confirm} or {@code /fml cancel}. {@code -Dfml.queryResult=confirm} (or {@code cancel}) answers beforehand and
  * {@code -Dfml.doNotBackup=true} goes on without a backup, as they did.</p>
+ *
+ * <p>What {@link SaveVersion} has to ask about the form of the layer's own data comes first.</p>
  */
 public final class WorldQuestion {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/MissingMappings");
@@ -75,6 +78,10 @@ public final class WorldQuestion {
     private boolean unreadable;
     /** What is asked after a yes to this one, or null. */
     private WorldQuestion next;
+    /** Set for the question about the form of the layer's own data; nothing else is in it then. */
+    private SaveVersion.Ask save;
+    /** The answer to it lets the layer's data be rewritten: there is no going on without a backup. */
+    private boolean always;
 
     private WorldQuestion() {}
 
@@ -133,6 +140,27 @@ public final class WorldQuestion {
 
     /** What is to be asked about the world just read, or null; asked once. */
     public static synchronized WorldQuestion take() {
+        SaveVersion.Ask ask = SaveVersion.takeAsk();
+        WorldQuestion content = content();
+        if (ask == null || !ask.refusal() && content != null && content.isRefusal()) return content;
+        WorldQuestion first = new WorldQuestion();
+        first.save = ask;
+        first.always = true;
+        if (!ask.refusal()) first.next = content;
+        for (WorldQuestion q = first.next; q != null; q = q.next) q.always = true;
+        return first;
+    }
+
+    /** The question about a world that is written without being opened, or null when there is none. */
+    public static WorldQuestion unopened(SaveVersion.Ask ask) {
+        if (ask == null) return null;
+        WorldQuestion q = new WorldQuestion();
+        q.save = ask;
+        q.always = true;
+        return q;
+    }
+
+    private static WorldQuestion content() {
         WorldQuestion q = pending;
         pending = new WorldQuestion();
         if (q.original != null) return q; // nothing else read from such a world means anything
@@ -141,7 +169,7 @@ public final class WorldQuestion {
             upgrade.older = q.older;
             q.older = null;
             pending = q;
-            upgrade.next = take(); // what else there is to ask about it follows
+            upgrade.next = content(); // what else there is to ask about it follows
             return upgrade;
         }
         boolean entries = !q.gone.isEmpty() || !q.refused.isEmpty();
@@ -161,13 +189,14 @@ public final class WorldQuestion {
 
     /** The world stays closed: what was read from it must not reach the next one. */
     public static void closed() {
+        SaveVersion.closed();
         MissingContent.onServerStopped();
         org.kylebeep.legacyconnector.core.numbers.SavedNumbers.onServerStopped();
     }
 
     /** A mod refused the world, or it cannot be read: nothing to choose. */
     public boolean isRefusal() {
-        return !refused.isEmpty() || unreadable;
+        return !refused.isEmpty() || unreadable || save != null && save.refusal();
     }
 
     // ------------------------------------------------------------------ text
@@ -177,6 +206,7 @@ public final class WorldQuestion {
     }
 
     public Component title() {
+        if (save != null) return save.title();
         if (unreadable) return text("refused.title", "This world cannot be opened");
         if (original != null) return text("original.title", "World from the original game");
         if (older != null) return text("older.title", "World from an older Minecraft");
@@ -185,6 +215,11 @@ public final class WorldQuestion {
 
     public Component message(boolean backup) {
         var out = Component.empty();
+        if (save != null) {
+            out.append(save.message());
+            if (backup && next == null && !isRefusal()) out.append("\n").append(text("backup", "A backup of the world is made first."));
+            return out;
+        }
         if (original != null) return original(out, backup);
         if (older != null) {
             out.append(text("older", "This world was saved by Minecraft %s with mods. Opened here, it is upgraded to Minecraft 1.21.1 as it loads, and the older game cannot open it again. Not everything that mods saved comes over.", older));
@@ -273,6 +308,7 @@ public final class WorldQuestion {
 
     /** The answer given on the command line, or null. */
     public Answer preset() {
+        if (save != null) return save.preset();
         String value = System.getProperty("fml.queryResult");
         if (value == null || isRefusal()) return null;
         LOG.info("Using fml.queryResult {} to answer the following query:\n{}", value, message(backs()).getString());
@@ -283,13 +319,16 @@ public final class WorldQuestion {
 
     /** Whether a backup is made before the world opens: always before a conversion, which rewrites the world. */
     public boolean backs() {
-        return converts() || !"true".equals(System.getProperty("fml.doNotBackup"));
+        return always || converts() || !"true".equals(System.getProperty("fml.doNotBackup"));
     }
 
     /** Whether a dedicated server may open the world it has read. Waits for the console, as long as it takes. */
     public static boolean askServer(LevelStorageSource.LevelStorageAccess world) {
         WorldQuestion q = take();
-        return q == null || q.askServer(System.in, () -> zip(world.getLevelDirectory().path(), world.parent().getBaseDir()));
+        if (q != null && !q.askServer(System.in, () -> zip(world.getLevelDirectory().path(), world.parent().getBaseDir()))) return false;
+        Component closed = SaveVersion.agreed();
+        if (closed != null) LOG.error("{}", closed.getString());
+        return closed == null;
     }
 
     interface Backup {
@@ -302,6 +341,7 @@ public final class WorldQuestion {
             return false;
         }
         Answer answer = preset();
+        if (answer == null && save != null) answer = save.server(); // that one never waits
         if (answer == null) {
             LOG.warn("{}\n\nRun the command /fml confirm or /fml cancel to proceed.\nAlternatively start the server with -Dfml.queryResult=confirm or "
                     + "-Dfml.queryResult=cancel to preselect the answer.", message(backs()).getString());

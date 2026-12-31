@@ -146,6 +146,67 @@ class AskedEachTime1122Test {
         for (var each : state.getBlock().getStateDefinition().getPossibleStates()) assertTrue(each.blocksMotion(), "water does not wash a solid block away");
     }
 
+    /**
+     * What 1.12.2's flowing water asked (BlockDynamicLiquid.isBlocked): the material's blocksMovement, whatever the block's shape or offset. The game keeps
+     * no shape of these blocks and would call every one of them not solid.
+     */
+    @Test
+    void waterStopsAtASolidBlockWhateverItsOffset() throws Exception {
+        for (var type : Block.EnumOffsetType.values()) {
+            assertWashedAway(false, legacyconnector.v1_12_2.net.minecraft.block.material.Material.ROCK, type, "rock");
+            assertWashedAway(false, legacyconnector.v1_12_2.net.minecraft.block.material.Material.GLASS, type, "glass");
+            assertWashedAway(true, legacyconnector.v1_12_2.net.minecraft.block.material.Material.PLANTS, type, "plant");
+            assertWashedAway(true, legacyconnector.v1_12_2.net.minecraft.block.material.Material.CIRCUITS, type, "ladder");
+            assertWashedAway(true, legacyconnector.v1_12_2.net.minecraft.block.material.Material.WEB, type, "web");
+        }
+    }
+
+    /** A thin block whose shape the game keeps: its box alone would call it not solid. */
+    @Test
+    void waterStopsAtAThinRail() throws Exception {
+        var rail = new Asked1122.Thin(legacyconnector.v1_12_2.net.minecraft.block.material.Material.IRON);
+        rail.setRegistryName(new ResourceLocation("testmod:thin_rail"));
+        BlockBridge1122.register(rail);
+        for (var state : ((net.minecraft.world.level.block.Block) rail.mcc$modern).getStateDefinition().getPossibleStates()) {
+            state.initCache();
+            assertFalse(state.getBlock().hasDynamicShape());
+            assertEquals(0.125D, state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).max(net.minecraft.core.Direction.Axis.Y));
+            assertTrue(state.blocksMotion());
+            assertFalse(state.canBeReplaced(net.minecraft.world.level.material.Fluids.WATER));
+        }
+    }
+
+    /** BlockDynamicLiquid.isBlocked named the portals' and the structure void's materials, which do not block movement. */
+    @Test
+    void waterStopsAtAPortalOfAMod() throws Exception {
+        var materials = List.of(legacyconnector.v1_12_2.net.minecraft.block.material.Material.PORTAL, legacyconnector.v1_12_2.net.minecraft.block.material.Material.STRUCTURE_VOID, legacyconnector.v1_12_2.net.minecraft.block.material.Material.PLANTS, legacyconnector.v1_12_2.net.minecraft.block.material.Material.WEB);
+        for (int i = 0; i < materials.size(); i++) {
+            var block = new Asked1122.Thin(materials.get(i));
+            block.setRegistryName(new ResourceLocation("testmod:portal_" + i));
+            BlockBridge1122.register(block);
+            var state = ((net.minecraft.world.level.block.Block) block.mcc$modern).defaultBlockState();
+            state.initCache();
+            assertFalse(state.blocksMotion());
+            assertEquals(i < 2, org.kylebeep.legacyconnector.core.FluidProof.refuses(state), "material " + i);
+        }
+        assertFalse(org.kylebeep.legacyconnector.core.FluidProof.refuses(net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState()));
+    }
+
+    private static void assertWashedAway(boolean washed, legacyconnector.v1_12_2.net.minecraft.block.material.Material material, Block.EnumOffsetType type,
+            String name) throws Exception {
+        var block = new Asked1122.Shifty(material);
+        block.type = type;
+        String id = "testmod:washed_" + name + "_" + type.name().toLowerCase(java.util.Locale.ROOT);
+        block.setRegistryName(new ResourceLocation(id));
+        BlockBridge1122.register(block);
+        for (var state : ((net.minecraft.world.level.block.Block) block.mcc$modern).getStateDefinition().getPossibleStates()) {
+            state.initCache();
+            assertTrue(state.getBlock().hasDynamicShape(), id);
+            assertEquals(!washed, state.blocksMotion(), id);
+            assertEquals(washed, state.canBeReplaced(net.minecraft.world.level.material.Fluids.WATER), id);
+        }
+    }
+
     private static Spell spell(String name) {
         return new Spell().setRegistryName(new ResourceLocation(name));
     }

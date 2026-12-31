@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import legacyconnector.v1_12_2.net.minecraft.inventory.Container;
 import legacyconnector.v1_12_2.net.minecraft.inventory.InventoryCrafting;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe;
+import legacyconnector.v1_12_2.net.minecraft.item.crafting.RecipesBanners;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
@@ -98,6 +99,7 @@ public final class LegacyRecipes1122 {
     private static final java.util.Map<String, IRecipe> BY_NAME = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static IRecipe legacy(String id) {
+        if (id.equals(RecipesBanners.mcc$Added.NAME)) return RecipesBanners.mcc$Added.RECIPE;
         IRecipe known = BY_NAME.get(id);
         if (known != null && Registries1122.RECIPES.containsValue(known)) return known;
         BY_NAME.clear();

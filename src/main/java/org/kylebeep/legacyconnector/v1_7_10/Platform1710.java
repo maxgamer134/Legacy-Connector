@@ -682,5 +682,6 @@ public final class Platform1710 implements LegacyPlatform {
     public void loadComplete(LegacyModRecord mod) throws Exception {
         legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$setState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.AVAILABLE);
         dispatch(mod, new FMLLoadCompleteEvent());
+        legacyconnector.v1_7_10.net.minecraft.entity.SharedMonsterAttributes.mcc$carryLimits();
     }
 }

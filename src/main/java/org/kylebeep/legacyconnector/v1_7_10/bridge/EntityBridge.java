@@ -209,7 +209,7 @@ public final class EntityBridge {
     /** The view already made for a modern entity, or null (no view is created). */
     public static Entity existing(net.minecraft.world.entity.Entity modern) {
         if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Own own && own.view instanceof Entity mods) return mods;
-        return modern == null ? null : VIEWS.get(modern);
+        return knownView(modern);
     }
 
     private static Entity create(net.minecraft.world.entity.Entity modern) {

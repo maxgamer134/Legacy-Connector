@@ -74,8 +74,13 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
         // the armor takes the wearer's modern pose: animation mods, modern crouching, slim arms (LegacyArmorPose)
         if (model instanceof legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped biped) {
             var wearer = entity.mcc$modern();
-            org.kylebeep.legacyconnector.client.LegacyArmorPose.begin(wearer, org.kylebeep.legacyconnector.client.LegacyArmorPose.modelOf(wearer), biped.bipedHead,
+            var worn = org.kylebeep.legacyconnector.client.LegacyArmorPose.modelOf(wearer);
+            org.kylebeep.legacyconnector.client.LegacyArmorPose.begin(wearer, worn, biped.bipedHead,
                     biped.bipedBody, biped.bipedRightArm, biped.bipedLeftArm, biped.bipedRightLeg, biped.bipedLeftLeg);
+            // ModelBiped.render moves a sneaking wearer 0.2 down (not a child); today's crouching parts stand that much lower already
+            if (worn != null && worn.crouching && !biped.isChild && org.kylebeep.legacyconnector.v1_12_2.client.EntityPose1122.sneaking(entity)) {
+                org.kylebeep.legacyconnector.client.LegacyArmorPose.lowered(3.2F);
+            }
         }
         try {
         int color = mcc$dyeColor(armor, stack);

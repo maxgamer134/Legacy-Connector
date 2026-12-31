@@ -243,6 +243,13 @@ public final class GameRecipes1122 {
         return GAME.containsKey(recipe);
     }
 
+    /** The present ids of the game's recipe that this is, or in whose place a mod registered it; empty for others. */
+    static List<net.minecraft.resources.ResourceLocation> idsOf(IRecipe recipe) {
+        if (recipe.getRegistryName() == null) return List.of();
+        var game = GAME.get(isGame(recipe) ? recipe : replaces(recipe) ? byName.get(recipe.getRegistryName()) : null);
+        return game == null ? List.of() : game.ids();
+    }
+
     /** The recipes in the registry that mods registered. */
     public static int registeredByMods() {
         int n = 0;
@@ -291,6 +298,13 @@ public final class GameRecipes1122 {
             for (var id : ids) out.put("data/" + id.getNamespace() + "/recipe/" + id.getPath() + ".json", () -> disabled);
             String at = ids.isEmpty() ? e.getKey().getPath() : ids.get(0).getPath();
             if (written != null) out.put("data/minecraft/recipe/" + at + ".json", () -> written);
+        }
+        // the loom does not make the patterns that mods added; a mod that took the recipe out took it from them too
+        var name = new ResourceLocation("minecraft", "banneraddpattern");
+        if (!Pictures1122.patterns().isEmpty() && byName.get(name) != null && Registries1122.RECIPES.registered(name) == byName.get(name)) {
+            byte[] made = ("{\"type\":\"" + org.kylebeep.legacyconnector.v1_12_2.adapter.LegacyRecipes1122.customType() + "\",\"legacy\":\"" + RecipesBanners.mcc$Added.NAME
+                    + "\"}").getBytes(StandardCharsets.UTF_8);
+            out.put("data/legacyconnector/recipe/banner_add_pattern.json", () -> made);
         }
         if (!removed.isEmpty()) LOG.info("1.12.2 mods removed {} recipe(s) of the game: {}", removed.size(), removed);
         if (!replaced.isEmpty()) LOG.info("1.12.2 mods put their own in the place of {} recipe(s) of the game: {}", replaced.size(), replaced);

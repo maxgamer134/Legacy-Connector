@@ -57,6 +57,8 @@ public final class MissingMappings1201 {
     private static final Map<Registry<?>, Set<ResourceLocation>> ADDED = new IdentityHashMap<>();
     /** The open world's aliases (applied from its save and made by remaps), written back with the snapshot. */
     private static final Map<ResourceLocation, Map<ResourceLocation, ResourceLocation>> ALIASES = new LinkedHashMap<>();
+    /** Aliases of the open world this start has no use for, by registry: there is no mod of these versions now, or nobody makes the registry. */
+    private static final Map<String, ListTag> UNUSED = new LinkedHashMap<>();
     /** Names (with ids) of the translated mods' namespaces per registry; built once (built-in registries are frozen after mod loading). */
     private static volatile Map<ResourceLocation, ListTag> names;
 
@@ -156,6 +158,7 @@ public final class MissingMappings1201 {
         HANDLED.clear();
         CompoundTag fml = org.kylebeep.legacyconnector.core.UnitWorlds.newerNames(root);
         read(fml);
+        keepUnused(fml.getCompound(REGISTRIES), org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.active());
         try {
             question(fml, id -> net.neoforged.fml.ModList.get().isLoaded(id)
                     && !org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.before1165(org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.sourceVersion(id)));
@@ -239,6 +242,28 @@ public final class MissingMappings1201 {
         });
     }
 
+    /** Without them the next start with the mods would not know what was renamed long ago. */
+    static void keepUnused(CompoundTag registries, boolean active) {
+        UNUSED.clear();
+        for (String name : registries.getAllKeys()) {
+            ResourceLocation rn = ResourceLocation.tryParse(name);
+            if (active && rn != null && registry(rn) != null) continue;
+            ListTag aliases = registries.getCompound(name).getList("aliases", Tag.TAG_COMPOUND);
+            if (!aliases.isEmpty()) UNUSED.put(name, aliases.copy());
+        }
+    }
+
+    /** With no names beside them: what is gone was told when it went. */
+    static void writeUnused(CompoundTag registries) {
+        UNUSED.forEach((name, aliases) -> {
+            if (registries.contains(name)) return;
+            CompoundTag data = new CompoundTag();
+            data.put("ids", new ListTag());
+            data.put("aliases", aliases);
+            registries.put(name, data);
+        });
+    }
+
     private static void read(CompoundTag fml) {
         if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.active()) return;
         try {
@@ -255,11 +280,19 @@ public final class MissingMappings1201 {
 
     /** {@code CommonHooks.writeAdditionalLevelSaveData}: adds the snapshot to the {@code fml} compound NeoForge just wrote. */
     public static void onLevelWrite(CompoundTag root) {
-        if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.active()) return;
+        if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.active()) {
+            if (UNUSED.isEmpty()) return;
+            if (!root.contains(FML, Tag.TAG_COMPOUND)) root.put(FML, new CompoundTag());
+            CompoundTag registries = root.getCompound(FML).getCompound(REGISTRIES);
+            writeUnused(registries);
+            root.getCompound(FML).put(REGISTRIES, registries);
+            return;
+        }
         try {
             if (!root.contains(FML, Tag.TAG_COMPOUND)) root.put(FML, new CompoundTag());
             root.getCompound(FML).put(REGISTRIES, snapshot(contentNamespaces(org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds(),
                     legacyconnector.v1_20_1.ForgeApi1201::originalNamespace, id -> net.neoforged.fml.ModList.get().isLoaded(id))));
+            writeUnused(root.getCompound(FML).getCompound(REGISTRIES));
             Map<String, String> asking = new LinkedHashMap<>();
             for (String id : org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds()) {
                 String source = org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.sourceVersion(id);
@@ -328,10 +361,23 @@ public final class MissingMappings1201 {
                 }
                 if (m.getAction() != MissingMappingsEvent.Action.DEFAULT && m.getAction() != MissingMappingsEvent.Action.REMAP) HANDLED.computeIfAbsent(rn, k -> new HashSet<>()).add(m.getKey());
             }
+            left.removeIf(key -> twin(rn, registry, key, org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime::upTo1165));
             LOG.info("World registry snapshot: {} name(s) of {} are gone, {} remapped by their mods", missing.size(), rn, remapped);
             if (!left.isEmpty()) LOG.warn("Entries of {} missing from this world's mods (they load as nothing): {}", rn, sample(left));
             if (!failed.isEmpty()) LOG.error("Mods asked to refuse this world for missing entries of {}: {}", rn, sample(failed));
         }
+    }
+
+    /**
+     * Whether a name that is gone is found all the same: as the layer's deepslate form of an ore that was renamed, or of one that has no such form any more (then it
+     * is the ore). {@code ours}: a mod of a version without deepslate, in which only the layer gives such names.
+     */
+    static boolean twin(ResourceLocation rn, Registry<?> registry, ResourceLocation key, java.util.function.Predicate<String> ours) {
+        if (registry.containsKey(registry.resolve(key))) return true;
+        String path = key.getPath(), suffix = org.kylebeep.legacyconnector.core.TwinNames.SUFFIX;
+        if (registry != BuiltInRegistries.BLOCK && registry != BuiltInRegistries.ITEM || !path.endsWith(suffix) || !ours.test(key.getNamespace())) return false;
+        ResourceLocation ore = key.withPath(path.substring(0, path.length() - suffix.length()));
+        return registry.containsKey(registry.resolve(ore)) && alias(rn, registry, key, ore);
     }
 
     /**
@@ -371,14 +417,21 @@ public final class MissingMappings1201 {
         return out;
     }
 
-    /** Takes the open world's aliases off the registries. */
+    /** The world is closed. */
     public static void clear() {
+        UNUSED.clear();
+        clearAliases();
+    }
+
+    /** Takes the open world's aliases off the registries. */
+    public static void clearAliases() {
         synchronized (ADDED) {
             for (Map.Entry<Registry<?>, Set<ResourceLocation>> e : ADDED.entrySet()) {
                 Map<ResourceLocation, ResourceLocation> map = aliasMap(e.getKey());
                 if (map != null) e.getValue().forEach(map::remove);
             }
             ADDED.clear();
+            FOLLOWED.clear();
             ALIASES.clear();
         }
     }
@@ -388,16 +441,37 @@ public final class MissingMappings1201 {
         names = null;
     }
 
+    /** Aliases no mod made: the deepslate forms that went with their ore. What a mod or the save says of such a name comes first. */
+    private static final Map<Registry<?>, Set<ResourceLocation>> FOLLOWED = new IdentityHashMap<>();
+
     /** Adds a registry alias for the open world ({@link #clear} takes it off again). */
     public static boolean alias(ResourceLocation rn, Registry<?> registry, ResourceLocation from, ResourceLocation to) {
+        if (!add(rn, registry, from, to)) return false;
+        // mods for versions with deepslate have their own such ores and answer for them
+        String mod = from.getNamespace();
+        if (org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds().contains(mod) && !org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.upTo1165(mod)) return true;
+        org.kylebeep.legacyconnector.core.TwinNames.following(registry, from, to).forEach((old, now) -> {
+            if (!registry.containsKey(registry.resolve(now)) || !add(rn, registry, old, now)) return;
+            synchronized (ADDED) {
+                FOLLOWED.computeIfAbsent(registry, k -> new HashSet<>()).add(old);
+            }
+        });
+        return true;
+    }
+
+    private static boolean add(ResourceLocation rn, Registry<?> registry, ResourceLocation from, ResourceLocation to) {
         if (from.equals(to)) return false;
         synchronized (ADDED) {
             ALIASES.computeIfAbsent(rn, k -> new LinkedHashMap<>()).put(from, to);
             Map<ResourceLocation, ResourceLocation> map = aliasMap(registry);
+            if (map != null && FOLLOWED.getOrDefault(registry, Set.of()).contains(from)) {
+                FOLLOWED.get(registry).remove(from);
+                map.remove(from);
+            }
             boolean had = map != null && map.containsKey(from);
             try {
                 registry.addAlias(from, to);
-            } catch (IllegalArgumentException e) {
+            } catch (RuntimeException e) { // a second target, or a ring (NeoForge 21.1.222: IllegalStateException)
                 LOG.debug("Alias {} -> {} of {} not added: {}", from, to, rn, e.getMessage());
                 return false;
             }
@@ -432,7 +506,7 @@ public final class MissingMappings1201 {
     }
 
     @SuppressWarnings("unchecked")
-    private static Map<ResourceLocation, ResourceLocation> aliasMap(Registry<?> registry) {
+    public static Map<ResourceLocation, ResourceLocation> aliasMap(Registry<?> registry) {
         if (registry instanceof org.kylebeep.legacyconnector.mixin.BaseMappedRegistryAliasesAccessor a) return a.legacyconnector$aliases();
         try {
             var f = net.neoforged.neoforge.registries.BaseMappedRegistry.class.getDeclaredField("aliases");

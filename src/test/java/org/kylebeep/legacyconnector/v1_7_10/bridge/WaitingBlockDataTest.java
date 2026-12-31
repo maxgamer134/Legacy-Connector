@@ -206,6 +206,29 @@ class WaitingBlockDataTest {
         assertEquals(LOOT, loot(level, POS));
     }
 
+    private String mob() {
+        var next = ((net.minecraft.world.level.block.entity.SpawnerBlockEntity) level.getBlockEntity(POS)).getSpawner().nextSpawnData;
+        return next == null ? null : next.entityToSpawn().getString("id");
+    }
+
+    /** A monster spawner of an old generator starts with a pig, also when it is written later. */
+    @Test
+    void aSpawnerPlacedLaterHoldsAPig() throws Exception {
+        DeferredGenWrites.block(level, POS, Blocks.SPAWNER.defaultBlockState());
+        tick(level);
+        assertSame(Blocks.SPAWNER, level.getBlockState(POS).getBlock());
+        assertEquals("minecraft:pig", mob());
+    }
+
+    @Test
+    void soDoesOneThatIsPlacedByItself() throws Exception {
+        waitingOneByOne();
+        DeferredGenWrites.block(level, POS, Blocks.SPAWNER.defaultBlockState());
+        tick(level);
+        assertSame(Blocks.SPAWNER, level.getBlockState(POS).getBlock());
+        assertEquals("minecraft:pig", mob());
+    }
+
     /** Beta's writes keep a saved record each, which goes when they are placed. */
     private static org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData records(ServerLevel level, org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData data) throws Exception {
         var f = org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData.class.getDeclaredField("LIVE");
@@ -559,6 +582,34 @@ class WaitingBlockDataTest {
         for (int i = 0; i < states.length; i++) {
             assertEquals(states[i], level.getBlockState(POS.above(2 * i)), "1.7.10");
             assertEquals(states[i], level.getBlockState(POS.offset(3, 2 * i, 0)), "1.12.2");
+        }
+    }
+
+    /** The file was cut short: what was in it is kept beside it, and what waits now is saved again. */
+    @Test
+    void aDamagedSaveIsCopiedBeforeTheNextOne(@TempDir Path saves) throws Exception {
+        looksFar(Blocks.CHEST);
+        chest(level, POS);
+        tick(level);
+        try (var access = LevelStorageSource.createDefault(saves).createAccess("world")) {
+            Allocated.set(level.getServer(), MinecraftServer.class, "storageSource", access);
+            DeferredGenWrites.save(level);
+            Path file;
+            try (var all = java.nio.file.Files.walk(saves)) {
+                file = all.filter(f -> f.getFileName().toString().equals("legacyconnector_deferred.nbt")).findFirst().orElseThrow();
+            }
+            byte[] cut = java.util.Arrays.copyOf(java.nio.file.Files.readAllBytes(file), 40);
+            java.nio.file.Files.write(file, cut);
+            var after = land(4, 5);
+            Allocated.set(after.level.getServer(), MinecraftServer.class, "storageSource", access);
+            call("restore", new Class<?>[] {ServerLevel.class}, after.level);
+            Path copy = file.resolveSibling("legacyconnector_deferred.nbt.damaged-1");
+            org.junit.jupiter.api.Assertions.assertArrayEquals(cut, java.nio.file.Files.readAllBytes(copy));
+            chest(after.level, POS);
+            tick(after.level);
+            DeferredGenWrites.save(after.level);
+            org.junit.jupiter.api.Assertions.assertArrayEquals(cut, java.nio.file.Files.readAllBytes(copy));
+            assertEquals(false, net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).isEmpty());
         }
     }
 }

@@ -46,7 +46,7 @@ public class MobSpawnerBaseLogic {
 
     private static final java.util.Set<String> UNRESOLVED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    private final SpawnerBlockEntity host;
+    private SpawnerBlockEntity host;
 
     /**
      * Phantom fields: the spawner's settings. A view of a vanilla spawner block reads and writes the modern spawner's own (mods hold a spawner's
@@ -177,12 +177,25 @@ public class MobSpawnerBaseLogic {
         this.host = host;
     }
 
+    /** Its tile entity shows this spawner of the game from here on; a mod that holds the logic keeps it. */
+    void mcc$show(SpawnerBlockEntity host) {
+        this.host = host;
+        cachedEntity = null;
+    }
+
     // ------------------------------------------------------------------ what it spawns
 
     public void setEntityName(String name) {
-        this.entityTypeName = name == null ? "Pig" : name;
+        this.entityTypeName = name == null ? "" : name;
         EntityType<?> type = typeFor(entityTypeName);
-        if (type != null && host != null) host.setEntityId(type, RandomSource.create());
+        if (host == null) return;
+        if (type != null) host.setEntityId(type, RandomSource.create());
+        else if (getRandomEntity() == null) mcc$nobody(); // an entry goes before the name
+    }
+
+    private void mcc$nobody() {
+        org.kylebeep.legacyconnector.core.PlacedSpawner.nobody(host.getSpawner());
+        host.setChanged();
     }
 
     /** The legacy name of the mob a vanilla spawner block (a view's host) is set to; null when it names none. */
@@ -259,9 +272,12 @@ public class MobSpawnerBaseLogic {
     public void setRandomEntity(WeightedRandomMinecart entity) {
         this.randomEntity = entity;
         // the modern spawner holds the mob in its own spawn data; a legacy spawn entry (Roguelike Dungeons sets one right after the name) must leave it with an id
-        if (entity != null && host != null && entity.entityTypeName != null) {
+        if (entity != null && host != null) {
             EntityType<?> type = typeFor(entity.entityTypeName);
-            if (type == null) return;
+            if (type == null) {
+                mcc$nobody();
+                return;
+            }
             host.setEntityId(type, RandomSource.create());
             // the entry is the whole mob (equipment, name, a mod's own keys), not only its id
             var next = host.getSpawner().nextSpawnData;
@@ -502,7 +518,7 @@ public class MobSpawnerBaseLogic {
             }
             host.getSpawner().load(host.getLevel(), host.getBlockPos(), modern);
             if (getRandomEntity() != null) setRandomEntity(getRandomEntity());
-            else setEntityName(entityTypeName.isEmpty() ? "Pig" : entityTypeName);
+            else setEntityName(entityTypeName);
             host.setChanged();
         }
     }

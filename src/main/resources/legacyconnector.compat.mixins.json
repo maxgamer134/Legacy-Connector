@@ -48,6 +48,7 @@
     "ReiFabricPluginsMixin",
     "C2meOpenClBiomesMixin",
     "C2meRawChunkUnitWorldsMixin",
+    "DistantHorizonsIdleQueueMixin",
     "DistantHorizonsOldGroundMixin",
     "TerraBlenderRegionTypesMixin"
   ],

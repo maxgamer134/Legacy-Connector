@@ -69,7 +69,13 @@ public final class BlockBridge1122 {
      * collision box alone, the whole bounding box unless its class answered another one. Hosts ask a class that does.
      */
     static void solidity(BlockBehaviour.Properties p, Block block, Material m) {
-        if (m == null || m.blocksMovement()) return;
+        if (m == null) return;
+        if (m.blocksMovement()) {
+            // the modern game goes by the size of the collision box and takes a block whose shape is asked for each time (dynamicShape) for not solid: a thin or
+            // moving block was no ground, height maps left it out, and water washed it away
+            p.forceSolidOn();
+            return;
+        }
         p.forceSolidOff();
         Class<?> state = legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class;
         Class<?> pos = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class;
@@ -79,15 +85,6 @@ public final class BlockBridge1122 {
                         legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB.class, java.util.List.class,
                         legacyconnector.v1_12_2.net.minecraft.entity.Entity.class, boolean.class);
         if (answers) p.noCollission();
-    }
-
-    /**
-     * A shape that is asked for each time. The game keeps no shape of such a block and then takes it for not solid (water washes it away, height maps
-     * leave it out), so a solid material says it, as in 1.12.2.
-     */
-    static void dynamicShape(BlockBehaviour.Properties p, Material m) {
-        p.dynamicShape();
-        if (m != null && m.blocksMovement()) p.forceSolidOn();
     }
 
     /** The colour of the block's default state on maps; the host asks the block for each state in the world. */
@@ -163,20 +160,19 @@ public final class BlockBridge1122 {
         // plants a little off the middle of their place: the modern offset is 1.12's to the digit
         var offset = block.getOffsetType();
         if (offset != null && offset != Block.EnumOffsetType.NONE) {
-            p.offsetType(offset == Block.EnumOffsetType.XYZ ? BlockBehaviour.OffsetType.XYZ : BlockBehaviour.OffsetType.XZ);
-            dynamicShape(p, m);
+            p.offsetType(offset == Block.EnumOffsetType.XYZ ? BlockBehaviour.OffsetType.XYZ : BlockBehaviour.OffsetType.XZ).dynamicShape();
         }
         // a mod's own answer may change after this (a config, a resource pack): 1.12.2 asked at every position, and the shim's getOffset does
         // (the game refuses a block that has an offset and a collision box when its shape is not dynamic, whatever the answer is now)
         if (Legacy1122Block.overrides(block, "getOffsetType")) {
             p.offsetFunction = (state, getter, pos) -> ownOffset(block, state, getter, pos);
-            dynamicShape(p, m);
+            p.dynamicShape();
         }
         if (Legacy1122Block.overrides(block, "getOffset", legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState.class,
                 legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess.class, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class)) {
             // a place of its own: the renderer asked the block for it at every position
             p.offsetFunction = (state, getter, pos) -> ownOffset(block, state, getter, pos);
-            dynamicShape(p, m);
+            p.dynamicShape();
         }
         boolean entity = hasTileEntity(block);
         // a fluid block (Forge's BlockFluidBase or a mod's BlockLiquid): a liquid the modern fluid of its Forge fluid is bound to later (FluidBridge1122)

@@ -58,6 +58,25 @@ public final class StructureWalls {
     private final LongArrayList askedAt = new LongArrayList();
     private final ArrayList<Object> asked = new ArrayList<>();
     private boolean forgot;
+    /** Veins of untagged blocks a deep pass left to another pass without looking at their places; {@code written}: how much of {@link #writtenAt} came before. */
+    private record Unseen(int written, Vein vein) {}
+    private final ArrayList<Unseen> unseen = new ArrayList<>();
+    /** What the run wrote since the first of them, and what stood there. */
+    private final LongArrayList writtenAt = new LongArrayList();
+    private final ArrayList<BlockState> stood = new ArrayList<>();
+
+    /** Called for each place of a vein. */
+    @FunctionalInterface
+    public interface Cells {
+        void at(int x, int y, int z);
+    }
+
+    /** A vein nobody looked at yet. */
+    @FunctionalInterface
+    public interface Vein {
+        /** Tells which places the vein would have been written to. {@code stood}: what stood where the run wrote after the vein was drawn. */
+        void look(it.unimi.dsi.fastutil.longs.Long2ObjectMap<BlockState> stood, java.util.function.Consumer<BlockPos> written);
+    }
 
     public StructureWalls(String owner) {
         this(owner, LIMIT);
@@ -101,6 +120,40 @@ public final class StructureWalls {
         if (!full(unsure.size())) unsure.add(p.asLong());
     }
 
+    /** Whether one more vein can be left for later. */
+    public boolean canLeave() {
+        return unseen.size() < limit;
+    }
+
+    /**
+     * A vein of untagged blocks that belongs to another pass. Its blocks count as the run's own ({@link #block}), but only a run that opens a room asks for
+     * them: they are looked up then, against what stood there when the vein was drawn.
+     */
+    public void leave(Vein vein) {
+        unseen.add(new Unseen(writtenAt.size(), vein));
+    }
+
+    /** The run placed a block over {@code before}. */
+    public void wrote(BlockPos p, BlockState before) {
+        if (unseen.isEmpty()) return;
+        writtenAt.add(p.asLong());
+        stood.add(before);
+    }
+
+    private void lookAtUnseen() {
+        var then = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<BlockState>();
+        int from = writtenAt.size();
+        for (int i = unseen.size() - 1; i >= 0; i--) {
+            Unseen u = unseen.get(i);
+            while (from > u.written()) {
+                from--;
+                then.put(writtenAt.getLong(from), stood.get(from)); // the earliest write after the vein tells what the vein would have found
+            }
+            u.vein().look(then, this::block);
+        }
+        unseen.clear();
+    }
+
     /** An untagged block to decide on at the end of the run. False when it is not remembered (the bound is reached). */
     public boolean ask(BlockPos p, Object what) {
         if (full(asked.size())) return false;
@@ -132,6 +185,7 @@ public final class StructureWalls {
      */
     public void decide(LongPredicate solid, boolean veins, Decision decision) {
         if (asked.isEmpty()) return;
+        if (!unseen.isEmpty() && !(opened.isEmpty() && unsure.isEmpty())) lookAtUnseen();
         LongOpenHashSet walls = opened.isEmpty() && unsure.isEmpty() ? new LongOpenHashSet() : walls(solid);
         if (walls.isEmpty() && !veins) return;
         if (walls.isEmpty() && !forgot) { // hardly any run builds: every block is a vein's, as it was written

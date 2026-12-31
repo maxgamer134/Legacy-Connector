@@ -4,7 +4,6 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -30,12 +29,12 @@ public final class OldPlayerTags {
     public record Shape(Function<CompoundTag, CompoundTag> old, Function<CompoundTag, ItemStack> stack, Supplier<HolderLookup.Provider> registries) {}
 
     /**
-     * A player as the present game saves it. A file of an older version that was not loaded since is none: the game brings it up to date from the version it
-     * names, and what is in it has to stay of that version.
+     * A player as the present game saves it, or one since 1.20.5, whose items have the same form. A file of an older version that was not loaded since is none:
+     * the game brings it up to date from the version it names, and what is in it has to stay of that version.
      */
     private static boolean player(CompoundTag tag) {
         if (!tag.contains("DataVersion", Tag.TAG_ANY_NUMERIC) || !tag.contains("playerGameType") || !tag.contains("Inventory", Tag.TAG_LIST)) return false;
-        return tag.getInt("DataVersion") >= SharedConstants.getCurrentVersion().getDataVersion().getVersion()
+        return tag.getInt("DataVersion") >= OriginalWorld.FIRST_WITH_COMPONENTS
                 || any(tag, entry -> entry.contains("count") || entry.contains("components")); // brought up to date after it was read
     }
 

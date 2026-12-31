@@ -30,7 +30,11 @@ public final class EntityBridge1122 {
 
     static {
         org.kylebeep.legacyconnector.core.ViewSweeper.register("1.12.2 entity", ENTITIES,
-                org.kylebeep.legacyconnector.core.ViewLiveness::entityGone);
+                modern -> {
+                    if (!org.kylebeep.legacyconnector.core.ViewLiveness.entityGone(modern)) return false;
+                    mirror(modern, null);
+                    return true;
+                });
     }
 
     private EntityBridge1122() {}
@@ -41,6 +45,19 @@ public final class EntityBridge1122 {
     private static void remember(net.minecraft.world.entity.Entity modern, Entity view) {
         if (!(modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122)) OWN_VIEWS.note(view.getClass());
         ENTITIES.put(modern, view);
+        mirror(modern, view);
+    }
+
+    /** Keeps a view on its entity too (perf.entityViewCache). The map stays the record of all views, for saving and sweeping. */
+    private static void mirror(net.minecraft.world.entity.Entity modern, Entity view) {
+        if (org.kylebeep.legacyconnector.core.perf.Perf.ENTITY_VIEW_CACHE
+                && modern instanceof org.kylebeep.legacyconnector.core.perf.LegacyEntitySlots slots) slots.legacyconnector$setSlot1122(view);
+    }
+
+    /** The view an entity has, or null: from the entity itself where it is kept there, else from the map. */
+    private static Entity known(net.minecraft.world.entity.Entity modern) {
+        if (modern instanceof org.kylebeep.legacyconnector.core.perf.LegacyEntitySlots slots && slots.legacyconnector$slot1122() instanceof Entity view) return view;
+        return ENTITIES.get(modern);
     }
 
     /** Hosts and views for {@link org.kylebeep.legacyconnector.core.EntityViewSearch}. */
@@ -80,7 +97,7 @@ public final class EntityBridge1122 {
         if (modern instanceof org.kylebeep.legacyconnector.core.host.LegacyPartEntity part && part.legacy() instanceof Entity legacy) return legacy;
         // a host knows its own: the map is asked for the game's entities only (none yet while the host is being made)
         if (modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122 host && host.mcc$legacy() instanceof Entity legacy) return legacy;
-        Entity view = ENTITIES.get(modern);
+        Entity view = known(modern);
         if (view != null) return view;
         if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Own own && own.view instanceof Entity mods) return mods;
         synchronized (ENTITIES) {
@@ -142,7 +159,7 @@ public final class EntityBridge1122 {
     /** The view already made for a modern entity, or null (no view is created). */
     public static Entity existing(net.minecraft.world.entity.Entity modern) {
         if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Own own && own.view instanceof Entity mods) return mods;
-        return modern == null ? null : ENTITIES.get(modern);
+        return modern == null ? null : known(modern);
     }
 
     /**
@@ -300,32 +317,14 @@ public final class EntityBridge1122 {
         return world.mcc$access().addFreshEntity(modern); // the region while a chunk generates
     }
 
-    /** 1.12 dimension ids: 0 overworld, -1 nether, 1 the end; other levels by their registered legacy dimension type. */
+    /** {@link WorldBridge1122#dimensionId(Level)}, 0 without a level. */
     public static int dimensionId(Level level) {
-        if (level == null) return 0;
-        var key = level.dimension();
-        if (key == Level.OVERWORLD) return 0;
-        if (key == Level.NETHER) return -1;
-        if (key == Level.END) return 1;
-        Integer modId = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
-        if (modId != null) return modId;
-        String path = key.location().getPath();
-        for (var type : legacyconnector.v1_12_2.net.minecraft.world.DimensionType.values()) {
-            if (path.equals(type.getName())) return type.getId();
-        }
-        // a modern mod's level: the number DimensionManager gave it, which maps back to the level (a hash did not: packets sent to an
-        // entity's dimension found no level)
-        return legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(key);
+        return level == null ? 0 : WorldBridge1122.dimensionId(level);
     }
 
     /** The modern level of a 1.12 dimension id on the server, or null. */
     public static ServerLevel level(net.minecraft.server.MinecraftServer server, int dimension) {
-        if (server == null) return null;
-        if (dimension == 0) return server.overworld();
-        if (dimension == -1) return server.getLevel(Level.NETHER);
-        if (dimension == 1) return server.getLevel(Level.END);
-        for (ServerLevel l : server.getAllLevels()) if (dimensionId(l) == dimension) return l;
-        return org.kylebeep.legacyconnector.v1_12_2.dimension.RuntimeDimensions1122.getOrCreate(server, dimension);
+        return WorldBridge1122.levelOf(server, dimension);
     }
 
     /** Where the End's provider puts who comes from another world ({@code getSpawnCoordinate}); null for any other journey. */

@@ -154,6 +154,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static void mcc$set$updateBlocked(Entity e, boolean blocked) {
         e.mcc$local_updateBlocked = blocked;
+        if (blocked && !e.mcc$hosted()) org.kylebeep.legacyconnector.v1_12_2.entity.BlockedUpdates1122.listen(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
     }
     @Deprecated
     public int fire;
@@ -199,7 +200,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     private float mcc$local_prevDistanceWalkedModified;
     @Deprecated
     public java.util.UUID entityUniqueID;
-    private java.util.UUID mcc$local_entityUniqueID = java.util.UUID.randomUUID();
+    /** Only of an entity without a modern one, made when it is first asked for (a random UUID comes from the slow source every thread shares). */
+    private java.util.UUID mcc$local_entityUniqueID;
 
     /** Phantom field: {@link #mcc$get$invulnerable}. */
     @Deprecated
@@ -283,9 +285,14 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
      */
     private org.kylebeep.legacyconnector.core.worldgen.RegionRef mcc$madeIn;
 
-    /** The generation region to read blocks through ({@link #mcc$worldOverride}, or the one the entity was made in while it exists); null: its own level. */
+    /** The generation region to read blocks through ({@link #mcc$worldOverride}, the one this thread generates in the entity's level, or the one the entity was made in while it exists); null: its own level. */
     public final net.minecraft.world.level.LevelAccessor mcc$region() {
         if (mcc$worldOverride != null) return mcc$worldOverride;
+        // the step that runs now comes first: a mob a mod's spawner keeps and asks again was made in an earlier one, whose region is there only until it is collected
+        if (!World.mcc$notGenerating()) {
+            var running = World.mcc$regionIn(mcc$entity != null ? mcc$entity.level() : mcc$local_world == null ? null : mcc$local_world.mcc$levelObject());
+            if (running != null) return running;
+        }
         var in = mcc$madeIn == null ? null : mcc$madeIn.get();
         return in instanceof net.minecraft.world.level.Level ? null : in;
     }
@@ -357,6 +364,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         // data keys then failed with "Duplicate id value")
         if (mcc$constructingFired) return;
         mcc$constructingFired = true;
+        if (getDataManager() != null) getDataManager().mcc$ownDone();
         try {
             legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
                     new legacyconnector.v1_12_2.net.minecraftforge.event.entity.EntityEvent.EntityConstructing(this));
@@ -1075,7 +1083,9 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static java.util.UUID mcc$get$entityUniqueID(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? m.getUUID() : e.mcc$local_entityUniqueID;
+        if (m != null) return m.getUUID();
+        if (e.mcc$local_entityUniqueID == null) e.mcc$local_entityUniqueID = java.util.UUID.randomUUID();
+        return e.mcc$local_entityUniqueID;
     }
 
     public static void mcc$set$entityUniqueID(Entity e, java.util.UUID v) {
@@ -1491,6 +1501,13 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return vehicle.mcc$partOwner != null && vehicle.mcc$partOwner.mcc$entity != null
                 // a part the mod put into the level as an entity of its own is ridden as that entity; the client's copy of one is not
                 && (vehicle.mcc$entity == null || !vehicle.mcc$entity.isAddedToLevel() || mcc$entity.level().isClientSide());
+    }
+
+    /** What the game attacks and uses in place of this entity: its modern one, or its owner's hit box for a part that is no entity of the level itself. */
+    public final net.minecraft.world.entity.Entity mcc$target() {
+        if (mcc$partOwner == null || mcc$partOwner.mcc$entity == null || mcc$entity != null && mcc$entity.isAddedToLevel()) return mcc$entity;
+        var box = org.kylebeep.legacyconnector.core.host.LegacyPartEntity.of(mcc$partOwner.mcc$entity, mcc$partIndex);
+        return box != null ? box : mcc$entity;
     }
 
     private int mcc$localId = -1;
@@ -2811,10 +2828,15 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         }
     }
 
+    /** 1.12.2 asked blocks alone (World.collidesWithAnyBlock): neither boats and shulkers nor the world border count. */
+    static boolean mcc$meetsNoBlock(net.minecraft.world.level.CollisionGetter level, net.minecraft.world.phys.AABB box) {
+        return level.noBlockCollision(null, box);
+    }
+
     /** Stuck in a block: speeds up towards the nearest side with room (1.12.2's rules); false when nothing collides. */
     public boolean pushOutOfBlocks(double x, double y, double z) {
         var m = mcc$entity;
-        if (m == null || m.level().noCollision(m, m.getBoundingBox().deflate(1.0E-7D))) return false;
+        if (m == null || mcc$meetsNoBlock(m.level(), m.getBoundingBox().deflate(1.0E-7D))) return false;
         var level = m.level();
         var pos = net.minecraft.core.BlockPos.containing(x, y, z);
         double fx = x - pos.getX(), fy = y - pos.getY(), fz = z - pos.getZ();

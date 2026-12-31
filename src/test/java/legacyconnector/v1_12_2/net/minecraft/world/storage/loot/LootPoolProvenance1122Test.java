@@ -100,4 +100,24 @@ class LootPoolProvenance1122Test {
         }
     }
 
+    private static java.util.Set<String> namesLater(String json) throws Exception {
+        var table = table();
+        LootPoolProvenance1122.enter(JsonParser.parseString(json));
+        try { LootPoolProvenance1122.capture(table); } finally { LootPoolProvenance1122.exit(); }
+        // a view made when the table is long read, as LootTableManager gives a mod
+        var pools = legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable.class.getDeclaredField("pools");
+        pools.setAccessible(true);
+        var names = new java.util.TreeSet<String>();
+        for (Object pool : (Iterable<?>) pools.get(legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable.mcc$view(table)))
+            names.add(((LootPool) pool).getName());
+        return names;
+    }
+
+    /** ForgeHooks.readPoolName: the name in the file is the pool's; only a pool without one was numbered, from "main" on. */
+    @Test void aPoolTheFileCallsPool0KeepsItsName() throws Exception {
+        assertEquals(java.util.Set.of("pool0", "pool1"), namesLater("{\"pools\":[{\"name\":\"pool0\"},{}]}"));
+        assertEquals(java.util.Set.of("pool0", "pool1"), namesLater("{\"pools\":[{\"name\":\"pool0\",\"neoforge:conditions\":[]},{\"name\":\"pool1\"}]}"));
+        assertEquals(java.util.Set.of("main", "pool1"), namesLater("{\"pools\":[{},{}]}"));
+        assertEquals(java.util.Set.of("main", "pool1"), namesLater("{\"pools\":[{\"neoforge:conditions\":[]},{\"name\":\"pool1\"}]}"), "not clear whose name it is");
+    }
 }

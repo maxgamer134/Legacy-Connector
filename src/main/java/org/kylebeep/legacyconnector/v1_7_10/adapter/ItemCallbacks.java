@@ -313,6 +313,8 @@ public final class ItemCallbacks {
                 else return 0.0F;
             }
             float registered = registeredAttackDamage(source);
+            // up to 1.5.2 the answer was the whole damage, the player's base 1 in it
+            if (form == 1 && legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore16(legacy)) return now - 1.0F - registered;
             // a sword was registered 1 below its legacy damage (items.modernCombat, as 1.9 did to swords): the per-hit answer keeps that
             if (registered > 0 && legacy instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemSword
                     && !Double.isNaN(org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.legacyAttackSpeed(legacy))) now -= 1.0F;

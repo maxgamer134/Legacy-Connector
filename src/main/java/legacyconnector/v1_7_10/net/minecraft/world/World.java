@@ -956,6 +956,24 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return WALLS.get() == null || state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) ? MCC_NOTHING : MCC_NOTES;
     }
 
+    /**
+     * Leaves the places of such a vein ({@link #MCC_NOTES}) to be looked at when the run is over, which it only needs if it opened a room. {@code vein} names
+     * them, in any order. False when too many wait already.
+     */
+    public final boolean mcc$leaveVein(Block target, java.util.function.Consumer<org.kylebeep.legacyconnector.core.worldgen.StructureWalls.Cells> vein) {
+        var walls = WALLS.get();
+        if (!walls.canLeave()) return false;
+        walls.leave((stood, written) -> vein.accept((x, y, z) -> {
+            BlockPos p = pos(x, y, z);
+            BlockState then = stood.get(p.asLong());
+            // what getBlock answers in a deep pass
+            Block existing = then == null ? getBlock(x, y, z) : mcc$isDeepslateHost(then) ? legacyconnector.v1_7_10.net.minecraft.init.Blocks.stone
+                    : BlockBridge.legacyBlock(org.kylebeep.legacyconnector.core.worldgen.StoneOres.of(then));
+            if (existing != null && existing.isReplaceableOreGen(this, x, y, z, target)) written.accept(p);
+        }));
+        return true;
+    }
+
     /** A block of a vein of which only the note is taken ({@link #MCC_NOTES}). */
     public final void mcc$veinNote(int x, int y, int z) {
         WALLS.get().block(pos(x, y, z));
@@ -1185,8 +1203,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (MCC_LOAD_ON_READ.get() == Boolean.TRUE && sl.getServer().isSameThread() && org.kylebeep.legacyconnector.core.worldgen.LegacySearches.mayLoad(sl, x >> 4, z >> 4)) {
             // inside a teleporter's placeInPortal: 1.7.10 loaded (and generated) the chunk a block read touched, which is how a portal search
             // finds the portal of a dimension nobody has visited yet (Thaumcraft's Outer Lands entrance, found by scanning 128 blocks around)
-            mcc$loadNow(sl, x >> 4, z >> 4);
-            return false;
+            return mcc$loadNow(sl, x >> 4, z >> 4) == null;
         }
         return !mcc$tileWaits(sl, x >> 4, z >> 4);
     }
@@ -1197,8 +1214,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     private static boolean mcc$tileWaits(ServerLevel sl, int cx, int cz) {
         if (!org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.waits(sl, cx, cz)) return false;
-        org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.await(cx, cz, () -> mcc$loadNow(sl, cx, cz));
-        return true;
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.await(cx, cz, () -> mcc$loadNow(sl, cx, cz) != null);
     }
 
     /** Whether a chunk can be read, after waiting for it if this is a tile entity's own tick and the chunk is one it waits for. */
@@ -1284,14 +1300,16 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /**
      * Loads a chunk a read of one explicit action asked for. The scope is lifted while the server thread waits for it: what runs in between (chunk
-     * events, scheduled tasks) must not load chunks in turn.
+     * events, scheduled tasks) must not load chunks in turn. Null when the chunk cannot come while this thread waits ({@code LegacyChunkRead}).
      */
     private static net.minecraft.world.level.chunk.LevelChunk mcc$loadNow(ServerLevel sl, int cx, int cz) {
         Boolean before = MCC_LOAD_ON_READ.get();
         MCC_LOAD_ON_READ.remove();
         try {
-            org.kylebeep.legacyconnector.core.worldgen.LegacySearches.suspended(() -> sl.getChunk(cx, cz));
-            return sl.getChunk(cx, cz);
+            boolean[] there = new boolean[1];
+            org.kylebeep.legacyconnector.core.worldgen.LegacySearches.suspended(
+                    () -> there[0] = org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(sl, cx << 4, cz << 4));
+            return there[0] ? sl.getChunk(cx, cz) : null;
         } finally {
             if (before != null) MCC_LOAD_ON_READ.set(before);
         }
@@ -1737,6 +1755,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 TileEntityBridge.beforeSetBlock(this, p, state);
                 boolean placed = region.setBlock(p, state, flags);
                 if (placed) region.getChunk(p).markPosForPostprocessing(p);
+                if (placed && genDeep && walls != null) walls.wrote(p, replaced);
                 if (placed && asks && !walls.ask(p, new PlacedDeep(stood, state)) && DEEP_KEPT.get() == null) DEEP_KEPT.set(Boolean.FALSE);
                 if (placed) mcc$fixSnowy(region, p, replaced, state);
                 ensureGeneratedBlockEntity(region, p, state);
@@ -1758,6 +1777,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             org.kylebeep.legacyconnector.v1_7_10.adapter.SetAgain1710.end(again);
         }
         if (placed) org.kylebeep.legacyconnector.core.ClickAim.wrote(genLevel, p, flags);
+        if (placed && genDeep && walls != null && before != null) walls.wrote(p, before);
         if (placed && asks && !walls.ask(p, new PlacedDeep(stood, state)) && DEEP_KEPT.get() == null) DEEP_KEPT.set(Boolean.FALSE);
         if (placed && genLevel instanceof net.minecraft.server.level.WorldGenRegion region) {
             mcc$fixSnowy(region, p, before, state);
@@ -2280,7 +2300,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // needs the real ground. The modern level answers the bottom of the world for a chunk it has not loaded, so load it first.
         if (level instanceof ServerLevel sl && !mcc$chunkReady(sl, x >> 4, z >> 4)) {
             if (!mcc$mayLoadChunks(sl) || !org.kylebeep.legacyconnector.core.worldgen.LegacySearches.mayLoad(sl, x >> 4, z >> 4)) return sl.getSeaLevel();
-            sl.getChunk(x >> 4, z >> 4);
+            if (!org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(sl, x, z)) return sl.getSeaLevel();
         }
         if (type == Heightmap.Types.OCEAN_FLOOR) {
             // down from the top of the column (a client level keeps no ocean floor heightmap): the first block that blocks movement and is no leaves
@@ -3165,7 +3185,11 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             // (a chunk still being made would be waited for until it has its biomes: not under a monitor its generation may need. The generator's is the same biome)
             if (land != null) holder = land.getNoiseBiome(x >> 2, y >> 2, z >> 2);
             else if (!present && lvl() instanceof ServerLevel && org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere()) holder = generatorBiome(x, y, z);
-            else if (!(lvl() instanceof net.minecraft.server.level.WorldGenRegion)) holder = lvl().getNoiseBiome(x >> 2, y >> 2, z >> 2);
+            else if (!present && lvl() instanceof ServerLevel sl) {
+                // the same under a monitor of the mod's own, once its generation stands there
+                holder = org.kylebeep.legacyconnector.core.LegacyChunkRead.biome(sl, x >> 2, y >> 2, z >> 2);
+                if (holder == null) holder = generatorBiome(x, y, z);
+            } else if (!(lvl() instanceof net.minecraft.server.level.WorldGenRegion)) holder = lvl().getNoiseBiome(x >> 2, y >> 2, z >> 2);
             // only the centre chunk is safe to read: hasChunk covers the whole cache, getChunk only the step's radius
             else holder = present ? lvl().getNoiseBiome(x >> 2, y >> 2, z >> 2) : generatorBiome(x, y, z);
         } catch (RuntimeException e) {
@@ -4769,7 +4793,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         navigation.setCanPassDoors(passOpenDoors);
         navigation.setCanOpenDoors(openDoors);
         navigation.setCanFloat(swim);
-        var path = navigation.mcc$find(legacyconnector.v1_7_10.net.minecraft.pathfinding.PathFinder.mcc$target(entity, x, y, z), distance);
+        var host = mob instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyMobHost h ? h : null;
+        if (host != null) host.mcc$searchWater(org.kylebeep.legacyconnector.core.LegacyMobRules.searchWaterCost(avoidWater, swim, host.isInWater()));
+        net.minecraft.world.level.pathfinder.Path path;
+        try {
+            path = navigation.mcc$find(legacyconnector.v1_7_10.net.minecraft.pathfinding.PathFinder.mcc$target(entity, x, y, z), distance);
+        } finally {
+            if (host != null) host.mcc$searchWater(null);
+        }
         return path == null ? null : new legacyconnector.v1_7_10.net.minecraft.pathfinding.PathEntity(path);
     }
 

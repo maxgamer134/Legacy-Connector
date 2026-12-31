@@ -184,6 +184,8 @@ public final class RenderContext {
         boolean cullSet;
         int cullFace = 1029; // GL_BACK
         int frontFace = 2305; // GL_CCW
+        /** Set while what is drawn is a mirror image ({@link RenderContext#mirror}): frontFace is the other way round than the legacy code set it. */
+        boolean mirrored;
         /** glShadeModel(GL_FLAT): every corner of a primitive takes its provoking vertex's colour (see quad). */
         boolean flat;
         /**
@@ -918,6 +920,11 @@ public final class RenderContext {
         if (m != null) org.kylebeep.legacyconnector.core.glsl.MatrixBuffers.put(m, out);
     }
 
+    /** Whether legacy code has replaced the game's projection by its own: the camera is then not in the game's model-view, which is empty, but in the pose. */
+    public static boolean ownProjection() {
+        return st().projection != null;
+    }
+
     /**
      * The legacy camera as GL holds it now: the model-view (the pose, with the modern camera rotation when no legacy projection replaced
      * the modern one, as {@link #readModelView}) and the projection (as {@link #readProjection}). False outside a legacy frame. Used to
@@ -1177,11 +1184,15 @@ public final class RenderContext {
     /**
      * Lays the red of a hurt entity and the ARGB colour of a living renderer's {@code getColorMultiplier} over whatever is drawn until {@link #endTint};
      * false (nothing to end) when there is neither. The entity is the one the renderer draws, which need not be the one the game asked to draw (a
-     * multipart boss drawn by one of its parts). A hurt model keeps its red, which the overlay texture cannot mix with white.
+     * multipart boss drawn by one of its parts). A hurt model keeps its red, which the overlay texture cannot mix with white;
+     * any other colour is mixed over the model and its red ({@link HitTint#over}).
      */
     public static boolean beginTint(int argb, boolean hurt) {
         var tint = org.kylebeep.legacyconnector.core.client.LivingTint.of(argb);
         if (tint == null && !hurt) return false;
+        float[] mix = HitTint.over(argb, hurt);
+        int texel = mix == null ? -1 : HitTint.coords(mix[0], mix[1], mix[2], mix[3]);
+        if (texel >= 0) return beginOverlay(texel);
         st().tintOverlay = OverlayTexture.pack(tint == null ? 0 : tint.white(), OverlayTexture.v(hurt));
         if (tint != null && tint.coloured()) color(tint.r(), tint.g(), tint.b(), 1.0F);
         return true;
@@ -1765,6 +1776,7 @@ public final class RenderContext {
         s.cull = true;
         s.cullFace = 1029; // GL_BACK
         s.frontFace = 2305; // GL_CCW
+        s.mirrored = false;
         com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_DEPTH_TEST); // the state cache can be out of step with GL
         com.mojang.blaze3d.systems.RenderSystem.depthFunc(515);
@@ -2148,7 +2160,7 @@ public final class RenderContext {
             // the old game drew with it on; that this layer draws a context's model boxes from both sides until told otherwise is not the mod's business
             case 0x0B44 -> s.cull || !s.cullSet ? 1 : 0; // GL_CULL_FACE
             case 0x0B45 -> s.cullFace; // GL_CULL_FACE_MODE
-            case 0x0B46 -> s.frontFace; // GL_FRONT_FACE
+            case 0x0B46 -> frontFaceSet(s); // GL_FRONT_FACE
             default -> Float.NaN;
         };
     }
@@ -2470,9 +2482,32 @@ public final class RenderContext {
         org.lwjgl.opengl.GL11.glCullFace(mode);
     }
 
+    /**
+     * Begins (true) and ends a mirror image: an item of the left hand, which 1.7.10 did not have. Its corners run the other way round on the screen, so the other
+     * side is the front, or a renderer that culls shows the inside of its model.
+     */
+    static void mirror(boolean on) {
+        State s = st();
+        if (s.mirrored == on) return;
+        s.mirrored = on;
+        s.frontFace = GL_CW + GL_CCW - s.frontFace;
+    }
+
+    static boolean mirrored() {
+        return st().mirrored;
+    }
+
+    private static final int GL_CW = 2304, GL_CCW = 2305;
+
+    /** glFrontFace as the legacy code knows it. */
+    private static int frontFaceSet(State s) {
+        return s.mirrored ? GL_CW + GL_CCW - s.frontFace : s.frontFace;
+    }
+
     /** glFrontFace: carried by the render types while culling is on (see stated); the real call follows as before. */
     public static void mcc$frontFace(int mode) {
         State s = st();
+        if (s.mirrored) mode = GL_CW + GL_CCW - mode;
         if (mode != s.frontFace) {
             if (s.cull && gui(s) != null) mcc$flushIfRenderThread(s, "culling");
             s.frontFace = mode;
@@ -2593,7 +2628,9 @@ public final class RenderContext {
     public static RenderType userAttributeType(java.util.function.UnaryOperator<RenderType> program) {
         flushPending();
         State s = st();
-        ResourceLocation texture = s.texture2d ? s.texture : WHITE_TEXTURE;
+        var bound = org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentUsable();
+        // the texture switch is for the fixed fragment stage: a mod's own reads what is bound
+        ResourceLocation texture = s.texture2d || bound != null && !bound.fixedFragment() ? s.texture : WHITE_TEXTURE;
         RenderType base;
         if (s.blend && s.additiveAlpha) base = LegacyRenderTypes.additiveAlpha(texture, s.depthTest);
         else if (s.blend && s.additive) base = LegacyRenderTypes.additiveCutout(texture);
@@ -2734,6 +2771,13 @@ public final class RenderContext {
     }
 
     static void quad(State s, double[] v0, double[] v1, double[] v2, double[] v3, float nx, float ny, float nz) {
+        if (!s.texture2d && s.capture == null) {
+            var program = org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentReadingTexture();
+            if (program != null) {
+                programQuad(s, program.fixedFragment(), v0, v1, v2, v3, nx, ny, nz);
+                return;
+            }
+        }
         if (s.texture2d && s.texGenMask == 0 && ownQ(v0, v1, v2, v3)) {
             int n = Q_GRID;
             for (int i = 0; i < n; i++) {
@@ -2861,6 +2905,23 @@ public final class RenderContext {
         emitCorner(s, buffer, last, entity, overlay, v3, nx, ny, nz);
     }
 
+    /**
+     * A quad drawn with GL_TEXTURE_2D off by a mod's program that reads coordinates or a texture: GL gave it both all the same. Untextured types have no
+     * room for them, so the quad is drawn as with the switch on, from the texture that is bound; from a white one for the fixed fragment stage, which
+     * leaves the texture out.
+     */
+    private static void programQuad(State s, boolean white, double[] v0, double[] v1, double[] v2, double[] v3, float nx, float ny, float nz) {
+        ResourceLocation bound = s.texture;
+        s.texture2d = true;
+        if (white) s.texture = WHITE_TEXTURE;
+        try {
+            quad(s, v0, v1, v2, v3, nx, ny, nz);
+        } finally {
+            s.texture2d = false;
+            s.texture = bound;
+        }
+    }
+
     /** A corner lit by the normal of {@code lit} (null: its own), or by the quad's where that corner has none. */
     private static void emitOwnNormal(State s, VertexConsumer buffer, PoseStack.Pose last, int overlay, double[] corner, double[] lit, float nx, float ny,
             float nz) {
@@ -2944,8 +3005,10 @@ public final class RenderContext {
 
     private static void emitCorner(State s, VertexConsumer buffer, PoseStack.Pose last, boolean entity, int overlay, double[] x, float nx, float ny, float nz) {
         int argb = (int) (s.flat ? s.flatColor : color(s, x));
+        // a mod's own vertex stage does the lighting itself: it gets the colour and the normal as they were given
+        boolean program = entity && org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.ownVertexStage();
         // the sky types have the entity format but no light: nothing was cut off that the colour would have to make up for
-        if (entity && s.lighting && !inSky(s) && LitTint.tinted(argb) && gui(s) == null && s.slotLight == null) {
+        if (entity && !program && s.lighting && !inSky(s) && LitTint.tinted(argb) && gui(s) == null && s.slotLight == null) {
             org.joml.Vector3f[] lights = tintLights(s);
             if (lights != null) {
                 org.joml.Vector3f n = last.transformNormal(nx, ny, nz, new org.joml.Vector3f());
@@ -2963,8 +3026,9 @@ public final class RenderContext {
             // In a slot the item lights (flat or 3D) are neither the world's nor 1.7.10's: SlotLight finds the normal that takes the old
             // brightness, full for an unlit draw (straight up it took only the ambient light: Reika's sprite-sheet items at 40 %).
             // Lit without a normal of its own: GL's current normal, facing the viewer (0.84; ChromatiCraft's info fragments).
-            SlotLight slot = shaderLight(s);
-            if (slot != null) {
+            SlotLight slot = program ? null : shaderLight(s);
+            if (program) vc.setNormal(last, nx, ny, nz);
+            else if (slot != null) {
                 if (!s.lighting) slot.unlit(vc);
                 else if (s.noOwnNormal) slot.lit(vc, oldLights(s), 0.0F, 0.0F, 1.0F);
                 else {
@@ -3031,6 +3095,7 @@ public final class RenderContext {
         s.cull = false;
         s.cullFace = 1029;
         s.frontFace = 2305;
+        s.mirrored = false;
         s.flat = false;
         s.smooth = false;
         s.provoking = 3;
@@ -3153,7 +3218,7 @@ public final class RenderContext {
         boolean gl = RenderSystem.isOnRenderThread();
         s.attribs.push(new Attribs(mask, s.texture2d, s.blend, s.blendSrc, s.blendDst, s.legacyDepthTest, s.depthTest, s.depthFunc, s.depthWrite,
                 s.colorWrite, s.lighting, s.alphaTest, s.alphaFunc, s.alphaRef, s.r, s.g, s.b, s.a, s.activeUnit, s.lightmap, s.texture, s.sheet,
-                s.fog, s.cull, s.startCulled, s.cullSet, s.cullFace, s.frontFace, s.flat, s.smooth,
+                s.fog, s.cull, s.startCulled, s.cullSet, s.cullFace, frontFaceSet(s), s.flat, s.smooth,
                 // the scissor test, its box and the viewport go to GL at once (not batched): read back from GL, only when the mask saves them
                 // and only on the render thread (the one with a GL context)
                 gl && (mask & (GL_ENABLE_BIT | GL_SCISSOR_BIT)) != 0 && org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST),
@@ -3232,7 +3297,7 @@ public final class RenderContext {
             st.polygonFront = s.polygonFront();
             st.polygonBack = s.polygonBack();
             if (s.cullFace() != st.cullFace) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glCullFace(s.cullFace());
-            if (s.frontFace() != st.frontFace) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glFrontFace(s.frontFace());
+            if (s.frontFace() != frontFaceSet(st)) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glFrontFace(s.frontFace());
         }
         if ((m & GL_LIGHTING_BIT) != 0) { // glShadeModel
             st.flat = s.flat();
@@ -3363,13 +3428,28 @@ public final class RenderContext {
     public static VertexConsumer modelBuffer(PartLayers part, PoseStack.Pose pose) {
         State s = st();
         if (s.armorGlint != null) return CornerByCorner.of(s.armorGlint.getBuffer(RenderType.armorEntityGlint()));
+        var program = s.texture2d ? null : org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentReadingTexture();
+        if (program != null) { // see programQuad
+            ResourceLocation bound = s.texture;
+            s.texture2d = true;
+            if (program.fixedFragment()) s.texture = WHITE_TEXTURE;
+            try {
+                return modelBuffer(part, pose);
+            } finally {
+                s.texture2d = false;
+                s.texture = bound;
+            }
+        }
         if (s.startCulled && !s.cull && s.blend && gui(s) == null) return flatModelBuffer(part, pose); // see startCulled
         VertexConsumer drawn = modelBuffer(s), buffer = drawn;
         if (buffer == DISCARD) return buffer;
         // GL_LIGHTING off in the world: the boxes take the unlit normal raw geometry takes there (vertex emission above), not their face
         // normals, which the entity shader shaded (a blade core drawn white with lighting off showed a grey side)
+        // a mod's own vertex stage gets the normals and the colour as they were given
         SlotLight slot = shaderLight(s);
-        if (slot != null) buffer = new SlotNormalConsumer(buffer, slot, s.lighting, oldLights(s));
+        boolean own = org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.ownVertexStage();
+        if (own) buffer = drawn;
+        else if (slot != null) buffer = new SlotNormalConsumer(buffer, slot, s.lighting, oldLights(s));
         else if (!s.lighting && gui(s) == null) buffer = new UnlitNormalConsumer(buffer, unlitNormal(s));
         else if (gui(s) == null && (s.r < 0.999F || s.g < 0.999F || s.b < 0.999F)) {
             org.joml.Vector3f[] lights = tintLights(s);

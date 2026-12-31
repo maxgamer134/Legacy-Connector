@@ -84,6 +84,12 @@ public final class LegacyPartEntity extends PartEntity<Entity> {
         return Integer.MIN_VALUE + Math.floorMod(host, 1 << 24) * MAX_PARTS + index;
     }
 
+    /** The hit box with that number of a hosted entity, which the game hits and uses in place of the legacy part; null when there is none. */
+    public static Entity of(Entity host, int index) {
+        PartEntity<?>[] parts = host == null ? null : host.getParts();
+        return parts != null && index >= 0 && index < parts.length ? parts[index] : null;
+    }
+
     static {
         PartRiding.register();
     }

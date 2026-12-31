@@ -24,6 +24,10 @@ public final class DimensionTravel1201 {
     private static final TravelEvents1201 EVENTS = new TravelEvents1201();
 
     public static Entity changeDimension(Entity entity, ServerLevel level, ITeleporter teleporter) {
+        // a mod override's super call while a portal moves it: the move the portal had decided
+        if ((Object) teleporter instanceof PortalOverride1201.Arrival arrival && arrival.transition.newLevel() == level) {
+            return entity.changeDimension(arrival.transition);
+        }
         // the game's own PortalForcer, an ITeleporter to Forge and none here (a mod's subclass is one, ForcerTeleporter1201Pass): the vanilla move
         if (!((Object) teleporter instanceof ITeleporter)) return changeDimension(entity, level);
         if (!(entity.level() instanceof ServerLevel from)) return null;

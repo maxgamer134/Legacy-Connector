@@ -6,7 +6,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaOps;
 /** The comparator's output signal (0-15). A view of a vanilla comparator reads and writes the modern one. */
 public class TileEntityComparator extends TileEntity {
     private int outputSignal;
-    private final net.minecraft.world.level.block.entity.ComparatorBlockEntity mcc$comparator;
+    private net.minecraft.world.level.block.entity.ComparatorBlockEntity mcc$comparator;
 
     public TileEntityComparator() {
         this.mcc$comparator = null;
@@ -15,6 +15,13 @@ public class TileEntityComparator extends TileEntity {
     /** View of a vanilla comparator. */
     public TileEntityComparator(net.minecraft.world.level.block.entity.ComparatorBlockEntity comparator) {
         this.mcc$comparator = comparator;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.ComparatorBlockEntity comparator)) return;
+        mcc$comparator = comparator;
     }
 
     public int getOutputSignal() {

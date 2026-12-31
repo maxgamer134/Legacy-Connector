@@ -212,9 +212,7 @@ public final class ItemTags1122 {
         }
 
         private static BannerPattern old(BannerPatternLayers.Layer layer) {
-            String name = layer.pattern().unwrapKey().map(k -> k.location().getPath()).orElse(null);
-            for (BannerPattern p : BannerPattern.values()) if (p.getFileName().equals(name)) return p;
-            return null;
+            return BannerPattern.mcc$of(layer.pattern());
         }
 
         @Override
@@ -242,7 +240,7 @@ public final class ItemTags1122 {
                 BannerPattern pattern = BannerPattern.byHash(list.getCompound(i).getString("Pattern"));
                 if (pattern == null) continue;
                 DyeColor colour = DyeColor.byId(15 - (list.getCompound(i).getInt("Color") & 15));
-                registry.getHolder(ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.withDefaultNamespace(pattern.getFileName())))
+                registry.getHolder(ResourceKey.create(Registries.BANNER_PATTERN, pattern.mcc$id()))
                         .ifPresent(holder -> layers.add(new BannerPatternLayers.Layer(holder, colour)));
             }
             if (layers.isEmpty() && !list.isEmpty()) return false;

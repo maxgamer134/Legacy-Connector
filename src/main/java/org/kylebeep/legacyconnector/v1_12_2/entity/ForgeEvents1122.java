@@ -374,6 +374,28 @@ public final class ForgeEvents1122 {
         }
     }
 
+    /** The sound a legacy caller's {@code ForgeEventFactory.onPlaySoundAtEntity} is about to hand to modern listeners. */
+    private static final ThreadLocal<Object[]> SOUND_TOLD = new ThreadLocal<>();
+
+    /** Runs what fires the modern sound event for a sound the legacy handlers were already told of. */
+    public static <T> T mcc$soundTold(net.minecraft.world.entity.Entity entity, net.minecraft.sounds.SoundEvent sound, java.util.function.Supplier<T> modern) {
+        Object[] before = SOUND_TOLD.get();
+        SOUND_TOLD.set(new Object[] {entity, sound});
+        try {
+            return modern.get();
+        } finally {
+            SOUND_TOLD.set(before);
+        }
+    }
+
+    /** True once for the sound being handed over; a sound a modern listener plays meanwhile is another and is told. */
+    static boolean mcc$soundWasTold(Object entity, Object sound) {
+        Object[] told = SOUND_TOLD.get();
+        if (told == null || told[0] != entity || told[1] != sound) return false;
+        SOUND_TOLD.remove();
+        return true;
+    }
+
     /** Entity, spawn, sound, container, dimension, taming, sleeping, minecart and save-file events (only built when a mod listens). */
     private static void registerEntityEvents(net.neoforged.bus.api.IEventBus game) {
         game.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, ForgeEvents1122::groundRefuses);
@@ -411,6 +433,7 @@ public final class ForgeEvents1122 {
         });
         org.kylebeep.legacyconnector.core.EntitySounds.add(EntitySounds1122.LANE);
         game.addListener((net.neoforged.neoforge.event.PlayLevelSoundEvent.AtEntity e) -> {
+            if (e.getSound() == null || mcc$soundWasTold(e.getEntity(), e.getSound().value())) return;
             var view = entity(e.getEntity());
             if (view != null) EntitySounds1122.ask(view, e);
         });

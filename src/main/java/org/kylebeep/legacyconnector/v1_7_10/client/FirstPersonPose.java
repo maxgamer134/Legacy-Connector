@@ -13,45 +13,51 @@ import org.joml.Matrix4f;
 /**
  * 1.7.10's first-person item matrix, for {@code IItemRenderer}s drawing {@code EQUIPPED_FIRST_PERSON}: they are tuned to it
  * (Thaumcraft's Thaumometer undoes it to hold the device in front of the camera) and land off screen from the modern item
- * display transform. The main hand's pose is captured where NeoForge posts {@link RenderHandEvent} (camera bob and arm sway
+ * display transform. The pose of a hand is captured where NeoForge posts {@link RenderHandEvent} (camera bob and arm sway
  * applied, as in 1.7.10 before {@code renderItemInFirstPerson} placed the item), and the item is placed from it the 1.7.10 way.
+ * 1.7.10 had the right hand alone; the left one holds the mirror image.
  */
 public final class FirstPersonPose {
-    private static final Matrix4f POSE = new Matrix4f();
-    private static final Matrix3f NORMAL = new Matrix3f();
-    private static float equipProgress = 1.0F;
-    private static float swing;
-    private static long frame = -1;
-    /** Whether vanilla places this frame's main-hand item itself (no mod cancelled the hand to draw it in its own place). */
-    private static boolean vanillaHand;
+    /**
+     * What a hand is drawn with this frame. {@code raised}: 1 = fully up. {@code vanillaHand}: whether vanilla places its item itself (no mod cancelled
+     * the hand to draw it in its own place).
+     */
+    private record Hand(Matrix4f pose, Matrix3f normal, InteractionHand which, float raised, float swing, long frame, boolean vanillaHand) {}
+
+    private static final Hand NONE = new Hand(new Matrix4f(), new Matrix3f(), InteractionHand.MAIN_HAND, 1.0F, 0.0F, -1, false);
+    /** By the side of the body. */
+    private static Hand right = NONE, left = NONE;
 
     private FirstPersonPose() {}
 
-    private record Kept(Matrix4f pose, Matrix3f normal, float raised, float swing, long frame, boolean vanillaHand) {}
+    private record Kept(Hand right, Hand left) {}
+
+    static void hand(PoseStack pose, InteractionHand which, boolean leftSide, float raised, float swing, boolean vanillaHand) {
+        Hand hand = new Hand(new Matrix4f(pose.last().pose()), new Matrix3f(pose.last().normal()), which, raised, swing, now(), vanillaHand);
+        if (leftSide) left = hand;
+        else right = hand;
+    }
+
+    /** Whether the main hand of the player looked through is the left one. */
+    private static boolean mainIsLeft() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        return mc != null && mc.player != null && mc.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
+    }
 
     /**
      * The hand is drawn from {@code callers} now, by a mod that calls {@code renderItemInFirstPerson} itself (mostly in place of the game's): 1.7.10 went on
      * from the matrix it was called with. {@code raised}: 1 = fully up. To be ended with {@link #end}.
      */
     public static Object begin(PoseStack callers, float swung, float raised) {
-        Kept kept = new Kept(new Matrix4f(POSE), new Matrix3f(NORMAL), equipProgress, swing, frame, vanillaHand);
-        POSE.set(callers.last().pose());
-        NORMAL.set(callers.last().normal());
-        swing = swung;
-        equipProgress = raised;
-        vanillaHand = true;
-        frame = now();
+        Kept kept = new Kept(right, left);
+        hand(callers, InteractionHand.MAIN_HAND, mainIsLeft(), raised, swung, true);
         return kept;
     }
 
     public static void end(Object before) {
         Kept kept = (Kept) before;
-        POSE.set(kept.pose);
-        NORMAL.set(kept.normal);
-        equipProgress = kept.raised;
-        swing = kept.swing;
-        frame = kept.frame;
-        vanillaHand = kept.vanillaHand;
+        right = kept.right;
+        left = kept.left;
     }
 
     private static long now() {
@@ -72,19 +78,19 @@ public final class FirstPersonPose {
         registered = true;
         // last, cancelled events too: a mod that draws the hand itself (Create's Extendo Grip holds the item at the grip's tip) cancels it
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, RenderHandEvent.class, e -> {
-            if (e.getHand() != InteractionHand.MAIN_HAND) return;
-            vanillaHand = !e.isCanceled();
-            POSE.set(e.getPoseStack().last().pose());
-            NORMAL.set(e.getPoseStack().last().normal());
-            equipProgress = 1.0F - e.getEquipProgress(); // modern 0 = raised, 1.7.10 1 = raised
-            swing = e.getSwingProgress();
-            frame = now();
+            // modern 0 = raised, 1.7.10 1 = raised
+            hand(e.getPoseStack(), e.getHand(), (e.getHand() == InteractionHand.MAIN_HAND) == mainIsLeft(), 1.0F - e.getEquipProgress(), e.getSwingProgress(), !e.isCanceled());
         });
     }
 
-    /** How far the held item is raised, 1.7.10's {@code equippedProgress}. */
-    public static float equipProgress() {
-        return equipProgress;
+    /** How far the item held on that side is raised, 1.7.10's {@code equippedProgress}. */
+    public static float equipProgress(boolean leftSide) {
+        return (leftSide ? left : right).raised;
+    }
+
+    /** The same for the main hand, on whichever side it is. */
+    static float mainEquipProgress() {
+        return equipProgress(mainIsLeft());
     }
 
     /**
@@ -92,22 +98,24 @@ public final class FirstPersonPose {
      * frame's hand pose is unknown or a mod draws the hand in its own place (the caller keeps its pose and the modern transform: the matrix
      * starts from the hand's pose and would pull the item back to where the bare hand holds it).
      */
-    public static boolean apply(PoseStack pose, boolean turned) {
-        if (frame != now() || !vanillaHand) return false;
-        pose.last().pose().set(POSE);
-        pose.last().normal().set(NORMAL);
+    public static boolean apply(PoseStack pose, boolean turned, boolean leftSide) {
+        Hand hand = leftSide ? left : right;
+        if (hand.frame != now() || !hand.vanillaHand) return false;
+        pose.last().pose().set(hand.pose);
+        pose.last().normal().set(hand.normal);
+        if (leftSide) pose.scale(-1.0F, 1.0F, 1.0F);
         // ItemRenderer.renderItemInFirstPerson: an item in use (eaten, drunk, blocking, drawn) does not sway with the swing
         var player = net.minecraft.client.Minecraft.getInstance() == null ? null : net.minecraft.client.Minecraft.getInstance().player;
-        var use = player != null && player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND ? player.getUseItem() : null;
+        var use = player != null && player.isUsingItem() && player.getUsedItemHand() == hand.which ? player.getUseItem() : null;
         UseAnim anim = use == null || use.isEmpty() ? null : use.getUseAnimation();
-        float left = 0.0F;
+        float remaining = 0.0F;
         int duration = 1;
         if (anim != null) {
             float partial = net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
-            left = player.getUseItemRemainingTicks() - partial + 1.0F;
+            remaining = player.getUseItemRemainingTicks() - partial + 1.0F;
             duration = Math.max(1, use.getUseDuration(player));
         }
-        place(pose, swing, equipProgress, anim, left, duration, turned);
+        place(pose, hand.swing, hand.raised, anim, remaining, duration, turned);
         return true;
     }
 

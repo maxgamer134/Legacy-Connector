@@ -22,23 +22,24 @@ class JukeboxNbt1122Test {
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
     }
 
-    /** Counts the discs put in: each one starts its song. */
+    /** Counts the discs put in through the game's setter, which starts the song. */
     private static final class Box extends JukeboxBlockEntity {
-        private net.minecraft.world.item.ItemStack disc = net.minecraft.world.item.ItemStack.EMPTY;
         int put;
+        /** Where it stands; null: in a chunk that is being made. */
+        net.minecraft.world.level.Level on;
 
         Box() {
             super(BlockPos.ZERO, Blocks.JUKEBOX.defaultBlockState());
         }
 
         @Override
-        public net.minecraft.world.item.ItemStack getTheItem() {
-            return disc;
+        public net.minecraft.world.level.Level getLevel() {
+            return on;
         }
 
         @Override
         public void setTheItem(net.minecraft.world.item.ItemStack stack) {
-            disc = stack;
+            item = stack;
             put++;
         }
     }
@@ -48,21 +49,27 @@ class JukeboxNbt1122Test {
     }
 
     @Test
-    void theDiscOfTheGamesJukebox() {
+    void theDiscOfTheGamesJukebox() throws Exception {
         Box from = new Box(), to = new Box();
         assertTrue(view(from).getRecord().isEmpty());
         assertFalse(view(from).writeToNBT(new NBTTagCompound()).hasKey("RecordItem"));
         view(from).setRecord(new ItemStack(Items.RECORD_CAT));
-        assertSame(net.minecraft.world.item.Items.MUSIC_DISC_CAT, from.disc.getItem());
+        assertSame(net.minecraft.world.item.Items.MUSIC_DISC_CAT, from.getTheItem().getItem());
         assertSame(Items.RECORD_CAT, view(from).getRecord().getItem());
         var tag = view(from).writeToNBT(new NBTTagCompound());
         assertEquals("minecraft:jukebox", tag.getString("id"));
         assertTrue(tag.hasKey("RecordItem", 10));
         view(to).readFromNBT(tag);
         view(to).readFromNBT(tag);
-        assertSame(net.minecraft.world.item.Items.MUSIC_DISC_CAT, to.disc.getItem());
-        assertEquals(1, to.put, "the song does not start again");
+        assertSame(net.minecraft.world.item.Items.MUSIC_DISC_CAT, to.getTheItem().getItem());
+        assertEquals(0, to.put, "reading a tag starts no song: 1.12.2's game does that when the disc is put in");
+        to.on = org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of());
+        view(to).setRecord(new ItemStack(Items.RECORD_CAT));
+        assertEquals(0, to.put, "it has that disc already");
+        view(to).setRecord(new ItemStack(Items.RECORD_13));
+        assertEquals(1, to.put, "another one goes through the game's setter");
+        assertSame(net.minecraft.world.item.Items.MUSIC_DISC_13, to.getTheItem().getItem());
         view(to).setRecord(ItemStack.EMPTY);
-        assertTrue(to.disc.isEmpty());
+        assertTrue(to.getTheItem().isEmpty());
     }
 }

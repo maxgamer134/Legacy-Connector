@@ -98,7 +98,16 @@ public final class Mc1201Hierarchy {
         // the call rows of the host's version of that library apply (one bundled JOML in a set kept every other jar's JOML rows from matching)
         if (LegacyJarTransformer.isProvidedLibrary(node.name)) return this;
         mod.put(node.name, node);
+        uploadsMatrices = null;
         return this;
+    }
+
+    private Boolean uploadsMatrices;
+
+    /** Whether a class of the jar gives matrices to GL itself ({@link RawPose1201Pass}). */
+    boolean uploadsMatrices() {
+        if (uploadsMatrices == null) uploadsMatrices = mod.values().stream().anyMatch(RawPose1201Pass::uploads);
+        return uploadsMatrices;
     }
 
     private static Map<String, McClass> mc() {

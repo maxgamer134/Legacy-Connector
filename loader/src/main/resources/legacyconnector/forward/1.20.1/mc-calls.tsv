@@ -168,6 +168,8 @@ net/minecraft/world/level/block/WallSignBlock	<init>	(Lnet/minecraft/world/level
 net/minecraft/world/level/block/CeilingHangingSignBlock	<init>	(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Lnet/minecraft/world/level/block/state/properties/WoodType;)V	=swap	<init>	(Lnet/minecraft/world/level/block/state/properties/WoodType;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
 net/minecraft/world/level/block/WallHangingSignBlock	<init>	(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Lnet/minecraft/world/level/block/state/properties/WoodType;)V	=swap	<init>	(Lnet/minecraft/world/level/block/state/properties/WoodType;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
 com/mojang/blaze3d/systems/RenderSystem	getModelViewStack	()Lcom/mojang/blaze3d/vertex/PoseStack;	ClientCompat	getModelViewStack	-
+# the model view PoseStack a mod edits through last().pose() reaches the real stack when it is applied
+com/mojang/blaze3d/systems/RenderSystem	applyModelViewMatrix	()V	ClientCompat	applyModelViewMatrix	-
 net/minecraft/resources/ResourceLocation	isValidResourceLocation	(Ljava/lang/String;)Z	MiscCompat	isValidResourceLocation	-
 net/minecraft/SharedConstants	isAllowedChatCharacter	(C)Z	MiscCompat	isAllowedChatCharacter	-
 net/minecraft/world/item/ItemStack	getUseDuration	()I	MiscCompat	getUseDuration	-
@@ -441,6 +443,12 @@ net/minecraft/client/color/item/ItemColors	$get$itemColors	()Ljava/util/Map;	Cli
 net/minecraft/client/gui/GuiGraphics	$get$width	()I	ClientCompat	guiWidth	-
 net/minecraft/client/gui/GuiGraphics	$get$height	()I	ClientCompat	guiHeight	-
 net/minecraft/client/color/item/ItemColors	getColor	(Lnet/minecraft/world/item/ItemStack;I)I	ClientItemTints1201	getColor	-
+net/minecraft/client/color/block/BlockColors	getColor	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;I)I	ClientVanillaTints1201	blockColor	-
+net/minecraft/client/color/block/BlockColors	getColor	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)I	ClientVanillaTints1201	blockColor	-
+net/minecraft/world/level/FoliageColor	getEvergreenColor	()I	ClientVanillaTints1201	evergreen	-
+net/minecraft/world/level/FoliageColor	getBirchColor	()I	ClientVanillaTints1201	birch	-
+net/minecraft/world/level/FoliageColor	getDefaultColor	()I	ClientVanillaTints1201	foliage	-
+net/minecraft/world/level/FoliageColor	getMangroveColor	()I	ClientVanillaTints1201	mangrove	-
 net/minecraft/client/color/item/ItemColors	register	(Lnet/minecraft/client/color/item/ItemColor;[Lnet/minecraft/world/level/ItemLike;)V	ClientCompat	registerItemColor
 net/neoforged/neoforge/client/event/RegisterColorHandlersEvent$Item	register	(Lnet/minecraft/client/color/item/ItemColor;[Lnet/minecraft/world/level/ItemLike;)V	ClientCompat	registerItemColor
 net/minecraft/world/item/enchantment/EnchantmentHelper	hasAquaAffinity	(Lnet/minecraft/world/entity/LivingEntity;)Z	MiddleCompat	hasAquaAffinity
@@ -818,6 +826,8 @@ net/minecraft/world/level/block/Block	isValidSpawn	(Lnet/minecraft/world/level/b
 net/minecraft/world/damagesource/DamageSource	isIndirect	()Z	GapCompat	isIndirect
 net/minecraft/world/SimpleContainer	createTag	()Lnet/minecraft/nbt/ListTag;	GapCompat	containerCreateTag
 net/minecraft/world/SimpleContainer	fromTag	(Lnet/minecraft/nbt/ListTag;)V	GapCompat	containerFromTag
+net/minecraft/world/entity/player/Inventory	save	(Lnet/minecraft/nbt/ListTag;)Lnet/minecraft/nbt/ListTag;@virtual	GapCompat	inventorySave
+net/minecraft/world/entity/player/Inventory	load	(Lnet/minecraft/nbt/ListTag;)V@virtual	GapCompat	inventoryLoad
 # 2026-11-13 ATM 9 gap round 3: CropBlock.getGrowthSpeed takes the state (the block's default state stands in)
 net/minecraft/world/level/block/CropBlock	getGrowthSpeed	(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F	=args	GapCompat.defaultState@0,1,2	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F
 # 2026-11-13 ATM 9 gap round 3: EnchantmentHelper.getRandomItemWith(enchantment, entity[, filter]) is component based now
@@ -3411,3 +3421,11 @@ net/minecraft/world/item/Item	getXpRepairRatio	(Lnet/minecraft/world/item/ItemSt
 # Forge's BaseContainerBlockEntity.createUnSidedHandler(): a mod's super call gets the handler the game's own container answers with, a call from outside the override
 net/minecraft/world/level/block/entity/BaseContainerBlockEntity	createUnSidedHandler	()Lnet/neoforged/neoforge/items/IItemHandler;@special	legacyconnector/v1_20_1/Caps1201	defaultUnSidedHandler	(Ljava/lang/Object;)Lnet/neoforged/neoforge/items/IItemHandler;
 net/minecraft/world/level/block/entity/BaseContainerBlockEntity	createUnSidedHandler	()Lnet/neoforged/neoforge/items/IItemHandler;@virtual	legacyconnector/v1_20_1/Caps1201	unSidedHandler	-
+# the file of a saved structure (createPathToStructure: up to 1.18.2 of the manager, from 1.19 a static with the directory)
+net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager	getPathToGeneratedStructure	(Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;)Ljava/nio/file/Path;	StructurePaths1201	generated	-
+net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager	createPathToStructure	(Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;)Ljava/nio/file/Path;	StructurePaths1201	generated	-
+net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager	createPathToStructure	(Ljava/nio/file/Path;Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;)Ljava/nio/file/Path;	StructurePaths1201	path	-
+# a fake player an old mod asks for can sit on things and open menus (FakePlayers1201Mixin); a subclass is known by its class
+net/neoforged/neoforge/common/util/FakePlayerFactory	get	(Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;)Lnet/neoforged/neoforge/common/util/FakePlayer;	FakePlayers1201	get	-
+net/neoforged/neoforge/common/util/FakePlayerFactory	getMinecraft	(Lnet/minecraft/server/level/ServerLevel;)Lnet/neoforged/neoforge/common/util/FakePlayer;	FakePlayers1201	getMinecraft	-
+net/neoforged/neoforge/common/util/FakePlayer	<init>	(Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;)V	FakePlayers1201	made	-

@@ -98,6 +98,15 @@ public final class Crafting1122 {
         }
     }
 
+    /** Whether limited crafting withholds the game's recipe for this grid: one not in the player's book, special recipes excepted. */
+    public static boolean modernLocked(InventoryCrafting inv, World world, net.minecraft.server.level.ServerPlayer player) {
+        try {
+            return find(inv, world).map(m -> !m.recipe().value().isSpecial() && !player.getRecipeBook().contains(m.recipe())).orElse(false);
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
     /**
      * Vanilla's log to planks recipe for grids read while mods load (a sawmill, a chipper, a wood-processing machine builds its table
      * from the crafting result of every log): the modern recipe manager does not exist then, and vanilla's recipes are not in the

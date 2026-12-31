@@ -111,6 +111,13 @@ public class TileEntityPiston extends TileEntity implements ITickable {
         return made;
     }
 
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.piston.PistonMovingBlockEntity moving)) return;
+        mcc$become(moving);
+    }
+
     public void mcc$become(net.minecraft.world.level.block.piston.PistonMovingBlockEntity moving) {
         this.mcc$moving = moving;
     }

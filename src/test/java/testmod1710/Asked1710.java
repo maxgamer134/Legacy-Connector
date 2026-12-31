@@ -78,6 +78,12 @@ public final class Asked1710 {
         }
     }
 
+    public static class Portal extends Block {
+        public Portal() {
+            super(Material.portal);
+        }
+    }
+
     /** Used up by the first block it breaks. */
     public static class Breaker extends Item {
         public final List<String> asked = new ArrayList<>();

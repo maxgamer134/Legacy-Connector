@@ -342,13 +342,7 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                     bytes = in.readAllBytes();
                 }
                 if (id.getNamespace().equals("minecraft")) bytes = org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(bytes);
-                byte[] meta = null;
-                var metaResource = manager.getResource(id.withPath(id.getPath() + ".mcmeta"));
-                if (metaResource.isPresent()) {
-                    try (var in = metaResource.get().open()) {
-                        meta = in.readAllBytes();
-                    }
-                }
+                byte[] meta = org.kylebeep.legacyconnector.core.pack.ChosenPacks.current(manager, id.withPath(id.getPath() + ".mcmeta")).orElse(null);
                 out.add(new Resource(location, bytes, meta, r.sourcePackId()));
                 if (first) return;
             }

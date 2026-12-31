@@ -210,6 +210,7 @@ public final class ConfigManager {
         ITypeAdapter adapter = wrapper.getTypeAdapter();
         String category = wrapper.getCategory(), known = (owner instanceof Class<?> c ? c.getName() : String.valueOf(System.identityHashCode(owner))) + "#" + f.getName();
         boolean map = Map.class.isAssignableFrom(f.getType()), first = !LAST.containsKey(known);
+        boolean toggle = !map && !adapter.isArrayAdapter() && adapter.getType() == Property.Type.BOOLEAN;
         for (String key : wrapper.getKeys()) {
             Object now = wrapper.getValue(key), before = LAST.get(known + "#" + key);
             ConfigCategory entries = cfg.getCategory(category);
@@ -217,8 +218,13 @@ public final class ConfigManager {
             boolean existed = held != null && held.isList() == property.isList();
             boolean changed = !first && !java.util.Objects.deepEquals(before, now);
             if (first || !existed) adapter.setDefaultValue(property, now);
-            if (!existed || changed) adapter.setValue(property, now);
-            else read(wrapper, key, property, f);
+            if (!existed || changed) {
+                adapter.setValue(property, now);
+                if (toggle && !existed) cfg.mcc$defaultWritten(category, property.getName(), String.valueOf(now));
+            } else {
+                if (toggle) cfg.mcc$followDefault(category, property.getName(), property, String.valueOf(now));
+                read(wrapper, key, property, f);
+            }
             LAST.put(known + "#" + key, copy(wrapper.getValue(key)));
         }
         if (map) {

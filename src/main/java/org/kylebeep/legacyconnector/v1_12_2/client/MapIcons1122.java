@@ -1,15 +1,13 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
-import org.slf4j.LoggerFactory;
+import org.kylebeep.legacyconnector.core.client.ComposedSheets;
 
 /**
  * {@code textures/map/map_icons.png} as 1.8 to 1.12.2 had it: four rows of four icons, marker {@code i} in column {@code i % 4} of row
@@ -21,21 +19,13 @@ public final class MapIcons1122 {
     static final List<String> ICONS = List.of("player", "frame", "red_marker", "blue_marker", "target_x", "target_point", "player_off_map",
             "player_off_limits", "woodland_mansion", "ocean_monument");
     private static final ResourceLocation SHEET = ResourceLocation.withDefaultNamespace("textures/map/legacy/map_icons_4x4.png");
-    private static boolean done;
 
     private MapIcons1122() {
     }
 
     /** The sheet's name, composed the first time it is asked for on the render thread. */
     public static ResourceLocation sheet() {
-        if (done || !RenderSystem.isOnRenderThread()) return SHEET;
-        done = true;
-        try {
-            NativeImage sheet = compose(Minecraft.getInstance().getResourceManager());
-            Minecraft.getInstance().getTextureManager().register(SHEET, new DynamicTexture(sheet));
-        } catch (IOException | RuntimeException e) {
-            LoggerFactory.getLogger("LegacyConnector/Textures").warn("Could not compose the legacy map icons: {}", e.toString());
-        }
+        ComposedSheets.ensure(SHEET, () -> compose(Minecraft.getInstance().getResourceManager()));
         return SHEET;
     }
 

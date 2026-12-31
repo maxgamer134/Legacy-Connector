@@ -896,6 +896,8 @@ public final class DeferredGenWrites {
     private static final AtomicInteger VERSION = new AtomicInteger();
     private static final Map<ServerLevel, Integer> SAVED = new ConcurrentHashMap<>();
     private static final java.util.Set<ServerLevel> RESTORED = ConcurrentHashMap.newKeySet();
+    /** Levels whose file could neither be read nor copied: it stays as it is. */
+    private static final java.util.Set<ServerLevel> LEFT = ConcurrentHashMap.newKeySet();
     private static volatile boolean installed;
 
     /**
@@ -923,6 +925,7 @@ public final class DeferredGenWrites {
     static void unloaded(ServerLevel level) {
         SAVED.remove(level);
         RESTORED.remove(level);
+        LEFT.remove(level);
     }
 
     private static java.nio.file.Path file(ServerLevel level) {
@@ -935,7 +938,7 @@ public final class DeferredGenWrites {
             Map<Long, Waiting> byChunk = PENDING.get(level);
             Integer last = SAVED.get(level);
             int version = VERSION.get();
-            if (last != null && last == version) return;
+            if (last != null && last == version || LEFT.contains(level)) return;
             var f = file(level);
             var palette = new java.util.LinkedHashMap<BlockState, Integer>();
             var data = new it.unimi.dsi.fastutil.ints.IntArrayList();
@@ -990,7 +993,9 @@ public final class DeferredGenWrites {
             if (redstone.length > 0) tag.putLongArray("redstone", redstone);
             if (!told.isEmpty()) tag.putIntArray("told", told.toIntArray());
             java.nio.file.Files.createDirectories(f.getParent());
-            net.minecraft.nbt.NbtIo.writeCompressed(tag, f);
+            var part = f.resolveSibling(f.getFileName() + ".part"); // a stop while it is written leaves the old file whole
+            net.minecraft.nbt.NbtIo.writeCompressed(tag, part);
+            java.nio.file.Files.move(part, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             SAVED.put(level, version);
         } catch (java.io.IOException | RuntimeException e) {
             LOG.warn("Could not save the pending generation writes of {}", level.dimension().location(), e);
@@ -1031,6 +1036,7 @@ public final class DeferredGenWrites {
             LOG.info("Restored {} pending legacy generation writes of {}", n, level.dimension().location());
         } catch (java.io.IOException | RuntimeException e) {
             LOG.warn("Could not restore the pending generation writes of {}", level.dimension().location(), e);
+            if (!org.kylebeep.legacyconnector.core.SavedDataFiles.keepCopy(file(level))) LEFT.add(level);
         }
     }
 

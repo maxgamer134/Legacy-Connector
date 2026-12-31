@@ -238,6 +238,27 @@ public final class LegacyFog {
         return Math.abs(eventDensity - ranged) < ranged * 1.0E-4F ? eventDensity : ranged; // without the rounding
     }
 
+    public static final int GL_COLOR_CLEAR_VALUE = 0x0C22;
+    private static float[] clearColor;
+
+    /**
+     * GL's clear colour as the old game left it: the frame's fog colour, or what legacy code set since. The modern game clears its other targets with black in
+     * between, so the real value says nothing.
+     */
+    public static void keepClearColor(float red, float green, float blue, float alpha) {
+        clearColor = new float[] {red, green, blue, alpha};
+    }
+
+    /** {@code EntityRenderer.updateFogColor} ended with {@code glClearColor} of the frame's fog colour in both games; sky renderers read it back. */
+    public static void keepFogColor(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor e) {
+        keepClearColor(e.getRed(), e.getGreen(), e.getBlue(), 0.0F);
+    }
+
+    /** The kept clear colour, or null before any was set. */
+    public static float[] clearColor() {
+        return clearColor;
+    }
+
     /** {@code glGetFloat(GL_FOG_COLOR, buffer)}. */
     public static void currentColor(java.nio.FloatBuffer params) {
         if (worldColor == null && !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return;

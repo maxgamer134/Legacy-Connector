@@ -81,15 +81,24 @@ public final class NeighbourUpdates {
 
     /**
      * Up to 1.12 plants and cocoa looked at their support at every random tick, told or not ({@code BlockBush.updateTick}); today's do not. One that a quiet
-     * write left without support gets one tick for it, at a time its position gives, on average as far away as the random one was.
+     * write left without support gets one tick for it, at a time its position gives, on average as far away as the random one was. The lower half of a tall
+     * plant also asked for its upper one there ({@code BlockDoublePlant.canBlockStay}); today's asks for its ground only.
      */
     public static void checkLater(LevelAccessor level, BlockPos pos) {
         if (level.isClientSide() || !level.hasChunksAt(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) return;
         BlockState state = level.getBlockState(pos);
-        if (!checksItself(state) || state.canSurvive(level, pos)) return;
+        if (!checksItself(state) || !lacksUpperHalf(state, level, pos) && state.canSurvive(level, pos)) return;
         int speed = level instanceof net.minecraft.world.level.ServerLevelAccessor in
                 ? in.getLevel().getGameRules().getInt(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING) : 0;
         if (speed > 0) level.scheduleTick(pos, state.getBlock(), delay(pos, speed));
+    }
+
+    private static boolean lacksUpperHalf(BlockState state, LevelAccessor level, BlockPos pos) {
+        var half = net.minecraft.world.level.block.DoublePlantBlock.HALF;
+        var upper = net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER;
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.DoublePlantBlock) || state.getValue(half) == upper) return false;
+        BlockState above = level.getBlockState(pos.above());
+        return !above.is(state.getBlock()) || above.getValue(half) != upper;
     }
 
     static int delay(BlockPos pos, int speed) {

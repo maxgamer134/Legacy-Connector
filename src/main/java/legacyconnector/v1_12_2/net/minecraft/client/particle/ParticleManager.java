@@ -31,21 +31,17 @@ public class ParticleManager {
 
     protected World world;
 
-    /** Phantom: redirected to {@link #mcc$get$fxLayers}: 1.12's per-layer particle queues; the modern engine keeps its own, so a fresh empty set. */
-    @Deprecated
-    public ArrayDeque<Particle>[][] fxLayers;
+    /**
+     * The particles by layer (0 to 3) and, second index, 0 with those that write no depth and 1 with the others: the store itself, so what a mod takes out of
+     * a queue is not ticked or drawn any more.
+     */
+    public ArrayDeque<Particle>[][] fxLayers = mcc$queues();
 
     @SuppressWarnings("unchecked")
-    public static ArrayDeque<Particle>[][] mcc$get$fxLayers(ParticleManager m) {
-        ArrayDeque<Particle>[][] layers = new ArrayDeque[4][];
-        for (int i = 0; i < layers.length; i++) {
-            layers[i] = new ArrayDeque[2];
-            for (int j = 0; j < 2; j++) layers[i][j] = new ArrayDeque<>();
-        }
+    private static ArrayDeque<Particle>[][] mcc$queues() {
+        ArrayDeque<Particle>[][] layers = new ArrayDeque[4][2];
+        for (var layer : layers) for (int j = 0; j < 2; j++) layer[j] = new ArrayDeque<>();
         return layers;
-    }
-
-    public static void mcc$set$fxLayers(ParticleManager m, ArrayDeque<Particle>[][] v) {
     }
 
     /** Phantom: what the particles' textures are bound with ({@link #mcc$get$renderer}). */
@@ -61,6 +57,8 @@ public class ParticleManager {
     public static void mcc$set$renderer(ParticleManager m, legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureManager value) {
         m.mcc$renderer = value;
     }
+    /** Empty: the particles are in {@link #fxLayers}. The member stays for what links to it. */
+    @Deprecated
     private final ArrayDeque<Particle> particles = new ArrayDeque<>();
     private final ArrayDeque<Particle> queue = new ArrayDeque<>();
     /**
@@ -110,6 +108,26 @@ public class ParticleManager {
     }
 
     public void updateEffects() {
+        for (var layer : fxLayers) for (var particles : layer) mcc$tick(particles);
+        try {
+            mcc$updateEmitters();
+        } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("running a particle emitter", e);
+            particleEmitters.clear();
+        }
+        // what was spawned since the last tick is ticked from the next one on, as in both games
+        synchronized (queue) {
+            while (!queue.isEmpty()) {
+                Particle p = queue.removeFirst();
+                var particles = fxLayers[Math.max(0, Math.min(3, p.getFXLayer()))][p.shouldDisableDepth() ? 0 : 1];
+                if (particles.size() >= MAX_PARTICLES) particles.removeFirst();
+                particles.add(p);
+            }
+        }
+        mcc$layers = null;
+    }
+
+    private static void mcc$tick(ArrayDeque<Particle> particles) {
         var it = particles.iterator();
         while (it.hasNext()) {
             Particle p = it.next();
@@ -121,26 +139,12 @@ public class ParticleManager {
             }
             if (!p.isAlive()) it.remove();
         }
-        try {
-            mcc$updateEmitters();
-        } catch (RuntimeException | LinkageError e) {
-            org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("running a particle emitter", e);
-            particleEmitters.clear();
-        }
-        // what was spawned since the last tick is ticked from the next one on, as in both games
-        synchronized (queue) {
-            while (!queue.isEmpty()) {
-                if (particles.size() >= MAX_PARTICLES) particles.removeFirst();
-                particles.add(queue.removeFirst());
-            }
-        }
-        mcc$layers = null;
     }
 
     public void clearEffects(World worldIn) {
         this.world = worldIn;
         particleEmitters.clear();
-        particles.clear();
+        for (var layer : fxLayers) for (var particles : layer) particles.clear();
         mcc$layers = null;
         synchronized (queue) {
             queue.clear();
@@ -149,19 +153,29 @@ public class ParticleManager {
 
     /** Whether the particle is drawn or waits to be. */
     public boolean mcc$holds(Particle particle) {
-        for (Particle p : particles) if (p == particle) return true;
+        for (var layer : fxLayers) for (var particles : layer) for (Particle p : particles) if (p == particle) return true;
         synchronized (queue) {
             for (Particle p : queue) if (p == particle) return true;
         }
         return false;
     }
 
+    /** The particles of one queue of {@link #fxLayers}, copied: one that is drawn may add or take out others. */
+    public List<Particle> mcc$queue(int layer, int index) {
+        return new ArrayList<>(fxLayers[layer][index]);
+    }
+
+    /** All of them, layer by layer, those that write no depth first. */
     public List<Particle> mcc$particles() {
-        return new ArrayList<>(particles);
+        List<Particle> all = new ArrayList<>();
+        for (var layer : fxLayers) for (var particles : layer) all.addAll(particles);
+        return all;
     }
 
     public String getStatistics() {
-        return String.valueOf(particles.size());
+        int count = 0;
+        for (var layer : fxLayers) for (var particles : layer) count += particles.size();
+        return String.valueOf(count);
     }
 
     /** A vanilla particle by its 1.12 id ({@code EnumParticleTypes.getParticleID()}); null for a kind that is drawn as the modern particle. */

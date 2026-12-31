@@ -64,6 +64,7 @@ class ContainersFirst1122Test {
             all.addAll(previous);
             byId.clear();
             byId.putAll(ids);
+            org.kylebeep.legacyconnector.core.ModOrderForTests.forget();
         }
     }
 }

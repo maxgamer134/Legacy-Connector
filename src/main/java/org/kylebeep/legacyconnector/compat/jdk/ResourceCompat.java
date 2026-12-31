@@ -183,8 +183,7 @@ public final class ResourceCompat {
         private static byte[] guiSheet(boolean widgets) {
             com.mojang.blaze3d.platform.NativeImage sheet;
             if (widgets) {
-                sheet = new com.mojang.blaze3d.platform.NativeImage(com.mojang.blaze3d.platform.NativeImage.Format.RGBA, 256, 256, true);
-                org.kylebeep.legacyconnector.v1_7_10.client.LegacyWidgets.compose(sheet);
+                sheet = org.kylebeep.legacyconnector.v1_7_10.client.LegacyWidgets.compose();
             } else {
                 sheet = org.kylebeep.legacyconnector.v1_7_10.client.LegacyIcons.compose();
                 if (sheet == null) return null;
@@ -384,22 +383,32 @@ public final class ResourceCompat {
     /**
      * Where the translated jar keeps the original of a JSON file below {@code models/} or {@code blockstates/} that the game cannot read as it is, or
      * null for any other name (the loader's {@code LegacyResourceConverter.RAW_ROOT}): a mod's own data, templates. A mod that reads its files from the
-     * class path gets that original first, as through the 1.12.2 resource manager; no other file is kept there.
+     * class path gets that original first, as through the 1.12.2 resource manager. The jar's own pack.mcmeta and pack.png are kept there too.
      */
     public static String original(String name) {
-        if (!name.endsWith(".json")) return null;
         String path = name.startsWith("/") ? name.substring(1) : name;
+        if (path.equals("pack.mcmeta") || path.equals("pack.png")) return "legacyconnector_raw/" + path;
+        if (!name.endsWith(".json")) return null;
         if (!path.startsWith("assets/") || !path.contains("/models/") && !path.contains("/blockstates/")) return null;
         return "legacyconnector_raw/" + org.kylebeep.legacyconnector.core.Ids.normalizePath(path);
     }
 
+    /** {@link #original(String)} for a read by class path: the client's own jar held a pack.png and came before the mods', the server's held none. */
+    static String originalOnClassPath(String name, boolean server) {
+        return !server && (name.equals("pack.png") || name.equals("/pack.png")) ? null : original(name);
+    }
+
+    private static String originalOnClassPath(String name) {
+        return originalOnClassPath(name, net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER);
+    }
+
     private static URL original(ClassLoader loader, String name) {
-        String kept = original(name);
+        String kept = originalOnClassPath(name);
         return kept == null ? null : loader.getResource(kept);
     }
 
     private static java.io.InputStream originalStream(ClassLoader loader, String name) {
-        String kept = original(name);
+        String kept = originalOnClassPath(name);
         return kept == null ? null : loader.getResourceAsStream(kept);
     }
 

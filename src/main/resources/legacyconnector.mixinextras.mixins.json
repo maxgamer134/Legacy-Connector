@@ -40,6 +40,7 @@
     "ThrownItemLegacyDefault1201Mixin",
     "UnloadedPatternMixin",
     "StructureStartEmulationMixin",
+    "StructureUnderCaves1165Mixin",
     "StructureStartMonument1171Mixin",
     "WorldGenRegionEmulationMixin",
     "ZombieSummonAid1201Mixin",

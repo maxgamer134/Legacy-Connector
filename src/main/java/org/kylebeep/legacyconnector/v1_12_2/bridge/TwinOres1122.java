@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import org.kylebeep.legacyconnector.core.TwinNames;
 import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122PlainBlock;
@@ -335,6 +336,7 @@ public final class TwinOres1122 {
         if (hardness > 0) p.destroyTime(hardness * 1.5F);
         Legacy1122PlainBlock twin = new TwinOreBlock1122(legacy, p);
         if (LegacyRegistrar.register(BuiltInRegistries.BLOCK, twinId, (net.minecraft.world.level.block.Block) twin) != twin) return;
+        TwinNames.note("1.12.2", BuiltInRegistries.BLOCK, twinId, id);
         Map<Integer, net.minecraft.world.item.Item> items = new LinkedHashMap<>();
         if (item != null) {
             for (var v : ItemBridge1122.variants(item).entrySet()) {
@@ -343,6 +345,7 @@ public final class TwinOres1122 {
                 if (BuiltInRegistries.ITEM.containsKey(itemId)) continue;
                 var modern = new TwinOreItem1122(item, v.getKey(), twin, ItemBridge1122.properties(item));
                 LegacyRegistrar.register(BuiltInRegistries.ITEM, itemId, (net.minecraft.world.item.Item) modern);
+                TwinNames.note("1.12.2", BuiltInRegistries.ITEM, itemId, BuiltInRegistries.ITEM.getKey(v.getValue()));
                 items.put(v.getKey(), modern);
                 ITEMS.put(v.getValue(), modern);
             }
@@ -374,6 +377,7 @@ public final class TwinOres1122 {
             if (hardness > 0) pp.destroyTime(hardness * 1.5F);
             Legacy1122PlainBlock partTwin = new TwinOreBlock1122(legacy, pp);
             if (LegacyRegistrar.register(BuiltInRegistries.BLOCK, partTwinId, (net.minecraft.world.level.block.Block) partTwin) != partTwin) continue;
+            TwinNames.note("1.12.2", BuiltInRegistries.BLOCK, partTwinId, BuiltInRegistries.BLOCK.getKey(part.block()));
             var own = items.get(stone.iterator().next());
             if (own != null) net.minecraft.world.item.Item.BY_BLOCK.put(partTwin, own);
             Twin pt = new Twin(legacy, (Legacy1122PlainBlock) part.block(), partTwin, Map.of(), Set.copyOf(stone), Set.copyOf(names), false);
@@ -397,6 +401,7 @@ public final class TwinOres1122 {
         try {
             ResourceLocation twin = id.withSuffix("_deepslate");
             if (!BuiltInRegistries.BLOCK.containsKey(twin)) BuiltInRegistries.BLOCK.addAlias(twin, id);
+            TwinNames.note("1.12.2", BuiltInRegistries.BLOCK, twin, id);
         } catch (RuntimeException e) {
             // an alias is a courtesy to old worlds, never a reason to fail a registration
         }
@@ -406,6 +411,7 @@ public final class TwinOres1122 {
         try {
             ResourceLocation twin = id.withSuffix("_deepslate");
             if (!BuiltInRegistries.ITEM.containsKey(twin) && BuiltInRegistries.ITEM.containsKey(id)) BuiltInRegistries.ITEM.addAlias(twin, id);
+            TwinNames.note("1.12.2", BuiltInRegistries.ITEM, twin, id);
         } catch (RuntimeException e) {
             // as above
         }

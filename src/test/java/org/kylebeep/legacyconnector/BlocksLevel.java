@@ -499,6 +499,24 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         return writes ? tiles == null ? null : tiles.get(pos) : super.getBlockEntity(pos);
     }
 
+    /** A level that makes a new block entity for another block, or, as a chunk that is generated, keeps the old one's. */
+    public static BlocksLevel withTiles(Map<BlockPos, BlockState> blocks, boolean keeps) throws ReflectiveOperationException {
+        var level = of(blocks).writable().withServer();
+        Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true); // one that stops makes no tile entities
+        level.madeTiles = new java.util.HashMap<>() {
+            @Override
+            public net.minecraft.world.level.block.entity.BlockEntity computeIfAbsent(BlockPos pos,
+                    java.util.function.Function<? super BlockPos, ? extends net.minecraft.world.level.block.entity.BlockEntity> make) {
+                var now = level.getBlockState(pos);
+                var old = get(pos);
+                if (!(now.getBlock() instanceof net.minecraft.world.level.block.EntityBlock)) return null;
+                if (old == null || !keeps && !old.getBlockState().is(now.getBlock())) put(pos, make.apply(pos));
+                return get(pos);
+            }
+        };
+        return level;
+    }
+
     /** Every chunk is there: an item frame tells the comparators beside it when it is turned. */
     @Override
     public boolean hasChunk(int x, int z) {

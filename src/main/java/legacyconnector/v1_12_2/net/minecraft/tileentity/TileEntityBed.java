@@ -20,6 +20,14 @@ public class TileEntityBed extends TileEntity implements org.kylebeep.legacyconn
     }
 
     @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.BedBlockEntity bed)) return;
+        mcc$bed = bed;
+        mcc$refresh();
+    }
+
+    @Override
     public void mcc$refresh() {
         if (mcc$bed != null) color = EnumDyeColor.byMetadata(mcc$bed.getColor().getId());
     }

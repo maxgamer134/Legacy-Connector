@@ -386,6 +386,8 @@ public final class ReflectionCompat {
             if (name != null && caller != null && name.startsWith(caller.getPackageName().split("\\.")[0] + ".")) throw absent;
             throw e;
         } catch (ClassNotFoundException e) {
+            Class<?> modLoader = modLoaderClass(name, initialize, caller);
+            if (modLoader != null) return modLoader;
             if (name != null && isLegacyRoot(name)) {
                 for (String prefix : legacyApiOf(caller)) {
                     try {
@@ -434,6 +436,23 @@ public final class ReflectionCompat {
             }
         }
         return null;
+    }
+
+    /** The ModLoader classes Forge up to 1.6.4 brought along. They had no package; a mod asks for one by name to see whether ModLoader is there. */
+    private static final java.util.Set<String> MODLOADER = java.util.Set.of("ModLoader", "BaseMod", "MLProp", "EntityRendererProxy", "TradeEntry");
+    /** Those that were gone with the texture system of 1.5. */
+    private static final java.util.Set<String> MODLOADER_147 = java.util.Set.of("ModTextureAnimation", "ModTextureStatic");
+
+    /** The class of that name for a mod of 1.6.4 or older, else null. */
+    private static Class<?> modLoaderClass(String name, boolean initialize, Class<?> caller) {
+        if (name == null || caller == null) return null;
+        if (MODLOADER_147.contains(name) ? !"1.4.7".equals(legacyconnector.v1_6_4.net.minecraft.util.Ids.versionOf(caller))
+                : !MODLOADER.contains(name) || !legacyconnector.v1_6_4.net.minecraft.util.Ids.idEraClass(caller)) return null;
+        try {
+            return Class.forName("legacyconnector.v1_6_4.net.minecraft.src." + name, initialize, ReflectionCompat.class.getClassLoader());
+        } catch (ClassNotFoundException | LinkageError e) {
+            return null;
+        }
     }
 
     private static boolean isLegacyRoot(String name) {

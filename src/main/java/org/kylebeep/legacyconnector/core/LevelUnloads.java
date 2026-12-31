@@ -246,19 +246,30 @@ public final class LevelUnloads {
     /** As the server does before it closes its levels: every chunk is let go and written, so nothing is at work in the level any more. */
     private static boolean settle(ServerLevel level) {
         var chunks = level.getChunkSource();
-        long end = System.nanoTime() + SETTLE_LIMIT_NANOS;
         settling = level;
         try {
-            while (chunks.chunkMap.hasWork()) {
-                if (System.nanoTime() > end) return false;
+            return settle(chunks.chunkMap::hasWork, () -> {
                 chunks.removeTicketsOnClosing();
                 chunks.tick(slice(), false);
                 if (!chunks.pollTask()) LockSupport.parkNanos(100_000L);
-            }
-            return true;
+            }, SETTLE_LIMIT_NANOS);
         } finally {
             settling = null;
         }
+    }
+
+    /** What this thread holds is lent to the workers it waits for, as while it waits for a chunk. */
+    static boolean settle(java.util.function.BooleanSupplier hasWork, Runnable round, long limitNanos) {
+        long end = System.nanoTime() + limitNanos;
+        boolean[] gaveUp = {false};
+        // given up or not, lending ends only when the lent turns are back (or its own limit has passed)
+        LegacyModLocks.lending(() -> gaveUp[0] || !hasWork.getAsBoolean(), done -> {
+            while (!done.getAsBoolean()) {
+                if (System.nanoTime() > end) gaveUp[0] = true;
+                round.run();
+            }
+        });
+        return !gaveUp[0];
     }
 
     /** Whether {@code level} is being emptied to be closed: {@code ChunkMapStaleUnloadMixin} then drops orders with nothing to do, as when the server stops. */

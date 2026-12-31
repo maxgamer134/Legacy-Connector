@@ -38,7 +38,7 @@ public final class ClientItemTints1201 {
     public static int getColor(ItemColors colors, ItemStack stack, int tint) {
         // a class of a mod may answer itself
         if (colors.getClass() == ItemColors.class && ClientCompat.itemColors(colors).get(stack.getItem()) instanceof Opaque o) return o.handler.getColor(stack, tint);
-        return colors.getColor(stack, tint);
+        return ClientVanillaTints1201.item(stack, colors.getColor(stack, tint));
     }
 
     /** The game's handlers by item as a mod sees and changes them: its own as it wrote them. */

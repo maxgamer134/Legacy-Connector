@@ -111,6 +111,20 @@ class RecipeTransfer1122Test {
         assertEquals(3, c.getItem(9).getCount());
     }
 
+    /** The first input goes into the first crafting slot, which is slot 1 of a crafting table. */
+    @Test
+    void theInputsAreNumberedFromTheFirstCraftingSlot() {
+        SimpleContainer c = new SimpleContainer(18);
+        c.setItem(12, new ItemStack(Items.OAK_PLANKS, 3));
+        var request = new RecipeTransfer1122.Request(Map.of(0, 12, 3, 12), List.of(1, 2, 3, 4, 5, 6, 7, 8, 9), List.of(10, 11, 12, 13, 14, 15, 16, 17), false, true);
+        assertEquals(1, RecipeTransfer1122.transfer(null, menu(c), request));
+        assertEquals(1, c.getItem(1).getCount());
+        assertEquals(1, c.getItem(4).getCount());
+        assertTrue(c.getItem(0).isEmpty() && c.getItem(3).isEmpty());
+        assertEquals(1, c.getItem(12).getCount());
+        assertEquals(0, RecipeTransfer1122.transfer(null, menu(c), new RecipeTransfer1122.Request(Map.of(9, 12), request.craftingSlots(), request.inventorySlots(), false, true)));
+    }
+
     @Test
     void theRequestSurvivesThePacket() throws Exception {
         var bytes = RecipeTransfer1122.encode(Map.of(0, 9, 4, 12), GRID, INVENTORY, true, false);

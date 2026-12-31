@@ -174,6 +174,8 @@ public final class BlockFlattening1710 {
             if (BuiltInRegistries.BLOCK.containsKey(id)) continue;
             LegacyBlockAdapter member = deep.createMember(other.ownMetas(), other.keyMeta());
             LegacyRegistrar.register(BuiltInRegistries.BLOCK, id, (net.minecraft.world.level.block.Block) member);
+            org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.BLOCK, id, BuiltInRegistries.BLOCK.getKey(other.block()),
+                    BuiltInRegistries.BLOCK.getKey(deep.baseBlock().block()));
             member.setMemberDescription(other.memberDescription());
             for (int m : member.ownMetas()) byMeta[m] = member;
             members.add(member);
