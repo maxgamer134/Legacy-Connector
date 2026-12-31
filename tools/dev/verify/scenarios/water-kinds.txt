@@ -1,0 +1,47 @@
+# Water let loose beside old mods' blocks: one of a kind today's game has does as today's does, every other goes by its material as in the original,
+# and what is washed away gives itself and what it held, once. Each block stands in a stall of its own, with a source of water put in front of it.
+# Also what a mob's path takes for solid. The candles, a button that holds something and a light fluid: water-kinds-more.
+mods: 1.7.10 TConstruct-1.7.10-1.8.8
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.7.10 NovaCraft-V1.6.1-1.7.10
+mods: 1.12.2 megaloot-1.12.2-0.2.40
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule sendCommandFeedback false
+cmd /weather clear
+cmd /time set 6000
+cmd /gamemode creative
+wait 60
+js lcP=Java.type("net.minecraft.core.BlockPos"); lcR=Java.type("net.minecraft.core.registries.BuiltInRegistries"); lcMB=Java.type("net.minecraft.world.level.block.Blocks"); lcOB=Java.type("legacyconnector.v1_7_10.net.minecraft.init.Blocks"); lcOI=Java.type("legacyconnector.v1_7_10.net.minecraft.init.Items"); lcOS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcOW=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"); lcOn=function(f){var out=[""];server.executeBlocking(function(){try{out[0]=""+f(server.overworld());}catch(x){out[0]="error "+x;}});log.info(out[0]);return out[0];}; lcArea=Java.type("net.minecraft.world.phys.AABB"); lcItem=Java.type("net.minecraft.world.entity.item.ItemEntity"); lcT=Java.type("tconstruct.tools.TinkerTools"); lcW=Java.type("tconstruct.world.TinkerWorld"); lcFind=function(re){var r=null;lcR.BLOCK.keySet().forEach(function(k){if(r==null&&re.test(""+k))r=k;});return lcR.BLOCK.get(r);}; lcWire=lcFind(/^nova.*petn.*dust/i); "defined"
+# stall n stands at x=2n: floor at 100, the block at z=1, its water at z=0; walls of stone between them, behind and in front
+js lcNames=["rail","torch","wire","station","chamber"]; lcPut=[[lcW.woodenRail,0],[lcW.stoneTorch,5],lcWire,[lcT.toolStationWood,0],Java.type("zairus.megaloot.block.MLBlocks").EVOLUTION_CHAMBER.mcc$modern]; lcOn(function(l){var w=lcOW.mcc$wrap(l);for(var x=-1;x<12;x++)for(var z=-1;z<3;z++){w.setBlock(x,100,z,lcOB.stone,0,2);w.setBlock(x,101,z,((x&1)!=0||z==-1||z==2)?lcOB.stone:lcOB.air,0,2);}lcPut.forEach(function(b,n){if(b.length===2)w.setBlock(2*n,101,1,b[0],b[1],2);else l.setBlock(new lcP(2*n,101,1),b.defaultBlockState(),2);});return "built";})
+cmd /tp @s 4 104 -4 0 38
+wait 40
+js lcOn(function(l){l.getBlockEntity(new lcP(8,101,1)).legacy().setInventorySlotContents(0,new (Java.type("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"))(Java.type("legacyconnector.v1_12_2.net.minecraft.init.Items").DIAMOND,3));lcNames.forEach(function(s,n){l.neighborChanged(new lcP(2*n,101,1),lcMB.STONE,new lcP(2*n,101,0));});return "filled";})
+wait 20
+js lcWas=[];lcOn(function(l){lcNames.forEach(function(s,n){lcWas.push(l.getBlockState(new lcP(2*n,101,1)).getBlock());});return lcWas.map(function(b){return ""+lcR.BLOCK.getKey(b);}).join(" ");})
+# all of them stand without water, whatever their neighbours tell them
+expect ^DRY rail torch wire station chamber items=0$ :: lcOn(function(l){var there=lcNames.filter(function(s,n){return !l.getBlockState(new lcP(2*n,101,1)).isAir();});return "DRY "+there.join(" ")+" items="+l.getEntitiesOfClass(lcItem.class,new lcArea(-2,99,-2,20,104,4)).size();})
+shot wk-dry
+js lcOn(function(l){for(var n=0;n<lcNames.length;n++)l.setBlock(new lcP(2*n,101,0),lcMB.WATER.defaultBlockState(),3);return "water";})
+wait 100
+js lcSee=function(n){return lcOn(function(l){var st=l.getBlockState(new lcP(2*n,101,1)),d={};l.getEntitiesOfClass(lcItem.class,new lcArea(2*n-0.9,99,-1,2*n+1.9,104,3)).forEach(function(e){var k=(""+lcR.ITEM.getKey(e.getItem().getItem())).replace(/^.*:/,"");d[k]=(d[k]||0)+e.getItem().getCount();});return "SEE "+lcNames[n]+" "+(st.getBlock()==lcWas[n]?"stays":st.getFluidState().isEmpty()?"is "+st:"water")+" drops="+(Object.keys(d).sort().map(function(k){return k+"*"+d[k];}).join(",")||"none");});}; "see"
+expect ^SEE rail stays drops=none$ :: lcSee(0)
+expect ^SEE torch water drops=[a-z0-9_.]*torch[a-z0-9_.]*\*1$ :: lcSee(1)
+expect ^SEE wire water drops=[a-z0-9_.]*petn[a-z0-9_.]*\*1$ :: lcSee(2)
+expect ^SEE station stays drops=none$ :: lcSee(3)
+# this one puts what it holds into the item it gives, from breakBlock, and nothing through its drops: one item, not two
+expect ^SEE chamber water drops=[a-z0-9_.]*evolution_chamber\*1$ :: lcSee(4)
+expect ^PACKED items=1 diamonds=true$ :: lcOn(function(l){var e=l.getEntitiesOfClass(lcItem.class,new lcArea(7.1,99,-1,9.9,104,3));return "PACKED items="+e.size()+" diamonds="+(e.size()>0&&/minecraft:diamond/.test(""+e.get(0).getItem().save(l.registryAccess())));})
+shot wk-wet
+cmd /tp @s 2 103 -2 0 40
+wait 20
+shot wk-wet-left
+cmd /tp @s 6 103 -2 0 40
+wait 20
+shot wk-wet-right
+# a wooden slab for crafting blocks movement, so a mob goes over it and not into it
+js lcOn(function(l){lcOW.mcc$wrap(l).setBlock(0,101,8,lcT.craftingSlabWood,0,2);return "low";})
+expect ^PATH slab=BLOCKED$ :: lcOn(function(l){return "PATH slab="+Java.type("net.minecraft.world.level.pathfinder.WalkNodeEvaluator").getPathTypeFromState(l,new lcP(0,101,8));})
