@@ -122,10 +122,13 @@ public class ChunkProviderServer implements IChunkProvider {
         return mcc$get$loadedChunks(this);
     }
 
+    /** A mod that tidies what it keeps per chunk is told that the game still holds the chunk, in whatever state: see {@link org.kylebeep.legacyconnector.v1_7_10.bridge.ChunkRecords1710}. */
     @Override
     public boolean chunkExists(int x, int z) {
         return mcc$world.chunkExists(x, z)
-                || org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.generatedInMemory(mcc$world.mcc$levelObject(), x, z);
+                || org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.generatedInMemory(mcc$world.mcc$levelObject(), x, z)
+                || mcc$world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level && org.kylebeep.legacyconnector.core.ReadyChunks.inMemory(level, x, z)
+                && org.kylebeep.legacyconnector.v1_7_10.bridge.ChunkRecords1710.askedByTheirKeeper();
     }
 
     @Override

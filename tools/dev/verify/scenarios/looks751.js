@@ -139,9 +139,12 @@ var L751 = (function () {
             return "DRAWN " + ok + " OF " + want + (ok === want && want > 0 ? " ALL" : " NOT " + bad.join("; "));
         });
     }
-    /** How many pixels of the whole screen are the missing texture's purple. */
+    /**
+     * How much of the whole screen has the missing texture's purple, counted as points of an 854 x 480 window whatever the size is: a mod's own magenta
+     * block then stays under the same limit in a large picture.
+     */
     function pink() {
-        return picture(function (at, w, h) { var n = 0; for (var x = 0; x < w; x++) for (var y = 0; y < h; y++) if (purple(at(x, y))) n++; return "PURPLE " + n; });
+        return picture(function (at, w, h) { var n = 0; for (var x = 0; x < w; x++) for (var y = 0; y < h; y++) if (purple(at(x, y))) n++; return "PURPLE " + Math.round(n * 854 * 480 / (w * h)); });
     }
     /** How many pixels of the whole screen are strongly red, and how many strongly blue (the sky's blue is not). */
     function strong() {

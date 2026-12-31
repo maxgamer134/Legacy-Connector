@@ -1978,7 +1978,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public Biome getBiomeForCoordsBody(BlockPos pos) {
         if (acc() == null) return legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS;
         var p = modern(pos);
-        if (acc() instanceof ServerLevel live && live.getServer().isSameThread() && org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.of(live) == null) {
+        boolean shaping = org.kylebeep.legacyconnector.core.worldgen.OldLand.shaping(); // the generator names the biomes then, on every thread
+        if (!shaping && acc() instanceof ServerLevel live && live.getServer().isSameThread()
+                && org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.of(live) == null) {
             var chunk = live.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4);
             if (chunk != null) {
                 // a column has one biome, except under a ceiling (ColumnBiome)
@@ -1988,7 +1990,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         }
         boolean loaded = acc() instanceof net.minecraft.server.level.WorldGenRegion r ? r.getCenter().x == p.getX() >> 4 && r.getCenter().z == p.getZ() >> 4
                 : acc() instanceof ServerLevel sl ? sl.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null : acc().hasChunk(p.getX() >> 4, p.getZ() >> 4);
-        if (!loaded || acc() instanceof ServerLevel sl2 && !sl2.getServer().isSameThread()) {
+        if (!loaded || acc() instanceof ServerLevel sl2 && (shaping || !sl2.getServer().isSameThread())) {
             Biome generated = mcc$generatorBiome(pos.getX(), pos.getY(), pos.getZ());
             if (generated != null) return generated;
         }
