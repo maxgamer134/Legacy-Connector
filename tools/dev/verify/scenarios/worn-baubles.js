@@ -1,4 +1,4 @@
-// Helpers of the scenes baubles1710-slots-and-login and baubles1122-login: load(<this file>).
+// Helpers of the scenes baubles1710-slots-and-login, baubles1710-saved-before and baubles1122-login: load(<this file>).
 (function () {
     var Curios = Java.type('top.theillusivec4.curios.api.CuriosApi'), Items = Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;
     var Stack = Java.type('net.minecraft.world.item.ItemStack'), System = Java.type('java.lang.System'), Id = Java.type('net.minecraft.resources.ResourceLocation');
@@ -54,6 +54,44 @@
         },
         slots: function () {
             return 'slots ' + Java.from(Java.type('legacyconnector.v1_7_10.baubles.api.expanded.BaubleExpandedSlots').getCurrentSlotAssignments()).join(' ');
+        },
+        // the player's slots as a build saved them that gave everybody a head, body, charm and trinket slot, here with a third ring as well: read by
+        // Curios as at login
+        savedBefore: function (server) {
+            return onServer(server, function (player) {
+                var Parser = Java.type('net.minecraft.nbt.TagParser');
+                function kind(id, items) {
+                    return '{Identifier:"' + id + '",StacksHandler:{SavedBaseSize:' + items.length + ',Stacks:{Size:' + items.length + ',Items:['
+                        + items.map(function (item, i) { return '{Slot:' + i + ',id:"' + item + '",count:1}'; }).join(',') + ']}}}';
+                }
+                var tag = Parser.parseTag('{Curios:[' + [kind('ring', ['botania:magnetring', 'botania:reachring', 'botania:swapring']), kind('head', ['minecraft:emerald']),
+                    kind('body', ['minecraft:gold_ingot']), kind('charm', ['minecraft:iron_ingot']), kind('curio', ['minecraft:diamond'])].join(',') + ']}');
+                Curios.getCuriosInventory(player).get().readTag(tag);
+                return 'saved before';
+            });
+        },
+        // what the player's file holds of Curios, written to the log as well
+        savedNow: function (server) {
+            return onServer(server, function (player) {
+                var all = player.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))());
+                var text = String(all.getCompound('neoforge:attachments').get('curios:inventory'));
+                Java.type('org.slf4j.LoggerFactory').getLogger('SavedCurios').info('SAVED {} END', text);
+                return 'saved ' + text.length;
+            });
+        },
+        // each of these items: how many are in slots, in the bag and on the ground
+        whereAll: function (server, ids) {
+            return onServer(server, function (player) {
+                return ids.map(function (id) {
+                    var item = Items.get(Id.parse(id)), worn = 0, ground = 0;
+                    if (String(Items.getKey(item)) != id) return 'no item ' + id;
+                    Curios.getCuriosInventory(player).get().getCurios().forEach(function (slot, handler) {
+                        for (var i = 0; i < handler.getStacks().getSlots(); i++) if (handler.getStacks().getStackInSlot(i).is(item)) worn += handler.getStacks().getStackInSlot(i).getCount();
+                    });
+                    player.serverLevel().getAllEntities().forEach(function (e) { if (e instanceof Java.type('net.minecraft.world.entity.item.ItemEntity') && e.getItem().is(item)) ground += e.getItem().getCount(); });
+                    return id.split(':')[1] + ' ' + worn + '/' + player.getInventory().countItem(item) + '/' + ground;
+                }).join(' ');
+            });
         },
         fill: function (server) {
             return onServer(server, function (player) {

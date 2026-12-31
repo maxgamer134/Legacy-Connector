@@ -1,0 +1,23 @@
+# Baubles worn in every slot a player has, and what Curios saves of them: the text a newer build has to read.
+mods: 1.7.10 BaublesExpanded-2.2.1
+mods: 1.7.10 Botania+r1.8-249
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /difficulty peaceful
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5
+wait 40
+expect ^put botania:cloudpendant$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'necklace',0,'botania:cloudpendant')
+expect ^put botania:magnetring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',0,'botania:magnetring')
+expect ^put botania:reachring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',1,'botania:reachring')
+expect ^put botania:travelbelt$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'belt',0,'botania:travelbelt')
+expect ^put minecraft:emerald$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'head',0,'minecraft:emerald')
+expect ^put minecraft:gold_ingot$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'body',0,'minecraft:gold_ingot')
+expect ^put minecraft:iron_ingot$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'charm',0,'minecraft:iron_ingot')
+expect ^put minecraft:diamond$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'curio',0,'minecraft:diamond')
+expect ^saved \d{3,}$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server)
+wait 40
+expect ^saved \d{3,}$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedNow(server)
+expect .+ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:magnetring','botania:reachring','botania:travelbelt','minecraft:emerald','minecraft:gold_ingot','minecraft:iron_ingot','minecraft:diamond'])
