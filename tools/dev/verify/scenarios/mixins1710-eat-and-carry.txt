@@ -1,0 +1,51 @@
+# A survival player eats and carries with two 1.7.10 mods whose mixins sit in the game's own classes (docs/wiki/Coremods.md): one changes hunger, the other gives
+# the second hand a slot of its own, and most of its handlers are left out here because their parts belong together. The log has to name what is left out.
+mods: 1.7.10 AppleCore-3.3.13
+mods: 1.7.10 backhand-1.8.18
+mods: 1.7.10 gtnhlib-0.12.27
+world: minecraft:flat
+player: mortal
+failures: all
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule naturalRegeneration false
+cmd /time set 6000
+cmd /difficulty normal
+cmd /gamemode survival
+cmd /tp @s 0.5 149 0.5 0 45
+wait 40
+js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
+js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+expect ^MODS true true$ :: (function(){var L=lcT('legacyconnector.v1_7_10.cpw.mods.fml.common.Loader');return 'MODS '+L.isModLoaded('AppleCore')+' '+L.isModLoaded('backhand');})()
+expect ^NAMED true$ :: (function(){var s=String(Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs').resolve('latest.log')));return 'NAMED '+/not carried over: [^\n]*MixinItemSword\.backhand\$onItemRightClick/.test(s);})()
+cmd /give @s minecraft:apple 5
+slot 0
+expect ^HUNGRY 10$ :: lcOn(function(w,p){var d=lcPE().getFoodData();d.setFoodLevel(10);d.setSaturation(0);return 'HUNGRY '+d.getFoodLevel();})
+wait 10
+holduse 45
+wait 20
+expect ^ATE 14 apples 4 mod 14$ :: lcOn(function(w,p){var m=lcPE();return 'ATE '+m.getFoodData().getFoodLevel()+' apples '+m.getInventory().countItem(Java.type('net.minecraft.world.item.Items').APPLE)+' mod '+p.getFoodStats().getFoodLevel();})
+# the chest is in the second hand, the main hand is empty
+cmd /clear @s
+cmd /item replace entity @s weapon.offhand with minecraft:chest 2
+wait 10
+shot chest-in-second-hand
+look 0 45
+wait 5
+holduse 2
+wait 15
+expect ^PLACED minecraft:chest left 1$ :: lcOn(function(w,p){var BP=Java.type('net.minecraft.core.BlockPos'),n='none';for(var z=1;z<=4;z++){var b=server.overworld().getBlockState(new BP(0,149,z));if(!b.isAir()){n=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(b.getBlock()));lcAt=z;server.overworld().getBlockEntity(new BP(0,149,z)).setItem(0,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').DIAMOND,5));break;}}return 'PLACED '+n+' left '+lcPE().getOffhandItem().getCount();})
+inv
+wait 20
+shot inventory
+inv
+wait 10
+restart
+wait 60
+js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
+js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+expect ^KEPT chest 5 hand 1 food 14$ :: lcOn(function(w,p){var BP=Java.type('net.minecraft.core.BlockPos'),n=0;for(var z=1;z<=4;z++){var t=server.overworld().getBlockEntity(new BP(0,149,z));if(t!=null)n=t.getItem(0).getCount();}var m=lcPE();return 'KEPT chest '+n+' hand '+m.getOffhandItem().getCount()+' food '+m.getFoodData().getFoodLevel();})
+logabsent The mixin handler .* failed
+logabsent A coremod hook failed
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError|InvalidMixinException|InvalidInjectionException|MixinApplyError)
