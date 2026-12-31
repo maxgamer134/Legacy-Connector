@@ -23,12 +23,24 @@ import legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation;
 import org.apache.commons.lang3.tuple.Pair;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /** Forge's client hooks that rendering code calls directly. */
 public class ForgeHooksClient {
     private static final FloatBuffer MATRIX_BUF = GLAllocation.createDirectFloatBuffer(16);
     /** Items drawn by a tile entity renderer (registerTESRItemStack): item -> meta -> tile entity class. */
     private static final Map<Item, Map<Integer, Class<?>>> TESR_ITEMS = new ConcurrentHashMap<>();
+
+    /** Forge's hook at the end of {@code BlockColors.init}: every mod registers its block tints into the colours given. */
+    public static void onBlockColorsInit(legacyconnector.v1_12_2.net.minecraft.client.renderer.color.BlockColors blockColors) {
+        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ColorHandlerEvent.Block(blockColors));
+    }
+
+    /** The same at the end of {@code ItemColors.init}. */
+    public static void onItemColorsInit(legacyconnector.v1_12_2.net.minecraft.client.renderer.color.ItemColors itemColors,
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.color.BlockColors blockColors) {
+        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ColorHandlerEvent.Item(itemColors, blockColors));
+    }
 
     /** The end of the world pass: mods' RenderWorldLastEvent listeners draw. */
     public static void dispatchRenderLast(legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal context, float partialTicks) {
@@ -472,7 +484,7 @@ public class ForgeHooksClient {
         if (item == null) return _default;
         var hook = ARMOR_MODEL_HOOKS.computeIfAbsent(item.getClass(), c -> {
             try {
-                return java.util.Optional.of(c.getMethod("getArmorModel", legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.class,
+                return java.util.Optional.of(Declared.publicMethod(c, "getArmorModel", legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.class,
                         legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class, legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.class,
                         legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped.class));
             } catch (NoSuchMethodException | LinkageError e) {

@@ -2,8 +2,6 @@ package legacyconnector.v1_12_2.org.lwjgl.input;
 
 /** LWJGL 2 mouse polling for 1.12.2 mods: the 1.7.10 shim's implementation on the modern window. */
 public class Mouse extends legacyconnector.v1_7_10.org.lwjgl.input.Mouse {
-    private static Cursor nativeCursor;
-
     /** LWJGL 2's wheel delta for the current event. Legacy code may reflectively change it. */
     private static volatile int event_dwheel;
 
@@ -16,15 +14,20 @@ public class Mouse extends legacyconnector.v1_7_10.org.lwjgl.input.Mouse {
     }
 
 
-    /** The modern window keeps its own cursor: the legacy one is only remembered, so getNativeCursor answers consistently. */
-    public static Cursor setNativeCursor(Cursor cursor) {
-        Cursor old = nativeCursor;
-        nativeCursor = cursor;
+    /** Shows the cursor over the window (null restores the arrow) and returns the one shown before. */
+    public static Cursor setNativeCursor(Cursor cursor) throws legacyconnector.v1_12_2.org.lwjgl.LWJGLException {
+        Cursor old = getNativeCursor();
+        try {
+            legacyconnector.v1_7_10.org.lwjgl.input.Mouse.setNativeCursor(cursor);
+        } catch (legacyconnector.v1_7_10.org.lwjgl.LWJGLException e) {
+            throw new legacyconnector.v1_12_2.org.lwjgl.LWJGLException(e.getMessage(), e);
+        }
         return old;
     }
 
+    /** The cursor shown over the window; null for the arrow (and for one a mod of another version shows). */
     public static Cursor getNativeCursor() {
-        return nativeCursor;
+        return legacyconnector.v1_7_10.org.lwjgl.input.Mouse.getNativeCursor() instanceof Cursor c ? c : null;
     }
 
     private static boolean clipMouseCoordinatesToWindow = !Boolean.getBoolean("org.lwjgl.input.Mouse.allowNegativeMouseCoords");

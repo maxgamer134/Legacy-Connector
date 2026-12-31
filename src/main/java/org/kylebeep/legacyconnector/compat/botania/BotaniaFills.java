@@ -30,6 +30,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.items.IItemHandler;
 import legacyconnector.v1_12_2.net.minecraftforge.items.IItemHandlerModifiable;
 import org.kylebeep.legacyconnector.core.crossversion.CrossReflect;
 import org.kylebeep.legacyconnector.core.crossversion.CrossVersion;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * What 1.12.2 Botania has and the hosted 1.7.10 Botania lacks, for 1.12.2 add-ons: the members {@code cross-fills.tsv} lists, each a static
@@ -79,7 +80,7 @@ public final class BotaniaFills {
     /** 1.12.2's {@code ICorporeaSpark.getSparkInventory()}: the 1.7.10 spark's inventory ({@code getInventory()}) with its world and position. */
     public static legacyconnector.v1_12_2.compat.botania.InvWithLocation getSparkInventory(Object spark) {
         try {
-            return legacyconnector.v1_12_2.compat.botania.InvWithLocation.of(spark.getClass().getMethod("getInventory").invoke(spark));
+            return legacyconnector.v1_12_2.compat.botania.InvWithLocation.of(Declared.publicMethod(spark.getClass(), "getInventory").invoke(spark));
         } catch (ReflectiveOperationException e) {
             return null;
         }
@@ -457,7 +458,7 @@ public final class BotaniaFills {
     public static boolean isGhost(Object block) {
         try {
             return (Boolean) CrossReflect.call(block, "isGhost", ((Block) block).getDefaultState(), null, null);
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | NoClassDefFoundError e) {
             return true;
         }
     }

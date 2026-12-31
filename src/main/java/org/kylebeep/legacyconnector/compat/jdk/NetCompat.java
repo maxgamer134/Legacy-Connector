@@ -83,6 +83,43 @@ public final class NetCompat {
         RESOLVED.put(host, Boolean.TRUE);
     }
 
+    /**
+     * Forge 1.7.10 and 1.12.2 started the game with {@code java.net.preferIPv4Stack}, so this computer was 127.0.0.1. Today's launchers let the system choose
+     * ({@code java.net.preferIPv6Addresses=system}), and it is ::1: a mod that puts its address into a URL as it is ({@code "http://" + address + ":" + port})
+     * gets none that can be read. The property holds for the whole game and is read before any mod is, so the answers for this computer are what
+     * legacy code is given in its place. Every other address is the system's choice.
+     */
+    public static InetAddress getLoopbackAddress() {
+        return ofThisComputer(InetAddress.getLoopbackAddress());
+    }
+
+    /** {@code InetAddress.getByName}; an address written out stays the one it is. */
+    public static InetAddress getByName(String host) throws UnknownHostException {
+        InetAddress address = InetAddress.getByName(host);
+        return host != null && host.indexOf(':') >= 0 ? address : ofThisComputer(address);
+    }
+
+    public static InetAddress getLocalHost() throws UnknownHostException {
+        InetAddress address = InetAddress.getLocalHost();
+        if (!(address instanceof java.net.Inet6Address)) return address;
+        try {
+            for (InetAddress other : InetAddress.getAllByName(address.getHostName())) if (other instanceof java.net.Inet4Address) return other;
+        } catch (UnknownHostException e) {
+            // it has the one address only
+        }
+        return ofThisComputer(address);
+    }
+
+    /** 127.0.0.1 with the same name for ::1, any other address as it is. */
+    static InetAddress ofThisComputer(InetAddress address) {
+        if (!(address instanceof java.net.Inet6Address) || !address.isLoopbackAddress()) return address;
+        try {
+            return InetAddress.getByAddress("localhost", new byte[] {127, 0, 0, 1});
+        } catch (UnknownHostException e) {
+            return address; // four bytes are an address
+        }
+    }
+
     private static void bound(URLConnection connection) {
         if (!connection.getURL().getProtocol().startsWith("http")) return;
         if (connection.getConnectTimeout() == 0) connection.setConnectTimeout(CONNECT_TIMEOUT);

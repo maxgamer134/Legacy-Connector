@@ -12,31 +12,39 @@ class BuiltinItemDisplay1710Test {
     }
 
     private static double thirdPersonScale(JsonObject display) {
-        return display.getAsJsonObject("thirdperson_righthand").getAsJsonArray("scale").get(0).getAsDouble();
+        return scale(display, "thirdperson_righthand");
+    }
+
+    private static double scale(JsonObject display, String context) {
+        return display.getAsJsonObject(context).getAsJsonArray("scale").get(0).getAsDouble();
     }
 
     @Test
     void aToolWithoutItemRendererIsHeldLikeATool() {
-        // Redstone Arsenal's flux tools: icons chosen per stack, no IItemRenderer, isFull3D: held upright like item/handheld, as RenderPlayer did
-        JsonObject d = Assets1710.builtinDisplay(false, false, true);
-        assertEquals(55, thirdPersonZ(d), 1e-6);
-        assertEquals(0.85, thirdPersonScale(d), 1e-6);
+        // Redstone Arsenal's flux tools: icons chosen per stack, no IItemRenderer, isFull3D: held upright, as RenderPlayer did (HeldDisplay1710Test)
+        JsonObject d = Assets1710.builtinDisplay(false, false, false, true, false);
+        assertEquals(-155, thirdPersonZ(d), 1e-6);
+        assertEquals(0.9375, thirdPersonScale(d), 1e-6);
         assertEquals(-25, d.getAsJsonObject("firstperson_lefthand").getAsJsonArray("rotation").get(2).getAsDouble(), 1e-6);
     }
 
     @Test
-    void flatItemsAndItemRenderersKeepTheGeneratedTransforms() {
-        // an item renderer poses EQUIPPED itself (ThirdPersonPose), a flat item is held like item/generated
-        assertEquals(0.55, thirdPersonScale(Assets1710.builtinDisplay(false, true, true)), 1e-6);
-        assertEquals(0.55, thirdPersonScale(Assets1710.builtinDisplay(false, false, false)), 1e-6);
+    void itemRenderersKeepTheGeneratedTransforms() {
+        // an item renderer poses EQUIPPED itself (ThirdPersonPose)
+        assertEquals(0.55, thirdPersonScale(Assets1710.builtinDisplay(false, true, true, true, false)), 1e-6);
+        // one for the first person alone leaves the third person to the icon, and the other way round
+        assertEquals(0.9375, thirdPersonScale(Assets1710.builtinDisplay(false, true, false, true, false)), 1e-6);
+        assertEquals(0.6, scale(Assets1710.builtinDisplay(false, false, true, true, false), "firstperson_righthand"), 1e-6);
+        assertEquals(0.68, scale(Assets1710.builtinDisplay(false, true, false, true, false), "firstperson_righthand"), 1e-6);
+        assertEquals(0.5625, thirdPersonScale(Assets1710.builtinDisplay(false, false, false, false, false)), 1e-6);
         // a block drawn by its rendering handler stays a cube
-        assertEquals(0.375, thirdPersonScale(Assets1710.builtinDisplay(true, false, true)), 1e-6);
+        assertEquals(0.375, thirdPersonScale(Assets1710.builtinDisplay(true, false, false, true, false)), 1e-6);
     }
 
     @Test
     void eachCallIsACopy() {
-        Assets1710.builtinDisplay(false, false, true).remove("gui");
-        assertEquals(true, Assets1710.builtinDisplay(false, false, true).has("gui"));
+        Assets1710.builtinDisplay(false, false, false, true, false).remove("gui");
+        assertEquals(true, Assets1710.builtinDisplay(false, false, false, true, false).has("gui"));
     }
 
     @Test

@@ -43,13 +43,19 @@ public final class OldModPacks extends PathPackResources.PathResourcesSupplier {
 
     /** True for a translated jar of 1.12.2 or older; jars of 1.13.2 and later are hosted as 1.20.1. */
     static boolean beforeDataPacks(Path root) {
+        return hostedAs(root) != null;
+    }
+
+    /** The version a jar of 1.12.2 or older is hosted as; null for every other file. */
+    static String hostedAs(Path root) {
         Path provenance = root.resolve(PROVENANCE);
-        if (!Files.isRegularFile(provenance)) return false;
+        if (!Files.isRegularFile(provenance)) return null;
         try {
             var json = JsonParser.parseString(Files.readString(provenance, StandardCharsets.UTF_8)).getAsJsonObject();
-            return json.has("legacyVersion") && !"1.20.1".equals(json.get("legacyVersion").getAsString());
+            String version = json.has("legacyVersion") ? json.get("legacyVersion").getAsString() : "1.20.1";
+            return version.equals("1.20.1") ? null : version;
         } catch (IOException | RuntimeException e) {
-            return false;
+            return null;
         }
     }
 
@@ -69,12 +75,18 @@ public final class OldModPacks extends PathPackResources.PathResourcesSupplier {
 
         @Override
         public IoSupplier<java.io.InputStream> getResource(PackType type, ResourceLocation id) {
-            return type != PackType.SERVER_DATA || structure(id.getPath()) ? super.getResource(type, id) : null;
+            if (type != PackType.SERVER_DATA) return oldNames(id) ? null : super.getResource(type, id);
+            return structure(id.getPath()) ? super.getResource(type, id) : null;
         }
 
         @Override
         public void listResources(PackType type, String namespace, String path, ResourceOutput output) {
-            if (type != PackType.SERVER_DATA) super.listResources(type, namespace, path, output);
+            if (type != PackType.SERVER_DATA) {
+                if (!namespace.equals("minecraft") || !(path + "/").startsWith(BLOCK_STATES)) super.listResources(type, namespace, path, output);
+                else super.listResources(type, namespace, path, (id, file) -> {
+                    if (!oldNames(id)) output.accept(id, file);
+                });
+            }
             else if ((path + "/").startsWith(STRUCTURES)) {
                 super.listResources(type, namespace, path, (id, file) -> {
                     if (structure(id.getPath())) output.accept(id, file);
@@ -89,6 +101,20 @@ public final class OldModPacks extends PathPackResources.PathResourcesSupplier {
             Set<String> out = new java.util.HashSet<>();
             for (String ns : namespaces) if (Files.isDirectory(root.resolve("data").resolve(ns).resolve("structure"))) out.add(ns);
             return out;
+        }
+
+        private static final String BLOCK_STATES = "blockstates/";
+
+        /**
+         * A block state file for one of the game's own blocks. It names the variants of before 1.13 ({@code normal}, {@code variant=oak}), which none of today's
+         * states has: the game drew the missing model. What it says is written out in today's names in the layer's generated pack, and the mod itself reads
+         * the file in the jar. A block of the {@code minecraft} namespace that is a mod's own is not the game's.
+         */
+        static boolean oldNames(ResourceLocation id) {
+            if (!id.getNamespace().equals("minecraft") || !id.getPath().startsWith(BLOCK_STATES) || !id.getPath().endsWith(".json")) return false;
+            var name = ResourceLocation.tryBuild("minecraft", id.getPath().substring(BLOCK_STATES.length(), id.getPath().length() - ".json".length()));
+            var block = name == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(name).orElse(null);
+            return block != null && block.getClass().getName().startsWith("net.minecraft.");
         }
 
         private static boolean structure(String path) {

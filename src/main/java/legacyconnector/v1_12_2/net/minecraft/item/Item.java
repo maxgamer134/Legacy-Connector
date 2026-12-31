@@ -435,6 +435,18 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
         return wanted == 32767 || given == 32767 || wanted == given;
     }
 
+    /** Forge 1.8.9: lets an item change the chest entry that names it, or drop it with null; an enchanted book is enchanted anew at level 30. */
+    public legacyconnector.v1_12_2.net.minecraft.util.WeightedRandomChestContent getChestGenBase(
+            legacyconnector.v1_12_2.net.minecraftforge.common.ChestGenHooks chest, java.util.Random rnd,
+            legacyconnector.v1_12_2.net.minecraft.util.WeightedRandomChestContent original) {
+        if (!(this instanceof ItemEnchantedBook)) return original;
+        var book = legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.addRandomEnchantment(rnd,
+                new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.BOOK), 30);
+        // without a running server there are no enchantments to choose from and the entry stays as it is
+        return book.getItem() instanceof ItemEnchantedBook ? new legacyconnector.v1_12_2.net.minecraft.util.WeightedRandomChestContent(book,
+                original.minStackSize, original.maxStackSize, original.itemWeight) : original;
+    }
+
     public static Item getItemFromBlock(legacyconnector.v1_12_2.net.minecraft.block.Block block) {
         if (org.kylebeep.legacyconnector.v1_12_2.OracleRegistry1122.active) {
             // the dev-only vanilla oracle's blocks (OracleSelfTest1122) reach here through the base methods they inherit
@@ -774,7 +786,7 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     }
 
     public boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
-        return ItemStack.areItemsEqualIgnoreDurability(oldStack, newStack);
+        return oldStack.equals(newStack); // the same stack object: a view stays the same for one stack of the game
     }
 
     public String getCreatorModId(ItemStack stack) {
@@ -828,23 +840,21 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     }
 
     /**
-     * The block the player looks at within reach (fluids too when asked: buckets), or null when the ray hits nothing; through the
-     * modern ray clip from the player's eyes.
+     * The block the player looks at within reach (still fluids too when asked: buckets), or null when the ray hits nothing. Without fluids a block that has no
+     * collision box (grass, a flower) is passed. The reach is Forge's: 5 in every game mode unless a mod changed it.
      */
     protected legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult rayTrace(legacyconnector.v1_12_2.net.minecraft.world.World worldIn,
             legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer playerIn, boolean useLiquids) {
         var player = playerIn == null ? null : playerIn.mcc$player();
-        var level = worldIn == null ? null : worldIn.mcc$level();
+        var level = worldIn == null ? null : worldIn.mcc$liveLevel(); // a chunk being generated has no level to look into
         if (player == null || level == null) return null;
         var eye = player.getEyePosition();
-        var end = eye.add(player.getViewVector(1.0F).scale(player.blockInteractionRange()));
+        var end = eye.add(player.getViewVector(1.0F).scale(org.kylebeep.legacyconnector.core.host.BlockReach.of(player)));
         Object[] hooked = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesGame1122b.legacyItemRayTrace(worldIn, legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.mcc$of(eye),
                 legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.mcc$of(end), useLiquids); // coremod hook site (no-op unless listed)
         if (hooked != null) return hooked[0] instanceof legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult r ? r : null;
-        var hit = level.clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.OUTLINE,
-                useLiquids ? net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY : net.minecraft.world.level.ClipContext.Fluid.NONE, player));
-        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return null;
-        return legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(hit);
+        return worldIn.rayTraceBlocks(legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.mcc$of(eye), legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.mcc$of(end),
+                useLiquids, !useLiquids, false);
     }
 
     /** Tooltip lines under the name (client; a server never asks). */
@@ -916,7 +926,7 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
             legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
         ItemStack held = mcc$held(player, hand);
         var p = player == null ? null : player.mcc$player();
-        var level = world == null ? null : world.mcc$level();
+        var level = world == null ? null : world.mcc$liveLevel();
         if (p == null || level == null) return new legacyconnector.v1_12_2.net.minecraft.util.ActionResult<>(legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.PASS, held);
         var r = vanilla.use(level, p, hand == legacyconnector.v1_12_2.net.minecraft.util.EnumHand.OFF_HAND ? net.minecraft.world.InteractionHand.OFF_HAND
                 : net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -937,7 +947,7 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand,
             legacyconnector.v1_12_2.net.minecraft.util.EnumFacing facing, float hitX, float hitY, float hitZ) {
         var p = player == null ? null : player.mcc$player();
-        var level = world == null ? null : world.mcc$level();
+        var level = world == null ? null : world.mcc$liveLevel();
         if (p == null || level == null || pos == null) return legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.PASS;
         var mp = pos.mcc$modern();
         var dir = facing == null ? net.minecraft.core.Direction.UP : facing.mcc$modern();

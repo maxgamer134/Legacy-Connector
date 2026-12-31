@@ -96,7 +96,8 @@ class OverworldOres1122Test {
         for (String analog : new String[] {"plains", "desert", "swamp", "windswept_hills"}) {
             var json = new JsonObject();
             LegacyBiomes1122.inheritAnalog(json, analog, true);
-            String features = json.get("features").toString();
+            assertTrue(json.toString().contains(org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.ID));
+            String features = json.get("features").toString().replace(org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.ID, ""); // that one places nothing in the land
             for (String made : new String[] {"disk_", "flower", "mushroom", "sugar_cane", "pumpkin", "cactus", "dead_bush", "waterlily", "trees", "patch_grass"}) {
                 assertFalse(features.contains(made), analog + " lists " + made);
             }

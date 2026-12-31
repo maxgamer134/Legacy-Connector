@@ -44,6 +44,8 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         /** Listeners told at the start of a reload, per manager (see {@link #mcc$reloading}). */
         static final java.util.Map<SimpleReloadableResourceManager, Set<IResourceManagerReloadListener>> TOLD =
                 java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+        /** Set while the layer reads what the loader made for the game (see {@link #mcc$converted}). */
+        static final ThreadLocal<Boolean> CONVERTED = new ThreadLocal<>();
         /** How often each listener was told, by class name (see {@link #mcc$listenerRuns}). */
         static final java.util.Map<String, Integer> RUNS = new java.util.concurrent.ConcurrentHashMap<>();
     }
@@ -163,6 +165,22 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         return all.get(0);
     }
 
+    /**
+     * The file as what stands in for the game's own model loader needs it: today's names in it, where the mods' code gets the text its mod wrote. Asked
+     * through {@link #getResource} like any other file, so packs and hooks of mods answer it too.
+     */
+    public static IResource mcc$converted(ResourceLocation location) throws IOException {
+        Boolean before = Mcc.CONVERTED.get();
+        Mcc.CONVERTED.set(Boolean.TRUE);
+        try {
+            return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager().getResource(location);
+        } finally {
+            if (before == null) Mcc.CONVERTED.remove();
+            else Mcc.CONVERTED.set(before);
+        }
+    }
+
+    /** Every file of the name, the lowest pack's first as in 1.12.2: the game's, the mods' as they were loaded, the packs the player chose. */
     @Override
     public List<IResource> getAllResources(ResourceLocation location) throws IOException {
         List<IResource> all = find(location, false);
@@ -186,19 +204,23 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         boolean client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
         // a resource pack the player chose lies above the mods' jars
         if (client && first && Client.chosen(location, ns, lower, out, true)) return out;
+        boolean converted = Mcc.CONVERTED.get() != null, fromGame = false;
         for (var file : archivesForNamespace(ns)) {
             java.util.Set<String> names = namesOf(file, ns);
             Path p = findModResource(names == null ? file.getFile()::findResource
-                    : parts -> names.contains(String.join("/", parts)) ? file.getFile().findResource(parts) : null, ns, raw, lower);
+                    : parts -> names.contains(String.join("/", parts)) ? file.getFile().findResource(parts) : null, ns, raw, lower, converted);
             if (p != null) {
                 Path meta = p.resolveSibling(p.getFileName() + ".mcmeta");
                 byte[] stored = Files.readAllBytes(p);
-                if (ns.equals("minecraft") && file.getMods().stream().anyMatch(m -> m.getModId().equals("minecraft"))) stored = org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(stored);
+                boolean game = ns.equals("minecraft") && org.kylebeep.legacyconnector.core.pack.ModAssetIndex.isGame(file);
+                fromGame |= game;
+                if (game) stored = org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(stored);
                 out.add(new Resource(location, org.kylebeep.legacyconnector.v1_12_2.Assets1122.ownModelRead(ns, lower, stored), Files.isRegularFile(meta) ? Files.readAllBytes(meta) : null, file.getFile().getFileName()));
                 if (first) return out;
             }
         }
-        if (client) Client.find(location, out, first);
+        java.util.Collections.reverse(out); // asked from the top, listed from the bottom
+        if (client) Client.find(location, out, first, fromGame);
         if (client && !first) Client.chosen(location, ns, lower, out, false);
         return out;
     }
@@ -217,7 +239,7 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         return byNs.computeIfAbsent(ns, k -> {
             java.util.Set<String> out = new java.util.HashSet<>();
             try {
-                for (String[] root : new String[][] {{"assets", ns}, {"legacyconnector_raw", "assets", ns}}) {
+                for (String[] root : new String[][] {{"assets", ns}, {"legacyconnector_raw", "assets", ns}, {"legacyconnector_written", "assets", ns}}) {
                     Path dir = file.findResource(root);
                     if (dir == null || !Files.isDirectory(dir)) continue;
                     String prefix = String.join("/", root);
@@ -250,7 +272,7 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
             Mcc.ARCHIVE_INDEX = index;
         }
         final ArchiveIndex snapshot = index;
-        return index.namespaces().computeIfAbsent(namespace, name -> snapshot.files().stream()
+        return index.namespaces().computeIfAbsent(namespace, name -> org.kylebeep.legacyconnector.core.pack.ModAssetIndex.inOldOrder().stream()
                 .filter(file -> archiveMayContain(file.getFile(), name)).toList());
     }
 
@@ -281,15 +303,17 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
 
     /**
      * The original of a model or blockstate file that is kept beside the converted one comes first (a text the mod fills in itself), then the mod file.
-     * A path that is normalized already is not probed twice.
+     * A path that is normalized already is not probed twice. {@code converted}: the file made for the game where the mod's own text is kept only for the mod.
      */
-    static Path findModResource(java.util.function.Function<String[], Path> resolve, String ns, String raw, String lower) {
+    static Path findModResource(java.util.function.Function<String[], Path> resolve, String ns, String raw, String lower, boolean converted) {
         if (raw.startsWith("models/") || raw.startsWith("blockstates/")) {
-            Path p = regular(resolve.apply(new String[] {"legacyconnector_raw", "assets", ns, raw}));
-            if (p != null) return p;
-            if (!raw.equals(lower)) {
-                p = regular(resolve.apply(new String[] {"legacyconnector_raw", "assets", ns, lower}));
+            for (String kept : converted ? new String[] {"legacyconnector_raw"} : new String[] {"legacyconnector_raw", "legacyconnector_written"}) {
+                Path p = regular(resolve.apply(new String[] {kept, "assets", ns, raw}));
                 if (p != null) return p;
+                if (!raw.equals(lower)) {
+                    p = regular(resolve.apply(new String[] {kept, "assets", ns, lower}));
+                    if (p != null) return p;
+                }
             }
         }
         Path p = regular(resolve.apply(new String[] {"assets", ns, raw}));
@@ -303,6 +327,11 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
 
     /** The game's own packs (vanilla assets, resource packs), client only. */
     private static final class Client {
+        /** Whether a pack of the game's is a mod's jar, or the game's own files where those were listed already. */
+        static boolean archive(String pack, boolean fromGame) {
+            return pack.startsWith("mod/") && pack.indexOf(':') < 0 || fromGame && pack.equals("vanilla");
+        }
+
         /** Adds the file from the resource packs the player chose; true when one has it. A vanilla texture may have its 1.12 name there or today's. */
         static boolean chosen(ResourceLocation location, String ns, String lower, List<IResource> out, boolean first) {
             String today = today(ns, lower);
@@ -323,7 +352,9 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
             return "textures/" + org.kylebeep.legacyconnector.v1_12_2.VanillaTextures1122.modern(path.substring("textures/".length(), path.length() - 4)) + ".png";
         }
 
-        static void find(ResourceLocation location, List<IResource> out, boolean first) throws IOException {
+        /** {@code fromGame}: the mods' archives, already asked, have given the game's own file too. */
+        static void find(ResourceLocation location, List<IResource> out, boolean first, boolean fromGame) throws IOException {
+            boolean asked = !out.isEmpty();
             var manager = net.minecraft.client.Minecraft.getInstance().getResourceManager();
             String path = today(location.getNamespace(), location.getPath());
             // the game's horse skins, as the sheets the horse model of 1.12 is drawn with
@@ -337,18 +368,14 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
             for (var r : manager.getResourceStack(id)) {
                 // asked in their own place, as chosen for the reload that is running
                 if (org.kylebeep.legacyconnector.core.pack.ChosenPacks.chosen(r.sourcePackId())) continue;
+                // the packs over the mods' jars and the game's: the archives gave these files
+                if (asked && archive(r.sourcePackId(), fromGame)) continue;
                 byte[] bytes;
                 try (var in = r.open()) {
                     bytes = in.readAllBytes();
                 }
                 if (id.getNamespace().equals("minecraft")) bytes = org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(bytes);
-                byte[] meta = null;
-                var metaResource = manager.getResource(id.withPath(id.getPath() + ".mcmeta"));
-                if (metaResource.isPresent()) {
-                    try (var in = metaResource.get().open()) {
-                        meta = in.readAllBytes();
-                    }
-                }
+                byte[] meta = org.kylebeep.legacyconnector.core.pack.ChosenPacks.current(manager, id.withPath(id.getPath() + ".mcmeta")).orElse(null);
                 out.add(new Resource(location, bytes, meta, r.sourcePackId()));
                 if (first) return;
             }

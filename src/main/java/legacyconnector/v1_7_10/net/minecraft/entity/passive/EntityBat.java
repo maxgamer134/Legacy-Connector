@@ -24,7 +24,7 @@ public class EntityBat extends EntityAmbientCreature {
     public EntityBat(World world) {
         super(world);
         mcc$kindSize(0.5F, 0.9F);
-        setIsBatHanging(true);
+        if (!mcc$existingNativeView()) setIsBatHanging(true);
     }
 
     @Override
@@ -34,10 +34,15 @@ public class EntityBat extends EntityAmbientCreature {
     }
 
     public boolean getIsBatHanging() {
+        if (mcc$entity instanceof net.minecraft.world.entity.ambient.Bat bat && !mcc$hosted()) return bat.isResting();
         return (dataWatcher.getWatchableObjectByte(16) & 1) != 0;
     }
 
     public void setIsBatHanging(boolean hanging) {
+        if (mcc$entity instanceof net.minecraft.world.entity.ambient.Bat bat && !mcc$hosted()) {
+            bat.setResting(hanging);
+            return;
+        }
         byte flags = dataWatcher.getWatchableObjectByte(16);
         dataWatcher.updateObject(16, (byte) (hanging ? flags | 1 : flags & -2));
     }
@@ -191,12 +196,14 @@ public class EntityBat extends EntityAmbientCreature {
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        dataWatcher.updateObject(16, tag.getByte("BatFlags"));
+        if (mcc$entity instanceof net.minecraft.world.entity.ambient.Bat && !mcc$hosted()) setIsBatHanging((tag.getByte("BatFlags") & 1) != 0);
+        else dataWatcher.updateObject(16, tag.getByte("BatFlags"));
     }
 
     @Override
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
-        tag.setByte("BatFlags", dataWatcher.getWatchableObjectByte(16));
+        if (mcc$entity instanceof net.minecraft.world.entity.ambient.Bat && !mcc$hosted()) tag.setByte("BatFlags", (byte) (getIsBatHanging() ? 1 : 0));
+        else tag.setByte("BatFlags", dataWatcher.getWatchableObjectByte(16));
     }
 }

@@ -111,6 +111,7 @@ public final class TwinOreItems1710 {
             if (OreHost.inOtherRock(texts)) {
                 base.sitsInOwnRock(item.getMetadata(meta) & 15);
                 BlockBridge.aliasRenamed(BuiltInRegistries.ITEM, twinId, id); // an earlier build's deepslate item reads as the ore itself
+                org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.ITEM, twinId, id);
                 continue;
             }
             int blockMeta = item.getMetadata(meta) & 15;
@@ -120,6 +121,7 @@ public final class TwinOreItems1710 {
                 twin.setFlattenedBlock(member);
             }
             LegacyRegistrar.register(BuiltInRegistries.ITEM, twinId, (net.minecraft.world.item.Item) twin);
+            org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.ITEM, twinId, id);
             net.minecraft.world.item.Item.BY_BLOCK.put(twin.getBlock(), twin);
             Twin t = new Twin(modern, twin, blockMeta);
             TWINS.add(t);

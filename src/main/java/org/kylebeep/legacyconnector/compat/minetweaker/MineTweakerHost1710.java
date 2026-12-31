@@ -6,7 +6,9 @@ import com.mojang.brigadier.context.CommandContext;
 import java.util.Map;
 import java.util.concurrent.ConcurrentSkipListMap;
 import legacyconnector.v1_7_10.minetweaker.IUndoableAction;
+import legacyconnector.v1_7_10.minetweaker.MineTweakerImplementationAPI.ReloadEvent;
 import legacyconnector.v1_7_10.minetweaker.api.chat.IChatMessage;
+import legacyconnector.v1_7_10.minetweaker.api.event.IEventHandle;
 import legacyconnector.v1_7_10.minetweaker.api.item.IItemStack;
 import legacyconnector.v1_7_10.minetweaker.api.minecraft.MineTweakerMC;
 import legacyconnector.v1_7_10.minetweaker.api.player.IPlayer;
@@ -14,13 +16,16 @@ import legacyconnector.v1_7_10.minetweaker.api.server.ICommandFunction;
 import legacyconnector.v1_7_10.minetweaker.api.server.ICommandTabCompletion;
 import legacyconnector.v1_7_10.minetweaker.api.server.ICommandValidator;
 import legacyconnector.v1_7_10.minetweaker.api.server.IServer;
+import legacyconnector.v1_7_10.minetweaker.util.IEventHandler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.level.GameType;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.apache.logging.log4j.Logger;
@@ -125,6 +130,51 @@ public final class MineTweakerHost1710 {
         String description = original.describeUndo();
         if (description != null && !description.isEmpty()) LOG.info(description);
         original.undo();
+    }
+
+    // ---- reload events ---------------------------------------------------------------------------------------------
+
+    private static final java.util.List<IEventHandler<ReloadEvent>> BEFORE = new java.util.concurrent.CopyOnWriteArrayList<>(), AFTER = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static boolean watching;
+
+    /** Keeps a handler that runs before or after every run of the scripts, until its handle is closed. */
+    public static IEventHandle onReload(IEventHandler<ReloadEvent> handler, boolean afterwards) {
+        // an own object per registration: closing a handle takes out this one, not another registration of the same handler
+        IEventHandler<ReloadEvent> entry = new IEventHandler<>() {
+            @Override public void handle(ReloadEvent event) { handler.handle(event); }
+        };
+        var list = afterwards ? AFTER : BEFORE;
+        list.add(entry);
+        watchReloads();
+        return () -> list.remove(entry);
+    }
+
+    private static synchronized void watchReloads() {
+        if (watching) return;
+        watching = true;
+        // CraftTweaker adds its script run at LOW and the parts of a reload apply in the order they were added
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, AddReloadListenerEvent.class, event -> onDataPacks(event, false));
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, AddReloadListenerEvent.class, event -> onDataPacks(event, true));
+        // without CraftTweaker the scripts are translated ones on KubeJS
+        org.kylebeep.legacyconnector.compat.kubejs.ZenAddons.aroundRuns(() -> onTranslatedRun(false), () -> onTranslatedRun(true));
+    }
+
+    private static void onDataPacks(AddReloadListenerEvent event, boolean afterwards) {
+        if (nativePresent()) event.addListener((ResourceManagerReloadListener) resources -> publish(afterwards));
+    }
+
+    private static void onTranslatedRun(boolean afterwards) {
+        if (!nativePresent()) publish(afterwards);
+    }
+
+    static void publish(boolean afterwards) {
+        for (IEventHandler<ReloadEvent> handler : afterwards ? AFTER : BEFORE) {
+            try {
+                handler.handle(new ReloadEvent());
+            } catch (RuntimeException | LinkageError e) {
+                LOG.error("A MineTweaker reload handler failed", e); // the game's own reload must go on
+            }
+        }
     }
 
     // ---- commands --------------------------------------------------------------------------------------------------

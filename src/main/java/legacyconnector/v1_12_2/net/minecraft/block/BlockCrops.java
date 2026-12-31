@@ -41,8 +41,8 @@ public class BlockCrops extends BlockBush implements IGrowable {
 
     @Override
     public AxisAlignedBB mcc$staticBounds(IBlockState state) {
-        int age = getAge(state);
-        return CROPS_AABB[Math.max(0, Math.min(7, age * 7 / Math.max(1, getMaxAge())))];
+        // by the age itself, whatever the crop's highest age is (1.12.2 had no height past 7)
+        return CROPS_AABB[Math.max(0, Math.min(7, state.getValue(getAgeProperty())))];
     }
 
     @Override

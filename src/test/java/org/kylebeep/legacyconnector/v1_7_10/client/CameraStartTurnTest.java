@@ -46,6 +46,22 @@ class CameraStartTurnTest {
         }
     }
 
+    /** The view from the front: the game turns yaw + 180, -pitch and -roll out of what the event answers, and the hook's turn stands before that view. */
+    @Test
+    void theViewFromTheFrontLeansTheSameWay() {
+        Matrix3f bank = new Matrix3f().rotationZ((float) Math.toRadians(12.0F));
+        float[] a = CoremodClientSites.turnView(new Matrix3f(bank), 0.0F, 30.0F, -60.0F, true);
+        assertEquals(12.0F, -a[0], 1.0E-3F, "the roll that is seen");
+        Matrix3f turn = new Matrix3f(bank).rotateX((float) Math.toRadians(-3.0F)).rotateY((float) Math.toRadians(4.0F));
+        for (float pitch : new float[] {0.0F, 45.0F, -45.0F}) {
+            a = CoremodClientSites.turnView(new Matrix3f(turn), 5.0F, pitch, 170.0F, true);
+            assertSameView(new Matrix3f(turn).mul(view(-5.0F, -pitch, 350.0F)), new float[] {-a[0], -a[1], a[2] + 180.0F});
+            assertEquals(170.0F, a[2], 30.0F, "yaw stays next to the camera's");
+            a = CoremodClientSites.turnView(new Matrix3f(turn), 5.0F, pitch, 170.0F, false);
+            assertSameView(new Matrix3f(turn).mul(view(5.0F, pitch, 170.0F)), a);
+        }
+    }
+
     /** Straight up and down (where the mouse stops) roll and yaw turn about one axis: the turn goes into the roll and the yaw stays the camera's. */
     @Test
     void aTurnAtThePolesGivesTheLegacyView() {

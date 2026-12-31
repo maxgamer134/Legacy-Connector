@@ -50,4 +50,30 @@ class PlayerInfos1710Test {
         assertTrue(players.list.isEmpty());
         assertTrue(players.map.isEmpty());
     }
+
+    /** A mod walks the list while somebody joins or leaves; its own entries stay, what it took out does not come back. */
+    @Test
+    void aWalkGoesOnWhilePlayersComeAndGo() {
+        var players = new NetHandlerPlayClient.PlayerInfos();
+        players.update(Map.of("Anna", 20));
+        var first = players.list;
+        var made = new GuiPlayerInfo("made up");
+        first.add(made);
+        var walk = first.iterator();
+        walk.next();
+        players.update(Map.of("Bob", 10));
+        assertSame(made, walk.next());
+        assertEquals(List.of(made, players.map.get("Bob")), players.list);
+        var second = players.list;
+        second.remove(players.map.get("Bob"));
+        players.update(Map.of("Bob", 30));
+        assertSame(second, players.list, "nobody came or went");
+        assertEquals(List.of(made), players.list);
+    }
+
+    /** The list a mod keeps is one object, whatever happens on the server. */
+    @Test
+    void theHandlersListIsOne() {
+        assertSame(NetHandlerPlayClient.mcc$get$playerInfoList(null), NetHandlerPlayClient.mcc$get$playerInfoList(null));
+    }
 }

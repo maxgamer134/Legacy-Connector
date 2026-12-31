@@ -275,6 +275,15 @@ public class FluidAttributes1182 {
     }
 
     /** Forge 40's builder: the same defaults. */
+    /** Whether both answer the same for the same fluid. Never for a mod's own class, whose answers nobody knows. */
+    final boolean sameAs(FluidAttributes1182 o) {
+        if (getClass() != o.getClass() || getClass() != FluidAttributes1182.class && getClass() != Water.class) return false;
+        return fluid == o.fluid && java.util.Objects.equals(stillTexture, o.stillTexture) && java.util.Objects.equals(flowingTexture, o.flowingTexture)
+                && java.util.Objects.equals(overlayTexture, o.overlayTexture) && fillSound == o.fillSound && emptySound == o.emptySound
+                && luminosity == o.luminosity && density == o.density && temperature == o.temperature && viscosity == o.viscosity
+                && isGaseous == o.isGaseous && rarity == o.rarity && color == o.color && java.util.Objects.equals(translationKey, o.translationKey);
+    }
+
     public static class Builder {
         private final ResourceLocation stillTexture;
         private final ResourceLocation flowingTexture;

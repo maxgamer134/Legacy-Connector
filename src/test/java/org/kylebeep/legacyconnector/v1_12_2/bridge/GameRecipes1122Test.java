@@ -306,9 +306,66 @@ class GameRecipes1122Test {
             assertFalse(GameRecipes1122.gone(stick));
             GameRecipes1122.tagsBound();
             assertTrue(GameRecipes1122.gone(stick));
+            // the pattern recipe has no recipe of the game behind it that a data pack could take out: it stays, and a banner with a stripe is made of it
+            assertFalse(GameRecipes1122.gone(game("banneraddpattern")));
+            ItemStack[] cells = new ItemStack[9];
+            java.util.Arrays.fill(cells, ItemStack.EMPTY);
+            cells[1] = new ItemStack(Items.BANNER, 1, 15);
+            for (int i = 6; i < 9; i++) cells[i] = new ItemStack(Items.DYE, 1, 1);
+            ItemStack striped = CraftingManager.findMatchingResult(grid(cells), null);
+            assertSame(Items.BANNER, striped.getItem());
+            var pattern = striped.getSubCompound("BlockEntityTag").getTagList("Patterns", 10).getCompoundTagAt(0);
+            assertEquals("bs 1", pattern.getString("Pattern") + " " + pattern.getInteger("Color"));
         } finally {
             org.kylebeep.legacyconnector.core.ReloadRecipes.applied(null, null);
             GameRecipes1122.tagsBound();
+        }
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.world.World holding(net.minecraft.resources.ResourceLocation id, net.minecraft.world.item.Item... cells)
+            throws ReflectiveOperationException {
+        var level = org.kylebeep.legacyconnector.BlocksLevel.of(Map.of());
+        level.recipes = new net.minecraft.world.item.crafting.RecipeManager(net.minecraft.core.RegistryAccess.EMPTY);
+        var list = net.minecraft.core.NonNullList.<net.minecraft.world.item.crafting.Ingredient>create();
+        for (var cell : cells) list.add(net.minecraft.world.item.crafting.Ingredient.of(cell));
+        level.recipes.replaceRecipes(List.of(new net.minecraft.world.item.crafting.RecipeHolder<>(id, new net.minecraft.world.item.crafting.ShapelessRecipe("",
+                net.minecraft.world.item.crafting.CraftingBookCategory.MISC, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK, 4), list))));
+        return WorldBridge1122.wrap(level);
+    }
+
+    /** 1.12.2 walked the registry: a recipe a mod removes while a world runs is gone at once, whatever the game holds until its data packs load again. */
+    @Test
+    void aRecipeOfTheGameRemovedLiveCraftsNoMore() throws ReflectiveOperationException {
+        IRecipe stick = game("stick");
+        var birch = net.minecraft.world.item.Items.BIRCH_PLANKS;
+        var world = holding(net.minecraft.resources.ResourceLocation.withDefaultNamespace("stick"), birch, birch);
+        assertEquals(4, Crafting1122.modernResult(column(planks(2)), world).getCount());
+        RECIPES.remove(stick.getRegistryName());
+        assertTrue(Crafting1122.modernResult(column(planks(2)), world).isEmpty());
+        assertNull(Crafting1122.modernRemaining(column(planks(2)), world));
+        var other = holding(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("another", "stick"), birch, birch);
+        assertEquals(4, Crafting1122.modernResult(column(planks(2)), other).getCount(), "a data pack's recipe is no entry of the registry");
+    }
+
+    @Test
+    void aModsRecipeRemovedLiveCraftsNoMore() throws ReflectiveOperationException {
+        var cells = NonNullList.<Ingredient>create();
+        cells.add(Ingredient.fromStacks(new ItemStack(Items.BONE)));
+        var own = new ShapelessRecipes("", new ItemStack(Items.STICK, 4), cells);
+        own.setRegistryName(new ResourceLocation("gamerecipes", "bone_stick"));
+        var f = RecipeBridge1122.class.getDeclaredField("craftingIds");
+        f.setAccessible(true);
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("gamerecipes", "bone_stick_code");
+        var world = holding(id, net.minecraft.world.item.Items.BONE);
+        RECIPES.register(own);
+        f.set(null, Map.of(id, own));
+        try {
+            assertEquals(4, Crafting1122.modernResult(grid(new ItemStack(Items.BONE)), world).getCount());
+            RECIPES.remove(own.getRegistryName());
+            assertTrue(Crafting1122.modernResult(grid(new ItemStack(Items.BONE)), world).isEmpty());
+        } finally {
+            RECIPES.remove(own.getRegistryName());
+            f.set(null, Map.of());
         }
     }
 

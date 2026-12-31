@@ -85,18 +85,24 @@ public class Item {
 
     // ------------------------------------------------------------------ static lookups
 
-    /** The block face the player is looking at (reach 4.5 survival / 5 creative), or null. */
+    /** The block face the player is looking at (as far as {@link #mcc$reach}), or null. */
     protected legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition getMovingObjectPositionFromPlayer(
             legacyconnector.v1_7_10.net.minecraft.world.World world, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, boolean liquids) {
         var hooked = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.itemRayTrace(world, player, liquids);
         if (hooked != null) return hooked;
-        double reach = player.mcc$player().isCreative() ? 5.0D : 4.5D;
+        double reach = mcc$reach(player);
         var eye = player.mcc$player().getEyePosition(1.0F);
         var look = player.mcc$player().getViewVector(1.0F);
         return world.rayTraceBlocks(
                 legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x, eye.y, eye.z),
                 legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x + look.x * reach, eye.y + look.y * reach, eye.z + look.z * reach),
                 liquids, !liquids, false);
+    }
+
+    /** How far a held item looks: 5.0, on the server what the player's manager says (Forge's {@code blockReachDistance}, which mods set). */
+    public static double mcc$reach(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
+        return player instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP server
+                ? legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP.mcc$get$theItemInWorldManager(server).getBlockReachDistance() : 5.0D;
     }
 
     public static int getIdFromItem(Item item) {
@@ -781,9 +787,14 @@ public class Item {
      */
     protected final IIcon mcc$vanillaItemIcon(int damage, int pass) {
         if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
+        // 1.7.10's head item is a flat picture (LegacySkullIcons); the modern model's only sprite is soul sand
+        if (this instanceof ItemSkull) {
+            String[] kinds = ItemSkull.field_94587_a;
+            return VANILLA_ICONS.registerIcon("minecraft:skull_" + kinds[damage < 0 || damage >= kinds.length ? 0 : damage]);
+        }
         var modern = new ItemStack(this, 1, damage).mcc$modern();
         String name = org.kylebeep.legacyconnector.v1_7_10.client.VanillaModelIcons.itemName(modern.getItem(), pass);
-        if (name != null) return VANILLA_ICONS.registerIcon("minecraft:" + name);
+        if (name != null) return VANILLA_ICONS.mcc$vanillaIcon(name);
         // a modern item no 1.7.10 name stands for (another version's mod item a legacy renderer draws): its own model's sprite
         String sprite = org.kylebeep.legacyconnector.v1_7_10.client.VanillaModelIcons.itemSprite(modern.getItem(), pass);
         return sprite == null ? null : MODERN_ICONS.computeIfAbsent(sprite,
@@ -834,9 +845,19 @@ public class Item {
         list.addAll(items);
     }
 
-    /** Forge 3.x / 1.4.7: the stacks the item shows in the creative inventory and NEI (the default is the item itself); the default {@code getSubItems} reads it. */
+    /**
+     * Forge 3.x / 1.4.7: the stacks the item shows in the creative inventory and NEI; the default {@code getSubItems} reads it, which lists the item itself when
+     * this lists nothing. Minecraft 1.2.5's Forge listed the item here (not a potion or a spawn egg), and a mod of that
+     * version whose block hands the question to its item, or whose item calls super, counts on it.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
     public void addCreativeItems(java.util.ArrayList itemList) {
+        if (!org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.hasMods()
+                || !org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.isModClass(MCC$CALLER.getCallerClass())) return; // the layer itself asks what a mod's class adds
+        if (this != legacyconnector.v1_7_10.net.minecraft.init.Items.potionitem && this != legacyconnector.v1_7_10.net.minecraft.init.Items.spawn_egg) itemList.add(new ItemStack(this, 1));
     }
+
+    private static final StackWalker MCC$CALLER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
     public void addInformation(ItemStack stack, EntityPlayer player, List list, boolean advanced) {
         if (mcc$vanillaShell() && stack != null && list != null) {

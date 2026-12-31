@@ -39,8 +39,16 @@ public interface IIcon {
         return Math.round(getMinV() * getSheetHeight());
     }
 
-    /** The modern sprite id the shim draws this icon with (what {@link #getIconName} returns unless an icon reports a legacy name). */
+    /** The modern sprite id the shim draws this icon with ({@link #getIconName} is the name the mod registered it with). */
     default String mcc$modernName() {
-        return getIconName();
+        return mcc$modernName(true);
+    }
+
+    /**
+     * {@link #mcc$modernName()} for a caller that draws from the block atlas or from the item atlas, which may both have an icon of the name. A mod's own icon
+     * class passes on the name of the icon it wraps, with a part of its own behind it at most.
+     */
+    default String mcc$modernName(boolean block) {
+        return legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap.mcc$spriteId(getIconName(), block);
     }
 }

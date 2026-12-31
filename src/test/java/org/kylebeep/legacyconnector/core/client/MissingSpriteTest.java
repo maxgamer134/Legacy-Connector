@@ -35,10 +35,15 @@ class MissingSpriteTest {
     }
 
     @Test
-    void in1122() {
+    void in1122() throws ReflectiveOperationException {
         var missing = new Sprite("minecraft:missingno", 0);
         var stone = new Sprite("testmod:blocks/stone", 4);
         var map = new legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureMap("textures");
+        // it stands for the block atlas: a map a mod made for itself has only the sprites registered in it
+        var blocks = map.getClass().getDeclaredField("blocks");
+        blocks.setAccessible(true);
+        var games = blocks.get(null);
+        blocks.set(null, map);
         var early = map.getAtlasSprite("testmod:blocks/stone");
         Sprites1122.setBaking(id -> id.equals(stone.contents().name()) ? stone : missing);
         try {
@@ -50,6 +55,7 @@ class MissingSpriteTest {
             assertSame(early, map.mcc$spriteOf(stone));
             assertEquals(stone.getU0(), early.getMinU());
         } finally {
+            blocks.set(null, games);
             Sprites1122.setBaking(null);
         }
     }

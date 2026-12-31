@@ -11,6 +11,7 @@ import net.neoforged.bus.api.EventPriority;
  * links to these, which keep the result where the {@code @event.} call rules of Forge's events keep it ({@link ForgeApi1201#eventSetResult}), so the
  * layer reads one value whichever way the mod set it. Cancellation stays with {@code ICancellableEvent}, as for NeoForge's events.
  */
+@legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$HasResult
 public abstract class LegacyForgeEvent extends Event {
     public void setResult(Event$Result result) {
         ForgeApi1201.eventSetResult(this, result);

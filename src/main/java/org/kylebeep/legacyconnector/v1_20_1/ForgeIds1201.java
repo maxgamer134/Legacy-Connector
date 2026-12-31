@@ -1,23 +1,12 @@
 package org.kylebeep.legacyconnector.v1_20_1;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.JsonOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
 import java.util.Map;
-import java.util.stream.Stream;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
-import org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat;
 
 /**
  * Registry ids Forge 1.20.1 had that 1.21.1 renamed or dropped, kept answering the way Forge's registrations answered them. The data converter rewrites
@@ -27,8 +16,8 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat;
  * {@code forge:entity_gravity}, {@code forge:nametag_distance}): aliases of the vanilla / NeoForge attribute that took their place.</li>
  * <li>Forge's loot condition {@code forge:loot_table_id}: an alias of NeoForge's.</li>
  * <li>Forge's NBT ingredients ({@code forge:nbt}, {@code forge:partial_nbt}, and the {@code neoforge:} spelling the id mapping writes): ingredient
- * types of the layer, decoded as the data converter decodes them ({@link MiscCompat#legacyNbtIngredient}, a data component ingredient), so the
- * decoded ingredient is a NeoForge one and encodes and syncs as such.</li>
+ * types of the layer with Forge's own tests ({@link org.kylebeep.legacyconnector.v1_20_1.migrate.PartialNbtIngredient1201},
+ * {@link org.kylebeep.legacyconnector.v1_20_1.migrate.StrictNbtIngredient1201}).</li>
  * </ul>
  * <p>The same for vanilla's own ids that a version after 1.13.2 renamed ({@link #VANILLA}): Forge and the game resolved them in the version the mod was made
  * for, in recipes, loot, tags and a lookup by name alike. 1.13.2's {@code minecraft:stone_slab} (today's smooth stone slab) is not among them: the name is
@@ -71,8 +60,8 @@ public final class ForgeIds1201 {
             "forge:nbt", STRICT_NBT, "neoforge:nbt", STRICT_NBT, "forge:strict_nbt", STRICT_NBT, "neoforge:strict_nbt", STRICT_NBT,
             "forge:partial_nbt", PARTIAL_NBT, "neoforge:partial_nbt", PARTIAL_NBT);
 
-    static final IngredientType<ICustomIngredient> STRICT_TYPE = new IngredientType<>(nbtCodec("forge:nbt"));
-    static final IngredientType<ICustomIngredient> PARTIAL_TYPE = new IngredientType<>(nbtCodec("forge:partial_nbt"));
+    static final IngredientType<?> STRICT_TYPE = org.kylebeep.legacyconnector.v1_20_1.migrate.StrictNbtIngredient1201.TYPE;
+    static final IngredientType<?> PARTIAL_TYPE = org.kylebeep.legacyconnector.v1_20_1.migrate.PartialNbtIngredient1201.TYPE;
 
     /** Mod bus listener. */
     public static void onRegister(RegisterEvent event) {
@@ -116,40 +105,5 @@ public final class ForgeIds1201 {
         } catch (IllegalArgumentException e) {
             // another mod already aliased the name elsewhere: its mapping stands
         }
-    }
-
-    /**
-     * A map codec that reads Forge's NBT ingredient fields ({@code item} or {@code items}, {@code nbt}) as the given Forge type. The ingredient it makes
-     * is NeoForge's own (its type is NeoForge's), so this codec is never asked to encode.
-     */
-    static MapCodec<ICustomIngredient> nbtCodec(String forgeType) {
-        return new MapCodec<>() {
-            @Override
-            public <T> Stream<T> keys(DynamicOps<T> ops) {
-                return Stream.of("item", "items", "nbt").map(ops::createString);
-            }
-
-            @Override
-            public <T> DataResult<ICustomIngredient> decode(DynamicOps<T> ops, MapLike<T> input) {
-                try {
-                    JsonObject json = new JsonObject();
-                    input.entries().forEach(p -> {
-                        String key = ops.getStringValue(p.getFirst()).result().orElse(null);
-                        if (key != null && !key.equals("type")) json.add(key, ops.convertTo(JsonOps.INSTANCE, p.getSecond()));
-                    });
-                    json.addProperty("type", forgeType);
-                    var ingredient = MiscCompat.legacyNbtIngredient((JsonElement) json);
-                    ICustomIngredient custom = ingredient == null ? null : ingredient.getCustomIngredient();
-                    return custom == null ? DataResult.error(() -> "Not a Forge NBT ingredient: " + json) : DataResult.success(custom);
-                } catch (RuntimeException e) {
-                    return DataResult.error(() -> "Forge NBT ingredient: " + e.getMessage());
-                }
-            }
-
-            @Override
-            public <T> RecordBuilder<T> encode(ICustomIngredient value, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-                return prefix.withErrorsFrom(DataResult.error(() -> "A Forge NBT ingredient is encoded as the NeoForge ingredient it became"));
-            }
-        };
     }
 }

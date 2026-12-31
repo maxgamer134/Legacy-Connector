@@ -1681,7 +1681,8 @@ def widenShimClasses = tasks.register('widenShimClasses') {
                 java.nio.file.Files.copy(new File(javacOut, rel).toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
             }
             removed.each { rel -> new File(out, rel).delete() }
-            def shim = (changed + removed).findAll { it.startsWith('legacyconnector/') }
+            // and the one enum outside the shim that mods extend (ShimAccessWidener.EXTENDED_ENUMS)
+            def shim = (changed + removed).findAll { it.startsWith('legacyconnector/') || it == 'org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory.class' }
             if (!shim.isEmpty()) {
                 File list = new File(temporaryDir, 'widen-changed.txt')
                 list.text = shim.join('\n')

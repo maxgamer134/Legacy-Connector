@@ -1,0 +1,41 @@
+package org.kylebeep.legacyconnector.core;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+/**
+ * Old teleport routines move an entity by hand: out of the world's entity list, then {@code onEntityRemoved}, then a copy of it into the other world. The
+ * entity was gone for good with those two steps, without {@code setDead}; here the level still holds it, and it would stand in both worlds.
+ */
+public final class LevelMoves {
+    /** The entities {@link #leave} took out, by identity: a mod may put the same object into the other world instead of a copy. */
+    private static final java.util.Set<Entity> LEFT = java.util.Collections.newSetFromMap(new com.google.common.collect.MapMaker().weakKeys().makeMap());
+
+    private LevelMoves() {}
+
+    /** The server's tick, else the level's time: what a list of the layer is rebuilt by. */
+    public static long tick(Level level) {
+        if (level instanceof ServerLevel s && s.getServer() != null) return s.getServer().getTickCount();
+        return level == null ? 0L : level.getGameTime();
+    }
+
+    /** Takes an entity the mod removed by hand out of the level. A player stays: the modern one leaves a level by moving to another only. */
+    public static void leave(Level level, Entity moved) {
+        if (!leaves(level, moved)) return;
+        moved.remove(Entity.RemovalReason.CHANGED_DIMENSION); // drops nothing of what it carries
+        LEFT.add(moved);
+    }
+
+    /** An entity taken out by hand is about to be spawned: it lives again, in that level. Nothing happens to any other. */
+    public static void arrive(Level level, Entity moved) {
+        if (level == null || moved == null || !LEFT.remove(moved) || moved.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION) return;
+        moved.revive();
+        moved.level = level;
+    }
+
+    static boolean leaves(Level level, Entity moved) {
+        return moved != null && level instanceof ServerLevel && !(moved instanceof Player) && moved.level() == level && !moved.isRemoved();
+    }
+}

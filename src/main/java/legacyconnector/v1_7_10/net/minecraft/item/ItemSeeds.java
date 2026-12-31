@@ -25,7 +25,18 @@ public class ItemSeeds extends Item implements IPlantable {
         this.field_150184_b = soil;
     }
 
+    /** Up to 1.6.4: crop and soil by block id, looked up when asked (the blocks may be made after the item). */
+    public ItemSeeds(int cropId, int soilId) {
+        this(null, null);
+        this.mcc$cropById = legacyconnector.v1_6_4.net.minecraft.util.Ids.lazyBlock(cropId);
+        this.mcc$soilById = legacyconnector.v1_6_4.net.minecraft.util.Ids.lazyBlock(soilId);
+    }
+
+    private java.util.function.Supplier<Block> mcc$cropById;
+    private java.util.function.Supplier<Block> mcc$soilById;
+
     private Block crops() {
+        if (field_150925_a == null && mcc$cropById != null) field_150925_a = mcc$cropById.get();
         if (field_150925_a == null && mcc$vanilla != null) {
             field_150925_a = switch (mcc$vanilla.legacyName()) {
                 case "minecraft:wheat_seeds" -> Blocks.wheat;
@@ -44,6 +55,7 @@ public class ItemSeeds extends Item implements IPlantable {
     }
 
     private Block soil() {
+        if (field_150184_b == null && mcc$soilById != null) field_150184_b = mcc$soilById.get();
         if (field_150184_b == null && mcc$vanilla != null) {
             field_150184_b = mcc$vanilla.legacyName().equals("minecraft:nether_wart") ? Blocks.soul_sand : Blocks.farmland;
         }

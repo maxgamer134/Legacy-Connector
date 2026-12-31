@@ -242,6 +242,11 @@ public class ModelBiped extends ModelBase {
             bipedLeftArm.rotateAngleY = 0.1F + bipedHead.rotateAngleY + 0.4F;
             bipedRightArm.rotateAngleX = -pi / 2.0F + bipedHead.rotateAngleX;
             bipedLeftArm.rotateAngleX = -pi / 2.0F + bipedHead.rotateAngleX;
+            // the arms that aim sway too
+            bipedRightArm.rotateAngleZ += MathHelper.cos(age * 0.09F) * 0.05F + 0.05F;
+            bipedLeftArm.rotateAngleZ -= MathHelper.cos(age * 0.09F) * 0.05F + 0.05F;
+            bipedRightArm.rotateAngleX += MathHelper.sin(age * 0.067F) * 0.05F;
+            bipedLeftArm.rotateAngleX -= MathHelper.sin(age * 0.067F) * 0.05F;
         }
     }
 

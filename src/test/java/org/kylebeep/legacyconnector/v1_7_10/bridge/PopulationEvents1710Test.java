@@ -139,4 +139,31 @@ class PopulationEvents1710Test {
         assertEquals(false, seen.contains("populate DUNGEON"));
         assertEquals(1, seen.stream().filter("populate ICE"::equals).count());
     }
+
+    /** Refuses the animals of the chunks at x = 2, and the ice everywhere. */
+    public static final class NoAnimals {
+        @SubscribeEvent
+        public void populate(PopulateChunkEvent.Populate e) {
+            if (e.type == PopulateChunkEvent.Populate.EventType.ICE || e.type == PopulateChunkEvent.Populate.EventType.ANIMALS && e.chunkX == 2)
+                e.setResult(legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.Event.Result.DENY);
+        }
+    }
+
+    /** Forge put a new chunk's animals there itself, unless a mod refused; the game does it in a later step, which finds the refusal once. */
+    @Test
+    void refusedAnimalsStayAwayFromThatChunkOnly() throws Exception {
+        var region = org.kylebeep.legacyconnector.GenRegionForTests.empty();
+        World world = new World(region) {};
+        var mod = new NoAnimals();
+        MinecraftForge.TERRAIN_GEN_BUS.register(mod);
+        try (var kept = org.kylebeep.legacyconnector.core.worldgen.RefusedAnimalsTest.keep()) {
+            for (int at : new int[] {2, 5}) TerrainEvents1710.overworld(null, world, new Random(1), at, 3, true, false, kind -> false);
+            assertEquals(true, org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.take(region.getChunk(2, 3)));
+            assertEquals(false, org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.take(region.getChunk(2, 3)), "used up");
+            assertEquals(false, org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.take(region.getChunk(5, 3)));
+            assertEquals(false, org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.take(region.getChunk(3, 3)));
+        } finally {
+            MinecraftForge.TERRAIN_GEN_BUS.unregister(mod);
+        }
+    }
 }

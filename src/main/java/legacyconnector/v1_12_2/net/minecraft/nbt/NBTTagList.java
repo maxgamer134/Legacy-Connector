@@ -72,7 +72,7 @@ public class NBTTagList extends NBTBase implements Iterable<NBTBase> {
     public void appendTag(NBTBase tag) {
         if (mcc$list.isEmpty() || mcc$list.getElementType() == tag.getId()) {
             mcc$list.add(tag.mcc$modern());
-            if (tag instanceof NBTTagCompound || tag instanceof NBTTagList) tag.mcc$parent = this;
+            if (tag instanceof NBTTagCompound || tag instanceof NBTTagList) tag.mcc$attach(this);
             mcc$markDirty();
         }
         // 1.12.2 logged "Adding mismatching tag types to tag list" and dropped the tag.
@@ -92,7 +92,7 @@ public class NBTTagList extends NBTBase implements Iterable<NBTBase> {
     public NBTTagCompound getCompoundTagAt(int index) {
         if (index >= 0 && index < mcc$list.size() && mcc$list.get(index) instanceof CompoundTag c) {
             NBTTagCompound view = new NBTTagCompound(c);
-            view.mcc$parent = this;
+            view.mcc$attach(this);
             return view;
         }
         return new NBTTagCompound();
@@ -111,7 +111,7 @@ public class NBTTagList extends NBTBase implements Iterable<NBTBase> {
     }
 
     public String getStringTagAt(int index) {
-        return index >= 0 && index < mcc$list.size() ? mcc$list.get(index).getAsString() : "";
+        return index >= 0 && index < mcc$list.size() ? org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.saved(mcc$list.get(index).getAsString()) : "";
     }
 
     public int tagCount() {
@@ -139,7 +139,7 @@ public class NBTTagList extends NBTBase implements Iterable<NBTBase> {
     public void set(int index, NBTBase tag) {
         if (index >= 0 && index < mcc$list.size() && mcc$list.getElementType() == tag.getId()) {
             mcc$list.set(index, tag.mcc$modern());
-            if (tag instanceof NBTTagCompound || tag instanceof NBTTagList) tag.mcc$parent = this;
+            if (tag instanceof NBTTagCompound || tag instanceof NBTTagList) tag.mcc$attach(this);
             mcc$markDirty();
         }
     }

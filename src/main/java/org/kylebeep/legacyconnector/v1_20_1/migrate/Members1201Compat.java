@@ -215,6 +215,8 @@ public final class Members1201Compat {
      * (the attachment is the entity's height unless the type sets another), which is 1.20.1's {@code getBbHeight() + 0.5}.
      */
     public static float nameTagOffsetY(Entity entity) {
+        var own = AskedOverrides1201.own(entity, AskedOverrides1201.NameTagHeight.class, "getNameTagOffsetY()F");
+        if (own != null) return own.getNameTagOffsetY();
         net.minecraft.world.phys.Vec3 at = entity.getAttachments().getNullable(net.minecraft.world.entity.EntityAttachment.NAME_TAG, 0, entity.getYRot());
         return (at == null ? entity.getBbHeight() : (float) at.y) + 0.5F;
     }

@@ -114,7 +114,7 @@ public final class LegacyResourcePacks {
     }
 
     private static void add(List<IResourcePack> out, Object o) {
-        if (!(o instanceof IResourcePack pack) || o instanceof legacyconnector.v1_7_10.cpw.mods.fml.client.FMLContainerHolder
+        if (!(o instanceof IResourcePack pack) || o instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.FMLContainerHolder
                 || o instanceof ModernPack || CONTAINERS.contains(o) || out.contains(pack)) return;
         out.add(pack);
     }

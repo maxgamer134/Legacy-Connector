@@ -12,6 +12,7 @@ import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.ItemStack;
+import org.kylebeep.legacyconnector.core.degraded.FailedCalls;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +39,39 @@ public final class CritCompat {
     public static <T> T decode(Codec<T> codec, JsonElement json) {
         if (json == null || json.isJsonNull()) return null;
         return decodeWith(codec, json, ops());
+    }
+
+    /**
+     * A predicate a mod reads, from 1.20.1's keys ({@code tag}, {@code nbt}, {@code biome}...) as well: the codec ignores a key it does not know, and a
+     * predicate that lost its tag matches everything. The loader's converter does it, reached by name as {@link ConventionTags1201} reaches its tag table.
+     */
+    static <T> T decodeOld(String kind, Codec<T> codec, JsonElement json) {
+        if (json == null || json.isJsonNull()) return null;
+        if (Converter.LEGACY_PREDICATE != null) {
+            try {
+                json = com.google.gson.JsonParser.parseString((String) Converter.LEGACY_PREDICATE.invokeExact(kind, json.toString()));
+            } catch (Throwable t) {
+                LOG.warn("Cannot convert the {} predicate {}: {}", kind, json, t.toString());
+            }
+        }
+        // without a decode in progress a tag may not be known yet (loot tables are read before the tags are bound): it is made, as the game's own loot reader does
+        DynamicOps<?> ops = CURRENT.get();
+        if (ops == null) ops = RegistryOps.create(JsonOps.INSTANCE, LootTableRegistries.tagAdding(MigrateContext.registries()));
+        return decodeWith(codec, json, ops);
+    }
+
+    private static final class Converter {
+        static final java.lang.invoke.MethodHandle LEGACY_PREDICATE = find();
+
+        private static java.lang.invoke.MethodHandle find() {
+            try {
+                Class<?> c = Class.forName("org.kylebeep.legacyconnector.loader.resource.DataConverter1201", true, CritCompat.class.getClassLoader());
+                return java.lang.invoke.MethodHandles.publicLookup().findStatic(c, "legacyPredicate",
+                        java.lang.invoke.MethodType.methodType(String.class, String.class, String.class));
+            } catch (ReflectiveOperationException | LinkageError e) {
+                return null;
+            }
+        }
     }
 
     private static <T, U> T decodeWith(Codec<T> codec, JsonElement json, DynamicOps<U> ops) {
@@ -99,7 +133,7 @@ public final class CritCompat {
 
     /** {@code EntityPredicate.fromJson(json, name, context)}: a list of loot conditions, or one entity predicate (what most files have). */
     public static ContextAwarePredicate entityFromJson(JsonObject json, String name, LegacyDeserializationContext context) {
-        ContextAwarePredicate p = json.has(name) ? decode(EntityPredicate.ADVANCEMENT_CODEC, json.get(name)) : null;
+        ContextAwarePredicate p = json.has(name) ? decodeOld("entity", EntityPredicate.ADVANCEMENT_CODEC, json.get(name)) : null;
         return p == null ? anyPlayer() : p;
     }
 
@@ -114,12 +148,18 @@ public final class CritCompat {
         return ItemPredicate.Builder.item().build();
     }
 
+    /** 1.20.1 had one constant of each, which mods compare with {@code ==}. */
+    private static final class Any {
+        static final EntityPredicate ENTITY = EntityPredicate.Builder.entity().build();
+        static final LocationPredicate LOCATION = LocationPredicate.Builder.location().build();
+    }
+
     public static EntityPredicate anyEntity() {
-        return EntityPredicate.Builder.entity().build();
+        return Any.ENTITY;
     }
 
     public static LocationPredicate anyLocation() {
-        return LocationPredicate.Builder.location().build();
+        return Any.LOCATION;
     }
 
     /** 1.20.1's {@code ItemPredicate.register(id, factory)}: custom predicate types, read from a {@code "type"} key of the JSON before the vanilla fields. */
@@ -163,7 +203,7 @@ public final class CritCompat {
             var factory = type == null ? null : CUSTOM_ITEM_PREDICATES.get(type);
             if (factory != null) return factory.apply(json.getAsJsonObject());
         }
-        ItemPredicate p = decode(ItemPredicate.CODEC, json);
+        ItemPredicate p = decodeOld("item", ItemPredicate.CODEC, json);
         return p == null ? anyItem() : p;
     }
 
@@ -180,7 +220,7 @@ public final class CritCompat {
     }
 
     public static EntityPredicate entityPredicateFromJson(JsonElement json) {
-        EntityPredicate p = decode(EntityPredicate.CODEC, json);
+        EntityPredicate p = decodeOld("entity", EntityPredicate.CODEC, json);
         return p == null ? anyEntity() : p;
     }
 
@@ -190,17 +230,37 @@ public final class CritCompat {
 
     /** {@code DamageSourcePredicate.fromJson(JsonElement)} (1.20.1): a predicate that is codec-decoded in 1.21.1; absent or malformed JSON is the match-anything predicate. */
     public static net.minecraft.advancements.critereon.DamageSourcePredicate damageSourceFromJson(JsonElement json) {
-        net.minecraft.advancements.critereon.DamageSourcePredicate p = decode(net.minecraft.advancements.critereon.DamageSourcePredicate.CODEC, json);
+        net.minecraft.advancements.critereon.DamageSourcePredicate p = decodeOld("damage", net.minecraft.advancements.critereon.DamageSourcePredicate.CODEC, json);
         return p == null ? new net.minecraft.advancements.critereon.DamageSourcePredicate(java.util.List.of(), java.util.Optional.empty(), java.util.Optional.empty(), java.util.Optional.empty()) : p;
     }
 
     public static LocationPredicate locationFromJson(JsonElement json) {
-        LocationPredicate p = decode(LocationPredicate.CODEC, json);
+        LocationPredicate p = decodeOld("location", LocationPredicate.CODEC, json);
         return p == null ? anyLocation() : p;
     }
 
     public static JsonElement locationToJson(LocationPredicate predicate) {
         return encode(LocationPredicate.CODEC, predicate);
+    }
+
+    /** {@code DistancePredicate.fromJson(JsonElement)}: nothing or JSON null is the predicate without a condition. */
+    public static net.minecraft.advancements.critereon.DistancePredicate distanceFromJson(JsonElement json) {
+        if (json == null || json.isJsonNull()) return RemovedMembers1201.distanceAny();
+        JsonObject o = net.minecraft.util.GsonHelper.convertToJsonObject(json, "distance");
+        return new net.minecraft.advancements.critereon.DistancePredicate(RoundCompat.doublesFromJson(o.get("x")), RoundCompat.doublesFromJson(o.get("y")),
+                RoundCompat.doublesFromJson(o.get("z")), RoundCompat.doublesFromJson(o.get("horizontal")), RoundCompat.doublesFromJson(o.get("absolute")));
+    }
+
+    /** {@code DistancePredicate.serializeToJson()}: JSON null without a condition (1.20.1's ANY), else all five ranges, an open one as JSON null. */
+    public static JsonElement distanceToJson(net.minecraft.advancements.critereon.DistancePredicate predicate) {
+        if (predicate.equals(RemovedMembers1201.distanceAny())) return com.google.gson.JsonNull.INSTANCE;
+        JsonObject o = new JsonObject();
+        o.add("x", Round11Compat.doublesToJson(predicate.x()));
+        o.add("y", Round11Compat.doublesToJson(predicate.y()));
+        o.add("z", Round11Compat.doublesToJson(predicate.z()));
+        o.add("horizontal", Round11Compat.doublesToJson(predicate.horizontal()));
+        o.add("absolute", Round11Compat.doublesToJson(predicate.absolute()));
+        return o;
     }
 
     public static boolean matches(ItemPredicate predicate, ItemStack stack) {
@@ -238,13 +298,19 @@ public final class CritCompat {
         // and it calls the mod's method
         if (create == null) create = bridge;
         final java.lang.reflect.Method createFinal = create;
-        String id;
+        // the class of a trigger need not be public: the game called it through the interface, whose methods 1.21.1 dropped (Declared opens them)
+        net.minecraft.resources.ResourceLocation asked = null;
+        Throwable failure = null;
         try {
-            id = String.valueOf(Declared.publicMethod(trigger.getClass(), "getId").invoke(trigger));
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            id = trigger.getClass().getName();
+            asked = (net.minecraft.resources.ResourceLocation) Declared.publicMethod(trigger.getClass(), "getId").invoke(trigger);
+            if (asked == null) failure = new IllegalStateException("getId() answered null");
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            failure = FailedCalls.reason(e);
         }
-        final String name = id;
+        if (failure != null) FailedCalls.report(trigger.getClass(), "the advancement trigger could not tell its id, its conditions cannot be read", failure);
+        final net.minecraft.resources.ResourceLocation id = asked;
+        final Throwable noId = failure;
+        final String name = id != null ? id.toString() : trigger.getClass().getName(); // for messages only
         return new Codec<Object>() {
             @Override
             public <U> com.mojang.serialization.DataResult<com.mojang.datafixers.util.Pair<Object, U>> decode(DynamicOps<U> ops, U input) {
@@ -254,8 +320,12 @@ public final class CritCompat {
                 try {
                     JsonObject json = asObject(ops.convertTo(JsonOps.INSTANCE, input));
                     // 1.14 and 1.15 handed the plain Gson context in, 1.16 its own (the predicates' context)
-                    Object context = createFinal.getParameterTypes()[1] == com.google.gson.JsonDeserializationContext.class ? PLAIN_CONTEXT
-                            : new LegacyDeserializationContext(net.minecraft.resources.ResourceLocation.parse(name));
+                    boolean plain = createFinal.getParameterTypes()[1] == com.google.gson.JsonDeserializationContext.class;
+                    if (!plain && id == null) {
+                        return com.mojang.serialization.DataResult.error(() -> "Cannot read the conditions of trigger " + name + " of mod "
+                                + FailedCalls.modOf(trigger.getClass()) + ": it could not tell its id: " + noId);
+                    }
+                    Object context = plain ? PLAIN_CONTEXT : new LegacyDeserializationContext(id);
                     Object instance = createFinal.invoke(trigger, json, context);
                     return com.mojang.serialization.DataResult.success(com.mojang.datafixers.util.Pair.of(instance, ops.empty()));
                 } catch (ReflectiveOperationException | RuntimeException e) {
@@ -274,8 +344,8 @@ public final class CritCompat {
                 try {
                     JsonObject json = (JsonObject) Declared.publicMethod(instance.getClass(), "serializeToJson", LegacySerializationContext.class).invoke(instance, LegacySerializationContext.INSTANCE);
                     return com.mojang.serialization.DataResult.success(JsonOps.INSTANCE.convertTo(ops, (JsonElement) json));
-                } catch (ReflectiveOperationException | RuntimeException e) {
-                    return com.mojang.serialization.DataResult.error(() -> "Cannot write the conditions of trigger " + name + ": " + e);
+                } catch (ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {
+                    return com.mojang.serialization.DataResult.error(() -> "Cannot write the conditions of trigger " + name + ": " + FailedCalls.reason(e));
                 }
             }
         };

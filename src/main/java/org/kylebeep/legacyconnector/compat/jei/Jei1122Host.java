@@ -51,6 +51,8 @@ public abstract class Jei1122Host {
     private boolean loaded;
     public final List<Page> categories = new ArrayList<>();
     final Registry registry = new Registry();
+    /** JEI 4's own categories, for the plugins that ask for them. */
+    public final VanillaPages vanilla = new VanillaPages(this);
     /** The host of the viewer that runs the plugins, for the legacy runtime's recipe lookups. */
     static volatile Jei1122Host current;
     /** The running viewer; null before the first has started. */
@@ -58,6 +60,7 @@ public abstract class Jei1122Host {
 
     protected Jei1122Host() {
         current = this;
+        Jei1122Recipes.changed();
     }
 
     /** The viewer's form of a legacy category. */
@@ -125,7 +128,8 @@ public abstract class Jei1122Host {
 
     /** What the legacy plugins told JEI 4 about item subtypes, given to the viewer for the modern items of each legacy item. */
     static final class Subtypes implements legacyconnector.v1_12_2.mezz.jei.api.ISubtypeRegistry {
-        private final Map<legacyconnector.v1_12_2.net.minecraft.item.Item, ISubtypeInterpreter> interpreters = new java.util.LinkedHashMap<>();
+        /** Replaced as a whole: a recipe lookup reads it for every stack, a plugin writes it once at the start. */
+        private volatile Map<legacyconnector.v1_12_2.net.minecraft.item.Item, ISubtypeInterpreter> interpreters = Map.of();
 
         /** The stack's tag as text with its keys in order: a recipe's result was read back from the data pack, so its equal tag can list them in another one. */
         static String tagText(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
@@ -134,7 +138,7 @@ public abstract class Jei1122Host {
         }
 
         @Override
-        public synchronized void useNbtForSubtypes(legacyconnector.v1_12_2.net.minecraft.item.Item... items) {
+        public void useNbtForSubtypes(legacyconnector.v1_12_2.net.minecraft.item.Item... items) {
             if (items == null) return;
             for (var item : items) {
                 registerSubtypeInterpreter(item, Subtypes::tagText);
@@ -143,18 +147,26 @@ public abstract class Jei1122Host {
 
         @Override
         public synchronized void registerSubtypeInterpreter(legacyconnector.v1_12_2.net.minecraft.item.Item item, ISubtypeInterpreter interpreter) {
-            if (item != null && interpreter != null) interpreters.putIfAbsent(item, interpreter); // JEI 4 kept the first and logged the second
+            // JEI 4 kept the first and logged the second; for some of the game's items that was its own
+            if (item == null || interpreter == null || interpreters.containsKey(item) || legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.VanillaSubtypes.of(item) != null) return;
+            Map<legacyconnector.v1_12_2.net.minecraft.item.Item, ISubtypeInterpreter> more = new java.util.LinkedHashMap<>(interpreters);
+            more.put(item, interpreter);
+            interpreters = more;
         }
 
+        /** A plugin's, or for the game's own items JEI 4's; the viewer tells those apart by itself, so {@link #apply} has only the plugins'. */
         @Override
-        public synchronized ISubtypeInterpreter getSubtypeInterpreter(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
-            return stack == null || stack.isEmpty() ? null : interpreters.get(stack.getItem());
+        public ISubtypeInterpreter getSubtypeInterpreter(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+            if (stack == null || stack.isEmpty()) return null;
+            var own = interpreters.get(stack.getItem());
+            return own != null ? own : legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.VanillaSubtypes.of(stack.getItem());
         }
 
+        /** What names the stack's subtype ("" for a plain one), or null when nothing interprets the item. */
         @Override
         public String getSubtypeInfo(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
             var interpreter = getSubtypeInterpreter(stack);
-            if (interpreter == null) return ISubtypeInterpreter.NONE;
+            if (interpreter == null) return null;
             try {
                 String info = interpreter.apply(stack);
                 return info == null ? ISubtypeInterpreter.NONE : info;
@@ -169,15 +181,16 @@ public abstract class Jei1122Host {
         }
 
         String infoOf(net.minecraft.world.item.ItemStack modern) {
-            return getSubtypeInfo(Stacks1122.fromModern(modern));
+            String info = getSubtypeInfo(Stacks1122.fromModern(modern));
+            return info == null ? ISubtypeInterpreter.NONE : info;
         }
 
-        synchronized boolean interprets(legacyconnector.v1_12_2.net.minecraft.item.Item item) {
+        boolean interprets(legacyconnector.v1_12_2.net.minecraft.item.Item item) {
             return interpreters.containsKey(item);
         }
 
         /** Every modern item of the legacy items a plugin interprets; {@link #infoOf} tells its stacks apart. */
-        synchronized void apply(java.util.function.Consumer<net.minecraft.world.item.Item> register) {
+        void apply(java.util.function.Consumer<net.minecraft.world.item.Item> register) {
             java.util.Set<net.minecraft.world.item.Item> registered = new java.util.HashSet<>(); // two legacy items may be one today
             for (var item : interpreters.keySet()) {
                 java.util.Set<net.minecraft.world.item.Item> modern = new java.util.LinkedHashSet<>();
@@ -241,6 +254,9 @@ public abstract class Jei1122Host {
         loadPlugins();
         Helpers.MOD_INGREDIENTS.clear();
         OWN_TYPES.clear();
+        Helpers.BLACKLIST.clear(); // each start of JEI 4 asked the plugins for it again
+        Helpers.fuels = null;
+        Helpers.potionIngredients = null;
         Helpers.INGREDIENTS.mcc$reset();
         legacyconnector.v1_12_2.mezz.jei.Internal.setIngredientRegistry(Helpers.INGREDIENTS);
         legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.setModIdHelper(legacyconnector.v1_12_2.mezz.jei.startup.ForgeModIdHelper.getInstance());
@@ -330,6 +346,8 @@ public abstract class Jei1122Host {
         loadPlugins();
         categories.clear();
         registry.clear();
+        vanilla.clear();
+        Jei1122Recipes.changed();
         List<IRecipeCategory<?>> legacy = new ArrayList<>();
         for (IModPlugin p : plugins) {
 
@@ -376,25 +394,10 @@ public abstract class Jei1122Host {
     private List<Recipe> wrappers(Page c) {
         List<Recipe> out = new ArrayList<>();
         for (Object o : registry.recipes.getOrDefault(c.uid, List.of())) {
-            IRecipeWrapper w = null;
-            try {
-                if (o instanceof IRecipeWrapper rw) {
-                    w = rw;
-                } else if (o != null) {
-                    for (var h : registry.handlers) {
-                        if (h.uid.equals(c.uid) && h.recipeClass.isInstance(o)) {
-                            @SuppressWarnings("unchecked")
-                            var factory = (IRecipeWrapperFactory<Object>) h.factory;
-                            w = factory.getRecipeWrapper(o);
-                            break;
-                        }
-                    }
-                }
-            } catch (RuntimeException | LinkageError e) {
-                if (FAILED.add(o.getClass())) LOG.warn("1.12.2 JEI recipe {} of {} has no wrapper: {}", o.getClass().getName(), c.uid, e.toString());
-            }
+            if (o == null) continue;
+            IRecipeWrapper w = registry.wrapper(o, c.uid);
             if (w != null) out.add(new Recipe(w, c));
-            else if (o != null && FAILED.add(o.getClass())) LOG.warn("1.12.2 JEI recipe {} of {} is no recipe wrapper and no handler takes it; dropped", o.getClass().getName(), c.uid);
+            else if (FAILED.add(o.getClass())) LOG.warn("1.12.2 JEI recipe {} of {} has no wrapper; dropped", o.getClass().getName(), c.uid);
         }
         return out;
     }
@@ -412,13 +415,10 @@ public abstract class Jei1122Host {
         return out.isEmpty() ? "category" : out;
     }
 
-    private static final java.util.Set<String> VANILLA = java.util.Set.of(VanillaRecipeCategoryUid.CRAFTING, VanillaRecipeCategoryUid.SMELTING, VanillaRecipeCategoryUid.FUEL,
-            VanillaRecipeCategoryUid.BREWING, VanillaRecipeCategoryUid.ANVIL, VanillaRecipeCategoryUid.INFORMATION);
-
     /** Whether a category of that name is there: a mod's, or one of the vanilla ones. */
     final boolean knows(String uid) {
         for (Page c : categories) if (c.uid.equals(uid)) return true;
-        return VANILLA.contains(uid);
+        return VanillaPages.ALL.contains(uid);
     }
 
     /** The legacy form of what the viewer holds (items and fluids are the shim's, a mod's own types are the same objects). */
@@ -551,19 +551,43 @@ public abstract class Jei1122Host {
         return null;
     }
 
-    /** What the registry plugins (answering lookups themselves) list for the category without being asked for an ingredient. */
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    /** What the registry plugins (answering lookups themselves) list for the category without being asked for an ingredient; none that was hidden. */
     public final List<Recipe> pluginRecipes(Page c) {
+        return pluginRecipes(c, null);
+    }
+
+    /** The same for what is looked up. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public final List<Recipe> pluginRecipes(Page c, legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus<?> focus) {
+        if (registry.registryPlugins.isEmpty()) return List.of();
         List<Recipe> out = new ArrayList<>();
         for (var p : registry.registryPlugins) {
             try {
-                var wrappers = p.getRecipeWrappers((IRecipeCategory) c.legacy);
-                if (wrappers != null) for (Object w : wrappers) out.add(new Recipe((IRecipeWrapper) w, c));
+                List<?> wrappers = focus == null ? p.getRecipeWrappers((IRecipeCategory) c.legacy) : p.getRecipeWrappers((IRecipeCategory) c.legacy, focus);
+                if (wrappers != null) for (Object w : wrappers) if (!c.hidden.contains(w)) out.add(new Recipe((IRecipeWrapper) w, c));
             } catch (RuntimeException | LinkageError e) {
-                if (FAILED.add(p.getClass())) LOG.warn("1.12.2 JEI registry plugin {} failed: {}", p.getClass().getName(), e.toString());
+                pluginFailed(p, e);
             }
         }
         return out;
+    }
+
+    /** The categories the registry plugins name for what is looked up. */
+    final java.util.Set<String> pluginCategories(legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus<?> focus) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        for (var p : registry.registryPlugins) {
+            try {
+                var uids = p.getRecipeCategoryUids(focus);
+                if (uids != null) out.addAll(uids);
+            } catch (RuntimeException | LinkageError e) {
+                pluginFailed(p, e);
+            }
+        }
+        return out;
+    }
+
+    private static void pluginFailed(Object plugin, Throwable e) {
+        if (FAILED.add(plugin.getClass())) LOG.warn("1.12.2 JEI registry plugin {} failed: {}", plugin.getClass().getName(), e.toString());
     }
 
     /** What a recipe takes and makes by its wrapper (JEI 4 found recipes by these, not by the slots), as the viewer's stacks, slot by slot. */
@@ -663,9 +687,15 @@ public abstract class Jei1122Host {
         return registry.info;
     }
 
-    /** What the plugins added to a category of the viewer itself, as they gave it. */
+    /** What the plugins added to a category of the viewer itself, as wrappers: the same ones each time. */
     public final List<Object> recipesOf(String uid) {
-        return registry.recipes.getOrDefault(uid, List.of());
+        List<Object> out = new ArrayList<>();
+        for (Object o : registry.recipes.getOrDefault(uid, List.of())) {
+            IRecipeWrapper w = o == null ? null : registry.wrapper(o, uid);
+            if (w != null) out.add(w);
+            else if (o != null && FAILED.add(o.getClass())) LOG.warn("1.12.2 JEI recipe {} of {} has no wrapper; dropped", o.getClass().getName(), uid);
+        }
+        return out;
     }
 
     static List<net.minecraft.world.item.ItemStack> modernStacks(List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> in) {
@@ -715,17 +745,20 @@ public abstract class Jei1122Host {
         return List.of(modern);
     }
 
-    /** What the plugins took out of the ingredient list, as the viewer's stacks. */
-    protected static void blacklisted(List<net.minecraft.world.item.ItemStack> items, List<net.neoforged.neoforge.fluids.FluidStack> fluids) {
-        for (Object o : Helpers.BLACKLIST) {
-            if (o instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemStack s && !s.isEmpty()) items.addAll(hiddenStacks(s));
+    /** What the plugins took out of the ingredient list, as the viewer's stacks; {@code own}: the mods' own ingredients. */
+    protected static void blacklisted(List<net.minecraft.world.item.ItemStack> items, List<net.neoforged.neoforge.fluids.FluidStack> fluids, List<Object> own) {
+        for (Object o : Helpers.BLACKLIST.values()) {
+            if (o instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemStack s) items.addAll(hiddenStacks(s));
             else if (o instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack f) fluids.add(FluidBridge1122.toModern(f));
+            else if (o instanceof legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentData data) items.add(enchantedBook(data));
+            else own.add(o);
         }
     }
 
     /** The viewer runs: the plugins get JEI 4's runtime. */
     protected final void started() {
         Helpers.HIDDEN_CATEGORIES.clear();
+        Jei1122Recipes.changed();
         var filter = new legacyconnector.v1_12_2.mezz.jei.ingredients.IngredientFilter();
         Helpers.OVERLAY = new legacyconnector.v1_12_2.mezz.jei.gui.overlay.IngredientListOverlay(filter);
         Helpers.RUNTIME = new legacyconnector.v1_12_2.mezz.jei.runtime.JeiRuntime(Helpers.RECIPES, Helpers.OVERLAY, Helpers.BOOKMARKS, Helpers.RECIPES_GUI, filter);
@@ -738,7 +771,20 @@ public abstract class Jei1122Host {
 
     // ------------------------------------------------------------------ what the legacy plugins register
 
-    record Handler(Class<?> recipeClass, IRecipeWrapperFactory<?> factory, String uid) {}
+    /** A {@code handleRecipes} call as the handler JEI 4 made of it. */
+    @SuppressWarnings("unchecked")
+    record Handler(Class<?> recipeClass, IRecipeWrapperFactory<?> factory, String uid) implements legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeHandler<Object> {
+        @Override public Class<Object> getRecipeClass() { return (Class<Object>) recipeClass; }
+        @Override public String getRecipeCategoryUid() { return uid; }
+        @Override public IRecipeWrapper getRecipeWrapper(Object recipe) { return ((IRecipeWrapperFactory<Object>) factory).getRecipeWrapper(recipe); }
+        @Override public boolean isRecipeValid(Object recipe) { return true; }
+    }
+
+    /** A recipe object in a category; two equal objects are two recipes. */
+    record RecipeKey(String uid, Object recipe) {
+        @Override public boolean equals(Object o) { return o instanceof RecipeKey k && k.recipe == recipe && k.uid.equals(uid); }
+        @Override public int hashCode() { return System.identityHashCode(recipe) * 31 + uid.hashCode(); }
+    }
 
     public record Catalyst(Object ingredient, List<String> uids) {}
 
@@ -765,11 +811,20 @@ public abstract class Jei1122Host {
         final List<Jei1122Transfer.Entry> transfers = new ArrayList<>();
         final List<Ghost> ghosts = new ArrayList<>();
         final List<legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeRegistryPlugin> registryPlugins = new ArrayList<>();
-        /** The wrapper made for a recipe object of a JEI 3 plugin, to take it away again. */
-        final Map<Object, IRecipeWrapper> wrapperOf = new java.util.IdentityHashMap<>();
+        /** The wrapper made for each recipe object: a plugin that asks for it again gets the same one, which it can then hide. */
+        final Map<RecipeKey, IRecipeWrapper> wrapperOf = new java.util.concurrent.ConcurrentHashMap<>();
+        /** The recipe object behind a wrapper of {@link #wrapperOf}. */
+        final Map<IRecipeWrapper, Object> recipeOf = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+        /** The machines by category and by id, with JEI 4's own; null until asked for. */
+        private volatile Map<String, List<Object>> machines;
+        private volatile Map<Object, java.util.Set<String>> machineIds;
+        private List<Handler> ownHandlers;
 
         void clear() {
             wrapperOf.clear();
+            recipeOf.clear();
+            machines = null;
+            machineIds = null;
             extraCategories.clear();
             jei3Handlers.clear();
             pendingRecipes.clear();
@@ -818,7 +873,46 @@ public abstract class Jei1122Host {
 
         @Override
         public void addRecipeCatalyst(Object ingredient, String... uids) {
-            if (ingredient != null && uids != null) catalysts.add(new Catalyst(ingredient, List.of(uids)));
+            if (ingredient == null || uids == null) return;
+            catalysts.add(new Catalyst(ingredient, List.of(uids)));
+            machines = null;
+            machineIds = null;
+        }
+
+        private void sortMachines() {
+            Map<String, List<Object>> byUid = new java.util.HashMap<>();
+            Map<Object, java.util.Set<String>> byId = new java.util.HashMap<>();
+            for (String uid : VanillaPages.ALL) for (Object o : VanillaPages.machines(uid)) machine(byUid, byId, uid, o);
+            for (Catalyst c : List.copyOf(catalysts)) for (String uid : c.uids()) machine(byUid, byId, uid, c.ingredient());
+            machineIds = byId;
+            machines = byUid;
+        }
+
+        private static void machine(Map<String, List<Object>> byUid, Map<Object, java.util.Set<String>> byId, String uid, Object o) {
+            Object id = RecipeIndex.id(o, false);
+            if (id == null) return; // the item of a mod that is not there
+            byUid.computeIfAbsent(uid, k -> new ArrayList<>()).add(o);
+            byId.computeIfAbsent(id, k -> new java.util.LinkedHashSet<>()).add(uid);
+        }
+
+        /** The machines of a category, JEI 4's own first. */
+        List<Object> catalystsOf(String uid) {
+            var known = machines;
+            if (known == null) {
+                sortMachines();
+                known = machines;
+            }
+            return known.getOrDefault(uid, List.of());
+        }
+
+        /** The categories whose machine has the id ({@link RecipeIndex#id}). */
+        java.util.Set<String> categoriesOfCatalyst(Object id) {
+            var known = machineIds;
+            if (known == null) {
+                sortMachines();
+                known = machineIds;
+            }
+            return known.getOrDefault(id, java.util.Set.of());
         }
 
         @Override
@@ -869,7 +963,15 @@ public abstract class Jei1122Host {
 
         @Override
         public void addRecipeHandlers(legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeHandler<?>... handlers) {
-            if (handlers != null) for (var h : handlers) if (h != null) jei3Handlers.add(h);
+            if (handlers == null) return;
+            for (var h : handlers) {
+                if (h == null) continue;
+                if (jei3Handlers.stream().anyMatch(o -> o.getRecipeClass() == h.getRecipeClass())) {
+                    legacyconnector.v1_12_2.mezz.jei.util.Log.get().error("A Recipe Handler has already been registered for this recipe class: {}", h.getRecipeClass().getName());
+                } else {
+                    jei3Handlers.add(h);
+                }
+            }
         }
 
         @Override
@@ -887,39 +989,93 @@ public abstract class Jei1122Host {
             if (handler != null && guiClass != null) ghosts.add(new Ghost(guiClass, handler));
         }
 
-        /** The JEI 3 handler of a recipe object: the category and the wrapper, or null when no handler takes it. */
-        @SuppressWarnings({"unchecked", "rawtypes"})
-        Map.Entry<String, IRecipeWrapper> handle(Object recipe) {
-            for (var h : jei3Handlers) {
-                if (!h.getRecipeClass().isInstance(recipe)) continue;
-                var handler = (legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeHandler) h;
-                if (!handler.isRecipeValid(recipe)) return null;
-                String uid = handler.getRecipeCategoryUid(recipe);
-                IRecipeWrapper w = handler.getRecipeWrapper(recipe);
-                return uid == null || w == null ? null : Map.entry(uid, w);
+        /** JEI 4's handlers of the crafting recipes. */
+        private List<Handler> ownHandlers() {
+            if (ownHandlers == null) {
+                String uid = VanillaRecipeCategoryUid.CRAFTING;
+                var helpers = Helpers.INSTANCE;
+                ownHandlers = List.of(
+                        new Handler(legacyconnector.v1_12_2.net.minecraftforge.oredict.ShapedOreRecipe.class, (legacyconnector.v1_12_2.net.minecraftforge.oredict.ShapedOreRecipe r)
+                                -> new legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.crafting.ShapedOreRecipeWrapper(helpers, r), uid),
+                        new Handler(legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes.class, (legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes r)
+                                -> new legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.crafting.ShapedRecipesWrapper(helpers, r), uid),
+                        new Handler(legacyconnector.v1_12_2.net.minecraftforge.oredict.ShapelessOreRecipe.class, (legacyconnector.v1_12_2.net.minecraftforge.oredict.ShapelessOreRecipe r)
+                                -> new legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.crafting.ShapelessRecipeWrapper((legacyconnector.v1_12_2.mezz.jei.api.IJeiHelpers) helpers, r), uid),
+                        new Handler(legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapelessRecipes.class, (legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapelessRecipes r)
+                                -> new legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.crafting.ShapelessRecipeWrapper((legacyconnector.v1_12_2.mezz.jei.api.IJeiHelpers) helpers,
+                                        (legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe) r), uid));
             }
-            return null;
+            return ownHandlers;
         }
 
-        /** The category the handler of a recipe object names, or null when no handler takes it. */
-        @SuppressWarnings({"unchecked", "rawtypes"})
-        String uidOf(Object recipe) {
-            for (var h : jei3Handlers) if (h.getRecipeClass().isInstance(recipe)) return ((legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeHandler) h).getRecipeCategoryUid(recipe);
-            return null;
+        /** Every handler for recipes of the class, in the order JEI 4 asked them: for just that class before those of a parent, {@code handleRecipes} before JEI 3's. */
+        @SuppressWarnings("rawtypes")
+        List<legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeHandler> handlersOf(Class<?> recipeClass) {
+            return handlersOf(recipeClass, null);
+        }
+
+        @SuppressWarnings("rawtypes")
+        private List<legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeHandler> handlersOf(Class<?> recipeClass, String uid) {
+            List<legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeHandler> sorted = new ArrayList<>(), out = new ArrayList<>();
+            if (uid == null || uid.equals(VanillaRecipeCategoryUid.CRAFTING)) sorted.addAll(ownHandlers());
+            for (var h : handlers) if (uid == null || h.uid.equals(uid)) sorted.add(h);
+            for (var h : sorted) if (h.getRecipeClass() == recipeClass) out.add(h);
+            for (var h : jei3Handlers) if (h.getRecipeClass() == recipeClass) out.add(h);
+            for (var h : sorted) if (h.getRecipeClass() != recipeClass && h.getRecipeClass().isAssignableFrom(recipeClass)) out.add(h);
+            for (var h : jei3Handlers) if (h.getRecipeClass() != recipeClass && h.getRecipeClass().isAssignableFrom(recipeClass)) out.add(h);
+            return out;
+        }
+
+        /** The handler for recipes of the class in a category, or in any when the uid is null; null when there is none. */
+        @SuppressWarnings("rawtypes")
+        legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeHandler handlerOf(Class<?> recipeClass, String uid) {
+            var all = handlersOf(recipeClass, uid);
+            return all.isEmpty() ? null : all.get(0);
+        }
+
+        /** The wrapper of a recipe object in a category, made once; null when no handler takes it or it is broken. A wrapper without a handler is its own. */
+        @SuppressWarnings("unchecked")
+        IRecipeWrapper wrapper(Object recipe, String uid) {
+            var key = new RecipeKey(uid, recipe);
+            IRecipeWrapper known = wrapperOf.get(key);
+            if (known != null) return known;
+            if (recipe instanceof IRecipeWrapper w && recipeOf.containsKey(w)) return w; // made here before
+            var handler = handlerOf(recipe.getClass(), uid);
+            if (handler == null) return recipe instanceof IRecipeWrapper w ? w : null;
+            try {
+                if (!handler.isRecipeValid(recipe)) return null;
+                IRecipeWrapper made = handler.getRecipeWrapper(recipe);
+                if (made != null) keep(uid, recipe, made);
+                return made;
+            } catch (RuntimeException | LinkageError e) {
+                if (FAILED.add(handler instanceof Handler h ? h.factory.getClass() : handler.getClass())) {
+                    LOG.warn("1.12.2 JEI recipe {} of {} failed in its handler", recipe.getClass().getName(), uid, e);
+                }
+                return null;
+            }
+        }
+
+        void keep(String uid, Object recipe, IRecipeWrapper wrapper) {
+            wrapperOf.put(new RecipeKey(uid, recipe), wrapper);
+            recipeOf.put(wrapper, recipe);
         }
 
         /** Runs once the plugins have registered: recipe objects added without a category go through the handlers. */
         void resolvePending() {
             for (Object o : pendingRecipes) {
+                if (o == null) continue;
                 try {
-                    var e = handle(o);
-                    if (e != null) {
-                        recipes.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue());
-                        wrapperOf.put(o, e.getValue());
+                    @SuppressWarnings("unchecked")
+                    legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeHandler<Object> handler = handlerOf(o.getClass(), null);
+                    if (handler == null) {
+                        if (FAILED.add(o.getClass())) LOG.warn("1.12.2 JEI recipe {} has no handler; dropped", o.getClass().getName());
+                        continue;
                     }
-                    else if (o != null && FAILED.add(o.getClass())) LOG.warn("1.12.2 JEI recipe {} has no handler; dropped", o.getClass().getName());
+                    String uid = handler.getRecipeCategoryUid(o);
+                    IRecipeWrapper w = uid == null ? null : wrapper(o, uid);
+                    if (w != null) recipes.computeIfAbsent(uid, k -> new ArrayList<>()).add(w);
                 } catch (RuntimeException | LinkageError ex) {
-                    if (o != null && FAILED.add(o.getClass())) LOG.warn("1.12.2 JEI recipe {} failed in its handler: {}", o.getClass().getName(), ex.toString());
+                    if (FAILED.add(o.getClass())) LOG.warn("1.12.2 JEI recipe {} failed in its handler: {}", o.getClass().getName(), ex.toString());
                 }
             }
             pendingRecipes.clear();
@@ -930,26 +1086,6 @@ public abstract class Jei1122Host {
 
     /** One shown legacy recipe: its wrapper and its category. */
     public record Recipe(IRecipeWrapper wrapper, Page category) {}
-
-    /** Whether any slot of the lists holds the value (stacks by item and damage, fluids by fluid, others by equals). */
-    static boolean mcc$mentions(java.util.Collection<List<List<?>>> slots, Object value) {
-        for (List<List<?>> lists : slots) {
-            for (List<?> slot : lists) {
-                for (Object o : slot) {
-                    if (o == null) continue;
-                    if (value instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemStack v && o instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemStack s) {
-                        if (!s.isEmpty() && s.getItem() == v.getItem()
-                                && (s.getItemDamage() == legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE || s.getItemDamage() == v.getItemDamage())) return true;
-                    } else if (value instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack v && o instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack f) {
-                        if (f.getFluid() == v.getFluid()) return true;
-                    } else if (o.equals(value)) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
-    }
 
     /** A legacy category: its recipes laid out and drawn by its own code. */
     public static class Page {
@@ -962,6 +1098,27 @@ public abstract class Jei1122Host {
         final Map<IRecipeWrapper, List<Layout>> ownSlots = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
         final IDrawable background;
         final Component title;
+        private volatile RecipeIndex index;
+
+        /** The recipes by what they take and make; made when it is first asked for. */
+        final RecipeIndex index() {
+            var known = index;
+            if (known == null || known.size() != recipes.size()) index = known = RecipeIndex.of(recipes);
+            return known;
+        }
+
+        /** One more recipe while the game runs. */
+        final void add(Recipe recipe) {
+            var known = index;
+            boolean current = known != null && known.size() == recipes.size();
+            recipes.add(recipe);
+            if (current) known.add(recipe);
+        }
+
+        final boolean anyShown() {
+            for (Recipe r : recipes) if (!hidden.contains(r.wrapper())) return true;
+            return false;
+        }
 
         protected Page(IRecipeCategory<IRecipeWrapper> legacy, String uid) {
             this.legacy = legacy;
@@ -1035,11 +1192,7 @@ public abstract class Jei1122Host {
             layout.ingredients = ingredients;
             try {
                 recipe.wrapper().getIngredients(ingredients);
-                if (recipe.wrapper() instanceof legacyconnector.v1_12_2.mezz.jei.api.recipe.wrapper.ICustomCraftingRecipeWrapper custom) {
-                    custom.setRecipe(layout, ingredients);
-                } else {
-                    legacy.setRecipe(layout, recipe.wrapper(), ingredients);
-                }
+                legacy.setRecipe(layout, recipe.wrapper(), ingredients); // a crafting recipe that places itself is asked by the crafting category
             } catch (RuntimeException | LinkageError e) {
                 if (FAILED.add(legacy.getClass())) LOG.warn("1.12.2 JEI category {} failed to lay out a recipe", uid, e);
             }
@@ -1135,16 +1288,35 @@ public abstract class Jei1122Host {
         private static List<?> flat(Iterable<?> l) {
             List<Object> out = new ArrayList<>();
             for (Object o : l) {
-                if (o instanceof legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient i) out.addAll(List.of(i.getMatchingStacks()));
+                if (o instanceof legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient i) for (var s : i.getMatchingStacks()) add(out, s);
                 else if (o instanceof Iterable<?> nested) out.addAll(flat(nested));
-                else out.add(o);
+                else add(out, o);
             }
             return out;
         }
 
+        /** A stack of the wildcard damage is every subtype the item lists, as JEI 4 showed it; one that lists none stays as it is. */
+        private static void add(List<Object> out, Object o) {
+            if (o instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemStack s && !s.isEmpty()
+                    && s.getItemDamage() == legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE) {
+                var subtypes = Helpers.INSTANCE.STACK_HELPER.getSubtypes(s);
+                if (!subtypes.isEmpty()) {
+                    out.addAll(subtypes);
+                    return;
+                }
+            }
+            out.add(o);
+        }
+
         private static List<List<?>> singles(List<?> in) {
             List<List<?>> out = new ArrayList<>();
-            if (in != null) for (Object o : in) out.add(o == null ? new ArrayList<>() : new ArrayList<>(List.of(o)));
+            if (in != null) for (Object o : in) out.add(o == null ? new ArrayList<>() : one(o));
+            return out;
+        }
+
+        private static List<?> one(Object o) {
+            List<Object> out = new ArrayList<>();
+            add(out, o);
             return out;
         }
 
@@ -1160,7 +1332,7 @@ public abstract class Jei1122Host {
         @Override
         public void setInputIngredients(List<legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient> list) {
             List<List<?>> out = new ArrayList<>();
-            if (list != null) for (var i : list) out.add(i == null ? new ArrayList<>() : new ArrayList<>(List.of(i.getMatchingStacks())));
+            if (list != null) for (var i : list) out.add(i == null ? new ArrayList<>() : new ArrayList<>(Helpers.INSTANCE.STACK_HELPER.toItemStackList(i)));
             inputs.put(legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class, out);
         }
 
@@ -1847,11 +2019,18 @@ public abstract class Jei1122Host {
     static final class Helpers implements legacyconnector.v1_12_2.mezz.jei.api.IJeiHelpers, legacyconnector.v1_12_2.mezz.jei.api.IGuiHelper,
             legacyconnector.v1_12_2.mezz.jei.api.recipe.IStackHelper, legacyconnector.v1_12_2.mezz.jei.api.ingredients.IIngredientBlacklist {
         static final Helpers INSTANCE = new Helpers();
-        static final List<Object> BLACKLIST = new java.util.concurrent.CopyOnWriteArrayList<>();
+        /** What the plugins took out of the list, by JEI 4's unique id. */
+        static final Map<String, Object> BLACKLIST = new java.util.concurrent.ConcurrentHashMap<>();
+        /** Made once for each start of the viewer, as in JEI 4. */
+        static volatile List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> fuels, potionIngredients;
         /** Ingredient types of a mod's own (helper, renderer, all ingredients): the viewer shows those of {@link #OWN_TYPES}. */
         static final Map<Class<?>, Object[]> MOD_INGREDIENTS = new java.util.concurrent.ConcurrentHashMap<>();
 
         static final Subtypes SUBTYPES = new Subtypes();
+
+        static {
+            legacyconnector.v1_12_2.mezz.jei.Internal.getStackHelper().mcc$subtypes(SUBTYPES);
+        }
 
         static final legacyconnector.v1_12_2.mezz.jei.ingredients.IngredientRegistry INGREDIENTS = new legacyconnector.v1_12_2.mezz.jei.ingredients.IngredientRegistry() {
             @Override
@@ -1889,6 +2068,12 @@ public abstract class Jei1122Host {
 
             @Override
             public List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> getFuels() {
+                var known = fuels;
+                if (known == null) fuels = known = allFuels();
+                return new ArrayList<>(known);
+            }
+
+            private static List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> allFuels() {
                 List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> out = new ArrayList<>();
                 for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
                     var stack = new net.minecraft.world.item.ItemStack(item);
@@ -1899,19 +2084,35 @@ public abstract class Jei1122Host {
 
             @Override
             public List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> getPotionIngredients() {
-                return new ArrayList<>();
+                var known = potionIngredients;
+                if (known == null) {
+                    known = new ArrayList<>();
+                    for (var stack : getAllIngredients(legacyconnector.v1_12_2.mezz.jei.api.ingredients.VanillaTypes.ITEM)) {
+                        try {
+                            if (legacyconnector.v1_12_2.net.minecraft.potion.PotionHelper.isReagent(stack)) known.add(stack);
+                        } catch (RuntimeException | LinkageError e) {
+                            LOG.debug("1.12.2 JEI could not ask whether {} brews: {}", stack, e.toString());
+                        }
+                    }
+                    potionIngredients = known;
+                }
+                return new ArrayList<>(known);
             }
 
             @Override
             public <V> void addIngredientsAtRuntime(Class<V> cls, List<V> list) {
                 var v = viewer;
-                if (v != null && cls != null && list != null) v.listed(cls, list, true);
+                if (cls == null || list == null) return;
+                for (V ingredient : list) INSTANCE.removeIngredientFromBlacklist(ingredient);
+                if (v != null) v.listed(cls, list, true);
             }
 
             @Override
             public <V> void removeIngredientsAtRuntime(Class<V> cls, List<V> list) {
                 var v = viewer;
-                if (v != null && cls != null && list != null) v.listed(cls, list, false);
+                if (cls == null || list == null) return;
+                for (V ingredient : list) INSTANCE.addIngredientToBlacklist(ingredient);
+                if (v != null) v.listed(cls, list, false);
             }
 
             @Override
@@ -1929,219 +2130,7 @@ public abstract class Jei1122Host {
         static volatile legacyconnector.v1_12_2.mezz.jei.runtime.JeiRuntime RUNTIME;
         static volatile legacyconnector.v1_12_2.mezz.jei.gui.overlay.IngredientListOverlay OVERLAY;
 
-        static final legacyconnector.v1_12_2.mezz.jei.recipes.RecipeRegistry RECIPES = new legacyconnector.v1_12_2.mezz.jei.recipes.RecipeRegistry() {
-            @Override
-            public <V> legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus<V> createFocus(legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus.Mode mode, V ingredient) {
-                return new legacyconnector.v1_12_2.mezz.jei.gui.Focus<>(mode, ingredient);
-            }
-
-            @SuppressWarnings("unchecked")
-            @Override
-            public <T extends IRecipeWrapper> List<T> getRecipeWrappers(IRecipeCategory<T> category) {
-                List<T> out = new ArrayList<>();
-                Page c = category == null ? null : categoryOf(category.getUid());
-                if (c != null) for (Recipe r : c.recipes) if (!c.hidden.contains(r.wrapper())) out.add((T) r.wrapper());
-                return out;
-            }
-
-            @Override
-            public IRecipeWrapper getRecipeWrapper(Object recipe, String uid) {
-                var bridge = current;
-                if (bridge == null || recipe == null) return null;
-                try {
-                    var e = bridge.registry.handle(recipe);
-                    if (e != null && (uid == null || uid.equals(e.getKey()))) return e.getValue();
-                    for (var h : bridge.registry.handlers) {
-                        if (h.uid.equals(uid) && h.recipeClass.isInstance(recipe)) {
-                            @SuppressWarnings("unchecked")
-                            var factory = (IRecipeWrapperFactory<Object>) h.factory;
-                            return factory.getRecipeWrapper(recipe);
-                        }
-                    }
-                } catch (RuntimeException | LinkageError ex) {
-                    LOG.debug("1.12.2 JEI wrapper lookup failed: {}", ex.toString());
-                }
-                return null;
-            }
-
-            @Override
-            public void addRecipe(Object recipe) {
-                if (viewer != null && viewer.addVanilla(recipe, null)) return;
-                var bridge = current;
-                var e = bridge == null || recipe == null ? null : bridge.registry.handle(recipe);
-                if (e != null) {
-                    bridge.registry.wrapperOf.put(recipe, e.getValue());
-                    addRecipe(e.getValue(), e.getKey());
-                }
-            }
-
-            @Override
-            public void removeRecipe(Object recipe) {
-                if (viewer != null && viewer.removeVanilla(recipe)) return;
-                var bridge = current;
-                if (bridge == null || recipe == null) return;
-                IRecipeWrapper w = bridge.registry.wrapperOf.remove(recipe);
-                if (w == null) return;
-                String uid = bridge.registry.uidOf(recipe); // JEI 4 took it from the category its handler names, no other
-                if (uid != null) removeRecipe(w, uid);
-                else hideRecipe(w);
-            }
-
-            @SuppressWarnings("rawtypes")
-            @Override
-            public List<IRecipeCategory> getRecipeCategories(List<String> uids) {
-                legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.checkNotNull(uids, "recipeCategoryUids");
-                // the shown ones, in the order of the categories and not in that of the question
-                return getRecipeCategories().stream().filter(c -> uids.contains(c.getUid())).toList();
-            }
-
-            @SuppressWarnings({"rawtypes", "unchecked"})
-            @Override
-            public legacyconnector.v1_12_2.mezz.jei.api.gui.IRecipeLayoutDrawable createRecipeLayoutDrawable(IRecipeCategory category,
-                    IRecipeWrapper wrapper, legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus focus) {
-                Page c = category == null || wrapper == null ? null : categoryOf(category.getUid());
-                if (c == null) return null;
-                Recipe r = new Recipe(wrapper, c);
-                return c.layOut(r, focus, current.drawable(c, r, focus), 0, 0);
-            }
-
-            @SuppressWarnings("rawtypes")
-            @Override
-            public IRecipeCategory getRecipeCategory(String uid) {
-                Page c = categoryOf(uid);
-                return c == null ? null : c.legacy;
-            }
-
-            @Override
-            public List<IRecipeCategory> getRecipeCategories() {
-                List<IRecipeCategory> out = new ArrayList<>();
-                var bridge = current;
-                if (bridge != null) for (Page c : bridge.categories) if (!HIDDEN_CATEGORIES.contains(c.uid)) out.add(c.legacy);
-                return out;
-            }
-
-            /** The viewer looks up, so recipes of its own and of modern mods count too. */
-            @SuppressWarnings("rawtypes")
-            @Override
-            public <V> List<IRecipeCategory> getRecipeCategories(legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus<V> focus) {
-                var checked = legacyconnector.v1_12_2.mezz.jei.gui.Focus.check(focus);
-                List<IRecipeCategory> out = new ArrayList<>();
-                if (viewer != null) out.addAll(viewer.categoriesOf(checked));
-                return out;
-            }
-
-            @SuppressWarnings("rawtypes")
-            @Override
-            public legacyconnector.v1_12_2.mezz.jei.api.recipe.transfer.IRecipeTransferHandler getRecipeTransferHandler(legacyconnector.v1_12_2.net.minecraft.inventory.Container container, IRecipeCategory category) {
-                return Jei1122Transfer.handlerFor(container, category);
-            }
-
-            @Override
-            public void addRecipe(IRecipeWrapper wrapper, String uid) {
-                legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.checkNotNull(wrapper, "recipe");
-                legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.checkNotNull(uid, "recipeCategoryUid");
-                legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.assertMainThread();
-                Page c = categoryOf(uid);
-                if (c == null) {
-                    if (viewer != null && viewer.addVanilla(wrapper, uid)) return;
-                    legacyconnector.v1_12_2.mezz.jei.util.Log.get().error("No recipe category registered for recipeCategoryUid: {}", uid);
-                    return;
-                }
-                if (c.hidden.contains(wrapper)) {
-                    unhideRecipe(wrapper, uid);
-                    return;
-                }
-                Recipe r = new Recipe(wrapper, c);
-                c.recipes.add(r);
-                if (viewer != null) viewer.added(c, r);
-            }
-
-            @Override
-            public void hideRecipe(IRecipeWrapper wrapper, String uid) {
-                Page c = categoryOf(uid);
-                if (wrapper == null) return;
-                if (c == null) {
-                    if (viewer != null) viewer.removeVanilla(wrapper);
-                    return;
-                }
-                c.hidden.add(wrapper);
-                List<Recipe> hide = new ArrayList<>();
-                for (Recipe r : c.recipes) if (r.wrapper() == wrapper) hide.add(r);
-                if (hide.isEmpty()) return;
-                if (viewer != null) viewer.hidden(c, hide, true);
-            }
-
-            @Override
-            public void unhideRecipe(IRecipeWrapper wrapper, String uid) {
-                Page c = categoryOf(uid);
-                if (wrapper == null) return;
-                if (c == null) {
-                    if (viewer != null) viewer.showVanilla(wrapper);
-                    return;
-                }
-                c.hidden.remove(wrapper);
-                List<Recipe> show = new ArrayList<>();
-                for (Recipe r : c.recipes) if (r.wrapper() == wrapper) show.add(r);
-                if (show.isEmpty()) return;
-                if (viewer != null) viewer.hidden(c, show, false);
-            }
-
-            @Override
-            public void hideRecipe(IRecipeWrapper wrapper) {
-                var bridge = current;
-                if (bridge != null) for (Page c : bridge.categories) if (c.recipes.stream().anyMatch(r -> r.wrapper() == wrapper)) hideRecipe(wrapper, c.uid);
-                if (viewer != null) viewer.removeVanilla(wrapper);
-            }
-
-            @Override
-            public void unhideRecipe(IRecipeWrapper wrapper) {
-                var bridge = current;
-                if (bridge != null) for (Page c : bridge.categories) unhideRecipe(wrapper, c.uid);
-                if (wrapper != null && viewer != null) viewer.showVanilla(wrapper);
-            }
-
-            @Override
-            public void hideRecipeCategory(String uid) {
-                checkKnown(uid);
-                HIDDEN_CATEGORIES.add(uid);
-                if (viewer != null) viewer.categoryHidden(uid, true);
-            }
-
-            @Override
-            public void unhideRecipeCategory(String uid) {
-                checkKnown(uid);
-                HIDDEN_CATEGORIES.remove(uid);
-                if (viewer != null) viewer.categoryHidden(uid, false);
-            }
-
-            @SuppressWarnings("unchecked")
-            @Override
-            public <T extends IRecipeWrapper, V> List<T> getRecipeWrappers(IRecipeCategory<T> category, legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus<V> focus) {
-                List<T> all = getRecipeWrappers(category);
-                if (focus == null || focus.getValue() == null) return all;
-                List<T> out = new ArrayList<>();
-                boolean input = focus.getMode() == legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus.Mode.INPUT;
-                for (T wrapper : all) {
-                    try {
-                        Ingredients ingredients = new Ingredients();
-                        wrapper.getIngredients(ingredients);
-                        var lists = (input ? ingredients.inputs : ingredients.outputs).values();
-                        if (mcc$mentions(lists, focus.getValue())) out.add(wrapper);
-                    } catch (RuntimeException | LinkageError e) {
-                        // a wrapper that cannot list its ingredients is left out
-                    }
-                }
-                return out;
-            }
-
-            @Override
-            public void removeRecipe(IRecipeWrapper wrapper, String uid) {
-                legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.checkNotNull(wrapper, "recipe");
-                legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.checkNotNull(uid, "recipeCategoryUid");
-                legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.assertMainThread();
-                hideRecipe(wrapper, uid);
-            }
-        };
+        static final legacyconnector.v1_12_2.mezz.jei.recipes.RecipeRegistry RECIPES = new Jei1122Recipes();
 
         static final legacyconnector.v1_12_2.mezz.jei.gui.recipes.RecipesGui RECIPES_GUI = new legacyconnector.v1_12_2.mezz.jei.gui.recipes.RecipesGui() {
             @Override
@@ -2190,22 +2179,22 @@ public abstract class Jei1122Host {
             @Override public IDrawable getBackground() { return new BlankDrawable(width, height); }
         }
 
-        private static final java.util.Set<String> HIDDEN_CATEGORIES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        static final java.util.Set<String> HIDDEN_CATEGORIES = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
         /** JEI 4 refused a category that is not there. */
-        private static void checkKnown(String uid) {
+        static void checkKnown(String uid) {
             legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.checkNotNull(uid, "recipeCategoryUid");
             legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.assertMainThread();
             var bridge = current;
             if (bridge == null || !bridge.knows(uid)) throw new IllegalArgumentException("Unknown recipe category: " + uid);
         }
 
-        /** The bridged category of a legacy uid. */
+        /** The category of a legacy uid, a mod's or one of JEI 4's own (without its recipes, see {@link VanillaPages#loaded}). */
         static Page categoryOf(String uid) {
             var bridge = current;
             if (bridge == null || uid == null) return null;
             for (Page c : bridge.categories) if (c.uid.equals(uid)) return c;
-            return null;
+            return bridge.vanilla.page(uid);
         }
 
         record Focus<V>(V value, legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus.Mode mode) implements legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus<V> {
@@ -2321,9 +2310,36 @@ public abstract class Jei1122Host {
         @Override public String getUniqueIdentifierForStack(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) { return STACK_HELPER.getUniqueIdentifierForStack(stack); }
 
         // IIngredientBlacklist
-        @Override public <V> void addIngredientToBlacklist(V ingredient) { if (ingredient != null) BLACKLIST.add(ingredient); }
-        @Override public <V> void removeIngredientFromBlacklist(V ingredient) { BLACKLIST.remove(ingredient); }
-        @Override public <V> boolean isIngredientBlacklisted(V ingredient) { return BLACKLIST.contains(ingredient); }
+        @Override
+        public <V> void addIngredientToBlacklist(V ingredient) {
+            String id = blacklistId(ingredient, false);
+            if (id != null) BLACKLIST.put(id, ingredient);
+        }
+
+        @Override
+        public <V> void removeIngredientFromBlacklist(V ingredient) {
+            String id = blacklistId(ingredient, false);
+            if (id != null) BLACKLIST.remove(id);
+        }
+
+        /** Whether this ingredient, or every subtype of it, was taken out. */
+        @Override
+        public <V> boolean isIngredientBlacklisted(V ingredient) {
+            if (BLACKLIST.isEmpty()) return false;
+            String id = blacklistId(ingredient, false);
+            if (id == null) return false;
+            if (BLACKLIST.containsKey(id)) return true;
+            String all = blacklistId(ingredient, true);
+            return all != null && BLACKLIST.containsKey(all);
+        }
+
+        /** Null for what is no ingredient here: an item another mod no longer has is the empty stack, which JEI 4 refused with an exception. */
+        private static <V> String blacklistId(V ingredient, boolean wildcard) {
+            legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil.checkNotNull(ingredient, "ingredient");
+            if (!INGREDIENTS.isValidIngredient(ingredient)) return null;
+            var helper = INGREDIENTS.getIngredientHelper(ingredient);
+            return wildcard ? helper.getWildcardId(ingredient) : helper.getUniqueId(ingredient);
+        }
     }
 
     /** JEI 4's DrawableBuilder. */

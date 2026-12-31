@@ -25,7 +25,7 @@ public final class GameNamed1122 {
         return activeMod == null || "minecraft".equals(activeMod) ? "legacyconnector" : UnitIds1122.modernModId(activeMod);
     }
 
-    /** When all mods have loaded: the name of each entity and potion of the legacy registry leads to its modern type. */
+    /** When all mods have loaded: the name of each entity, potion and potion type of the legacy registry leads to its modern type. */
     public static void aliases() {
         for (var entry : Registries1122.ENTITIES.getValues()) {
             var name = entry.getRegistryName();
@@ -37,6 +37,12 @@ public final class GameNamed1122 {
             if (name == null || !"minecraft".equals(name.getNamespace()) || Registries1122.POTIONS.mcc$gameHas(name.getPath())) continue;
             var holder = org.kylebeep.legacyconnector.v1_12_2.entity.Effects1122.holder(potion);
             if (holder != null) holder.unwrapKey().ifPresent(key -> alias(BuiltInRegistries.MOB_EFFECT, "minecraft", Ids.normalizePath(name.getPath()).replace('/', '_'), key.location()));
+        }
+        for (Object o : Registries1122.POTION_TYPES.getValues()) {
+            var holder = o instanceof legacyconnector.v1_12_2.net.minecraft.potion.PotionType t ? org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.holder(t) : null;
+            if (holder == null) continue;
+            var name = ((legacyconnector.v1_12_2.net.minecraft.potion.PotionType) o).getRegistryName();
+            holder.unwrapKey().ifPresent(key -> alias(BuiltInRegistries.POTION, name.getNamespace(), Ids.normalizePath(name.getPath()).replace('/', '_'), key.location()));
         }
     }
 

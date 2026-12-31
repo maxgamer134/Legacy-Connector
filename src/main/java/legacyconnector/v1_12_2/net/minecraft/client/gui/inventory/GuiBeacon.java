@@ -210,6 +210,8 @@ public class GuiBeacon extends GuiContainer {
     class PowerButton extends Button {
         private final Potion effect;
         private final int tier;
+        /** The screen, under the name the field had in 1.12.2 (coremods read it). */
+        final GuiBeacon field_146150_o = GuiBeacon.this;
 
         public PowerButton(int id, int x, int y, Potion effectIn, int tierIn) {
             super(id, x, y, INVENTORY_BACKGROUND, effectIn.getStatusIconIndex() % 8 * 18, 198 + effectIn.getStatusIconIndex() / 8 * 18);

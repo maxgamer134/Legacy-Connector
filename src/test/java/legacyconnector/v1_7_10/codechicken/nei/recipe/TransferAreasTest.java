@@ -67,10 +67,8 @@ class TransferAreasTest {
     }
 
     @AfterAll
-    static void forgetTheHandler() throws ReflectiveOperationException {
-        var handlers = NeiBridge.class.getDeclaredField("CRAFTING");
-        handlers.setAccessible(true);
-        ((java.util.Map<?, ?>) handlers.get(null)).values().removeIf(h -> h instanceof RecipeHandler1710);
+    static void forgetTheHandler() {
+        GuiCraftingRecipe.craftinghandlers.removeIf(h -> h instanceof RecipeHandler1710);
     }
 
     @AfterEach

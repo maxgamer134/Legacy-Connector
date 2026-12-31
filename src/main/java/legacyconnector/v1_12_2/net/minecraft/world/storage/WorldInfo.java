@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.WorldType;
 
 /**
  * 1.12.2 world properties. For a modern level it is a view over the level's data (time, weather, spawn, game mode, rules are the
- * live values); a WorldInfo a mod builds itself keeps its own values.
+ * live values); a WorldInfo a mod builds or copies itself keeps its own values.
  */
 public class WorldInfo {
     private final net.minecraft.world.level.Level level;
@@ -27,6 +27,16 @@ public class WorldInfo {
     private String levelName = "MpServer";
     private int saveVersion = 19133;
     private int cleanWeatherTime;
+    /* The "Version" compound of a level.dat. A running level's info answers 1.12.2's own. */
+    private String versionName;
+    private int versionId;
+    private boolean versionSnapshot;
+    /** The dimension the saved player is in; no getter, mods reach it by reflection. */
+    private int dimension;
+    /* What a saved level.dat says about its last play. A running level's info has none of it. */
+    private long lastTimePlayed;
+    private long sizeOnDisk;
+    private NBTTagCompound playerTag;
     private boolean raining;
     private int rainTime;
     private boolean thundering;
@@ -48,10 +58,20 @@ public class WorldInfo {
     public WorldInfo(NBTTagCompound nbt) {
         this.level = null;
         if (nbt == null) return;
+        if (nbt.hasKey("Version", 10)) {
+            NBTTagCompound version = nbt.getCompoundTag("Version");
+            versionName = version.getString("Name");
+            versionId = version.getInteger("Id");
+            versionSnapshot = version.getBoolean("Snapshot");
+        }
         randomSeed = nbt.getLong("RandomSeed");
-        WorldType t = WorldType.byName(nbt.getString("generatorName"));
-        if (t != null) terrainType = t;
-        generatorOptions = nbt.getString("generatorOptions");
+        if (nbt.hasKey("generatorName", 8)) { // the options are read only beside a generator's name
+            WorldType t = WorldType.byName(nbt.getString("generatorName"));
+            if (t == null) t = WorldType.DEFAULT;
+            else if (t.isVersioned()) t = t.getWorldTypeForGeneratorVersion(nbt.hasKey("generatorVersion", 99) ? nbt.getInteger("generatorVersion") : 0);
+            terrainType = t;
+            if (nbt.hasKey("generatorOptions", 8)) generatorOptions = nbt.getString("generatorOptions");
+        }
         gameType = GameType.getByID(nbt.getInteger("GameType"));
         mapFeaturesEnabled = !nbt.hasKey("MapFeatures") || nbt.getBoolean("MapFeatures");
         spawnX = nbt.getInteger("SpawnX");
@@ -60,14 +80,26 @@ public class WorldInfo {
         totalTime = nbt.getLong("Time");
         worldTime = nbt.hasKey("DayTime") ? nbt.getLong("DayTime") : totalTime;
         levelName = nbt.getString("LevelName");
+        saveVersion = nbt.getInteger("version");
         raining = nbt.getBoolean("raining");
         rainTime = nbt.getInteger("rainTime");
         thundering = nbt.getBoolean("thundering");
         thunderTime = nbt.getInteger("thunderTime");
         hardcore = nbt.getBoolean("hardcore");
-        allowCommands = nbt.getBoolean("allowCommands");
+        allowCommands = nbt.hasKey("allowCommands") ? nbt.getBoolean("allowCommands") : gameType == GameType.CREATIVE;
+        lastTimePlayed = nbt.getLong("LastPlayed");
+        sizeOnDisk = nbt.getLong("SizeOnDisk");
+        cleanWeatherTime = nbt.getInteger("clearWeatherTime");
+        if (nbt.hasKey("Player", 10)) {
+            playerTag = nbt.getCompoundTag("Player");
+            dimension = playerTag.getInteger("Dimension");
+        }
+        if (nbt.hasKey("GameRules", 10)) {
+            gameRules = new GameRules();
+            gameRules.readFromNBT(nbt.getCompoundTag("GameRules"));
+        }
         initialized = !nbt.hasKey("initialized") || nbt.getBoolean("initialized");
-        if (nbt.hasKey("Difficulty")) difficulty = EnumDifficulty.byId(nbt.getByte("Difficulty"));
+        difficulty = nbt.hasKey("Difficulty", 99) ? EnumDifficulty.byId(nbt.getByte("Difficulty")) : null; // none saved: none
         difficultyLocked = nbt.getBoolean("DifficultyLocked");
         NBTTagCompound dimensions = nbt.getCompoundTag("DimensionData");
         for (String id : dimensions.getKeySet()) {
@@ -88,14 +120,12 @@ public class WorldInfo {
         if (nbt.hasKey("BorderWarningTime")) mcc$borderWarningTime = nbt.getInteger("BorderWarningTime");
     }
 
-    /** A copy goes its own way: what is set in it stays in it (a mod's info of its dimension must not set the overworld's time). */
+    /**
+     * An info of its own with what {@code other} shows now, also when that is a running level's: nothing set on the copy reaches the level.
+     * As in 1.12.2 the rules object is the same one, and the clear weather time, version and dimension data are not taken over.
+     */
     public WorldInfo(WorldInfo other) {
-        this(other, false);
-    }
-
-    /** @param live whether this info goes on reading the level of the other one */
-    WorldInfo(WorldInfo other, boolean live) {
-        this.level = live ? other.level : null;
+        this.level = null;
         copyFrom(other);
     }
 
@@ -103,6 +133,19 @@ public class WorldInfo {
         this.level = null;
         populateFromWorldSettings(settings);
         this.levelName = name;
+        this.spawnY = 0;
+        this.saveVersion = 0;
+    }
+
+    /** An info of a level.dat the game itself wrote: to a 1.12.2 mod that world is a 1.12.2 one, whatever newer version the file names. */
+    public static WorldInfo mcc$ofHostSave(NBTTagCompound data) {
+        WorldInfo info = new WorldInfo(data);
+        if (info.versionId > 1343) {
+            info.versionName = "1.12.2";
+            info.versionId = 1343;
+            info.versionSnapshot = false;
+        }
+        return info;
     }
 
     private WorldInfo(net.minecraft.world.level.Level level) {
@@ -141,22 +184,25 @@ public class WorldInfo {
         gameType = o.getGameType();
         hardcore = o.isHardcoreModeEnabled();
         difficulty = o.getDifficulty();
-        difficultyLocked = o.isDifficultyLocked();
-        cleanWeatherTime = o.getCleanWeatherTime();
+        lastTimePlayed = o.getLastTimePlayed();
+        sizeOnDisk = o.getSizeOnDisk();
+        playerTag = o.getPlayerNBTTagCompound();
+        dimension = o.dimension;
+        saveVersion = o.getSaveVersion();
         mapFeaturesEnabled = o.isMapFeaturesEnabled();
         allowCommands = o.areCommandsAllowed();
         initialized = o.isInitialized();
-        saveVersion = o.getSaveVersion();
-        gameRules = o.getGameRulesInstance(); // the same rules, as in the original
-        mcc$borderCenterX = o.mcc$borderCenterX;
-        mcc$borderCenterZ = o.mcc$borderCenterZ;
-        mcc$borderSize = o.mcc$borderSize;
-        mcc$borderLerpTime = o.mcc$borderLerpTime;
-        mcc$borderLerpTarget = o.mcc$borderLerpTarget;
-        mcc$borderSafeZone = o.mcc$borderSafeZone;
-        mcc$borderDamagePerBlock = o.mcc$borderDamagePerBlock;
-        mcc$borderWarningDistance = o.mcc$borderWarningDistance;
-        mcc$borderWarningTime = o.mcc$borderWarningTime;
+        difficultyLocked = o.isDifficultyLocked();
+        gameRules = o.getGameRulesInstance();
+        mcc$borderCenterX = o.getBorderCenterX();
+        mcc$borderCenterZ = o.getBorderCenterZ();
+        mcc$borderSize = o.getBorderSize();
+        mcc$borderLerpTime = o.getBorderLerpTime();
+        mcc$borderLerpTarget = o.getBorderLerpTarget();
+        mcc$borderSafeZone = o.getBorderSafeZone();
+        mcc$borderDamagePerBlock = o.getBorderDamagePerBlock();
+        mcc$borderWarningDistance = o.getBorderWarningDistance();
+        mcc$borderWarningTime = o.getBorderWarningTime();
     }
 
     private net.minecraft.world.level.storage.ServerLevelData server() {
@@ -200,11 +246,12 @@ public class WorldInfo {
     }
 
     public long getSizeOnDisk() {
-        return 0L;
+        return sizeOnDisk;
     }
 
+    /** The player saved with the world (a single player world's owner), or null. */
     public NBTTagCompound getPlayerNBTTagCompound() {
-        return null;
+        return playerTag;
     }
 
     public void setSpawnX(int x) {
@@ -257,8 +304,9 @@ public class WorldInfo {
         saveVersion = version;
     }
 
+    /** When a saved world was last played; a running one is being played now. */
     public long getLastTimePlayed() {
-        return System.currentTimeMillis();
+        return level != null ? System.currentTimeMillis() : lastTimePlayed;
     }
 
     public int getCleanWeatherTime() {
@@ -387,6 +435,8 @@ public class WorldInfo {
     }
 
     public void setDifficulty(EnumDifficulty value) {
+        // the info of another dimension is 1.12.2's DerivedWorldInfo, whose setter does nothing: a server has one difficulty
+        if (level instanceof net.minecraft.server.level.ServerLevel other && other.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
         if (level instanceof net.minecraft.server.level.ServerLevel sl && value != null) sl.getServer().setDifficulty(value.mcc$modern(), true);
         else difficulty = value;
     }
@@ -454,7 +504,7 @@ public class WorldInfo {
 
     public double getBorderLerpTarget() {
         if (mcc$borderLerpTarget != null) return mcc$borderLerpTarget;
-        return level != null ? level.getWorldBorder().getLerpTarget() : getBorderSize();
+        return level != null ? level.getWorldBorder().getLerpTarget() : 0.0D;
     }
 
     public long getBorderLerpTime() {
@@ -572,39 +622,86 @@ public class WorldInfo {
     }
 
     public int getVersionId() {
-        return 1343;
+        return level != null ? 1343 : versionId;
     }
 
     public boolean isVersionSnapshot() {
-        return false;
+        return level == null && versionSnapshot;
     }
 
     public String getVersionName() {
-        return "1.12.2";
+        return level != null ? "1.12.2" : versionName;
     }
 
-    /** Forge: a copy of the level.dat data compound with the player tag. */
+    /** The level.dat data compound 1.12.2 writes, with the given player compound, or else the saved one, under {@code Player}. */
     public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound cloneNBTCompound(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound playerNbt) {
-        legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound();
-        tag.setString("LevelName", getWorldName() == null ? "" : getWorldName());
+        NBTTagCompound tag = new NBTTagCompound();
+        updateTagCompound(tag, playerNbt != null ? playerNbt : playerTag);
+        return tag;
+    }
+
+    private void updateTagCompound(NBTTagCompound tag, NBTTagCompound player) {
+        NBTTagCompound version = new NBTTagCompound();
+        version.setString("Name", "1.12.2");
+        version.setInteger("Id", 1343);
+        version.setBoolean("Snapshot", false);
+        tag.setTag("Version", version);
+        tag.setInteger("DataVersion", 1343);
         tag.setLong("RandomSeed", getSeed());
+        WorldType type = getTerrainType() == null ? WorldType.DEFAULT : getTerrainType();
+        tag.setString("generatorName", type.getName());
+        tag.setInteger("generatorVersion", type.getVersion());
+        tag.setString("generatorOptions", getGeneratorOptions());
+        tag.setInteger("GameType", getGameType().getID());
+        tag.setBoolean("MapFeatures", isMapFeaturesEnabled());
+        tag.setInteger("SpawnX", getSpawnX());
+        tag.setInteger("SpawnY", getSpawnY());
+        tag.setInteger("SpawnZ", getSpawnZ());
         tag.setLong("Time", getWorldTotalTime());
         tag.setLong("DayTime", getWorldTime());
-        tag.setLong("LastPlayed", getLastTimePlayed());
+        tag.setLong("SizeOnDisk", getSizeOnDisk());
+        tag.setLong("LastPlayed", System.currentTimeMillis()); // 1.12.2 stamped the time of the copy, not of the last play
+        tag.setString("LevelName", getWorldName() == null ? "" : getWorldName());
+        tag.setInteger("version", getSaveVersion());
+        tag.setInteger("clearWeatherTime", getCleanWeatherTime());
+        tag.setInteger("rainTime", getRainTime());
+        tag.setBoolean("raining", isRaining());
+        tag.setInteger("thunderTime", getThunderTime());
+        tag.setBoolean("thundering", isThundering());
         tag.setBoolean("hardcore", isHardcoreModeEnabled());
         tag.setBoolean("allowCommands", areCommandsAllowed());
-        tag.setString("generatorName", getTerrainType() == null ? "default" : getTerrainType().getName());
-        tag.setString("generatorOptions", getGeneratorOptions() == null ? "" : getGeneratorOptions());
+        tag.setBoolean("initialized", isInitialized());
         tag.setDouble("BorderCenterX", getBorderCenterX());
         tag.setDouble("BorderCenterZ", getBorderCenterZ());
         tag.setDouble("BorderSize", getBorderSize());
         tag.setLong("BorderSizeLerpTime", getBorderLerpTime());
-        tag.setDouble("BorderSizeLerpTarget", getBorderLerpTarget());
         tag.setDouble("BorderSafeZone", getBorderSafeZone());
         tag.setDouble("BorderDamagePerBlock", getBorderDamagePerBlock());
-        tag.setInteger("BorderWarningBlocks", getBorderWarningDistance());
-        tag.setInteger("BorderWarningTime", getBorderWarningTime());
-        if (playerNbt != null) tag.setTag("Player", playerNbt);
-        return tag;
+        tag.setDouble("BorderSizeLerpTarget", getBorderLerpTarget());
+        tag.setDouble("BorderWarningBlocks", getBorderWarningDistance());
+        tag.setDouble("BorderWarningTime", getBorderWarningTime());
+        legacyconnector.v1_12_2.net.minecraftforge.common.util.CompoundDataFixer.INSTANCE.writeVersionData(tag);
+        EnumDifficulty difficultyNow = getDifficulty();
+        if (difficultyNow != null) tag.setByte("Difficulty", (byte) difficultyNow.getId());
+        tag.setBoolean("DifficultyLocked", isDifficultyLocked());
+        tag.setTag("GameRules", getGameRulesInstance().writeToNBT());
+        tag.setTag("DimensionData", mcc$dimensions());
+        if (player != null) tag.setTag("Player", player);
+    }
+
+    /** Every dimension's data that is not empty, under its id. */
+    private synchronized NBTTagCompound mcc$dimensions() {
+        NBTTagCompound out = new NBTTagCompound();
+        if (mcc$saved()) {
+            var saved = org.kylebeep.legacyconnector.core.WorldNotes.dimensions(); // a copy
+            for (String id : saved.getAllKeys()) {
+                if (!saved.getCompound(id).isEmpty()) out.setTag(id, new NBTTagCompound(saved.getCompound(id)));
+            }
+        } else {
+            dimensionData.forEach((id, data) -> {
+                if (data != null && !data.isEmpty()) out.setTag(String.valueOf(id), data);
+            });
+        }
+        return out;
     }
 }

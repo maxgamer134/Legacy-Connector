@@ -20,7 +20,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Modern item for one metadata variant of a 1.7.10 item; all behaviour is forwarded through {@link ItemCallbacks}. */
-public class LegacyItemAdapter extends net.minecraft.world.item.Item implements LegacyItemHolder, org.kylebeep.legacyconnector.core.CodeNames.Named {
+public class LegacyItemAdapter extends net.minecraft.world.item.Item implements LegacyItemHolder, org.kylebeep.legacyconnector.core.CodeNames.Named, org.kylebeep.legacyconnector.core.MobGear.Weighed {
+    @Override
+    public org.kylebeep.legacyconnector.core.MobGear mcc$gear() {
+        return switch (legacyItem()) {
+            case legacyconnector.v1_7_10.net.minecraft.item.ItemSword sword -> org.kylebeep.legacyconnector.core.MobGear.sword(sword.func_150931_i());
+            case legacyconnector.v1_7_10.net.minecraft.item.ItemArmor armor -> org.kylebeep.legacyconnector.core.MobGear.armor(armor.damageReduceAmount);
+            case legacyconnector.v1_7_10.net.minecraft.item.ItemBow bow -> org.kylebeep.legacyconnector.core.MobGear.BOW;
+            case null, default -> org.kylebeep.legacyconnector.core.MobGear.OTHER;
+        };
+    }
+
     /** The legacy item and its overrides, replaced whole by {@link #rebind}. */
     private volatile LegacyItemBinding binding;
     private final int meta;
@@ -258,9 +268,11 @@ public class LegacyItemAdapter extends net.minecraft.world.item.Item implements 
 
     @Override
     public int getBurnTime(ItemStack stack, RecipeType<?> recipeType) {
-        int t = ItemCallbacks.burnTime(stack);
+        // wood and wooden tools first, then the mods' fuel handlers, as 1.7.10; a data pack's word stands for either
+        int wood = ItemCallbacks.woodBurnTime(binding.legacy());
+        int t = wood > 0 ? 0 : ItemCallbacks.burnTime(stack);
         if (t <= 0) t = super.getBurnTime(stack, recipeType);
-        return t > 0 ? t : ItemCallbacks.woodBurnTime(binding.legacy());
+        return t > 0 ? t : wood;
     }
 
     @Override

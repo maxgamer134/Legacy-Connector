@@ -91,6 +91,25 @@ class ModernContainers1710Test {
         view(ContainerMerchant.class, new MerchantMenu(7, player), 39);
     }
 
+    /** A mod's own GuiMerchant over the game's menu draws the old window, and the game's window is announced with the same container. */
+    @Test
+    void tradingSlotsFollowTheScreen() {
+        MerchantMenu menu = new MerchantMenu(7, new Inventory(null));
+        ContainerMerchant view = view(ContainerMerchant.class, menu, 39);
+        // the places the original's own constructor gives them
+        ContainerMerchant old = new ContainerMerchant(new legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer(null), null, null);
+        ((ModernMenuView1710) view).mcc$oldScreen(true);
+        for (int i = 0; i < 39; i++) {
+            assertEquals(old.getSlot(i).xDisplayPosition, view.getSlot(i).xDisplayPosition, "x of slot " + i);
+            assertEquals(old.getSlot(i).yDisplayPosition, view.getSlot(i).yDisplayPosition, "y of slot " + i);
+        }
+        ((ModernMenuView1710) view).mcc$oldScreen(false);
+        for (int i = 0; i < 39; i++) {
+            assertEquals(menu.slots.get(i).x, view.getSlot(i).xDisplayPosition, "x of slot " + i);
+            assertEquals(menu.slots.get(i).y, view.getSlot(i).yDisplayPosition, "y of slot " + i);
+        }
+    }
+
     @Test
     void windowThatDidNotExist() {
         Container view = ModernContainers1710.of(new SimpleMenu());

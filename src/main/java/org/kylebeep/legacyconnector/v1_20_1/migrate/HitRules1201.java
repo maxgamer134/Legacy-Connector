@@ -65,14 +65,23 @@ public final class HitRules1201 {
         return DamageRules1201.inPlace(version) ? reaches(mob, target, version.startsWith("1.20")) : null;
     }
 
+    private static double camelDistance(Mob mob, LivingEntity target, double distance) {
+        return target.getVehicle() instanceof Camel ? Math.max(distance, mob.distanceToSqr(target.position().add(0.0, 0.5, 0.0))) : distance;
+    }
+
     static boolean reaches(Mob mob, LivingEntity target, boolean camels) {
         double distance = mob.distanceToSqr(target.position());
+        // up to 1.20.1 both numbers came from the mob, and a mod's own could set them
+        Double ownReach = OldAnswers1201.reach(mob, target);
+        Double ownDistance = OldAnswers1201.distance(mob, target);
+        if (ownDistance != null) distance = ownDistance;
+        if (ownReach != null) return (ownDistance != null ? distance : camels ? camelDistance(mob, target, distance) : distance) <= ownReach;
         if (mob instanceof Slime slime) {
             double reach = 0.6 * slime.getSize();
             return distance < reach * reach;
         }
         // 1.20.1: a camel holds its rider out of reach (RiderShieldingMount)
-        if (camels && target.getVehicle() instanceof Camel) distance = Math.max(distance, mob.distanceToSqr(target.position().add(0.0, 0.5, 0.0)));
+        if (camels && ownDistance == null) distance = camelDistance(mob, target, distance);
         if (mob instanceof Axolotl) return distance <= 1.5 + target.getBbWidth() * 2.0;
         return distance <= org.kylebeep.legacyconnector.v1_18_2.migrate.WorldMembers1182.meleeAttackRangeSqr(mob, target);
     }

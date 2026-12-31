@@ -27,15 +27,14 @@ public final class DamageHooks1201 {
     }
 
     /**
-     * The hurt event at the start of {@code actuallyHurt}: after the shield, and inside the hurt time with the part above the last hit only. False when the
-     * method is to stop there (cancelled, or nothing left); hurt time, anger, knock-back and the answer of {@code hurt} stay, as 1.20.1 left them.
+     * The hurt event at the start of {@code actuallyHurt}: after the shield, and inside the hurt time with the part above the last hit only. {@code before} is
+     * the hit up to here ({@link HurtAmount1201}). The answer is what the armor gets; at 0 or less (cancelled, or nothing left) the method is to stop and the
+     * container stays as it is: hurt time, anger, knock-back and the answer of {@code hurt} are those of a hit, as 1.20.1 left them.
      */
-    public static boolean hurt(LivingEntity entity, DamageSource source, DamageContainer container) {
-        float before = container.getNewDamage();
+    public static float hurt(LivingEntity entity, DamageSource source, DamageContainer container, float before) {
         float amount = onLivingHurt(entity, source, before);
-        if (amount <= 0) return false;
-        if (amount != before) container.setNewDamage(amount);
-        return true;
+        if (!(amount <= 0) && amount != container.getNewDamage()) container.setNewDamage(amount);
+        return amount;
     }
 
     /** The damage event, once the absorption hearts are used up: what goes off the health. NeoForge's {@code Pre} stands before the absorption. */
@@ -43,6 +42,7 @@ public final class DamageHooks1201 {
         float before = container.getNewDamage();
         float amount = onLivingDamage(entity, source, before);
         if (amount != before) container.setNewDamage(amount);
+        HurtAmount1201.done(container);
         return amount;
     }
 

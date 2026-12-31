@@ -12,7 +12,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
- * Coremod hook sites (generic, {@code CoremodSitesMore1122.RAINS}, {@code BLOCK_CHANGED}): 1.12.2 coremods answer the biome part of {@code World.isRainingAt} (after the sky and height checks) and call a hook last thing in {@code World.setBlockState}. A no-op without such a hook.
+ * Coremod hook sites (generic, {@code CoremodSitesMore1122.RAINS}, {@code BLOCK_CHANGING}, {@code BLOCK_CHANGED}): 1.12.2 coremods answer the biome part of {@code World.isRainingAt} (after the sky and height checks) and call a hook last thing in {@code World.setBlockState}. A no-op without such a hook.
  * <p>Priority 1100: a legacy mod overwrites {@code isRainingAt} (priority 1000), and Mixin refuses an injector of the same priority into it, which stops the game.
  */
 @CoremodHook
@@ -26,6 +26,11 @@ public abstract class LevelHook1122Mixin {
         Boolean answer = CoremodSitesMore1122.worldRule(CoremodSitesMore1122.RAINS, level, pos, null);
         // returning here skips the method's last instruction, so the hooks placed there (CoremodSites1122.RAINING_AT) get the answer now
         if (answer != null) cir.setReturnValue(CoremodSites1122.raining(level, pos, answer));
+    }
+
+    @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", at = @At("HEAD"), require = 0)
+    private void legacyconnector$coremodBlockChanging(BlockPos pos, BlockState state, int flags, int recursion, CallbackInfoReturnable<Boolean> cir) {
+        if (CoremodSitesMore1122.BLOCK_CHANGING.listed()) CoremodSitesMore1122.blockChanging((Level) (Object) this, pos, state, flags);
     }
 
     @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", at = @At("RETURN"), require = 0)

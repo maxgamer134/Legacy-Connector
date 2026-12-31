@@ -75,43 +75,53 @@ public final class OptionalStripper {
      */
     public static int stripAbsentSignatures(java.util.Collection<ClassNode> nodes, Hierarchy hierarchy) {
         java.util.Set<String> called = new java.util.HashSet<>();
-        for (ClassNode node : nodes) {
-            for (MethodNode m : node.methods) {
-                if (m.instructions == null) continue;
-                for (var insn : m.instructions) {
-                    if (insn instanceof org.objectweb.asm.tree.MethodInsnNode mi) called.add(mi.name + mi.desc);
-                    else if (insn instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode indy && indy.bsmArgs != null) {
-                        for (Object arg : indy.bsmArgs) if (arg instanceof org.objectweb.asm.Handle h) called.add(h.getName() + h.getDesc());
-                    }
-                }
-            }
-        }
-        java.util.Map<String, Boolean> absent = new java.util.HashMap<>();
+        for (ClassNode node : nodes) called(node, called);
+        java.util.Map<String, Boolean> answers = new java.util.HashMap<>();
+        java.util.function.Predicate<String> absent = name -> answers.computeIfAbsent(name, hierarchy::isAbsent);
         int removed = 0;
         for (ClassNode node : nodes) {
             for (var it = node.methods.iterator(); it.hasNext(); ) {
-                MethodNode m = it.next();
-                if (m.name.startsWith("<") || called.contains(m.name + m.desc)) continue;
-                if (namesAbsent(m.desc, hierarchy, absent)) {
-                    it.remove();
-                    removed++;
-                }
+                if (!strips(it.next(), called, absent)) continue;
+                it.remove();
+                removed++;
             }
         }
         return removed;
     }
 
-    private static boolean namesAbsent(String desc, Hierarchy hierarchy, java.util.Map<String, Boolean> absent) {
+    /** Adds the methods ({@code nameDesc}) the code of {@code node} calls, itself or through a method handle. */
+    static void called(ClassNode node, Set<String> into) {
+        for (MethodNode m : node.methods) {
+            if (m.instructions == null) continue;
+            for (var insn : m.instructions) {
+                if (insn instanceof org.objectweb.asm.tree.MethodInsnNode mi) into.add(mi.name + mi.desc);
+                else if (insn instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode indy && indy.bsmArgs != null) {
+                    for (Object arg : indy.bsmArgs) if (arg instanceof org.objectweb.asm.Handle h) into.add(h.getName() + h.getDesc());
+                }
+            }
+        }
+    }
+
+    /**
+     * The decision of {@link #stripAbsentSignatures} for one method; {@link StrippedAhead} asks the same one before the jar is translated.
+     *
+     * @param called what the jar's code calls ({@link #called})
+     * @param absent whether a class exists nowhere ({@link Hierarchy#isAbsent})
+     */
+    static boolean strips(MethodNode m, Set<String> called, java.util.function.Predicate<String> absent) {
+        return !m.name.startsWith("<") && !called.contains(m.name + m.desc) && namesAbsent(m.desc, absent);
+    }
+
+    static boolean namesAbsent(String desc, java.util.function.Predicate<String> absent) {
         org.objectweb.asm.Type t = org.objectweb.asm.Type.getMethodType(desc);
-        if (absentType(t.getReturnType(), hierarchy, absent)) return true;
-        for (org.objectweb.asm.Type a : t.getArgumentTypes()) if (absentType(a, hierarchy, absent)) return true;
+        if (absentType(t.getReturnType(), absent)) return true;
+        for (org.objectweb.asm.Type a : t.getArgumentTypes()) if (absentType(a, absent)) return true;
         return false;
     }
 
-    private static boolean absentType(org.objectweb.asm.Type t, Hierarchy hierarchy, java.util.Map<String, Boolean> absent) {
+    private static boolean absentType(org.objectweb.asm.Type t, java.util.function.Predicate<String> absent) {
         if (t.getSort() == org.objectweb.asm.Type.ARRAY) t = t.getElementType();
-        if (t.getSort() != org.objectweb.asm.Type.OBJECT) return false;
-        return absent.computeIfAbsent(t.getInternalName(), hierarchy::isAbsent);
+        return t.getSort() == org.objectweb.asm.Type.OBJECT && absent.test(t.getInternalName());
     }
 
     private static void check(AnnotationNode a, Set<String> present, Hierarchy hierarchy, List<String> remove, java.util.function.Predicate<String> elsewhere) {

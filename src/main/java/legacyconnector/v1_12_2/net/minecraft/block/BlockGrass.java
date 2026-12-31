@@ -72,7 +72,7 @@ public class BlockGrass extends Block implements IGrowable {
         return true;
     }
 
-    /** Bone meal: tall grass (and now and then a flower) on the grass around, by random walks as vanilla does. */
+    /** Bone meal: tall grass (and now and then one of the biome's flowers) on the grass around, by random walks as vanilla does. */
     @Override
     public void grow(World worldIn, Random rand, BlockPos pos, IBlockState state) {
         // the world's accessor: during chunk generation a generation region (a write to the real level would wait on the chunk being made)
@@ -92,10 +92,13 @@ public class BlockGrass extends Block implements IGrowable {
                 ++j;
             }
             if (!placed || !worldIn.isAirBlock(p)) continue;
+            if (rand.nextInt(8) == 0) {
+                worldIn.getBiome(p).plantFlower(worldIn, rand, p);
+                continue;
+            }
             var mp = org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.pos(p);
-            var plant = rand.nextInt(8) == 0 ? (rand.nextBoolean() ? net.minecraft.world.level.block.Blocks.DANDELION : net.minecraft.world.level.block.Blocks.POPPY)
-                    : net.minecraft.world.level.block.Blocks.SHORT_GRASS;
-            level.setBlock(mp, plant.defaultBlockState(), 3);
+            var grass = net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState();
+            if (grass.canSurvive(level, mp)) level.setBlock(mp, grass, 3);
         }
     }
 

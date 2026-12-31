@@ -86,4 +86,18 @@ class OriginalValues1122Test {
         assertEquals(sand.getMapColor(1), sand.getMapColor(64));
         assertEquals(0xFF000000 | sand.colorValue, sand.getMapColor(2));
     }
+
+    /** Terrain mods read these by reflection. */
+    @Test
+    void theNoiseTablesHaveTheirOldNames() throws Exception {
+        var octaves = legacyconnector.v1_12_2.net.minecraft.world.gen.NoiseGeneratorOctaves.class.getDeclaredField("generatorCollection");
+        octaves.setAccessible(true);
+        var made = (Object[]) octaves.get(new legacyconnector.v1_12_2.net.minecraft.world.gen.NoiseGeneratorOctaves(new java.util.Random(1), 4));
+        assertEquals(4, made.length);
+        for (String name : List.of("GRAD_X", "GRAD_Y", "GRAD_Z", "GRAD_2X", "GRAD_2Z")) {
+            var table = legacyconnector.v1_12_2.net.minecraft.world.gen.NoiseGeneratorImproved.class.getDeclaredField(name);
+            table.setAccessible(true);
+            assertEquals(16, ((double[]) table.get(null)).length, name);
+        }
+    }
 }

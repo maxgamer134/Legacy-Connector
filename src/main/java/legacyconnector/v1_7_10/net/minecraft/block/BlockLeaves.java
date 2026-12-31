@@ -48,6 +48,31 @@ public class BlockLeaves extends legacyconnector.v1_7_10.net.minecraft.block.Blo
     protected BlockLeaves(legacyconnector.v1_7_10.net.minecraft.block.material.Material material) {
         super(material);
         setTickRandomly(true); // 1.7.10's constructor: leaves tick at random so they can decay
+        BlockLeaves outer = mcc$IN_THE_MAKING.get();
+        mcc$IN_THE_MAKING.set(this);
+        try {
+            mcc$madeFull = isOpaqueCube();
+        } finally {
+            if (outer == null) mcc$IN_THE_MAKING.remove();
+            else mcc$IN_THE_MAKING.set(outer);
+        }
+    }
+
+    /**
+     * The leaves this thread is asking whether they are opaque, for the value above. It is set for that one question only: during it all leaves answer opaque on
+     * this thread, also the game's own when a mod's leaves pass the question on to them, as in 1.7.10 before the graphics setting was known. It ends with the
+     * question, also when that throws, so before this constructor returns: the rest of a mod's constructor, and every other thread, gets the graphics setting.
+     */
+    private static final ThreadLocal<BlockLeaves> mcc$IN_THE_MAKING = new ThreadLocal<>();
+    private boolean mcc$madeFull;
+
+    /**
+     * 1.7.10 asked {@code isOpaqueCube} once while the block was made and kept the answer as "full block". The fancy flag is not set yet at that moment, so a
+     * mod's leaves are full, unless they answer {@code isOpaqueCube} themselves: no tree grows its leaves over them.
+     */
+    @Override
+    public boolean canBeReplacedByLeaves(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
+        return !mcc$madeFull && super.canBeReplacedByLeaves(world, x, y, z);
     }
 
     /** As 1.7.10's constructor: leaves are decorations, break at 0.2, dim light by one and sound like grass. */
@@ -71,7 +96,7 @@ public class BlockLeaves extends legacyconnector.v1_7_10.net.minecraft.block.Blo
      */
     @Override
     public boolean isOpaqueCube() {
-        return mcc$fast;
+        return mcc$fast || mcc$IN_THE_MAKING.get() != null;
     }
 
     public void setGraphicsLevel(boolean fancy) {

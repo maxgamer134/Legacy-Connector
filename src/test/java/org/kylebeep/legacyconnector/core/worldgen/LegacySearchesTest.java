@@ -27,6 +27,41 @@ class LegacySearchesTest {
         assertEquals(4000 + LegacySearches.MAX_CHUNKS, LegacySearches.run(generator, "Stronghold", 5000, 0, false, search), "a map asks every time");
     }
 
+    /** Makes the search now running look as if it had begun this long ago: a slow or busy machine. */
+    private static void secondsPass(int seconds) {
+        try {
+            java.lang.reflect.Field running = LegacySearches.class.getDeclaredField("RUNNING");
+            running.setAccessible(true);
+            Object budget = ((ThreadLocal<?>) running.get(null)).get();
+            java.lang.reflect.Field start = budget.getClass().getDeclaredField("start");
+            start.setAccessible(true);
+            start.setLong(budget, start.getLong(budget) - seconds * 1_000_000_000L);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @Test
+    void timeDoesNotEndASearch() {
+        assertEquals(LegacySearches.MAX_CHUNKS, LegacySearches.<Integer>run(new Object(), "Stronghold", 0, 0, true, () -> {
+            secondsPass(60);
+            return greedy();
+        }));
+    }
+
+    @Test
+    void aSlowSearchThatGotAllItAskedForIsAskedAgain() {
+        Object generator = new Object();
+        AtomicInteger runs = new AtomicInteger();
+        java.util.function.Supplier<Integer> slow = () -> {
+            secondsPass(60);
+            LegacySearches.take();
+            return runs.incrementAndGet();
+        };
+        assertEquals(1, LegacySearches.run(generator, "Stronghold", 0, 0, true, slow));
+        assertEquals(2, LegacySearches.run(generator, "Stronghold", 200, -200, true, slow), "no answer is kept for having taken long");
+    }
+
     @Test
     void aCheapSearchIsAskedEveryTimeAndNothingIsBoundedOutside() {
         Object generator = new Object();

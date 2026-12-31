@@ -175,6 +175,15 @@ public final class MissingContent {
 
     /** The open world's aliases. */
     private static final Map<Kind, Map<ResourceLocation, ResourceLocation>> ALIASES = new LinkedHashMap<>();
+    /** Aliases of the open world that lead to nothing now, by {@link Kind#key}: their mod may come back, or rename the target. */
+    private static final Map<String, Map<ResourceLocation, ResourceLocation>> WAITING = new LinkedHashMap<>();
+    /** The same for the entries of the other registries. */
+    private static final List<Moved> WAITING_MOVED = new ArrayList<>();
+    /** What a later build wrote beside the parts known here, by the compound it was in ("" for the whole). */
+    private static final Map<String, CompoundTag> UNKNOWN = new LinkedHashMap<>();
+    /** Lists of the open world that could not be read, as they were. */
+    static final String UNREADABLE = KEY + "_unreadable";
+    private static final CompoundTag UNREAD = new CompoundTag();
     /** The names to save; the registries do not change once a world opens. */
     private static CompoundTag names;
 
@@ -182,15 +191,48 @@ public final class MissingContent {
 
     public static void onLevelRead(CompoundTag root) {
         try {
-            if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.active()) MissingMappings1201.clear();
-            BackportWorlds.opened(root.getCompound(KEY));
-            read(root.getCompound(KEY), lanes());
+            if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.active()) MissingMappings1201.clearAliases();
+            readFile(root, lanes());
         } catch (Throwable t) {
             LOG.error("Reading the legacy names of the world failed; renamed content is not remapped", t);
         }
     }
 
+    static void readFile(CompoundTag root, Map<String, Lane> lanes) {
+        forgetUnread();
+        for (String key : root.getAllKeys()) if (key.startsWith(UNREADABLE)) UNREAD.put(key, root.get(key).copy());
+        Tag saved = root.get(KEY);
+        String wrong = saved == null ? null : SavedNames.problem(saved);
+        if (wrong != null) unread(saved, wrong);
+        CompoundTag names = saved instanceof CompoundTag c ? c : new CompoundTag();
+        try {
+            BackportWorlds.opened(names);
+            read(names, lanes);
+        } catch (RuntimeException | LinkageError e) {
+            if (wrong == null) unread(saved, e.toString());
+            throw e;
+        }
+    }
+
+    /** The world is saved with a new list from now on; the old one stays beside it for whoever can still make something of it. */
+    private static void unread(Tag saved, String why) {
+        if (saved == null) return;
+        String keep = UNREADABLE;
+        for (int n = 2; UNREAD.contains(keep); n++) {
+            if (saved.equals(UNREAD.get(keep))) return;
+            keep = UNREADABLE + n;
+        }
+        UNREAD.put(keep, saved.copy());
+        LOG.error("The names of old blocks and items saved with this world cannot be read completely ({}). What can be read is used; content a mod renamed may be"
+                + " missing. The list as it was stays in level.dat as {}", why, keep);
+    }
+
+    private static void forgetUnread() {
+        for (String key : List.copyOf(UNREAD.getAllKeys())) UNREAD.remove(key);
+    }
+
     public static void onLevelWrite(CompoundTag root) {
+        for (String key : UNREAD.getAllKeys()) root.put(key, UNREAD.get(key));
         try {
             CompoundTag out = write(lanes());
             BackportWorlds.saved(out);
@@ -210,7 +252,7 @@ public final class MissingContent {
         if (from.equals(to) || registry.containsKey(from) || !registry.containsKey(registry.resolve(to))) return;
         try {
             registry.addAlias(from, to);
-        } catch (IllegalArgumentException e) {
+        } catch (RuntimeException e) { // a second target, or a ring (NeoForge 21.1.222: IllegalStateException)
             LOG.debug("Alias {} -> {} of {} not added: {}", from, to, registry.key().location(), e.getMessage());
         }
     }
@@ -222,6 +264,9 @@ public final class MissingContent {
 
     private static void clear() {
         ALIASES.clear();
+        WAITING.clear();
+        WAITING_MOVED.clear();
+        UNKNOWN.clear();
         MOVED.clear();
         KEPT.clear();
         KEPT_SOURCES.clear();
@@ -232,8 +277,10 @@ public final class MissingContent {
 
     public static void onServerStopped() {
         clear();
+        forgetUnread();
         MissingMappings1201.clear();
         WorldNotes.clear();
+        UnreadWorld.forget();
     }
 
     private static Map<String, Lane> lanes() {
@@ -276,11 +323,14 @@ public final class MissingContent {
                     }
                 });
                 if (!registries.isEmpty()) kinds.put(REGISTRIES, registries);
+                CompoundTag twins = TwinNames.saved(version);
+                if (!twins.isEmpty()) kinds.put(TWINS, twins);
                 if (!kinds.isEmpty()) names.put(version, kinds);
             });
         }
         CompoundTag out = new CompoundTag();
-        if (!names.isEmpty()) out.put("names", KEPT.isEmpty() ? names : withKept()); // only written to disk, never changed
+        CompoundTag all = withUnknown(KEPT.isEmpty() ? names : withKept());
+        if (!all.isEmpty()) out.put("names", all); // only written to disk, never changed
         CompoundTag of = KEPT_SOURCES.isEmpty() ? sources : sources.copy();
         KEPT_SOURCES.forEach((version, mods) -> mods.forEach((mod, from) -> {
             CompoundTag made = of.getCompound(version);
@@ -289,7 +339,9 @@ public final class MissingContent {
         }));
         if (!of.isEmpty()) out.put(SOURCES, of);
         ListTag moved = new ListTag();
-        for (Moved m : MOVED) {
+        List<Moved> moves = new ArrayList<>(MOVED);
+        moves.addAll(WAITING_MOVED);
+        for (Moved m : moves) {
             CompoundTag e = entry(m.from, m.modern);
             e.putString("Version", m.version);
             e.putString("Registry", m.registry);
@@ -298,7 +350,10 @@ public final class MissingContent {
         }
         if (!moved.isEmpty()) out.put("moved", moved);
         CompoundTag aliases = new CompoundTag();
-        ALIASES.forEach((kind, map) -> {
+        Map<String, Map<ResourceLocation, ResourceLocation>> byKind = new LinkedHashMap<>();
+        ALIASES.forEach((kind, map) -> byKind.put(kind.key, new LinkedHashMap<>(map)));
+        WAITING.forEach((kind, map) -> map.forEach(byKind.computeIfAbsent(kind, k -> new LinkedHashMap<>())::putIfAbsent));
+        byKind.forEach((kind, map) -> {
             ListTag list = new ListTag();
             map.forEach((from, to) -> {
                 CompoundTag e = new CompoundTag();
@@ -306,14 +361,41 @@ public final class MissingContent {
                 e.putString("V", to.toString());
                 list.add(e);
             });
-            aliases.put(kind.key, list);
+            aliases.put(kind, list);
         });
+        addMissing(aliases, UNKNOWN.get("aliases"));
         if (!aliases.isEmpty()) out.put("aliases", aliases);
+        addMissing(out, UNKNOWN.get(""));
         return out;
     }
 
+    /** What a later build keeps for a version, beside what is known here. */
+    private static CompoundTag withUnknown(CompoundTag names) {
+        CompoundTag out = names;
+        for (String version : UNKNOWN.keySet()) {
+            if (!version.startsWith("names.")) continue;
+            if (out == names) out = shallow(names);
+            CompoundTag kinds = shallow(out.getCompound(version.substring(6)));
+            addMissing(kinds, UNKNOWN.get(version));
+            out.put(version.substring(6), kinds);
+        }
+        return out;
+    }
+
+    private static CompoundTag shallow(CompoundTag tag) {
+        CompoundTag out = new CompoundTag();
+        for (String key : tag.getAllKeys()) out.put(key, tag.get(key));
+        return out;
+    }
+
+    private static void addMissing(CompoundTag into, CompoundTag from) {
+        if (from != null) for (String key : from.getAllKeys()) if (!into.contains(key)) into.put(key, from.get(key));
+    }
+
     /** Beside the kinds of a version: its other registries. */
-    private static final String REGISTRIES = "registries";
+    static final String REGISTRIES = "registries";
+    /** Beside them: the deepslate forms the layer gave the version's ores. Not among the kinds: no mod has ever had these names. */
+    static final String TWINS = "twins";
 
     private static CompoundTag entry(String name, ResourceLocation modern) {
         CompoundTag e = new CompoundTag();
@@ -335,6 +417,7 @@ public final class MissingContent {
 
     static void read(CompoundTag saved, Map<String, Lane> lanes) {
         clear();
+        UNKNOWN.putAll(SavedNames.unknown(saved));
         ListTag moves = saved.getList("moved", Tag.TAG_COMPOUND);
         List<Moved> open = new ArrayList<>(); // the name it moved to is gone as well by now
         for (int i = 0; i < moves.size(); i++) {
@@ -347,7 +430,7 @@ public final class MissingContent {
             ListTag list = aliases.getList(kind.key, Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
                 ResourceLocation from = ResourceLocation.tryParse(list.getCompound(i).getString("K")), to = ResourceLocation.tryParse(list.getCompound(i).getString("V"));
-                if (from != null && to != null) alias(kind, from, to);
+                if (from != null && to != null && !from.equals(to) && !alias(kind, from, to)) WAITING.computeIfAbsent(kind.key, k -> new LinkedHashMap<>()).put(from, to);
             }
         }
         // a version none of whose mods is left has names here all the same
@@ -364,15 +447,16 @@ public final class MissingContent {
                 Registry<?> registry = kind.registry;
                 Map<String, Missing> byName = new LinkedHashMap<>();
                 ListTag list = kinds.getList(kind.key, Tag.TAG_COMPOUND);
+                java.util.Set<Integer> forms = formsIn(list);
                 java.util.Set<String> present = new java.util.HashSet<>(); // only a subtype is gone: the mod still has the item
                 for (int i = 0; i < list.size(); i++) {
                     ResourceLocation key = ResourceLocation.tryParse(list.getCompound(i).getString("K"));
-                    if (key != null && registry.containsKey(key)) present.add(nameOf(list.getCompound(i)));
+                    if (key != null && !forms.contains(i) && org.kylebeep.legacyconnector.core.host.HostRegistries.has(registry, key)) present.add(nameOf(list.getCompound(i)));
                 }
                 for (int i = 0; i < list.size(); i++) {
                     CompoundTag e = list.getCompound(i);
                     ResourceLocation key = ResourceLocation.tryParse(e.getString("K"));
-                    if (key == null || registry.containsKey(registry.resolve(key))) continue;
+                    if (key == null || forms.contains(i) || registry.containsKey(registry.resolve(key))) continue;
                     String name = nameOf(e);
                     if (current.isEmpty()) collect(lane, current);
                     Map<Integer, ResourceLocation> now = current.get(kind).get(name);
@@ -444,11 +528,105 @@ public final class MissingContent {
                     String.join(", ", entries)));
             if (!left.isEmpty()) LOG.warn("Missing from this world's {} mods (they load as nothing): {}", version, sample(left));
         });
+        settle();
+        for (String version : saved.getCompound("names").getAllKeys()) twins(version, saved.getCompound("names").getCompound(version));
         for (Moved m : open) {
+            boolean moved = false;
             for (Moved n : List.copyOf(MOVED)) {
-                if (n.version.equals(m.version) && n.registry.equals(m.registry) && n.from.equals(m.to)) move(lanes.get(m.version), new Moved(m.version, m.registry, m.from, n.to, m.modern));
+                if (!moved && n.version.equals(m.version) && n.registry.equals(m.registry) && n.from.equals(m.to)) {
+                    moved = move(lanes.get(m.version), new Moved(m.version, m.registry, m.from, n.to, m.modern));
+                }
+            }
+            Lane lane = lanes.get(m.version);
+            if (!moved && (lane == null || !lane.has(m.registry, m.from))) WAITING_MOVED.add(m);
+        }
+    }
+
+    /** The deepslate forms go where their ores went; a form this build does not make any more is the ore. */
+    private static void twins(String version, CompoundTag kinds) {
+        int renamed = 0;
+        for (Kind kind : List.of(Kind.BLOCK, Kind.ITEM)) {
+            Registry<?> registry = kind.registry;
+            java.util.Set<String> asked = new java.util.HashSet<>();
+            ListTag ores = kinds.getList(kind.key, Tag.TAG_COMPOUND), list = kinds.getCompound(TWINS).getList(kind.key, Tag.TAG_COMPOUND);
+            for (int i = 0; i < ores.size(); i++) asked.add(ores.getCompound(i).getString("K"));
+            list = list.copy();
+            for (int i : formsIn(ores)) {
+                String form = ores.getCompound(i).getString("K");
+                CompoundTag e = new CompoundTag();
+                e.putString("K", form);
+                e.putString("B", form.substring(0, form.length() - TwinNames.SUFFIX.length()));
+                list.add(e);
+            }
+            for (int i = 0; i < list.size(); i++) {
+                ResourceLocation twin = ResourceLocation.tryParse(list.getCompound(i).getString("K")), base = ResourceLocation.tryParse(list.getCompound(i).getString("B"));
+                if (twin == null || base == null || registry.containsKey(registry.resolve(twin))) continue;
+                ResourceLocation now = registry.resolve(base);
+                if (registry.containsKey(now)) {
+                    if (alias(kind, twin, TwinNames.twinOf(registry, now))) renamed++;
+                } else if (!asked.contains(base.toString())) {
+                    WorldQuestion.gone(kind.key, twin.toString()); // else the question about the ore is the question about this
+                }
             }
         }
+        if (version.equals("1.7.10") && !kinds.contains(TWINS)) renamed += unlistedTwins(kinds.getList(Kind.BLOCK.key, Tag.TAG_COMPOUND));
+        if (renamed > 0) LOG.info("{} deepslate ore(s) of this world's {} mods have another name now", renamed, version);
+    }
+
+    /** The deepslate forms among the entries: earlier builds listed those of 1.7.10's items like subtypes of the ore's item, under its name. */
+    private static java.util.Set<Integer> formsIn(ListTag list) {
+        java.util.Set<Integer> out = new java.util.LinkedHashSet<>();
+        java.util.Set<String> all = new java.util.HashSet<>();
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < list.size(); i++) {
+                String key = list.getCompound(i).getString("K"), name = nameOf(list.getCompound(i));
+                if (pass == 0) all.add(key + " " + name);
+                else if (key.endsWith(TwinNames.SUFFIX) && all.contains(key.substring(0, key.length() - TwinNames.SUFFIX.length()) + " " + name)) out.add(i);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Builds that did not list the forms: those of an ore's subtypes are called after its first block and the subtype's number, which the list of blocks tells.
+     * The others were found with the ore's own name ({@link TwinNames#following}).
+     */
+    private static int unlistedTwins(ListTag blocks) {
+        Registry<?> registry = Kind.BLOCK.registry;
+        Map<String, ResourceLocation> first = new java.util.HashMap<>();
+        for (int i = 0; i < blocks.size(); i++) {
+            ResourceLocation key = ResourceLocation.tryParse(blocks.getCompound(i).getString("K"));
+            if (key != null && blocks.getCompound(i).getInt("M") == 0) first.put(nameOf(blocks.getCompound(i)), key);
+        }
+        int renamed = 0;
+        for (int i = 0; i < blocks.size(); i++) {
+            CompoundTag e = blocks.getCompound(i);
+            ResourceLocation key = ResourceLocation.tryParse(e.getString("K")), stem = first.get(nameOf(e));
+            if (key == null || stem == null || e.getInt("M") == 0 || registry.containsKey(key) || !registry.containsKey(registry.resolve(key))) continue;
+            ResourceLocation twin = stem.withSuffix(TwinNames.SUFFIX + "_" + e.getInt("M")), ore = registry.resolve(key), now = TwinNames.twinOf(registry, ore);
+            if (now.equals(ore) && !TwinNames.soundsLikeOre(key) && !TwinNames.soundsLikeOre(stem) || registry.containsKey(registry.resolve(twin))) continue;
+            if (alias(Kind.BLOCK, twin, now)) renamed++;
+        }
+        return renamed;
+    }
+
+    /**
+     * An alias of an earlier opening whose target was renamed since then leads to what the target is now. One that still leads nowhere is kept, not
+     * applied; one whose old name is taken again is dropped, what is saved under it from now on is the new thing.
+     */
+    private static void settle() {
+        for (boolean more = true; more;) {
+            more = false;
+            for (Kind kind : Kind.values()) {
+                Map<ResourceLocation, ResourceLocation> waiting = WAITING.getOrDefault(kind.key, Map.of());
+                for (var e : List.copyOf(waiting.entrySet())) {
+                    if (!kind.registry.containsKey(e.getKey()) && !alias(kind, e.getKey(), kind.registry.resolve(e.getValue()))) continue;
+                    waiting.remove(e.getKey());
+                    more = true;
+                }
+            }
+        }
+        WAITING.values().removeIf(Map::isEmpty);
     }
 
     private static String namespace(Missing m) {

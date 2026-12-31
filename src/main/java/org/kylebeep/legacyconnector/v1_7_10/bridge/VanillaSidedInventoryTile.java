@@ -10,11 +10,18 @@ import net.minecraft.world.WorldlyContainer;
  * mods' machines): legacy pipes and hoppers ask {@link ISidedInventory}, and a plain inventory would let them reach every slot from any side.
  */
 public class VanillaSidedInventoryTile extends VanillaInventoryTile implements ISidedInventory {
-    private final WorldlyContainer sided;
+    private WorldlyContainer sided;
 
     public VanillaSidedInventoryTile(WorldlyContainer inv) {
         super(inv);
         this.sided = inv;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof WorldlyContainer container)) return;
+        sided = container;
     }
 
     @Override

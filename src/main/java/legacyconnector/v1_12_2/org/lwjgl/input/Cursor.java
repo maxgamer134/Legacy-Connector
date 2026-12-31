@@ -1,39 +1,19 @@
 package legacyconnector.v1_12_2.org.lwjgl.input;
 
 import java.nio.IntBuffer;
+import legacyconnector.v1_12_2.org.lwjgl.LWJGLException;
 
-/** LWJGL 2 native cursor: kept as data (the modern window draws its own cursor; see {@link Mouse#setNativeCursor}). */
-public class Cursor {
-    public static final int CURSOR_ONE_BIT_TRANSPARENCY = 1, CURSOR_8_BIT_ALPHA = 2, CURSOR_ANIMATION = 4;
-
-    private final int width, height, xHotspot, yHotspot, images;
-    private boolean destroyed;
-
-    public Cursor(int width, int height, int xHotspot, int yHotspot, int numImages, IntBuffer images, IntBuffer delays) {
-        this.width = width;
-        this.height = height;
-        this.xHotspot = xHotspot;
-        this.yHotspot = yHotspot;
-        this.images = numImages;
+/** LWJGL 2's native mouse cursor for 1.12.2 mods: the 1.7.10 shim's, which the game's window shows (see {@link Mouse#setNativeCursor}). */
+public class Cursor extends legacyconnector.v1_7_10.org.lwjgl.input.Cursor {
+    public Cursor(int width, int height, int xHotspot, int yHotspot, int numImages, IntBuffer images, IntBuffer delays)
+            throws LWJGLException, legacyconnector.v1_7_10.org.lwjgl.LWJGLException {
+        super(mcc$checked(width, height, numImages, images), height, xHotspot, yHotspot, numImages, images, delays);
     }
 
-    public static int getMinCursorSize() {
-        return 1;
-    }
-
-    public static int getMaxCursorSize() {
-        return 512;
-    }
-
-    public static int getCapabilities() {
-        return CURSOR_ONE_BIT_TRANSPARENCY | CURSOR_8_BIT_ALPHA | CURSOR_ANIMATION;
-    }
-
-    public void destroy() {
-        destroyed = true;
-    }
-
-    public boolean mcc$destroyed() {
-        return destroyed;
+    /** What the other constructor refuses, as the exception 1.12.2 mods catch. */
+    private static int mcc$checked(int width, int height, int numImages, IntBuffer images) throws LWJGLException {
+        if (width <= 0 || height <= 0 || numImages <= 0 || images == null) throw new LWJGLException("Invalid cursor size or images");
+        if (images.remaining() < width * height) throw new LWJGLException("Not enough cursor image data: " + images.remaining() + " < " + width * height);
+        return width;
     }
 }

@@ -67,6 +67,61 @@ public class DataWatcher {
         if (id >= 6 && id <= 11 && watched.containsKey(id)) taken |= 1 << id;
         watched.put(id, new WatchableObject(type, id, value));
         isBlank = false;
+        mcc$added(id);
+    }
+
+    /** Whether the entity has registered its own values: what comes later is a mod's. */
+    private boolean mcc$ownDone;
+    /** The ids (a bit each) of a game's entity that a client seeing it anew needs, and those changed since they were last sent. */
+    private int mcc$foreign, mcc$unsent;
+    /** The ids added since the last sending: they go with the next change, as a new value of 1.7.10 did. */
+    private int mcc$new;
+
+    /** The entity is made; mods may add to it now. */
+    public void mcc$ownDone() {
+        mcc$ownDone = true;
+    }
+
+    private void mcc$added(int id) {
+        if (!mcc$ownDone || id < 0) return;
+        mcc$foreign |= 1 << id;
+        mcc$new |= 1 << id;
+        // nobody else would send a player its own: the game's changes, which took a new value along, go another way today
+        if (modern() instanceof net.minecraft.server.level.ServerPlayer player) {
+            mcc$unsent |= 1 << id;
+            org.kylebeep.legacyconnector.core.ForeignData.changed(player);
+        }
+    }
+
+    /** Server: the values of a game's entity changed since the last call, null when there are none. */
+    public CompoundTag mcc$takeUnsent() {
+        if (mcc$unsent == 0) return null;
+        int ids = mcc$unsent | mcc$new;
+        mcc$unsent = mcc$new = 0;
+        return mcc$some(ids);
+    }
+
+    /** Server: the values of a game's entity that its own data does not hold, null when there are none. */
+    public CompoundTag mcc$foreignValues() {
+        return mcc$some(mcc$foreign);
+    }
+
+    private CompoundTag mcc$some(int ids) {
+        if (ids == 0) return null;
+        CompoundTag tag = mcc$toTag();
+        for (String key : List.copyOf(tag.getAllKeys())) {
+            int id = Integer.parseInt(key);
+            if (id < 0 || (ids & 1 << id) == 0) tag.remove(key);
+        }
+        return tag.isEmpty() ? null : tag;
+    }
+
+    /** Client: values of a game's entity from the server; one that was not added here is left out, as 1.7.10 did. */
+    public void mcc$receive(CompoundTag tag) {
+        for (String key : List.copyOf(tag.getAllKeys())) {
+            if (!key.equals("0") && !watched.containsKey(Integer.parseInt(key))) tag.remove(key);
+        }
+        mcc$fromTag(tag);
     }
 
     /** The slots 6 to 11 (a bit each) a mod's own class registered over the shim's: what a living entity of its game version did not have there. */
@@ -93,6 +148,7 @@ public class DataWatcher {
         WatchableObject o = new WatchableObject(type, id, null);
         watched.put(id, o);
         isBlank = false;
+        mcc$added(id);
     }
 
     public byte getWatchableObjectByte(int id) {
@@ -201,6 +257,7 @@ public class DataWatcher {
                 m.setCustomNameVisible(n.byteValue() != 0);
                 return;
             }
+            if (field_151511_a.mcc$holdValue(id, value)) return;
         }
         WatchableObject o = watched.get(id);
         if (o == null) {
@@ -214,7 +271,7 @@ public class DataWatcher {
         }
         o.watched = true;
         objectChanged = true;
-        mcc$push();
+        mcc$push(id);
     }
 
     public void setObjectWatched(int id) {
@@ -227,7 +284,7 @@ public class DataWatcher {
         if (o != null) {
             o.watched = true;
             objectChanged = true;
-            mcc$push();
+            mcc$push(id);
         }
     }
 
@@ -272,6 +329,8 @@ public class DataWatcher {
     // ------------------------------------------------------------------ sync with the host
 
     private Object value(int id) {
+        Object held = field_151511_a == null ? null : field_151511_a.mcc$heldValue(id);
+        if (held != null) return held;
         WatchableObject o = watched.get(id);
         return o == null ? null : o.object;
     }
@@ -280,7 +339,14 @@ public class DataWatcher {
         return field_151511_a == null ? null : field_151511_a.mcc$entity;
     }
 
-    private void mcc$push() {
+    private void mcc$push(int id) {
+        var m = modern();
+        if (m != null && !(m instanceof LegacyHost) && id >= 0) {
+            mcc$unsent |= 1 << id;
+            mcc$foreign |= 1 << id;
+            org.kylebeep.legacyconnector.core.ForeignData.changed(m);
+            return;
+        }
         if (field_151511_a != null && field_151511_a.mcc$entity instanceof LegacyHost host && host.mcc$legacy() == field_151511_a && !field_151511_a.mcc$entity.level().isClientSide()) {
             host.mcc$syncWatcher(mcc$toTag());
         }
@@ -381,7 +447,7 @@ public class DataWatcher {
         if (field_151511_a != null) field_151511_a.func_145781_i(0);
         o.watched = true;
         objectChanged = true;
-        mcc$push();
+        mcc$push(0);
     }
 
     /** Whether a bit of {@link #OWN_FLAGS} was ever set, so that taking it back reaches the clients too. */

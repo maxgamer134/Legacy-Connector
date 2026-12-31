@@ -57,6 +57,9 @@ net/neoforged/bus/api/IEventBus.addGenericListener(Ljava/lang/Class;Lnet/neoforg
 @event.setCanceled(Z)V	eventSetCanceled
 @event.isCanceled()Z	eventIsCanceled
 @event.isCancelable()Z	eventIsCancelable
+# Forge's ItemExpireEvent used its extra life only when it was cancelled, and began with the item's lifespan
+net/neoforged/neoforge/event/entity/item/ItemExpireEvent.getExtraLife()I	itemExpireExtraLife
+net/neoforged/neoforge/event/entity/item/ItemExpireEvent.setExtraLife(I)V	itemExpireSetExtraLife
 @event.setResult(Llegacyconnector/v1_20_1/net/minecraftforge/eventbus/api/Event$Result;)V	eventSetResult
 @event.getResult()Llegacyconnector/v1_20_1/net/minecraftforge/eventbus/api/Event$Result;	eventGetResult
 @event.hasResult()Z	eventHasResult
@@ -269,6 +272,7 @@ net/neoforged/neoforge/event/EventHooks.onFinalizeSpawnSpawner(Lnet/minecraft/wo
 net/neoforged/neoforge/event/EventHooks.doPlayerHarvestCheck(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/state/BlockState;Z)Z	Tail.doPlayerHarvestCheck
 # dungeon (monster room) spawner mobs are a data map in 1.21.1
 net/neoforged/neoforge/common/DungeonHooks.addDungeonMob(Lnet/minecraft/world/entity/EntityType;I)F	addDungeonMob
+net/neoforged/neoforge/common/DungeonHooks.removeDungeonMob(Lnet/minecraft/world/entity/EntityType;)I	removeDungeonMob
 net/neoforged/neoforge/common/DungeonHooks.getRandomDungeonMob(Lnet/minecraft/util/RandomSource;)Lnet/minecraft/world/entity/EntityType;	getRandomDungeonMob
 # Forge 1.16.5-1.18.2 drew it with a java.util.Random (no host member of that name, so the Random pass leaves it)
 net/neoforged/neoforge/common/DungeonHooks.getRandomDungeonMob(Ljava/util/Random;)Lnet/minecraft/world/entity/EntityType;	getRandomDungeonMob
@@ -360,3 +364,7 @@ net/neoforged/neoforge/common/CommonHooks.onLivingTick(Lnet/minecraft/world/enti
 # the loading context of the active container's language (Forge up to 1.20.1)
 net/neoforged/fml/ModLoadingContext.extension()Ljava/lang/Object;	org/kylebeep/legacyconnector/v1_20_1/migrate/ForgeMembers1201.contextExtension
 net/neoforged/fml/ModLoadingContext.getContainer()Lnet/neoforged/fml/ModContainer;	Tail.activeContainer
+# a loot modifier codec's JSON of any ops
+net/neoforged/neoforge/common/loot/IGlobalLootModifier.getJson(Lcom/mojang/serialization/Dynamic;)Lcom/google/gson/JsonElement;	Tail.lootModifierJson
+net/neoforged/neoforge/common/ModConfigSpec$Builder.build()Lnet/neoforged/neoforge/common/ModConfigSpec;	legacyconnector/v1_20_1/ConfigSpecs1201.builderBuild
+net/neoforged/neoforge/common/ModConfigSpec$Builder.configure(Ljava/util/function/Function;)Lorg/apache/commons/lang3/tuple/Pair;	legacyconnector/v1_20_1/ConfigSpecs1201.builderConfigure

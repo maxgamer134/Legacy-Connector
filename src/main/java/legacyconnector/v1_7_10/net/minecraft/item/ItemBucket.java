@@ -29,7 +29,16 @@ public class ItemBucket extends Item {
         super(info);
     }
 
+    /** Up to 1.6.4: what is in the bucket by block id, 0 for nothing, looked up when asked (the block may be made after the item). */
+    public ItemBucket(int containedId) {
+        this(containedId == 0 ? Blocks.air : null);
+        if (containedId > 0) this.mcc$containedById = legacyconnector.v1_6_4.net.minecraft.util.Ids.lazyBlock(containedId);
+    }
+
+    private java.util.function.Supplier<Block> mcc$containedById;
+
     public Block mcc$contained() {
+        if (isFull == null && mcc$containedById != null) isFull = mcc$containedById.get();
         if (isFull == null && mcc$vanilla != null) {
             // vanilla wrappers: the block their 1.7.10 counterpart was constructed with
             String name = mcc$vanilla.legacyName();

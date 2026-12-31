@@ -19,9 +19,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MixinTargetCompat;
 import org.spongepowered.asm.mixin.Final;
-import org.kylebeep.legacyconnector.mixinplugin.LegacyHookTargets;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.Shadow;
 
 /**
@@ -37,17 +35,6 @@ public abstract class SheepShearedLegacy1201Mixin extends Animal implements Shea
     @Final
     private static Map<DyeColor, ItemLike> ITEM_BY_DYE;
 
-    /** 0 not asked yet, 1 no translated mixin hooks the put-back (1.21.1's path), 2 one does (1.20.1's path); decided once ({@link LegacyHookTargets}). */
-    @Unique
-    private static byte legacyconnector$path;
-
-    @Unique
-    private static boolean legacyconnector$legacyPath() {
-        byte b = legacyconnector$path;
-        if (b == 0) legacyconnector$path = b = LegacyHookTargets.hooked("net/minecraft/world/entity/animal/Sheep", "onSheared", "(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;I)Ljava/util/List;") ? (byte) 2 : (byte) 1;
-        return b == 2;
-    }
-
     protected SheepShearedLegacy1201Mixin(EntityType<? extends Animal> type, Level level) {
         super(type, level);
     }
@@ -60,7 +47,7 @@ public abstract class SheepShearedLegacy1201Mixin extends Animal implements Shea
 
     @Override
     public List<ItemStack> onSheared(@Nullable Player player, ItemStack item, Level level, BlockPos pos) {
-        if (!legacyconnector$legacyPath()) return Shearable.super.onSheared(player, item, level, pos);
+        if (!MixinTargetCompat.sheepShearedHooked()) return Shearable.super.onSheared(player, item, level, pos);
         return this.onSheared(player, item, level, pos, MixinTargetCompat.shearFortune(item, level));
     }
 

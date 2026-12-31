@@ -123,7 +123,8 @@ public class TileEntityRendererDispatcher {
         TileEntitySpecialRenderer renderer = getRenderer(tileEntityIn);
         if (renderer == null) return;
         try {
-            if (renderer.hasFastRenderer()) {
+            // 1.12.2 asked the tile, while the batch was open; a renderer that is fast itself opened a batch of its own otherwise
+            if (drawingBatch && tileEntityIn.hasFastRenderer() || renderer.hasFastRenderer()) {
                 var tess = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.getInstance();
                 var buffer = tess.getBuffer();
                 if (renderEngine != null) renderEngine.bindTexture(legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureMap.LOCATION_BLOCKS_TEXTURE);

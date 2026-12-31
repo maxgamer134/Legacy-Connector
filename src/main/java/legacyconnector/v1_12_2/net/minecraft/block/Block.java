@@ -224,7 +224,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
 
     /** Forge: whether the state has a tile entity (BlockContainer says yes). */
     public boolean hasTileEntity(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        if (hasTileEntity()) return true; // Forge: an ITileEntityProvider (mcjtylib's GenericBlock is one without being a BlockContainer) has one
+        if (hasTileEntity || this instanceof ITileEntityProvider) return true; // Forge: an ITileEntityProvider (mcjtylib's GenericBlock is one without being a BlockContainer) has one
         // a game block or a modern mod's block with a block entity (a barrel, a chest): legacy code asks before it looks for the tile entity
         return mcc$modern instanceof net.minecraft.world.level.block.EntityBlock
                 && !(mcc$modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block);
@@ -321,10 +321,10 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         this.slipperiness = slipperiness;
     }
 
-    /** Vanilla's form: whether the block is a tile entity provider (Forge asks {@link #hasTileEntity(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState)}). */
+    /** Vanilla's form, which Forge hands on: what the block answers for its default state. */
     @Deprecated
     public boolean hasTileEntity() {
-        return hasTileEntity || this instanceof ITileEntityProvider;
+        return hasTileEntity(getDefaultState());
     }
 
     /** Set by BlockContainer (vanilla's tile entity blocks). */
@@ -560,6 +560,13 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         return told[0];
     }
 
+    /** Whether this block's updates are code of its own: a mod's block, also one that took the place of a block of the game. */
+    public final boolean mcc$ownCode() {
+        if (!(mcc$modern instanceof net.minecraft.world.level.block.Block modern) || modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) return true;
+        var swap = org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.swapOf(modern);
+        return swap != null && swap.replacement() == this;
+    }
+
     /**
      * Whether a block of the game stands for this one: its wrapper, or a mod's block that took its place in the registry. A call into the world for the latter
      * must be {@link org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122#plain plain}, so that it does not come back to the mod's code.
@@ -692,6 +699,26 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         out.addAll(capturedDrops.get());
         capturedDrops.get().clear();
         return out;
+    }
+
+    /** The block whose drops the game is asking for a list of: the game posts the drops event for that list itself. */
+    private static final ThreadLocal<Block> mcc$LISTED = new ThreadLocal<>();
+
+    /** Whether the game is asking this block for the list of its drops, and posts the event for them itself. */
+    public static boolean mcc$isListed(Block block) {
+        return block != null && mcc$LISTED.get() == block;
+    }
+
+    /** {@link #mcc$captureSpawns(Runnable)} for the game, which posts the drops event over the list. */
+    public static java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> mcc$captureSpawns(Block listed, Runnable drop) {
+        Block outer = mcc$LISTED.get();
+        mcc$LISTED.set(listed);
+        try {
+            return mcc$captureSpawns(drop);
+        } finally {
+            if (outer == null) mcc$LISTED.remove();
+            else mcc$LISTED.set(outer);
+        }
     }
 
     /** Runs a block's own drop code and returns the stacks it spawned (dropBlockAsItemWithChance overrides: the modern drop pipeline asks for a list). */
@@ -927,7 +954,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     public int quantityDropped(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, int fortune, java.util.Random random) {
-        if (mcc$vanilla != null && fortune == 0) {
+        if (mcc$vanilla != null && fortune == 0 && !org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodGetters1122.plainQuantityChanged(getClass())) {
             var v = mcc$vanilla.integer(mcc$vmeta(state), "qty");
             if (v != null) return v;
         }
@@ -955,8 +982,11 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     public void dropBlockAsItemWithChance(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, float chance, int fortune) {
-        if (world == null || world.isRemote) return;
-        for (legacyconnector.v1_12_2.net.minecraft.item.ItemStack drop : mcc$drops(world, pos, state, fortune)) {
+        if (world == null || world.isRemote || legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$restoringBlockSnapshots(world)) return;
+        java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> drops = new java.util.ArrayList<>(mcc$drops(world, pos, state, fortune));
+        if (!mcc$isListed(this)) chance = legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(drops, world, pos, state, fortune, chance,
+                false, harvesters.get());
+        for (legacyconnector.v1_12_2.net.minecraft.item.ItemStack drop : drops) {
             if (world.rand.nextFloat() <= chance) spawnAsEntity(world, pos, drop);
         }
     }
@@ -1011,7 +1041,10 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
                 var nativePlayer = player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p ? p : null;
                 if (captureDrops.get()) {
                     // Legacy callers may be collecting stacks rather than actually harvesting into the level.
-                    if (nativePlayer != null) nativePlayer.causeFoodExhaustion(0.005F);
+                    if (nativePlayer != null) {
+                        nativePlayer.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(nativeState.getBlock()));
+                        nativePlayer.causeFoodExhaustion(0.005F);
+                    }
                     for (var drop : net.minecraft.world.level.block.Block.getDrops(nativeState, level, pos.mcc$modern(), nativeTile, nativePlayer, nativeTool)) {
                         spawnAsEntity(world, pos, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(drop));
                     }
@@ -1030,10 +1063,17 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
                 fortune = legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByLocation("fortune"), stack);
                 silk = legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.getEnchantmentByLocation("silk_touch"), stack) > 0;
             }
+            if (player != null) {
+                var mined = legacyconnector.v1_12_2.net.minecraft.stats.StatList.getBlockStats(this);
+                if (mined != null) player.addStat(mined);
+            }
             if (player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p) p.causeFoodExhaustion(0.005F);
             if (silk && canSilkHarvest(world, pos, state, player)) {
                 legacyconnector.v1_12_2.net.minecraft.item.ItemStack drop = getSilkTouchDrop(state);
-                if (!drop.isEmpty()) spawnAsEntity(world, pos, drop);
+                java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> drops = new java.util.ArrayList<>();
+                if (!drop.isEmpty()) drops.add(drop);
+                legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(drops, world, pos, state, 0, 1.0F, true, player);
+                for (legacyconnector.v1_12_2.net.minecraft.item.ItemStack each : drops) spawnAsEntity(world, pos, each);
             } else {
                 dropBlockAsItem(world, pos, state, fortune);
             }
@@ -1952,9 +1992,18 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         return getFlammability(world, pos, face) > 0;
     }
 
-    /** Forge: how easily fire burns the block away (vanilla's fire table through the modern fire block). */
+    /**
+     * Whether the odds of a block are what the table of the game's fire says, as Forge 1.12.2 had it for every block: a mod's own. The modern block of one asks
+     * the mod's hook, which may ask this class again. One of the game or of a modern mod knows its odds itself.
+     */
+    private boolean mcc$inFireTable() {
+        return !(mcc$modern instanceof net.minecraft.world.level.block.Block) || mcc$modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block;
+    }
+
+    /** Forge: how easily fire burns the block away (the table of the game's fire). */
     public int getFlammability(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.EnumFacing face) {
+        if (mcc$inFireTable()) return legacyconnector.v1_12_2.net.minecraft.init.Blocks.FIRE.getFlammability(this);
         return mcc$modern instanceof net.minecraft.world.level.block.Block b
                 ? b.defaultBlockState().getFlammability(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.UP) : 0;
     }
@@ -1962,6 +2011,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     /** Forge: how easily fire spreads to the block. */
     public int getFireSpreadSpeed(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.EnumFacing face) {
+        if (mcc$inFireTable()) return legacyconnector.v1_12_2.net.minecraft.init.Blocks.FIRE.getEncouragement(this);
         return mcc$modern instanceof net.minecraft.world.level.block.Block b
                 ? b.defaultBlockState().getFireSpreadSpeed(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.UP) : 0;
     }
@@ -2042,7 +2092,9 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
             case Plains:
                 return mcc$named(this, "grass", "dirt", "farmland");
             case Water:
-                return state.getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER;
+                // still water only
+                return state.getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER
+                        && !(state.getBlock() instanceof BlockLiquid liquid && liquid.getMetaFromState(state) != 0);
             case Beach: {
                 boolean isBeach = mcc$named(this, "grass", "dirt", "sand");
                 if (!isBeach) return false;
@@ -2158,10 +2210,12 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
                 ((r >> 24 & 15L) / 15.0F - 0.5D) * 0.5D);
     }
 
-    /** Forge: whether the block on top of a chest keeps it shut (opaque solid faces do). */
+    /** Forge: whether the block on top of a chest keeps it shut: one of the game's as a normal cube, a mod's by its solid side. */
     public boolean doesSideBlockChestOpening(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState blockState,
             legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side) {
+        var name = getRegistryName();
+        if (name != null && "minecraft".equals(name.getNamespace())) return isNormalCube(blockState, world, pos);
         return isSideSolid(blockState, world, pos, side);
     }
 
@@ -2331,6 +2385,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
             float f = 0.0F;
             if (entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living) {
                 f = legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.getRespirationModifier(living) * 0.2F;
+                if (living.isPotionActive(legacyconnector.v1_12_2.net.minecraft.init.MobEffects.WATER_BREATHING)) f = f * 0.3F + 0.6F;
             }
             return new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(0.02F + f, 0.02F + f, 0.2F + f);
         }

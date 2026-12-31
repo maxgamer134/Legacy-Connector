@@ -48,6 +48,7 @@ public final class OldEntityTags {
 
     private static ListTag attributes(CompoundTag tag) {
         if (!(tag.get("Attributes") instanceof ListTag old) || old.isEmpty()) return null;
+        if (org.kylebeep.legacyconnector.core.OldKeys.unchanged(tag, "Attributes") && tag.contains("attributes", Tag.TAG_LIST)) return null; // written beside them, for mods to read
         ListTag out = new ListTag();
         for (Tag t : old) {
             if (!(t instanceof CompoundTag c)) return null;

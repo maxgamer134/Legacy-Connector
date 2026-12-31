@@ -100,4 +100,66 @@ class ChangeFocus1192Test {
         ModLabel label = new ModLabel();
         assertFalse(Focus1192.keepsFocus(label, label));
     }
+
+    /** A button of the game's or of a mod. */
+    static class Button extends net.minecraft.client.gui.components.AbstractWidget {
+        Button() {
+            super(0, 0, 10, 10, net.minecraft.network.chat.Component.empty());
+        }
+
+        @Override protected void renderWidget(net.minecraft.client.gui.GuiGraphics graphics, int x, int y, float tick) {}
+        @Override protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput out) {}
+    }
+
+    /** A button that chooses its picture itself, as up to 1.19.3. */
+    static class Light extends Button {
+        int row = 1;
+
+        protected int getYImage(boolean hovered) {
+            return row;
+        }
+    }
+
+    private static void asOld(java.util.function.Predicate<Class<?>> old, Runnable test) {
+        var before = Focus1192.beforeFocusPaths;
+        Focus1192.beforeFocusPaths = old;
+        try {
+            test.run();
+        } finally {
+            Focus1192.beforeFocusPaths = before;
+        }
+    }
+
+    /** Up to 1.19.2 a clicked button became its screen's focused child, no more; text fields and lists look after themselves. */
+    @Test
+    void aClickedButtonIsNotLeftHighlighted() {
+        Button button = new Button();
+        Container screen = new Container(button);
+        assertFalse(Focus1192.focusWithoutFlag(screen, button), "a modern mod's");
+        asOld(c -> c == Container.class, () -> {
+            assertTrue(Focus1192.focusWithoutFlag(screen, button), "an old screen with the game's button");
+            assertFalse(Focus1192.focusWithoutFlag(screen, new ModField()));
+            assertFalse(Focus1192.focusWithoutFlag(screen, null));
+        });
+        asOld(c -> c == Light.class, () -> {
+            assertTrue(Focus1192.focusWithoutFlag(screen, new Light()), "an old button in the game's screen");
+            assertFalse(Focus1192.focusWithoutFlag(screen, button));
+        });
+        for (String v : List.of("1.13.2", "1.14.4", "1.16.5", "1.18.2", "1.19", "1.19.2")) assertTrue(Focus1192.beforeFocusPaths(v), v);
+        for (String v : List.of("", "1.7.10", "1.12.2", "1.19.4", "1.20.1", "1.21.1")) assertFalse(Focus1192.beforeFocusPaths(v), v);
+    }
+
+    @Test
+    void aButtonsOwnPictureIsAsked() {
+        Light light = new Light();
+        org.junit.jupiter.api.Assertions.assertEquals(-1, Focus1192.ownButtonRow(light, true), "a modern mod's method of that name");
+        asOld(c -> true, () -> {
+            org.junit.jupiter.api.Assertions.assertEquals(1, Focus1192.ownButtonRow(light, true));
+            light.row = 0;
+            org.junit.jupiter.api.Assertions.assertEquals(0, Focus1192.ownButtonRow(light, true));
+            light.row = 3;
+            org.junit.jupiter.api.Assertions.assertEquals(-1, Focus1192.ownButtonRow(light, true), "no such picture");
+            org.junit.jupiter.api.Assertions.assertEquals(-1, Focus1192.ownButtonRow(new Button(), true), "none of its own");
+        });
+    }
 }

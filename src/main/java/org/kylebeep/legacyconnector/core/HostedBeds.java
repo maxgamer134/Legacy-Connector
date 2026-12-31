@@ -79,10 +79,30 @@ public final class HostedBeds {
         }
     }
 
-    /** Whether waking up makes the bed the spawn point; the game's own calls did that when they did not wake at once. */
-    public static boolean setsSpawn(boolean immediately) {
+    /**
+     * Whether waking up makes the bed the spawn point. The game's own calls on the server said so when they did not wake at once; the client, which
+     * wakes a player when the server tells it, never did.
+     */
+    public static boolean setsSpawn(boolean client, boolean immediately) {
         Boolean asked = SETS_SPAWN.get();
-        return asked != null ? asked : !immediately;
+        return asked != null ? asked : !client && !immediately;
+    }
+
+    /** An old mod's own call to lie down is running on this thread. */
+    private static final ThreadLocal<Boolean> ASKED_BY_OLD = new ThreadLocal<>();
+
+    /**
+     * Runs an old mod's call to lie down. It may name any block (a tent, a hammock, the ground): the old game went through its rules there too, while
+     * the modern one has none for a block without a direction and lets the player sleep by day.
+     */
+    public static <T> T asked(java.util.function.Supplier<T> liesDown) {
+        Boolean outer = ASKED_BY_OLD.get();
+        ASKED_BY_OLD.set(true);
+        try {
+            return liesDown.get();
+        } finally {
+            if (outer == null) ASKED_BY_OLD.remove();
+        }
     }
 
     static boolean isTime(ServerPlayer player, BlockPos pos, BlockState bed, boolean day) {
@@ -96,10 +116,12 @@ public final class HostedBeds {
     }
 
     /** Before the mods' own handlers, which may answer otherwise. */
-    private static void liesDown(CanPlayerSleepEvent e) {
+    static void liesDown(CanPlayerSleepEvent e) {
         ServerPlayer player = e.getEntity();
         if (isBed(player.level(), e.getPos(), e.getState(), player)) {
-            if (e.getProblem() == null) e.setProblem(problem(player, e.getPos(), e.getState()));
+            if (e.getProblem() == null) e.setProblem(problem(player, e.getPos(), e.getState(), e.getState().getBedDirection(player.level(), e.getPos())));
+        } else if (e.getProblem() == null && ASKED_BY_OLD.get() != null && !e.getState().hasProperty(HorizontalDirectionalBlock.FACING)) {
+            e.setProblem(problem(player, e.getPos(), e.getState(), null));
         } else if (e.getProblem() == null || e.getProblem() == Player.BedSleepingProblem.NOT_POSSIBLE_NOW) {
             // a bed whose rules the game has just gone through: the mods have their say in the time here too, and the monsters come after it
             Boolean own = time.allows(player, e.getPos(), e.getState());
@@ -116,15 +138,16 @@ public final class HostedBeds {
 
     /**
      * The old game's rules of lying down, in its order. Monsters count for a creative player too, as they did (the modern game excuses creative players
-     * from them). A mod's PlayerSleepInBedEvent handler, which the old game asked before these rules, is asked after them and has the last word.
+     * from them). Without a direction only the place itself counts, measured from its corner. A mod's PlayerSleepInBedEvent handler, which the old game asked before these rules, is asked after them and has the last word.
      */
-    static Player.BedSleepingProblem problem(ServerPlayer player, BlockPos pos, BlockState state) {
+    static Player.BedSleepingProblem problem(ServerPlayer player, BlockPos pos, BlockState state, net.minecraft.core.Direction direction) {
         Level level = player.level();
         if (player.isSleeping() || !player.isAlive()) return Player.BedSleepingProblem.OTHER_PROBLEM;
         if (!level.dimensionType().natural()) return Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
         if (!isTime(player, pos, state, level.isDay())) return Player.BedSleepingProblem.NOT_POSSIBLE_NOW;
-        var foot = pos.relative(state.getBedDirection(level, pos).getOpposite());
-        if (!reaches(player.position(), pos) && !reaches(player.position(), foot)) return Player.BedSleepingProblem.TOO_FAR_AWAY;
+        boolean near = direction == null ? reaches(player.position(), Vec3.atLowerCornerOf(pos))
+                : reaches(player.position(), pos) || reaches(player.position(), pos.relative(direction.getOpposite()));
+        if (!near) return Player.BedSleepingProblem.TOO_FAR_AWAY;
         return monstersNear(player, around(Vec3.atLowerCornerOf(pos)), true) || hostedNear(player, pos) ? Player.BedSleepingProblem.NOT_SAFE : null;
     }
 
@@ -147,13 +170,16 @@ public final class HostedBeds {
     }
 
     static boolean reaches(Vec3 player, BlockPos bed) {
-        Vec3 at = Vec3.atBottomCenterOf(bed);
+        return reaches(player, Vec3.atBottomCenterOf(bed));
+    }
+
+    private static boolean reaches(Vec3 player, Vec3 at) {
         return Math.abs(player.x - at.x) <= 3 && Math.abs(player.y - at.y) <= 2 && Math.abs(player.z - at.z) <= 3;
     }
 
     /** Getting up by oneself or in the morning made the bed the spawn point; being hurt or losing the bed did not. A mod that wakes somebody says so itself. */
     private static void wakesUp(PlayerWakeUpEvent e) {
-        if (!setsSpawn(e.wakeImmediately()) || !(e.getEntity() instanceof ServerPlayer player)) return;
+        if (!(e.getEntity() instanceof ServerPlayer player) || !setsSpawn(false, e.wakeImmediately())) return;
         var pos = player.getSleepingPos().orElse(null);
         if (pos == null || !player.level().hasChunkAt(pos) || !isBed(player.level(), pos, player.level().getBlockState(pos), player)) return;
         player.setRespawnPosition(player.level().dimension(), pos, player.getYRot(), false, true);

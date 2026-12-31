@@ -32,15 +32,16 @@ public final class SavedLiving {
 
     /** The stack as the present game writes it, or null for an old one (empty stacks are written alike). */
     public static ItemStack stack(LivingEntity entity, CompoundTag tag) {
-        return tag.contains("count") || tag.contains("components") ? ItemStack.parseOptional(entity.registryAccess(), tag) : null;
+        return !older(tag) && (tag.contains("count") || tag.contains("components")) ? ItemStack.parseOptional(entity.registryAccess(), tag) : null;
     }
 
     /**
      * Whether only an old version's reader can read this stack: {@code Count}, {@code Damage} and {@code tag}. The present game takes such an entry for one
-     * undamaged item. An id alone is the present game's short form, and an empty entry is written alike.
+     * undamaged item. An id alone is the present game's short form, and an empty entry is written alike. An entry of a player's file as mods read it has the
+     * keys of both, and counts as an old one: its id is the old one, and what the mod changed is in the old keys.
      */
     public static boolean older(CompoundTag tag) {
-        return !tag.contains("count") && !tag.contains("components") && (tag.contains("Count") || tag.contains("Damage") || tag.contains("tag"));
+        return OldPlayerTags.given(tag) || !tag.contains("count") && !tag.contains("components") && (tag.contains("Count") || tag.contains("Damage") || tag.contains("tag"));
     }
 
     /** Puts a loaded stack into its slot as the originals and the present game do: straight into the list, without a sound and without asking the mob. */

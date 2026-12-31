@@ -35,7 +35,7 @@ public class TileEntityBrewingStand extends TileEntityLockable implements ITicka
     private int fuel;
     private Item ingredientID;
     private String customName;
-    private final BrewingStandBlockEntity mcc$stand;
+    private BrewingStandBlockEntity mcc$stand;
     private net.minecraft.world.inventory.ContainerData mcc$data;
     IItemHandler handlerInput = new SidedInvWrapper(this, EnumFacing.UP);
     IItemHandler handlerOutput = new SidedInvWrapper(this, EnumFacing.DOWN);
@@ -47,6 +47,17 @@ public class TileEntityBrewingStand extends TileEntityLockable implements ITicka
 
     /** A view of a game brewing stand. */
     public TileEntityBrewingStand(BrewingStandBlockEntity stand) {
+        mcc$stand(stand);
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof BrewingStandBlockEntity stand)) return;
+        mcc$stand(stand);
+    }
+
+    private void mcc$stand(BrewingStandBlockEntity stand) {
         this.mcc$stand = stand;
         this.brewingItemStacks = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(stand);
         try {

@@ -33,10 +33,11 @@ public class LootTable {
         try {
             var nativePools = org.kylebeep.legacyconnector.v1_12_2.bridge.LootMetadata1122.pools(modern);
             java.util.Set<String> usedNames = new java.util.HashSet<>();
+            boolean mainTaken = nativePools.stream().anyMatch(pool -> "main".equals(pool.getName()));
             int unnamed = 0;
             int position = 0;
             for (var pool : nativePools) {
-                String name = sourceNames == null ? pool.getName() : sourceNames.get(position);
+                String name = sourceNames != null ? sourceNames.get(position) : mainTaken ? pool.getName() : LootPool.mcc$oldName(pool);
                 position++;
                 // Forge 1.12 supplies names to unnamed vanilla pools in their encounter order. A name an earlier pool already holds is
                 // skipped: NeoForge names a single-pool table's pool "main" itself, and a pool another mod appends without a name must not
@@ -203,7 +204,7 @@ public class LootTable {
         try {
             int unnamed = 0;
             for (var pool : org.kylebeep.legacyconnector.v1_12_2.bridge.LootMetadata1122.pools(mcc$modern)) {
-                if (pool.getName() == null && unnamed++ == index) return pool;
+                if (index == 0 && "pool0".equals(pool.getName()) || pool.getName() == null && unnamed++ == index) return pool;
             }
             return null;
         } catch (RuntimeException e) {

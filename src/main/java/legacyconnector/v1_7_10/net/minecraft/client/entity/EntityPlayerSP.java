@@ -13,7 +13,7 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 
     public EntityPlayerSP(Player modern) {
         super(modern);
-        if (modern instanceof net.minecraft.client.player.LocalPlayer) movementInput = new legacyconnector.v1_7_10.net.minecraft.util.MovementInputFromOptions(null);
+        mcc$takeKeys();
         // 1.7.10's client player stood at eye level: posY = feet + yOffset, and its eye height above posY was 0.12
         this.yOffset = (float) mcc$EYE;
         this.mcc$posYShift = mcc$EYE;
@@ -27,6 +27,15 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         this.yOffset = (float) mcc$EYE;
         this.mcc$posYShift = mcc$EYE;
         this.mcc$constructedWith = new Object[] {mc, world, session, dimension};
+        mcc$takeKeys();
+    }
+
+    /**
+     * 1.7.10's {@code Minecraft} gave the player it had just made an input that reads the keys (in {@code loadWorld} and {@code setDimensionAndSpawnPlayer}),
+     * whichever class a coremod had made it of. Such a class comes through the constructor above; a mod's stand-in, which is not the game's player, gets none.
+     */
+    private void mcc$takeKeys() {
+        if (mcc$entity instanceof net.minecraft.client.player.LocalPlayer) movementInput = new legacyconnector.v1_7_10.net.minecraft.util.MovementInputFromOptions(null);
     }
 
     private Object[] mcc$constructedWith;
@@ -225,8 +234,25 @@ public class EntityPlayerSP extends AbstractClientPlayer {
             movementInput.moveForward = in.forwardImpulse;
             movementInput.moveStrafe = in.leftImpulse;
             movementInput.jump = in.jumping;
-            movementInput.sneak = in.shiftKeyDown;
+            movementInput.sneak = org.kylebeep.legacyconnector.core.client.RidersSneak.held(in);
         }
+    }
+
+    /**
+     * Has a mod's own {@link #movementInput} read the keys, as {@code onLivingUpdate} did, and gives the game what it decided. {@code slow}: the game slows
+     * the player to {@code speed} (sneaking, crawling, by an attribute); an input of 1.7.10 slowed itself to 0.3 while its sneak key was down. False when
+     * the input is the game's.
+     */
+    public boolean mcc$steer(net.minecraft.client.player.Input in, boolean slow, float speed) {
+        MovementInput own = movementInput;
+        if (own == null || own.getClass() == MovementInput.class || own.getClass() == legacyconnector.v1_7_10.net.minecraft.util.MovementInputFromOptions.class) return false;
+        own.updatePlayerMoveState();
+        float share = !slow ? 1.0F : own.sneak ? speed / 0.3F : speed;
+        in.forwardImpulse = own.moveForward * share;
+        in.leftImpulse = own.moveStrafe * share;
+        in.jumping = own.jump;
+        in.shiftKeyDown = own.sneak;
+        return true;
     }
 
     /** The other way round: {@link #movementInput} into the game's input. */
@@ -247,5 +273,21 @@ public class EntityPlayerSP extends AbstractClientPlayer {
     /** 1.0 {@code getPlayerArmorValue()}: the armour the bar above the hearts shows (0 to 20). */
     public int mcc125$getDisplayArmorProtection() {
         return getTotalArmorValue();
+    }
+
+    /** The health the server told: less than before shows as a hit of that much, more is taken over. */
+    public void setPlayerSPHealth(float health) {
+        float lost = getHealth() - health;
+        if (lost <= 0.0F) {
+            setHealth(health);
+            if (lost < 0.0F) mcc$set$hurtResistantTime(this, mcc$get$maxHurtResistantTime(this) / 2);
+        } else {
+            mcc$set$lastDamage(this, lost);
+            setHealth(getHealth());
+            mcc$set$hurtResistantTime(this, mcc$get$maxHurtResistantTime(this));
+            damageEntity(legacyconnector.v1_7_10.net.minecraft.util.DamageSource.generic, lost);
+            mcc$set$maxHurtTime(this, 10);
+            mcc$set$hurtTime(this, 10);
+        }
     }
 }

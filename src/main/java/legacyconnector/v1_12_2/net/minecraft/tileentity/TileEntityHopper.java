@@ -23,7 +23,7 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
     private NonNullList<ItemStack> inventory = NonNullList.withSize(5, ItemStack.EMPTY);
     private int transferCooldown = -1;
     private long tickedGameTime;
-    private final net.minecraft.world.level.block.entity.HopperBlockEntity mcc$hopper;
+    private net.minecraft.world.level.block.entity.HopperBlockEntity mcc$hopper;
 
     public TileEntityHopper() {
         this.mcc$hopper = null;
@@ -33,6 +33,15 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
     public TileEntityHopper(net.minecraft.world.level.block.entity.HopperBlockEntity hopper) {
         this.mcc$hopper = hopper;
         this.inventory = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(hopper);
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.HopperBlockEntity hopper)) return;
+        mcc$hopper = hopper;
+        inventory = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(hopper);
+        mcc$refresh();
     }
 
     private static java.lang.reflect.Field cooldownField;
@@ -161,6 +170,7 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
     }
 
     private boolean transferItemsOut() {
+        if (legacyconnector.v1_12_2.net.minecraftforge.items.VanillaInventoryCodeHooks.insertHook(this)) return true;
         IInventory target = getInventoryForHopperTransfer();
         if (target == null) return false;
         EnumFacing side = facing().getOpposite();
@@ -205,6 +215,8 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
 
     /** Pulls one item from the inventory above the hopper (dropped items above are left to the game's hoppers). */
     public static boolean pullItems(IHopper hopper) {
+        Boolean moved = legacyconnector.v1_12_2.net.minecraftforge.items.VanillaInventoryCodeHooks.extractHook(hopper);
+        if (moved != null) return moved;
         IInventory source = getSourceInventory(hopper);
         if (source == null) return false;
         EnumFacing side = EnumFacing.DOWN;
@@ -357,12 +369,22 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
         return getInventoryAtPosition(hopper.getWorld(), hopper.getXPos(), hopper.getYPos() + 1.0D, hopper.getZPos());
     }
 
-    /** The inventory of the tile entity at a point (a chest, a furnace, a mod's machine), or null. */
+    /** The inventory at a point: a tile entity's (both halves of a double chest), else that of an entity there (a chest cart), or null. */
     public static IInventory getInventoryAtPosition(World worldIn, double x, double y, double z) {
         if (worldIn == null) return null;
         BlockPos at = new BlockPos(MathHelper.floor(x), MathHelper.floor(y), MathHelper.floor(z));
         TileEntity te = worldIn.getTileEntity(at);
-        return te instanceof IInventory inv ? inv : null;
+        IInventory found = te instanceof IInventory inv ? inv : null;
+        if (found instanceof TileEntityChest && worldIn.getBlockState(at).getBlock() instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockChest chest) {
+            found = chest.getContainer(worldIn, at, true);
+        }
+        if (found != null) return found;
+        java.util.List<?> there = worldIn.getEntitiesInAABBexcluding(null,
+                new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(x - 0.5D, y - 0.5D, z - 0.5D, x + 0.5D, y + 0.5D, z + 0.5D),
+                legacyconnector.v1_12_2.net.minecraft.util.EntitySelectors.HAS_INVENTORY);
+        java.util.List<IInventory> inventories = new java.util.ArrayList<>();
+        for (Object o : there) if (o instanceof IInventory inv) inventories.add(inv);
+        return inventories.isEmpty() ? null : inventories.get(worldIn.rand.nextInt(inventories.size()));
     }
 
     private static boolean canCombine(ItemStack stack1, ItemStack stack2) {

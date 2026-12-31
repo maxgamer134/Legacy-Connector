@@ -118,6 +118,39 @@ class CrossVersionPackagesTest {
         assertEquals(a.fingerprint(), c.fingerprint(), "and it is stable");
     }
 
+    /** A map mod's own DataFixerUpper: its {@code DataResult} is a class, the game's an interface. The game brings the library only since 1.13. */
+    @Test
+    void anOldModsCopyOfALibraryTheGameHasSince113IsItsOwn() {
+        String result = "com/mojang/serialization/DataResult", either = "com/mojang/datafixers/util/Either";
+        CrossVersionPackages c = new CrossVersionPackages();
+        c.add(NEW, result);
+        c.add(NEW, "mod/Main");
+        c.done();
+        assertEquals(Set.of("com/mojang/serialization"), c.relocated(NEW));
+        assertEquals(CrossVersionPackages.prefix(NEW) + result, c.map(NEW, result));
+        assertNull(c.map(NEW, "com/mojang/serialization/Codec"), "a class the jar does not bring is the game's");
+        assertNull(c.map(NEW, either));
+        assertNull(c.map(NEW, "mod/Main"));
+        // no other version's mods are sent there
+        assertNull(c.map(OLD, result));
+        assertNull(c.map(LegacyVersion.V1_20_1, result));
+        assertTrue(c.fingerprint().contains("own:com/mojang/serialization;"));
+
+        // two old versions with a copy each: each its own, also when the game's module has the package
+        CrossVersionPackages both = new CrossVersionPackages();
+        both.add(OLD, result);
+        both.add(NEW, result);
+        both.modern(Set.of("com/mojang/serialization"), Set.of()).done();
+        assertEquals(CrossVersionPackages.prefix(OLD) + result, both.map(OLD, result));
+        assertEquals(CrossVersionPackages.prefix(NEW) + result, both.map(NEW, result));
+        assertNull(both.map(NEW, "com/mojang/serialization/Codec"));
+
+        // 1.13 and newer: the game's own
+        CrossVersionPackages in113 = new CrossVersionPackages();
+        in113.add(LegacyVersion.V1_20_1, result);
+        assertTrue(in113.done().isEmpty());
+    }
+
     @Test
     void serviceLoaderDescriptorsFollowInterfaceAndProviderRelocation() {
         String spi = "example/spi/Extensions";

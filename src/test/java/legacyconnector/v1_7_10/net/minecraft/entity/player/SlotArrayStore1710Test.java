@@ -52,6 +52,23 @@ class SlotArrayStore1710Test {
     }
 
     @Test
+    void copiedAndFilledSlots() throws Exception {
+        InventoryPlayer inv = new InventoryPlayer(null);
+        ItemStack helmet = stack(Items.IRON_HELMET);
+        ItemStack[] worn = {null, null, null, helmet};
+        InventoryPlayer.mcc$arraycopy(worn, 0, InventoryPlayer.mcc$live$armorInventory(inv), 0, 4);
+        assertSame(helmet.mcc$modern(), modern(inv).armor.get(3));
+        InventoryPlayer.mcc$fill(InventoryPlayer.mcc$live$armorInventory(inv), null);
+        assertTrue(modern(inv).armor.get(3).isEmpty());
+        modern(inv).items.set(2, new net.minecraft.world.item.ItemStack(Items.APPLE));
+        modern(inv).items.set(7, new net.minecraft.world.item.ItemStack(Items.APPLE));
+        ItemStack[] none = new ItemStack[36];
+        InventoryPlayer.mcc$arraycopy(none, 0, none.clone(), 0, 36); // another array: nothing to do with the inventory
+        InventoryPlayer.mcc$fill(none, 0, 5, null);
+        assertTrue(!modern(inv).items.get(2).isEmpty() && !modern(inv).items.get(7).isEmpty());
+    }
+
+    @Test
     void anyOtherArrayIsOnlyAnArray() throws Exception {
         InventoryPlayer inv = new InventoryPlayer(null);
         ItemStack[] own = new ItemStack[4];

@@ -121,7 +121,7 @@ public final class Round13Compat {
 
     /** {@code ButtonBlock.press(state, level, pos)}: pressed without a player (1.21.1 passes the presser for the game event). */
     public static void pressButton(ButtonBlock button, BlockState state, Level level, BlockPos pos) {
-        button.press(state, level, pos, null);
+        button.press(state, level, pos, AskedOverrides1201.userOf(button));
     }
 
     /** {@code BaseSpawner.getSpawnerBlockEntity()}: the spawner's block entity, null for a spawner minecart. */
@@ -146,9 +146,9 @@ public final class Round13Compat {
 
     static int rgbToInt(float[] rgb) {
         if (rgb == null || rgb.length < 3) return 0xFFFFFFFF;
-        int r = Math.round(Math.max(0.0F, Math.min(1.0F, rgb[0])) * 255.0F);
-        int g = Math.round(Math.max(0.0F, Math.min(1.0F, rgb[1])) * 255.0F);
-        int b = Math.round(Math.max(0.0F, Math.min(1.0F, rgb[2])) * 255.0F);
+        int r = (int) (Math.max(0.0F, Math.min(1.0F, rgb[0])) * 255.0F);
+        int g = (int) (Math.max(0.0F, Math.min(1.0F, rgb[1])) * 255.0F);
+        int b = (int) (Math.max(0.0F, Math.min(1.0F, rgb[2])) * 255.0F);
         return 0xFF000000 | r << 16 | g << 8 | b;
     }
 }

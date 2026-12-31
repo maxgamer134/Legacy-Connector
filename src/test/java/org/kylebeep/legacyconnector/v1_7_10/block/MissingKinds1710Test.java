@@ -123,7 +123,7 @@ class MissingKinds1710Test {
         note.onNeighborBlockChange(world, 0, 10, 0, Blocks.stone);
         note.onNeighborBlockChange(world, 0, 10, 0, Blocks.stone);
         assertEquals(List.of("event 1 0"), world.log, "once per pulse, over stone the bass drum");
-        assertTrue(tile.previousRedstoneState);
+        assertTrue(TileEntityNote.mcc$get$previousRedstoneState(tile));
     }
 
     @Test

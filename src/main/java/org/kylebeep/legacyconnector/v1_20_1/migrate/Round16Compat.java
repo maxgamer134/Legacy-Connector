@@ -84,9 +84,24 @@ public final class Round16Compat {
         return gravity;
     }
 
-    /** {@code super.getGravity()} of a throwable projectile: the 1.20.1 default. */
-    public static float superThrowableGravity(Object projectile) {
-        return 0.03F;
+    /**
+     * {@code super.getGravity()} of a throwable projectile: the parent's {@code getDefaultGravity()}. The parent may be a class of a library the translator
+     * could not read, and then anything: one that is no projectile answers with its own {@code getGravity()}.
+     */
+    public static float superThrowableGravity(Object self) {
+        String caller = SuperCalls.superCaller(self, "getGravity()F");
+        try {
+            if (!(self instanceof net.minecraft.world.entity.projectile.ThrowableProjectile)) {
+                var own = SuperCalls.superMethod(self, caller, "getGravity", java.lang.invoke.MethodType.methodType(float.class));
+                if (own != null) return (float) own.invokeExact();
+            }
+            var game = SuperCalls.superMethod(self, caller, "getDefaultGravity", java.lang.invoke.MethodType.methodType(double.class));
+            return game == null ? 0.03F : (float) (double) game.invokeExact();
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException(t);
+        }
     }
 
     // ------------------------------------------------------------------ structures
@@ -119,7 +134,7 @@ public final class Round16Compat {
     /** {@code LeverBlock.pull(state, level, pos)} (1.20.1 returned the new state; 1.21.1 takes the pulling player and returns nothing). */
     public static net.minecraft.world.level.block.state.BlockState pullLever(net.minecraft.world.level.block.LeverBlock lever,
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, BlockPos pos) {
-        lever.pull(state, level, pos, null);
+        lever.pull(state, level, pos, AskedOverrides1201.userOf(lever));
         return level.getBlockState(pos);
     }
 

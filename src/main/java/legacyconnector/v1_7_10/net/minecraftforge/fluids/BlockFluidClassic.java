@@ -32,7 +32,7 @@ public class BlockFluidClassic extends BlockFluidBase {
     @Override
     public int getQuantaValue(IBlockAccess world, int x, int y, int z) {
         Block block = world.getBlock(x, y, z);
-        if (block == null || block == Blocks.air || block.isAir(world, x, y, z)) return 0;
+        if (block == null || block == Blocks.air) return 0;
         if (block != this) return -1;
         int quantaRemaining = quantaPerBlock - world.getBlockMetadata(x, y, z);
         return quantaRemaining;
@@ -52,7 +52,7 @@ public class BlockFluidClassic extends BlockFluidBase {
     }
 
     @Override
-    public int getMaxRenderHeightMeta(IBlockAccess world, int x, int y, int z) {
+    public int getMaxRenderHeightMeta() {
         return 0;
     }
 
@@ -167,13 +167,13 @@ public class BlockFluidClassic extends BlockFluidBase {
     }
 
     protected boolean canFlowInto(IBlockAccess world, int x, int y, int z) {
-        if (world.isAirBlock(x, y, z)) return true;
         Block block = world.getBlock(x, y, z);
+        if (block == null || block.isAir(world, x, y, z)) return true;
         if (block == this) return true;
         Boolean explicit = displacements.get(block);
         if (explicit != null) return explicit;
         Material material = block.getMaterial();
-        if (material.blocksMovement() || material == Material.portal) return false;
+        if (material.blocksMovement() || material == Material.water || material == Material.lava || material == Material.portal) return false;
         int otherDensity = getDensity(world, x, y, z);
         if (otherDensity == Integer.MAX_VALUE) return true;
         return this.density > otherDensity;
@@ -195,13 +195,5 @@ public class BlockFluidClassic extends BlockFluidBase {
     @Override
     public boolean canDrain(World world, int x, int y, int z) {
         return isSourceBlock(world, x, y, z);
-    }
-
-    @Override
-    public float getFilledPercentage(World world, int x, int y, int z) {
-        int quantaRemaining = getQuantaValue(world, x, y, z) + 1;
-        float remaining = quantaRemaining / (quantaPerBlockFloat + 1);
-        if (remaining > 1) remaining = 1;
-        return remaining * (density > 0 ? 1 : -1);
     }
 }

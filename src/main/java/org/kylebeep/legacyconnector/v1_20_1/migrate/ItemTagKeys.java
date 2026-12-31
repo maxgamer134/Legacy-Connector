@@ -116,6 +116,14 @@ final class ItemTagKeys {
             return value == null && emptyCompound(rest) ? rest.copy() : value;
         }
 
+        /**
+         * Whether {@link #read} with nothing in the custom data answers a tag, told from the components alone; null when only converting tells.
+         * Asked only of a key that is {@link #present} and on the stack.
+         */
+        Boolean bare(ItemStack stack) {
+            return null;
+        }
+
         /** Writes the value ({@code null}: the key was removed) into the components; what they cannot take goes into {@code custom} under the key. */
         void write(ItemStack stack, Map<String, Tag> custom, Tag now, HolderLookup.Provider provider) {
             Tag rest = custom.get(name);
@@ -268,6 +276,13 @@ final class ItemTagKeys {
         }
 
         @Override
+        Boolean bare(ItemStack stack) {
+            ItemEnchantments e = stack.get(type);
+            if (e != null) for (var entry : e.entrySet()) if (entry.getKey().unwrapKey().isPresent()) return true;
+            return false;
+        }
+
+        @Override
         byte kind() {
             return Tag.TAG_LIST;
         }
@@ -346,6 +361,14 @@ final class ItemTagKeys {
         }
 
         @Override
+        Boolean bare(ItemStack stack) {
+            ItemLore lore = own(stack, DataComponents.LORE);
+            Component itemName = own(stack, DataComponents.ITEM_NAME);
+            return own(stack, DataComponents.CUSTOM_NAME) != null || lore != null && !lore.lines().isEmpty() || own(stack, DataComponents.DYED_COLOR) != null
+                    || itemName != null && itemName.getContents() instanceof TranslatableContents || isMap(stack) && own(stack, DataComponents.MAP_COLOR) != null;
+        }
+
+        @Override
         byte kind() {
             return Tag.TAG_COMPOUND;
         }
@@ -354,11 +377,11 @@ final class ItemTagKeys {
         Tag read(ItemStack stack, Tag rest, HolderLookup.Provider provider) {
             CompoundTag out = copyOf(rest);
             Component name = own(stack, DataComponents.CUSTOM_NAME);
-            if (name != null) out.putString("Name", Component.Serializer.toJson(name, provider));
+            if (name != null) out.putString("Name", TextJson1201.toJson(name, provider));
             ItemLore lore = own(stack, DataComponents.LORE);
             if (lore != null && !lore.lines().isEmpty()) {
                 ListTag lines = new ListTag();
-                for (Component line : lore.lines()) lines.add(StringTag.valueOf(Component.Serializer.toJson(line, provider)));
+                for (Component line : lore.lines()) lines.add(StringTag.valueOf(TextJson1201.toJson(line, provider)));
                 out.put("Lore", lines);
             }
             DyedItemColor dyed = own(stack, DataComponents.DYED_COLOR);
@@ -477,6 +500,11 @@ final class ItemTagKeys {
         /** The stack's own modifiers: a component that only hides the item's default ones ({@code HideFlags}) has none. */
         private static ItemAttributeModifiers modifiers(ItemStack stack) {
             return ownModifiers(stack) ? stack.get(DataComponents.ATTRIBUTE_MODIFIERS) : null;
+        }
+
+        @Override
+        Boolean bare(ItemStack stack) {
+            return modifiers(stack) != null;
         }
 
         @Override
@@ -810,6 +838,21 @@ final class ItemTagKeys {
         }
 
         @Override
+        Boolean bare(ItemStack stack) {
+            CustomData data = own(stack, DataComponents.BLOCK_ENTITY_DATA);
+            if (data != null && !data.isEmpty()) return true;
+            ItemContainerContents contents = own(stack, DataComponents.CONTAINER);
+            if (contents != null && contents != ItemContainerContents.EMPTY && contents.nonEmptyItems().iterator().hasNext()) return true;
+            LockCode lock = own(stack, DataComponents.LOCK);
+            if (lock != null && !lock.key().isEmpty()) return true;
+            var layers = own(stack, DataComponents.BANNER_PATTERNS);
+            if (layers != null && !layers.layers().isEmpty()) return true;
+            if (own(stack, DataComponents.BASE_COLOR) != null || readPart(stack, "sherds") != null) return true;
+            var bees = own(stack, DataComponents.BEES);
+            return bees != null && !bees.isEmpty();
+        }
+
+        @Override
         byte kind() {
             return Tag.TAG_COMPOUND;
         }
@@ -863,9 +906,56 @@ final class ItemTagKeys {
         }
     }
 
+    /** Data of the mob in a bucket: 1.20.1 had each of these beside the others in the tag, 1.21.1 has them together in one component. */
+    private static final class BucketKey extends Key {
+        /** The game's own list (ItemStackComponentizationFix). */
+        static final List<String> NAMES = List.of("NoAI", "Silent", "NoGravity", "Glowing", "Invulnerable", "Health", "Age", "Variant", "HuntingCooldown", "BucketVariantTag");
+
+        BucketKey(String name) {
+            super(name, DataComponents.BUCKET_ENTITY_DATA);
+        }
+
+        @Override
+        boolean on(ItemStack stack) {
+            return stack.getItem() instanceof net.minecraft.world.item.MobBucketItem;
+        }
+
+        @Override
+        boolean present(ItemStack stack) {
+            CustomData data = own(stack, DataComponents.BUCKET_ENTITY_DATA);
+            return data != null && data.contains(name);
+        }
+
+        @Override
+        Boolean bare(ItemStack stack) {
+            return true;
+        }
+
+        @Override
+        Tag read(ItemStack stack, Tag rest, HolderLookup.Provider provider) {
+            return present(stack) ? own(stack, DataComponents.BUCKET_ENTITY_DATA).copyTag().get(name) : rest == null ? null : rest.copy();
+        }
+
+        @Override
+        Tag convert(ItemStack stack, Tag rest, Tag now, HolderLookup.Provider provider) {
+            CustomData data = own(stack, DataComponents.BUCKET_ENTITY_DATA);
+            CompoundTag all = data == null ? new CompoundTag() : data.copyTag();
+            if (now == null) all.remove(name);
+            else all.put(name, now.copy());
+            set(stack, DataComponents.BUCKET_ENTITY_DATA, all.isEmpty() ? null : CustomData.of(all));
+            return null;
+        }
+    }
+
     private static final class EntityKey extends Key {
         EntityKey() {
             super("EntityTag", DataComponents.ENTITY_DATA);
+        }
+
+        @Override
+        Boolean bare(ItemStack stack) {
+            CustomData data = own(stack, DataComponents.ENTITY_DATA);
+            return data != null && !data.isEmpty();
         }
 
         @Override
@@ -1077,7 +1167,7 @@ final class ItemTagKeys {
             if (!value.author().isEmpty()) out.putString("author", value.author());
             if (value.generation() != 0) out.putInt("generation", value.generation());
             if (value.resolved()) out.putBoolean("resolved", true);
-            pages(value.pages(), page -> Component.Serializer.toJson(page, provider), out);
+            pages(value.pages(), page -> TextJson1201.toJson(page, provider), out);
         }
 
         @Override
@@ -1283,7 +1373,7 @@ final class ItemTagKeys {
 
     private static CompoundTag explosionTag(FireworkExplosion e) {
         CompoundTag c = new CompoundTag();
-        c.putByte("Type", (byte) e.shape().getId());
+        DroppedMembers1201.writeFireworkShape(e.shape(), c);
         c.putIntArray("Colors", e.colors().toIntArray());
         if (!e.fadeColors().isEmpty()) c.putIntArray("FadeColors", e.fadeColors().toIntArray());
         if (e.hasTrail()) c.putBoolean("Trail", true);
@@ -1292,7 +1382,7 @@ final class ItemTagKeys {
     }
 
     private static FireworkExplosion explosion(CompoundTag c) {
-        return new FireworkExplosion(FireworkExplosion.Shape.byId(c.getByte("Type")), new IntArrayList(c.getIntArray("Colors")),
+        return new FireworkExplosion(DroppedMembers1201.fireworkShape(c), new IntArrayList(c.getIntArray("Colors")),
                 new IntArrayList(c.getIntArray("FadeColors")), c.getBoolean("Trail"), c.getBoolean("Flicker"));
     }
 
@@ -1677,6 +1767,9 @@ final class ItemTagKeys {
                 same("DebugProperty", DataComponents.DEBUG_STICK_STATE, net.minecraft.world.item.component.DebugStickState.CODEC,
                         stack -> stack.getItem() instanceof net.minecraft.world.item.DebugStickItem),
                 HIDE_FLAGS}) KEYS.put(key.name, key);
+        KEYS.remove(HIDE_FLAGS.name); // stays the last one
+        for (String name : BucketKey.NAMES) KEYS.put(name, new BucketKey(name));
+        KEYS.put(HIDE_FLAGS.name, HIDE_FLAGS);
         ALL = KEYS.values().toArray(new Key[0]);
     }
 

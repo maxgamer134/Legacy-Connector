@@ -77,6 +77,7 @@ public final class LegacyParticleSheets {
             put(sheet, cell, 128 + i, "effect_" + i);
             put(sheet, cell, 144 + i, "spell_" + i);
             put(sheet, cell, 160 + i, "spark_" + i);
+            put(sheet, cell, 176 + i, "glitter_" + i); // 1.9: the end rod
         }
         for (int i = 0; i < 4; i++) put(sheet, cell, 19 + i, "splash_" + i);
         put(sheet, cell, 32, "bubble");
@@ -85,6 +86,7 @@ public final class LegacyParticleSheets {
         put(sheet, cell, 64, "note");
         put(sheet, cell, 65, "critical_hit");
         put(sheet, cell, 66, "enchanted_hit");
+        put(sheet, cell, 67, "damage"); // 1.9: the hearts of a hit
         put(sheet, cell, 80, "heart");
         put(sheet, cell, 81, "angry");
         put(sheet, cell, 82, "glint");

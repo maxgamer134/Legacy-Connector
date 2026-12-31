@@ -27,6 +27,12 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
         return container;
     }
 
+    /** Forge never filled a milk bucket, also when no mod has a milk fluid. */
+    private boolean mcc$milkBucket() {
+        return container.getItem() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemBucketMilk
+                || container.getItem() == legacyconnector.v1_12_2.net.minecraft.init.Items.MILK_BUCKET;
+    }
+
     public boolean canFillFluidType(FluidStack fluid) {
         if (fluid == null || fluid.getFluid() == null) return false;
         return !FluidUtil.getFilledBucket(fluid).isEmpty();
@@ -63,7 +69,8 @@ public class FluidBucketWrapper implements IFluidHandlerItem, ICapabilityProvide
 
     @Override
     public int fill(FluidStack resource, boolean doFill) {
-        if (container.getCount() != 1 || resource == null || resource.amount < Fluid.BUCKET_VOLUME || getFluid() != null || !canFillFluidType(resource)) return 0;
+        if (container.getCount() != 1 || resource == null || resource.amount < Fluid.BUCKET_VOLUME || mcc$milkBucket() || getFluid() != null
+                || !canFillFluidType(resource)) return 0;
         if (doFill) setFluid(resource);
         return Fluid.BUCKET_VOLUME;
     }

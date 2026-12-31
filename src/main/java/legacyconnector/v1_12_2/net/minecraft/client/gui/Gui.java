@@ -35,22 +35,51 @@ public class Gui {
     }
 
     public static void drawRect(int left, int top, int right, int bottom, int color) {
+        mcc$box(left, top, right, bottom, color);
+        mcc$rectangleDone();
+    }
+
+    /** The picture of drawRect alone: for the places the old games drew a box without drawRect, which left the blending as it was. */
+    public static void mcc$box(int left, int top, int right, int bottom, int color) {
         var gui = RenderContext.gui();
         // over what was drawn before when the legacy code runs without depth testing (a tooltip box lies over the item icons)
-        if (gui == null) return;
-        RenderContext.mcc$fill(gui, left, top, right, bottom, color);
+        if (gui != null) RenderContext.mcc$fill(gui, left, top, right, bottom, color);
         legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.enableTexture2D(); // 1.12.2 switched it on again when done
+    }
+
+    /**
+     * What 1.12.2 left behind a flat rectangle: textures on, blending off, the plain blend function. (Its function had alpha factors of its own, which only
+     * a framebuffer's alpha shows; a function that is the plain one but for them stays, so the text of a screen is not drawn piece by piece.)
+     */
+    private static void mcc$rectangleDone() {
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.disableBlend();
+        if (RenderContext.blendSrc() != 770 || RenderContext.blendDst() != 771) legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.enableTexture2D();
+    }
+
+    /** The same behind a gradient, whose drawing also had the alpha test off and smooth shading. */
+    public static void mcc$gradientDone() {
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.shadeModel(7424);
+        mcc$rectangleDone();
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.enableAlpha();
     }
 
     protected void drawGradientRect(int left, int top, int right, int bottom, int startColor, int endColor) {
         var gui = RenderContext.gui();
-        if (gui == null) return;
+        if (gui == null) {
+            mcc$gradientDone();
+            return;
+        }
         // 1.12 drew the gradient at zLevel: tooltips raise it to 300 (and drop the depth test) to lie over the item icons and their counts,
         // which the modern screen draws at z 100 to 200; at z 0 the icons, the stack counts and tab titles covered the tooltip
-        int z = Math.max(0, (int) zLevel);
+        mcc$gradient(gui, Math.max(0, (int) zLevel), left, top, right, bottom, startColor, endColor);
+    }
+
+    /** The old games' gradient with the state it left behind: blending off, alpha test and texture on. */
+    public static void mcc$gradient(net.minecraft.client.gui.GuiGraphics gui, int z, int left, int top, int right, int bottom, int startColor, int endColor) {
         var type = RenderContext.mcc$guiDepthOff() ? net.minecraft.client.renderer.RenderType.guiOverlay() : net.minecraft.client.renderer.RenderType.gui();
         RenderContext.mcc$unmodulated(gui, () -> gui.fillGradient(type, left, top, right, bottom, startColor, endColor, z));
-        legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.enableTexture2D();
+        mcc$gradientDone();
     }
 
     public void drawCenteredString(FontRenderer font, String text, int x, int y, int color) {

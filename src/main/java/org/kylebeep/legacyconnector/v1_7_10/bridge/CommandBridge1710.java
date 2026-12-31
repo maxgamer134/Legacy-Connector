@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.bridge;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -220,61 +221,121 @@ public final class CommandBridge1710 {
         }
     }
 
-    private static int run(CommandContext<CommandSourceStack> ctx, ICommand command, String[] typed) {
-        ICommandSender sender = sender(ctx.getSource());
-        String[] args = dimensionIds(typed);
-        try {
-            // like its world generators' state, a mod's commands ran on the server thread (CustomOreGen reloads its options)
-            var lock = org.kylebeep.legacyconnector.core.LegacyModLocks.of(command);
-            lock.lock();
-            try {
-                // a command is one explicit action: its reads load chunks as in 1.7.10 (a /tp-like command reads the far surface)
-                // (an operator's as many as it wants, another player's within what packets may)
-                var asker = org.kylebeep.legacyconnector.core.worldgen.LegacySearches.asker(ctx.getSource());
-                if (asker == null) legacyconnector.v1_7_10.net.minecraft.world.World.mcc$loadingReads(() -> process(ctx.getSource(), command, sender, args));
-                else legacyconnector.v1_7_10.net.minecraft.world.World.mcc$request(asker, () -> process(ctx.getSource(), command, sender, args));
-            } finally {
-                lock.unlock();
-            }
-            return 1;
-        } catch (CommandException e) {
-            ctx.getSource().sendFailure(errorText(e));
+    /**
+     * The command manager's executeCommand for a mod's command, with the very sender the caller gave. What the command or a listener of its event throws
+     * is told to the sender ({@link #failure}) and ends here, as in 1.7.10.
+     *
+     * @param server null for a handler without one
+     * @return how often the command succeeded; 0 from another thread, where the server's runs it later (its errors are told then)
+     */
+    public static int execute(net.minecraft.server.MinecraftServer server, ICommandSender sender, ICommand command, String[] args,
+            java.util.function.Consumer<Component> tell) {
+        if (server != null && !server.isSameThread()) {
+            server.execute(() -> execute(server, sender, command, args, tell));
             return 0;
-        } catch (RuntimeException | LinkageError e) {
-            LoggerFactory.getLogger("LegacyConnector/Commands").error("Legacy command /{} failed", command.getCommandName(), e);
-            ctx.getSource().sendFailure(Component.literal("An error occurred while executing legacy command: " + e));
+        }
+        try {
+            var event = new legacyconnector.v1_7_10.net.minecraftforge.event.CommandEvent(command, sender, args);
+            if (legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event)) {
+                if (event.exception == null) return 1;
+                tell.accept(failure(command, event.exception));
+                return 0;
+            }
+            var player = sender instanceof EntityPlayer p && p.mcc$entity() instanceof ServerPlayer real ? real : null;
+            return run(command, sender, args, tell, player == null ? null
+                    : org.kylebeep.legacyconnector.core.worldgen.LegacySearches.asker(player.createCommandSourceStack()));
+        } catch (Throwable e) {
+            tell.accept(failure(command, e));
             return 0;
         } finally {
-            org.kylebeep.legacyconnector.core.CommandAnswers.recheck(ctx.getSource().getServer());
+            org.kylebeep.legacyconnector.core.CommandAnswers.recheck(server);
         }
+    }
+
+    /** What 1.7.10 told the sender of a command that failed (CommandHandler.executeCommand); other than a command's own error it is logged. */
+    public static Component failure(ICommand command, Throwable e) {
+        if (e instanceof CommandException own) return errorText(own);
+        LoggerFactory.getLogger("LegacyConnector/Commands").error("Legacy command /{} failed", command.getCommandName(), e);
+        return Component.translatable("commands.generic.exception");
+    }
+
+    static int run(CommandContext<CommandSourceStack> ctx, ICommand command, String[] typed) throws CommandSyntaxException {
+        var source = ctx.getSource();
+        try {
+            return run(command, sender(source), typed, source::sendFailure, org.kylebeep.legacyconnector.core.worldgen.LegacySearches.asker(source));
+        } catch (RuntimeException | LinkageError e) {
+            throw org.kylebeep.legacyconnector.core.commands.FailedCommands.of(source, ctx.getInput(), failure(command, e));
+        } finally {
+            org.kylebeep.legacyconnector.core.CommandAnswers.recheck(source.getServer());
+        }
+    }
+
+    private static int run(ICommand command, ICommandSender sender, String[] typed, java.util.function.Consumer<Component> tell,
+            net.minecraft.world.entity.player.Player asker) {
+        String[] args = dimensionIds(typed);
+        int[] done = {0};
+        // like its world generators' state, a mod's commands ran on the server thread (CustomOreGen reloads its options)
+        var lock = org.kylebeep.legacyconnector.core.LegacyModLocks.of(command);
+        lock.lock();
+        try {
+            // a command is one explicit action: its reads load chunks as in 1.7.10 (a /tp-like command reads the far surface)
+            // (an operator's as many as it wants, another player's within what packets may)
+            if (asker == null) legacyconnector.v1_7_10.net.minecraft.world.World.mcc$loadingReads(() -> done[0] = process(command, sender, args, tell));
+            else legacyconnector.v1_7_10.net.minecraft.world.World.mcc$request(asker, () -> done[0] = process(command, sender, args, tell));
+        } finally {
+            lock.unlock();
+        }
+        return done[0];
     }
 
     /**
      * 1.7.10's command handler: where the command takes a player's name, a selector for several players runs it once for each, with the name in the
-     * selector's place; a command error of one is told and the next one's turn comes.
+     * selector's place; a command error of one is told and the next one's turn comes. Any other error ends it.
+     *
+     * @return how often it succeeded; when it did not once, the last error is thrown
      */
-    static void process(CommandSourceStack source, ICommand command, ICommandSender sender, String[] args) {
+    static int process(ICommand command, ICommandSender sender, String[] args, java.util.function.Consumer<Component> tell) {
         int target = usernameIndex(command, args);
         if (target < 0) {
             command.processCommand(sender, args);
-            return;
+            return 1;
         }
+        var players = legacyconnector.v1_7_10.net.minecraft.command.PlayerSelector.matchPlayers(sender, args[target]);
+        if (players == null) return 0;
+        List<String> names = new java.util.ArrayList<>();
+        for (var player : players) names.add(player.getCommandSenderName());
+        return each(command, sender, args, target, names, tell);
+    }
+
+    /** {@link #process} for the players with these names. */
+    static int each(ICommand command, ICommandSender sender, String[] args, int target, List<String> names, java.util.function.Consumer<Component> tell) {
         String selector = args[target];
-        var players = legacyconnector.v1_7_10.net.minecraft.command.PlayerSelector.matchPlayers(sender, selector);
-        if (players == null) return;
-        for (var player : players) {
-            args[target] = player.getCommandSenderName();
+        int done = 0;
+        CommandException last = null;
+        for (String name : names) {
+            args[target] = name;
             try {
                 command.processCommand(sender, args);
+                done++;
             } catch (CommandException e) {
-                source.sendFailure(errorText(e));
+                if (last != null) tell.accept(errorText(last));
+                last = e;
+            } catch (Throwable e) { // the ones that succeeded before it count
+                if (last != null) tell.accept(errorText(last));
+                if (done == 0) throw e;
+                tell.accept(failure(command, e));
+                return done;
             }
         }
         args[target] = selector;
+        if (last == null) return done;
+        if (done == 0) throw last;
+        tell.accept(errorText(last));
+        return done;
     }
 
     /** 1.7.10's CommandHandler.getUsernameIndex: the first argument the command takes a name at that holds a selector for several players, or -1. */
-    static int usernameIndex(ICommand command, String[] args) {
+    public static int usernameIndex(ICommand command, String[] args) {
         for (int i = 0; i < args.length; i++) {
             if (command.isUsernameIndex(args, i) && legacyconnector.v1_7_10.net.minecraft.command.PlayerSelector.matchesMultiplePlayers(args[i])) return i;
         }
@@ -314,7 +375,7 @@ public final class CommandBridge1710 {
     }
 
     /** A command block, a function or another source without an entity: permission questions are answered with the level the source has. */
-    private record SourceSender(CommandSourceStack source) implements ICommandSender {
+    private record SourceSender(CommandSourceStack source) implements ICommandSender, org.kylebeep.legacyconnector.core.commands.GamesSender {
         @Override
         public String getCommandSenderName() {
             return source.getTextName();

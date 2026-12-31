@@ -381,7 +381,7 @@ public final class PlainItemData {
 
     private static CompoundTag explosionTag(FireworkExplosion e) {
         CompoundTag out = new CompoundTag();
-        out.putByte("Type", (byte) e.shape().getId());
+        org.kylebeep.legacyconnector.v1_20_1.migrate.DroppedMembers1201.writeFireworkShape(e.shape(), out);
         out.putIntArray("Colors", e.colors().toIntArray());
         if (!e.fadeColors().isEmpty()) out.putIntArray("FadeColors", e.fadeColors().toIntArray());
         out.putByte("Flicker", (byte) (e.hasTwinkle() ? 1 : 0));
@@ -390,7 +390,7 @@ public final class PlainItemData {
     }
 
     private static FireworkExplosion explosion(CompoundTag c) {
-        return new FireworkExplosion(FireworkExplosion.Shape.byId(c.getByte("Type")), new IntArrayList(c.getIntArray("Colors")),
+        return new FireworkExplosion(org.kylebeep.legacyconnector.v1_20_1.migrate.DroppedMembers1201.fireworkShape(c), new IntArrayList(c.getIntArray("Colors")),
                 new IntArrayList(c.getIntArray("FadeColors")), c.getBoolean("Trail"), c.getBoolean("Flicker"));
     }
 

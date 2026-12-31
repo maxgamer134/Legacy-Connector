@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -19,12 +18,10 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * type was the identity of a dimension: an object per world with a numeric id ({@code OVERWORLD} 0, {@code NETHER} -1, {@code THE_END} 1), compared with
  * {@code ==}, handed to {@code MinecraftServer.getLevel(type)}. 1.16 split it into the data-driven {@code DimensionType} (sky light, ceiling, ...) and the
  * level key {@code ResourceKey<Level>}; this class is the level key with the 1.15 face. One instance per key ({@link #of}), so {@code ==} still works.
- * Numeric ids of mod dimensions are handed out in the order the keys are first seen (they were never stable across worlds in 1.15 either).
+ * The numbers of the others belong to the open world ({@link DimensionNumbers1152}), as Forge kept them; mods hold the objects from one world to the next.
  */
 public class LegacyDimensionType1152 {
     private static final Map<ResourceKey<Level>, LegacyDimensionType1152> BY_KEY = new ConcurrentHashMap<>();
-    private static final Map<Integer, LegacyDimensionType1152> BY_ID = new ConcurrentHashMap<>();
-    private static final AtomicInteger NEXT_ID = new AtomicInteger(2);
 
     // vanilla's own keys by name (ResourceKey.create answers one object per name), so this class's initialiser does not load Level (HelperStaticInitTest)
     public static final LegacyDimensionType1152 OVERWORLD = register(vanilla("overworld"), 0, "");
@@ -40,7 +37,8 @@ public class LegacyDimensionType1152 {
     public volatile java.util.function.BiFunction factory = new OwnFactory();
 
     private final ResourceKey<Level> key;
-    private final int id;
+    /** Of the game's three; null: the open world numbers it. */
+    private final Integer id;
     private final String fileSuffix;
     private volatile org.kylebeep.legacyconnector.v1_15_2.world.LegacyModDimension1152 modType;
     private volatile net.minecraft.network.FriendlyByteBuf data;
@@ -48,7 +46,7 @@ public class LegacyDimensionType1152 {
     /** The dimensions mods registered, in their order. */
     private static final Map<ResourceLocation, LegacyDimensionType1152> OF_MODS = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>());
 
-    protected LegacyDimensionType1152(ResourceKey<Level> key, int id, String fileSuffix) {
+    protected LegacyDimensionType1152(ResourceKey<Level> key, Integer id, String fileSuffix) {
         this.key = key;
         this.id = id;
         this.fileSuffix = fileSuffix;
@@ -58,10 +56,9 @@ public class LegacyDimensionType1152 {
         return ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace(name));
     }
 
-    private static LegacyDimensionType1152 register(ResourceKey<Level> key, int id, String suffix) {
+    private static LegacyDimensionType1152 register(ResourceKey<Level> key, Integer id, String suffix) {
         LegacyDimensionType1152 t = new LegacyDimensionType1152(key, id, suffix);
         BY_KEY.put(key, t);
-        BY_ID.put(id, t);
         return t;
     }
 
@@ -72,7 +69,7 @@ public class LegacyDimensionType1152 {
         if (t != null) return t;
         synchronized (BY_KEY) {
             t = BY_KEY.get(key);
-            if (t == null) t = register(key, NEXT_ID.getAndIncrement(), "_" + key.location().getPath());
+            if (t == null) t = register(key, null, "_" + key.location().getPath());
             return t;
         }
     }
@@ -88,7 +85,7 @@ public class LegacyDimensionType1152 {
     }
 
     public int getId() {
-        return id;
+        return id != null ? id : DimensionNumbers1152.number(key.location());
     }
 
     public String getFileSuffix() {
@@ -187,11 +184,19 @@ public class LegacyDimensionType1152 {
     }
 
     public static LegacyDimensionType1152 getById(int id) {
-        LegacyDimensionType1152 t = BY_ID.get(id);
-        if (t != null) return t;
-        // a mod id asked before the level was seen: look at the server's levels (they get ids in their order)
-        for (LegacyDimensionType1152 each : getAllTypes()) if (each.id == id) return each;
-        return null;
+        if (id == 0) return OVERWORLD;
+        if (id == -1) return NETHER;
+        if (id == 1) return THE_END;
+        ResourceLocation name = DimensionNumbers1152.name(id);
+        if (name == null) { // asked before the level was seen
+            for (LegacyDimensionType1152 each : getAllTypes()) if (each.getId() == id) return each;
+            return null;
+        }
+        LegacyDimensionType1152 type = of(ResourceKey.create(Registries.DIMENSION, name));
+        // the number of a mod that is missing now is nobody's
+        if (type.modType != null || DimensionNumbers1152.ofServer(name) || type.level() != null) return type;
+        java.util.Set<ResourceLocation> there = DimensionNumbers1152.levels.get();
+        return there == null || there.contains(name) ? type : null;
     }
 
     /** 1.15: the registered type of that name, or null. Vanilla's three answer always; another one when the server has the level. */

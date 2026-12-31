@@ -61,6 +61,13 @@ public final class JavaCompatRedirects {
         virtualToStatic("javax/script/ScriptEngineManager", "getEngineByExtension", "(Ljava/lang/String;)Ljavax/script/ScriptEngine;", COMPAT + "ScriptEngineCompat");
         virtualToStatic("javax/script/ScriptEngineManager", "getEngineByMimeType", "(Ljava/lang/String;)Ljavax/script/ScriptEngine;", COMPAT + "ScriptEngineCompat");
         virtualToStatic("javax/script/ScriptEngineManager", "getEngineFactories", "()Ljava/util/List;", COMPAT + "ScriptEngineCompat");
+        // a script names the game's members by the SRG ids the running game had; the engine is held as any of these types
+        for (String engine : new String[] {"javax/script/ScriptEngine", "javax/script/AbstractScriptEngine"}) {
+            for (String text : new String[] {"Ljava/lang/String;", "Ljava/io/Reader;"}) {
+                for (String with : new String[] {"", "Ljavax/script/ScriptContext;", "Ljavax/script/Bindings;"}) script(engine, "eval", "(" + text + with + ")Ljava/lang/Object;", "javax/script/ScriptEngine");
+            }
+        }
+        for (String text : new String[] {"Ljava/lang/String;", "Ljava/io/Reader;"}) script("javax/script/Compilable", "compile", "(" + text + ")Ljavax/script/CompiledScript;", "javax/script/Compilable");
         // Java 12+: Field.modifiers is filtered from reflection, breaking the classic "remove final" hack.
         // Java 18+: static final fields can no longer be written through reflection at all.
         virtualToStatic("java/lang/Class", "getDeclaredField", "(Ljava/lang/String;)Ljava/lang/reflect/Field;", COMPAT + "ReflectionCompat");
@@ -124,6 +131,11 @@ public final class JavaCompatRedirects {
         staticToStatic("org/apache/commons/io/FileUtils", "deleteQuietly", "(Ljava/io/File;)Z", "org/kylebeep/legacyconnector/core/DimensionFolders", "deleteQuietly");
         virtualToStatic("java/net/URL", "openConnection", "()Ljava/net/URLConnection;", COMPAT + "NetCompat");
         virtualToStatic("java/net/URL", "openStream", "()Ljava/io/InputStream;", COMPAT + "NetCompat");
+        // Forge started the old games with IPv4 only: this computer was 127.0.0.1, not ::1 (NetCompat).
+        for (String[] m : new String[][] {{"getLoopbackAddress", "()Ljava/net/InetAddress;"}, {"getLocalHost", "()Ljava/net/InetAddress;"},
+                {"getByName", "(Ljava/lang/String;)Ljava/net/InetAddress;"}}) {
+            staticToStatic("java/net/InetAddress", m[0], m[1], COMPAT + "NetCompat", m[0]);
+        }
         // Java 11 removed Unsafe.fieldOffset(Field) (deprecated since 1.7): the object or static field offset it gave (LibrarianLib's field access)
         virtualToStatic("sun/misc/Unsafe", "fieldOffset", "(Ljava/lang/reflect/Field;)I", COMPAT + "UnsafeCompat");
         // Java 11 removed Unsafe.defineClass and Java 17 defineAnonymousClass (Objenesis, cglib: a mod's bundled class generators)
@@ -489,6 +501,8 @@ public final class JavaCompatRedirects {
         rename("com/google/common/reflect/TypeToken", "isAssignableFrom", "(Ljava/lang/reflect/Type;)Z", "isSupertypeOf");
         // authlib 1.5 -> 6: profile completeness and property filling moved.
         virtualToStatic("com/mojang/authlib/GameProfile", "isComplete", "()Z", COMPAT + "LibraryCompat");
+        // ... and a profile could be without an id
+        virtualToStatic("com/mojang/authlib/GameProfile", "getId", "()Ljava/util/UUID;", COMPAT + "GameProfileCompat");
         // authlib 6: Property is a record.
         virtualToStatic("com/mojang/authlib/properties/Property", "getName", "()Ljava/lang/String;", COMPAT + "LibraryCompat");
         virtualToStatic("com/mojang/authlib/properties/Property", "getValue", "()Ljava/lang/String;", COMPAT + "LibraryCompat");
@@ -535,6 +549,11 @@ public final class JavaCompatRedirects {
         INVOKES.put(owner + "." + name + desc, new MethodInsnNode(Opcodes.INVOKESTATIC, target, name, staticDesc, false));
     }
 
+    /** A call on a script engine: {@code type} is the interface the static replacement takes, whatever type the caller holds. */
+    private static void script(String owner, String name, String desc, String type) {
+        INVOKES.put(owner + "." + name + desc, new MethodInsnNode(Opcodes.INVOKESTATIC, COMPAT + "ScriptEngineCompat", name, "(L" + type + ";" + desc.substring(1), false));
+    }
+
     /** Same call shape, new name (virtual stays virtual). */
     private static void rename(String owner, String name, String desc, String newName) {
         INVOKES.put(owner + "." + name + desc, new MethodInsnNode(Opcodes.INVOKEVIRTUAL, owner, newName, desc, false));
@@ -576,6 +595,24 @@ public final class JavaCompatRedirects {
                 || !owner.startsWith("java/") && (owner.endsWith("Exception") || owner.endsWith("Error"));
     }
 
+    private static final String MOVED = "Llegacyconnector_extra/";
+
+    /**
+     * The redirect of a library's method, null for none. A jar that brings the library has the classes the game's release lacks in a package of its own, and
+     * the call then names those ({@code Futures.immediateCheckedFuture} and its {@code CheckedFuture}): it is still that method.
+     */
+    private static MethodInsnNode redirect(String owner, String name, String desc) {
+        MethodInsnNode target = INVOKES.get(owner + "." + name + desc);
+        if (target != null || !desc.contains(MOVED)) return target;
+        StringBuilder original = new StringBuilder();
+        int from = 0;
+        for (int at; (at = desc.indexOf(MOVED, from)) >= 0; ) {
+            original.append(desc, from, at + 1);
+            from = desc.indexOf('/', at + MOVED.length()) + 1; // behind the jar's own folder
+        }
+        return INVOKES.get(owner + "." + name + original.append(desc, from, desc.length()));
+    }
+
     /**
      * Method references to a redirected library method ({@code Property::getValue} in a lambda's bootstrap arguments) take the redirect the call
      * would: a virtual method turned static becomes a static handle whose first parameter is the receiver (LambdaMetafactory accepts it, the
@@ -589,7 +626,7 @@ public final class JavaCompatRedirects {
             if (!(indy.bsmArgs[i] instanceof Handle h)) continue;
             int tag = h.getTag();
             if (tag != Opcodes.H_INVOKEVIRTUAL && tag != Opcodes.H_INVOKEINTERFACE && tag != Opcodes.H_INVOKESTATIC) continue;
-            MethodInsnNode target = INVOKES.get(h.getOwner() + "." + h.getName() + h.getDesc());
+            MethodInsnNode target = redirect(h.getOwner(), h.getName(), h.getDesc());
             if (target == null) continue;
             int newTag = switch (target.getOpcode()) {
                 case Opcodes.INVOKESTATIC -> Opcodes.H_INVOKESTATIC;
@@ -640,7 +677,7 @@ public final class JavaCompatRedirects {
                         count++;
                         continue;
                     }
-                    MethodInsnNode target = INVOKES.get(call.owner + "." + call.name + call.desc);
+                    MethodInsnNode target = redirect(call.owner, call.name, call.desc);
                     // Only virtual call sites are rewritten for virtual methods; super calls stay intact.
                     if (target != null && (call.getOpcode() != Opcodes.INVOKESPECIAL || call.owner.equals("org/apache/logging/log4j/core/Logger"))) {
                         MethodInsnNode replacement = (MethodInsnNode) target.clone(null);

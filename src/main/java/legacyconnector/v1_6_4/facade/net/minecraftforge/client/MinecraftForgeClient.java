@@ -9,7 +9,10 @@ public final class MinecraftForgeClient {
 
     public static void registerItemRenderer(int itemId, legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer renderer) {
         Item item = Ids.item(itemId);
-        if (item != null) legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(item, renderer);
+        if (item == null) return;
+        String version = renderer == null ? null : Ids.versionOf(renderer.getClass());
+        legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(item, renderer);
+        legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.mcc$heldForms(item, "1.4.7".equals(version), "1.5.2".equals(version));
     }
 
     /** Forge 1.4.7: the handler of a sheet and sub id ({@code ForgeHooksClient.bindTexture(sheet, id)}); see {@code ForgeHooksClient.mcc$renderContext}. */

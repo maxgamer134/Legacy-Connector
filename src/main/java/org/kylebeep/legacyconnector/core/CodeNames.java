@@ -9,6 +9,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang;
 
 /**
  * Names a legacy mod builds in code ({@code getItemStackDisplayName}). The game shows them, but a modern mod that reads a translation key instead of
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p>What the mod has no name for at all (a block of many kinds whose first kind is none of them: ChromatiCraft's {@code tile.LiquidEnder.name}) shows the
  * raw key in the old game. It gets a modern key too, read as words ("Liquid Ender"); the mod's own key stays without text, since mods ask for that.
+ * One that was never named at all ({@code tile.null.name}, which all of those share) is read from the id it is registered under.
  */
 public final class CodeNames {
     private CodeNames() {}
@@ -57,14 +59,15 @@ public final class CodeNames {
 
     /** The words of a raw key: "tile.crystal.rainbow.name" to "Crystal Rainbow". Null when it holds none. */
     static String words(String rawKey) {
+        if (LegacyLang.placeholder(rawKey)) return null;
         String s = rawKey.endsWith(".name") ? rawKey.substring(0, rawKey.length() - 5) : rawKey;
         if (s.startsWith("tile.") || s.startsWith("item.")) s = s.substring(5);
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.readable(s.replace('.', '_'));
+        return LegacyLang.readable(s.replace('.', '_'));
     }
 
     private static String choose(String key, String own, Built built) {
         if (built == null) {
-            if (ASKING.get() != null || !Language.getInstance().getOrDefault(key, key).equals(key) || words(key) == null
+            if (ASKING.get() != null || !Language.getInstance().getOrDefault(key, key).equals(key) || words(key) == null && !LegacyLang.placeholder(key)
                     || org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_US", key) != null) return key;
             NAMELESS.put(own, key);
             return own;
@@ -89,14 +92,8 @@ public final class CodeNames {
      */
     private static Built name(Named named, ItemStack stack) {
         if (ASKING.get() != null) return null;
-        ServerWork.enter();
-        try {
-            Built general = ask(named, stack);
-            if (general != null) return general;
-        } finally {
-            ServerWork.exit();
-        }
-        return ask(named, stack);
+        Built general = ServerWork.asServer(() -> ask(named, stack));
+        return general != null ? general : ask(named, stack);
     }
 
     private static Built ask(Named named, ItemStack stack) {
@@ -160,9 +157,10 @@ public final class CodeNames {
     }
 
     /** The text of a raw key that had none when it was asked for: the languages may have been loaded since. Else its words. */
-    private static String rawText(String raw) {
+    private static String rawText(String raw, ResourceLocation id) {
         String text = Language.getInstance().getOrDefault(raw, raw);
-        return text.equals(raw) ? words(raw) : text;
+        if (!text.equals(raw)) return text;
+        return LegacyLang.placeholder(raw) ? LegacyLang.readable(id.getPath().replace('/', '_').replace('.', '_')) : words(raw);
     }
 
     private static String textOf(boolean item, ResourceLocation id) {
@@ -171,12 +169,12 @@ public final class CodeNames {
                 : BuiltInRegistries.BLOCK.getOptional(id).map(b -> b instanceof Named n ? name(n, ItemStack.EMPTY) : null).orElse(null);
         if (built != null) return built.text();
         String nameless = NAMELESS.get(Util.makeDescriptionId(item ? "item" : "block", id));
-        if (nameless != null) return rawText(nameless);
+        if (nameless != null) return rawText(nameless, id);
         // a server without the languages sent the modern key of something that has a text here, or that was not asked for yet
         String key = item ? BuiltInRegistries.ITEM.getOptional(id).filter(i -> i instanceof Named).map(net.minecraft.world.item.Item::getDescriptionId).orElse(null)
                 : BuiltInRegistries.BLOCK.getOptional(id).filter(b -> b instanceof Named).map(net.minecraft.world.level.block.Block::getDescriptionId).orElse(null);
         if (key == null) return null;
         String raw = NAMELESS.get(key);
-        return raw != null ? rawText(raw) : key.equals(Util.makeDescriptionId(item ? "item" : "block", id)) ? null : Language.getInstance().getOrDefault(key, null);
+        return raw != null ? rawText(raw, id) : key.equals(Util.makeDescriptionId(item ? "item" : "block", id)) ? null : Language.getInstance().getOrDefault(key, null);
     }
 }

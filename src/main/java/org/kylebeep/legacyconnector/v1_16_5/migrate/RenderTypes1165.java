@@ -341,6 +341,16 @@ public final class RenderTypes1165 {
         return ALPHA_TYPES.computeIfAbsent(new AlphaType(texture, cutoff), k -> AlphaTypes1165.make(k.texture, k.cutoff));
     }
 
+    /**
+     * {@code RenderType.outline(texture, cull)} (1.16): what a glowing entity's outline is drawn with. 1.17 keeps it for its own types, one for each pair:
+     * the outline of a type with that texture and culling is the same one.
+     */
+    public static RenderType outline(net.minecraft.resources.ResourceLocation texture, RenderStateShard.CullStateShard cull) {
+        return RenderType.create("outlined", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, RenderType.CompositeState.builder()
+                .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false)).setCullState(cull).createCompositeState(true))
+                .outline().orElseThrow();
+    }
+
     private record AlphaType(net.minecraft.resources.ResourceLocation texture, float cutoff) {}
 
     /** The last ones asked for: an entity that dissolves asks for a new cut-off every tick. */

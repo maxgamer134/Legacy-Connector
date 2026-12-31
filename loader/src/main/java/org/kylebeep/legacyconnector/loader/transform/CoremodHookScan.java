@@ -55,12 +55,16 @@ public final class CoremodHookScan {
 
     /** The same over classes already read; {@code next} hears the name of each class before it is shown (the offline reports). */
     public static List<Change> changes(LegacyCoreModTransformers transformers, OldClasses old, String mc, java.util.function.Consumer<String> next) {
-        Map<String, byte[]> vanilla = old.classes();
+        return changes(transformers, old, old.classes(), mc, next);
+    }
+
+    /** Shows {@code shown}, by the names they have in their jar; {@code old}: what a transformer finds when it reads a class of the game itself. */
+    private static List<Change> changes(LegacyCoreModTransformers transformers, OldClasses old, Map<String, byte[]> shown, String mc, java.util.function.Consumer<String> next) {
         Remapper srg = old.srg();
         List<Change> out = new ArrayList<>();
         transformers.obfuscatedClasses(old);
         try {
-            for (var e : vanilla.entrySet()) {
+            for (var e : shown.entrySet()) {
                 String obf = e.getKey();
                 String deobf = srg.map(obf);
                 next.accept(deobf);
@@ -116,7 +120,13 @@ public final class CoremodHookScan {
             byte[] bytes = forge.apply(added, new byte[0]);
             if (bytes.length > 0) vanilla.put(added, bytes);
         }
-        for (var v : vanilla.entrySet()) {
+        // with Forge's own classes that are shown too: a method such a class overrides has its name from the class of the game above it
+        Map<String, byte[]> named = new HashMap<>(vanilla);
+        for (String name : FORGE_CLASSES.getOrDefault(mc, List.of())) {
+            byte[] bytes = forge.forgeClass(name);
+            if (bytes != null) named.put(name, bytes);
+        }
+        for (var v : named.entrySet()) {
             ClassReader r = new ClassReader(v.getValue());
             String[] ifaces = r.getInterfaces();
             String[] sup = new String[ifaces.length + 1];
@@ -146,6 +156,27 @@ public final class CoremodHookScan {
         return new OldClasses(vanilla, srg, vanillaJar);
     }
 
+    /**
+     * Forge's own classes with a place in the run time ({@code CoremodSites1122.SPLASH_COLOUR}), or whose methods the run time calls where the old game did
+     * ({@code TerrainGen}: {@link CoremodMethodEnds} copies code at the start and the returns into the shim's). Nothing else is taken from them: their shim
+     * classes keep their methods.
+     */
+    private static final Map<String, List<String>> FORGE_CLASSES = Map.of("1.12.2", List.of("net/minecraftforge/fml/client/SplashProgress",
+            "net/minecraftforge/event/terraingen/TerrainGen"), "1.7.10", List.of("net/minecraftforge/event/terraingen/TerrainGen"));
+
+    /**
+     * What the transformers change in {@link #FORGE_CLASSES}. In Forge's jar these name Minecraft's classes and members by the obfuscated names, so they are
+     * shown as Minecraft's own are, before and after the deobfuscation; only the class itself has one name.
+     */
+    static List<Change> forgeChanges(LegacyCoreModTransformers transformers, ForgeBinPatches forge, OldClasses old, String mc) {
+        Map<String, byte[]> own = new java.util.LinkedHashMap<>();
+        for (String name : FORGE_CLASSES.getOrDefault(mc, List.of())) {
+            byte[] bytes = forge.forgeClass(name);
+            if (bytes != null) own.put(name, bytes);
+        }
+        return own.isEmpty() ? List.of() : changes(transformers, old, own, mc, name -> {});
+    }
+
     /** The hooks of every change, each once. */
     public static List<CoremodHookDiscovery.Hook> hooks(List<Change> changes) {
         Map<String, CoremodHookDiscovery.Hook> out = new LinkedHashMap<>();
@@ -170,7 +201,10 @@ public final class CoremodHookScan {
     public static void write(LegacyCoreModTransformers transformers, Path vanillaJar, ForgeBinPatches forge, Path file, String mc) {
         try {
             long start = System.nanoTime();
-            List<Change> changes = changes(transformers, vanillaJar, mc, forge);
+            transformers.statics().begin();
+            OldClasses old = oldClasses(vanillaJar, mc, forge);
+            List<Change> changes = changes(transformers, old, mc, name -> {}), ofForge = forgeChanges(transformers, forge, old, mc);
+            transformers.statics().write(file.resolveSibling(file.getFileName().toString().replace("coremod-hooks-", "coremod-state-")));
             // a method a coremod replaced and the shim class declares is swapped in place (CoremodInPlaceSwaps): its hooks would run the dispatch twice at
             // the places keyed by that method, so they are keyed apart (only a place outside the shim method asks for them)
             transformers.srgSources(mc).forEach((name, source) -> {
@@ -183,8 +217,10 @@ public final class CoremodHookScan {
                 if (!own.isEmpty()) LOG.info("Legacy Connector: {} (a Minecraft {} coremod) was shown Minecraft {}'s classes under the MCP names of its version: {} class(es) patched {}, {} hook call(s)",
                         name, source, mc, own.size(), own.stream().map(Change::className).sorted().toList(), hooks(own).size());
             });
-            List<CoremodHookDiscovery.Hook> hooks = CoremodInPlaceSwaps.markSwapped(hooks(changes), changes, mc);
+            List<CoremodHookDiscovery.Hook> hooks = new ArrayList<>(CoremodInPlaceSwaps.markSwapped(hooks(changes), changes, mc));
+            hooks.addAll(hooks(ofForge));
             CoremodAdditionMixins.record(mc, changes);
+            CoremodAdditionMixins.recordForge(mc, ofForge);
             CoremodClassSwaps.write(changes, file.resolveSibling(file.getFileName().toString().replace("coremod-hooks-", "coremod-swaps-")), mc);
             CoremodInPlaceSwaps.list(changes, file.resolveSibling(file.getFileName().toString().replace("coremod-hooks-", "coremod-swaps-")), mc);
             writeStructure(changes, file.resolveSibling(file.getFileName().toString().replace("coremod-hooks-", "coremod-structure-")), mc);
@@ -201,15 +237,8 @@ public final class CoremodHookScan {
             }
             StringBuilder text = new StringBuilder();
             for (CoremodHookDiscovery.Hook h : hooks) {
-                // pre-1.7 lists name 1.7.10's classes: the run time's places (CoremodSites) are keyed by those (PreSeventeenKeys)
-                text.append(PreSeventeenKeys.toSeventeen(mc, h.site())).append('\t').append(h.owner()).append('\t').append(h.name()).append('\t')
-                        .append(PreSeventeenKeys.toSeventeen(mc, h.desc())).append('\t').append(h.combineOp());
                 String store = h.store();
-                if (!store.isEmpty() && !addedFields.contains(store)) store = "";
-                // seventh column: the key the instruction diff gave before the insertion was moved to its real place (the run time's fallback)
-                if (!h.raw().isEmpty()) text.append('\t').append(store).append('\t').append(PreSeventeenKeys.toSeventeen(mc, h.raw()));
-                else if (!store.isEmpty()) text.append('\t').append(store);
-                text.append('\n');
+                text.append(line(h, addedFields.contains(store) ? store : "", mc)).append('\n');
             }
             Files.createDirectories(file.getParent());
             Files.writeString(file, text, StandardCharsets.UTF_8);
@@ -219,6 +248,19 @@ public final class CoremodHookScan {
             LOG.warn("Legacy Connector: the hooks legacy coremods put into Minecraft's classes could not be listed: {}", e.toString());
             LOG.debug("Legacy Connector: coremod hook scan failure", e);
         }
+    }
+
+    /**
+     * A hook as a line of the list, without the empty columns at its end: key, owner, name, descriptor, op, stored field, the key the instruction diff gave
+     * before the insertion was moved to its real place (the run time's fallback), the mixin's listing ({@link VanillaMixinHooks} writes those lines), the
+     * constants the transformer passes for the hook's last parameters ({@link CoremodHookDiscovery.Hook#pushed}).
+     */
+    static String line(CoremodHookDiscovery.Hook h, String store, String mc) {
+        // pre-1.7 lists name 1.7.10's classes: the run time's places (CoremodSites) are keyed by those (PreSeventeenKeys)
+        List<String> columns = new java.util.ArrayList<>(List.of(PreSeventeenKeys.toSeventeen(mc, h.site()), h.owner(), h.name(), PreSeventeenKeys.toSeventeen(mc, h.desc()),
+                h.combineOp(), store, h.raw().isEmpty() ? "" : PreSeventeenKeys.toSeventeen(mc, h.raw()), "", h.pushed()));
+        while (columns.size() > 5 && columns.getLast().isEmpty()) columns.removeLast();
+        return String.join("\t", columns);
     }
 
     /** The structural additions of every change, each once ({@code kind TAB class TAB name TAB desc TAB access} per line); an empty list removes the file. */

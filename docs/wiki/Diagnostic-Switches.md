@@ -13,9 +13,9 @@ How they behave:
 
 <!-- switches:begin (generated from Flags, CompatFlags and LoaderFlags; run SwitchRegistryTest with SWITCH_DOCS_UPDATE=1 to rewrite) -->
 
-240 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
+244 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
 
-### Debug (41)
+### Debug (42)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -50,6 +50,7 @@ How they behave:
 | `legacyconnector.particleDebug` | flag | `false` | runtime | Logs which legacy particle classes spawn near the camera. |
 | `legacyconnector.placementDiag` | string | `unset` | runtime | Any value: the 1.12.2 placement self test adds the legacy checks to every failure line. |
 | `legacyconnector.realLevelGuard` | flag | `false` | runtime | Guards against legacy code reaching the real ServerLevel from generation threads (also on with legacytest.autostop). |
+| `legacyconnector.saveVerbose` | flag | `false` | runtime | true: failures of the steps that bring an older world's saved data to today's form are logged with their stack, which may name folders. |
 | `legacyconnector.secondViewProbe` | flag | `false` | runtime | Whole second views (a mod's EntityRenderer.renderWorld) record what each frame drew and where its first block entity landed (SecondWorldView.lastFrameReport; reads the depth buffer back). |
 | `legacyconnector.serverLagMs` | int | `3000` | runtime | A server further behind than this many milliseconds is logged with what its thread is busy with, at most once a minute; also logged: 100 ticks that ran in less than half their time when it caught up (0 = off). |
 | `legacyconnector.serverLoadLog` | int | `0` | runtime | Every N ticks with a player: the mean and median time of a server tick, entities by type, block entities, loaded chunks, legacy event handlers and heap, each with its number in the first period (0 = off). |
@@ -210,7 +211,7 @@ How they behave:
 | `legacyconnector.structureVillageDistance` | int | `0` | runtime | Chunks (0 to 16) kept between a legacy structure start and a village placement chunk; 0 = off. |
 | `legacyconnector.vanilla<mc>` | path | `unset` | loader | Vanilla client jar of a legacy version (key written with the version without dots, for example vanilla1122); default: config coremods.vanillaJar or the launcher's copy. |
 
-### Workaround (5)
+### Workaround (6)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -218,6 +219,7 @@ How they behave:
 | `legacyconnector.floorReads` | string | `unset` | loader | false: 1.7.10 reads of the block at the literal height 0 stay at y=0 instead of reading the world's bottom layer (diagnostic switch). |
 | `legacyconnector.mc125.clientCallbacks` | flag | `false` | runtime | Switch for A/B checks of 1.2.5 client callbacks (read live). |
 | `legacyconnector.noLoadContainment` | flag | `false` | runtime | 1.20.1: do not contain exceptions of a translated mod's load-phase handlers (let FML stop the start as NeoForge does). |
+| `legacyconnector.openNewerWorld` | flag | `false` | runtime | true: a world saved by a newer Legacy Connector, or whose save number cannot be read, is opened after a backup without a question; a dedicated server refuses it otherwise (wiki Save-Format). |
 | `legacyconnector.renderLock` | flag | `unset` | both | true: legacy renderers take the capture lock (the loader sets it when a jar has a render library with static state). |
 
 ### Tool (38)
@@ -263,7 +265,7 @@ How they behave:
 | `survey.sample` | int | `30` | loader | 1.20.1 mixin survey: number of samples per target. |
 | `triage.tables` | path | `unset` | loader | 1.20.1 mixin triage: directory with the rename tables. |
 
-### Internal (22)
+### Internal (24)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -279,6 +281,7 @@ How they behave:
 | `legacyconnector.forge1201.mods` | string | empty | both | Set by the loader: ids of the 1.20.1 mods translated in place. |
 | `legacyconnector.forge1201.services` | string | empty | both | Set by the loader: ModLauncher transformation service classes of 1.20.1 service jars, run by the runtime before the game reads its options. |
 | `legacyconnector.forge1201.sources` | string | empty | both | Set by the loader: id=version of the translated mods of an older version hosted through the 1.20.1 pipeline (1.16.5 to 1.19.2). |
+| `legacyconnector.installedFiles` | string | empty | both | Set by the loader: one line per hosted legacy mod, its mod id and the user's jar or folder it was translated from in this launch, tab separated. |
 | `legacyconnector.legacyApiPackages` | string | empty | both | Set by the loader: packages of the legacy APIs found in the jars. |
 | `legacyconnector.legacyApis` | string | empty | both | Set by the loader: legacy API ids and versions found in the jars. |
 | `legacyconnector.legacySplash` | flag | `false` | both | Set by the loader: the legacy-style early loading screen is showing (the runtime's model loading progress follows it). |
@@ -287,6 +290,7 @@ How they behave:
 | `legacyconnector.nativeCalled` | string | empty | both | Set by the loader: the legacy ids of hosted mods whose classes native 1.21.1 mods call; their postInit and loadComplete run after the native mods' common setup. |
 | `legacyconnector.overlayOriginals` | string | empty | both | Set by the loader: one line per class-only translated jar, the translated jar and the user's jar it reads its unchanged files from, tab separated. |
 | `legacyconnector.presentLegacyMods` | string | empty | both | Set by the loader: ids of the legacy mods and APIs present in the pack. |
+| `legacyconnector.presentLegacyVersions` | string | empty | both | Set by the loader: versions of the legacy mods present in the pack. |
 | `legacyconnector.side` | string | `unset` | both | Set by the loader: SERVER or CLIENT, answered to coremods asking for the side. |
 | `legacyconnector.unitNamespaces1122` | string | empty | both | Set by the loader: mod id=unit id pairs, 1.12.2 mods next to a newer hosted copy of the same mod, whose blocks, items and files are named after the unit id. |
 

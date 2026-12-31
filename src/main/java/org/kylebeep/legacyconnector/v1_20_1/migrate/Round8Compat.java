@@ -68,10 +68,10 @@ public final class Round8Compat {
         return new net.minecraft.world.effect.MobEffectInstance(HolderCompat.holder(e), duration, amplifier, ambient, visible, showIcon, hidden);
     }
 
-    /** The 1.20.1 constructor with an {@code Optional<FactorData>} (the fade-in data of the darkness effect, gone in 1.21.1): the data is dropped. */
+    /** The 1.20.1 constructor with an {@code Optional<FactorData>}: the instance runs with that fade data. */
     public static net.minecraft.world.effect.MobEffectInstance newEffectFactor(net.minecraft.world.effect.MobEffect e, int duration, int amplifier, boolean ambient,
             boolean visible, boolean showIcon, net.minecraft.world.effect.MobEffectInstance hidden, java.util.Optional<?> factorData) {
-        return newEffectHidden(e, duration, amplifier, ambient, visible, showIcon, hidden);
+        return FactorData1201.give(newEffectHidden(e, duration, amplifier, ambient, visible, showIcon, hidden), factorData);
     }
 
     /** {@code new RecipeManager()}: the registry lookup is a constructor argument now (the server sets the real one when it loads the recipes). */

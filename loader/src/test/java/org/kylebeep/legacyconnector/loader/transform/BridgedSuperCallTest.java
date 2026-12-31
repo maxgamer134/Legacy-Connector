@@ -17,6 +17,36 @@ import org.objectweb.asm.tree.VarInsnNode;
 class BridgedSuperCallTest {
     private static final String ENTITY = "net/minecraft/world/entity/Entity";
 
+    /** A grid that implements the game's interface itself and passes the placing on: to the interface's own method, not to the grid again without end. */
+    @Test
+    void aSuperCallOfAnInterfacesMethodStaysOne() {
+        String place = "net/minecraft/recipebook/PlaceRecipe", crafting = "Lnet/minecraft/world/item/crafting/";
+        for (String source : List.of("1.16.5", "1.17.1", "1.18.2", "1.19.2", "1.20.1")) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "placeRecipe", "(III" + crafting + "Recipe;Ljava/util/Iterator;I)V", null, null);
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            for (int i = 1; i <= 6; i++) m.instructions.add(new VarInsnNode(i == 4 || i == 5 ? Opcodes.ALOAD : Opcodes.ILOAD, i));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, place, m.name, m.desc, true));
+            m.instructions.add(new InsnNode(Opcodes.RETURN));
+            m.maxStack = 7;
+            m.maxLocals = 7;
+            ClassNode node = new ClassNode();
+            node.version = Opcodes.V1_8;
+            node.access = Opcodes.ACC_PUBLIC;
+            node.name = "mod/Grid";
+            node.superName = "java/lang/Object";
+            node.interfaces.add(place);
+            node.methods.add(m);
+            Mc1201Hierarchy h = new Mc1201Hierarchy();
+            h.add(node);
+            Mc1201Migration.apply(node, h, Mc1201Tables.forSource(source));
+            var onward = node.methods.stream().flatMap(x -> Arrays.stream(x.instructions.toArray())).filter(i -> i instanceof MethodInsnNode)
+                    .map(i -> (MethodInsnNode) i).filter(c -> c.owner.equals(place) || c.owner.endsWith("LinkGaps1192")).toList();
+            assertEquals(1, onward.size(), source);
+            assertEquals(Opcodes.INVOKESPECIAL, onward.get(0).getOpcode(), source);
+            assertEquals("(III" + crafting + "RecipeHolder;Ljava/util/Iterator;I)V", onward.get(0).desc, source);
+        }
+    }
+
     @Test
     void theGeneratedMethodPassesASuperCallOn() {
         for (String source : List.of("1.13.2", "1.14.4", "1.15.2", "1.16.5", "1.18.2", "1.19.2")) {

@@ -531,7 +531,7 @@ final class JsCoremods1201 {
                     var moved = lcRetargets[String(e.target['class']).split('.').join('/') + '.' + e.target.methodName + e.target.methodDesc];
                     if (moved && moved.length > 3 && typeof e.transformer === 'function') {
                       // the 1.21.1 method keeps other slots there: the adapter runs the patch on the old code it was written for and carries over what it added
-                      e.transformer = lcAdapters[moved[3]](key, moved, e.transformer, lcLog);
+                      e.transformer = lcAdapters[moved[3]](key, moved, e.transformer, lcLog, lcGuard(key, e.target, e.transformer));
                       e.target = {type: 'METHOD', 'class': moved[0].split('/').join('.'), methodName: moved[1], methodDesc: moved[2]};
                       continue;
                     }
@@ -572,6 +572,13 @@ final class JsCoremods1201 {
      * true (an element that may stand once in a structure). The patch runs on that loop as 1.14.4 and 1.15.2 compiled it (the element in slot 27, a label
      * at the loop's head and after the store); the hook it added there is then called at the same place of the 1.21.1 loop, whatever slot holds the element
      * now. A patch that adds anything else is skipped and logged, and the method stays as it is.
+     *
+     * <p>{@code held-enchantment}: a method that takes the {@code Holder} of an enchantment where it took the enchantment. The value stands in the same
+     * slot; each load of it the patch added is turned into the enchantment as translated code knows it, for the mod's hook it is passed to.
+     * <p>{@code armor-absorb}: {@code Player.actuallyHurt}. Up to 1.20.1 {@code damage = getDamageAfterArmorAbsorb(source, damage)} stood there, and a mod
+     * with an armour calculation of its own puts a static hook {@code (Player, DamageSource, float)float} in the call's place, with a return when no
+     * damage is left. 1.21.1 subtracts the call's answer from the damage and notes the difference as the armour's reduction, so the hook takes the
+     * call's place there, its answer not below 0. Any other patch of that method goes through the guard as before.
      */
     static final String ADAPTERS = """
 
@@ -613,8 +620,61 @@ final class JsCoremods1201 {
                 if (skip.label !== old.head || added.length === 6 && added[4].label !== old.body) return 'its check does not go on with the next element';
                 return hook;
               }
+              var PLAYER = 'net/minecraft/world/entity/player/Player', SOURCE = 'net/minecraft/world/damagesource/DamageSource';
+              function isArmorCall(n) {
+                return n.getOpcode() === 182 && String(n.name) === 'getDamageAfterArmorAbsorb' && String(n.owner) === PLAYER && String(n.desc) === '(L' + SOURCE + ';F)F';
+              }
+              // the hook a patch put in the place of the armour call of the old method, or null when it does something else
+              function armorHook(transformer) {
+                var m = new Method(4, 'actuallyHurt', '(L' + SOURCE + ';F)V', null, null), load = [new Var(25, 0), new Var(25, 1), new Var(23, 2)];
+                for (var i = 0; i < load.length; i++) m.instructions.add(load[i]);
+                m.instructions.add(new Call(182, PLAYER, 'getDamageAfterArmorAbsorb', '(L' + SOURCE + ';F)F', false));
+                m.instructions.add(new Var(56, 2));
+                m.instructions.add(new Label());
+                m.instructions.add(new Insn(177));
+                var out = transformer(m);
+                if (out && out !== m) return null;
+                var code = Java.from(m.instructions.toArray()).filter(function (n) { return n.getOpcode() >= 0; });
+                var ops = code.map(function (n) { return n.getOpcode(); }).join(' ');
+                // the hook, stored; "if (damage <= 0) return" may follow
+                if (ops !== '25 25 23 184 56 177' && ops !== '25 25 23 184 56 23 11 150 157 177 177') return null;
+                for (var i = 0; i < load.length; i++) if (code[i] !== load[i]) return null;
+                if (code[4]['var'] !== 2 || code.length > 6 && code[5]['var'] !== 2) return null;
+                return String(code[3].desc) === '(L' + PLAYER + ';L' + SOURCE + ';F)F' ? code[3] : null;
+              }
               function real(n, step) { do { n = step > 0 ? n.getNext() : n.getPrevious(); } while (n !== null && n.getOpcode() < 0); return n; }
               return {
+                'held-enchantment': function (key, moved, transformer, log) {
+                  var types = Java.type('org.objectweb.asm.Type').getArgumentTypes(moved[2]), slots = {}, slot = 1; // (as in an instance method; a static one's slots are one lower)
+                  for (var i = 0; i < types.length; slot += types[i++].getSize()) if (String(types[i].getDescriptor()) === 'Lnet/minecraft/core/Holder;') slots[slot] = true;
+                  return function (method) {
+                    var shift = (method.access & 8) !== 0 ? 1 : 0, before = new (Java.type('java.util.IdentityHashMap'))(), list = method.instructions.toArray();
+                    for (var i = 0; i < list.length; i++) before.put(list[i], true);
+                    var out = transformer(method), now = out ? out : method;
+                    list = now.instructions.toArray();
+                    for (var i = 0; i < list.length; i++) {
+                      if (before.containsKey(list[i]) || list[i].getOpcode() !== 25 || !slots[list[i]['var'] + shift]) continue;
+                      now.instructions.insert(list[i], new Call(184, 'org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantments', 'legacy',
+                          '(Lnet/minecraft/core/Holder;)Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment;', false));
+                    }
+                    return out;
+                  };
+                },
+                'armor-absorb': function (key, moved, transformer, log, guarded) {
+                  return function (method) {
+                    var hook = null, calls = Java.from(method.instructions.toArray()).filter(isArmorCall);
+                    try { hook = calls.length === 1 ? armorHook(transformer) : null; } catch (e) { /* the patch looks for something else */ }
+                    if (hook === null) return guarded(method);
+                    var add = new List();
+                    add.add(new Call(184, hook.owner, hook.name, hook.desc, hook.itf));
+                    add.add(new Insn(11));
+                    add.add(new Call(184, 'java/lang/Math', 'max', '(FF)F', false));
+                    method.instructions.insert(calls[0], add);
+                    method.instructions.remove(calls[0]);
+                    log('Legacy Connector: legacy coremod patch ' + key + ': ' + hook.owner + '.' + hook.name + ' answers for the armour of a hurt player', 'INFO');
+                    return method;
+                  };
+                },
                 'jigsaw-elements': function (key, moved, transformer, log) {
                   function skipped(why) {
                     log('Legacy Connector: skipped the legacy coremod patch ' + key + ' of ' + moved[0] + '.' + moved[1] + ': ' + why);

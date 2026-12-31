@@ -14,7 +14,7 @@ public class TileEntityStructure extends TileEntity {
     private legacyconnector.v1_12_2.net.minecraft.util.Rotation mcc$rotation = legacyconnector.v1_12_2.net.minecraft.util.Rotation.NONE;
     private String name = "";
     private Mode mode = Mode.DATA;
-    private final net.minecraft.world.level.block.entity.StructureBlockEntity mcc$structure;
+    private net.minecraft.world.level.block.entity.StructureBlockEntity mcc$structure;
 
     public TileEntityStructure() {
         this.mcc$structure = null;
@@ -23,6 +23,13 @@ public class TileEntityStructure extends TileEntity {
     /** A view of a game structure block. */
     public TileEntityStructure(net.minecraft.world.level.block.entity.StructureBlockEntity structure) {
         this.mcc$structure = structure;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.StructureBlockEntity structure)) return;
+        mcc$structure = structure;
     }
 
     /** The game's structure block this views, or null for a mod's own tile. */

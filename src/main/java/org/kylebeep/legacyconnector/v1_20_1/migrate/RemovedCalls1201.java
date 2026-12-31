@@ -408,7 +408,7 @@ public final class RemovedCalls1201 {
             net.minecraft.nbt.ListTag list = tag.getList("Explosions", net.minecraft.nbt.Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag e = list.getCompound(i);
-                explosions.add(new net.minecraft.world.item.component.FireworkExplosion(net.minecraft.world.item.component.FireworkExplosion.Shape.byId(e.getByte("Type")),
+                explosions.add(new net.minecraft.world.item.component.FireworkExplosion(DroppedMembers1201.fireworkShape(e),
                         new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("Colors")), new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("FadeColors")),
                         e.getBoolean("Trail"), e.getBoolean("Flicker")));
             }
@@ -782,7 +782,7 @@ public final class RemovedCalls1201 {
 
     /** A 1.20.1 firework explosion tag ({@code Type}, {@code Colors}, {@code FadeColors}, {@code Trail}, {@code Flicker}) as 1.21.1's component. */
     static net.minecraft.world.item.component.FireworkExplosion fireworkExplosion(CompoundTag e) {
-        return new net.minecraft.world.item.component.FireworkExplosion(net.minecraft.world.item.component.FireworkExplosion.Shape.byId(e.getByte("Type")),
+        return new net.minecraft.world.item.component.FireworkExplosion(DroppedMembers1201.fireworkShape(e),
                 new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("Colors")), new it.unimi.dsi.fastutil.ints.IntArrayList(e.getIntArray("FadeColors")),
                 e.getBoolean("Trail"), e.getBoolean("Flicker"));
     }

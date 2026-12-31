@@ -5,6 +5,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites;
 
@@ -25,13 +27,210 @@ public final class NeighbourUpdates {
 
     /** {@code level.setBlock}, with the updates of neighbours in chunks that are not loaded put off. */
     public static boolean setBlock(LevelAccessor level, BlockPos pos, BlockState state, int flags) {
+        return setBlock(level, pos, state, flags, 4);
+    }
+
+    /** {@code lampOff}: the ticks after which a lit lamp written where there is no power goes out (up to 1.7.10 four, in 1.12.2 at once: 0). */
+    public static boolean setBlock(LevelAccessor level, BlockPos pos, BlockState state, int flags, int lampOff) {
+        if (!state.is(Blocks.REDSTONE_LAMP) || !(level instanceof ServerLevel server)) return write(level, pos, state, flags);
+        BlockState before = level.getBlockState(pos);
+        if (!write(level, pos, state, flags)) return false;
+        if (before != state) lampAdded(server, pos, state, lampOff);
+        return true;
+    }
+
+    /**
+     * {@code BlockRedstoneLight.onBlockAdded}: a lamp looked at its power when it was written. Today's does so only when a player places it
+     * ({@code getStateForPlacement}), so one that a mod set beside power stayed dark until something changed there. Beside a chunk that is not loaded
+     * it stays as written: asking for the power would wait for that chunk.
+     */
+    private static void lampAdded(ServerLevel level, BlockPos pos, BlockState state, int lampOff) {
+        if (level.captureBlockSnapshots || !level.getServer().isSameThread() || level.getBlockState(pos) != state || besideMissing(pos, (cx, cz) -> ReadyChunks.ready(level, cx, cz))) return;
+        boolean lit = state.getValue(RedstoneLampBlock.LIT);
+        if (level.hasNeighborSignal(pos) == lit) return;
+        if (lit && lampOff > 0) level.scheduleTick(pos, state.getBlock(), lampOff);
+        else level.setBlock(pos, state.cycle(RedstoneLampBlock.LIT), Block.UPDATE_CLIENTS);
+    }
+
+    private static boolean write(LevelAccessor level, BlockPos pos, BlockState state, int flags) {
         if (UnloadingChunk.writing()) UnloadingChunk.wrote(level, pos);
-        if (!enter(level, pos)) return level.setBlock(pos, state, flags);
+        int how = level instanceof ServerLevel ? quiet(flags) : flags;
+        if (!enter(level, pos)) return level.setBlock(pos, state, how);
         try {
-            return level.setBlock(pos, state, flags);
+            return level.setBlock(pos, state, how);
         } finally {
             atEdge--;
         }
+    }
+
+    /**
+     * A flag of our own beside the game's. A write without flag 1 told no neighbour anything up to 1.12: a torch, a door's half or a flower stayed until
+     * something else beside it changed. Today such a write still updates the shapes around it, and a block that has lost its support, or a door whose other
+     * half is written next, goes at once. The game hands the flags on from update to update, so what follows from the write is known by it, whenever it runs.
+     */
+    static final int QUIET = 1 << 24;
+
+    static int quiet(int flags) {
+        return (flags & (Block.UPDATE_NEIGHBORS | Block.UPDATE_KNOWN_SHAPE)) == 0 ? flags | QUIET : flags;
+    }
+
+    /** Whether a shape update leaves the block, or the side a vine hangs on, that it would take away: an old mod's quiet write is the cause. Fences and panes still connect. */
+    public static boolean stays(BlockState before, BlockState now, int flags) {
+        return (flags & QUIET) != 0 && before != now && (now.isAir() || before.getBlock() instanceof net.minecraft.world.level.block.VineBlock);
+    }
+
+    /**
+     * Up to 1.12 plants and cocoa looked at their support at every random tick, told or not ({@code BlockBush.updateTick}); today's do not. One that a quiet
+     * write left without support gets one tick for it, at a time its position gives, on average as far away as the random one was. The lower half of a tall
+     * plant also asked for its upper one there ({@code BlockDoublePlant.canBlockStay}); today's asks for its ground only.
+     */
+    public static void checkLater(LevelAccessor level, BlockPos pos) {
+        if (level.isClientSide() || !level.hasChunksAt(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) return;
+        BlockState state = level.getBlockState(pos);
+        if (!checksItself(state) || !lacksUpperHalf(state, level, pos) && state.canSurvive(level, pos)) return;
+        int speed = level instanceof net.minecraft.world.level.ServerLevelAccessor in
+                ? in.getLevel().getGameRules().getInt(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING) : 0;
+        if (speed > 0) level.scheduleTick(pos, state.getBlock(), delay(pos, speed));
+    }
+
+    private static boolean lacksUpperHalf(BlockState state, LevelAccessor level, BlockPos pos) {
+        var half = net.minecraft.world.level.block.DoublePlantBlock.HALF;
+        var upper = net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER;
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.DoublePlantBlock) || state.getValue(half) == upper) return false;
+        BlockState above = level.getBlockState(pos.above());
+        return !above.is(state.getBlock()) || above.getValue(half) != upper;
+    }
+
+    static int delay(BlockPos pos, int speed) {
+        return 1 + Math.floorMod(net.minecraft.util.Mth.getSeed(pos), 2 * Math.max(1, 4096 / speed));
+    }
+
+    /** The kinds that did; cane and cactus still do at a tick of theirs, and an old mod's own block has its own tick. */
+    static boolean checksItself(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof net.minecraft.world.level.block.BushBlock || block instanceof net.minecraft.world.level.block.CocoaBlock
+                || block instanceof net.minecraft.world.level.block.SugarCaneBlock || block instanceof net.minecraft.world.level.block.CactusBlock;
+    }
+
+    /** The tick of {@link #checkLater}, for the kinds that have none of their own. */
+    public static void ticked(BlockState state, ServerLevel level, BlockPos pos) {
+        if (checksItself(state)) dropIfUnsupported(level, pos);
+    }
+
+    /**
+     * The other half of that rule: an old mod tells the blocks around {@code pos} itself, often after writing many quietly. Up to 1.12 that was when a block
+     * without support dropped; today it looks at its support in shape updates alone.
+     */
+    public static void dropUnsupported(LevelAccessor access, BlockPos pos, Direction skip) {
+        for (Direction side : SHAPE_ORDER) if (side != skip) dropIfUnsupported(access, pos.relative(side));
+    }
+
+    /** The same for one block that was told. */
+    public static void dropIfUnsupported(LevelAccessor access, BlockPos pos) {
+        if (!(access instanceof ServerLevel level) || !level.getServer().isSameThread() || level.isOutsideBuildHeight(pos)
+                || !ReadyChunks.ready(level, pos.getX() >> 4, pos.getZ() >> 4)) return;
+        BlockState state = level.getBlockState(pos);
+        if (looksAround(state) && missingBeside(level, pos)) {
+            DeferredGenWrites.updateWhenLoaded(level, pos, LOOK_LATER);
+            return;
+        }
+        BlockState now = told(state, level, pos);
+        if (now.isAir()) {
+            if (!state.isAir()) Block.updateOrDestroy(state, now, level, pos, Block.UPDATE_ALL);
+        } else if (now != state) {
+            setBlock(level, pos, now, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Written beside no block: what stands for the question of {@link #dropIfUnsupported} among the updates that wait. */
+    private static final BlockState LOOK_LATER = net.minecraft.world.level.block.Blocks.STRUCTURE_VOID.defaultBlockState();
+
+    /** Whether what waits is a block's look for its support, not an update of a block beside it. */
+    public static boolean isLook(BlockState source) {
+        return source == LOOK_LATER;
+    }
+
+    /** Whether an update that waited is a block's look for its support; it takes that look now. */
+    public static boolean lookedNow(ServerLevel level, BlockPos pos, BlockState source) {
+        if (!isLook(source)) return false;
+        dropIfUnsupported(level, pos);
+        return true;
+    }
+
+    /** Whether the chunk of a block right beside this one is not loaded. 1.7.10 and 1.12.2 loaded it to see the wall of a torch; here the torch waits for it. */
+    private static boolean missingBeside(ServerLevel level, BlockPos pos) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            int cx = pos.getX() + side.getStepX() >> 4, cz = pos.getZ() + side.getStepZ() >> 4;
+            if ((cx != pos.getX() >> 4 || cz != pos.getZ() >> 4) && !ReadyChunks.ready(level, cx, cz)) return true;
+        }
+        return false;
+    }
+
+    /** The kinds of the game that ask what is around them: all with a {@code canSurvive} of their own, vines and halves. */
+    private static final ClassValue<Boolean> OWN_SUPPORT = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            try {
+                for (Class<?> c = type; c != null && c != net.minecraft.world.level.block.state.BlockBehaviour.class; c = c.getSuperclass()) {
+                    for (var m : c.getDeclaredMethods()) {
+                        if (m.getName().equals("canSurvive") && m.getParameterCount() == 3) return true;
+                    }
+                }
+                return false;
+            } catch (LinkageError e) {
+                return true;
+            }
+        }
+    };
+
+    private static boolean looksAround(BlockState state) {
+        Block block = state.getBlock();
+        return !(block instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockHostBase)
+                && !(block instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockHostBase)
+                && (isHalf(block) || block instanceof net.minecraft.world.level.block.VineBlock || OWN_SUPPORT.get(block.getClass()));
+    }
+
+    private static boolean isHalf(Block block) {
+        return block instanceof net.minecraft.world.level.block.BedBlock || block instanceof net.minecraft.world.level.block.DoorBlock
+                || block instanceof net.minecraft.world.level.block.DoublePlantBlock;
+    }
+
+    /** The same for a block of a building that is generated, which leaves nothing behind. */
+    public static void toldInRegion(LevelAccessor level, BlockPos pos) {
+        if (level.isOutsideBuildHeight(pos) || !level.hasChunksAt(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) return;
+        BlockState state = level.getBlockState(pos), now = told(state, level, pos);
+        if (now != state && standsAlone(level, pos)) level.setBlock(pos, now, Block.UPDATE_CLIENTS);
+    }
+
+    /** Whether all around it is there already: past the land being generated stands what was there before, and the building's own wall or other half waits. */
+    private static boolean standsAlone(LevelAccessor level, BlockPos pos) {
+        if (!(level instanceof net.minecraft.server.level.WorldGenRegion region)) return true;
+        for (Direction side : SHAPE_ORDER) {
+            BlockPos beside = pos.relative(side);
+            if (!org.kylebeep.legacyconnector.core.worldgen.RegionChunks.writable(region, beside.getX() >> 4, beside.getZ() >> 4)
+                    || org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.waitingInReach(region.getLevel(), beside) != null) return false;
+        }
+        return true;
+    }
+
+    /**
+     * What a block of the game is after it was told: air without its support or, for half a bed, door or tall plant, the other half (its lower half stands on
+     * the ground, and went all the same); a vine keeps the sides that still hang on something. Asks for the support first: an observer takes a shape update for a change it has seen. Old mods' own blocks hear the notification itself.
+     */
+    static BlockState told(BlockState state, LevelAccessor level, BlockPos pos) {
+        Block block = state.getBlock();
+        if (state.isAir() || block instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockHostBase
+                || block instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockHostBase) return state;
+        boolean vine = block instanceof net.minecraft.world.level.block.VineBlock;
+        if (!vine && !isHalf(block) && state.canSurvive(level, pos)) return state;
+        for (Direction side : SHAPE_ORDER) {
+            BlockPos beside = pos.relative(side);
+            if (!level.hasChunkAt(beside)) continue;
+            BlockState now = state.updateShape(side, level.getBlockState(beside), level, pos, beside);
+            if (now.isAir() || vine) state = now;
+            if (state.isAir()) return state;
+        }
+        return state; // the game leaves it as well
     }
 
     /** Runs a legacy mod's own notification of the blocks around {@code pos} the same way. */
@@ -53,7 +252,10 @@ public final class NeighbourUpdates {
      * answers before the call returns.
      */
     public static void tell(ServerLevel level, BlockPos pos, BlockState state, Block neighbor, BlockPos from) {
-        notifying(level, pos, () -> state.handleNeighborChanged(level, pos, neighbor, from, false));
+        notifying(level, pos, () -> {
+            state.handleNeighborChanged(level, pos, neighbor, from, false);
+            dropIfUnsupported(level, pos);
+        });
     }
 
     private static boolean enter(LevelAccessor access, BlockPos pos) {
@@ -98,5 +300,11 @@ public final class NeighbourUpdates {
             if (ReadyChunks.ready(level, at.getX() >> 4, at.getZ() >> 4)) state = state.updateShape(side, level.getBlockState(at), level, pos, at);
         }
         return state;
+    }
+
+    /** Whether {@code from} is two blocks away in a straight line: a comparator update that went through a solid block (every other update comes from beside). */
+    public static boolean throughABlock(net.minecraft.core.BlockPos pos, net.minecraft.core.BlockPos from) {
+        int x = Math.abs(pos.getX() - from.getX()), y = Math.abs(pos.getY() - from.getY()), z = Math.abs(pos.getZ() - from.getZ());
+        return x + y + z == 2 && (x == 2 || y == 2 || z == 2);
     }
 }

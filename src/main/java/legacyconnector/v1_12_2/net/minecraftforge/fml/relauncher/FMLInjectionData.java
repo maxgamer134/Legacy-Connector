@@ -27,7 +27,7 @@ public class FMLInjectionData {
     }
 
     public static String debfuscationDataName() {
-        return "deobfuscation_data-" + mccversion + ".lzma";
+        return "/deobfuscation_data-" + mccversion + ".lzma";
     }
 
     /** {@link #data} for a mod of an older version hosted on this shim: the game's version is that one (the loader puts it at the call). */

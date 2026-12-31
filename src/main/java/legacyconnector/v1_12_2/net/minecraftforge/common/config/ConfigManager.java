@@ -5,6 +5,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.kylebeep.legacyconnector.util.Declared;
@@ -31,10 +32,24 @@ public final class ConfigManager {
         configDir = dir;
     }
 
+    /** The mod ids the mods' {@link Config} annotations name, whether the class can be loaded or not (the keys of Forge's {@code asm_data}). */
+    private static final java.util.Set<String> DECLARED = ConcurrentHashMap.newKeySet();
+
+    /** Forge read the annotations of all mods before it made the first one: a mod asks for another's (or its own) while it is constructed. */
+    public static void mcc$declare(String modid) {
+        if (modid != null) DECLARED.add(modid);
+    }
+
+    /** Whether a class with {@link Config} names this mod. */
+    public static boolean hasConfigForMod(String modid) {
+        return modid != null && DECLARED.contains(modid);
+    }
+
     /** A class annotated with {@link Config}, found while scanning the mod. */
     public static void mcc$register(Class<?> cls) {
         Config c = cls.getAnnotation(Config.class);
         if (c == null) return;
+        mcc$declare(c.modid());
         MOD_CONFIG_CLASSES.computeIfAbsent(c.modid(), k -> java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>())).add(cls);
     }
 
@@ -50,7 +65,7 @@ public final class ConfigManager {
                     CONFIGS.put(file.getAbsolutePath(), created);
                     return created;
                 });
-                sync(cfg, cls, c.category());
+                walk(cfg, cls, modid, c.category(), false, null);
                 cfg.save();
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("Could not sync the config of {}: {}", cls.getName(), e.toString());
@@ -118,155 +133,155 @@ public final class ConfigManager {
         return !type.isPrimitive() && !type.isArray() && !type.isEnum() && !Map.class.isAssignableFrom(type) && !type.getName().startsWith("java.");
     }
 
-    private static String childCategory(String parent, String child) {
-        return parent == null || parent.isEmpty() ? child : parent + "." + child;
-    }
-
     /**
      * Forge 1.12's own private worker, which mods reach by reflection to sync a config class into a file of their choice (ConfigAnytime):
-     * {@code instance} is the category object (null for the static fields of {@code cls}).
+     * {@code instance} is the category object (null for the static fields of {@code cls}). Options are read and written through {@link FieldWrapper}, an
+     * object is a category of its own with its fields in it.
      */
     private static void sync(Configuration cfg, Class<?> cls, String modid, String category, boolean loading, Object instance) {
         if (cfg == null || cls == null) return;
-        String cat = category == null ? "" : category;
         try {
-            if (instance == null) sync(cfg, cls, cat);
-            else syncInstance(cfg, instance, cat);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            walk(cfg, cls, modid, category, loading, instance);
+        } catch (RuntimeException | LinkageError e) {
             LOG.warn("Could not sync the config of {}: {}", cls.getName(), e.toString());
         }
         if (cfg.hasChanged()) cfg.save();
     }
 
-    private static void sync(Configuration cfg, Class<?> cls, String category) {
+    /** A field that cannot be synced is reported and left out; Forge ended the game there. */
+    private static void walk(Configuration cfg, Class<?> cls, String modid, String category, boolean loading, Object instance) {
+        String cat = category == null ? "" : category;
+        if (instance != null && !cat.isEmpty()) cfg.getCategory(cat); // it exists even when it only holds sub-objects (EpicFight's custom_weaponry)
         for (Field f : Declared.fields(cls)) {
             int mod = f.getModifiers();
             // an enum's own constants are no options (a config class nests the enum its option fields take)
-            if (!Modifier.isPublic(mod) || !Modifier.isStatic(mod) || f.isEnumConstant() || f.isSynthetic() || f.isAnnotationPresent(Config.Ignore.class)) continue;
+            if (!Modifier.isPublic(mod) || Modifier.isStatic(mod) != (instance == null) || f.isEnumConstant() || f.isSynthetic() || f.isAnnotationPresent(Config.Ignore.class)) continue;
             try {
                 f.setAccessible(true);
                 Config.Comment comment = f.getAnnotation(Config.Comment.class);
                 String text = comment == null ? null : String.join("\n", comment.value());
-                String key = nameOf(f);
-                Class<?> t = f.getType();
-                boolean categoryObject = isCategoryObject(t);
-                if (Modifier.isFinal(mod) && !categoryObject) continue;
-                if (!categoryObject) dropIfChanged(cfg, category, key, cls, f, null);
-                if (t == int.class) {
-                    Config.RangeInt r = f.getAnnotation(Config.RangeInt.class);
-                    int min = r == null ? Integer.MIN_VALUE : r.min();
-                    int max = r == null ? Integer.MAX_VALUE : r.max();
-                    f.setInt(null, Math.max(min, Math.min(max, cfg.get(category, key, f.getInt(null), text, min, max).getInt())));
-                } else if (t == boolean.class) {
-                    f.setBoolean(null, cfg.get(category, key, f.getBoolean(null), text).getBoolean());
-                } else if (t == double.class) {
-                    Config.RangeDouble r = f.getAnnotation(Config.RangeDouble.class);
-                    double min = r == null ? -Double.MAX_VALUE : r.min();
-                    double max = r == null ? Double.MAX_VALUE : r.max();
-                    f.setDouble(null, Math.max(min, Math.min(max, cfg.get(category, key, f.getDouble(null), text, min, max).getDouble())));
-                } else if (t == float.class) {
-                    f.setFloat(null, (float) cfg.get(category, key, (double) f.getFloat(null), text).getDouble());
-                } else if (t == long.class) {
-                    f.setLong(null, (long) cfg.get(category, key, (double) f.getLong(null), text).getDouble());
-                } else if (t == String.class) {
-                    Object cur = f.get(null);
-                    f.set(null, cfg.get(category, key, cur == null ? "" : (String) cur, text).getString());
-                } else if (t == String[].class) {
-                    String[] cur = (String[]) f.get(null);
-                    f.set(null, cfg.get(category, key, cur == null ? new String[0] : cur, text).getStringList());
-                } else if (t == int[].class) {
-                    int[] cur = (int[]) f.get(null);
-                    f.set(null, cfg.get(category, key, cur == null ? new int[0] : cur, text).getIntList());
-                } else if (t == boolean[].class) {
-                    boolean[] cur = (boolean[]) f.get(null);
-                    f.set(null, cfg.get(category, key, cur == null ? new boolean[0] : cur, text).getBooleanList());
-                } else if (t == double[].class) {
-                    double[] cur = (double[]) f.get(null);
-                    f.set(null, cfg.get(category, key, cur == null ? new double[0] : cur, text).getDoubleList());
-                } else if (t.isEnum()) {
-                    Object cur = f.get(null);
-                    String s = cfg.get(category, key, cur == null ? t.getEnumConstants()[0].toString() : cur.toString(), text).getString();
-                    for (Object constant : t.getEnumConstants()) if (constant.toString().equalsIgnoreCase(s)) f.set(null, constant);
-                } else if (categoryObject) {
-                    // a category object: its own public fields (static nested classes hold static fields, an instance keeps its fields)
-                    Object holder = f.get(null);
-                    if (holder != null) syncInstance(cfg, holder, childCategory(category, key));
+                Config.LangKey named = f.getAnnotation(Config.LangKey.class);
+                String langKey = named != null ? named.value() : modid + "." + (cat.isEmpty() ? "" : cat + ".") + f.getName().toLowerCase(Locale.ENGLISH);
+                boolean mcRestart = f.isAnnotationPresent(Config.RequiresMcRestart.class), worldRestart = f.isAnnotationPresent(Config.RequiresWorldRestart.class);
+                if (FieldWrapper.hasWrapperFor(f)) {
+                    // a constant that is no map has no value to read back
+                    if (Modifier.isStatic(mod) && Modifier.isFinal(mod) && !Map.class.isAssignableFrom(f.getType())) continue;
+                    IFieldWrapper wrapper = option(f, instance, cat.toLowerCase(Locale.ENGLISH));
+                    if (syncOption(cfg, wrapper, f, instance == null ? cls : instance) || loading) {
+                        wrapper.setupConfiguration(cfg, text, langKey, mcRestart, worldRestart, f.isAnnotationPresent(Config.SlidingOption.class));
+                    }
+                } else if (isCategoryObject(f.getType())) {
+                    Object holder = f.get(instance);
+                    if (holder == null && f.getType() == cls) continue; // its static fields are the ones being read
+                    String sub = (cat.isEmpty() ? "" : cat + ".") + nameOf(f).toLowerCase(Locale.ENGLISH);
+                    ConfigCategory own = cfg.getCategory(sub);
+                    own.setComment(text);
+                    own.setLanguageKey(langKey);
+                    own.setRequiresMcRestart(mcRestart);
+                    own.setRequiresWorldRestart(worldRestart);
+                    walk(cfg, f.getType(), modid, sub, loading, holder);
                 }
-                if (!categoryObject) remember(cls, f, null);
-            } catch (ReflectiveOperationException | RuntimeException e) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 LOG.warn("Could not sync the config field {}: {}", f, e.toString());
             }
         }
-        for (Class<?> nested : cls.getDeclaredClasses()) {
-            if (!Modifier.isStatic(nested.getModifiers()) || nested.isEnum() || nested.isInterface()) continue;
-            Config.Name n = nested.getAnnotation(Config.Name.class);
-            sync(cfg, nested, childCategory(category, n != null ? n.value() : nested.getSimpleName()));
+    }
+
+    /** The accessor of an option; one that holds nothing gets the empty value of its type (Forge failed there). */
+    private static IFieldWrapper option(Field f, Object instance, String category) throws IllegalAccessException {
+        Class<?> t = f.getType();
+        if (f.get(instance) == null) {
+            if (t == String.class) f.set(instance, "");
+            else if (t.isArray()) f.set(instance, java.lang.reflect.Array.newInstance(t.getComponentType(), 0));
+            else if (t.isEnum()) f.set(instance, t.getEnumConstants()[0]);
         }
-    }
-
-    private static void syncInstance(Configuration cfg, Object holder, String category) throws ReflectiveOperationException {
-        cfg.getCategory(category); // the category exists even when it only holds sub-objects (EpicFight's custom_weaponry)
-        for (Field f : Declared.fields(holder.getClass())) {
-            int mod = f.getModifiers();
-            if (!Modifier.isPublic(mod) || Modifier.isStatic(mod) || f.isAnnotationPresent(Config.Ignore.class)) continue;
-            f.setAccessible(true);
-            Class<?> t = f.getType();
-            String key = nameOf(f);
-            boolean categoryObject = isCategoryObject(t);
-            if (Modifier.isFinal(mod) && !categoryObject) continue;
-            if (!categoryObject) dropIfChanged(cfg, category, key, holder, f, holder);
-            if (t == int.class) f.setInt(holder, cfg.get(category, key, f.getInt(holder)).getInt());
-            else if (t == boolean.class) f.setBoolean(holder, cfg.get(category, key, f.getBoolean(holder)).getBoolean());
-            else if (t == double.class) f.setDouble(holder, cfg.get(category, key, f.getDouble(holder)).getDouble());
-            else if (t == String.class) f.set(holder, cfg.get(category, key, (String) f.get(holder)).getString());
-            else if (t == float.class) f.setFloat(holder, (float) cfg.get(category, key, (double) f.getFloat(holder)).getDouble());
-            else if (t == long.class) f.setLong(holder, (long) cfg.get(category, key, (double) f.getLong(holder)).getDouble());
-            else if (t == String[].class) {
-                String[] cur = (String[]) f.get(holder);
-                f.set(holder, cfg.get(category, key, cur == null ? new String[0] : cur).getStringList());
-            } else if (t.isEnum()) {
-                Object cur = f.get(holder);
-                String v = cfg.get(category, key, cur == null ? t.getEnumConstants()[0].toString() : cur.toString()).getString();
-                for (Object constant : t.getEnumConstants()) if (constant.toString().equalsIgnoreCase(v)) f.set(holder, constant);
-            } else if (categoryObject) {
-                Object child = f.get(holder);
-                if (child != null) syncInstance(cfg, child, childCategory(category, key));
-            }
-            if (!categoryObject) remember(holder, f, holder);
-        }
-    }
-
-    /** What each config field held after the last sync, by owner (class or instance) and field: tells a field the mod changed since. */
-    private static final Map<String, Object> LAST = new ConcurrentHashMap<>();
-
-    private static String snapshotKey(Object owner, Field f) {
-        return (owner instanceof Class<?> c ? c.getName() : String.valueOf(System.identityHashCode(owner))) + "#" + f.getName();
-    }
-
-    private static Object valueOf(Field f, Object holder) throws IllegalAccessException {
-        Object v = f.get(holder);
-        if (v instanceof Object[] a) return a.clone();
-        if (v instanceof int[] a) return a.clone();
-        if (v instanceof boolean[] a) return a.clone();
-        if (v instanceof double[] a) return a.clone();
-        return v;
-    }
-
-    private static void remember(Object owner, Field f, Object holder) throws IllegalAccessException {
-        Object v = valueOf(f, holder);
-        if (v != null) LAST.put(snapshotKey(owner, f), v);
+        return FieldWrapper.get(instance, f, category);
     }
 
     /**
-     * Forge 1.12 read the file into the fields only the first time; a later sync wrote the fields back to the file, so a mod that sets a field
-     * (Traveler's Backpack's "show the warning once") and then syncs keeps its value. A field changed since the last sync therefore wins over the
-     * file here, by dropping the file's value (the default then is the field's own, and the save writes it); an unchanged field is read from the
-     * file as before, so edits to the file or the config screen still reach the fields.
+     * What each option held after the last sync, by owner (class or instance), field and key: tells one the mod changed since. Forge 1.12 read the file
+     * into the fields only the first time; a later sync wrote the fields back, so a mod that sets a field (Traveler's Backpack's "show the warning once")
+     * and then syncs keeps its value. An option that did not change is read again here, so edits in the config screen reach the fields.
      */
-    private static void dropIfChanged(Configuration cfg, String category, String key, Object owner, Field f, Object holder) throws IllegalAccessException {
-        Object before = LAST.get(snapshotKey(owner, f));
-        if (before == null) return;
-        Object now = valueOf(f, holder);
-        if (!java.util.Objects.deepEquals(before, now)) cfg.getCategory(category).remove(key);
+    private static final Map<String, Object> LAST = new ConcurrentHashMap<>();
+
+    /** Reads and writes one option (each entry of a map); true the first time. */
+    private static boolean syncOption(Configuration cfg, IFieldWrapper wrapper, Field f, Object owner) {
+        ITypeAdapter adapter = wrapper.getTypeAdapter();
+        String category = wrapper.getCategory(), known = (owner instanceof Class<?> c ? c.getName() : String.valueOf(System.identityHashCode(owner))) + "#" + f.getName();
+        boolean map = Map.class.isAssignableFrom(f.getType()), first = !LAST.containsKey(known);
+        boolean toggle = !map && !adapter.isArrayAdapter() && adapter.getType() == Property.Type.BOOLEAN;
+        for (String key : wrapper.getKeys()) {
+            Object now = wrapper.getValue(key), before = LAST.get(known + "#" + key);
+            ConfigCategory entries = cfg.getCategory(category);
+            Property held = entries.get(key.substring(category.length() + 1)), property = property(entries, key.substring(category.length() + 1), adapter);
+            boolean existed = held != null && held.isList() == property.isList();
+            boolean changed = !first && !java.util.Objects.deepEquals(before, now);
+            if (first || !existed) adapter.setDefaultValue(property, now);
+            if (!existed || changed) {
+                adapter.setValue(property, now);
+                if (toggle && !existed) cfg.mcc$defaultWritten(category, property.getName(), String.valueOf(now));
+            } else {
+                if (toggle) cfg.mcc$followDefault(category, property.getName(), property, String.valueOf(now));
+                read(wrapper, key, property, f);
+            }
+            LAST.put(known + "#" + key, copy(wrapper.getValue(key)));
+        }
+        if (map) {
+            // entries the player added to the file
+            ConfigCategory entries = cfg.getCategory(category);
+            for (String name : new ArrayList<>(entries.keySet())) {
+                String key = category + "." + name;
+                if (wrapper.hasKey(key)) continue;
+                read(wrapper, key, property(entries, name, adapter), f);
+                LAST.put(known + "#" + key, copy(wrapper.getValue(key)));
+            }
+        }
+        LAST.put(known, Boolean.TRUE);
+        return first;
+    }
+
+    /** The property for an option, made or made anew when the file has a single value for a list (or the other way round). */
+    private static Property property(ConfigCategory category, String name, ITypeAdapter adapter) {
+        Property present = category.get(name);
+        if (present != null && present.isList() == adapter.isArrayAdapter()) {
+            // files of earlier builds have a long as a fraction
+            if (present.isList() || adapter.getType() != Property.Type.INTEGER || present.getType() != Property.Type.DOUBLE) return present;
+            Property whole = new Property(name, Long.toString((long) present.getDouble()), Property.Type.INTEGER);
+            category.put(name, whole);
+            return whole;
+        }
+        Property made = adapter.isArrayAdapter() ? new Property(name, new String[0], adapter.getType()) : new Property(name, (String) null, adapter.getType());
+        category.put(name, made);
+        return made;
+    }
+
+    private static void read(IFieldWrapper wrapper, String key, Property property, Field f) {
+        Object value = wrapper.getTypeAdapter().getValue(property);
+        if (f.getType().isEnum()) {
+            String name = constant(f.getType(), String.valueOf(value));
+            if (name == null) {
+                LOG.warn("The config option {} has no value {}: it stays {}", key, value, wrapper.getValue(key));
+                return;
+            }
+            value = name;
+        }
+        wrapper.setValue(key, value);
+    }
+
+    /** The constant a text of the file names; earlier builds wrote its {@code toString()} and read it in any case. */
+    private static String constant(Class<?> type, String text) {
+        for (Object c : type.getEnumConstants()) if (((Enum<?>) c).name().equals(text)) return text;
+        for (Object c : type.getEnumConstants()) if (c.toString().equalsIgnoreCase(text) || ((Enum<?>) c).name().equalsIgnoreCase(text)) return ((Enum<?>) c).name();
+        return null;
+    }
+
+    private static Object copy(Object v) {
+        if (v == null) return "";
+        if (!v.getClass().isArray()) return v;
+        int n = java.lang.reflect.Array.getLength(v);
+        Object out = java.lang.reflect.Array.newInstance(v.getClass().getComponentType(), n);
+        System.arraycopy(v, 0, out, 0, n);
+        return out;
     }
 }

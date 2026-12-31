@@ -29,6 +29,8 @@ public final class ChunkInTheMaking extends ServerChunkCache {
     /** What the worker does before the chunk is there: it lays out the structures of the chunk. */
     public Runnable work;
     public volatile int waits;
+    /** The tile entities of the chunks that are ready. */
+    public final java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.entity.BlockEntity> tiles = null;
     /** Nobody makes a chunk that is not ready: whoever does not insist on it gets none. */
     public boolean nobody;
     private Finished finished;
@@ -83,6 +85,8 @@ public final class ChunkInTheMaking extends ServerChunkCache {
         Allocated.set(chunks, ChunkInTheMaking.class, "ready", java.util.concurrent.ConcurrentHashMap.newKeySet());
         chunks.partly = java.util.concurrent.ConcurrentHashMap.newKeySet();
         chunks.finished = Allocated.of(Finished.class);
+        Allocated.set(chunks, ChunkInTheMaking.class, "tiles", new java.util.concurrent.ConcurrentHashMap<>());
+        chunks.finished.tiles = chunks.tiles;
         Holder<Biome> land = named(biome);
         chunks.finished.biome = land;
         chunks.generator = Allocated.of(DebugLevelSource.class);
@@ -140,11 +144,10 @@ public final class ChunkInTheMaking extends ServerChunkCache {
         }, "test worker");
         worker.setDaemon(true);
         worker.start();
-        try {
-            made.await();
-        } catch (InterruptedException e) {
-            throw new IllegalStateException(e);
-        }
+        // as the game's wait, which ChunkWaitLendsModLocksMixin hands to the mods' turns
+        org.kylebeep.legacyconnector.core.LegacyModLocks.lending(() -> made.getCount() == 0, through -> {
+            while (!through.getAsBoolean()) java.util.concurrent.locks.LockSupport.parkNanos(100_000L);
+        });
         return finished;
     }
 
@@ -185,6 +188,7 @@ public final class ChunkInTheMaking extends ServerChunkCache {
 
     private static final class Finished extends LevelChunk {
         private Holder<Biome> biome;
+        private java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.entity.BlockEntity> tiles;
 
         private Finished() {
             super(null, null);
@@ -193,6 +197,11 @@ public final class ChunkInTheMaking extends ServerChunkCache {
         @Override
         public int getHeight(Heightmap.Types type, int x, int z) {
             return 99;
+        }
+
+        @Override
+        public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(net.minecraft.core.BlockPos pos, EntityCreationType type) {
+            return tiles.get(pos);
         }
 
         @Override

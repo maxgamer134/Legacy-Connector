@@ -26,13 +26,27 @@ public final class SingleWorldUse {
 
     private static final ThreadLocal<Integer> GUI = ThreadLocal.withInitial(() -> 0);
 
-    /** Runs code of a mod's GUI: drawing, input, ticks. */
+    /** Runs code of a mod's GUI: drawing, ticks. */
     public static void inGui(Object gui, Runnable code) {
         if (!Mc125Host.active() || !Mc125Host.singleWorld(gui)) {
             code.run();
             return;
         }
         asGui(code);
+    }
+
+    /** Runs the input of a mod's GUI: what it changes in the world is changed on the server ({@link OneWorld125}). */
+    public static void input(Object gui, Runnable code) {
+        if (!Mc125Host.active() || !Mc125Host.singleWorld(gui)) {
+            code.run();
+            return;
+        }
+        OneWorld125.enter();
+        try {
+            asGui(code);
+        } finally {
+            OneWorld125.exit();
+        }
     }
 
     static void asGui(Runnable code) {

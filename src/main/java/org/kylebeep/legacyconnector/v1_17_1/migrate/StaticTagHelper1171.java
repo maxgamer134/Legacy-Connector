@@ -100,7 +100,8 @@ public final class StaticTagHelper1171<T> {
     }
 
     public Tag1171.Named<T> createOptional(ResourceLocation id, Set<Supplier<T>> defaults) {
-        return createOptional(id);
+        if (registry == null) return createOptional(id);
+        return Tags1171.withDefaults(createOptional(id), registry, defaults);
     }
 
     public List<Tag1171.Named<T>> getWrappers() {

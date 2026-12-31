@@ -44,7 +44,7 @@ public final class Dimensions1122 {
         ResourceLocation known = KEYS.get(dimension);
         if (known != null) return known;
         // an id no mod registered (a modern level's number) has no provider: its key is the plain one, not an exception
-        DimensionType type = dimension >= -1 && dimension <= 1 || !DimensionManager.isDimensionRegistered(dimension) ? null
+        DimensionType type = dimension >= -1 && dimension <= 1 || !DimensionManager.mcc$ownRegistered(dimension) ? null
                 : DimensionManager.getProviderType(dimension);
         ResourceLocation key = null;
         String mod = null, source = "derived";
@@ -154,7 +154,7 @@ public final class Dimensions1122 {
         if (id == 1 && replacedEnd() != null) names.add(ResourceLocation.parse(REPLACED_END_TYPE));
         if (id >= -1 && id <= 1) {
             names.add(ResourceLocation.withDefaultNamespace(id == 0 ? "overworld" : id == 1 ? "the_end" : "the_nether"));
-        } else if (DimensionManager.isDimensionRegistered(id)) {
+        } else if (DimensionManager.mcc$ownRegistered(id)) {
             names.add(plain(id));
             boolean sky = true;
             try {
@@ -176,7 +176,31 @@ public final class Dimensions1122 {
     /** The level of a legacy dimension; dimension 0 is the overworld of a world created with a mod's world type that brings its own generator. */
     public static net.minecraft.server.level.ServerLevel level(net.minecraft.server.MinecraftServer server, int dimension) {
         if (dimension == 1) return server.getLevel(net.minecraft.world.level.Level.END); // the End of a mod that replaced its provider (replacedEnd)
+        if (dimension == -1) return server.getLevel(net.minecraft.world.level.Level.NETHER); // and the Nether (replacedNether)
         return dimension == 0 ? server.overworld() : server.getLevel(levelKey(dimension));
+    }
+
+    /** The mod's World provider class of dimension -1 ({@code DimensionManager.unregisterDimension(-1)} + {@code registerDimension(-1, its type)}), else null. */
+    public static Class<?> replacedNether() {
+        if (!org.kylebeep.legacyconnector.core.LegacyConfig.replacedNether()) return null;
+        try {
+            DimensionType type = DimensionManager.getProviderType(-1);
+            Class<?> cls = type == null ? null : type.mcc$providerClass();
+            return cls == null || cls.getName().startsWith("legacyconnector.") ? null : cls;
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
+    /** {@link #replacedNether()} when it brings terrain of its own, else null. */
+    public static Class<?> replacedNetherTerrain() {
+        Class<?> cls = replacedNether();
+        return cls != null && SwitchGenerator1122.ownTerrain(cls) ? cls : null;
+    }
+
+    /** Whether {@code provider} is the Nether's and makes its land: it cannot ask the world for biomes, the world asks it. */
+    public static boolean makesTheNether(WorldProvider provider) {
+        return provider.getDimension() == -1 && provider.getClass() == replacedNetherTerrain();
     }
 
     private static final String REPLACED_END_TYPE = NAMESPACE + ":replaced_end_1122";

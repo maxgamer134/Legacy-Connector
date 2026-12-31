@@ -156,6 +156,55 @@ public final class LegacyHookTargets {
         return HOOKS.contains(k + desc) || HOOKS.contains(k) || HOOKS.contains(k + "*");
     }
 
+    private static final String ACTUALLY_HURT = "actuallyHurt";
+    private static final String ACTUALLY_HURT_DESC = "(Lnet/minecraft/world/damagesource/DamageSource;F)V";
+
+    /** The classes in whose hits a translated mixin has a hand. */
+    private static final Set<String> HITS = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Records {@code target} when the translated mixin hooks, overwrites or adds {@code actuallyHurt} there, or changes in {@code hurt} the amount passed to
+     * it. Any class can be one, so this is read for every translated mixin, unlike {@link #record}.
+     */
+    static void recordHit(String target, ClassNode mixin) {
+        if (mixin == null || mixin.methods == null || HITS.contains(target)) return;
+        for (MethodNode m : mixin.methods) {
+            if (hasHandInHits(m)) {
+                HITS.add(target);
+                return;
+            }
+        }
+    }
+
+    /** Whether a translated mixin has a hand in the hits of exactly this class (internal name). */
+    public static boolean changesHits(String owner) {
+        return HITS.contains(owner);
+    }
+
+    private static boolean hasHandInHits(MethodNode m) {
+        List<AnnotationNode> annotations = HandlerAnnotations.of(m);
+        if (m.name.equals(ACTUALLY_HURT) && m.desc.equals(ACTUALLY_HURT_DESC)) {
+            return annotations.stream().noneMatch(a -> a.desc.equals("Lorg/spongepowered/asm/mixin/Shadow;"));
+        }
+        for (AnnotationNode a : annotations) {
+            if (!(value(a, "method") instanceof List<?> l)) continue;
+            for (Object s : l) {
+                if (!(s instanceof String sel)) continue;
+                String name = bare(sel).replaceFirst("[(*].*", "");
+                if (name.equals(ACTUALLY_HURT)) return true;
+                if (name.equals("hurt") && (a.desc.endsWith("/ModifyVariable;") || m.desc.contains("/LocalFloatRef;") || names(a, ACTUALLY_HURT))) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a text inside the annotation, however deep, contains {@code part}. */
+    private static boolean names(Object value, String part) {
+        if (value instanceof String s) return s.contains(part);
+        if (value instanceof AnnotationNode a) return a.values != null && names(a.values, part);
+        return value instanceof List<?> l && l.stream().anyMatch(v -> names(v, part));
+    }
+
     static String bare(String selector) {
         String s = selector.replace(" ", ""); // Mixin reads selectors without their spaces: "getMobLooting (L...;)I" is one of a mod
         if (s.startsWith("L")) {

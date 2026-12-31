@@ -57,7 +57,7 @@ public class ItemPredicate {
 
     public boolean test(ItemStack stack) {
         if (item != null && stack.getItem() != item) return false;
-        if (data != null && stack.mcc$rawDamage() != data) return false;
+        if (data != null && stack.getMetadata() != data) return false;
         if (!count.test(stack.getCount())) return false;
         if (durability != MinMaxBounds.UNBOUNDED && !stack.isItemStackDamageable()) return false;
         if (!durability.test(stack.getMaxDamage() - stack.getItemDamage())) return false;

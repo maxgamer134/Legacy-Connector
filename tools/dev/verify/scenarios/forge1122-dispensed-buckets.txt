@@ -1,0 +1,27 @@
+# A dispenser and the buckets of mods' fluids (1.12.2). Forge's UniversalBucket registers DispenseFluidContainer for itself: a dispenser places the fluid before it and keeps
+# the empty bucket. The buckets the layer makes for the mods' fluids stand for it. Mod: Forestry 5.8.2.427, whose first five fluids have blocks (ethanol, biomass, honey, glass, ice; its glass sets fire above itself).
+# judge: the picture: five dispensers in a row, on each one the fluid of its bucket, no item lying about.
+failures: all
+mods: 1.12.2 forestry_1.12.2-5.8.2.427
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -58 0.5 0 35
+cmd /fill -8 -60 2 8 -56 12 air
+cmd /fill -8 -61 2 8 -61 12 stone
+js function made751() { var it = Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.iterator(), out = []; while (it.hasNext()) { var i = it.next(); if (/Legacy1122BucketItem/.test(String(i.getClass().getName()))) out.push(i); } return out.slice(0, 5); } "ok"
+js function put751() { return L751.onServer(function (p) { var B = Java.type("net.minecraft.world.level.block.Blocks"), D = Java.type("net.minecraft.world.level.block.DispenserBlock"), P = Java.type("net.minecraft.core.BlockPos"), S = Java.type("net.minecraft.world.item.ItemStack"), Dir = Java.type("net.minecraft.core.Direction"), l = p.serverLevel(), all = made751(); all.forEach(function (i, n) { var at = new P(-4 + 2 * n, -60, 6); l.setBlockAndUpdate(at, B.DISPENSER.defaultBlockState().setValue(D.FACING, Dir.UP)); l.getBlockEntity(at).setItem(0, new S(i)); }); return "PUT " + all.length; }); } "ok"
+js function read751() { return L751.onServer(function (p) { var P = Java.type("net.minecraft.core.BlockPos"), R = Java.type("net.minecraft.core.registries.BuiltInRegistries"), l = p.serverLevel(), good = 0; made751().forEach(function (i, n) { var at = new P(-4 + 2 * n, -60, 6), up = l.getBlockState(at.above()), left = []; for (var s = 0; s < 9; s++) { var st = l.getBlockEntity(at).getItem(s); if (!st.isEmpty()) left.push(String(R.ITEM.getKey(st.getItem()))); } var ok = !up.isAir() && left.join() === "minecraft:bucket"; log.info("DISPENSED " + R.ITEM.getKey(i) + " above=" + up + " left=" + left.join() + (ok ? "" : " WRONG")); if (ok) good++; }); var items = l.getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class, new (Java.type("net.minecraft.world.phys.AABB"))(-10, -62, 0, 10, -40, 14)).size(); return "PLACED " + good + " ITEMS " + items; }); } "ok"
+expect ^PUT 5$ :: put751()
+wait 5
+cmd /fill -4 -60 5 4 -60 5 redstone_block
+wait 20
+expect ^PLACED 5 ITEMS 0$ :: read751()
+js mc.options.hideGui = true; 'hidden'
+wait 5
+shot forge1122-dispensed-buckets
+js mc.options.hideGui = false; 'shown'
+logabsent NoSuchMethodError|AbstractMethodError

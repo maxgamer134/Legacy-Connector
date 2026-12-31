@@ -197,11 +197,13 @@ public final class WorldMembers1152 {
             ItemStack stack = item.getItemStack();
             tag.putString("id", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
             tag.putByte("Count", (byte) stack.getCount());
+            CompoundTag own = org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.getTagCopy(stack, org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.provider());
+            if (own != null) tag.put("tag", own);
             return Component.literal(tag.toString());
         }
         HoverEvent.EntityTooltipInfo entity = event.getValue(HoverEvent.Action.SHOW_ENTITY);
         if (entity == null) return Component.empty();
-        entity.name.ifPresent(n -> tag.putString("name", Component.Serializer.toJson(n, net.minecraft.core.RegistryAccess.EMPTY)));
+        entity.name.ifPresent(n -> tag.putString("name", org.kylebeep.legacyconnector.v1_20_1.migrate.TextJson1201.toJson(n, net.minecraft.core.RegistryAccess.EMPTY)));
         tag.putString("type", BuiltInRegistries.ENTITY_TYPE.getKey(entity.type).toString());
         tag.putString("id", entity.id.toString());
         return Component.literal(tag.toString());

@@ -151,6 +151,54 @@ public final class Enchantments1122 {
         }
     }
 
+    /** The mods' enchantments that called themselves treasure at registration: the table's tag was written without them. */
+    private static final java.util.Set<net.minecraft.resources.ResourceLocation> TREASURES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Whether the enchantment is a 1.12.2 mod's and says of its being a treasure something else now than at registration. */
+    private static boolean treasureChanged(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> holder) {
+        var id = holder.unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
+        if (id == null || ofGame(id.getNamespace(), id.getPath())) return false;
+        Enchantment e = org.kylebeep.legacyconnector.v1_12_2.adapter.ItemCallbacks1122.legacyEnchantment(holder);
+        if (e == null) return false;
+        boolean then = TREASURES.contains(id);
+        return safe(e::isTreasureEnchantment, then) != then;
+    }
+
+    /**
+     * What an enchanting table offers, {@code offered} being the tag's: 1.12.2's table asked every enchantment at each use whether it is a treasure and
+     * left those out. Only an answer that changed since the tag was written counts, so what a data pack did to the tag stays.
+     */
+    public static java.util.List<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> atTable(
+            java.util.List<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> offered,
+            net.minecraft.core.Registry<net.minecraft.world.item.enchantment.Enchantment> registry) {
+        var now = new java.util.ArrayList<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>>(offered.size());
+        for (var holder : offered) {
+            var id = holder.unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
+            if (id == null || TREASURES.contains(id) || !treasureChanged(holder)) now.add(holder);
+        }
+        for (var id : TREASURES) {
+            var holder = registry.getHolder(id).orElse(null);
+            if (holder != null && !now.contains(holder) && treasureChanged(holder)) now.add(holder);
+        }
+        return now;
+    }
+
+    /** The level a mod's enchantment gets at a table of that power on the item, asked now; 0 for none, {@code LiveEnchantments.NOT_ASKED} when it is no 1.12.2 mod's. */
+    public static int tableLevel(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> holder, int power, net.minecraft.world.item.ItemStack stack,
+            boolean book) {
+        var key = holder.unwrapKey().orElse(null);
+        if (key == null || ofGame(key.location().getNamespace(), key.location().getPath())) return org.kylebeep.legacyconnector.core.LiveEnchantments.NOT_ASKED;
+        Enchantment e = org.kylebeep.legacyconnector.v1_12_2.adapter.ItemCallbacks1122.legacyEnchantment(holder);
+        if (e == null) return org.kylebeep.legacyconnector.core.LiveEnchantments.NOT_ASKED;
+        try {
+            if (!e.canApplyAtEnchantingTable(Stacks1122.fromModern(stack)) && !(book && e.isAllowedOnBooks())) return 0;
+            return org.kylebeep.legacyconnector.core.LiveEnchantments.level(power, e.getMinLevel(), e.getMaxLevel(), e::getMinEnchantability, e::getMaxEnchantability);
+        } catch (RuntimeException | LinkageError ex) {
+            failed(key.location().toString(), ex);
+            return org.kylebeep.legacyconnector.core.LiveEnchantments.NOT_ASKED;
+        }
+    }
+
     public static void contribute(Map<String, Supplier<byte[]>> out) {
         name(true);
         Map<String, Set<String>> tags = new TreeMap<>();
@@ -178,6 +226,8 @@ public final class Enchantments1122 {
                 put(out, "data/" + id.getNamespace() + "/enchantment/" + id.getPath() + ".json", definition);
                 String key = id.toString();
                 boolean treasure = safe(enchantment::isTreasureEnchantment, false);
+                if (treasure) TREASURES.add(id);
+                else TREASURES.remove(id);
                 if (treasure) tags.computeIfAbsent("treasure", k -> new LinkedHashSet<>()).add(key);
                 else if (books || !table.isEmpty()) tags.computeIfAbsent("in_enchanting_table", k -> new LinkedHashSet<>()).add(key);
                 if (books) {

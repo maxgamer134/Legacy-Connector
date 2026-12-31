@@ -134,8 +134,7 @@ class ScanGaps1201Test {
         var ingredient = RoundCompat.strictIngredient(sword);
         assertTrue(ingredient.test(sword.copy()));
         assertFalse(ingredient.test(new ItemStack(Items.DIAMOND_SWORD)));
-        var custom = (net.neoforged.neoforge.common.crafting.DataComponentIngredient) ingredient.getCustomIngredient();
-        assertTrue(custom.components().asPatch().get(DataComponents.MAX_DAMAGE) == null);
+        assertTrue(ingredient.getItems()[0].getComponentsPatch().get(DataComponents.MAX_DAMAGE) == null);
     }
 
     @Test

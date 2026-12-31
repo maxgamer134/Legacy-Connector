@@ -67,6 +67,8 @@ public final class ModDimensions1152 implements CodeDimensions.LevelSource {
             if (e.getEntity() instanceof ServerPlayer p && e.getLevel() instanceof ServerLevel level) run(level, "onPlayerAdded", d -> d.onPlayerAdded(p));
         });
         NeoForge.EVENT_BUS.addListener(ModDimensions1152::onRespawnPosition);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) ->
+                org.kylebeep.legacyconnector.v1_15_2.migrate.DimensionNumbers1152.onServerStarting());
         NeoForge.EVENT_BUS.addListener((EntityLeaveLevelEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p && e.getLevel() instanceof ServerLevel level) run(level, "onPlayerRemoved", d -> d.onPlayerRemoved(p));
         });

@@ -38,6 +38,7 @@ import net.minecraft.world.level.material.MapColor;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.Materials1192;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls;
 import org.slf4j.Logger;
 
 /** Forward stage A0 (1.15.2), blocks: members 1.16 moved from the block to its state or properties. */
@@ -509,10 +510,47 @@ public final class Blocks1152 {
         if (entity instanceof net.minecraft.world.entity.projectile.Projectile p) receiver.onProjectileHit(level, state, hit, p);
     }
 
-    /** {@code super.onProjectileHit(...)}: nothing, as in 1.15's {@code Block}. */
-    public static void superOnProjectileHit(Object block, net.minecraft.world.level.Level level, BlockState state, net.minecraft.world.phys.BlockHitResult hit,
-                                            net.minecraft.world.entity.Entity entity) {}
+    /** Built on first use: no Minecraft class in this helper's own initialiser. */
+    private static final class Supers {
+        static final java.lang.invoke.MethodType HIT = java.lang.invoke.MethodType.methodType(void.class, net.minecraft.world.level.Level.class, BlockState.class,
+                net.minecraft.world.phys.BlockHitResult.class, net.minecraft.world.entity.projectile.Projectile.class);
+        static final java.lang.invoke.MethodType BROKEN = java.lang.invoke.MethodType.methodType(void.class, BlockState.class, net.minecraft.server.level.ServerLevel.class,
+                BlockPos.class, net.minecraft.world.item.ItemStack.class, boolean.class);
+    }
 
-    /** {@code super.spawnAfterBreak(state, level, pos, tool)}: nothing, as in 1.15's {@code Block}. */
-    public static void superSpawnAfterBreak(Object block, BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.item.ItemStack tool) {}
+    private static MethodHandle superOf(Object block, String key, String name, java.lang.invoke.MethodType type) {
+        return SuperCalls.superMethod(block, SuperCalls.superCaller(block, key), name, type);
+    }
+
+    private static RuntimeException thrown(Throwable t) {
+        if (t instanceof Error e) throw e;
+        return t instanceof RuntimeException r ? r : new IllegalStateException(t);
+    }
+
+    /** {@code super.onProjectileHit(...)}: nothing in {@code Block}; a bell rings, TNT is lit, a target tells how well it was hit. */
+    public static void superOnProjectileHit(Object block, net.minecraft.world.level.Level level, BlockState state, net.minecraft.world.phys.BlockHitResult hit,
+                                            net.minecraft.world.entity.Entity entity) {
+        if (!(entity instanceof net.minecraft.world.entity.projectile.Projectile projectile)) return;
+        MethodHandle parents = superOf(block, "onProjectileHit(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/state/BlockState;"
+                + "Lnet/minecraft/world/phys/BlockHitResult;Lnet/minecraft/world/entity/Entity;)V", "onProjectileHit", Supers.HIT);
+        if (parents == null) return;
+        try {
+            parents.invokeExact(level, state, hit, projectile);
+        } catch (Throwable t) {
+            throw thrown(t);
+        }
+    }
+
+    /** {@code super.spawnAfterBreak(state, level, pos, tool)}: nothing in {@code Block}; an infested block lets its silverfish out. Only the server breaks blocks. */
+    public static void superSpawnAfterBreak(Object block, BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.item.ItemStack tool) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+        MethodHandle parents = superOf(block, "spawnAfterBreak(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;"
+                + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)V", "spawnAfterBreak", Supers.BROKEN);
+        if (parents == null) return;
+        try {
+            parents.invokeExact(state, server, pos, tool, true);
+        } catch (Throwable t) {
+            throw thrown(t);
+        }
+    }
 }

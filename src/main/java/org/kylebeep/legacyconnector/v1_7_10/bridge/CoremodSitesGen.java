@@ -157,23 +157,26 @@ public final class CoremodSitesGen {
 
     // ------------------------------------------------------------------ one thread at a time
 
-    private static final ReentrantLock LOCK = new ReentrantLock();
+    private static final org.kylebeep.legacyconnector.core.RingLock LOCK = new org.kylebeep.legacyconnector.core.RingLock();
 
     /**
      * Runs a hook that posts a legacy event under one lock: 1.7.10 ran generation on one thread, and generation workers (C2ME) reach these places at the
-     * same time. A thread that cannot get the lock soon runs unlocked: the server thread may hold it while it waits for a chunk a worker generates.
+     * same time. How long another one takes does not choose what the hook finds ({@link org.kylebeep.legacyconnector.core.RingLock}).
      */
     private static <T> T locked(Supplier<T> body) {
-        boolean held = false;
-        try {
-            held = LOCK.tryLock(100, TimeUnit.MILLISECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        return under(LOCK.enter(), body);
+    }
+
+    /** For questions that any thread asks, the client's too, and that place nothing: unlocked after a while. */
+    private static <T> T lockedSoon(Supplier<T> body) {
+        return under(LOCK.enter(TimeUnit.MILLISECONDS.toNanos(100)), body);
+    }
+
+    private static <T> T under(ReentrantLock held, Supplier<T> body) {
         try {
             return body.get();
         } finally {
-            if (held) LOCK.unlock();
+            if (held != null) held.unlock();
         }
     }
 
@@ -229,7 +232,14 @@ public final class CoremodSitesGen {
         net.minecraft.world.level.LevelAccessor previous = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$enterRegion(region);
         try {
             legacyconnector.v1_7_10.net.minecraft.world.World world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(region);
-            return locked(() -> bool(snow ? site.answer(world, x, y, z, true) : site.answer(world, x, y, z)));
+            return locked(() -> {
+                org.kylebeep.legacyconnector.core.ServerWork.enter(); // a chunk it asks for is waited for where the others see it
+                try {
+                    return bool(snow ? site.answer(world, x, y, z, true) : site.answer(world, x, y, z));
+                } finally {
+                    org.kylebeep.legacyconnector.core.ServerWork.exit();
+                }
+            });
         } finally {
             legacyconnector.v1_7_10.net.minecraft.world.World.mcc$leaveRegion(previous);
         }
@@ -276,7 +286,7 @@ public final class CoremodSitesGen {
         legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk view = own.view();
         int lx = x & 15, lz = z & 15;
         view.mcc$ownHeights()[lz << 4 | lx] = sky ? y : y + 1;
-        Boolean hooked = locked(() -> bool(CAN_SEE_SKY.answer(view, lx, y, lz)));
+        Boolean hooked = lockedSoon(() -> bool(CAN_SEE_SKY.answer(view, lx, y, lz)));
         return hooked != null ? hooked : sky;
     }
 
@@ -284,7 +294,7 @@ public final class CoremodSitesGen {
     public static boolean precipitationStops(legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk chunk, legacyconnector.v1_7_10.net.minecraft.block.Block block,
             int x, int y, int z, boolean stops) {
         if (!PRECIPITATION_STOP.active()) return stops;
-        Boolean hooked = locked(() -> bool(PRECIPITATION_STOP.answer(chunk, block, x, y, z)));
+        Boolean hooked = lockedSoon(() -> bool(PRECIPITATION_STOP.answer(chunk, block, x, y, z)));
         return hooked != null ? hooked : stops;
     }
 

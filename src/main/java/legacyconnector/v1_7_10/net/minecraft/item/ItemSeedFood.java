@@ -25,8 +25,17 @@ public class ItemSeedFood extends ItemFood implements IPlantable {
         this.soil = soil;
     }
 
+    /** 1.4.7 to 1.6.4: crop and soil by block id, looked up when asked (the blocks may be made after the item). */
+    public ItemSeedFood(int heal, float saturation, int cropId, int soilId) {
+        this(heal, saturation, null, null);
+        this.mcc$cropById = legacyconnector.v1_6_4.net.minecraft.util.Ids.lazyBlock(cropId);
+    }
+
+    private java.util.function.Supplier<Block> mcc$cropById;
+
     /** Vanilla's carrot and potato name their crop when asked (the blocks do not exist yet when items are created), as {@link ItemSeeds} does. */
     private Block crop() {
+        if (crop == null && mcc$cropById != null) crop = mcc$cropById.get();
         if (crop == null && mcc$vanilla != null) {
             crop = switch (mcc$vanilla.legacyName()) {
                 case "minecraft:carrot" -> legacyconnector.v1_7_10.net.minecraft.init.Blocks.carrots;

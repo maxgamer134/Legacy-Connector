@@ -14,6 +14,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  * the hoe does nothing; {@code ALLOW}, a mod tilled the block itself, so the hoe takes one point of damage and the block is not changed again.
  * The bridge is installed with the layer's 1.20.1 runtime ({@code Registry1165.install}).
  */
+@legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$HasResult
 public class UseHoeEvent1165 extends PlayerEvent implements ICancellableEvent {
     private final UseOnContext context;
 

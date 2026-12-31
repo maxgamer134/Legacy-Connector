@@ -7,11 +7,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collection;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.UUID;
 import legacyconnector.v1_7_10.forestry.api.apiculture.BeeManager;
 import legacyconnector.v1_7_10.forestry.api.apiculture.DefaultBeeModifier;
 import legacyconnector.v1_7_10.forestry.api.apiculture.EnumBeeChromosome;
@@ -26,6 +25,7 @@ import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeRoot;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IJubilanceProvider;
 import legacyconnector.v1_7_10.forestry.api.core.EnumHumidity;
 import legacyconnector.v1_7_10.forestry.api.core.EnumTemperature;
+import legacyconnector.v1_7_10.forestry.api.core.ForestryEvent;
 import legacyconnector.v1_7_10.forestry.api.core.IClimateProvider;
 import legacyconnector.v1_7_10.forestry.api.genetics.EnumTolerance;
 import legacyconnector.v1_7_10.forestry.api.genetics.IAllele;
@@ -52,6 +52,7 @@ import legacyconnector.v1_7_10.net.minecraft.util.StatCollector;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
 import legacyconnector.v1_7_10.net.minecraftforge.common.BiomeDictionary;
+import legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary;
 import org.kylebeep.legacyconnector.compat.forestry.base.IAlleleFactoryBase;
 import org.kylebeep.legacyconnector.compat.forestry.base.IApiaristTrackerBase;
@@ -528,70 +529,141 @@ public final class Mutations {
 
     // ---- breeding tracker ----
 
+    /** Forestry's BreedingTracker and ApiaristTracker, with their names in the file. */
     public static final class Tracker extends IApiaristTrackerBase {
-        static final GameProfile COMMON = new GameProfile(new UUID(0, 0), "[legacyconnector-common]");
-        private final Set<String> species = new HashSet<>(), mutations = new HashSet<>(), researched = new HashSet<>();
+        private final Set<String> species = new LinkedHashSet<>(), mutations = new LinkedHashSet<>(), researched = new LinkedHashSet<>();
+        private final Runnable changed;
         private int queens, princesses, drones;
-        private String modeName = "NORMAL";
+        private String modeName;
+        /** Whose it is, for the events. */
+        volatile GameProfile player;
+
+        Tracker(Runnable changed) {
+            this.changed = changed;
+        }
 
         static String key(IMutation m) {
             IAllele[] t = m.getTemplate();
-            return m.getAllele0().getUID() + "+" + m.getAllele1().getUID() + "=" + (t != null && t.length > 0 && t[0] != null ? t[0].getUID() : "?");
+            return m.getAllele0().getUID() + "-" + m.getAllele1().getUID() + "=" + (t != null && t.length > 0 && t[0] != null ? t[0].getUID() : "?");
         }
 
-        @Override public String getModeName() { return modeName; }
-        @Override public void setModeName(String n) { modeName = n; }
-        @Override public int getSpeciesBred() { return species.size(); }
+        @Override public synchronized String getModeName() { return modeName; }
+
+        @Override
+        public synchronized void setModeName(String n) {
+            modeName = n;
+            changed.run();
+        }
+
+        @Override public synchronized int getSpeciesBred() { return species.size(); }
 
         @Override
         public void registerBirth(IIndividual ind) {
-            registerPickup(ind);
+            if (ind == null || ind.getGenome() == null) return;
+            registerSpecies(ind.getGenome().getPrimary());
+            registerSpecies(ind.getGenome().getSecondary());
         }
 
+        /** Only a pure bee of a species that nothing is bred from tells its finder something. */
         @Override
         public void registerPickup(IIndividual ind) {
-            if (ind != null && ind.getGenome() != null && ind.getGenome().getPrimary() != null) registerSpecies(ind.getGenome().getPrimary());
+            if (ind == null || ind.getGenome() == null) return;
+            IAlleleSpecies primary = ind.getGenome().getPrimary();
+            if (primary == null || primary.getRoot() == null || !BeeRoot.UID.equals(primary.getRoot().getUID())) return;
+            if (!ind.isPureBred(EnumBeeChromosome.SPECIES) || !primary.getRoot().getCombinations(primary).isEmpty()) return;
+            registerSpecies(primary);
         }
 
-        @Override public void registerSpecies(IAlleleSpecies s) { if (s != null) species.add(s.getUID()); }
-        @Override public void registerMutation(IMutation m) { if (m != null) mutations.add(key(m)); }
-        @Override public boolean isDiscovered(IMutation m) { return m != null && mutations.contains(key(m)); }
-        @Override public boolean isDiscovered(IAlleleSpecies s) { return s != null && species.contains(s.getUID()); }
-        @Override public void researchMutation(IMutation m) { if (m != null) researched.add(key(m)); }
-        @Override public boolean isResearched(IMutation m) { return m != null && researched.contains(key(m)); }
-        @Override public void synchToPlayer(EntityPlayer p) { }
-        @Override public void registerQueen(IIndividual i) { queens++; }
-        @Override public int getQueenCount() { return queens; }
-        @Override public void registerPrincess(IIndividual i) { princesses++; }
-        @Override public int getPrincessCount() { return princesses; }
-        @Override public void registerDrone(IIndividual i) { drones++; }
-        @Override public int getDroneCount() { return drones; }
+        /** Whether it was new. */
+        private boolean add(Set<String> to, String id) {
+            synchronized (this) {
+                if (!to.add(id)) return false;
+            }
+            changed.run();
+            return true;
+        }
 
         @Override
-        public void encodeToNBT(NBTTagCompound nbt) {
-            nbt.setString("BMS", modeName);
+        public void registerSpecies(IAlleleSpecies s) {
+            if (s != null && add(species, s.getUID())) MinecraftForge.EVENT_BUS.post(new ForestryEvent.SpeciesDiscovered(BeeManager.beeRoot, player, s, this));
+        }
+
+        @Override
+        public void registerMutation(IMutation m) {
+            if (m != null && add(mutations, key(m))) MinecraftForge.EVENT_BUS.post(new ForestryEvent.MutationDiscovered(BeeManager.beeRoot, player, m, this));
+        }
+
+        @Override
+        public synchronized boolean isDiscovered(IMutation m) {
+            return m != null && (mutations.contains(key(m)) || researched.contains(key(m)));
+        }
+
+        @Override public synchronized boolean isDiscovered(IAlleleSpecies s) { return s != null && species.contains(s.getUID()); }
+
+        @Override
+        public void researchMutation(IMutation m) {
+            if (m != null && add(researched, key(m))) registerMutation(m);
+        }
+
+        @Override public synchronized boolean isResearched(IMutation m) { return m != null && researched.contains(key(m)); }
+        @Override public void synchToPlayer(EntityPlayer p) { }
+        @Override public synchronized void registerQueen(IIndividual i) { queens++; }
+        @Override public synchronized int getQueenCount() { return queens; }
+
+        @Override
+        public void registerPrincess(IIndividual i) {
+            synchronized (this) {
+                princesses++;
+            }
+            registerBirth(i);
+        }
+
+        @Override public synchronized int getPrincessCount() { return princesses; }
+
+        @Override
+        public void registerDrone(IIndividual i) {
+            synchronized (this) {
+                drones++;
+            }
+            registerBirth(i);
+        }
+
+        @Override public synchronized int getDroneCount() { return drones; }
+
+        @Override
+        public synchronized void encodeToNBT(NBTTagCompound nbt) {
             nbt.setInteger("QueensTotal", queens);
             nbt.setInteger("PrincessesTotal", princesses);
             nbt.setInteger("DronesTotal", drones);
-            nbt.setString("LC.Species", String.join("\n", species));
-            nbt.setString("LC.Mutations", String.join("\n", mutations));
-            nbt.setString("LC.Researched", String.join("\n", researched));
+            if (modeName != null && !modeName.isEmpty()) nbt.setString("BMS", modeName);
+            nbt.setString("TYPE", BeeRoot.UID);
+            write(nbt, species, "SpeciesCount", "SD");
+            write(nbt, mutations, "MutationsCount", "MD");
+            write(nbt, researched, "ResearchedCount", "RD");
         }
 
         @Override
-        public void decodeFromNBT(NBTTagCompound nbt) {
-            if (nbt.hasKey("BMS")) modeName = nbt.getString("BMS");
+        public synchronized void decodeFromNBT(NBTTagCompound nbt) {
             queens = nbt.getInteger("QueensTotal");
             princesses = nbt.getInteger("PrincessesTotal");
             drones = nbt.getInteger("DronesTotal");
-            split(nbt.getString("LC.Species"), species);
-            split(nbt.getString("LC.Mutations"), mutations);
-            split(nbt.getString("LC.Researched"), researched);
+            if (nbt.hasKey("BMS")) modeName = nbt.getString("BMS");
+            read(nbt, species, "SpeciesCount", "SD");
+            read(nbt, mutations, "MutationsCount", "MD");
+            read(nbt, researched, "ResearchedCount", "RD");
         }
 
-        private static void split(String s, Set<String> into) {
-            if (s == null || s.isEmpty()) return;
-            into.addAll(Arrays.asList(s.split("\n")));
+        private static void write(NBTTagCompound nbt, Set<String> ids, String count, String key) {
+            nbt.setInteger(count, ids.size());
+            int i = 0;
+            for (String id : ids) nbt.setString(key + i++, id);
+        }
+
+        private static void read(NBTTagCompound nbt, Set<String> into, String count, String key) {
+            for (int i = 0, n = nbt.getInteger(count); i < n; i++) {
+                String id = nbt.getString(key + i);
+                if (!id.isEmpty()) into.add(id);
+            }
         }
     }
 

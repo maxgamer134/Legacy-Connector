@@ -151,6 +151,14 @@ public class EntityArrow extends Entity implements IProjectile {
                                     mcc$get$motionZ(this) * knockbackStrength * 0.6000000238418579D / horizontalSpeed);
                         }
                     }
+                    Entity shooter = mcc$get$shootingEntity(this);
+                    if (shooter instanceof EntityLivingBase by) {
+                        EnchantmentHelper.func_151384_a(living, by);
+                        EnchantmentHelper.func_151385_b(by, living);
+                    }
+                    if (shooter != null && living != shooter && living instanceof EntityPlayer && shooter.mcc$entity instanceof net.minecraft.server.level.ServerPlayer p) {
+                        p.connection.send(new net.minecraft.network.protocol.game.ClientboundGameEventPacket(net.minecraft.network.protocol.game.ClientboundGameEventPacket.ARROW_HIT_PLAYER, 0.0F));
+                    }
                 }
                 playSound("random.bowhit", 1.0F, 1.2F / (rand.nextFloat() * 0.2F + 0.9F));
                 if (!isEnderman(hit.entityHit)) setDead();
@@ -315,6 +323,12 @@ public class EntityArrow extends Entity implements IProjectile {
                 if (legacyconnector.v1_7_10.net.minecraft.entity.player.PlayerCapabilities.mcc$get$disableDamage(player.capabilities) || mcc$get$shootingEntity(this) instanceof EntityPlayer shooter && !shooter.canAttackPlayer(player)) hit = null;
             }
             if (hit != null) mcc$hit(hit);
+            if (getIsCritical()) {
+                for (int k = 0; k < 4; ++k) {
+                    mcc$get$worldObj(this).spawnParticle("crit", mcc$get$posX(this) + mcc$get$motionX(this) * k / 4.0D, mcc$get$posY(this) + mcc$get$motionY(this) * k / 4.0D,
+                            mcc$get$posZ(this) + mcc$get$motionZ(this) * k / 4.0D, -mcc$get$motionX(this), -mcc$get$motionY(this) + 0.2D, -mcc$get$motionZ(this));
+                }
+            }
             mcc$set$posX(this, mcc$get$posX(this) + (mcc$get$motionX(this)));
             mcc$set$posY(this, mcc$get$posY(this) + (mcc$get$motionY(this)));
             mcc$set$posZ(this, mcc$get$posZ(this) + (mcc$get$motionZ(this)));
@@ -336,7 +350,14 @@ public class EntityArrow extends Entity implements IProjectile {
             mcc$set$rotationPitch(this, mcc$get$prevRotationPitch(this) + (mcc$get$rotationPitch(this) - mcc$get$prevRotationPitch(this)) * 0.2F);
             mcc$set$rotationYaw(this, mcc$get$prevRotationYaw(this) + (mcc$get$rotationYaw(this) - mcc$get$prevRotationYaw(this)) * 0.2F);
             float drag = 0.99F;
-            if (isInWater()) drag = 0.8F;
+            if (isInWater()) {
+                for (int k = 0; k < 4; ++k) {
+                    mcc$get$worldObj(this).spawnParticle("bubble", mcc$get$posX(this) - mcc$get$motionX(this) * 0.25D, mcc$get$posY(this) - mcc$get$motionY(this) * 0.25D,
+                            mcc$get$posZ(this) - mcc$get$motionZ(this) * 0.25D, mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this));
+                }
+                drag = 0.8F;
+            }
+            if (isWet()) extinguish();
             mcc$set$motionX(this, mcc$get$motionX(this) * (drag));
             mcc$set$motionY(this, mcc$get$motionY(this) * (drag));
             mcc$set$motionZ(this, mcc$get$motionZ(this) * (drag));

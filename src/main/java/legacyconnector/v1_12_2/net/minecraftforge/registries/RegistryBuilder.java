@@ -3,13 +3,14 @@ package legacyconnector.v1_12_2.net.minecraftforge.registries;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122;
 
-/** Mods create their own registries with this builder (in the NewRegistry event). Create and add callbacks are called; the others are kept. */
+/** Mods create their own registries with this builder (in the NewRegistry event). Create, add and validate callbacks are called; nothing here is ever cleared. */
 public class RegistryBuilder<T extends IForgeRegistryEntry<T>> {
     private ResourceLocation registryName;
     private Class<T> registryType;
     private IForgeRegistry.DummyFactory<T> dummyFactory;
     private final java.util.List<IForgeRegistry.AddCallback<T>> addCallbacks = new java.util.ArrayList<>();
     private final java.util.List<IForgeRegistry.CreateCallback<T>> createCallbacks = new java.util.ArrayList<>();
+    private final java.util.List<IForgeRegistry.ValidateCallback<T>> validateCallbacks = new java.util.ArrayList<>();
 
     public RegistryBuilder<T> setName(ResourceLocation name) {
         this.registryName = name;
@@ -29,7 +30,11 @@ public class RegistryBuilder<T extends IForgeRegistryEntry<T>> {
         return this;
     }
 
+    private ResourceLocation optionalDefaultKey;
+
+    /** Forge: the entry registered under this name answers for what the registry does not know. */
     public RegistryBuilder<T> setDefaultKey(ResourceLocation key) {
+        this.optionalDefaultKey = key;
         return this;
     }
 
@@ -72,6 +77,7 @@ public class RegistryBuilder<T extends IForgeRegistryEntry<T>> {
     }
 
     public RegistryBuilder<T> add(IForgeRegistry.ValidateCallback<T> callback) {
+        if (callback != null) validateCallbacks.add(callback);
         return this;
     }
 
@@ -92,6 +98,7 @@ public class RegistryBuilder<T extends IForgeRegistryEntry<T>> {
     public RegistryBuilder<T> addCallback(Object inst) {
         if (inst instanceof IForgeRegistry.AddCallback<?> c) add((IForgeRegistry.AddCallback<T>) c);
         if (inst instanceof IForgeRegistry.CreateCallback<?> c) add((IForgeRegistry.CreateCallback<T>) c);
+        if (inst instanceof IForgeRegistry.ValidateCallback<?> c) add((IForgeRegistry.ValidateCallback<T>) c);
         return this;
     }
 
@@ -100,6 +107,8 @@ public class RegistryBuilder<T extends IForgeRegistryEntry<T>> {
         if (!mcc$overrides) reg.mcc$disableOverrides();
         reg.mcc$saved = mcc$saved;
         reg.mcc$missing = mcc$missing;
+        reg.mcc$defaultKey = optionalDefaultKey;
+        for (var c : validateCallbacks) reg.mcc$addValidate(c);
         for (var c : addCallbacks) reg.mcc$addCallback(c);
         for (var c : createCallbacks) {
             try {

@@ -290,6 +290,10 @@ public final class ShimLinker {
     private static AbstractInsnNode missingMethod(MethodNode method, MethodInsnNode m, Hierarchy h, SynthDemand demand, LinkReport report, String from) {
         if (!isLegacyApi(m.owner, h) && !isModClass(m.owner, h)) return null;
         Hierarchy.Lookup l = h.resolveMethod(m.owner, m.name, m.desc);
+        if (l == Hierarchy.Lookup.FOUND && m.name.equals("<init>")) {
+            if (IdConstructors.takesId(m.owner, m.desc, h)) return IdConstructors.adapt(method, m, Type.getArgumentTypes(m.desc), h, report, from);
+            return null;
+        }
         if (l == Hierarchy.Lookup.FOUND && !m.name.equals("<init>") && m.getOpcode() != Opcodes.INVOKESPECIAL && h.version() != null && h.version().forward() != null
                 && h.isShim(m.owner)) {
             // The shim has the method, but the forward version's returns something else (1.6.4's FurnaceRecipes.getSmeltingList() is a map keyed

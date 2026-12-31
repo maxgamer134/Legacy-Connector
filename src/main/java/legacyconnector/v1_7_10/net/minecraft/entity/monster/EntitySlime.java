@@ -21,7 +21,7 @@ public class EntitySlime extends EntityLiving implements IMob {
         super(world);
         int size = 1 << rand.nextInt(3);
         slimeJumpDelay = rand.nextInt(20) + 10;
-        setSlimeSize(size);
+        if (!mcc$existingNativeView()) setSlimeSize(size);
     }
 
     /** Ticks on the ground until the next jump. */

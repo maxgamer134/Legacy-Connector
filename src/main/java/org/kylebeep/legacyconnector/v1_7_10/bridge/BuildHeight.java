@@ -18,7 +18,7 @@ public final class BuildHeight {
     public static int bottom(IBlockAccess world) {
         if (world instanceof World w) return w.mcc$buildBottom();
         if (world instanceof ChunkCache c && c.worldObj != null) return c.worldObj.mcc$buildBottom();
-        if (world instanceof BlockAccessView v) return v.buildBottom();
+        if (BlockAccessView.behind(world) instanceof BlockAccessView v) return v.buildBottom();
         return 0;
     }
 
@@ -26,7 +26,7 @@ public final class BuildHeight {
     public static int top(IBlockAccess world) {
         if (world instanceof World w) return w.mcc$buildTop();
         if (world instanceof ChunkCache c && c.worldObj != null) return c.worldObj.mcc$buildTop();
-        if (world instanceof BlockAccessView v) return v.buildTop();
+        if (BlockAccessView.behind(world) instanceof BlockAccessView v) return v.buildTop();
         return 256;
     }
 

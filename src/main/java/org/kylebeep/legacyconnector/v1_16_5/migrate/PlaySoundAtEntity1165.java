@@ -26,7 +26,9 @@ public class PlaySoundAtEntity1165 extends EntityEvent implements ICancellableEv
     public static synchronized void install() {
         if (installed) return;
         installed = true;
-        NeoForge.EVENT_BUS.addListener(PlaySoundAtEntity1165::fromAtEntity);
+        NeoForge.EVENT_BUS.addListener((PlayLevelSoundEvent.AtEntity event) -> ask(event.getEntity(), event));
+        // Forge 36 and 40: a sound at a place too, with the player who is left out as the entity (often null)
+        org.kylebeep.legacyconnector.core.EntitySounds.add((from, except, event) -> ask(except, event));
     }
 
     public PlaySoundAtEntity1165(Entity entity, SoundEvent sound, SoundSource category, float volume, float pitch) {
@@ -39,10 +41,10 @@ public class PlaySoundAtEntity1165 extends EntityEvent implements ICancellableEv
         this.newPitch = pitch;
     }
 
-    private static void fromAtEntity(PlayLevelSoundEvent.AtEntity event) {
+    private static <E extends PlayLevelSoundEvent & ICancellableEvent> void ask(Entity entity, E event) {
         if (event.isCanceled() || event.getSound() == null) return;
         SoundEvent before = event.getSound().value();
-        PlaySoundAtEntity1165 legacy = new PlaySoundAtEntity1165(event.getEntity(), before, event.getSource(), event.getNewVolume(), event.getNewPitch());
+        PlaySoundAtEntity1165 legacy = new PlaySoundAtEntity1165(entity, before, event.getSource(), event.getNewVolume(), event.getNewPitch());
         NeoForge.EVENT_BUS.post(legacy);
         if (legacy.isCanceled()) {
             event.setCanceled(true);

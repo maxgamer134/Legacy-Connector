@@ -24,13 +24,19 @@ public final class EntityUpdates {
     }
 
     public static void tick(Entity entity, boolean force) {
+        tick(entity, force, false);
+    }
+
+    /** @param blocked the entity itself does nothing (Forge's {@code updateBlocked}); one that rides is still moved along */
+    public static void tick(Entity entity, boolean force, boolean blocked) {
         if (entity == null || entity.isRemoved()) return;
         Level level = entity.level();
         if (level == null || !onOwnThread(level)) return;
         if (force && !(entity instanceof Player) && !areaLoaded(level, entity)) return;
         entity.setOldPosAndRot();
         if (!force || level.getEntity(entity.getId()) != entity) return;
-        level.guardEntityTick(EntityUpdates::tickOnce, entity);
+        if (blocked && !entity.isPassenger()) entity.tickCount++;
+        else level.guardEntityTick(EntityUpdates::tickOnce, entity);
         for (Entity passenger : java.util.List.copyOf(entity.getPassengers())) {
             if (!passenger.isRemoved() && passenger.getVehicle() == entity) tick(passenger, true);
             else passenger.stopRiding();

@@ -24,11 +24,7 @@ public class WeightedRandomChestContent extends WeightedRandom.Item {
 
     /** Forge: the stacks this entry contributes to one chest. */
     public ItemStack[] generateChestContent(Random random, IInventory inventory) {
-        int count = theMinimumChanceToGenerateItem
-                + (theMaximumChanceToGenerateItem > theMinimumChanceToGenerateItem ? random.nextInt(theMaximumChanceToGenerateItem - theMinimumChanceToGenerateItem + 1) : 0);
-        ItemStack stack = theItemId.copy();
-        ItemStack.mcc$set$stackSize(stack, count);
-        return new ItemStack[] {stack};
+        return legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks.generateStacks(random, theItemId, theMinimumChanceToGenerateItem, theMaximumChanceToGenerateItem);
     }
 
     public static void generateChestContents(Random random, WeightedRandomChestContent[] items, IInventory inventory, int rolls) {

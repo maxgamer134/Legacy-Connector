@@ -3,8 +3,9 @@ package legacyconnector.v1_12_2.net.minecraft.world.gen.feature;
 import java.util.Random;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.core.worldgen.OldGiantTrees;
 
-/** 1.12.2's huge jungle tree: the modern game's own feature (its successor) is placed. */
+/** 1.12.2's huge jungle tree, by 1.12.2's algorithm. */
 public class WorldGenMegaJungle extends WorldGenHugeTrees {
     public WorldGenMegaJungle(boolean notify, int baseHeightIn, int extraRandomHeightIn, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState woodMetadataIn, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState leavesMetadataIn) {
         super(notify, baseHeightIn, extraRandomHeightIn, woodMetadataIn, leavesMetadataIn);
@@ -12,11 +13,8 @@ public class WorldGenMegaJungle extends WorldGenHugeTrees {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
-        return mcc$modernTree(worldIn, net.minecraft.data.worldgen.features.TreeFeatures.MEGA_JUNGLE_TREE, rand, position);
-    }
-
-    @Override
-    protected void mcc$drawHeight(Random rand) {
-        getHeight(rand);
+        int height = getHeight(rand);
+        if (!ensureGrowable(worldIn, rand, position, height)) return false;
+        return OldGiantTrees.jungle(new GiantSite(this, worldIn), rand, position.getX(), position.getY(), position.getZ(), height);
     }
 }

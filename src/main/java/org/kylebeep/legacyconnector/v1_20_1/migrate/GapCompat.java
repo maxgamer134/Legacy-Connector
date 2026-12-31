@@ -166,18 +166,24 @@ public final class GapCompat {
         if (game == null) {
             xp = block.getExpDrop(state, accessor, pos, blockEntity, null, tool);
         } else {
-            try {
-                xp = (int) game.invoke(block, state, accessor, pos, blockEntity, (net.minecraft.world.entity.Entity) null, tool);
-            } catch (RuntimeException | Error e) {
-                throw e;
-            } catch (Throwable e) {
-                throw new IllegalStateException(e);
-            }
+            xp = gameExpDrop(block, state, accessor, pos, blockEntity, null, tool);
         }
         if (accessor instanceof net.minecraft.world.level.ServerLevelAccessor server) {
             return net.minecraft.world.item.enchantment.EnchantmentHelper.processBlockExperience(server.getLevel(), tool, xp);
         }
         return silkTouch > 0 ? 0 : xp;
+    }
+
+    /** NeoForge's {@code getExpDrop} of the game class a mod's block extends, without the mod's own. */
+    static int gameExpDrop(net.minecraft.world.level.block.Block block, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockEntity blockEntity, net.minecraft.world.entity.Entity breaker, ItemStack tool) {
+        try {
+            return (int) GAME_EXP_DROP.get(block.getClass()).invoke(block, state, level, pos, blockEntity, breaker, tool);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**
@@ -249,13 +255,100 @@ public final class GapCompat {
         return !source.isDirect();
     }
 
-    /** {@code SimpleContainer.createTag()}: the registry provider is an argument now. */
+    /** Whether a container's class has its own {@code createTag} / {@code fromTag} (a mod's override of the old one is bridged to 1.21.1's). */
+    private record OwnTags(boolean create, boolean from) {}
+
+    private static final ClassValue<OwnTags> OWN_TAGS = new ClassValue<>() {
+        @Override
+        protected OwnTags computeValue(Class<?> type) {
+            var provider = net.minecraft.core.HolderLookup.Provider.class;
+            return new OwnTags(own(type, "createTag", provider), own(type, "fromTag", net.minecraft.nbt.ListTag.class, provider));
+        }
+
+        private boolean own(Class<?> type, String name, Class<?>... args) {
+            try {
+                Class<?> declaring = type.getMethod(name, args).getDeclaringClass();
+                return declaring != net.minecraft.world.SimpleContainer.class && declaring != net.minecraft.world.inventory.PlayerEnderChestContainer.class;
+            } catch (NoSuchMethodException | LinkageError e) {
+                return true;
+            }
+        }
+    };
+
+    /** {@code SimpleContainer.createTag()}: the stacks as {@link ItemStackNbt#save} writes them (1.20.1's keys, 1.21.1's beside them); a class with its own method is asked. */
     public static net.minecraft.nbt.ListTag containerCreateTag(net.minecraft.world.SimpleContainer container) {
-        return container.createTag(MigrateContext.provider());
+        if (OWN_TAGS.get(container.getClass()).create()) return container.createTag(MigrateContext.provider());
+        if (container instanceof net.minecraft.world.inventory.PlayerEnderChestContainer) return withOldKeys(container.createTag(MigrateContext.provider()), 0);
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            if (!stack.isEmpty()) list.add(ItemStackNbt.save(stack, new net.minecraft.nbt.CompoundTag()));
+        }
+        return list;
     }
 
+    /** {@code SimpleContainer.fromTag(list)}: stacks in either form; 1.21.1's own method read a 1.20.1 world's as one item each, without their data. */
     public static void containerFromTag(net.minecraft.world.SimpleContainer container, net.minecraft.nbt.ListTag tag) {
-        container.fromTag(tag, MigrateContext.provider());
+        if (OWN_TAGS.get(container.getClass()).from()) {
+            container.fromTag(tag, MigrateContext.provider());
+            return;
+        }
+        if (container instanceof net.minecraft.world.inventory.PlayerEnderChestContainer) { // by slot, unlike the other containers
+            java.util.Map<Integer, Integer> large = new java.util.HashMap<>();
+            container.fromTag(todaysForm(tag, large), MigrateContext.provider());
+            large.forEach((slot, count) -> { if (slot < container.getContainerSize()) container.getItem(slot).setCount(count); });
+            return;
+        }
+        container.clearContent();
+        for (int i = 0; i < tag.size(); i++) {
+            ItemStack stack = ItemStackNbt.of(tag.getCompound(i));
+            if (!stack.isEmpty()) container.addItem(stack);
+        }
+    }
+
+    /** The entries from {@code first} on that have today's keys only get 1.20.1's {@code Count} and {@code tag} beside them. */
+    private static net.minecraft.nbt.ListTag withOldKeys(net.minecraft.nbt.ListTag list, int first) {
+        for (int i = first; i < list.size(); i++) {
+            if (!(list.get(i) instanceof net.minecraft.nbt.CompoundTag entry) || entry.contains("Count")) continue;
+            ItemStack stack = ItemStackNbt.of(entry);
+            if (!stack.isEmpty()) ItemStackNbt.save(stack, entry);
+        }
+        return list;
+    }
+
+    /** The entries ({@code Slot} and a stack in either form) as 1.21.1 reads them. Its codec takes no count above 99: those go to {@code large} by slot. */
+    private static net.minecraft.nbt.ListTag todaysForm(net.minecraft.nbt.ListTag list, java.util.Map<Integer, Integer> large) {
+        net.minecraft.nbt.ListTag out = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < list.size(); i++) {
+            net.minecraft.nbt.CompoundTag entry = list.getCompound(i).copy();
+            ItemStack stack = ItemStackNbt.of(entry);
+            if (stack.isEmpty()) continue; // both methods empty every slot first
+            if (stack.getCount() > 99) {
+                large.put(entry.getByte("Slot") & 255, stack.getCount());
+                stack = stack.copyWithCount(99);
+            }
+            entry.remove("components"); // the codec leaves the key out for a plain stack
+            out.add(stack.save(MigrateContext.provider(), entry));
+        }
+        return out;
+    }
+
+    /** {@code Inventory.save(list)}: with 1.20.1's keys beside today's. */
+    public static net.minecraft.nbt.ListTag inventorySave(net.minecraft.world.entity.player.Inventory inventory, net.minecraft.nbt.ListTag list) {
+        int before = list.size();
+        net.minecraft.nbt.ListTag saved = inventory.save(list);
+        return withOldKeys(saved, saved == list ? before : 0);
+    }
+
+    /** {@code Inventory.load(list)}: stacks in either form (a 1.20.1 world's were read as one item each, without their data). */
+    public static void inventoryLoad(net.minecraft.world.entity.player.Inventory inventory, net.minecraft.nbt.ListTag list) {
+        java.util.Map<Integer, Integer> large = new java.util.HashMap<>();
+        inventory.load(todaysForm(list, large));
+        large.forEach((slot, count) -> {
+            if (slot < inventory.items.size()) inventory.items.get(slot).setCount(count);
+            else if (slot >= 100 && slot < 100 + inventory.armor.size()) inventory.armor.get(slot - 100).setCount(count);
+            else if (slot >= 150 && slot < 150 + inventory.offhand.size()) inventory.offhand.get(slot - 150).setCount(count);
+        });
     }
 
     /** The state 1.21.1's {@code CropBlock.getGrowthSpeed} reads where 1.20.1 took the block. */

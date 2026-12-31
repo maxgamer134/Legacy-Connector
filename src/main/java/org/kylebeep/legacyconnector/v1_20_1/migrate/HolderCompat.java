@@ -209,8 +209,23 @@ public final class HolderCompat {
         return effect.addAttributeModifier(holder(attribute), modifierId(uuid), amount, op);
     }
 
+    /** The names of the modifiers mods made: 1.21.1's record has none. By the object, and by the id for one that was read back from a save. */
+    private static final class ModifierNames {
+        static final java.util.Map<AttributeModifier, java.util.function.Supplier<String>> OF = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+        static final com.google.common.cache.Cache<ResourceLocation, java.util.function.Supplier<String>> BY_ID =
+                com.google.common.cache.CacheBuilder.newBuilder().maximumSize(4096).build();
+    }
+
+    private static AttributeModifier named(AttributeModifier m, java.util.function.Supplier<String> name) {
+        if (name != null) {
+            ModifierNames.OF.put(m, name);
+            ModifierNames.BY_ID.put(m.id(), name);
+        }
+        return m;
+    }
+
     public static AttributeModifier newModifier(UUID id, String name, double amount, AttributeModifier.Operation op) {
-        return new AttributeModifier(modifierId(id), amount, op);
+        return named(new AttributeModifier(modifierId(id), amount, op), name == null ? null : () -> name);
     }
 
     public static int stackEnchantmentLevel(ItemStack stack, LegacyEnchantment e) {
@@ -344,11 +359,12 @@ public final class HolderCompat {
     }
 
     public static AttributeModifier newModifier(String name, double amount, AttributeModifier.Operation op) {
-        return newModifier(UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name, amount, op);
+        // 1.20.1 gave it a random id: two items whose modifiers have one name both count
+        return newModifier(UUID.randomUUID(), name, amount, op);
     }
 
     public static AttributeModifier newModifier2(UUID id, java.util.function.Supplier<String> name, double amount, AttributeModifier.Operation op) {
-        return new AttributeModifier(modifierId(id), amount, op);
+        return named(new AttributeModifier(modifierId(id), amount, op), name);
     }
 
     public static double amount(AttributeModifier m) {
@@ -360,7 +376,11 @@ public final class HolderCompat {
     }
 
     public static String modifierName(AttributeModifier m) {
-        return m.id().getPath();
+        LegacyAttributeModifier1201 source = LegacyAttributeModifier1201.source(m);
+        if (source != null) return source.getName();
+        java.util.function.Supplier<String> name = ModifierNames.OF.get(m);
+        if (name == null) name = ModifierNames.BY_ID.getIfPresent(m.id());
+        return name != null ? name.get() : m.id().getPath();
     }
 
     public static AttributeInstance getAttribute(LivingEntity e, Attribute a) {
@@ -553,6 +573,12 @@ public final class HolderCompat {
                             LegacyEnchantment e = entry == null ? null : real.getResourceKey(entry).map(k -> LegacyEnchantments.lookupLegacy(k.location())).orElse(null);
                             if (e != null || name.equals("byId")) return e;
                             throw new IllegalArgumentException("No value with id " + n);
+                        }
+                        if (name.equals("wrapAsHolder") && args != null && args.length == 1 && args[0] instanceof LegacyEnchantment e) {
+                            // the registry's own holder, which has the tags; asked for the wrapper the registry made one without
+                            ResourceLocation id = e.wrappedId() != null ? e.wrappedId() : LegacyEnchantments.idOf(e);
+                            var entry = id == null ? null : real.getHolder(id).orElse(null);
+                            return entry == null ? net.minecraft.core.Holder.direct(e) : legacyValued(entry);
                         }
                         if (args != null && args.length == 1) {
                             ResourceLocation id = idOf(args[0]);

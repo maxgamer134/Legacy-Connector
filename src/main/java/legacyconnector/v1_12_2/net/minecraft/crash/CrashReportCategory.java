@@ -49,20 +49,30 @@ public class CrashReportCategory {
         category.addDetail("Block location", () -> getCoordinateInfo(pos));
     }
 
+    /** The original's {@code CrashReportCategory.Entry}. */
+    private static String mcc$text(Object value) {
+        if (value == null) return "~~NULL~~";
+        return value instanceof Throwable t ? "~~ERROR~~ " + t.getClass().getSimpleName() + ": " + t.getMessage() : value.toString();
+    }
+
+    Map<String, String> mcc$details() {
+        return details;
+    }
+
     public void addCrashSection(String name, Object value) {
-        details.put(name, String.valueOf(value));
+        details.put(name, mcc$text(value));
     }
 
     public void addDetail(String name, ICrashReportDetail<String> detail) {
         try {
-            details.put(name, detail.call());
+            addCrashSection(name, detail.call());
         } catch (Throwable t) {
-            details.put(name, "~~ERROR~~ " + t);
+            addCrashSectionThrowable(name, t);
         }
     }
 
     public void addCrashSectionThrowable(String name, Throwable t) {
-        details.put(name, String.valueOf(t));
+        addCrashSection(name, t);
     }
 
     public int getPrunedStackTrace(int size) {

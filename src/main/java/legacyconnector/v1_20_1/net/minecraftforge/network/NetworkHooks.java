@@ -74,20 +74,21 @@ public final class NetworkHooks {
     }
 
     /**
-     * {@code NetworkHooks.getConnectionData(connection)}: the mods and channels the other end announced. APPROXIMATION: this game's own loaded mods (id, name,
-     * version) and no channels; NeoForge 1.21.1 keeps no per-connection list (see {@link ConnectionData}).
+     * {@code NetworkHooks.getConnectionData(connection)}: the mods and channels the other end announced ({@link ConnectionExchange}); null before that and
+     * for a game that announces nothing.
      */
+    @javax.annotation.Nullable
     public static ConnectionData getConnectionData(net.minecraft.network.Connection connection) {
-        java.util.Map<String, java.util.Map.Entry<String, String>> mods = new java.util.LinkedHashMap<>();
-        for (var info : net.neoforged.fml.ModList.get().getMods()) {
-            mods.put(info.getModId(), java.util.Map.entry(info.getDisplayName(), String.valueOf(info.getVersion())));
-        }
-        return new ConnectionData(mods, java.util.Map.of());
+        return ConnectionExchange.of(connection);
     }
 
-    /** {@code NetworkHooks.isVanillaConnection(connection)}: every connection of this game is a modded one. */
+    /**
+     * {@code NetworkHooks.isVanillaConnection(connection)}: whether the other end is a game without this loader. Forge knew from the first packet, NeoForge
+     * finds out in the configuration phase: until the game begins the answer is no.
+     */
     public static boolean isVanillaConnection(net.minecraft.network.Connection connection) {
-        return false;
+        return connection.getPacketListener() instanceof net.neoforged.neoforge.common.extensions.ICommonPacketListener listener
+                && listener.protocol() == net.minecraft.network.ConnectionProtocol.PLAY && listener.getConnectionType().isOther();
     }
 
     /**

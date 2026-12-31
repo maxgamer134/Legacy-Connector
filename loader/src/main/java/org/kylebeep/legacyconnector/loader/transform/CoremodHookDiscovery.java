@@ -30,7 +30,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * <ul>
  * <li>{@code head-cancel}: called first; the method returns on the hook's answer (true, or false where the list's op column says {@code ifne_return});</li>
  * <li>{@code replace:<name><desc>}: stands in for that call (the hook takes the receiver first);</li>
- * <li>{@code const:<value>}: receives or replaces that constant;</li>
+ * <li>{@code const:<value>}: receives or replaces that constant of the method (one the transformer itself pushes as an argument of its hook names no
+ * place: the hook is keyed like any other, and the constant is kept in {@link Hook#pushed});</li>
  * <li>{@code tail}: called before the method's last return;</li>
  * <li>{@code before:<instruction>} / {@code after:<instruction>}: anything else, by its neighbour.</li>
  * </ul>
@@ -44,6 +45,12 @@ public final class CoremodHookDiscovery {
     public static final String RETURNS_ON_FALSE = "ifne_return";
 
     /**
+     * {@link Hook#combineOp()} prefix of a hook that answers true or false in a method that does too, and after which the transformer returned: what
+     * follows is {@code itself} (the hook's answer is the method's), or {@code <answer>:<constant>} (on that answer the method returns 0 or 1).
+     */
+    public static final String ANSWERS = "answers:";
+
+    /**
      * {@link Hook#combineOp()} prefix of an instance hook: the transformer added a static call that returns an object of the mod's own class (a
      * singleton getter, {@code Handler.get()}) and then called a method on it; the hook is that method, and the rest of the op names the getter
      * ({@code instance:<owner>.<name><desc>}), which the place calls for the receiver every time.
@@ -53,8 +60,15 @@ public final class CoremodHookDiscovery {
     /**
      * {@code raw}: the key the instruction diff gave before {@link #canonical} moved the insertion to its real place, or "" when it is the same as
      * {@code site}. Places written against such a key before the move keep their hook through it (the run time's fallback).
+     *
+     * <p>{@code pushed}: the constants the transformer passes for the last parameters of the hook (an id that tells one hook method which place calls it), or
+     * "" when there are none; see {@link #pushed(List, List, int, String)} for the form.
      */
-    public record Hook(String site, String owner, String name, String desc, List<String> added, List<String> removed, String raw, String via) {
+    public record Hook(String site, String owner, String name, String desc, List<String> added, List<String> removed, String raw, String via, String pushed) {
+        public Hook(String site, String owner, String name, String desc, List<String> added, List<String> removed, String raw, String via) {
+            this(site, owner, name, desc, added, removed, raw, via, "");
+        }
+
         public Hook(String site, String owner, String name, String desc, List<String> added, List<String> removed) {
             this(site, owner, name, desc, added, removed, "", "");
         }
@@ -75,6 +89,16 @@ public final class CoremodHookDiscovery {
             String next = added.get(at + 1);
             // a head hook that jumps over the return when it answers true: the method returns when it answers false
             if (next.equals("ifne") && at + 2 < added.size() && added.get(at + 2).endsWith("return") && desc.endsWith(")Z")) return RETURNS_ON_FALSE;
+            // the same in a method that answers an object: it returns null or the empty stack
+            if (next.equals("ifne") && site.endsWith("#head") && at + 3 < added.size() && added.get(at + 3).equals("areturn") && desc.endsWith(")Z")
+                    && (added.get(at + 2).equals("aconst_null") || added.get(at + 2).startsWith("getstatic net/minecraft/item/ItemStack."))) return RETURNS_ON_FALSE;
+            if (desc.endsWith(")Z") && site.contains(")Z#")) {
+                if (next.equals("ireturn")) return ANSWERS + "itself";
+                if ((next.equals("ifeq") || next.equals("ifne")) && at + 3 < added.size() && added.get(at + 3).equals("ireturn")
+                        && (added.get(at + 2).equals("iconst_0") || added.get(at + 2).equals("iconst_1"))) {
+                    return ANSWERS + next.equals("ifeq") + ":" + added.get(at + 2).substring("iconst_".length());
+                }
+            }
             if (!removed.isEmpty()) return "";
             if (!next.matches("[ifd](mul|div|add|sub)|iand|ior|ixor")) return "";
             // Only record the simple proven shape: DUP, reference-argument loads, hook, operation. Other stack edits are not inferred.
@@ -147,7 +171,7 @@ public final class CoremodHookDiscovery {
             Map<String, Integer> seenRaw = new HashMap<>();
             List<String> was = text(old);
             String method = before.name + "." + m.name + m.desc + "#";
-            List<Run> all = runs(was, text(m));
+            List<Run> all = whole(runs(was, text(m)));
             for (int k = 0; k < all.size(); k++) {
                 Run found = all.get(k);
                 Run run = canonical(found, was);
@@ -160,7 +184,21 @@ public final class CoremodHookDiscovery {
                     int paren = target.indexOf('(');
                     String owner = target.substring(0, dot);
                     if (isPlatform(owner)) continue;
-                    String site = method + anchor(run, i);
+                    String name = target.substring(dot + 1, paren);
+                    String desc = target.substring(paren);
+                    // a constant the transformer pushes for its own hook is no constant of the method: the hook sits where the edit does
+                    Run edit = run;
+                    int at = i;
+                    boolean passes = passesConstant(all, run, i, desc);
+                    if (!passes) {
+                        Run back = constantBack(run, i, desc, was);
+                        if (back != null && passesConstant(all, back, i + 1, desc)) {
+                            passes = true;
+                            edit = canonical(back, was);
+                            at = i + run.index - edit.index;
+                        }
+                    }
+                    String site = method + anchor(edit, at, passes);
                     int n = seen.merge(site, 1, Integer::sum);
                     if (n > 1) site += "@" + n;
                     // the same call in the run as the diff found it: its key there, counted as the diff's keys were
@@ -168,18 +206,17 @@ public final class CoremodHookDiscovery {
                     int j = nthIndex(found.added, insn, nth);
                     String raw = "";
                     if (j >= 0) {
-                        raw = method + anchor(found, j);
+                        raw = method + anchor(found, j, false);
                         int r = seenRaw.merge(raw, 1, Integer::sum);
                         if (r > 1) raw += "@" + r;
                         if (raw.equals(site)) raw = "";
                     }
-                    String name = target.substring(dot + 1, paren);
-                    String desc = target.substring(paren);
                     String[] call = instanceCall(all, k, run, i, desc);
                     if (call != null) {
                         out.add(new Hook(site, call[0], call[1], call[2], List.copyOf(run.added), List.copyOf(run.removed), raw, owner + "." + name + desc));
                     } else {
-                        out.add(new Hook(site, owner, name, desc, List.copyOf(run.added), List.copyOf(run.removed), raw));
+                        out.add(new Hook(site, owner, name, desc, List.copyOf(run.added), List.copyOf(run.removed), raw, "",
+                                passes ? pushed(all, edit.added, at, desc) : ""));
                     }
                 }
             }
@@ -232,6 +269,30 @@ public final class CoremodHookDiscovery {
         return -1;
     }
 
+    /**
+     * A jump over {@code return true} (or false, nothing, the empty stack) that the diff cut in two, because the method goes on with the same constant after the insertion and the diff
+     * kept the inserted one: the two edits joined again, so what the method returns on the hook's answer stays with the hook. The place is the same.
+     */
+    static List<Run> whole(List<Run> runs) {
+        List<Run> out = new ArrayList<>(runs);
+        for (int k = 0; k + 1 < out.size(); k++) {
+            Run a = out.get(k), b = out.get(k + 1);
+            if (!a.removed().isEmpty() || !b.removed().isEmpty() || a.added().isEmpty() || b.added().isEmpty() || b.index() != a.index() + 1) continue;
+            String jump = a.added().getLast();
+            if (!jump.equals("ifeq") && !jump.equals("ifne") || a.next() == null) continue;
+            String ends = a.next().equals("iconst_0") || a.next().equals("iconst_1") ? "ireturn"
+                    : a.next().equals("aconst_null") || a.next().startsWith("getstatic net/minecraft/item/ItemStack.") ? "areturn" : null;
+            if (!b.added().getFirst().equals(ends) || !b.added().getLast().equals(a.next())) continue;
+            if (b.added().stream().anyMatch(s -> s.startsWith("invokestatic "))) continue; // a second hook keeps the place it has
+            List<String> added = new ArrayList<>(a.added());
+            added.add(a.next());
+            added.addAll(b.added().subList(0, b.added().size() - 1));
+            out.set(k, new Run(a.index(), a.previous(), a.next(), List.of(), List.copyOf(added)));
+            out.remove(k + 1);
+        }
+        return out;
+    }
+
     static Run canonical(Run run, List<String> was) {
         Run r = run;
         while (r.removed().isEmpty() && r.previous() != null && !r.added().isEmpty() && r.added().getLast().equals(r.previous())
@@ -250,7 +311,63 @@ public final class CoremodHookDiscovery {
                 || owner.startsWith("cpw/mods/fml/") || owner.startsWith("net/minecraftforge/") || owner.startsWith("com/google/") || owner.startsWith("org/apache/");
     }
 
-    private static String anchor(Run run, int at) {
+    /**
+     * Whether the instruction right before the call at {@code at} is a constant the transformer pushes for the hook's last parameter: added by this edit,
+     * unlike the constant of the method it follows (a hook that is given the method's own number once more adjusts that one), and removed nowhere in the
+     * method (then the diff only moved the method's own constant).
+     */
+    private static boolean passesConstant(List<Run> all, Run run, int at, String desc) {
+        if (at == 0) return false;
+        String constant = run.added.get(at - 1);
+        org.objectweb.asm.Type[] params = org.objectweb.asm.Type.getArgumentTypes(desc);
+        return params.length > 0 && isConstant(constant) && fits(params[params.length - 1], constant) && !constant.equals(run.previous) && !removedAnywhere(all, constant);
+    }
+
+    private static boolean removedAnywhere(List<Run> all, String insn) {
+        for (Run r : all) if (r.removed.contains(insn)) return true;
+        return false;
+    }
+
+    /**
+     * An insertion that starts with the call, because the diff matched the constant pushed for it with an equal one the method has right after the insertion
+     * (which then ends it): the same insertion one instruction earlier, with the constant in it. Null for any other edit.
+     */
+    private static Run constantBack(Run run, int at, String desc, List<String> was) {
+        if (at != 0 || !run.removed.isEmpty() || run.previous == null || !isConstant(run.previous) || !run.added.getLast().equals(run.previous)) return null;
+        List<String> added = new ArrayList<>(run.added.size());
+        added.add(run.previous);
+        added.addAll(run.added.subList(0, run.added.size() - 1));
+        int index = run.index - 1;
+        return new Run(index, index == 0 ? null : was.get(index - 1), was.get(index), List.of(), List.copyOf(added));
+    }
+
+    /**
+     * The constants the transformer pushes right before the call at {@code at}, for the hook's last parameters: in their order, separated by a space, numbers
+     * as they are and strings as {@code "} and the URL-encoded text (no tab or line end of a string reaches the list).
+     */
+    private static String pushed(List<Run> all, List<String> added, int at, String desc) {
+        org.objectweb.asm.Type[] params = org.objectweb.asm.Type.getArgumentTypes(desc);
+        java.util.ArrayDeque<String> out = new java.util.ArrayDeque<>();
+        for (int k = 1; k <= params.length && at - k >= 0; k++) {
+            String insn = added.get(at - k);
+            if (!isConstant(insn) || !fits(params[params.length - k], insn) || removedAnywhere(all, insn)) break;
+            String value = constant(insn);
+            out.addFirst(value.startsWith("\"") ? "\"" + java.net.URLEncoder.encode(value.substring(1, value.length() - 1), java.nio.charset.StandardCharsets.UTF_8) : value);
+        }
+        return String.join(" ", out);
+    }
+
+    /** Whether a constant can be passed for a parameter of this type (a class or method type constant is left out). */
+    private static boolean fits(org.objectweb.asm.Type param, String insn) {
+        boolean text = insn.startsWith("ldc \"");
+        if (param.getSort() == org.objectweb.asm.Type.OBJECT) return text && (param.getInternalName().equals("java/lang/String") || param.getInternalName().equals("java/lang/Object")
+                || param.getInternalName().equals("java/lang/CharSequence"));
+        if (param.getSort() == org.objectweb.asm.Type.ARRAY || text) return false;
+        return constant(insn).matches("-?(\\d.*|Infinity)|NaN");
+    }
+
+    /** {@code passes}: the constant before the call is an argument of the hook's own ({@link #passesConstant}). */
+    private static String anchor(Run run, int at, boolean passes) {
         List<String> added = run.added;
         boolean cancels = at + 2 < added.size() && (added.get(at + 1).equals("ifeq") || added.get(at + 1).equals("ifne")) && added.get(at + 2).endsWith("return");
         if (cancels && run.index <= 1) return "head-cancel";
@@ -263,7 +380,7 @@ public final class CoremodHookDiscovery {
         for (String gone : run.removed) if (isConstant(gone)) return "const:" + constant(gone);
         // A constant pushed just before the call is the value the hook adjusts.
         String before = at > 0 ? added.get(at - 1) : run.previous;
-        if (before != null && isConstant(before)) return "const:" + constant(before);
+        if (!passes && before != null && isConstant(before)) return "const:" + constant(before);
         if (cancels) return "cancel-after:" + run.previous;
         if (run.next != null && run.next.endsWith("return") && at == added.size() - 1) return "tail";
         if (run.previous == null) return "head";

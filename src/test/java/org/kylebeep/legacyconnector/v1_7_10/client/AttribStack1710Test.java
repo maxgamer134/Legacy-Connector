@@ -44,6 +44,35 @@ class AttribStack1710Test {
         assertEquals(2, PixelTransfer.get(GL11.GL_RED_SCALE), "not saved by another bit");
     }
 
+    /** GL_TEXTURE_BIT saves the bound texture, one bound by its number too. */
+    @Test
+    void theTextureBoundByItsNumberComesBack() throws ReflectiveOperationException {
+        var thread = com.mojang.blaze3d.systems.RenderSystem.class.getDeclaredField("renderThread");
+        thread.setAccessible(true);
+        Object before = thread.get(null);
+        int bound = RenderContext.mcc$boundById();
+        thread.set(null, Thread.currentThread());
+        try {
+            RenderContext.mcc$boundById(5);
+            RenderContext.pushAttrib(0x40000);
+            RenderContext.mcc$boundById(7);
+            RenderContext.popAttrib();
+            assertEquals(5, RenderContext.mcc$boundById());
+            RenderContext.mcc$boundById(-1); // bound by name
+            RenderContext.pushAttrib(0x40000);
+            RenderContext.mcc$boundById(7);
+            RenderContext.popAttrib();
+            assertEquals(-1, RenderContext.mcc$boundById());
+            RenderContext.pushAttrib(PIXEL_MODE);
+            RenderContext.mcc$boundById(7);
+            RenderContext.popAttrib();
+            assertEquals(7, RenderContext.mcc$boundById(), "not saved by another bit");
+        } finally {
+            RenderContext.mcc$boundById(bound);
+            thread.set(null, before);
+        }
+    }
+
     @Test
     void thePolygonModeComesBack() {
         try {

@@ -43,6 +43,13 @@ public class TileEntityMobSpawner extends TileEntity implements ITickable, org.k
     }
 
     @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity spawner)) return;
+        spawnerLogic.mcc$show(spawner.getSpawner());
+    }
+
+    @Override
     public void mcc$refresh() {
         spawnerLogic.mcc$pull();
     }

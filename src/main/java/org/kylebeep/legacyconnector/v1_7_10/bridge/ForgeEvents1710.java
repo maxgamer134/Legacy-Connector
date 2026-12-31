@@ -25,6 +25,12 @@ import net.neoforged.bus.api.IEventBus;
 public final class ForgeEvents1710 {
     private ForgeEvents1710() {}
 
+    /** The burn time a mod sets in FuelBurnTimeEvent, or -1. */
+    static int fuel(net.minecraft.world.item.ItemStack stack) {
+        if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.FuelBurnTimeEvent.class)) return -1;
+        return legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.getFuelBurnTime(ItemStack.mcc$wrap(stack));
+    }
+
     private static EventBus forge() {
         return MinecraftForge.EVENT_BUS;
     }
@@ -51,13 +57,15 @@ public final class ForgeEvents1710 {
             if (!(EntityBridge.wrap(e.getEntity()) instanceof EntityItem item)) return;
             ItemStack stack = item.getEntityItem();
             int life = stack == null || stack.getItem() == null ? 6000 : stack.getItem().getEntityLifespan(stack, item.mcc$world());
+            int before = e.getEntity().lifespan;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.item.ItemExpireEvent(item, life);
-            if (forge().post(legacy) && legacy.extraLife > 0) e.addExtraLife(legacy.extraLife);
+            if (forge().post(legacy)) org.kylebeep.legacyconnector.core.ItemExpiry.keep(e, legacy.extraLife, before);
         });
 
         game.addListener(EventPriority.LOW, (net.neoforged.neoforge.event.CommandEvent e) -> {
             if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.CommandEvent.class)) return;
             var parse = e.getParseResults();
+            if (parse.getContext().getNodes().isEmpty()) return; // no such command, or not for this player: posted for neither
             String line = parse.getReader().getString();
             if (line.startsWith("/")) line = line.substring(1);
             String[] parts = line.trim().split(" +");
@@ -73,36 +81,13 @@ public final class ForgeEvents1710 {
             }
         });
 
-        game.addListener(EventPriority.LOW, (net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent e) -> {
-            if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.FuelBurnTimeEvent.class) || e.getItemStack().isEmpty()) return;
-            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.FuelBurnTimeEvent(ItemStack.mcc$wrap(e.getItemStack()));
-            legacy.burnTime = e.getBurnTime();
-            forge().post(legacy);
-            if (legacy.getResult() == Event.Result.ALLOW) e.setBurnTime(Math.max(0, legacy.burnTime));
-            else if (legacy.getResult() == Event.Result.DENY) e.setBurnTime(0);
-        });
+        // FurnaceFuelBurnTimeEvent: FuelBridge.onBurnTime asks the mods' event and their handlers
 
         game.addListener(BrewEvents1710::before);
         game.addListener(BrewEvents1710::after);
 
-        game.addListener((net.neoforged.neoforge.event.PlayLevelSoundEvent.AtEntity e) -> {
-            if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.PlaySoundAtEntityEvent.class) || e.getSound() == null) return;
-            var entity = EntityBridge.wrap(e.getEntity());
-            if (entity == null) return;
-            var key = e.getSound().value().getLocation();
-            String name = key.getNamespace().equals("minecraft") ? key.getPath() : key.toString();
-            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.PlaySoundAtEntityEvent(entity, name, e.getOriginalVolume(), e.getOriginalPitch());
-            if (forge().post(legacy) || legacy.name == null || legacy.name.isEmpty()) {
-                e.setCanceled(true);
-                return;
-            }
-            if (!legacy.name.equals(name)) {
-                var replaced = SoundBridge.soundOrSilence(legacy.name);
-                if (replaced != null) e.setSound(net.minecraft.core.Holder.direct(replaced));
-            }
-            e.setNewVolume(legacy.newVolume);
-            e.setNewPitch(legacy.newPitch);
-        });
+        org.kylebeep.legacyconnector.core.EntitySounds.add(EntitySounds1710.LANE);
+        game.addListener((net.neoforged.neoforge.event.PlayLevelSoundEvent.AtEntity e) -> EntitySounds1710.ask(e.getEntity(), e));
 
         game.addListener((net.neoforged.neoforge.event.entity.player.AttackEntityEvent e) -> {
             if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.AttackEntityEvent.class)) return;
@@ -110,6 +95,13 @@ public final class ForgeEvents1710 {
             var target = EntityBridge.wrap(e.getTarget());
             if (p == null || target == null) return;
             if (forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.AttackEntityEvent(p, target))) e.setCanceled(true);
+        });
+
+        game.addListener((net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent e) -> {
+            if (!wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerWakeUpEvent.class)) return;
+            EntityPlayer p = player(e.getEntity());
+            if (p != null) forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.PlayerWakeUpEvent(p, e.wakeImmediately(), e.updateLevel(),
+                    org.kylebeep.legacyconnector.core.HostedBeds.setsSpawn(e.getEntity().level().isClientSide(), e.wakeImmediately())));
         });
 
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck e) -> {

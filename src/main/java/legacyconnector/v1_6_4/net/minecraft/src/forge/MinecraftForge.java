@@ -18,9 +18,11 @@ import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
+import legacyconnector.v1_7_10.net.minecraftforge.common.DungeonHooks;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary;
 import org.kylebeep.legacyconnector.v1_6_4.bridge.Crafting164;
 import org.kylebeep.legacyconnector.v1_6_4.bridge.Network164;
+import org.kylebeep.legacyconnector.v1_6_4.bridge.OldDungeons;
 
 /**
  * Forge 3.x's registration API for ModLoader mods (Minecraft 1.2.x): ore dictionary, handlers, GUI handlers, network mods and tracked entities.
@@ -37,7 +39,6 @@ public class MinecraftForge {
     private static final Map<Integer, Class<?>> TRACKED_BY_ID = new HashMap<>();
     private static final Map<BaseMod, IGuiHandler> GUI_HANDLERS = new HashMap<>();
     private static final Set<AchievementPage> PAGES = new LinkedHashSet<>();
-    private static final List<DungeonLoot> DUNGEON_LOOT = new ArrayList<>();
 
     // ---- handlers
 
@@ -288,50 +289,44 @@ public class MinecraftForge {
     // ---- dungeon
 
     public static void setDungeonLootTries(int number) {
-        legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks.getInfo(legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks.DUNGEON_CHEST).setMax(number);
+        OldDungeons.tries(number);
     }
 
     public static int getDungeonLootTries() {
-        return legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks.getInfo(legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks.DUNGEON_CHEST).getMax();
+        return DungeonHooks.getDungeonLootTries();
     }
 
+    /** Here the game's mobs count 1, 2 and 1; DungeonHooks has 100, 200 and 100 for them. */
     public static float addDungeonMob(String name, float rarity) {
-        return legacyconnector.v1_7_10.net.minecraftforge.common.DungeonHooks.addDungeonMob(name, (int) rarity);
+        return DungeonHooks.addDungeonMob(name, rarity > 0 ? Math.max(1, Math.round(rarity * 100)) : 0) / 100;
     }
 
     public static float removeDungeonMob(String name) {
-        return legacyconnector.v1_7_10.net.minecraftforge.common.DungeonHooks.removeDungeonMob(name);
+        return DungeonHooks.removeDungeonMob(name) / 100F;
     }
 
     public static String getRandomDungeonMob(java.util.Random random) {
-        return legacyconnector.v1_7_10.net.minecraftforge.common.DungeonHooks.getRandomDungeonMob(random);
+        return DungeonHooks.getRandomDungeonMob(random);
     }
 
     public static void addDungeonLoot(ItemStack item, float chance) {
-        int size = ItemStack.mcc$get$stackSize(item);
-        addDungeonLoot(item, chance, size, size);
+        addDungeonLoot(item, chance, 1, 1);
     }
 
     public static float addDungeonLoot(ItemStack item, float chance, int min, int max) {
-        DUNGEON_LOOT.add(new DungeonLoot(item, min, max));
-        legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks.addItem(legacyconnector.v1_7_10.net.minecraftforge.common.ChestGenHooks.DUNGEON_CHEST,
-                new legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent(item, min, max, Math.max(1, (int) chance)));
-        return chance;
+        return OldDungeons.add(item, min, max, chance > 0 ? Math.max(1, Math.round(chance * 1000)) : 0, OldDungeons.FLOATS) / 1000F;
     }
 
     public static float removeDungeonLoot(ItemStack item) {
-        DUNGEON_LOOT.removeIf(l -> l.equals(item));
-        return 0.0F;
+        return removeDungeonLoot(item, -1, 0);
     }
 
     public static float removeDungeonLoot(ItemStack item, int min, int max) {
-        DUNGEON_LOOT.removeIf(l -> l.equals(item, min, max));
-        return 0.0F;
+        return OldDungeons.remove(item, min, max, OldDungeons.FLOATS) / 1000F;
     }
 
     public static ItemStack getRandomDungeonLoot(java.util.Random random) {
-        if (DUNGEON_LOOT.isEmpty()) return null;
-        return DUNGEON_LOOT.get(random.nextInt(DUNGEON_LOOT.size())).generateStack(random);
+        return OldDungeons.draw(random, OldDungeons.FLOATS);
     }
 
     // ---- achievements, minecarts

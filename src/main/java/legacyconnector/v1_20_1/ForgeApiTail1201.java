@@ -116,6 +116,33 @@ public final class ForgeApiTail1201 {
         storage.deserializeNBT(RegistryAccess.EMPTY, tag);
     }
 
+    /** {@code super.serializeNBT()} of a mod's own storage: Forge's body, not the mod's method again. */
+    public static Tag superEnergySerialize(EnergyStorage storage) {
+        return net.minecraft.nbt.IntTag.valueOf(storage.getEnergyStored());
+    }
+
+    private static java.lang.reflect.Field energyField;
+
+    /** {@code super.deserializeNBT(tag)} of a mod's own storage. */
+    public static void superEnergyDeserialize(EnergyStorage storage, Tag tag) {
+        if (!(tag instanceof net.minecraft.nbt.IntTag amount)) throw new IllegalArgumentException("Can not deserialize to an instance that isn't the default implementation");
+        try {
+            if (energyField == null) {
+                java.lang.reflect.Field f = EnergyStorage.class.getDeclaredField("energy");
+                f.setAccessible(true);
+                energyField = f;
+            }
+            energyField.setInt(storage, amount.getAsInt());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Legacy Connector: EnergyStorage.energy cannot be written", e);
+        }
+    }
+
+    /** Forge's static {@code IGlobalLootModifier.getJson(input)}: the JSON itself, or the value of other ops turned into it. */
+    public static <U> com.google.gson.JsonElement lootModifierJson(com.mojang.serialization.Dynamic<U> input) {
+        return input.getValue() instanceof com.google.gson.JsonElement json ? json : input.getOps().convertTo(com.mojang.serialization.JsonOps.INSTANCE, input.getValue());
+    }
+
     // ---- items
 
     /** Forge's relaxed stacking: same item and same data. */
@@ -341,6 +368,8 @@ public final class ForgeApiTail1201 {
 
     public static int breakGetExpToDrop(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) {
         if (e.isCanceled()) return 0;
+        Integer asked = EXP.containsKey(e) ? null : org.kylebeep.legacyconnector.v1_20_1.migrate.BlockExperience1201.asked(e.getLevel(), e.getPos(), e.getState().getBlock());
+        if (asked != null) EXP.put(e, asked);
         return EXP.computeIfAbsent(e, key -> e.getLevel() instanceof net.minecraft.world.level.Level level
                 ? org.kylebeep.legacyconnector.core.BreakExperience.of(e.getPlayer(), level, e.getPos(), e.getState()) : 0);
     }

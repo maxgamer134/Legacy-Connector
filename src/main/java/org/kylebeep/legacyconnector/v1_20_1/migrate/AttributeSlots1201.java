@@ -128,6 +128,9 @@ public final class AttributeSlots1201 {
 
     /** Forge's {@code ItemAttributeModifierEvent}, posted for each slot as its {@code ItemStack.getAttributeModifiers(slot)} did. */
     public static void postForge(ItemAttributeModifierEvent event) {
+        // asked for every stack's modifiers: without a handler nothing can change
+        if (!org.kylebeep.legacyconnector.v1_20_1.ZombieAid1201.Listeners.any(NeoForge.EVENT_BUS,
+                legacyconnector.v1_20_1.net.minecraftforge.event.ItemAttributeModifierEvent.class, net.neoforged.bus.api.Event.class)) return;
         modify(event, (slot, modifiers) -> {
             var old = NeoForge.EVENT_BUS.post(new legacyconnector.v1_20_1.net.minecraftforge.event.ItemAttributeModifierEvent(event.getItemStack(), slot,
                     ImmutableMultimap.copyOf(modifiers)));

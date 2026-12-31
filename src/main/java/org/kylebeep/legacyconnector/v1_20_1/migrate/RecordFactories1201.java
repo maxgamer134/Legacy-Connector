@@ -27,6 +27,13 @@ public final class RecordFactories1201 {
      * builder ({@link FoodMeat1201}).
      */
     public static FoodProperties food(int nutrition, float saturationModifier, boolean isMeat, boolean canAlwaysEat, boolean fastFood, List<?> effects) {
+        FoodProperties food = new FoodProperties(nutrition, FoodConstants.saturationByModifier(nutrition, saturationModifier), canAlwaysEat, fastFood ? 0.8F : 1.6F,
+                Optional.empty(), possibleEffects(effects));
+        return isMeat ? FoodMeat1201.mark(food) : food;
+    }
+
+    /** 1.20.1's (effect, chance) pairs of a food as 1.21.1's possible effects: the constructor's list, and what a mod food's own {@code getEffects()} answers. */
+    public static List<FoodProperties.PossibleEffect> possibleEffects(List<?> effects) {
         List<FoodProperties.PossibleEffect> out = new ArrayList<>();
         if (effects != null) {
             for (Object o : effects) {
@@ -39,9 +46,7 @@ public final class RecordFactories1201 {
                 out.add(new FoodProperties.PossibleEffect(effect, chance));
             }
         }
-        FoodProperties food = new FoodProperties(nutrition, FoodConstants.saturationByModifier(nutrition, saturationModifier), canAlwaysEat, fastFood ? 0.8F : 1.6F,
-                Optional.empty(), List.copyOf(out));
-        return isMeat ? FoodMeat1201.mark(food) : food;
+        return List.copyOf(out);
     }
 
     /** {@code new EntityFlagsPredicate(isOnFire, isCrouching, isSprinting, isSwimming, isBaby)} (null = any): 1.21.1 adds on-ground and flying, left open. */

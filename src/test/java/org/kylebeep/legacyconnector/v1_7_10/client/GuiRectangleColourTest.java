@@ -151,6 +151,81 @@ class GuiRectangleColourTest {
         assertEquals(List.of("alpha 128 red 255", "alpha 128 red 255"), gui.drawn);
     }
 
+    /** Blending on with an adding function and the alpha test off, in the layer's own record: the driver's already has what the rectangle leaves. */
+    private static void anAddingEffect() {
+        var host = com.mojang.blaze3d.platform.GlStateManager.BLEND;
+        host.mode.enabled = false;
+        host.srcRgb = 770;
+        host.dstRgb = 771;
+        host.srcAlpha = 1;
+        host.dstAlpha = 0;
+        RenderContext.setBlendFunc(770, 1);
+        RenderContext.setBlend(true);
+        RenderContext.setAlphaTest(false);
+    }
+
+    /** A screen's flush puts the blending back in the driver, which a test has none of; the state left behind is the same without one. */
+    private void withoutAScreen() throws ReflectiveOperationException {
+        gui.closing = true;
+        renderThread().set(null, threadBefore);
+        RenderContext.end();
+        gui = null;
+        renderThread().set(null, Thread.currentThread());
+    }
+
+    private static String blend() {
+        return RenderContext.blendEnabled() + " " + RenderContext.blendSrc() + " " + RenderContext.blendDst();
+    }
+
+    /** Both old games ended a rectangle with blending off and the plain function set; the gradient switched the alpha test on again as well. */
+    @Test
+    void aRectangleLeavesTheBlendingOff() throws ReflectiveOperationException {
+        withoutAScreen();
+        anAddingEffect();
+        legacyconnector.v1_12_2.net.minecraft.client.gui.Gui.drawRect(0, 0, 10, 10, -1);
+        assertEquals("false 770 771", blend(), "1.12.2 drawRect");
+        anAddingEffect();
+        new Gui1122().gradient(-1);
+        assertEquals("false 770 771", blend(), "1.12.2 drawGradientRect");
+        assertTrue(RenderContext.fixedFunctionEnabled(3008), "1.12.2 drawGradientRect, alpha test");
+        anAddingEffect();
+        legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.GuiUtils.drawGradientRect(0, 0, 0, 10, 10, -1, -1);
+        assertEquals("false 770 771", blend(), "1.12.2 GuiUtils");
+        assertTrue(RenderContext.fixedFunctionEnabled(3008), "1.12.2 GuiUtils, alpha test");
+        anAddingEffect();
+        legacyconnector.v1_7_10.net.minecraft.client.gui.Gui.drawRect(0, 0, 10, 10, -1);
+        assertEquals("false 770 771", blend(), "1.7.10 drawRect");
+        anAddingEffect();
+        new Gui1710().gradient(-1);
+        assertEquals("false 770 771", blend(), "1.7.10 drawGradientRect");
+        assertTrue(RenderContext.fixedFunctionEnabled(3008), "1.7.10 drawGradientRect, alpha test");
+    }
+
+    /** drawString switched the alpha test on before it looked at the text, through a method a mod's font may have changed. */
+    @Test
+    void aTextLeavesTheAlphaTestOn() throws ReflectiveOperationException {
+        withoutAScreen();
+        int[] asked = {0, 0};
+        RenderContext.setAlphaTest(false);
+        new legacyconnector.v1_12_2.net.minecraft.client.gui.FontRenderer() {
+            public void enableAlpha() {
+                asked[0]++;
+                RenderContext.setAlphaTest(true);
+            }
+        }.drawString(null, 0, 0, -1);
+        assertTrue(RenderContext.fixedFunctionEnabled(3008), "1.12.2");
+        RenderContext.setAlphaTest(false);
+        new legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer() {
+            @Override
+            public void enableAlpha() {
+                asked[1]++;
+                super.enableAlpha();
+            }
+        }.drawString(null, 0, 0, -1);
+        assertTrue(RenderContext.fixedFunctionEnabled(3008), "1.7.10");
+        assertArrayEquals(new int[] {1, 1}, asked);
+    }
+
     @Test
     void theTextureIsOnAgainAfterwards() {
         GL11.glDisable(GL11.GL_TEXTURE_2D);

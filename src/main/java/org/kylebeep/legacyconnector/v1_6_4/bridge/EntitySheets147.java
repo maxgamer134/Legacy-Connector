@@ -20,6 +20,7 @@ public final class EntitySheets147 {
 
     /** Skins the layer composes at run time, which are no file of a pack (and must not be made while an atlas loads); chests and signs have another layout or none today. */
     private static final List<String> OTHER = List.of("textures/entity/steve.png", "textures/entity/zombie_pigman.png", "textures/entity/bat.png",
+            "textures/entity/explosion.png",
             "textures/entity/chest/", "textures/entity/sign.png");
 
     private EntitySheets147() {}

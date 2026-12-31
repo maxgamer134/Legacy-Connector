@@ -21,11 +21,22 @@ import org.apache.maven.artifact.versioning.VersionRange;
 public final class LegacyDependencies {
     private LegacyDependencies() {}
 
+    /** Whether an instruction holds the word; FML 1.12.2 took them in any order ({@code after-required}, {@code required-after-client}). */
+    static boolean says(String kind, String word) {
+        for (String w : kind.split("-")) if (w.trim().equalsIgnoreCase(word)) return true;
+        return false;
+    }
+
     /** One entry of a dependency string: {@code kind} is {@code required-after}, {@code required-before}, {@code after}, ...; {@code range} may be empty. */
     public record Dep(String kind, String id, String range) {
         /** {@code required-after}, {@code required-before}, {@code required-client}, {@code required-server}, {@code required}. */
         public boolean required() {
-            return kind.startsWith("required");
+            return says(kind, "required");
+        }
+
+        /** An entry for the other side only ({@code required-client} on a dedicated server), which FML passed over. */
+        boolean otherSide(boolean client) {
+            return says(kind, client ? "server" : "client");
         }
     }
 
@@ -59,7 +70,7 @@ public final class LegacyDependencies {
                 range = target.substring(at + 1).trim();
                 target = target.substring(0, at).trim();
             }
-            if (target.isEmpty() || !(kind.contains("after") || kind.contains("before") || kind.startsWith("required"))) continue;
+            if (target.isEmpty() || !(says(kind, "after") || says(kind, "before") || says(kind, "required"))) continue;
             out.add(new Dep(kind, target, range));
         }
         return out;
@@ -67,7 +78,7 @@ public final class LegacyDependencies {
 
     /** A comma that starts another instruction ({@code required-after:a, after:b}, which loaded on 1.12.2), as {@link LegacyModDecl#SEPARATOR}. */
     private static final java.util.regex.Pattern NEXT_INSTRUCTION =
-            java.util.regex.Pattern.compile("\\s*(?:client-|server-)?(?:required-)?(?:after|before|required)\\s*:");
+            java.util.regex.Pattern.compile("\\s*(?:(?:client|server|required|after|before)-?)+\\s*:");
 
     /** Splits at ';' outside brackets, and at a comma that starts another instruction. */
     private static List<String> splitTop(String s) {
@@ -106,7 +117,7 @@ public final class LegacyDependencies {
             for (LegacyModDecl mod : jar.mods) {
                 for (Dep dep : parse(mod.dependencies)) {
                     if (!dep.required()) continue;
-                    if (dep.kind().endsWith("client") && !client || dep.kind().endsWith("server") && client) continue;
+                    if (dep.otherSide(client)) continue;
                     String id = dep.id().toLowerCase(Locale.ROOT);
                     if (BUILTIN.contains(id) || present.contains(id) || present.contains(LibraryBridges.alias(dep.id()).toLowerCase(Locale.ROOT))) {
                         // only a copy of the dependent's own legacy version is compared: a 1.12.2 add-on whose dependency a native mod
@@ -147,7 +158,7 @@ public final class LegacyDependencies {
             for (LegacyModDecl mod : jar.mods) {
                 for (Dep dep : parse(mod.dependencies)) {
                     if (!dep.required()) continue;
-                    if (dep.kind().endsWith("client") && !client || dep.kind().endsWith("server") && client) continue;
+                    if (dep.otherSide(client)) continue;
                     String id = dep.id().toLowerCase(Locale.ROOT);
                     java.util.TreeSet<String> held = families.get(id);
                     if (BUILTIN.contains(id) || held == null || held.contains(family) || provided.contains(id) || !unfit.contains(family + ":" + id)) continue;

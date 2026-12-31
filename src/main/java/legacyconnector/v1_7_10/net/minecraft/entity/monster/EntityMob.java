@@ -48,12 +48,8 @@ public abstract class EntityMob extends EntityCreature implements IMob {
         if (isEntityInvulnerable()) return false;
         if (!super.attackEntityFrom(source, amount)) return false;
         Entity attacker = source.getEntity();
-        if (attacker != null && attacker != this && !attacker.equals(getRidingOrRider())) entityToAttack = attacker;
+        if (attacker != null && attacker != this && attacker != mcc$get$ridingEntity(this) && attacker != mcc$get$riddenByEntity(this)) entityToAttack = attacker;
         return true;
-    }
-
-    private Entity getRidingOrRider() {
-        return mcc$get$ridingEntity(this);
     }
 
     @Override

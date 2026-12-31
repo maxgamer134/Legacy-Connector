@@ -42,4 +42,23 @@ public interface IRecipeRegistry {
         for (var c : getRecipeCategories()) if (c != null && c.getUid().equals(recipeCategoryUid)) return c;
         return null;
     }
+
+    /** The machines of a category that the ingredient list shows. */
+    java.util.List<Object> getRecipeCatalysts(legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeCategory recipeCategory);
+
+    /** JEI 3: the machines that are items. */
+    java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> getCraftingItems(legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeCategory recipeCategory);
+
+    /** The same; the one that is looked up when the focus is one of them. */
+    java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> getCraftingItems(legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeCategory recipeCategory, legacyconnector.v1_12_2.mezz.jei.api.recipe.IFocus focus);
+
+    <T> legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeHandler<T> getRecipeHandler(Class<? extends T> recipeClass);
+
+    void addSmeltingRecipe(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> inputs, legacyconnector.v1_12_2.net.minecraft.item.ItemStack output);
+
+    legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeWrapper createSmeltingRecipe(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> inputs, legacyconnector.v1_12_2.net.minecraft.item.ItemStack output);
+
+    legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeWrapper createAnvilRecipe(legacyconnector.v1_12_2.net.minecraft.item.ItemStack leftInput, java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> rightInputs, java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> outputs);
+
+    legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeWrapper createBrewingRecipe(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> ingredients, legacyconnector.v1_12_2.net.minecraft.item.ItemStack potionInput, legacyconnector.v1_12_2.net.minecraft.item.ItemStack potionOutput);
 }

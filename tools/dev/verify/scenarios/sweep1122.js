@@ -34,7 +34,7 @@ var SW = (function () {
         p.getInventory().clearContent();
         p.teleportTo(l, 0.5, FLOOR + 1.0, 0.5, 0, 35);
     }
-    function hold(p, id) { p.getInventory().setItem(p.getInventory().selected, id == null ? Stack.EMPTY : new Stack(BIR.ITEM.get(id))); }
+    function hold(p, id) { p.getInventory().setItem(Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').getInt(p.getInventory()), id == null ? Stack.EMPTY : new Stack(BIR.ITEM.get(id))); }
     function top(b) { return new Hit(Vec3.atCenterOf(b).add(0, 0.5, 0), Dir.UP, b, false); }
     function front(b) { return new Hit(Vec3.atCenterOf(b).add(0, 0, -0.5), Dir.NORTH, b, false); }
     function screen() {

@@ -17,6 +17,20 @@ public class RecipesBanners {
         return !stack.isEmpty() && stack.getItem() == Items.BANNER;
     }
 
+    /**
+     * The recipe above for the patterns that mods added. The game's own ones are made in the loom since 1.14, which knows no shape and takes an item only when
+     * it is a pattern item, so these are still made in the crafting grid.
+     */
+    public static final class mcc$Added extends RecipeAddPattern {
+        public static final String NAME = "legacyconnector:banner_add_pattern";
+        public static final mcc$Added RECIPE = new mcc$Added();
+
+        @Override
+        boolean mcc$makes(BannerPattern pattern) {
+            return pattern.mcc$added();
+        }
+    }
+
     /** A banner, one dye and the pattern's shape in dye (or the pattern's item) add that pattern, at most six. */
     public static class RecipeAddPattern extends legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
         @Override
@@ -84,10 +98,15 @@ public class RecipesBanners {
             return list;
         }
 
+        /** Whether this recipe makes the pattern. */
+        boolean mcc$makes(BannerPattern pattern) {
+            return true;
+        }
+
         /** The pattern the grid makes, or null. */
         private BannerPattern matchPatterns(InventoryCrafting inv) {
             for (BannerPattern pattern : BannerPattern.values()) {
-                if (!pattern.hasPattern()) continue;
+                if (!pattern.hasPattern() || !mcc$makes(pattern)) continue;
                 boolean ok = true;
                 if (pattern.hasPatternItem()) {
                     boolean item = false;

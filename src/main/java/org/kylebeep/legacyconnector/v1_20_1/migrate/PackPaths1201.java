@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -56,6 +57,13 @@ public final class PackPaths1201 {
         return plural == null ? path : plural + rest;
     }
 
+    /** The data folder ({@code loot_table}) under its 1.20.1 name; any other name as it is. */
+    static String oldFolder(String folder) {
+        int s = folder.indexOf('/');
+        String old = DIRS.get(s < 0 ? folder : folder.substring(0, s));
+        return old == null ? folder : s < 0 ? old : old + folder.substring(s);
+    }
+
     /** A 1.20.1 data path in the 1.21.1 spelling. */
     static String toModern(String path) {
         int s = path.indexOf('/');
@@ -82,6 +90,17 @@ public final class PackPaths1201 {
      */
     public static String legacyTagDirectory(String directory) {
         return directory == null ? null : toLegacy(directory);
+    }
+
+    /**
+     * The namespaces of a pack that takes them from the mod list: Forge itself was a mod there, {@code forge}, and {@code neoforge} stands in that place
+     * now. Without it the game never asks such a pack for its {@code forge:} tags.
+     */
+    public static java.util.Set<String> namespaces(java.util.Set<String> own) {
+        if (own == null || !own.contains("neoforge") || own.contains("forge")) return own;
+        java.util.Set<String> out = new java.util.LinkedHashSet<>(own);
+        out.add("forge");
+        return out;
     }
 
     public static ResourceLocation location(PackType type, ResourceLocation loc) {
@@ -119,9 +138,44 @@ public final class PackPaths1201 {
         if (modern.equals(directory)) return manager.listResources(directory, filter);
         Map<ResourceLocation, Resource> out = new java.util.LinkedHashMap<>();
         manager.listResources(modern, loc -> filter.test(ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath()))))
-                .forEach((loc, r) -> out.put(ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath())), r));
+                .forEach((loc, r) -> {
+                    ResourceLocation asked = ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath()));
+                    out.put(asked, legacyRecipe(asked, r));
+                });
         manager.listResources(directory, filter).forEach(out::putIfAbsent);
         return out;
+    }
+
+    /** {@code resourceManager.listResourceStacks(directory, filter)}, the same: under one name the files of the folder as written come first, those of today's above them. */
+    public static Map<ResourceLocation, List<Resource>> listResourceStacks(ResourceManager manager, String directory, java.util.function.Predicate<ResourceLocation> filter) {
+        String modern = toModern(directory);
+        if (modern.equals(directory)) return manager.listResourceStacks(directory, filter);
+        Map<ResourceLocation, List<Resource>> out = new java.util.LinkedHashMap<>();
+        manager.listResourceStacks(directory, filter).forEach((loc, all) -> out.put(loc, new java.util.ArrayList<>(all)));
+        manager.listResourceStacks(modern, loc -> filter.test(ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath())))).forEach((loc, all) -> {
+            ResourceLocation asked = ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), toLegacy(loc.getPath()));
+            List<Resource> into = out.computeIfAbsent(asked, k -> new java.util.ArrayList<>());
+            for (Resource r : all) into.add(legacyRecipe(asked, r));
+        });
+        return out;
+    }
+
+    /** {@code converter.listMatchingResources(manager)} of a converter for a 1.20.1 folder ({@code FileToIdConverter.json("loot_tables")}); it cuts that name off again. */
+    public static Map<ResourceLocation, Resource> listMatchingResources(FileToIdConverter converter, ResourceManager manager) {
+        String[] ends = ends(converter);
+        return listResources(manager, ends[0], loc -> loc.getPath().endsWith(ends[1]));
+    }
+
+    public static Map<ResourceLocation, List<Resource>> listMatchingResourceStacks(FileToIdConverter converter, ResourceManager manager) {
+        String[] ends = ends(converter);
+        return listResourceStacks(manager, ends[0], loc -> loc.getPath().endsWith(ends[1]));
+    }
+
+    /** The folder and the ending of a converter, from what it makes of an id. */
+    private static String[] ends(FileToIdConverter converter) {
+        String file = converter.idToFile(ResourceLocation.fromNamespaceAndPath("a", "a")).getPath();
+        int slash = file.lastIndexOf("/a");
+        return new String[] {file.substring(0, slash), file.substring(slash + 2)};
     }
 
     /** {@code ResourceProvider.getResource(location)}. */
@@ -256,6 +310,48 @@ public final class PackPaths1201 {
         return new ModernOutput(type, out);
     }
 
+    /** The {@code getResource} of a mod's pack as the mod wrote it. */
+    @FunctionalInterface
+    public interface Getter {
+        IoSupplier<InputStream> get(PackType type, ResourceLocation location);
+    }
+
+    /** The {@code listResources} of a mod's pack as the mod wrote it. */
+    @FunctionalInterface
+    public interface Lister {
+        void list(PackType type, String namespace, String path, PackResources.ResourceOutput out);
+    }
+
+    /**
+     * {@code getResource} of a mod's pack that stands on one of the game's pack classes. What it serves may come from the mod's code, which knows the
+     * 1.20.1 folders, or from files the loader has moved to the 1.21.1 ones (its own jar): asked by the old name first, then by the name the game used.
+     */
+    public static IoSupplier<InputStream> get(Getter own, PackType type, ResourceLocation asked) {
+        ResourceLocation old = location(type, asked);
+        IoSupplier<InputStream> found = own.get(type, old);
+        // under today's name the pack can only hold a file the loader has converted
+        return found != null || old.equals(asked) ? content(found, type, asked) : own.get(type, asked);
+    }
+
+    /** {@code listResources} of such a pack: the files under the old folder, then those of today's folder that were not among them. */
+    public static void list(Lister own, PackType type, String namespace, String asked, PackResources.ResourceOutput out) {
+        String old = path(type, asked);
+        if (old.equals(asked)) {
+            own.list(type, namespace, old, output(type, asked, out));
+            return;
+        }
+        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
+        PackResources.ResourceOutput modern = output(type, out);
+        own.list(type, namespace, old, (loc, in) -> {
+            seen.add(modernLocation(type, loc));
+            modern.accept(loc, in);
+        });
+        own.list(type, namespace, asked, (loc, in) -> {
+            // a pack that compares beginnings lists recipes/ for recipe too
+            if (loc.getPath().startsWith(asked + "/") && seen.add(loc)) out.accept(loc, in);
+        });
+    }
+
     /** The listing a bridged pack hands to the caller's output: 1.20.1 locations in the 1.21.1 spelling, recipes in the 1.21.1 shape. */
     private record ModernOutput(PackType type, PackResources.ResourceOutput out) implements PackResources.ResourceOutput {
         @Override
@@ -290,7 +386,7 @@ public final class PackPaths1201 {
     }
 
     private static boolean converted(String path) {
-        return path.startsWith("recipe/") || path.startsWith("loot_table/");
+        return path.startsWith("recipe/") || path.startsWith("loot_table/") || path.startsWith("advancement/");
     }
 
     /** A recipe or loot table file the mod wrote, in the shape the loader gives those files of a jar; the bytes themselves when it cannot be converted. */

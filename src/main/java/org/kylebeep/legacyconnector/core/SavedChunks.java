@@ -36,10 +36,22 @@ public final class SavedChunks {
     private static final Map<ServerLevel, SavedChunks> LEVELS = new WeakHashMap<>();
     private static final int CHUNKS = 1024;
 
+    /** What the save says of a chunk. */
+    private enum State {
+        /** Not there, or only begun. */
+        NONE,
+        /** Only begun, but far enough for its neighbour to be loaded without anything being made. */
+        LIT,
+        /** Finished by an older version of the game, or in a way this one may have to add to. */
+        MADE,
+        /** Finished: the game only has to load it. */
+        WHOLE
+    }
+
     private static final class Region {
         final int[] table = new int[2 * CHUNKS]; // where each chunk lies, then when it was saved
         final int[] known = new int[2 * CHUNKS]; // the same two numbers when its state was read
-        final boolean[] full = new boolean[CHUNKS];
+        final State[] state = new State[CHUNKS];
         long read;
     }
 
@@ -78,6 +90,32 @@ public final class SavedChunks {
     /** @param now the table is read again when this differs from the last time */
     synchronized boolean has(int x, int z, long now) {
         if (seen.contains(ChunkPos.asLong(x, z))) return true;
+        State state = state(x, z, now);
+        return state == null || state == State.MADE || state == State.WHOLE; // null: the table has it
+    }
+
+    /** Whether the game can load the chunk without making anything of it; its neighbours have to be {@link #lit}. */
+    public static boolean whole(ServerLevel level, int x, int z) {
+        return of(level).whole(x, z, level.getServer().getTickCount());
+    }
+
+    synchronized boolean whole(int x, int z, long now) {
+        return seen.contains(ChunkPos.asLong(x, z)) || state(x, z, now) == State.WHOLE;
+    }
+
+    /** Whether the chunk was made as far as the game needs it to load the one beside it: up to its light sources ({@code ChunkPyramid.LOADING_PYRAMID}). */
+    public static boolean lit(ServerLevel level, int x, int z) {
+        return of(level).lit(x, z, level.getServer().getTickCount());
+    }
+
+    synchronized boolean lit(int x, int z, long now) {
+        if (seen.contains(ChunkPos.asLong(x, z))) return true;
+        State state = state(x, z, now);
+        return state == State.LIT || state == State.WHOLE;
+    }
+
+    /** Null when the table has the chunk and it could not be read just now; the next question reads again. */
+    private State state(int x, int z, long now) {
         Region region = regions.get(ChunkPos.asLong(x >> 5, z >> 5));
         if (region == null) {
             if (regions.size() >= 256) regions.clear(); // as many as the original kept open
@@ -91,15 +129,15 @@ public final class SavedChunks {
         }
         int i = (x & 31) + (z & 31) * 32;
         int place = region.table[i], time = region.table[CHUNKS + i];
-        if (place == 0) return false;
+        if (place == 0) return State.NONE;
         if (region.known[i] != place || region.known[CHUNKS + i] != time) {
-            Boolean finished = finished(file, x, z);
-            if (finished == null) return true; // the table has it; the next question reads again
-            region.full[i] = finished;
+            State state = read(file, x, z);
+            if (state == null) return null;
+            region.state[i] = state;
             region.known[i] = place;
             region.known[CHUNKS + i] = time;
         }
-        return region.full[i];
+        return region.state[i];
     }
 
     private static void readTable(File file, int[] table) {
@@ -119,7 +157,7 @@ public final class SavedChunks {
      * its part below 0: the game's ChunkHeightAndBiomeFix calls it empty and notes the target "heightmaps", now "spawn" (RemapChunkStatusFix). Null when it could not be read: the game writes the chunk, then the
      * table, then gives the old place away, so another chunk may stand there when the save came between the two reads here.
      */
-    private static Boolean finished(File file, int x, int z) {
+    private static State read(File file, int x, int z) {
         try (DataInputStream in = LiveRegions.read(file, x & 31, z & 31)) {
             if (in == null) return null;
             var fields = new CollectFields(new FieldSelector(StringTag.TYPE, "Status"), new FieldSelector(IntTag.TYPE, "xPos"), new FieldSelector(IntTag.TYPE, "zPos"),
@@ -127,10 +165,13 @@ public final class SavedChunks {
             NbtIo.parse(in, fields, NbtAccounter.unlimitedHeap());
             if (!(fields.getResult() instanceof CompoundTag tag)) return null;
             if (tag.contains("xPos") && tag.contains("zPos") && (tag.getInt("xPos") != x || tag.getInt("zPos") != z)) return null;
-            String state = tag.getString("Status");
-            if (state.isEmpty() || state.equals("minecraft:full") || state.equals("full")) return true;
+            String state = tag.getString("Status").replace("minecraft:", "");
+            boolean waits = tag.contains("below_zero_retrogen");
+            if (state.isEmpty()) return State.MADE;
+            if (state.equals("full")) return waits ? State.MADE : State.WHOLE;
+            if (!waits && (state.equals("initialize_light") || state.equals("light") || state.equals("spawn"))) return State.LIT;
             String target = tag.getCompound("below_zero_retrogen").getString("target_status");
-            return target.equals("minecraft:spawn") || target.equals("spawn") || target.equals("minecraft:heightmaps") || target.equals("heightmaps");
+            return target.equals("minecraft:spawn") || target.equals("spawn") || target.equals("minecraft:heightmaps") || target.equals("heightmaps") ? State.MADE : State.NONE;
         } catch (IOException | RuntimeException e) {
             return null;
         }

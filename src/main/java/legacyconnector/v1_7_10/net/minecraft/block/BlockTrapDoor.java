@@ -76,7 +76,8 @@ public class BlockTrapDoor extends Block {
 
     @Override
     public void setBlockBoundsForItemRender() {
-        setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.1875F, 1.0F);
+        float half = 0.1875F / 2.0F;
+        setBlockBounds(0.0F, 0.5F - half, 0.0F, 1.0F, 0.5F + half, 1.0F);
     }
 
     /** The box for a metadata value: a 3/16 slab at the bottom or top, or standing against its wall when open. */

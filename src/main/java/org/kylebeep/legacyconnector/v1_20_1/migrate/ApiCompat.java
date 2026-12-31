@@ -63,7 +63,7 @@ public final class ApiCompat {
 
     /** {@code BlockEntity.saveWithoutMetadata()}: the registry access of the block entity's level, else the running game's. */
     public static CompoundTag saveWithoutMetadata(BlockEntity be) {
-        return be.saveWithoutMetadata(provider(be));
+        return OldItemKeys1201.shown(be.saveWithoutMetadata(provider(be)));
     }
 
     private static net.minecraft.core.HolderLookup.Provider provider(BlockEntity be) {
@@ -490,11 +490,13 @@ public final class ApiCompat {
             public <T> com.mojang.serialization.RecordBuilder<T> encode(net.minecraft.core.particles.ParticleOptions options, com.mojang.serialization.DynamicOps<T> ops,
                     com.mojang.serialization.RecordBuilder<T> prefix) {
                 java.lang.invoke.MethodHandle write = PARTICLE_WRITE.get(options.getClass());
-                if (write == null) return prefix.withErrorsFrom(com.mojang.serialization.DataResult.error(
+                ParticleDeserializers1201.OfGame game = deserializer instanceof ParticleDeserializers1201.OfGame g ? g : null;
+                if (write == null && game == null) return prefix.withErrorsFrom(com.mojang.serialization.DataResult.error(
                         () -> "particle options " + options.getClass().getName() + " cannot be written"));
                 net.minecraft.network.RegistryFriendlyByteBuf buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), registries.get());
                 try {
-                    write.invoke(options, buf);
+                    if (write == null) game.write(type, options, buf);
+                    else write.invoke(options, buf);
                     byte[] bytes = new byte[buf.readableBytes()];
                     buf.readBytes(bytes);
                     return prefix.add("data", ops.createByteList(java.nio.ByteBuffer.wrap(bytes)));
@@ -588,6 +590,11 @@ public final class ApiCompat {
             public void encode(net.minecraft.network.RegistryFriendlyByteBuf buf, net.minecraft.core.particles.ParticleOptions options) {
                 java.lang.invoke.MethodHandle write = PARTICLE_WRITE.get(options.getClass());
                 if (write == null) {
+                    // the game's own options class read by its own deserializer: written in the form that one reads
+                    if (deserializer instanceof ParticleDeserializers1201.OfGame game) {
+                        game.write(type, options, buf);
+                        return;
+                    }
                     if (fallback == null) throw new IllegalStateException("particle options " + options.getClass().getName() + " cannot be written");
                     fallback.encode(buf, options);
                     return;

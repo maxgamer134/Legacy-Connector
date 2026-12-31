@@ -103,6 +103,13 @@ public class EventNetworkChannel {
         }
     }
 
+    /** Adds every channel's name and version to {@code out}. */
+    public static void versions(java.util.Map<ResourceLocation, String> out) {
+        synchronized (CHANNELS) {
+            for (EventNetworkChannel c : CHANNELS) out.putIfAbsent(c.name, c.version == null ? "" : c.version);
+        }
+    }
+
     /** Called by the runtime on {@link RegisterPayloadHandlersEvent}: registers every event channel created so far. */
     public static void registerAll(RegisterPayloadHandlersEvent event) {
         List<EventNetworkChannel> channels;

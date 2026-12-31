@@ -411,7 +411,7 @@ final class CoremodConstructorTails {
         return out;
     }
 
-    private static boolean same(AbstractInsnNode x, AbstractInsnNode y) {
+    static boolean same(AbstractInsnNode x, AbstractInsnNode y) {
         if (x.getOpcode() != y.getOpcode() || x.getType() != y.getType()) return false;
         if (x instanceof MethodInsnNode a && y instanceof MethodInsnNode b) return a.owner.equals(b.owner) && a.name.equals(b.name) && a.desc.equals(b.desc);
         if (x instanceof FieldInsnNode a && y instanceof FieldInsnNode b) return a.owner.equals(b.owner) && a.name.equals(b.name) && a.desc.equals(b.desc);
@@ -509,7 +509,7 @@ final class CoremodConstructorTails {
         return inject;
     }
 
-    private static String boxed(Type t) {
+    static String boxed(Type t) {
         return switch (t.getSort()) {
             case Type.BOOLEAN -> "java/lang/Boolean";
             case Type.BYTE -> "java/lang/Byte";
@@ -523,7 +523,7 @@ final class CoremodConstructorTails {
         };
     }
 
-    private static void unbox(MethodNode h, Type t) {
+    static void unbox(MethodNode h, Type t) {
         String owner = boxed(t);
         switch (t.getSort()) {
             case Type.BOOLEAN -> h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, owner, "booleanValue", "()Z", false);

@@ -82,12 +82,12 @@ class BlockFluidMetaState1122Test {
     }
 
     @Test
-    void aStandardBaseDoesNotCacheCustomNeighbourStates() {
+    void aStandardBaseAnswersWithTheContainersOwnStates() {
         TrackingFluid block = new MixedTrackingFluid();
         assertSame(block.getStateFromMeta(0), block.getStateFromMeta(0));
         IBlockState first = block.getStateFromMeta(1);
         IBlockState second = block.getStateFromMeta(1);
-        assertNotSame(first, second);
+        assertSame(first, second); // the container's own state, as in Forge: no wrapper made at each call
         assertEquals(1, second.getValue(BlockFluidBase.LEVEL));
     }
 

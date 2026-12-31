@@ -224,6 +224,19 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
     }
 
     @Override
+    public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
+        LegacyBlockCore c = core;
+        if (c == null) super.onNeighborChange(state, level, pos, neighbor);
+        else c.onNeighborChange(state, level, pos, neighbor);
+    }
+
+    @Override
+    public boolean getWeakChanges(BlockState state, LevelReader level, BlockPos pos) {
+        LegacyBlockCore c = core;
+        return c == null ? super.getWeakChanges(state, level, pos) : c.getWeakChanges(state, level, pos);
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
         LegacyBlockCore c = core;
         if (c == null) {
@@ -662,6 +675,16 @@ public class LegacyRailBlockAdapter extends BaseRailBlock implements LegacyBlock
     @Override
     public void mcc$super$onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
         
+    }
+
+    @Override
+    public void mcc$super$onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
+        super.onNeighborChange(state, level, pos, neighbor);
+    }
+
+    @Override
+    public boolean mcc$super$getWeakChanges(BlockState state, LevelReader level, BlockPos pos) {
+        return super.getWeakChanges(state, level, pos);
     }
 
     @Override

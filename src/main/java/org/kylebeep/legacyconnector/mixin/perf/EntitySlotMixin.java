@@ -1,14 +1,16 @@
 package org.kylebeep.legacyconnector.mixin.perf;
 
-import org.kylebeep.legacyconnector.core.perf.LegacySlot;
+import org.kylebeep.legacyconnector.core.perf.LegacyEntitySlots;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-/** perf: one field holding the legacy view of an entity (EntityBridge.wrap); see {@link LegacySlot}. Adds state only, changes no behaviour. */
+/** perf: fields holding the legacy views of an entity (EntityBridge.wrap, EntityBridge1122.wrap); see {@link LegacyEntitySlots}. Adds state only, changes no behaviour. */
 @Mixin(net.minecraft.world.entity.Entity.class)
-public abstract class EntitySlotMixin implements LegacySlot {
+public abstract class EntitySlotMixin implements LegacyEntitySlots {
     @Unique
     private volatile Object legacyconnector$slot1710;
+    @Unique
+    private volatile Object legacyconnector$slot1122;
 
     @Override
     public Object legacyconnector$slot1710() {
@@ -18,5 +20,15 @@ public abstract class EntitySlotMixin implements LegacySlot {
     @Override
     public void legacyconnector$setSlot1710(Object value) {
         legacyconnector$slot1710 = value;
+    }
+
+    @Override
+    public Object legacyconnector$slot1122() {
+        return legacyconnector$slot1122;
+    }
+
+    @Override
+    public void legacyconnector$setSlot1122(Object value) {
+        legacyconnector$slot1122 = value;
     }
 }

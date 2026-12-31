@@ -158,10 +158,15 @@ public class EntitySpider extends EntityMob {
     }
 
     public boolean isBesideClimbableBlock() {
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.Spider spider && !mcc$hosted()) return spider.isClimbing();
         return (dataWatcher.getWatchableObjectByte(16) & 1) != 0;
     }
 
     public void setBesideClimbableBlock(boolean climbing) {
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.Spider spider && !mcc$hosted()) {
+            spider.setClimbing(climbing);
+            return;
+        }
         byte flags = dataWatcher.getWatchableObjectByte(16);
         dataWatcher.updateObject(16, (byte) (climbing ? flags | 1 : flags & -2));
     }

@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -18,7 +19,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -104,11 +104,37 @@ public final class MiscCompat {
 
     /**
      * 1.20.1 {@code hurtAndBreak(int, LivingEntity, Consumer<LivingEntity> onBroken)}: 1.21.1 wants the server level and reports the broken item;
-     * the old callback receives the entity as before.
+     * the old callback receives the entity as before, while the entity still holds the broken stack. The item's own {@code damageItem} is told the entity,
+     * a player in creative mode wears nothing, and what is left of a broken stack is whole again.
      */
+    @SuppressWarnings("unchecked")
     public static <T extends LivingEntity> void hurtAndBreak(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
-        if (!(entity.level() instanceof ServerLevel level)) return;
-        stack.hurtAndBreak(amount, level, entity instanceof ServerPlayer sp ? sp : null, item -> onBroken.accept(entity));
+        if (!(entity.level() instanceof ServerLevel level) || entity instanceof Player p && p.getAbilities().instabuild) return;
+        Item item = stack.getItem();
+        // a mod's damageItem may call this itself, with the entity as in 1.20.1: no type is asked of what comes
+        int count = stack.getCount();
+        boolean[] broke = {false};
+        Consumer<Object> broken = ignored -> {
+            broke[0] |= stack.getCount() < count; // a mod's damageItem may tell of a break and keep the tool
+            boolean gone = stack.isEmpty();
+            if (gone) stack.setCount(1);
+            var stat = entity instanceof ServerPlayer ? net.minecraft.stats.Stats.ITEM_BROKEN.get(item) : null;
+            int before = stat == null ? 0 : ((ServerPlayer) entity).getStats().getValue(stat);
+            try {
+                onBroken.accept(entity);
+            } finally {
+                if (gone) stack.setCount(0);
+            }
+            // the break animation counts it already (broadcastBreakEvent)
+            if (gone && stat != null && ((ServerPlayer) entity).getStats().getValue(stat) == before) ((ServerPlayer) entity).awardStat(stat);
+        };
+        stack.hurtAndBreak(amount, level, (LivingEntity) entity, (Consumer<Item>) (Consumer<?>) broken);
+        leftWhole(stack, broke[0]);
+    }
+
+    /** What is left of a stack after one of it broke is whole; a stack that was spared at its last point stays as worn as it is. */
+    static void leftWhole(ItemStack stack, boolean broke) {
+        if (broke && !stack.isEmpty() && stack.isDamageableItem()) stack.setDamageValue(0);
     }
 
     /** {@code Player.broadcastBreakEvent(InteractionHand)}: the break animation of the stack in that hand. */
@@ -322,7 +348,17 @@ public final class MiscCompat {
         return net.minecraft.core.registries.Registries.elementsDirPath(type.registryKey());
     }
 
+    /** In a class of its own: this one is loaded before the game's classes may be. */
+    private static final class OwnStacks {
+        static final ClassValue<java.util.Optional<java.lang.invoke.MethodHandle>>
+                DEFAULT = OwnMethods1201.own("getDefaultInstance", ItemStack.class),
+                CHECK = OwnMethods1201.own("verifyComponentsAfterLoad", void.class, ItemStack.class);
+    }
+
     public static boolean isEdible(Item item) {
+        // a stack of an item that overrides neither has exactly the item's components: none is built to ask them
+        if (OwnStacks.DEFAULT.get(item.getClass()).isEmpty() && OwnStacks.CHECK.get(item.getClass()).isEmpty())
+            return item.components().has(net.minecraft.core.component.DataComponents.FOOD);
         return item.getDefaultInstance().has(net.minecraft.core.component.DataComponents.FOOD);
     }
 
@@ -464,16 +500,39 @@ public final class MiscCompat {
         return tag;
     }
 
+    /**
+     * 1.20.1 {@code ContainerHelper.loadAllItems}. Each entry is read in either form ({@link ItemStackNbt#of}): 1.20.1's {@code id}/{@code Count}/{@code tag} of
+     * an old world or of a mod's own code, and 1.21.1's {@code id}/{@code count}/{@code components}, which {@link #saveAllItems} of the layer wrote at first.
+     */
     public static void loadAllItems(CompoundTag tag, NonNullList<ItemStack> items) {
-        ContainerHelper.loadAllItems(tag, items, MigrateContext.provider());
+        ListTag list = tag.getList("Items", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag entry = list.getCompound(i);
+            int slot = entry.getByte("Slot") & 255;
+            if (slot < items.size()) items.set(slot, ItemStackNbt.of(entry));
+        }
     }
 
     public static CompoundTag saveAllItems(CompoundTag tag, NonNullList<ItemStack> items) {
-        return ContainerHelper.saveAllItems(tag, items, MigrateContext.provider());
+        return saveAllItems(tag, items, true);
     }
 
+    /**
+     * 1.20.1 {@code ContainerHelper.saveAllItems}. The entries have 1.20.1's keys, which a mod's own reader (a tooltip, a renderer, another block) asks for,
+     * and 1.21.1's beside them, so 1.21.1's {@code ContainerHelper} reads them too.
+     */
     public static CompoundTag saveAllItems(CompoundTag tag, NonNullList<ItemStack> items, boolean alwaysPutTag) {
-        return ContainerHelper.saveAllItems(tag, items, alwaysPutTag, MigrateContext.provider());
+        ListTag list = new ListTag();
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack stack = items.get(i);
+            if (stack.isEmpty()) continue;
+            CompoundTag entry = new CompoundTag();
+            entry.putByte("Slot", (byte) i);
+            ItemStackNbt.save(stack, entry);
+            list.add(entry);
+        }
+        if (!list.isEmpty() || alwaysPutTag) tag.put("Items", list);
+        return tag;
     }
 
     // ------------------------------------------------------------------ worldgen key helpers (1.20.1 parsed the name: "mymod:feature" kept its namespace)
@@ -498,7 +557,7 @@ public final class MiscCompat {
      */
     public static String toJson(Component c) {
         if (c == null) return "null";
-        return Component.Serializer.toJson(c, MigrateContext.provider());
+        return TextJson1201.toJson(c, MigrateContext.provider());
     }
 
     public static MutableComponent fromJson(String json) {
@@ -521,7 +580,8 @@ public final class MiscCompat {
      * A component's JSON as 1.16.5 to 1.20.1 read it ({@code Component.Serializer}, {@code Style.Serializer}), in the form 1.21.1's codec takes. Those read
      * any JSON primitive as literal text (a number or boolean at the top, in an array, as "text", in "extra"), where the codec takes strings only ("Not a
      * string: 1"). They passed over what a style could not use, where the codec refuses the whole component: a colour nobody knows ("none"), a click or
-     * hover event without a known action or without its value. The rest is left as it is, a hover event's item and entity too.
+     * hover event without a known action or without its value. A hover event's item gets its {@code tag} as components, which are all the
+     * codec reads of one. The rest is left as it is.
      */
     public static JsonElement legacyText(JsonElement j) {
         if (j.isJsonPrimitive() && !j.getAsJsonPrimitive().isString()) return new com.google.gson.JsonPrimitive(j.getAsString());
@@ -589,8 +649,22 @@ public final class MiscCompat {
         String key = event.has("contents") ? "contents" : "value";
         JsonElement shown = event.get(key);
         if (shown == null || shown.isJsonNull()) return null;
-        if (!name.equals("show_text")) return event;
+        if (name.equals("show_entity")) return event;
         com.google.gson.JsonObject out = new com.google.gson.JsonObject();
+        if (name.equals("show_item")) {
+            JsonElement item;
+            if (key.equals("contents")) {
+                item = TextJson1201.readItem(shown);
+                if (item == shown) return event;
+            } else {
+                MutableComponent text = fromJson(shown);
+                item = text == null ? null : TextJson1201.readItemText(text.getString());
+                if (item == null) return event;
+            }
+            out.addProperty("action", name);
+            out.add("contents", item);
+            return out;
+        }
         out.addProperty("action", name);
         out.add("contents", legacyText(shown));
         return out;
@@ -615,6 +689,7 @@ public final class MiscCompat {
             whole.remove("id");
             whole.remove("Count");
             whole.remove("count");
+            whole.remove(ItemStackNbt.WRITTEN);
             buf.writeNbt(whole.isEmpty() ? null : whole);
         }
         return buf;
@@ -671,7 +746,7 @@ public final class MiscCompat {
      * component ingredients ({@link #legacyNbtIngredient}), also inside an array.
      */
     public static Ingredient parseIngredient(JsonElement json, com.mojang.serialization.Codec<Ingredient> codec) {
-        json = oneArray(json);
+        json = withoutVanillaType(oneArray(json));
         Ingredient nbt = legacyNbtIngredient(json);
         if (nbt != null) return nbt;
         if (json != null && json.isJsonArray()) {
@@ -703,6 +778,40 @@ public final class MiscCompat {
         return out;
     }
 
+    /**
+     * Forge's {@code CraftingHelper.getIngredient} read an ingredient's {@code type} with {@code minecraft:item} as the default and had the vanilla reader
+     * registered under that id, so {@code {"type": "minecraft:item", "item": ..}} is the plain ingredient. 1.21.1's codec takes every {@code type} for one
+     * of NeoForge's ingredient types, which has none of that name: the vanilla type is left out, also in an array and in the parts of a compound,
+     * intersection or difference. The caller's JSON stays as it is; a copy is made only when something changes.
+     */
+    static JsonElement withoutVanillaType(JsonElement json) {
+        if (json == null) return null;
+        if (json.isJsonArray()) {
+            com.google.gson.JsonArray out = new com.google.gson.JsonArray();
+            boolean changed = false;
+            for (JsonElement e : json.getAsJsonArray()) {
+                JsonElement plain = withoutVanillaType(e);
+                changed |= plain != e;
+                out.add(plain);
+            }
+            return changed ? out : json;
+        }
+        if (!json.isJsonObject()) return json;
+        com.google.gson.JsonObject object = json.getAsJsonObject(), out = null;
+        if (object.get("type") instanceof com.google.gson.JsonPrimitive type && type.isString()
+                && ResourceLocation.withDefaultNamespace("item").equals(ResourceLocation.tryParse(type.getAsString()))) {
+            out = object.deepCopy();
+            out.remove("type");
+        }
+        for (String part : List.of("children", "base", "subtracted")) {
+            JsonElement inner = object.get(part), plain = withoutVanillaType(inner);
+            if (plain == inner) continue;
+            if (out == null) out = object.deepCopy();
+            out.add(part, plain);
+        }
+        return out == null ? json : out;
+    }
+
     /** True for strict, false for partial NBT matching, null when the JSON is no Forge NBT ingredient. */
     static Boolean nbtIngredientType(JsonElement json) {
         if (json == null || !json.isJsonObject() || !(json.getAsJsonObject().get("type") instanceof com.google.gson.JsonPrimitive p) || !p.isString()) return null;
@@ -714,10 +823,8 @@ public final class MiscCompat {
     }
 
     /**
-     * Forge's NBT ingredient ({@code {"type": "forge:nbt", "item": id, "nbt": {..} or "{snbt}"}}, partial: {@code "items": [..]}) as a NeoForge data
-     * component ingredient: the item's stack with that NBT set the way a hosted mod sets it ({@link ItemStackNbt#setTag}), matched by the components that
-     * NBT sets. APPROXIMATION: also for Forge's strict {@code nbt} (a strict data component match also compares the components {@code setTag} removes,
-     * which a stack the mod made carries as removals and the ingredient's stack does not, so it never matched), and custom data is compared as a whole.
+     * Forge's NBT ingredient ({@code {"type": "forge:nbt", "item": id, "nbt": {..} or "{snbt}"}}, partial: {@code "items": [..]}). The partial one is
+     * {@link PartialNbtIngredient1201}, the strict one {@link StrictNbtIngredient1201}, each with Forge's own test.
      * Null when the JSON is no NBT ingredient.
      */
     public static Ingredient legacyNbtIngredient(JsonElement json) {
@@ -732,13 +839,14 @@ public final class MiscCompat {
             items.add(nbtIngredientItem(names));
         }
         if (items.isEmpty()) throw new com.google.gson.JsonSyntaxException("An NBT ingredient needs an item");
-        CompoundTag tag = o.has("nbt") ? legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.getNBT(o.get("nbt")) : new CompoundTag();
+        CompoundTag tag = o.has("nbt") ? legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.getNBT(o.get("nbt")) : null;
+        if (!strict) return new PartialNbtIngredient1201(new java.util.LinkedHashSet<>(items), tag).toVanilla();
+        int count = net.minecraft.util.GsonHelper.getAsInt(o, "count", 1);
         List<Ingredient> parts = new ArrayList<>();
         for (Item item : items) {
-            ItemStack stack = new ItemStack(item);
-            ItemStackNbt.setTag(stack, tag.copy());
-            var components = net.minecraft.core.component.PatchedDataComponentMap.fromPatch(net.minecraft.core.component.DataComponentMap.EMPTY, stack.getComponentsPatch());
-            parts.add(net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, net.minecraft.core.component.DataComponentPredicate.allOf(components), item));
+            ItemStack stack = new ItemStack(item, count);
+            if (tag != null) ItemStackNbt.setTag(stack, tag.copy());
+            parts.add(new StrictNbtIngredient1201(stack).toVanilla());
         }
         return parts.size() == 1 ? parts.get(0) : net.neoforged.neoforge.common.crafting.CompoundIngredient.of(parts.toArray(Ingredient[]::new));
     }
@@ -875,13 +983,18 @@ public final class MiscCompat {
 
     /** {@code Tier.getLevel()} had no successor: the tag of blocks the tier cannot mine drops from (vanilla levels 0 to 4). */
     public static net.minecraft.tags.TagKey<Block> incorrectBlocksForLevel(int level) {
-        return switch (level) {
+        return switch (Math.max(level, 0)) { // 1.20.1 asked whether the level was below 1, 2 and 3
             case 0 -> net.minecraft.tags.BlockTags.INCORRECT_FOR_WOODEN_TOOL;
             case 1 -> net.minecraft.tags.BlockTags.INCORRECT_FOR_STONE_TOOL;
             case 2 -> net.minecraft.tags.BlockTags.INCORRECT_FOR_IRON_TOOL;
             case 3 -> net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL;
             default -> net.minecraft.tags.BlockTags.INCORRECT_FOR_NETHERITE_TOOL;
         };
+    }
+
+    /** The same for a mod's own tier class, whose {@code getLevel()} answered {@code level}: also the tier's place in Forge's order counts. */
+    public static net.minecraft.tags.TagKey<Block> incorrectBlocksForTier(int level, Object tier) {
+        return tier instanceof net.minecraft.world.item.Tier own ? TierTags1201.incorrectFor(own, level) : incorrectBlocksForLevel(level);
     }
 
     /** {@code ResourceLocation.isValidResourceLocation(String)}. */
@@ -1174,6 +1287,7 @@ public final class MiscCompat {
     @SuppressWarnings("unchecked")
     public static net.minecraft.world.level.block.state.BlockBehaviour.Properties copyProperties(net.minecraft.world.level.block.state.BlockBehaviour source) {
         net.minecraft.world.level.block.state.BlockBehaviour.Properties props = net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofLegacyCopy(source);
+        org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165.copied(source.properties(), props);
         java.util.function.Function<net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.material.MapColor> copied;
         try {
             java.lang.reflect.Field field = propertiesMapColor;
@@ -1541,12 +1655,6 @@ public final class MiscCompat {
 
     // ------------------------------------------------------------------ other signature changes
 
-    /** {@code Commands.performPrefixedCommand(source, command)} returned the result; it returns nothing now. */
-    public static int performPrefixedCommand(net.minecraft.commands.Commands commands, net.minecraft.commands.CommandSourceStack source, String command) {
-        commands.performPrefixedCommand(source, command);
-        return 1;
-    }
-
     /**
      * {@code ItemStack.getAttributeModifiers(slot)}: the layer's put-back of the method ({@link LegacyAttributeSlots}), so legacy mods' injections into it
      * apply to their own calls as on Forge: the stack's modifiers in that slot, {@code ItemAttributeModifierEvent} included.
@@ -1628,6 +1736,24 @@ public final class MiscCompat {
     }
 
     /**
+     * What the trigger's own {@code getId()} answers. The method is public by its interface, but its class need not be, and the game called it through the
+     * interface: it is opened here. Null, with a warning, when there is none or it fails.
+     */
+    static ResourceLocation ownTriggerId(net.minecraft.advancements.CriterionTrigger<?> trigger) {
+        var log = org.slf4j.LoggerFactory.getLogger("LegacyConnector");
+        try {
+            ResourceLocation id = Round5Compat.triggerId(trigger);
+            if (id != null) return id;
+            log.warn("Advancement trigger {} of mod {} has no id of its own: it is registered under its class name", trigger.getClass().getName(),
+                    org.kylebeep.legacyconnector.core.degraded.FailedCalls.modOf(trigger.getClass()));
+        } catch (RuntimeException | LinkageError e) {
+            log.warn("Advancement trigger {} of mod {} could not tell its id: it is registered under its class name", trigger.getClass().getName(),
+                    org.kylebeep.legacyconnector.core.degraded.FailedCalls.modOf(trigger.getClass()), e);
+        }
+        return null;
+    }
+
+    /**
      * {@code CriteriaTriggers.register(trigger)}: the trigger carried its id ({@code getId()}); 1.21.1 registers by name. The registry may be frozen when a mod
      * registers in common setup, as in {@link #registerLate}.
      */
@@ -1636,10 +1762,9 @@ public final class MiscCompat {
         String name;
         ResourceLocation kept = Round19Compat.TRIGGER_IDS.remove(trigger);   // a vanilla trigger built with its 1.20.1 id
         if (kept != null) name = kept.toString();
-        else try {
-            name = String.valueOf(Declared.publicMethod(trigger.getClass(), "getId").invoke(trigger));
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            name = trigger.getClass().getName().toLowerCase(java.util.Locale.ROOT).replace('.', '_').replace('$', '_');
+        else {
+            ResourceLocation own = ownTriggerId(trigger);
+            name = own != null ? own.toString() : trigger.getClass().getName().toLowerCase(java.util.Locale.ROOT).replace('.', '_').replace('$', '_');
         }
         net.minecraft.core.Registry registry = BuiltInRegistries.TRIGGER_TYPES;
         // a side-by-side library copy: the native build registers the same ids (maybe later, from its deferred register); the copy keeps its trigger unregistered
@@ -1812,7 +1937,7 @@ public final class MiscCompat {
                 return get(key);
             }
             @Override public boolean containsKey(Object key) {
-                return key instanceof ResourceLocation id && registry.containsKey(id);
+                return key instanceof ResourceLocation id && org.kylebeep.legacyconnector.core.host.HostRegistries.has(registry, id);
             }
             @Override public int size() {
                 return registry.size();
@@ -2033,13 +2158,13 @@ public final class MiscCompat {
         return names;
     }
 
-    /** 1.20.1's {@code AnimalPanic(float, Predicate)}: the predicate decides when panic starts, where 1.21.1 only takes a damage tag. */
+    /** 1.20.1's {@code AnimalPanic(float, Predicate)}: starts for a hurt mob the predicate names (HURT_BY had to be present), where 1.21.1 only takes a damage tag. */
     public static <E extends net.minecraft.world.entity.PathfinderMob> net.minecraft.world.entity.ai.behavior.AnimalPanic<E> animalPanic(float speed,
             java.util.function.Predicate<E> shouldPanic) {
         return new net.minecraft.world.entity.ai.behavior.AnimalPanic<E>(speed) {
             @Override
             protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
-                return shouldPanic.test(owner) || owner.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.IS_PANICKING);
+                return owner.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY) && shouldPanic.test(owner);
             }
         };
     }

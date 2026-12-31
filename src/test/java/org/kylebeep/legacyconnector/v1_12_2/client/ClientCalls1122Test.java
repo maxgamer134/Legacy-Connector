@@ -22,6 +22,8 @@ class ClientCalls1122Test {
     @BeforeAll
     static void boot() {
         GameForTests.boot();
+        var paths = net.neoforged.fml.loading.FMLPaths.GAMEDIR;
+        if (paths.get() == null) net.neoforged.fml.loading.FMLPaths.loadAbsolutePaths(java.nio.file.Path.of("build", "tmp", "client-calls").toAbsolutePath());
     }
 
     @Test

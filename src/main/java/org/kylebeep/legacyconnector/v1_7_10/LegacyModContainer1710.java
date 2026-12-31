@@ -76,7 +76,38 @@ public final class LegacyModContainer1710 extends legacyconnector.v1_7_10.cpw.mo
 
     @Override
     public ModMetadata getMetadata() {
+        synchronized (metadata) {
+            if (!described) {
+                described = true;
+                legacyconnector.v1_7_10.cpw.mods.fml.common.MetadataCollection.mcc$describe(metadata, record.originalFile());
+                legacyconnector.v1_7_10.cpw.mods.fml.common.MetadataCollection.mcc$bindDependencies(metadata, record.dependencies(), record.flag("ownDependencies"));
+            }
+        }
         return metadata;
+    }
+
+    /** Whether the jar's {@code mcmod.info} was read into {@link #metadata} (when a mod or the mod list asks first). */
+    private boolean described;
+
+    @Override
+    public java.util.Set<legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion> getRequirements() {
+        return getMetadata().requiredMods;
+    }
+
+    @Override
+    public java.util.List<legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion> getDependencies() {
+        return getMetadata().dependencies;
+    }
+
+    @Override
+    public java.util.List<legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion> getDependants() {
+        return getMetadata().dependants;
+    }
+
+    /** The annotation's string, or what the metadata prints when the lists are those of {@code mcmod.info}. */
+    @Override
+    public String getSortingRules() {
+        return record.flag("ownDependencies") || !getMetadata().useDependencyInformation ? record.dependencies() : getMetadata().printableSortingRules();
     }
 
     @Override

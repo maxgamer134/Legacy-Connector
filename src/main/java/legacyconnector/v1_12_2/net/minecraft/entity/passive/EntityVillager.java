@@ -400,7 +400,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
         ItemStack stack = itemEntity.getItem();
         if (!canVillagerPickupItem(stack.getItem())) return;
         ItemStack rest = villagerInventory.addItem(stack);
-        if (rest.isEmpty()) itemEntity.setDead();
+        if (rest.isEmpty()) itemEntity.mcc$taken();
         else stack.setCount(rest.getCount());
     }
 
@@ -731,7 +731,10 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        if (mcc$villager() != null && mcc$ownTag(tag)) return;
+        if (mcc$villager() != null && mcc$ownTag(tag)) {
+            mcc$readChanged(tag);
+            return;
+        }
         setProfession(tag.getInteger("Profession"));
         if (tag.hasKey("ProfessionName")) {
             var name = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(tag.getString("ProfessionName"));
@@ -750,6 +753,28 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
         }
         if (mcc$villager() == null) setCanPickUpLoot(true);
         setAdditionalAItasks();
+    }
+
+    /**
+     * A tag a mod gave one of the game's villagers, which has loaded the modern keys: a profession or career of the 1.12.2 keys that is another one was
+     * put there by the mod (or the tag has no modern keys), so it counts, with the trades of the tag.
+     */
+    private void mcc$readChanged(NBTTagCompound tag) {
+        var profession = mcc$professionOf(tag);
+        if (profession != null && profession != getProfessionForge()) {
+            setProfession(profession);
+            if (tag.hasKey("Offers", 10)) setRecipes(new MerchantRecipeList(tag.getCompoundTag("Offers")));
+        }
+        if (tag.hasKey("Career", 99) && tag.getInteger("Career") > 0 && tag.getInteger("Career") != mcc$get$careerId(this)) mcc$set$careerId(this, tag.getInteger("Career"));
+        if (tag.hasKey("Riches", 99)) wealth = tag.getInteger("Riches");
+    }
+
+    /** The profession the 1.12.2 keys of a tag name, as 1.12.2 read them: the name before the number, a farmer for an unknown name; null without either key. */
+    public static legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.VillagerProfession mcc$professionOf(NBTTagCompound tag) {
+        if (!tag.hasKey("ProfessionName")) return tag.hasKey("Profession", 99) ? legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.getById(tag.getInteger("Profession")) : null;
+        var named = legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.ForgeRegistries.VILLAGER_PROFESSIONS.getValue(
+                new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(tag.getString("ProfessionName")));
+        return named instanceof legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.VillagerProfession known ? known : legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.getById(0);
     }
 
     @Override

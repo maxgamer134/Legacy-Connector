@@ -95,6 +95,9 @@ public final class LegacyPrograms {
         volatile boolean failedLater;
         volatile String log = "";
         volatile GlslTranslator.Linked translated;
+        /** The translation {@link #readsTexture} was answered for, and the answer. */
+        private GlslTranslator.Linked readsTextureOf;
+        private boolean readsTexture;
         volatile boolean deleted;
         volatile boolean geometryPending;
         /** Made by a 1.16+ mod through the game's program classes: its draws go through {@code BufferUploader} while it is bound. */
@@ -125,6 +128,23 @@ public final class LegacyPrograms {
 
         public boolean usable() {
             return usable && !failedLater;
+        }
+
+        /** Whether the program has no fragment stage of its own, so that the fixed one draws, which does ask for {@code GL_TEXTURE_2D}. */
+        public boolean fixedFragment() {
+            GlslTranslator.Linked l = translated;
+            return l != null && l.fixedFragment();
+        }
+
+        /** Whether it reads more than the place and colour of a corner: texture or lightmap coordinates, the normal, or a texture. */
+        boolean readsTexture() {
+            GlslTranslator.Linked l = translated;
+            if (l != readsTextureOf) {
+                readsTexture = l != null && (l.vertex().contains("in vec2 UV0;") || l.vertex().contains("in ivec2 UV2;") || l.vertex().contains("in vec3 Normal;")
+                        || l.usesSampler0() || l.uniforms().stream().anyMatch(GlslTranslator.UniformDecl::isSampler));
+                readsTextureOf = l;
+            }
+            return readsTexture;
         }
 
         synchronized int locationFor(String asked) {
@@ -526,6 +546,23 @@ public final class LegacyPrograms {
     public static Program currentUsable() {
         Program p = current;
         return p != null && p.usable() ? p : null;
+    }
+
+    /**
+     * The program geometry is drawn with now when it reads coordinates, normals or a texture, else null. GL gave a program all of these whether
+     * {@code GL_TEXTURE_2D} was on or not: only the fixed fragment stage asks for that switch.
+     */
+    public static Program currentReadingTexture() {
+        Program p = currentUsable();
+        return p != null && p.readsTexture() && !org.kylebeep.legacyconnector.compat.IrisState.compatShadowPass() ? p : null;
+    }
+
+    /** Whether a vertex stage of a mod's own gets the corners drawn now. */
+    public static boolean ownVertexStage() {
+        Program p = currentUsable();
+        if (p == null) return false;
+        GlslTranslator.Linked l = p.translated;
+        return l != null && !l.fixedVertex() && !org.kylebeep.legacyconnector.compat.IrisState.compatShadowPass();
     }
 
     public static boolean anyCurrent() {

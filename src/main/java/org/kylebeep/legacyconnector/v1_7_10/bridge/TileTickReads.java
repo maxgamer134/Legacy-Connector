@@ -75,14 +75,16 @@ public final class TileTickReads {
         return Math.abs((host.getX() >> 4) - cx) <= 1 && Math.abs((host.getZ() >> 4) - cz) <= 1;
     }
 
-    /** Runs the load; one that takes long is named once for each kind of tile entity. */
-    public static void await(int cx, int cz, Runnable load) {
+    /** Runs the load; one that takes long is named once for each kind of tile entity. False when the chunk cannot come while this read waits for it. */
+    public static boolean await(int cx, int cz, java.util.function.BooleanSupplier load) {
         BlockEntity host = ticking;
         long start = System.nanoTime();
-        without(load);
+        boolean[] there = new boolean[1];
+        without(() -> there[0] = load.getAsBoolean());
         long millis = (System.nanoTime() - start) / 1_000_000L;
-        if (millis < SLOW_MILLIS || host == null) return;
+        if (millis < SLOW_MILLIS || host == null) return there[0];
         String kind = String.valueOf(host.getBlockState().getBlock());
         if (REPORTED.add(kind)) LOG.warn("{} at {} waited {} ms in its tick for chunk {}, {}", kind, host.getBlockPos(), millis, cx, cz);
+        return there[0];
     }
 }

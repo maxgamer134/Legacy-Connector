@@ -51,6 +51,31 @@ public abstract class AbstractPlayerSwaps implements SwapAdapter {
         }
     };
 
+    /** {@link #inPlace} and {@link #declared} by slot, answered once per class: asked for every entity at each of the hooked methods, every tick. */
+    private final ClassValue<boolean[]> inPlaceSlots = bySlot(inPlace);
+    private final ClassValue<boolean[]> declaredSlots = bySlot(declared);
+    /** Whether a view's class is the layer's own (null), one of the shim (FALSE) or a mod's (TRUE). */
+    private final ClassValue<Boolean> ofMod = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            if (type.getName().startsWith(shim())) return Boolean.FALSE;
+            return type.getName().startsWith("org.kylebeep.") ? null : Boolean.TRUE;
+        }
+    };
+
+    private ClassValue<boolean[]> bySlot(ClassValue<Set<String>> names) {
+        return new ClassValue<>() {
+            @Override
+            protected boolean[] computeValue(Class<?> type) {
+                Set<String> of = names.get(type);
+                SwapSlot[] slots = SwapSlot.values();
+                boolean[] out = new boolean[slots.length];
+                for (int i = 0; i < out.length; i++) out[i] = methodName(slots[i]) != null && of.contains(methodName(slots[i]) + "/" + arity(slots[i]));
+                return out;
+            }
+        };
+    }
+
     /** The legacy Minecraft version of the swap lists ({@code 1.12.2}). */
     protected abstract String mc();
 
@@ -158,19 +183,18 @@ public abstract class AbstractPlayerSwaps implements SwapAdapter {
         Object view = currentView(entity);
         if (view == null) return null;
         Class<?> cls = view.getClass();
-        if (cls.getName().startsWith("org.kylebeep.")) return null;
+        Boolean mod = ofMod.get(cls);
+        if (mod == null) return null;
         // the plain shim view: swapped only where a coremod replaced the shim class's methods in place
-        if (cls.getName().startsWith(shim())) return ClassSwaps.anyInPlace() && !inPlace.get(cls).isEmpty() ? cls : null;
+        if (!mod) return ClassSwaps.anyInPlace() && !inPlace.get(cls).isEmpty() ? cls : null;
         return cls;
     }
 
     @Override
     public final boolean overrides(Class<?> swapped, SwapSlot slot) {
-        String name = methodName(slot);
-        if (name == null) return false;
-        String key = name + "/" + arity(slot);
-        if (swapped.getName().startsWith(shim())) return inPlace.get(swapped).contains(key);
-        return declared.get(swapped).contains(key) || ClassSwaps.anyInPlace() && inPlace.get(swapped).contains(key);
+        int s = slot.ordinal();
+        if (Boolean.FALSE.equals(ofMod.get(swapped))) return inPlaceSlots.get(swapped)[s];
+        return declaredSlots.get(swapped)[s] || ClassSwaps.anyInPlace() && inPlaceSlots.get(swapped)[s];
     }
 
     /** One start-up line per swap: which overrides are forwarded and which have no place yet. */

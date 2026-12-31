@@ -133,6 +133,13 @@ public final class Tags1171 {
         return forgeField(net.neoforged.neoforge.common.Tags.Fluids.class, Registries.FLUID, name);
     }
 
+    /** Forge's {@code createOptional(id, defaults)}: the tag holds the defaults (suppliers of values; null for none) while no data pack defines it. */
+    static <T> Tag1171.Named<T> withDefaults(Tag1171.Named<T> tag, net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registry, java.util.Set<?> defaults) {
+        ResourceLocation id = tag instanceof NamedTag1171<T> named ? named.key().location() : tag.getName();
+        org.kylebeep.legacyconnector.v1_16_5.migrate.OptionalTagDefaults1165.add(registry, id, defaults);
+        return tag;
+    }
+
     // ---- BlockTags
     public static Tag1171.Named<net.minecraft.world.level.block.Block> blockBind(String id) {
         return bound(named(Registries.BLOCK, id));
@@ -140,6 +147,10 @@ public final class Tags1171 {
 
     public static Tag1171.Named<net.minecraft.world.level.block.Block> blockOptional(ResourceLocation id) {
         return bound(NamedTag1171.of(Registries.BLOCK, id));
+    }
+
+    public static Tag1171.Named<net.minecraft.world.level.block.Block> blockOptional(ResourceLocation id, java.util.Set<?> defaults) {
+        return withDefaults(blockOptional(id), Registries.BLOCK, defaults);
     }
 
     public static Tag1171.Named<net.minecraft.world.level.block.Block> blockField(String name) {
@@ -159,6 +170,10 @@ public final class Tags1171 {
         return bound(NamedTag1171.of(Registries.ITEM, id));
     }
 
+    public static Tag1171.Named<net.minecraft.world.item.Item> itemOptional(ResourceLocation id, java.util.Set<?> defaults) {
+        return withDefaults(itemOptional(id), Registries.ITEM, defaults);
+    }
+
     public static Tag1171.Named<net.minecraft.world.item.Item> itemField(String name) {
         return field(net.minecraft.tags.ItemTags.class, Registries.ITEM, name);
     }
@@ -174,6 +189,10 @@ public final class Tags1171 {
 
     public static Tag1171.Named<net.minecraft.world.level.material.Fluid> fluidOptional(ResourceLocation id) {
         return bound(NamedTag1171.of(Registries.FLUID, id));
+    }
+
+    public static Tag1171.Named<net.minecraft.world.level.material.Fluid> fluidOptional(ResourceLocation id, java.util.Set<?> defaults) {
+        return withDefaults(fluidOptional(id), Registries.FLUID, defaults);
     }
 
     public static Tag1171.Named<net.minecraft.world.level.material.Fluid> fluidField(String name) {
@@ -193,6 +212,10 @@ public final class Tags1171 {
         return bound(NamedTag1171.of(Registries.ENTITY_TYPE, id));
     }
 
+    public static Tag1171.Named<net.minecraft.world.entity.EntityType<?>> entityTypeOptional(ResourceLocation id, java.util.Set<?> defaults) {
+        return withDefaults(entityTypeOptional(id), Registries.ENTITY_TYPE, defaults);
+    }
+
     public static Tag1171.Named<net.minecraft.world.entity.EntityType<?>> entityTypeField(String name) {
         return field(net.minecraft.tags.EntityTypeTags.class, Registries.ENTITY_TYPE, name);
     }
@@ -208,6 +231,10 @@ public final class Tags1171 {
 
     public static Tag1171.Named<net.minecraft.world.level.gameevent.GameEvent> gameEventOptional(ResourceLocation id) {
         return bound(NamedTag1171.of(Registries.GAME_EVENT, id));
+    }
+
+    public static Tag1171.Named<net.minecraft.world.level.gameevent.GameEvent> gameEventOptional(ResourceLocation id, java.util.Set<?> defaults) {
+        return withDefaults(gameEventOptional(id), Registries.GAME_EVENT, defaults);
     }
 
     public static Tag1171.Named<net.minecraft.world.level.gameevent.GameEvent> gameEventField(String name) {

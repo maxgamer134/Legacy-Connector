@@ -203,6 +203,13 @@ public final class ItemCallbacks {
         }
     }
 
+    /** The advanced tooltip's durability in 1.7.10's numbers: the modern maximum is one higher. */
+    public static void durabilityLine(net.minecraft.world.item.ItemStack stack, java.util.List<net.minecraft.network.chat.Component> lines, boolean advanced) {
+        if (!advanced || stack.isEmpty() || !stack.isDamageableItem()
+                || !(stack.getItem() instanceof LegacyItemHolder)) return;
+        org.kylebeep.legacyconnector.core.LegacyDurability.tooltipLine(lines, stack, true);
+    }
+
     /** The damage a use does: none to a stack the legacy item gives no maximum. */
     static int wear(net.minecraft.world.item.ItemStack stack, int amount) {
         return org.kylebeep.legacyconnector.core.LegacyDurability.wear(stack.getMaxDamage(), amount);
@@ -243,21 +250,13 @@ public final class ItemCallbacks {
 
     /**
      * 1.7.10 called {@code onUpdate} only for the main inventory (InventoryPlayer.decrementAnimations), with the real slot index; worn
-     * armor got {@code onArmorTick} instead. 1.21 ticks every compartment with an index within it and {@code selected == index}, so a
-     * worn helmet would arrive as "slot 0, held" and the offhand as slot 0: armor is skipped, the offhand is slot 40 (where the legacy
-     * inventory view keeps it) and never the held item.
+     * armor got {@code onArmorTick} instead. 1.21.1 ticks every compartment and counts on through them (armor 36 to 39, offhand 40): those are
+     * skipped. An offhand is unknown to these mods, and slot 40 lies behind the end of {@code mainInventory}, which they index with the number.
      */
     static void inventoryTick(Item legacy, net.minecraft.world.item.ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (entity instanceof net.minecraft.world.entity.player.Player player) {
             var inv = player.getInventory();
-            if (slot < 0 || slot >= inv.items.size() || inv.items.get(slot) != stack) {
-                if (slot >= 0 && slot < inv.offhand.size() && inv.offhand.get(slot) == stack) {
-                    slot = 40 + slot;
-                    selected = false;
-                } else {
-                    return; // worn armor (onArmorTick) or a stack no longer in its slot
-                }
-            }
+            if (slot < 0 || slot >= inv.items.size() || inv.items.get(slot) != stack) return; // worn, in the offhand, or no longer in its slot
         }
         ItemStack view = ItemStack.mcc$wrap(stack);
         if (view == null) return;
@@ -314,6 +313,8 @@ public final class ItemCallbacks {
                 else return 0.0F;
             }
             float registered = registeredAttackDamage(source);
+            // up to 1.5.2 the answer was the whole damage, the player's base 1 in it
+            if (form == 1 && legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore16(legacy)) return now - 1.0F - registered;
             // a sword was registered 1 below its legacy damage (items.modernCombat, as 1.9 did to swords): the per-hit answer keeps that
             if (registered > 0 && legacy instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemSword
                     && !Double.isNaN(org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.legacyAttackSpeed(legacy))) now -= 1.0F;
@@ -341,6 +342,21 @@ public final class ItemCallbacks {
         }
         return (float) sum;
     }
+
+    /**
+     * The item classes with an onBlockDestroyed that does something: a mod's own, or that of the old tools, swords and shears. The client calls those too:
+     * the tool wears there, and its player hears and sees it break (the server plays that for the others alone).
+     */
+    static final ClassValue<Boolean> OWN_DESTROYED = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != Item.class; c = c.getSuperclass()) {
+                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "onBlockDestroyed", ItemStack.class, World.class,
+                        legacyconnector.v1_7_10.net.minecraft.block.Block.class, int.class, int.class, int.class, EntityLivingBase.class)) return true;
+            }
+            return false;
+        }
+    };
 
     static boolean mineBlock(Item legacy, net.minecraft.world.item.ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
         return legacy.onBlockDestroyed(ItemStack.mcc$wrap(stack), World.mcc$wrap(level), BlockBridge.legacyBlock(state), pos.getX(), pos.getY(), pos.getZ(),

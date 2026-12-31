@@ -342,7 +342,10 @@ public class GL30 extends org.lwjgl.opengl.GL30 {
     }
 
     public static void glGenerateMipmap(int p0) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL30.glGenerateMipmap(p0);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL30.glGenerateMipmap(p0);
+        }
     }
 
     public static void glTexParameterIiv(int p0, int p1, java.nio.IntBuffer p2) {

@@ -69,7 +69,7 @@ class CapsCompare1201Test {
         net.neoforged.fml.loading.LoadingModList.of(java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.Map.of());
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        TestComponents.bindForgeCaps();
+        TestComponents.registerForgeCaps();
         wasShutDown = shutdownField().getBoolean(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.start();
         NeoForge.EVENT_BUS.addListener((Class) AttachCapabilitiesEvent.class, (java.util.function.Consumer) LISTENER);
@@ -114,6 +114,29 @@ class CapsCompare1201Test {
         assertEquals(false, Caps1201.sameStack(changed, new ItemStack(Items.STICK)));
     }
 
+    /** Forge 36's ItemStack.deserializeNBT: {@code if (itemStack.capNBT != null) deserializeCaps(itemStack.capNBT);} */
+    @Test
+    void theCapabilitiesTakeTheSavedDataAtOnce() {
+        org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.remember(net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+        try {
+            var saved = org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.save(stick(7), new CompoundTag());
+            var stack = stick(3);
+            var counter = last;
+            org.kylebeep.legacyconnector.v1_16_5.migrate.Items1165.deserializeNBT(stack, saved);
+            assertEquals(7, counter.value);
+            Caps1201.writeBack(stack);
+            assertEquals(true, Caps1201.sameStack(stack, stick(7)));
+            var plain = new CompoundTag();
+            plain.putString("id", "minecraft:stick");
+            plain.putByte("Count", (byte) 1);
+            org.kylebeep.legacyconnector.v1_16_5.migrate.Items1165.deserializeNBT(stack, plain);
+            assertEquals(7, counter.value, "nothing saved: they keep theirs");
+            assertTrue(stack.has(CompatComponents.FORGE_CAPS.get()));
+        } finally {
+            org.kylebeep.legacyconnector.core.WorldStateReset.serverStopped();
+        }
+    }
+
     /** Read from a file: only the component is there, and nobody asked it for anything yet. */
     @Test
     void aStackThatWasLoadedIsTheSame() {
@@ -125,6 +148,29 @@ class CapsCompare1201Test {
         var other = new ItemStack(Items.STICK);
         other.set(CompatComponents.FORGE_CAPS.get(), saved.get(CompatComponents.FORGE_CAPS.get()).copy());
         assertEquals(false, Caps1201.sameStack(other, stick(4)));
+    }
+
+    /** Forge's {@code ItemStack.save} asked the capabilities and wrote {@code ForgeCaps} beside the tag; its constructor from a tag read it back. */
+    @Test
+    void aSavedStackHoldsWhatIsAttachedNow() {
+        net.minecraft.core.RegistryAccess registries = net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
+        org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.remember(registries);
+        var stack = stick(3);
+        var tag = org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.save(stack, new CompoundTag());
+        assertEquals(3, tag.getCompound("ForgeCaps").getCompound("test:counter").getInt("value"), tag.toString());
+        var read = org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.of(tag);
+        assertEquals(true, Caps1201.sameStack(read, stick(3)));
+        assertEquals(tag, org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.save(read, new CompoundTag()));
+        // a mod changed the saved stack
+        tag.getCompound("ForgeCaps").getCompound("test:counter").putInt("value", 8);
+        assertEquals(true, Caps1201.sameStack(org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.of(tag), stick(8)));
+        // one of Forge's own files
+        var old = new CompoundTag();
+        old.putString("id", "minecraft:stick");
+        old.putByte("Count", (byte) 2);
+        old.put("ForgeCaps", tag.getCompound("ForgeCaps").copy());
+        assertEquals(true, Caps1201.sameStack(org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.of(old), stick(8)));
+        assertFalse(org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.save(new ItemStack(Items.DIRT), new CompoundTag()).contains("ForgeCaps"));
     }
 
     @Test

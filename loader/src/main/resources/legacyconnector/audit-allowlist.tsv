@@ -112,7 +112,6 @@ override-never-called	v1_12_2:net/minecraft/block/Block.recolorBlock(*	1.12.2 ne
 override-never-called	v1_12_2:net/minecraft/tileentity/TileEntity.getDisplayName(*	asked where 1.12.2 asked it, when a GUI is opened on the tile entity: PlayerGuis1122 through IInventory and IInteractionObject
 override-never-called	v1_12_2:net/minecraft/network/NetHandlerPlayServer.setPlayerLocation(*	empty bodies of fake players' handlers: a fake player's modern connection ignores a teleport as well
 override-never-called	v1_12_2:net/minecraft/tileentity/TileEntity.canRenderBreaking(*	the game itself draws the cracks over whatever a tile entity's renderer draws
-override-never-called	*WorldProvider.getWorldHasVoidParticles*	the dark particles near the bottom of the world left the game in 1.8; there is nothing to turn on or off
 field-write-never-read	v1_12_2:net/minecraft/entity/Entity.forceSpawn:Z	the game adds an entity whether or not its chunk is loaded, so a forced spawn needs nothing
 field-write-never-read	v1_7_10:net/minecraft/entity/Entity.forceSpawn:Z	the game adds an entity whether or not its chunk is loaded, so a forced spawn needs nothing
 field-read-never-updated	v1_12_2:net/minecraft/client/renderer/entity/RenderLivingBase.renderMarker:Z	set by 1.12 only while it drew outlines of glowing mobs, which the game draws by its own pass

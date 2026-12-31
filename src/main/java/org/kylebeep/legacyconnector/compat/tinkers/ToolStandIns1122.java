@@ -16,6 +16,7 @@ import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.StackView1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122;
 import org.slf4j.Logger;
@@ -202,7 +203,7 @@ final class ToolStandIns1122 {
         register.setAccessible(true);
         register.invoke(type.getConstructor().newInstance());
         for (Object m : (Collection<?>) Class.forName(API + "library.TinkerRegistry", true, loader).getMethod("getAllModifiers").invoke(null))
-            OWN_MODIFIERS.add((String) m.getClass().getMethod("getIdentifier").invoke(m));
+            OWN_MODIFIERS.add((String) Declared.publicMethod(m.getClass(), "getIdentifier").invoke(m));
     }
 
     /** The 1.12.2 lists for a tool that has none yet. */
@@ -286,9 +287,9 @@ final class ToolStandIns1122 {
         if (slot.equals("Head")) return "head";
         if (slot.equals("Handle")) return "handle";
         try {
-            Object type = tool1710.getClass().getMethod("durabilityType" + slot).invoke(tool1710);
+            Object type = Declared.publicMethod(tool1710.getClass(), "durabilityType" + slot).invoke(tool1710);
             return Integer.valueOf(2).equals(type) ? "head" : "extra";
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             return "extra";
         }
     }

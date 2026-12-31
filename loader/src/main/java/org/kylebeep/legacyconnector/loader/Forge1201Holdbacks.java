@@ -216,6 +216,8 @@ final class Forge1201Holdbacks {
         while (changed) {
             changed = false;
             Set<String> have = new HashSet<>(present);
+            // a 1.21.1 build with other classes is not the library a 1.20.1 mod asks for (the mod failed on the first of them): only the 1.20.1 build is
+            have.removeIf(Forge1201Holdbacks::otherApi);
             for (LegacyJar j : jars) {
                 if (out.containsKey(j) || !loading.test(j)) continue;
                 for (LegacyModDecl m : j.mods) {
@@ -249,6 +251,12 @@ final class Forge1201Holdbacks {
         return out;
     }
 
+    /** Whether the library's NeoForge 1.21.1 build has other classes than the 1.20.1 one ({@code otherApi} in libraries.tsv). */
+    private static boolean otherApi(String id) {
+        NativeLibraries1201.Library lib = NativeLibraries1201.table().get(id);
+        return lib != null && lib.otherApi();
+    }
+
     private static String installHint(LegacyJar jar, String id) {
         LibraryBridges.EngineMod engine = LibraryBridges.engineMod(id, jar);
         if (engine != null) {
@@ -257,6 +265,7 @@ final class Forge1201Holdbacks {
         }
         if (id.equals("connectormod")) return "Install Sinytra Connector and Forgified Fabric API for Minecraft 1.21.1";
         NativeLibraries1201.Library lib = NativeLibraries1201.table().get(id);
+        if (lib != null && lib.otherApi()) return "Install the 1.20.1 build of " + lib.name() + " (" + lib.url() + ") in place of a 1.21.1 build, which has other classes";
         if (lib != null) {
             return "Install the NeoForge 1.21.1 build of " + lib.name() + " (" + lib.url() + ")";
         }
@@ -276,6 +285,10 @@ final class Forge1201Holdbacks {
                     + ". NeoForge would stop the whole game on the missing dependency";
         }
         NativeLibraries1201.Library lib = NativeLibraries1201.table().get(id);
+        if (lib != null && lib.otherApi()) {
+            return "not loaded: it requires the 1.20.1 build of " + lib.name() + ", which is not installed; the NeoForge 1.21.1 build has other classes and cannot stand in."
+                    + " Install the 1.20.1 build in its place (" + lib.url() + ")";
+        }
         if (lib != null) {
             return "not loaded: it requires " + lib.name() + ", which is not installed; install its NeoForge 1.21.1 build (" + lib.url()
                     + "). NeoForge would stop the whole game on the missing dependency";

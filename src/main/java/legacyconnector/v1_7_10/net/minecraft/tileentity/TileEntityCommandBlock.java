@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf;
 import legacyconnector.v1_7_10.net.minecraft.command.server.CommandBlockLogic;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates;
+import legacyconnector.v1_7_10.net.minecraft.util.IChatComponent;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 
 /**
@@ -12,105 +13,149 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
  * command block peripheral drives vanilla command blocks this way).
  */
 public class TileEntityCommandBlock extends TileEntity {
-    private final CommandBlockLogic field_145994_a;
+    private final CommandBlockLogic field_145994_a = new Logic();
+    /** The game's command block this shows; null for a mod's own. */
+    private net.minecraft.world.level.block.entity.CommandBlockEntity mcc$block;
 
     public TileEntityCommandBlock() {
-        this.field_145994_a = new CommandBlockLogic() {
-            @Override
-            public ChunkCoordinates getPlayerCoordinates() {
-                return new ChunkCoordinates(xCoord, yCoord, zCoord);
-            }
-
-            @Override
-            public World getEntityWorld() {
-                return getWorldObj();
-            }
-
-            @Override
-            public void setCommand(String command) {
-                super.setCommand(command);
-                markDirty();
-            }
-
-            @Override
-            public void func_145756_e() {
-                if (worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
-            }
-
-            @Override
-            public int func_145751_f() {
-                return 0;
-            }
-
-            @Override
-            public void func_145757_a(ByteBuf buf) {
-                buf.writeInt(xCoord);
-                buf.writeInt(yCoord);
-                buf.writeInt(zCoord);
-            }
-        };
     }
 
     /** View of a vanilla command block. */
     public TileEntityCommandBlock(net.minecraft.world.level.block.entity.CommandBlockEntity block) {
-        net.minecraft.world.level.BaseCommandBlock modern = block.getCommandBlock();
-        this.field_145994_a = new CommandBlockLogic() {
-            @Override
-            public ChunkCoordinates getPlayerCoordinates() {
-                return new ChunkCoordinates(xCoord, yCoord, zCoord);
-            }
+        this.mcc$block = block;
+    }
 
-            @Override
-            public World getEntityWorld() {
-                return getWorldObj();
-            }
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.CommandBlockEntity block)) return;
+        mcc$block = block;
+    }
 
-            @Override
-            public void setCommand(String command) {
-                modern.setCommand(command == null ? "" : command);
-                block.setChanged();
-            }
+    private final class Logic extends CommandBlockLogic {
+        private net.minecraft.world.level.BaseCommandBlock modern() {
+            return mcc$block == null ? null : mcc$block.getCommandBlock();
+        }
 
-            @Override
-            public String getCustomName() {
-                return modern.getCommand();
-            }
+        @Override
+        public ChunkCoordinates getPlayerCoordinates() {
+            return new ChunkCoordinates(xCoord, yCoord, zCoord);
+        }
 
-            @Override
-            public void func_145754_b(String name) {
-                super.func_145754_b(name);
-                modern.setCustomName(name == null ? null : net.minecraft.network.chat.Component.literal(name));
-                block.setChanged();
-            }
+        @Override
+        public World getEntityWorld() {
+            return getWorldObj();
+        }
 
-            @Override
-            public int getSuccessCount() {
-                return modern.getSuccessCount();
+        @Override
+        public void setCommand(String command) {
+            var modern = modern();
+            if (modern == null) {
+                super.setCommand(command);
+                markDirty();
+                return;
             }
+            modern.setCommand(command == null ? "" : command);
+            mcc$block.setChanged();
+        }
 
-            @Override
-            public void func_145755_a(World world) {
-                var level = block.getLevel();
-                if (level != null && !level.isClientSide()) modern.performCommand(level);
-            }
+        @Override
+        public String getCustomName() {
+            var modern = modern();
+            return modern == null ? super.getCustomName() : modern.getCommand();
+        }
 
-            @Override
-            public void func_145756_e() {
-                block.setChanged();
-            }
+        @Override
+        public String getCommandSenderName() {
+            var modern = modern();
+            return modern == null ? super.getCommandSenderName() : modern.getName().getString();
+        }
 
-            @Override
-            public int func_145751_f() {
-                return 0;
-            }
+        @Override
+        public void func_145754_b(String name) {
+            super.func_145754_b(name);
+            var modern = modern();
+            if (modern == null) return;
+            modern.setCustomName(name == null ? null : net.minecraft.network.chat.Component.literal(name));
+            mcc$block.setChanged();
+        }
 
-            @Override
-            public void func_145757_a(ByteBuf buf) {
-                buf.writeInt(xCoord);
-                buf.writeInt(yCoord);
-                buf.writeInt(zCoord);
+        @Override
+        public int getSuccessCount() {
+            var modern = modern();
+            return modern == null ? super.getSuccessCount() : modern.getSuccessCount();
+        }
+
+        @Override
+        public IChatComponent getLastOutput() {
+            var modern = modern();
+            if (modern == null) return super.getLastOutput();
+            return modern.getLastOutput().getString().isEmpty() ? null : IChatComponent.mcc$fromModern(modern.getLastOutput());
+        }
+
+        @Override
+        public void func_145750_b(IChatComponent output) {
+            super.func_145750_b(output);
+            var modern = modern();
+            if (modern != null) modern.setLastOutput(output == null ? null : output.mcc$toModern());
+        }
+
+        @Override
+        public void func_145755_a(World world) {
+            var modern = modern();
+            if (modern == null) {
+                super.func_145755_a(world);
+                return;
             }
-        };
+            var level = mcc$block.getLevel();
+            if (level != null && !level.isClientSide()) modern.performCommand(level);
+        }
+
+        @Override
+        public void writeDataToNBT(NBTTagCompound tag) {
+            super.writeDataToNBT(tag);
+            var modern = modern();
+            if (modern == null) return;
+            tag.setString("Command", getCustomName());
+            tag.setInteger("SuccessCount", getSuccessCount());
+            tag.setString("CustomName", getCommandSenderName());
+            var output = getLastOutput();
+            if (output == null) tag.removeTag("LastOutput");
+            else tag.setString("LastOutput", IChatComponent.Serializer.componentToJson(output));
+            tag.setBoolean("TrackOutput", modern.isTrackOutput());
+        }
+
+        @Override
+        public void readDataFromNBT(NBTTagCompound tag) {
+            super.readDataFromNBT(tag);
+            var modern = modern();
+            if (modern == null || !tag.hasKey("Command", 8)) return;
+            modern.setCommand(tag.getString("Command"));
+            modern.setSuccessCount(tag.getInteger("SuccessCount"));
+            String name = tag.getString("CustomName");
+            if (!name.isEmpty()) modern.setCustomName(name.equals("@") ? null : net.minecraft.network.chat.Component.literal(name)); // "@" is one without a name
+            if (tag.hasKey("LastOutput", 8)) func_145750_b(IChatComponent.Serializer.jsonToComponent(tag.getString("LastOutput")));
+            if (tag.hasKey("TrackOutput", 1)) modern.setTrackOutput(tag.getBoolean("TrackOutput"));
+            mcc$block.setChanged();
+        }
+
+        @Override
+        public void func_145756_e() {
+            if (mcc$block != null) mcc$block.setChanged();
+            else if (worldObj != null) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+        }
+
+        @Override
+        public int func_145751_f() {
+            return 0;
+        }
+
+        @Override
+        public void func_145757_a(ByteBuf buf) {
+            buf.writeInt(xCoord);
+            buf.writeInt(yCoord);
+            buf.writeInt(zCoord);
+        }
     }
 
     @Override

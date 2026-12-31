@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.NonNullList;
@@ -13,8 +14,12 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
+import net.minecraft.world.item.crafting.SmithingTrimRecipe;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacySmithingSerializer1192;
 
 /**
  * The vanilla shaped/shapeless/cooking network forms in the layout of the calling mod's version: 1.16.5-1.19.2 have no category (and shaped no
@@ -50,21 +55,6 @@ class VanillaWireLayoutTest {
         assertFalse(buf.isReadable(), "nothing left over");
     }
 
-    @Test
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    void the1192SmithingFormHasNoTemplate() {
-        var recipe = new net.minecraft.world.item.crafting.SmithingTransformRecipe(Ingredient.EMPTY, Ingredient.of(Items.DIRT),
-                Ingredient.of(Items.STICK), new ItemStack(Items.STONE, 2));
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        org.junit.jupiter.api.Assertions.assertTrue(
-                RecipeCompat.VanillaWire.write((RecipeSerializer) RecipeSerializer.SMITHING_TRANSFORM, buf, recipe, false), "written by the old layout");
-        // what a 1.16.5 to 1.19.2 reader does: base, addition, result
-        org.junit.jupiter.api.Assertions.assertTrue(MiscCompat.ingredientFromNetwork(buf).test(new ItemStack(Items.DIRT)));
-        org.junit.jupiter.api.Assertions.assertTrue(MiscCompat.ingredientFromNetwork(buf).test(new ItemStack(Items.STICK)));
-        assertEquals(Items.STONE, MiscCompat.readItem(buf).getItem());
-        assertFalse(buf.isReadable(), "nothing left over");
-    }
-
     /** The reader has one layout for every smithing recipe, so a recipe with a template goes out in it too. */
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -90,6 +80,47 @@ class VanillaWireLayoutTest {
             var read = (ShapelessRecipe) RecipeCompat.VanillaWire.read((RecipeSerializer) RecipeSerializer.SHAPELESS_RECIPE, buf, v1193);
             assertEquals(1, read.getIngredients().size());
             assertEquals(2, read.getResultItem(null).getCount());
+            assertFalse(buf.isReadable(), "layout " + v1193);
+        }
+    }
+
+    /** What a 1.16.5-1.19.2 mod reads by hand after the game's smithing serializer wrote it (a quiver upgrade): base, addition, result. */
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void theSmithingFormOf1192HasNoTemplate() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        var recipe = new SmithingTransformRecipe(Ingredient.EMPTY, Ingredient.of(Items.DIRT), Ingredient.of(Items.IRON_INGOT), new ItemStack(Items.STONE, 2));
+        for (RecipeSerializer serializer : new RecipeSerializer[] {RecipeSerializer.SMITHING_TRANSFORM, LegacySmithingSerializer1192.INSTANCE}) {
+            assertTrue(RecipeCompat.VanillaWire.write(serializer, buf, recipe, false));
+            assertEquals(Items.DIRT, MiscCompat.ingredientFromNetwork(buf).getItems()[0].getItem());
+            assertEquals(Items.IRON_INGOT, MiscCompat.ingredientFromNetwork(buf).getItems()[0].getItem());
+            ItemStack result = MiscCompat.readItem(buf);
+            assertEquals(Items.STONE, result.getItem());
+            assertEquals(2, result.getCount());
+            assertFalse(buf.isReadable(), "nothing left over");
+        }
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void smithingAndStonecuttingRoundTrip() {
+        Ingredient a = Ingredient.of(Items.DIRT), b = Ingredient.of(Items.IRON_INGOT), c = Ingredient.of(Items.PAPER);
+        for (boolean v1193 : new boolean[] {false, true}) {
+            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+            RecipeSerializer transform = RecipeSerializer.SMITHING_TRANSFORM, trim = RecipeSerializer.SMITHING_TRIM, cutter = RecipeSerializer.STONECUTTER;
+            RecipeCompat.VanillaWire.write(transform, buf, new SmithingTransformRecipe(v1193 ? c : Ingredient.EMPTY, a, b, new ItemStack(Items.STONE)), v1193);
+            var read = assertInstanceOf(SmithingTransformRecipe.class, RecipeCompat.VanillaWire.read(transform, buf, v1193));
+            assertEquals(v1193, read.isTemplateIngredient(new ItemStack(Items.PAPER)));
+            assertTrue(read.isBaseIngredient(new ItemStack(Items.DIRT)));
+            assertTrue(read.isAdditionIngredient(new ItemStack(Items.IRON_INGOT)));
+            RecipeCompat.VanillaWire.write(trim, buf, new SmithingTrimRecipe(c, a, b), v1193);
+            var trimmed = assertInstanceOf(SmithingTrimRecipe.class, RecipeCompat.VanillaWire.read(trim, buf, v1193));
+            assertTrue(trimmed.isTemplateIngredient(new ItemStack(Items.PAPER)));
+            assertTrue(trimmed.isAdditionIngredient(new ItemStack(Items.IRON_INGOT)));
+            RecipeCompat.VanillaWire.write(cutter, buf, new StonecutterRecipe("g", a, new ItemStack(Items.STONE, 3)), v1193);
+            var cut = assertInstanceOf(StonecutterRecipe.class, RecipeCompat.VanillaWire.read(cutter, buf, v1193));
+            assertEquals("g", cut.getGroup());
+            assertEquals(3, cut.getResultItem(null).getCount());
             assertFalse(buf.isReadable(), "layout " + v1193);
         }
     }

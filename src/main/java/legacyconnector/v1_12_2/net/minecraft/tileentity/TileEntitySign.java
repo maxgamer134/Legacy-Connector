@@ -15,7 +15,7 @@ public class TileEntitySign extends TileEntity implements org.kylebeep.legacycon
     public int lineBeingEdited = -1;
     private boolean isEditable = true;
     private EntityPlayer player;
-    private final net.minecraft.world.level.block.entity.SignBlockEntity mcc$sign;
+    private net.minecraft.world.level.block.entity.SignBlockEntity mcc$sign;
 
     public TileEntitySign() {
         this.mcc$sign = null;
@@ -27,6 +27,25 @@ public class TileEntitySign extends TileEntity implements org.kylebeep.legacycon
         mcc$refresh();
     }
 
+    /** A mod often writes the lines and says nothing: what it wrote before the move goes along. */
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) return;
+        var lines = signText.clone();
+        var seen = mcc$seen.clone();
+        boolean own = mcc$sign == null, wrote = false;
+        mcc$sign = sign;
+        mcc$read = null;
+        mcc$refresh();
+        for (int i = 0; i < 4; i++) {
+            if (!own && lines[i] == seen[i]) continue;
+            signText[i] = lines[i];
+            wrote = true;
+        }
+        if (wrote) mcc$flush();
+    }
+
     private static net.minecraft.core.HolderLookup.Provider mcc$lookup(net.minecraft.world.level.Level level) {
         return level != null ? level.registryAccess()
                 : net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
@@ -36,6 +55,9 @@ public class TileEntitySign extends TileEntity implements org.kylebeep.legacycon
     public net.minecraft.world.level.block.entity.SignBlockEntity mcc$modern() {
         return mcc$sign;
     }
+
+    /** The lines as last read from the game's sign. */
+    private final ITextComponent[] mcc$seen = new ITextComponent[4];
 
     /** The text the lines were last read from: read again only when the sign has another one (a renderer asks for the view every frame). */
     private net.minecraft.world.level.block.entity.SignText mcc$read;
@@ -76,9 +98,9 @@ public class TileEntitySign extends TileEntity implements org.kylebeep.legacycon
         var lookup = mcc$lookup(mcc$sign.getLevel());
         for (int i = 0; i < 4; i++) {
             try {
-                signText[i] = ITextComponent.Serializer.jsonToComponent(net.minecraft.network.chat.Component.Serializer.toJson(text.getMessage(i, false), lookup));
+                signText[i] = mcc$seen[i] = ITextComponent.Serializer.jsonToComponent(net.minecraft.network.chat.Component.Serializer.toJson(text.getMessage(i, false), lookup));
             } catch (RuntimeException e) {
-                signText[i] = new TextComponentString(text.getMessage(i, false).getString());
+                signText[i] = mcc$seen[i] = new TextComponentString(text.getMessage(i, false).getString());
             }
         }
     }
@@ -88,10 +110,15 @@ public class TileEntitySign extends TileEntity implements org.kylebeep.legacycon
         if (mcc$sign == null) return;
         var text = mcc$sign.getFrontText();
         for (int i = 0; i < 4; i++) text = text.setMessage(i, signText[i] == null ? net.minecraft.network.chat.Component.empty() : signText[i].mcc$modern());
+        var level = mcc$sign.getLevel();
+        if (level == null) { // of a chunk that is still generated: nobody to tell
+            mcc$sign.frontText = text;
+            mcc$sign.setChanged();
+            return;
+        }
         mcc$sign.setText(text, true);
         mcc$sign.setChanged();
-        var level = mcc$sign.getLevel();
-        if (level != null) level.sendBlockUpdated(mcc$sign.getBlockPos(), mcc$sign.getBlockState(), mcc$sign.getBlockState(), 3);
+        level.sendBlockUpdated(mcc$sign.getBlockPos(), mcc$sign.getBlockState(), mcc$sign.getBlockState(), 3);
     }
 
     @Override
@@ -120,6 +147,7 @@ public class TileEntitySign extends TileEntity implements org.kylebeep.legacycon
                 signText[i] = new TextComponentString(s);
             }
         }
+        if (mcc$sign != null) mcc$flush();
     }
 
     @Override

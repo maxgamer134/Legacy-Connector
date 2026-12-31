@@ -15,6 +15,7 @@ public class MinecraftForgeClient {
     /** As Forge's map: a null renderer clears the item's (LOTR clears every item's on each resource reload, then registers anew). */
     public static void registerItemRenderer(Item item, IItemRenderer renderer) {
         if (item == null) return;
+        HELD_FORMS.remove(item);
         if (renderer != null) RENDERERS.put(item, renderer);
         else RENDERERS.remove(item);
     }
@@ -27,6 +28,30 @@ public class MinecraftForgeClient {
         } catch (RuntimeException | LinkageError e) {
             return null;
         }
+    }
+
+    /** Items whose renderer is of a Forge that asked otherwise for the first person: true asks for {@code EQUIPPED} at once, false when the first form is declined. */
+    private static final Map<Item, Boolean> HELD_FORMS = new ConcurrentHashMap<>();
+
+    /**
+     * {@code one}: Forge 1.4.7 knew {@code EQUIPPED} alone, for both views. {@code fallsBack}: Forge 1.5.2's ItemRenderer asked again with {@code EQUIPPED}
+     * where no renderer took {@code EQUIPPED_FIRST_PERSON}; 1.6.4 and later did not.
+     */
+    public static void mcc$heldForms(Item item, boolean one, boolean fallsBack) {
+        if (one || fallsBack) HELD_FORMS.put(item, one);
+        else HELD_FORMS.remove(item);
+    }
+
+    /** The render type the Forge of the item's renderer asked for where 1.7.10 asks for {@code type}. */
+    public static IItemRenderer.ItemRenderType mcc$form(ItemStack stack, IItemRenderer.ItemRenderType type) {
+        if (type != IItemRenderer.ItemRenderType.EQUIPPED_FIRST_PERSON || stack == null || stack.getItem() == null) return type;
+        Boolean one = HELD_FORMS.get(stack.getItem());
+        if (one == null || !one && getItemRenderer(stack, type) != null) return type;
+        return IItemRenderer.ItemRenderType.EQUIPPED;
+    }
+
+    public static boolean mcc$anyRenderer() {
+        return !RENDERERS.isEmpty();
     }
 
     public static boolean mcc$hasRenderer(Item item) {

@@ -54,6 +54,7 @@ class GeneratedShapes1122Test {
         @Override public void markPosForPostprocessing(net.minecraft.core.BlockPos pos) { marked.add(pos.immutable()); }
         @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(net.minecraft.core.BlockPos pos) { return null; }
         @Override public void removeBlockEntity(net.minecraft.core.BlockPos pos) { }
+        @Override public void setBlockEntity(net.minecraft.world.level.block.entity.BlockEntity tile) { }
     }
 
     private static class Region extends net.minecraft.server.level.WorldGenRegion {
@@ -61,11 +62,13 @@ class GeneratedShapes1122Test {
         Noted chunk;
         net.minecraft.server.level.ServerLevel level;
         Set<net.minecraft.core.BlockPos> ticks;
+        boolean tiles; // whether the region is asked for block entities as the game's is; without, there are none
 
         Region() {
             super(null, null, null, null);
         }
 
+        @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(net.minecraft.core.BlockPos pos) { return tiles ? super.getBlockEntity(pos) : null; }
         @Override public net.minecraft.world.level.ChunkPos getCenter() { return new net.minecraft.world.level.ChunkPos(0, 0); }
         @Override public boolean hasChunk(int x, int z) { return true; }
         @Override public net.minecraft.server.level.ServerLevel getLevel() { return level; }
@@ -85,6 +88,7 @@ class GeneratedShapes1122Test {
     private static Region region() throws ReflectiveOperationException {
         var region = Allocated.of(Region.class);
         region.blocks = new HashMap<>();
+        region.tiles = true;
         region.ticks = new HashSet<>();
         region.chunk = Allocated.of(Noted.class);
         region.chunk.marked = new HashSet<>();
@@ -162,6 +166,84 @@ class GeneratedShapes1122Test {
         assertEquals(birch.setValue(distance, 1), region.blocks.get(new net.minecraft.core.BlockPos(4, 60, 5)));
         assertEquals(birch.setValue(distance, 1), region.blocks.get(new net.minecraft.core.BlockPos(5, 60, 5)));
         assertEquals(Set.of(new net.minecraft.core.BlockPos(4, 60, 5)), region.ticks);
+    }
+
+    private static void place(World world, int x, int y, int z, String size, String blocks, String palette) throws Exception {
+        var template = new legacyconnector.v1_12_2.net.minecraft.world.gen.structure.template.Template();
+        template.read(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(net.minecraft.nbt.TagParser.parseTag(
+                "{DataVersion:1343,size:" + size + ",entities:[],blocks:[" + blocks + "],palette:[" + palette + "]}")));
+        template.addBlocksToWorld(world, new BlockPos(x, y, z), new legacyconnector.v1_12_2.net.minecraft.world.gen.structure.template.PlacementSettings(), 2);
+    }
+
+    /** A structure file of 1.12.2 calls every upper half a sunflower. */
+    @Test
+    void aTallPlantOfATemplateIsOnePlant() throws Exception {
+        var region = region();
+        region.blocks.put(new net.minecraft.core.BlockPos(3, 59, 5), Blocks.FARMLAND.defaultBlockState()); // on nothing it goes; tests have no tag that says what dirt is
+        place(over(region), 3, 60, 5, "[1,2,1]", "{pos:[0,0,0],state:0},{pos:[0,1,0],state:1}",
+                "{Name:\"minecraft:double_plant\",Properties:{facing:\"north\",half:\"lower\",variant:\"double_grass\"}},"
+                        + "{Name:\"minecraft:double_plant\",Properties:{facing:\"north\",half:\"upper\",variant:\"sunflower\"}}");
+        var half = net.minecraft.world.level.block.DoublePlantBlock.HALF;
+        var low = new net.minecraft.core.BlockPos(3, 60, 5);
+        assertTrue(region.getBlockState(low).is(Blocks.TALL_GRASS));
+        assertEquals(Blocks.TALL_GRASS.defaultBlockState().setValue(half, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), region.getBlockState(low.above()));
+    }
+
+    private static final String DOOR = "{Name:\"minecraft:wooden_door\",Properties:{facing:\"north\",half:\"lower\",hinge:\"left\",open:\"false\",powered:\"false\"}},"
+            + "{Name:\"minecraft:wooden_door\",Properties:{facing:\"north\",half:\"upper\",hinge:\"left\",open:\"false\",powered:\"false\"}},{Name:\"minecraft:stone\"},{Name:\"minecraft:air\"}";
+
+    /** The upgrade of the block list alone made heads air, every bed red and put a cactus into every pot. */
+    @Test
+    void headsBedsAndPotsOfATemplateAreWhatTheirTilesSay() throws Exception {
+        var region = region();
+        region.tiles = false;
+        place(over(region), 3, 60, 5, "[4,2,1]", "{pos:[0,0,0],state:4},{pos:[1,0,0],state:4},{pos:[2,0,0],state:4},{pos:[3,0,0],state:4},"
+                        + "{pos:[0,1,0],state:0,nbt:{id:\"minecraft:skull\",SkullType:4b,Rot:6b}},{pos:[1,1,0],state:1,nbt:{id:\"minecraft:flower_pot\",Item:\"minecraft:red_flower\",Data:1}},"
+                        + "{pos:[2,1,0],state:2,nbt:{id:\"minecraft:bed\",color:3}},{pos:[3,1,0],state:3,nbt:{id:\"minecraft:bed\",color:3}}",
+                "{Name:\"minecraft:skull\",Properties:{facing:\"up\",nodrop:\"false\"}},{Name:\"minecraft:flower_pot\",Properties:{contents:\"empty\",legacy_data:\"0\"}},"
+                        + "{Name:\"minecraft:bed\",Properties:{facing:\"east\",occupied:\"false\",part:\"foot\"}},{Name:\"minecraft:bed\",Properties:{facing:\"east\",occupied:\"false\",part:\"head\"}},{Name:\"minecraft:stone\"}");
+        var at = new net.minecraft.core.BlockPos(3, 61, 5);
+        assertEquals(Blocks.CREEPER_HEAD.defaultBlockState().setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, 6), region.getBlockState(at));
+        assertEquals(Blocks.POTTED_BLUE_ORCHID.defaultBlockState(), region.getBlockState(at.east()));
+        assertTrue(region.getBlockState(at.east(2)).is(Blocks.LIGHT_BLUE_BED));
+        assertTrue(region.getBlockState(at.east(3)).is(Blocks.LIGHT_BLUE_BED));
+    }
+
+    /** The second pass of 1.12.2 ran while a chunk was generated too: what has no ground, half a bed and a vine's loose side went. */
+    @Test
+    void whatATemplateLeavesInTheAirGoes() throws Exception {
+        var region = region();
+        place(over(region), 3, 60, 5, "[4,1,2]", "{pos:[0,0,0],state:0},{pos:[1,0,0],state:1},{pos:[2,0,0],state:2},{pos:[2,0,1],state:3}",
+                "{Name:\"minecraft:tallgrass\",Properties:{type:\"tall_grass\"}},{Name:\"minecraft:bed\",Properties:{facing:\"west\",occupied:\"false\",part:\"foot\"}},"
+                        + "{Name:\"minecraft:vine\",Properties:{north:\"true\",south:\"true\",east:\"false\",west:\"false\",up:\"false\"}},{Name:\"minecraft:stone\"}");
+        var at = new net.minecraft.core.BlockPos(3, 60, 5);
+        assertTrue(region.getBlockState(at).isAir(), "grass on nothing");
+        assertTrue(region.getBlockState(at.east()).isAir(), "half a bed");
+        assertEquals(Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.SOUTH, true), region.getBlockState(at.east(2)));
+    }
+
+    /** The second pass of 1.12.2 told the blocks around, and a door with a half or its floor missing went. */
+    @Test
+    void aDoorThatAnotherPartOfTheBuildingCutsInTwoGoes() throws Exception {
+        var region = region();
+        var world = over(region);
+        var foot = new net.minecraft.core.BlockPos(3, 61, 5);
+        String whole = "{pos:[0,0,0],state:2},{pos:[0,1,0],state:0},{pos:[0,2,0],state:1}";
+        place(world, 3, 60, 5, "[1,3,1]", whole, DOOR);
+        assertTrue(region.getBlockState(foot).is(Blocks.OAK_DOOR));
+        assertTrue(region.getBlockState(foot.above()).is(Blocks.OAK_DOOR));
+        place(world, 3, 61, 5, "[1,1,1]", "{pos:[0,0,0],state:3}", DOOR); // its lower half
+        assertTrue(region.getBlockState(foot.above()).isAir(), "the upper half stayed");
+        place(world, 3, 60, 5, "[1,3,1]", whole, DOOR);
+        place(world, 3, 62, 5, "[1,1,1]", "{pos:[0,0,0],state:2}", DOOR); // its upper half
+        assertTrue(region.getBlockState(foot).isAir(), "the lower half stayed");
+        assertTrue(region.getBlockState(foot.above()).is(Blocks.STONE));
+        place(world, 3, 60, 5, "[1,3,1]", whole, DOOR);
+        place(world, 3, 60, 5, "[1,1,1]", "{pos:[0,0,0],state:3}", DOOR); // its floor
+        assertTrue(region.getBlockState(foot).isAir());
+        assertTrue(region.getBlockState(foot.above()).isAir());
+        place(world, 3, 62, 5, "[1,1,1]", "{pos:[0,0,0],state:1}", DOOR); // an upper half alone, the lower one was in another part
+        assertTrue(region.getBlockState(foot.above()).isAir());
     }
 
     @Test

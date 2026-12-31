@@ -13,6 +13,7 @@ import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.PathfindingContext;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.AskedOverrides1201;
 
 /**
  * Forward stage A1, round 10 (entity-ai): 1.16 path finding members that later versions reshaped ({@code forward/1.16.5/mc-calls.tsv} and
@@ -82,6 +83,8 @@ public final class Pathing1165 {
 
     /** {@code navigation.isInLiquid()}: the mob is in water, a bubble column or lava. */
     public static boolean isInLiquid(PathNavigation navigation) {
+        var own = AskedOverrides1201.own(navigation, AskedOverrides1201.InLiquid.class, "isInLiquid()Z");
+        if (own != null) return own.isInLiquid();
         Mob mob = (Mob) NAVIGATION_MOB.get(navigation);
         return mob.isInWaterOrBubble() || mob.isInLava();
     }

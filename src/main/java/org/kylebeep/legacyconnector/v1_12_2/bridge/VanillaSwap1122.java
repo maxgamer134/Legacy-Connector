@@ -455,6 +455,7 @@ public final class VanillaSwap1122 {
 
     public static boolean stepOn(BlockSwap s, Level level, BlockPos pos, Entity entity, Runnable vanilla) {
         if (!s.walk) return false;
+        if (!org.kylebeep.legacyconnector.core.entity.Footsteps.walks(entity)) return true; // canTriggerWalking() came first
         forward("stepOn", s, vanilla, () -> s.replacement.onEntityWalk(world(level), pos(pos), entity(entity)));
         return true;
     }
@@ -644,7 +645,7 @@ public final class VanillaSwap1122 {
             }
             World w = world(params.getLevel());
             var out = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
-            for (ItemStack stack : Block.mcc$captureSpawns(() -> s.replacement.dropBlockAsItemWithChance(w, pos(BlockPos.containing(origin)), old, 1.0F / blast, 0))) {
+            for (ItemStack stack : Block.mcc$captureSpawns(s.replacement, () -> s.replacement.dropBlockAsItemWithChance(w, pos(BlockPos.containing(origin)), old, 1.0F / blast, 0))) {
                 if (!stack.isEmpty()) out.add(Stacks1122.toModern(stack));
             }
             return out;

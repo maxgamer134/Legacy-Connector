@@ -111,7 +111,7 @@ public abstract class DataDumper extends Option {
     public void drawButton(int mousex, int mousey, Rectangle4i b, String text) {
         boolean hover = b.contains(mousex, mousey);
         // NEI cut the button out of the game's widget texture, which modern versions no longer have as one sheet
-        GuiDraw.drawRect(b.x, b.y, b.w, b.h, hover ? 0xFF7078A0 : 0xFF606060);
+        legacyconnector.v1_7_10.net.minecraft.client.gui.Gui.mcc$box(b.x, b.y, b.x + b.w, b.y + b.h, hover ? 0xFF7078A0 : 0xFF606060);
         GuiDraw.drawStringC(text, b.x, b.y, b.w, b.h, getTextColour(hover));
     }
 

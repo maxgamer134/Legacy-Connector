@@ -46,7 +46,7 @@ public class MobSpawnerBaseLogic {
 
     private static final java.util.Set<String> UNRESOLVED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    private final SpawnerBlockEntity host;
+    private SpawnerBlockEntity host;
 
     /**
      * Phantom fields: the spawner's settings. A view of a vanilla spawner block reads and writes the modern spawner's own (mods hold a spawner's
@@ -177,12 +177,25 @@ public class MobSpawnerBaseLogic {
         this.host = host;
     }
 
+    /** Its tile entity shows this spawner of the game from here on; a mod that holds the logic keeps it. */
+    void mcc$show(SpawnerBlockEntity host) {
+        this.host = host;
+        cachedEntity = null;
+    }
+
     // ------------------------------------------------------------------ what it spawns
 
     public void setEntityName(String name) {
-        this.entityTypeName = name == null ? "Pig" : name;
+        this.entityTypeName = name == null ? "" : name;
         EntityType<?> type = typeFor(entityTypeName);
-        if (type != null && host != null) host.setEntityId(type, RandomSource.create());
+        if (host == null || getRandomEntity() != null) return; // an entry goes before the name
+        if (type != null) host.setEntityId(type, RandomSource.create());
+        else mcc$nobody();
+    }
+
+    private void mcc$nobody() {
+        org.kylebeep.legacyconnector.core.PlacedSpawner.nobody(host.getSpawner());
+        host.setChanged();
     }
 
     /** The legacy name of the mob a vanilla spawner block (a view's host) is set to; null when it names none. */
@@ -257,11 +270,16 @@ public class MobSpawnerBaseLogic {
     }
 
     public void setRandomEntity(WeightedRandomMinecart entity) {
+        boolean hadOne = randomEntity != null;
         this.randomEntity = entity;
+        if (entity == null && hadOne) setEntityName(entityTypeName);
         // the modern spawner holds the mob in its own spawn data; a legacy spawn entry (Roguelike Dungeons sets one right after the name) must leave it with an id
-        if (entity != null && host != null && entity.entityTypeName != null) {
+        if (entity != null && host != null) {
             EntityType<?> type = typeFor(entity.entityTypeName);
-            if (type == null) return;
+            if (type == null) {
+                mcc$nobody();
+                return;
+            }
             host.setEntityId(type, RandomSource.create());
             // the entry is the whole mob (equipment, name, a mod's own keys), not only its id
             var next = host.getSpawner().nextSpawnData;
@@ -367,8 +385,11 @@ public class MobSpawnerBaseLogic {
 
     /** {@code func_98265_a}: spawns the entity with the spawn data's NBT (or as if from an egg) and returns it. */
     public Entity spawnEntity(Entity entity) {
-        if (entity == null) return null;
-        World world = Entity.mcc$get$worldObj(entity) != null ? Entity.mcc$get$worldObj(entity) : getSpawnerWorld();
+        return entity == null ? null : prepare(entity, Entity.mcc$get$worldObj(entity));
+    }
+
+    /** Gives the entity its data and its mounts and adds them to {@code world}; to none when that is null, for a mob that is only shown. */
+    private Entity prepare(Entity entity, World world) {
         if (getRandomEntity() != null) {
             NBTTagCompound tag = new NBTTagCompound();
             entity.writeToNBTOptional(tag);
@@ -379,11 +400,38 @@ public class MobSpawnerBaseLogic {
             }
             entity.readFromNBT(tag);
             if (world != null) world.spawnEntityInWorld(entity);
+            spawnMounts(entity, tag, world);
         } else if (entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase && world != null) {
             if (entity instanceof EntityLiving living) living.onSpawnWithEgg(null);
             world.spawnEntityInWorld(entity);
         }
         return entity;
+    }
+
+    /** An entity to be shown. 1.7.10 made it without a world; today it needs one to be drawn and to hold things: the spawner's, which is not told of it. */
+    private Entity shown(String name) {
+        return EntityList.createEntityByName(name, getSpawnerWorld());
+    }
+
+    /** What the spawn data's {@code Riding} names, one below the other. */
+    private void spawnMounts(Entity rider, NBTTagCompound tag, World world) {
+        while (tag.hasKey("Riding", 10)) {
+            NBTTagCompound below = (NBTTagCompound) tag.getCompoundTag("Riding");
+            Entity mount = world == null ? shown(below.getString("id")) : EntityList.createEntityByName(below.getString("id"), world);
+            if (mount != null) {
+                NBTTagCompound merged = new NBTTagCompound();
+                mount.writeToNBTOptional(merged);
+                for (String key : below.getKeySet()) merged.setTag(key, below.getTag(key).copy());
+                mount.readFromNBT(merged);
+                mount.setLocationAndAngles(Entity.mcc$get$posX(rider), Entity.mcc$get$posY(rider), Entity.mcc$get$posZ(rider),
+                        Entity.mcc$get$rotationYaw(rider), Entity.mcc$get$rotationPitch(rider));
+                if (world != null) world.spawnEntityInWorld(mount);
+                rider.mountEntity(mount);
+            }
+            rider = mount;
+            tag = below;
+            if (rider == null) return; // the original failed at the next one here
+        }
     }
 
     private void resetTimer() {
@@ -409,11 +457,8 @@ public class MobSpawnerBaseLogic {
     /** The mob drawn inside the cage. */
     public Entity getEntityToRender() {
         if (cachedEntity == null) {
-            Entity entity = EntityList.createEntityByName(getEntityNameToSpawn(), null);
-            if (entity != null) {
-                spawnEntity(entity);
-                cachedEntity = entity;
-            }
+            Entity entity = shown(getEntityNameToSpawn());
+            if (entity != null) cachedEntity = prepare(entity, null);
         }
         return cachedEntity;
     }
@@ -475,7 +520,7 @@ public class MobSpawnerBaseLogic {
             }
             host.getSpawner().load(host.getLevel(), host.getBlockPos(), modern);
             if (getRandomEntity() != null) setRandomEntity(getRandomEntity());
-            else setEntityName(entityTypeName.isEmpty() ? "Pig" : entityTypeName);
+            else setEntityName(entityTypeName);
             host.setChanged();
         }
     }

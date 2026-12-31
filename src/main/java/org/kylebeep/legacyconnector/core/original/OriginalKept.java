@@ -81,6 +81,7 @@ final class OriginalKept {
             BlockState state = placed.get(OriginalChunks.pos(tile));
             CompoundTag hosted = state == null ? late(out, blockEntities, tile) : OriginalChunks.blockEntity(state, OriginalChunks.pos(tile), tile);
             if (hosted == null) continue;
+            for (OriginalLane lane : OriginalChunks.lanes()) lane.restored(hosted, tile);
             blockEntities.add(hosted);
             restored.add(tiles.remove(i));
         }
@@ -117,6 +118,7 @@ final class OriginalKept {
         for (int i = entities.size() - 1; i >= 0; i--) {
             CompoundTag hosted = OriginalChunks.hostedEntity(entities.getCompound(i));
             if (hosted == null) continue;
+            for (OriginalLane lane : OriginalChunks.lanes()) lane.restored(hosted, entities.getCompound(i));
             back.add(hosted);
             restored.add(entities.remove(i));
         }

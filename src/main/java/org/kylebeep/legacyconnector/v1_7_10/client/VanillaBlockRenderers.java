@@ -71,9 +71,10 @@ public final class VanillaBlockRenderers {
     }
 
     /**
-     * Whether a non-cube block of render type 0 takes its box from {@code setBlockBoundsBasedOnState(world, x, y, z)} (overridden by a mod
-     * class, or a portal: 1.5.2's portal and its mod copies turn the thin slab by the neighbouring portal blocks). 1.7.10 asked it before
-     * drawing every block; one static model of the block's bounds showed a full block instead.
+     * Whether a non-cube block of render type 0 takes its box from {@code setBlockBoundsBasedOnState(world, x, y, z)}, overridden by a mod
+     * class or inherited from a class of the game that looks at the neighbours (a portal: 1.5.2's portal and its mod copies turn the thin slab by the
+     * neighbouring portal blocks). 1.7.10 asked it before drawing every block; one static model of the block's bounds showed a full block instead.
+     * An inherited box that follows the metadata alone (a trapdoor) is in the generated models: {@link StateShapes1710}.
      */
     static boolean worldBounds(Block block) {
         try {
@@ -81,7 +82,6 @@ public final class VanillaBlockRenderers {
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
-        if (block instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockPortal) return true;
         for (Class<?> c = block.getClass(); c != null && c != Block.class; c = c.getSuperclass()) {
             if (c.getName().startsWith("legacyconnector.")) continue;
             try {
@@ -92,7 +92,7 @@ public final class VanillaBlockRenderers {
                 return false;
             }
         }
-        return false;
+        return StateShapes1710.boxByPlace(block);
     }
 
     /**
@@ -137,6 +137,39 @@ public final class VanillaBlockRenderers {
             return 0;
         }
     };
+
+    /**
+     * For a block whose inherited icons depend on its neighbours ({@link StateShapes1710#iconsByPlace}): drawn like {@link #STANDARD} where they differ from
+     * those of its generated model, left to the model everywhere else ({@link DispatchedBlockModel}). A mod's grass is most of a landscape, its snowy sides
+     * are few.
+     */
+    static final ISimpleBlockRenderingHandler OTHER_ICONS = new ISimpleBlockRenderingHandler() {
+        @Override
+        public void renderInventoryBlock(Block block, int metadata, int modelId, RenderBlocks renderer) {
+        }
+
+        @Override
+        public boolean renderWorldBlock(IBlockAccess world, int x, int y, int z, Block block, int modelId, RenderBlocks renderer) {
+            return STANDARD.renderWorldBlock(world, x, y, z, block, modelId, renderer);
+        }
+
+        @Override
+        public boolean shouldRender3DInInventory(int modelId) {
+            return true;
+        }
+
+        @Override
+        public int getRenderId() {
+            return 0;
+        }
+    };
+
+    /** The handler that is asked in front of a block's generated model, or null when the model alone shows it. */
+    static ISimpleBlockRenderingHandler inFront(Block block, int renderType) {
+        if (renderType == 0 && StateShapes1710.iconsByPlace(block)) return OTHER_ICONS;
+        // a coremod may still draw it (1.7.10 asked in front of every render type but -1)
+        return renderType != -1 && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender.BLOCK_DRAWN.active() ? DISPATCH : null;
+    }
 
     /** Whether the handler goes through 1.7.10's dispatcher itself, with the coremod places in it. */
     static boolean dispatches(ISimpleBlockRenderingHandler handler) {

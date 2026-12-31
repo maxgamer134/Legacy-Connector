@@ -103,10 +103,9 @@ public class EnumHelper {
                 new Class<?>[0], new Object[0]);
     }
 
-    /** Adds a horse armour tier: {@code texture} is the resource path of its layer texture, the hash is the constant's lower-case name. */
+    /** Adds a horse armour tier: {@code texture} is the resource path of its layer texture, every added tier has the hash "forge" (as Forge's constructor gave it). */
     public static legacyconnector.v1_12_2.net.minecraft.entity.passive.HorseArmorType addHorseArmor(String name, String texture, int armorStrength) {
-        String key = name.toLowerCase(java.util.Locale.ROOT);
-        return addEnum(legacyconnector.v1_12_2.net.minecraft.entity.passive.HorseArmorType.class, name, armorStrength, key, key, texture);
+        return addEnum(legacyconnector.v1_12_2.net.minecraft.entity.passive.HorseArmorType.class, name, armorStrength, name, "forge", texture);
     }
 
     /** Adds a spawn placement type whose rule is the given test (mobs placed this way spawn where it holds). */

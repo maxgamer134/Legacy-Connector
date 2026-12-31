@@ -155,6 +155,7 @@ public final class RawStorageWrites {
                 var be = e.getKey().getBlockEntities().get(pos);
                 if (be != null && !be.getType().isValid(state)) e.getKey().removeBlockEntity(pos);
                 if (state.hasBlockEntity()) e.getKey().getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
+                if (state.is(net.minecraft.world.level.block.Blocks.SPAWNER)) org.kylebeep.legacyconnector.core.PlacedSpawner.pig(e.getKey(), pos);
             }
         }
     }

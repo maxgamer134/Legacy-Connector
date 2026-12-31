@@ -106,5 +106,14 @@ Powerful Axes and the small fix packs (cache, pincushion, skeleton, skin). Not t
 - `Minecraft.setWorld(world, message, player)` moves the player on the integrated server, to the dimension the world's provider is registered for. The dimensions of ShockAhPI's client-side
   table (`DimensionBase`, separate or bundled) are registered on the server and its portals go there and back (`transform/DimensionTables`, `PortalDimensions`). Its `Teleporter` classes run
   there (2026-12-22, unseen in a client), so the mod builds the portal at the other end; without one the player arrives at a safe spot at the same coordinates. On a remote server the portal does nothing but log that.
+- A mod that wrote its dimension into its own copy of `WorldProvider` (`if (id == 7) return new WorldProviderMod()`: Twilight Forest 1.0 and 1.1) gets it registered on the server when
+  ModLoader makes the mod, with the teleporter its copy of the server's player manager makes for it (`transform/EditedDimensions`, `PortalDimensions.between`; unseen in a game). A line of
+  another shape is named in the report and not taken over.
+- Single player had one world up to 1.2.5. The client world a mod keeps, used on the integrated server's thread, is the server's world of that dimension. What a tick hook, key or window of such a mod
+  does on the client is done on the server (`OneWorld125`): blocks, entities it spawns, removes, hurts, heals, sets on fire or gives an effect, explosions, lightning, time, weather and the spawn
+  point. Fields it writes on an entity (fall distance, motion of another entity) are not carried over. Unseen in a game.
+- A block hook written into a copy of `World` (`setBlock` asks a mod who takes the write, which block instead, and tells it afterwards: ShockAhPI's `IBlockSet`, with which Aether 1.0 lights its
+  portal) is taken over (`transform/EditedBlockWrites`, `BlockWriteHooks`; unseen in a game). It is asked in the world the single player is in, not for terrain while it is generated and not
+  on a dedicated server.
 - A copy of the sound manager a mod puts into `Minecraft.sndManager` is not used: the modern engine plays the sounds, music the copy adds is missing.
 - Key binds are unchecked; rendering and GUIs are checked with the mods of the two client scenarios only.

@@ -255,7 +255,8 @@ public class Library {
     }
 
     public void play(Source source) {
-        if (source != null && source.active()) source.play(source.channel);
+        if (source == null) return;
+        if (source.active()) source.play(source.channel);
     }
 
     public void stop(String name) {
@@ -285,7 +286,9 @@ public class Library {
 
     public void activate(String name) {
         Source s = source(name);
-        if (s != null) s.activate();
+        if (s == null) return;
+        s.activate();
+        if (s.toPlay) play(s);
     }
 
     /** The library's own volume, applied on top of each source's volume. */

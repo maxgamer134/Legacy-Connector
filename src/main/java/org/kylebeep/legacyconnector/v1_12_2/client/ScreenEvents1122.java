@@ -61,10 +61,12 @@ public final class ScreenEvents1122 {
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onKeyPressed);
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onKeyPressedPost);
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onKeyReleased);
+        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onKeyReleasedPost);
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onCharTyped);
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onButtonForPolling);
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onFrameEnd);
         NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onCharTypedPost);
+        NeoForge.EVENT_BUS.addListener(ScreenEvents1122::onForeground);
         InputEvents1122.register();
     }
 
@@ -140,6 +142,19 @@ public final class ScreenEvents1122 {
 
     /** Whether {@link #onButtonForPolling} left a button event that the end of the frame clears. */
     private static boolean polledButton;
+
+    /** Forge posted it for every container, the game's own too, right after the texts of its foreground (a mod's screen posts its own). */
+    private static void onForeground(net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Foreground e) {
+        var type = legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiContainerEvent.DrawForeground.class;
+        if (legacyHost(e.getContainerScreen()) || !wants(type)) return;
+        if (!(legacyOf(e.getContainerScreen()) instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiContainer container)) return;
+        RenderContext.beginGui(e.getGuiGraphics());
+        try {
+            post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiContainerEvent.DrawForeground(container, e.getMouseX(), e.getMouseY()));
+        } finally {
+            RenderContext.end();
+        }
+    }
 
     /*
      * LWJGL 2's getEventButton() kept answering the last event after the game's input loop: code drawing its own button asks it from the render tick
@@ -222,6 +237,21 @@ public final class ScreenEvents1122 {
         characterHandled(e.getScreen(), e.getCodePoint());
     }
 
+    private static void onKeyReleasedPost(ScreenEvent.KeyReleased.Post e) {
+        keyInput(e.getScreen(), e.getKeyCode(), '\0', false, false);
+    }
+
+    /** After a screen took a key itself: 1.12.2 posted the Post event for it too, as long as that screen was still the open one. */
+    public static void keyHandled(Screen screen, int key, boolean pressed) {
+        if (net.minecraft.client.Minecraft.getInstance().screen == screen) keyInput(screen, key, '\0', pressed, false);
+    }
+
+    /** After the wheel turned over a screen that is still open, whether the screen took it or not. */
+    public static void wheelTurned(Screen screen, double mouseX, double mouseY, double turned) {
+        int wheel = (int) Math.round(turned * 120.0D);
+        if (wheel != 0 && net.minecraft.client.Minecraft.getInstance().screen == screen) mouseInput(screen, mouseX, mouseY, -1, false, wheel, false);
+    }
+
     /** Called after a screen consumed a typed character; NeoForge only posts its Post event for unhandled input. */
     public static void characterHandled(Screen screen, char character) {
         keyInput(screen, -1, character, true, false);
@@ -249,9 +279,21 @@ public final class ScreenEvents1122 {
         return view;
     }
 
-    /** The GuiOpenEvent of legacy screens is posted when they are displayed ({@code ClientGui1122.display}); this one is for the game's screens. */
-    private static void onOpening(ScreenEvent.Opening e) {
-        if (legacyHost(e.getNewScreen()) || !wants(GuiOpenEvent.class)) return;
+    /** The screens of containers the server opened, until they are shown. */
+    private static final java.util.Set<Screen> SERVED = java.util.Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** A mod's container screen the server asked for: Forge showed it like any other, so the handlers hear of it when the game puts it up. */
+    static void openedByServer(Screen screen) {
+        if (screen instanceof LegacyContainerScreen1122 container && container.legacy() != null) SERVED.add(screen);
+    }
+
+    /**
+     * The GuiOpenEvent of legacy screens a mod shows itself is posted when they are displayed ({@code ClientGui1122.display}); this one is for the game's
+     * screens and for the container screens the server opened.
+     */
+    static void onOpening(ScreenEvent.Opening e) {
+        boolean served = SERVED.remove(e.getNewScreen());
+        if (legacyHost(e.getNewScreen()) && !served || !wants(GuiOpenEvent.class)) return;
         GuiScreen original = legacyOf(e.getNewScreen());
         GuiOpenEvent legacy = new GuiOpenEvent(original);
         boolean cancelled;
@@ -268,8 +310,19 @@ public final class ScreenEvents1122 {
             e.setCanceled(true);
         } else if (legacy.getGui() != original && !org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard.broken(legacy.getGui()) && !(original instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.GuiWorldSelection
                 && legacy.getGui() instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.GuiWorldSelection)) { // the modern world list stays
-            e.setNewScreen(legacy.getGui() == null ? null : ClientGui1122.host(legacy.getGui()));
+            e.setNewScreen(legacy.getGui() == null ? null : inPlaceOf(e.getNewScreen(), ClientGui1122.host(legacy.getGui())));
         }
+    }
+
+    /** 1.12.2: GuiContainer.initGui makes its container the player's open one, and that gets the window id of the screen it stands in for. */
+    static Screen inPlaceOf(Screen meant, Screen shown) {
+        if (meant instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> window && window.getMenu().containerId != 0
+                && !(meant instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)
+                && shown instanceof LegacyContainerScreen1122 own && own.getMenu() instanceof ClientMenu1122 menu
+                && !org.kylebeep.legacyconnector.v1_12_2.gui.ModernMenuView1122.shows(menu.legacy(), window.getMenu())) {
+            menu.mcc$adopt(window.getMenu().containerId);
+        }
+        return shown;
     }
 
     private static boolean screenOpen;
@@ -294,6 +347,9 @@ public final class ScreenEvents1122 {
     /** Mod subclasses of stand-in screens shown as the modern screen (see {@code ClientGui1122.adoptedStandIn}), by that screen. */
     private static final Map<Screen, GuiScreen> ADOPTED = new WeakHashMap<>();
 
+    /** The object a mod made of one of the game's screens and opened, by the modern screen shown for it. Held by the mod alone: it leads to the screen. */
+    private static final Map<Screen, java.lang.ref.WeakReference<GuiScreen>> TWINS = new WeakHashMap<>();
+
     static {
         // a mod's screen that names the game's as its parent holds it; in a left world both hold its player
         org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
@@ -301,7 +357,25 @@ public final class ScreenEvents1122 {
             synchronized (ADOPTED) {
                 ADOPTED.keySet().removeIf(s -> s != open);
             }
+            synchronized (TWINS) {
+                TWINS.keySet().removeIf(s -> s != open);
+            }
         });
+    }
+
+    /** {@code modern} is shown for {@code made}: from its init on the object has the state of the screen's view ({@link GuiScreen#mcc$twinOf}). */
+    static Screen twin(Screen modern, GuiScreen made) {
+        synchronized (TWINS) {
+            TWINS.put(modern, new java.lang.ref.WeakReference<>(made));
+        }
+        return modern;
+    }
+
+    private static GuiScreen twinOf(Screen modern) {
+        synchronized (TWINS) {
+            var held = TWINS.get(modern);
+            return held == null ? null : held.get();
+        }
     }
 
     static void adopt(Screen modern, GuiScreen legacy) {
@@ -386,7 +460,9 @@ public final class ScreenEvents1122 {
         if (adopted != null) addAdoptedButtons(e, screen, adopted);
         applyWorldTypeSelection(screen);
         // a listener of Pre or Post does not count as one of the base class
-        if (!wants(GuiScreenEvent.InitGuiEvent.Pre.class) && !wants(GuiScreenEvent.InitGuiEvent.Post.class)) {
+        GuiScreen twin = twinOf(screen);
+        if (twin == null && !wants(GuiScreenEvent.InitGuiEvent.Pre.class) && !wants(GuiScreenEvent.InitGuiEvent.Post.class)
+                && (adopted != null || !org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.anyScreen() || org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.screen(legacyOf(screen)).isEmpty())) {
             // setWorldAndResolution emptied the list before initGui: what a tick handler added is placed anew for this size
             GuiScreen view = adopted != null ? null : org.kylebeep.legacyconnector.core.client.LegacyScreenView.existing(screen, GuiScreen.class);
             if (view != null) view.mcc$buttons().clear();
@@ -394,11 +470,12 @@ public final class ScreenEvents1122 {
         }
         List<ButtonWidget> widgets = new ArrayList<>();
         Placed placed = placeButtons(screen);
+        if (twin != null) twin.mcc$twinOf(placed.view());
         for (GuiButton b : placed.added()) {
             ButtonWidget widget = new ButtonWidget(placed.view(), b);
             widgets.add(widget);
-            e.addListener(widget);
         }
+        org.kylebeep.legacyconnector.client.OptionRows.place(screen, widgets, e::addListener);
         org.kylebeep.legacyconnector.client.ResizedScreens.watch(screen, resized -> replaceButtons(resized, widgets));
         followRecipeBook(screen);
         applyWorldTypeSelection(screen); // a handler of the InitGuiEvents may have picked the world type
@@ -444,6 +521,9 @@ public final class ScreenEvents1122 {
         // as in 1.12 the list is empty for Pre (a listener of the base InitGuiEvent gets Pre and Post and would add its buttons twice); the screen's own buttons come after
         if (view.mcc$preInit) view.mcc$preInit = false;
         else initPre(view);
+        // a coremod's hooks in initGui itself: before the screen's own buttons, and with them there
+        var hooked = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.screen(view);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.start(hooked, view);
         // the screen's own buttons, as GuiButtons, so handlers can find "Mods", place theirs beside it, move or remove vanilla ones
         List<Mirror> mirrors = new ArrayList<>();
         int index = 0;
@@ -455,6 +535,7 @@ public final class ScreenEvents1122 {
             }
         }
         nameButtons(view, mirrors);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.end(hooked, view);
         post(new GuiScreenEvent.InitGuiEvent.Post(view, buttons));
         List<int[]> taken = new ArrayList<>();
         for (Mirror m : mirrors) {
@@ -622,21 +703,24 @@ public final class ScreenEvents1122 {
         }
     }
 
+    /** The screen's last event, then the end of the render tick: runGameLoop called that after updateCameraAndRender had drawn the screen. */
     private static void onRenderPost(ScreenEvent.Render.Post e) {
-        if (e.getScreen() == net.minecraft.client.Minecraft.getInstance().screen) {
+        boolean last = e.getScreen() == net.minecraft.client.Minecraft.getInstance().screen; // a handler of the event may open another one
+        if (!legacyHost(e.getScreen()) && wants(GuiScreenEvent.DrawScreenEvent.Post.class)) {
+            RenderContext.beginGui(e.getGuiGraphics());
+            try {
+                post(new GuiScreenEvent.DrawScreenEvent.Post(legacyOf(e.getScreen()), e.getMouseX(), e.getMouseY(), e.getPartialTick()));
+            } finally {
+                RenderContext.end();
+            }
+        }
+        if (last) {
             RenderContext.beginGui(e.getGuiGraphics());
             try {
                 org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.renderTickEnd(e.getPartialTick());
             } finally {
                 RenderContext.end();
             }
-        }
-        if (legacyHost(e.getScreen()) || !wants(GuiScreenEvent.DrawScreenEvent.Post.class)) return;
-        RenderContext.beginGui(e.getGuiGraphics());
-        try {
-            post(new GuiScreenEvent.DrawScreenEvent.Post(legacyOf(e.getScreen()), e.getMouseX(), e.getMouseY(), e.getPartialTick()));
-        } finally {
-            RenderContext.end();
         }
     }
 
@@ -717,6 +801,13 @@ public final class ScreenEvents1122 {
             return view;
         }
 
+        private boolean inRow;
+
+        @Override
+        public void mcc$inRow() {
+            inRow = true;
+        }
+
         ButtonWidget(GuiScreen view, GuiButton button) {
             this(view, button, false);
         }
@@ -730,6 +821,10 @@ public final class ScreenEvents1122 {
 
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            if (inRow) {
+                button.x = getX();
+                button.y = getY();
+            }
             setX(button.x);
             setY(button.y);
             setWidth(button.width);

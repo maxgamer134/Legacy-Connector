@@ -1221,20 +1221,38 @@ class Mc1201MigrationTest implements Opcodes {
         assertEquals("(" + ing + ")V", write.desc);
     }
 
+    /** Forge's armour tick is asked from the player's tick (runtime InventoryTicks1201), so a class with an inventoryTick of its own has it too: no bridge. */
     @Test
-    void onArmorTickOverrideGetsAGuardedInventoryTickBridge() {
-        String armorTick = "(L" + STACK + ";Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)V";
-        ClassNode c = cls("test/Boots", "net/minecraft/world/item/ArmorItem");
-        MethodNode old = method(c, ACC_PUBLIC, "onArmorTick", armorTick);
-        old.instructions.add(new InsnNode(RETURN));
-        assertEquals(1, apply(c).bridges);
-        MethodNode bridge = findDeclared(c, "inventoryTick", "(L" + STACK + ";Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;IZ)V");
-        assertNotNull(bridge);
-        assertNotNull(find(bridge, MIGRATE + "Round9Compat", "wornBy"));
-        assertNotNull(find(bridge, "test/Boots", "onArmorTick"));
-        boolean guarded = false;
-        for (AbstractInsnNode in : bridge.instructions) guarded |= in.getOpcode() == IFNULL;
-        assertTrue(guarded);
+    void onArmorTickOverridesStayAndTheirCallsReachThem() {
+        String armorTick = "(L" + STACK + ";Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)V", armor = "net/minecraft/world/item/ArmorItem";
+        ClassNode c = cls("test/Boots", armor);
+        MethodNode own = method(c, ACC_PUBLIC, "onArmorTick", armorTick);
+        for (int i = 0; i < 4; i++) own.instructions.add(new VarInsnNode(ALOAD, i));
+        own.instructions.add(new MethodInsnNode(INVOKESPECIAL, armor, "onArmorTick", armorTick, false));
+        for (int i = 1; i < 4; i++) own.instructions.add(new VarInsnNode(ALOAD, i));
+        own.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, STACK, "onArmorTick", "(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;)V", false));
+        own.instructions.add(new InsnNode(RETURN));
+        assertEquals(0, apply(c).bridges);
+        assertNull(findDeclared(c, "inventoryTick", "(L" + STACK + ";Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;IZ)V"));
+        assertNotNull(find(own, MIGRATE + "InventoryTicks1201", "superOnArmorTick"));
+        assertNotNull(find(own, MIGRATE + "InventoryTicks1201", "onArmorTick"));
+    }
+
+    /** Armour and offhand were ticked with their index in their own list: a mod's inventoryTick starts by turning 1.21.1's numbers back. */
+    @Test
+    void anInventoryTickGetsTheOldSlotNumbers() {
+        String tick = "(L" + STACK + ";Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;IZ)V", helper = "org/kylebeep/legacyconnector/core/CompartmentSlots";
+        ClassNode c = cls("test/Suit", "net/minecraft/world/item/ArmorItem"), other = cls("test/Machine", "java/lang/Object");
+        for (ClassNode n : List.of(c, other)) method(n, ACC_PUBLIC, "inventoryTick", tick).instructions.add(new InsnNode(RETURN));
+        apply(c);
+        apply(other);
+        MethodNode m = findDeclared(c, "inventoryTick", tick);
+        assertNotNull(find(m, helper, "selected"));
+        assertNotNull(find(m, helper, "slot"));
+        List<Integer> stores = new java.util.ArrayList<>();
+        for (AbstractInsnNode in : m.instructions) if (in.getOpcode() == ISTORE) stores.add(((VarInsnNode) in).var);
+        assertEquals(List.of(5, 4), stores, "selected is asked with the number the game passed");
+        assertEquals(1, findDeclared(other, "inventoryTick", tick).instructions.size(), "no item");
     }
 
     @Test
@@ -2110,16 +2128,17 @@ class Mc1201MigrationTest implements Opcodes {
         Mc1201Migration.Counts counts = apply(c);
         assertEquals(2, counts.calls);
 
-        MethodInsnNode superCall = find(legacyOverride, MIGRATE + "MiddleCompat", "getUpdateTagSuper");
+        MethodInsnNode superCall = find(legacyOverride, BE, "getUpdateTag");
         assertNotNull(superCall);
-        assertEquals(INVOKESTATIC, superCall.getOpcode());
-        assertEquals("(L" + BE + ";)L" + CT + ";", superCall.desc);
+        assertEquals(INVOKESPECIAL, superCall.getOpcode(), "the parent's own answer, in 1.21.1's shape");
+        assertEquals("(Lnet/minecraft/core/HolderLookup$Provider;)L" + CT + ";", superCall.desc);
+        assertNotNull(find(legacyOverride, MIGRATE + "MiddleCompat", "providerOf"));
         assertNull(find(legacyOverride, MIGRATE + "MiddleCompat", "getUpdateTag"));
 
         MethodInsnNode virtualCall = find(ordinaryCall, MIGRATE + "MiddleCompat", "getUpdateTag");
         assertNotNull(virtualCall);
         assertEquals(INVOKESTATIC, virtualCall.getOpcode());
-        assertNull(find(ordinaryCall, MIGRATE + "MiddleCompat", "getUpdateTagSuper"));
+        assertNull(find(ordinaryCall, MIGRATE + "MiddleCompat", "providerOf"));
         verify(c);
     }
 
@@ -5459,5 +5478,139 @@ class Mc1201MigrationTest implements Opcodes {
         for (AbstractInsnNode in : m.instructions) if (in instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode d) indy = d;
         assertNotNull(indy);
         assertEquals(head + "RegistryFriendlyByteBuf;)Ljava/lang/Object;", ((org.objectweb.asm.Type) indy.bsmArgs[0]).getDescriptor());
+    }
+
+    /**
+     * Overrides 1.20.1's game called and 1.21.1 removed or reshaped: the class gets the 1.21.1 method that runs them, or the interface the layer asks them by
+     * ({@code AskedOverrides1201}).
+     */
+    @Test
+    void overridesTheOldGameCalledAreAskedAgain() {
+        String state = "Lnet/minecraft/world/level/block/state/BlockState;", at = "Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;";
+        String living = "Lnet/minecraft/world/entity/LivingEntity;", node = "Lnet/minecraft/world/level/pathfinder/Node;", asked = MIGRATE + "AskedOverrides1201";
+        String player = "Lnet/minecraft/world/entity/player/Player;";
+        Object[][] rows = {
+                {"net/minecraft/world/level/block/ButtonBlock", "press", "(" + state + at + ")V", "Press", "press", "(" + state + at + player + ")V", "press"},
+                {"net/minecraft/world/level/block/LeverBlock", "pull", "(" + state + at + ")" + state, "Pull", "pull", "(" + state + at + player + ")V", "pull"},
+                {"net/minecraft/world/entity/Mob", "getMeleeAttackRangeSqr", "(" + living + ")D", "MeleeRange", "isWithinMeleeAttackRange", "(" + living + ")Z", "withinMeleeRange"},
+                {"net/minecraft/world/level/pathfinder/WalkNodeEvaluator", "isDiagonalValid", "(" + node.repeat(4) + ")Z", "Diagonal", "isDiagonalValid",
+                        "(" + node.repeat(3) + ")Z", "diagonalSides"},
+                {"net/minecraft/world/level/pathfinder/WalkNodeEvaluator", "isDiagonalValid", "(" + node.repeat(4) + ")Z", "Diagonal", "isDiagonalValid",
+                        "(" + node + ")Z", "diagonal"},
+                {"net/minecraft/world/entity/ai/navigation/WaterBoundPathNavigation", "isInLiquid", "()Z", "InLiquid", null, null, null},
+                {"net/minecraft/world/effect/MobEffectInstance", "applyEffect", "(" + living + ")V", "ApplyEffect", null, null, null},
+                {"net/minecraft/world/entity/projectile/ThrownTrident", "isChanneling", "()Z", "Channeling", null, null, null},
+                {"net/minecraft/world/entity/Entity", "getNameTagOffsetY", "()F", "NameTagHeight", null, null, null}};
+        for (Object[] r : rows) {
+            ClassNode c = cls("test/Own" + r[3], (String) r[0]);
+            String desc = (String) r[2];
+            MethodNode old = method(c, ACC_PROTECTED, (String) r[1], desc);
+            int answer = org.objectweb.asm.Type.getReturnType(desc).getOpcode(IRETURN);
+            if (answer == IRETURN) old.instructions.add(new InsnNode(ICONST_1));
+            else if (answer == DRETURN) old.instructions.add(new InsnNode(DCONST_1));
+            else if (answer == FRETURN) old.instructions.add(new InsnNode(FCONST_1));
+            else if (answer == ARETURN) old.instructions.add(new InsnNode(ACONST_NULL));
+            old.instructions.add(new InsnNode(answer));
+            apply(c);
+            assertTrue(c.interfaces.contains(asked + "$" + r[3]), r[1] + " " + c.interfaces);
+            assertTrue((old.access & ACC_PUBLIC) != 0, "the layer calls " + r[1]);
+            if (r[4] != null) assertNotNull(find(findDeclared(c, (String) r[4], (String) r[5]), asked, (String) r[6]), (String) r[1]);
+        }
+        ClassNode sprite = cls("test/OwnSprite", "net/minecraft/client/renderer/texture/TextureAtlasSprite");
+        MethodNode u = method(sprite, ACC_PUBLIC, "getU", "(D)F");
+        u.instructions.add(new InsnNode(FCONST_0));
+        u.instructions.add(new InsnNode(FRETURN));
+        apply(sprite);
+        MethodNode now = findDeclared(sprite, "getU", "(F)F");
+        assertNotNull(find(now, MIGRATE + "BridgeHelpers", "spriteUnits"));
+        assertEquals("(D)F", find(now, "test/OwnSprite", "getU").desc);
+    }
+
+    /** Overrides whose old form 1.21.1 no longer calls: a keg's count, a combiner's grid, a food's own effects, a loot shulker's table. */
+    @Test
+    void recipeFoodAndLootOverridesAreAskedAgain() {
+        String recipe = "Lnet/minecraft/world/item/crafting/Recipe;", holder = "Lnet/minecraft/world/item/crafting/RecipeHolder;", ints = "Lit/unimi/dsi/fastutil/ints/IntList;";
+        String gaps = MIGRATE + "AbstractGaps1201";
+        String[][] rows = {
+                {"net/minecraft/recipebook/ServerPlaceRecipe", "placeRecipe", "(III" + recipe + "Ljava/util/Iterator;I)V", "placeRecipe",
+                        "(III" + holder + "Ljava/util/Iterator;I)V", gaps, "recipeValue"},
+                {"net/minecraft/world/entity/player/StackedContents", "getBiggestCraftableStack", "(" + recipe + "I" + ints + ")I", "getBiggestCraftableStack",
+                        "(" + holder + "I" + ints + ")I", gaps, "recipeValue"},
+                {"net/minecraft/world/food/FoodProperties", "getEffects", "()Ljava/util/List;", "effects", "()Ljava/util/List;", MIGRATE + "RecordFactories1201", "possibleEffects"},
+                {"net/minecraft/world/level/block/entity/RandomizableContainerBlockEntity", "setLootTable", "(Lnet/minecraft/resources/ResourceLocation;J)V", "setLootTable",
+                        "(Lnet/minecraft/resources/ResourceKey;J)V", gaps, "lootTableLocation"}};
+        for (String[] r : rows) {
+            ClassNode c = cls("test/Own" + r[1], r[0]);
+            MethodNode old = method(c, ACC_PUBLIC, r[1], r[2]);
+            int answer = org.objectweb.asm.Type.getReturnType(r[2]).getOpcode(IRETURN);
+            if (answer == IRETURN) old.instructions.add(new InsnNode(ICONST_1));
+            else if (answer == ARETURN) old.instructions.add(new InsnNode(ACONST_NULL));
+            old.instructions.add(new InsnNode(answer));
+            apply(c);
+            MethodNode now = findDeclared(c, r[3], r[4]);
+            assertNotNull(find(now, r[5], r[6]), r[1]);
+            assertEquals(r[2], find(now, c.name, r[1]).desc);
+        }
+    }
+
+    /** Members 1.21.1 dropped, called as twelve mods of the offline probe call them: each call has to end at a member that exists. */
+    @Test
+    void droppedMembersAreAnswered() {
+        String dropped = MIGRATE + "DroppedMembers1201", stack = "Lnet/minecraft/world/item/ItemStack;", tag = "Lnet/minecraft/nbt/CompoundTag;";
+        String shape = "net/minecraft/world/item/component/FireworkExplosion$Shape", ctx = "L" + MIGRATE + "LegacyDeserializationContext;";
+        String glyph = "com/mojang/blaze3d/font/SheetGlyphInfo", damage = "net/minecraft/advancements/critereon/DamagePredicate";
+        String tame = "net/minecraft/advancements/critereon/TameAnimalTrigger", registries = "net/minecraft/core/registries/BuiltInRegistries";
+        Object[][] calls = {
+                {INVOKESPECIAL, tame, "createInstance", "(Lcom/google/gson/JsonObject;" + ctx + ")Lnet/minecraft/advancements/CriterionTriggerInstance;", dropped, "superCreateInstance"},
+                {INVOKESTATIC, damage, "fromJson", "(Lcom/google/gson/JsonElement;)L" + damage + ";", dropped, "damageFromJson"},
+                {INVOKEVIRTUAL, damage, "serializeToJson", "()Lcom/google/gson/JsonElement;", dropped, "damageToJson"},
+                {INVOKESTATIC, "net/minecraft/world/item/FireworkRocketItem", "setDuration", "(" + stack + "B)V", dropped, "setFireworkDuration"},
+                {INVOKESTATIC, shape, "create", "(Ljava/lang/String;ILjava/lang/String;)L" + shape + ";", dropped, "createFireworkShape"},
+                {INVOKEVIRTUAL, shape, "save", "(" + tag + ")V", dropped, "saveFireworkShape"},
+                {INVOKESTATIC, shape, "getShape", "(" + tag + ")L" + shape + ";", dropped, "fireworkShape"},
+                {INVOKESTATIC, registries, "registerSimple", "(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Lifecycle;L" + registries
+                        + "$RegistryBootstrap;)Lnet/minecraft/core/Registry;", dropped, "registerSimple"},
+                {INVOKEINTERFACE, glyph, "getUp", "()F", MIGRATE + "MiddleClientCompat", "glyphUp"},
+                {INVOKEINTERFACE, glyph, "getDown", "()F", MIGRATE + "MiddleClientCompat", "glyphDown"},
+                {INVOKEINTERFACE, glyph, "getBearingY", "()F", MIGRATE + "MiddleClientCompat", "glyphBearingY"},
+                {INVOKEINTERFACE, glyph, "getBearingX", "()F", glyph, "getBearingLeft"}};
+        for (Object[] r : calls) {
+            int op = (int) r[0];
+            ClassNode c = cls("test/Calls", op == INVOKESPECIAL ? (String) r[1] : "java/lang/Object");
+            MethodNode m = method(c, ACC_PUBLIC, "run", "()V");
+            if (op != INVOKESTATIC) m.instructions.add(new InsnNode(ACONST_NULL));
+            for (org.objectweb.asm.Type t : org.objectweb.asm.Type.getArgumentTypes((String) r[3])) {
+                m.instructions.add(new InsnNode(t.getSort() == org.objectweb.asm.Type.OBJECT ? ACONST_NULL : ICONST_0));
+            }
+            m.instructions.add(new MethodInsnNode(op, (String) r[1], (String) r[2], (String) r[3], op == INVOKEINTERFACE));
+            m.instructions.add(new InsnNode(RETURN));
+            apply(c);
+            assertNotNull(find(m, (String) r[4], (String) r[5]), r[1] + "." + r[2]);
+        }
+    }
+
+    /** Constructors of game classes that lost a parameter or changed it, called by a mod's subclass. */
+    @Test
+    void droppedConstructorsOfSubclassesAreAnswered() {
+        String pos = "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;";
+        String[][] rows = {
+                {"net/minecraft/world/level/block/entity/HangingSignBlockEntity", "(Lnet/minecraft/world/level/block/entity/BlockEntityType;" + pos + ")V", "(" + pos + ")V", "keepSignType"},
+                {"net/minecraft/world/entity/ai/behavior/AnimalPanic", "(FLjava/util/function/Predicate;)V", "(FLjava/util/function/Function;)V", "keepPanic"},
+                {"net/minecraft/world/entity/decoration/PaintingVariant", "(II)V", "(IILnet/minecraft/resources/ResourceLocation;)V", "ownPaintingId"}};
+        for (String[] r : rows) {
+            ClassNode c = cls("test/Own", r[0]);
+            MethodNode m = method(c, ACC_PUBLIC, "<init>", r[1]);
+            m.instructions.add(new VarInsnNode(ALOAD, 0));
+            int local = 1;
+            for (org.objectweb.asm.Type t : org.objectweb.asm.Type.getArgumentTypes(r[1])) {
+                m.instructions.add(new VarInsnNode(t.getOpcode(ILOAD), local));
+                local += t.getSize();
+            }
+            m.instructions.add(new MethodInsnNode(INVOKESPECIAL, r[0], "<init>", r[1], false));
+            m.instructions.add(new InsnNode(RETURN));
+            apply(c);
+            assertEquals(r[2], find(m, r[0], "<init>").desc, r[0]);
+            assertNotNull(find(m, MIGRATE + "DroppedMembers1201", r[3]), r[0]);
+        }
     }
 }

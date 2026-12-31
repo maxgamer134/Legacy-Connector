@@ -269,6 +269,20 @@ class DataConverter1201Test {
                 one("data/m/recipes/s.json", "{\"type\":\"minecraft:stonecutting\",\"ingredient\":{\"item\":\"a:b\"},\"result\":\"c:d\",\"count\":2}", "data/m/recipe/s.json"));
     }
 
+    /** Forge's default ingredient type written out ({@code minecraft:item}): NeoForge's ingredient codec has no type of that name. */
+    @Test
+    void theVanillaIngredientTypeIsLeftOutOfRecipesTheGameReads() {
+        String typed = "{\"type\":\"minecraft:item\",\"item\":\"a:b\"}", plain = "{\"item\":\"a:b\"}", result = "\"result\":{\"id\":\"c:d\"}";
+        for (String recipe : List.of("{\"type\":\"minecraft:smelting\",\"ingredient\":%s," + result + "}",
+                "{\"type\":\"minecraft:crafting_shapeless\",\"ingredients\":[%1$s,[%1$s,{\"tag\":\"x:y\"}]]," + result + "}",
+                "{\"type\":\"minecraft:crafting_shaped\",\"pattern\":[\"a\"],\"key\":{\"a\":%s}," + result + "}")) {
+            same(recipe.formatted(plain), one("data/m/recipes/t.json", recipe.formatted(typed), "data/m/recipe/t.json"));
+        }
+        // a mod's own recipe type reads its JSON itself
+        String own = "{\"type\":\"m:press\",\"input\":" + typed + "}";
+        same(own, one("data/m/recipes/u.json", own, "data/m/recipe/u.json"));
+    }
+
     /** Forge read an array inside an ingredient as more alternatives; the list of a shapeless recipe stays a list of ingredients. */
     @Test
     void anArrayInsideAnIngredientIsMoreAlternatives() {
@@ -427,6 +441,40 @@ class DataConverter1201Test {
     void modRecipeTypesKeepTheirFormat() {
         same("{\"type\":\"othermod:milling\",\"ingredients\":[{\"item\":\"a:b\"}],\"results\":[{\"item\":\"c:d\"}],\"neoforge:conditions\":[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"x\"}]}",
                 one("data/m/recipes/s.json", "{\"type\":\"othermod:milling\",\"ingredients\":[{\"item\":\"a:b\"}],\"results\":[{\"item\":\"c:d\"}],\"conditions\":[{\"type\":\"forge:mod_loaded\",\"modid\":\"x\"}]}", "data/m/recipe/s.json"));
+    }
+
+    /** A predicate compares the saved string; the game saves a plain name as "Name" now, not as an object. */
+    @Test
+    void aNameInAnEntityPredicateIsInTheFormTheGameSaves() {
+        java.util.function.UnaryOperator<String> converted = snbt -> {
+            JsonObject pig = new JsonObject();
+            pig.addProperty("type", "minecraft:pig");
+            pig.addProperty("nbt", snbt);
+            JsonObject kill = JsonParser.parseString("{\"criteria\":{\"k\":{\"trigger\":\"minecraft:player_killed_entity\",\"conditions\":{\"entity\":{}}}}}").getAsJsonObject();
+            kill.getAsJsonObject("criteria").getAsJsonObject("k").getAsJsonObject("conditions").add("entity", pig);
+            return entityNbt(one("data/m/advancements/k.json", kill.toString(), "data/m/advancement/k.json"));
+        };
+        assertEquals("{CustomName:\"\\\"Target\\\"\"}", converted.apply("{CustomName:'{\"text\":\"Target\"}'}"));
+        assertEquals("{Passengers:[{CustomName:\"\\\"A\\\"\"}],Age:1}", converted.apply("{Passengers:[{CustomName:'{\"text\":\"A\"}'}],Age:1}"));
+        for (String same : new String[] {"{CustomName:'{\"text\":\"T\",\"color\":\"red\"}'}", "{CustomName:'{\"translate\":\"a\"}'}", "{mine:'{\"text\":\"T\"}'}", "{Age:1}"})
+            assertEquals(same, converted.apply(same));
+    }
+
+    /** The {@code nbt} string of the entity a converted criterion names, wherever the conversion put the predicate. */
+    private static String entityNbt(JsonElement e) {
+        if (e instanceof JsonObject o) {
+            if (o.has("nbt") && o.get("nbt").isJsonPrimitive()) return o.get("nbt").getAsString();
+            for (var x : o.entrySet()) {
+                String found = entityNbt(x.getValue());
+                if (found != null) return found;
+            }
+        } else if (e instanceof com.google.gson.JsonArray a) {
+            for (JsonElement x : a) {
+                String found = entityNbt(x);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     @Test
@@ -1146,15 +1194,36 @@ class DataConverter1201Test {
     }
 
     @Test
-    void nbtIngredientsKeepTheirComponentsAndOnlyStrictOnesTheCustomData() {
+    void aStrictNbtIngredientKeepsItsWholeTag() {
         JsonElement r = one("data/m/recipes/i.json", """
                 {"type":"minecraft:crafting_shapeless","ingredients":[
-                  {"type":"forge:nbt","item":"minecraft:potion","nbt":"{Potion:\\"minecraft:healing\\",extra:1}"},
-                  {"type":"forge:strict_nbt","item":"m:x","nbt":"{Damage:3,extra:1}"}],
+                  {"type":"forge:nbt","item":"minecraft:potion","nbt":"{Potion:\\"minecraft:healing\\"}"},
+                  {"type":"forge:strict_nbt","item":"m:x","nbt":"{Damage:3,extra:1}"},
+                  {"type":"forge:nbt","item":"m:x"}],
                  "result":{"item":"minecraft:stick"}}""", "data/m/recipe/i.json");
         JsonArray ing = r.getAsJsonObject().getAsJsonArray("ingredients");
-        same("{\"type\":\"neoforge:components\",\"items\":\"minecraft:potion\",\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:healing\"}},\"strict\":false}", ing.get(0));
+        // compared as a whole in the game: more in the stack's tag is another tag
+        same("{\"type\":\"neoforge:nbt\",\"item\":\"minecraft:potion\",\"nbt\":\"{Potion:\\\"minecraft:healing\\\"}\"}", ing.get(0));
+        // no tag asks for a stack without one, not for any
+        same("{\"type\":\"neoforge:nbt\",\"item\":\"m:x\"}", ing.get(2));
         same("{\"type\":\"neoforge:components\",\"items\":\"m:x\",\"components\":{\"minecraft:damage\":3,\"minecraft:custom_data\":\"{extra:1}\"},\"strict\":true}", ing.get(1));
+    }
+
+    @Test
+    void anNbtIngredientWithKeysOfAModIsNotCutDownToItsItem() {
+        String mine = "{\"type\":\"forge:partial_nbt\",\"item\":\"m:x\",\"nbt\":\"{energy:{type:1}}\"}", object = "{\"type\":\"forge:partial_nbt\",\"items\":[\"m:x\",\"m:y\"],\"nbt\":{\"energy\":1}}",
+                strict = "{\"type\":\"forge:nbt\",\"item\":\"m:x\",\"nbt\":\"{energy:1}\"}";
+        JsonArray ing = one("data/m/recipes/j.json", "{\"type\":\"minecraft:crafting_shapeless\",\"ingredients\":[" + mine + "," + object + "," + strict
+                + ",{\"type\":\"forge:partial_nbt\",\"item\":\"m:x\",\"nbt\":\"{Damage:3}\"},{\"type\":\"forge:partial_nbt\",\"item\":\"m:x\",\"nbt\":\"{Damage:0}\"},{\"type\":\"forge:partial_nbt\",\"item\":\"m:x\"}],\"result\":{\"item\":\"minecraft:stick\"}}", "data/m/recipe/j.json")
+                .getAsJsonObject().getAsJsonArray("ingredients");
+        // the types under the name the mapping of Forge's ids gives them; the layer registers both
+        same(mine.replace("forge:", "neoforge:"), ing.get(0));
+        same(object.replace("forge:", "neoforge:"), ing.get(1));
+        same(strict.replace("forge:", "neoforge:"), ing.get(2));
+        same("{\"type\":\"neoforge:components\",\"items\":\"m:x\",\"components\":{\"minecraft:damage\":3},\"strict\":false}", ing.get(3));
+        // an undamaged tool, not any
+        same("{\"type\":\"neoforge:partial_nbt\",\"item\":\"m:x\",\"nbt\":\"{Damage:0}\"}", ing.get(4));
+        assertTrue(!ing.get(5).toString().contains("nbt"), ing.get(5).toString());
     }
 
     @Test
@@ -1420,11 +1489,11 @@ class DataConverter1201Test {
     }
 
     @Test
-    void nbtIngredientInsideAModRecipeTypeBecomesComponents() {
+    void nbtIngredientInsideAModRecipeTypeKeepsItsNbt() {
         JsonElement r = one("data/m/recipes/jar.json", """
                 {"type":"m:soul_jar_recipe","input":{"type":"forge:partial_nbt","item":"m:soul_jar","nbt":"{Type:\\"m:pig\\"}"},"output":{"item":"m:x"}}""", "data/m/recipe/jar.json");
         JsonObject in = r.getAsJsonObject().getAsJsonObject("input");
-        assertTrue(!in.toString().contains("partial_nbt") && (in.has("item") || in.has("items")), in.toString());
+        same("{\"type\":\"neoforge:partial_nbt\",\"item\":\"m:soul_jar\",\"nbt\":\"{Type:\\\"m:pig\\\"}\"}", in);
         assertEquals("m:x", r.getAsJsonObject().getAsJsonObject("output").get("item").getAsString());
     }
 

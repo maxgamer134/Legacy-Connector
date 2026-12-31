@@ -960,13 +960,24 @@ public final class Forge1201Transformer {
         return true;
     }
 
+    /**
+     * The class with the layer's class its own translation will put above it, where the super class alone decides that (1.13.2 particles, carvers up to 1.16.5).
+     * A class of another jar below it would otherwise be given the methods the layer's class has.
+     */
+    static org.kylebeep.legacyconnector.loader.shim.ClassInfo withLaterParent(org.kylebeep.legacyconnector.loader.shim.ClassInfo c, String source) {
+        List<ForwardStage> stages = ForwardStage.chainFrom(source);
+        String parent = Particle1132Pass.PARTICLE.equals(c.superName) && stages.contains(ForwardStage.Y0_1132) ? Particle1132Pass.STAND_IN
+                : Carver1165Pass.CARVER.equals(c.superName) && stages.contains(ForwardStage.A1_1165) ? Carver1165Pass.STAND_IN : null;
+        return parent == null ? c : new org.kylebeep.legacyconnector.loader.shim.ClassInfo(c.name, parent, c.interfaces, c.access);
+    }
+
     /** What {@link #scan} keeps of one class: its supertypes and the methods the migration tables name. */
     private static org.kylebeep.legacyconnector.loader.shim.ClassInfo peerInfo(byte[] data, Mapper mapper, Set<String> watched, String olderSource,
             java.util.function.BiConsumer<ClassNode, org.kylebeep.legacyconnector.loader.shim.ClassInfo> mixins) {
         ClassNode node = new ClassNode();
         new ClassReader(data).accept(new ClassRemapper(node, mapper), ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
         var read = new org.kylebeep.legacyconnector.loader.shim.ClassInfo(node.name, node.superName, List.copyOf(node.interfaces), node.access);
-        var info = olderSource == null ? read : StageInterfaces.moved(read, olderSource);
+        var info = olderSource == null ? read : withLaterParent(StageInterfaces.moved(read, olderSource), olderSource);
         // the supertypes in the jar's own names (as forge-members.tsv rows are keyed): another jar's lookup of an inherited Forge rename goes through them
         ClassReader header = new ClassReader(data);
         String[] ifaces = header.getInterfaces();
@@ -1725,6 +1736,8 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A0_1152)) viaCalls += Spawners1152Pass.apply(node);
                 // 1.13.2: LeftClickBlock was posted when a click started, not while it is held
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += LeftClick1132Pass.apply(node);
+                // up to 1.16.5: the events after a mouse click came only when the screen had not handled it
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += HandledClicks1165Pass.apply(node);
                 // 1.18.2: java.util.Random where 1.19 takes RandomSource (calls, fields, overrides)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) viaCalls += Random1182Pass.apply(node, hierarchy, Mc1201Tables.forSource(source).calls.keySet(), Mc1201Tables.forSource(source));
                 // 1.18.2 / 1.19.2: a biome source handing its biomes to BiomeSource's old constructor (collectPossibleBiomes since 1.19.3)
@@ -2247,6 +2260,7 @@ public final class Forge1201Transformer {
         if (soft != null) soft.track(nodes);
         Map<String, Set<String>> keptFallen = new java.util.TreeMap<>();
         Map<String, Set<String>> keptMethodsEmptied = new java.util.TreeMap<>();
+        ClientClassLinks1201.Classes clientLinks = ClientClassLinks1201.of(hierarchy);
         for (ClassNode node : nodes) {
             int storageBoxChanges = StorageBox1201.apply(node);
             if (storageBoxChanges > 0) migrated.merge(node, storageBoxChanges, Integer::sum);
@@ -2294,7 +2308,7 @@ public final class Forge1201Transformer {
             // other kind, the call is corrected (the opcode only: the stack, and so the frames, stay the same)
             // (a native class of the other kind that the soft link stands in for, kindChanged, is left to it)
             // a method reference rewritten to a helper captures the helper's parameter type, not the mod's subclass (the stack is the same)
-            CapturedArguments.apply(node);
+            boolean captured = CapturedArguments.apply(node) > 0;
             interfaceFlagsFixed += InterfaceFlags.apply(node, n -> kindChanged.contains(n) ? null : hierarchy.exactInterface(n));
             byte[] bytes;
             if (migrated.get(node) > 0 || softened == 2) {
@@ -2304,7 +2318,8 @@ public final class Forge1201Transformer {
                     node.accept(soft == null ? writer : soft.writeView(node, writer));
                     // computed frames keep dead locals with merged types (a dead ClientLevel/ServerLevel pattern variable typed Level): the verifier then
                     // loads ClientLevel on a dedicated server. Dead locals become TOP, as in javac's frames
-                    bytes = DeadLocalFrames.clean(writer.toByteArray());
+                    // and computed frames type a live variable by its values, javac by its declaration: such a check loads a client class too
+                    bytes = ClientClassLinks1201.free(DeadLocalFrames.clean(writer.toByteArray()), clientLinks, result.notes::add);
                 } catch (RuntimeException ex) {
                     result.notes.add("Frames of " + node.name + " could not be recomputed (" + ex + "); the class keeps the old ones and may fail to verify");
                     ClassWriter writer = MethodMaximums.writer(node);
@@ -2314,7 +2329,7 @@ public final class Forge1201Transformer {
             } else {
                 ClassWriter writer = MethodMaximums.writer(node);
                 node.accept(soft == null ? writer : soft.writeView(node, writer));
-                bytes = writer.toByteArray();
+                bytes = captured ? ClientClassLinks1201.free(writer.toByteArray(), clientLinks, result.notes::add) : writer.toByteArray();
             }
             // a class of the jar that a table renames onto a class of the layer (Architectury's EventBuses): the layer's own copy is used, and a second one in this
             // jar would put the same package in two modules
@@ -2542,8 +2557,9 @@ public final class Forge1201Transformer {
             if (LegacyJarTransformer.isSignatureFile(name)) continue;
             // the config's refmap entry is removed (Mojang names); the file would be found by name for the native copy's config (same name) and break it
             if (ownUnit && name.indexOf('/') < 0 && name.endsWith("refmap.json")) continue;
-            // multi-loader jars: Sinytra Connector would load the same jar a second time as a Fabric mod
-            if (name.equals("fabric.mod.json") || name.equals("quilt.mod.json")) continue;
+            // multi-loader jars: a mod finds the other loader's file in its jar as on Forge. Sinytra Connector passes over a jar with a neoforge.mods.toml
+            // (which this one gets), and would take one without for a Fabric mod
+            if (forgeToml == null && (name.equals("fabric.mod.json") || name.equals("quilt.mod.json"))) continue;
             byte[] data = e.getValue();
             if (name.startsWith("META-INF/jarjar/") || (name.startsWith("META-INF/jars/") && name.endsWith(".jar"))) {   // the metadata may name any path (Artifacts: META-INF/jars/)
                 if (name.endsWith(".jar")) {
@@ -2723,6 +2739,11 @@ public final class Forge1201Transformer {
             DataConverter1201.Stats stats1132 = new DataConverter1201.Stats();
             outResources = new LinkedHashMap<>(org.kylebeep.legacyconnector.loader.resource.JarPacks.convertEach(outResources, m -> org.kylebeep.legacyconnector.loader.resource.OldEntityProperties1132.convertAll(m, stats1132)));
             if (stats1132.total() > 0) result.notes.add("1.13.2 loot conditions converted: " + stats1132);
+        }
+        // what its biome files say and 1.21.1's biomes do not have (category, depth, scale, surface builder), for the mods that ask
+        if (ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) {
+            byte[] biomeFiles = org.kylebeep.legacyconnector.loader.resource.BiomeFiles1165.scan(outResources);
+            if (biomeFiles != null) outResources.put(org.kylebeep.legacyconnector.loader.resource.BiomeFiles1165.RESOURCE, biomeFiles);
         }
         // a 1.18.2 jar (forward stage B): its world generation data to 1.19.2's formats first (Data1182: configured structure features are structures)
         if (ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) {
@@ -3292,7 +3313,8 @@ public final class Forge1201Transformer {
     /** Nested libraries NeoForge 1.21.1 ships itself: a second (older) copy would split the module. */
     static boolean providedByHost(String path) {
         String n = path.substring(path.lastIndexOf('/') + 1).toLowerCase();
-        return n.startsWith("mixinextras");
+        // build tools put the loader or the group in front of the name ("forge-mixinextras-forge-0.5.5.jar")
+        return n.startsWith("mixinextras") || n.matches(".*[-_.+]mixinextras([-_.+].*)");
     }
 
     /**

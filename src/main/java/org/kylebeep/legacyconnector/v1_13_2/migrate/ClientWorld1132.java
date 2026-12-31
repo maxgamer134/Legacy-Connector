@@ -29,7 +29,7 @@ public final class ClientWorld1132 {
 
     /** {@code blockColors.getColor(state, world, pos, tintIndex)}: every level the game hands out has the tint view 1.14 asks for. */
     public static int blockColor(BlockColors colors, BlockState state, LevelReader level, BlockPos pos, int tintIndex) {
-        return colors.getColor(state, level instanceof BlockAndTintGetter tints ? tints : null, pos, tintIndex);
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.ClientVanillaTints1201.blockColor(colors, state, level instanceof BlockAndTintGetter tints ? tints : null, pos, tintIndex);
     }
 
     /**

@@ -15,7 +15,7 @@ public class TileEntityDispenser extends TileEntity implements IInventory {
     private ItemStack[] field_146022_i = new ItemStack[9];
     private final Random field_146021_j = new Random();
     protected String field_146020_a;
-    private final net.minecraft.world.level.block.entity.DispenserBlockEntity mcc$dispenser;
+    private net.minecraft.world.level.block.entity.DispenserBlockEntity mcc$dispenser;
 
     public TileEntityDispenser() {
         this.mcc$dispenser = null;
@@ -24,6 +24,13 @@ public class TileEntityDispenser extends TileEntity implements IInventory {
     /** View of a vanilla dispenser or dropper. */
     public TileEntityDispenser(net.minecraft.world.level.block.entity.DispenserBlockEntity dispenser) {
         this.mcc$dispenser = dispenser;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.DispenserBlockEntity dispenser)) return;
+        mcc$dispenser = dispenser;
     }
 
     @Override

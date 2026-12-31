@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.LegacyConfig;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -85,7 +86,7 @@ public final class FoundryTinkers1710 {
             String key = (String) get(m, "localizationString");
             String translated = key == null ? null : org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_us", key);
             if (FoundryData1710.isName(translated, key)) return translated;
-            Object localized = m.getClass().getMethod("localizedName").invoke(m);
+            Object localized = Declared.publicMethod(m.getClass(), "localizedName").invoke(m);
             if (localized instanceof String s && FoundryData1710.isName(s, key)) return s;
             if (get(m, "displayName") instanceof String s && FoundryData1710.isName(s, key)) return s;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
@@ -215,7 +216,7 @@ public final class FoundryTinkers1710 {
         for (boolean basin : new boolean[] {false, true}) {
             Object casting = registry.getMethod(basin ? "getBasinCasting" : "getTableCasting").invoke(null);
             if (casting == null) continue; // the old mod creates these when it starts, and it does not run next to a native one
-            for (Object recipe : (Collection<?>) casting.getClass().getMethod("getCastingRecipes").invoke(casting)) {
+            for (Object recipe : (Collection<?>) Declared.publicMethod(casting.getClass(), "getCastingRecipes").invoke(casting)) {
                 FluidStack metal = (FluidStack) get(recipe, "castingMetal");
                 ItemStack output = (ItemStack) get(recipe, "output");
                 ItemStack cast = (ItemStack) get(recipe, "cast");
@@ -343,7 +344,7 @@ public final class FoundryTinkers1710 {
     // ---- helpers -----------------------------------------------------------------------------------------------------------------
 
     private static Object get(Object owner, String name) throws ReflectiveOperationException {
-        Field f = owner.getClass().getField(name);
+        Field f = Declared.publicField(owner.getClass(), name);
         return f.get(owner);
     }
 

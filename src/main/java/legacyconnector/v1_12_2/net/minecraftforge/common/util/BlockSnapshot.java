@@ -238,6 +238,8 @@ public class BlockSnapshot {
                 if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity) {
                     var host = mcc$full == null ? new net.minecraft.nbt.CompoundTag() : mcc$full.copy();
                     host.put("legacy", tag);
+                    // the snapshot's data was written by this session; the saved whole says it itself
+                    if (!host.contains(CompoundDataFixer.VERSIONS)) org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.stamp(host, null);
                     tag = host;
                 }
                 tag.putInt("x", target.getX());

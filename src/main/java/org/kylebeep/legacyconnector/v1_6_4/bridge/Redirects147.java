@@ -141,6 +141,11 @@ public final class Redirects147 {
         return icon == null ? -1 : SpriteSheets147.indexOf(icon, false);
     }
 
+    /** The icon at an index of /gui/items.png, which 1.4.7's {@code RenderSnowball(index)} drew. */
+    public static legacyconnector.v1_7_10.net.minecraft.util.IIcon itemsIcon(int index) {
+        return SpriteSheets147.icon(SpriteSheets147.ITEMS, index, false);
+    }
+
     /** 1.4.7 {@code slot.setBackgroundIconIndex(index)}: the icon at that index of /gui/items.png (a negative index clears it). */
     public static void setSlotBackgroundIconIndex(legacyconnector.v1_7_10.net.minecraft.inventory.Slot slot, int index) {
         slot.setBackgroundIcon(index < 0 ? null : SpriteSheets147.icon(SpriteSheets147.ITEMS, index, false));

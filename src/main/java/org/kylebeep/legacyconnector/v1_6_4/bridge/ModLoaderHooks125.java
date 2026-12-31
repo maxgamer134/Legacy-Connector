@@ -65,17 +65,14 @@ public final class ModLoaderHooks125 {
             }
         }
 
-        /** Calls each hook {@code filter} takes once, keeping them all (FML's world-load tick, {@code ClientWorldLoadTick164}). */
-        public void runEach(Predicate<M> filter, java.util.function.Consumer<M> call) {
+        /** Calls each hook {@code filter} takes once and drops the ones that answer false (FML's world-load tick, {@code ClientWorldLoadTick164}). */
+        public void runEach(Predicate<M> filter, Predicate<M> call) {
             List<M> snapshot;
             synchronized (this) {
                 if (hooks.isEmpty()) return;
                 snapshot = new ArrayList<>(hooks.keySet());
             }
-            for (M mod : snapshot) if (filter.test(mod)) call(mod, m -> {
-                call.accept(m);
-                return true;
-            });
+            for (M mod : snapshot) if (filter.test(mod) && !call(mod, call)) remove(mod);
         }
 
         /**
@@ -103,18 +100,24 @@ public final class ModLoaderHooks125 {
          * @param call the mod's {@code onTickInGame}/{@code onTickInGUI}; true keeps the hook
          */
         public void run(boolean clockChanged, Predicate<M> call) {
+            run(m -> true, m -> clockChanged, call);
+        }
+
+        /**
+         * One frame of the client, for ModLoader's own hooks and FML's (1.3 to 1.6.4, {@code BaseModTicker}): both called a hook that uses the clock only
+         * once per tick and any other in every frame, and dropped one that answered false. They differ in what a tick is and in what they ask for.
+         *
+         * @param asked whether this frame has what the mod's hook needs; otherwise it is not called and stays
+         * @param ticked whether there was a tick for a hook that uses the clock since the last frame
+         */
+        public void run(Predicate<M> asked, Predicate<M> ticked, Predicate<M> call) {
             List<Map.Entry<M, Boolean>> snapshot;
             synchronized (this) {
                 if (hooks.isEmpty()) return;
                 snapshot = new ArrayList<>(hooks.entrySet());
             }
-            boolean exact = Mc125Host.active(); // the other versions keep their hooks and ignore useClock, as before
             for (Map.Entry<M, Boolean> e : snapshot) {
-                if (!exact) {
-                    call(e.getKey(), call);
-                    continue;
-                }
-                if (!clockChanged && e.getValue()) continue;
+                if (!asked.test(e.getKey()) || e.getValue() && !ticked.test(e.getKey())) continue;
                 if (!call(e.getKey(), call)) remove(e.getKey());
             }
         }

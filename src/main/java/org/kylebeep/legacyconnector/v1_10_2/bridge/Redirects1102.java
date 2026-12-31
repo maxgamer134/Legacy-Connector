@@ -113,7 +113,21 @@ public final class Redirects1102 {
 
     public static boolean isItemEqualIgnoreDurability(Object receiver, ItemStack other) {
         ItemStack stack = (ItemStack) receiver;
-        return !stack.isItemStackDamageable() ? isItemEqual(stack, other) : other != null && getItem(stack) == getItem(other);
+        return !isItemStackDamageable(stack) ? isItemEqual(stack, other) : other != null && getItem(stack) == getItem(other);
+    }
+
+    /** {@code stack.isItemStackDamageable()}: the item is asked whatever the size; since 1.11 a used-up stack answers no. */
+    public static boolean isItemStackDamageable(Object receiver) {
+        ItemStack stack = (ItemStack) receiver;
+        if (!stack.isEmpty()) return stack.isItemStackDamageable();
+        Item item = getItem(stack);
+        if (item == null || item.getMaxDamage(stack) <= 0) return false;
+        return stack.getTagCompound() == null || !stack.getTagCompound().getBoolean("Unbreakable");
+    }
+
+    public static boolean isItemDamaged(Object receiver) {
+        ItemStack stack = (ItemStack) receiver;
+        return isItemStackDamageable(stack) && getItem(stack).isDamaged(stack);
     }
 
     public static boolean areItemsEqual(ItemStack a, ItemStack b) {

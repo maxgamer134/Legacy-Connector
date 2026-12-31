@@ -8,7 +8,16 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 
 /** 1.12.2 spawner minecart. The game's spawns by itself; a mod's subclass carries its own spawner. */
 public class EntityMinecartMobSpawner extends EntityMinecart {
-    private final MobSpawnerBaseLogic mobSpawnerLogic = new MobSpawnerBaseLogic() {
+    private final MobSpawnerBaseLogic mobSpawnerLogic;
+
+    private final class Logic extends MobSpawnerBaseLogic {
+        Logic() {
+        }
+
+        Logic(net.minecraft.world.level.BaseSpawner modern) {
+            super(modern);
+        }
+
         @Override
         public void broadcastEvent(int id) {
             World at = getSpawnerWorld();
@@ -29,18 +38,27 @@ public class EntityMinecartMobSpawner extends EntityMinecart {
         public Entity getSpawnerEntity() {
             return EntityMinecartMobSpawner.this;
         }
-    };
+    }
 
     public EntityMinecartMobSpawner(World world) {
         super(world);
+        mobSpawnerLogic = new Logic();
     }
 
     public EntityMinecartMobSpawner(World world, double x, double y, double z) {
         super(world, x, y, z);
+        mobSpawnerLogic = new Logic();
     }
 
     protected EntityMinecartMobSpawner(net.minecraft.world.entity.Entity modern) {
         super(modern);
+        mobSpawnerLogic = modern instanceof net.minecraft.world.entity.vehicle.MinecartSpawner cart ? new Logic(cart.getSpawner()) : new Logic();
+    }
+
+    /** The spawner the cart carries, with the settings the game's cart has now. */
+    public MobSpawnerBaseLogic mcc$logic() {
+        if (mcc$entity instanceof net.minecraft.world.entity.vehicle.MinecartSpawner) mobSpawnerLogic.mcc$pull();
+        return mobSpawnerLogic;
     }
 
     public static void registerFixesMinecartMobSpawner(legacyconnector.v1_12_2.net.minecraft.util.datafix.DataFixer fixer) {}

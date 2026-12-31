@@ -24,19 +24,24 @@ public class CoreModManager {
         return transformers;
     }
 
-    /** The jars FML skipped while searching for mods (coremod-only jars): none here. */
+    // FML handed out its own two lists: what a mod adds or takes out stays
+    private static final List<String> ignoredModFiles = new ArrayList<>();
+    private static final List<String> candidateModFiles = new ArrayList<>();
+    /** The coremod jars already put into {@link #candidateModFiles}: one a mod took out stays out. */
+    private static final java.util.Set<String> listed = new java.util.HashSet<>();
+
+    /** The jars FML skipped while searching for mods (coremod-only jars): none here but what mods add. */
     public static List<String> getIgnoredMods() {
-        return new ArrayList<>();
+        return ignoredModFiles;
     }
 
     /** The coremod jars that were searched for mods too (file names). */
-    public static List<String> getReparseableCoremods() {
-        List<String> out = new ArrayList<>();
+    public static synchronized List<String> getReparseableCoremods() {
         for (var c : legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader.mcc$coreContainers()) {
             var source = c.getSource();
-            if (source != null && !out.contains(source.getName())) out.add(source.getName());
+            if (source != null && listed.add(source.getName()) && !candidateModFiles.contains(source.getName())) candidateModFiles.add(source.getName());
         }
-        return out;
+        return candidateModFiles;
     }
 
     /** FML's order of the tweakers (class name to index): a plugin that queues a tweaker of its own puts its place in here by reflection. */

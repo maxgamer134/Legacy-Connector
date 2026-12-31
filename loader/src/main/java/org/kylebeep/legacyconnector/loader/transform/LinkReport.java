@@ -180,6 +180,9 @@ public final class LinkReport {
                 + missingLwjglClasses.size() + inaccessibleMembers.size();
     }
 
+    /** The heading of the members that link but do nothing yet; {@link UnfinishedMembers} and the runtime's report find them by it. */
+    public static final String SYNTHESIZED = "Synthesized legacy APIs (link, but have no behaviour yet)";
+
     public String render() {
         StringBuilder sb = new StringBuilder();
         if (!synthesizedClasses.isEmpty()) {
@@ -204,7 +207,7 @@ public final class LinkReport {
         section(sb, "Removed library/JDK members", missingLibraryMembers);
         section(sb, "Game members the mod may not access (not public in 1.21.1, opened by no access transformer)", inaccessibleMembers);
         section(sb, "LWJGL 2 classes that LWJGL 3 does not have", missingLwjglClasses);
-        section(sb, "Synthesized legacy APIs (link, but have no behaviour yet)", stubbedMembers);
+        section(sb, SYNTHESIZED, stubbedMembers);
         section(sb, "Adapted to the shim's signature (real behaviour)", adaptedMembers);
         section(sb, "Optional integrations not available (their @Optional.Method mod is absent)", optionalMembers);
         section(sb, "Unresolved external classes (optional mod integrations, usually harmless)", externalClasses);

@@ -23,7 +23,7 @@ class SoundNames189Test {
 
     @Test void handWrittenNamesWin() {
         assertEquals("entity.generic.explode", SoundNames189.modern("random.explode"));
-        assertEquals("entity.generic.splash", SoundNames189.modern("random.splash"));
+        assertEquals("entity.bobber.splash", SoundNames189.modern("random.splash")); // the recording 1.8 played, random/splash
     }
 
     @Test void otherNamesAreUsedAsGiven() {

@@ -50,7 +50,9 @@ public final class CustomModels1122 {
     }
 
     private static boolean anyLoader() {
-        return !org.kylebeep.legacyconnector.v1_12_2.bridge.ClientRegistrations1122.modelLoaders().isEmpty();
+        // Forge had its own loaders too: the dynamic bucket needs these passes without any mod loader
+        return !org.kylebeep.legacyconnector.v1_12_2.bridge.ClientRegistrations1122.modelLoaders().isEmpty()
+                || org.kylebeep.legacyconnector.v1_12_2.Assets1122.hasDynamicBuckets();
     }
 
     /**
@@ -155,7 +157,7 @@ public final class CustomModels1122 {
             return model;
         } catch (Exception | LinkageError e) {
             RenderErrors1122.report("loading the model " + key, e);
-            return null;
+            return ModelLoaderRegistry.getMissingModel(); // as Forge's variant loader went on: the cube of the missing texture is drawn
         }
     }
 
@@ -485,8 +487,7 @@ public final class CustomModels1122 {
         String path = location.getPath();
         if (!path.startsWith("models/")) return null;
         try {
-            var resource = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
-                    .getResource(new ResourceLocation(location.getNamespace(), path.endsWith(".json") ? path : path + ".json"));
+            var resource = legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(new ResourceLocation(location.getNamespace(), path.endsWith(".json") ? path : path + ".json"));
             String raw;
             try (java.io.Reader reader = new java.io.InputStreamReader(resource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
                 var json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
@@ -514,7 +515,9 @@ public final class CustomModels1122 {
             com.google.common.collect.ImmutableMap<String, String> custom, com.google.gson.JsonElement transform, int x, int y) {
         /** The model set up as Forge's variant loader did: retextured, then given the custom data (Techguns' OBJ guns need their flip-v). */
         IModel apply(IModel loaded) {
-            IModel out = loaded;
+            // Forge's one bucket model serves every location; a copy each, as VARIANT_OF tells their transforms apart by instance
+            IModel out = loaded instanceof legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelDynBucket bucket
+                    ? bucket.retexture(com.google.common.collect.ImmutableMap.of()) : loaded;
             if (!textures.isEmpty()) out = out.retexture(textures);
             if (!custom.isEmpty()) out = out.process(custom);
             return out;
@@ -544,7 +547,7 @@ public final class CustomModels1122 {
             String path = parsed.getPath();
             if (!path.startsWith("block/") && !path.startsWith("item/")) path = "block/" + path;
             ResourceLocation actual = new ResourceLocation(parsed.getNamespace(), "models/" + path);
-            if (ModelLoaderRegistry.mcc$loaderFor(actual) == null) return null;
+            if (ModelLoaderRegistry.mcc$loaderFor(actual) == null && !ModelLoaderRegistry.mcc$isForgeBucket(actual)) return null;
             // the defaults' textures and custom data, then the variant's own on top (Forge's ForgeBlockStateV1 merge)
             java.util.Map<String, String> textures = new java.util.LinkedHashMap<>();
             java.util.Map<String, String> custom = new java.util.LinkedHashMap<>();
@@ -655,7 +658,8 @@ public final class CustomModels1122 {
                 }
             }
             RenderErrors1122.report("loading the model " + key, e);
-            return null;
+            // 1.12.2 put the missing model under the name of an item or block whose loader failed, so the player saw that something is wrong
+            return ModelLoaderRegistry.getMissingModel();
         }
     }
 }

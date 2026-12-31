@@ -112,6 +112,8 @@ public final class Jei1122Bridge extends Jei1122Host implements mezz.jei.api.IMo
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         if (onEmi()) return;
+        WRAPPERS.clear();
+        VANILLA.clear(); // the recipes of a JEI that has ended
         collect();
         for (Page c : categories) ((Category) c).icon = icon(c, registration.getJeiHelpers().getGuiHelper());
         if (!categories.isEmpty()) registration.addRecipeCategories(categories.toArray(new mezz.jei.api.recipe.category.IRecipeCategory[0]));
@@ -135,11 +137,25 @@ public final class Jei1122Bridge extends Jei1122Host implements mezz.jei.api.IMo
             try {
                 if (cat.ingredient() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemStack s && !s.isEmpty()) {
                     registration.addRecipeCatalyst(Stacks1122.toModern(s), types.toArray(new RecipeType[0]));
+                } else if (cat.ingredient() instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack f) {
+                    var fluid = FluidBridge1122.toModern(f);
+                    if (fluid != null && !fluid.isEmpty()) registration.addRecipeCatalyst(NeoForgeTypes.FLUID_STACK, fluid, types.toArray(new RecipeType[0]));
+                } else if (cat.ingredient() instanceof legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentData data) {
+                    registration.addRecipeCatalyst(enchantedBook(data), types.toArray(new RecipeType[0]));
+                } else if (!(cat.ingredient() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemStack)) {
+                    ownCatalyst(registration, cat.ingredient(), types.toArray(new RecipeType[0]));
                 }
             } catch (RuntimeException e) {
                 LOG.debug("JEI refused a 1.12.2 catalyst for {}: {}", cat.uids(), e.toString());
             }
         }
+    }
+
+    /** A machine that is an ingredient of a mod's own type. */
+    @SuppressWarnings("unchecked")
+    private static <V> void ownCatalyst(IRecipeCatalystRegistration registration, V ingredient, RecipeType<?>[] types) {
+        var bridged = (ModIngredientTypes.Bridged<V>) ModIngredientTypes.of(Helpers.INGREDIENTS.getIngredientType(ingredient).getIngredientClass());
+        if (bridged != null) registration.addRecipeCatalyst(bridged.type(), ingredient, types);
     }
 
     /** The modern type of a legacy category uid: a bridged category, or one of the vanilla ones. */
@@ -154,6 +170,16 @@ public final class Jei1122Bridge extends Jei1122Host implements mezz.jei.api.IMo
             case legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.INFORMATION -> RecipeTypes.INFORMATION;
             default -> null;
         };
+    }
+
+    /** The legacy uid of one of the vanilla types, or null. */
+    static String uidOf(RecipeType<?> type) {
+        return type.equals(RecipeTypes.CRAFTING) ? legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.CRAFTING
+                : type.equals(RecipeTypes.SMELTING) ? legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.SMELTING
+                : type.equals(RecipeTypes.FUELING) ? legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.FUEL
+                : type.equals(RecipeTypes.BREWING) ? legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.BREWING
+                : type.equals(RecipeTypes.ANVIL) ? legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.ANVIL
+                : type.equals(RecipeTypes.INFORMATION) ? legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.INFORMATION : null;
     }
 
     @Override
@@ -228,111 +254,87 @@ public final class Jei1122Bridge extends Jei1122Host implements mezz.jei.api.IMo
             @Override
             public <V> List<RecipeType<?>> getRecipeTypes(mezz.jei.api.recipe.IFocus<V> focus) {
                 List<RecipeType<?>> out = new ArrayList<>();
-                var legacy = legacyFocus(focus);
-                for (var p : registry.registryPlugins) {
-                    try {
-                        var uids = p.getRecipeCategoryUids(legacy);
-                        if (uids != null) for (String uid : uids) {
-                            RecipeType<?> t = typeOf(uid);
-                            if (t != null && !out.contains(t)) out.add(t);
-                        }
-                    } catch (RuntimeException | LinkageError e) {
-                        if (FAILED.add(p.getClass())) LOG.warn("1.12.2 JEI registry plugin {} failed: {}", p.getClass().getName(), e.toString());
-                    }
+                for (String uid : pluginCategories(legacyFocus(focus))) {
+                    RecipeType<?> t = typeOf(uid);
+                    if (t != null && !out.contains(t)) out.add(t);
                 }
                 return out;
             }
 
-            @SuppressWarnings({"unchecked", "rawtypes"})
             @Override
             public <T, V> List<T> getRecipes(mezz.jei.api.recipe.category.IRecipeCategory<T> category, mezz.jei.api.recipe.IFocus<V> focus) {
-                List<T> out = new ArrayList<>();
-                if (!(category instanceof Category c)) return out;
-                var legacy = legacyFocus(focus);
-                for (var p : registry.registryPlugins) {
-                    try {
-                        var wrappers = p.getRecipeWrappers(c.legacy, legacy);
-                        if (wrappers != null) for (Object w : wrappers) out.add((T) new Recipe((IRecipeWrapper) w, c));
-                    } catch (RuntimeException | LinkageError e) {
-                        if (FAILED.add(p.getClass())) LOG.warn("1.12.2 JEI registry plugin {} failed: {}", p.getClass().getName(), e.toString());
-                    }
-                }
-                return out;
+                return asked(category, focus);
             }
 
-            @SuppressWarnings({"unchecked", "rawtypes"})
             @Override
             public <T> List<T> getRecipes(mezz.jei.api.recipe.category.IRecipeCategory<T> category) {
+                return asked(category, null);
+            }
+
+            /** In a category of JEI's own, what the plugins name is shown as the modern recipe it stands for. */
+            @SuppressWarnings("unchecked")
+            private <T> List<T> asked(mezz.jei.api.recipe.category.IRecipeCategory<T> category, mezz.jei.api.recipe.IFocus<?> focus) {
+                String uid = category instanceof Category c ? c.uid : uidOf(category.getRecipeType());
+                Page page = category instanceof Category c ? c : uid == null ? null : vanilla.page(uid);
                 List<T> out = new ArrayList<>();
-                if (!(category instanceof Category c)) return out;
-                for (Recipe r : pluginRecipes(c)) out.add((T) r);
+                if (page == null) return out;
+                for (Recipe r : focus == null ? pluginRecipes(page) : pluginRecipes(page, legacyFocus(focus))) {
+                    if (page == category) {
+                        out.add((T) r);
+                        continue;
+                    }
+                    var modern = vanillaOf(registration.getJeiHelpers().getVanillaRecipeFactory(), r.wrapper(), uid);
+                    if (modern != null && modern.getKey().equals(category.getRecipeType())) out.add((T) modern.getValue());
+                }
                 return out;
             }
         });
     }
 
     /** Recipes a plugin added to the vanilla anvil, brewing, crafting or smelting category become the modern ones. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
     private void registerVanillaRecipes(IRecipeRegistration registration) {
         var factory = registration.getVanillaRecipeFactory();
-        List<mezz.jei.api.recipe.vanilla.IJeiAnvilRecipe> anvil = new ArrayList<>();
-        List<mezz.jei.api.recipe.vanilla.IJeiBrewingRecipe> brewing = new ArrayList<>();
-        for (Object o : registry.recipes.getOrDefault(legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.ANVIL, List.of())) {
-            try {
-                if (o instanceof VanillaRecipes.Anvil a) anvil.add(factory.createAnvilRecipe(Stacks1122.toModern(a.left()), modernStacks(a.rights()), modernStacks(a.outputs())));
-                else if (o instanceof legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.anvil.AnvilRecipeWrapper a) anvil.add(modernAnvil(factory, a));
-            } catch (RuntimeException e) {
-                LOG.debug("JEI refused a 1.12.2 anvil recipe: {}", e.toString());
+        Map<RecipeType<?>, List<Object>> all = new java.util.LinkedHashMap<>();
+        for (String uid : VanillaPages.BEFORE_MODS) {
+            for (Object o : recipesOf(uid)) {
+                var made = vanillaOf(factory, o, uid);
+                if (made != null) all.computeIfAbsent(made.getKey(), k -> new ArrayList<>()).add(made.getValue());
             }
         }
-        for (Object o : registry.recipes.getOrDefault(legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.BREWING, List.of())) {
-            try {
-                if (o instanceof VanillaRecipes.Brewing b) brewing.add(factory.createBrewingRecipe(modernStacks(b.ingredients()), Stacks1122.toModern(b.input()), Stacks1122.toModern(b.output())));
-                else if (o instanceof legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.brewing.BrewingRecipeWrapper b) brewing.add(modernBrewing(factory, b));
-            } catch (RuntimeException e) {
-                LOG.debug("JEI refused a 1.12.2 brewing recipe: {}", e.toString());
-            }
-        }
-        List<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>> crafting = new ArrayList<>();
-        List<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.SmeltingRecipe>> smelting = new ArrayList<>();
-        int n = 0;
-        for (Object o : registry.recipes.getOrDefault(legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.CRAFTING, List.of())) {
-            try {
-                if (o instanceof IRecipeWrapper w) {
-                    var r = VanillaRecipes.crafting(w, n++);
-                    if (r != null) crafting.add(r);
-                }
-            } catch (RuntimeException | LinkageError e) {
-                if (FAILED.add(o.getClass())) LOG.debug("JEI refused a 1.12.2 crafting recipe {}: {}", o.getClass().getName(), e.toString());
-            }
-        }
-        for (Object o : registry.recipes.getOrDefault(legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.SMELTING, List.of())) {
-            try {
-                if (o instanceof IRecipeWrapper w) {
-                    var r = VanillaRecipes.smelting(w, n++);
-                    if (r != null) smelting.add(r);
-                }
-            } catch (RuntimeException | LinkageError e) {
-                if (FAILED.add(o.getClass())) LOG.debug("JEI refused a 1.12.2 smelting recipe {}: {}", o.getClass().getName(), e.toString());
-            }
-        }
-        if (!crafting.isEmpty()) registration.addRecipes(RecipeTypes.CRAFTING, crafting);
-        if (!smelting.isEmpty()) registration.addRecipes(RecipeTypes.SMELTING, smelting);
-        if (!anvil.isEmpty()) registration.addRecipes(RecipeTypes.ANVIL, anvil);
-        if (!brewing.isEmpty()) registration.addRecipes(RecipeTypes.BREWING, brewing);
+        all.forEach((type, recipes) -> registration.addRecipes((RecipeType) type, recipes));
     }
 
-    private static mezz.jei.api.recipe.vanilla.IJeiBrewingRecipe modernBrewing(mezz.jei.api.recipe.vanilla.IVanillaRecipeFactory factory,
-            legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.brewing.BrewingRecipeWrapper b) {
-        return factory.createBrewingRecipe(modernStacks(b.getIngredients()), Stacks1122.toModern(b.getPotionInput()), Stacks1122.toModern(b.getPotionOutput()));
-    }
+    /** The plugins' wrappers for categories of JEI's own, by identity, and the modern recipe each became (removing one hides it). */
+    static final Map<Object, Map.Entry<RecipeType<?>, Object>> VANILLA = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
-    private static mezz.jei.api.recipe.vanilla.IJeiAnvilRecipe modernAnvil(mezz.jei.api.recipe.vanilla.IVanillaRecipeFactory factory,
-            legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.anvil.AnvilRecipeWrapper a) {
-        return factory.createAnvilRecipe(modernStacks(a.mcc$left()), modernStacks(a.mcc$right()), modernStacks(a.mcc$outputs()));
-    }
+    /** The other way round: the plugin's wrapper behind a recipe JEI shows. */
+    static final Map<Object, Object> WRAPPERS = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
-    /** JEI 4's vanilla wrappers a plugin adds at runtime, and the modern recipe each became (removing one hides it). */
-    static final Map<Object, Map.Entry<RecipeType<?>, Object>> RUNTIME_VANILLA = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    /** The modern recipe of a wrapper, the same one each time; null when JEI has no such recipes or refuses it. */
+    private static Map.Entry<RecipeType<?>, Object> vanillaOf(mezz.jei.api.recipe.vanilla.IVanillaRecipeFactory factory, Object recipe, String uid) {
+        Map.Entry<RecipeType<?>, Object> made = VANILLA.get(recipe);
+        if (made != null) return made;
+        try {
+            var m = VanillaRecipes.modern(recipe, uid, NUMBER.getAndIncrement());
+            if (m == null) return null;
+            if (m.holder() != null) {
+                made = Map.entry(m.holder().value() instanceof net.minecraft.world.item.crafting.CraftingRecipe ? RecipeTypes.CRAFTING : RecipeTypes.SMELTING, m.holder());
+            } else if (m.first().isEmpty() || m.made().isEmpty()) {
+                return null;
+            } else if (m.uid().equals(legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.ANVIL)) {
+                made = Map.entry(RecipeTypes.ANVIL, factory.createAnvilRecipe(m.first(), m.second(), m.made()));
+            } else {
+                made = Map.entry(RecipeTypes.BREWING, factory.createBrewingRecipe(m.second(), m.first().get(0), m.made().get(0)));
+            }
+            VANILLA.put(recipe, made);
+            WRAPPERS.put(made.getValue(), recipe);
+            return made;
+        } catch (RuntimeException | LinkageError e) {
+            if (FAILED.add(recipe.getClass())) LOG.debug("JEI refused a 1.12.2 recipe {} for {}: {}", recipe.getClass().getName(), uid, e.toString());
+            return null;
+        }
+    }
 
     /**
      * {@code IRecipeRegistry.addRecipe} of a wrapper for one of JEI's own categories: the modern recipe it stands for. {@code uid} is that
@@ -341,7 +343,7 @@ public final class Jei1122Bridge extends Jei1122Host implements mezz.jei.api.IMo
     @SuppressWarnings({"unchecked", "rawtypes"})
     static boolean addRuntimeVanilla(IJeiRuntime rt, Object recipe, String uid) {
         if (rt == null || recipe == null) return false;
-        Map.Entry<RecipeType<?>, Object> made = RUNTIME_VANILLA.get(recipe);
+        Map.Entry<RecipeType<?>, Object> made = VANILLA.get(recipe);
         if (made != null) {
             // added before: it was removed (hidden) since, or is still shown
             try {
@@ -351,44 +353,22 @@ public final class Jei1122Bridge extends Jei1122Host implements mezz.jei.api.IMo
             }
             return true;
         }
-        try {
-            var factory = rt.getJeiHelpers().getVanillaRecipeFactory();
-            if (recipe instanceof legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.brewing.BrewingRecipeWrapper b) {
-                made = Map.entry(RecipeTypes.BREWING, modernBrewing(factory, b));
-            } else if (recipe instanceof VanillaRecipes.Brewing b) {
-                made = Map.entry(RecipeTypes.BREWING, factory.createBrewingRecipe(modernStacks(b.ingredients()), Stacks1122.toModern(b.input()), Stacks1122.toModern(b.output())));
-            } else if (recipe instanceof legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.anvil.AnvilRecipeWrapper a) {
-                made = Map.entry(RecipeTypes.ANVIL, modernAnvil(factory, a));
-            } else if (recipe instanceof VanillaRecipes.Anvil a) {
-                made = Map.entry(RecipeTypes.ANVIL, factory.createAnvilRecipe(Stacks1122.toModern(a.left()), modernStacks(a.rights()), modernStacks(a.outputs())));
-            } else if (recipe instanceof IRecipeWrapper w && (recipe instanceof legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.furnace.SmeltingRecipe
-                    || legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.SMELTING.equals(uid))) {
-                var holder = VanillaRecipes.smelting(w, RUNTIME_ID.getAndIncrement());
-                if (holder != null) made = Map.entry(RecipeTypes.SMELTING, holder);
-            } else if (recipe instanceof IRecipeWrapper w && legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.CRAFTING.equals(uid)) {
-                var holder = VanillaRecipes.crafting(w, RUNTIME_ID.getAndIncrement());
-                if (holder != null) made = Map.entry(RecipeTypes.CRAFTING, holder);
-            }
-        } catch (RuntimeException | LinkageError e) {
-            LOG.debug("JEI refused a 1.12.2 vanilla recipe added at runtime: {}", e.toString());
-        }
+        made = vanillaOf(rt.getJeiHelpers().getVanillaRecipeFactory(), recipe, uid);
         if (made == null) return false;
         try {
             rt.getRecipeManager().addRecipes((RecipeType) made.getKey(), List.of(made.getValue()));
-            RUNTIME_VANILLA.put(recipe, made);
         } catch (RuntimeException e) {
             LOG.debug("JEI refused a 1.12.2 vanilla recipe added at runtime: {}", e.toString());
         }
         return true;
     }
 
-    /** Numbers of the recipes made at runtime, past those of the recipes registered at the start. */
-    private static final java.util.concurrent.atomic.AtomicInteger RUNTIME_ID = new java.util.concurrent.atomic.AtomicInteger(1_000_000);
+    private static final java.util.concurrent.atomic.AtomicInteger NUMBER = new java.util.concurrent.atomic.AtomicInteger();
 
     /** {@code IRecipeRegistry.removeRecipe} of such a wrapper: the modern JEI cannot drop a recipe, so it is hidden. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static boolean removeRuntimeVanilla(IJeiRuntime rt, Object recipe) {
-        var made = recipe == null ? null : RUNTIME_VANILLA.get(recipe);
+        var made = recipe == null ? null : VANILLA.get(recipe);
         if (made == null || rt == null) return made != null;
         try {
             rt.getRecipeManager().hideRecipes((RecipeType) made.getKey(), List.of(made.getValue()));
@@ -401,10 +381,7 @@ public final class Jei1122Bridge extends Jei1122Host implements mezz.jei.api.IMo
     @Override
     public void registerRecipeTransferHandlers(mezz.jei.api.registration.IRecipeTransferRegistration registration) {
         if (onEmi()) return;
-        Jei1122Fill.register(registration, registry.transfers, uid -> {
-            for (Page c : categories) if (c.uid.equals(uid)) return (Category) c;
-            return null;
-        });
+        Jei1122Fill.register(registration, this);
     }
 
     @Override
@@ -490,7 +467,8 @@ public final class Jei1122Bridge extends Jei1122Host implements mezz.jei.api.IMo
         viewer = new Jei1122OnJei(this, runtime);
         List<net.minecraft.world.item.ItemStack> items = new ArrayList<>();
         List<net.neoforged.neoforge.fluids.FluidStack> fluids = new ArrayList<>();
-        blacklisted(items, fluids);
+        List<Object> own = new ArrayList<>();
+        blacklisted(items, fluids, own);
         for (var placeholder : untaggedStackDependentFluids()) {
             // JEI's hiding is global: a hidden ingredient also leaves every recipe slot it sits in, and takes the matching entries of the index-linked
             // slots with it (the Fluid Transposer's bottle fills lost their potion entry, #311). Only a placeholder no recipe uses is hidden, and its
@@ -507,8 +485,13 @@ public final class Jei1122Bridge extends Jei1122Host implements mezz.jei.api.IMo
         } catch (RuntimeException e) {
             LOG.debug("JEI refused to hide 1.12.2 ingredients: {}", e.toString());
         }
-        RUNTIME_VANILLA.clear(); // the recipes of a JEI that has ended
+        for (Object o : own) unlist(viewer, o);
         started();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <V> void unlist(Jei1122Viewer viewer, V ingredient) {
+        viewer.listed((Class<V>) Helpers.INGREDIENTS.getIngredientType(ingredient).getIngredientClass(), List.of(ingredient), false);
     }
 
     /** A legacy category as the modern JEI's. */

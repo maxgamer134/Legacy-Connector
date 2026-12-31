@@ -39,11 +39,6 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 public final class LegacyBrewing {
     private LegacyBrewing() {}
 
-    @SuppressWarnings("unchecked")
-    private static <E> Holder.Reference<E> holderIn(net.minecraft.core.Registry<E> registry, Object value) {
-        return registry.getResourceKey((E) value).flatMap(registry::getHolder).orElse(null);
-    }
-
     /** Stand-in for {@code PotionBrewing.Mix}: a mix from one potion (or container item) to another through an ingredient. */
     public static final class Mix<T> {
         public final Holder.Reference<T> from;
@@ -87,28 +82,46 @@ public final class LegacyBrewing {
             this((Holder.Reference<T>) registeredHolder(from), ingredient, (Holder.Reference<T>) registeredHolder(to));
         }
 
-        /** The registered holder of a potion or an item; anything else (or a value not registered yet) fails, as the old registry delegate lookup did. */
+        /**
+         * The holder of a mix's end. A potion or an item: its registered one (one not registered yet fails). An entry of any other registry, which mods
+         * make mixes of for brewing of their own (Forge 36 to 40 took every registry entry and kept its delegate): its registered holder too, or one of
+         * its own that holds it.
+         */
         static Holder.Reference<?> registeredHolder(Object value) {
             if (value instanceof Holder.Reference<?> holder) return holder;
             if (value instanceof Potion potion) return net.minecraft.core.registries.BuiltInRegistries.POTION.getResourceKey(potion)
                     .flatMap(net.minecraft.core.registries.BuiltInRegistries.POTION::getHolder)
                     .orElseThrow(() -> new IllegalArgumentException("Legacy Connector: potion not registered: " + potion));
             if (value instanceof Item item) return item.builtInRegistryHolder();
-            // up to 1.18.2 any registry entry could be mixed: mods keep lists of this class over a registry of their own
-            if (value != null) {
-                for (net.minecraft.core.Registry<?> registry : net.minecraft.core.registries.BuiltInRegistries.REGISTRY) {
-                    Holder.Reference<?> holder = holderIn(registry, value);
-                    if (holder != null) return holder;
-                }
-            }
-            throw new IllegalArgumentException("Legacy Connector: a brewing mix of " + (value == null ? "null" : value.getClass().getName())
-                    + " (a potion, an item or a registered entry was expected)");
+            if (value == null) throw new IllegalArgumentException("Legacy Connector: a brewing mix of null");
+            return entryHolder(value);
         }
 
         /** 1.20.1 Forge's constructor: the registry resolves the values to their holders. */
         public Mix(IForgeRegistry<T> registry, T from, Ingredient ingredient, T to) {
             this(registry.getDelegateOrThrow(from), ingredient, registry.getDelegateOrThrow(to));
         }
+    }
+
+    /** The registered holder of an entry of any registry, else a holder of its own under the entry's name. */
+    private static Holder.Reference<?> entryHolder(Object value) {
+        for (net.minecraft.core.Registry<?> registry : BuiltInRegistries.REGISTRY) {
+            Holder.Reference<?> known = holderIn(registry, value);
+            if (known != null) return known;
+        }
+        Holder.Reference<Object> own = Holder.Reference.createIntrusive(new net.minecraft.core.HolderOwner<>() {}, value);
+        var name = org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.getRegistryName(value);
+        if (name == null) return own;
+        net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<Object>> none = net.minecraft.resources.ResourceKey
+                .createRegistryKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "brewing_entry"));
+        org.kylebeep.legacyconnector.v1_19_2.migrate.HolderSets1192.bind(own, net.minecraft.resources.ResourceKey.create(none, name), value);
+        return own;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Holder.Reference<?> holderIn(net.minecraft.core.Registry registry, Object value) {
+        java.util.Optional<net.minecraft.resources.ResourceKey> key = registry.getResourceKey(value);
+        return key.isEmpty() ? null : (Holder.Reference<?>) registry.getHolder(key.get()).orElse(null);
     }
 
     private static final List<Mix<Potion>> ADDED_POTION_MIXES = new CopyOnWriteArrayList<>();

@@ -79,7 +79,9 @@ public final class FabricTags {
             Matcher m = r.old.matcher(path);
             if (m.matches()) return m.replaceFirst(r.now);
         }
-        return kind.equals("item") && !KEPT.containsKey(path) ? DataConverter1201.mapTag("forge:" + path).substring(2) : path;
+        if (!kind.equals("item") || KEPT.containsKey(path)) return path;
+        String mapped = DataConverter1201.mapTag("forge:" + path);
+        return mapped.startsWith("c:") ? mapped.substring(2) : path;   // a tag NeoForge keeps as its own is none of the common tags
     }
 
     /**

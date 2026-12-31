@@ -74,9 +74,9 @@ public final class Entities1165 {
         return state.getType();
     }
 
-    /** {@code super.canStandOnFluid(fluid)} inside a 1.16 override: the default of a living entity, no. */
-    public static boolean canStandOnFluidDefault(LivingEntity living, Fluid fluid) {
-        return false;
+    /** The fluid of {@code super.canStandOnFluid(fluid)} inside a 1.16 override, as the state the parent's method (a strider's says yes to lava) takes since 1.18. */
+    public static net.minecraft.world.level.material.FluidState stateOf(Fluid fluid) {
+        return fluid.defaultFluidState();
     }
 
     /** {@code living.hurtDir}: read through the getter. */

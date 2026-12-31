@@ -53,7 +53,14 @@ public class BlockJukebox extends BlockContainer {
     public static void mcc$insert(World world, int x, int y, int z, ItemStack record) {
         if (world == null || world.isRemote || record == null) return;
         var level = VanillaOps.server(world);
-        if (level == null) return;
+        if (level == null) { // a generator's: the disc and the metadata, as 1.7.10 wrote them
+            if (!(world.getTileEntity(x, y, z) instanceof TileEntityJukebox tile)) return;
+            ItemStack one = record.copy();
+            ItemStack.mcc$set$stackSize(one, 1);
+            tile.func_145857_a(one);
+            world.setBlockMetadataWithNotify(x, y, z, 1, 2);
+            return;
+        }
         if (level.getBlockEntity(VanillaOps.pos(x, y, z)) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {
             var copy = record.mcc$modern().copyWithCount(1);
             jukebox.setTheItem(copy);
@@ -63,7 +70,7 @@ public class BlockJukebox extends BlockContainer {
     /** The jukebox's record. A view of a vanilla jukebox reads and writes the modern jukebox. */
     public static class TileEntityJukebox extends legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity {
         private ItemStack record;
-        private final net.minecraft.world.level.block.entity.JukeboxBlockEntity mcc$jukebox;
+        private net.minecraft.world.level.block.entity.JukeboxBlockEntity mcc$jukebox;
 
         public TileEntityJukebox() {
             this.mcc$jukebox = null;
@@ -72,6 +79,13 @@ public class BlockJukebox extends BlockContainer {
         /** View of a vanilla jukebox. */
         public TileEntityJukebox(net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox) {
             this.mcc$jukebox = jukebox;
+        }
+
+        @Override
+        public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+            super.mcc$show(be);
+            if (!(be instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox)) return;
+            mcc$jukebox = jukebox;
         }
 
         /** The record in the jukebox (null when empty). */
@@ -87,15 +101,25 @@ public class BlockJukebox extends BlockContainer {
         @Override
         public void readFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
             super.readFromNBT(tag);
-            if (mcc$jukebox != null) return;
-            if (tag.hasKey("RecordItem", 10)) func_145857_a(ItemStack.loadItemStackFromNBT(tag.getCompoundTag("RecordItem")));
-            else if (tag.getInteger("Record") > 0) func_145857_a(new ItemStack(legacyconnector.v1_7_10.net.minecraft.item.Item.getItemById(tag.getInteger("Record")), 1, 0));
+            if (tag.hasKey("RecordItem", 10)) mcc$load(ItemStack.loadItemStackFromNBT(tag.getCompoundTag("RecordItem")));
+            else if (tag.getInteger("Record") > 0) mcc$load(new ItemStack(legacyconnector.v1_7_10.net.minecraft.item.Item.getItemById(tag.getInteger("Record")), 1, 0));
+        }
+
+        /** A disc from saved data makes no sound. */
+        private void mcc$load(ItemStack stack) {
+            if (mcc$jukebox == null) {
+                func_145857_a(stack);
+                return;
+            }
+            mcc$jukebox.item = stack == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(stack);
+            mcc$jukebox.setChanged();
         }
 
         @Override
         public void writeToNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
             super.writeToNBT(tag);
-            if (mcc$jukebox != null || record == null) return;
+            ItemStack record = func_145856_a();
+            if (record == null) return;
             tag.setTag("RecordItem", record.writeToNBT(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound()));
             tag.setInteger("Record", legacyconnector.v1_7_10.net.minecraft.item.Item.getIdFromItem(record.getItem()));
         }
@@ -103,8 +127,8 @@ public class BlockJukebox extends BlockContainer {
         /** Puts a record in (null empties it). */
         public void func_145857_a(ItemStack stack) {
             if (mcc$jukebox != null) {
-                mcc$jukebox.setTheItem(stack == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(stack));
-                mcc$jukebox.setChanged();
+                org.kylebeep.legacyconnector.core.BlockEntitiesInGeneration.disc(mcc$jukebox, stack == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(stack),
+                        worldObj == null ? null : worldObj.mcc$level());
             } else {
                 record = stack;
                 markDirty();

@@ -11,10 +11,7 @@ import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 
-/**
- * 1.12.2's big oak: the modern game's own feature (its successor) is placed. A mod's subclass changes the blocks as they are placed (its own
- * leaves, another wood), so it grows branch by branch as 1.12.2's did.
- */
+/** 1.12.2's big oak, branch by branch as 1.12.2 grew it. */
 public class WorldGenBigTree extends WorldGenAbstractTree {
     private static final double BRANCH_SLOPE = 0.381D;
 
@@ -40,11 +37,6 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
-        if (getClass() == WorldGenBigTree.class) {
-            // as 1.12.2: one number of the mod's random, also when the tree finds no place; the shape comes from a random of the tree's own
-            Random own = new Random(rand.nextLong());
-            return mcc$modernTree(worldIn, net.minecraft.data.worldgen.features.TreeFeatures.FANCY_OAK, own, position);
-        }
         return grow(worldIn, rand, position);
     }
 

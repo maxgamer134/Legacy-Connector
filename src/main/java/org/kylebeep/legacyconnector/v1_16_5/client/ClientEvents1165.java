@@ -89,6 +89,11 @@ public final class ClientEvents1165 {
         return event.getConnection();
     }
 
+    /** {@code ClientPlayerNetworkEvent.getController()} (Forge 1.14.4 to 1.17.1): the player's game mode. */
+    public static net.minecraft.client.multiplayer.MultiPlayerGameMode controller(ClientPlayerNetworkEvent event) {
+        return event.getMultiPlayerGameMode();
+    }
+
     /** {@code RenderTooltipEvent.Pre.getMaxWidth()}: the maximum width the tooltip is wrapped with ({@link TooltipStyle1165}; -1: no limit). */
     public static int maxWidth(RenderTooltipEvent.Pre event) {
         return TooltipStyle1165.maxWidth(event);
@@ -148,6 +153,15 @@ public final class ClientEvents1165 {
     @SuppressWarnings("rawtypes")
     public static List<ClientTooltipComponent> tooltipComponents(List lines) {
         return components(lines);
+    }
+
+    /**
+     * Whether this is the event after a click (or a released button) that the screen handled: Forge 36 did not post {@code MouseClickedEvent.Post} and
+     * {@code MouseReleasedEvent.Post} for those, so a listener of that time returns at once ({@code HandledClicks1165Pass}).
+     */
+    public static boolean clickHandled(Object event) {
+        return event instanceof net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Post pressed && pressed.wasClickHandled()
+                || event instanceof net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonReleased.Post released && released.wasReleaseHandled();
     }
 
     /** The handled flag of Forge 36's {@code MouseClickedEvent.Post}, posted only for a click the screen had not handled. */

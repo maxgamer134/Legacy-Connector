@@ -192,15 +192,22 @@ public final class Fluids1122 {
          * 1.12 {@code setupFog}: exponential fog inside the water material (density 0.1, thinner with Respiration or water breathing) and inside lava
          * (2.0), the ordinary fog inside anything else.
          */
+        /** The blind have the blindness' fog: setupFog asked for it before the fluids. */
+        private static boolean blind(net.minecraft.world.entity.Entity viewer) {
+            return viewer instanceof net.minecraft.world.entity.LivingEntity l
+                    && (l.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS) || l.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS));
+        }
+
         @Override
         public void modifyFogRender(net.minecraft.client.Camera camera, net.minecraft.client.renderer.FogRenderer.FogMode mode, float renderDistance,
                 float partialTick, float nearDistance, float farDistance, com.mojang.blaze3d.shaders.FogShape shape) {
             float density = org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.fogDensity(legacy);
-            if (density <= 0.0F) return;
+            if (density <= 0.0F || blind(camera.getEntity())) return;
             if (density == 0.1F && camera.getEntity() instanceof net.minecraft.world.entity.LivingEntity living) {
                 density = waterDensity(living.hasEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING),
                         living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.OXYGEN_BONUS));
             }
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.inFluid(density);
             float[] range = org.kylebeep.legacyconnector.core.glsl.ExpFogSource.range(false, density);
             com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(range[0]);
             com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(range[1]);

@@ -14,6 +14,7 @@ import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootContext;
 import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.RandomValueRange;
+import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.conditions.EntityHasProperty;
 import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.conditions.KilledByPlayer;
 import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.conditions.LootCondition;
 import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.conditions.LootConditionManager;
@@ -30,8 +31,6 @@ import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.functions.SetDam
 import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.functions.SetMetadata;
 import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.functions.SetNBT;
 import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.functions.Smelt;
-import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.properties.EntityProperty;
-import legacyconnector.v1_12_2.net.minecraft.world.storage.loot.properties.EntityPropertyManager;
 
 /**
  * The loot functions and conditions 1.12.2 registered by name ({@code LootFunctionManager}/{@code LootConditionManager}'s static blocks): the
@@ -156,38 +155,7 @@ public final class LootSerializers1122 {
                 return new KilledByPlayer(o.has("inverse") && o.get("inverse").getAsBoolean());
             }
         });
-        LootConditionManager.registerCondition(new LootCondition.Serializer<EntityHasProperty>(new ResourceLocation("entity_properties"), EntityHasProperty.class) {
-            @Override public void serialize(JsonObject o, EntityHasProperty v, JsonSerializationContext c) {}
-            @Override public EntityHasProperty deserialize(JsonObject o, JsonDeserializationContext c) {
-                List<EntityProperty> properties = new ArrayList<>();
-                if (o.has("properties") && o.get("properties").isJsonObject()) {
-                    for (var e : o.getAsJsonObject("properties").entrySet()) {
-                        properties.add(EntityPropertyManager.getSerializerForName(new ResourceLocation(e.getKey())).deserialize(e.getValue(), c));
-                    }
-                }
-                LootContext.EntityTarget target = o.has("entity") ? c.deserialize(o.get("entity"), LootContext.EntityTarget.class) : LootContext.EntityTarget.THIS;
-                return new EntityHasProperty(properties.toArray(new EntityProperty[0]), target);
-            }
-        });
-    }
-
-    /** 1.12's {@code entity_properties} condition: every property holds for the target entity (none there fails). */
-    public static final class EntityHasProperty implements LootCondition {
-        private final EntityProperty[] properties;
-        private final LootContext.EntityTarget target;
-
-        public EntityHasProperty(EntityProperty[] properties, LootContext.EntityTarget target) {
-            this.properties = properties;
-            this.target = target;
-        }
-
-        @Override
-        public boolean testCondition(Random rand, LootContext context) {
-            var entity = context.getEntity(target);
-            if (entity == null) return false;
-            for (EntityProperty p : properties) if (!p.testProperty(rand, entity)) return false;
-            return true;
-        }
+        LootConditionManager.registerCondition(EntityHasProperty.Serializer.mcc$make());
     }
 
     /** A function of a name no mod registered: the stack is left as it is. */

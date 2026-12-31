@@ -356,8 +356,13 @@ net/neoforged/neoforge/common/Tags$Blocks	GLASS_BLACK	Lnet/minecraft/tags/TagKey
 net/neoforged/neoforge/common/Tags$Blocks	STAINED_GLASS	Lnet/minecraft/tags/TagKey;	-	none	TagStandIns1201.stainedGlass
 net/neoforged/neoforge/common/Tags$Items	HEADS	Lnet/minecraft/tags/TagKey;	-	none	TagStandIns1201.heads
 net/neoforged/neoforge/common/Tags$Biomes	IS_WATER	Lnet/minecraft/tags/TagKey;	-	none	TagStandIns1201.isWater
-net/minecraft/core/particles/BlockParticleOption	DESERIALIZER	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;	-	none	RoundCompat.noParticleDeserializer
-net/minecraft/core/particles/ItemParticleOption	DESERIALIZER	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;	-	none	RoundCompat.noParticleDeserializer
+net/minecraft/core/particles/BlockParticleOption	DESERIALIZER	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;	-	none	ParticleDeserializers1201.block
+net/minecraft/core/particles/ItemParticleOption	DESERIALIZER	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;	-	none	ParticleDeserializers1201.item
+net/minecraft/core/particles/DustParticleOptions	DESERIALIZER	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;	-	none	ParticleDeserializers1201.dust
+net/minecraft/core/particles/DustColorTransitionOptions	DESERIALIZER	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;	-	none	ParticleDeserializers1201.dustTransition
+net/minecraft/core/particles/SculkChargeParticleOptions	DESERIALIZER	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;	-	none	ParticleDeserializers1201.sculkCharge
+net/minecraft/core/particles/ShriekParticleOption	DESERIALIZER	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;	-	none	ParticleDeserializers1201.shriek
+net/minecraft/core/particles/VibrationParticleOption	DESERIALIZER	Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyParticleDeserializer;	-	none	ParticleDeserializers1201.vibration
 net/minecraft/advancements/critereon/NbtPredicate	ANY	Lnet/minecraft/advancements/critereon/NbtPredicate;	-	none	PredicateCompat.nbtAny
 net/minecraft/advancements/critereon/StatePropertiesPredicate	ANY	Lnet/minecraft/advancements/critereon/StatePropertiesPredicate;	-	none	PredicateCompat.stateAny
 net/minecraft/advancements/critereon/EnchantmentPredicate	NONE	[Lnet/minecraft/advancements/critereon/EnchantmentPredicate;	-	none	PredicateCompat.enchantmentNone
@@ -512,7 +517,7 @@ net/neoforged/fml/loading/FMLEnvironment	production	Z	-	none	legacyconnector/v1_
 # 2026-12-15 (recipes): Forge 1.20.1's FluidStack.CODEC read {FluidName, Amount, Tag}; NeoForge's reads {id, amount, components}. A mod's recipe or
 # block entity codec built on it reads both forms (LegacyFluidStackCodec)
 net/neoforged/neoforge/fluids/FluidStack	CODEC	Lcom/mojang/serialization/Codec;	-	none	LegacyFluidStackCodec.legacyCodec
-# the same for items: 1.20.1's ItemStack.CODEC read {id, Count, tag}, 1.21.1's passes over Count and tag (LegacyItemStackCodec)
+# the same for items: 1.20.1's ItemStack.CODEC read and wrote {id, Count, tag}, 1.21.1's passes over Count and tag (LegacyItemStackCodec)
 net/minecraft/world/item/ItemStack	CODEC	Lcom/mojang/serialization/Codec;	-	none	LegacyItemStackCodec.legacyCodec
 # FML: FMLEnvironment.naming ("srg" in a release game, as Forge answered there; Registrate's dev check reads it)
 net/neoforged/fml/loading/FMLEnvironment	naming	Ljava/lang/String;	-	none	legacyconnector/v1_20_1/Early1201.naming
@@ -661,3 +666,22 @@ net/minecraft/network/syncher/EntityDataSerializers	CAT_VARIANT	Lnet/minecraft/n
 net/minecraft/network/syncher/EntityDataSerializers	FROG_VARIANT	Lnet/minecraft/network/syncher/EntityDataSerializer;	-	none	org/kylebeep/legacyconnector/v1_20_1/migrate/PlainVariantSerializers1201.frogVariant
 net/minecraft/advancements/critereon/EntityEquipmentPredicate	ANY	Lnet/minecraft/advancements/critereon/EntityEquipmentPredicate;	-	none	RemovedCalls1201.anyEquipment
 net/minecraft/client/gui/screens/recipebook/RecipeBookComponent	RECIPE_BOOK_LOCATION	Lnet/minecraft/resources/ResourceLocation;	-	-	StateSheet1201.whole
+# the game's debug packet channels (DebugChannels1201)
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_NEIGHBORSUPDATE_PACKET	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugNeighborsUpdate
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_STRUCTURES_PACKET	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugStructures
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_WORLDGENATTEMPT_PACKET	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugWorldgenAttempt
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_POI_TICKET_COUNT_PACKET	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugPoiTicketCount
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_POI_ADDED_PACKET	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugPoiAdded
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_POI_REMOVED_PACKET	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugPoiRemoved
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_VILLAGE_SECTIONS	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugVillageSections
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_GOAL_SELECTOR	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugGoalSelector
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_BRAIN	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugBrain
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_BEE	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugBee
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_HIVE	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugHive
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_GAME_TEST_ADD_MARKER	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugGameTestAddMarker
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_GAME_TEST_CLEAR	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugGameTestClear
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_RAIDS	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugRaids
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_GAME_EVENT	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugGameEvent
+net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_GAME_EVENT_LISTENER	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugGameEventListeners
+net/minecraft/advancements/critereon/EntityTypePredicate	ANY	Lnet/minecraft/advancements/critereon/EntityTypePredicate;	-	none	LootFields1201.anyType
+net/minecraft/advancements/critereon/EntitySubPredicate	ANY	Lnet/minecraft/advancements/critereon/EntitySubPredicate;	-	none	LootFields1201.anySub

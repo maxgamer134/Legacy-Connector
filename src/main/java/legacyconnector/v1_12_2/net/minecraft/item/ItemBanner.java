@@ -68,9 +68,7 @@ public class ItemBanner extends ItemBlock {
     /** A banner of the base colour with the given pattern list (compounds of {@code Pattern} and {@code Color}), or none. */
     public static ItemStack makeBanner(EnumDyeColor color, NBTTagList patterns) {
         ItemStack banner = new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.BANNER, 1, color.getDyeDamage());
-        NBTTagCompound tile = banner.getOrCreateSubCompound("BlockEntityTag");
-        tile.setInteger("Base", color.getDyeDamage());
-        if (patterns != null) tile.setTag("Patterns", patterns.copy());
+        if (patterns != null && !patterns.isEmpty()) banner.getOrCreateSubCompound("BlockEntityTag").setTag("Patterns", patterns.copy());
         return banner;
     }
 
@@ -100,7 +98,7 @@ public class ItemBanner extends ItemBlock {
         appendHoverTextFromTileEntityTag(stack, tooltip);
     }
 
-    /** The banner's base colour (white when the stack names none). */
+    /** The banner's base colour: its metadata, or what a stack of 1.8 to 1.10 says in its tag. */
     public static EnumDyeColor getBaseColor(ItemStack stack) {
         NBTTagCompound tag = stack.getTagCompound();
         if (tag != null && tag.hasKey("BlockEntityTag", 10) && tag.getCompoundTag("BlockEntityTag").hasKey("Base", 99)) {

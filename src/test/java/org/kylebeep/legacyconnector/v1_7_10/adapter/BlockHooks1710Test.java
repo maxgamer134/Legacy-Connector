@@ -59,6 +59,30 @@ class BlockHooks1710Test {
         assertTrue(state.isRedstoneConductor(EmptyBlockGetter.INSTANCE, AT.atY(0)));
     }
 
+    /** Forge 1.7.10 asked isNormalCube, not the box: torches, ladders and panes hold on a small block that calls itself a full cube. */
+    @Test
+    void aSmallBlockHoldsByBeingAFullCube() {
+        var cube = LegacyBlockAdapter.create(new HostBlocks1710.SmallBox()).block().defaultBlockState();
+        var none = LegacyBlockAdapter.create(new HostBlocks1710.SmallNoCube()).block().defaultBlockState();
+        for (Direction face : Direction.values()) {
+            assertTrue(((SolidFaces) cube.getBlock()).mcc$supports(cube, EmptyBlockGetter.INSTANCE, AT, face, net.minecraft.world.level.block.SupportType.FULL), "" + face);
+            assertFalse(((SolidFaces) none.getBlock()).mcc$supports(none, EmptyBlockGetter.INSTANCE, AT, face, net.minecraft.world.level.block.SupportType.FULL), "" + face);
+        }
+    }
+
+    /** {@code BlockVine} asked the block beside it for renderAsNormalBlock and a material that blocks movement, not for its box or its redstone. */
+    @Test
+    void aVineHangsOnASmallBlock() {
+        assertTrue(holdsVine(new HostBlocks1710.SmallBox()));
+        assertTrue(holdsVine(new HostBlocks1710.PowerStorage()));
+        assertFalse(holdsVine(new HostBlocks1710.SmallNoCube()));
+        assertFalse(holdsVine(new HostBlocks1710.Weed()));
+    }
+
+    private static boolean holdsVine(legacyconnector.v1_7_10.net.minecraft.block.Block block) {
+        return ((SolidFaces) LegacyBlockAdapter.create(block).block()).mcc$holdsVine();
+    }
+
     /** A redstone block of a mod (Forge's positional answer always true): a source, so nothing conducts through it. */
     @Test
     void aBlockThatGivesPowerDoesNotConduct() {

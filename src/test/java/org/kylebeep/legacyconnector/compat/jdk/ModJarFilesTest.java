@@ -56,8 +56,11 @@ class ModJarFilesTest {
     private static final String RENAMED_FROM = "assets/ModB/textures/items/Gem.png";
     private static final String CLASS = "modb/ModB.class";
 
+    private static final java.util.function.Predicate<org.kylebeep.legacyconnector.core.LegacyModRecord> FOUND = ModJarFiles.old;
+
     @AfterEach
     void reset() {
+        ModJarFiles.old = FOUND;
         Flags.OVERLAY_ORIGINALS.clear();
         TranslatedJars.forget();
         RenamedFiles.closeAll();
@@ -289,6 +292,47 @@ class ModJarFilesTest {
         try (JarFile plain = connection.getJarFile(); JarFile jar = ModJarFiles.getJarFile(connection)) {
             assertNotNull(jar.getEntry(BOOK));
             assertNotNull(jar.getEntry(CLASS));
+        }
+    }
+
+    /**
+     * A 1.7.10 mod finds its own jar and copies a folder of it out by the names it shipped, folders before their files (Chocolate Quest's dungeons, which come
+     * from {@code assets/chocolatequest/Chocolate/}): every way to open the jar shows it as it was installed.
+     */
+    @Test
+    void anOldModListingItsOwnJarSeesTheNamesItShipped(@TempDir Path dir) throws Exception {
+        Path b = modB(dir);
+        Path installed = dir.resolve("mods/modb.jar");
+        String folder = "assets/ModB/textures/items/";
+        try (OutputStream os = Files.newOutputStream(installed); ZipOutputStream zip = new ZipOutputStream(os)) {
+            for (String name : List.of(CLASS, folder, RENAMED_FROM, BOOK)) {
+                zip.putNextEntry(new ZipEntry(name));
+                if (!name.endsWith("/")) zip.write(bytes(name));
+                zip.closeEntry();
+            }
+        }
+        ModJarFiles.old = mod -> true;
+        String name = b.toAbsolutePath().toUri().getPath();
+        File file = b.toFile();
+        var connection = (java.net.JarURLConnection) new java.net.URL("jar:" + b.toUri() + "!/").openConnection();
+        connection.setUseCaches(false);
+        connection.getJarFile().close();
+        List<ZipFile> opened = List.of(ModJarFiles.jarFile(name), ModJarFiles.jarFile(name, false), ModJarFiles.jarFile(file), ModJarFiles.jarFile(file, false),
+                ModJarFiles.jarFile(file, true, ZipFile.OPEN_READ), ModJarFiles.jarFile(file, true, ZipFile.OPEN_READ, JarFile.runtimeVersion()), ModJarFiles.zipFile(b.toString()),
+                ModJarFiles.zipFile(file), ModJarFiles.zipFile(file, ZipFile.OPEN_READ), ModJarFiles.zipFile(b.toString(), StandardCharsets.UTF_8),
+                ModJarFiles.zipFile(file, StandardCharsets.UTF_8), ModJarFiles.zipFile(file, ZipFile.OPEN_READ, StandardCharsets.UTF_8));
+        for (int i = 0; i < opened.size(); i++) {
+            try (ZipFile zip = opened.get(i)) {
+                List<String> names = zip.stream().map(ZipEntry::getName).toList();
+                assertEquals(List.of(CLASS, folder, RENAMED_FROM, BOOK), names, "way " + i);
+                assertArrayEquals(bytes(RENAMED_FROM), read(zip, ModJarFiles.getEntry(zip, RENAMED_FROM)));
+                assertArrayEquals(bytes(RENAMED_FROM), read(zip, ModJarFiles.getEntry(zip, "assets/modb/textures/items/gem.png")), "a name taken from a resource's URL");
+                assertNull(ModJarFiles.getEntry(zip, "assets/modb/none.png"));
+                if (zip instanceof JarFile jar) assertNotNull(ModJarFiles.getJarEntry(jar, "assets/modb/textures/items/gem.png"));
+            }
+        }
+        try (JarFile jar = ModJarFiles.getJarFile(connection)) {
+            assertNotNull(jar.getEntry(RENAMED_FROM));
         }
     }
 

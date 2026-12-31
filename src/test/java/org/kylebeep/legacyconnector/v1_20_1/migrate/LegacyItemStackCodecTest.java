@@ -59,9 +59,54 @@ class LegacyItemStackCodecTest {
     }
 
     @Test
+    void aStackIsWrittenAsTheOldVersionWroteIt() {
+        var codec = LegacyItemStackCodec.legacyCodec();
+        ItemStack s = new ItemStack(Items.STICK, 1);
+        assertEquals("{Count:1,id:\"minecraft:stick\"}", codec.encodeStart(NbtOps.INSTANCE, s).getOrThrow().toString());
+        ItemStackNbt.getOrCreateTag(s).putInt("mine", 3);
+        assertEquals("{Count:1,id:\"minecraft:stick\",tag:{mine:3}}", codec.encodeStart(NbtOps.INSTANCE, s).getOrThrow().toString());
+        assertEquals("{Count:0,id:\"minecraft:air\"}", codec.encodeStart(NbtOps.INSTANCE, ItemStack.EMPTY).getOrThrow().toString());
+        assertTrue(codec.parse(NbtOps.INSTANCE, codec.encodeStart(NbtOps.INSTANCE, ItemStack.EMPTY).getOrThrow()).getOrThrow().isEmpty());
+    }
+
+    /** A component without an old key stays, and what the mod changed in the old keys counts. */
+    @Test
+    void whatTheOldFormCannotSayIsWrittenBesideIt() {
+        var codec = LegacyItemStackCodec.legacyCodec();
+        ItemStack s = new ItemStack(Items.STICK, 2);
+        s.set(DataComponents.MAX_STACK_SIZE, 16);
+        ItemStackNbt.getOrCreateTag(s).putInt("mine", 3);
+        var written = (net.minecraft.nbt.CompoundTag) codec.encodeStart(NbtOps.INSTANCE, s).getOrThrow();
+        assertEquals(2, written.getInt("Count"));
+        assertTrue(ItemStack.matches(s, codec.parse(NbtOps.INSTANCE, written).getOrThrow()));
+        written.putInt("Count", 5);
+        written.getCompound("tag").putInt("mine", 4);
+        ItemStack changed = codec.parse(NbtOps.INSTANCE, written).getOrThrow();
+        assertEquals(5, changed.getCount());
+        assertEquals(4, ItemStackNbt.getTag(changed).getInt("mine"));
+        assertEquals(16, changed.getMaxStackSize());
+        written.remove("tag");
+        ItemStack bare = codec.parse(NbtOps.INSTANCE, written).getOrThrow();
+        assertEquals(null, ItemStackNbt.getTag(bare));
+        assertEquals(16, bare.getMaxStackSize());
+    }
+
+    @Test
     void airIsEmptyAndAnUnknownItemIsAnError() {
         assertTrue(json("{\"id\":\"minecraft:air\",\"Count\":1}").isEmpty());
         assertTrue(LegacyItemStackCodec.legacyCodec().encodeStart(JsonOps.INSTANCE, ItemStack.EMPTY).isSuccess());
         assertTrue(LegacyItemStackCodec.legacyCodec().parse(JsonOps.INSTANCE, JsonParser.parseString("{\"id\":\"nomod:gone\",\"Count\":1}")).isError());
+    }
+
+    /** Under the registry's default name it would be saved as air, over what the mod had there. */
+    @Test
+    void anItemNeverRegisteredIsAnErrorToWrite() throws Exception {
+        var open = org.kylebeep.legacyconnector.util.OpenItemRegistry.open();
+        var never = new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties());
+        open.restore();
+        ItemStack s = new ItemStack(never, 2);
+        assertTrue(LegacyItemStackCodec.legacyCodec().encodeStart(NbtOps.INSTANCE, s).result().isEmpty());
+        s.set(DataComponents.MAX_STACK_SIZE, 16);
+        assertTrue(LegacyItemStackCodec.legacyCodec().encodeStart(NbtOps.INSTANCE, s).result().isEmpty());
     }
 }

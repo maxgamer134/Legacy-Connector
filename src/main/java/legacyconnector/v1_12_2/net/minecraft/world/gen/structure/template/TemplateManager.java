@@ -8,6 +8,8 @@ import legacyconnector.v1_12_2.net.minecraft.nbt.CompressedStreamTools;
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
+import legacyconnector.v1_12_2.net.minecraft.util.datafix.FixTypes;
+import legacyconnector.v1_12_2.net.minecraftforge.common.util.CompoundDataFixer;
 
 /**
  * Loads and caches structure templates: first {@code <world>/structures/<path>.nbt}, then {@code assets/<ns>/structures/<path>.nbt}
@@ -50,7 +52,7 @@ public class TemplateManager {
         if (file == null) return false; // the name may come from saved data or a client
         if (file.isFile()) {
             try (InputStream in = new java.io.FileInputStream(file)) {
-                readTemplateFromStream(path, in);
+                mcc$read(path, in, true);
                 return true;
             } catch (Throwable e) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Structures").warn("Cannot read structure template {}: {}", file, e.toString());
@@ -86,10 +88,38 @@ public class TemplateManager {
     }
 
     private void readTemplateFromStream(String id, InputStream stream) throws java.io.IOException {
-        NBTTagCompound tag = CompressedStreamTools.readCompressed(stream);
+        mcc$read(id, stream, false);
+    }
+
+    private void mcc$read(String id, InputStream stream, boolean ofWorld) throws java.io.IOException {
+        NBTTagCompound tag = mcc$fixed(CompoundDataFixer.INSTANCE, CompressedStreamTools.readCompressed(stream), ofWorld);
         Template template = new Template();
         template.read(tag);
         templates.put(id, template);
+    }
+
+    /**
+     * The template after mods' data fixes, as the original ran them on every template it read. One in the world's folder without recorded versions
+     * was written by the layer before it recorded them (the original always did): it is current and is left alone.
+     */
+    static NBTTagCompound mcc$fixed(CompoundDataFixer fixer, NBTTagCompound tag, boolean ofWorld) {
+        if (!fixer.mcc$active()) return tag;
+        if (ofWorld && org.kylebeep.legacyconnector.core.original.OriginalIds.untold()) return tag;
+        if (ofWorld && !tag.hasKey(CompoundDataFixer.VERSIONS, 10)) {
+            fixer.mcc$skippedUnstamped();
+            return tag;
+        }
+        try {
+            boolean had = tag.hasKey("DataVersion", 99);
+            NBTTagCompound in = tag.copy();
+            if (!had) in.setInteger("DataVersion", 500); // as vanilla
+            NBTTagCompound out = fixer.process(FixTypes.STRUCTURE, in);
+            if (!had) out.removeTag("DataVersion"); // Template.modernPalette reads a missing version as 1343
+            return out;
+        } catch (RuntimeException | LinkageError | StackOverflowError e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Structures").warn("Mods' data fixes could not be run on a structure template", e);
+            return tag;
+        }
     }
 
     public boolean writeTemplate(MinecraftServer server, ResourceLocation id) {

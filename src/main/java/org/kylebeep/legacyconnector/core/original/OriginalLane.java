@@ -15,6 +15,36 @@ public interface OriginalLane {
         return true;
     }
 
+    /**
+     * Mods' data fixes over a chunk as the original game saved it, before anything is taken out of it. Never changes the tag given: hands that one
+     * back when there is nothing to fix, else a fixed copy.
+     */
+    default CompoundTag fixChunk(CompoundTag chunk) {
+        return chunk;
+    }
+
+    /** The same over a {@code playerdata} file. */
+    default CompoundTag fixPlayer(CompoundTag player) {
+        return player;
+    }
+
+    /** The same over the {@code Data} of a {@code level.dat}, its player included. */
+    default CompoundTag fixLevel(CompoundTag data) {
+        return data;
+    }
+
+    /** The saved form of a host block entity or entity made from the fixed chunk: may record the data versions it was fixed to. */
+    default void fixed(CompoundTag hosted) {}
+
+    /** An old tile entity or entity without a host, about to be kept: may record the data versions it has, of which {@code chunk} says what it was saved with. */
+    default void setAside(CompoundTag kept, CompoundTag chunk) {}
+
+    /**
+     * The saved form of a host made from data that was set aside when its world was converted: the data counts as fixed only as far as {@code kept} says,
+     * so that the fixes of a mod that was missing then still run.
+     */
+    default void restored(CompoundTag hosted, CompoundTag kept) {}
+
     /** The modern state of the mod block of that name and metadata; null when this platform has no such block. */
     BlockState block(String name, int meta);
 

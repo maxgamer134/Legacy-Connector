@@ -14,4 +14,7 @@ public interface LegacyHorseSlots1201 {
 
     /** 1.20.1's {@code getInventorySize()} as the horse's class overrides it. */
     int lc$legacyInventorySize();
+
+    /** 1.20.1's {@code updateContainerEquipment()}, which a slot access ran after it changed the inventory. */
+    void lc$updateContainerEquipment();
 }

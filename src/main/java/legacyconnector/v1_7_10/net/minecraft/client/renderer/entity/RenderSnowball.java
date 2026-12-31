@@ -19,6 +19,8 @@ import legacyconnector.v1_7_10.org.lwjgl.opengl.GL11;
 public class RenderSnowball extends Render {
     private final Item itemForRender;
     private final int metadata;
+    /** The icon a 1.4.7 mod gave in place of an item, else null. */
+    private final IIcon mcc$icon;
 
     public RenderSnowball(Item item) {
         this(item, 0);
@@ -27,11 +29,25 @@ public class RenderSnowball extends Render {
     public RenderSnowball(Item item, int damage) {
         this.itemForRender = item;
         this.metadata = damage;
+        this.mcc$icon = null;
+    }
+
+    /** 1.4.7's renderer of one icon (forward/1.4.7: it was given by its index in the item sheet). */
+    public RenderSnowball(IIcon icon) {
+        this.itemForRender = null;
+        this.metadata = 0;
+        this.mcc$icon = icon;
+    }
+
+    /** The icon it draws now, null for none. */
+    IIcon mcc$drawn() {
+        if (mcc$icon != null) return mcc$icon;
+        return itemForRender == null ? null : itemForRender.getIconFromDamage(metadata);
     }
 
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
-        IIcon icon = itemForRender == null ? null : itemForRender.getIconFromDamage(metadata);
+        IIcon icon = mcc$drawn();
         if (icon == null) return;
         GL11.glPushMatrix();
         GL11.glTranslatef((float) x, (float) y, (float) z);

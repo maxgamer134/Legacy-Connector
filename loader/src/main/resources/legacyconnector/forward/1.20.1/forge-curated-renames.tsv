@@ -72,6 +72,7 @@ net/minecraftforge/fluids/ForgeFlowingFluid$Flowing	net/neoforged/neoforge/fluid
 net/minecraftforge/fluids/ForgeFlowingFluid$Source	net/neoforged/neoforge/fluids/BaseFlowingFluid$Source
 net/minecraftforge/event/ForgeEventFactory	net/neoforged/neoforge/event/EventHooks
 net/minecraftforge/common/ForgeHooks	net/neoforged/neoforge/common/CommonHooks
+net/minecraftforge/common/ForgeInternalHandler	net/neoforged/neoforge/common/NeoForgeEventHandler
 net/minecraftforge/common/ForgeConfig	net/neoforged/neoforge/common/NeoForgeConfig
 net/minecraftforge/common/ForgeConfig$Client	net/neoforged/neoforge/common/NeoForgeConfig$Client
 net/minecraftforge/common/ForgeConfig$Server	net/neoforged/neoforge/common/NeoForgeConfig$Server
@@ -182,3 +183,7 @@ cpw/mods/modlauncher/api/LamdbaExceptionUtils$Runnable_WithExceptions	legacyconn
 # Minecraft's own mod container was a nested class (a mod asks instanceof to list Minecraft's settings)
 net/minecraftforge/fml/mclanguageprovider/MinecraftModLanguageProvider$MinecraftModContainer	net/neoforged/fml/mclanguageprovider/MinecraftModContainer
 net/minecraftforge/client/loading/ForgeLoadingOverlay	net/neoforged/neoforge/client/loading/NeoForgeLoadingOverlay
+# what the registries tell of each block, item and point of interest (package-private in both; a mod's mixin names them by their text)
+net/minecraftforge/registries/GameData$BlockCallbacks	net/neoforged/neoforge/registries/NeoForgeRegistryCallbacks$BlockCallbacks
+net/minecraftforge/registries/GameData$ItemCallbacks	net/neoforged/neoforge/registries/NeoForgeRegistryCallbacks$ItemCallbacks
+net/minecraftforge/registries/GameData$PointOfInterestTypeCallbacks	net/neoforged/neoforge/registries/NeoForgeRegistryCallbacks$PoiTypeCallbacks

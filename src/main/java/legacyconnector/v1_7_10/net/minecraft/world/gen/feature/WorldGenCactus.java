@@ -15,8 +15,7 @@ public class WorldGenCactus extends WorldGenerator {
             if (!world.isAirBlock(px, py, pz)) continue;
             int h = 1 + random.nextInt(random.nextInt(3) + 1);
             for (int k = 0; k < h; k++) {
-                var below = world.getBlock(px, py + k - 1, pz);
-                if (k == 0 ? below == Blocks.sand : below == Blocks.cactus) world.setBlock(px, py + k, pz, Blocks.cactus, 0, 2);
+                if (Blocks.cactus.canBlockStay(world, px, py + k, pz)) world.setBlock(px, py + k, pz, Blocks.cactus, 0, 2);
             }
         }
         return true;

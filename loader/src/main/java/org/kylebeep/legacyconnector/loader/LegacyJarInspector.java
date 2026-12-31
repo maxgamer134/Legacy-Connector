@@ -196,7 +196,7 @@ public final class LegacyJarInspector {
                 return jar;
             }
             // A Forge 1.20.1 mod speaks mods.toml: it is ours (in-place remap), unlike a NeoForge or later Forge mod.
-            // (multi-loader jars also carry fabric.mod.json / quilt.mod.json: those are dropped when the jar is translated)
+            // (multi-loader jars also carry fabric.mod.json / quilt.mod.json: those stay, and nothing here loads the jar by them)
             // (not when mods.toml is a template left in a 1.7.x jar: mcmod.info, no minecraft dependency, cpw.mods.fml code and no net.minecraftforge.fml code)
             boolean templateToml = strayTemplateModsToml(zip) || mismatchedEarlyModsToml(zip, path) || staleForgeModsToml(zip, path) || universalLegacyJar(zip);
             // A 1.20.x jar that ships neoforge.mods.toml too (Terralith: both files, the same text, Minecraft pinned to [1.20,1.21)) is no NeoForge 1.21.1 mod:

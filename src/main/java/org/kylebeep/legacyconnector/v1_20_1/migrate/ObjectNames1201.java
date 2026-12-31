@@ -10,7 +10,7 @@ import java.lang.invoke.StringConcatException;
 
 /**
  * The text of an object whose static type says nothing about items ({@code Object.toString()}, {@code String.valueOf(Object)}, Java's string
- * concatenation): an item answers its 1.20.1 name ({@code RoundCompat.itemName}), anything else its own text. These run in every legacy class of the
+ * concatenation, {@code String.format}): an item answers its 1.20.1 name ({@code RoundCompat.itemName}), anything else its own text. These run in every legacy class of the
  * in-place pipeline, mixin config plugins included, which run before the mixin configs are prepared: a game class resolved there is loaded too early
  * and every mixin targeting it fails ("loaded too early"). So this class names no game class: an item is recognised by the name of a class in its
  * class's superclass chain, and {@code RoundCompat} (whose static state holds game classes) is reached only for an item, when the game is loaded.
@@ -53,6 +53,40 @@ public final class ObjectNames1201 {
     /** {@code String.valueOf(object)}: {@link #objectName}, and "null" for null as before. */
     public static String stringOf(Object object) {
         return object == null ? "null" : objectName(object);
+    }
+
+    /** {@code builder.append(object)}, Java's string concatenation up to version 8. */
+    public static StringBuilder append(StringBuilder builder, Object object) {
+        return builder.append(stringOf(object));
+    }
+
+    public static StringBuffer append(StringBuffer buffer, Object object) {
+        return buffer.append(stringOf(object));
+    }
+
+    /** {@code Objects.toString(object, otherwise)}. */
+    public static String stringOf(Object object, String otherwise) {
+        return object == null ? otherwise : objectName(object);
+    }
+
+    /** {@code String.format(format, arguments)}: items and item stacks among the arguments become their 1.20.1 text. */
+    public static String format(String format, Object[] arguments) {
+        return String.format(format, texts(arguments));
+    }
+
+    public static String format(java.util.Locale locale, String format, Object[] arguments) {
+        return String.format(locale, format, texts(arguments));
+    }
+
+    private static Object[] texts(Object[] arguments) {
+        if (arguments == null) return null;
+        Object[] out = arguments;
+        for (int i = 0; i < arguments.length; i++) {
+            if (!isItem(arguments[i]) && !isStack(arguments[i])) continue;
+            if (out == arguments) out = java.util.Arrays.copyOf(arguments, arguments.length, Object[].class);
+            out[i] = objectName(arguments[i]);
+        }
+        return out;
     }
 
     private static final MethodHandle STRING_OF;

@@ -63,6 +63,7 @@ net/minecraft/item/ItemFood	getHealAmount	()I	getHealAmount	(Lnet/minecraft/item
 net/minecraft/item/ItemFood	getSaturationModifier	()F	getSaturationModifier	(Lnet/minecraft/item/ItemStack;)F
 net/minecraft/block/Block	idPicked	(Lnet/minecraft/world/World;III)I	getItem	(Lnet/minecraft/world/World;III)Lnet/minecraft/item/Item;
 # what a crop drops and is picked as (BlockCrops, BlockCarrot and BlockPotato have both in 1.4.7, 1.5.2 and 1.6.4)
+net/minecraft/creativetab/CreativeTabs	getTabIconItemIndex	()I	getTabIconItem	()Lnet/minecraft/item/Item;
 net/minecraft/block/BlockCrops	getSeedItem	()I	getSeed	()Lnet/minecraft/item/Item;
 net/minecraft/block/BlockCrops	getCropItem	()I	getCrop	()Lnet/minecraft/item/Item;
 net/minecraft/block/Block	canCreatureSpawn	(Lnet/minecraft/entity/EnumCreatureType;Lnet/minecraft/world/World;III)Z	canCreatureSpawn	(Lnet/minecraft/entity/EnumCreatureType;Lnet/minecraft/world/IBlockAccess;III)Z
@@ -75,3 +76,6 @@ codechicken/nei/recipe/IRecipeHandler	getOtherStacks	(I)Ljava/util/ArrayList;	ge
 codechicken/nei/recipe/TemplateRecipeHandler$CachedRecipe	getIngredients	()Ljava/util/ArrayList;	getIngredients	()Ljava/util/List;
 codechicken/nei/recipe/TemplateRecipeHandler$CachedRecipe	getOtherStacks	()Ljava/util/ArrayList;	getOtherStacks	()Ljava/util/List;
 codechicken/nei/recipe/TemplateRecipeHandler$CachedRecipe	getCycledIngredients	(ILjava/util/ArrayList;)Ljava/util/ArrayList;	getCycledIngredients	(ILjava/util/List;)Ljava/util/List;
+# --- 1.3 to 1.6: dropPlayerItemWithRandomChoice was the bare drop, without Forge's toss event and scattered when asked (what a mod drops on a player's death must not be
+# cancelled as a toss). 1.7.10 gave that name to the toss with the event and kept the bare drop as func_146097_a; dropPlayerItem, the toss, has its line in member-manual.tsv
+net/minecraft/entity/player/EntityPlayer	dropPlayerItemWithRandomChoice	(Lnet/minecraft/item/ItemStack;Z)Lnet/minecraft/entity/item/EntityItem;	func_146097_a	(Lnet/minecraft/item/ItemStack;ZZ)Lnet/minecraft/entity/item/EntityItem;

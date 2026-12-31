@@ -3,7 +3,7 @@ package legacyconnector.v1_12_2.net.minecraft.entity;
 import java.util.Set;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP;
 
-/** 1.12.2 tracking entry of one entity: the players that see it (those watching its chunk, as the modern chunk map tracks it). */
+/** 1.12.2 tracking entry of one entity: the players that see it (those the modern tracker sends it to). */
 public class EntityTrackerEntry {
     private final Entity trackedEntity;
     @Deprecated
@@ -21,14 +21,19 @@ public class EntityTrackerEntry {
     }
 
     public static Set<EntityPlayerMP> mcc$get$trackingPlayers(EntityTrackerEntry e) {
-        Set<EntityPlayerMP> out = new java.util.HashSet<>();
-        var m = e.trackedEntity == null ? null : e.trackedEntity.mcc$entity;
-        if (m != null && m.level() instanceof net.minecraft.server.level.ServerLevel level) {
-            for (var p : level.getChunkSource().chunkMap.getPlayers(m.chunkPosition(), false)) {
-                if (p != m && org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(p) instanceof EntityPlayerMP mp) out.add(mp);
-            }
+        return org.kylebeep.legacyconnector.core.Watchers.of(e::mcc$watching,
+                c -> org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(c.getPlayer()) instanceof EntityPlayerMP mp ? mp : null,
+                o -> o instanceof EntityPlayerMP mp && mp.mcc$serverPlayer() != null ? mp.mcc$serverPlayer().connection : null);
+    }
+
+    /** The connections the modern tracker sends the entity to: its own set, or an empty one when it does not track the entity (here). */
+    private Set<net.minecraft.server.network.ServerPlayerConnection> mcc$watching() {
+        var m = trackedEntity == null ? null : trackedEntity.mcc$entity;
+        if (m != null && m.level() instanceof net.minecraft.server.level.ServerLevel level && level.getServer().isSameThread()) {
+            var tracked = level.getChunkSource().chunkMap.entityMap.get(m.getId());
+            if (tracked != null) return tracked.seenBy;
         }
-        return out;
+        return new java.util.HashSet<>();
     }
 
     public static void mcc$set$trackingPlayers(EntityTrackerEntry e, Set<EntityPlayerMP> v) {

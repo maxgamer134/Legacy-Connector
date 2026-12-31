@@ -28,7 +28,12 @@ public class ModFixs {
 
     public synchronized void registerFix(IFixType type, IFixableData fixer) {
         int v = fixer.getFixVersion();
-        if (v > version) throw new IllegalArgumentException("Can not add fixer for version " + v + " of " + mod + ": the mod is at version " + version);
+        if (v > version) {
+            // as Forge: warned about and left out
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/DataFix").warn("[{}] Ignored fix registered for version: {} as the DataVersion of the game is: {}",
+                    mod, v, version);
+            return;
+        }
         List<IFixableData> list = fixes.computeIfAbsent(type, k -> new ArrayList<>());
         int i = list.size();
         while (i > 0 && list.get(i - 1).getFixVersion() > v) i--;

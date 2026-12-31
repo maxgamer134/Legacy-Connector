@@ -70,7 +70,7 @@ final class DictionaryFluid164 extends Fluid {
             Item item = item();
             if (item == null) return null;
             IIcon icon = item.getIconFromDamage(liquid.itemMeta);
-            String name = icon == null ? null : icon.mcc$modernName();
+            String name = icon == null ? null : icon.mcc$modernName(item.getSpriteNumber() == 0);
             if (name == null || name.equals("minecraft:missingno")) return null;
             String path = name.substring(name.indexOf(':') + 1);
             // a cut sheet's sprite already names its folder; an icon registered by name lives among the item textures

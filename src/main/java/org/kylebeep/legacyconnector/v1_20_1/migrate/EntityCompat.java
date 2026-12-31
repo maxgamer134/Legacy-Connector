@@ -157,8 +157,34 @@ public final class EntityCompat {
 
     // ------------------------------------------------------------------ items
 
-    /** {@code Tier.getLevel()}: the mining level, derived from the tag of blocks the tier cannot drop. */
+    /** The {@code getLevel()} a legacy mod's tier class has. */
+    private static final ClassValue<java.util.Optional<java.lang.invoke.MethodHandle>> TIER_LEVEL = new ClassValue<>() {
+        @Override
+        protected java.util.Optional<java.lang.invoke.MethodHandle> computeValue(Class<?> type) {
+            org.kylebeep.legacyconnector.util.OwnMethods.Found found = org.kylebeep.legacyconnector.util.OwnMethods.find(type, "getLevel", java.lang.invoke.MethodType.methodType(int.class));
+            return found == null ? java.util.Optional.empty() : java.util.Optional.of(found.handle());
+        }
+    };
+
+    /** The level of a vanilla tier in 1.20.1 or the one a legacy tier answers itself (any number, -1 too); empty for a tier that has none. */
+    public static java.util.OptionalInt declaredTierLevel(Tier tier) {
+        if (tier instanceof net.minecraft.world.item.Tiers vanilla) {
+            return java.util.OptionalInt.of(switch (vanilla) {
+                case WOOD, GOLD -> 0;
+                case STONE -> 1;
+                case IRON -> 2;
+                case DIAMOND -> 3;
+                case NETHERITE -> 4;
+            });
+        }
+        java.lang.invoke.MethodHandle own = tier == null ? null : TIER_LEVEL.get(tier.getClass()).orElse(null);
+        return own == null ? java.util.OptionalInt.empty() : java.util.OptionalInt.of((Integer) org.kylebeep.legacyconnector.util.OwnMethods.invoke(own, tier));
+    }
+
+    /** {@code Tier.getLevel()}: the mining level; that of a 1.21.1 mod's tier is derived from the tag of blocks the tier cannot drop. */
     public static int tierLevel(Tier tier) {
+        java.util.OptionalInt declared = declaredTierLevel(tier);
+        if (declared.isPresent()) return declared.getAsInt();
         var tag = tier.getIncorrectBlocksForDrops();
         if (tag.equals(BlockTags.INCORRECT_FOR_WOODEN_TOOL) || tag.equals(BlockTags.INCORRECT_FOR_GOLD_TOOL)) return 0;
         if (tag.equals(BlockTags.INCORRECT_FOR_STONE_TOOL)) return 1;
@@ -168,10 +194,26 @@ public final class EntityCompat {
         return 2;
     }
 
-    /** {@code ItemStack.hurt(int, RandomSource, ServerPlayer)}: damages the stack, true when it broke. */
+    /** {@code ItemStack.hurt(int, RandomSource, ServerPlayer)}: damages the stack (Unbreaking spares it, a negative amount mends it), true when it broke. */
     public static boolean stackHurt(ItemStack stack, int amount, RandomSource random, ServerPlayer player) {
-        if (!stack.isDamageableItem() || amount <= 0) return false;
+        ServerLevel level = player != null ? player.serverLevel() : null;
+        if (level == null) {
+            var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            if (server != null && server.isSameThread()) level = server.overworld();
+        }
+        ServerLevel at = level;
+        return stackHurt(stack, amount, player,
+                worn -> at == null ? worn : net.minecraft.world.item.enchantment.EnchantmentHelper.processDurabilityChange(at, stack, worn));
+    }
+
+    static boolean stackHurt(ItemStack stack, int amount, ServerPlayer player, java.util.function.IntUnaryOperator enchantments) {
+        if (!stack.isDamageableItem()) return false;
+        if (amount > 0) {
+            amount = enchantments.applyAsInt(amount);
+            if (amount <= 0) return false;
+        }
         int damage = stack.getDamageValue() + amount;
+        if (player != null && amount != 0) net.minecraft.advancements.CriteriaTriggers.ITEM_DURABILITY_CHANGED.trigger(player, stack, damage);
         stack.setDamageValue(damage);
         return damage >= stack.getMaxDamage();
     }
@@ -195,12 +237,15 @@ public final class EntityCompat {
         return out.build();
     }
 
+    private static final UUID BASE_ATTACK_DAMAGE = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+    private static final UUID BASE_ATTACK_SPEED = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
+
     public static UUID baseAttackDamageUuid() {
-        return UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+        return BASE_ATTACK_DAMAGE;
     }
 
     public static UUID baseAttackSpeedUuid() {
-        return UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
+        return BASE_ATTACK_SPEED;
     }
 
     public static void readShareTag(Item item, ItemStack stack, CompoundTag tag) {

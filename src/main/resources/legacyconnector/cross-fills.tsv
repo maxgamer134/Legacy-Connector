@@ -13,6 +13,7 @@ class	vazkii/botania/api/corporea/CorporeaIndexRequestEvent	legacyconnector/v1_1
 class	vazkii/botania/api/corporea/InvWithLocation	legacyconnector/v1_12_2/compat/botania/InvWithLocation
 # a 1.12.2 coremod hook applied to 1.7.10 Botania (LegacyModLocator, ForeignCoremods) that takes an InvWithLocation where 1.7.10 has an IInventory
 adapt	net/minecraft/inventory/IInventory	vazkii/botania/api/corporea/InvWithLocation	legacyconnector/v1_12_2/compat/botania/InvWithLocation	of
+class	vazkii/botania/client/core/handler/CorporeaInputHandler	legacyconnector/v1_12_2/compat/botania/CorporeaInputHandler
 class	vazkii/botania/client/core/handler/MiscellaneousIcons	legacyconnector/v1_12_2/compat/botania/MiscellaneousIcons
 class	vazkii/botania/client/model/SpecialFlowerModel$Loader	legacyconnector/v1_12_2/compat/botania/SpecialFlowerModelLoader
 class	vazkii/botania/client/gui/SlotLocked	legacyconnector/v1_12_2/compat/botania/SlotLocked

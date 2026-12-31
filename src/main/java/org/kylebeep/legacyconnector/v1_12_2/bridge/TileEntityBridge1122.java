@@ -59,6 +59,11 @@ public final class TileEntityBridge1122 {
         return c;
     }
 
+    /** Whether saved data with this id finds a class. */
+    static boolean known(String id) {
+        return classOf(id) != null;
+    }
+
     /** The game's tile entity ids until 1.10.2 (saved data that mods of 1.8 to 1.10.2 carry or write), as 1.11's data fixer renamed them. */
     private static final Map<String, String> OLD_IDS = Map.ofEntries(Map.entry("Airportal", "end_portal"), Map.entry("Banner", "banner"),
             Map.entry("Beacon", "beacon"), Map.entry("Cauldron", "brewing_stand"), Map.entry("Chest", "chest"), Map.entry("Comparator", "comparator"),

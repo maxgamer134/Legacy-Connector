@@ -187,7 +187,7 @@ public class OreDictionary {
     }
 
     /** Whether a mod took a stack that another version or a modern tag gives the name out of the name's list. */
-    private static synchronized boolean mcc$tookOut(String name, ItemStack stack) {
+    public static synchronized boolean mcc$tookOut(String name, ItemStack stack) {
         Integer id = NAME_TO_ID.get(name);
         return id != null && idToStack.get(id) instanceof OreList1122 list && list.tookOut(stack);
     }
@@ -227,7 +227,7 @@ public class OreDictionary {
         if (input.isEmpty() && !target.isEmpty() || !input.isEmpty() && target.isEmpty()) return false;
         if (target.getItem() != input.getItem()) return false;
         int wanted = target.getMetadata(), given = input.getMetadata(); // Forge asked the items
-        return wanted == WILDCARD_VALUE || wanted == given || given == WILDCARD_VALUE && !strict;
+        return wanted == given || wanted == WILDCARD_VALUE && !strict;
     }
 
     public static boolean containsMatch(boolean strict, List<ItemStack> inputs, ItemStack... targets) {

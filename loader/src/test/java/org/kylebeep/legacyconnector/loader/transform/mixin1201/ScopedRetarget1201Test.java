@@ -462,4 +462,39 @@ class ScopedRetarget1201Test {
             }
         }
     }
+
+    private static final String LEVEL = "net/minecraft/client/renderer/LevelRenderer", MODEL_VIEW = "Lcom/mojang/blaze3d/systems/RenderSystem;applyModelViewMatrix()V";
+    private static final String RENDER_LEVEL = "renderLevel(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;"
+            + "Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V";
+
+    private static AnnotationNode atModelView(int ordinal, String source) {
+        AnnotationNode at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+        at.values = new ArrayList<>(List.of("value", "INVOKE", "target", MODEL_VIEW, "ordinal", ordinal, "shift",
+                new String[] {"Lorg/spongepowered/asm/mixin/injection/At$Shift;", "AFTER"}));
+        AnnotationNode a = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/Inject;");
+        a.values = new ArrayList<>(List.of("method", new ArrayList<>(List.of(RENDER_LEVEL)), "at", at));
+        InjectionRepair.Counts counts = new InjectionRepair.Counts();
+        counts.source = source;
+        InjectionRepair.scopedInject(a, List.of(LEVEL), null, "test", counts);
+        assertEquals(List.of(RENDER_LEVEL), value(a, "method"));
+        return at;
+    }
+
+    /** 1.20.1's second model-view matrix of the level pass holds the camera's rotation, 1.21.1's second one no longer does. */
+    @Test
+    void aHookAtTheViewMatrixOfTheLevelPassFindsTheViewMatrix() {
+        AnnotationNode clouds = atModelView(1, "1.20.1");
+        assertEquals("Lnet/minecraft/client/Options;getCloudsType()Lnet/minecraft/client/CloudStatus;", value(clouds, "target"));
+        assertEquals(0, value(clouds, "ordinal"));
+        assertEquals(null, value(clouds, "shift"));   // before the call: the matrix was applied just before it
+        AnnotationNode popped = atModelView(2, "1.20.1");
+        assertEquals(MODEL_VIEW, value(popped, "target"));
+        assertEquals(1, value(popped, "ordinal"));
+        assertEquals("AFTER", ((String[]) value(popped, "shift"))[1]);
+        AnnotationNode batches = atModelView(0, "1.20.1");
+        assertEquals("Lnet/minecraft/client/renderer/Sheets;translucentCullBlockSheet()Lnet/minecraft/client/renderer/RenderType;", value(batches, "target"));
+        assertEquals(null, value(batches, "shift"));
+        // the ordinals of other versions are not these
+        assertEquals(1, value(atModelView(1, "1.19.2"), "ordinal"));
+    }
 }

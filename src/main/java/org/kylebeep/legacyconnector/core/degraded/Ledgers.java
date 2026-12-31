@@ -16,12 +16,16 @@ import org.kylebeep.legacyconnector.core.degraded.Degraded.Category;
  *   <li>{@link #sampled} (stub and miss census): called from hot paths where a stack walk per call is too dear. Every call is counted on
  *       the key; the calling mod is read from the stack at the 1st, 2nd, 4th, 8th ... and every 65536th call and the calls since the last
  *       sample are charged to it. Attribution is therefore approximate for keys several mods hit; the total per key is exact. A key whose
- *       mod has too many to keep it is only counted from then on, without a look at the stack.</li>
+ *       mod has too many to keep it is only counted from then on, without a look at the stack. Stub hits have a counter per
+ *       {@link LedgerStage}, each sampled from its own first call: so the first call while playing always has its mod and stack.</li>
  *   <li>{@link #count}: plain counters the caller attributes itself (world generation, spawn and render audits).</li>
  * </ul>
  */
 public final class Ledgers {
-    /** Keys per category the sampler tracks (names looked up and absent can be thousands); the rest counts under {@link #OVERFLOW_KEY}. */
+    /**
+     * Keys per category the sampler tracks (names looked up and absent can be thousands); the rest counts under {@link #OVERFLOW_KEY}. For a
+     * category with stages: per stage, so the keys of the loading game cannot use up the places of those called while playing.
+     */
     static final int MAX_SAMPLED_KEYS = 3000;
     public static final String OVERFLOW_KEY = "(more keys, not listed)";
 
@@ -34,11 +38,14 @@ public final class Ledgers {
         volatile boolean notKept;
     }
 
+    private static final int CATEGORIES = Category.values().length;
+
+    /** The samplers of category c in stage s are at {@code s * CATEGORIES + c}; a category without stages has the same map in every stage. */
     @SuppressWarnings("unchecked")
-    private static final ConcurrentHashMap<String, Sampler>[] SAMPLERS = new ConcurrentHashMap[Category.values().length];
+    private static final ConcurrentHashMap<String, Sampler>[] SAMPLERS = new ConcurrentHashMap[LedgerStage.values().length * CATEGORIES];
 
     static {
-        for (int i = 0; i < SAMPLERS.length; i++) SAMPLERS[i] = new ConcurrentHashMap<>();
+        for (int i = 0; i < SAMPLERS.length; i++) SAMPLERS[i] = i < CATEGORIES || Category.values()[i % CATEGORIES].staged() ? new ConcurrentHashMap<>() : SAMPLERS[i % CATEGORIES];
     }
 
     /** Looks at the stack so far, for the tests. */
@@ -96,7 +103,9 @@ public final class Ledgers {
     public static void sampled(Category category, String key, Supplier<String> message) {
         try {
             if (key == null || !LedgerSwitches.enabled(category.ledger)) return;
-            ConcurrentHashMap<String, Sampler> map = SAMPLERS[category.ordinal()];
+            // the stage is all a call reads more than before: it only picks the map, and with it the counter
+            int stage = LedgerStage.now;
+            ConcurrentHashMap<String, Sampler> map = SAMPLERS[stage * CATEGORIES + category.ordinal()];
             Sampler s = map.get(key);
             if (s == null) {
                 if (map.size() >= MAX_SAMPLED_KEYS) {
@@ -114,7 +123,7 @@ public final class Ledgers {
                 if (message != null && s.message == null) s.message = message;
                 long weight = n - s.charged.getAndSet(n);
                 // the calls past the sampler's own limit are any mod's, so those are still looked at now and then
-                if (!Degraded.add(category, owner, key, weight, message != null ? message : () -> "") && !key.equals(OVERFLOW_KEY)) s.notKept = true;
+                if (!Degraded.add(category, owner, key, weight, message != null ? message : () -> "", stage, true) && !key.equals(OVERFLOW_KEY)) s.notKept = true;
             }
         } catch (RuntimeException | LinkageError ignored) {
             // the ledger never breaks the caller
@@ -123,13 +132,16 @@ public final class Ledgers {
 
     /** Charges the calls since the last sample point to the mod of that sample (before the files are written). */
     static void flush() {
-        for (Category c : Category.values()) {
-            for (var e : SAMPLERS[c.ordinal()].entrySet()) {
+        for (int i = 0; i < SAMPLERS.length; i++) {
+            Category c = Category.values()[i % CATEGORIES];
+            if (i >= CATEGORIES && !c.staged()) continue; // the map of the first stage again
+            for (var e : SAMPLERS[i].entrySet()) {
                 Sampler s = e.getValue();
                 long n = s.total.get();
-                long pending = n - s.charged.get();
-                if (pending > 0 && s.charged.compareAndSet(s.charged.get(), n)) {
-                    Degraded.add(c, s.lastOwner, e.getKey(), pending, () -> "");
+                long charged = s.charged.get();
+                if (n > charged && s.charged.compareAndSet(charged, n)) {
+                    // the stack here is the writer's of the file, not a caller's
+                    Degraded.add(c, s.lastOwner, e.getKey(), n - charged, () -> "", i / CATEGORIES, false);
                 }
             }
         }

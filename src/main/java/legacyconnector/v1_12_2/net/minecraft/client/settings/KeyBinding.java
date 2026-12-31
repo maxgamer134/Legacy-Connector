@@ -21,6 +21,12 @@ public class KeyBinding implements Comparable<KeyBinding> {
     private static final Set<String> USED_NAMES = new HashSet<>();
     /** Bindings a mod took out of {@link #mcc$keybindList1112}: they get no presses after {@link #resetKeyBindingArrayAndHash}. */
     private static final Set<KeyBinding> mcc$takenOut = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** The binding of a modern mapping, or null when no legacy binding stands for it. */
+    public static KeyBinding mcc$of(Object modern) {
+        for (KeyBinding key : KEYBIND_ARRAY.values()) if (key.modern == modern) return key;
+        return null;
+    }
+
     /** {@code KEYBIND_ARRAY} as the list it was up to 1.11.2; adding and removing change the bindings themselves. */
     public static final List<KeyBinding> mcc$keybindList1112 = new java.util.AbstractList<>() {
         @Override

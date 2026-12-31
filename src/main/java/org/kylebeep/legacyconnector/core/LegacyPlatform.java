@@ -21,6 +21,14 @@ public interface LegacyPlatform {
 
     void preInit(LegacyModRecord mod) throws Exception;
 
+    /**
+     * The mods in the order of the next loading step: a mod may have changed its loader's list. Other platforms' mods stay in their places. In 1.12.2 every
+     * mod stays in the list; in 1.7.10 one that was taken out of the loader's hears nothing more, as in FML.
+     */
+    default java.util.List<LegacyModRecord> steps(java.util.List<LegacyModRecord> mods) {
+        return mods;
+    }
+
     /** Between preInit and init. 1.12 posts its {@code RegistryEvent.Register<T>} events here. */
     default void registryEvents() {}
 

@@ -37,6 +37,8 @@ public enum EnumDyeColor implements IStringSerializable {
     private final int color;
     /** The 1.12 field mods read by reflection (field_193351_w). */
     private final int colorValue;
+    /** 1.12 made the array once and handed out that one: mods keep it. */
+    private final float[] colorComponentValues;
     /** The chat colour nearest the dye (used for sign and banner text). */
     public final legacyconnector.v1_12_2.net.minecraft.util.text.TextFormatting chatColor;
 
@@ -67,6 +69,7 @@ public enum EnumDyeColor implements IStringSerializable {
         this.unlocalizedName = unlocalizedName;
         this.color = color;
         this.colorValue = color;
+        this.colorComponentValues = new float[] {(color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F, (color & 255) / 255.0F};
         this.chatColor = mcc$chat(name);
     }
 
@@ -101,7 +104,7 @@ public enum EnumDyeColor implements IStringSerializable {
     }
 
     public float[] getColorComponentValues() {
-        return new float[] {(color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F, (color & 255) / 255.0F};
+        return colorComponentValues;
     }
 
     public static EnumDyeColor byMetadata(int meta) {

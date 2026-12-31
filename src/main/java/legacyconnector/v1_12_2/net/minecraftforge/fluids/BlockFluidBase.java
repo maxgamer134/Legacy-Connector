@@ -395,9 +395,7 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
     /** How full the block is (-1..1, negative for gases). */
     @Override
     public float getFilledPercentage(World world, BlockPos pos) {
-        int quantaRemaining = getQuantaValue(world, pos);
-        float remaining = (quantaRemaining + 1.0F) / (quantaPerBlockFloat + 1.0F);
-        return remaining * (density > 0 ? 1 : -1);
+        return getFilledPercentage((IBlockAccess) world, pos);
     }
 
     public int getQuantaPerBlock() {
@@ -510,17 +508,26 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
         return densityDir < 0 ? yToTest < top : yToTest > top;
     }
 
+    /** The quanta at a position, the full number where the same fluid goes on in the direction it comes from. */
+    int getEffectiveQuanta(IBlockAccess world, BlockPos pos) {
+        int quanta = getQuantaValue(world, pos);
+        return quanta > 0 && quanta < quantaPerBlock && hasVerticalFlow(world, pos) ? quantaPerBlock : quanta;
+    }
+
+    boolean hasVerticalFlow(IBlockAccess world, BlockPos pos) {
+        return world.getBlockState(pos.down(densityDir)).getBlock() == this;
+    }
+
     /** How full the block is, for a reader that has only the block access. */
     public float getFilledPercentage(IBlockAccess world, BlockPos pos) {
-        int quantaRemaining = getQuantaValue(world, pos);
+        int quantaRemaining = getEffectiveQuanta(world, pos);
         float remaining = (quantaRemaining + 1.0F) / (quantaPerBlockFloat + 1.0F);
         return remaining * (density > 0 ? 1 : -1);
     }
 
-    /** The surface height of the fluid in the block (full when the same material lies above it). */
+    /** The surface height of the fluid in the block: how full it is, none for a fluid that rises. */
     public float getBlockLiquidHeight(World world, BlockPos pos, IBlockState state, legacyconnector.v1_12_2.net.minecraft.block.material.Material material) {
-        if (world.getBlockState(pos.down(densityDir)).getMaterial() == material) return 1.0F;
-        return Math.max(0.0F, getQuantaPercentage(world, pos) * quantaFraction);
+        return Math.max(getFilledPercentage(world, pos), 0.0F);
     }
 
     /** The quanta at a position when they are below the threshold, else -1. */

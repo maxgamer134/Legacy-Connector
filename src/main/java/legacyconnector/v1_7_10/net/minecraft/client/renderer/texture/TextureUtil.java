@@ -136,6 +136,7 @@ public class TextureUtil {
 
     static void bindTexture(int id) {
         com.mojang.blaze3d.platform.GlStateManager._bindTexture(id);
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$boundById(id);
     }
 
     public static void deleteTexture(int id) {
@@ -164,6 +165,7 @@ public class TextureUtil {
         }
         id = org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.resolve(id);
         com.mojang.blaze3d.platform.GlStateManager._bindTexture(id); // through the state cache: a raw bind left the modern renderer skipping its own next bind
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$boundById(id);
         GL11C.glTexImage2D(GL11C.GL_TEXTURE_2D, 0, GL11C.GL_RGBA8, width, height, 0, org.lwjgl.opengl.GL12C.GL_BGRA, GL11C.GL_UNSIGNED_BYTE, (IntBuffer) null);
     }
 
@@ -182,6 +184,7 @@ public class TextureUtil {
         if (id <= 0 || width <= 0 || height <= 0 || mcc$isModernAtlas(id)) return;
         int levels = Math.max(0, mipLevels);
         com.mojang.blaze3d.platform.GlStateManager._bindTexture(id); // through the state cache: a raw bind left the modern renderer skipping its own next bind
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$boundById(id);
         GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, org.lwjgl.opengl.GL12C.GL_TEXTURE_MAX_LEVEL, levels);
         GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, org.lwjgl.opengl.GL12C.GL_TEXTURE_MIN_LOD, 0);
         GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, org.lwjgl.opengl.GL12C.GL_TEXTURE_MAX_LOD, levels);
@@ -238,6 +241,7 @@ public class TextureUtil {
         }
         id = org.kylebeep.legacyconnector.v1_7_10.client.PendingTextures.resolve(id);
         com.mojang.blaze3d.platform.GlStateManager._bindTexture(id); // through the state cache: a raw bind left the modern renderer skipping its own next bind
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$boundById(id);
         IntBuffer buffer = org.kylebeep.legacyconnector.v1_7_10.client.GlPixels.ints(pixels);
         GL11C.glPixelStorei(GL11C.GL_UNPACK_ROW_LENGTH, 0);
         org.kylebeep.legacyconnector.v1_7_10.client.GlPixels.unpackDefaults();

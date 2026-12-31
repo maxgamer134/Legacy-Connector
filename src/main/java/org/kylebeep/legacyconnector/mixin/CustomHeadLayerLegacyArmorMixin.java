@@ -21,6 +21,7 @@ public abstract class CustomHeadLayerLegacyArmorMixin {
     private void legacyconnector$skipLegacyArmor(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity entity, float limbSwing, float limbSwingAmount,
             float partialTick, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         if (org.kylebeep.legacyconnector.v1_7_10.client.LegacyArmorLayer.drawsHead(entity)
+                || org.kylebeep.legacyconnector.v1_7_10.client.LegacyArmorLayer.notOnHeads(entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem())
                 || entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Item i
                 && i.legacy() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemArmor) ci.cancel(); // 1.12.2 armor (Legacy1122Item) is drawn by LegacyPlayerLayer1122 / the mod's layers
     }

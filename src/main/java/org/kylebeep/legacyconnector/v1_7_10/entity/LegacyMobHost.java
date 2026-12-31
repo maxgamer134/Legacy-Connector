@@ -37,6 +37,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     static final EntityDataAccessor<CompoundTag> WATCHER = SynchedEntityData.defineId(LegacyMobHost.class, EntityDataSerializers.COMPOUND_TAG);
 
     private Entity legacy;
+    /** What water costs the path search under way, when its caller said; null otherwise. */
+    private Float mcc$searchWater;
     private float width = -1.0F;
     private float height = -1.0F;
     /** The legacy entity gave a size of its own, 0 x 0 too. No start value: the game asks for the dimensions before this class is constructed. */
@@ -90,6 +92,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
      */
     @Override
     public float getPathfindingMalus(net.minecraft.world.level.pathfinder.PathType type) {
+        if (type == net.minecraft.world.level.pathfinder.PathType.WATER && mcc$searchWater != null) return mcc$searchWater;
         float malus = super.getPathfindingMalus(type);
         if (malus != 0.0F && legacy != null && legacy.isImmuneToFire && (type == net.minecraft.world.level.pathfinder.PathType.LAVA
                 || type == net.minecraft.world.level.pathfinder.PathType.DANGER_FIRE || type == net.minecraft.world.level.pathfinder.PathType.DAMAGE_FIRE)) return 0.0F;
@@ -97,6 +100,16 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         // 1.7.10's PathFinder dropped setAvoidsWater for a mob in the water that can swim
         boolean swims = malus < 0.0F && isInWater() && getNavigation().canFloat();
         return org.kylebeep.legacyconnector.core.LegacyMobRules.pathCost(type, malus, true, swims);
+    }
+
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new Navigation1710(this, level);
+    }
+
+    /** Sets (or with null clears) what water costs the next search, around {@code World.getEntityPathToXYZ}. */
+    public void mcc$searchWater(Float cost) {
+        mcc$searchWater = cost;
     }
 
     @Override
@@ -446,7 +459,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     @Override
     public int getArmorValue() {
-        return overridesTotalArmor() ? ((EntityLivingBase) legacy).getTotalArmorValue() : super.getArmorValue();
+        return overridesTotalArmor() ? ((EntityLivingBase) legacy).getTotalArmorValue() : WornArmour1710.points(this, super.getArmorValue());
     }
 
     /** True while the legacy getHeldItem runs: its own super call (the shim's, which reads the modern main hand) gets the stored stack. */
@@ -487,7 +500,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     @Override
     public int mcc$superArmorValue() {
-        return super.getArmorValue();
+        return WornArmour1710.points(this, super.getArmorValue());
     }
 
     /** 1.7.10 applyArmorCalculations: damage * (25 - armour) / 25, replacing the 1.21 armour/toughness formula. */
@@ -600,11 +613,23 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         dropLevel = level;
         dropSource = source;
         dropRecentlyHit = recentlyHit;
+        // Forge's onDeath: what the mob drops is collected on it and shown to the drop listeners before it enters the world
+        l.captureDrops = true;
+        l.capturedDrops.clear();
         try {
             l.mcc$dropLoot(recentlyHit, org.kylebeep.legacyconnector.v1_7_10.bridge.Drops1710.looting(source));
         } finally {
             dropLevel = null;
             dropSource = null;
+            l.captureDrops = false;
+            var collected = new java.util.ArrayList<>(l.capturedDrops);
+            l.capturedDrops.clear();
+            var game = captureDrops(); // the game's list, which its drop event shows
+            for (var item : collected) {
+                if (item == null) continue;
+                if (game != null && item.mcc$entity() instanceof net.minecraft.world.entity.item.ItemEntity drop) game.add(drop);
+                else legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$worldObj(l).spawnEntityInWorld(item);
+            }
         }
     }
 
@@ -861,7 +886,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     @Override
     public void mcc$superPush(net.minecraft.world.entity.Entity other) {
-        org.kylebeep.legacyconnector.core.LegacyMobRules.push(this, other, legacy == null ? 0.0F : legacy.entityCollisionReduction, () -> super.push(other));
+        org.kylebeep.legacyconnector.core.LegacyMobRules.collide(this, other, legacy == null ? 0.0F : legacy.entityCollisionReduction, false);
     }
 
     @Override
@@ -931,16 +956,48 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         return super.canDrownInFluidType(type);
     }
 
+    /** Set while the loot of a death is dropped, and who killed the mob: its experience waits for the end of the dying. */
+    private boolean droppingLoot;
+    private net.minecraft.world.entity.Entity killedBy;
+
+    @Override
+    protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+        droppingLoot = legacy != null;
+        try {
+            super.dropAllDeathLoot(level, source);
+        } finally {
+            droppingLoot = false;
+        }
+    }
+
+    @Override
+    public void dropExperience(net.minecraft.world.entity.Entity killer) {
+        if (droppingLoot) killedBy = killer;
+        else super.dropExperience(killer);
+    }
+
+    /**
+     * 1.7.10's {@code onDeathUpdate}: the experience comes in the twentieth tick, just before the body goes, not with the hit that kills. A mob whose own
+     * {@code onDeathUpdate} does not call the game's gives none.
+     */
+    private void gameTickDeath() {
+        if (legacy != null && deathTime == 19 && !isRemoved() && !level().isClientSide()) {
+            super.dropExperience(killedBy);
+            killedBy = null;
+        }
+        super.tickDeath();
+    }
+
     @Override
     protected void tickDeath() {
         EntityLivingBase l = living();
         if (l != null && (LegacyHosts.overrides(legacy.getClass(), "onDeathUpdate") || legacy.mcc$answers("onDeathUpdate"))) l.mcc$onDeathUpdate();
-        else super.tickDeath();
+        else gameTickDeath();
     }
 
     @Override
     public void mcc$superTickDeath() {
-        super.tickDeath();
+        gameTickDeath();
     }
 
     /** Set while the mob's own {@code addPotionEffect} runs: what reaches the game from there is no longer asked about. */
@@ -1423,7 +1480,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     /** 1.7.10 {@code canTriggerWalking}: false means no step sounds, no trampling and no step events. */
     @Override
     protected net.minecraft.world.entity.Entity.MovementEmission getMovementEmission() {
-        if (legacy != null && LegacyHookState.customWalking(legacy) && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
+        if (legacy != null && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
         return super.getMovementEmission();
     }
 
@@ -1440,7 +1497,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     /** The old {@code updateFallState} asked {@code handleWaterMovement} of a mob that is not in water; the modern one looks for water itself, past the mod's method. */
     private void superCheckFallDamage(double y, boolean onGround, net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos) {
         if (!super.isInWater()) {
-            Boolean water = HostForwards1710.inWater(legacy, this::splash);
+            Boolean water = askWater();
             if (water != null) {
                 wasTouchingWater = water;
                 waterLooked = true;
@@ -1625,6 +1682,17 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     /** Set while the game looks at the fluids around an entity whose {@code handleWaterMovement} the mod has: water's push and splash are then the mod's. */
     private boolean waterAnswered;
+    /** Set while the old method runs: only water carries the entity along then, the other fluids do when the game looks at them. */
+    private boolean waterAsked;
+
+    private Boolean askWater() {
+        waterAsked = true;
+        try {
+            return HostForwards1710.inWater(legacy, this::splash);
+        } finally {
+            waterAsked = false;
+        }
+    }
 
     private void splash() {
         if (!firstTick) doWaterSplashEffect();
@@ -1648,7 +1716,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     }
 
     private boolean mcc$updateWater() {
-        Boolean water = HostForwards1710.inWater(legacy, this::splash);
+        Boolean water = askWater();
         if (water == null) return super.updateInWaterStateAndDoFluidPushing();
         float fall = fallDistance;
         int fire = getRemainingFireTicks();
@@ -1671,7 +1739,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
         if (living() != null && type == net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE.value()) return false;
-        return (!waterAnswered || type != net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value()) && super.isPushedByFluid(type);
+        boolean water = type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
+        return !(water ? waterAnswered : waterAsked) && super.isPushedByFluid(type);
     }
 
     @Override

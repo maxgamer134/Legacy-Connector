@@ -122,11 +122,13 @@ final class ActualStateModels1122 {
     static final class View extends BakedModelWrapper<BakedModel> {
         private final Block legacy;
         private final Map<IBlockState, BakedModel> byState;
+        private final boolean extended;
 
         View(BakedModel base, Block legacy, Map<IBlockState, BakedModel> byState) {
             super(base);
             this.legacy = legacy;
             this.byState = byState;
+            this.extended = AskedPerMesh1122.extended(legacy);
         }
 
         @Override
@@ -138,6 +140,11 @@ final class ActualStateModels1122 {
                     IBlockState actual = legacy.getActualState(stored, WorldBridge1122.access(level),
                             new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), pos.getY(), pos.getZ()));
                     if (actual != null && actual != stored) chosen = byState.get(StatesBridge1122.canonical(actual));
+                    // Forge asked for the extended state of the model it draws; a mod's own model asks by itself
+                    if (extended && !((chosen != null ? chosen : originalModel) instanceof Models1122.ModernView)) {
+                        legacy.getExtendedState(actual != null ? actual : stored, WorldBridge1122.access(level),
+                                new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), pos.getY(), pos.getZ()));
+                    }
                 }
             } catch (RuntimeException | LinkageError e) {
                 RenderErrors1122.report("asking a legacy block for its actual state", e);

@@ -84,6 +84,38 @@ class SlotArrayWritesTest implements Opcodes {
         assertEquals(List.of("mcc$get$mainInventory", "aastore"), calls(m));
     }
 
+    private static AbstractInsnNode call(String owner, String name, String desc) {
+        return new MethodInsnNode(INVOKESTATIC, owner, name, desc, false);
+    }
+
+    private static final String COPY = "(Ljava/lang/Object;ILjava/lang/Object;II)V";
+
+    @Test
+    void arraycopyIntoASlotArray() {
+        MethodNode m = method("V", load(3), ICONST_0, load(0), read("armorInventory"), ICONST_0, ICONST_4,
+                call("java/lang/System", "arraycopy", COPY), RETURN);
+        assertEquals(1, apply(m));
+        assertEquals(List.of("mcc$live$armorInventory", "mcc$arraycopy"), calls(m));
+        assertEquals(INV, ((MethodInsnNode) m.instructions.get(6)).owner);
+    }
+
+    @Test
+    void arraycopyOutOfASlotArrayStays() {
+        MethodNode m = method("V", load(0), read("armorInventory"), ICONST_0, load(3), ICONST_0, ICONST_4,
+                call("java/lang/System", "arraycopy", COPY), RETURN);
+        assertEquals(0, apply(m));
+        assertEquals(List.of("mcc$get$armorInventory", "arraycopy"), calls(m));
+    }
+
+    @Test
+    void fillingASlotArray() {
+        MethodNode m = method("V", load(0), read("mainInventory"), ACONST_NULL,
+                call("java/util/Arrays", "fill", "([Ljava/lang/Object;Ljava/lang/Object;)V"), load(0), read("armorInventory"), ICONST_0, ICONST_2,
+                ACONST_NULL, call("java/util/Arrays", "fill", "([Ljava/lang/Object;IILjava/lang/Object;)V"), RETURN);
+        assertEquals(2, apply(m));
+        assertEquals(List.of("mcc$live$mainInventory", "mcc$fill", "mcc$live$armorInventory", "mcc$fill"), calls(m));
+    }
+
     @Test
     void theArraysOfThe1102Layer() {
         String inv = "legacyconnector/v1_12_2/net/minecraft/entity/player/InventoryPlayer", stack = "Llegacyconnector/v1_12_2/net/minecraft/item/ItemStack;";

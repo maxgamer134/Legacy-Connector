@@ -11,7 +11,8 @@ import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
  * <li>{@code domain:path} is a plain location;</li>
  * <li>{@code /mods/<id>/rest}: the mod's own file, which the loader also ships as {@code assets/<id>/rest} (the same file is reachable as a class path file);</li>
  * <li>the vanilla sheets of 1.5.2 ({@code /terrain.png}, {@code /gui/*.png}, {@code /mob/*.png}, {@code /item/*.png}, {@code /armor/*.png}, ...): the vanilla
- * texture of 1.7.10's layout, which {@code TextureLocations} then maps to 1.21.1's;</li>
+ * texture of 1.7.10's layout, which {@code TextureLocations} then maps to 1.21.1's (each row is the 1.4.7 client's picture found again, pixel for
+ * pixel or bound by the same code, in the 1.6.4 or 1.7.10 client);</li>
  * <li>anything else starting with a slash: a class path file of a mod (the shim's {@code ClasspathTextures});</li>
  * <li>a relative path ({@code textures/blocks/x.png}) is taken as is.</li>
  * </ul>
@@ -27,9 +28,9 @@ public final class Textures152 {
             Map.entry("gui/crafting.png", "textures/gui/container/crafting_table.png"),
             Map.entry("gui/furnace.png", "textures/gui/container/furnace.png"),
             Map.entry("gui/trap.png", "textures/gui/container/dispenser.png"),
-            Map.entry("gui/allitems.png", "textures/gui/container/creative_inventory/tab_items.png"),
+            Map.entry("gui/allitems.png", "textures/gui/container/creative_inventory/tabs.png"), // the tabs sheet, not an items tab
             Map.entry("gui/background.png", "textures/gui/options_background.png"),
-            Map.entry("gui/slot.png", "textures/gui/container/inventory.png"),
+            Map.entry("gui/slot.png", "textures/gui/container/stats_icons.png"), // the statistics screen's icons, 128x128
             Map.entry("font/default.png", "textures/font/ascii.png"),
             Map.entry("particles.png", "textures/particle/particles.png"),
             Map.entry("mob/steve.png", "textures/entity/steve.png"),
@@ -87,7 +88,66 @@ public final class Textures152 {
             Map.entry("mob/skeleton_wither.png", "textures/entity/skeleton/wither_skeleton.png"),
             Map.entry("mob/wither.png", "textures/entity/wither/wither.png"),
             Map.entry("mob/wither_invul.png", "textures/entity/wither/wither_invulnerable.png"),
-            Map.entry("mob/bat.png", "textures/entity/bat.png"));
+            Map.entry("mob/bat.png", "textures/entity/bat.png"),
+            // armor whose name changed (iron, gold and diamond only gained "_layer")
+            Map.entry("armor/cloth_1.png", "textures/models/armor/leather_layer_1.png"),
+            Map.entry("armor/cloth_1_b.png", "textures/models/armor/leather_layer_1_overlay.png"),
+            Map.entry("armor/cloth_2.png", "textures/models/armor/leather_layer_2.png"),
+            Map.entry("armor/cloth_2_b.png", "textures/models/armor/leather_layer_2_overlay.png"),
+            Map.entry("armor/chain_1.png", "textures/models/armor/chainmail_layer_1.png"),
+            Map.entry("armor/chain_2.png", "textures/models/armor/chainmail_layer_2.png"),
+            Map.entry("armor/power.png", "textures/entity/creeper/creeper_armor.png"),
+            Map.entry("armor/witherarmor.png", "textures/entity/wither/wither_armor.png"),
+            // screens, fonts and items drawn in the world
+            Map.entry("font/alternate.png", "textures/font/ascii_sga.png"),
+            Map.entry("gui/creative_inv/list_items.png", "textures/gui/container/creative_inventory/tab_items.png"),
+            Map.entry("gui/creative_inv/search.png", "textures/gui/container/creative_inventory/tab_item_search.png"),
+            Map.entry("gui/creative_inv/survival_inv.png", "textures/gui/container/creative_inventory/tab_inventory.png"),
+            Map.entry("gui/demo_bg.png", "textures/gui/demo_background.png"),
+            Map.entry("gui/trading.png", "textures/gui/container/villager.png"),
+            Map.entry("gui/unknown_pack.png", "textures/misc/unknown_pack.png"),
+            Map.entry("item/boat.png", "textures/entity/boat.png"),
+            Map.entry("item/xmaschest.png", "textures/entity/chest/christmas.png"),
+            // 1.5: the trapped chest's double (its single one is above)
+            Map.entry("item/chests/trap_large.png", "textures/entity/chest/trapped_double.png"),
+            Map.entry("item/largexmaschest.png", "textures/entity/chest/christmas_double.png"),
+            Map.entry("terrain/sun.png", "textures/environment/sun.png"),
+            Map.entry("terrain/moon_phases.png", "textures/environment/moon_phases.png"),
+            // what 1.6 sorted out of misc/
+            Map.entry("misc/beam.png", "textures/entity/beacon_beam.png"),
+            Map.entry("misc/explosion.png", "textures/entity/explosion.png"),
+            Map.entry("misc/foliagecolor.png", "textures/colormap/foliage.png"),
+            Map.entry("misc/grasscolor.png", "textures/colormap/grass.png"),
+            Map.entry("misc/footprint.png", "textures/particle/footprint.png"),
+            Map.entry("misc/glint.png", "textures/misc/enchanted_item_glint.png"),
+            Map.entry("misc/mapicons.png", "textures/map/map_icons.png"),
+            Map.entry("misc/particlefield.png", "textures/entity/end_portal.png"),
+            Map.entry("misc/tunnel.png", "textures/environment/end_sky.png"),
+            Map.entry("misc/water.png", "textures/misc/underwater.png"),
+            // mobs
+            Map.entry("mob/enderman_eyes.png", "textures/entity/enderman/enderman_eyes.png"),
+            Map.entry("mob/spider_eyes.png", "textures/entity/spider_eyes.png"),
+            Map.entry("mob/silverfish.png", "textures/entity/silverfish.png"),
+            Map.entry("mob/wolf_collar.png", "textures/entity/wolf/wolf_collar.png"),
+            Map.entry("mob/zombie_villager.png", "textures/entity/zombie/zombie_villager.png"),
+            Map.entry("mob/villager/farmer.png", "textures/entity/villager/farmer.png"),
+            Map.entry("mob/villager/librarian.png", "textures/entity/villager/librarian.png"),
+            Map.entry("mob/villager/priest.png", "textures/entity/villager/priest.png"),
+            Map.entry("mob/villager/smith.png", "textures/entity/villager/smith.png"),
+            Map.entry("mob/villager/butcher.png", "textures/entity/villager/butcher.png"),
+            Map.entry("mob/villager/witch.png", "textures/entity/witch.png"),
+            Map.entry("mob/enderdragon/ender.png", "textures/entity/enderdragon/dragon.png"),
+            Map.entry("mob/enderdragon/ender_eyes.png", "textures/entity/enderdragon/dragon_eyes.png"),
+            Map.entry("mob/enderdragon/shuffle.png", "textures/entity/enderdragon/dragon_exploding.png"),
+            Map.entry("mob/enderdragon/beam.png", "textures/entity/endercrystal/endercrystal_beam.png"),
+            Map.entry("mob/enderdragon/crystal.png", "textures/entity/endercrystal/endercrystal.png"),
+            // the title screen's panorama
+            Map.entry("title/bg/panorama0.png", "textures/gui/title/background/panorama_0.png"),
+            Map.entry("title/bg/panorama1.png", "textures/gui/title/background/panorama_1.png"),
+            Map.entry("title/bg/panorama2.png", "textures/gui/title/background/panorama_2.png"),
+            Map.entry("title/bg/panorama3.png", "textures/gui/title/background/panorama_3.png"),
+            Map.entry("title/bg/panorama4.png", "textures/gui/title/background/panorama_4.png"),
+            Map.entry("title/bg/panorama5.png", "textures/gui/title/background/panorama_5.png"));
 
     private static final java.util.Map<String, Boolean> MISSING = new java.util.concurrent.ConcurrentHashMap<>();
 

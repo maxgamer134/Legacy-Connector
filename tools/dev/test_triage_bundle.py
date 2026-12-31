@@ -34,6 +34,27 @@ Runtime problems
 """
 
 
+STAGED = f"""Degraded behaviour: synthetic fixture
+  mod-a
+    {STUB_HEADING}: more than 200 distinct, 1030 time(s)
+      example/OldApi.loading()V x1000: [playing 0, opening a world 1, loading 999]
+          at example.Main.load(Main.java:1)
+      example/OldApi.played(I)V x13: [playing 9, opening a world 0, loading 4]
+          at example.Main.load(Main.java:2)
+          first call while playing:
+          at example.Tile.tick(Tile.java:3)
+      ...(others, not kept: 17 time(s))
+      ...(of the others, called while playing: 1)
+      example/OldApi.late()V x12: [playing 12, other calls not kept]
+          at example.Tile.tick(Tile.java:4)
+  mod-b
+    {STUB_HEADING}: 1 distinct, 5000 time(s)
+      example/OtherApi.call()V x5000: [playing 3, opening a world 0, loading 4997]
+    member missing in 1.21.1 answered by a stand-in (default / no-op / thrown): 1 distinct, 3 time(s)
+      example.Soft.link()V x3: member missing in 1.21.1, no-op (the mod was built for 1.20.1) [playing 3, opening a world 0, loading 0]
+"""
+
+
 class TriageBundleTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -58,6 +79,28 @@ class TriageBundleTest(unittest.TestCase):
         self.assertLess(out.index("second()V x9"), out.index("first()V x4"))
         self.assertNotIn("unrelated failure", out)
         self.assertNotIn("mod-b", self.run_triage(path, "--stubs-only", "--top", "1"))
+
+    def test_hits_while_playing_come_first(self):
+        path = self.text_input("legacyconnector-degraded.txt", STAGED)
+        out = self.run_triage(path, "--stubs-only")
+        self.assertIn("  mod-a: 1025 listed hit(s), 21 while playing\n"
+                      "    example/OldApi.late()V x12  (12 while playing; other calls not kept)\n"
+                      "    example/OldApi.played(I)V x13  (9 while playing, 0 opening a world, 4 loading)\n"
+                      "    example/OldApi.loading()V x1000  (0 while playing, 1 opening a world, 999 loading)\n"
+                      "  mod-b: 5000 listed hit(s), 3 while playing\n", out)
+        self.assertNotIn("Soft.link", out)
+
+    def test_an_older_file_reads_as_before(self):
+        path = self.text_input("legacyconnector-degraded.txt", LEDGER)
+        self.assertEqual(self.run_triage(path, "--stubs-only"),
+                         "RECORDED RUNTIME STUB HITS (synthesized APIs or legacy default returns)\n"
+                         "  mod-a: 13 listed hit(s)\n    example/OldApi.second()V x9\n    example/OldApi.first()V x4\n"
+                         "  mod-b: 2 listed hit(s)\n    example/OtherApi.call()V x2\n")
+
+    def test_report_with_the_players_section_counts_each_hit_once(self):
+        section = "Unfinished API called while playing (written now)\n  mod-a: 9 calls, 1 different\n    9 x OldApi.played(int)\n\n"
+        path = self.text_input("legacyconnector-report.txt", section + "Runtime diagnostics ledgers (per mod)\n" + STAGED + "\nRuntime problems (now)\n")
+        self.assertIn("mod-a: 1025 listed hit(s), 21 while playing", self.run_triage(path, "--stubs-only"))
 
     def test_bundle_prefers_full_ledger_over_summary(self):
         path = self.folder / "legacyconnector-bundle-test.zip"

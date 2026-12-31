@@ -50,6 +50,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
     }
     private EntityItem entityItem;
     private Object entityItemLevel;
+    private static final RenderBlocks dropBlocks = new RenderBlocks();
 
     public LegacyItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -63,6 +64,33 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             renderLegacy(stack, context, pose, buffers, light, overlay);
             return null;
         });
+    }
+
+    /**
+     * renderItemInFirstPerson, RenderPlayer and RenderBiped drew an item of several render passes once for each, in that pass' colour, its item renderer too
+     * (which is not told the pass). The colour of the first is set already. Each pass has a matrix of its own, also for a renderer that turns the hand's.
+     */
+    static void passes(ItemStack view, Runnable draw) {
+        PoseStack pose = RenderContext.pose();
+        Runnable body = () -> {
+            pose.pushPose();
+            try {
+                draw.run();
+            } finally {
+                pose.popPose();
+            }
+        };
+        body.run();
+        var item = view.getItem();
+        if (!item.requiresMultipleRenderPasses()) return;
+        int count = item.getRenderPasses(view.getItemDamage());
+        for (int pass = 1; pass < count; pass++) {
+            var textures = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();
+            if (textures != null) textures.getTextureManager().bindTexture(textures.getTextureManager().getResourceLocation(view.getItemSpriteNumber()));
+            int rgb = item.getColorFromItemStack(view, pass);
+            RenderContext.color((rgb >> 16 & 255) / 255.0F, (rgb >> 8 & 255) / 255.0F, (rgb & 255) / 255.0F, 1.0F);
+            body.run();
+        }
     }
 
     /**
@@ -96,6 +124,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             case THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND, HEAD -> ItemRenderType.EQUIPPED;
             default -> ItemRenderType.ENTITY;
         };
+        type = MinecraftForgeClient.mcc$form(view, type);
         IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(view, type);
         // 1.7.10 asked the item's IItemRenderer first and the block's rendering handler only without one (Thaumcraft's banner
         // handler draws the plain crimson banner, its item renderer the stack's colour and aspect)
@@ -103,11 +132,10 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 && renderIsbrhItem(ib, view, context, pose, buffers, light, overlay)) return;
         // in a slot an item whose renderer has no INVENTORY form shows its icon (Crafting Dead's guns have a held-model renderer
         // only: the 3D model of the ENTITY form overflowed the slot)
-        if (renderer == null && type != ItemRenderType.ENTITY && context != ItemDisplayContext.GUI) {
-            type = ItemRenderType.ENTITY; // e.g. renderers that only draw dropped/held forms
-            renderer = MinecraftForgeClient.getItemRenderer(view, type);
-        }
+        // (a hand asks for its own form alone too: ItemRenderer drew the block or the icon where the renderer declined it, not the dropped form)
         if (renderer == null) {
+            if (type != ItemRenderType.INVENTORY && type != ItemRenderType.ENTITY && view.getItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock ib
+                    && view.getItemSpriteNumber() == 0 && holdBlock(ib.mcc$block(), view, context, pose, buffers, light, overlay)) return;
             if (context != ItemDisplayContext.GUI) {
                 renderIcon(view, pose, buffers, light, overlay, true);
                 return;
@@ -137,6 +165,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
         int outer = RenderContext.saveCull();
         RenderContext.beginItem(pose, buffers, light, overlay);
         Runnable unblend = null;
+        boolean mirrored = RenderContext.mirrored();
         try {
             RenderContext.setCull(culls(context, view, (outer & 1) != 0));
             // 1.7.10's RenderItem / ItemRenderer bound the stack's sprite sheet (blocks or items atlas) before calling an IItemRenderer, so
@@ -184,14 +213,20 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                     data = new Object[] {renderBlocks, entityItem(view)};
                 }
                 default -> {
-                    if (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) {
-                        ThirdPersonPose.apply(pose, stack, view.getItem(), helper(renderer, type, view, ItemRendererHelper.BLOCK_3D));
+                    if (context == ItemDisplayContext.HEAD) {
+                        ThirdPersonPose.head(pose, stack, view.getItem(), helper(renderer, type, view, ItemRendererHelper.BLOCK_3D));
                         inHand = true;
                     }
-                    if (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) {
-                        inHand = FirstPersonPose.apply(pose);
-                        legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().entityRenderer.itemRenderer.mcc$setEquipped(FirstPersonPose.equipProgress());
+                    boolean left = context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+                    if (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
+                        ThirdPersonPose.apply(pose, stack, view.getItem(), helper(renderer, type, view, ItemRendererHelper.BLOCK_3D), left);
+                        inHand = true;
                     }
+                    if (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
+                        inHand = FirstPersonPose.apply(pose, view.getItem().shouldRotateAroundWhenRendering(), left);
+                        legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().entityRenderer.itemRenderer.mcc$setEquipped(FirstPersonPose.equipProgress(left));
+                    }
+                    if (left && inHand) RenderContext.mirror(!mirrored);
                     data = new Object[] {renderBlocks, holder()};
                 }
             }
@@ -205,15 +240,22 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             try {
                 ItemDrawHooks.before(view);
                 boolean audit = org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampling(renderer.getClass());
-                long quads0 = audit ? RenderContext.quadCount() : 0;
+                long quads0 = audit ? RenderContext.quadCount() : 0, draws0 = audit ? RenderContext.drawCount() : 0;
                 Object outerDrawing = DRAWING.get();
                 DRAWING.set(type == ItemRenderType.INVENTORY ? view.getItem() : outerDrawing);
                 try {
-                    draw(renderer, type, view, inHand, data);
+                    IItemRenderer drawn = renderer;
+                    ItemRenderType form = type;
+                    boolean forged = inHand;
+                    if (type == ItemRenderType.EQUIPPED_FIRST_PERSON || type == ItemRenderType.EQUIPPED && context != ItemDisplayContext.HEAD) {
+                        passes(view, () -> draw(drawn, form, view, forged, data));
+                    } else {
+                        draw(drawn, form, view, forged, data);
+                    }
                 } finally {
                     DRAWING.set(outerDrawing);
                 }
-                if (audit) org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampled("item", renderer.getClass(), RenderContext.quadCount() - quads0, RenderContext.texture());
+                if (audit) org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampled("item", renderer.getClass(), RenderContext.quadCount() - quads0, RenderContext.drawCount() - draws0, RenderContext.texture());
             } finally {
                 if (context == ItemDisplayContext.GUI) RenderContext.endSlotItem(slot);
                 if (flatInventory) RenderContext.setLighting(lightingBefore);
@@ -223,6 +265,11 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             logOnce(renderer.getClass().getName(), e);
         } finally {
             if (unblend != null) unblend.run();
+            RenderContext.mirror(mirrored);
+            // 1.7.10 knew the main hand alone: what a mod reads after the off hand's item is the main hand's
+            if (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
+                legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().entityRenderer.itemRenderer.mcc$setEquipped(FirstPersonPose.mainEquipProgress());
+            }
             RenderContext.setFlatSlot(null);
             RenderContext.restoreCull(outer); // an item drawn inside a legacy screen or tile renderer leaves its state alone
             RenderContext.endItem();
@@ -267,6 +314,85 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
         } catch (RuntimeException | LinkageError e) {
             return false;
         }
+    }
+
+    /**
+     * A dropped item whose renderer draws it, as 1.7.10's RenderItem placed it: at the entity's own position (the middle of its quarter block box),
+     * turning and bobbing only if the renderer asks, sized and counted by the old rules, and handed the dropped entity itself. The game's item
+     * entity renderer always turns and bobs, and its ground transform sized a 3D one by the item model. False: not such an item, the game draws it.
+     */
+    public static boolean drawDropped(EntityItem entity, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light) {
+        return drawAsEntity(entity, 0.125, partialTicks, pose, buffers, light); // EntityItem.yOffset
+    }
+
+    private static EntityItem framed;
+    private static Object framedLevel;
+
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            framed = null; // both hold the world that was left
+            framedLevel = null;
+        });
+    }
+
+    /**
+     * An item in a frame whose renderer draws it: RenderItemFrame of 1.7.10 drew it as a dropped item 0.18 below the middle of the frame, with
+     * {@code RenderItem.renderInFrame} set, by which a renderer tells a frame from the ground (a map shows its picture only there, an emblem no longer turns
+     * to the viewer). {@code pose} is that of the game's call: the frame's middle at half size. False: no such item, the game draws it.
+     */
+    public static boolean drawFramed(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level level, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (level == null || !MinecraftForgeClient.mcc$anyRenderer()) return false;
+        if (framed == null || framedLevel != level) {
+            framed = new EntityItem(World.mcc$wrap(level));
+            framedLevel = level;
+        }
+        framed.setEntityItemStack(ItemStack.mcc$wrap(stack));
+        EntityItem.mcc$set$hoverStart(framed, 0.0F);
+        return drawFramed(framed, pose, buffers, light);
+    }
+
+    static boolean drawFramed(EntityItem entity, PoseStack pose, MultiBufferSource buffers, int light) {
+        boolean before = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderItem.renderInFrame;
+        legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderItem.renderInFrame = true;
+        pose.pushPose();
+        try {
+            // the game's frame looks into the wall and its models' own transform turns them round again; 1.7.10's looked out of it
+            pose.mulPose(Axis.YP.rotationDegrees(180.0F));
+            pose.scale(2.0F, 2.0F, 2.0F);
+            return drawAsEntity(entity, -0.18F, 0.0F, pose, buffers, light);
+        } finally {
+            pose.popPose();
+            legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderItem.renderInFrame = before;
+        }
+    }
+
+    private static boolean drawAsEntity(EntityItem entity, double up, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light) {
+        ItemStack view = entity.getEntityItem();
+        if (view == null || view.getItem() == null || MinecraftForgeClient.getItemRenderer(view, ItemRenderType.ENTITY) == null) return false;
+        DeepSprites.draw(view.mcc$modern().getItem() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.TwinOreItem1710, () -> {
+            boolean itemLock = RenderContext.holdItemLock();
+            pose.pushPose();
+            pose.translate(0, up, 0);
+            int outer = RenderContext.saveCull();
+            RenderContext.beginItem(pose, buffers, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+            try {
+                RenderContext.setCull(true);
+                RenderContext.setSheet(ownSheet(view));
+                var textures = Minecraft.getInstance() == null ? null : legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().getTextureManager();
+                DroppedItemLook.draw(legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderItem.getInstance(), entity, 0, 0, 0,
+                        partialTicks, textures, dropBlocks);
+            } catch (RuntimeException | LinkageError e) {
+                logOnce(view.getItem().getClass().getName() + "#dropped", e);
+            } finally {
+                RenderContext.setSheet(null);
+                RenderContext.restoreCull(outer);
+                RenderContext.endItem();
+                pose.popPose();
+                RenderContext.releaseItemLock(itemLock);
+            }
+            return null;
+        });
+        return true;
     }
 
     /**
@@ -342,7 +468,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             int useRemaining = 0;
             if (holder != null) {
                 legacyHolder = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(holder);
-                if (holder.isUsingItem()) {
+                if (org.kylebeep.legacyconnector.client.ItemUseFrame.using(holder)) {
                     usingItem = ItemStack.mcc$wrap(holder.getUseItem());
                     useRemaining = org.kylebeep.legacyconnector.client.ItemUseFrame.remaining(holder);
                 }
@@ -434,6 +560,52 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
         return 0;
     }
 
+    /** ItemRenderer.renderItem's block: {@code renderBlockAsItem} at the hand, for one of the game's own shapes whose item renderer declined the hand. */
+    private boolean holdBlock(legacyconnector.v1_7_10.net.minecraft.block.Block block, ItemStack view, ItemDisplayContext context, PoseStack pose,
+            MultiBufferSource buffers, int light, int overlay) {
+        try {
+            if (block == null || !RenderBlocks.renderItemIn3d(block.getRenderType())) return false;
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+        boolean itemLock = RenderContext.holdItemLock();
+        pose.pushPose();
+        int outer = RenderContext.saveCull();
+        RenderContext.beginItem(pose, buffers, light, overlay);
+        try {
+            RenderContext.setCull(culls(context, view, (outer & 1) != 0));
+            RenderContext.bindTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
+            RenderContext.setSheet(ownSheet(view));
+            pose.translate(0.5, 0.5, 0.5);
+            // 1.2.5 drew its cubes without the quarter turn renderBlockAsItem makes
+            if (context != ItemDisplayContext.HEAD && ItemBlockShapes.cube(block.getRenderType()) && legacyconnector.v1_6_4.net.minecraft.util.Ids.madeFor125(block)) {
+                pose.mulPose(Axis.YP.rotationDegrees(-90));
+            }
+            boolean blend = block.getRenderBlockPass() != 0;
+            if (blend) {
+                RenderContext.pushAttrib(0x4100); // GL_COLOR_BUFFER_BIT and GL_DEPTH_BUFFER_BIT: blending, depth mask
+                // 1.7's hand left the depth alone for a see-through block, the ones before wrote it
+                if (!legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore17(block)) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDepthMask(false);
+                legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(3042);
+                legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper.glBlendFunc(770, 771, 1, 0);
+            }
+            try {
+                renderBlocks.renderBlockAsItem(block, view.getItemDamage(), 1.0F);
+            } finally {
+                if (blend) RenderContext.popAttrib();
+            }
+        } catch (RuntimeException | LinkageError e) {
+            logOnce(block.getClass().getName() + "#held", e);
+        } finally {
+            RenderContext.setSheet(null);
+            RenderContext.restoreCull(outer);
+            RenderContext.endItem();
+            pose.popPose();
+            RenderContext.releaseItemLock(itemLock);
+        }
+        return true;
+    }
+
     /** A block drawn by an ISimpleBlockRenderingHandler, in inventories/hands/drops (3D handlers only). */
     private boolean renderIsbrhItem(legacyconnector.v1_7_10.net.minecraft.item.ItemBlock ib, ItemStack view, ItemDisplayContext context,
             PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -466,7 +638,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                 pose.mulPose(Axis.XP.rotationDegrees(30));
                 pose.mulPose(Axis.YP.rotationDegrees(-45)); // 1.7.10: rotate(45) then rotate(-90) about Y
             }
-            long before = RenderContext.quadCount();
+            long before = RenderContext.drawCount();
             boolean debug = context == ItemDisplayContext.GUI && DEBUG_BOUNDS;
             if (debug) RenderContext.setBounds(new double[] {1e9, 1e9, 1e9, -1e9, -1e9, -1e9});
             if (renderBlocks.useInventoryTint) legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.mcc$inventoryTint(block, view.getItemDamage(), 1.0F);
@@ -494,7 +666,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                         "Inventory bounds of {}: x {}..{} y {}..{} z {}..{}", block.getClass().getName(), b[0], b[3], b[1], b[4], b[2], b[5]);
             }
             // AE2: renderInventoryBlock does nothing, its block items are drawn by an IItemRenderer instead.
-            return RenderContext.quadCount() != before;
+            return RenderContext.drawCount() != before;
         } catch (RuntimeException | LinkageError e) {
             logOnce(handler.getClass().getName(), e);
             return true; // a broken legacy renderer must not take the inventory down
@@ -524,7 +696,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
      * The mod sprite sheet a pre-1.6 stack names (its item's texture file, or its block's for a block item): Forge bound it before the item renderer ran,
      * and 1.4.7 face renderers take tile indices of it. Null for 1.6.4/1.7.10 items and the vanilla sheets (no sheet is bound then, and a stale one must not stay).
      */
-    private static String ownSheet(ItemStack view) {
+    static String ownSheet(ItemStack view) {
         var item = view.getItem();
         String sheet = item.getTextureFile();
         if (isModSheet(sheet)) return sheet;

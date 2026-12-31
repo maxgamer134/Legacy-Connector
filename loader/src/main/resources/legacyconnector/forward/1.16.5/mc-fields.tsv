@@ -126,6 +126,8 @@ net/minecraft/client/gui/screens/LoadingOverlay	BRAND_BACKGROUND	I	-	none	org/ky
 net/minecraft/world/item/PickaxeItem	DIGGABLES	Ljava/util/Set;	-	none	org/kylebeep/legacyconnector/v1_15_2/migrate/Removed1152.pickaxeBlocks
 net/minecraft/world/item/ShovelItem	DIGGABLES	Ljava/util/Set;	-	none	org/kylebeep/legacyconnector/v1_15_2/migrate/Removed1152.shovelBlocks
 net/minecraft/world/item/HoeItem	DIGGABLES	Ljava/util/Set;	-	none	org/kylebeep/legacyconnector/v1_15_2/migrate/Removed1152.hoeBlocks
+# HoeItem.TILLABLES: block to state up to 1.16.5, block to a predicate and an action since 1.17
+net/minecraft/world/item/HoeItem	TILLABLES	Ljava/util/Map;	-	none	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165.tillables
 net/minecraft/world/item/AxeItem	OTHER_DIGGABLE_BLOCKS	Ljava/util/Set;	-	none	org/kylebeep/legacyconnector/v1_15_2/migrate/Removed1152.otherAxeBlocks
 # members 1.16.5 still had, whose rows stood in an older stage only (tools/dev/audit_stage_rows.py)
 net/minecraft/client/renderer/BlockEntityWithoutLevelRenderer	instance	Lnet/minecraft/client/renderer/BlockEntityWithoutLevelRenderer;	-	none	org/kylebeep/legacyconnector/v1_15_2/migrate/Client1152.itemStackRenderer

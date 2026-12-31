@@ -123,4 +123,30 @@ class StructurePalette1122Test {
         assertSame(tag, StructurePalette1122.complete(tag, tag, 3955));
         assertEquals(template(block("forest:brick", "variant", "mossy")), tag);
     }
+
+    private static String told(CompoundTag entry, String tile) throws Exception {
+        var state = StructurePalette1122.told(entry, tile == null ? null : net.minecraft.nbt.TagParser.parseTag(tile));
+        return state == null ? null : net.minecraft.world.level.block.state.BlockState.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, state).getOrThrow().toString();
+    }
+
+    /** A mod that places its template itself gets the same blocks. */
+    @Test
+    void oneBlockIsNamedByItsTile() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        String head = told(block("minecraft:skull", "facing", "up"), "{id:\"minecraft:skull\",SkullType:2b,Rot:9b}");
+        assertEquals(true, head.contains("minecraft:zombie_head") && head.contains("rotation:\"9\""), head);
+        assertEquals(true, told(block("minecraft:skull", "facing", "up"), null).contains("minecraft:skeleton_skull"));
+        assertEquals(true, told(block("minecraft:skull", "facing", "west"), "{SkullType:1b}").contains("minecraft:wither_skeleton_wall_skull"));
+        CompoundTag bed = block("minecraft:bed", "facing", "east");
+        bed.getCompound("Properties").putString("part", "head");
+        bed.getCompound("Properties").putString("occupied", "false");
+        String blue = told(bed, "{id:\"minecraft:bed\",color:11}");
+        assertEquals(true, blue.contains("minecraft:blue_bed") && blue.contains("part:\"head\"") && blue.contains("facing:\"east\""), blue);
+        assertEquals(null, told(bed, "{id:\"minecraft:bed\"}"), "no colour: it stays red");
+        CompoundTag pot = block("flower_pot", "contents", "empty");
+        assertEquals(true, told(pot, "{id:\"minecraft:flower_pot\",Item:\"minecraft:tallgrass\",Data:2}").contains("minecraft:potted_fern"));
+        assertEquals(true, told(pot, "{id:\"minecraft:flower_pot\",Item:\"minecraft:air\",Data:0}").contains("\"minecraft:flower_pot\""));
+        assertEquals(null, told(block("forest:pot", "a", "b"), "{id:\"minecraft:flower_pot\",Item:\"minecraft:cactus\",Data:0}"), "a mod's own pot");
+        assertEquals(null, told(block("minecraft:chest", "facing", "north"), "{id:\"minecraft:chest\"}"));
+    }
 }

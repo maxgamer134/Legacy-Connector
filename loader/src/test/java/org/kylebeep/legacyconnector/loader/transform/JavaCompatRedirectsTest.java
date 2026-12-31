@@ -56,6 +56,17 @@ class JavaCompatRedirectsTest implements Opcodes {
     }
 
     @Test
+    void thisComputersAddressGoesThroughTheLayer() {
+        ClassNode n = node("t/Server");
+        MethodNode m = method(n, "f", "()V");
+        m.visitMethodInsn(INVOKESTATIC, "java/net/InetAddress", "getLoopbackAddress", "()Ljava/net/InetAddress;", false);
+        m.visitMethodInsn(INVOKESTATIC, "java/net/InetAddress", "getLocalHost", "()Ljava/net/InetAddress;", false);
+        m.visitMethodInsn(INVOKESTATIC, "java/net/InetAddress", "getByName", "(Ljava/lang/String;)Ljava/net/InetAddress;", false);
+        m.visitMethodInsn(INVOKESTATIC, "java/net/InetAddress", "getAllByName", "(Ljava/lang/String;)[Ljava/net/InetAddress;", false);
+        assertEquals(3, JavaCompatRedirects.apply(n));
+    }
+
+    @Test
     void theChoiceOfDrawBuffersGoesThroughTheLayer() {
         ClassNode n = node("t/Buffers");
         MethodNode m = method(n, "f", "()V");
@@ -177,6 +188,22 @@ class JavaCompatRedirectsTest implements Opcodes {
         m.visitInsn(ARETURN);
         assertEquals(1, JavaCompatRedirects.apply(n));
         assertTrue(insns(m).contains(op(INVOKESTATIC, COMPAT + "ScriptEngineCompat.getEngineByName(Ljavax/script/ScriptEngineManager;Ljava/lang/String;)Ljavax/script/ScriptEngine;")));
+    }
+
+    @Test
+    void aScriptsTextPassesTheLayer() {
+        ClassNode n = node("t/Script");
+        MethodNode m = method(n, "f", "(Ljavax/script/ScriptEngine;Ljavax/script/Compilable;Ljava/lang/String;Ljava/io/Reader;)V");
+        m.visitVarInsn(ALOAD, 0);
+        m.visitVarInsn(ALOAD, 2);
+        m.visitMethodInsn(INVOKEINTERFACE, "javax/script/ScriptEngine", "eval", "(Ljava/lang/String;)Ljava/lang/Object;", true);
+        m.visitVarInsn(ALOAD, 1);
+        m.visitVarInsn(ALOAD, 3);
+        m.visitMethodInsn(INVOKEINTERFACE, "javax/script/Compilable", "compile", "(Ljava/io/Reader;)Ljavax/script/CompiledScript;", true);
+        m.visitInsn(RETURN);
+        assertEquals(2, JavaCompatRedirects.apply(n));
+        assertTrue(insns(m).contains(op(INVOKESTATIC, COMPAT + "ScriptEngineCompat.eval(Ljavax/script/ScriptEngine;Ljava/lang/String;)Ljava/lang/Object;")));
+        assertTrue(insns(m).contains(op(INVOKESTATIC, COMPAT + "ScriptEngineCompat.compile(Ljavax/script/Compilable;Ljava/io/Reader;)Ljavax/script/CompiledScript;")));
     }
 
     @Test
@@ -449,6 +476,18 @@ class JavaCompatRedirectsTest implements Opcodes {
         m.visitTypeInsn(CHECKCAST, "[Ljava/lang/String;");
         m.visitInsn(ARETURN);
         assertEquals(0, JavaCompatRedirects.apply(n));
+    }
+
+    /** A profile without an id answers null to a mod, as the old authlib did. */
+    @Test
+    void theIdOfAProfileIsAskedOfTheLayer() {
+        ClassNode n = node("t/M2");
+        MethodNode m = method(n, "f", "(Lcom/mojang/authlib/GameProfile;)Ljava/util/UUID;");
+        m.visitVarInsn(ALOAD, 0);
+        m.visitMethodInsn(INVOKEVIRTUAL, "com/mojang/authlib/GameProfile", "getId", "()Ljava/util/UUID;", false);
+        m.visitInsn(ARETURN);
+        assertEquals(1, JavaCompatRedirects.apply(n));
+        assertEquals(List.of(op(ALOAD, ""), op(INVOKESTATIC, COMPAT + "GameProfileCompat.getId(Lcom/mojang/authlib/GameProfile;)Ljava/util/UUID;"), op(ARETURN, "")), insns(m));
     }
 
     @Test

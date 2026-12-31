@@ -190,8 +190,8 @@ public final class FailureAttribution1201 extends AbstractFilter {
      * ({@code ClassNotFoundException}) or any {@code LinkageError} (missing member, verify error, illegal access, incompatible class change).
      */
     public static boolean isLinkFailure(Throwable t) {
-        Throwable c = t;
-        for (int i = 0; c != null && i < 16; i++, c = c.getCause() == c ? null : c.getCause()) {
+        Throwable c = unwrapLoading(t);
+        for (int i = 0; c != null && i < 16; i++, c = c.getCause() == c ? null : unwrapLoading(c.getCause())) {
             // a class whose static initializer threw earlier is not missing: the earlier exception is the cause, judged on its own
             // (from the second use on the JVM keeps only its name and message, in the text of the initializer error)
             if (c instanceof ExceptionInInitializerError && c.getCause() == null && recordedLinkFailure(c.getMessage())) return true;
@@ -199,6 +199,25 @@ public final class FailureAttribution1201 extends AbstractFilter {
             if (c instanceof SoftLinkException || c instanceof LinkageError || c instanceof ClassNotFoundException) return true;
         }
         return false;
+    }
+
+    /**
+     * What a {@code ModLoadingException} stands for: FML's {@code ModContainer.acceptEvent} wraps whatever a mod's listener threw in one, as the cause of
+     * its issue and not of the exception, so a missing API behind it went unseen. Anything else, and an exception without such a cause, is returned as is.
+     */
+    public static Throwable unwrapLoading(Throwable t) {
+        for (int i = 0; i < 4 && t instanceof net.neoforged.fml.ModLoadingException wrapper; i++) {
+            Throwable inner = null;
+            for (var issue : wrapper.getIssues()) {
+                if (issue.cause() != null) {
+                    inner = issue.cause();
+                    break;
+                }
+            }
+            if (inner == null) break;
+            t = inner;
+        }
+        return t;
     }
 
     /** The text a class whose initializer failed is refused with later: {@code Exception java.lang.NoClassDefFoundError: a/B [in thread "main"]}. */

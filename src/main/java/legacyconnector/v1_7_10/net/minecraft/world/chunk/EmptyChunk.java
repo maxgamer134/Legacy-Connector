@@ -10,6 +10,9 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 public class EmptyChunk extends Chunk {
     public EmptyChunk(World world, int x, int z) {
         super(world, x, z);
+        // 1.7.10's constructor left both unset: "no terrain here" is what a generator that reads isTerrainPopulated of the result goes by
+        mcc$set$isTerrainPopulated(this, false);
+        isLightPopulated = false;
     }
 
     @Override

@@ -125,6 +125,55 @@ public class HoverEvent {
         return null; // one a mod added
     }
 
+    private static com.mojang.serialization.DynamicOps<com.google.gson.JsonElement> mcc$json() {
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+    }
+
+    private static boolean mcc$showsItem(com.google.gson.JsonObject event) {
+        return event.get("action") instanceof com.google.gson.JsonPrimitive a && a.getAsString().equals("show_item");
+    }
+
+    /** The modern JSON of an item's tooltip in 1.7.10's form, the text of the stack's NBT as {@code value}; null for any other event and an item without a number. */
+    public static com.google.gson.JsonObject mcc$itemWritten(com.google.gson.JsonObject modern) {
+        if (!modern.has("contents") || !mcc$showsItem(modern)) return null;
+        var event = net.minecraft.network.chat.HoverEvent.CODEC.parse(mcc$json(), modern).result().orElse(null);
+        HoverEvent old = event == null ? null : mcc$of(event);
+        if (old == null || old.getAction() != Action.SHOW_ITEM) return null;
+        com.google.gson.JsonObject out = new com.google.gson.JsonObject();
+        out.add("action", modern.get("action"));
+        out.addProperty("value", old.getValue().getUnformattedText());
+        return out;
+    }
+
+    /** The modern JSON of an item's tooltip written with the item's number; null for any other event (the modern game reads one with a name itself). */
+    public static com.google.gson.JsonObject mcc$itemRead(com.google.gson.JsonObject event) {
+        if (!event.has("value") || !mcc$showsItem(event)) return null;
+        try {
+            IChatComponent text = IChatComponent.Serializer.jsonToComponent(event.get("value").toString());
+            if (text == null || !(legacyconnector.v1_7_10.net.minecraft.nbt.JsonToNBT.func_150315_a(text.getUnformattedText()) instanceof legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag)
+                    || !tag.hasKey("id", 99)) return null;
+            var modern = new HoverEvent(Action.SHOW_ITEM, text).mcc$modern();
+            var json = org.kylebeep.legacyconnector.v1_20_1.migrate.TextJson1201.json(net.minecraft.network.chat.HoverEvent.CODEC, modern,
+                    org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries());
+            return json != null && json.isJsonObject() ? json.getAsJsonObject() : null;
+        } catch (Exception e) {
+            return null; // no NBT: left to the reader of the whole text
+        }
+    }
+
+    /** The stack of an item's tooltip in 1.7.10's form, the text of its NBT with the item's number; null when {@code nbt} is none. */
+    public static net.minecraft.world.item.ItemStack mcc$shown(String nbt) {
+        try {
+            if (!(legacyconnector.v1_7_10.net.minecraft.nbt.JsonToNBT.func_150315_a(nbt) instanceof legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag)
+                    || !tag.hasKey("id", 99)) return null;
+            ItemStack stack = ItemStack.loadItemStackFromNBT(tag);
+            var modern = stack == null ? net.minecraft.world.item.ItemStack.EMPTY : stack.mcc$modern();
+            return modern.isEmpty() ? null : modern.copy();
+        } catch (Exception e) {
+            return null; // no NBT
+        }
+    }
+
     private static net.minecraft.network.chat.HoverEvent mcc$text(Component text) {
         return new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, text);
     }

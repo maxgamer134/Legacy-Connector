@@ -105,22 +105,22 @@ public class FMLCommonHandler {
         return legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer.mcc$instance();
     }
 
-    /** FML's per-side handler; its server is the one the shim wraps (the modern server once it runs, the game directory before). */
+    /**
+     * The side's handler, FML's client handler on a client as in 1.12 (FML gave out the object itself). Its {@code getServer()} is
+     * {@link #getMinecraftServerInstance}.
+     */
     public IFMLSidedHandler getSidedDelegate() {
-        return SIDED;
+        return FMLEnvironment.dist.isClient() ? ClientSide.handler() : SERVER_SIDE;
     }
 
-    private static final IFMLSidedHandler SIDED = new IFMLSidedHandler() {
-        @Override
-        public legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer getServer() {
-            return INSTANCE.getMinecraftServerInstance();
+    /** Apart, so a dedicated server never links the client handler. */
+    private static final class ClientSide {
+        static IFMLSidedHandler handler() {
+            return legacyconnector.v1_12_2.net.minecraftforge.fml.client.FMLClientHandler.instance();
         }
+    }
 
-        @Override
-        public void processWindowMessages() {
-            if (FMLEnvironment.dist.isClient()) ClientThread.pumpWindow();
-        }
-    };
+    private static final IFMLSidedHandler SERVER_SIDE = () -> INSTANCE.getMinecraftServerInstance();
 
     /** For a mod that waits on the client's thread: keeps the window from being taken for a hung program. */
     public void processWindowMessages() {
@@ -130,7 +130,9 @@ public class FMLCommonHandler {
 
     /** The thread a message handler hands its work to: the server's for a player's connection, else the client's. */
     public legacyconnector.v1_12_2.net.minecraft.util.IThreadListener getWorldThread(legacyconnector.v1_12_2.net.minecraft.network.INetHandler net) {
-        if (net instanceof legacyconnector.v1_12_2.net.minecraft.network.play.INetHandlerPlayServer || !FMLEnvironment.dist.isClient()) {
+        if (net instanceof legacyconnector.v1_12_2.net.minecraft.network.play.INetHandlerPlayServer
+                || net instanceof legacyconnector.v1_12_2.net.minecraft.network.login.INetHandlerLoginServer
+                || net instanceof legacyconnector.v1_12_2.net.minecraft.network.status.INetHandlerStatusServer || !FMLEnvironment.dist.isClient()) {
             return getMinecraftServerInstance();
         }
         return ClientThread.get();
@@ -140,12 +142,6 @@ public class FMLCommonHandler {
     private static final class ClientThread {
         static legacyconnector.v1_12_2.net.minecraft.util.IThreadListener get() {
             return legacyconnector.v1_12_2.net.minecraft.util.IThreadListener.mcc$of(net.minecraft.client.Minecraft.getInstance());
-        }
-
-        /** As FML: on Windows only (it marks a window that does not answer as hung). GLFW allows it on the window's own thread only. */
-        static void pumpWindow() {
-            var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc != null && mc.isSameThread() && net.minecraft.Util.getPlatform() == net.minecraft.Util.OS.WINDOWS) org.lwjgl.glfw.GLFW.glfwPollEvents();
         }
     }
 
@@ -227,12 +223,20 @@ public class FMLCommonHandler {
         exitJava(retVal, false);
     }
 
+    private static final class OnClient {
+        static void quit() {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            mc.execute(mc::stop);
+        }
+    }
+
     /** A mod asking the game to quit: the modern server or client is told to stop instead of the JVM being halted under it. */
     public void exitJava(int exitCode, boolean hardExit) {
         org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.12.2").warn("A 1.12.2 mod asked the game to exit with code {}", exitCode, new Throwable("exit request"));
         if (hardExit) Runtime.getRuntime().halt(exitCode);
         var server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) server.halt(false);
+        if (FMLEnvironment.dist.isClient() && server != null) OnClient.quit(); // the world is saved, then the whole game ends
+        else if (server != null) server.halt(false);
         else System.exit(exitCode);
     }
 
@@ -301,9 +305,10 @@ public class FMLCommonHandler {
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) ClientLanguage.show(clientGuiScreen);
     }
 
-    /** The modern level saves its own data; FML's save hooks have nothing to add. */
+    /** The coremods' data for the level data of a world a mod saves itself; the game's own world asks them through {@code WorldNotes}. */
     public void handleWorldDataSave(legacyconnector.v1_12_2.net.minecraft.world.storage.SaveHandler handler, legacyconnector.v1_12_2.net.minecraft.world.storage.WorldInfo worldInfo,
             legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tagCompound) {
+        org.kylebeep.legacyconnector.v1_12_2.bridge.WorldNotes1122.save(handler, worldInfo, tagCompound);
     }
 
     public boolean isDisplayCloseRequested() {
@@ -347,9 +352,10 @@ public class FMLCommonHandler {
         }
     }
 
-    /** Removes the section sign formatting codes of a chat or log line. */
+    /** A chat or log line for this side: a client drops the formatting codes and the characters its font does not have, a server keeps the text. */
     public String stripSpecialChars(String message) {
-        return message == null ? null : message.replaceAll("(?i)\u00a7[0-9A-FK-OR]", "");
+        IFMLSidedHandler side = getSidedDelegate();
+        return side == null ? message : side.stripSpecialChars(message);
     }
 
     /** Runs the task here and logs what it threw, as Forge did (GeckoLib 3 sets its client side up through it). */

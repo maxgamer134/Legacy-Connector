@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
  * @param slots of the chest
  */
 public record OldChestDraws(int min, int max, int weight, int slots) {
-    /** What both versions share, by {@code ChestGenHooks} category. */
+    /** What both versions share (but for the two below), by {@code ChestGenHooks} category. */
     private static final Map<String, OldChestDraws> SHARED = Map.ofEntries(
             Map.entry("mineshaftCorridor", new OldChestDraws(3, 7, 80, 27)),
             Map.entry("pyramidDesertyChest", new OldChestDraws(2, 7, 73, 27)),
@@ -30,20 +30,33 @@ public record OldChestDraws(int min, int max, int weight, int slots) {
             Map.entry("villageBlacksmith", new OldChestDraws(3, 9, 94, 27)),
             Map.entry("bonusChest", new OldChestDraws(10, 10, 64, 27)));
     private static final OldChestDraws DUNGEON_1710 = new OldChestDraws(8, 8, 120, 27), DUNGEON_189 = new OldChestDraws(8, 8, 108, 27);
-    private static final OldChestDraws FORTRESS_1710 = new OldChestDraws(2, 6, 71, 27), FORTRESS_189 = new OldChestDraws(2, 6, 73, 27);
-    /** A category a mod made without saying how many. */
-    private static final OldChestDraws OWN = new OldChestDraws(3, 8, 0, 27);
+    private static final OldChestDraws FORTRESS_1710 = new OldChestDraws(2, 6, 71, 27), FORTRESS_189 = new OldChestDraws(2, 5, 73, 27);
+    /** Forge 1.8.9 registers these two with other numbers of draws than 1.7.10. */
+    private static final OldChestDraws MINESHAFT_189 = new OldChestDraws(8, 8, 80, 27), BLACKSMITH_189 = new OldChestDraws(3, 8, 94, 27);
+    /** A category of a mod: nothing until it says how many. */
+    private static final OldChestDraws OWN = new OldChestDraws(0, 0, 0, 27);
 
     public static OldChestDraws of1710(String category) {
         return "dungeonChest".equals(category) ? DUNGEON_1710 : "netherFortress".equals(category) ? FORTRESS_1710 : SHARED.getOrDefault(category, OWN);
     }
 
     public static OldChestDraws of189(String category) {
-        return "dungeonChest".equals(category) ? DUNGEON_189 : "netherFortress".equals(category) ? FORTRESS_189 : SHARED.getOrDefault(category, OWN);
+        return switch (category) {
+            case "dungeonChest" -> DUNGEON_189;
+            case "netherFortress" -> FORTRESS_189;
+            case "mineshaftCorridor" -> MINESHAFT_189;
+            case "villageBlacksmith" -> BLACKSMITH_189;
+            default -> SHARED.getOrDefault(category, OWN);
+        };
     }
 
     /** The same chest with the draws a mod set. */
     public OldChestDraws drawn(int min, int max) {
+        return new OldChestDraws(min, max, weight, slots);
+    }
+
+    /** The same chest beside game items of another weight together. */
+    public OldChestDraws beside(int weight) {
         return new OldChestDraws(min, max, weight, slots);
     }
 

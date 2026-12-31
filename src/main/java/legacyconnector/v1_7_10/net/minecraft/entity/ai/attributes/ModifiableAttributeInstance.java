@@ -56,13 +56,14 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
     }
 
     public Collection<AttributeModifier> getModifiersByOperation(int operation) {
-        Set<AttributeModifier> set = mapByOperation.get(operation);
-        return set == null ? new LinkedHashSet<>() : new LinkedHashSet<>(set); // a set as in 1.7.10: mods cast it
+        return mapByOperation.get(operation); // the stored set, as in 1.7.10: mods keep and change it
     }
 
     @Override
     public Collection<AttributeModifier> func_111122_c() {
-        return new LinkedHashSet<>(mapByUUID.values());
+        Collection<AttributeModifier> out = new LinkedHashSet<>(); // of the three sets, as 1.7.10: what a mod took out of one is gone
+        for (int op = 0; op < 3; op++) out.addAll(mapByOperation.get(op));
+        return out;
     }
 
     @Override

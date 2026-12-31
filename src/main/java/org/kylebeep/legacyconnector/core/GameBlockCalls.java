@@ -35,9 +35,11 @@ public final class GameBlockCalls {
     public static boolean use(Level level, BlockPos pos, Player player, BlockHitResult hit) {
         var state = level.getBlockState(pos);
         if (player == null || state.isAir() || clickIsNew(state.getBlock())) return false;
-        ItemInteractionResult held = state.useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
-        if (held.consumesAction()) return true;
-        return held == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && state.useWithoutItem(level, player, hit).consumesAction();
+        return PlayerCalls.Asked.clicking(pos, () -> {
+            ItemInteractionResult held = state.useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
+            if (held.consumesAction()) return true;
+            return held == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && state.useWithoutItem(level, player, hit).consumesAction();
+        });
     }
 
     /** A left click. */

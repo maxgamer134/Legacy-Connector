@@ -49,11 +49,35 @@ attribute.name.generic.movementSpeed	attribute.name.generic.movement_speed
 attribute.name.horse.jumpStrength	attribute.name.horse.jump_strength
 attribute.name.zombie.spawnReinforcements	attribute.name.zombie.spawn_reinforcements
 chat.type.achievement	=%s earned the achievement %s
+commands.clear.failure	=%s has none of these items
+commands.clear.success	=Took from %s this many items: %s
+commands.clear.testing	=%s has this many of the items: %s
+commands.clear.usage	=/clear [player] [item] [data] [most] [data tag]
+commands.clone.noOverlap	=The two areas lie over each other
+commands.clone.outOfWorld	=Not all of both areas is loaded and inside of the world
+commands.clone.tooManyBlocks	=%s blocks are too many, the most is %s
+commands.clone.usage	=/clone <from x y z> <to x y z> <target x y z> [replace|masked|filtered] [force|move|normal]
+commands.difficulty.usage	=/difficulty <new difficulty>
+commands.downfall.success	=The weather was turned
+commands.effect.failure.notActive	=%s is not active on %s
+commands.effect.failure.notActive.all	=%s has no effects to take
 commands.effect.notFound	=There is no effect with the id %s
+commands.effect.success	=%s (id %s, level %s) given to %s for %s seconds
+commands.effect.success.removed	=%s taken from %s
+commands.effect.success.removed.all	=All effects taken from %s
+commands.effect.usage	=/effect <player> <effect> [seconds] [level] or /effect <player> clear
+commands.enchant.cantCombine	=%s does not go together with %s
 commands.enchant.cantEnchant	=This item cannot take that enchantment
 commands.enchant.noItem	=The target holds no item
 commands.enchant.notFound	=There is no enchantment with the id %s
 commands.enchant.success	=The item was enchanted
+commands.enchant.usage	=/enchant <player> <enchantment> [level]
+commands.fill.outOfWorld	=Not all of that area is loaded and inside of the world
+commands.fill.tooManyBlocks	=%s blocks are too many, the most is %s
+commands.fill.usage	=/fill <from x y z> <to x y z> <block> [data or state] [replace|keep|destroy|hollow|outline] [data tag]
+commands.gamemode.usage	=/gamemode <mode> [player]
+commands.gamerule.success	=The game rule %s is now %s
+commands.gamerule.usage	=/gamerule <rule> [value]
 commands.generic.boolean.invalid	=Neither true nor false: %s
 commands.generic.deprecatedId	=Numeric ids will stop working. Use a name such as %s
 commands.generic.double.tooBig	=%s is too big, the most is %s
@@ -77,21 +101,45 @@ commands.give.item.notFound	=There is no item named %s
 commands.give.notFound	=There is no item with the id %s
 commands.give.success	=Gave %s x %s to %s
 commands.give.tagError	=The data tag is wrong: %s
+commands.give.usage	=/give <player> <item> [amount] [data] [data tag]
 commands.help.footer	=Press Tab while typing a command to complete it
 commands.help.header	=Help, page %s of %s (/help <page>)
+commands.kill.success	=Killed
 commands.kill.successful	commands.kill.success.single
+commands.kill.usage	=/kill [player or entity]
 commands.locate.failure	=No %s found nearby
 commands.locate.success	=%s is at %s (y?) %s
+commands.playsound.success	=The sound %s was played to %s
+commands.playsound.usage	=/playsound <sound> <source> <player> [x] [y] [z] [volume] [pitch] [least volume]
 commands.save-off.alreadyOff	commands.save.alreadyOff
 commands.save-on.alreadyOn	commands.save.alreadyOn
 commands.scoreboard.players.enable.success	commands.scoreboard.players.enable.success.single
 commands.scoreboard.teams.remove.success	commands.team.remove.success
+commands.setblock.noChange	=The block there is already as asked
+commands.setblock.outOfWorld	=That place is not loaded or outside of the world
+commands.setblock.usage	=/setblock <x> <y> <z> <block> [data or state] [replace|keep|destroy] [data tag]
+commands.setworldspawn.usage	=/setworldspawn [x] [y] [z]
+commands.spawnpoint.success	=%s now comes back to life at %s, %s, %s
+commands.spawnpoint.usage	=/spawnpoint [player] [x] [y] [z]
 commands.stop.start	commands.stop.stopping
+commands.summon.outOfWorld	=That place is not loaded or outside of the world
 commands.summon.usage	=/summon <entity> [x] [y] [z] [data]
 commands.teleport.success.coordinates	commands.teleport.success.location.single
+commands.teleport.usage	=/teleport <entity> <x> <y> <z> [turn] [tilt]
+commands.time.added	=The time moved on by %s
+commands.time.usage	=/time <set|add|query> <value>
 commands.tp.notSameDimension	=The players are in different dimensions, so nobody was teleported
 commands.tp.success	commands.teleport.success.entity.single
 commands.tp.success.coordinates	commands.teleport.success.location.single
+commands.tp.usage	=/tp [who] <player> or /tp [who] <x> <y> <z>
+commands.weather.clear	=The sky clears up
+commands.weather.rain	=It begins to rain
+commands.weather.thunder	=A thunderstorm begins
+commands.weather.usage	=/weather <clear|rain|thunder> [seconds]
+commands.xp.success	=Gave %s experience to %s
+commands.xp.success.levels	=Gave %s levels to %s
+commands.xp.success.negative.levels	=Took %s levels from %s
+commands.xp.usage	=/xp <amount>[L] [player]
 container.minecart	entity.minecraft.minecart
 createWorld.customize.flat.addLayer	=Add Layer
 createWorld.customize.flat.editLayer	=Edit Layer

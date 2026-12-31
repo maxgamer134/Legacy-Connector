@@ -56,7 +56,7 @@ final class SharedCache {
     /** The parts a usable entry must have; the others are optional. */
     static final List<String> REQUIRED = List.of("jar", "synth");
     /** Restore order: the part whose presence marks a local hit last. */
-    private static final List<String> RESTORE_ORDER = List.of("coremod-hooks", "coremod-structure", "coremod-swaps", "coremods", "links", "risk", "jar", "synth", "deps");
+    private static final List<String> RESTORE_ORDER = List.of("coremod-hooks", "coremod-structure", "coremod-swaps", "coremod-state", "coremods", "links", "risk", "jar", "synth", "deps");
 
     /** Creates a hard link {@code link} to {@code existing}; replaceable so tests can force the copy fallback. */
     @FunctionalInterface

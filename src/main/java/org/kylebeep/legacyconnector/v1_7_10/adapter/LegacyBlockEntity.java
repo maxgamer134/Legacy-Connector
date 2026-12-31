@@ -184,6 +184,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     private void attach(TileEntity te) {
         te.mcc$host = this;
         te.mcc$unlisted = false; // a tile entity set into the world is in its list again
+        tickedTile = null; // and whether it ticks is asked anew, also for the one that stood here
         HOSTS.changed(level);
         te.xCoord = worldPosition.getX();
         te.yCoord = worldPosition.getY();

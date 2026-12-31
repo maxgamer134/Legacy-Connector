@@ -31,6 +31,11 @@ public class RegistryBuilder<T> {
     }
 
     /** {@code RegistryBuilder.of(name)}. */
+    public static <T> RegistryBuilder<T> of(String name) {
+        return of(ResourceLocation.parse(name));
+    }
+
+    /** {@code RegistryBuilder.of(name)}. */
     public static <T> RegistryBuilder<T> of(ResourceLocation name) {
         return new RegistryBuilder<T>().setName(name);
     }

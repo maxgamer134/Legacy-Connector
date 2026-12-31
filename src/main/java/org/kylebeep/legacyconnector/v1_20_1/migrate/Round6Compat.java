@@ -152,6 +152,17 @@ public final class Round6Compat {
                 .setBiomes(new LiveKeyHolderSet<>(net.minecraft.core.registries.Registries.BIOME, java.util.List.of(biome))).build();
     }
 
+    /** {@code LocationPredicate.inDimension(ResourceKey)}: a builder method now. */
+    public static net.minecraft.advancements.critereon.LocationPredicate locationInDimension(
+            net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+        return net.minecraft.advancements.critereon.LocationPredicate.Builder.inDimension(dimension).build();
+    }
+
+    /** {@code LocationPredicate.atYLocation(Doubles)}: a builder method now. */
+    public static net.minecraft.advancements.critereon.LocationPredicate locationAtY(net.minecraft.advancements.critereon.MinMaxBounds.Doubles y) {
+        return net.minecraft.advancements.critereon.LocationPredicate.Builder.atYLocation(y).build();
+    }
+
     /** {@code PlayerTrigger.TriggerInstance.located(LocationPredicate)} (the location trigger): any player standing where the predicate matches. */
     public static net.minecraft.advancements.critereon.PlayerTrigger.TriggerInstance locatedAt(net.minecraft.advancements.critereon.LocationPredicate location) {
         Optional<net.minecraft.advancements.critereon.ContextAwarePredicate> player = Optional.empty();
@@ -297,7 +308,7 @@ public final class Round6Compat {
 
     /** {@code ArmorTrim.innerTexture(material)} for a 1.20.1 armor material. */
     public static ResourceLocation trimInner(net.minecraft.world.item.armortrim.ArmorTrim trim, LegacyArmorMaterial material) {
-        return trim.innerTexture(ArmorCompat.holder(material));
+        return trim.innerTexture(ArmorCompat.lookup(material));
     }
 
     private static volatile java.lang.invoke.MethodHandle isOwnContainer;
@@ -365,13 +376,13 @@ public final class Round6Compat {
      */
     public static String trimPaletteSuffix(net.minecraft.world.item.armortrim.ArmorTrim trim, LegacyArmorMaterial material) {
         net.minecraft.world.item.armortrim.TrimMaterial trimMaterial = trim.material().value();
-        String s = material == null ? null : trimMaterial.overrideArmorMaterials().get(ArmorCompat.holder(material));
+        String s = material == null ? null : trimMaterial.overrideArmorMaterials().get(ArmorCompat.lookup(material));
         return s != null ? s : trimMaterial.assetName();
     }
 
     /** {@code ArmorTrim.outerTexture(material)} for a 1.20.1 armor material. */
     public static ResourceLocation trimOuter(net.minecraft.world.item.armortrim.ArmorTrim trim, LegacyArmorMaterial material) {
-        return trim.outerTexture(ArmorCompat.holder(material));
+        return trim.outerTexture(ArmorCompat.lookup(material));
     }
 
     /** {@code RecipeManager.recipes} (field read): recipes by type and id, the shape 1.20.1 kept, written through to the manager ({@link LegacyRecipeMaps}). */
@@ -469,7 +480,8 @@ public final class Round6Compat {
 
     /** {@code new MerchantOffers(tag)}: the offers of a compound with a {@code Recipes} list (empty offers for a tag that does not read). */
     public static net.minecraft.world.item.trading.MerchantOffers merchantOffersFromTag(net.minecraft.nbt.CompoundTag tag) {
-        return net.minecraft.world.item.trading.MerchantOffers.CODEC.parse(MigrateContext.provider().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag)
+        return net.minecraft.world.item.trading.MerchantOffers.CODEC.parse(MigrateContext.provider().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
+                        org.kylebeep.legacyconnector.core.OldForgeStacks.offers(tag, MigrateContext.provider()))
                 .result().map(offers -> Merchant1201.fromTag(offers, tag)).orElseGet(net.minecraft.world.item.trading.MerchantOffers::new);
     }
 
@@ -561,7 +573,7 @@ public final class Round6Compat {
     /** The mixin accessor {@code WorldGenRegion.structureManager}: the field is gone, the structure manager of the region's level is the same object. */
     /**
      * The accessor of Forge's {@code StrictNBTIngredient.stack}: the stack of a 1.20.1 subclass (moved onto {@code LegacyStrictNBTIngredient}), else the first
-     * item of the ingredient ({@code StrictNBTIngredient.of} makes a native data-component ingredient of one stack), else empty.
+     * item of the ingredient ({@code StrictNBTIngredient.of} makes a {@link StrictNbtIngredient1201} of one stack), else empty.
      */
     public static net.minecraft.world.item.ItemStack strictIngredientStack(Object ingredient) {
         if (ingredient instanceof legacyconnector.v1_20_1.net.minecraftforge.common.crafting.LegacyStrictNBTIngredient l) return l.stack;
@@ -596,21 +608,25 @@ public final class Round6Compat {
 
     /**
      * {@code x instanceof} a mod's accessor of Forge's {@code StrictNBTIngredient}: a 1.20.1 subclass (moved onto {@code LegacyStrictNBTIngredient}) or the
-     * strict data-component ingredient that {@code StrictNBTIngredient.of} makes here. Forge's class maps onto Ingredient, which every ingredient is.
+     * layer's ingredient that {@code StrictNBTIngredient.of} makes here, or a strict data-component one. Forge's class maps onto Ingredient, which every ingredient is.
      */
     public static boolean isStrictIngredient(Object ingredient) {
         if (ingredient instanceof legacyconnector.v1_20_1.net.minecraftforge.common.crafting.LegacyStrictNBTIngredient) return true;
-        return ingredient instanceof net.minecraft.world.item.crafting.Ingredient i
-                && i.getCustomIngredient() instanceof net.neoforged.neoforge.common.crafting.DataComponentIngredient d && d.isStrict();
+        return ingredient instanceof net.minecraft.world.item.crafting.Ingredient i && (i.getCustomIngredient() instanceof StrictNbtIngredient1201
+                || i.getCustomIngredient() instanceof net.neoforged.neoforge.common.crafting.DataComponentIngredient d && d.isStrict());
     }
 
     /**
      * Forge's {@code PartialNBTIngredient.nbt} (read through a mod's accessor; the class maps onto Ingredient): the data a stack must contain. A
-     * 1.20.1 subclass keeps its own; the partial data-component ingredient this layer makes answers its components as 1.20.1 data, the custom data
+     * 1.20.1 subclass keeps its own, and so does the layer's partial ingredient ({@link PartialNbtIngredient1201}); a partial data-component ingredient answers its components as 1.20.1 data, the custom data
      * component's contents at the top level as Forge's tag held them. Any other ingredient: an empty tag.
      */
     public static net.minecraft.nbt.CompoundTag partialIngredientNbt(Object ingredient) {
         if (ingredient instanceof legacyconnector.v1_20_1.net.minecraftforge.common.crafting.LegacyPartialNBTIngredient l) return l.legacyconnector$nbt() == null ? new net.minecraft.nbt.CompoundTag() : l.legacyconnector$nbt().copy();
+        if (ingredient instanceof net.minecraft.world.item.crafting.Ingredient i && i.getCustomIngredient() instanceof PartialNbtIngredient1201 p) {
+            net.minecraft.nbt.CompoundTag nbt = p.nbt();
+            return nbt == null ? new net.minecraft.nbt.CompoundTag() : nbt;
+        }
         if (ingredient instanceof net.minecraft.world.item.crafting.Ingredient i
                 && i.getCustomIngredient() instanceof net.neoforged.neoforge.common.crafting.DataComponentIngredient d) {
             net.minecraft.nbt.CompoundTag out = new net.minecraft.nbt.CompoundTag();
@@ -640,7 +656,9 @@ public final class Round6Compat {
         if (ingredient instanceof legacyconnector.v1_20_1.net.minecraftforge.common.crafting.LegacyPartialNBTIngredient l) return l.legacyconnector$items();
         java.util.Set<net.minecraft.world.item.Item> out = new java.util.LinkedHashSet<>();
         if (ingredient instanceof net.minecraft.world.item.crafting.Ingredient i) {
-            if (i.getCustomIngredient() instanceof net.neoforged.neoforge.common.crafting.DataComponentIngredient d) {
+            if (i.getCustomIngredient() instanceof PartialNbtIngredient1201 p) {
+                out.addAll(p.items());
+            } else if (i.getCustomIngredient() instanceof net.neoforged.neoforge.common.crafting.DataComponentIngredient d) {
                 for (net.minecraft.core.Holder<net.minecraft.world.item.Item> h : d.items()) out.add(h.value());
             } else {
                 for (net.minecraft.world.item.ItemStack s : i.getItems()) out.add(s.getItem());
@@ -655,8 +673,8 @@ public final class Round6Compat {
      */
     public static boolean isPartialIngredient(Object ingredient) {
         if (ingredient instanceof legacyconnector.v1_20_1.net.minecraftforge.common.crafting.LegacyPartialNBTIngredient) return true;
-        return ingredient instanceof net.minecraft.world.item.crafting.Ingredient i
-                && i.getCustomIngredient() instanceof net.neoforged.neoforge.common.crafting.DataComponentIngredient d && !d.isStrict();
+        return ingredient instanceof net.minecraft.world.item.crafting.Ingredient i && (i.getCustomIngredient() instanceof PartialNbtIngredient1201
+                || i.getCustomIngredient() instanceof net.neoforged.neoforge.common.crafting.DataComponentIngredient d && !d.isStrict());
     }
 
     /** {@code PlayerTabOverlay.visibilityId} (gone since 1.20.2): when the player list was last opened. */
@@ -914,10 +932,10 @@ public final class Round6Compat {
         setPoolEntries((net.minecraft.world.level.storage.loot.LootPool) pool, entries);
     }
 
-    /** {@code Block.appendHoverText(stack, level, tooltip, flag)} called on a block: the 1.21.1 method with an empty tooltip context. */
+    /** {@code Block.appendHoverText(stack, level, tooltip, flag)} called on a block: the 1.21.1 method, with the context of that level. */
     public static void blockHover(net.minecraft.world.level.block.Block block, net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.BlockGetter level,
             java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
-        block.appendHoverText(stack, net.minecraft.world.item.Item.TooltipContext.EMPTY, tooltip, flag);
+        block.appendHoverText(stack, BridgeHelpers.tooltipContext(level), tooltip, flag);
     }
 
     /**

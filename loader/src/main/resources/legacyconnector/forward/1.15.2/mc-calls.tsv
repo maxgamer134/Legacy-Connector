@@ -1405,7 +1405,20 @@ org/kylebeep/legacyconnector/v1_18_2/world/BiomeDictionary1182	getBiomes	(Lorg/k
 # the text of a jigsaw element was Single[location] (1.16: Single[Left[location]]); mods compare it to find one of the game's own (PoolElementNames1152)
 java/lang/Object	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 java/lang/String	valueOf	(Ljava/lang/Object;)Ljava/lang/String;	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	stringOf	(Ljava/lang/Object;)Ljava/lang/String;
+java/lang/StringBuilder	append	(Ljava/lang/Object;)Ljava/lang/StringBuilder;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	append	(Ljava/lang/StringBuilder;Ljava/lang/Object;)Ljava/lang/StringBuilder;
+java/lang/StringBuffer	append	(Ljava/lang/Object;)Ljava/lang/StringBuffer;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	append	(Ljava/lang/StringBuffer;Ljava/lang/Object;)Ljava/lang/StringBuffer;
 net/minecraft/world/level/levelgen/structure/pools/StructurePoolElement	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 net/minecraft/world/level/levelgen/structure/pools/SinglePoolElement	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 net/minecraft/world/level/levelgen/structure/pools/ListPoolElement	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 net/minecraft/world/level/levelgen/structure/pools/FeaturePoolElement	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+# --- a changed block outside the world: ignored up to 1.15.2, an exception from 1.16.5 on (Misc1152)
+net/minecraft/world/level/Level	sendBlockUpdated	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;I)V	Misc1152	sendBlockUpdated	-
+net/minecraft/server/level/ServerChunkCache	blockChanged	(Lnet/minecraft/core/BlockPos;)V	Misc1152	blockChanged	-
+# a tick of the game's ice, grass, crops was also what they do at random (1.16: randomTick); 1.14.4's and 1.13.2's calls, with a Level, are in forward/1.14.4
+net/minecraft/world/level/block/Block	tick	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V@special	org/kylebeep/legacyconnector/v1_15_2/migrate/Ticks1152	superTick	(Ljava/lang/Object;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V
+net/minecraft/world/level/block/Block	tick	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V	org/kylebeep/legacyconnector/v1_15_2/migrate/Ticks1152	tick	-
+net/minecraft/world/level/block/state/BlockState	tick	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V	org/kylebeep/legacyconnector/v1_15_2/migrate/Ticks1152	stateTick	-
+# --- text JSON: up to 1.15.2 a hover event had a "value" text ("contents" came with 1.16)
+net/minecraft/network/chat/Component$Serializer	toJson	(Lnet/minecraft/network/chat/Component;)Ljava/lang/String;	Text1152	toJson	(Lnet/minecraft/network/chat/Component;)Ljava/lang/String;
+net/minecraft/network/chat/Component$Serializer	toJsonTree	(Lnet/minecraft/network/chat/Component;)Lcom/google/gson/JsonElement;	Text1152	toJsonTree	(Lnet/minecraft/network/chat/Component;)Lcom/google/gson/JsonElement;
+net/minecraft/network/chat/Component$Serializer	<init>	()V	Text1152	serializer	()Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyComponentSerializer;

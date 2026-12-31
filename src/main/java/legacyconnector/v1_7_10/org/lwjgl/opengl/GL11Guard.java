@@ -691,6 +691,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     public static void glGetTexImage(int p0, int p1, int p2, int p3, java.nio.ByteBuffer p4) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
             org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
@@ -698,6 +699,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     public static void glGetTexImage(int p0, int p1, int p2, int p3, long p4) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
             org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
@@ -705,6 +707,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     public static void glGetTexImage(int p0, int p1, int p2, int p3, java.nio.ShortBuffer p4) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
             org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
@@ -712,6 +715,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     public static void glGetTexImage(int p0, int p1, int p2, int p3, java.nio.IntBuffer p4) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
             org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
@@ -719,6 +723,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     public static void glGetTexImage(int p0, int p1, int p2, int p3, java.nio.FloatBuffer p4) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
             org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
@@ -726,40 +731,61 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     public static void glGetTexImage(int p0, int p1, int p2, int p3, java.nio.DoubleBuffer p4) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
             org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
     public static void glGetTexLevelParameteriv(int p0, int p1, int p2, java.nio.IntBuffer p3) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glGetTexLevelParameteriv(p0, p1, p2, p3);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glGetTexLevelParameteriv(p0, p1, p2, p3);
+        }
     }
 
     public static int glGetTexLevelParameteri(int p0, int p1, int p2) {
-        return RenderSystem.isOnRenderThread() ? org.lwjgl.opengl.GL11.glGetTexLevelParameteri(p0, p1, p2) : 0;
+        if (!RenderSystem.isOnRenderThread()) return 0;
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+        return org.lwjgl.opengl.GL11.glGetTexLevelParameteri(p0, p1, p2);
     }
 
     public static void glGetTexLevelParameterfv(int p0, int p1, int p2, java.nio.FloatBuffer p3) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glGetTexLevelParameterfv(p0, p1, p2, p3);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glGetTexLevelParameterfv(p0, p1, p2, p3);
+        }
     }
 
     public static float glGetTexLevelParameterf(int p0, int p1, int p2) {
-        return RenderSystem.isOnRenderThread() ? org.lwjgl.opengl.GL11.glGetTexLevelParameterf(p0, p1, p2) : 0F;
+        if (!RenderSystem.isOnRenderThread()) return 0F;
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+        return org.lwjgl.opengl.GL11.glGetTexLevelParameterf(p0, p1, p2);
     }
 
     public static void glGetTexParameteriv(int p0, int p1, java.nio.IntBuffer p2) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glGetTexParameteriv(p0, p1, p2);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glGetTexParameteriv(p0, p1, p2);
+        }
     }
 
     public static int glGetTexParameteri(int p0, int p1) {
-        return RenderSystem.isOnRenderThread() ? org.lwjgl.opengl.GL11.glGetTexParameteri(p0, p1) : 0;
+        if (!RenderSystem.isOnRenderThread()) return 0;
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+        return org.lwjgl.opengl.GL11.glGetTexParameteri(p0, p1);
     }
 
     public static void glGetTexParameterfv(int p0, int p1, java.nio.FloatBuffer p2) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glGetTexParameterfv(p0, p1, p2);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glGetTexParameterfv(p0, p1, p2);
+        }
     }
 
     public static float glGetTexParameterf(int p0, int p1) {
-        return RenderSystem.isOnRenderThread() ? org.lwjgl.opengl.GL11.glGetTexParameterf(p0, p1) : 0F;
+        if (!RenderSystem.isOnRenderThread()) return 0F;
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+        return org.lwjgl.opengl.GL11.glGetTexParameterf(p0, p1);
     }
 
     public static void glHint(int p0, int p1) {
@@ -1656,11 +1682,17 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     }
 
     public static void glTexImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, long p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, java.nio.ShortBuffer p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, java.nio.IntBuffer p8) {
@@ -1668,11 +1700,17 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     }
 
     public static void glTexImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, java.nio.FloatBuffer p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, java.nio.DoubleBuffer p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glCopyTexImage1D(int p0, int p1, int p2, int p3, int p4, int p5, int p6) {
@@ -1716,7 +1754,10 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     }
 
     public static void glTexParameteriv(int p0, int p1, java.nio.IntBuffer p2) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexParameteriv(p0, p1, p2);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexParameteriv(p0, p1, p2);
+        }
     }
 
     public static void glTexParameterf(int p0, int p1, float p2) {
@@ -1724,7 +1765,10 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     }
 
     public static void glTexParameterfv(int p0, int p1, java.nio.FloatBuffer p2) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexParameterfv(p0, p1, p2);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexParameterfv(p0, p1, p2);
+        }
     }
 
     public static void glTexSubImage1D(int p0, int p1, int p2, int p3, int p4, int p5, java.nio.ByteBuffer p6) {
@@ -1756,11 +1800,17 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     }
 
     public static void glTexSubImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, long p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexSubImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, java.nio.ShortBuffer p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexSubImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, java.nio.IntBuffer p8) {
@@ -1768,11 +1818,17 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     }
 
     public static void glTexSubImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, java.nio.FloatBuffer p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexSubImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, java.nio.DoubleBuffer p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTranslatef(float p0, float p1, float p2) {
@@ -2100,6 +2156,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     public static void glGetTexImage(int p0, int p1, int p2, int p3, short[] p4) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
             org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
@@ -2107,6 +2164,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     public static void glGetTexImage(int p0, int p1, int p2, int p3, int[] p4) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
             org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
@@ -2114,6 +2172,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     public static void glGetTexImage(int p0, int p1, int p2, int p3, float[] p4) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
             org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
@@ -2121,24 +2180,37 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     public static void glGetTexImage(int p0, int p1, int p2, int p3, double[] p4) {
         if (RenderSystem.isOnRenderThread()) {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
             org.lwjgl.opengl.GL11.glGetTexImage(p0, p1, p2, p3, p4);
         }
     }
 
     public static void glGetTexLevelParameteriv(int p0, int p1, int p2, int[] p3) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glGetTexLevelParameteriv(p0, p1, p2, p3);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glGetTexLevelParameteriv(p0, p1, p2, p3);
+        }
     }
 
     public static void glGetTexLevelParameterfv(int p0, int p1, int p2, float[] p3) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glGetTexLevelParameterfv(p0, p1, p2, p3);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glGetTexLevelParameterfv(p0, p1, p2, p3);
+        }
     }
 
     public static void glGetTexParameteriv(int p0, int p1, int[] p2) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glGetTexParameteriv(p0, p1, p2);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glGetTexParameteriv(p0, p1, p2);
+        }
     }
 
     public static void glGetTexParameterfv(int p0, int p1, float[] p2) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glGetTexParameterfv(p0, p1, p2);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glGetTexParameterfv(p0, p1, p2);
+        }
     }
 
     public static void glIndexiv(int[] p0) {
@@ -2457,27 +2529,45 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     }
 
     public static void glTexImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, short[] p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int[] p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, float[] p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, double[] p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexParameteriv(int p0, int p1, int[] p2) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexParameteriv(p0, p1, p2);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexParameteriv(p0, p1, p2);
+        }
     }
 
     public static void glTexParameterfv(int p0, int p1, float[] p2) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexParameterfv(p0, p1, p2);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexParameterfv(p0, p1, p2);
+        }
     }
 
     public static void glTexSubImage1D(int p0, int p1, int p2, int p3, int p4, int p5, short[] p6) {
@@ -2497,19 +2587,31 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     }
 
     public static void glTexSubImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, short[] p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexSubImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int[] p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexSubImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, float[] p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glTexSubImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, double[] p8) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        if (RenderSystem.isOnRenderThread()) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$bindForGl(p0);
+            org.lwjgl.opengl.GL11.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
+        }
     }
 
     public static void glVertex2fv(float[] p0) {

@@ -14,3 +14,5 @@ cpw/mods/fml/common/Side	cpw/mods/fml/relauncher/Side
 # Forge 4 (Minecraft 1.3): the hoe event was not among the player events yet, and a dimension's sky had a type of its own
 net/minecraftforge/event/entity/UseHoeEvent	net/minecraftforge/event/entity/player/UseHoeEvent
 net/minecraftforge/client/SkyProvider	net/minecraftforge/client/IRenderHandler
+# Forge 4 to 6.6 (Minecraft 1.3 to 1.4.7): the event of a mob the natural spawner has just made; 1.5 moved it into LivingSpawnEvent
+net/minecraftforge/event/entity/living/LivingSpecialSpawnEvent	net/minecraftforge/event/entity/living/LivingSpawnEvent$SpecialSpawn

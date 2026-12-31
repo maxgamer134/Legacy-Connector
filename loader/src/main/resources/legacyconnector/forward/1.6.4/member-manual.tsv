@@ -24,6 +24,8 @@ S	net/minecraft/entity/player/EntityPlayer	username	Ljava/lang/String;	legacycon
 R	net/minecraft/entity/player/EntityPlayer	addChatMessage	(Ljava/lang/String;)V	wrap-text	addChatMessage	(Lnet/minecraft/util/IChatComponent;)V
 # World: tile entities are addressed the way 1.7.10 names them; materials and opacity come from the block
 M	net/minecraft/world/World	removeBlockTileEntity	(III)V	removeTileEntity
+# whether a scheduled update runs at once while a generator has scheduledUpdatesAreImmediate on
+M	net/minecraft/block/Block	func_82506_l	()Z	requiresUpdates
 R	net/minecraft/world/IBlockAccess	getBlockMaterial	(III)Lnet/minecraft/block/material/Material;	chain	=	getBlock	(III)Lnet/minecraft/block/Block;	net/minecraft/block/Block	getMaterial	()Lnet/minecraft/block/material/Material;
 R	net/minecraft/world/World	getBlockMaterial	(III)Lnet/minecraft/block/material/Material;	chain	=	getBlock	(III)Lnet/minecraft/block/Block;	net/minecraft/block/Block	getMaterial	()Lnet/minecraft/block/material/Material;
 R	net/minecraft/world/IBlockAccess	isBlockOpaqueCube	(III)Z	chain	=	getBlock	(III)Lnet/minecraft/block/Block;	net/minecraft/block/Block	isOpaqueCube	()Z
@@ -125,6 +127,8 @@ R	net/minecraft/client/gui/GuiNewChat	printChatMessage	(Ljava/lang/String;)V	wra
 M	net/minecraft/client/gui/inventory/GuiContainer	drawItemStackTooltip	(Lnet/minecraft/item/ItemStack;II)V	renderToolTip
 M	net/minecraft/client/gui/inventory/GuiContainerCreative	drawItemStackTooltip	(Lnet/minecraft/item/ItemStack;II)V	renderToolTip
 C	net/minecraft/world/biome/WorldChunkManagerHell	(Lnet/minecraft/world/biome/BiomeGenBase;FF)V	(Lnet/minecraft/world/biome/BiomeGenBase;F)V	args	0	2
+# up to 1.6.4 WorldGenSand is (radius, block id), 1.7.10 has (block, radius): the radius was taken for the id (radius 7 put bedrock around lakes, 6 saplings)
+C	net/minecraft/world/gen/feature/WorldGenSand	(II)V	(II)V	args	1	0
 R	net/minecraft/enchantment/EnchantmentThorns	func_92096_a	(Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/EntityLivingBase;Ljava/util/Random;)V	static	legacyconnector/v1_6_4/forward/Thorns164	attack	(Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/EntityLivingBase;Ljava/util/Random;)V
 R	net/minecraft/enchantment/EnchantmentThorns	func_92094_a	(ILjava/util/Random;)Z	static	legacyconnector/v1_6_4/forward/Thorns164	shouldHit	(ILjava/util/Random;)Z
 R	net/minecraft/enchantment/EnchantmentThorns	func_92095_b	(ILjava/util/Random;)I	static	legacyconnector/v1_6_4/forward/Thorns164	damage	(ILjava/util/Random;)I
@@ -253,7 +257,7 @@ F	net/minecraft/block/BlockFlowing	flowCost	field_149816_M
 M	net/minecraft/tileentity/TileEntity	func_85027_a	(Lnet/minecraft/crash/CrashReportCategory;)V	addInfoToCrashReport
 # 1.6.4 World constructors take the log agent last (the 1.5.2 file has the settings-first form; 1.6.4 also had provider-first)
 C	net/minecraft/world/World	(Lnet/minecraft/world/storage/ISaveHandler;Ljava/lang/String;Lnet/minecraft/world/WorldProvider;Lnet/minecraft/world/WorldSettings;Lnet/minecraft/profiler/Profiler;Lnet/minecraft/logging/ILogAgent;)V	(Lnet/minecraft/world/storage/ISaveHandler;Ljava/lang/String;Lnet/minecraft/world/WorldProvider;Lnet/minecraft/world/WorldSettings;Lnet/minecraft/profiler/Profiler;)V	args	0	1	2	3	4
-C	net/minecraft/world/World	(Lnet/minecraft/world/storage/ISaveHandler;Ljava/lang/String;Lnet/minecraft/world/WorldSettings;Lnet/minecraft/world/WorldProvider;Lnet/minecraft/profiler/Profiler;Lnet/minecraft/logging/ILogAgent;)V	(Lnet/minecraft/world/storage/ISaveHandler;Ljava/lang/String;Lnet/minecraft/world/WorldProvider;Lnet/minecraft/world/WorldSettings;Lnet/minecraft/profiler/Profiler;)V	args	0	1	3	2	4
+C	net/minecraft/world/World	(Lnet/minecraft/world/storage/ISaveHandler;Ljava/lang/String;Lnet/minecraft/world/WorldSettings;Lnet/minecraft/world/WorldProvider;Lnet/minecraft/profiler/Profiler;Lnet/minecraft/logging/ILogAgent;)V	(Lnet/minecraft/world/storage/ISaveHandler;Ljava/lang/String;Lnet/minecraft/world/WorldSettings;Lnet/minecraft/world/WorldProvider;Lnet/minecraft/profiler/Profiler;)V	args	0	1	2	3	4
 F	net/minecraft/block/material/Material	materialCarpet	carpet
 # pre-1.7 triage (2026-12-12): members whose 1.7.10 counterpart has another name, shape or type
 M	net/minecraft/tileentity/MobSpawnerBaseLogic	getRandomMinecart	()Lnet/minecraft/tileentity/WeightedRandomMinecart;	getRandomEntity

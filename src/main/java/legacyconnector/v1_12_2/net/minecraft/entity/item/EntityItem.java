@@ -30,6 +30,9 @@ public class EntityItem extends Entity {
     public int lifespan;
     @Deprecated
     public int pickupDelay;
+    /** Phantom: 1.12's private health: what {@link #attackEntityFrom} takes from a mod's item, a modern item's own for a view of one. */
+    @Deprecated
+    private int health;
     private int mcc$localHealth = 5;
     private float mcc$localHover = (float) (Math.random() * Math.PI * 2.0D);
     private int mcc$localAge;
@@ -68,6 +71,15 @@ public class EntityItem extends Entity {
 
     public EntityItem(ItemEntity modern) {
         super(modern);
+    }
+
+    /**
+     * Someone took the whole stack. A mod's own item entity leaves the world only at the end of the tick, and the game asks whether an entity has left,
+     * not whether it is dead: with an empty stack no hopper, mob or other item takes the same one again.
+     */
+    public void mcc$taken() {
+        setDead();
+        if (mcc$entity instanceof ItemEntity i && !i.isRemoved()) i.setItem(net.minecraft.world.item.ItemStack.EMPTY);
     }
 
     private ItemEntity mcc$item() {
@@ -117,6 +129,16 @@ public class EntityItem extends Entity {
             e.mcc$localHover = v;
             e.mcc$loose = true;
         }
+    }
+
+    public static int mcc$get$health(EntityItem e) {
+        if (e.mcc$view() && org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.get(ItemEntity.class, e.mcc$item(), "health") instanceof Integer health) return health;
+        return e.mcc$localHealth;
+    }
+
+    public static void mcc$set$health(EntityItem e, int v) {
+        if (e.mcc$view()) org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(ItemEntity.class, e.mcc$item(), "health", v);
+        else e.mcc$localHealth = v;
     }
 
     public static int mcc$get$age(EntityItem e) {
@@ -441,7 +463,8 @@ public class EntityItem extends Entity {
     @Override
     public void onCollideWithPlayer(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
         if (!mcc$hosted()) {
-            super.onCollideWithPlayer(player);
+            // one of the game's own item entities, given to the player by a mod (a magnet): the game's pickup, with its events
+            if (mcc$entity != null && player != null && !mcc$entity.isRemoved()) mcc$entity.playerTouch(player.mcc$player());
             return;
         }
         if (mcc$entity.level().isClientSide() || mcc$get$pickupDelay(this) > 0 || mcc$get$isDead(this)) return;
@@ -503,7 +526,7 @@ public class EntityItem extends Entity {
     @Override
     protected void writeEntityToNBT(NBTTagCompound tag) {
         // also for a view of a modern item: mods copy an item into their own entity through this tag
-        tag.setShort("Health", (short) mcc$localHealth);
+        tag.setShort("Health", (short) mcc$get$health(this));
         tag.setShort("Age", (short) mcc$get$age(this));
         tag.setShort("PickupDelay", (short) mcc$get$pickupDelay(this));
         tag.setInteger("Lifespan", mcc$get$lifespan(this));

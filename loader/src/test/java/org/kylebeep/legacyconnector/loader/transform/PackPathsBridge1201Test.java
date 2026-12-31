@@ -43,9 +43,75 @@ class PackPathsBridge1201Test implements Opcodes {
     }
 
     @Test
-    void aPackOnlyBelowAVanillaPackClassIsLeftAlone() {
-        // a mod pack over its own translated jar (extends vanilla's AbstractPackResources): its files already have the 1.21.1 names
+    void theNamespacesAPackListsGoThroughTheHelper() {
+        ClassNode n = pack("m/TagPack", ACC_PUBLIC, "java/lang/Object", PackPaths1201.PACK);
+        MethodNode own = new MethodNode(ACC_PUBLIC, "getNamespaces", PackPaths1201.NAMESPACES_DESC, null, null);
+        own.instructions.add(new InsnNode(ACONST_NULL));
+        own.instructions.add(new InsnNode(ARETURN));
+        n.methods.add(own);
+        assertEquals(3, PackPaths1201.apply(n, Map.of()));
+        assertEquals("namespaces", ((org.objectweb.asm.tree.MethodInsnNode) own.instructions.get(1)).name);
+        assertEquals(ARETURN, own.instructions.get(2).getOpcode());
+    }
+
+    @Test
+    void thePackOfAnOlderVersionListsItsNamespacesThroughTheHelperToo() {
+        // 1.19.2: getResource answers an InputStream and listResources a collection; their own bridges come later
+        ClassNode n = new ClassNode();
+        n.name = "m/OldPack";
+        n.access = ACC_PUBLIC;
+        n.superName = "java/lang/Object";
+        n.interfaces = new java.util.ArrayList<>(List.of(PackPaths1201.PACK));
+        MethodNode get = new MethodNode(ACC_PUBLIC, "getResource",
+                "(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/ResourceLocation;)Ljava/io/InputStream;", null, null);
+        get.instructions.add(new InsnNode(ACONST_NULL));
+        get.instructions.add(new InsnNode(ARETURN));
+        MethodNode list = new MethodNode(ACC_PUBLIC, "getResources",
+                "(Lnet/minecraft/server/packs/PackType;Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/Collection;", null, null);
+        list.instructions.add(new InsnNode(ACONST_NULL));
+        list.instructions.add(new InsnNode(ARETURN));
+        MethodNode own = namespaces();
+        n.methods.addAll(List.of(get, list, own));
+        assertEquals(1, PackPaths1201.apply(n, Map.of()));
+        assertEquals("namespaces", ((org.objectweb.asm.tree.MethodInsnNode) own.instructions.get(1)).name);
+        assertEquals(List.of("getResource", "getResources", "getNamespaces"), names(n));
+    }
+
+    @Test
+    void aPackThatOnlyListsItsNamespacesGoesThroughTheHelper() {
+        // the rest comes from the mod's own abstract pack
+        Map<String, String[]> own = Map.of("m/BasePack", new String[] {"java/lang/Object", PackPaths1201.PACK});
+        ClassNode n = new ClassNode();
+        n.name = "m/OnlyNamespaces";
+        n.access = ACC_PUBLIC;
+        n.superName = "m/BasePack";
+        MethodNode namespaces = namespaces();
+        n.methods.add(namespaces);
+        assertEquals(1, PackPaths1201.apply(n, own));
+        assertEquals("namespaces", ((org.objectweb.asm.tree.MethodInsnNode) namespaces.instructions.get(1)).name);
+    }
+
+    private static MethodNode namespaces() {
+        MethodNode m = new MethodNode(ACC_PUBLIC, "getNamespaces", PackPaths1201.NAMESPACES_DESC, null, null);
+        m.instructions.add(new InsnNode(ACONST_NULL));
+        m.instructions.add(new InsnNode(ARETURN));
+        return m;
+    }
+
+    @Test
+    void aPackBelowAVanillaPackClassIsAskedByBothNames() {
+        // filled by the mod's code (the old names), or over its own translated jar (today's): the helper asks for both
         ClassNode n = pack("m/JarPack", ACC_PUBLIC, "net/minecraft/server/packs/AbstractPackResources");
+        assertEquals(2, PackPaths1201.apply(n, Map.of()));
+        MethodNode get = n.methods.stream().filter(m -> m.name.equals("getResource")).findFirst().orElseThrow();
+        assertTrue(java.util.Arrays.stream(get.instructions.toArray()).anyMatch(i -> i instanceof org.objectweb.asm.tree.MethodInsnNode c
+                && c.owner.equals(PackPaths1201.HELPER) && c.name.equals("get")));
+    }
+
+    @Test
+    void aMixinOfTheGamesPackIsNoPack() {
+        ClassNode n = pack("m/mixin/PackMixin", ACC_PUBLIC | ACC_ABSTRACT, "net/minecraft/server/packs/AbstractPackResources");
+        n.invisibleAnnotations = List.of(new org.objectweb.asm.tree.AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;"));
         assertEquals(0, PackPaths1201.apply(n, Map.of()));
     }
 }

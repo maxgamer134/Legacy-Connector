@@ -120,9 +120,9 @@ public final class MiddleCompat {
         ItemStackNbt.setTag(stack, tag);
     }
 
-    /** {@code ItemStack.areShareTagsEqual(ItemStack)}. */
+    /** {@code ItemStack.areShareTagsEqual(ItemStack)}; the fluid of an item tank was in the tag, as was what modern mods keep in components. */
     public static boolean areShareTagsEqual(ItemStack a, ItemStack b) {
-        return Objects.equals(stackShareTag(a), stackShareTag(b));
+        return Objects.equals(stackShareTag(a), stackShareTag(b)) && StrictNbtIngredient1201.modern(a).equals(StrictNbtIngredient1201.modern(b));
     }
 
     /** {@code Item.shouldOverrideMultiplayerNbt()}: the data components always travel. */
@@ -312,12 +312,12 @@ public final class MiddleCompat {
         CompoundTag tag = new CompoundTag();
         String id = entity.getEncodeId();
         if (id != null) tag.putString("id", id);
-        return entity.saveWithoutId(tag);
+        return OldItemKeys1201.saveWithoutId(entity, tag);
     }
 
     /** {@code Entity.deserializeNBT(CompoundTag)}. */
     public static void deserializeNBT(Entity entity, CompoundTag tag) {
-        entity.load(tag);
+        OldItemKeys1201.load(entity, tag);
     }
 
     /** {@code Entity.ignoreExplosion()}. */
@@ -379,32 +379,46 @@ public final class MiddleCompat {
 
     /** {@code BlockEntity.getUpdateTag()}. */
     public static CompoundTag getUpdateTag(BlockEntity be) {
-        return be.getUpdateTag(provider(be));
+        return OldItemKeys1201.shown(be.getUpdateTag(provider(be)));
     }
 
-    /** The 1.20.1 {@code super.getUpdateTag()} base implementation, without virtual redispatch to a translated override. */
+    /** The registries {@code super.getUpdateTag()} hands to the parent's method, which takes them since 1.20.5. */
+    public static net.minecraft.core.HolderLookup.Provider providerOf(BlockEntity be) {
+        return provider(be);
+    }
+
+    /**
+     * {@code super.getUpdateTag()} of a mod's block entity: what its parent class answers, without coming back to the mod's override. The game's base class
+     * answers an empty tag (not the saved data, which would send what a mod keeps to itself to every client).
+     */
     public static CompoundTag getUpdateTagSuper(BlockEntity be) {
-        return be.saveWithoutMetadata(provider(be));
+        String caller = SuperCalls.superCaller(be, "getUpdateTag()Lnet/minecraft/nbt/CompoundTag;");
+        try {
+            return (CompoundTag) SuperCalls.superMethod(be, caller, "getUpdateTag",
+                    java.lang.invoke.MethodType.methodType(CompoundTag.class, net.minecraft.core.HolderLookup.Provider.class)).invoke(provider(be));
+        } catch (Throwable t) {
+            throw SuperCalls.unchecked(t);
+        }
     }
 
     /** {@code BlockEntity.saveWithId()}. */
     public static CompoundTag saveWithId(BlockEntity be) {
-        return be.saveWithId(provider(be));
+        return OldItemKeys1201.shown(be.saveWithId(provider(be)));
     }
 
     /** {@code BlockEntity.serializeNBT()} (Forge): the full save data. */
     public static CompoundTag serializeNBT(BlockEntity be) {
-        return be.saveWithFullMetadata(provider(be));
+        return OldItemKeys1201.shown(be.saveWithFullMetadata(provider(be)));
     }
 
     /** {@code BlockEntity.deserializeNBT(CompoundTag)}. */
     public static void deserializeNBT(BlockEntity be, CompoundTag tag) {
-        be.loadWithComponents(tag, provider(be));
+        be.loadWithComponents(OldItemKeys1201.present(tag), provider(be));
     }
 
     /** {@code BlockEntity.loadStatic(BlockPos, BlockState, CompoundTag)}. */
     public static BlockEntity loadStatic(BlockPos pos, BlockState state, CompoundTag tag) {
-        return BlockEntity.loadStatic(pos, state, tag, MigrateContext.provider());
+        return BlockEntity.loadStatic(pos, state, OldItemKeys1201.present(tag), MigrateContext.provider());
     }
 
     /** {@code BlockEntity.saveToItem(ItemStack)}. */
@@ -458,6 +472,8 @@ public final class MiddleCompat {
                 // not one of ours
             }
         }
+        java.util.UUID old = org.kylebeep.legacyconnector.core.OldModifierIds.uuid(modifier.id());
+        if (old != null) return old;
         return java.util.UUID.nameUUIDFromBytes(modifier.id().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
@@ -608,9 +624,9 @@ public final class MiddleCompat {
         return OldText.FLAT;
     }
 
-    /** {@code Potion.getName(String prefix)}: the prefix and the potion's registry name. */
+    /** {@code Potion.getName(String prefix)}: the prefix and the potion's own name ("swiftness" for the long and the strong one too), else its registry name. */
     public static String potionName(net.minecraft.world.item.alchemy.Potion potion, String prefix) {
-        return prefix + net.minecraft.core.registries.BuiltInRegistries.POTION.getKey(potion).getPath();
+        return net.minecraft.world.item.alchemy.Potion.getName(java.util.Optional.of(net.minecraft.core.registries.BuiltInRegistries.POTION.wrapAsHolder(potion)), prefix);
     }
 
     // ------------------------------------------------------------------ plants and taming (override bridges and calls)
@@ -852,11 +868,6 @@ public final class MiddleCompat {
     /** {@code Level.getFreeMapId()} answered a plain int. */
     public static int getFreeMapId(Level level) {
         return level.getFreeMapId().id();
-    }
-
-    /** {@code Level.getExistingBlockEntity(BlockPos)}: the block entity if its chunk is loaded. */
-    public static BlockEntity getExistingBlockEntity(Level level, BlockPos pos) {
-        return level.isLoaded(pos) ? level.getBlockEntity(pos) : null;
     }
 
     /** {@code Level.dimensionTypeId()}. */

@@ -143,6 +143,16 @@ public final class UnchangedChunkSaves {
         }
     }
 
+    /**
+     * Before an old mod's {@code saveAllWorlds} or {@code saveAllChunks(true)}. Up to 1.12.2 that wrote every changed chunk at once, and those with an entity,
+     * and each write asked the mods for their data. Today's save passes over a chunk that was written in the last ten seconds.
+     */
+    public static void beforeFullSave(ServerLevel level) {
+        if (level.noSave) return;
+        if (listening) mark(level);
+        level.getChunkSource().chunkMap.chunkSaveCooldowns.clear();
+    }
+
     static boolean listening() {
         return listening;
     }

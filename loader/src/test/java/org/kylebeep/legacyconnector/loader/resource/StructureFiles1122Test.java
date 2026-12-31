@@ -21,6 +21,15 @@ class StructureFiles1122Test {
         assertEquals("data/minecraftia/structure/tower.nbt", StructureFiles1122.modernPath("assets/minecraftia/structures/tower.nbt"));
     }
 
+    /** Two files a modern name would make one; the mod asks for each by its own. */
+    @Test
+    void aNameNoModernIdCanHaveIsKept() {
+        assertEquals("assets/forest/structures/rail+z+x.nbt", StructureFiles1122.ownName("assets/forest/structures/rail+z+x.nbt"));
+        assertEquals("assets/forest/structures/rail z+x.nbt", StructureFiles1122.ownName("assets/Forest/structures/Rail z+x.nbt"));
+        assertNull(StructureFiles1122.ownName("assets/forest/structures/landscape/well/well_top.nbt"));
+        assertNull(StructureFiles1122.ownName("assets/forest/textures/rail+x.png"));
+    }
+
     @Test
     void otherFilesStayWhereTheyAre() {
         assertNull(StructureFiles1122.modernPath("assets/forest/structures/readme.txt"));

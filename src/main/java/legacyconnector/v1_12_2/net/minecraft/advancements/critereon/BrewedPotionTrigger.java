@@ -36,8 +36,8 @@ public class BrewedPotionTrigger implements ICriterionTrigger<BrewedPotionTrigge
     public void trigger(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP player, legacyconnector.v1_12_2.net.minecraft.potion.PotionType potion) {
         var sp = player == null ? null : player.mcc$serverPlayer();
         if (sp == null) return;
-        if (potion == null || potion.getRegistryName() == null) return;
-        net.minecraft.core.registries.BuiltInRegistries.POTION.getHolder(potion.getRegistryName().mcc$modern()).ifPresent(p -> net.minecraft.advancements.CriteriaTriggers.BREWED_POTION.trigger(sp, p));
+        var modern = potion == null ? null : potion.mcc$modern();
+        if (modern != null) net.minecraft.advancements.CriteriaTriggers.BREWED_POTION.trigger(sp, modern);
     }
 
     public static class Instance extends AbstractCriterionInstance {

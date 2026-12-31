@@ -786,6 +786,7 @@ public class RenderBlocks {
             public float getMaxV() { return v0 + size; }
             public float getInterpolatedV(double v) { return v0 + (float) (v / 16.0D) * size; }
             public String getIconName() { return "legacy147:tile" + tile; }
+            public String mcc$modernName(boolean block) { return getIconName(); }
         };
     }
 
@@ -2915,7 +2916,7 @@ public class RenderBlocks {
         double d2 = (double)iicon2.getMaxU();
         double d3 = (double)iicon2.getMaxV();
         float f = 1.4F;
-        if (!World.doesBlockHaveSolidTopSurface(this.blockAccess, i, j - 1, k) && !Blocks.fire.canBlockCatchFire(this.blockAccess, i, j - 1, k)) {
+        if (!World.doesBlockHaveSolidTopSurface(this.blockAccess, i, j - 1, k) && !Blocks.fire.canCatchFire(this.blockAccess, i, j - 1, k, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.UP)) {
             float f2 = 0.2F;
             float f1 = 0.0625F;
             if ((i + j + k & 1) == 1) {
@@ -2931,7 +2932,7 @@ public class RenderBlocks {
                 d0 = d13;
             }
 
-            if (Blocks.fire.canBlockCatchFire(this.blockAccess, i - 1, j, k)) {
+            if (Blocks.fire.canCatchFire(this.blockAccess, i - 1, j, k, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.EAST)) {
                 tessellator.addVertexWithUV((double)((float)i + f2), (double)((float)j + f + f1), (double)(k + 1), d2, d1);
                 tessellator.addVertexWithUV((double)(i + 0), (double)((float)(j + 0) + f1), (double)(k + 1), d2, d3);
                 tessellator.addVertexWithUV((double)(i + 0), (double)((float)(j + 0) + f1), (double)(k + 0), d0, d3);
@@ -2942,7 +2943,7 @@ public class RenderBlocks {
                 tessellator.addVertexWithUV((double)((float)i + f2), (double)((float)j + f + f1), (double)(k + 1), d2, d1);
             }
 
-            if (Blocks.fire.canBlockCatchFire(this.blockAccess, i + 1, j, k)) {
+            if (Blocks.fire.canCatchFire(this.blockAccess, i + 1, j, k, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.WEST)) {
                 tessellator.addVertexWithUV((double)((float)(i + 1) - f2), (double)((float)j + f + f1), (double)(k + 0), d0, d1);
                 tessellator.addVertexWithUV((double)(i + 1 - 0), (double)((float)(j + 0) + f1), (double)(k + 0), d0, d3);
                 tessellator.addVertexWithUV((double)(i + 1 - 0), (double)((float)(j + 0) + f1), (double)(k + 1), d2, d3);
@@ -2953,7 +2954,7 @@ public class RenderBlocks {
                 tessellator.addVertexWithUV((double)((float)(i + 1) - f2), (double)((float)j + f + f1), (double)(k + 0), d0, d1);
             }
 
-            if (Blocks.fire.canBlockCatchFire(this.blockAccess, i, j, k - 1)) {
+            if (Blocks.fire.canCatchFire(this.blockAccess, i, j, k - 1, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.SOUTH)) {
                 tessellator.addVertexWithUV((double)(i + 0), (double)((float)j + f + f1), (double)((float)k + f2), d2, d1);
                 tessellator.addVertexWithUV((double)(i + 0), (double)((float)(j + 0) + f1), (double)(k + 0), d2, d3);
                 tessellator.addVertexWithUV((double)(i + 1), (double)((float)(j + 0) + f1), (double)(k + 0), d0, d3);
@@ -2964,7 +2965,7 @@ public class RenderBlocks {
                 tessellator.addVertexWithUV((double)(i + 0), (double)((float)j + f + f1), (double)((float)k + f2), d2, d1);
             }
 
-            if (Blocks.fire.canBlockCatchFire(this.blockAccess, i, j, k + 1)) {
+            if (Blocks.fire.canCatchFire(this.blockAccess, i, j, k + 1, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.NORTH)) {
                 tessellator.addVertexWithUV((double)(i + 1), (double)((float)j + f + f1), (double)((float)(k + 1) - f2), d0, d1);
                 tessellator.addVertexWithUV((double)(i + 1), (double)((float)(j + 0) + f1), (double)(k + 1 - 0), d0, d3);
                 tessellator.addVertexWithUV((double)(i + 0), (double)((float)(j + 0) + f1), (double)(k + 1 - 0), d2, d3);
@@ -2975,7 +2976,7 @@ public class RenderBlocks {
                 tessellator.addVertexWithUV((double)(i + 1), (double)((float)j + f + f1), (double)((float)(k + 1) - f2), d0, d1);
             }
 
-            if (Blocks.fire.canBlockCatchFire(this.blockAccess, i, j + 1, k)) {
+            if (Blocks.fire.canCatchFire(this.blockAccess, i, j + 1, k, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.DOWN)) {
                 double d14 = (double)i + 0.5 + 0.5;
                 double d15 = (double)i + 0.5 - 0.5;
                 double d16 = (double)k + 0.5 + 0.5;
@@ -3558,18 +3559,10 @@ public class RenderBlocks {
         double d16 = (double)i + 0.5 + 0.0625;
         double d17 = (double)k + 0.5 - 0.0625;
         double d18 = (double)k + 0.5 + 0.0625;
-        boolean flag = flag5
-            ? ((BlockStainedGlassPane)block).canPaneConnectToBlock(this.blockAccess.getBlock(i, j, k - 1))
-            : ((BlockPane)block).canPaneConnectToBlock(this.blockAccess.getBlock(i, j, k - 1));
-        boolean flag1 = flag5
-            ? ((BlockStainedGlassPane)block).canPaneConnectToBlock(this.blockAccess.getBlock(i, j, k + 1))
-            : ((BlockPane)block).canPaneConnectToBlock(this.blockAccess.getBlock(i, j, k + 1));
-        boolean flag2 = flag5
-            ? ((BlockStainedGlassPane)block).canPaneConnectToBlock(this.blockAccess.getBlock(i - 1, j, k))
-            : ((BlockPane)block).canPaneConnectToBlock(this.blockAccess.getBlock(i - 1, j, k));
-        boolean flag3 = flag5
-            ? ((BlockStainedGlassPane)block).canPaneConnectToBlock(this.blockAccess.getBlock(i + 1, j, k))
-            : ((BlockPane)block).canPaneConnectToBlock(this.blockAccess.getBlock(i + 1, j, k));
+        boolean flag = ((BlockPane)block).canPaneConnectTo(this.blockAccess, i, j, k - 1, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.NORTH);
+        boolean flag1 = ((BlockPane)block).canPaneConnectTo(this.blockAccess, i, j, k + 1, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.SOUTH);
+        boolean flag2 = ((BlockPane)block).canPaneConnectTo(this.blockAccess, i - 1, j, k, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.WEST);
+        boolean flag3 = ((BlockPane)block).canPaneConnectTo(this.blockAccess, i + 1, j, k, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.EAST);
         double d19 = 0.001;
         double d20 = 0.999;
         double d21 = 0.001;
@@ -3899,10 +3892,10 @@ public class RenderBlocks {
         double d16 = (double)i + 0.5 + 0.0625;
         double d17 = (double)k + 0.5 - 0.0625;
         double d18 = (double)k + 0.5 + 0.0625;
-        boolean flag = blockpane.canPaneConnectToBlock(this.blockAccess.getBlock(i, j, k - 1));
-        boolean flag1 = blockpane.canPaneConnectToBlock(this.blockAccess.getBlock(i, j, k + 1));
-        boolean flag2 = blockpane.canPaneConnectToBlock(this.blockAccess.getBlock(i - 1, j, k));
-        boolean flag3 = blockpane.canPaneConnectToBlock(this.blockAccess.getBlock(i + 1, j, k));
+        boolean flag = blockpane.canPaneConnectTo(this.blockAccess, i, j, k - 1, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.NORTH);
+        boolean flag1 = blockpane.canPaneConnectTo(this.blockAccess, i, j, k + 1, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.SOUTH);
+        boolean flag2 = blockpane.canPaneConnectTo(this.blockAccess, i - 1, j, k, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.WEST);
+        boolean flag3 = blockpane.canPaneConnectTo(this.blockAccess, i + 1, j, k, legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.EAST);
         boolean flag4 = blockpane.shouldSideBeRendered(this.blockAccess, i, j + 1, k, 1);
         boolean flag5 = blockpane.shouldSideBeRendered(this.blockAccess, i, j - 1, k, 0);
         double d19 = 0.01;

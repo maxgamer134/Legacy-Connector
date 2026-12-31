@@ -94,10 +94,16 @@ public abstract class AbstractClientPlayer extends legacyconnector.v1_12_2.net.m
     }
 
     protected legacyconnector.v1_12_2.net.minecraft.client.network.NetworkPlayerInfo getPlayerInfo() {
-        var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
-        var info = connection == null ? null : connection.getPlayerInfo(mcc$player().getUUID());
-        return legacyconnector.v1_12_2.net.minecraft.client.network.NetworkPlayerInfo.mcc$of(info);
+        if (mcc$playerInfo == null) {
+            var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
+            var info = connection == null ? null : connection.getPlayerInfo(mcc$player().getUUID());
+            mcc$playerInfo = legacyconnector.v1_12_2.net.minecraft.client.network.NetworkPlayerInfo.mcc$of(info);
+        }
+        return mcc$playerInfo;
     }
+
+    /** The entry once it was found: a player who left the list keeps it, as in 1.12.2. */
+    private legacyconnector.v1_12_2.net.minecraft.client.network.NetworkPlayerInfo mcc$playerInfo;
 
     public boolean hasPlayerInfo() {
         return getPlayerInfo() != null;

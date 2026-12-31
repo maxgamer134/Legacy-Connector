@@ -59,6 +59,30 @@ class LegacyIngredientJson1201Test {
         assertSame(plain, MiscCompat.oneArray(plain));
     }
 
+    /** Forge's default ingredient type written out, as a mod builds it in code ({@code CraftingHelper.getIngredient} read the type or this default). */
+    @Test
+    void theVanillaTypeNamedInTheJsonIsThePlainIngredient() {
+        for (String type : List.of("minecraft:item", "item")) {
+            String stone = "{\"type\":\"" + type + "\",\"item\":\"minecraft:stone\"}";
+            for (String json : List.of(stone, "[" + stone + ",{\"item\":\"minecraft:stick\"}]")) {
+                var given = JsonParser.parseString(json);
+                for (Ingredient ingredient : new Ingredient[] {MiscCompat.ingredientFromJson(given), MiddleCompat.ingredientFromJson(given, false),
+                        legacyconnector.v1_20_1.net.minecraftforge.common.crafting.CraftingHelper.getIngredient(given, false)}) {
+                    assertTrue(ingredient.test(new ItemStack(Items.STONE)), json);
+                    assertFalse(ingredient.test(new ItemStack(Items.APPLE)), json);
+                }
+                assertEquals(JsonParser.parseString(json), given, "the caller's JSON is not changed");
+            }
+        }
+        // a type of another name is still the codec's to refuse, and JSON without the vanilla type is passed on as it is
+        assertThrows(RuntimeException.class, () -> MiscCompat.ingredientFromJson(JsonParser.parseString("{\"type\":\"minecraft:other\",\"item\":\"minecraft:stone\"}")));
+        var plain = JsonParser.parseString("[{\"item\":\"minecraft:stone\"}]");
+        assertSame(plain, MiscCompat.withoutVanillaType(plain));
+        // the parts of NeoForge's own types (which a game without mods has not registered)
+        String parts = "{\"type\":\"neoforge:difference\",\"base\":{\"type\":\"neoforge:compound\",\"children\":[{%1$s\"item\":\"a:b\"}]},\"subtracted\":{%1$s\"tag\":\"c:d\"}}";
+        assertEquals(JsonParser.parseString(parts.formatted("")), MiscCompat.withoutVanillaType(JsonParser.parseString(parts.formatted("\"type\":\"minecraft:item\","))));
+    }
+
     @Test
     void forgeNbtIngredientIsAComponentIngredient() {
         // the data converter's id mapping writes forge:nbt as neoforge:nbt in the original JSON a hosted serializer reads
