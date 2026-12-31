@@ -157,6 +157,7 @@ public final class LegacyResourceConverter {
         }
         if (modern.matches("assets/[^/]+/recipes/.+\\.json")) {
             output.putIfAbsent("legacyconnector_legacy/" + modern, data);
+            output.putIfAbsent(modern, data); // also where the mod put it: its own code reads it there, and the game reads no recipes from assets/
             return true;
         }
         if (modern.matches("assets/[^/]+/patchouli_books/.+")) {
@@ -174,6 +175,7 @@ public final class LegacyResourceConverter {
             String rel = oldSound.group(2);
             recordSound(oldSounds, ns, rel);
             output.putIfAbsent("assets/" + ns + "/sounds/" + rel + ".ogg", data);
+            output.putIfAbsent(modern, data); // and where the mod put it, for its own code
             return true;
         }
         java.util.regex.Matcher modernSound = MODERN_SOUND.matcher(modern);
@@ -198,7 +200,9 @@ public final class LegacyResourceConverter {
             output.putIfAbsent(RAW_ROOT + modern, data);
             return true;
         } else if (modern.endsWith(".json") && modern.contains("/blockstates/") && new String(data, java.nio.charset.StandardCharsets.UTF_8).isBlank()) {
-            // an empty placeholder file (an unused blockstate a mod left empty): the modern model manager logs a JsonNull error per file
+            // an empty placeholder file (an unused blockstate a mod left empty): the modern model manager logs a JsonNull error per file; the mod's own
+            // code still finds it
+            output.putIfAbsent(RAW_ROOT + modern, data);
             return true;
         } else if (modern.endsWith(".json") && (modern.contains("/models/") || modern.contains("/blockstates/"))) {
             if (isTemplate(data)) {

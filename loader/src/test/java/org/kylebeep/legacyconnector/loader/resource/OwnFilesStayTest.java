@@ -1,0 +1,61 @@
+package org.kylebeep.legacyconnector.loader.resource;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+/** Up to 1.12.2 every file of a mod's archive was found on the class path and through the resource manager under the name it has there. */
+class OwnFilesStayTest {
+    private static Map<String, byte[]> convert(Map<String, String> files) {
+        var converter = new LegacyResourceConverter();
+        Map<String, byte[]> out = new LinkedHashMap<>();
+        files.forEach((path, text) -> {
+            byte[] data = text.getBytes(StandardCharsets.UTF_8);
+            if (!converter.accept(path, data)) out.put(path, data);
+        });
+        out.putAll(converter.finish());
+        return out;
+    }
+
+    @Test
+    void whatIsMovedForTheGameIsStillWhereTheModPutIt() {
+        Map<String, String> files = new LinkedHashMap<>();
+        files.put("assets/m/recipes/brick.json", "{\"a\":1}");
+        files.put("assets/m/recipes/sub/_factories.json", "[ 1, 2 ]");
+        files.put("assets/m/sound/mob/boom1.ogg", "old sound");
+        var out = convert(files);
+        files.forEach((path, text) -> assertArrayEquals(text.getBytes(StandardCharsets.UTF_8), out.get(path), path));
+        assertTrue(out.containsKey("legacyconnector_legacy/assets/m/recipes/brick.json"));
+        assertTrue(out.containsKey("assets/m/sounds/mob/boom1.ogg"));
+    }
+
+    @Test
+    void anEmptyBlockStateIsKeptOutsideTheGamesReach() {
+        var out = convert(Map.of("assets/m/blockstates/unused.json", " \n"));
+        assertFalse(out.containsKey("assets/m/blockstates/unused.json"));
+        assertArrayEquals(" \n".getBytes(StandardCharsets.UTF_8), out.get(LegacyResourceConverter.RAW_ROOT + "assets/m/blockstates/unused.json"));
+    }
+
+    /** In whatever folder: at its own path, or among the originals the lookups ask first. */
+    @Test
+    void noFileUnderAssetsIsLost() {
+        Map<String, String> files = new LinkedHashMap<>();
+        for (String path : List.of("recipes/a.json", "recipes/a.txt", "sound/a.ogg", "sound/a.wav", "sounds/a.ogg", "blockstates/a.json", "blockstates/empty.json",
+                "models/item/a.json", "models/data.json", "models/a.obj", "patchouli_books/b/book.json", "lang/en_us.lang", "language/en_us.lang", "textures/blocks/a.txt",
+                "textures/blocks/a.png.mcmeta", "advancements/a.json", "loot_tables/a.json", "structures/a.nbt", "shaders/program/a.vsh", "shaders/program/a.json",
+                "shaders/post/a.json", "functions/a.mcfunction", "config/a.json", "sounds.json", "a.class", "readme.txt")) {
+            files.put("assets/m/" + path, path.endsWith("empty.json") ? "" : path.endsWith("data.json") ? "[1]" : path.contains("json") || path.endsWith("mcmeta") ? "{}" : "text");
+        }
+        var out = convert(files);
+        List<String> lost = new ArrayList<>();
+        for (String path : files.keySet()) if (!out.containsKey(path) && !out.containsKey(LegacyResourceConverter.RAW_ROOT + path)) lost.add(path);
+        assertTrue(lost.isEmpty(), lost.toString());
+    }
+}
