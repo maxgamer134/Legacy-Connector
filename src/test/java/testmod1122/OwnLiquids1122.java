@@ -26,7 +26,7 @@ public final class OwnLiquids1122 {
         }
 
         @Override
-        protected Vec3d getFlow(IBlockAccess world, BlockPos pos, IBlockState state) {
+        public Vec3d getFlow(IBlockAccess world, BlockPos pos, IBlockState state) {
             return new Vec3d(0, 0, -1);
         }
     }
