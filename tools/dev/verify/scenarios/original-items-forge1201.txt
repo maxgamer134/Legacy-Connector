@@ -24,7 +24,6 @@ expect ^3\x20cobblestone#6$ :: lcOn(function(){var t=lcMob().getOffhandItem();re
 expect ^24\x20true$ :: lcOn(function(){return Math.round(lcHp().getValue())+' '+(lcHC.getModifier(lcHp(),lcU)!=null);})
 # into the player's bag, with a component only the present game has: the player's own data goes through the same two loads
 expect ^0=5\x20cobblestone#7,4=2\x20diamond#8;64#4\x20true;750\x20water#9$ :: lcOn(function(){var b=lcMe(),c=lcChest(1);b.setItem(9,c.getItem(0).copy());b.setItem(10,c.getItem(2).copy());b.getItem(10).set(lcDC.FIRE_RESISTANT,lcT('net.minecraft.util.Unit').INSTANCE);b.setItem(11,c.getItem(1).copy());return lcBag();})
-shot original-items-forge1201-first
 reload
 wait 100
 js lcOn2=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'forceload add 0 0 31 31');return 'loaded';}})).join();
@@ -53,4 +52,7 @@ expect ^0=5\x20cobblestone#7,4=2\x20diamond#8$ :: lcOn(function(){return lcIn(lc
 expect ^4=2\x20diamond#8$ :: lcOn(function(){return lcList(lcPot());})
 expect ^20\x20false$ :: lcOn(function(){return Math.round(lcHp().getValue())+' '+(lcHC.getModifier(lcHp(),lcU)!=null);})
 logabsent InvalidInjectionException|MixinApplyError
+# the chest over the player's bag
+js lcOn(function(){server.getPlayerList().getPlayers().get(0).openMenu(lcChest(1));return 'open';})
+wait 40
 shot original-items-forge1201
