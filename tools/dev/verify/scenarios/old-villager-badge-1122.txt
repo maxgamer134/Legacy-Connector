@@ -18,8 +18,8 @@ cmd /tp @s 0.5 149 0.5 0 15
 cmd /clear @s
 wait 20
 js mc.options.hideGui=true; lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcL=Java.type('org.kylebeep.legacyconnector.core.entity.LegacyProfessions'); 'types'
-js lcJob=(function(){var it=lcR.VILLAGER_PROFESSION.iterator(),f=null;while(it.hasNext()){var p=it.next(),k=String(lcR.VILLAGER_PROFESSION.getKey(p));if(f==null&&lcL.contains(p)&&k.indexOf('forestry')>=0)f=p;}return f;})(); 'job'
-expect forestry :: lcJob==null?'none':String(lcR.VILLAGER_PROFESSION.getKey(lcJob))
+js lcJob=(function(){var it=lcR.VILLAGER_PROFESSION.iterator(),f=null;while(it.hasNext()){var p=it.next(),k=String(lcR.VILLAGER_PROFESSION.getKey(p));if(f==null&&lcL.contains(p)&&k=='forestry:apiarist')f=p;}return f;})(); 'job'
+expect ^forestry:apiarist$ :: lcJob==null?'none':String(lcR.VILLAGER_PROFESSION.getKey(lcJob))
 expect ^skin true$ :: 'skin '+lcL.wearsLegacySkin(lcJob)
 expect ^placed 4$ :: (function(){var r='not run';server.executeBlocking(function(){try{var T=Java.type('net.minecraft.world.entity.EntityType'),V=Java.type('net.minecraft.world.entity.npc.VillagerType'),P=Java.type('net.minecraft.world.entity.npc.VillagerProfession'),D=Java.type('net.minecraft.world.entity.npc.VillagerData'),l=server.overworld(),n=0;[[T.VILLAGER,lcJob],[T.ZOMBIE_VILLAGER,lcJob],[T.VILLAGER,P.LIBRARIAN],[T.ZOMBIE_VILLAGER,P.LIBRARIAN]].forEach(function(a,i){var e=a[0].create(l);e.moveTo(3.2-i*1.8,149,3.6,180,0);e.setYHeadRot(180);e.setYBodyRot(180);e.setNoAi(true);e.setInvulnerable(true);e.setPersistenceRequired();e.setSilent(true);if(i%2==0)e.setVillagerXp(1);e.setVillagerData(new D(V.PLAINS,a[1],3));if(l.addFreshEntity(e))n++;});r='placed '+n;}catch(x){r='ERROR '+x;}});return r;})()
 wait 40
