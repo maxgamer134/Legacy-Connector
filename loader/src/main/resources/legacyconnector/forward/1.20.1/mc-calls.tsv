@@ -3429,3 +3429,5 @@ net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateMan
 net/neoforged/neoforge/common/util/FakePlayerFactory	get	(Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;)Lnet/neoforged/neoforge/common/util/FakePlayer;	FakePlayers1201	get	-
 net/neoforged/neoforge/common/util/FakePlayerFactory	getMinecraft	(Lnet/minecraft/server/level/ServerLevel;)Lnet/neoforged/neoforge/common/util/FakePlayer;	FakePlayers1201	getMinecraft	-
 net/neoforged/neoforge/common/util/FakePlayer	<init>	(Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;)V	FakePlayers1201	made	-
+# the skin settings and the first page of the controls were grids of buttons up to 1.20.1: a button a mod puts there becomes a row of the list
+net/neoforged/neoforge/client/event/ScreenEvent$Init	addListener	(Lnet/minecraft/client/gui/components/events/GuiEventListener;)V	org/kylebeep/legacyconnector/client/InPlaceOptionRows	addUpTo1201	(Lnet/neoforged/neoforge/client/event/ScreenEvent$Init;Lnet/minecraft/client/gui/components/events/GuiEventListener;)V

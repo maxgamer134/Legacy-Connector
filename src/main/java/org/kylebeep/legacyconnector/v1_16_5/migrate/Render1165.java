@@ -501,7 +501,7 @@ public final class Render1165 {
 
     /** {@code ScreenEvent.Init.Post.addListener(widget)} (Forge 36 took a widget, NeoForge any listener). */
     public static void addListener(net.neoforged.neoforge.client.event.ScreenEvent.Init event, net.minecraft.client.gui.components.AbstractWidget widget) {
-        event.addListener(widget);
+        org.kylebeep.legacyconnector.client.InPlaceOptionRows.addUpTo1192(event, widget);
     }
 
     /**
