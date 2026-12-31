@@ -62,12 +62,54 @@
                 var Parser = Java.type('net.minecraft.nbt.TagParser');
                 function kind(id, items) {
                     return '{Identifier:"' + id + '",StacksHandler:{SavedBaseSize:' + items.length + ',Stacks:{Size:' + items.length + ',Items:['
-                        + items.map(function (item, i) { return '{Slot:' + i + ',id:"' + item + '",count:1}'; }).join(',') + ']}}}';
+                        + items.map(function (item, i) { return '{Slot:' + i + ',id:"' + item + '",count:1}'; }).join(',') + ']},Cosmetics:{Size:' + items.length + ',Items:[]}}}';
                 }
                 var tag = Parser.parseTag('{Curios:[' + [kind('ring', ['botania:magnetring', 'botania:reachring', 'botania:swapring']), kind('head', ['minecraft:emerald']),
                     kind('body', ['minecraft:gold_ingot']), kind('charm', ['minecraft:iron_ingot']), kind('curio', ['minecraft:diamond'])].join(',') + ']}');
                 Curios.getCuriosInventory(player).get().readTag(tag);
                 return 'saved before';
+            });
+        },
+        // what the player's file holds of Curios, in pieces of 400 characters
+        savedNow: function (server, piece) {
+            return onServer(server, function (player) {
+                var all = player.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))());
+                var text = String(all.getCompound('neoforge:attachments').get('curios:inventory'));
+                return 'SAVED ' + piece + ' of ' + text.length + ' [' + text.substring(piece * 400, piece * 400 + 400) + ']';
+            });
+        },
+        // the player is loaded from a file in which Curios' part is this text, as an older build wrote it
+        loadSaved: function (server, text) {
+            return onServer(server, function (player) {
+                var all = player.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))());
+                if (!all.contains('neoforge:attachments')) all.put('neoforge:attachments', new (Java.type('net.minecraft.nbt.CompoundTag'))());
+                all.getCompound('neoforge:attachments').put('curios:inventory', Java.type('net.minecraft.nbt.TagParser').parseTag(text));
+                player.load(all);
+                return 'loaded';
+            });
+        },
+        // the enchantment that keeps things at death, by the mod's own class; its number is what a pack writes into Baubles' own config
+        soulBoundId: function (name) {
+            var all = Java.type('legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment').enchantmentsList;
+            for (var i = 0; i < all.length; i++) if (all[i] != null && String(all[i].getClass().getName()) == name) return 'number ' + i;
+            return 'none';
+        },
+        // which enchantments keep a bauble in its slot, as the pack's config/Baubles.cfg says
+        keepWorn: function (ids) {
+            Java.type('legacyconnector.v1_7_10.baubles.common.BaublesConfig').soulBoundEnchantments = Java.to(ids, 'int[]');
+            return 'kept ' + ids.join(' ');
+        },
+        // like put, with the mark of a mod that keeps the thing at death: Botania's resolute ivy, or an enchantment by its 1.7.10 number
+        putMarked: function (server, slot, index, id, mark) {
+            return onServer(server, function (player) {
+                var item = Items.get(Id.parse(id)), stack = new Stack(item);
+                if (String(Items.getKey(item)) != id) return 'no item ' + id;
+                if (mark == 'ivy') stack.set(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA,
+                    Java.type('net.minecraft.world.item.component.CustomData').of(Java.type('net.minecraft.nbt.TagParser').parseTag('{Botania_keepIvy:1b}')));
+                else Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$wrap(stack)
+                    .addEnchantment(Java.type('legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment').enchantmentsList[mark], 1);
+                stacks(player, slot).setStackInSlot(index, stack);
+                return 'marked ' + id + ' ' + (mark == 'ivy' ? 'ivy' : stack.getEnchantments().size());
             });
         },
         // each of these items: how many are in slots, in the bag and on the ground
