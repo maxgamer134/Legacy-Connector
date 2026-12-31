@@ -1,0 +1,48 @@
+# Chisel's (1.12.2) packet "to this dimension" arrives in a dimension of a modern mod too: the auto chisel tells the client which stack it works on.
+mods: 1.12.2 Chisel-MC1.12.2-1.0.2.45
+mods: 1.12.2 CTM-MC1.12.2-1.0.2.31
+mods: . deeperdarker-neoforge-1.21.1-1.4.1
+world: minecraft:flat
+failures: all
+player: safe
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.options.hideGui=false; 'hud'
+wait 20
+wait 60
+cmd /gamemode creative @s
+cmd /difficulty peaceful
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');BR=T('net.minecraft.core.registries.BuiltInRegistries');IS=T('net.minecraft.world.item.ItemStack');S=T('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');P=new (T('net.minecraft.core.BlockPos'))(8,80,8);tOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='threw '+e;}});log.info('DIMP '+o);return o;};tField=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}throw 'no field '+n;};'ready'
+js tLevel=function(d){return server.getLevel(T('net.minecraft.resources.ResourceKey').create(T('net.minecraft.core.registries.Registries').DIMENSION,RL.parse(d)));};tGo=function(d){var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(tLevel(d),8.5,80.0,5.5,0.0,20.0);};tStack=function(i,n){return S.fromModern(new IS(BR.ITEM.get(RL.parse(i)),n));};'ready'
+js tDims=function(){var p=server.getPlayerList().getPlayers().get(0);var lp=T('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p);var W=T('legacyconnector.v1_12_2.net.minecraft.world.World');var E=T('legacyconnector.v1_12_2.net.minecraft.entity.Entity');var w=T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(p.serverLevel());var a=E.mcc$get$dimension(lp),b=W.mcc$get$provider(w).getDimension();return 'same '+(a==b)+' player '+a+' provider '+b;};'ready'
+js tBuild=function(){var L=server.getPlayerList().getPlayers().get(0).serverLevel();var B=function(i){return BR.BLOCK.get(RL.parse(i)).defaultBlockState();};for(var x=5;x<=11;x++)for(var z=3;z<=11;z++){L.setBlockAndUpdate(new (T('net.minecraft.core.BlockPos'))(x,79,z),B('minecraft:stone'));for(var y=80;y<=83;y++)L.setBlockAndUpdate(new (T('net.minecraft.core.BlockPos'))(x,y,z),B('minecraft:air'));}L.setBlockAndUpdate(P,B('chisel:auto_chisel'));return 'built '+BR.BLOCK.getKey(L.getBlockState(P).getBlock())+' tile '+L.getBlockEntity(P).legacy().getClass().getSimpleName();};'ready'
+js tFill=function(){var te=server.getPlayerList().getPlayers().get(0).serverLevel().getBlockEntity(P).legacy();var es=tField(te,'energyStorage');var m=es.getClass().getDeclaredMethod('setEnergyStored',T('java.lang.Integer').TYPE);m.setAccessible(true);m.invoke(es,100000);var o=tField(te,'otherInv');o.setStackInSlot(0,tStack('chisel:chisel_iron',1));o.setStackInSlot(1,tStack('minecraft:cobblestone',1));tField(te,'inputInv').setStackInSlot(0,tStack('minecraft:cobblestone',64));return 'filled';};'ready'
+# true once the client's tile has been told a source stack (only the mod's packet writes that field)
+js tSeen=function(){var be=mc.level.getBlockEntity(P);if(be==null)return 'no tile';var s=be.legacy().getSource();return s==null||s.isEmpty()?'source none':'source set';};'ready'
+
+js tOn(function(){tGo('minecraft:overworld');return 'there';})
+wait 100
+js tBuilt=tOn(tBuild)
+expect ^built chisel:auto_chisel tile TileAutoChisel$ :: tBuilt
+wait 60
+expect ^source none$ :: tSeen()
+js tOn(tFill)
+expect within 30 ^source set$ :: tSeen()
+shot dimension-packets-overworld
+
+# --- the modern dimension
+js tOn(function(){tGo('deeperdarker:otherside');return 'there';})
+wait 200
+expect ^same true player -?\d+ provider -?\d+$ :: tOn(tDims)
+js tBuilt=tOn(tBuild)
+expect ^built chisel:auto_chisel tile TileAutoChisel$ :: tBuilt
+wait 60
+expect ^source none$ :: tSeen()
+js tOn(tFill)
+expect within 30 ^source set$ :: tSeen()
+shot dimension-packets-otherside
+logabsent Legacy message .* failed

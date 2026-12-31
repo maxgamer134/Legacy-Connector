@@ -1,0 +1,55 @@
+# IndustrialCraft 2 (1.12.2): the scanner's slot gets its answer from the server, filled fluid cells have their own fluid's texture, and the volume bar
+# is a row of the sound options' list.
+mods: 1.12.2 industrialcraft-2-2.8.221-ex112
+wait 60
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /tp @s 0.5 149 2.5 180 30
+wait 10
+cmd /gamemode survival
+cmd /clear @s
+cmd /give @s ic2:te_64
+slot 0
+wait 5
+look 180 55
+wait 3
+use
+wait 20
+expect ^TILE TileEntityScanner$ :: (function(){var b=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,1));return 'TILE '+(b==null||b.legacy()==null?'none':b.legacy().getClass().getSimpleName());})()
+cmd /give @s minecraft:cobblestone 5
+cmd /give @s minecraft:bedrock 1
+wait 5
+look 180 55
+wait 3
+use
+wait 20
+expect ^ACCEPTS true$ :: (function(){var t=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,1)).legacy();var IS=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack');var I=Java.type('legacyconnector.v1_12_2.net.minecraft.item.Item');return 'ACCEPTS '+t.inputSlot.accepts(new IS(I.getByNameOrId('minecraft:cobblestone'),1));})()
+expect ^MOVE [0-9]+$ :: (function(){var m=mc.player.containerMenu;for(var i=0;i<m.slots.size();i++){if(String(m.slots.get(i).getItem().getItem())=='minecraft:cobblestone'){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);return 'MOVE '+i;}}return 'MOVE none of '+m.slots.size();})()
+expect within 10 ^INSLOT [1-9].*cobblestone$ :: (function(){var r='';server.executeBlocking(function(){var s=server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,1)).legacy().inputSlot.get();r='INSLOT '+s.getCount()+' '+s.getItem().getRegistryName();});return r;})()
+shot ic2-1122-scanner
+expect ^CLOSE$ :: (function(){mc.player.closeContainer();return 'CLOSE';})()
+wait 5
+cmd /clear @s
+wait 5
+expect ^GIVEN water,lava$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var I=Java.type('legacyconnector.v1_12_2.net.minecraft.item.Item');var N=Java.type('legacyconnector.v1_12_2.net.minecraft.util.NonNullList');var T=Java.type('legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs');var F=Java.type('legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidUtil');var it=I.getByNameOrId('ic2:fluid_cell');var l=N.create();it.getSubItems(it.getCreativeTab(),l);var by={};for(var i=0;i<l.size();i++){var f=F.getFluidContained(l.get(i));if(f!=null)by[String(f.getFluid().getName())]=C.toModern(l.get(i));}var got=[];['water','lava'].forEach(function(n){if(by[n]!=null)got.push(n);});server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);got.forEach(function(n,i){p.getInventory().setItem(i,by[n].copy());});});return got.length==2?'GIVEN '+got.join(','):'GIVEN '+got.join(',')+' of '+Object.keys(by).join(',');})()
+wait 10
+# IC2 writes the fluid's place in the atlas into one quad's vertices again and again (the quad's own sprite stays the empty cell's): water, lava and water again
+expect ^CELLS blue=[1-9]\d* grey=0 lava=0 / blue=0 grey=0 lava=[1-9]\d* / blue=[1-9]\d* grey=0 lava=0$ :: (function(){var F=Java.type('java.lang.Float');var RS=Java.type('net.minecraft.util.RandomSource');var RL=Java.type('net.minecraft.resources.ResourceLocation');var A=mc.getModelManager().getAtlas(Java.type('net.minecraft.client.renderer.texture.TextureAtlas').LOCATION_BLOCKS);var N=['legacyconnector:block/legacy_water_still','minecraft:block/water_still','minecraft:block/lava_still'];var S=N.map(function(n){return A.getSprite(RL.parse(n));});var r=[0,1,0].map(function(i){var s=mc.player.getInventory().getItem(i);var q=mc.getItemRenderer().getModel(s,mc.level,mc.player,0).getQuads(null,null,RS.create());var c=[0,0,0];for(var k=0;k<q.size();k++){var v=q.get(k).getVertices();var u=(F.intBitsToFloat(v[4])+F.intBitsToFloat(v[20]))/2,w=(F.intBitsToFloat(v[5])+F.intBitsToFloat(v[21]))/2;S.forEach(function(t,j){if(u>=t.getU0()&&u<=t.getU1()&&w>=t.getV0()&&w<=t.getV1())c[j]++;});}return 'blue='+c[0]+' grey='+c[1]+' lava='+c[2];});var m='CELLS '+r.join(' / ');log.info(m);return m;})()
+inv
+wait 10
+shot ic2-1122-cells
+expect ^CLOSE$ :: (function(){mc.player.closeContainer();return 'CLOSE';})()
+wait 5
+expect ^SOUNDS$ :: (function(){mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.options.SoundOptionsScreen'))(null,mc.options));return 'SOUNDS';})()
+wait 10
+expect ^VOLUME ONTOP 0 INROW 1$ :: (function(){var A=Java.type('org.kylebeep.legacyconnector.client.LegacyWidgets$Added').class;var L=Java.type('net.minecraft.client.gui.components.OptionsList');var top=0,row=0;mc.screen.children().forEach(function(c){if(A.isInstance(c))top++;if(c instanceof L)c.children().forEach(function(r){r.children().forEach(function(w){if(A.isInstance(w))row++;});});});return 'VOLUME ONTOP '+top+' INROW '+row;})()
+shot ic2-1122-sounds
+expect ^BOTTOM$ :: (function(){var L=Java.type('net.minecraft.client.gui.components.OptionsList');mc.screen.children().forEach(function(c){if(c instanceof L)c.setScrollAmount(10000);});return 'BOTTOM';})()
+wait 10
+shot ic2-1122-sounds-bottom
+# the bar follows its row: the old button has the widget's place, and a click in its middle sets it
+expect ^PLACE same=true inside=true$ :: (function(){var A=Java.type('org.kylebeep.legacyconnector.client.LegacyWidgets$Added').class;var L=Java.type('net.minecraft.client.gui.components.OptionsList');var r='PLACE none';mc.screen.children().forEach(function(c){if(c instanceof L)c.children().forEach(function(e){e.children().forEach(function(w){if(A.isInstance(w)){var b=w.mcc$button();r='PLACE same='+(b.x==w.getX()&&b.y==w.getY())+' inside='+(w.getY()>=c.getY()&&w.getY()+w.getHeight()<=c.getBottom());}});});});return r;})()
+expect ^CLICKED true$ :: (function(){var A=Java.type('org.kylebeep.legacyconnector.client.LegacyWidgets$Added').class;var L=Java.type('net.minecraft.client.gui.components.OptionsList');var r='CLICKED none';mc.screen.children().forEach(function(c){if(c instanceof L)c.children().forEach(function(e){e.children().forEach(function(w){if(A.isInstance(w))r='CLICKED '+mc.screen.mouseClicked(w.getX()+30,w.getY()+10,0);});});});mc.screen.mouseReleased(0,0,0);return r;})()
+wait 10
+shot ic2-1122-sounds-clicked
+expect ^DONE$ :: (function(){mc.setScreen(null);return 'DONE';})()

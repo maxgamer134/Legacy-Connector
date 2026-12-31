@@ -1,0 +1,35 @@
+# Electroblob's Wizardry (1.12.2) adds a sound category of its own: a spell is cast and its sound is played in the game's master category.
+mods: 1.12.2 ElectroblobsWizardry-4.3.19
+world: minecraft:flat
+failures: all
+js on2=function(f){var r='';server.executeBlocking(function(){try{r=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){r='ERR '+e;}});log.info('SPELL '+r);return r;}; heard=new (Java.type('java.util.concurrent.CopyOnWriteArrayList'))(); 'ready'
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /kill @e[type=!minecraft:player]
+cmd /tp @s 0.5 -60 0.5 0 5
+cmd /fill -6 -60 14 6 -52 14 minecraft:quartz_block
+cmd /gamemode survival
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with ebwizardry:magic_wand
+slot 0
+wait 40
+# the category is there, after the game's own ten
+expect ^10:SPELLS$ :: (function(){var c=Java.type('electroblob.wizardry.registry.WizardrySounds').SPELLS;return c.ordinal()+':'+c.name();})()
+expect ^spell\x20ebwizardry:magic_missile$ :: on2(function(p){var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var sp=Java.type('electroblob.wizardry.registry.Spells').magic_missile;var W=Java.type('electroblob.wizardry.util.WandHelper');W.setSpells(S.view(p.getMainHandItem()),Java.to([sp],'electroblob.wizardry.spell.Spell[]'));S.flushViews();p.inventoryMenu.broadcastFullState();return 'spell '+W.getCurrentSpell(S.view(p.getMainHandItem())).getRegistryName();})
+# every sound the server's level plays, with its category
+js Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,Java.type('net.neoforged.neoforge.event.PlayLevelSoundEvent$AtPosition').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(!e.getLevel().isClientSide()&&e.getSound()!=null)heard.add(e.getSound().value().getLocation()+'='+e.getSource().getName());}})); 'listening'
+expect ^damage\x200$ :: on2(function(p){return 'damage '+p.getMainHandItem().getDamageValue();})
+wait 20
+use
+wait 3
+shot spells-missile
+wait 40
+js log.info('HEARD '+Java.from(heard).join(' ')); Java.from(heard).join(' ')
+expect (^|\x20)ebwizardry:spell\.magic_missile\S*=master(\x20|$) :: Java.from(heard).join(' ')
+expect ^missiles\x20[1-9] :: on2(function(p){var n=0;Java.from(heard).forEach(function(s){if(String(s).indexOf('magic_missile')>=0)n++;});return 'missiles '+n;})
+expect ^damage\x20[1-9] :: on2(function(p){return 'damage '+p.getMainHandItem().getDamageValue();})
+# the game's own categories stay what they were: a block sound of the mod's world call
+expect ^own\x20minecraft:block\.stone\.place=block$ :: on2(function(p){heard.clear();var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');var C=Java.type('legacyconnector.v1_12_2.net.minecraft.util.SoundCategory');var E=Java.type('legacyconnector.v1_12_2.net.minecraft.init.SoundEvents');W.wrap(p.serverLevel()).playSound(null,0.5,-60,3.5,E.BLOCK_STONE_PLACE,C.BLOCKS,1,1);return 'own '+Java.from(heard).join(' ');})
+logabsent MatchException
+logabsent ArrayIndexOutOfBoundsException
