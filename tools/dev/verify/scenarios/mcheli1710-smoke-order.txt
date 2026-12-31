@@ -55,8 +55,9 @@ wait 5
 shot smoke-column
 js COL.forEach(function(f){f.setDead();}); 'gone'
 wait 10
-expect ^reloading$ :: (function(){ mc.tell(function(){ mc.reloadResourcePacks(); }); return 'reloading'; })()
-wait 200
+# (from another thread and after the answer: the models of all vehicles are read again, which can take longer than an answer may)
+js (function(){var t=new (Java.type('java.lang.Thread'))(new (Java.type('java.lang.Runnable'))({run:function(){Java.type('java.lang.Thread').sleep(500);mc.execute(function(){mc.reloadResourcePacks();});}}));t.start();return 'reloading';})()
+wait 1000
 expect within 120 ^OVERLAY none :: 'OVERLAY '+(mc.getOverlay()==null?'none':'there')
 wait 60
 js SKY=MID().join(','); mc.executeBlocking(function(){P1=PUFF(4.5,1,0,0,0.4);P2=PUFF(6.5,0,1,0,1);}); 'two puffs, sky '+SKY
