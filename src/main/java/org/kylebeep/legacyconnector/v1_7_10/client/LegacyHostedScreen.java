@@ -306,7 +306,7 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (failed) return super.keyPressed(key, scanCode, modifiers);
         int legacyKey = LegacyKeys.toLegacy(key);
-        if (legacyKey != 0 && !keyPairing.press(key, legacyKey, modifiers, this::sendKey)) failed = !ScreenGuard.run(this, () -> legacy.mcc$keyTyped(org.kylebeep.legacyconnector.core.input.KeyCharacters.control(key), legacyKey));
+        if (legacyKey != 0 && !keyPairing.press(key, legacyKey, modifiers, this::sendKey)) failed = !ScreenGuard.run(this, () -> legacy.mcc$keyTyped('\0', legacyKey));
         // the base GuiScreen.keyTyped closes on escape through displayGuiScreen(null), which would leave the container open on the server
         if (key == 256 && minecraft != null && minecraft.screen == this) onClose();
         return true;

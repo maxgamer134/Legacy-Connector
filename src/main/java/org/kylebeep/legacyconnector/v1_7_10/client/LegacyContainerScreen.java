@@ -506,7 +506,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             if (keyPairing.press(key, legacyKey, modifiers, this::sendKey)) return true;
             if (legacyKey != 0 && legacyKey != 1) {
                 boolean[] textInput = {false};
-                failed = !ScreenGuard.run(this, () -> textInput[0] = legacy.mcc$keyPressed(org.kylebeep.legacyconnector.core.input.KeyCharacters.control(key), legacyKey));
+                failed = !ScreenGuard.run(this, () -> textInput[0] = legacy.mcc$keyPressed(legacyKey));
                 if (textInput[0]) return true;
                 // the legacy GuiContainer.keyTyped decides whether the inventory key closes (a text field of the GUI's own keeps it)
                 if (!failed && this.minecraft != null && this.minecraft.options.keyInventory.matches(key, scanCode)) return true;

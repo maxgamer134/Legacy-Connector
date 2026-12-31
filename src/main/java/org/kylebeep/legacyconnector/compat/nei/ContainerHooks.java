@@ -42,11 +42,11 @@ public final class ContainerHooks {
         bus.addListener((ScreenEvent.KeyPressed.Pre e) -> {
             leftOverAsked = false;
             GuiContainer gui = input(e.getScreen());
-            if (gui != null && key(gui, character(e), LegacyKeys.toLegacy(e.getKeyCode()))) e.setCanceled(true);
+            if (gui != null && key(gui, character(e.getKeyCode(), e.getModifiers()), LegacyKeys.toLegacy(e.getKeyCode()))) e.setCanceled(true);
         });
         bus.addListener((ScreenEvent.KeyPressed.Post e) -> {
             GuiContainer gui = leftOverAsked ? null : input(e.getScreen());
-            if (gui != null && leftOverKey(gui, character(e), LegacyKeys.toLegacy(e.getKeyCode()))) e.setCanceled(true);
+            if (gui != null && leftOverKey(gui, character(e.getKeyCode(), e.getModifiers()), LegacyKeys.toLegacy(e.getKeyCode()))) e.setCanceled(true);
         });
         bus.addListener((ScreenEvent.MouseButtonPressed.Pre e) -> {
             pressedAt = System.currentTimeMillis();
@@ -189,9 +189,10 @@ public final class ContainerHooks {
         return (int) x - ScreenEvents1710.offsetOf(gui);
     }
 
-    /** The character LWJGL 2 gave with a key: what it types; the modern game sends it apart, after the key. */
-    private static char character(ScreenEvent.KeyPressed e) {
-        return org.kylebeep.legacyconnector.core.input.KeyCharacters.of(e.getKeyCode(), e.getScanCode(), org.lwjgl.glfw.GLFW.GLFW_PRESS, e.getModifiers());
+    /** The character LWJGL 2 gave with a key: the letter or digit on it; the modern game sends it apart, after the key. */
+    static char character(int key, int modifiers) {
+        if (key < 32 || key > 126 || (modifiers & org.lwjgl.glfw.GLFW.GLFW_MOD_CONTROL) != 0) return 0;
+        return (modifiers & org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT) != 0 ? (char) key : Character.toLowerCase((char) key);
     }
 
     // ------------------------------------------------------------------ what NEI's manager did, over both shapes of handler

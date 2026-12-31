@@ -91,7 +91,7 @@ public class LegacyScreen extends Screen implements ScreenGuard.Host {
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         int legacyKey = LegacyKeys.toLegacy(key);
-        if (legacyKey != 0 && !keyPairing.press(key, legacyKey, modifiers, this::sendKey)) SingleWorldUse.input(legacy, () -> legacy.mcc$input.key(() -> legacy.mcc$keyTyped(org.kylebeep.legacyconnector.core.input.KeyCharacters.control(key), legacyKey)));
+        if (legacyKey != 0 && !keyPairing.press(key, legacyKey, modifiers, this::sendKey)) SingleWorldUse.input(legacy, () -> legacy.mcc$input.key(() -> legacy.mcc$keyTyped('\0', legacyKey)));
         return true;
     }
 

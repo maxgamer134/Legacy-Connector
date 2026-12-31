@@ -157,4 +157,11 @@ class ContainerHooksTest {
         ContainerHooks.objects(null, 5, 6);
         assertEquals(List.of("new before", "new under", "old over", "new objects 5,6", "old objects", "new after"), told);
     }
+
+    @Test
+    void theCharacterOfAKeyComesWithIt() {
+        assertEquals('r', ContainerHooks.character('R', 0));
+        assertEquals('R', ContainerHooks.character('R', org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT));
+        assertEquals(0, ContainerHooks.character(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0));
+    }
 }

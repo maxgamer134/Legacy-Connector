@@ -392,8 +392,8 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     }
 
     /** Dispatches the physical key and reports whether a focused text field reserved it for text input. */
-    public boolean mcc$keyPressed(char c, int legacyKeyCode) {
-        return mcc$dispatchKey(c, legacyKeyCode, true);
+    public boolean mcc$keyPressed(int legacyKeyCode) {
+        return mcc$dispatchKey('\0', legacyKeyCode, true);
     }
 
     public void mcc$keyReleased(int legacyKeyCode) {

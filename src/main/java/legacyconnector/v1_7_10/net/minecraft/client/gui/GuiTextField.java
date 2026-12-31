@@ -169,7 +169,7 @@ public class GuiTextField extends Gui {
     public boolean textboxKeyTyped(char c, int keyCode) {
         if (!isFocused) return false;
         // GLFW delivers the physical key before its character. Reserve container shortcuts now, then insert text on charTyped.
-        if (visible && isEnabled && c < ' ' && keyCode != 0) {
+        if (visible && isEnabled && c == '\0' && keyCode != 0) {
             legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$markTextInput();
         }
         boolean ctrl = mcc$down(true), shift = mcc$down(false);

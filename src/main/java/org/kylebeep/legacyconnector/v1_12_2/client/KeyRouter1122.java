@@ -1,17 +1,16 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
-import java.util.function.BiConsumer;
 import legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen;
-import org.kylebeep.legacyconnector.core.input.KeyCharacters;
-import org.kylebeep.legacyconnector.v1_7_10.client.LegacyKeyPairing;
 import org.kylebeep.legacyconnector.v1_7_10.client.LegacyKeys;
+import org.lwjgl.glfw.GLFW;
 
 /**
- * Joins GLFW's separate key and character events into LWJGL 2's single keyboard event ({@link LegacyKeyPairing}): {@code keyTyped('e', KEY_E)},
- * so a focused text field takes the letter instead of the screen closing on the inventory key.
+ * Joins GLFW's separate key and character events into LWJGL 2's single keyboard event. A key that types a character is held back until
+ * its character arrives ({@code keyTyped('e', KEY_E)}, so a focused text field takes the letter instead of the screen closing on the
+ * inventory key); keys that type nothing are sent at once, and a held-back key whose character never comes is sent on the next event.
  */
 final class KeyRouter1122 {
-    private final LegacyKeyPairing pairing = new LegacyKeyPairing();
+    private int pendingKey;
     /** The host's mouse events go through the screen's {@code mcc$input}: the keys do too. A container's host hands both on at once. */
     private final boolean withInput;
 
@@ -28,18 +27,21 @@ final class KeyRouter1122 {
         else event.run();
     }
 
-    private BiConsumer<Character, Integer> typed(GuiScreen legacy) {
-        return (c, key) -> send(legacy, () -> legacy.mcc$keyTyped(c, key));
-    }
-
     /** A key press of the hosting screen. */
     void keyPressed(GuiScreen legacy, int glfwKey, int modifiers) {
+        flush(legacy);
         int legacyKey = LegacyKeys.toLegacy(glfwKey);
-        if (!pairing.press(glfwKey, legacyKey, modifiers, typed(legacy)) && legacyKey != 0) typed(legacy).accept(KeyCharacters.control(glfwKey), legacyKey);
+        if (legacyKey == 0) return;
+        boolean typesCharacter = (modifiers & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_ALT | GLFW.GLFW_MOD_SUPER)) == 0
+                && (glfwKey >= GLFW.GLFW_KEY_SPACE && glfwKey <= GLFW.GLFW_KEY_GRAVE_ACCENT || glfwKey >= GLFW.GLFW_KEY_KP_0 && glfwKey <= GLFW.GLFW_KEY_KP_EQUAL);
+        if (typesCharacter) pendingKey = legacyKey;
+        else send(legacy, () -> legacy.mcc$keyTyped('\0', legacyKey));
     }
 
     void charTyped(GuiScreen legacy, char c) {
-        pairing.character(c, typed(legacy));
+        int key = pendingKey;
+        pendingKey = 0;
+        send(legacy, () -> legacy.mcc$keyTyped(c, key));
     }
 
     void keyReleased(GuiScreen legacy, int glfwKey) {
@@ -50,6 +52,9 @@ final class KeyRouter1122 {
 
     /** Sends a held-back key whose character did not come (called before other events and each tick). */
     void flush(GuiScreen legacy) {
-        pairing.flush(typed(legacy));
+        if (pendingKey == 0) return;
+        int key = pendingKey;
+        pendingKey = 0;
+        send(legacy, () -> legacy.mcc$keyTyped('\0', key));
     }
 }
