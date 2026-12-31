@@ -276,7 +276,7 @@ public final class BlockEntity1165 {
 
     /** {@code be.load(state, tag)} called from outside: 1.21.1's public load (the state is the block entity's own since 1.17). */
     public static void load(BlockEntity be, BlockState state, CompoundTag tag) {
-        be.loadWithComponents(tag, provider(be));
+        be.loadWithComponents(org.kylebeep.legacyconnector.v1_20_1.migrate.OldItemKeys1201.present(tag), provider(be));
     }
 
     /** The ticker of a legacy ticking block entity whose block supplies none. */
@@ -340,7 +340,7 @@ public final class BlockEntity1165 {
 
     /** {@code BlockEntity.loadStatic(state, tag)}: the place comes from the tag since 1.17. */
     public static BlockEntity loadStatic(BlockState state, CompoundTag tag) {
-        return BlockEntity.loadStatic(BlockEntity.getPosFromTag(tag), state, tag, MigrateContext.provider());
+        return BlockEntity.loadStatic(BlockEntity.getPosFromTag(tag), state, org.kylebeep.legacyconnector.v1_20_1.migrate.OldItemKeys1201.present(tag), MigrateContext.provider());
     }
 
     /** {@code be.getUpdatePacket()} called from outside: 1.21.1 types it as any packet; a 1.16 caller expects the block entity data packet. */

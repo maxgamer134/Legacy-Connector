@@ -15,11 +15,19 @@ class UniversalBucketConcurrency1122Test {
         boolean wasEnabled = flag.getBoolean(null);
         legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry.enableUniversalBucket();
         var start = new CyclicBarrier(2);
-        var pool = Executors.newFixedThreadPool(2, task -> { Thread t = new Thread(task); t.setDaemon(true); return t; });
+        var threads = new CopyOnWriteArrayList<Thread>();
+        var pool = Executors.newFixedThreadPool(2, task -> { Thread t = new Thread(task); t.setDaemon(true); threads.add(t); return t; });
         try {
             var bucket = pool.submit(() -> { start.await(); Registries1122.registerForgeBucket(); return null; });
             var vanilla = pool.submit(() -> { start.await(); Vanilla1122.ensureLoaded(); return null; });
-            assertNull(bucket.get(15, TimeUnit.SECONDS));
+            try {
+                bucket.get(15, TimeUnit.SECONDS);
+            } catch (TimeoutException e) {
+                var waits = new StringBuilder("one waits for the other:");
+                threads.forEach(t -> waits.append("\n").append(t.getState()).append("\n  ").append(
+                        String.join("\n  ", java.util.Arrays.stream(t.getStackTrace()).limit(45).map(String::valueOf).toList())));
+                fail(waits.toString());
+            }
             assertNull(vanilla.get(15, TimeUnit.SECONDS));
         } finally {
             pool.shutdownNow();

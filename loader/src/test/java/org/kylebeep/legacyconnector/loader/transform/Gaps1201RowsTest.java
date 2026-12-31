@@ -188,9 +188,8 @@ class Gaps1201RowsTest implements Opcodes {
             assertEquals(INVOKESPECIAL, call.getOpcode(), c[0]);
             assertEquals("absent/library/Base", call.owner, c[0]);
         }
-        for (String[] c : new String[][] {{"getMyRidingOffset", "()D"}, {"getGravity", "()F"}}) {
-            assertEquals(INVOKESTATIC, superThroughUnknown(c[0], c[1]).getOpcode(), c[0]);
-        }
+        assertEquals(INVOKESTATIC, superThroughUnknown("getMyRidingOffset", "()D").getOpcode());
+        assertEquals("superThrowableGravity", superThroughUnknown("getGravity", "()F").name);
     }
 
     @Test

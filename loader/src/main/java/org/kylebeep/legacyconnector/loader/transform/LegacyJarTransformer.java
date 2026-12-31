@@ -1241,6 +1241,12 @@ public final class LegacyJarTransformer {
         int downgraded = 0;
         for (ClassNode node : nodes.values()) downgraded += JvmDowngraderStubs.apply(node);
         if (downgraded > 0) result.notes.add(downgraded + " JVM Downgrader stub call(s) turned back into the Java 21 methods they replace");
+        if (version == LegacyVersion.V1_7_10 || version == LegacyVersion.V1_12_2) {
+            var drawn = FrameCounters.drawn(nodes, hierarchy);
+            java.util.Set<String> counters = FrameCounters.apply(nodes, drawn), fractions = FrameFractions.apply(nodes, drawn);
+            if (!counters.isEmpty()) result.notes.add(counters.size() + " time(s) counted in drawn frames get at most 60 steps a second: " + String.join(", ", counters));
+            if (!fractions.isEmpty()) result.notes.add(fractions.size() + " value(s) moved in drawn frames move by the time that passed: " + String.join(", ", fractions));
+        }
         // calls into classes only another legacy version's mods hold link through the cross-version bridge (game objects converted)
         int crossCalls = 0, crossBridges = 0, crossSupers = 0, crossSkipped = 0, crossChecks = 0;
         for (ClassNode node : nodes.values()) {
@@ -1361,6 +1367,8 @@ public final class LegacyJarTransformer {
             BetaMLPropEarly.apply(node,version);
             // after every pass that reads a method's code: where one structure's building begins and ends
             BuildingMarks.apply(node, hierarchy, version);
+            // last: every pass before this one knows the game's classes by their relocated names
+            result.compatRedirects += GameClassNames.apply(node, version, shim);
             dropFramesOfOldClasses(node);
             outClasses.put(node.name + ".class", bytes(node));
             result.classes++;

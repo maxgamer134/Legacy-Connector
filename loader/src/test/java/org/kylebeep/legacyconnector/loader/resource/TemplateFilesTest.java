@@ -42,6 +42,23 @@ class TemplateFilesTest {
         assertFalse(converter.finish().containsKey(LegacyResourceConverter.RAW_ROOT + "assets/m/models/block/cobblegen.json"));
     }
 
+    /** 1.12.2 gave a mod its own file: what was rewritten for the game is kept beside it, a file nothing was changed in is not touched at all. */
+    @Test
+    void aRewrittenFileIsKeptForTheMod() throws Exception {
+        String state = "{\"variants\": {\"normal\": {\"model\": \"m:Cube\"}}}";
+        String plain = "{\n  \"parent\": \"block/cube_all\",\n  \"textures\": {\"all\": \"m:block/bone\"}\n}";
+        var converter = new LegacyResourceConverter();
+        converter.accept("assets/minecraft/blockstates/log.json", bytes(state));
+        converter.accept("assets/m/models/block/bone.json", bytes(plain));
+        converter.accept("assets/m/blockstates/auto/frame.json", bytes(TEMPLATE));
+        var out = converter.finish();
+        assertArrayEquals(bytes(state), out.get(LegacyResourceConverter.WRITTEN_ROOT + "assets/minecraft/blockstates/log.json"));
+        assertTrue(new String(out.get("assets/minecraft/blockstates/log.json"), StandardCharsets.UTF_8).contains("m:cube"));
+        assertArrayEquals(bytes(plain), out.get("assets/m/models/block/bone.json"), "only its line breaks would have changed");
+        assertFalse(out.containsKey(LegacyResourceConverter.WRITTEN_ROOT + "assets/m/models/block/bone.json"));
+        assertFalse(out.containsKey(LegacyResourceConverter.WRITTEN_ROOT + "assets/m/blockstates/auto/frame.json"), "it is among the originals already");
+    }
+
     @Test
     void otherFilesAreNotKeptTwice() throws Exception {
         assertFalse(LegacyResourceConverter.isTemplate(bytes("{\"parent\": \"m:item/internal/x$from_item(m:x)\"}")));

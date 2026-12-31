@@ -48,7 +48,12 @@ class HurtAmountMixinTest {
         want.put("modern", "2.0"); // 6, 3, 2: the container's change stays
         want.put("player1.0", "4.0 read 4.0");
         want.put("player0.5", "1.5 read 1.5");
-        assertEquals(text(want), text(hits(dir, true)));
+        want.put("deathSound", "[sound, played, die] [sound, die] [die]"); // the first hit; one in the pause after another; the same on a 1.21.1 mob
+        want.put("breath", "false true false");
+        want.put("packs", "folder.item=true folder.items=true zip.item=true zip.items=true, before false true false true"); // an old data pack in the world's folder
+        Map<String, String> hits = hits(dir, true);
+        want.entrySet().removeIf(e -> e.getValue().equals(hits.get(e.getKey())) && hits.remove(e.getKey()) != null);
+        assertEquals(text(want), text(hits), "only the lines that differ");
     }
 
     /** Without an old mod's mixin or class every hit is NeoForge's, also that of a mob which passes on an amount NeoForge does not read. */
@@ -74,7 +79,7 @@ class HurtAmountMixinTest {
             config = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
         List<String> layer = new ArrayList<>();
-        Matcher m = Pattern.compile("\"\\w*(HurtEvents1201Mixin|DamageContainer\\w*Mixin)\"").matcher(config);
+        Matcher m = Pattern.compile("\"\\w*(HurtEvents1201Mixin|DamageContainer\\w*Mixin|DeathSound1201Mixin|MobTypeLegacy1201Mixin|FolderPacksOldData1201Mixin)\"").matcher(config);
         while (m.find()) layer.add(m.group());
         assertTrue(layer.size() >= 4, layer.toString());
         put(root, "layer.json", "{\"package\":\"org.kylebeep.legacyconnector.mixin\",\"plugin\":\"org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin\","

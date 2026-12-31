@@ -86,7 +86,7 @@ public final class EntityBridge {
                 && slot.legacyconnector$slot1710() instanceof Entity known) {
             return known;
         }
-        return VIEWS.get(modern);
+        return recorded(modern);
     }
 
     /** The modern player a mod subclass of the player class (a coremod's class swap) is being constructed as a view of, on this thread. */
@@ -160,13 +160,13 @@ public final class EntityBridge {
         if (modern == null) return null;
         if (modern instanceof org.kylebeep.legacyconnector.core.host.LegacyPartEntity part && part.legacy() instanceof Entity legacy) return legacy;
         // perf.entityViewCache: the view kept on the entity (wrapped for every legacy event and callback of every entity each tick);
-        // VIEWS stays the record of all views (saving, sweeping), the field only mirrors it
+        // VIEWS stays the record of the views of all entities that are no hosts (saving, sweeping), the field only mirrors it
         if (org.kylebeep.legacyconnector.core.perf.Perf.ENTITY_VIEW_CACHE && modern instanceof org.kylebeep.legacyconnector.core.perf.LegacySlot slot
                 && slot.legacyconnector$slot1710() instanceof Entity known) {
             return known;
         }
-        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Own own && own.view instanceof Entity mods) return mods;
-        Entity view = VIEWS.get(modern);
+        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Made own && own.view instanceof Entity mods) return mods;
+        Entity view = recorded(modern);
         if (view != null) {
             remember(modern, view);
             return view;
@@ -208,7 +208,7 @@ public final class EntityBridge {
 
     /** The view already made for a modern entity, or null (no view is created). */
     public static Entity existing(net.minecraft.world.entity.Entity modern) {
-        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Own own && own.view instanceof Entity mods) return mods;
+        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Made own && own.view instanceof Entity mods) return mods;
         return knownView(modern);
     }
 
@@ -267,11 +267,38 @@ public final class EntityBridge {
     public static void bind(Entity legacy, net.minecraft.world.entity.Entity modern) {
         legacy.mcc$entity = modern;
         noteClass(modern, legacy);
-        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Own own) own.view = legacy;
-        else if (MAKING.bind(modern, legacy)) remember(modern, legacy);
+        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Made made) {
+            made.calls(org.kylebeep.legacyconnector.v1_7_10.entity.PlayerCalls1710.of(legacy));
+        }
+        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Made own && own.single()) own.view = legacy;
+        else record(modern, legacy);
     }
 
-    /** Mirrors a VIEWS entry into the entity's own field (perf.entityViewCache). */
+    /** The legacy entity a host was made for; null for the game's own entities, and while the host is being made. */
+    private static Entity own(net.minecraft.world.entity.Entity modern) {
+        return modern instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost host ? host.mcc$legacy() : null;
+    }
+
+    /** The view an entity has, or null: from the map, else the host's own. */
+    private static Entity recorded(net.minecraft.world.entity.Entity modern) {
+        Entity view = VIEWS.get(modern);
+        return view != null ? view : own(modern);
+    }
+
+    /**
+     * Records a view. The value of an entry holds its key, so a host, which knows its own, gets none: a mob that a mod builds and throws away would be
+     * kept until a sweep. What was recorded while the host was being made goes.
+     */
+    private static void record(net.minecraft.world.entity.Entity modern, Entity view) {
+        if (own(modern) == view) {
+            VIEWS.remove(modern);
+            remember(modern, view);
+        } else if (MAKING.bind(modern, view)) {
+            remember(modern, view);
+        }
+    }
+
+    /** Mirrors the recorded view into the entity's own field (perf.entityViewCache). */
     private static void remember(net.minecraft.world.entity.Entity modern, Entity view) {
         if (org.kylebeep.legacyconnector.core.perf.Perf.ENTITY_VIEW_CACHE && modern instanceof org.kylebeep.legacyconnector.core.perf.LegacySlot slot) slot.legacyconnector$setSlot1710(view);
     }
@@ -306,6 +333,17 @@ public final class EntityBridge {
         if (level.isClientSide() && addOnClient(level, entity.mcc$entity)) return true;
         var target = world.mcc$level();
         if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.spawnedInPreview(target, entity.mcc$entity)) return true;
+        // one the region's step may not write: its chunk may be finished, and the stand-in the game hands out for it drops entities
+        if (DeferredGenWrites.beyond(target, entity.mcc$entity)) {
+            var region = (net.minecraft.server.level.WorldGenRegion) target;
+            var modern = entity.mcc$entity;
+            if (level instanceof ServerLevel sl && !org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, modern.getBlockX() >> 4, modern.getBlockZ() >> 4)
+                    && GeneratedEntities1710.spawnedFar(sl, entity)) return true; // the generator looked for one there first
+            org.kylebeep.legacyconnector.core.worldgen.GenerationTraders.deferTrades(target, modern);
+            boolean kept = DeferredGenWrites.entity(region, modern);
+            if (kept) GeneratedEntities1710.spawned(region.getLevel(), entity);
+            return kept;
+        }
         // A generator that spawns outside the chunks of its generation region (CandyCraft's underground village places its villagers
         // across a chunk border): 1.7.10 loaded that chunk; the region throws "Requested chunk unavailable". The entity joins the real
         // level on the server thread instead, where its chunk loads as any other entity's would.
@@ -353,7 +391,7 @@ public final class EntityBridge {
             entity.mcc$hosted(host.mcc$self());
         }
         noteClass(entity.mcc$entity, entity);
-        if (MAKING.bind(entity.mcc$entity, entity)) remember(entity.mcc$entity, entity);
+        record(entity.mcc$entity, entity);
         org.kylebeep.legacyconnector.core.EntityKinds.spawning(entity.mcc$entity);
         return true;
     }

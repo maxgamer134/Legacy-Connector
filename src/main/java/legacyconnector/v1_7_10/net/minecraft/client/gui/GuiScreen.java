@@ -49,7 +49,22 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         net.minecraft.client.Minecraft.getInstance().keyboardHandler.setClipboard(s);
     }
 
+    /** Screens that draw gradients, or tooltips, in a way of their own: they are asked for each, as 1.7.10 did. */
+    private static final ClassValue<Boolean> OWN_GRADIENT =
+            Gui.mcc$overrides(Gui.class, "drawGradientRect", int.class, int.class, int.class, int.class, int.class, int.class);
+    private static final ClassValue<Boolean> OWN_TOOLTIP = Gui.mcc$overrides(GuiScreen.class, "drawHoveringText", List.class, int.class, int.class, FontRenderer.class);
+
     protected void renderToolTip(ItemStack stack, int x, int y) {
+        if (stack != null && (OWN_TOOLTIP.get(getClass()) || OWN_GRADIENT.get(getClass()))) {
+            List<String> lines = stack.getTooltip(Minecraft.mcc$get$thePlayer(mc),
+                    legacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings.mcc$get$advancedItemTooltips(Minecraft.mcc$get$gameSettings(mc)));
+            for (int i = 0; i < lines.size(); i++) {
+                lines.set(i, (i == 0 ? stack.getRarity().rarityColor : legacyconnector.v1_7_10.net.minecraft.util.EnumChatFormatting.GRAY) + lines.get(i));
+            }
+            FontRenderer font = stack.getItem().getFontRenderer(stack);
+            drawHoveringText(lines, x, y, font == null ? fontRendererObj : font);
+            return;
+        }
         var gui = RenderContext.gui();
         if (gui != null && stack != null) gui.renderTooltip(net.minecraft.client.Minecraft.getInstance().font, stack.mcc$modern(), x, y);
     }
@@ -70,11 +85,57 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     /** Forge: a tooltip in a font of the caller's; null is the game's. */
     protected void drawHoveringText(List lines, int x, int y, FontRenderer font) {
         var gui = RenderContext.gui();
-        if (gui == null || lines.isEmpty()) return;
+        if (lines.isEmpty()) return;
+        if (OWN_GRADIENT.get(getClass())) {
+            mcc$tooltip(lines, x, y, font == null ? fontRendererObj : font);
+            return;
+        }
+        if (gui == null) return;
         List<net.minecraft.network.chat.Component> components = new ArrayList<>();
         for (Object o : lines) components.add(org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyText.literal(String.valueOf(o)));
         var own = org.kylebeep.legacyconnector.v1_7_10.client.LegacyFont1710.of(font);
         gui.renderComponentTooltip(own != null ? own : net.minecraft.client.Minecraft.getInstance().font, components, x, y);
+    }
+
+    /** 1.7.10's tooltip: nine gradients and the lines. */
+    private void mcc$tooltip(List lines, int x, int y, FontRenderer font) {
+        int w = 0;
+        for (Object line : lines) w = Math.max(w, font.getStringWidth(String.valueOf(line)));
+        int left = x + 12;
+        int top = y - 12;
+        int h = lines.size() > 1 ? 8 + 2 + (lines.size() - 1) * 10 : 8;
+        if (left + w > width) left -= 28 + w;
+        if (top + h + 6 > height) top = height - h - 6;
+        zLevel = 300.0F;
+        itemRender.zLevel = 300.0F;
+        int back = -267386864;
+        drawGradientRect(left - 3, top - 4, left + w + 3, top - 3, back, back);
+        drawGradientRect(left - 3, top + h + 3, left + w + 3, top + h + 4, back, back);
+        drawGradientRect(left - 3, top - 3, left + w + 3, top + h + 3, back, back);
+        drawGradientRect(left - 4, top - 3, left - 3, top + h + 3, back, back);
+        drawGradientRect(left + w + 3, top - 3, left + w + 4, top + h + 3, back, back);
+        int edge = 1347420415;
+        int lower = (edge & 16711422) >> 1 | edge & 0xFF000000;
+        drawGradientRect(left - 3, top - 3 + 1, left - 3 + 1, top + h + 3 - 1, edge, lower);
+        drawGradientRect(left + w + 2, top - 3 + 1, left + w + 3, top + h + 3 - 1, edge, lower);
+        drawGradientRect(left - 3, top - 3, left + w + 3, top - 3 + 1, edge, edge);
+        drawGradientRect(left - 3, top + h + 2, left + w + 3, top + h + 3, lower, lower);
+        // 1.7.10 had the depth test off for the lines
+        var gui = RenderContext.gui();
+        if (gui != null) {
+            gui.pose().pushPose();
+            gui.pose().translate(0.0F, 0.0F, 300.0F);
+        }
+        try {
+            for (int i = 0; i < lines.size(); i++) {
+                font.drawStringWithShadow(String.valueOf(lines.get(i)), left, top, -1);
+                top += i == 0 ? 12 : 10;
+            }
+        } finally {
+            if (gui != null) gui.pose().popPose();
+        }
+        zLevel = 0.0F;
+        itemRender.zLevel = 0.0F;
     }
 
     protected void mouseClicked(int mouseX, int mouseY, int button) {
@@ -220,6 +281,10 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     }
 
     public void drawWorldBackground(int tint) {
+        if (OWN_GRADIENT.get(getClass()) && net.minecraft.client.Minecraft.getInstance().level != null) {
+            drawGradientRect(0, 0, width, height, -1072689136, -804253680);
+            return;
+        }
         var gui = RenderContext.gui();
         if (gui == null) return;
         if (net.minecraft.client.Minecraft.getInstance().level != null) {

@@ -1419,9 +1419,12 @@ public final class BlockBridge {
     }
 
     /** Whether a 1.7.10 block of the game has the name. */
-    static synchronized boolean oldName(String name) {
-        ensureVanilla();
-        Block b = BY_NAME.get(name);
+    static boolean oldName(String name) {
+        ensureVanilla(); // before the lock: each constant takes it
+        Block b;
+        synchronized (BlockBridge.class) {
+            b = BY_NAME.get(name);
+        }
         return b != null && b.mcc$vanilla != null && b.mcc$vanilla.legacyId() >= 0;
     }
 
@@ -1445,8 +1448,8 @@ public final class BlockBridge {
         // below FIRST_MOD_ID as well: in a world of the original game a mod's block may have any number the game left free, from 165 on
         int at = world == null ? 0 : world.blocks().at(id);
         if (at < 0) return rawLegacyBlock(BuiltInRegistries.BLOCK.byId(-at - 1).defaultBlockState());
+        ensureVanilla(); // before the lock: each constant takes it
         synchronized (BlockBridge.class) {
-            ensureVanilla();
             // nobody has the number in this world: neither has who had it at the start
             b = at > 0 ? BY_ID.get(at - 1) : world != null && (id >= FIRST_MOD_ID && world.blocks().knows(id) || world.blocks().kept(id)) ? null : BY_ID.get(id);
         }
@@ -1472,7 +1475,7 @@ public final class BlockBridge {
     }
 
     /** The generated Blocks class creates every vanilla wrapper; make sure it ran before any lookup. */
-    private static void ensureVanilla() {
+    static void ensureVanilla() {
         if (vanillaReady) return;
         try {
             Class.forName("legacyconnector.v1_7_10.net.minecraft.init.Blocks", true, BlockBridge.class.getClassLoader());
@@ -1502,8 +1505,8 @@ public final class BlockBridge {
         Block b = item instanceof ItemBlock ib ? ib.mcc$block() : item == null ? null : ItemBridge.blockOf(item);
         if (b != null) return b;
         if (vanillaReady && AbsentNames.closed()) return BY_ID.get(0);
+        ensureVanilla();
         synchronized (BlockBridge.class) {
-            ensureVanilla();
             return BY_ID.get(0);
         }
     }
@@ -1543,11 +1546,13 @@ public final class BlockBridge {
                 slot.legacyconnector$setSlot1710(PER_STATE);
                 return perStateBlock(state);
             }
+            ensureVanilla(); // before the lock: each constant takes it
             Block made = legacyBlockLocked(state);
             slot.legacyconnector$setSlot1710(made);
             return made;
         }
         if (VanillaFlattening.splitsAcrossIds(modern)) return perStateBlock(state);
+        ensureVanilla();
         return legacyBlockLocked(state);
     }
 
@@ -1564,8 +1569,8 @@ public final class BlockBridge {
         if (known != null) return known;
         int key = VanillaFlattening.nearestLegacyKey(state);
         Block b = null;
+        ensureVanilla();
         if (key >= 0) {
-            ensureVanilla();
             synchronized (BlockBridge.class) {
                 b = BY_ID.get(key >> 4);
             }

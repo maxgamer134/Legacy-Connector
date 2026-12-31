@@ -386,8 +386,17 @@ public final class Models1122 {
         List<net.minecraft.client.resources.model.ModelResourceLocation> viaMapper = viaCurrentMapper(location);
         if (viaMapper != null) return viaMapper;
         if (variant.equals("normal") && namedFiles.contains(id)) return List.of(net.minecraft.client.resources.model.ModelResourceLocation.standalone(id));
+        if (id.getNamespace().equals("minecraft") && !"inventory".equals(variant)) {
+            List<net.minecraft.client.resources.model.ModelResourceLocation> old = VANILLA.computeIfAbsent(location.toString(),
+                    name -> org.kylebeep.legacyconnector.v1_12_2.VanillaLooks1122.named(id.getPath(), variant).stream()
+                            .map(net.minecraft.client.renderer.block.BlockModelShaper::stateToModelLocation).toList());
+            if (!old.isEmpty()) return old;
+        }
         return List.of(new net.minecraft.client.resources.model.ModelResourceLocation(id, variant.equals("normal") ? "" : variant));
     }
+
+    /** The places of the game's own blocks by 1.12.2's names, as they were asked for; the same for every bake. */
+    private static final Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> VANILLA = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The metadata value each value of a block is drawn as, or null when all of them have states of their own (see Assets1122.metaAliases). */
     private static int[] metaAliases(Block block) {
@@ -582,9 +591,10 @@ public final class Models1122 {
          */
         private List<net.minecraft.client.renderer.block.model.BakedQuad> ofLayer(BlockState state, net.minecraft.core.Direction side, long rand) {
             var layer = legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getRenderLayer();
-            if (layer != null && state != null) {
+            // a layer a mod added has no render type here: the model gives all it has, as 1.12's own models did whatever the layer
+            var type = legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$type(layer);
+            if (type != null && state != null) {
                 var none = net.neoforged.neoforge.client.model.data.ModelData.EMPTY;
-                var type = type(layer);
                 var quads = modern.getQuads(state, side, RandomSource.create(rand), none, type);
                 if (!quads.isEmpty()) return quads;
                 var types = modern.getRenderTypes(state, RandomSource.create(rand), none);
@@ -664,24 +674,11 @@ public final class Models1122 {
         return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.SOLID;
     }
 
-    private static net.minecraft.client.renderer.RenderType type(legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer layer) {
-        return switch (layer) {
-            case SOLID -> net.minecraft.client.renderer.RenderType.solid();
-            case CUTOUT_MIPPED -> net.minecraft.client.renderer.RenderType.cutoutMipped();
-            case CUTOUT -> net.minecraft.client.renderer.RenderType.cutout();
-            case TRANSLUCENT -> net.minecraft.client.renderer.RenderType.translucent();
-        };
-    }
-
     /** The layers a block asks to be drawn in; null for none or only the solid one, the default: the layer the model's own json gave stays. */
     private static net.neoforged.neoforge.client.ChunkRenderTypeSet askedLayers(IBlockState state) {
         if (state == null) return null;
-        List<net.minecraft.client.renderer.RenderType> types = new ArrayList<>(4);
         var block = state.getBlock();
-        for (var layer : legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.values()) {
-            if (!block.canRenderInLayer(state, layer)) continue;
-            types.add(type(layer));
-        }
+        List<net.minecraft.client.renderer.RenderType> types = legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$types(layer -> block.canRenderInLayer(state, layer));
         if (types.isEmpty() || types.size() == 1 && types.get(0) == net.minecraft.client.renderer.RenderType.solid()) return null;
         return net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types.toArray(new net.minecraft.client.renderer.RenderType[0]));
     }

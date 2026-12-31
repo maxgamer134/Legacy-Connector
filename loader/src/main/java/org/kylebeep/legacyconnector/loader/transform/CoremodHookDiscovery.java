@@ -89,6 +89,9 @@ public final class CoremodHookDiscovery {
             String next = added.get(at + 1);
             // a head hook that jumps over the return when it answers true: the method returns when it answers false
             if (next.equals("ifne") && at + 2 < added.size() && added.get(at + 2).endsWith("return") && desc.endsWith(")Z")) return RETURNS_ON_FALSE;
+            // the same in a method that answers an object: it returns null or the empty stack
+            if (next.equals("ifne") && site.endsWith("#head") && at + 3 < added.size() && added.get(at + 3).equals("areturn") && desc.endsWith(")Z")
+                    && (added.get(at + 2).equals("aconst_null") || added.get(at + 2).startsWith("getstatic net/minecraft/item/ItemStack."))) return RETURNS_ON_FALSE;
             if (desc.endsWith(")Z") && site.contains(")Z#")) {
                 if (next.equals("ireturn")) return ANSWERS + "itself";
                 if ((next.equals("ifeq") || next.equals("ifne")) && at + 3 < added.size() && added.get(at + 3).equals("ireturn")
@@ -267,7 +270,7 @@ public final class CoremodHookDiscovery {
     }
 
     /**
-     * A jump over {@code return true} (or false) that the diff cut in two, because the method goes on with the same constant after the insertion and the diff
+     * A jump over {@code return true} (or false, nothing, the empty stack) that the diff cut in two, because the method goes on with the same constant after the insertion and the diff
      * kept the inserted one: the two edits joined again, so what the method returns on the hook's answer stays with the hook. The place is the same.
      */
     static List<Run> whole(List<Run> runs) {
@@ -276,8 +279,10 @@ public final class CoremodHookDiscovery {
             Run a = out.get(k), b = out.get(k + 1);
             if (!a.removed().isEmpty() || !b.removed().isEmpty() || a.added().isEmpty() || b.added().isEmpty() || b.index() != a.index() + 1) continue;
             String jump = a.added().getLast();
-            if (!jump.equals("ifeq") && !jump.equals("ifne") || !"iconst_0".equals(a.next()) && !"iconst_1".equals(a.next())) continue;
-            if (!b.added().getFirst().equals("ireturn") || !b.added().getLast().equals(a.next())) continue;
+            if (!jump.equals("ifeq") && !jump.equals("ifne") || a.next() == null) continue;
+            String ends = a.next().equals("iconst_0") || a.next().equals("iconst_1") ? "ireturn"
+                    : a.next().equals("aconst_null") || a.next().startsWith("getstatic net/minecraft/item/ItemStack.") ? "areturn" : null;
+            if (!b.added().getFirst().equals(ends) || !b.added().getLast().equals(a.next())) continue;
             if (b.added().stream().anyMatch(s -> s.startsWith("invokestatic "))) continue; // a second hook keeps the place it has
             List<String> added = new ArrayList<>(a.added());
             added.add(a.next());

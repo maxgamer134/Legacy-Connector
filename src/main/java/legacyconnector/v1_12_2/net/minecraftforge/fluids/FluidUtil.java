@@ -64,7 +64,7 @@ public class FluidUtil {
         return null;
     }
 
-    /** The fluid handler a legacy tile entity at the position offers on a side (its fluid capability), or null. */
+    /** What holds fluid at the position: the tile entity's fluid capability on that side, a mod's fluid block or the game's own liquid; or null. */
     public static IFluidHandler getFluidHandler(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side) {
         if (world == null || pos == null) return null;
@@ -77,7 +77,11 @@ public class FluidUtil {
                 return null;
             }
         }
-        return null;
+        var block = world.getBlockState(pos).getBlock();
+        if (block instanceof IFluidBlock fluidBlock) return new legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.wrappers.FluidBlockWrapper(fluidBlock, world, pos);
+        var level = block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid ? world.mcc$liveLevel() : null;
+        return level == null ? null : new legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.wrappers.BlockWrapper.ModernLiquid(level,
+                new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()));
     }
 
     /** Moves up to maxAmount from source to destination (simulated first, as Forge did); the moved fluid or null. */

@@ -69,7 +69,7 @@ public final class TagSources1152 {
         List<TagEntry> out = new ArrayList<>(names.size());
         for (Named name : names) {
             if (name.tag) out.add(new TagEntries1182.TagRefEntry(name.id));
-            else if (registry != null && registry.containsKey(name.id)) out.add(new LegacyTagValues1152(java.util.Collections.singleton(registry.get(name.id))));
+            else if (registry != null && org.kylebeep.legacyconnector.core.host.HostRegistries.has(registry, name.id)) out.add(new LegacyTagValues1152(java.util.Collections.singleton(registry.get(name.id))));
         }
         return List.copyOf(out);
     }

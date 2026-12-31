@@ -155,6 +155,15 @@ public final class ClientEvents1165 {
         return components(lines);
     }
 
+    /**
+     * Whether this is the event after a click (or a released button) that the screen handled: Forge 36 did not post {@code MouseClickedEvent.Post} and
+     * {@code MouseReleasedEvent.Post} for those, so a listener of that time returns at once ({@code HandledClicks1165Pass}).
+     */
+    public static boolean clickHandled(Object event) {
+        return event instanceof net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Post pressed && pressed.wasClickHandled()
+                || event instanceof net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonReleased.Post released && released.wasReleaseHandled();
+    }
+
     /** The handled flag of Forge 36's {@code MouseClickedEvent.Post}, posted only for a click the screen had not handled. */
     public static boolean notHandled() {
         return false;

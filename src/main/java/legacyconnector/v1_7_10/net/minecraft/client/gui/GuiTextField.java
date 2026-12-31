@@ -130,7 +130,7 @@ public class GuiTextField extends Gui {
 
     /** Position of the start of the {@code n}th word from the cursor (negative n: backwards). */
     public int getNthWordFromCursor(int n) {
-        return getNthWordFromPos(n, cursorPosition);
+        return getNthWordFromPos(n, getCursorPosition());
     }
 
     /** 1.7.10's {@code func_146197_a}: the position {@code n} words from {@code pos}; {@code skipSpaces} moves past the spaces after a word. */
@@ -151,20 +151,9 @@ public class GuiTextField extends Gui {
         return p;
     }
 
+    /** 1.7.10 counts from the cursor here too, whatever {@code pos} says. */
     public int getNthWordFromPos(int n, int pos) {
-        int p = Math.max(0, Math.min(text.length(), pos));
-        boolean back = n < 0;
-        for (int k = Math.abs(n); k > 0; k--) {
-            if (back) {
-                while (p > 0 && text.charAt(p - 1) == ' ') p--;
-                while (p > 0 && text.charAt(p - 1) != ' ') p--;
-            } else {
-                int len = text.length();
-                while (p < len && text.charAt(p) != ' ') p++;
-                while (p < len && text.charAt(p) == ' ') p++;
-            }
-        }
-        return p;
+        return func_146197_a(n, getCursorPosition(), true);
     }
 
     public int getCursorPosition() {
@@ -215,13 +204,13 @@ public class GuiTextField extends Gui {
                 return true;
             }
             case 203 -> { // left
-                if (shift) setSelectionPos(ctrl ? getNthWordFromPos(-1, selectionEnd) : selectionEnd - 1);
+                if (shift) setSelectionPos(ctrl ? getNthWordFromPos(-1, getSelectionEnd()) : getSelectionEnd() - 1);
                 else if (ctrl) setCursorPosition(getNthWordFromCursor(-1));
                 else moveCursorBy(-1);
                 return true;
             }
             case 205 -> { // right
-                if (shift) setSelectionPos(ctrl ? getNthWordFromPos(1, selectionEnd) : selectionEnd + 1);
+                if (shift) setSelectionPos(ctrl ? getNthWordFromPos(1, getSelectionEnd()) : getSelectionEnd() + 1);
                 else if (ctrl) setCursorPosition(getNthWordFromCursor(1));
                 else moveCursorBy(1);
                 return true;
@@ -298,7 +287,7 @@ public class GuiTextField extends Gui {
             String before = mcc$shown(first, first + (caretInside ? j : s.length()));
             j1 = fontRenderer.drawStringWithShadow(before, l, i1, color);
         }
-        boolean caretAtEnd = cursorPosition < text.length() || text.length() >= maxStringLength;
+        boolean caretAtEnd = cursorPosition < text.length() || text.length() >= getMaxStringLength();
         int k1 = j1;
         if (!caretInside) k1 = j > 0 ? l + width : l;
         else if (caretAtEnd) {
@@ -374,7 +363,7 @@ public class GuiTextField extends Gui {
     }
 
     public int getWidth() {
-        return enableBackgroundDrawing ? width - 8 : width;
+        return getEnableBackgroundDrawing() ? width - 8 : width;
     }
 
     /** Moves the other end of the selection, scrolling the visible part of the text so it stays in view. */

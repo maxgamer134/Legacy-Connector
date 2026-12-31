@@ -58,7 +58,7 @@ public final class Worldgen1152 {
                 m.setAccessible(true);
                 return Codec.PASSTHROUGH.encode((Dynamic<?>) m.invoke(value, ops), ops, prefix);
             }
-            if (value.getClass().getField("CODEC").get(null) instanceof Codec codec) return codec.encode(value, ops, prefix);
+            if (Declared.publicField(value.getClass(), "CODEC").get(null) instanceof Codec codec) return codec.encode(value, ops, prefix);
         } catch (NoSuchFieldException e) {
             // told below
         } catch (ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {

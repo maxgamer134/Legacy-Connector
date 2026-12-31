@@ -120,6 +120,18 @@ public class KeyBinding implements Comparable<KeyBinding> {
         mcc$listed(this);
     }
 
+    /** Whether this is a key of the game's own, not one a mod made. */
+    public boolean mcc$ofGame() {
+        return mcc$fromGame;
+    }
+
+    /** A key of the game that has no mapping to stand for (no client). */
+    static KeyBinding mcc$gameKey(String description) {
+        KeyBinding key = new KeyBinding(description, 0, "key.categories.misc");
+        key.mcc$fromGame = true;
+        return key;
+    }
+
     public static synchronized List<KeyBinding> mcc$registered() {
         return new ArrayList<>(ALL);
     }

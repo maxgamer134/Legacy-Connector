@@ -84,6 +84,24 @@ public final class Asked1710 {
         }
     }
 
+    /** A thin block with a collision box of its own. */
+    public static class Boxed extends Block {
+        public Boxed(Material material) {
+            super(material);
+            setBlockBounds(0, 0, 0, 1, 0.0625F, 1);
+        }
+
+        @Override
+        public legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB getCollisionBoundingBoxFromPool(World world, int x, int y, int z) {
+            return legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y + 0.0625D, z + 1);
+        }
+
+        @Override
+        public boolean isOpaqueCube() {
+            return false;
+        }
+    }
+
     /** Used up by the first block it breaks. */
     public static class Breaker extends Item {
         public final List<String> asked = new ArrayList<>();
@@ -123,6 +141,13 @@ public final class Asked1710 {
         @Override
         public boolean unloadQueuedChunks() {
             return false;
+        }
+    }
+
+    /** A block of nothing but its material. */
+    public static class Of extends legacyconnector.v1_7_10.net.minecraft.block.Block {
+        public Of(legacyconnector.v1_7_10.net.minecraft.block.material.Material material) {
+            super(material);
         }
     }
 

@@ -20,7 +20,11 @@ public class ClientCommandHandler extends legacyconnector.v1_7_10.net.minecraft.
         commands.add(command);
         byName.put(command.getCommandName(), command);
         List<?> aliases = command.getCommandAliases();
-        if (aliases != null) for (Object alias : aliases) byName.put(String.valueOf(alias), command);
+        if (aliases != null) for (Object a : aliases) {
+            String alias = String.valueOf(a);
+            ICommand there = byName.get(alias);
+            if (there == null || !there.getCommandName().equals(alias)) byName.put(alias, command); // a command's own name goes before another's alias
+        }
         return command;
     }
 
@@ -45,17 +49,34 @@ public class ClientCommandHandler extends legacyconnector.v1_7_10.net.minecraft.
         return commands;
     }
 
+    /** 1 for a command that ran, 0 for a line that names none or one a listener of {@code CommandEvent} stopped (it is said then), -1 for one refused or failed. */
     @Override
     public int executeCommand(legacyconnector.v1_7_10.net.minecraft.command.ICommandSender sender, String message) {
-        String line = message.startsWith("/") ? message.substring(1) : message;
-        String[] parts = line.split(" ");
-        if (parts.length == 0) return 0;
-        for (ICommand command : commands) {
-            if (command.getCommandName().equalsIgnoreCase(parts[0])) {
-                command.processCommand(sender, java.util.Arrays.copyOfRange(parts, 1, parts.length));
-                return 1;
+        String line = message.trim();
+        if (line.startsWith("/")) line = line.substring(1);
+        String[] words = line.split(" ");
+        ICommand command = words.length == 0 ? null : byName.get(words[0]);
+        if (command == null) return 0;
+        try {
+            if (!command.canCommandSenderUseCommand(sender)) {
+                mcc$answer(sender, net.minecraft.network.chat.Component.translatable("commands.generic.permission"));
+                return -1;
             }
+            String[] args = java.util.Arrays.copyOfRange(words, 1, words.length);
+            var event = new legacyconnector.v1_7_10.net.minecraftforge.event.CommandEvent(command, sender, args);
+            if (legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event)) {
+                if (event.exception != null) throw event.exception;
+                return 0;
+            }
+            command.processCommand(sender, args);
+            return 1;
+        } catch (Throwable e) { // any error of the command, as Forge
+            mcc$answer(sender, org.kylebeep.legacyconnector.v1_7_10.bridge.CommandBridge1710.failure(command, e));
+            return -1;
         }
-        return 0;
+    }
+
+    private static void mcc$answer(legacyconnector.v1_7_10.net.minecraft.command.ICommandSender sender, net.minecraft.network.chat.Component text) {
+        sender.addChatMessage(legacyconnector.v1_7_10.net.minecraft.util.IChatComponent.mcc$fromModern(text.copy().withStyle(net.minecraft.ChatFormatting.RED)));
     }
 }

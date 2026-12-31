@@ -5,6 +5,7 @@ import legacyconnector.vb1_7_3.net.minecraft.client.gui.screen.ingame.HandledScr
 import legacyconnector.vb1_7_3.net.minecraft.entity.player.ClientPlayerEntity;
 import legacyconnector.vb1_7_3.net.minecraft.entity.player.PlayerEntity;
 import legacyconnector.vb1_7_3.net.minecraft.screen.ScreenHandler;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /** Original player-inventory screens selected by installed callbacks. */
 public final class PlayerMenuContextB173 {
@@ -59,7 +60,7 @@ public final class PlayerMenuContextB173 {
         if (player instanceof ClientPlayerEntity client) PlayerApiB173.ensure(client);
         if (player == null || player.playerScreenHandler == null) return null;
         java.lang.reflect.Constructor<? extends HandledScreen> constructor;
-        try { constructor = type.getConstructor(PlayerEntity.class); }
+        try { constructor = Declared.publicConstructor(type, PlayerEntity.class); }
         catch (NoSuchMethodException missing) { return null; }
         HandledScreen gui = constructor.newInstance(player);
         return matches(player, gui) && RemoteMenuContextB173.matches(gui.container, layout) ? gui : null;

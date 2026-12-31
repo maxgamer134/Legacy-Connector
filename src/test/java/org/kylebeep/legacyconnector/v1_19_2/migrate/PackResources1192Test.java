@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
@@ -66,12 +67,45 @@ class PackResources1192Test {
         }
         List<ResourceLocation> seen = new ArrayList<>();
         PackResources1192.list1182(new P(), PackType.SERVER_DATA, "m", "recipe", (id, s) -> seen.add(id));
-        assertEquals(List.of("recipes"), asked);
+        assertEquals(List.of("recipes", "recipe"), asked); // today's folder too: a pack over the mod's translated jar
         assertEquals(List.of(ResourceLocation.fromNamespaceAndPath("m", "recipe/a.json")), seen);
         // a neighbouring folder a prefix match finds is not handed over as part of the one asked for
         seen.clear();
         PackResources1192.list1182(new P(), PackType.SERVER_DATA, "m", "recipes_extra", (id, s) -> seen.add(id));
         assertEquals(List.of(), seen);
+    }
+
+    /** A 1.19.2 pack on the game's base class: its files by path, made by its code under the old names, or found in its translated jar. */
+    @Test
+    void aPackOnTheGamesBaseClassIsAskedByBothNames() throws Exception {
+        String recipe = "{\"type\":\"minecraft:crafting_shapeless\",\"ingredients\":[{\"item\":\"minecraft:stick\"}],\"result\":{\"item\":\"minecraft:diamond\"}}";
+        Map<String, String> files = Map.of("data/m/recipes/a.json", recipe, "data/m/tags/item/b.json", "{}");
+        var pack = new LegacyAbstractPackResources1192(new java.io.File("made")) {
+            protected InputStream getResource(String path) {
+                return new ByteArrayInputStream(files.get(path).getBytes(StandardCharsets.UTF_8));
+            }
+
+            protected boolean hasResource(String path) {
+                return files.containsKey(path);
+            }
+
+            public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
+                String start = "data/" + namespace + "/";
+                return files.keySet().stream().filter(f -> f.startsWith(start + path)).map(f -> ResourceLocation.fromNamespaceAndPath("m", f.substring(start.length()))).toList();
+            }
+
+            public java.util.Set<String> getNamespaces(PackType type) {
+                return java.util.Set.of("m");
+            }
+
+            public void close() {}
+        };
+        assertTrue(read(pack.getResource(PackType.SERVER_DATA, ResourceLocation.parse("m:recipe/a.json")).get()).contains("\"id\""));
+        assertEquals("{}", read(pack.getResource(PackType.SERVER_DATA, ResourceLocation.parse("m:tags/item/b.json")).get()));
+        List<String> seen = new ArrayList<>();
+        pack.listResources(PackType.SERVER_DATA, "m", "recipe", (id, s) -> seen.add(id.toString()));
+        PackResources1192.list(pack, PackType.SERVER_DATA, "m", "tags/item", (id, s) -> seen.add(id.toString()));
+        assertEquals(List.of("m:recipe/a.json", "m:tags/item/b.json"), seen);
     }
 
     private static String read(InputStream in) throws Exception {

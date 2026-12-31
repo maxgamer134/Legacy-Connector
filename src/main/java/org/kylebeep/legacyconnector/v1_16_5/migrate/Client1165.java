@@ -7,6 +7,7 @@ import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -322,7 +323,7 @@ public final class Client1165 {
             var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
             if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.upTo1165(id.getNamespace())) continue;
             try {
-                java.lang.reflect.Method m = item.getClass().getMethod(name, parameters);
+                java.lang.reflect.Method m = Declared.publicMethod(item.getClass(), name, parameters);
                 String owner = m.getDeclaringClass().getName();
                 if (owner.startsWith("net.minecraft.") || owner.startsWith("net.neoforged.") || owner.startsWith("org.kylebeep.") || owner.startsWith("legacyconnector.")) continue;
                 m.setAccessible(true);

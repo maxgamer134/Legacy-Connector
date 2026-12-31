@@ -128,6 +128,18 @@ public class BadlandsSurfaceBuilder1165 extends SurfaceBuilder1165 {
     /** 1.16 {@code initNoise(seed)}: the bands and the pillar noises of this seed (made again only when the seed changes). */
     @Override
     public void initNoise(long seed) {
+        // a mod's builder may ask this one itself, for every column and on several threads
+        if (noisesDone && this.seed == seed && clayBands != null && pillarNoise != null && pillarRoofNoise != null) return;
+        synchronized (this) {
+            makeNoises(seed);
+            noisesDone = true;
+        }
+    }
+
+    /** Set when all noises are there: a thread that sees it sees them. */
+    private volatile boolean noisesDone;
+
+    private void makeNoises(long seed) {
         if (this.seed != seed || clayBands == null) generateBands(seed);
         if (this.seed != seed || pillarNoise == null || pillarRoofNoise == null) {
             WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(seed));

@@ -413,6 +413,7 @@ public final class FabricTranslator {
     private static LegacyJar legacyJar(Unit u) {
         LegacyJar jar = new LegacyJar(u.named);
         jar.version = LegacyVersion.V1_20_1;
+        jar.fabric = true;
         if (u.source.version != LegacyVersion.V1_20_1) jar.sourceVersion = u.source.version;
         LegacyModDecl mod = new LegacyModDecl();
         mod.legacyId = u.meta == null ? u.file.replaceAll("[^A-Za-z0-9]+", "_").toLowerCase(java.util.Locale.ROOT) : u.meta.id().replace('-', '_');

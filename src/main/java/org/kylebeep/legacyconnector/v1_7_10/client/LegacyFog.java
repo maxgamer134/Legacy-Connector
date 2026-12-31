@@ -190,10 +190,41 @@ public final class LegacyFog {
     /** Both old games set the mode before every fog and the density only with an exponential one: a density stays until the next, a mode does not. */
     public static void end() {
         if (capturing) {
-            if (!Float.isNaN(density)) eventDensity = density;
+            if (!Float.isNaN(density)) {
+                eventDensity = density;
+                densityGiven = true;
+            }
             eventMode = mode;
+            eventsRan = true;
         }
         capturing = false;
+    }
+
+    /** What the frame's fog is made of until {@link #settled}: the density inside a mod's fluid, and what its events said. */
+    private static float fluidDensity = Float.NaN;
+    private static boolean densityGiven, eventsRan;
+
+    /** The viewer is in a mod's fluid: {@code setupFog} set exponential fog of this density, which GL kept after the world was drawn. */
+    public static void inFluid(float value) {
+        fluidDensity = value;
+    }
+
+    /** After all of the fog event, which comes for every fog the game sets: what GL is left with. */
+    public static void settled(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog e) {
+        settle();
+    }
+
+    static void settle() {
+        if (!Float.isNaN(fluidDensity)) {
+            if (!densityGiven) {
+                eventDensity = fluidDensity;
+                eventMode = GL_EXP;
+            }
+        } else if (!eventsRan) {
+            eventMode = -1;
+        }
+        fluidDensity = Float.NaN;
+        densityGiven = eventsRan = false;
     }
 
     /** The density of the frame's exponential fog, given by the FogDensity event (both old games handed it to GL). */

@@ -294,6 +294,11 @@ public class Minecraft {
         return page != null ? page : ClientGui.currentLegacyScreen();
     }
 
+    /** Mods assign the field to show or close a screen without the open/close callbacks; showing it properly is the closest. */
+    public static void mcc$set$currentScreen(Minecraft m, GuiScreen screen) {
+        if (screen != mcc$get$currentScreen(m)) ClientGui.assigned(screen);
+    }
+
     /** The entity the camera follows (the local player unless a mod/spectating changed it). */
     public static legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase mcc$get$renderViewEntity(Minecraft m) {
         var camera = mc().getCameraEntity();

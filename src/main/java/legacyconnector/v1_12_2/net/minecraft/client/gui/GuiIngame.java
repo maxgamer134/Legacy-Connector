@@ -73,7 +73,17 @@ public class GuiIngame extends Gui {
     /** The experience bar and the level above it. */
     public void renderExpBar(ScaledResolution resolution, int x) {
         drawKeepingBlend("renderExperienceBar", x);
-        draw("renderExperienceLevel", timer());
+        var self = net.minecraft.client.Minecraft.getInstance().player;
+        if (self == null || self.experienceLevel <= 0) return;
+        // the modern HUD asks for the game mode and the mount here; 1.12.2 left that to the caller
+        String level = "" + self.experienceLevel;
+        FontRenderer font = getFontRenderer();
+        int left = (resolution.getScaledWidth() - font.getStringWidth(level)) / 2, top = resolution.getScaledHeight() - 31 - 4;
+        font.drawString(level, left + 1, top, 0);
+        font.drawString(level, left - 1, top, 0);
+        font.drawString(level, left, top + 1, 0);
+        font.drawString(level, left, top - 1, 0);
+        font.drawString(level, left, top, 8453920);
     }
 
     /** The name of the item just selected, above the hotbar. */
@@ -81,8 +91,16 @@ public class GuiIngame extends Gui {
         draw("renderSelectedItemName", 0);
     }
 
+    /** The time left of the demo; whether this is one the caller asks. */
     public void renderDemo(ScaledResolution resolution) {
-        draw("renderDemoOverlay", timer());
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        long time = level.getGameTime();
+        String text = time >= 120500L ? legacyconnector.v1_12_2.net.minecraft.client.resources.I18n.format("demo.demoExpired")
+                : legacyconnector.v1_12_2.net.minecraft.client.resources.I18n.format("demo.remainingTime",
+                        legacyconnector.v1_12_2.net.minecraft.util.StringUtils.ticksToElapsedTime((int) (120500L - time)));
+        FontRenderer font = getFontRenderer();
+        font.drawStringWithShadow(text, resolution.getScaledWidth() - font.getStringWidth(text) - 10, 5.0F, 16777215);
     }
 
     protected void renderScoreboard(legacyconnector.v1_12_2.net.minecraft.scoreboard.ScoreObjective objective, ScaledResolution resolution) {
@@ -91,12 +109,12 @@ public class GuiIngame extends Gui {
 
     /** Hearts, armour, food and air. */
     protected void renderPlayerStats(ScaledResolution resolution) {
-        drawKeepingBlend("renderPlayerHealth");
+        org.kylebeep.legacyconnector.v1_12_2.client.Hud1122.drawFromTheBottom("renderPlayerHealth");
     }
 
     /** The hearts of the living thing being ridden. */
     protected void renderMountHealth(ScaledResolution resolution) {
-        drawKeepingBlend("renderVehicleHealth");
+        org.kylebeep.legacyconnector.v1_12_2.client.Hud1122.drawFromTheBottom("renderVehicleHealth");
     }
 
     private static final net.minecraft.resources.ResourceLocation PUMPKIN_BLUR = net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/misc/pumpkinblur.png");
@@ -396,6 +414,24 @@ public class GuiIngame extends Gui {
 
     public GuiPlayerTabOverlay getTabList() {
         return GuiPlayerTabOverlay.mcc$INSTANCE;
+    }
+
+    /** An incoming message the game shows itself: only the listeners mods added still have to hear of it. */
+    public void mcc$heard(legacyconnector.v1_12_2.net.minecraft.util.text.ChatType kind, legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent message) {
+        mcc$hearing = true;
+        try {
+            for (var listener : new java.util.ArrayList<>(chatListeners.get(kind))) listener.say(kind, message);
+        } finally {
+            mcc$hearing = false;
+        }
+    }
+
+    /** While mods' listeners hear a message the game shows itself: the game's own listeners, also as a mod's super class, show it no second time. */
+    public static boolean mcc$hearing;
+
+    public boolean mcc$hasListeners() {
+        for (var list : chatListeners.values()) if (!list.isEmpty()) return true;
+        return false;
     }
 
     /** A chat message of the given kind: game info goes to the action bar, the rest to the chat. */

@@ -22,7 +22,7 @@ public class SaveFormatOld implements ISaveFormat {
 
     @Override
     public ISaveHandler getSaveLoader(String folder, boolean storePlayerData) {
-        return new SaveHandler(new File(savesDirectory, folder), folder);
+        return new SaveHandler(savesDirectory, folder, storePlayerData);
     }
 
     /** Summaries of the saved worlds (each folder with a level.dat), read from their level data; newest first. */

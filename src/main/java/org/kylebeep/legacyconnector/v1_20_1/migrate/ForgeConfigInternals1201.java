@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Function;
+import legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig;
 import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -66,7 +67,7 @@ public final class ForgeConfigInternals1201 {
 
     /** {@code Field.get} on a stand-in field of this class. */
     public static Object get(java.lang.reflect.Field field, Object target) {
-        if ("configData".equals(field.getName())) return RoundCompat.getConfigData(target);
+        if ("configData".equals(field.getName())) return dataOf(LegacyModConfig.modConfigOf(target)); // the field, not a subclass's getConfigData()
         return childConfig(target);
     }
 
@@ -74,6 +75,25 @@ public final class ForgeConfigInternals1201 {
     public static void set(java.lang.reflect.Field field, Object target, Object value) {
         if ("configData".equals(field.getName()) && target instanceof net.neoforged.fml.config.ModConfig config && value instanceof CommentedConfig data) {
             ReflectiveAdapters1201.storeConfigData(config, data);
+        }
+    }
+
+    private static final Map<Object, FileView> DATA = new WeakHashMap<>();
+
+    /**
+     * Forge's {@code ModConfig.configData}: null while nothing is loaded, a {@code CommentedFileConfig} for a config with a file (mods cast it for the
+     * path or to save it), the plain data for one a server sent. One object per loaded config.
+     */
+    public static CommentedConfig dataOf(net.neoforged.fml.config.ModConfig config) {
+        IConfigSpec.ILoadedConfig loaded = config == null ? null : config.getLoadedConfig();
+        if (loaded == null) return null;
+        if (loaded.config() instanceof CommentedFileConfig file) return file;
+        Path path = pathOf(loaded);
+        if (path == null) return loaded.config();
+        synchronized (DATA) {
+            FileView view = DATA.get(config);
+            if (view == null || view.loaded != loaded) DATA.put(config, view = new FileView(loaded, path, config.getSpec() instanceof ModConfigSpec s ? s : null));
+            return view;
         }
     }
 

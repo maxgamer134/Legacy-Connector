@@ -8,7 +8,7 @@ import legacyconnector.v1_7_10.codechicken.lib.config.ConfigTagParent;
 import legacyconnector.v1_7_10.codechicken.nei.config.ConfigSet;
 import legacyconnector.v1_7_10.codechicken.nei.config.OptionList;
 
-/** NEI's client settings: the key bindings mods registered (the layer's JEI bridge owns the overlay, so NEI itself reports hidden). */
+/** NEI's client settings: the key bindings mods registered (the overlay is the recipe viewer's, whose state is NEI's here). */
 public class NEIClientConfig {
     /** NEI's logger (GTNH's NEI keeps one here; its addons log through it). */
     public static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger("NotEnoughItems");
@@ -216,14 +216,18 @@ public class NEIClientConfig {
         }
     }
 
+    /** Whether the player has switched the recipe viewer's list off (or there is no viewer yet). Not whether a screen shows it now: NEI's was a setting. */
     public static boolean isHidden() {
-        return true;
+        var viewer = org.kylebeep.legacyconnector.compat.nei.NeiBridge.viewer;
+        return viewer == null || !viewer.listOn();
     }
 
+    /** NEI is there as long as a recipe viewer stands in for it. */
     public static boolean isEnabled() {
-        return false;
+        return org.kylebeep.legacyconnector.compat.nei.NeiBridge.viewer != null;
     }
 
+    /** The viewer gives items itself where it may; NEI's own cheat mode there is not. */
     public static boolean canCheatItem(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
         return false;
     }

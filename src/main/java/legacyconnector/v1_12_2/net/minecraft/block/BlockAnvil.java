@@ -67,7 +67,7 @@ public class BlockAnvil extends BlockFalling {
         if (player == null || level == null) return true;
         var mp = org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.pos(pos);
         var anvil = level.getBlockState(mp).getBlock();
-        player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new net.minecraft.world.inventory.AnvilMenu(id, inventory,
+        var window = new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new net.minecraft.world.inventory.AnvilMenu(id, inventory,
                 net.minecraft.world.inventory.ContainerLevelAccess.create(level, mp)) {
             @Override
             protected boolean isValidBlock(net.minecraft.world.level.block.state.BlockState s) {
@@ -88,7 +88,8 @@ public class BlockAnvil extends BlockFalling {
                     worldIn.setBlockState(pos, now.withProperty(DAMAGE, damage), 2);
                 }
             }
-        }, net.minecraft.network.chat.Component.translatable("container.repair")));
+        }, net.minecraft.network.chat.Component.translatable("container.repair"));
+        org.kylebeep.legacyconnector.core.PlayerCalls.Asked.clicking(new org.kylebeep.legacyconnector.core.PlayerCalls.Asked.Table(mp), () -> player.openMenu(window));
         return true;
     }
 

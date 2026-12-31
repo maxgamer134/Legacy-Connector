@@ -6,6 +6,9 @@ import net.minecraft.world.damagesource.DamageSource;
 public interface LivingHost1122 extends Host1122 {
     void mcc$superAiStep();
 
+    /** Before the update that walks there: the target a mob with a setPositionAndRotationDirect of its own wrote into its fields. */
+    default void mcc$walkToOwnTarget() {}
+
     /** Vanilla end of eating or drinking the item in use (LivingEntity.completeUsingItem). */
     void mcc$superCompleteUsingItem();
 

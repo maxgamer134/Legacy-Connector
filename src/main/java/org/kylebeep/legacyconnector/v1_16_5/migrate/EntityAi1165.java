@@ -436,7 +436,27 @@ public final class EntityAi1165 {
 
     /** {@code sign.setAllowedPlayerEditor(player)}: 1.20 keeps the player's id. */
     public static void setAllowedPlayerEditor(SignBlockEntity sign, Player player) {
+        rememberEditor(sign, player);
         sign.setAllowedPlayerEditor(player == null ? null : player.getUUID());
+    }
+
+    /** The players signs were opened for: a mod's fake player is in no level's list, so its id alone does not lead back to it. */
+    private static final java.util.Map<SignBlockEntity, Player> SIGN_EDITORS = new com.google.common.collect.MapMaker().weakKeys().weakValues().makeMap();
+
+    /** A sign is opened for a player ({@code SignBlockEditorMixin}, {@link #setAllowedPlayerEditor}). */
+    public static void rememberEditor(SignBlockEntity sign, Player player) {
+        if (sign == null) return;
+        if (player == null) SIGN_EDITORS.remove(sign);
+        else SIGN_EDITORS.put(sign, player);
+    }
+
+    /** {@code sign.getPlayerWhoMayEdit()} up to 1.16.5: the player, of whom 1.17 kept the id. */
+    public static Player getPlayerWhoMayEdit(SignBlockEntity sign) {
+        java.util.UUID id = sign.getPlayerWhoMayEdit();
+        if (id == null) return null;
+        Player opened = SIGN_EDITORS.get(sign);
+        if (opened != null && opened.getUUID().equals(id)) return opened;
+        return sign.getLevel() == null ? null : sign.getLevel().getPlayerByUUID(id);
     }
 
     /** {@code sign.executeClickCommands(player)}: the front text's commands (1.20 gave signs a back). */

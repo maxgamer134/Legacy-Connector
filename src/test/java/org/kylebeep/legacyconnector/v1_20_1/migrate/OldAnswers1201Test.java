@@ -99,6 +99,34 @@ class OldAnswers1201Test {
     }
 
     @Test
+    void twoRepairedPointsCostOneOfTheOrb() throws Exception {
+        ItemStack owned = new ItemStack(make(mod, ModProbes.RatioItem.class, Item.class));
+        assertEquals(6, OldAnswers1201.xpLeft(owned, 10, 8, 8));
+        assertEquals(1, OldAnswers1201.xpLeft(owned, 1, 1, 1), "one point is free");
+        assertEquals(-5, OldAnswers1201.xpLeft(owned, 10, 30, 3), "nothing is left");
+        assertEquals(8, OldAnswers1201.xpLeft(new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE), 10, 8, 8));
+    }
+
+    /** The place the mixin names: value, points on offer, points used and the rest are the method's four numbers, each stored once. */
+    @Test
+    void theOrbsRestIsTheFourthNumber() throws Exception {
+        var node = new org.objectweb.asm.tree.ClassNode();
+        try (var in = net.minecraft.world.entity.ExperienceOrb.class.getResourceAsStream("ExperienceOrb.class")) {
+            new org.objectweb.asm.ClassReader(in).accept(node, 0);
+        }
+        var method = node.methods.stream().filter(m -> m.name.equals("repairPlayerItems")).findFirst().orElseThrow();
+        assertEquals("(Lnet/minecraft/server/level/ServerPlayer;I)I", method.desc);
+        var stores = new java.util.ArrayList<org.objectweb.asm.tree.VarInsnNode>();
+        for (var in : method.instructions) {
+            if (in instanceof org.objectweb.asm.tree.VarInsnNode v && v.getOpcode() == org.objectweb.asm.Opcodes.ISTORE) stores.add(v);
+        }
+        assertEquals(3, stores.size());
+        assertTrue(stores.get(0).var < stores.get(1).var && stores.get(1).var < stores.get(2).var);
+        assertEquals(org.objectweb.asm.Opcodes.ISUB, stores.get(2).getPrevious().getOpcode());
+        assertEquals(1, method.localVariables.stream().filter(v -> v.desc.equals("Lnet/minecraft/world/item/ItemStack;")).count());
+    }
+
+    @Test
     void foodThatCannotBePlacedKeepsItsOwnUse() throws Exception {
         Item meal = make(mod, ModProbes.Meal.class, Item.class);
         assertEquals(InteractionResult.FAIL, OldAnswers1201.eatenWhenNotPlaced(meal, null, null, null));

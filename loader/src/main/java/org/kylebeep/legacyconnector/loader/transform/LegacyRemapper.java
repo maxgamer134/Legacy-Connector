@@ -804,6 +804,12 @@ public final class LegacyRemapper extends Remapper {
         if (!looksLikeClassName(s)) return s;
         boolean dotted = s.indexOf('.') >= 0;
         String internal = dotted ? s.replace('.', '/') : s;
+        // Prefix checks such as name.startsWith("net.minecraft.") are relocated as well, to where the shim's classes are; as a class name the prefix would
+        // go to the synthesized API, which no class of the shim starts with.
+        if (internal.endsWith("/") && relocatedRoot(internal)) {
+            String root = version.linkPrefix() + internal;
+            return dotted ? root.replace('/', '.') : root;
+        }
         // A package the legacy version had, named without a trailing separator ("net.minecraft.client.audio", compared with
         // getClass().getName()): its classes are the shim's, so it goes where the trailing-separator form below goes, not to the
         // synthesized API as if it were a class.
@@ -813,11 +819,7 @@ public final class LegacyRemapper extends Remapper {
             return dotted ? pkg.replace('/', '.') : pkg;
         }
         String mapped = mapStringClass(internal);
-        if (mapped.equals(internal)) {
-            // Prefix checks such as name.startsWith("net.minecraft.") are relocated as well.
-            if (internal.endsWith("/") && relocatedRoot(internal)) mapped = version.linkPrefix() + internal;
-            else return s;
-        }
+        if (mapped.equals(internal)) return s;
         return dotted ? mapped.replace('/', '.') : mapped;
     }
 

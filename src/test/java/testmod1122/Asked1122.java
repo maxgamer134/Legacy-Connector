@@ -84,6 +84,54 @@ public final class Asked1122 {
         }
     }
 
+    /** A material that blocks movement only while it is shut. */
+    public static class Gate extends legacyconnector.v1_12_2.net.minecraft.block.material.MaterialLiquid {
+        public boolean shut;
+        public int asked;
+
+        public Gate() {
+            super(legacyconnector.v1_12_2.net.minecraft.block.material.MapColor.PINK);
+        }
+
+        @Override
+        public boolean blocksMovement() {
+            asked++;
+            return shut;
+        }
+    }
+
+    /** A pool of a mod's fluid: half full, and empty once it is drained. */
+    public static class Pool extends Block implements legacyconnector.v1_12_2.net.minecraftforge.fluids.IFluidBlock {
+        private final legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid fluid;
+        public boolean drained;
+
+        public Pool(legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid fluid) {
+            super(Material.WATER);
+            this.fluid = fluid;
+        }
+
+        @Override
+        public legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid getFluid() {
+            return fluid;
+        }
+
+        @Override
+        public legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack drain(World world, BlockPos pos, boolean doDrain) {
+            if (doDrain) drained = true;
+            return new legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack(fluid, 500);
+        }
+
+        @Override
+        public boolean canDrain(World world, BlockPos pos) {
+            return !drained;
+        }
+
+        @Override
+        public float getFilledPercentage(World world, BlockPos pos) {
+            return drained ? 0.0F : 0.5F;
+        }
+    }
+
     /** A rail: iron, two sixteenths high, with no offset. */
     public static class Thin extends Block {
         public Thin(Material material) {

@@ -435,12 +435,25 @@ public final class Legacy1122BlockCore {
         return block != null && ASKS_TOOL.get(block.getClass());
     }
 
-    /** BlockDynamicLiquid.isBlocked: portals and structure voids kept liquids out. */
-    boolean mcc$fluidProof(BlockState state) {
+    /** BlockDynamicLiquid.canFlowInto: not into its own material or lava's, nor where isBlocked says so (doors, portals, structure voids, what blocks movement). */
+    boolean mcc$fluidProof(BlockState state, net.minecraft.world.level.material.Fluid fluid) {
         try {
             var material = state(state).getMaterial();
             return material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.PORTAL
-                    || material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.STRUCTURE_VOID;
+                    || material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.STRUCTURE_VOID
+                    || material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA
+                    || material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER && net.minecraft.world.level.material.Fluids.WATER.isSame(fluid)
+                    || legacy instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockDoor || material.blocksMovement();
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("getMaterial", legacy, e, null);
+            return false;
+        }
+    }
+
+    /** What BlockLiquid.checkForMixing and BlockDynamicLiquid.updateTick ask of the block beside or below lava. */
+    boolean mcc$waterMaterial(BlockState state) {
+        try {
+            return state(state).getMaterial() == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER;
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("getMaterial", legacy, e, null);
             return false;

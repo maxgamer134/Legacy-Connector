@@ -9,9 +9,9 @@ public abstract class CustomModLoadingErrorDisplayException extends legacyconnec
         super(message, cause);
     }
 
-    public abstract void initGui(legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen screen, legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer font);
+    public abstract void initGui(legacyconnector.v1_7_10.net.minecraft.client.gui.GuiErrorScreen screen, legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer font);
 
-    public abstract void drawScreen(legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen screen, legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer font,
+    public abstract void drawScreen(legacyconnector.v1_7_10.net.minecraft.client.gui.GuiErrorScreen screen, legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer font,
             int mouseX, int mouseY, float partialTicks);
 
     /** The readable part of the report is the error screen itself. */

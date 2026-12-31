@@ -13,6 +13,14 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
     private final File worldDirectory;
     private final String name;
 
+    public SaveHandler(File savesDirectory, String name, boolean storePlayerData) {
+        this(new File(savesDirectory, name), name);
+        new File(worldDirectory, "data").mkdirs(); // and the world's folder with it
+        if (storePlayerData) new File(worldDirectory, "playerdata").mkdirs();
+        // the original's session.lock is not written: the game holds that file for the world that is open
+    }
+
+    /** The layer's own, of a folder that is there; makes nothing. */
     public SaveHandler(File worldDirectory, String name) {
         this.worldDirectory = worldDirectory;
         this.name = name;
@@ -128,6 +136,7 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/SaveHandler").warn("Failed to load player data for {}", modern.getName().getString());
             }
         }
+        org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.loadFromFile(modern, dir, modern.getStringUUID()); // also for one without a file
         return null;
     }
 

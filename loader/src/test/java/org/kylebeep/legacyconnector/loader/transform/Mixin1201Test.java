@@ -141,6 +141,27 @@ class Mixin1201Test implements Opcodes {
         }
     }
 
+    /** 1.21.1 has a map of that name and type too, with other values: a mod's accessors reach the layer's, in both directions. */
+    @Test
+    void theHoesTableThroughAccessors() {
+        String hoe = "net/minecraft/world/item/HoeItem";
+        for (String[] c : new String[][] {{"getTILLABLES", "()Ljava/util/Map;", "tillables"}, {"setTILLABLES", "(Ljava/util/Map;)V", "setTillables"}}) {
+            for (String version : new String[] {"1.16.5", "1.18.2"}) {
+                ClassNode n = mixin("m/HoeAccessor", hoe);
+                MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, c[0], c[1], null, null);
+                m.visitInsn(ACONST_NULL);
+                m.visitInsn(ATHROW);
+                m.visibleAnnotations = new ArrayList<>(List.of(accessor("TILLABLES")));
+                n.methods.add(m);
+                boolean old = version.equals("1.16.5");
+                assertEquals(old, Mixin1201.standInRemovedStaticMember(m, hoe, n.name, new Mixin1201.Stats(), Mc1201Tables.forSource(version)), c[0] + " " + version);
+                org.objectweb.asm.tree.MethodInsnNode call = null;
+                for (var in : m.instructions) if (in instanceof org.objectweb.asm.tree.MethodInsnNode k) call = k;
+                if (old) assertEquals("org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165." + c[2] + c[1], call.owner + "." + call.name + call.desc);
+            }
+        }
+    }
+
     @Test
     void anUppercaseAccessorWithoutAValueNamesTheConstantAndReadsItsFieldRow() {
         // Platform 1.16.5: @Accessor static Map getBY_NAME() on Direction (no value: Mixin keeps an all-uppercase name as is); 1.19 dropped the map,

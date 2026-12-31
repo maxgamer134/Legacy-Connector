@@ -157,7 +157,7 @@ public final class CustomModels1122 {
             return model;
         } catch (Exception | LinkageError e) {
             RenderErrors1122.report("loading the model " + key, e);
-            return null;
+            return ModelLoaderRegistry.getMissingModel(); // as Forge's variant loader went on: the cube of the missing texture is drawn
         }
     }
 
@@ -489,8 +489,7 @@ public final class CustomModels1122 {
         String path = location.getPath();
         if (!path.startsWith("models/")) return null;
         try {
-            var resource = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
-                    .getResource(new ResourceLocation(location.getNamespace(), path.endsWith(".json") ? path : path + ".json"));
+            var resource = legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(new ResourceLocation(location.getNamespace(), path.endsWith(".json") ? path : path + ".json"));
             String raw;
             try (java.io.Reader reader = new java.io.InputStreamReader(resource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
                 var json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
@@ -661,7 +660,8 @@ public final class CustomModels1122 {
                 }
             }
             RenderErrors1122.report("loading the model " + key, e);
-            return null;
+            // 1.12.2 put the missing model under the name of an item or block whose loader failed, so the player saw that something is wrong
+            return ModelLoaderRegistry.getMissingModel();
         }
     }
 }
