@@ -111,6 +111,11 @@ public final class Ids {
                 }).filter(java.util.Objects::nonNull).findFirst().orElse(null));
     }
 
+    /** Whether every recipe of that release was a shaped or a shapeless one, with a result: 1.4 added dyed armour and copied maps, whose result is null. */
+    public static boolean beforeSpecialRecipes(String source) {
+        return source != null && source.matches("(b1\\..*|1\\.[0-3](\\..*)?)");
+    }
+
     public static void leave(String previous) {
         phaseVersion = previous;
     }

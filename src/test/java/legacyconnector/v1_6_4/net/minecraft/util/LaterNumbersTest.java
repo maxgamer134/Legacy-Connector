@@ -241,6 +241,39 @@ class LaterNumbersTest {
         assertEquals(java.util.Set.of(14, 153), ores("laterNumbers"));
     }
 
+    /** Railcraft 5.0.0 for 1.2.5 reads the number of what every recipe makes. */
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void everyRecipeOf125HasAResult() {
+        assertTrue(Ids.beforeSpecialRecipes("1.2.5") && Ids.beforeSpecialRecipes("1.3.2") && Ids.beforeSpecialRecipes("1.0"));
+        assertTrue(!Ids.beforeSpecialRecipes("1.4.7") && !Ids.beforeSpecialRecipes("1.5.2") && !Ids.beforeSpecialRecipes("1.12.2") && !Ids.beforeSpecialRecipes(null));
+        Ids.enter("1.4.7", null);
+        var manager = legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager.getInstance();
+        java.util.List all = manager.getRecipeList();
+        boolean[] hiding = {true};
+        java.util.List old = manager.mcc$recipeList("1.4.7", true, () -> hiding[0], stack -> Ids.lacks("1.4.7", stack));
+        java.util.List newer = manager.mcc$recipeList("1.4.7", false, () -> hiding[0], stack -> Ids.lacks("1.4.7", stack));
+        int none = 0, nothing = 0;
+        for (Object o : newer) if (((legacyconnector.v1_7_10.net.minecraft.item.crafting.IRecipe) o).getRecipeOutput() == null) none++;
+        assertTrue(none > 0, "1.4.7 had recipes without a result");
+        for (boolean hide : new boolean[] {true, false}) {
+            hiding[0] = hide;
+            assertEquals(all.size(), old.size());
+            for (Object o : old) {
+                ItemStack made = ((legacyconnector.v1_7_10.net.minecraft.item.crafting.IRecipe) o).getRecipeOutput();
+                assertNotNull(made);
+                if (legacyconnector.v1_6_4.facade.net.minecraft.item.ItemStack.mcc$get$itemID(made) == 0) nothing++;
+            }
+            assertTrue(nothing > 0);
+        }
+        var later = new legacyconnector.v1_7_10.net.minecraft.item.crafting.ShapelessRecipes(new ItemStack(Ids.item(404)), new java.util.ArrayList<>());
+        old.add(later);
+        hiding[0] = true;
+        assertTrue(old.contains(later), "hiding again, as after a world was left");
+        old.remove(later);
+        assertTrue(!all.contains(later));
+    }
+
     /** What a mod adds stands at the end of its list and of everybody's; what it takes out is gone from both. */
     @Test
     @SuppressWarnings({"rawtypes", "unchecked"})

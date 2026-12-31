@@ -11,6 +11,6 @@ public final class CraftingManager {
     @SuppressWarnings("rawtypes")
     public static List mcc$legacy$getRecipeList(legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager self) {
         String space = Ids.lacking();
-        return space == null ? self.getRecipeList() : self.mcc$recipeList(space, () -> Ids.leavesOut(space), stack -> Ids.lacks(space, stack));
+        return space == null ? self.getRecipeList() : self.mcc$recipeList(space, Ids.beforeSpecialRecipes(Ids.sourceVersionOnStack()), () -> Ids.leavesOut(space), stack -> Ids.lacks(space, stack));
     }
 }

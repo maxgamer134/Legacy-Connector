@@ -229,12 +229,15 @@ public class CraftingManager {
     /**
      * {@link #getRecipeList} for the mods of a release that lacked some of what the game has now: where {@code hiding}, a recipe with a thing the
      * release lacked shows as one that makes nothing. The same list object for every mod of the {@code release}.
+     *
+     * @param results whether every recipe of that release had a result: 1.3.2 and older knew only shaped and shapeless ones
      */
     @SuppressWarnings("rawtypes")
-    public synchronized List mcc$recipeList(String release, java.util.function.BooleanSupplier hiding, java.util.function.Predicate<ItemStack> lacks) {
+    public synchronized List mcc$recipeList(String release, boolean results, java.util.function.BooleanSupplier hiding, java.util.function.Predicate<ItemStack> lacks) {
         if (!(getRecipeList() instanceof WithVanilla all)) return recipes;
-        OfTheTime list = ofTheTime.get(release);
-        if (list == null || list.all != all) ofTheTime.put(release, list = new OfTheTime(all, hiding, lacks));
+        String key = results ? release + " results" : release;
+        OfTheTime list = ofTheTime.get(key);
+        if (list == null || list.all != all) ofTheTime.put(key, list = new OfTheTime(all, results, hiding, lacks));
         return list;
     }
 
@@ -456,16 +459,20 @@ public class CraftingManager {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static final class OfTheTime extends org.kylebeep.legacyconnector.core.LiveArrayList<Object> {
         private final WithVanilla all;
+        private final boolean results;
         private final java.util.function.BooleanSupplier hiding;
         private final java.util.function.Predicate<ItemStack> lacks;
         /** What stands here for each entry of the whole list. */
         private java.util.Map<Object, Object> shown = new java.util.IdentityHashMap<>();
+        /** Recipes mods added through this list: never hidden. */
+        private final java.util.Set<Object> own = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         private boolean hid;
         private boolean filled;
         private long seen;
 
-        OfTheTime(WithVanilla all, java.util.function.BooleanSupplier hiding, java.util.function.Predicate<ItemStack> lacks) {
+        OfTheTime(WithVanilla all, boolean results, java.util.function.BooleanSupplier hiding, java.util.function.Predicate<ItemStack> lacks) {
             this.all = all;
+            this.results = results;
             this.hiding = hiding;
             this.lacks = lacks;
         }
@@ -475,20 +482,31 @@ public class CraftingManager {
             boolean hide = hiding.getAsBoolean();
             long now = all.changes();
             if (filled && now == seen && hide == hid) return;
-            java.util.Map<Object, Object> known = hide ? shown : java.util.Map.of(), next = new java.util.IdentityHashMap<>();
+            java.util.Map<Object, Object> known = hide == hid ? shown : java.util.Map.of(), next = new java.util.IdentityHashMap<>();
             List<Object> entries = new ArrayList<>(all.size());
             for (int i = 0; i < all.size(); i++) {
                 Object recipe = all.get(i);
-                Object entry = recipe == null || !hide ? recipe : known.get(recipe);
-                if (entry == null && recipe != null) entry = lacking(recipe, !all.ofMod(i)) ? new NoRecipe() : recipe;
+                Object entry = recipe == null || !hide && !results || own.contains(recipe) ? recipe : known.get(recipe);
+                if (entry == null && recipe != null) {
+                    boolean ofGame = !all.ofMod(i);
+                    entry = hide && lacking(recipe, ofGame) || results && ofGame && withoutResult(recipe) ? new NoRecipe(results) : recipe;
+                }
                 next.put(recipe, entry);
                 entries.add(entry);
             }
-            shown = hide ? next : new java.util.IdentityHashMap<>();
+            shown = hide || results ? next : new java.util.IdentityHashMap<>();
             rawReplace(entries);
             filled = true;
             hid = hide;
             seen = now;
+        }
+
+        private static boolean withoutResult(Object o) {
+            try {
+                return o instanceof IRecipe recipe && recipe.getRecipeOutput() == null;
+            } catch (RuntimeException | LinkageError e) {
+                return false;
+            }
         }
 
         private boolean lacking(Object o, boolean ofGame) {
@@ -516,6 +534,7 @@ public class CraftingManager {
         public boolean add(Object o) {
             fresh();
             all.add(o);
+            own.add(o);
             shown.put(o, o); // the mod wrote it
             rawAdd(rawSize(), o);
             written();
@@ -526,6 +545,7 @@ public class CraftingManager {
         public void add(int index, Object o) {
             fresh();
             all.add(index, o);
+            own.add(o);
             shown.put(o, o);
             fresh();
         }
@@ -535,6 +555,7 @@ public class CraftingManager {
             fresh();
             List<Object> added = new ArrayList<>(c);
             boolean changed = all.addAll(index, added);
+            own.addAll(added);
             for (Object o : added) shown.put(o, o);
             fresh();
             return changed;
@@ -545,6 +566,7 @@ public class CraftingManager {
             fresh();
             all.remove(index);
             Object old = rawRemove(index);
+            own.remove(old);
             written();
             return old;
         }
@@ -554,6 +576,7 @@ public class CraftingManager {
             fresh();
             all.set(index, o);
             if (all.get(index) != o) return rawGet(index); // the game's own stay
+            own.add(o);
             shown.put(o, o);
             Object old = rawSet(index, o);
             written();
@@ -571,6 +594,17 @@ public class CraftingManager {
 
     /** Holds the place of a vanilla recipe that is gone (see {@link WithVanilla}). Vanilla's own special recipes answered no output either. */
     private static final class NoRecipe implements IRecipe {
+        private final boolean result;
+
+        NoRecipe() {
+            this(false);
+        }
+
+        /** @param result whether it says it makes a stack of nothing, for mods whose game had no recipe without a result */
+        NoRecipe(boolean result) {
+            this.result = result;
+        }
+
         @Override
         public boolean matches(InventoryCrafting inv, World world) {
             return false;
@@ -588,7 +622,7 @@ public class CraftingManager {
 
         @Override
         public ItemStack getRecipeOutput() {
-            return null;
+            return result ? new ItemStack((Item) null) : null;
         }
     }
 
