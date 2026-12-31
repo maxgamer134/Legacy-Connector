@@ -7,6 +7,7 @@ wait 40
 js nJ=Java.type;nOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('NETHER '+o);return o;};nL=function(){return server.getLevel(nJ('net.minecraft.world.level.Level').NETHER);}; 'ready'
 cmd /gamemode creative @s
 cmd /difficulty normal
+cmd /gamerule doMobSpawning true
 cmd /effect give @s minecraft:fire_resistance infinite 0 true
 cmd /execute in minecraft:the_nether run tp @s 648.5 100 8.5
 js nOn(function(){var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();return 'flying';})
@@ -20,6 +21,7 @@ wait 40
 js nJ=Java.type;nOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('NETHER '+o);return o;};nL=function(){return server.getLevel(nJ('net.minecraft.world.level.Level').NETHER);}; 'ready'
 cmd /gamemode creative @s
 cmd /difficulty normal
+cmd /gamerule doMobSpawning true
 cmd /effect give @s minecraft:fire_resistance infinite 0 true
 cmd /execute in minecraft:the_nether run tp @s 648.5 100 8.5
 js nOn(function(){var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();return 'flying';})
