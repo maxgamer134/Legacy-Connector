@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.PlayerDataStorage;
 import org.kylebeep.legacyconnector.core.LegacyMods;
 import org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122;
+import org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime;
 import org.kylebeep.legacyconnector.v1_20_1.PlayerFileEvents1201;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,7 +20,7 @@ public abstract class PlayerDataStorageNewPlayerMixin {
     private Optional<CompoundTag> legacyconnector$newPlayer(Optional<CompoundTag> data, Player player) {
         if (data.isPresent()) return data;
         var directory = ((PlayerDataStorage) (Object) this).getPlayerDir();
-        if (LegacyMods.hasFamily("1.20.1")) PlayerFileEvents1201.loadFromFile(player, directory, player.getStringUUID());
+        if (Forge1201Runtime.active()) PlayerFileEvents1201.loadFromFile(player, directory, player.getStringUUID());
         if (LegacyMods.hasFamily("1.12.2")) ForgeEvents1122.loadFromFile(player, directory, player.getStringUUID());
         if (LegacyMods.hasFamily("1.7.10")) EventBridge1710.loadFromFile(player, directory, player.getStringUUID());
         return data;
