@@ -1,6 +1,8 @@
 # claude/animated-parts-1122 7326feeff7, 1.12.2: parts a blockstate marks static=false are drawn and moved by the block's AnimationTESR.
-# CONTROL 91e26f32a3: PILLAR MOVED and PUMP MOVED must FAIL (pillar stands still, pump has no head).
-# pillar-a/b/c differ and the pillar is seen once, not twice. pump-rest: both pumps have a head (facing west and east). pump-out: the left one's head is pushed out.
+# CONTROL 91e26f32a3: PILLAR MOVED and PUMP HEAD must FAIL (pillar stands still, pump has no head).
+# pillar-a/b/c differ and the pillar is seen once, not twice. pump-rest: both pumps have a head (facing west and east). pump-out: the left one's head is where it was, as in 1.12.2.
+# The mod's joint file is armatures/block/pump_head.json, its model block/mana_pump_head: Forge (ModelLoader$VanillaLoader) looks for a file of the
+# model's own name, so the head never followed the animation in 1.12.2.
 failures: all
 mods: 1.12.2 BloodMagic-1.12.2-2.4.3
 mods: 1.12.2 Guide-API-1.12-2.1.8
@@ -39,7 +41,7 @@ wait 14
 js lcC=lcGrab(-1.5,150.5,4.0,0.7,1.0); ''+lcC.length
 shot pillar-c
 expect ^PILLAR MOVED true :: 'PILLAR MOVED '+(Math.max(lcDiff(lcA,lcB),lcDiff(lcA,lcC))>0.02)+' '+lcDiff(lcA,lcB).toFixed(3)+' '+lcDiff(lcA,lcC).toFixed(3)
-# frozen, with the mod's own animation parameter (TilePump.move, 0 to 0.5) at its two ends. The head follows it only in the state "moving",
+# frozen, with the mod's own animation parameter (TilePump.move, 0 to 0.5) at its two ends, the second one in the state "moving",
 # which TilePump.readPacketNBT enters when the server's "active" changes: the scene hands the client that packet's tag.
 cmd /tick freeze
 js lcMove=function(v){mc.executeBlocking(function(){var t=lcAt(3).legacy(),f=t.getClass().getDeclaredField('move');f.setAccessible(true);f.get(t).setValue(v);mc.particleEngine.setLevel(mc.level);});return 'move '+v;}; lcMove(0.0)
@@ -54,7 +56,10 @@ js lcMove(0.5)
 wait 20
 js lcO=lcGrab(3.5,150.5,4.0,1.0,0.6); ''+lcO.length
 shot pump-out
-expect ^PUMP MOVED true :: 'PUMP MOVED '+(lcDiff(lcR,lcO)>0.02)+' '+lcDiff(lcR,lcO).toFixed(3)
+expect ^PUMP STANDS true :: 'PUMP STANDS '+(lcDiff(lcR,lcO)<0.005)+' '+lcDiff(lcR,lcO).toFixed(3)
+# the strip under the pipe, where only the head is: lit with a head, the black wall without
+js lcMean=function(a){var s=0;for(var i=0;i<a.length;i++){s+=a[i];}return a.length?s/a.length:-1;}; lcH=lcGrab(3.25,150.094,4.3125,0.06,0.02); ''+lcH.length
+expect ^PUMP HEAD true :: 'PUMP HEAD '+(lcMean(lcH)>40)+' '+lcMean(lcH).toFixed(1)+' of '+lcH.length
 js lcMove(0.0)
 js lcActive(false)
 expect ^STATE default$ :: lcState()
