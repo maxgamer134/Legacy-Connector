@@ -102,6 +102,11 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         return org.kylebeep.legacyconnector.core.LegacyMobRules.pathCost(type, malus, true, swims);
     }
 
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new Navigation1710(this, level);
+    }
+
     /** Sets (or with null clears) what water costs the next search, around {@code World.getEntityPathToXYZ}. */
     public void mcc$searchWater(Float cost) {
         mcc$searchWater = cost;

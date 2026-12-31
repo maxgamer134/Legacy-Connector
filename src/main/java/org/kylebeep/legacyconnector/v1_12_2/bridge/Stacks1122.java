@@ -558,6 +558,39 @@ public final class Stacks1122 {
         }
     }
 
+    /**
+     * Beside a saved stack: the components {@link #modernOnly} carries. In a saved form they were gone. What the written tag says itself is left out: a mod
+     * that takes a name or an enchantment out of the saved tag means it.
+     */
+    public static void writeExtra(ItemStack stack, NBTTagCompound tag) {
+        net.minecraft.nbt.CompoundTag modern = tag.mcc$modern();
+        if (modern.contains(COMPONENTS)) modern.remove(COMPONENTS); // a mod writes into a tag it read
+        var backing = stack.mcc$backing();
+        var extra = backing != null && !backing.isEmpty() ? modernOnly(backing) : stack.mcc$modernExtra;
+        if (extra == null || stack.isEmpty()) return;
+        try {
+            var said = toModern(new ItemStack(new NBTTagCompound(modern.copy()))).getComponentsPatch();
+            var rest = extra.forget(t -> said.get(t) != null);
+            if (rest.isEmpty()) return;
+            org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.encode(net.minecraft.core.component.DataComponentPatch.CODEC, rest).result()
+                    .ifPresent(t -> modern.put(COMPONENTS, t));
+        } catch (RuntimeException | LinkageError e) {
+            // the stack is saved with what 1.12.2 knew
+        }
+    }
+
+    /** What {@link #writeExtra} wrote, or null. */
+    public static net.minecraft.core.component.DataComponentPatch readExtra(NBTTagCompound tag) {
+        var saved = tag.mcc$modern().get(COMPONENTS);
+        if (saved == null) return null;
+        try {
+            var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries());
+            return net.minecraft.core.component.DataComponentPatch.CODEC.parse(ops, saved).result().orElse(null);
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
     /** Applies the component changes {@link #keepComponents} stored, and takes them out of the custom data. */
     private static void restoreComponents(net.minecraft.nbt.CompoundTag data, net.minecraft.world.item.ItemStack out) {
         var saved = data.get(COMPONENTS);

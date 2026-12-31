@@ -4953,7 +4953,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public legacyconnector.v1_7_10.net.minecraft.pathfinding.PathEntity mcc$pathTo(Entity entity, double x, double y, double z, float distance,
             boolean passOpenDoors, boolean openDoors, boolean avoidWater, boolean swim) {
         if (entity == null || !(entity.mcc$entity instanceof net.minecraft.world.entity.Mob mob) || !(mob.level() instanceof ServerLevel level)) return null;
-        var navigation = new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(mob, level) {
+        var navigation = new org.kylebeep.legacyconnector.v1_7_10.entity.Navigation1710(mob, level) {
             net.minecraft.world.level.pathfinder.Path mcc$find(BlockPos target, float range) {
                 return createPath(java.util.Set.of(target), 8, false, 0, range);
             }
