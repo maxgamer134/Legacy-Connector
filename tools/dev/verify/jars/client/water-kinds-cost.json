@@ -1,0 +1,110 @@
+{
+ "suite": "water-kinds-cost",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "Thaumcraft-1.7.10-4.2.3.5"
+   ],
+   "file": "Thaumcraft-1.7.10-4.2.3.5.jar",
+   "project": "curseforge",
+   "version": "2227552",
+   "size": 12565807,
+   "sha1": "3f51b473f9ef7a94d1a9e01f6784af1cfd811649",
+   "sha512": "7702c1d4a7fc47031c9daf6aa1edd5972f46ac5fb8b4289ed7ae7c45a3c95070c97e4eeb76c3bf9c14bd95f91575997521249f1c3a64130365dff92a0b766ff3",
+   "url": "https://mediafilez.forgecdn.net/files/2227/552/Thaumcraft-1.7.10-4.2.3.5.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "Baubles-1.7.10-1.0.1.10"
+   ],
+   "file": "Baubles-1.7.10-1.0.1.10.jar",
+   "project": "curseforge",
+   "version": "2224857",
+   "size": 95415,
+   "sha1": "b6e6ce2d0476d1d53686440f2fc70d2a27e289c2",
+   "sha512": "207da717d336b8a44719cd7a157722144f641160f5cb87ed82a79007345dbe19b7b654a9d5824154e24b831919620806cb287487ba2886a823e5045a4c179a52",
+   "url": "https://mediafilez.forgecdn.net/files/2224/857/Baubles-1.7.10-1.0.1.10.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "OpenBlocks-1.7.10-1.6"
+   ],
+   "file": "OpenBlocks-1.7.10-1.6.jar",
+   "project": "curseforge",
+   "version": "2386733",
+   "size": 2799187,
+   "sha1": "36fc3d194aa24101e49c2e6cf755e2f5f84f9c9c",
+   "sha512": "4964e95cba4be38e37b6e7834f96e060484ffd4fea1fd238eafc4934a4b83aaf0b36690454e489d9664a53c3dec9f667c59003d2baecd3f0911a58f2598d03d0",
+   "url": "https://mediafilez.forgecdn.net/files/2386/733/OpenBlocks-1.7.10-1.6.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "OpenModsLib-1.7.10-0.10.1"
+   ],
+   "file": "OpenModsLib-1.7.10-0.10.1.jar",
+   "project": "curseforge",
+   "version": "2765573",
+   "size": 2162732,
+   "sha1": "208922b8f7983aa2a0ad21fae3459439a6a79e95",
+   "sha512": "e868bc5fe198d7e825e6898c88b1f6a17a254d0e2bbf3763bb684e54047662918d8d4bc60f04ad7072a221277e50878c5f7b5bbbae1259a8c93f87e84759a31d",
+   "url": "https://mediafilez.forgecdn.net/files/2765/573/OpenModsLib-1.7.10-0.10.1.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "rustic-1.1.6"
+   ],
+   "file": "rustic-1.1.6.jar",
+   "project": "curseforge",
+   "version": "3053139",
+   "size": 1390234,
+   "sha1": "c730a1fde66beea4d8cb5ef1c8be7bce990126b1",
+   "sha512": "39aa117dfd186d688c5ec6a3a6a83caf2eb9314ce96f765ea92162c744ef5e6de0580cfa858eee9356df9fb0aceb9838d0c365b0b9517cc8cf8eb76af9895b89",
+   "url": "https://mediafilez.forgecdn.net/files/3053/139/rustic-1.1.6.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "TConstruct-1.7.10-1.8.8"
+   ],
+   "file": "TConstruct-1.7.10-1.8.8.jar",
+   "project": "rxIIYO6c",
+   "version": "qTJGiuCo",
+   "size": 5601409,
+   "sha1": "f41c91344ad8ed5de74b3bbba8c055594887785a",
+   "sha512": "7fc0efac14ef745cceb96d427a9f6c817de6a1f4c789b2aa39a3d7c0cd50eb482f0af77c2464b860af76471344690df63937426e975b25377aa05e418bb616f8",
+   "url": "https://cdn.modrinth.com/data/rxIIYO6c/versions/qTJGiuCo/TConstruct-1.7.10-1.8.8.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "Mantle-1.7.10-0.3.2b"
+   ],
+   "file": "Mantle-1.7.10-0.3.2b.jar",
+   "project": "Cg6Uc79H",
+   "version": "QIPKIINd",
+   "size": 202458,
+   "sha1": "56552968dc8df9a3ad0f909024d086f3748844dc",
+   "sha512": "35c8841648a5264e45e52d8191dd0ba357d11764c13563c7596e1ca1c1c42c6184a52d0e1e154341c7ed47d33cdc131434035b0953d981a0528d19e4a44a2e32",
+   "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/QIPKIINd/Mantle-1.7.10-0.3.2b.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "megaloot-1.12.2-0.2.40"
+   ],
+   "file": "megaloot-1.12.2-0.2.40.jar",
+   "project": "nfjEJNut",
+   "version": "RqpIuR4j",
+   "size": 1249728,
+   "sha1": "afda0b100c77308e1c2fb9559873b4cf4ecaaab1",
+   "sha512": "15c24aa8ee2499f670559f27c69b98da90d1acc75aa5db86c88f4986b5b801618805f9dd91bc4c854f3c1211ca6c239e003397087a7d5cafa04e4ef179b17eee",
+   "url": "https://cdn.modrinth.com/data/nfjEJNut/versions/RqpIuR4j/megaloot-1.12.2-0.2.40.jar"
+  }
+ ],
+ "missing": []
+}

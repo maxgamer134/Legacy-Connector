@@ -54,6 +54,7 @@ public final class WaterKinds {
 
     /** Whether every one of today's blocks of its kind stays where a liquid flows; false without such a block. {@code game}: whether a liquid flows into a state of the game's own. */
     static boolean stays(FluidProof block, Predicate<BlockState> game) {
+        if (PathCost.count) PathCost.kinds++;
         List<Block> today = TODAY.computeIfAbsent(block, b -> today(b.mcc$waterKind()));
         for (Block one : today) if (!(one instanceof LiquidBlockContainer) && game.test(one.defaultBlockState())) return false;
         return !today.isEmpty();

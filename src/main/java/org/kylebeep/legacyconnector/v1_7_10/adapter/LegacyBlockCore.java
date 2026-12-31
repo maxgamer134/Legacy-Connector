@@ -94,6 +94,7 @@ public final class LegacyBlockCore {
     @HostOverride
     public net.minecraft.world.level.pathfinder.PathType getBlockPathType(net.minecraft.world.level.block.state.BlockState state,
             net.minecraft.world.level.BlockGetter level, BlockPos pos, @javax.annotation.Nullable net.minecraft.world.entity.Mob mob) {
+        if (org.kylebeep.legacyconnector.core.PathCost.count) org.kylebeep.legacyconnector.core.PathCost.typed++;
         var type = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyPathing.pathType(legacy, state, level, pos);
         if (type == null && bound.ownWalkable) type = PlacedAnswers1710.walkable(legacy, level, pos);
         return type != null ? type : host.mcc$super$getBlockPathType(state, level, pos, mob);
@@ -102,6 +103,8 @@ public final class LegacyBlockCore {
     /** The last question about a block on a mob's path: 1.7.10 asked {@code getBlocksMovement} (its material), the modern game asks whether the collision box is a full cube. */
     @HostOverride
     protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        if (org.kylebeep.legacyconnector.core.PathCost.count) org.kylebeep.legacyconnector.core.PathCost.asks++;
+        if (org.kylebeep.legacyconnector.core.PathCost.old) return host.mcc$super$isPathfindable(state, type);
         Binding b = bound;
         if (type == net.minecraft.world.level.pathfinder.PathComputationType.LAND && !b.ownWalkable) { // one that looks at its place was asked before
             if (b.walked == 0) {

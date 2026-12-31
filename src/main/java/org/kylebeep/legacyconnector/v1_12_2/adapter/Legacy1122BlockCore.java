@@ -2086,6 +2086,7 @@ public final class Legacy1122BlockCore {
     @HostOverride
     public net.minecraft.world.level.pathfinder.PathType getBlockPathType(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
             @javax.annotation.Nullable net.minecraft.world.entity.Mob mob) {
+        if (org.kylebeep.legacyconnector.core.PathCost.count) org.kylebeep.legacyconnector.core.PathCost.typed++;
         if (!pathNode && !passable) return host.mcc$super$getBlockPathType(state, level, pos, mob);
         try {
             var access = WorldBridge1122.access(level);
@@ -2122,6 +2123,8 @@ public final class Legacy1122BlockCore {
     /** The last question about a block on a mob's path: 1.12.2 asked {@code isPassable} (its material), the modern game asks whether the collision box is a full cube. */
     @HostOverride
     protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        if (org.kylebeep.legacyconnector.core.PathCost.count) org.kylebeep.legacyconnector.core.PathCost.asks++;
+        if (org.kylebeep.legacyconnector.core.PathCost.old) return host.mcc$super$isPathfindable(state, type);
         if (type == net.minecraft.world.level.pathfinder.PathComputationType.LAND && !passable) { // one that looks at its place was asked before
             int meta = state.getValue(Legacy1122Block.META);
             if (walked[meta] == 0) {
