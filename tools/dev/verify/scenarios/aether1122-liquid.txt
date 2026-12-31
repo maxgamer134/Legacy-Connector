@@ -1,0 +1,31 @@
+# The Aether's (1.12.2) liquid generator places a water source into a pocket with one open side and ticks it at once (immediateBlockTick): the water runs
+# into the open side in the same server task.
+mods: 1.12.2 aether-1.12.2-v1.5.4.1
+world: minecraft:flat
+failures: all
+player: safe
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.options.hideGui=false; 'hud'
+wait 20
+wait 60
+cmd /gamemode creative @s
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');BR=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');tOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='threw '+e;}});log.info('LIQ '+o);return o;};'ready'
+js tPlace=function(){var L=server.overworld();var st=function(i){return BR.BLOCK.get(RL.parse(i)).defaultBlockState();};var H=st('aether_legacy:holystone');for(var x=5;x<=11;x++)for(var z=5;z<=11;z++){L.setBlockAndUpdate(new BP(x,79,z),st('minecraft:stone'));L.setBlockAndUpdate(new BP(x,80,z),st('minecraft:air'));L.setBlockAndUpdate(new BP(x,81,z),st('minecraft:air'));}[[8,79,8],[8,81,8],[7,80,8],[8,80,7],[8,80,9]].forEach(function(p){L.setBlockAndUpdate(new BP(p[0],p[1],p[2]),H);});var G=T('com.gildedgames.the_aether.world.biome.decoration.AetherGenLiquids');var w=T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(L);var LP=T('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos');var made=new G().generate(w,new (T('java.util.Random'))(1),new LP(8,80,8));var name=function(x,z){return String(BR.BLOCK.getKey(L.getBlockState(new BP(x,80,z)).getBlock()).getPath());};return 'made '+made+' centre '+name(8,8)+' open '+name(9,8);};'ready'
+js tPlaced=tOn(tPlace)
+expect ^made true centre water open water$ :: tPlaced
+wait 40
+cmd /tp @s 11.5 83 8.5 90 45
+wait 20
+shot aether-liquid1122-pocket
+# generated Aether land: water sources beside air that never ran (a number to compare between the two builds, not judged here)
+js tOn(function(){var l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location()).indexOf('aether_i')>=0)l=k;}tAe=l;var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,-11640.5,170.0,-11520.5,-90.0,35.0);return 'moved to '+l.dimension().location();})
+wait 600
+js tCount=function(cx0){var src=0,still=0,W=T('net.minecraft.world.level.block.Blocks').WATER,D=T('net.minecraft.core.Direction');for(var cx=cx0;cx<cx0+4;cx++)for(var cz=-724;cz<-716;cz++){var c=tAe.getChunk(cx,cz);for(var x=0;x<16;x++)for(var z=0;z<16;z++)for(var y=0;y<160;y++){var p=new BP(cx*16+x,y,cz*16+z),s=c.getBlockState(p);if(String(s.getBlock())!=String(W)||!s.getFluidState().isSource())continue;src++;var sides=[D.NORTH,D.SOUTH,D.EAST,D.WEST];for(var i=0;i<4;i++)if(tAe.getBlockState(p.relative(sides[i])).isAir()){still++;break;}}}return 'chunks '+cx0+' sources '+src+' beside-air '+still;};'ready'
+js tOn(function(){return tCount(-732);})
+js tOn(function(){return tCount(-728);})
+shot aether-liquid1122-land

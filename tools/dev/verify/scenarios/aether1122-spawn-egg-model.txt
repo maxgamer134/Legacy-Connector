@@ -1,0 +1,35 @@
+# A resource pack changes the model of one of The Aether's (1.12.2) spawn eggs: that egg keeps the pack's model and no other egg takes it, after the
+# pack is chosen and after F3+T.
+mods: 1.12.2 aether-1.12.2-v1.5.4.1
+world: minecraft:flat
+failures: all
+player: safe
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.options.hideGui=false; 'hud'
+wait 20
+wait 60
+cmd /gamemode creative @s
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');BR=T('net.minecraft.core.registries.BuiltInRegistries');MRL=T('net.minecraft.client.resources.model.ModelResourceLocation');mdl=function(id){return mc.getModelManager().getModel(MRL.inventory(id));};tex=function(id){return String(mdl(id).getParticleIcon().contents().name());};'ready'
+js tEggs=[];var it=BR.ITEM.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getNamespace())=='aether_legacy'&&tex(k)=='minecraft:item/spawn_egg')tEggs.push(k);};tEggs.sort(function(a,b){return String(a)<String(b)?-1:1;});tOwn=tEggs[0];log.info('EGGS '+tEggs.join(','));'eggs '+tEggs.length
+# same: the other eggs still have one baked model between them; alone: the changed egg's model is nobody else's
+js tSay=function(){var others=true,same=true,alone=true;for(var i=1;i<tEggs.length;i++){others=others&&tex(tEggs[i])=='minecraft:item/spawn_egg';same=same&&mdl(tEggs[i])==mdl(tEggs[1]);alone=alone&&mdl(tEggs[i])!=mdl(tOwn);}return 'eggs '+(tEggs.length>=4)+' own '+tex(tOwn)+' others '+others+' same '+same+' alone '+alone;};'ready'
+expect ^eggs true own minecraft:item/spawn_egg others true same true alone false$ :: tSay()
+js (function(){var F=java.nio.file.Files,P=java.nio.file.Paths,d='resourcepacks/lcprobe/assets/'+tOwn.getNamespace()+'/models/item';F.createDirectories(P.get(d));F.write(P.get('resourcepacks/lcprobe/pack.mcmeta'),new java.lang.String('{"pack":{"pack_format":34,"description":"lc probe"}}').getBytes('UTF-8'));F.write(P.get(d+'/'+tOwn.getPath()+'.json'),new java.lang.String('{"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/diamond"}}').getBytes('UTF-8'));var r=mc.getResourcePackRepository();r.reload();var ok=r.addPack('file/lcprobe');mc.reloadResourcePacks();return 'pack '+ok+' for '+tOwn;})()
+wait 100
+expect within 60 ^true$ :: String(mc.getOverlay()==null)
+expect ^eggs true own minecraft:item/diamond others true same true alone true$ :: tSay()
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);for(var n=0;n<9&&n<tEggs.length;n++)p.getInventory().setItem(n,new (T('net.minecraft.world.item.ItemStack'))(BR.ITEM.get(tEggs[n])));p.containerMenu.broadcastChanges();});return 'given';})()
+wait 20
+shot spawn-eggs-pack-chosen
+# the same reload as F3+T
+js mc.reloadResourcePacks();'reloading'
+wait 100
+expect within 60 ^true$ :: String(mc.getOverlay()==null)
+expect ^eggs true own minecraft:item/diamond others true same true alone true$ :: tSay()
+shot spawn-eggs-pack-reloaded
+logabsent Generated pack contributor .* failed

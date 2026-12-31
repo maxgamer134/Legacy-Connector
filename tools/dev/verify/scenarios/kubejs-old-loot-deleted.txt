@@ -1,0 +1,29 @@
+# The loot change of an old KubeJS server script ends when the script is deleted and the game reloads.
+mods: . kubejs-neoforge-2101.7.2-build.381
+mods: . rhino-2101.2.8-build.91
+world: minecraft:flat
+failures: all
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.options.hideGui=false; 'hud'
+wait 20
+wait 60
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');BR=T('net.minecraft.core.registries.BuiltInRegistries');drops=function(){var o='not run';server.executeBlocking(function(){try{var bs=BR.BLOCK.get(RL.parse('minecraft:hay_block')).defaultBlockState();var l=T('net.minecraft.world.level.block.Block').getDrops(bs,server.overworld(),new (T('net.minecraft.core.BlockPos'))(0,100,0),null,null,new (T('net.minecraft.world.item.ItemStack'))(T('net.minecraft.world.item.Items').DIAMOND_PICKAXE));var r=[];for(var i=0;i<l.size();i++)r.push(l.get(i).getCount()+'x '+BR.ITEM.getKey(l.get(i).getItem()));o=r.join(',');}catch(e){o='threw '+e;}});return o;};'ready'
+expect ^1x minecraft:hay_block$ :: drops()
+js (function(){var F=java.nio.file.Files,P=java.nio.file.Paths;F.createDirectories(P.get('kubejs/server_scripts'));F.write(P.get('kubejs/server_scripts/lc_loot.js'),new java.lang.String("onEvent('block.loot_tables', event => { event.addSimpleBlock('minecraft:hay_block', 'minecraft:diamond') })\n").getBytes('UTF-8'));return 'written';})()
+cmd /reload
+wait 200
+expect within 30 ^1x minecraft:diamond$ :: drops()
+js (function(){var F=java.nio.file.Files,P=java.nio.file.Paths;return 'deleted '+F.deleteIfExists(P.get('kubejs/server_scripts/lc_loot.js'));})()
+cmd /reload
+wait 200
+expect ^1x minecraft:hay_block$ :: drops()
+# a second reload changes nothing more
+cmd /reload
+wait 200
+expect ^1x minecraft:hay_block$ :: drops()
+logabsent The old KubeJS calls could not be set up|InvalidInjectionException.*KubeJSOldScripts
