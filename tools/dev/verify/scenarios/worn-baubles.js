@@ -51,6 +51,13 @@
         slots: function () {
             return 'slots ' + Java.from(Java.type('legacyconnector.v1_7_10.baubles.api.expanded.BaubleExpandedSlots').getCurrentSlotAssignments()).join(' ');
         },
+        fill: function (server) {
+            return onServer(server, function (player) {
+                var items = player.getInventory().items;
+                for (var i = 0; i < items.size(); i++) items.set(i, new Stack(Items.get(Id.parse('minecraft:stone')), 64));
+                return 'free slot ' + player.getInventory().getFreeSlot();
+            });
+        },
         // where the diamonds are: in the bag, on the ground, in the slot
         diamonds: function (server, slot) {
             return onServer(server, function (player) {
