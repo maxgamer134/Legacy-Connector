@@ -202,18 +202,43 @@ class Manifests(unittest.TestCase):
                 suite_jars.fetch("mc189", d)
             self.assertEqual([], [f for _, _, files in os.walk(d) for f in files])
 
-    def test_two_sources_and_no_other(self):
+    def test_three_sources_and_no_other(self):
         sha = "ab" * 32
         old = {"line": ["1.3.1", "Timber"], "file": "[1.3.1] Timber.zip", "project": "mcarchive", "version": sha, "sha512": "0" * 128, "size": 1,
                "url": "https://b2.mcarchive.net/file/mcarchive/" + sha + "/%5B1.3.1%5D%20Timber.zip"}
         new = dict(old, project="p", version="v", url=suite_jars.CDN + "p/versions/v/t.zip")
         self.assertEqual([], suite_jars.bad_entries("s", {"jars": [old]}))
         self.assertEqual([], suite_jars.bad_entries("s", {"jars": [new]}))
-        for entry, url in ((old, old["url"].replace("https:", "http:")), (old, old["url"].replace("b2.mcarchive.net", "b2.mcarchive.net.example.org")),
+        third = dict(old, project="curseforge", version="3051450", file="A b-1.0.jar", url="https://mediafilez.forgecdn.net/files/3051/450/A%20b-1.0.jar")
+        self.assertEqual([], suite_jars.bad_entries("s", {"jars": [dict(third, line=["1.12.2", "A b"])]}))
+        self.assertEqual("https://mediafilez.forgecdn.net/files/2283/7/x.jar", suite_jars.curse_url("2283007", "x.jar"))
+        for entry, url in ((third, third["url"].replace("3051/450", "3051/451")), (third, third["url"].replace("mediafilez", "example")), (third, third["url"] + "?x"),
+                           (third, old["url"]), (dict(third, version="../1"), third["url"]), (old, old["url"].replace("https:", "http:")), (old, old["url"].replace("b2.mcarchive.net", "b2.mcarchive.net.example.org")),
                            (old, old["url"].replace("b2.mcarchive.net", "example.org")), (old, old["url"].replace(sha, "cd" * 32)), (old, old["url"] + "?x"),
                            (old, "https://b2.mcarchive.net/file/other/" + sha + "/%5B1.3.1%5D%20Timber.zip"), (new, old["url"]), (old, new["url"]),
                            (new, "https://www.dropbox.com/s/x/Timber.zip?dl=1")):
             self.assertEqual(1, len(suite_jars.bad_entries("s", {"jars": [dict(entry, url=url)]})), url)
+
+    def test_a_file_of_curseforge_counts_only_with_the_same_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "renamed.jar")
+            with open(path, "wb") as f:
+                f.write(b"the mod")
+            sha1 = suite_jars.digest(path, "sha1")
+            files = {sha1: ("3051450", "mod-1.0.jar")}
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"the mod")):
+                entry = suite_jars.cursed(path, sha1, files)
+                self.assertEqual(("mod-1.0.jar", "3051450", 7), (entry["file"], entry["version"], entry["size"]))
+                self.assertTrue(suite_jars.known_source(entry))
+                self.assertIsNone(suite_jars.cursed(path, "0" * 40, files))
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"another")):
+                self.assertIsNone(suite_jars.cursed(path, sha1, files))
+
+    def test_every_number_of_curseforge_can_be_an_address(self):
+        for sha1, (number, name) in suite_jars.curse_files().items():
+            self.assertRegex(sha1, r"^[0-9a-f]{40}$")
+            self.assertRegex(number, r"^[1-9][0-9]{3,9}$")
+            self.assertRegex(name, suite_jars.FILE)
 
     def test_a_name_inside_a_longer_word_is_another_mod(self):
         self.assertTrue(suite_jars.other_mod("Botania", "aiotbotania-1.14.4-1.1.1.jar"))

@@ -1,0 +1,10 @@
+# Files of CurseForge that suites and client scenarios use and that neither Modrinth nor MCArchive has: <SHA-1> <file number> <file name there>.
+# suite_jars.py pin reads this and compares the bytes; find a number with tools/compat/fetch_curseforge.py <slug> --mc <version> --list.
+a4c2d01f98350fe41374666db8e1419f770a1609 3051450 twilightforest-1.12.2-3.11.1021-universal.jar
+36fc3d194aa24101e49c2e6cf755e2f5f84f9c9c 2386733 OpenBlocks-1.7.10-1.6.jar
+208922b8f7983aa2a0ad21fae3459439a6a79e95 2765573 OpenModsLib-1.7.10-0.10.1.jar
+6c231ff28e0c80025b0ec11f86ce9de1e9d109db 2699056 OpenBlocks-1.12.2-1.8.1.jar
+2888052ca2727a875ac13fa266e74b53e90cfab4 2230908 ironchest-1.7.10-6.0.62.742-universal.jar
+210cc6b18b63ae0d3110b8e8ed843bc847627eb0 2699055 OpenModsLib-1.12.2-0.12.2.jar
+bc5624de13f26fe83e7a99431a812531c8f558a9 3213136 animania-1.12.2-base-2.0.3.28.jar
+868d96028427e39495f441e43e60a9b77225b5ad 2661859 CraftStudioAPI-universal-1.0.1.95-mc1.12-alpha.jar
