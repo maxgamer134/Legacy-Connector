@@ -4,11 +4,16 @@ No player can join those servers from here, so this file is NOT written by the o
 chest, moved unchanged. In both versions the bytecode of the chest (ContainerHelper.saveAllItems), of the player's Inventory.save and of
 PlayerEnderChestContainer.createTag does the same for a stack: a new compound, "Slot" as a byte, then ItemStack.save into it. Only the slot differs:
 armour is 100 to 103, the second hand 150, which is -106 as a byte. The other keys are the ones Entity.saveWithoutId (with Forge's CanUpdate and
-ForgeData), LivingEntity, Player and ServerPlayer write, in their order and types, with a new player's values. ForgeCaps is left out: Forge writes it
-only when a mod gives players a capability.
+ForgeData), LivingEntity, Player and ServerPlayer write, in their order and types, with a new player's values.
+
+What mods keep about a player is assembled the same way, as the bytecode of Forge and of the mod writes it:
+- "capabilities" in the plan: ForgeCaps, a compound with the mod's value under the capability's name (CapabilityDispatcher.serializeNBT). Here the value is
+  one stack (ItemStack.save into a new compound, no slot). Without it there is no ForgeCaps: Forge writes it only when a mod gives players a capability.
+- "beside": a compressed file of the mod's own beside the player's, with an ItemStackHandler ("Size", and "Items" with "Slot" as an int).
 """
 import gzip
 import io
+import os
 import struct
 
 BYTE, SHORT, INT, LONG, FLOAT, DOUBLE, BYTES, STRING, LIST, COMPOUND, INTS, LONGS = range(1, 13)
@@ -82,13 +87,29 @@ def write(root):
 
 def moved(stacks, places):
     """[chest slot, new slot] of each stack: the stack as the server wrote it, with the new slot."""
-    out = []
-    for old, new in places:
-        stack = next((s for s in stacks if s["Slot"][1] == old), None)
-        if stack is None:
-            raise SystemExit("original_world: the original server saved no stack in slot %d of the chest" % old)
-        out.append(dict(stack, Slot=(BYTE, new)))
-    return LIST, (COMPOUND, out)
+    return LIST, (COMPOUND, [dict(stack_in(stacks, old), Slot=(BYTE, new)) for old, new in places])
+
+
+def stack_in(stacks, slot):
+    stack = next((s for s in stacks if s["Slot"][1] == slot), None)
+    if stack is None:
+        raise SystemExit("original_world: the original server saved no stack in slot %d of the chest" % slot)
+    return stack
+
+
+def capabilities(stacks, plan):
+    """ForgeCaps: {capability: chest slot} of the stack it holds."""
+    return {name: (COMPOUND, {k: v for k, v in stack_in(stacks, slot).items() if k != "Slot"}) for name, slot in plan.items()}
+
+
+def beside(stacks, plan):
+    """The compound of a mod's own file: its storage, numbers, switches and notes."""
+    items = [dict({"Slot": (INT, new)}, **{k: v for k, v in stack_in(stacks, old).items() if k != "Slot"}) for old, new in plan["slots"]]
+    out = {plan["inventory"]: (COMPOUND, {"Items": (LIST, (COMPOUND, items)), "Size": (INT, plan["size"])})}
+    out.update({k: (INT, v) for k, v in plan["ints"].items()})
+    out.update({k: (BYTE, v) for k, v in plan["flags"].items()})
+    out["tasks"] = LIST, (COMPOUND, [{"index": (INT, i), "todo": (STRING, text)} for i, text in enumerate(plan["tasks"])])
+    return out
 
 
 def flags(*names, on=()):
@@ -106,6 +127,7 @@ def player(stacks, plan, data_version):
         "FallDistance": (FLOAT, 0.0), "Fire": (SHORT, -20), "Air": (SHORT, 300), "OnGround": (BYTE, 1), "Invulnerable": (BYTE, 0), "PortalCooldown": (INT, 0),
         "UUID": (INTS, [1, 2, 3, 4]),  # the scene puts its own player's here and names the file after it
         "CanUpdate": (BYTE, 1), "ForgeData": (COMPOUND, {"lc_own": (INT, 3)}),
+        **({"ForgeCaps": (COMPOUND, capabilities(stacks, plan["capabilities"]))} if "capabilities" in plan else {}),
         # LivingEntity
         "Health": (FLOAT, 20.0), "HurtTime": (SHORT, 0), "HurtByTimestamp": (INT, 0), "DeathTime": (SHORT, 0), "AbsorptionAmount": (FLOAT, 0.0),
         "Attributes": (LIST, (COMPOUND, [
@@ -130,7 +152,8 @@ def player(stacks, plan, data_version):
 
 
 def assemble(chunk, plan, path):
-    """`chunk`: the bytes of the chunk with the chest, as the original server saved them; `path`: the player file to write. Returns its keys."""
+    """`chunk`: the bytes of the chunk with the chest, as the original server saved them; `path`: the player file to write (a mod's own file goes beside it).
+    Returns the player's keys."""
     root = read(chunk)
     level = root["Level"][1] if "Level" in root else root
     tiles = (level.get("TileEntities") or level["block_entities"])[1][1]
@@ -138,7 +161,12 @@ def assemble(chunk, plan, path):
     chest = next((t for t in tiles if tuple(t[k][1] for k in "xyz") == place), None)
     if chest is None:
         raise SystemExit("original_world: the original server saved no chest at %s,%s,%s" % place)
-    made = player(chest["Items"][1][1], plan, root["DataVersion"][1])
+    stacks = chest["Items"][1][1]
+    made = player(stacks, plan, root["DataVersion"][1])
     with gzip.open(path, "wb") as f:
         f.write(write(made))
+    if "beside" in plan:
+        name, end = os.path.splitext(path)
+        with gzip.open(name + plan["beside"]["suffix"] + end, "wb") as f:
+            f.write(write(beside(stacks, plan["beside"])))
     return sorted(made)

@@ -72,6 +72,27 @@ class PlayerFile(unittest.TestCase):
             self.assertEqual("previousPlayerGameType" in made, not modern)
             self.assertEqual(original_world.read_nbt(data)["abilities"]["mayBuild"], 1)  # the tool's other reader reads it too
 
+    def test_what_mods_keep_about_a_player(self):
+        f = original_player_file
+        plan = {"chest": [1, 100, 1], "inventory": [], "ender": [], "pos": [0.0, 0.0, 0.0], "capabilities": {"mod:worn": 2},
+                "beside": {"suffix": "_mod", "inventory": "inv", "size": 45, "slots": [[2, 30]], "ints": {"ticks": 0}, "flags": {"seen": 1}, "tasks": ["a note"]}}
+        for modern in (False, True):
+            stack, chunk = self.chunk(modern)
+            own = {k: v for k, v in stack.items() if k != "Slot"}
+            with tempfile.TemporaryDirectory() as d:
+                f.assemble(chunk, plan, os.path.join(d, "player.dat"))
+                with gzip.open(os.path.join(d, "player.dat")) as file:
+                    made = f.read(file.read())
+                with gzip.open(os.path.join(d, "player_mod.dat")) as file:
+                    beside = file.read()
+            saved = f.read(f.write(own))
+            self.assertEqual(made["ForgeCaps"], (f.COMPOUND, {"mod:worn": (f.COMPOUND, saved)}))
+            read = f.read(beside)
+            self.assertEqual(read["inv"][1]["Size"], (f.INT, 45))
+            self.assertEqual(read["inv"][1]["Items"], (f.LIST, (f.COMPOUND, [dict(saved, Slot=(f.INT, 30))])))
+            read = original_world.read_nbt(beside)
+            self.assertEqual((read["ticks"], read["seen"], read["tasks"]), (0, 1, [{"index": 0, "todo": "a note"}]))
+
     def test_a_stack_that_was_not_saved_is_an_error(self):
         _, chunk = self.chunk(True)
         with self.assertRaises(SystemExit):

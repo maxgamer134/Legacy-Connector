@@ -1,0 +1,60 @@
+# What a mod keeps about a PLAYER in a world of 1.20.1 Forge: in the player's capabilities (Traveler's Backpack: the worn backpack with its contents,
+# ForgeCaps of the player's file) and in a file of its own beside the player's (Cyclic: <uuid>_cyclic.dat, its storage and a note). Spec forge1201player.
+# In both: a stack with a number and a tag (the number behind #), an item with contents in its own capabilities (a toolbox) and an item renamed since.
+# Both files are assembled as the mods' code writes them around the stacks the original server saved in a chest (original_player_file.py): that server
+# has no player.
+# Second load: the same is there, read from the files again. Then things are taken out by the mods' own ways; third load: they do not come back. Then the
+# backpack is taken off; fourth load: it stays off.
+mods: 1.20.1 ImmersiveEngineering-1.20.1-10.2.0-183
+mods: 1.20.1 Cyclic-1.20.1-1.13.7
+mods: 1.20.1 travelersbackpack-forge-1.20.1-9.1.61
+mods: 1.20.1 flib-1.20.1-0.0.16
+world: minecraft:flat
+original: forge1201player
+failures: all
+wait 40
+expect ^OWN$ :: (function(){try{var N=Java.type('net.minecraft.nbt.NbtIo'),A=Java.type('net.minecraft.nbt.NbtAccounter'),F=Java.type('java.nio.file.Files'),d=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1201player'),id=server.getPlayerList().getPlayers().get(0).getUUID();if(N.readCompressed(d.resolve('level.dat'),A.unlimitedHeap()).getCompound('Data').contains('Player'))return 'level.dat has a player';var t=N.readCompressed(d.resolve('original-player.dat'),A.unlimitedHeap());t.putUUID('UUID',id);var f=d.resolve('playerdata');f.toFile().mkdirs();N.writeCompressed(t,f.resolve(id+'.dat'));F.copy(d.resolve('original-player_cyclic.dat'),f.resolve(id+'_cyclic.dat'));return 'OWN';}catch(e){return 'error '+e;}})()
+open original-forge1201player
+wait 100
+js lcOn2=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'forceload add 0 0 31 31');return 'loaded';}})).join();
+wait 100
+js lcT=Java.type; lcCU=lcT('com.tiviacz.travelersbackpack.capability.CapabilityUtils'); lcPD=lcT('com.lothrazar.cyclic.event.PlayerDataEvents'); lcCap=lcT('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').ITEM; lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries'); lcOn=function(f){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'error '+e;}}})).join();}; lcP=function(){return server.getPlayerList().getPlayers().get(0);}; lcTag=function(s){var g=lcT('org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt').getTag(s);return g==null||!g.contains('lc')?'':'#'+g.getInt('lc');}; lcItem=function(t){var n=''+lcBR.ITEM.getKey(t.getItem()).getPath();return t.getCount()+' '+n+lcTag(t)+(n=='toolbox'?'['+lcList(t.getCapability(lcCap))+']':'');}; lcList=function(h){if(h==null)return 'no handler';var a=[];for(var i=0;i<h.getSlots();i++){var t=h.getStackInSlot(i);if(!t.isEmpty())a.push(i+'='+lcItem(t));}return a.length?a.join(','):'empty';}; lcStore=function(){var p=lcP();return lcCU.getBackpackWrapper(p).getStorage();}; lcWorn=function(){var t=lcCU.getWearingBackpack(lcP());return t.isEmpty()?'nothing':lcItem(t)+' '+lcList(lcStore());}; lcFile=function(){return lcPD.getOrCreate(lcP());}; lcBeside=function(){var f=lcFile();return lcList(f.inventory)+' '+f.storageVisible+' '+f.todoTasks+(f.todoVisible?' NOT READ AGAIN':'');}; 'ready'
+expect ^64\x20cobblestone#4$ :: lcOn(function(){return lcItem(lcP().getInventory().getItem(18));})
+expect ^1\x20standard#20\x200=5\x20cobblestone#7,3=12\x20short_grass#12,4=2\x20diamond#8,9=1\x20toolbox\[0=3\x20cobblestone#13\]$ :: lcOn(lcWorn)
+expect ^0=64\x20cobblestone#4,30=1\x20toolbox\[0=3\x20cobblestone#13\],44=12\x20short_grass#12\x20true\x20\[remember\x20the\x20farm\]$ :: lcOn(lcBeside)
+js lcOn(function(){lcFile().todoVisible=true;return 'marked';})
+reload
+wait 100
+js lcOn2=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'forceload add 0 0 31 31');return 'loaded';}})).join();
+wait 100
+js lcT=Java.type; lcCU=lcT('com.tiviacz.travelersbackpack.capability.CapabilityUtils'); lcPD=lcT('com.lothrazar.cyclic.event.PlayerDataEvents'); lcCap=lcT('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').ITEM; lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries'); lcOn=function(f){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'error '+e;}}})).join();}; lcP=function(){return server.getPlayerList().getPlayers().get(0);}; lcTag=function(s){var g=lcT('org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt').getTag(s);return g==null||!g.contains('lc')?'':'#'+g.getInt('lc');}; lcItem=function(t){var n=''+lcBR.ITEM.getKey(t.getItem()).getPath();return t.getCount()+' '+n+lcTag(t)+(n=='toolbox'?'['+lcList(t.getCapability(lcCap))+']':'');}; lcList=function(h){if(h==null)return 'no handler';var a=[];for(var i=0;i<h.getSlots();i++){var t=h.getStackInSlot(i);if(!t.isEmpty())a.push(i+'='+lcItem(t));}return a.length?a.join(','):'empty';}; lcStore=function(){var p=lcP();return lcCU.getBackpackWrapper(p).getStorage();}; lcWorn=function(){var t=lcCU.getWearingBackpack(lcP());return t.isEmpty()?'nothing':lcItem(t)+' '+lcList(lcStore());}; lcFile=function(){return lcPD.getOrCreate(lcP());}; lcBeside=function(){var f=lcFile();return lcList(f.inventory)+' '+f.storageVisible+' '+f.todoTasks+(f.todoVisible?' NOT READ AGAIN':'');}; 'ready'
+expect ^64\x20cobblestone#4$ :: lcOn(function(){return lcItem(lcP().getInventory().getItem(18));})
+expect ^1\x20standard#20\x200=5\x20cobblestone#7,3=12\x20short_grass#12,4=2\x20diamond#8,9=1\x20toolbox\[0=3\x20cobblestone#13\]$ :: lcOn(lcWorn)
+expect ^0=64\x20cobblestone#4,30=1\x20toolbox\[0=3\x20cobblestone#13\],44=12\x20short_grass#12\x20true\x20\[remember\x20the\x20farm\]$ :: lcOn(lcBeside)
+js lcOn(function(){var b=lcStore(),t;b.extractItem(0,64,false);b.extractItem(4,1,false);t=b.extractItem(9,1,false);t.getCapability(lcCap).extractItem(0,64,false);b.insertItem(9,t,false);var f=lcFile();f.inventory.extractItem(0,4,false);t=f.inventory.extractItem(30,1,false);t.getCapability(lcCap).extractItem(0,64,false);f.inventory.insertItem(30,t,false);f.todoVisible=true;return 'taken';})
+expect ^1\x20standard#20\x203=12\x20short_grass#12,4=1\x20diamond#8,9=1\x20toolbox\[empty\]$ :: lcOn(lcWorn)
+expect ^0=60\x20cobblestone#4,30=1\x20toolbox\[empty\],44=12\x20short_grass#12\x20true\x20\[remember\x20the\x20farm\]\x20NOT\x20READ\x20AGAIN$ :: lcOn(lcBeside)
+reload
+wait 100
+js lcOn2=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'forceload add 0 0 31 31');return 'loaded';}})).join();
+wait 100
+js lcT=Java.type; lcCU=lcT('com.tiviacz.travelersbackpack.capability.CapabilityUtils'); lcPD=lcT('com.lothrazar.cyclic.event.PlayerDataEvents'); lcCap=lcT('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').ITEM; lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries'); lcOn=function(f){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'error '+e;}}})).join();}; lcP=function(){return server.getPlayerList().getPlayers().get(0);}; lcTag=function(s){var g=lcT('org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt').getTag(s);return g==null||!g.contains('lc')?'':'#'+g.getInt('lc');}; lcItem=function(t){var n=''+lcBR.ITEM.getKey(t.getItem()).getPath();return t.getCount()+' '+n+lcTag(t)+(n=='toolbox'?'['+lcList(t.getCapability(lcCap))+']':'');}; lcList=function(h){if(h==null)return 'no handler';var a=[];for(var i=0;i<h.getSlots();i++){var t=h.getStackInSlot(i);if(!t.isEmpty())a.push(i+'='+lcItem(t));}return a.length?a.join(','):'empty';}; lcStore=function(){var p=lcP();return lcCU.getBackpackWrapper(p).getStorage();}; lcWorn=function(){var t=lcCU.getWearingBackpack(lcP());return t.isEmpty()?'nothing':lcItem(t)+' '+lcList(lcStore());}; lcFile=function(){return lcPD.getOrCreate(lcP());}; lcBeside=function(){var f=lcFile();return lcList(f.inventory)+' '+f.storageVisible+' '+f.todoTasks+(f.todoVisible?' NOT READ AGAIN':'');}; 'ready'
+expect ^1\x20standard#20\x203=12\x20short_grass#12,4=1\x20diamond#8,9=1\x20toolbox\[empty\]$ :: lcOn(lcWorn)
+expect ^0=60\x20cobblestone#4,30=1\x20toolbox\[empty\],44=12\x20short_grass#12\x20true\x20\[remember\x20the\x20farm\]$ :: lcOn(lcBeside)
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);return 'cam';})()
+wait 40
+shot player-data-forge1201-worn
+js lcOn(function(){lcCU.getCapability(lcP()).ifPresent(function(c){c.remove();});lcFile().todoVisible=true;return 'off';})
+expect ^nothing$ :: lcOn(lcWorn)
+reload
+wait 100
+js lcOn2=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'forceload add 0 0 31 31');return 'loaded';}})).join();
+wait 100
+js lcT=Java.type; lcCU=lcT('com.tiviacz.travelersbackpack.capability.CapabilityUtils'); lcPD=lcT('com.lothrazar.cyclic.event.PlayerDataEvents'); lcCap=lcT('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').ITEM; lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries'); lcOn=function(f){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'error '+e;}}})).join();}; lcP=function(){return server.getPlayerList().getPlayers().get(0);}; lcTag=function(s){var g=lcT('org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt').getTag(s);return g==null||!g.contains('lc')?'':'#'+g.getInt('lc');}; lcItem=function(t){var n=''+lcBR.ITEM.getKey(t.getItem()).getPath();return t.getCount()+' '+n+lcTag(t)+(n=='toolbox'?'['+lcList(t.getCapability(lcCap))+']':'');}; lcList=function(h){if(h==null)return 'no handler';var a=[];for(var i=0;i<h.getSlots();i++){var t=h.getStackInSlot(i);if(!t.isEmpty())a.push(i+'='+lcItem(t));}return a.length?a.join(','):'empty';}; lcStore=function(){var p=lcP();return lcCU.getBackpackWrapper(p).getStorage();}; lcWorn=function(){var t=lcCU.getWearingBackpack(lcP());return t.isEmpty()?'nothing':lcItem(t)+' '+lcList(lcStore());}; lcFile=function(){return lcPD.getOrCreate(lcP());}; lcBeside=function(){var f=lcFile();return lcList(f.inventory)+' '+f.storageVisible+' '+f.todoTasks+(f.todoVisible?' NOT READ AGAIN':'');}; 'ready'
+expect ^nothing$ :: lcOn(lcWorn)
+expect ^0=60\x20cobblestone#4,30=1\x20toolbox\[empty\],44=12\x20short_grass#12\x20true\x20\[remember\x20the\x20farm\]$ :: lcOn(lcBeside)
+expect ^64\x20cobblestone#4$ :: lcOn(function(){return lcItem(lcP().getInventory().getItem(18));})
+logabsent InvalidInjectionException|MixinApplyError
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);return 'cam';})()
+wait 40
+shot player-data-forge1201-off
