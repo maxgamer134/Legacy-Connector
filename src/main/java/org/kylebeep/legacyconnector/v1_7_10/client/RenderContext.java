@@ -256,7 +256,7 @@ public final class RenderContext {
         /** Set while a quad the legacy code gave no normal is emitted (LegacyVertices). */
         boolean noOwnNormal;
         /** Set while RenderBlocks draws a standard block's faces (see {@link Capture#smooth}). */
-        boolean armorLayering;
+        boolean armorLayering, cullBeforeArmor;
         /** Set while legacy code draws on a player ({@link RenderContext#setOverSkin}). */
         boolean overSkin;
         /** The buffers of the glint pass over a piece of legacy armor ({@link #drawArmorGlint}), else null. */
@@ -3587,11 +3587,7 @@ public final class RenderContext {
         // GL_TEXTURE_2D off: the boxes are drawn in the current colour alone. Left on the bound texture they showed whatever was
         // bound last (Advanced Lightsabers' crystals, coloured but with another block's pixels)
         ResourceLocation texture = s.texture2d ? s.texture : WHITE_TEXTURE;
-        // faded armour parts (a suit's glow or beam model at a glColor alpha below 1) blend; the armour type drew them solid, or dropped them below 0.1
-        if (s.armorLayering && s.blend && s.a < 0.99F) {
-            return buffers.getBuffer(fixed(s, statedState(s, LegacyRenderTypes.armorTranslucent(texture), cullable), LegacyFixedFunction.Kind.LIT));
-        }
-        if (s.armorLayering) return buffers.getBuffer(fixed(s, RenderType.armorCutoutNoCull(texture), LegacyFixedFunction.Kind.ARMOR));
+        if (s.armorLayering) return buffers.getBuffer(armorType(s, texture));
         // untextured and unlit under a shader pack: the program raw geometry of that state takes, or one white blade is lit in some places only
         if (!s.texture2d && !s.lighting && !(s.blend && s.additive) && s.depthTest && packItem(s)) {
             return buffers.getBuffer(stated(s, s.blend ? LegacyRenderTypes.untextured() : LegacyRenderTypes.untexturedSolid(), LegacyFixedFunction.Kind.COLOR));
@@ -3623,6 +3619,20 @@ public final class RenderContext {
         return buffers.getBuffer(fixed(s, statedState(s, solid, cullable), LegacyFixedFunction.Kind.LIT));
     }
 
+    /**
+     * What a box of a worn piece is drawn with. The armour type knows no blending: with GL_BLEND on, a suit whose texture has half see-through pixels, a
+     * faded part ({@code glColor4f} with less alpha) or additive light on it was solid. It stays where blending would give the same picture, so such a suit is
+     * still in the depth buffer of a shader pack. The depth mask goes along in both cases: a see-through suit hid what was drawn behind it later.
+     */
+    static RenderType armorType(ResourceLocation texture) {
+        return armorType(st(), texture);
+    }
+
+    private static RenderType armorType(State s, ResourceLocation texture) {
+        if (s.blend && !binaryAlphaOverlay(s)) return fixed(s, statedState(s, LegacyRenderTypes.armorTranslucent(texture), s.cull), LegacyFixedFunction.Kind.LIT);
+        return fixed(s, statedState(s, RenderType.armorCutoutNoCull(texture), s.cull), LegacyFixedFunction.Kind.ARMOR);
+    }
+
     /** Model boxes: the legacy alpha test and fog (see LegacyFixedFunction). */
     private static RenderType fixed(State s, RenderType type, LegacyFixedFunction.Kind kind) {
         RenderType programmed = programmed(s, type);
@@ -3644,10 +3654,15 @@ public final class RenderContext {
 
     /**
      * Drawing legacy armor: models go in front of the body they lie on, as modern armor does (Fisk's Heroes' suits use the
-     * body's own boxes and lost to the skin at the same depth).
+     * body's own boxes and lost to the skin at the same depth). 1.7.10's RendererLivingEntity had GL_CULL_FACE off around all of a living thing, also in
+     * the figure of a screen, which has it on.
      */
     public static void setArmorLayering(boolean on) {
-        st().armorLayering = on;
+        State s = st();
+        if (on == s.armorLayering) return;
+        s.armorLayering = on;
+        if (on) s.cullBeforeArmor = s.cull;
+        s.cull = !on && s.cullBeforeArmor;
     }
 
     /**
