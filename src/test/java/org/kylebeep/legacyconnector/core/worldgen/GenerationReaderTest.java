@@ -226,6 +226,17 @@ class GenerationReaderTest {
         assertEquals(library.parents(), GenerationReader.plain(library.path()).parents());
         assertEquals(library.interfaces(), GenerationReader.plain(library.path()).interfaces());
         assertEquals(null, set(library).unreadable());
+        // a file that is no class is no code; the rest of its jar counts
+        Path odd = dir.resolve("odd.jar");
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(odd))) {
+            out.putNextEntry(new ZipEntry("a/Odd.class"));
+            out.write(new byte[] {1, 2, 3});
+            out.putNextEntry(new ZipEntry("library/Empties.class"));
+            try (var zip = new java.util.zip.ZipFile(library.path().toFile()); var in = zip.getInputStream(zip.getEntry("library/Empties.class"))) {
+                in.transferTo(out);
+            }
+        }
+        assertEquals(library.parents(), GenerationReader.plain(odd).parents());
         Path broken = Files.writeString(dir.resolve("broken.jar"), "no zip");
         assertEquals("broken.jar", set(library, GenerationReader.plain(broken)).unreadable());
     }

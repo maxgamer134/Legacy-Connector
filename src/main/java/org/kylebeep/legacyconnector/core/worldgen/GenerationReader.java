@@ -158,10 +158,12 @@ public final class GenerationReader {
                     if (!e.getName().equals(c.getClassName() + ".class")) continue;
                     parents.put(c.getClassName(), c.getSuperName() == null ? "java/lang/Object" : c.getSuperName());
                     interfaces.put(c.getClassName(), List.of(c.getInterfaces()));
+                } catch (RuntimeException broken) {
+                    // no class the game could load either
                 }
             }
             return new Jar(path.getFileName().toString(), path, parents, interfaces);
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException e) {
             LOG.warn("The old jar {} cannot be read: {}", path.getFileName(), e.toString());
             return new Jar(path.getFileName().toString(), path, Map.of(), Map.of());
         }
