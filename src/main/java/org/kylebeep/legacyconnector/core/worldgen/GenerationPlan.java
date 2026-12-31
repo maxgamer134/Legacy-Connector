@@ -38,6 +38,15 @@ public final class GenerationPlan {
         this.copies = copies;
     }
 
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(GenerationPlan::worldEnds);
+    }
+
+    /** The next world's first call sets up again what the mod may have emptied in between: it has the turn once more. */
+    static void worldEnds() {
+        for (Map<String, GenerationPlan> plans : PLANS.values()) for (GenerationPlan plan : plans.values()) plan.setUp.clear();
+    }
+
     // ------------------------------------------------------------------ the table
 
     private static final Map<String, String[]> ROWS = new ConcurrentHashMap<>();
@@ -180,7 +189,7 @@ public final class GenerationPlan {
         Class<?> type = o.getClass();
         if (type.isArray()) return Array.newInstance(type.getComponentType(), Array.getLength(o));
         if (type == java.util.Random.class) return new java.util.Random();
-        if (type.getName().startsWith("java.util.") && (o instanceof Collection || o instanceof Map || o instanceof java.util.BitSet)
+        if (type.getName().endsWith(".MersenneTwister") || type.getName().startsWith("java.util.") && (o instanceof Collection || o instanceof Map || o instanceof java.util.BitSet)
                 && !(o instanceof java.util.SortedMap<?, ?> m && m.comparator() != null) && !(o instanceof java.util.SortedSet<?> s && s.comparator() != null)) {
             try {
                 return type.getConstructor().newInstance();
@@ -297,18 +306,28 @@ public final class GenerationPlan {
 
     <G> void call(ReentrantLock lock, G generator, net.minecraft.server.level.ServerLevel level, int cx, int cz, Consumer<G> body) {
         if (turn == null && !lock.isHeldByCurrentThread() && ready(generator) && PlacedCode.ready()) {
-            G mine = null;
+            boolean[] ran = new boolean[1];
             try {
-                mine = own(generator);
+                LegacyModLocks.beside(lock, () -> {
+                    // Copied here and not before: the call may just have waited for the mod's own code, which changes the generator's settings or empties what the first
+                    // call set up. The values are looked at first: a call that sets them up again takes the generator out before it begins, so what is copied half done is
+                    // seen on the second look.
+                    G mine = own(generator);
+                    if (!once.isEmpty()) {
+                        boolean there = set(mine);
+                        java.lang.invoke.VarHandle.fullFence();
+                        if (!there || !setUp.contains(generator)) return;
+                    }
+                    ran[0] = true;
+                    counted(generator, () -> body.accept(mine));
+                });
             } catch (NoCopy e) {
                 turn = e.getMessage();
                 LOG.info("Old generator {}: one call at a time after all, {}", generator.getClass().getName(), turn);
             }
-            if (mine != null) {
-                G called = mine;
-                LegacyModLocks.beside(lock, () -> counted(generator, () -> body.accept(called)));
-                return;
-            }
+            if (ran[0]) return;
+            setUp.remove(generator);
+            java.lang.invoke.VarHandle.fullFence();
         }
         LegacyModLocks.generation(lock, level, cx, cz, () -> {
             counted(generator, () -> body.accept(generator));

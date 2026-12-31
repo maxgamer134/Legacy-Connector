@@ -18,6 +18,15 @@ public final class RingLock extends ReentrantLock {
     /** What this thread has. */
     private static final ThreadLocal<List<RingLock>> MINE = ThreadLocal.withInitial(ArrayList::new);
 
+    /** The lock each thread stands at. */
+    private static final java.util.Map<Thread, RingLock> AT = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Who has the lock the thread stands at (its owner, and the worker it is lent to), or nobody: it goes on when they are through. */
+    static List<Thread> standsBehind(Thread waiting) {
+        RingLock at = AT.get(waiting);
+        return at == null ? List.of() : at.holders();
+    }
+
     /** Taken one at a time by the workers that go on while the holder waits for them. */
     private final transient Lent lent = new Lent();
 
@@ -58,6 +67,7 @@ public final class RingLock extends ReentrantLock {
         long start = System.nanoTime();
         long chunkWait = 0;
         boolean interrupted = false;
+        AT.put(self, this);
         try {
             while (true) {
                 try {
@@ -82,6 +92,7 @@ public final class RingLock extends ReentrantLock {
                 else if (System.nanoTime() - chunkWait >= LegacyModLocks.CHUNK_WAIT_NANOS) return null;
             }
         } finally {
+            AT.remove(self);
             if (interrupted) self.interrupt();
         }
     }

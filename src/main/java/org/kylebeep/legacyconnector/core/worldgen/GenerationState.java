@@ -613,6 +613,19 @@ public final class GenerationState {
             "lazySet");
     private static final Set<String> VIEWS = Set.of("java/util/Iterator", "java/util/ListIterator", "java/util/Enumeration", "java/util/Map$Entry");
 
+    private static final List<String> MOVING = List.of("java/text/", "java/util/regex/Matcher", "java/util/Scanner", "java/util/StringTokenizer", "java/util/WeakHashMap", "java/util/Formatter",
+            "java/security/MessageDigest", "java/util/zip/", "java/io/", "java/nio/");
+
+    /** Library classes whose objects change with nearly every call, whatever it is named. */
+    private static boolean moves(String owner) {
+        return starts(owner, MOVING);
+    }
+
+    /** What a random keeps. Only java.util.Random is made for several threads: another one that runs on is something shared, as a collection is. */
+    private static String numbers(String random) {
+        return random.equals("java/util/Random") ? SEED : INSIDE;
+    }
+
     private static boolean random(String owner) {
         return owner.equals("java/util/Random") || owner.endsWith("/MersenneTwister") || owner.equals("java/util/SplittableRandom");
     }
@@ -644,11 +657,12 @@ public final class GenerationState {
             return d;
         }
         if (random(owner) && instance) {
+            String numbers = numbers(owner);
             for (Src s : args.get(0).from) {
-                if (!name.equals("setSeed")) read(d, s, SEED, null);
-                write(d, s, SEED, null);
+                if (!name.equals("setSeed")) read(d, s, numbers, null);
+                write(d, s, numbers, null);
             }
-            if (name.equals("setSeed")) assign(d, args.get(0), SEED);
+            if (name.equals("setSeed")) assign(d, args.get(0), numbers);
             return d;
         }
         if (owner.startsWith("java/lang/") && !owner.startsWith("java/lang/StringBu") && !owner.equals("java/lang/Iterable") && !owner.equals("java/lang/ThreadLocal")
@@ -662,7 +676,8 @@ public final class GenerationState {
         if (owner.equals("java/lang/Object")) return d;
         if (instance) {
             boolean view = VIEWS.contains(owner);
-            boolean changes = view ? name.equals("remove") || name.equals("setValue") || name.equals("set") || name.equals("add") : CHANGES.contains(name);
+            boolean changes = view ? name.equals("remove") || name.equals("setValue") || name.equals("set") || name.equals("add")
+                    : CHANGES.contains(name) || name.startsWith("next") || moves(owner);
             for (Src s : args.get(0).from) {
                 if (single(s)) continue;
                 if (changes) write(d, s, INSIDE, null);
@@ -708,8 +723,8 @@ public final class GenerationState {
         for (int i = 0; i < handed.length; i++) {
             if (handed[i].getSort() != Type.OBJECT || !random(handed[i].getInternalName())) continue;
             for (Src s : args.get(args.size() - handed.length + i).from) {
-                read(d, s, SEED, null);
-                write(d, s, SEED, null);
+                read(d, s, numbers(handed[i].getInternalName()), null);
+                write(d, s, numbers(handed[i].getInternalName()), null);
             }
         }
         if (!instance && PER_THREAD.contains(simple(m.owner) + "." + m.name)) return d;
@@ -1408,6 +1423,21 @@ public final class GenerationState {
             for (int u = 0; u < uses && u <= top; u++) for (AbstractInsnNode from : frames[n].getStack(top - u).insns) {
                 // an array inside an array is not followed further
                 if (u != looks || from instanceof FieldInsnNode f && f.desc.startsWith("[[") && op == Opcodes.AALOAD) out.remove(from);
+            }
+        }
+        return out;
+    }
+
+    /** The fields that code of the jar writes which none of the entry points asked for so far reaches. A constructor makes its own object, and a class is set up before anybody uses it. */
+    Set<String> writtenElsewhere() {
+        Set<String> out = new HashSet<>();
+        for (ClassNode c : own.values()) for (MethodNode m : c.methods) {
+            if (m.name.equals("<clinit>") || summaries.containsKey(new Key(c.name, m.name, m.desc))) continue;
+            for (AbstractInsnNode i : m.instructions) {
+                if (i.getOpcode() != Opcodes.PUTFIELD && i.getOpcode() != Opcodes.PUTSTATIC) continue;
+                FieldInsnNode f = (FieldInsnNode) i;
+                if (m.name.equals("<init>") && f.getOpcode() == Opcodes.PUTFIELD && f.owner.equals(c.name)) continue;
+                out.add(step(f.owner, f.name));
             }
         }
         return out;

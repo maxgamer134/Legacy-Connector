@@ -34,8 +34,26 @@ import org.slf4j.LoggerFactory;
  */
 public final class GenerationReader {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
-    /** Counted up when {@link GenerationState} or {@link GenerationTable} answer differently. */
-    static final int VERSION = 1;
+
+    /** The check itself, by its own classes: what other rules answered is not used, and nobody has to count a number up. */
+    static String rules() throws java.io.IOException {
+        java.security.MessageDigest sha;
+        try {
+            sha = java.security.MessageDigest.getInstance("SHA-256");
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+        List<Class<?>> all = new ArrayList<>();
+        for (Class<?> c : List.of(GenerationState.class, GenerationTable.class, GenerationReader.class)) all.addAll(List.of(c.getNestMembers()));
+        all.sort(java.util.Comparator.comparing(Class::getName));
+        for (Class<?> c : all) {
+            try (var in = c.getResourceAsStream(c.getName().substring(c.getPackageName().length() + 1) + ".class")) {
+                if (in == null) throw new java.io.IOException("no " + c.getName());
+                sha.update(in.readAllBytes());
+            }
+        }
+        return java.util.HexFormat.of().formatHex(sha.digest(), 0, 8);
+    }
 
     private GenerationReader() {}
 
@@ -63,7 +81,7 @@ public final class GenerationReader {
     private static void work() {
         try {
             Path folder = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector/generation");
-            String game = VERSION + " " + net.minecraft.SharedConstants.getCurrentVersion().getName() + " " + net.neoforged.fml.ModList.get().getModContainerById("neoforge").map(m -> m.getModInfo().getVersion().toString()).orElse("");
+            String game = rules() + " " + net.minecraft.SharedConstants.getCurrentVersion().getName() + " " + net.neoforged.fml.ModList.get().getModContainerById("neoforge").map(m -> m.getModInfo().getVersion().toString()).orElse("");
             Set set = new Set(jars(), GenerationReader.class.getClassLoader(), game);
             List<Jar> left = new ArrayList<>();
             for (Jar jar : set.jars) if (!known(set, jar, folder)) left.add(jar);

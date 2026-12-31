@@ -95,6 +95,19 @@ class GenerationReaderTest {
         }
     }
 
+    /** Under other rules nothing that was kept counts. */
+    @Test
+    void theRulesArePartOfWhatIsKept() throws IOException {
+        assertTrue(GenerationReader.rules().matches("[0-9a-f]{16}"));
+        assertEquals(GenerationReader.rules(), GenerationReader.rules());
+        Path kept = dir.resolve("kept");
+        var asks = jar("asks.jar", Map.of(name(IWorldGenerator.class), "legacyconnector/v1_7_10/cpw/mods/fml/common/IWorldGenerator"), Asks.class);
+        var helper = jar("helper.jar", Map.of(), Helper.class);
+        GenerationReader.read(set(asks, helper), asks, kept);
+        assertTrue(GenerationReader.known(set(asks, helper), asks, kept));
+        assertFalse(GenerationReader.known(new GenerationReader.Set(List.of(asks, helper), GenerationReaderTest.class.getClassLoader(), "other rules"), asks, kept));
+    }
+
     @Test
     void theFileCountsWhileEveryAnswerIsTheSame() throws IOException {
         Path kept = dir.resolve("kept");

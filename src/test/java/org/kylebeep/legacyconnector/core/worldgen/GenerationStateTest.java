@@ -429,6 +429,36 @@ class GenerationStateTest {
         shared(HandsOut.class, "HandsOut.last{}");
     }
 
+    static class RunningSplittable {
+        final java.util.SplittableRandom rand = new java.util.SplittableRandom();
+
+        void generate(Random random, int x, int z) {
+            out(rand.nextInt());
+        }
+    }
+
+    /** The class with a random of another kind in the place of the game's. */
+    private static GenerationState.Verdict twisted(Class<?> type) {
+        ClassNode c = new ClassNode();
+        node(type).accept(new org.objectweb.asm.commons.ClassRemapper(c, new org.objectweb.asm.commons.SimpleRemapper(Map.of("java/util/Random", "org/apache/commons/math3/random/MersenneTwister"))));
+        List<ClassNode> jar = new ArrayList<>(List.of(node(GenerationStateTest.class), c));
+        for (Class<?> other : GenerationStateTest.class.getDeclaredClasses()) if (other != type) jar.add(node(other));
+        for (MethodNode m : c.methods) if (m.name.equals("generate")) return new GenerationState(jar, OUTSIDE).verdict(c.name, m.name, m.desc);
+        throw new AssertionError(type);
+    }
+
+    /** Only java.util.Random is made for several threads. */
+    @Test
+    void aRandomOfAnotherKindThatRunsOnIsShared() {
+        shared(RunningSplittable.class, "RunningSplittable.rand{}");
+        var v = twisted(RunningRandom.class);
+        assertFalse(v.free(), v.toString());
+        assertEquals(Set.of("RunningRandom.rand{}"), names(v.shared().keySet()));
+        v = twisted(OwnFields.class);
+        assertTrue(v.free(), "seeded in the call: " + v);
+        assertTrue(names(v.own()).contains("OwnFields.rand{}"), v.toString());
+    }
+
     @Test
     void aRandomNobodySeedsRunsOn() {
         var v = of(RunningRandom.class);
@@ -523,6 +553,9 @@ class GenerationStateTest {
         assertTrue(of(HandsTheCallsRandomOn.class).free());
         var v = of(HandsItsRandomOn.class);
         assertTrue(!v.free() || !v.running().isEmpty(), v.toString());
+        v = twisted(HandsItsRandomOn.class);
+        assertFalse(v.free(), "a random that is not made for several threads: " + v);
+        assertTrue(twisted(HandsTheCallsRandomOn.class).free());
     }
 
     static class Arrays2 {

@@ -586,13 +586,17 @@ public final class LegacyModLocks {
                 && holder.getState() != Thread.State.RUNNABLE && !serverTurnComes(Thread.currentThread(), holder);
     }
 
-    /** Whether {@code waiting} stands in line for a mod's turn that {@code holder} has, or that a thread has which stands in line for such a turn. */
+    /** Whether {@code waiting} stands in line for a mod's turn or a {@link RingLock} that {@code holder} has, or that a thread has which stands in line for such a one. */
     static boolean standsFor(Thread waiting, Thread holder) {
         for (int steps = 0; waiting != null && steps < 64; steps++) {
             OwnedLock wanted = WAITS.get(waiting);
             if (wanted == null && isServerThread(waiting)) wanted = serverWants;
-            if (wanted == null) return false;
-            waiting = wanted.holder();
+            if (wanted != null) waiting = wanted.holder();
+            else {
+                List<Thread> before = RingLock.standsBehind(waiting);
+                if (before.contains(holder)) return true;
+                waiting = before.isEmpty() ? null : before.get(0);
+            }
             if (waiting == holder) return true;
         }
         return false;

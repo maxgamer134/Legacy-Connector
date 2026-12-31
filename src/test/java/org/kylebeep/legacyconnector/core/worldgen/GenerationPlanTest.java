@@ -147,6 +147,70 @@ class GenerationPlanTest {
         other.join();
     }
 
+    /** Between two worlds the mod empties what its generator set up: again one call sets it up, and the others wait for it. */
+    @Test
+    void whatWasEmptiedIsSetUpByOneCallAgain() throws Exception {
+        SetsUp.names = null;
+        var plan = plan(SetsUp.class, "free", "own " + at(SetsUp.class, "table"), "");
+        var lock = LegacyModLocks.of(java.sql.Driver.class);
+        SetsUp generator = new SetsUp();
+        var setUps = new AtomicInteger();
+        for (int round = 1; round <= 5; round++) {
+            generator.table = null;
+            List<Thread> threads = new ArrayList<>();
+            for (int i = 0; i < 8; i++) threads.add(new Thread(() -> plan.call(lock, generator, null, 0, 0, g -> g.generate(setUps))));
+            for (Thread t : threads) t.start();
+            for (Thread t : threads) t.join();
+            assertEquals(round, setUps.get());
+            org.junit.jupiter.api.Assertions.assertFalse(generator.halfFilled.get());
+        }
+    }
+
+    static final class Setting {
+        int height = 1;
+        int x;
+    }
+
+    /** A call that waited for the mod's own code works with what that code left, not with a copy from before. */
+    @Test
+    void theCopyIsMadeAfterTheWait() throws Exception {
+        var plan = plan(Setting.class, "free", "", at(Setting.class, "x"));
+        var lock = LegacyModLocks.of(java.sql.Driver.class);
+        var generator = new Setting();
+        var seen = new AtomicInteger();
+        var inside = new java.util.concurrent.CountDownLatch(1);
+        Thread call = new Thread(() -> plan.call(lock, generator, null, 0, 0, g -> seen.set(g.height)));
+        Thread mod = new Thread(() -> LegacyModLocks.serverSide(lock, () -> {
+            inside.countDown();
+            while (call.getState() != Thread.State.WAITING && call.getState() != Thread.State.TIMED_WAITING) Thread.onSpinWait();
+            generator.height = 2;
+        }));
+        mod.start();
+        inside.await();
+        call.start();
+        call.join();
+        mod.join();
+        assertEquals(2, seen.get());
+    }
+
+    /** A generator of this test alone, known by its class's name. */
+    static final class OfAWorld {
+        int[] table = {1};
+    }
+
+    @Test
+    void theFirstCallInTheNextWorldHasTheTurn() {
+        GenerationPlan.know(new String[] {OfAWorld.class.getName(), "generate", "free", "own " + at(OfAWorld.class, "table"), "", "", "", "why"});
+        var lock = LegacyModLocks.of(java.sql.Driver.class);
+        var generator = new OfAWorld();
+        List<Boolean> turns = new ArrayList<>();
+        for (int world = 0; world < 2; world++) {
+            for (int i = 0; i < 2; i++) GenerationPlan.run(lock, generator, "generate", null, 0, 0, g -> turns.add(lock.isHeldByCurrentThread()));
+            GenerationPlan.worldEnds();
+        }
+        assertEquals(List.of(true, false, true, false), turns);
+    }
+
     @Test
     void whatIsSharedOrCannotBeReachedTakesTheTurn() {
         var lock = LegacyModLocks.of(java.sql.Driver.class);
