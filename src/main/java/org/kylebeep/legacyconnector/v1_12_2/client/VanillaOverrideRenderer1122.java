@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
 public final class VanillaOverrideRenderer1122 extends LegacyEntityRenderer1122 {
     private final EntityRenderer<Entity> vanilla;
 
-    private VanillaOverrideRenderer1122(EntityRendererProvider.Context context, EntityRenderer<Entity> vanilla) {
+    VanillaOverrideRenderer1122(EntityRendererProvider.Context context, EntityRenderer<Entity> vanilla) {
         super(context);
         this.vanilla = vanilla;
         this.shadowRadius = shadowOf(vanilla);
@@ -44,22 +44,39 @@ public final class VanillaOverrideRenderer1122 extends LegacyEntityRenderer1122 
         return vanilla.shouldRender(entity, frustum, camX, camY, camZ);
     }
 
+    /** The view a mod's own renderer draws, null where the game's draws: without one the manager answers the modern renderer, which is this one (and so may a mod's that wraps that one). */
+    private static legacyconnector.v1_12_2.net.minecraft.entity.Entity mods(Entity entity) {
+        if (drawingModern(entity)) return null;
+        var view = EntityBridge1122.wrap(entity);
+        return view == null || legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager.mcc$instance().mcc$replacement(view.getClass()) == null ? null : view;
+    }
+
+    /** 1.12.2's renderers moved a sneaking player or a shaking enderman themselves. */
     @Override
     public Vec3 getRenderOffset(Entity entity, float partialTicks) {
-        return vanilla.getRenderOffset(entity, partialTicks);
+        return mods(entity) == null ? vanilla.getRenderOffset(entity, partialTicks) : Vec3.ZERO;
     }
 
     @Override
     public void render(Entity entity, float yaw, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light) {
-        var view = EntityBridge1122.wrap(entity);
-        // only the mod's own renderer: without one the manager answers the modern renderer, which is this one (and so may a mod's that wraps that one)
-        if (view != null && !drawingModern(entity)
-                && legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager.mcc$instance().mcc$replacement(view.getClass()) != null
-                && drawLegacy(view, entity, partialTicks, pose, buffers, light)) {
+        var view = mods(entity);
+        if (view == null) {
+            vanilla.render(entity, yaw, partialTicks, pose, buffers, light);
+            return;
+        }
+        if (drawLegacy(view, entity, partialTicks, pose, buffers, light)) {
             if (names != null) names.ask(); // unless the name step did: the game's renderer does not run
             return;
         }
-        vanilla.render(entity, yaw, partialTicks, pose, buffers, light);
+        // the mod's renderer failed: the game's, where it wants the entity ({@link #getRenderOffset} had left that to the mod's)
+        Vec3 moved = vanilla.getRenderOffset(entity, partialTicks);
+        pose.pushPose();
+        try {
+            pose.translate(moved.x, moved.y, moved.z);
+            vanilla.render(entity, yaw, partialTicks, pose, buffers, light);
+        } finally {
+            pose.popPose();
+        }
     }
 
     /** The overrides of the types whose renderer a mod put into {@code entityRenderMap} itself, by type; each holds the modern renderer it stands for. */
