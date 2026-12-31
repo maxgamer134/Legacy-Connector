@@ -565,9 +565,10 @@ public final class Models1122 {
          */
         private List<net.minecraft.client.renderer.block.model.BakedQuad> ofLayer(BlockState state, net.minecraft.core.Direction side, long rand) {
             var layer = legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getRenderLayer();
-            if (layer != null && state != null) {
+            // a layer a mod added has no render type here: the model gives all it has, as 1.12's own models did whatever the layer
+            var type = legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$type(layer);
+            if (type != null && state != null) {
                 var none = net.neoforged.neoforge.client.model.data.ModelData.EMPTY;
-                var type = type(layer);
                 var quads = modern.getQuads(state, side, RandomSource.create(rand), none, type);
                 if (!quads.isEmpty()) return quads;
                 var types = modern.getRenderTypes(state, RandomSource.create(rand), none);
@@ -647,24 +648,11 @@ public final class Models1122 {
         return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.SOLID;
     }
 
-    private static net.minecraft.client.renderer.RenderType type(legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer layer) {
-        return switch (layer) {
-            case SOLID -> net.minecraft.client.renderer.RenderType.solid();
-            case CUTOUT_MIPPED -> net.minecraft.client.renderer.RenderType.cutoutMipped();
-            case CUTOUT -> net.minecraft.client.renderer.RenderType.cutout();
-            case TRANSLUCENT -> net.minecraft.client.renderer.RenderType.translucent();
-        };
-    }
-
     /** The layers a block asks to be drawn in; null for none or only the solid one, the default: the layer the model's own json gave stays. */
     private static net.neoforged.neoforge.client.ChunkRenderTypeSet askedLayers(IBlockState state) {
         if (state == null) return null;
-        List<net.minecraft.client.renderer.RenderType> types = new ArrayList<>(4);
         var block = state.getBlock();
-        for (var layer : legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.values()) {
-            if (!block.canRenderInLayer(state, layer)) continue;
-            types.add(type(layer));
-        }
+        List<net.minecraft.client.renderer.RenderType> types = legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$types(layer -> block.canRenderInLayer(state, layer));
         if (types.isEmpty() || types.size() == 1 && types.get(0) == net.minecraft.client.renderer.RenderType.solid()) return null;
         return net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types.toArray(new net.minecraft.client.renderer.RenderType[0]));
     }

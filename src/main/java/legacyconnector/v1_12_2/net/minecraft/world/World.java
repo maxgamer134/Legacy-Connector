@@ -3453,18 +3453,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     private static net.minecraft.sounds.SoundSource source(SoundCategory category) {
         if (category == null) return net.minecraft.sounds.SoundSource.MASTER;
-        return switch (category) {
-            case MASTER -> net.minecraft.sounds.SoundSource.MASTER;
-            case MUSIC -> net.minecraft.sounds.SoundSource.MUSIC;
-            case RECORDS -> net.minecraft.sounds.SoundSource.RECORDS;
-            case WEATHER -> net.minecraft.sounds.SoundSource.WEATHER;
-            case BLOCKS -> net.minecraft.sounds.SoundSource.BLOCKS;
-            case HOSTILE -> net.minecraft.sounds.SoundSource.HOSTILE;
-            case NEUTRAL -> net.minecraft.sounds.SoundSource.NEUTRAL;
-            case PLAYERS -> net.minecraft.sounds.SoundSource.PLAYERS;
-            case AMBIENT -> net.minecraft.sounds.SoundSource.AMBIENT;
-            case VOICE -> net.minecraft.sounds.SoundSource.VOICE;
-        };
+        return category.mcc$modern();
     }
 
     public void playSound(EntityPlayer player, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {

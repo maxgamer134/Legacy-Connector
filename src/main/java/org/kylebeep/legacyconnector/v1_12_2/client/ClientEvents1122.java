@@ -826,11 +826,11 @@ public final class ClientEvents1122 {
 
     static net.minecraft.client.model.HumanoidModel.ArmPose modernPose(legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped.ArmPose pose) {
         if (pose == null) return net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
-        return switch (pose) {
-            case EMPTY -> net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
-            case ITEM -> net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
-            case BLOCK -> net.minecraft.client.model.HumanoidModel.ArmPose.BLOCK;
-            case BOW_AND_ARROW -> net.minecraft.client.model.HumanoidModel.ArmPose.BOW_AND_ARROW;
+        return switch (pose.name()) { // by name: a pose a mod added is none of these
+            case "ITEM" -> net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
+            case "BLOCK" -> net.minecraft.client.model.HumanoidModel.ArmPose.BLOCK;
+            case "BOW_AND_ARROW" -> net.minecraft.client.model.HumanoidModel.ArmPose.BOW_AND_ARROW;
+            default -> net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
         };
     }
 

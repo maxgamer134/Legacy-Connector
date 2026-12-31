@@ -3334,16 +3334,17 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         boolean cutout = false;
         boolean mipped = false;
         boolean translucent = false;
+        boolean added = false;
         try {
             var layers = legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.values();
             for (var layer : layers) {
                 if (!block.canRenderInLayer(state, layer)) continue;
-                switch (layer) {
-                    case SOLID -> solid = true;
-                    case CUTOUT -> cutout = true;
-                    case CUTOUT_MIPPED -> mipped = true;
-                    case TRANSLUCENT -> translucent = true;
-                }
+                // compared, not a switch: a layer a mod adds later is outside the table a switch keeps, which ended the loop and made the block solid
+                solid |= layer == legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.SOLID;
+                cutout |= layer == legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT;
+                mipped |= layer == legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT_MIPPED;
+                translucent |= layer == legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.TRANSLUCENT;
+                added |= layer.ordinal() > legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.TRANSLUCENT.ordinal();
             }
         } catch (RuntimeException | LinkageError e) {
             solid = true; // a layer check that needs a world: the solid default
@@ -3352,6 +3353,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         if (cutout) return "minecraft:cutout";
         if (mipped) return "minecraft:cutout_mipped";
         if (translucent) return "minecraft:cutout";
+        if (added && !solid) return "minecraft:cutout"; // only a mod's own layer: CompiledChunk.mcc$types
         // the solid layer: a texel that is not opaque would draw black, so the model is cut out
         List<JsonElement> all = new ArrayList<>();
         if (res.model != null) all.add(res.model);

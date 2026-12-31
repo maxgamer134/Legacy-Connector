@@ -1,6 +1,5 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
@@ -140,7 +139,7 @@ final class AskedPerMesh1122 {
         public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
             ChunkRenderTypeSet own = super.getRenderTypes(state, rand, data);
             if (baked < 0 || state == null) return own;
-            int now;
+            final int now;
             try {
                 IBlockState stored = StatesBridge1122.toLegacy(state);
                 if (stored == null || stored.getBlock() != legacy) return own;
@@ -151,16 +150,7 @@ final class AskedPerMesh1122 {
             }
             // a model with parts in several layers has its quads in these alone
             if (now == baked || own.asList().size() > 1) return own;
-            List<RenderType> types = new ArrayList<>(4);
-            for (BlockRenderLayer layer : BlockRenderLayer.values()) {
-                if ((now & 1 << layer.ordinal()) == 0) continue;
-                types.add(switch (layer) {
-                    case SOLID -> RenderType.solid();
-                    case CUTOUT_MIPPED -> RenderType.cutoutMipped();
-                    case CUTOUT -> RenderType.cutout();
-                    case TRANSLUCENT -> RenderType.translucent();
-                });
-            }
+            List<RenderType> types = legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$types(layer -> (now & 1 << layer.ordinal()) != 0);
             return types.isEmpty() ? ChunkRenderTypeSet.none() : ChunkRenderTypeSet.of(types);
         }
     }
