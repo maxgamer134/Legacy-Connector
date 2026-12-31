@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
+import org.kylebeep.legacyconnector.core.worldgen.PlacedCode;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.TileEntityBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
@@ -213,7 +214,8 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                     // nothing made of the data (no tile for the state, no class for its id): it is kept and saved as it is
                     if (legacy != null) pending = null;
                 } else if (block != null && block.hasTileEntity(placedState != null ? placedState : state)) {
-                    legacy = block.createTileEntity(world, placedState != null ? placedState : state);
+                    var placed = placedState != null ? placedState : state;
+                    legacy = PlacedCode.get(block, () -> block.createTileEntity(world, placed));
                 }
                 placedState = null;
                 if (legacy != null) {
@@ -222,7 +224,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                     adoptHybrid();
                     // 1.12's Chunk.setBlockState told a newly placed tile entity about its block (RedstoneControl's gates take their
                     // orientation there); a loaded one restores that from its data
-                    if (fresh) legacy.updateContainingBlockInfo();
+                    if (fresh) PlacedCode.run(legacy, legacy::updateContainingBlockInfo);
                 }
             } catch (RuntimeException | LinkageError e) {
                 failed = true;
@@ -246,7 +248,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         if (te == null || te == legacy) return;
         if (legacy != null) {
             try {
-                legacy.invalidate();
+                PlacedCode.run(legacy, legacy::invalidate);
             } catch (RuntimeException | LinkageError e) {
                 // replaced regardless
             }
@@ -284,9 +286,11 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
 
     private void bind(TileEntity te, legacyconnector.v1_12_2.net.minecraft.world.World world) {
         te.mcc$host = this;
-        if (world != null) te.setWorld(world);
-        te.setPos(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()));
-        te.validate();
+        PlacedCode.run(te, () -> {
+            if (world != null) te.setWorld(world);
+            te.setPos(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()));
+            te.validate();
+        });
     }
 
     /** This block entity is in the world and was told so; from then on every tile entity it takes over is told too. */

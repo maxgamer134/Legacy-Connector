@@ -189,7 +189,7 @@ public final class TileEntityBridge {
         TileEntity te = create(tag.getString("id"));
         if (te == null) return null;
         try {
-            te.readFromNBT(tag);
+            org.kylebeep.legacyconnector.core.worldgen.PlacedCode.run(te, () -> te.readFromNBT(tag));
             return te;
         } catch (RuntimeException | LinkageError e) {
             LOG.error("Failed to load legacy tile entity {}", te.getClass().getName(), e);

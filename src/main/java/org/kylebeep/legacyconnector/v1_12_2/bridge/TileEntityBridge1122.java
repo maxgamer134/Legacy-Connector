@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
+import org.kylebeep.legacyconnector.core.worldgen.PlacedCode;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity;
 import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122EntityHost;
 import org.slf4j.Logger;
@@ -95,7 +96,7 @@ public final class TileEntityBridge1122 {
     /** A tile entity loaded from saved data: its class is found by the "id" the legacy writeToNBT stored, else the block creates it. */
     public static TileEntity createAndLoad(Block block, World world, IBlockState state, NBTTagCompound tag) {
         TileEntity te = null;
-        if (block != null && block.hasTileEntity(state)) te = block.createTileEntity(world, state);
+        if (block != null && block.hasTileEntity(state)) te = PlacedCode.get(block, () -> block.createTileEntity(world, state));
         if (te == null && tag.hasKey("id")) {
             Class<? extends TileEntity> cls = BY_NAME.get(tag.getString("id"));
             if (cls != null) {
@@ -109,9 +110,12 @@ public final class TileEntityBridge1122 {
             }
         }
         if (te != null) {
-            te.setWorld(world);
-            te.mcc$worldCreate(world);
-            te.readFromNBT(tag);
+            TileEntity made = te;
+            PlacedCode.run(made, () -> {
+                made.setWorld(world);
+                made.mcc$worldCreate(world);
+                made.readFromNBT(tag);
+            });
         }
         return te;
     }

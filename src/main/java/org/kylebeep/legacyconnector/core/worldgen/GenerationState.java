@@ -1451,7 +1451,7 @@ public final class GenerationState {
 
     /** What the game calls in a jar's blocks and tile entities when a generator places one. */
     private static final Set<String> CALLED_BACK = Set.of("onBlockAdded", "breakBlock", "onNeighborBlockChange", "neighborChanged", "canBlockStay", "canPlaceBlockAt", "createNewTileEntity",
-            "createTileEntity", "hasTileEntity", "getLightValue", "getLightOpacity", "getStateFromMeta", "getMetaFromState", "onBlockPreDestroy", "validate", "setWorldObj", "setWorld", "setPos",
+            "createTileEntity", "hasTileEntity", "getLightValue", "getLightOpacity", "getStateFromMeta", "getMetaFromState", "onBlockPreDestroy", "validate", "invalidate", "setWorldObj", "setWorld", "setPos",
             "readFromNBT", "markDirty", "updateContainingBlockInfo", "onLoad", "onPlace", "onRemove", "newBlockEntity", "load", "setLevel");
 
     /**

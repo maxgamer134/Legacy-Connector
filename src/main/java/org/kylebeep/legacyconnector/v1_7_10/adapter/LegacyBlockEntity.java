@@ -16,6 +16,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.kylebeep.legacyconnector.core.worldgen.PlacedCode;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge;
 import org.slf4j.LoggerFactory;
@@ -67,7 +68,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                 if (legacy == null && (level != null || fallback != null)) {
                     Block block = (Block) ((LegacyBlockAdapter) getBlockState().getBlock()).legacy();
                     if (!block.hasTileEntity(LegacyBlockAdapter.metaOf(getBlockState()))) return null;
-                    legacy = block.createTileEntity(level != null ? World.mcc$wrap(level) : fallback, LegacyBlockAdapter.metaOf(getBlockState()));
+                    legacy = PlacedCode.get(block, () -> block.createTileEntity(level != null ? World.mcc$wrap(level) : fallback, LegacyBlockAdapter.metaOf(getBlockState())));
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 // A tile entity that cannot be created must not take the server down (this runs while chunks are sent
@@ -173,7 +174,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     }
 
     public void replaceLegacy(TileEntity te) {
-        if (legacy != null) invalidateLegacy(legacy);
+        if (legacy != null) PlacedCode.run(legacy, () -> invalidateLegacy(legacy));
         legacy = te;
         HOSTS.changed(level);
         if (te != null) attach(te);
@@ -189,6 +190,10 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         te.xCoord = worldPosition.getX();
         te.yCoord = worldPosition.getY();
         te.zCoord = worldPosition.getZ();
+        PlacedCode.run(te, () -> join(te));
+    }
+
+    private void join(TileEntity te) {
         try {
             if (level != null) te.setWorldObj(World.mcc$wrap(level));
         } catch (RuntimeException | LinkageError e) {
