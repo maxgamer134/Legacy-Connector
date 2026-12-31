@@ -179,7 +179,7 @@ public final class LegacyFieldOrder {
     private static Field[] view(Class<?> type, String version) {
         return switch (version) {
             case "1.5.2" -> ORDERED_1_5_2.get(type);
-            case "1.4.7" -> ORDERED_1_4_7.get(type);
+            case "1.4.7", "1.3.2" -> ORDERED_1_4_7.get(type); // there is no table for 1.3.2
             case "1.2.5" -> ORDERED_1_2_5.get(type);
             default -> ORDERED_PRE_1_7.get(type);
         };

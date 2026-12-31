@@ -492,10 +492,9 @@ public final class LegacyLifecycle {
             long modStart = System.nanoTime();
             Thread thread = Thread.currentThread();
             ClassLoader previous = thread.getContextClassLoader();
-            if (mod.mainClass != null && LegacyMods.isPre13(mod)) {
-                org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.registerSingleWorld(mod.mainClass);
-                legacyconnector.v1_6_4.net.minecraft.util.Ids.markSource("1.2.5", mod.mainClass.getClassLoader(), mod.mainClass);
-            }
+            if (mod.mainClass != null && LegacyMods.isPre13(mod)) org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.registerSingleWorld(mod.mainClass);
+            String release = mod.mainClass == null ? null : LegacyMods.hostedRelease(mod);
+            if (release != null) legacyconnector.v1_6_4.net.minecraft.util.Ids.markSource(release, mod.mainClass.getClassLoader(), mod.mainClass);
             boolean numericIds = mod.version.equals("1.6.4") || mod.version.equals("1.5.2") || mod.version.equals("1.4.7");
             String previousIds = numericIds ? legacyconnector.v1_6_4.net.minecraft.util.Ids.enter(mod.version, mod.mainClass == null ? null : mod.mainClass.getClassLoader(), mod.mainClass) : null;
             org.kylebeep.legacyconnector.core.SafeLog.repairAfter("the code before " + mod.legacyId + "'s " + name);
