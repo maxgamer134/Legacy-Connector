@@ -168,6 +168,51 @@ class Display18Test {
         assertFalse(Assets1122.convertDisplay18(json("{\"parent\":\"mymod:block/base\"}"), true, p -> json("{\"elements\":[]}")));
     }
 
+    @Test void aBlockModelOfTheGamesOwnHadNoTransform() {
+        // 1.8 held it at full size, today's block/block.json gives it 0.375 in the hand
+        for (String parent : new String[] {"block/cube_all", "minecraft:block/cube_all"}) {
+            var d = json("{\"parent\":\"" + parent + "\"}");
+            assertTrue(Assets1122.convertDisplay18(d, true, p -> json("{\"parent\":\"block/cube\"}")), "today's game has a file of that name, which is no mod's");
+            d = d.getAsJsonObject("display");
+            assertArrayEquals(new double[] {1, 1, 1}, arr(d.getAsJsonObject("thirdperson_righthand"), "scale"), 0.001);
+            assertArrayEquals(new double[] {0.4, 0.4, 0.4}, arr(d.getAsJsonObject("firstperson_righthand"), "scale"), 0.001);
+        }
+        assertFalse(Assets1122.convertDisplay18(json("{\"parent\":\"item/apple\"}"), true, p -> null));
+    }
+
+    /** A mod may ship a block model under the game's namespace: that file is converted itself, and a model on it inherits from it. */
+    @SuppressWarnings("unchecked")
+    @Test void aFileOfAModsJarUnderTheGamesNameIsTheMods(@org.junit.jupiter.api.io.TempDir java.nio.file.Path jar) throws Exception {
+        var file = jar.resolve("assets/minecraft/models/block/shipped_by_a_mod.json");
+        java.nio.file.Files.createDirectories(file.getParent());
+        java.nio.file.Files.writeString(file, "{\"elements\":[]}");
+        var modFile = (net.neoforged.neoforgespi.locating.IModFile) proxy(net.neoforged.neoforgespi.locating.IModFile.class, "findResource",
+                args -> jar.resolve(String.join("/", (String[]) args[0])));
+        var owner = proxy(net.neoforged.neoforgespi.language.IModFileInfo.class, "getFile", args -> modFile);
+        var info = proxy(net.neoforged.neoforgespi.language.IModInfo.class, "getOwningFile", args -> owner);
+        var container = org.kylebeep.legacyconnector.Allocated.of(net.neoforged.fml.javafmlmod.FMLModContainer.class);
+        org.kylebeep.legacyconnector.Allocated.set(container, net.neoforged.fml.ModContainer.class, "modInfo", info);
+        org.kylebeep.legacyconnector.Allocated.set(container, net.neoforged.fml.ModContainer.class, "modId", "shipping");
+        var meta = new JsonObject();
+        meta.addProperty("modernId", "shipping");
+        meta.addProperty("sourceVersion", "1.8.9");
+        var list = org.kylebeep.legacyconnector.core.LegacyMods.class.getDeclaredField("MODS");
+        list.setAccessible(true);
+        var mods = (java.util.List<org.kylebeep.legacyconnector.core.LegacyModRecord>) list.get(null);
+        var record = new org.kylebeep.legacyconnector.core.LegacyModRecord("1.12.2", "shipping", "example.Main", container, null, meta);
+        mods.add(record);
+        try {
+            assertFalse(Assets1122.convertDisplay18(json("{\"parent\":\"block/shipped_by_a_mod\"}"), true, p -> json("{\"elements\":[]}")));
+            assertTrue(Assets1122.convertDisplay18(json("{\"parent\":\"block/not_shipped\"}"), true, p -> json("{\"elements\":[]}")));
+        } finally {
+            mods.remove(record);
+        }
+    }
+
+    private static Object proxy(Class<?> type, String method, java.util.function.Function<Object[], Object> answer) {
+        return java.lang.reflect.Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type}, (self, m, args) -> m.getName().equals(method) ? answer.apply(args) : null);
+    }
+
     @Test void otherSourceVersionsIgnoreTheOldKeys() {
         // the skateboard of #704, a 1.9.4 item with 1.8's keys left in: 1.9.4 drew it by the parent's transforms
         JsonObject m = json("{\"parent\":\"builtin/generated\",\"display\":{\"firstperson\":{\"rotation\":[0,-135,25],\"scale\":[1.7,1.7,1.7]}}}");

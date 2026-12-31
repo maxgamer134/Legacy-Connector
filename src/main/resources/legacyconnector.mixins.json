@@ -881,6 +881,7 @@
     "PistonHeadRendererHookModern1122bMixin",
     "PistonHeadRendererLegacyTile1710Mixin",
     "CapeLayerHookRender1122bMixin",
+    "HeldBlockGrip189Mixin",
     "ClientLanguageHookRender1122bMixin",
     "ClientLevelHookRender1122bMixin",
     "EditBoxHookRender1122bMixin",

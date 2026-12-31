@@ -38,9 +38,11 @@ public class LayerHeldItem implements LayerRenderer<EntityLivingBase> {
         GlStateManager.pushMatrix();
         if (entity.isSneaking()) GlStateManager.translate(0.0F, 0.2F, 0.0F);
         translateToHand(handSide);
+        boolean left = handSide == EnumHandSide.LEFT;
+        org.kylebeep.legacyconnector.v1_8_9.bridge.HeldBlockGrip189.inArm(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernRead(stack),
+                left ? net.minecraft.world.entity.HumanoidArm.LEFT : net.minecraft.world.entity.HumanoidArm.RIGHT);
         GlStateManager.rotate(-90.0F, 1.0F, 0.0F, 0.0F);
         GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
-        boolean left = handSide == EnumHandSide.LEFT;
         GlStateManager.translate((float) (left ? -1 : 1) / 16.0F, 0.125F, -0.625F);
         RenderItem.mcc$instance().renderItem(stack, entity, transform, left);
         GlStateManager.popMatrix();
