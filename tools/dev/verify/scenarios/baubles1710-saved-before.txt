@@ -1,0 +1,30 @@
+# A player saved with slots that nobody asks for any more (head, body, charm, trinket and a third ring): the two rings stay on, every other item comes back
+# once, into the bag, or to the ground when the bag is full. The saved form is made here; the slots are Curios' own and read by its own code.
+mods: 1.7.10 BaublesExpanded-2.2.1
+mods: 1.7.10 Botania+r1.8-249
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /difficulty peaceful
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5
+wait 40
+expect ^slots amulet ring ring belt$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).slots()
+expect ^saved before$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedBefore(server)
+wait 40
+expect ^magnetring 1/0/0 reachring 1/0/0 swapring 0/1/0 emerald 0/1/0 gold_ingot 0/1/0 iron_ingot 0/1/0 diamond 0/1/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:magnetring','botania:reachring','botania:swapring','minecraft:emerald','minecraft:gold_ingot','minecraft:iron_ingot','minecraft:diamond'])
+reload
+wait 60
+expect ^magnetring 1/0/0 reachring 1/0/0 swapring 0/1/0 emerald 0/1/0 gold_ingot 0/1/0 iron_ingot 0/1/0 diamond 0/1/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:magnetring','botania:reachring','botania:swapring','minecraft:emerald','minecraft:gold_ingot','minecraft:iron_ingot','minecraft:diamond'])
+# once more with a full bag
+cmd /clear @s
+wait 10
+expect ^free slot -1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).fill(server)
+expect ^saved before$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).savedBefore(server)
+wait 5
+expect ^magnetring 1/0/0 reachring 1/0/0 swapring 0/0/1 emerald 0/0/1 gold_ingot 0/0/1 iron_ingot 0/0/1 diamond 0/0/1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:magnetring','botania:reachring','botania:swapring','minecraft:emerald','minecraft:gold_ingot','minecraft:iron_ingot','minecraft:diamond'])
+reload
+wait 60
+expect ^magnetring 1/0/0 reachring 1/0/0 swapring 0/0/1 emerald 0/0/1 gold_ingot 0/0/1 iron_ingot 0/0/1 diamond 0/0/1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:magnetring','botania:reachring','botania:swapring','minecraft:emerald','minecraft:gold_ingot','minecraft:iron_ingot','minecraft:diamond'])
+logabsent Error loading baubles|onPlayerLoad
