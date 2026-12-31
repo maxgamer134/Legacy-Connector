@@ -84,10 +84,13 @@ public class BlockModelRenderer {
                 quad.pipe(consumer);
             }
             if (lightmap) buffer.putBrightness4(light, light, light, light);
-            if (quad.hasTintIndex() && buffer.getVertexFormat().hasColor()) {
-                int color = blockColors.colorMultiplier(state, world, pos, quad.getTintIndex());
+            // the darker sides of a block are part of its colours: such a buffer is drawn without lighting
+            float side = quad.shouldApplyDiffuseLighting() && quad.getFace() != null
+                    ? legacyconnector.v1_12_2.net.minecraftforge.client.model.pipeline.LightUtil.diffuseLight(quad.getFace()) : 1.0F;
+            if ((quad.hasTintIndex() || side != 1.0F) && buffer.getVertexFormat().hasColor()) {
+                int color = quad.hasTintIndex() ? blockColors.colorMultiplier(state, world, pos, quad.getTintIndex()) : -1;
                 float r = (color >> 16 & 255) / 255.0F, g = (color >> 8 & 255) / 255.0F, b = (color & 255) / 255.0F;
-                for (int i = 4; i >= 1; i--) buffer.putColorMultiplier(r, g, b, i);
+                for (int i = 4; i >= 1; i--) buffer.putColorMultiplier(r * side, g * side, b * side, i);
             }
             if (org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.QUAD_FLAT.listed()) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.fire(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.QUAD_FLAT, world, state, pos, buffer, quad, light); // coremod hook site (no-op unless listed)
         }
