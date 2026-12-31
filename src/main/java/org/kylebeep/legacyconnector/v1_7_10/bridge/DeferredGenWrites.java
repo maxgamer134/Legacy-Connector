@@ -689,7 +689,7 @@ public final class DeferredGenWrites {
         if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.oldLand(region, entity.blockPosition())) return true; // goes with its blocks
         Run run = RUN.get();
         if (run != null) run.top().spawns.add(new Spawning(region.getLevel(), entity));
-        else snapshot(region.getLevel(), entity);
+        else snapshot(region.getLevel(), entity, new java.util.HashSet<>());
         return true;
     }
 
@@ -697,7 +697,8 @@ public final class DeferredGenWrites {
 
     private static final java.util.Set<Class<?>> ENTITY_LOST = ConcurrentHashMap.newKeySet();
 
-    private static void snapshot(ServerLevel level, net.minecraft.world.entity.Entity entity) {
+    /** @param riders gets the ids of those that are kept with it, as its riders */
+    private static void snapshot(ServerLevel level, net.minecraft.world.entity.Entity entity, java.util.Set<java.util.UUID> riders) {
         try {
             if (entity.isRemoved() || entity.isPassenger()) return; // a rider is saved inside its vehicle
             if (entity.getSelfAndPassengers().anyMatch(e -> !e.getType().canSerialize())) {
@@ -711,10 +712,12 @@ public final class DeferredGenWrites {
                     });
                     level.addFreshEntityWithPassengers(entity);
                 });
+                entity.getIndirectPassengers().forEach(e -> riders.add(e.getUUID()));
                 return;
             }
             var tag = new net.minecraft.nbt.CompoundTag();
-            if ((!entity.save(tag) || !entity(level, tag)) && ENTITY_LOST.add(told(entity))) LOG.warn("A generated entity past its chunks could not be kept (told once for its class): {}", entity);
+            if (entity.save(tag) && entity(level, tag)) ridersOf(tag, riders);
+            else if (ENTITY_LOST.add(told(entity))) LOG.warn("A generated entity past its chunks could not be kept (told once for its class): {}", entity);
         } catch (RuntimeException e) {
             if (ENTITY_LOST.add(told(entity))) LOG.warn("A generated entity past its chunks could not be saved (told once for its class): {}", entity.getClass().getName(), e);
         }
@@ -931,9 +934,10 @@ public final class DeferredGenWrites {
                 return true;
             });
         }));
-        done.spawns.forEach(s -> snapshot(s.level(), s.entity())); // as they are now that the generator is done with them
+        var riders = new java.util.HashSet<java.util.UUID>();
+        done.spawns.forEach(s -> snapshot(s.level(), s.entity(), riders)); // as they are now that the generator is done with them
         dropped(run.name, run.dropped);
-        resaveEntities(run);
+        resaveEntities(run, riders);
     }
 
     /** Runs a generation step whose writes past its region are read back by it as usual, and go when it ends (a preview, {@code RegionChunks.preview}). */
@@ -959,37 +963,62 @@ public final class DeferredGenWrites {
     }
 
     /**
-     * Remembers an entity a generator added through its region (1.7.10: {@code spawnEntityInWorld} during populate); a proto chunk saves an
-     * entity the moment it is added, so what the generator sets afterwards (The Queen's guard mode) would be lost. Outside a run it does nothing.
+     * Remembers an entity a generator added through its region (1.7.10: {@code spawnEntityInWorld} during populate, 1.12.2: {@code spawnEntity}); a proto
+     * chunk saves an entity the moment it is added, so what the generator does with it afterwards (a guard mode, a name, the mob it is seated on) would be
+     * lost. Outside a run it does nothing.
      */
     public static void entityAdded(net.minecraft.world.level.WorldGenLevel region, net.minecraft.world.entity.Entity entity) {
         Run run = RUN.get();
-        if (run != null && run.entities.size() < 4096) run.entities.add(new Object[] {region, entity});
+        if (run != null && run.entities.size() < 4096) run.entities.add(new Object[] {region, entity, entity.blockPosition()});
     }
 
-    /** Saves the entities of the finished run again into their proto chunks (replacing the tag saved at the spawn). Never throws. */
-    private static void resaveEntities(Run run) {
+    /**
+     * Saves the entities of the finished run again into their proto chunks (replacing the tag saved at the spawn). One that rides another is saved with
+     * that one, so its own tag goes. Never throws.
+     *
+     * @param riders those saved with an entity that waits for its chunk
+     */
+    private static void resaveEntities(Run run, java.util.Set<java.util.UUID> riders) {
         for (Object[] r : run.entities) {
-            try {
-                var region = (net.minecraft.world.level.WorldGenLevel) r[0];
-                var e = (net.minecraft.world.entity.Entity) r[1];
-                if (e.isRemoved() || e.isPassenger()) continue;
-                var chunk = region.getChunk(e.blockPosition());
-                if (!(chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto)) continue;
-                var list = proto.getEntities();
-                java.util.UUID id = e.getUUID();
-                for (int i = 0; i < list.size(); i++) {
-                    var tag = list.get(i);
-                    if (tag.hasUUID("UUID") && tag.getUUID("UUID").equals(id)) {
-                        var fresh = new net.minecraft.nbt.CompoundTag();
-                        e.save(fresh);
-                        list.set(i, fresh);
-                        break;
-                    }
-                }
-            } catch (RuntimeException ex) {
-                // the chunk is gone or the entity cannot be saved: keep what the spawn saved
+            var e = (net.minecraft.world.entity.Entity) r[1];
+            if (e.isRemoved() || e.isPassenger()) continue;
+            onSaved(r, (list, i) -> {
+                var fresh = new net.minecraft.nbt.CompoundTag();
+                if (!e.save(fresh)) return;
+                list.set(i, fresh);
+                ridersOf(fresh, riders);
+            });
+        }
+        for (Object[] r : run.entities) {
+            var e = (net.minecraft.world.entity.Entity) r[1];
+            if (e.isPassenger() && riders.contains(e.getUUID())) onSaved(r, (list, i) -> list.remove((int) i));
+        }
+    }
+
+    /** Finds what the chunk an entity was spawned into saved of it (it may have moved since); nothing when that chunk is gone or it cannot be saved. */
+    private static void onSaved(Object[] spawned, java.util.function.BiConsumer<java.util.List<net.minecraft.nbt.CompoundTag>, Integer> then) {
+        try {
+            if (!(((net.minecraft.world.level.WorldGenLevel) spawned[0]).getChunk((BlockPos) spawned[2]) instanceof net.minecraft.world.level.chunk.ProtoChunk proto)) return;
+            var list = proto.getEntities();
+            java.util.UUID id = ((net.minecraft.world.entity.Entity) spawned[1]).getUUID();
+            for (int i = 0; i < list.size(); i++) {
+                var tag = list.get(i);
+                if (!tag.hasUUID("UUID") || !tag.getUUID("UUID").equals(id)) continue;
+                then.accept(list, i);
+                return;
             }
+        } catch (RuntimeException ex) {
+            // the chunk is gone or the entity cannot be saved: keep what the spawn saved
+        }
+    }
+
+    /** The ids of the riders saved in an entity's tag, and of theirs. */
+    private static void ridersOf(net.minecraft.nbt.CompoundTag tag, java.util.Set<java.util.UUID> into) {
+        var list = tag.getList("Passengers", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            var rider = list.getCompound(i);
+            if (rider.hasUUID("UUID")) into.add(rider.getUUID("UUID"));
+            ridersOf(rider, into);
         }
     }
 
