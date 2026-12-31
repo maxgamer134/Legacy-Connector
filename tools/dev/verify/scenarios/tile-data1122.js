@@ -64,7 +64,7 @@ var TD = (function () {
           l.setBlock(new BP(p[0], p[1], p[2]), s, 3);
           if (tile(l, i) == null) bad.push(r[1] + ' has no tile');
         });
-        return 'PLACED ' + (rows.length - bad.length) + ' OF ' + rows.length + ' ' + bad.join('; ');
+        return 'PLACED ' + (rows.length - bad.length) + ' OF ' + rows.length + (bad.length ? ' ' + bad.join('; ') : '');
       });
     },
     before: function () { before = rows.map(function (r, i) { return read(mc.level, i); }); return 'BEFORE ' + before.join('; '); },
