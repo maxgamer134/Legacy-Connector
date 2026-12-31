@@ -2659,6 +2659,55 @@ class Mc1201MigrationTest implements Opcodes {
         assertNull(find(render, button, "render"));
     }
 
+    /**
+     * Mekanism 10.4: GuiElement.render moves the pose to the window and calls super.render from another method, GuiSlot below it overrides renderWidget only.
+     * The slot's drawing must stay what the base class's render reaches, whichever of the two is translated first.
+     */
+    @Test
+    void aWidgetBelowAPairKeepsTheBaseClassesRenderAroundItsDrawing() {
+        String base = "net/minecraft/client/gui/components/AbstractWidget", desc = "(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", draw = "mcc$legacy$renderWidget";
+        for (boolean slotFirst : new boolean[] {false, true}) {
+            ClassNode element = cls("test/Element", base), slot = cls("test/Slot", element.name), held = cls("test/Held", slot.name), user = cls("test/User", "java/lang/Object");
+            MethodNode render = widgetCall(element, "render", INVOKEVIRTUAL, element.name, "shifted", desc);
+            MethodNode shifted = widgetCall(element, "shifted", INVOKESPECIAL, base, "render", desc);
+            MethodNode empty = method(element, ACC_PUBLIC, "renderWidget", desc);
+            empty.instructions.add(new InsnNode(RETURN));
+            MethodNode slotDraw = widgetCall(slot, "renderWidget", INVOKESPECIAL, element.name, "renderWidget", desc);
+            MethodNode heldRender = widgetCall(held, "render", INVOKESPECIAL, slot.name, "render", desc);
+            MethodNode heldDraw = widgetCall(held, "renderWidget", INVOKESPECIAL, slot.name, "renderWidget", desc);
+            MethodNode outside = widgetCall(user, "x", INVOKEVIRTUAL, slot.name, "renderWidget", desc);
+            MethodNode screen = widgetCall(user, "y", INVOKEVIRTUAL, slot.name, "render", desc);
+            Mc1201Hierarchy h = new Mc1201Hierarchy();
+            for (ClassNode c : List.of(element, slot, held, user)) h.add(c);
+            for (ClassNode c : slotFirst ? List.of(user, held, slot, element) : List.of(element, slot, held, user)) Mc1201Migration.apply(c, h);
+
+            assertEquals("renderWidget", render.name);
+            assertEquals(draw, empty.name);
+            assertEquals(INVOKEVIRTUAL, find(shifted, element.name, draw).getOpcode(), "the drawing of whichever subclass it is");
+            assertEquals(draw, slotDraw.name);
+            assertNull(findDeclared(slot, "renderWidget", desc), "the base class's render is not replaced");
+            assertEquals(INVOKESPECIAL, find(slotDraw, element.name, draw).getOpcode());
+            assertEquals("renderWidget", heldRender.name);
+            assertEquals(INVOKESPECIAL, find(heldRender, slot.name, "renderWidget").getOpcode(), "super.render is the base class's render");
+            assertEquals(draw, heldDraw.name);
+            assertNotNull(find(outside, slot.name, draw), "a call of the drawing alone");
+            assertNotNull(find(screen, slot.name, "render"), "a call of render goes through the game's");
+        }
+    }
+
+    private static MethodNode widgetCall(ClassNode c, String name, int opcode, String owner, String called, String desc) {
+        MethodNode m = method(c, ACC_PUBLIC, name, desc);
+        m.instructions.add(new VarInsnNode(ALOAD, 0));
+        m.instructions.add(new VarInsnNode(ALOAD, 1));
+        m.instructions.add(new VarInsnNode(ILOAD, 2));
+        m.instructions.add(new VarInsnNode(ILOAD, 3));
+        m.instructions.add(new VarInsnNode(FLOAD, 4));
+        m.instructions.add(new MethodInsnNode(opcode, owner, called, desc, false));
+        m.instructions.add(new InsnNode(RETURN));
+        m.maxStack = m.maxLocals = 5;
+        return m;
+    }
+
     @Test
     void widgetOverridingOnlyRenderKeepsCallingTheInheritedDrawingWithoutRecursion() {
         // a 1.16 button overriding render(...) and drawn by this.renderButton(...) inherited from Button

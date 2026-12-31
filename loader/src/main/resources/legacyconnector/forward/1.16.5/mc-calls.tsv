@@ -394,8 +394,7 @@ net/minecraft/world/level/block/Block	box	(DDDDDD)Lnet/minecraft/world/phys/shap
 net/minecraft/world/phys/shapes/Shapes	box	(DDDDDD)Lnet/minecraft/world/phys/shapes/VoxelShape;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	shapesBox
 # Forge 36's RegistryObject.updateReference(IForgeRegistry): a DeferredHolder binds itself when read
 net/neoforged/neoforge/registries/DeferredHolder	updateReference	(Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;)V	org/kylebeep/legacyconnector/v1_20_1/migrate/ReflectiveAdapters1201	updateReference	(Lnet/neoforged/neoforge/registries/DeferredHolder;Ljava/lang/Object;)V
-# Forge 36's GameData.getWrapper: the registry itself
-net/neoforged/neoforge/registries/GameData	getWrapper	(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/core/Registry;	org/kylebeep/legacyconnector/v1_16_5/migrate/Registry1165	getWrapper
+# (Forge 36's GameData.getWrapper: rows in the 1.20.1 stage, which 1.16.5 jars pass too)
 # 1.16's durability(0): not damageable
 net/minecraft/world/item/Item$Properties	durability	(I)Lnet/minecraft/world/item/Item$Properties;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	durability
 # 1.16 static level bounds checks (instance methods over the level height since 1.17)

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Set;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.Origin;
 import org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.Bridge;
@@ -1268,6 +1269,10 @@ public final class Mc1201Migration {
     /** Renames a legacy override of a now-final method, including its super and own-class calls, or disables it if no replacement exists. */
     private static void renameOverrides(ClassNode node, Mc1201Hierarchy h, Mc1201Tables t, Counts c) {
         for (String[] row : t.overrides) {
+            if (row[0].equals(ABSTRACT_WIDGET) && row[1].equals("render") && followWidgetRenderPair(node, h, row)) {
+                c.bridges++;
+                continue;
+            }
             MethodNode decl = declared(node, row[1], row[2]);
             if (decl == null || (decl.access & Opcodes.ACC_STATIC) != 0 || !h.isSubclassOf(node.name, row[0])) continue;
             boolean disable = row[3].equals("-");
@@ -1330,10 +1335,62 @@ public final class Mc1201Migration {
         return null;
     }
 
+    /** The name a widget's own drawing has once its {@code render} took the drawing hook's name ({@link #migrateWidgetRenderPair}). */
+    private static final String WIDGET_DRAW = "mcc$legacy$renderWidget";
+
+    /** Whether the class overrides both {@code render} and the drawing hook {@code render} calls, translated already or not. */
+    private static boolean isWidgetRenderPair(String name, Mc1201Hierarchy h, String[] row) {
+        return h.modDeclaresAll(name, row[1] + row[2], row[3] + row[2]) || h.modDeclaresAll(name, row[3] + row[2], WIDGET_DRAW + row[2]);
+    }
+
+    /** Whether a super class of the mod set is such a pair. */
+    private static boolean belowWidgetRenderPair(String name, Mc1201Hierarchy h, String[] row) {
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(h.supers(name));
+        Set<String> seen = new HashSet<>();
+        while (!todo.isEmpty()) {
+            String sup = todo.poll();
+            if (!seen.add(sup) || h.isMinecraft(sup)) continue;
+            if (isWidgetRenderPair(sup, h, row)) return true;
+            todo.addAll(h.supers(sup));
+        }
+        return false;
+    }
+
+    /**
+     * The other classes of a widget family whose base class overrides {@code render} and the drawing hook ({@link #migrateWidgetRenderPair}): what they
+     * override is moved the same way. A subclass that overrides the drawing only (Mekanism's {@code GuiSlot} below {@code GuiElement}, whose
+     * {@code render} moves the pose to the window) took the place of the base class's {@code render} otherwise, and drew without it. Calls of the
+     * drawing on such a class follow from wherever they come. True when {@code node} is below a pair and is done here.
+     */
+    private static boolean followWidgetRenderPair(ClassNode node, Mc1201Hierarchy h, String[] row) {
+        boolean below = h.isSubclassOf(node.name, ABSTRACT_WIDGET) && belowWidgetRenderPair(node.name, h, row);
+        for (MethodNode method : node.methods) {
+            if (method.instructions == null) continue;
+            for (AbstractInsnNode in : method.instructions) {
+                if (!(in instanceof MethodInsnNode call) || !call.desc.equals(row[2]) || call.getOpcode() == Opcodes.INVOKESTATIC) continue;
+                if (call.name.equals(row[3]) && h.isSubclassOf(call.owner, ABSTRACT_WIDGET)
+                        && (isWidgetRenderPair(call.owner, h, row) || belowWidgetRenderPair(call.owner, h, row))) {
+                    call.name = WIDGET_DRAW;
+                } else if (below && call.name.equals(row[1]) && h.isSubclassOf(call.owner, ABSTRACT_WIDGET)
+                        && (call.getOpcode() == Opcodes.INVOKESPECIAL || call.owner.equals(node.name))) {
+                    call.name = row[3];   // the base class's render, under its new name
+                }
+            }
+        }
+        if (!below) return false;
+        MethodNode render = declared(node, row[1], row[2]), hook = declared(node, row[3], row[2]);
+        if (hook != null) hook.name = WIDGET_DRAW;
+        if (render != null) {
+            render.name = row[3];
+            render.access &= ~Opcodes.ACC_FINAL;
+        }
+        return true;
+    }
+
     private static void migrateWidgetRenderPair(ClassNode node, Mc1201Hierarchy h, MethodNode render, MethodNode hook) {
         String originalRender = render.name;
         String originalHook = hook.name;
-        String draw = "mcc$legacy$renderWidget";
+        String draw = WIDGET_DRAW;
         while (declared(node, draw, hook.desc) != null) draw += "$";
         render.name = originalHook;
         hook.name = draw;

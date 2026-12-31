@@ -148,8 +148,16 @@ public final class MiddleCompat {
         return 0;
     }
 
-    /** {@code Item.canBeDepleted()}. */
+    /**
+     * {@code Item.canBeDepleted()}: a mod's own answer first (a tool whose durability is in its stack says true without a durability in its properties;
+     * its damage hooks ask this through an {@code Item} reference).
+     */
     public static boolean canBeDepleted(Item item) {
+        return item instanceof LegacyDepletable own ? own.canBeDepleted() : superCanBeDepleted(item);
+    }
+
+    /** {@code super.canBeDepleted()}: a durability in the item's properties. */
+    public static boolean superCanBeDepleted(Item item) {
         return MiscCompat.getMaxDamage(item) > 0;
     }
 

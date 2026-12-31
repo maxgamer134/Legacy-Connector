@@ -12,7 +12,7 @@ import org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201;
  * unbreakable), so a mod could give durability by the stack-sensitive hooks alone ({@code isDamageable(ItemStack)}, {@code getMaxDamage(ItemStack)}) without a
  * durability in its item properties. 1.21.1 decides by the {@code max_damage} and {@code damage} components only, so such an item never wore down and had no
  * durability bar. A stack whose item class from a translated 1.20.1 mod declares {@code isDamageable(ItemStack)} is answered the 1.20.1 way, as is one
- * whose class overrides {@code canBeDepleted()} (the default {@code isDamageable(stack)} asked it; {@link LegacyDepletable}) to answer false; every other
+ * whose class overrides {@code canBeDepleted()} (the default {@code isDamageable(stack)} asked it; {@link LegacyDepletable}); every other
  * item keeps 1.21.1's rule. Damage itself is the {@code damage} component either way (NeoForge's {@code getDamage}/{@code setDamage}), the maximum the
  * item's own {@code getMaxDamage(stack)}.
  */
@@ -46,12 +46,14 @@ public final class LegacyDurability1201 {
 
     /** The 1.20.1 answer of {@code stack.isDamageableItem()} for an item of a translated mod that declares {@code isDamageable(ItemStack)}, else null. */
     public static Boolean isDamageableItem(ItemStack stack) {
-        if (stack.isEmpty()) return null;
-        Item item = stack.getItem();
+        return stack.isEmpty() ? null : answerOf(stack.getItem(), stack);
+    }
+
+    static Boolean answerOf(Item item, ItemStack stack) {
         if (DECLARES.get(item.getClass())) return ask(item::isDamageable, stack);
-        // Forge 1.20.1's default isDamageable(stack) was canBeDepleted(): an override answering false made the item unbreakable. Only that answer is
-        // taken over; true leaves 1.21.1's rule (an item without max_damage or damage components cannot wear down anyway)
-        if (item instanceof LegacyDepletable depletable) return ask(s -> depletable.canBeDepleted(), stack) == Boolean.FALSE ? Boolean.FALSE : null;
+        // Forge 1.20.1's default isDamageable(stack) was canBeDepleted(): an override answering false made the item unbreakable, one answering true gave
+        // it durability without any in its properties (Tinkers' Construct: the stack's tag holds it, damageItem(stack, ...) takes it)
+        if (item instanceof LegacyDepletable depletable) return ask(s -> depletable.canBeDepleted(), stack);
         return null;
     }
 

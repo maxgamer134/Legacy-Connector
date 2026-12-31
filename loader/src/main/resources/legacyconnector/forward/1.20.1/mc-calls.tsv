@@ -419,6 +419,7 @@ net/minecraft/world/item/Item	verifyTagAfterLoad	(Lnet/minecraft/nbt/CompoundTag
 net/minecraft/world/item/Item	getDefaultTooltipHideFlags	(Lnet/minecraft/world/item/ItemStack;)I	MiddleCompat	getDefaultTooltipHideFlags
 net/minecraft/world/item/Item	getDefaultTooltipHideFlags	(Lnet/minecraft/world/item/ItemStack;)I@special	MiddleCompat	superGetDefaultTooltipHideFlags
 net/minecraft/world/item/Item	canBeDepleted	()Z	MiddleCompat	canBeDepleted
+net/minecraft/world/item/Item	canBeDepleted	()Z@special	MiddleCompat	superCanBeDepleted
 net/minecraft/world/item/Item	getMaxStackSize	()I	MiddleCompat	itemMaxStackSize
 # An empty stack stacked to 64 (the air item's size) before 1.20.5; with components it answers 1. Inventories ask the stack already in a slot for the
 # slot's limit, so an empty slot of a mod's inventory took one item per insert.
@@ -777,6 +778,11 @@ net/minecraft/world/level/block/state/BlockBehaviour	getInteractionShape	(Lnet/m
 net/minecraft/world/level/block/state/BlockBehaviour	getOcclusionShape	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;@virtual	BlockCalls1201	getOcclusionShape	(Lnet/minecraft/world/level/block/state/BlockBehaviour;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;
 net/minecraft/world/level/block/state/BlockBehaviour	getMenuProvider	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/MenuProvider;@virtual	BlockCalls1201	getMenuProvider	(Lnet/minecraft/world/level/block/state/BlockBehaviour;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/MenuProvider;
 net/minecraft/world/level/block/state/BlockBehaviour	getRenderShape	(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/block/RenderShape;@virtual	BlockCalls1201	getRenderShape	(Lnet/minecraft/world/level/block/state/BlockBehaviour;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/block/RenderShape;
+# entityData set/get: LivingEntity.DATA_EFFECT_COLOR_ID is a stand-in key (mc-fields.tsv), whose number becomes the effect particle list (Client Tweaks
+# hides its own particles so; Galosphere writes the colour of the effects itself, and the number in the list's place ended the game)
+net/minecraft/network/syncher/SynchedEntityData	set	(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Entities1165	setColour	-
+net/minecraft/network/syncher/SynchedEntityData	get	(Lnet/minecraft/network/syncher/EntityDataAccessor;)Ljava/lang/Object;	org/kylebeep/legacyconnector/v1_16_5/migrate/Entities1165	getColour	-
+net/minecraft/network/syncher/SynchedEntityData	set	(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;Z)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Entities1165	setColour	-
 net/minecraft/network/syncher/SynchedEntityData	hasItem	(Lnet/minecraft/network/syncher/EntityDataAccessor;)Z	RoundCompat	hasItem	-
 net/minecraft/world/entity/EntityType	arch$registryName	()Lnet/minecraft/resources/ResourceLocation;	RoundCompat	archRegistryName	-
 net/minecraft/world/level/material/Fluid	arch$registryName	()Lnet/minecraft/resources/ResourceLocation;	RoundCompat	archRegistryName	-
@@ -3411,3 +3417,7 @@ net/minecraft/world/item/Item	getXpRepairRatio	(Lnet/minecraft/world/item/ItemSt
 # Forge's BaseContainerBlockEntity.createUnSidedHandler(): a mod's super call gets the handler the game's own container answers with, a call from outside the override
 net/minecraft/world/level/block/entity/BaseContainerBlockEntity	createUnSidedHandler	()Lnet/neoforged/neoforge/items/IItemHandler;@special	legacyconnector/v1_20_1/Caps1201	defaultUnSidedHandler	(Ljava/lang/Object;)Lnet/neoforged/neoforge/items/IItemHandler;
 net/minecraft/world/level/block/entity/BaseContainerBlockEntity	createUnSidedHandler	()Lnet/neoforged/neoforge/items/IItemHandler;@virtual	legacyconnector/v1_20_1/Caps1201	unSidedHandler	-
+# GameData.getWrapper(key, lifecycle[, defaultKey]) of 1.16.5 to 1.20.1 answered a MappedRegistry (up to 1.19.2 the form with a default key a
+# DefaultedRegistry: its row stands in the 1.19.2 stage)
+net/neoforged/neoforge/registries/GameData	getWrapper	(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/core/MappedRegistry;	org/kylebeep/legacyconnector/v1_16_5/migrate/Registry1165	getWrapper
+net/neoforged/neoforge/registries/GameData	getWrapper	(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Lifecycle;Ljava/lang/String;)Lnet/minecraft/core/MappedRegistry;	org/kylebeep/legacyconnector/v1_16_5/migrate/Registry1165	getDefaultedWrapper
