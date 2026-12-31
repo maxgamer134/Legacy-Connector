@@ -29,6 +29,8 @@ public final class GenerationPlan {
     private volatile String turn;
     /** The other mods whose turns a call takes too: it shares a field with their code. */
     private List<ReentrantLock> others = List.of();
+    /** One of those mods cannot be found: a call takes the turns of all mods. */
+    private boolean everybody;
     /** Set by the first call, which has the turn. */
     private final List<Place> once;
     private final List<Place> copies;
@@ -88,20 +90,16 @@ public final class GenerationPlan {
     }
 
     static GenerationPlan read(String[] row, Class<?> type) {
-        return read(row, type, type.getClassLoader());
-    }
-
-    /** @param loader of all old mods: it finds the other mods' classes by name */
-    static GenerationPlan read(String[] row, Class<?> type, ClassLoader loader) {
         if (!row[2].equals("free")) {
             GenerationPlan plan = new GenerationPlan("shared: " + row[7], List.of(), List.of(), List.of());
             if (row.length > 8 && !row[8].isEmpty()) {
                 List<ReentrantLock> others = new ArrayList<>();
                 for (String name : row[8].split(";")) {
-                    try {
-                        others.add(LegacyModLocks.of(Class.forName(name.replace('/', '.'), false, loader)));
-                    } catch (ClassNotFoundException | LinkageError e) {
-                        LOG.warn("Old generator {} shares a field with the mod of {}, whose turn it cannot take: {}", type.getName(), name, e.toString());
+                    ReentrantLock other = LegacyModLocks.ofNamed(name, type);
+                    if (other != null) others.add(other);
+                    else {
+                        plan.everybody = true;
+                        LOG.warn("Old generator {} shares a field with the mod of {}, which cannot be found: it takes the turns of all mods", type.getName(), name);
                     }
                 }
                 plan.others = others;
@@ -382,8 +380,8 @@ public final class GenerationPlan {
             setUp.remove(generator);
             java.lang.invoke.VarHandle.fullFence();
         }
-        if (!others.isEmpty() && lock != null) {
-            List<ReentrantLock> all = new ArrayList<>(others);
+        if ((everybody || !others.isEmpty()) && lock != null) {
+            List<ReentrantLock> all = new ArrayList<>(everybody ? LegacyModLocks.all() : others);
             all.add(lock);
             LegacyModLocks.generation(all, level, cx, cz, () -> counted(generator, () -> body.accept(generator)));
             return;

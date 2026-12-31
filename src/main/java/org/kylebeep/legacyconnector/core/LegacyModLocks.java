@@ -174,6 +174,33 @@ public final class LegacyModLocks {
         return LOCKS.computeIfAbsent(key(type), k -> new OwnedLock());
     }
 
+    /**
+     * The lock of the old mod that has the class {@code name} ({@code a/B}), or null when no module beside {@code near}'s has its package. The class is not
+     * loaded: it may be one for the client only, which a server refuses.
+     */
+    public static ReentrantLock ofNamed(String name, Class<?> near) {
+        ModuleLayer layer = near.getModule().getLayer();
+        int end = name.lastIndexOf('/');
+        if (layer == null || end < 0) return null;
+        String in = name.substring(0, end).replace('/', '.');
+        Module module = having(in, layer);
+        return module == null ? null : LOCKS.computeIfAbsent(module, k -> new OwnedLock());
+    }
+
+    private static Module having(String name, ModuleLayer layer) {
+        for (Module module : layer.modules()) if (module.getPackages().contains(name)) return module;
+        for (ModuleLayer up : layer.parents()) {
+            Module module = having(name, up);
+            if (module != null) return module;
+        }
+        return null;
+    }
+
+    /** The locks of all old mods: each has one from the start on ({@link org.kylebeep.legacyconnector.core.worldgen.GenerationReader}), not from its first call. */
+    public static java.util.Collection<ReentrantLock> all() {
+        return List.copyOf(LOCKS.values());
+    }
+
     private static Object key(Class<?> type) {
         Module module = type.getModule();
         return module.isNamed() ? module : type.getClassLoader() != null ? type.getClassLoader() : LegacyModLocks.class;

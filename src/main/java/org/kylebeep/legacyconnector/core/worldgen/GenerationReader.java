@@ -90,6 +90,8 @@ public final class GenerationReader {
                 LOG.warn("{} cannot be read, and nobody knows what its code does with other mods' fields: every old generator takes turns", set.unreadable());
                 return;
             }
+            // before the first table is handed out: a call that takes the turns of all mods finds those too whose code has not run yet
+            for (Jar jar : set.jars) lock(jar.parents.keySet(), GenerationReader.class);
             List<Jar> left = new ArrayList<>();
             for (Jar jar : set.jars) if (!known(set, jar, folder)) left.add(jar);
             STARTED.await();
@@ -111,6 +113,11 @@ public final class GenerationReader {
         } catch (Throwable e) { // the mods take turns, as without it
             LOG.warn("Reading the generation code of old mods ended early, the mods left take turns: {}", e.toString());
         }
+    }
+
+    /** Makes the lock of the mod that has the classes. */
+    static void lock(Collection<String> classes, Class<?> near) {
+        for (String name : classes) if (org.kylebeep.legacyconnector.core.LegacyModLocks.ofNamed(name, near) != null) return;
     }
 
     private static List<Jar> jars() {

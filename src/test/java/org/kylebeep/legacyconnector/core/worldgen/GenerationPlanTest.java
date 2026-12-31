@@ -73,18 +73,135 @@ class GenerationPlanTest {
         }
     }
 
-    /** A generator of a mod: its class is made again by a loader of its own, as each old jar is a module of its own. */
-    public static class OfAMod {}
+    /** Old mods as the game has them: a module each, one loader. What is asked of the loader is written down, and a client's class it refuses. */
+    private static final class Mods extends ClassLoader {
+        final List<String> asked = Collections.synchronizedList(new ArrayList<>());
+        final Throwable refuses;
+        final ModuleLayer layer;
 
-    private static Class<?> mod(ClassLoader parent) throws Exception {
-        return new ClassLoader(parent) {
-            Class<?> make() throws java.io.IOException {
-                try (var in = OfAMod.class.getResourceAsStream(OfAMod.class.getName().substring(OfAMod.class.getPackageName().length() + 1) + ".class")) {
-                    byte[] bytes = in.readAllBytes();
-                    return defineClass(OfAMod.class.getName(), bytes, 0, bytes.length);
-                }
+        Mods(Throwable refuses, String... names) {
+            super(GenerationPlanTest.class.getClassLoader());
+            this.refuses = refuses;
+            java.util.Map<String, java.lang.module.ModuleReference> all = new java.util.HashMap<>();
+            for (String name : names) {
+                var descriptor = java.lang.module.ModuleDescriptor.newOpenModule(name).requires("java.base").packages(java.util.Set.of(name)).build();
+                all.put(name, new java.lang.module.ModuleReference(descriptor, null) {
+                    @Override
+                    public java.lang.module.ModuleReader open() {
+                        throw new UnsupportedOperationException();
+                    }
+                });
             }
-        }.make();
+            var finder = new java.lang.module.ModuleFinder() {
+                @Override
+                public java.util.Optional<java.lang.module.ModuleReference> find(String name) {
+                    return java.util.Optional.ofNullable(all.get(name));
+                }
+
+                @Override
+                public java.util.Set<java.lang.module.ModuleReference> findAll() {
+                    return java.util.Set.copyOf(all.values());
+                }
+            };
+            ModuleLayer boot = ModuleLayer.boot();
+            layer = boot.defineModules(boot.configuration().resolve(finder, java.lang.module.ModuleFinder.of(), all.keySet()), name -> this);
+        }
+
+        @Override
+        protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+            if (layer == null || layer.modules().stream().noneMatch(m -> name.startsWith(m.getName() + "."))) return super.loadClass(name, resolve);
+            asked.add(name);
+            if (name.endsWith(".ClientOnly")) {
+                if (refuses instanceof Error e) throw e;
+                throw (RuntimeException) refuses;
+            }
+            synchronized (getClassLoadingLock(name)) {
+                Class<?> known = findLoadedClass(name);
+                if (known != null) return known;
+                var c = new org.objectweb.asm.ClassWriter(0);
+                c.visit(org.objectweb.asm.Opcodes.V21, org.objectweb.asm.Opcodes.ACC_PUBLIC, name.replace('.', '/'), null, "java/lang/Object", null);
+                var made = c.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+                made.visitCode();
+                made.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+                made.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+                made.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+                made.visitMaxs(1, 1);
+                made.visitEnd();
+                c.visitEnd();
+                byte[] bytes = c.toByteArray();
+                return defineClass(name, bytes, 0, bytes.length);
+            }
+        }
+
+        Class<?> generator(String mod) throws ClassNotFoundException {
+            return loadClass(mod + ".Generator");
+        }
+    }
+
+    private static GenerationPlan sharing(Class<?> type, String other) {
+        return GenerationPlan.read(new String[] {type.getName().replace('.', '/'), "generate", "turn", "", "", "", "", "why", other}, type);
+    }
+
+    /** The other mod is named by any of its classes. That may be one for the client only, which a server does not load: its turn is taken all the same. */
+    @Test
+    void theOtherModIsFoundWithoutLoadingItsClass() throws Exception {
+        for (Throwable refuses : List.of(new NoClassDefFoundError("a class of the client"), new RuntimeException("for invalid dist DEDICATED_SERVER"))) {
+            Mods mods = new Mods(refuses, "one", "two");
+            Class<?> one = mods.generator("one");
+            var lock = LegacyModLocks.of(one);
+            GenerationPlan plan = sharing(one, "two/ClientOnly");
+            AtomicInteger both = new AtomicInteger();
+            var theirs = LegacyModLocks.of(mods.generator("two"));
+            plan.call(lock, one.getConstructor().newInstance(), null, 0, 0, g -> both.set((lock.isHeldByCurrentThread() ? 1 : 0) + (theirs.isHeldByCurrentThread() ? 2 : 0)));
+            assertEquals(3, both.get(), "1: the own turn, 2: the other mod's; " + refuses);
+            assertTrue(mods.asked.stream().noneMatch(n -> n.endsWith("ClientOnly")), mods.asked.toString());
+        }
+    }
+
+    /** A mod that cannot be found may be any: the call takes the turns of all. */
+    @Test
+    void withoutTheOtherModAllTurnsAreTaken() throws Exception {
+        Mods mods = new Mods(null, "one", "two");
+        Class<?> one = mods.generator("one");
+        var lock = LegacyModLocks.of(one);
+        var theirs = LegacyModLocks.of(mods.generator("two"));
+        GenerationPlan plan = sharing(one, "nowhere/Mod");
+        AtomicInteger both = new AtomicInteger();
+        plan.call(lock, one.getConstructor().newInstance(), null, 0, 0, g -> both.set((lock.isHeldByCurrentThread() ? 1 : 0) + (theirs.isHeldByCurrentThread() ? 2 : 0)));
+        assertEquals(3, both.get(), "1: the own turn, 2: the other mod's");
+    }
+
+    /** The same when the other mod's first call of all comes while such a call runs: its lock was made with the list of mods, and it waits. */
+    @Test
+    void aModThatStartsMeanwhileWaits() throws Exception {
+        Mods mods = new Mods(null, "one", "two");
+        Class<?> one = mods.generator("one");
+        for (String mod : List.of("one", "two")) GenerationReader.lock(List.of("nowhere/At", mod + "/ClientOnly"), one);
+        assertTrue(mods.asked.stream().noneMatch(n -> n.startsWith("two.")), mods.asked.toString());
+        GenerationPlan plan = sharing(one, "nowhere/Mod");
+        var inside = new java.util.concurrent.atomic.AtomicBoolean();
+        AtomicInteger together = new AtomicInteger(), calls = new AtomicInteger();
+        Thread[] second = new Thread[1];
+        plan.call(LegacyModLocks.of(one), one.getConstructor().newInstance(), null, 0, 0, g -> {
+            inside.set(true);
+            second[0] = new Thread(() -> {
+                try {
+                    Class<?> two = mods.generator("two");
+                    sharing(two, "").call(LegacyModLocks.of(two), two.getConstructor().newInstance(), null, 1, 0, h -> {
+                        calls.incrementAndGet();
+                        if (inside.get()) together.incrementAndGet();
+                    });
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            second[0].start();
+            java.util.concurrent.locks.LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(500)); // time enough to come in, if it could
+            inside.set(false);
+        });
+        second[0].join();
+        assertEquals(1, calls.get());
+        assertEquals(0, together.get(), "the other mod's first call ran beside it");
     }
 
     /**
@@ -93,7 +210,8 @@ class GenerationPlanTest {
      */
     @Test
     void aFieldOfTwoModsTakesBothTurns() throws Exception {
-        Class<?> one = mod(GenerationPlanTest.class.getClassLoader()), two = mod(GenerationPlanTest.class.getClassLoader());
+        Mods mods = new Mods(null, "one", "two");
+        Class<?> one = mods.generator("one"), two = mods.generator("two");
         var locks = List.of(LegacyModLocks.of(one), LegacyModLocks.of(two));
         assertNotEquals(locks.get(0), locks.get(1));
         AtomicInteger inside = new AtomicInteger(), most = new AtomicInteger(), calls = new AtomicInteger(), without = new AtomicInteger();
@@ -103,15 +221,7 @@ class GenerationPlanTest {
         for (int i = 0; i < 2; i++) {
             Class<?> mine = i == 0 ? one : two, other = i == 0 ? two : one;
             var lock = locks.get(i);
-            // the other mod's class is found by its name, as in the game, where all mods have one loader
-            ClassLoader finds = new ClassLoader(null) {
-                @Override
-                protected Class<?> findClass(String name) throws ClassNotFoundException {
-                    if (name.equals(other.getName())) return other; // any other name the JVM refuses
-                    throw new ClassNotFoundException(name);
-                }
-            };
-            GenerationPlan plan = GenerationPlan.read(new String[] {"one/Generator", "generate", "turn", "", "", "", "", "why", OfAMod.class.getName().replace('.', '/')}, OfAMod.class, finds);
+            GenerationPlan plan = sharing(mine, other.getName().replace('.', '/'));
             Object generator = mine.getConstructor().newInstance();
             Thread t = new Thread(() -> {
                 try {
