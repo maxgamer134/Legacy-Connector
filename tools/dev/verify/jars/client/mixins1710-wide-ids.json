@@ -1,0 +1,7 @@
+{"suite": "mixins1710-wide-ids",
+ "jars": [
+  {"line": ["1.7.10", "endlessids-mc1.7.10-1.7.4"], "file": "endlessids-mc1.7.10-1.7.4.jar", "project": "qGHY4QGo", "version": "U7efAnFt", "size": 358400, "sha1": "6a0ec763e3f49f46f407d040ec364c4bed5c928b", "sha512": "7a3c8461e0902e9e6cc76a3dadb80fa9c07c440729018b7953b9ff2e0641049c5964542a914da6ca5b80627a0bceeccbad45a321bf67ad568f68dfaed1c782fd", "url": "https://cdn.modrinth.com/data/qGHY4QGo/versions/U7efAnFt/endlessids-mc1.7.10-1.7.4.jar"},
+  {"line": ["1.7.10", "chunkapi-mc1.7.10-0.8.4"], "file": "chunkapi-mc1.7.10-0.8.4.jar", "project": "y0vBUOla", "version": "Rgquiehg", "size": 473162, "sha1": "e3d1b972388cbda06280357caace4a87a08802dd", "sha512": "daafb9c2dfd841e1971b95a6a31296ec971fdb815da4115041b4ea6497ae5fd332d2404980a0a00e3d1683ab781fd78645d2dd64a22357aa622a52ede3b5b8ce", "url": "https://cdn.modrinth.com/data/y0vBUOla/versions/Rgquiehg/chunkapi-mc1.7.10-0.8.4.jar"},
+  {"line": ["1.7.10", "falsepatternlib-mc1.7.10-1.12.2"], "file": "falsepatternlib-mc1.7.10-1.12.2.jar", "project": "eGLBEILf", "version": "DfcXtSn9", "size": 994672, "sha1": "9ec3ae13ef669b55173739eb49178050356cfbc7", "sha512": "7a1ac49e64c5de60ae98c2c6ef2232254af234930b91b7d6389c471f09ab313819391ca2aada3cdd622acf32bb17643322c3a0086024c260e86c2369da722086", "url": "https://cdn.modrinth.com/data/eGLBEILf/versions/DfcXtSn9/falsepatternlib-mc1.7.10-1.12.2.jar"}
+ ],
+ "missing": []}

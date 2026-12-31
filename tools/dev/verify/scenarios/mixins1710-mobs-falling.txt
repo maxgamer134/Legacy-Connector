@@ -1,0 +1,46 @@
+# Handlers of 1.7.10 mixins on the game's own classes, applied to the layer's classes (docs/wiki/Coremods.md): whom mobs attack, what sand falls through,
+# experience given by a mod, and tile entities that keep what they saved. A second start of the same world asks again.
+mods: 1.7.10 okcore-26.12.20.0
+mods: 1.7.10 gtnhlib-0.12.27
+mods: 1.7.10 chunkapi-mc1.7.10-0.8.4
+mods: 1.7.10 falsepatternlib-mc1.7.10-1.12.2
+mods: 1.7.10 primal-0.20.0
+mods: 1.7.10 gtnh_customizer-v0.19.2
+world: minecraft:flat
+player: mortal
+failures: all
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 156 12 minecraft:air
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /weather clear
+cmd /tp @s 0.5 149 9.5 180 20
+wait 40
+cmd /difficulty normal
+cmd /gamemode survival
+js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
+js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+expect ^IN [1-9]\d* [1-9]\d* [1-9]\d*$ :: 'IN '+[lcFrom('entity.player.EntityPlayer','okcore'),lcFrom('block.BlockFalling','primal'),lcFrom('entity.EntityLiving','gtnh_customizer')].join(' ')
+# (once: the mod's wrapper calls the original one time)
+expect ^LEVELS 3 7$ :: lcOn(function(w,p){var m=lcPE();m.experienceLevel=0;m.experienceProgress=0;p.addExperienceLevel(3);var a=m.experienceLevel;p.addExperience(0);p.addExperienceLevel(4);return 'LEVELS '+a+' '+m.experienceLevel;})
+# sand falls through what can be replaced (vanilla: not through grass)
+expect ^FALLS air true grass true stone false$ :: lcOn(function(w,p){var F=lcM('block.BlockFalling'),B=lcM('init.Blocks');w.setBlock(4,148,4,B.dirt,0,3);w.setBlock(4,149,4,B.tallgrass,1,2);return 'FALLS air '+F.canFallBelow(w,5,152,5)+' grass '+F.canFallBelow(w,4,149,4)+' stone '+F.canFallBelow(w,5,148,5);})
+# on a pillar it slides to an open side
+expect ^SLID minecraft:air beside [1-9] :: lcOn(function(w,p){var B=lcM('init.Blocks'),l=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,id=function(x,y,z){return String(R.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};w.setBlock(-5,152,-5,B.stone,0,2);w.setBlock(-5,153,-5,B.sand,0,2);for(var i=0;i<200&&id(-5,153,-5)=='minecraft:sand';i++)B.sand.updateTick(w,-5,153,-5,lcRandom);var n=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(o){if(id(-5+o[0],153,-5+o[1])=='minecraft:sand')n++;});return 'SLID '+id(-5,153,-5)+' beside '+n;})
+# the players the mod's settings name are left alone, the others are not
+expect ^TARGET yes null yes$ :: lcOn(function(w,p){var Z=lcM('entity.monster.EntityZombie'),z=new Z(w),f=lcT('com.glektarssza.gtnh_customizer.config.Config').class.getDeclaredField('globallyImmunePlayers'),ask=function(){z.setAttackTarget(null);z.setAttackTarget(p);return z.getAttackTarget()==null?'null':'yes';};z.setPosition(2,149,2);f.setAccessible(true);var l=f.get(null),n=lcPE().getGameProfile().getName(),a=ask();l.add(n);var b=ask();l.remove(n);return 'TARGET '+a+' '+b+' '+ask();})
+cmd /setblock 2 149 0 minecraft:chest{Items:[{Slot:0b,id:"minecraft:diamond",count:5}]}
+cmd /give @s minecraft:golden_apple 3
+wait 20
+shot blocks
+restart
+wait 60
+js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
+js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+expect ^KEPT 5 minecraft:diamond 3$ :: lcOn(function(w,p){var t=server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,149,0)).getItem(0);return 'KEPT '+t.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem())+' '+lcPE().getInventory().countItem(Java.type('net.minecraft.world.item.Items').GOLDEN_APPLE);})
+expect ^LEVEL 7$ :: lcOn(function(w,p){return 'LEVEL '+lcPE().experienceLevel;})
+logabsent The mixin handler .* failed
+logabsent A coremod hook failed
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError|InvalidMixinException|InvalidInjectionException|MixinApplyError)

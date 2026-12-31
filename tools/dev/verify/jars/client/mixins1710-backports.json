@@ -1,0 +1,6 @@
+{"suite": "mixins1710-backports",
+ "jars": [
+  {"line": ["1.7.10", "etfuturum-2.7.12-GTNH"], "file": "etfuturum-2.7.12-GTNH.jar", "project": "github", "version": "GTNewHorizons/Et-Futurum-Requiem/2.7.12-GTNH", "size": 5544108, "sha1": "84ab330cb7d1d60e3530a0d576d2f320f9293b46", "sha256": "f23b0a993570fe43deed5e9b0854809194728adbffa526d64e5174e2541de42a", "sha512": "1322eb7349b3c454cd59e391c1c6ec7e62a04c5cbc8068c0eaa8bbecc20874cf6489fa929c9af3b6c7f9d107eab7cd667b5fa38687a0a856bd38990f3f70fab9", "url": "https://github.com/GTNewHorizons/Et-Futurum-Requiem/releases/download/2.7.12-GTNH/etfuturum-2.7.12-GTNH.jar"},
+  {"line": ["1.7.10", "gtnhlib-0.12.27"], "file": "gtnhlib-0.12.27.jar", "project": "vTvnv7qp", "version": "chHABBfJ", "size": 1582935, "sha1": "5b508755482eca7cf698ef54dd796d2744716cd2", "sha512": "d974e05fb8b864d46f832484d76810eb1f8c7b2ea009f2a30d51ae3d0cce588598a9c62e86bc35ec64cbb5994e57f0bd40fcf270521fff3c0f39257965439e51", "url": "https://cdn.modrinth.com/data/vTvnv7qp/versions/chHABBfJ/gtnhlib-0.12.27.jar"}
+ ],
+ "missing": []}

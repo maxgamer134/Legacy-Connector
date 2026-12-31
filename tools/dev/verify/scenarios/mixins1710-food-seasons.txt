@@ -1,0 +1,52 @@
+# Handlers of 1.7.10 mixins on the game's own classes, applied to the layer's classes (docs/wiki/Coremods.md): hunger, plants, season colours, game rules
+# and text widths. The scene calls the hosted methods, as the mods do; a second start of the same world asks again.
+mods: 1.7.10 AppleCore-3.3.13
+mods: 1.7.10 SereneSeasons-1.7.10-1.2.18
+mods: 1.7.10 GameRuler-1.0.1
+mods: 1.7.10 gtnhlib-0.12.27
+world: minecraft:flat
+player: mortal
+failures: all
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 156 12 minecraft:air
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /weather clear
+cmd /tp @s 0.5 149 9.5 180 20
+wait 40
+cmd /difficulty normal
+cmd /gamemode survival
+cmd /setblock 4 148 0 minecraft:farmland[moisture=7]
+cmd /fill 6 149 0 6 152 0 minecraft:oak_log
+js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
+js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+expect ^IN [1-9]\d* [1-9]\d* [1-9]\d* [1-9]\d* [1-9]\d*$ :: 'IN '+[lcFrom('util.FoodStats','applecore'),lcFrom('block.BlockCrops','applecore'),lcFrom('block.Block','sereneseasons'),lcFrom('block.BlockVine','gameruler'),lcFrom('client.gui.FontRenderer','gtnhlib')].join(' ')
+# a mod feeds the player: apple 4 food, 0.3 saturation modifier (2.4)
+expect ^FED 14 2\.4\d*$ :: lcOn(function(w,p){var s=p.getFoodStats(),I=lcM('init.Items'),S=lcM('item.ItemStack');s.setFoodLevel(10);lcPE().getFoodData().setSaturation(0);s.addStats(I.apple,new S(I.apple));return 'FED '+s.getFoodLevel()+' '+s.getSaturationLevel().toFixed(3);})
+expect ^FED 12 2(\.0*)?$ :: lcOn(function(w,p){var s=p.getFoodStats();s.setFoodLevel(10);lcPE().getFoodData().setSaturation(0);s.addStats(2,0.5);return 'FED '+s.getFoodLevel()+' '+s.getSaturationLevel();})
+# AppleCore's own tick: exhaustion past 4 costs one food when there is no saturation, and 4 are taken off
+expect ^TICK 9 0\.5 :: lcOn(function(w,p){var s=p.getFoodStats(),d=lcPE().getFoodData();s.setFoodLevel(10);d.setSaturation(0);d.setExhaustion(4.5);s.onUpdate(p);return 'TICK '+s.getFoodLevel()+' '+d.getExhaustionLevel();})
+expect ^WHEAT 0 to 7$ :: lcOn(function(w,p){var B=lcM('init.Blocks');w.setBlock(4,149,0,B.wheat,0,3);var a=w.getBlockMetadata(4,149,0);for(var i=0;i<3000;i++)B.wheat.updateTick(w,4,149,0,lcRandom);return 'WHEAT '+a+' to '+w.getBlockMetadata(4,149,0);})
+# the rule spreadVines: off nothing spreads, on it does
+expect ^VINES off 1 on ([2-9]|\d\d+)$ :: lcOn(function(w,p){var B=lcM('init.Blocks'),r=w.getGameRules();var count=function(){var n=0;for(var x=1;x<=11;x++)for(var y=149;y<=155;y++)for(var z=-5;z<=5;z++)if(w.getBlock(x,y,z)===B.vine)n++;return n;};w.setBlock(7,151,0,B.vine,2,3);r.setOrCreateGameRule('spreadVines','false');for(var i=0;i<4000;i++)B.vine.updateTick(w,7,151,0,lcRandom);var a=count();r.setOrCreateGameRule('spreadVines','true');for(var i=0;i<4000;i++)B.vine.updateTick(w,7,151,0,lcRandom);return 'VINES off '+a+' on '+count();})
+expect ^TEXT (\d+) \1 Hell$ :: (function(){var f=lcM('client.Minecraft').getMinecraft().fontRenderer;return 'TEXT '+f.getStringWidth('Hello World')+' '+mc.font.width('Hello World')+' '+f.trimStringToWidth('Hello World',mc.font.width('Hell'),false);})()
+cmd /sereneseasons setseason mid_summer
+wait 60
+expect ^SUMMER snow=false leaves=\d+$ :: (function(){var w=lcM('client.Minecraft').getMinecraft().theWorld,b=w.getBiomeGenForCoords(0,0);lcSummer=lcM('init.Blocks').leaves.colorMultiplier(w,0,150,0);return 'SUMMER snow='+b.getEnableSnow()+' leaves='+lcSummer;})()
+cmd /sereneseasons setseason late_autumn
+wait 60
+expect ^AUTUMN other leaves true$ :: (function(){var w=lcM('client.Minecraft').getMinecraft().theWorld;return 'AUTUMN other leaves '+(lcM('init.Blocks').leaves.colorMultiplier(w,0,150,0)!=lcSummer);})()
+cmd /fill -8 149 -4 -4 152 -2 minecraft:oak_leaves[persistent=true]
+wait 40
+shot autumn
+restart
+wait 60
+js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
+js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+expect ^RULE spreadVines true$ :: lcOn(function(w,p){return 'RULE spreadVines '+w.getGameRules().getGameRuleBooleanValue('spreadVines');})
+expect ^FED 14 :: lcOn(function(w,p){var s=p.getFoodStats(),I=lcM('init.Items'),S=lcM('item.ItemStack');s.setFoodLevel(10);s.addStats(I.apple,new S(I.apple));return 'FED '+s.getFoodLevel();})
+logabsent The mixin handler .* failed
+logabsent A coremod hook failed
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError|InvalidMixinException|InvalidInjectionException|MixinApplyError)

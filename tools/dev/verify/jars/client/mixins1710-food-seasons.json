@@ -1,0 +1,8 @@
+{"suite": "mixins1710-food-seasons",
+ "jars": [
+  {"line": ["1.7.10", "AppleCore-3.3.13"], "file": "AppleCore-3.3.13.jar", "project": "c3I7Akgu", "version": "7GWPm7Cy", "size": 100721, "sha1": "29d0c494b4034ab8210a03fc2e7a52dfb9f6efc9", "sha512": "a35d49bdc615746e3b76669b6cab1b0c00dfc66f6437695e1b00a061477aab51ed63f8e830d23b92e817408a2e41cc4882f903cec83b00e3b7479463fa9ed12c", "url": "https://cdn.modrinth.com/data/c3I7Akgu/versions/7GWPm7Cy/AppleCore-3.3.13.jar"},
+  {"line": ["1.7.10", "SereneSeasons-1.7.10-1.2.18"], "file": "SereneSeasons-1.7.10-1.2.18.jar", "project": "e0bNACJD", "version": "NoGF2P4Y", "size": 1072534, "sha1": "290c63a61afc6fd5e19ee56f0710d69c21084f96", "sha512": "a7daccc0f2d11fbab03758ec57f97278a6be6a3329a286ff946a9eec03108ac750ad18048f29a4aea5215f35a4e029a9a7d5e0de7dae6e215f8166398c3ce06d", "url": "https://cdn.modrinth.com/data/e0bNACJD/versions/NoGF2P4Y/SereneSeasons-1.7.10-1.2.18.jar"},
+  {"line": ["1.7.10", "GameRuler-1.0.1"], "file": "GameRuler-1.0.1.jar", "project": "kjOkjOqs", "version": "wpKwHUfy", "size": 26934, "sha1": "e98acf96fdacb37bf31e36ab68530e2c40b2c434", "sha512": "c86474fcafb524cacc2301dac8219f2f3ff68567cb532d918f41fdd6fb981deacc361a81fad4f80a4d1564a08d70f0e8068a0afc69a00c7fe55e4398585e83dc", "url": "https://cdn.modrinth.com/data/kjOkjOqs/versions/wpKwHUfy/GameRuler-1.0.1.jar"},
+  {"line": ["1.7.10", "gtnhlib-0.12.27"], "file": "gtnhlib-0.12.27.jar", "project": "vTvnv7qp", "version": "chHABBfJ", "size": 1582935, "sha1": "5b508755482eca7cf698ef54dd796d2744716cd2", "sha512": "d974e05fb8b864d46f832484d76810eb1f8c7b2ea009f2a30d51ae3d0cce588598a9c62e86bc35ec64cbb5994e57f0bd40fcf270521fff3c0f39257965439e51", "url": "https://cdn.modrinth.com/data/vTvnv7qp/versions/chHABBfJ/gtnhlib-0.12.27.jar"}
+ ],
+ "missing": []}
