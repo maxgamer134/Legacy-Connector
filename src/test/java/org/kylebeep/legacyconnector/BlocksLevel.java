@@ -136,6 +136,13 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
 
     private net.minecraft.server.MinecraftServer server;
     private net.minecraft.server.level.ServerChunkCache chunks;
+    /** The chunks are loaded but nothing in them runs, as at the edge of what a player sees. */
+    public boolean still;
+
+    @Override
+    public boolean shouldTickBlocksAt(long chunkPos) {
+        return !still;
+    }
 
     /** Also has a server, whose thread the test's is, and chunks that are all there. */
     public BlocksLevel withServer() throws ReflectiveOperationException {

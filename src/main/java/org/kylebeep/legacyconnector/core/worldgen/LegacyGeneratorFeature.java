@@ -6,7 +6,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import org.slf4j.Logger;
@@ -18,7 +17,7 @@ import org.slf4j.LoggerFactory;
  * not used: the legacy seed formula makes generation the same as on the legacy version. Never throws: a failing generator is logged
  * (throttled) and the chunk goes on.
  */
-public class LegacyGeneratorFeature extends Feature<LegacyGeneratorFeature.Config> {
+public class LegacyGeneratorFeature extends OwnTurnFeature<LegacyGeneratorFeature.Config> {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
     private static final Set<ResourceLocation> UNKNOWN = ConcurrentHashMap.newKeySet();
 

@@ -38,12 +38,12 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.CommandEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.Allocated;
+import org.kylebeep.legacyconnector.GameEvents;
 import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacySensitivity;
 import org.objectweb.asm.ClassWriter;
@@ -217,7 +217,16 @@ class OldAnswers1201Test implements Opcodes {
     private final List<String> ran = new ArrayList<>();
     private InstantiatedFunction<CommandSourceStack> function;
 
+    /** The command event says how a command was parsed: without the bus it never comes. */
+    private GameEvents events;
+
+    @AfterEach
+    void close() throws Exception {
+        if (events != null) events.close();
+    }
+
     private void server() throws Exception {
+        events = new GameEvents();
         MinecraftServer server = Allocated.of(DedicatedServer.class);
         Allocated.set(server, MinecraftServer.class, "profiler", InactiveProfiler.INSTANCE);
         GameRules rules = new GameRules();
@@ -327,19 +336,11 @@ class OldAnswers1201Test implements Opcodes {
     @Test
     void aCancelledCommandAnswersOne() throws Exception {
         server();
-        var shutdown = NeoForge.EVENT_BUS.getClass().getDeclaredField("shutdown");
-        shutdown.setAccessible(true);
-        boolean was = shutdown.getBoolean(NeoForge.EVENT_BUS);
-        NeoForge.EVENT_BUS.start();
-        Consumer<CommandEvent> cancels = e -> e.setCanceled(true);
-        NeoForge.EVENT_BUS.addListener(CommandEvent.class, cancels);
-        try {
-            assertEquals(1, perform("seven"));
-            assertEquals(List.of(), ran);
-        } finally {
-            NeoForge.EVENT_BUS.unregister(cancels);
-            shutdown.setBoolean(NeoForge.EVENT_BUS, was);
-        }
+        events.on(CommandEvent.class, cancels -> cancels.setCanceled(true));
+        assertEquals(1, perform("seven"));
+        assertEquals(List.of(), ran);
+        events.close(); // its listener too
+        events = new GameEvents();
         assertEquals(7, perform("seven"));
     }
 }

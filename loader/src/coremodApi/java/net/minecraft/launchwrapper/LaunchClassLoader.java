@@ -21,6 +21,19 @@ public class LaunchClassLoader extends URLClassLoader {
     public static final int BUFFER_SIZE = 1 << 12;
     /** Applied to every class this loader defines (renamed ASM 5 API). Set by Legacy Connector. */
     public static UnaryOperator<byte[]> mcc$definer = UnaryOperator.identity();
+    /** Applied last to a class of the coremods, as it is defined: it calls {@link #mcc$initialised} once its static fields are set up. Set by Legacy Connector. */
+    public static UnaryOperator<byte[]> mcc$marker = UnaryOperator.identity();
+    /** Hears of each marked class. Set by Legacy Connector. */
+    public static java.util.function.Consumer<Class<?>> mcc$onInitialised = type -> {};
+
+    /** Called by the marked classes at the end of their static initialiser; nothing here may keep such a class from its use. */
+    public static void mcc$initialised(Class<?> type) {
+        try {
+            mcc$onInitialised.accept(type);
+        } catch (RuntimeException | LinkageError e) {
+            // its notes are not carried into the game then
+        }
+    }
 
     private final List<IClassTransformer> transformers = new ArrayList<>();
     private final List<IClassTransformer> mcc$bootstrapTransformers = new ArrayList<>();
@@ -324,6 +337,7 @@ public class LaunchClassLoader extends URLClassLoader {
                 }
             } } finally { mcc$bootstrapTarget.set(target); }
         }
+        bytes = mcc$marker.apply(bytes);
         int dot = name.lastIndexOf('.');
         if (dot > 0) {
             String pkg = name.substring(0, dot);

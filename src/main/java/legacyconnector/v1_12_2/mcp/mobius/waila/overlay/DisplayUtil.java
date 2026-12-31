@@ -13,6 +13,27 @@ public class DisplayUtil {
         return Minecraft.getMinecraft().fontRenderer;
     }
 
+    /** The lines of an item's tooltip, the name in the colour of its rarity; an item that throws is "Unnamed". */
+    public static java.util.List<String> itemDisplayNameMultiline(legacyconnector.v1_12_2.net.minecraft.item.ItemStack itemstack) {
+        java.util.List<String> lines = null;
+        try {
+            var mc = net.minecraft.client.Minecraft.getInstance() == null ? null : Minecraft.getMinecraft();
+            lines = itemstack.getTooltip(mc == null ? null : Minecraft.mcc$get$player(mc), legacyconnector.v1_12_2.net.minecraft.client.util.ITooltipFlag.TooltipFlags.NORMAL);
+        } catch (RuntimeException | LinkageError e) {
+            // stays unnamed
+        }
+        lines = lines == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(lines);
+        if (lines.isEmpty()) lines.add("Unnamed");
+        if (lines.get(0) == null || lines.get(0).isEmpty()) lines.set(0, "Unnamed");
+        lines.set(0, itemstack.getRarity().color + lines.get(0));
+        return lines;
+    }
+
+    /** The name line of Waila's tooltip for an item. */
+    public static String itemDisplayNameShort(legacyconnector.v1_12_2.net.minecraft.item.ItemStack itemstack) {
+        return String.format(legacyconnector.v1_12_2.mcp.mobius.waila.config.FormattingConfig.blockFormat, itemDisplayNameMultiline(itemstack).get(0));
+    }
+
     /** The width of a tooltip line: its text without Waila's marks, 8 for every icon mark, and what the renderers named in it ask for. */
     public static int getDisplayWidth(String s) {
         if (s == null || s.isEmpty()) return 0;

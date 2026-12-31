@@ -101,6 +101,17 @@ public abstract class TraceContext<H> implements CollisionContext {
         };
     }
 
+    /**
+     * The shape that stands for a block's own hit at {@code at}: the bounds its trace {@code left} count only where the line meets them at the hit, since many
+     * blocks with several parts set them back to the whole cube before they answer; else what lies behind the face that was hit. Null when neither says it.
+     */
+    public static VoxelShape hitPart(BlockPos pos, VoxelShape left, Vec3 from, Vec3 to, Vec3 at, int side) {
+        var met = left.clip(from, to, pos);
+        if (met != null && (at == null || met.getLocation().distanceToSqr(at) < 1.0E-6D)) return left;
+        VoxelShape part = at == null || side < 0 || side > 5 ? null : behind(pos, at, Direction.from3DDataValue(side), to.subtract(from));
+        return part == null && met != null ? left : part; // no part: the line began inside one, or the hit names no place in this cell
+    }
+
     @Override
     public boolean isDescending() {
         return CollisionContext.empty().isDescending();

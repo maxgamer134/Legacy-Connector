@@ -553,6 +553,22 @@ public final class LegacyRemapper extends Remapper {
         return mappingString ? internalName : renameKeywordPackages(internalName);
     }
 
+    /**
+     * The class {@link #map} has for one that is no longer there, whether or not the jar brings a copy: a renamed or replaced library class, or one of the
+     * shim. Null when there is none.
+     */
+    String standIn(String name) {
+        String jdk = JDK_RELOCATIONS.get(name);
+        if (jdk != null) return jdk;
+        for (Map.Entry<String, String> e : JDK_PACKAGE_RELOCATION_LIST) {
+            if (name.startsWith(e.getKey())) return e.getValue() + name.substring(e.getKey().length());
+        }
+        if (shim == null || !relocatedRoot(name) && !relocatedForVersion(name)) return null;
+        String forwarded = ForwardRenames.map(version, name);
+        if (shim.contains(version.shimPrefix() + forwarded)) return version.shimPrefix() + forwarded;
+        return shim.contains(version.linkPrefix() + forwarded) ? version.linkPrefix() + forwarded : null;
+    }
+
     private boolean mappingString;
 
     /** The default-package classes of a 1.12.2 jar and its peers: they are the mods' own, whatever their names. */

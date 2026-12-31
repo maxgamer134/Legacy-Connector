@@ -132,8 +132,12 @@ public final class NetherAdditions {
         this.magma = magma;
     }
 
-    /** @param magma whether the mod's version had magma blocks; null when a data pack took the game's Nether biome away */
+    /**
+     * @param magma whether the mod's version had magma blocks, and endermen in the Nether: 1.12.2; null, and nothing is added, when the setting is off or a
+     *              data pack took the game's Nether biome away
+     */
     public static NetherAdditions of(Registry<Biome> biomes, boolean magma) {
+        if (!org.kylebeep.legacyconnector.core.LegacyConfig.replacedNetherAdditions()) return null;
         return biomes.getHolder(Biomes.NETHER_WASTES).map(h -> new NetherAdditions(h, magma)).orElse(null);
     }
 
@@ -174,7 +178,13 @@ public final class NetherAdditions {
         return f;
     }
 
-    /** The mobs that modern mods added to the game's Nether biome. Those of old mods are in the lists of the mod's biomes, as they put them there. */
+    /** The mobs both old games' own Nether biome lists; 1.12.2's lists endermen too. The mod's lists decide about them. */
+    private static final Set<EntityType<?>> OLD_MOBS = Set.of(EntityType.GHAST, EntityType.ZOMBIFIED_PIGLIN, EntityType.MAGMA_CUBE);
+
+    /**
+     * The mobs that modern mods added to the game's Nether biome, and the game's own that the Nether of the mod's version did not have (piglins, striders; for
+     * 1.7.10 endermen), as the biome has them now. Those of old mods are in the lists of the mod's biomes, as they put them there.
+     */
     public List<SpawnerData> mobs(MobCategory category) {
         var info = nether.value().modifiableBiomeInfo();
         Set<EntityType<?>> own = new HashSet<>();
@@ -182,7 +192,9 @@ public final class NetherAdditions {
         List<SpawnerData> out = new ArrayList<>();
         for (SpawnerData data : info.get().mobSpawnSettings().getMobs(category).unwrap()) {
             ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(data.type);
-            if (!own.contains(data.type) && !id.getNamespace().equals("minecraft") && !org.kylebeep.legacyconnector.core.LegacyMods.shimHostedId(id.getNamespace())) out.add(data);
+            if (own.contains(data.type)) {
+                if (!OLD_MOBS.contains(data.type) && !(magma && data.type == EntityType.ENDERMAN)) out.add(data);
+            } else if (!id.getNamespace().equals("minecraft") && !org.kylebeep.legacyconnector.core.LegacyMods.shimHostedId(id.getNamespace())) out.add(data);
         }
         return out;
     }

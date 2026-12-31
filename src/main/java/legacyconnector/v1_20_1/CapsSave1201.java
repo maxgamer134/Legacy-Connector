@@ -27,6 +27,7 @@ public final class CapsSave1201 {
     /** Called once when 1.20.1 mods are present; until then the save hooks do nothing. */
     public static void enable(net.neoforged.bus.api.IEventBus gameBus) {
         active = true;
+        org.kylebeep.legacyconnector.core.OldForgeStacks.enable();
         gameBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, CapsSave1201::onLevelLoad);
         gameBus.addListener(CapsSave1201::onChunkLoad);
         gameBus.addListener(CapsSave1201::onChunkSave);

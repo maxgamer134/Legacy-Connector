@@ -65,9 +65,6 @@ net/minecraftforge/common/extensions/IForgeItemStack	hasContainerItem()Z	hasCraf
 net/minecraftforge/event/RegisterCommandsEvent	getEnvironment()Lnet/minecraft/commands/Commands$CommandSelection;	getCommandSelection	gen
 net/minecraftforge/event/ServerChatEvent	getFilteredMessage()Ljava/lang/String;	getRawText	gen
 net/minecraftforge/event/ServerChatEvent	getMessage()Ljava/lang/String;	getRawText	gen
-net/minecraftforge/event/ServerChatEvent	getComponent()Lnet/minecraft/network/chat/Component;	getMessage	hand
-net/minecraftforge/event/ServerChatEvent	setComponent(Lnet/minecraft/network/chat/Component;)V	setMessage	gen
-net/minecraftforge/event/ServerChatEvent	setFilteredComponent(Lnet/minecraft/network/chat/Component;)V	setMessage	gen
 net/minecraftforge/event/TagsUpdatedEvent	getTagManager()Lnet/minecraft/core/RegistryAccess;	getRegistryAccess	gen
 net/minecraftforge/event/TickEvent$Type	WORLD	LEVEL	gen
 net/minecraftforge/event/TickEvent$WorldTickEvent	world	level	gen

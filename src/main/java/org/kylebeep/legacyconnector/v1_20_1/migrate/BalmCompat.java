@@ -9,6 +9,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Balm 7 (1.20.1) API that Balm 21 (1.21.1) changed, other than networking ({@link BalmNetworkCompat}). Balm is no compile dependency of the
@@ -72,7 +73,7 @@ public final class BalmCompat {
 
     private static Object invoke(Object target, String name, Class<?>[] types, Object... args) {
         try {
-            Method m = target.getClass().getMethod(name, types);
+            Method m = Declared.publicMethod(target.getClass(), name, types);
             return m.invoke(target, args);
         } catch (InvocationTargetException e) {
             throw rethrow(e);

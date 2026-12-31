@@ -877,7 +877,10 @@ public abstract class EntityLivingBase extends Entity {
             return;
         }
         var h = mcc$livingHost();
-        if (h != null) h.mcc$superAiStep();
+        if (h != null) {
+            h.mcc$walkToOwnTarget();
+            h.mcc$superAiStep();
+        }
     }
 
     /**

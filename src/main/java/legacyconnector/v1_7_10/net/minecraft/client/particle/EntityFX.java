@@ -154,11 +154,14 @@ public class EntityFX extends Entity {
         return 0;
     }
 
+    /** 1.7.10 asked for the layer and threw for a wrong one; older versions, whose particles come here too, took any. */
     public void setParticleIcon(IIcon icon) {
+        if (getFXLayer() != 1) getFXLayer();
         this.particleIcon = icon;
     }
 
     public void setParticleTextureIndex(int index) {
+        getFXLayer();
         particleTextureIndexX = index % 16;
         particleTextureIndexY = index / 16;
     }

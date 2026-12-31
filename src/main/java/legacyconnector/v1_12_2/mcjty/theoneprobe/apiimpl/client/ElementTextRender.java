@@ -30,7 +30,7 @@ public class ElementTextRender {
     }
 
     /** TOP's {@code stylifyString}: translations between marks, then the codes of each text class; a "context" class takes the first other one's. */
-    static String mcc$styled(String text, java.util.function.UnaryOperator<String> translate) {
+    public static String mcc$styled(String text, java.util.function.UnaryOperator<String> translate) {
         while (text.contains("{*") && text.contains("*}")) {
             int start = text.indexOf("{*");
             int end = text.indexOf("*}");

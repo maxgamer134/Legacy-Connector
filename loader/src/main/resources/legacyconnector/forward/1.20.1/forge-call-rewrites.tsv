@@ -366,3 +366,5 @@ net/neoforged/fml/ModLoadingContext.extension()Ljava/lang/Object;	org/kylebeep/l
 net/neoforged/fml/ModLoadingContext.getContainer()Lnet/neoforged/fml/ModContainer;	Tail.activeContainer
 # a loot modifier codec's JSON of any ops
 net/neoforged/neoforge/common/loot/IGlobalLootModifier.getJson(Lcom/mojang/serialization/Dynamic;)Lcom/google/gson/JsonElement;	Tail.lootModifierJson
+net/neoforged/neoforge/common/ModConfigSpec$Builder.build()Lnet/neoforged/neoforge/common/ModConfigSpec;	legacyconnector/v1_20_1/ConfigSpecs1201.builderBuild
+net/neoforged/neoforge/common/ModConfigSpec$Builder.configure(Ljava/util/function/Function;)Lorg/apache/commons/lang3/tuple/Pair;	legacyconnector/v1_20_1/ConfigSpecs1201.builderConfigure

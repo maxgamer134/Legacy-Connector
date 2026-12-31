@@ -23,7 +23,7 @@ public final class AccessWorld extends World {
 
     private AccessWorld(IBlockAccess view) {
         super((LevelAccessor) null);
-        this.view = view;
+        this.view = BlockAccessView.behind(view);
     }
 
     /** The world itself when {@code access} is one (or null), else a World over the view. Objects, so that the loader needs no shim types here. */

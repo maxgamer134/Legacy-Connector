@@ -960,13 +960,24 @@ public final class Forge1201Transformer {
         return true;
     }
 
+    /**
+     * The class with the layer's class its own translation will put above it, where the super class alone decides that (1.13.2 particles, carvers up to 1.16.5).
+     * A class of another jar below it would otherwise be given the methods the layer's class has.
+     */
+    static org.kylebeep.legacyconnector.loader.shim.ClassInfo withLaterParent(org.kylebeep.legacyconnector.loader.shim.ClassInfo c, String source) {
+        List<ForwardStage> stages = ForwardStage.chainFrom(source);
+        String parent = Particle1132Pass.PARTICLE.equals(c.superName) && stages.contains(ForwardStage.Y0_1132) ? Particle1132Pass.STAND_IN
+                : Carver1165Pass.CARVER.equals(c.superName) && stages.contains(ForwardStage.A1_1165) ? Carver1165Pass.STAND_IN : null;
+        return parent == null ? c : new org.kylebeep.legacyconnector.loader.shim.ClassInfo(c.name, parent, c.interfaces, c.access);
+    }
+
     /** What {@link #scan} keeps of one class: its supertypes and the methods the migration tables name. */
     private static org.kylebeep.legacyconnector.loader.shim.ClassInfo peerInfo(byte[] data, Mapper mapper, Set<String> watched, String olderSource,
             java.util.function.BiConsumer<ClassNode, org.kylebeep.legacyconnector.loader.shim.ClassInfo> mixins) {
         ClassNode node = new ClassNode();
         new ClassReader(data).accept(new ClassRemapper(node, mapper), ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
         var read = new org.kylebeep.legacyconnector.loader.shim.ClassInfo(node.name, node.superName, List.copyOf(node.interfaces), node.access);
-        var info = olderSource == null ? read : StageInterfaces.moved(read, olderSource);
+        var info = olderSource == null ? read : withLaterParent(StageInterfaces.moved(read, olderSource), olderSource);
         // the supertypes in the jar's own names (as forge-members.tsv rows are keyed): another jar's lookup of an inherited Forge rename goes through them
         ClassReader header = new ClassReader(data);
         String[] ifaces = header.getInterfaces();
@@ -1725,6 +1736,8 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A0_1152)) viaCalls += Spawners1152Pass.apply(node);
                 // 1.13.2: LeftClickBlock was posted when a click started, not while it is held
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += LeftClick1132Pass.apply(node);
+                // up to 1.16.5: the events after a mouse click came only when the screen had not handled it
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += HandledClicks1165Pass.apply(node);
                 // 1.18.2: java.util.Random where 1.19 takes RandomSource (calls, fields, overrides)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) viaCalls += Random1182Pass.apply(node, hierarchy, Mc1201Tables.forSource(source).calls.keySet(), Mc1201Tables.forSource(source));
                 // 1.18.2 / 1.19.2: a biome source handing its biomes to BiomeSource's old constructor (collectPossibleBiomes since 1.19.3)
@@ -2544,8 +2557,9 @@ public final class Forge1201Transformer {
             if (LegacyJarTransformer.isSignatureFile(name)) continue;
             // the config's refmap entry is removed (Mojang names); the file would be found by name for the native copy's config (same name) and break it
             if (ownUnit && name.indexOf('/') < 0 && name.endsWith("refmap.json")) continue;
-            // multi-loader jars: Sinytra Connector would load the same jar a second time as a Fabric mod
-            if (name.equals("fabric.mod.json") || name.equals("quilt.mod.json")) continue;
+            // multi-loader jars: a mod finds the other loader's file in its jar as on Forge. Sinytra Connector passes over a jar with a neoforge.mods.toml
+            // (which this one gets), and would take one without for a Fabric mod
+            if (forgeToml == null && (name.equals("fabric.mod.json") || name.equals("quilt.mod.json"))) continue;
             byte[] data = e.getValue();
             if (name.startsWith("META-INF/jarjar/") || (name.startsWith("META-INF/jars/") && name.endsWith(".jar"))) {   // the metadata may name any path (Artifacts: META-INF/jars/)
                 if (name.endsWith(".jar")) {

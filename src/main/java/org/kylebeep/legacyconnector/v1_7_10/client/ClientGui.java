@@ -319,6 +319,15 @@ public final class ClientGui {
                 ? s.getTitle().getString() : null;
     }
 
+    /** The server's statistics are in: 1.7.10 told the open screen, whichever waits for them. */
+    public static void statisticsCame(Object screen) {
+        if (screen instanceof LegacyScreen open) tell(open.legacy());
+    }
+
+    static void tell(GuiScreen screen) {
+        if (screen instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.IProgressMeter waiting) waiting.doneLoading();
+    }
+
     public static GuiScreen currentLegacyScreen() {
         var s = Minecraft.getInstance().screen;
         if (s instanceof LegacyScreen ls) return ls.legacy();

@@ -157,11 +157,15 @@ public class ChunkProviderServer implements IChunkProvider {
     /**
      * The chunk if it is loaded, else an empty chunk view. 1.12 loaded and generated any chunk here; a synchronous load from a legacy
      * tick handler never completed on the modern server (even for chunks it was already generating) and froze it for good
-     * (SRParasites' spawner picks random chunks around players every tick). Inside one explicit action it is loaded ({@link World#mcc$loadForAction}).
+     * (SRParasites' spawner picks random chunks around players every tick). Inside one explicit action it is loaded ({@link World#mcc$loadForAction}), and one
+     * that a tick handler fetches in every tick is loaded and kept ({@link org.kylebeep.legacyconnector.core.ExplicitLoads#fetched}).
      */
     @Override
     public Chunk provideChunk(int x, int z) {
-        if (access() instanceof net.minecraft.server.level.ServerLevel sl) World.mcc$loadForAction(sl, x, z);
+        if (access() instanceof net.minecraft.server.level.ServerLevel sl) {
+            World.mcc$loadForAction(sl, x, z);
+            if (World.mcc$notGenerating() && World.mcc$inChunkLoad.get() == null) org.kylebeep.legacyconnector.core.ExplicitLoads.fetched(sl, x, z);
+        }
         Chunk loaded = mcc$chunkInView(x, z);
         if (loaded != null) return loaded;
         if (mcc$asksLoader() && (loaded = mcc$fromLoader(x, z)) != null) return loaded;
@@ -198,9 +202,12 @@ public class ChunkProviderServer implements IChunkProvider {
     public Chunk loadChunk(int x, int z) {
         if (mcc$asksLoader()) return mcc$fromLoader(x, z);
         if (access() instanceof net.minecraft.server.level.ServerLevel sl) {
-            World.mcc$loadForAction(sl, x, z);
-            if (World.mcc$notGenerating() && !org.kylebeep.legacyconnector.core.ExplicitLoads.now(sl, x, z, World.mcc$inChunkLoad.get() != null)
-                    && org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z)) org.kylebeep.legacyconnector.core.ExplicitLoads.ask(sl, x, z);
+            // an action loads it too, but not one that was never made: loadChunk answered null for that, provideChunk made it
+            if (org.kylebeep.legacyconnector.core.worldgen.LegacySearches.inAction() && org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z)) World.mcc$loadForAction(sl, x, z);
+            if (World.mcc$notGenerating()) {
+                if (org.kylebeep.legacyconnector.core.ExplicitLoads.now(sl, x, z, World.mcc$inChunkLoad.get() != null)) org.kylebeep.legacyconnector.core.ExplicitLoads.whileStarting(sl, x, z);
+                else if (org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z)) org.kylebeep.legacyconnector.core.ExplicitLoads.ask(sl, x, z);
+            }
         }
         return mcc$chunkInView(x, z);
     }

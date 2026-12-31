@@ -46,6 +46,12 @@ class Forward152GapsTest {
         }
     }
 
+    /** A mod's block that says its updates may wait is asked under the name 1.7.10 has for the question. */
+    @Test
+    void whetherABlockNeedsItsUpdatesAtOnce() {
+        for (LegacyVersion v : List.of(LegacyVersion.V1_6_4, LegacyVersion.V1_5_2, LegacyVersion.V1_4_7)) renamesMethod(v, "net/minecraft/block/Block", "func_82506_l", "()Z", "requiresUpdates");
+    }
+
     @Test
     void hangingFieldsAreRenamed() {
         for (LegacyVersion v : List.of(LegacyVersion.V1_5_2, LegacyVersion.V1_4_7)) {

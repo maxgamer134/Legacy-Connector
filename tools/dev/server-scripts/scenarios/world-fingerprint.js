@@ -11,6 +11,8 @@
 // LC_FINGERPRINT_RETURN=1 (without a player): each area is left until its chunks are saved and unloaded, then asked for again and compared with what stood there:
 //   WORLD RETURN <dim>: the same | WORLD RETURN CHANGED <dim>: ... | WORLD RETURN NOT UNLOADED <dim>. A second launch with the same world compares its first look
 //   with fingerprint/1.txt: WORLD REOPENED <dim>: the same | WORLD REOPENED CHANGED <dim>: ...
+// LC_FINGERPRINT_NETHER=1: the Nether too, after the overworld. LC_FINGERPRINT_MORE=1: two more lines per chunk, the biome of every 4x4x4 cell and the kinds of tile
+//   entities:  biomes <dim> <x,z> <biome>=<cells> ... <hash> | tiles <dim> <x,z> <type>=<count> ...
 // The server stops when everything is written. Starts once the self tests have let go of the world.
 if (typeof WF === "undefined") {
   var Sys = Java.type("java.lang.System"), TT = Java.type("net.minecraft.server.level.TicketType"), CP = Java.type("net.minecraft.world.level.ChunkPos");
@@ -22,6 +24,8 @@ if (typeof WF === "undefined") {
   WF.player = Sys.getenv("LC_FINGERPRINT_PLAYER") == "1";
   WF.village = Sys.getenv("LC_FINGERPRINT_VILLAGE") == "1";
   WF.back = Sys.getenv("LC_FINGERPRINT_RETURN") == "1" && !WF.player;
+  WF.nether = Sys.getenv("LC_FINGERPRINT_NETHER") == "1";
+  WF.more = Sys.getenv("LC_FINGERPRINT_MORE") == "1";
   if (WF.player) WF.RADIUS = 8;
   WF.arrive = function (level) {
     if (WF.watcher == null) {
@@ -44,7 +48,9 @@ if (typeof WF === "undefined") {
       if (level != server.overworld() && (old.isInstance(generator) || newer.isInstance(generator))) mods.push(level);
     }
     mods.sort(function (a, b) { return WF.name(a) < WF.name(b) ? -1 : 1; });
-    return [server.overworld()].concat(mods.slice(0, WF.MAX_DIMS));
+    var own = [server.overworld()], nether = WF.nether ? server.getLevel(Java.type("net.minecraft.world.level.Level").NETHER) : null;
+    if (nether != null) own.push(nether);
+    return own.concat(mods.slice(0, WF.MAX_DIMS));
   };
   WF.each = function (action) {
     for (var dx = -WF.RADIUS; dx <= WF.RADIUS; dx++) for (var dz = -WF.RADIUS; dz <= WF.RADIUS; dz++) action(WF.x + dx, WF.z + dz);
@@ -77,6 +83,21 @@ if (typeof WF === "undefined") {
     for (var it = chunk.getBlockEntitiesPos().iterator(); it.hasNext();) at.push(String(it.next().asLong()));
     return "/" + at.length + "/" + Java.type("java.util.Objects").hashCode(at.sort().join(","));
   };
+  WF.text = function (counts) { return Object.keys(counts).sort().map(function (id) { return id + "=" + counts[id]; }).join(" "); };
+  WF.moreLines = function (chunk, sections, at) {
+    var biomes = {}, places = new (Java.type("java.util.ArrayList"))(), kinds = {}, names = Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK_ENTITY_TYPE;
+    for (var i = 0; i < sections.length; i++) for (var n = 0; n < 64; n++) {
+      var id = String(sections[i].getNoiseBiome(n & 3, n >> 2 & 3, n >> 4).unwrapKey().get().location());
+      biomes[id] = (biomes[id] || 0) + 1;
+      places.add(id);
+    }
+    for (var it = chunk.getBlockEntities().values().iterator(); it.hasNext();) {
+      var kind = String(names.getKey(it.next().getType()));
+      kinds[kind] = (kinds[kind] || 0) + 1;
+    }
+    WF.lines.push("biomes\t" + at + WF.text(biomes) + "\t" + places.hashCode());
+    WF.lines.push("tiles\t" + at + WF.text(kinds));
+  };
   WF.write = function (level, x, z, chunk) {
     var counts = {}, hash = 1, sections = chunk.getSections(), at = WF.name(level) + "\t" + x + "," + z + "\t";
     for (var i = 0; i < sections.length; i++) {
@@ -92,6 +113,7 @@ if (typeof WF === "undefined") {
       hash = Arrays.hashCode(Java.to([hash, text, packed.storage().isPresent() ? String(Arrays.hashCode(packed.storage().get().toArray())) : "-"], "java.lang.Object[]"));
     }
     WF.lines.push("chunk\t" + at + Object.keys(counts).sort().map(function (id) { return id + "=" + counts[id]; }).join(" ") + "\t" + hash + WF.tiles(chunk));
+    if (WF.more) WF.moreLines(chunk, sections, at);
     var registry = server.registryAccess().registryOrThrow(STRUCTURES), starts = [];
     for (var it = chunk.getAllStarts().entrySet().iterator(); it.hasNext();) {
       var e = it.next(), b = e.getValue().isValid() ? e.getValue().getBoundingBox() : null;

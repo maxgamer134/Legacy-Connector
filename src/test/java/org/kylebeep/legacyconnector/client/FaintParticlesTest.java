@@ -35,6 +35,14 @@ class FaintParticlesTest {
     }
 
     @Test
+    void aClassIsWorkedOutOnce() {
+        FaintParticles.Sheets own = FaintParticles.sheets(FaintParticlesTest.class); // of no hosted mod
+        assertSame(SHEET, own.translucent());
+        assertSame(BLOCKS, own.blocks());
+        assertSame(own, FaintParticles.sheets(FaintParticlesTest.class));
+    }
+
+    @Test
     void theOtherSheetsStay() {
         for (ParticleRenderType type : new ParticleRenderType[] {ParticleRenderType.PARTICLE_SHEET_OPAQUE, ParticleRenderType.PARTICLE_SHEET_LIT,
                 ParticleRenderType.CUSTOM, ParticleRenderType.NO_RENDER}) assertSame(type, FaintParticles.sheet("1.13.2", type));

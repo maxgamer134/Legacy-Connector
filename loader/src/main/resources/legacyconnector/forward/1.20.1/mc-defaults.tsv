@@ -48,6 +48,9 @@ net/minecraft/world/level/block/entity/BaseContainerBlockEntity	setCustomName	(L
 # getMaxStackSize(ItemStack) (1.20.5); an item that is also a Container (its own inventory) inherits that and NeoForge's IItemExtension one, which
 # was the only one in 1.20.1. ItemStack.getMaxStackSize() calls the item's, so the item's answer is kept (Container's would ask the stack again).
 net/minecraft/world/Container	getMaxStackSize	(Lnet/minecraft/world/item/ItemStack;)I	AbstractGaps1201.itemMaxStackSize	-	net/minecraft/world/item/Item
+# --- a container or an item handler that says nothing itself took 64 of a kind, 99 now (StackLimits1201)
+net/minecraft/world/Container	getMaxStackSize	()I	StackLimits1201.containerDefault	-
+net/neoforged/neoforge/items/ItemStackHandler	getSlotLimit	(I)I	StackLimits1201.handlerDefault	-	-	none
 # Forge asked the block entity for the box it is drawn in, NeoForge asks the renderer (RenderBox1201)
 net/minecraft/client/renderer/blockentity/BlockEntityRenderer	getRenderBoundingBox	(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/world/phys/AABB;	RenderBox1201.ofRenderer	-
 # --- tools/compat/abstract_gaps.py: a hopper of a mod, a server of a mod; a mod's own options screen (1.21 builds title, list and footer in init(),

@@ -2083,7 +2083,14 @@ public final class Mc1201Migration {
                 }
                 continue;
             }
-            if (!ctor && tag != Opcodes.H_INVOKESTATIC && h.declaredIn(hd.getOwner(), hd.getName(), hd.getDesc()) == Origin.MOD) continue;
+            if (!ctor && tag != Opcodes.H_INVOKESTATIC && h.declaredIn(hd.getOwner(), hd.getName(), hd.getDesc()) == Origin.MOD) {
+                if (!special && c.current != null && t.calls.containsKey(rule.owner() + "." + hd.getName() + hd.getDesc() + "@own")) {
+                    // tank::save: the generated method makes the call, which the row then completes
+                    d.bsmArgs[i] = trampoline(c, hd, tag, trampolineReceiver(d, i, hd, tag, c.current, h));
+                    c.calls++;
+                }
+                continue;
+            }
             String desc = rule.helperDesc();
             if (desc == null) {
                 if (ctor) desc = hd.getDesc().substring(0, hd.getDesc().length() - 1) + "L" + hd.getOwner() + ";";
@@ -2364,7 +2371,9 @@ public final class Mc1201Migration {
         // a method the native 1.21.1 library still declares is a real target, so rows leave it alone; an @native row is for a method that kept its
         // signature but answers differently for a translated mod (PuzzlesLib's loader query), on a call made through the library's own class
         boolean nativeTarget = nativeRow && NativeClasses1201.info(call.owner) != null;
-        if (call.getOpcode() != Opcodes.INVOKESTATIC && !special && !nativeTarget && h.declaredIn(call.owner, call.name, call.desc) == Origin.MOD) return false;
+        if (call.getOpcode() != Opcodes.INVOKESTATIC && !special && !nativeTarget && h.declaredIn(call.owner, call.name, call.desc) == Origin.MOD) {
+            return ownAnswer(m, call, t.calls.get(rule.owner() + "." + call.name + call.desc + "@own"));
+        }
         // a row on Object stands for a legacy interface erased to Object (Forge's IForgeRegistryEntry): Object itself declares no such method, so a mod's own
         // abstract method of that name and descriptor is not an override of it (Registrate's Builder.getRegistryType() went to the registry entry helper and
         // answered the builder's class: "Unknown registration ... for type BlockBuilder", no block of the mod registered)
@@ -2413,6 +2422,24 @@ public final class Mc1201Migration {
                 && oldReturn.getSort() == Type.OBJECT && !oldReturn.getInternalName().equals("java/lang/Object")) {
             m.instructions.insert(replaced, new TypeInsnNode(Opcodes.CHECKCAST, oldReturn.getInternalName()));
         }
+        return true;
+    }
+
+    /**
+     * An {@code @own} row: the mod's own override of the method is called as it is, and the helper gets the receiver, the argument and the override's answer,
+     * and answers instead. For what the game's part of the old method did and the 1.21.1 method the override now calls no longer does. Only for a method
+     * with one argument of one slot, so that receiver and argument can be doubled as they lie on the stack.
+     */
+    private static boolean ownAnswer(MethodNode m, MethodInsnNode call, Call own) {
+        if (own == null) return false;
+        Type[] args = Type.getArgumentTypes(call.desc);
+        Type answer = Type.getReturnType(call.desc);
+        if (args.length != 1 || args[0].getSize() != 1 || answer.getSize() != 1 || answer.getSort() == Type.VOID) {
+            throw new IllegalStateException("an @own row needs one argument of one slot and an answer: " + call.name + call.desc);
+        }
+        m.instructions.insertBefore(call, new InsnNode(Opcodes.DUP2));
+        m.instructions.insert(call, new MethodInsnNode(Opcodes.INVOKESTATIC, own.helper(), own.helperName(), own.helperDesc(), false));
+        m.maxStack += 2;
         return true;
     }
 
@@ -2613,6 +2640,10 @@ public final class Mc1201Migration {
             if (rule.helperDesc() != null) call.desc = rule.helperDesc();
             return;
         }
+        if (rule.helper().startsWith("=around:")) {
+            around(m, call, rule);
+            return;
+        }
         if (rule.helper().equals("=swap")) m.instructions.insertBefore(call, new InsnNode(Opcodes.SWAP));
         else if (rule.helper().equals("=pop")) m.instructions.insertBefore(call, new InsnNode(Opcodes.POP));
         // the method returns void now and the old one answered its (only) argument: the caller gets that argument (1.17 super.save(tag) is super.saveAdditional(tag))
@@ -2628,6 +2659,44 @@ public final class Mc1201Migration {
         // four colour floats on the stack become one packed ARGB int (GeckoLib 4.9; lib-calls.tsv)
         else if (rule.helper().equals("=colour")) m.instructions.insertBefore(call, new MethodInsnNode(Opcodes.INVOKESTATIC, Mc1201Tables.HELPER_PACKAGE + "GeckoCompat", "pack", "(FFFF)I", false));
         else if (rule.helper().equals("=ret")) m.instructions.insert(call, new InsnNode(Type.getReturnType(rule.helperDesc()).getSize() == 2 ? Opcodes.POP2 : Opcodes.POP));
+        if (!rule.helperName().equals("-")) call.name = rule.helperName();
+        if (rule.helperDesc() != null) call.desc = rule.helperDesc();
+    }
+
+    /**
+     * {@code =around:Class}: the call lost its return value, and the old one depended on how things stood before the call (1.16's {@code clicked} answered
+     * the stack the slot had held). {@code Class.start(receiver, arguments)} is called first and answers a token, {@code Class.finish(token)} after the
+     * call answers the old value. For super calls too, which a static helper cannot make.
+     */
+    private static void around(MethodNode m, MethodInsnNode call, Call rule) {
+        String cls = rule.helper().substring("=around:".length());
+        if (!cls.contains("/")) cls = Mc1201Tables.HELPER_PACKAGE + cls;
+        Type[] args = Type.getArgumentTypes(call.desc);
+        int[] slot = new int[args.length];
+        int next = m.maxLocals;
+        for (int i = 0; i < args.length; i++) {
+            slot[i] = next;
+            next += args[i].getSize();
+        }
+        int token = next++;
+        m.maxLocals = next;
+        InsnList before = new InsnList();
+        for (int i = args.length - 1; i >= 0; i--) before.add(new VarInsnNode(args[i].getOpcode(Opcodes.ISTORE), slot[i]));
+        before.add(new InsnNode(Opcodes.DUP));
+        StringBuilder start = new StringBuilder("(L" + rule.owner() + ";");
+        for (int i = 0; i < args.length; i++) {
+            before.add(new VarInsnNode(args[i].getOpcode(Opcodes.ILOAD), slot[i]));
+            start.append(args[i].getDescriptor());
+        }
+        before.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cls, "start", start.append(")Ljava/lang/Object;").toString(), false));
+        before.add(new VarInsnNode(Opcodes.ASTORE, token));
+        for (int i = 0; i < args.length; i++) before.add(new VarInsnNode(args[i].getOpcode(Opcodes.ILOAD), slot[i]));
+        m.instructions.insertBefore(call, before);
+        InsnList after = new InsnList();
+        after.add(new VarInsnNode(Opcodes.ALOAD, token));
+        after.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cls, "finish", "(Ljava/lang/Object;)" + Type.getReturnType(call.desc).getDescriptor(), false));
+        m.instructions.insert(call, after);
+        m.maxStack += 2;
         if (!rule.helperName().equals("-")) call.name = rule.helperName();
         if (rule.helperDesc() != null) call.desc = rule.helperDesc();
     }

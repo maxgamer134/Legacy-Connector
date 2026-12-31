@@ -63,7 +63,7 @@ public final class ApiCompat {
 
     /** {@code BlockEntity.saveWithoutMetadata()}: the registry access of the block entity's level, else the running game's. */
     public static CompoundTag saveWithoutMetadata(BlockEntity be) {
-        return be.saveWithoutMetadata(provider(be));
+        return OldItemKeys1201.shown(be.saveWithoutMetadata(provider(be)));
     }
 
     private static net.minecraft.core.HolderLookup.Provider provider(BlockEntity be) {

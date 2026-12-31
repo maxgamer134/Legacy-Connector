@@ -154,10 +154,13 @@ net/minecraft/world/level/storage/DimensionDataStorage	computeIfAbsent	(Ljava/ut
 net/minecraft/world/level/storage/DimensionDataStorage	get	(Ljava/util/function/Supplier;Ljava/lang/String;)Lnet/minecraft/world/level/saveddata/SavedData;	org/kylebeep/legacyconnector/v1_16_5/migrate/Saved1165	get
 net/minecraft/world/level/storage/DimensionDataStorage	set	(Lnet/minecraft/world/level/saveddata/SavedData;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Saved1165	set
 
+# the words in the chat event's line had their links made clickable (1.18.2's row gives them as a string)
+net/neoforged/neoforge/event/ServerChatEvent	getComponent	()Lnet/minecraft/network/chat/Component;	org/kylebeep/legacyconnector/v1_18_2/migrate/ChatEvent1182	getLinkedComponent	(Lnet/neoforged/neoforge/event/ServerChatEvent;)Lnet/minecraft/network/chat/Component;
+net/neoforged/neoforge/event/ServerChatEvent	setComponent	(Lnet/minecraft/network/chat/Component;)V	org/kylebeep/legacyconnector/v1_18_2/migrate/ChatEvent1182	setLinkedComponent	(Lnet/neoforged/neoforge/event/ServerChatEvent;Lnet/minecraft/network/chat/Component;)V
 # super.onTake / super.clicked in a mod's override: the call stays (a static helper cannot make a super call) and the old return value is pushed after it
 net/minecraft/world/inventory/Slot	onTake	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;@special	=ret:1	-	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)V
-# AbstractContainerMenu.clicked returned the stack of the clicked slot as it was before the click; 1.17's is void
-net/minecraft/world/inventory/AbstractContainerMenu	clicked	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;@special	=ret:org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165.emptyStack	-	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V
+# AbstractContainerMenu.clicked returned the stack of the clicked slot as it was before a plain click, what a shift click moved, else nothing; 1.17's is void
+net/minecraft/world/inventory/AbstractContainerMenu	clicked	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;@special	=around:org/kylebeep/legacyconnector/v1_16_5/migrate/ClickResult1165	-	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V
 net/minecraft/world/inventory/AbstractContainerMenu	clicked	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	clicked
 
 # render types a 1.16 mod builds: a shader chosen by format, the GL draw mode as VertexFormat.Mode, the removed shards ignored (RenderTypes1165)
@@ -3250,3 +3253,9 @@ org/lwjgl/opengl/GL46	glVertexAttribPointer	(IIIZIJ)V	org/kylebeep/legacyconnect
 net/minecraft/world/level/biome/Biome	getBiomeCategory	()Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;	org/kylebeep/legacyconnector/v1_16_5/world/BiomeMembers1165	categoryOf1165	(Lnet/minecraft/world/level/biome/Biome;)Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;
 net/minecraft/world/level/biome/Biome	$get$biomeCategory	()Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;	org/kylebeep/legacyconnector/v1_16_5/world/BiomeMembers1165	categoryOf1165	(Lnet/minecraft/world/level/biome/Biome;)Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;
 org/kylebeep/legacyconnector/v1_18_2/world/BiomeLoading1182	getCategory	()Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;	org/kylebeep/legacyconnector/v1_16_5/world/BiomeMembers1165	loadingCategory1165	(Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeLoading1182;)Lorg/kylebeep/legacyconnector/v1_18_2/world/BiomeCategory1182;
+# HoeItem.TILLABLES written (its reads: mc-fields.tsv)
+net/minecraft/world/item/HoeItem	$put$TILLABLES	(Ljava/util/Map;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165	setTillables	-
+# the player who may write on a sign: the player itself up to 1.16.5, the id since 1.17
+net/minecraft/world/level/block/entity/SignBlockEntity	getPlayerWhoMayEdit	()Lnet/minecraft/world/entity/player/Player;	org/kylebeep/legacyconnector/v1_16_5/migrate/EntityAi1165	getPlayerWhoMayEdit	-
+# Forge 36 named a capability by its type's class name (with dots), later Forge by the internal name
+legacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability	getName	()Ljava/lang/String;	org/kylebeep/legacyconnector/v1_16_5/migrate/CapabilityInject1165	name	-

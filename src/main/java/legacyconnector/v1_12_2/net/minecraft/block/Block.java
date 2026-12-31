@@ -560,6 +560,13 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         return told[0];
     }
 
+    /** Whether this block's updates are code of its own: a mod's block, also one that took the place of a block of the game. */
+    public final boolean mcc$ownCode() {
+        if (!(mcc$modern instanceof net.minecraft.world.level.block.Block modern) || modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) return true;
+        var swap = org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.swapOf(modern);
+        return swap != null && swap.replacement() == this;
+    }
+
     /**
      * Whether a block of the game stands for this one: its wrapper, or a mod's block that took its place in the registry. A call into the world for the latter
      * must be {@link org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122#plain plain}, so that it does not come back to the mod's code.
@@ -947,7 +954,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     public int quantityDropped(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, int fortune, java.util.Random random) {
-        if (mcc$vanilla != null && fortune == 0) {
+        if (mcc$vanilla != null && fortune == 0 && !org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodGetters1122.plainQuantityChanged(getClass())) {
             var v = mcc$vanilla.integer(mcc$vmeta(state), "qty");
             if (v != null) return v;
         }

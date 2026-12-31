@@ -11,7 +11,7 @@ cmd /gamemode creative @s
 cmd /fill -2 149 -2 2 149 2 minecraft:smooth_stone
 cmd /tp @s 0.5 150 0.5 0 0
 slot 0
-expect ^GIVEN true$ :: (function(){var out=false;server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),k=R.ITEM.keySet().stream().filter(function(i){return String(i).indexOf('lctestbag')>=0;}).findFirst().orElse(null);if(k==null)return;var p=server.getPlayerList().getPlayers().get(0);p.getInventory().setItem(p.getInventory().selected,new (Java.type('net.minecraft.world.item.ItemStack'))(R.ITEM.get(k)));out=true;});return 'GIVEN '+out;})()
+expect ^GIVEN true$ :: (function(){var out=false;server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),k=R.ITEM.keySet().stream().filter(function(i){return String(i).indexOf('lctestbag')>=0;}).findFirst().orElse(null);if(k==null)return;var p=server.getPlayerList().getPlayers().get(0);p.getInventory().setItem(Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').getInt(p.getInventory()),new (Java.type('net.minecraft.world.item.ItemStack'))(R.ITEM.get(k)));out=true;});return 'GIVEN '+out;})()
 wait 20
 useitem
 wait 30

@@ -297,6 +297,11 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return in instanceof net.minecraft.world.level.Level ? null : in;
     }
 
+    /** This very object, not a saved copy, goes on in the level: that is its world from now on. */
+    public final void mcc$leavesRegion() {
+        mcc$madeIn = null;
+    }
+
     private static final java.util.concurrent.atomic.AtomicInteger MCC_INIT_FAILS = new java.util.concurrent.atomic.AtomicInteger();
 
     protected legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager dataManager;

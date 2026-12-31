@@ -93,7 +93,7 @@ public final class LenientData1201 {
 
     private static boolean knownEntity(String id) {
         ResourceLocation rl = ResourceLocation.tryParse(id);
-        return rl != null && BuiltInRegistries.ENTITY_TYPE.containsKey(rl);
+        return org.kylebeep.legacyconnector.core.host.HostRegistries.has(BuiltInRegistries.ENTITY_TYPE, rl);
     }
 
     /** A {@link org.kylebeep.legacyconnector.core.pack.GeneratedPack.Contributor}: serves the filtered copies of the mods' biome modifiers. */

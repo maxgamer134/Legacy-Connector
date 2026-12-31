@@ -509,13 +509,16 @@ public final class LegacyJarTransformer {
     /**
      * The bundled classes of a library the game ships that the game's release of it does not have and the mod's code names, itself or through another such
      * class: on 1.7.10's class path they loaded beside the library. A whole bundled library also holds inner parts the game's release did without; nobody
-     * asks for those. Empty where the game's copy cannot be looked at.
+     * asks for those, and one the layer has another class for is that class ({@link LegacyRemapper#standIn}): its calls lead there. Empty where the game's
+     * copy cannot be looked at.
      */
-    private java.util.Set<String> missingFromTheGame(Map<String, byte[]> classes) {
+    private java.util.Set<String> missingFromTheGame(Map<String, byte[]> classes, LegacyRemapper remapper) {
         java.util.Set<String> missing = new java.util.HashSet<>();
         Map<String, Boolean> visible = new java.util.HashMap<>();
         for (String name : classes.keySet()) {
             if (!isProvidedLibrary(name)) continue;
+            String other = remapper.standIn(name);
+            if (other != null && (!isProvidedLibrary(other) || gameHas(other))) continue;
             for (var mark : LIBRARY_MARKS.entrySet()) {
                 if (name.startsWith(mark.getKey()) && visible.computeIfAbsent(mark.getValue(), this::gameHas) && !gameHas(name)) missing.add(name);
             }
@@ -556,7 +559,7 @@ public final class LegacyJarTransformer {
         // patches one in com.typesafe.config.impl) would split the package with that module: its few classes go, a full shaded copy stays.
         // (Any legacy version: OpenComputers 1.7.10 patches it the same way.) The loader puts the dropped ones into its library copy (BundledLibraries).
         List<String> partial = partialLibraryCopies(classes.keySet());
-        java.util.Set<String> missingFromTheGame = missingFromTheGame(classes);
+        java.util.Set<String> missingFromTheGame = missingFromTheGame(classes, remapper);
         for (String name : List.copyOf(classes.keySet())) {
             if (missingFromTheGame.contains(name)) {
                 // in a package of the jar's own: the library's packages are the game's module's
@@ -1238,6 +1241,12 @@ public final class LegacyJarTransformer {
         int downgraded = 0;
         for (ClassNode node : nodes.values()) downgraded += JvmDowngraderStubs.apply(node);
         if (downgraded > 0) result.notes.add(downgraded + " JVM Downgrader stub call(s) turned back into the Java 21 methods they replace");
+        if (version == LegacyVersion.V1_7_10 || version == LegacyVersion.V1_12_2) {
+            var drawn = FrameCounters.drawn(nodes, hierarchy);
+            java.util.Set<String> counters = FrameCounters.apply(nodes, drawn), fractions = FrameFractions.apply(nodes, drawn);
+            if (!counters.isEmpty()) result.notes.add(counters.size() + " time(s) counted in drawn frames get at most 60 steps a second: " + String.join(", ", counters));
+            if (!fractions.isEmpty()) result.notes.add(fractions.size() + " value(s) moved in drawn frames move by the time that passed: " + String.join(", ", fractions));
+        }
         // calls into classes only another legacy version's mods hold link through the cross-version bridge (game objects converted)
         int crossCalls = 0, crossBridges = 0, crossSupers = 0, crossSkipped = 0, crossChecks = 0;
         for (ClassNode node : nodes.values()) {

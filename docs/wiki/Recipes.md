@@ -30,7 +30,8 @@ they are changed like any mod's recipes:
   patterns are in it too, but the crafting table no longer makes them (the loom does).
 - **Ore dictionary forms (1.7.10 and older):** as Forge did when it loaded, the vanilla recipes that use planks, sticks, stone, cobblestone, metals, gems, glass or dyes are
   `ShapedOreRecipe`/`ShapelessOreRecipe` at the end of the list, except those whose output Forge left out (stone bricks, stairs, glass panes, cookies, ...; not the stone slabs;
-  `VanillaOreForms1710`). The private fields `CraftingManager.recipes` and `FurnaceRecipes.smeltingList`/`experienceList` hold vanilla's recipes too; they are read when a mod first asks.
+  `VanillaOreForms1710`). A mod for an older release gets the list as its own Forge had made it: 1.6.4 replaced sticks, planks, stone, cobblestone and dyes, 1.5.2 and
+  1.4.7 sticks, planks and dyes, 1.3.2 and 1.2.5 nothing. A recipe removed from one of these lists leaves them all. The private fields `CraftingManager.recipes` and `FurnaceRecipes.smeltingList`/`experienceList` hold vanilla's recipes too; they are read when a mod first asks.
 - **Recipes removed while a world runs (1.7.10, 1.12.2):** a legacy crafting grid or furnace no longer finds the recipe at once. The game's own crafting table and furnace, the clients and
   JEI follow when the data packs are loaded again for it, which happens within seconds.
 - **Vanilla crafting recipes a legacy mod removes (1.7.10 and older):** `CraftingManager.getRecipeList()` holds the vanilla crafting

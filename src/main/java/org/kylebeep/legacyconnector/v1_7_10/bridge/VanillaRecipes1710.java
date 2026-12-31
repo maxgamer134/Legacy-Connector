@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaOreForms1710.Form;
 import net.minecraft.resources.ResourceLocation;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.item.crafting.IRecipe;
@@ -28,7 +29,7 @@ import org.slf4j.LoggerFactory;
  * are offered as the legacy recipe objects Forge's list held ({@code ShapedRecipes}, {@code ShapelessRecipes}, and the ore-dictionary kinds
  * for an ingredient that accepts several items, as a tag does). The views are read-only data: they are never registered (the game already has the
  * recipes) and never matched. Minecraft's own recipes keep 1.7.10's shape: a cell holds a stack, or the stacks of an ore name where Forge had put one
- * ({@link VanillaOreForms1710}: planks, sticks, ingots, dyes...). Mods relied on both (Thermal Expansion 2.4's sawmill casts the log of a planks
+ * ({@link VanillaOreForms1710}: planks, sticks, ingots, dyes...; an older release's mod gets the list as its own Forge had made it). Mods relied on both (Thermal Expansion 2.4's sawmill casts the log of a planks
  * recipe to a stack), so a tag that is no such ingredient is one stack: the item with any metadata when every item of the tag is one legacy item,
  * else the tag's first item (the recipe's input field shows it, while its {@code matches} still accepts every item of the tag, so a derived recipe
  * finds the planks for a stripped log or a wood block too). The recipes Forge replaced stand behind the vanilla ones it left, as in its list.
@@ -38,8 +39,12 @@ import org.slf4j.LoggerFactory;
  */
 public final class VanillaRecipes1710 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Recipes");
-    private static volatile Object cachedFor;
-    private static volatile List<IRecipe> cached = List.of();
+    /** The views as mods of a release find them, and the recipe manager they are of. */
+    private record Shown(Object manager, List<IRecipe> views) {}
+
+    private static final Map<Form, Shown> SHOWN = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The recipes of modern mods and data packs: the same views for every release. */
+    private static Shown others;
 
     /** The recipe id of each view, so a removal names the recipe it takes out. */
     private static final Map<Object, ResourceLocation> IDS = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
@@ -48,6 +53,13 @@ public final class VanillaRecipes1710 {
     private static volatile int generatedRemovals = -1;
 
     private VanillaRecipes1710() {}
+
+    /**
+     * The recipe id of a view, null for any other object.
+     */
+    public static ResourceLocation idOf(Object view) {
+        return IDS.get(view);
+    }
 
     /**
      * A mod removed this view from {@code CraftingManager.getRecipeList()}: its recipe leaves the game when the data packs next load (at server
@@ -91,14 +103,22 @@ public final class VanillaRecipes1710 {
      * mods and data packs, so a legacy mod deriving values from the list (EMC, aspects, element values, recipe pages) covers their items too.
      */
     public static List<IRecipe> views() {
+        return views(Form.V1_7_10);
+    }
+
+    /** {@link #views()} as the mods of a release found them. */
+    public static List<IRecipe> views(Form form) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server == null) return fromPack();
+        if (server == null) return fromPack(form);
         var manager = server.getRecipeManager();
-        Object key = manager;
-        if (cachedFor == key) return cached;
+        Shown cached = SHOWN.get(form);
+        if (cached != null && cached.manager == manager) return cached.views;
         synchronized (VanillaRecipes1710.class) {
-            if (cachedFor == key) return cached;
-            List<IRecipe> out = new ArrayList<>(), replaced = new ArrayList<>(), others = new ArrayList<>();
+            cached = SHOWN.get(form);
+            if (cached != null && cached.manager == manager) return cached.views;
+            SHOWN.values().removeIf(s -> s.manager != manager);
+            boolean first = others == null || others.manager != manager;
+            List<IRecipe> out = new ArrayList<>(), replaced = new ArrayList<>(), modern = new ArrayList<>();
             int failed = 0;
             for (RecipeHolder<CraftingRecipe> holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
                 // every crafting recipe the game has (vanilla, modern mods, data packs, mods of other legacy versions), except the ones legacy
@@ -106,38 +126,44 @@ public final class VanillaRecipes1710 {
                 if (RecipeBridge.isBridged(holder.id()) || holder.value().getClass().getName().startsWith("org.kylebeep.legacyconnector.")) continue;
                 try {
                     boolean vanilla = "minecraft".equals(holder.id().getNamespace());
-                    IRecipe view = view(holder.value(), server.registryAccess(), vanilla);
+                    if (!vanilla && !first) continue;
+                    IRecipe view = view(holder.value(), server.registryAccess(), vanilla ? form : null);
                     if (view != null) {
-                        (!vanilla ? others : isOre(view) ? replaced : out).add(view);
+                        (!vanilla ? modern : isOre(view) ? replaced : out).add(view);
                         IDS.put(view, holder.id());
                     }
                 } catch (RuntimeException | LinkageError e) {
                     failed++;
                 }
             }
+            if (first) others = new Shown(manager, modern);
             out.addAll(replaced);
-            out.addAll(others);
-            cached = List.copyOf(out);
-            cachedFor = key;
+            out.addAll(others.views);
+            cached = new Shown(manager, List.copyOf(out));
+            SHOWN.put(form, cached);
             LOG.info("Offering {} vanilla and modern crafting recipes to legacy mods through CraftingManager.getRecipeList() ({} not convertible)", out.size(), failed);
-            return cached;
+            return cached.views;
         }
     }
 
     /**
-     * Whether a world's recipes are others than those {@code shown}: asked on the server's thread only, where the mods' code runs and no walk through the
+     * Whether a world's recipes are others than those {@code shown} to the mods of a release: asked on the server's thread only, where the mods' code runs and no walk through the
      * list can be under way elsewhere.
      */
-    public static boolean changed(List<IRecipe> shown) {
+    public static boolean changed(Form form, List<IRecipe> shown) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server != null && server.isSameThread() && (cachedFor != server.getRecipeManager() || cached != shown);
+        if (server == null || !server.isSameThread()) return false;
+        Shown now = SHOWN.get(form);
+        return now == null || now.manager != server.getRecipeManager() || now.views != shown;
     }
 
     private static boolean isOre(IRecipe view) {
         return view instanceof ShapedOreRecipe || view instanceof ShapelessOreRecipe;
     }
 
-    private static IRecipe view(CraftingRecipe recipe, net.minecraft.core.HolderLookup.Provider access, boolean vanilla) {
+    /** {@code form}: how one of Minecraft's own recipes is shown; null for any other recipe. */
+    private static IRecipe view(CraftingRecipe recipe, net.minecraft.core.HolderLookup.Provider access, Form form) {
+        boolean vanilla = form != null;
         net.minecraft.world.item.ItemStack result = recipe.getResultItem(access);
         if (result == null || result.isEmpty()) return null;
         ItemStack output = ItemStack.mcc$wrap(result.copy());
@@ -147,7 +173,7 @@ public final class VanillaRecipes1710 {
             int h = shaped.getHeight();
             Object[] cells = new Object[w * h];
             for (int i = 0; i < cells.length; i++) cells[i] = cell(shaped.getIngredients().get(i), vanilla);
-            return vanilla ? vanillaShaped(w, h, cells, output) : shaped(w, h, cells, output);
+            return vanilla ? vanillaShaped(form, w, h, cells, output) : shaped(w, h, cells, output);
         }
         if (recipe instanceof ShapelessRecipe shapeless) {
             List<Object> cells = new ArrayList<>();
@@ -155,15 +181,15 @@ public final class VanillaRecipes1710 {
                 Object cell = cell(ing, vanilla);
                 if (cell != null) cells.add(cell);
             }
-            return vanilla ? vanillaShapeless(cells, output) : shapeless(cells, output);
+            return vanilla ? vanillaShapeless(form, cells, output) : shapeless(cells, output);
         }
         return null;
     }
 
     /** One of Minecraft's own recipes: an ore recipe where Forge had made it one, whose cells take what the game's take besides the ore's stacks. */
-    private static IRecipe vanillaShaped(int w, int h, Object[] cells, ItemStack output) {
+    private static IRecipe vanillaShaped(Form form, int w, int h, Object[] cells, ItemStack output) {
         for (int i = 0; i < cells.length; i++) cells[i] = bareBlock(cells[i], output);
-        String[] ores = ores(java.util.Arrays.asList(cells), output, true);
+        String[] ores = ores(form, java.util.Arrays.asList(cells), output, true);
         if (ores == null) return shaped(w, h, cells, output);
         List<Object> args = new ArrayList<>();
         for (int y = 0; y < h; y++) {
@@ -181,8 +207,8 @@ public final class VanillaRecipes1710 {
         return recipe;
     }
 
-    private static IRecipe vanillaShapeless(List<Object> cells, ItemStack output) {
-        String[] ores = ores(cells, output, false);
+    private static IRecipe vanillaShapeless(Form form, List<Object> cells, ItemStack output) {
+        String[] ores = ores(form, cells, output, false);
         if (ores == null) return shapeless(cells, output);
         Object[] args = new Object[cells.size()];
         for (int i = 0; i < args.length; i++) args[i] = ores[i] != null ? ores[i] : shown(cells.get(i));
@@ -205,10 +231,10 @@ public final class VanillaRecipes1710 {
         return any;
     }
 
-    private static String[] ores(List<Object> cells, ItemStack output, boolean shaped) {
+    private static String[] ores(Form form, List<Object> cells, ItemStack output, boolean shaped) {
         List<ItemStack> stacks = new ArrayList<>();
         for (Object c : cells) stacks.add(shown(c));
-        return VanillaOreForms1710.of(output, stacks, shaped);
+        return VanillaOreForms1710.of(form, output, stacks, shaped);
     }
 
     private static ItemStack shown(Object cell) {
@@ -282,17 +308,18 @@ public final class VanillaRecipes1710 {
                 return new ShapelessOreRecipe(output, cells.toArray());
     }
 
-    private static volatile List<IRecipe> fromPack;
+    private static final Map<Form, List<IRecipe>> FROM_PACK = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * The vanilla pack's recipes while no server runs (mods load, a menu screen): 1.7.10's list held them from the start, and a mod derives
      * from them in its load phases (Thermal Expansion's sawmill and its log to planks recipes). Once a server runs, its recipe manager answers.
      */
-    private static List<IRecipe> fromPack() {
-        List<IRecipe> local = fromPack;
+    private static List<IRecipe> fromPack(Form form) {
+        List<IRecipe> local = FROM_PACK.get(form);
         if (local != null) return local;
         synchronized (VanillaRecipes1710.class) {
-            if (fromPack != null) return fromPack;
+            local = FROM_PACK.get(form);
+            if (local != null) return local;
             List<IRecipe> out = new ArrayList<>(), replaced = new ArrayList<>();
             int failed = 0;
             for (var recipe : org.kylebeep.legacyconnector.core.ModernCrafting.recipes()) {
@@ -303,10 +330,10 @@ public final class VanillaRecipes1710 {
                     for (List<net.minecraft.world.item.Item> options : recipe.cells()) cells.add(cell(options));
                     IRecipe view;
                     if (recipe.shaped()) {
-                        view = vanillaShaped(recipe.width(), recipe.height(), cells.toArray(), output);
+                        view = vanillaShaped(form, recipe.width(), recipe.height(), cells.toArray(), output);
                     } else {
                         cells.removeIf(java.util.Objects::isNull);
-                        view = vanillaShapeless(cells, output);
+                        view = vanillaShapeless(form, cells, output);
                     }
                     if (view != null) {
                         (isOre(view) ? replaced : out).add(view);
@@ -317,9 +344,10 @@ public final class VanillaRecipes1710 {
                 }
             }
             out.addAll(replaced);
-            fromPack = List.copyOf(out);
+            local = List.copyOf(out);
+            FROM_PACK.put(form, local);
             LOG.info("Offering {} vanilla crafting recipes read from the game's data pack to legacy mods while no world is loaded ({} not convertible)", out.size(), failed);
-            return fromPack;
+            return local;
         }
     }
 
@@ -336,14 +364,20 @@ public final class VanillaRecipes1710 {
      * A cell of one of Minecraft's own recipes as 1.7.10 held it: one stack. Several items that are one legacy item (planks, wool) are that item with any
      * metadata ({@code OreDictionary.WILDCARD_VALUE}); different items are the first one for a mod that reads the recipe's inputs, but the recipe still
      * accepts all of them ({@link Alternatives}: a lookup with a stripped log or a wood block, which only the tag lists, finds the planks recipe).
+     * Planks of any kind stay that beside the woods the old game did not have: {@code addRecipe} made any metadata of a block (-1 in 1.4.7, 32767 since 1.5).
      */
     private static Object oneStack(List<ItemStack> stacks) {
         if (stacks.isEmpty()) return null;
         ItemStack first = stacks.get(0);
         if (stacks.size() == 1) return first;
-        for (ItemStack s : stacks) if (s.getItem() != first.getItem()) return new Alternatives(first, List.copyOf(stacks));
         ItemStack any = first.copy();
         any.setItemDamage(legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE);
+        for (ItemStack s : stacks) {
+            if (s.getItem() == first.getItem()) continue;
+            boolean planks = first.getItem() == legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(legacyconnector.v1_7_10.net.minecraft.init.Blocks.planks)
+                    && stacks.stream().anyMatch(o -> o.getItem() == first.getItem() && o.getItemDamage() != first.getItemDamage());
+            return new Alternatives(planks ? any : first, List.copyOf(stacks));
+        }
         return any;
     }
 

@@ -696,10 +696,33 @@ public abstract class EntityLivingBase extends Entity {
 
     /** 1.7.10's server played a player's sound for everybody but that player, whose client played it itself, with the particles. */
     public void renderBrokenItemStack(ItemStack stack) {
-        if (mcc$entity == null || stack == null) return;
-        var l = mcc$living();
-        l.playSound(net.minecraft.sounds.SoundEvents.ITEM_BREAK, 0.8F, 0.8F + l.level().random.nextFloat() * 0.4F);
-        org.kylebeep.legacyconnector.core.BrokenOnClient.particles(l, stack.mcc$modern());
+        if (stack == null) return;
+        playSound("random.break", 0.8F, 0.8F + (mcc$entity == null ? rand.nextFloat() : mcc$entity.level().random.nextFloat()) * 0.4F);
+        if (mcc$entity != null) org.kylebeep.legacyconnector.core.BrokenOnClient.particles(mcc$living(), stack.mcc$modern());
+    }
+
+    /**
+     * 2: hurt. Today's game tells of damage in another way, so this comes only from a mod that sends or calls it. 3: dead; the game does that itself for
+     * an entity it has.
+     */
+    @Override
+    public void handleHealthUpdate(byte state) {
+        if (state == 2) {
+            mcc$set$limbSwingAmount(this, 1.5F);
+            mcc$set$hurtResistantTime(this, mcc$get$maxHurtResistantTime(this));
+            mcc$set$maxHurtTime(this, 10);
+            mcc$set$hurtTime(this, 10);
+            mcc$set$attackedAtYaw(this, 0.0F);
+            playSound(getHurtSound(), getSoundVolume(), (rand.nextFloat() - rand.nextFloat()) * 0.2F + 1.0F);
+            attackEntityFrom(DamageSource.generic, 0.0F);
+        } else if (state == 3) {
+            if (mcc$entity != null) return;
+            playSound(getDeathSound(), getSoundVolume(), (rand.nextFloat() - rand.nextFloat()) * 0.2F + 1.0F);
+            setHealth(0.0F);
+            onDeath(DamageSource.generic);
+        } else {
+            super.handleHealthUpdate(state);
+        }
     }
 
     /** Phantom field: the active effects by potion id; accesses are redirected to {@code mcc$get$activePotionsMap}. */
@@ -866,8 +889,13 @@ public abstract class EntityLivingBase extends Entity {
             return;
         }
         if (attackTime > 0) --attackTime;
-        // the modern update below does the walking; the count runs down as the 1.7.10 one did
-        if (newPosRotationIncrements > 0) --newPosRotationIncrements;
+        // the modern update below does the walking, towards what the fields say now: a mod's setPositionAndRotation2 may only write them, without a super call
+        if (newPosRotationIncrements > 0) {
+            if (mcc$host() instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) {
+                h.mcc$superLerpTo(newPosX, newPosY - mcc$yShift(), newPosZ, (float) newRotationYaw, (float) newRotationPitch, newPosRotationIncrements);
+            }
+            --newPosRotationIncrements;
+        }
         if (mcc$host() instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) h.mcc$superAiStep();
     }
 

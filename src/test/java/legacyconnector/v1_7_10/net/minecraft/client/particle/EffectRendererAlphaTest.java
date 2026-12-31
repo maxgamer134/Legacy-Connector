@@ -46,7 +46,7 @@ class EffectRendererAlphaTest {
             effects.fxLayers[layer].add(fx);
         }
         effects.mcc$render(0, 1, 1, 0, 0, 0);
-        assertEquals(List.of("0 at 0.003921569", "1 at 0.003921569", "3 at 0.1"), SEEN);
+        assertEquals(List.of("3 at 0.1", "0 at 0.003921569", "1 at 0.003921569"), SEEN);
         assertEquals(0.1F, RenderContext.tracked(0x0BC2));
     }
 }

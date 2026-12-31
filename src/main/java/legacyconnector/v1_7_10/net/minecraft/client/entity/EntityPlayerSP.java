@@ -13,7 +13,7 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 
     public EntityPlayerSP(Player modern) {
         super(modern);
-        if (modern instanceof net.minecraft.client.player.LocalPlayer) movementInput = new legacyconnector.v1_7_10.net.minecraft.util.MovementInputFromOptions(null);
+        mcc$takeKeys();
         // 1.7.10's client player stood at eye level: posY = feet + yOffset, and its eye height above posY was 0.12
         this.yOffset = (float) mcc$EYE;
         this.mcc$posYShift = mcc$EYE;
@@ -27,6 +27,15 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         this.yOffset = (float) mcc$EYE;
         this.mcc$posYShift = mcc$EYE;
         this.mcc$constructedWith = new Object[] {mc, world, session, dimension};
+        mcc$takeKeys();
+    }
+
+    /**
+     * 1.7.10's {@code Minecraft} gave the player it had just made an input that reads the keys (in {@code loadWorld} and {@code setDimensionAndSpawnPlayer}),
+     * whichever class a coremod had made it of. Such a class comes through the constructor above; a mod's stand-in, which is not the game's player, gets none.
+     */
+    private void mcc$takeKeys() {
+        if (mcc$entity instanceof net.minecraft.client.player.LocalPlayer) movementInput = new legacyconnector.v1_7_10.net.minecraft.util.MovementInputFromOptions(null);
     }
 
     private Object[] mcc$constructedWith;
@@ -225,7 +234,7 @@ public class EntityPlayerSP extends AbstractClientPlayer {
             movementInput.moveForward = in.forwardImpulse;
             movementInput.moveStrafe = in.leftImpulse;
             movementInput.jump = in.jumping;
-            movementInput.sneak = in.shiftKeyDown;
+            movementInput.sneak = org.kylebeep.legacyconnector.core.client.RidersSneak.held(in);
         }
     }
 

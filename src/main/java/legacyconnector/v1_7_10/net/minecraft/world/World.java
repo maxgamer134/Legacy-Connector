@@ -51,7 +51,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     @Deprecated
     public WorldProvider provider;
     private volatile WorldProvider mcc$provider;
+    /** Phantom: redirected to {@link #mcc$get$scheduledUpdatesAreImmediate}. */
+    @Deprecated
     public boolean scheduledUpdatesAreImmediate;
+    private boolean mcc$immediateUpdates;
     /** Forge: how far an entity's box may reach past its chunk; collision and selection searches widen by it. */
     public static double MAX_ENTITY_RADIUS = 2.0D;
     /** The list collision searches fill (mods' hooks reuse it, as vanilla's own search did). */
@@ -282,9 +285,62 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     public static void mcc$leaveRegion(LevelAccessor previous) {
         org.kylebeep.legacyconnector.core.ServerWork.exit();
+        LevelAccessor over = REGION.get();
+        if (over != previous) mcc$forgetSwitches(over);
         // sign text written during the step (structure generators set signText and never mark the sign changed)
         if (previous == null) legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySign.mcc$flushGenerated();
         mcc$setRegion(REGION.get(), previous);
+    }
+
+    /** What a generator switched on in the world that several threads share, for the step it runs in. */
+    private static final class StepSwitches {
+        boolean immediateUpdates, restoringSnapshots;
+    }
+
+    /**
+     * By the region of the step. A mod dimension's provider and generators have the dimension's one World: a switch in it would hold for the server and for
+     * the generators on other threads too, and stay on after one that failed.
+     */
+    private static final ThreadLocal<java.util.Map<LevelAccessor, StepSwitches>> SWITCHES = new ThreadLocal<>();
+
+    private static void mcc$forgetSwitches(LevelAccessor region) {
+        var steps = SWITCHES.get();
+        if (steps == null) return;
+        steps.remove(region);
+        if (steps.isEmpty()) SWITCHES.remove();
+    }
+
+    /** The region this shared world stands for on this thread ({@link #mcc$enterRegion}), or null: then the switch is the world's (or region view's) own. */
+    private LevelAccessor mcc$sharedStep() {
+        LevelAccessor at = lvl();
+        return at instanceof net.minecraft.server.level.WorldGenRegion && at != mcc$level.get() ? at : null;
+    }
+
+    /** The switches of this thread's step in {@code region}; null when it has set none and {@code make} is false. */
+    private static StepSwitches mcc$switches(LevelAccessor region, boolean make) {
+        var steps = SWITCHES.get();
+        if (steps == null) {
+            if (!make) return null;
+            SWITCHES.set(steps = new java.util.IdentityHashMap<>(2));
+        }
+        return make ? steps.computeIfAbsent(region, r -> new StepSwitches()) : steps.get(region);
+    }
+
+    public static boolean mcc$get$scheduledUpdatesAreImmediate(World w) {
+        LevelAccessor step = w.mcc$sharedStep();
+        if (step == null) return w.mcc$immediateUpdates;
+        StepSwitches own = mcc$switches(step, false);
+        return own != null && own.immediateUpdates;
+    }
+
+    public static void mcc$set$scheduledUpdatesAreImmediate(World w, boolean on) {
+        LevelAccessor step = w.mcc$sharedStep();
+        if (step == null) {
+            w.mcc$immediateUpdates = on;
+            return;
+        }
+        StepSwitches own = mcc$switches(step, on);
+        if (own != null) own.immediateUpdates = on;
     }
 
     /** True while a generation step runs on this thread ({@link #mcc$enterRegion}). */
@@ -732,15 +788,20 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /**
      * Runs a generator's own code. Many set {@link #scheduledUpdatesAreImmediate} while they let a liquid flow and clear it afterwards, which one that is
-     * stopped ({@link org.kylebeep.legacyconnector.core.worldgen.StoppedRun}) does not come to: this view goes on to the next generator of the chunk.
+     * stopped ({@link org.kylebeep.legacyconnector.core.worldgen.StoppedRun}) or fails does not come to: this view goes on to the next generator of the chunk.
+     * So it is with {@link #restoringBlockSnapshots}, which keeps the drops back.
      */
     public boolean mcc$untilStopped(java.util.function.BooleanSupplier generate) {
-        boolean immediate = scheduledUpdatesAreImmediate;
+        boolean immediate = mcc$get$scheduledUpdatesAreImmediate(this), restoring = mcc$get$restoringBlockSnapshots(this), ended = false;
         try {
-            return generate.getAsBoolean();
-        } catch (org.kylebeep.legacyconnector.core.worldgen.StoppedRun stop) {
-            scheduledUpdatesAreImmediate = immediate;
-            throw stop;
+            boolean built = generate.getAsBoolean();
+            ended = true;
+            return built;
+        } finally {
+            if (!ended) {
+                mcc$set$scheduledUpdatesAreImmediate(this, immediate);
+                mcc$set$restoringBlockSnapshots(this, restoring);
+            }
         }
     }
 
@@ -1265,7 +1326,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /**
      * Set while legacy code runs for one explicit action on the server thread (a teleporter placing an arriving entity, a command, a
-     * packet a player sent): block and height reads load the chunks they touch, as every read did in 1.7.10. Such an action happens once,
+     * packet a player sent, a mod's handler for the server's start): block and height reads load the chunks they touch, as every read did in 1.7.10. Such an action happens once,
      * not every tick, and it may need the real ground far away: LOTR's map travel reads the surface height before it moves the player,
      * and stood it at sea level or y=0 otherwise. Per-tick legacy code (tile entities, entities, events) keeps reading without waiting.
      */
@@ -1306,13 +1367,16 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         Boolean before = MCC_LOAD_ON_READ.get();
         MCC_LOAD_ON_READ.remove();
         try {
-            boolean[] there = new boolean[1];
-            org.kylebeep.legacyconnector.core.worldgen.LegacySearches.suspended(
-                    () -> there[0] = org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(sl, cx << 4, cz << 4));
-            return there[0] ? sl.getChunk(cx, cz) : null;
+            return org.kylebeep.legacyconnector.core.worldgen.LegacySearches.waitFor(sl, cx, cz) ? sl.getChunk(cx, cz) : null;
         } finally {
             if (before != null) MCC_LOAD_ON_READ.set(before);
         }
+    }
+
+    /** The chunk that a write of one explicit action goes into: loaded with the scope lifted, where the level would load it for the write with the scope still on. */
+    private static void mcc$loadForWrite(LevelAccessor level, int x, int z) {
+        if (level instanceof ServerLevel sl && mcc$mayLoadChunks(sl) && !mcc$chunkReady(sl, x >> 4, z >> 4)
+                && !org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere()) mcc$loadNow(sl, x >> 4, z >> 4);
     }
 
     /**
@@ -1685,6 +1749,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (isRemote) org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.wrote(this, x, y, z, block, meta, flags);
         boolean genDeep = inDeepPass();
         if (mcc$pastTheEdge(genLevel, x, y, z)) return false;
+        mcc$loadForWrite(genLevel, x, z);
         BlockState asked = BlockBridge.toModern(block, meta);
         BlockPos p = pos(x, y, z);
         // an addon's replacement of this block's placement (LegacyBlocks.onLegacyPlace); null placed nothing
@@ -2119,6 +2184,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         flags = mcc$flags(flags);
         if (isRemote) org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.wroteMeta(this, x, y, z, meta, flags);
         if (mcc$pastTheEdge(lvl(), x, y, z)) return false;
+        mcc$loadForWrite(lvl(), x, z);
         BlockPos p = pos(x, y, z);
         if (outsideRegion(p)) {
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.DEFERRED);
@@ -2300,7 +2366,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // needs the real ground. The modern level answers the bottom of the world for a chunk it has not loaded, so load it first.
         if (level instanceof ServerLevel sl && !mcc$chunkReady(sl, x >> 4, z >> 4)) {
             if (!mcc$mayLoadChunks(sl) || !org.kylebeep.legacyconnector.core.worldgen.LegacySearches.mayLoad(sl, x >> 4, z >> 4)) return sl.getSeaLevel();
-            if (!org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(sl, x, z)) return sl.getSeaLevel();
+            if (mcc$loadNow(sl, x >> 4, z >> 4) == null) return sl.getSeaLevel();
         }
         if (type == Heightmap.Types.OCEAN_FLOOR) {
             // down from the top of the column (a client level keeps no ocean floor heightmap): the first block that blocks movement and is no leaves
@@ -2701,10 +2767,37 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /** Of the ticks due at one time the lower priority goes first (a repeater feeding another one, -3). */
     public void scheduleBlockUpdateWithPriority(int x, int y, int z, Block block, int delay, int priority) {
+        if (mcc$get$scheduledUpdatesAreImmediate(this) && block != null && block.getMaterial() != legacyconnector.v1_7_10.net.minecraft.block.material.Material.air
+                && lvl() instanceof net.minecraft.world.level.WorldGenLevel) {
+            if (block.requiresUpdates()) {
+                mcc$updateNow(x, y, z, block);
+                return;
+            }
+            delay = 1;
+        }
+        mcc$schedule(x, y, z, block, delay, priority);
+    }
+
+    /** With {@link #scheduledUpdatesAreImmediate} on: the update runs now when the land around it is there and the block still stands, or never. */
+    private void mcc$updateNow(int x, int y, int z, Block block) {
+        var region = lvl() instanceof net.minecraft.server.level.WorldGenRegion r ? r : null;
+        boolean there = region != null ? org.kylebeep.legacyconnector.core.ImmediateUpdates.reaches(region, x, z, 8) : checkChunksExist(x - 8, y - 8, z - 8, x + 8, y + 8, z + 8);
+        if (!there || getBlock(x, y, z) != block && !org.kylebeep.legacyconnector.core.ImmediateUpdates.liquid(lvl(), pos(x, y, z), BlockBridge.modernBlock(block))) return;
+        if (block.mcc$vanilla != null && block.getClass().getName().startsWith("legacyconnector.")) { // not a mod's block that took its place
+            if (region != null) {
+                org.kylebeep.legacyconnector.core.ImmediateUpdates.whenThere(region, pos(x, y, z), BlockBridge.modernBlock(block));
+                return;
+            }
+            if (lvl() instanceof ServerLevel level && org.kylebeep.legacyconnector.core.ImmediateUpdates.flow(level, pos(x, y, z))) return;
+        }
+        block.updateTick(this, x, y, z, rand);
+    }
+
+    /** Puts the update on the list of waiting ones, whatever {@link #scheduledUpdatesAreImmediate} says (an update from a saved chunk). */
+    public void mcc$schedule(int x, int y, int z, Block block, int delay, int priority) {
         if (mcc$level == null) return; // 1.7.10's World kept no list of ticks, only its server world did
         var modern = BlockBridge.modernBlock(block);
-        if (priority == 0) lvl().scheduleTick(pos(x, y, z), modern, delay);
-        else lvl().scheduleTick(pos(x, y, z), modern, delay, net.minecraft.world.ticks.TickPriority.byValue(priority));
+        org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.schedule(lvl(), pos(x, y, z), modern, delay, net.minecraft.world.ticks.TickPriority.byValue(priority));
         // A vanilla plant's growth is its random tick now, which a scheduled tick does not run: legacy code scheduling one to
         // grow it (Thaumcraft's Lamp of Growth) gets the 1.7.10 updateTick when the delay is up.
         if (block != null && block.mcc$vanilla != null && modern.defaultBlockState().isRandomlyTicking()
@@ -3141,7 +3234,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // Outside a generation region's chunks there is no heightmap to read: sample at sea level.
         // A generation worker must not ask the real level for a chunk: that waits on the main thread, which may be
         // waiting for this very chunk (a self-test or player load that generates synchronously).
-        boolean offThread = lvl() instanceof net.minecraft.server.level.ServerLevel sl && !sl.getServer().isSameThread();
+        boolean offThread = lvl() instanceof net.minecraft.server.level.ServerLevel sl
+                && (!sl.getServer().isSameThread() || org.kylebeep.legacyconnector.core.worldgen.OldLand.shaping());
         if (offThread) {
             var holder = generatorBiome(x, lvl().getSeaLevel(), z);
             var key = holder == null ? null : holder.unwrapKey().map(k -> k.location()).orElse(null);
@@ -3171,8 +3265,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             if (land != null) holder = land.getNoiseBiome(x >> 2, y >> 2, z >> 2);
             else if (!present && lvl() instanceof ServerLevel && org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere()) holder = generatorBiome(x, y, z);
             else if (!present && lvl() instanceof ServerLevel sl) {
-                // the same under a monitor of the mod's own, once its generation stands there
-                holder = org.kylebeep.legacyconnector.core.LegacyChunkRead.biome(sl, x >> 2, y >> 2, z >> 2);
+                // a chunk that has its biomes tells them, a mod may have set them; without one the generator does: once per cell, at the surface, as for a worker.
+                // The same under a monitor of the mod's own, once the chunk's generation stands there
+                holder = org.kylebeep.legacyconnector.core.LegacyChunkRead.biome(sl, x >> 2, org.kylebeep.legacyconnector.core.worldgen.ColumnBiome.height(sl, y) >> 2, z >> 2);
                 if (holder == null) holder = generatorBiome(x, y, z);
             } else if (!(lvl() instanceof net.minecraft.server.level.WorldGenRegion)) holder = lvl().getNoiseBiome(x >> 2, y >> 2, z >> 2);
             // only the centre chunk is safe to read: hasChunk covers the whole cache, getChunk only the step's radius
@@ -3229,7 +3324,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 if (!chunk.getHighestGeneratedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.BIOMES)) return null; // far ones have none yet
                 return chunk.getNoiseBiome(x >> 2, region.getSeaLevel() >> 2, z >> 2);
             }
-            if (level == null || level instanceof ServerLevel sl && !sl.getServer().isSameThread()) return null;
+            // old land that is shaped is the same whichever chunks are loaded
+            if (level == null || level instanceof ServerLevel sl && (!sl.getServer().isSameThread() || org.kylebeep.legacyconnector.core.worldgen.OldLand.shaping())) return null;
             chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
             if (chunk == null) return null;
             int y = chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
@@ -4093,7 +4189,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public boolean captureBlockSnapshots;
 
     public static boolean mcc$get$captureBlockSnapshots(World w) {
-        Level level = w.mcc$fullLevel();
+        Level level = w.mcc$liveLevel(); // a generation step records nothing: the server's own recording is not its business
         return level != null && level.captureBlockSnapshots;
     }
 
@@ -4102,7 +4198,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * modern snapshots would never be replayed or cleared by legacy code, which reads its own snapshot list.
      */
     public static void mcc$set$captureBlockSnapshots(World w, boolean capture) {
-        Level level = w.mcc$fullLevel();
+        Level level = w.mcc$liveLevel();
         if (level != null && !capture) level.captureBlockSnapshots = false;
     }
 
@@ -4411,9 +4507,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         mcc$dropMarked();
     }
 
-    /** A scheduled update read back from a save ({@code func_147446_b}): scheduled like any other. */
+    /** A scheduled update read back from a save ({@code func_147446_b}): it keeps its delay and priority, whatever a generator switched on. */
     public void func_147446_b(int x, int y, int z, Block block, int delay, int priority) {
-        scheduleBlockUpdate(x, y, z, block, delay);
+        if (block != null && block.getMaterial() != legacyconnector.v1_7_10.net.minecraft.block.material.Material.air) mcc$schedule(x, y, z, block, delay, priority);
     }
 
     /** Runs one tick of the entity now (1.7.10: updateEntityWithOptionalForce(entity, true)). */
@@ -4727,7 +4823,27 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         func_147453_f(x, y, z, block);
     }
 
+    /** Phantom: redirected to {@link #mcc$get$restoringBlockSnapshots}. While Forge puts snapshots back, nothing drops. */
+    @Deprecated
     public boolean restoringBlockSnapshots;
+    private boolean mcc$restoringSnapshots;
+
+    public static boolean mcc$get$restoringBlockSnapshots(World w) {
+        LevelAccessor step = w.mcc$sharedStep();
+        if (step == null) return w.mcc$restoringSnapshots;
+        StepSwitches own = mcc$switches(step, false);
+        return own != null && own.restoringSnapshots;
+    }
+
+    public static void mcc$set$restoringBlockSnapshots(World w, boolean on) {
+        LevelAccessor step = w.mcc$sharedStep();
+        if (step == null) {
+            w.mcc$restoringSnapshots = on;
+            return;
+        }
+        StepSwitches own = mcc$switches(step, on);
+        if (own != null) own.restoringSnapshots = on;
+    }
 
     public boolean updateLightByType(EnumSkyBlock type, int x, int y, int z) {
         LevelAccessor level = lvl();
@@ -4837,7 +4953,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public legacyconnector.v1_7_10.net.minecraft.pathfinding.PathEntity mcc$pathTo(Entity entity, double x, double y, double z, float distance,
             boolean passOpenDoors, boolean openDoors, boolean avoidWater, boolean swim) {
         if (entity == null || !(entity.mcc$entity instanceof net.minecraft.world.entity.Mob mob) || !(mob.level() instanceof ServerLevel level)) return null;
-        var navigation = new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(mob, level) {
+        var navigation = new org.kylebeep.legacyconnector.v1_7_10.entity.Navigation1710(mob, level) {
             net.minecraft.world.level.pathfinder.Path mcc$find(BlockPos target, float range) {
                 return createPath(java.util.Set.of(target), 8, false, 0, range);
             }

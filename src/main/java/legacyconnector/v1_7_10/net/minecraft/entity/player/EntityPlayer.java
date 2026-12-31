@@ -183,52 +183,70 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
 
     // ------------------------------------------------------------------ cloak and camera bob (capes drawn by mods follow the player with these)
 
+    /** The cloak of a player a mod made, which the game has no player for: where the mod says, else where the player is. */
+    private double[] mcc$cloak;
+
+    private double mcc$cloak(int part, double otherwise) {
+        return mcc$cloak == null || Double.isNaN(mcc$cloak[part]) ? otherwise : mcc$cloak[part];
+    }
+
+    private void mcc$putCloak(int part, double v) {
+        if (mcc$cloak == null) java.util.Arrays.fill(mcc$cloak = new double[6], Double.NaN);
+        mcc$cloak[part] = v;
+    }
+
     public static double mcc$get$field_71091_bM(EntityPlayer p) {
-        return p.mcc$entity instanceof Player m ? m.xCloakO : 0.0D;
+        return p.mcc$entity instanceof Player m ? m.xCloakO : p.mcc$cloak(0, mcc$get$prevPosX(p));
     }
 
     public static void mcc$set$field_71091_bM(EntityPlayer p, double v) {
         if (p.mcc$entity instanceof Player m) m.xCloakO = v;
+        else p.mcc$putCloak(0, v);
     }
 
     public static double mcc$get$field_71096_bN(EntityPlayer p) {
-        return p.mcc$entity instanceof Player m ? m.yCloakO : 0.0D;
+        return p.mcc$entity instanceof Player m ? m.yCloakO : p.mcc$cloak(1, mcc$get$prevPosY(p));
     }
 
     public static void mcc$set$field_71096_bN(EntityPlayer p, double v) {
         if (p.mcc$entity instanceof Player m) m.yCloakO = v;
+        else p.mcc$putCloak(1, v);
     }
 
     public static double mcc$get$field_71097_bO(EntityPlayer p) {
-        return p.mcc$entity instanceof Player m ? m.zCloakO : 0.0D;
+        return p.mcc$entity instanceof Player m ? m.zCloakO : p.mcc$cloak(2, mcc$get$prevPosZ(p));
     }
 
     public static void mcc$set$field_71097_bO(EntityPlayer p, double v) {
         if (p.mcc$entity instanceof Player m) m.zCloakO = v;
+        else p.mcc$putCloak(2, v);
     }
 
     public static double mcc$get$field_71094_bP(EntityPlayer p) {
-        return p.mcc$entity instanceof Player m ? m.xCloak : 0.0D;
+        return p.mcc$entity instanceof Player m ? m.xCloak : p.mcc$cloak(3, mcc$get$posX(p));
     }
 
     public static void mcc$set$field_71094_bP(EntityPlayer p, double v) {
         if (p.mcc$entity instanceof Player m) m.xCloak = v;
+        else p.mcc$putCloak(3, v);
     }
 
     public static double mcc$get$field_71095_bQ(EntityPlayer p) {
-        return p.mcc$entity instanceof Player m ? m.yCloak : 0.0D;
+        return p.mcc$entity instanceof Player m ? m.yCloak : p.mcc$cloak(4, mcc$get$posY(p));
     }
 
     public static void mcc$set$field_71095_bQ(EntityPlayer p, double v) {
         if (p.mcc$entity instanceof Player m) m.yCloak = v;
+        else p.mcc$putCloak(4, v);
     }
 
     public static double mcc$get$field_71085_bR(EntityPlayer p) {
-        return p.mcc$entity instanceof Player m ? m.zCloak : 0.0D;
+        return p.mcc$entity instanceof Player m ? m.zCloak : p.mcc$cloak(5, mcc$get$posZ(p));
     }
 
     public static void mcc$set$field_71085_bR(EntityPlayer p, double v) {
         if (p.mcc$entity instanceof Player m) m.zCloak = v;
+        else p.mcc$putCloak(5, v);
     }
 
     public static float mcc$get$cameraYaw(EntityPlayer p) {
@@ -312,7 +330,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     }
 
     public GameProfile getGameProfile() {
-        return mcc$player().getGameProfile();
+        return mcc$entity instanceof Player player ? player.getGameProfile() : null;
     }
 
     public legacyconnector.v1_7_10.net.minecraft.scoreboard.Scoreboard getWorldScoreboard() {
@@ -322,7 +340,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     @Override
     public String getCommandSenderName() {
         String override = mcc$username;
-        return override != null ? override : getGameProfile().getName();
+        return override != null ? override : org.kylebeep.legacyconnector.core.PlayerNames.of(getGameProfile());
     }
 
     /** A name a pre-1.7 mod assigned to {@code player.username} (custom and fake players name themselves that way); null leaves the profile's. */
@@ -341,7 +359,8 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
 
     /** Whether a mod's player is named otherwise than its profile (its own getCommandSenderName): the modern player knows nothing of that name. */
     private boolean mcc$ownName() {
-        return !java.util.Objects.equals(getCommandSenderName(), getGameProfile().getName());
+        GameProfile profile = getGameProfile();
+        return profile == null || !java.util.Objects.equals(getCommandSenderName(), profile.getName());
     }
 
     /** Forge: asks the NameFormat handlers again. */
@@ -611,6 +630,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     /** 1.7.10: a server player's own sound is heard by everyone near but that player, whose client plays it itself; a client hears it locally. */
     @Override
     public void playSound(String name, float volume, float pitch) {
+        if (mcc$entity == null) return;
         if (mcc$player().level().isClientSide()) super.playSound(name, volume, pitch);
         else mcc$world().playSoundToNearExcept(this, name, volume, pitch);
     }
@@ -866,10 +886,11 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         }
         org.kylebeep.legacyconnector.v1_7_10.bridge.Achievements1710.record(mcc$player(), achievement.statId);
         if (mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-            // the generated advancement announces it (vanilla toast and chat line); vanilla's own achievements are the game's
-            // advancements already. Only an achievement without an advancement keeps 1.7.10's line, in chat.
-            if (!org.kylebeep.legacyconnector.v1_7_10.bridge.Achievements1710.award(sp, achievement)
-                    && !org.kylebeep.legacyconnector.v1_7_10.bridge.Achievements1710.isVanilla(achievement)) {
+            // the generated advancement announces it (vanilla toast and chat line), for one of the game's own achievements the game's advancement.
+            // Only an achievement without an advancement keeps 1.7.10's line, in chat.
+            if (!(org.kylebeep.legacyconnector.v1_7_10.bridge.Achievements1710.isVanilla(achievement)
+                    ? org.kylebeep.legacyconnector.v1_7_10.bridge.Achievements1710.awardStep(sp, achievement.statId)
+                    : org.kylebeep.legacyconnector.v1_7_10.bridge.Achievements1710.award(sp, achievement))) {
                 sp.sendSystemMessage(net.minecraft.network.chat.Component.literal("Achievement get! " + achievement.getStatName().getFormattedText()));
             }
         }

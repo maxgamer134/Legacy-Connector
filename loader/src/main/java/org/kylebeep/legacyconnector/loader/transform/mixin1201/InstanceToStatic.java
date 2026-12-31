@@ -131,7 +131,7 @@ final class InstanceToStatic {
         return b;
     }
 
-    private static AnnotationNode copy(AnnotationNode a) {
+    static AnnotationNode copy(AnnotationNode a) {
         AnnotationNode c = new AnnotationNode(a.desc);
         a.accept(c);
         return c;

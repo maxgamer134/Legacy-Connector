@@ -75,6 +75,7 @@ public class TipList<E, T> extends ArrayList<E> implements ITaggedList<E, T> {
 
     @Override
     public String getTagsAsString(E e) {
-        return String.valueOf(getTags(e));
+        Set<T> of = getTags(e);
+        return of == null ? "" : of.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(","));
     }
 }

@@ -329,7 +329,8 @@ type (portals, the scale of 8, height 0 to 255), and nothing of the mod is writt
 
 When a 1.7.10 mod and a 1.12.2 mod both bring a Nether, the 1.12.2 one makes the land.
 
-The mod's land stays block for block what its generator makes. On top of it comes what the Nether of the mod's version did not have:
+The mod's land stays block for block what its generator makes. On top of it comes what the Nether of the mod's version did not have
+(`dimensions.replacedNetherAdditions = false` leaves all of it out):
 
 | Added to the mod's land | Left out, and why |
 |---|---|
@@ -338,7 +339,9 @@ The mod's land stays block for block what its generator makes. On top of it come
 | bastions, ruined portals and structures of modern mods that may stand in `nether_wastes`, with their mobs | the game's fortress: the mod builds its own. Where the game would choose one its place stays empty, so bastions are as rare as in the game |
 | | the other modern Nether biomes, and what belongs to them alone (nether fossils, basalt, the fungus forests): they cannot stand beside the mod's own biomes |
 
-Which mobs walk in the open land is the mod's decision too, so the game's own newer ones (piglins, striders) are in bastions only. That is a choice, not a limit.
+The mod's lists of mobs stay as they are. The game's own newer ones join them with the weights they have in `nether_wastes`: piglins and striders, and endermen for
+1.7.10, whose Nether did not list them. A mob the mod lists itself keeps the mod's entry. Where the mod's generator answers with a list of its own
+(inside its fortress, or everywhere) nothing joins. Striders come with the normal spawning, not already when a chunk is made.
 
 A feature stands where the block tags let it: ancient debris needs a block of `minecraft:base_stone_nether` (netherrack, basalt, blackstone). In land that a mod makes
 of blocks of its own that are not in the tag there is none. The additions of a chunk are made after every old population that builds in it, with random numbers of

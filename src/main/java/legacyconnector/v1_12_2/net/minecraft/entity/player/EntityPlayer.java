@@ -91,12 +91,16 @@ public abstract class EntityPlayer extends EntityLivingBase {
         mcc$standIn(world, profile);
     }
 
+    /** The profile a mod made this player with. It answers while there is no modern player, as for a figure drawn before a world is loaded. */
+    private GameProfile mcc$profile;
+
     /**
      * A player a mod makes itself (BiblioCraft's armor stand renderer builds a dummy player to wear the armor on) is a view of a modern
      * player of its own: a remote player on the client, a fake player on the server. The entity host the base constructor adopted is not
      * a player, so nothing of the player API (inventory, profile) would work on it.
      */
     private void mcc$standIn(World world, GameProfile profile) {
+        mcc$profile = profile;
         if (mcc$entity instanceof Player) return;
         var level = world == null ? null : world.mcc$level();
         if (level == null) return;
@@ -332,7 +336,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     // ------------------------------------------------------------------ identity and game mode
 
     public GameProfile getGameProfile() {
-        return mcc$player().getGameProfile();
+        return mcc$entity instanceof Player player ? player.getGameProfile() : mcc$profile;
     }
 
     public static UUID getUUID(GameProfile profile) {
@@ -346,7 +350,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     @Override
     public String getName() {
-        return mcc$player().getGameProfile().getName();
+        return org.kylebeep.legacyconnector.core.PlayerNames.of(mcc$entity instanceof Player player ? player.getGameProfile() : mcc$profile);
     }
 
     /** Whether the held item opens a locked container (an item renamed to the lock's code). */
@@ -369,7 +373,8 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     /** Whether a mod's player is named otherwise than its profile (its own getName): the modern player knows nothing of that name. */
     private boolean mcc$ownName() {
-        return !java.util.Objects.equals(getName(), mcc$player().getGameProfile().getName());
+        GameProfile profile = mcc$entity instanceof Player player ? player.getGameProfile() : null;
+        return profile == null || !java.util.Objects.equals(getName(), profile.getName());
     }
 
     public boolean isUser() {
@@ -760,6 +765,15 @@ public abstract class EntityPlayer extends EntityLivingBase {
         }
         if (capability != null && mcc$baubles(capability)) return (T) legacyconnector.v1_12_2.baubles.api.BaublesApi.getBaublesHandler(this);
         return null;
+    }
+
+    private Object mcc$baubleSlots;
+
+    /** The player's one handler of Baubles' slots, made at the first call: what a mod sets on it (blocked events) holds until it is set back. */
+    @SuppressWarnings("unchecked")
+    public <T> T mcc$baubleSlots(java.util.function.Function<EntityPlayer, T> make) {
+        if (mcc$baubleSlots == null) mcc$baubleSlots = make.apply(this);
+        return (T) mcc$baubleSlots;
     }
 
     /** Baubles' slots, answered from Curios; without it a player has empty ones, as every player had slots in Baubles (Super Sound Muffler reads them unchecked). */
@@ -1195,13 +1209,25 @@ public abstract class EntityPlayer extends EntityLivingBase {
         if (suffix != null) getSuffixes().add(suffix);
     }
 
+    private java.util.Collection<net.minecraft.network.chat.MutableComponent> mcc$prefixes;
+    private java.util.Collection<net.minecraft.network.chat.MutableComponent> mcc$suffixes;
+
+    /** The texts before or after the name of a player without a modern one. */
+    private java.util.Collection<net.minecraft.network.chat.MutableComponent> mcc$around(boolean before) {
+        if (mcc$prefixes == null) {
+            mcc$prefixes = new java.util.LinkedList<>();
+            mcc$suffixes = new java.util.LinkedList<>();
+        }
+        return before ? mcc$prefixes : mcc$suffixes;
+    }
+
     /** The modern player's prefixes, live. Each is a copy: one a mod changes after adding it stays as it was. */
     public java.util.Collection<legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent> getPrefixes() {
-        return new org.kylebeep.legacyconnector.v1_12_2.bridge.TextList1122(mcc$player().getPrefixes());
+        return new org.kylebeep.legacyconnector.v1_12_2.bridge.TextList1122(mcc$entity instanceof Player player ? player.getPrefixes() : mcc$around(true));
     }
 
     public java.util.Collection<legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent> getSuffixes() {
-        return new org.kylebeep.legacyconnector.v1_12_2.bridge.TextList1122(mcc$player().getSuffixes());
+        return new org.kylebeep.legacyconnector.v1_12_2.bridge.TextList1122(mcc$entity instanceof Player player ? player.getSuffixes() : mcc$around(false));
     }
 
     /** Puts a parrot's saved form on a free shoulder; false while the player rides, flies, swims or has both shoulders taken. */

@@ -423,7 +423,9 @@ public final class RoundCompat {
      */
     public static net.minecraft.world.level.block.entity.BannerPattern newBannerPattern(String hashName) {
         String path = hashName == null ? "pattern" : hashName.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
-        return new net.minecraft.world.level.block.entity.BannerPattern(ResourceLocation.fromNamespaceAndPath("legacyconnector", path),
+        ResourceLocation asset = ResourceLocation.fromNamespaceAndPath("legacyconnector", path);
+        if (hashName != null) BannerCodes1201.made(asset, hashName);
+        return new net.minecraft.world.level.block.entity.BannerPattern(asset,
                 "block.legacyconnector.banner." + path);
     }
 

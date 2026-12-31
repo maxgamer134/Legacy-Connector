@@ -1234,6 +1234,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             keep.add(cacheDir.resolve(org.kylebeep.legacyconnector.loader.transform.CoremodScanNotes.FILE));
             for (Path list : coremodHooks.values()) keep.add(list.resolveSibling(list.getFileName().toString().replace("coremod-hooks-", "coremod-structure-")));
             for (Path list : coremodHooks.values()) keep.add(list.resolveSibling(list.getFileName().toString().replace("coremod-hooks-", "coremod-swaps-")));
+            for (Path list : coremodHooks.values()) keep.add(list.resolveSibling(list.getFileName().toString().replace("coremod-hooks-", "coremod-state-")));
             for (LegacyVersion api : List.of(LegacyVersion.V1_7_10, LegacyVersion.V1_6_4, LegacyVersion.V1_12_2)) {
                 keep.add(cacheDir.resolve(org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.apiJarName(api)));
             }
@@ -3022,7 +3023,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     /** The part of a coremod jar's shared entry that says it carries the set's coremod lists (published with them since 2026-12-21). */
     static final String COREMOD_MARKER = "coremods";
     /** The per-set coremod lists of one Minecraft version, by shared part name ({@code coremod-hooks-<mc>.txt} and its siblings). */
-    static final List<String> COREMOD_LISTS = List.of("coremod-hooks", "coremod-structure", "coremod-swaps");
+    static final List<String> COREMOD_LISTS = List.of("coremod-hooks", "coremod-structure", "coremod-swaps", "coremod-state");
 
     /**
      * The coremod lists a jar's shared entry carries: those of its Minecraft version when the jar's own coremod runs (it has a coremod class

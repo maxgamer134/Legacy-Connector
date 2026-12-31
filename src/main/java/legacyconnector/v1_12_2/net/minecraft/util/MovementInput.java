@@ -154,11 +154,11 @@ public class MovementInput {
     }
 
     public static boolean mcc$get$sneak(MovementInput i) {
-        return i.modern != null ? i.modern.shiftKeyDown : i.localSneak;
+        return i.modern != null ? org.kylebeep.legacyconnector.core.client.RidersSneak.held(i.modern) : i.localSneak;
     }
 
     public static void mcc$set$sneak(MovementInput i, boolean v) {
-        if (i.modern != null) i.modern.shiftKeyDown = v;
+        if (i.modern != null) org.kylebeep.legacyconnector.core.client.RidersSneak.set(i.modern, v);
         else i.localSneak = v;
     }
 }

@@ -49,6 +49,23 @@ class Arguments1182Test {
         assertTrue(Arguments1182.isTypeRegistered(IntegerArgumentType.integer()));
     }
 
+    private static final class LateArgument implements ArgumentType<String> {
+        @Override
+        public String parse(StringReader reader) {
+            return reader.readUnquotedString();
+        }
+    }
+
+    @Test
+    void theIdOfAnArgument() {
+        ArgumentType<String> unknown = StringReader::readString;
+        assertEquals(ResourceLocation.parse("brigadier:integer"), Arguments1182.getId(IntegerArgumentType.integer()));
+        assertNull(Arguments1182.getId(unknown));
+        assertNull(Arguments1182.getId(new LateArgument()));
+        Arguments1182.register("somemod:late", LateArgument.class, null);
+        assertEquals(ResourceLocation.parse("somemod:late"), Arguments1182.getId(new LateArgument()));
+    }
+
     /** A mod's argument type no info knows: 1.18.2 wrote no data for it and read it back as null. */
     @Test
     void anUnknownArgumentIsWrittenWithoutDataAndReadAsNull() {

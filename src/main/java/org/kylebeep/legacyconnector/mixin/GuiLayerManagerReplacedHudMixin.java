@@ -30,6 +30,9 @@ public abstract class GuiLayerManagerReplacedHudMixin {
             target = "Lnet/minecraft/client/gui/LayeredDraw$Layer;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"), require = 0)
     private void legacyconnector$leftOut(LayeredDraw.Layer body, GuiGraphics graphics, DeltaTracker partialTick, Operation<Void> original,
             @Local GuiLayerManager.NamedLayer layer) {
-        if (!Hud1122.leavesOut(layer.name()) && !ReplacedHud1710.leavesOut(layer.name())) original.call(body, graphics, partialTick);
+        if (Hud1122.leavesOut(layer.name()) || ReplacedHud1710.leavesOut(layer.name())) return;
+        Hud1122.beforeLayer();
+        ReplacedHud1710.beforeLayer();
+        original.call(body, graphics, partialTick);
     }
 }

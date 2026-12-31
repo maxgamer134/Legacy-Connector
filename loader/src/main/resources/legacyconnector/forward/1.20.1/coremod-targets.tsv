@@ -1,3 +1,11 @@
+# Methods a legacy JavaScript coremod patches that hold other code or take other values in 1.21.1 (columns: forward/1.18.2/coremod-targets.tsv; the seventh
+# names an adapter of JsCoremods1201).
+# an enchantment's level on a stack: the enchantment comes in its Holder
+net/neoforged/neoforge/common/extensions/IItemStackExtension	getEnchantmentLevel	(Lnet/minecraft/world/item/enchantment/Enchantment;)I	net/neoforged/neoforge/common/extensions/IItemStackExtension	getEnchantmentLevel	(Lnet/minecraft/core/Holder;)I	held-enchantment
+net/neoforged/neoforge/common/extensions/IItemExtension	getEnchantmentLevel	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/enchantment/Enchantment;)I	net/neoforged/neoforge/common/extensions/IItemExtension	getEnchantmentLevel	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/Holder;)I	held-enchantment
+net/minecraft/world/item/enchantment/EnchantmentHelper	getItemEnchantmentLevel	(Lnet/minecraft/world/item/enchantment/Enchantment;Lnet/minecraft/world/item/ItemStack;)I	net/minecraft/world/item/enchantment/EnchantmentHelper	getItemEnchantmentLevel	(Lnet/minecraft/core/Holder;Lnet/minecraft/world/item/ItemStack;)I	held-enchantment
+net/minecraft/world/item/enchantment/EnchantmentHelper	getTagEnchantmentLevel	(Lnet/minecraft/world/item/enchantment/Enchantment;Lnet/minecraft/world/item/ItemStack;)I	net/minecraft/world/item/enchantment/EnchantmentHelper	getTagEnchantmentLevel	(Lnet/minecraft/core/Holder;Lnet/minecraft/world/item/ItemStack;)I	held-enchantment
+net/minecraft/world/item/enchantment/EnchantmentHelper	getEnchantmentLevel	(Lnet/minecraft/world/item/enchantment/Enchantment;Lnet/minecraft/world/entity/LivingEntity;)I	net/minecraft/world/item/enchantment/EnchantmentHelper	getEnchantmentLevel	(Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/LivingEntity;)I	held-enchantment
 # Vanilla methods a legacy JavaScript coremod patches that hold other code in 1.21.1 (columns: forward/1.18.2/coremod-targets.tsv; the seventh names an
 # adapter of JsCoremods1201).
 # damage = getDamageAfterArmorAbsorb(source, damage) became the armour's reduction in a DamageContainer.

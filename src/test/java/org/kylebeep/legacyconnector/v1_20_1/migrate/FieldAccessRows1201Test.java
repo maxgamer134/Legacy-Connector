@@ -259,6 +259,56 @@ class FieldAccessRows1201Test {
         for (String version : List.of("1.17.1", "1.18.2", "1.19.2", "1.20.1")) assertNull(FieldAccessRows1201.retyped(seenBy, FieldAccessRows1201.stageOf(version)), version);
     }
 
+    /** Fields of an unchanged erased type whose elements, or whose readers, are others now: what a mod of the version reads by reflection is its row's answer. */
+    @Test
+    void keptTypesWithOtherElementsAnswerByTheirRow() throws ReflectiveOperationException {
+        var wrong = new java.util.ArrayList<String>();
+        for (String[] c : new String[][] {
+                {"1.16.5", "net.minecraft.client.renderer.DimensionSpecialEffects", "EFFECTS", "effects", null},
+                {"1.18.2", "net.minecraft.client.renderer.DimensionSpecialEffects", "EFFECTS", "effects", null},
+                {"1.19.2", "net.minecraft.client.renderer.DimensionSpecialEffects", "EFFECTS", null, null},
+                {"1.20.1", "net.minecraft.client.color.block.BlockColors", "blockColors", "blockColorsByHolder", null},
+                {"1.20.1", "net.minecraft.client.color.item.ItemColors", "itemColors", "itemColorsByHolder", null},
+                {"1.20.1", "net.minecraft.client.gui.screens.recipebook.RecipeCollection", "recipes", "recipesField", null},
+                {"1.20.1", "net.minecraft.client.gui.screens.recipebook.RecipeCollection", "craftable", "craftable", null},
+                {"1.20.1", "net.minecraft.client.gui.screens.recipebook.RecipeCollection", "fitsDimensions", "fitsDimensions", null},
+                {"1.20.1", "net.minecraft.client.gui.screens.recipebook.RecipeCollection", "known", "known", null},
+                {"1.16.5", "net.minecraft.client.renderer.entity.EntityRenderDispatcher", "renderers", "renderers", null},
+                {"1.17.1", "net.minecraft.client.renderer.entity.EntityRenderDispatcher", "renderers", null, null},
+                {"1.16.5", "net.minecraft.client.renderer.entity.EntityRenderDispatcher", "playerRenderers", "playerRenderers", null},
+                {"1.16.5", "net.minecraft.client.renderer.texture.TextureAtlas", "animatedTextures", "animatedTextures", null},
+                {"1.18.2", "net.minecraft.client.gui.components.ChatComponent", "trimmedMessages", "trimmedMessages", null},
+                {"1.20.1", "net.minecraft.client.resources.model.ModelManager", "bakedRegistry", "bakedRegistry", null},
+                {"1.20.1", "net.minecraft.client.resources.model.ModelBakery", "topLevelModels", "topLevelModels", null},
+                {"1.16.5", "net.minecraft.world.entity.LivingEntity", "activeEffects", "of", null},
+                {"1.20.1", "net.minecraft.world.entity.ai.attributes.AttributeSupplier", "instances", "instances", null},
+                {"1.16.5", "net.minecraft.world.level.biome.BiomeGenerationSettings", "features", "get", "set"}}) {
+            var field = Class.forName(c[1], false, getClass().getClassLoader()).getDeclaredField(c[2]);
+            var accessor = FieldAccessRows1201.retyped(field, FieldAccessRows1201.stageOf(c[0]));
+            String getter = accessor == null ? null : info(accessor.getter()).getName(), setter = accessor == null || accessor.setter() == null ? null : info(accessor.setter()).getName();
+            if (!java.util.Objects.equals(c[3], getter) || !java.util.Objects.equals(c[4], setter)) wrong.add(c[0] + " " + c[1] + "." + c[2] + ": " + getter + ", " + setter);
+        }
+        assertEquals(java.util.List.of(), wrong);
+    }
+
+    /** The common way of 1.16.5 mods to add their dimension's sky: the private map by reflection, then a put. The game's manager answers it. */
+    @Test
+    void aSkyPutThroughReflectionIsTheDimensions() throws ReflectiveOperationException {
+        var field = net.minecraft.client.renderer.DimensionSpecialEffects.class.getDeclaredField("EFFECTS");
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("examplemod", "reflected_sky");
+        var mine = new net.minecraft.client.renderer.DimensionSpecialEffects.EndEffects();
+        var effects = org.kylebeep.legacyconnector.v1_16_5.client.DimensionEffects1165.effects();
+        try {
+            var accessor = FieldAccessRows1201.retyped(field, FieldAccessRows1201.stageOf("1.16.5"));
+            @SuppressWarnings("unchecked")
+            var map = (java.util.Map<Object, Object>) accessor.get(null);
+            map.put(id, mine);
+            assertSame(mine, org.kylebeep.legacyconnector.v1_16_5.client.DimensionEffects1165.put(id));
+        } finally {
+            effects.remove(id);
+        }
+    }
+
     /** The buffer source's map kept its type and holds other values: a mod's reflective read casts them to builders, in every version. */
     @Test
     void theBufferSourcesMapAnswersBuildersToEveryOldCaller() throws ReflectiveOperationException {

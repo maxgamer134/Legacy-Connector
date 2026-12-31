@@ -10,6 +10,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /** Native animal movement/collision/health, with a registered Beta identity and original interaction/save callbacks. */
 public final class LegacyB173Cow extends Cow {
@@ -31,7 +32,7 @@ public final class LegacyB173Cow extends Cow {
     }
     public LegacyB173Cow(EntityType<? extends Cow> type,Level level,LivingEntity original){
         super(type,level);
-        try{legacy=original!=null?original:(LivingEntity)MobsB173.info(type).registration().type().getConstructor(World.class).newInstance(World.mcc$wrap(level));}
+        try{legacy=original!=null?original:(LivingEntity)Declared.publicConstructor(MobsB173.info(type).registration().type(),World.class).newInstance(World.mcc$wrap(level));}
         catch(ReflectiveOperationException e){throw new IllegalStateException("Beta mob constructor failed",e);}
         legacy.mcc$modern=this;legacy.world=World.mcc$wrap(level);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.max(getMaxHealth(),legacy.health));

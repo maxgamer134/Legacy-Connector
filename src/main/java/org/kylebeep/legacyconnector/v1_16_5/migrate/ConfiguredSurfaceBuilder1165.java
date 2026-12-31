@@ -90,7 +90,7 @@ public final class ConfiguredSurfaceBuilder1165 {
 
     /** 1.16 {@code initNoise(seed)}: seeds the builder's own noise before {@link #apply}. */
     public void initNoise(long seed) {
-        surfaceBuilder.initNoise(seed);
+        surfaceBuilder.lc$seed(seed);
     }
 
     /** 1.16 {@code apply(random, chunk, biome, x, z, height, noise, defaultBlock, defaultFluid, seaLevel, seed)}: the builder with this config. */

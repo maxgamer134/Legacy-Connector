@@ -9,6 +9,9 @@ import legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation;
 
 /** Screenshots of a framebuffer (the game's main one when null): read back from the modern render target. Render thread only. */
 public class ScreenShotHelper {
+    private static final org.apache.logging.log4j.Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger();
+    private static final java.text.DateFormat DATE_FORMAT = new java.text.SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
+
     private ScreenShotHelper() {
     }
 
@@ -22,17 +25,17 @@ public class ScreenShotHelper {
         return saveScreenshot(gameDirectory, null, width, height, buffer);
     }
 
+    /** The file is written when this returns, as 1.12.2 did: mods read it or upload it next. (The modern game writes its own on another thread.) */
     public static ITextComponent saveScreenshot(File gameDirectory, String screenshotName, int width, int height, Framebuffer buffer) {
         return mcc$save(gameDirectory, screenshotName, () -> createScreenshot(width, height, buffer));
     }
 
-    /** Written at once, as 1.12 did (the modern game writes on another thread and says so later): the mods' event first, which may change the file or say no. */
     static ITextComponent mcc$save(File gameDirectory, String screenshotName, java.util.function.Supplier<BufferedImage> picture) {
         try {
-            File directory = new File(gameDirectory, "screenshots");
-            directory.mkdir();
+            File folder = new File(gameDirectory, "screenshots");
+            folder.mkdir();
             BufferedImage image = picture.get();
-            File file = (screenshotName == null ? mcc$dated(directory) : new File(directory, screenshotName)).getCanonicalFile();
+            File file = (screenshotName == null ? getTimestampedPNGFileForDirectory(folder) : new File(folder, screenshotName)).getCanonicalFile();
             var event = legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.onScreenshot(image, file);
             if (event.isCanceled()) return event.getCancelMessage();
             file = event.getScreenshotFile();
@@ -42,17 +45,19 @@ public class ScreenShotHelper {
                     legacyconnector.v1_12_2.net.minecraft.util.text.event.ClickEvent.Action.OPEN_FILE, file.getAbsolutePath()));
             link.getStyle().setUnderlined(true);
             if (event.getResultMessage() != null) return event.getResultMessage();
-            return new TextComponentTranslation("screenshot.success", link);
+            return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation("screenshot.success", link);
         } catch (Exception e) {
-            org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.12.2").warn("Couldn't save screenshot", e);
-            return new TextComponentTranslation("screenshot.failure", e.getMessage());
+            LOGGER.warn("Couldn't save screenshot", e);
+            return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation("screenshot.failure", e.getMessage());
         }
     }
 
-    /** {@code <yyyy-MM-dd_HH.mm.ss>.png}, with {@code _2}, {@code _3}... while there is one of that name. */
-    private static File mcc$dated(File directory) {
-        String date = new java.text.SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new java.util.Date());
-        for (int i = 1;; i++) {
+    private static File getTimestampedPNGFileForDirectory(File directory) {
+        String date;
+        synchronized (DATE_FORMAT) {
+            date = DATE_FORMAT.format(new java.util.Date());
+        }
+        for (int i = 1; ; i++) {
             File file = new File(directory, date + (i == 1 ? "" : "_" + i) + ".png");
             if (!file.exists()) return file;
         }

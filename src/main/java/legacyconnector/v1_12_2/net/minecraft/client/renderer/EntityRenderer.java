@@ -11,7 +11,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 /**
  * 1.12.2 {@code Minecraft.entityRenderer}: the world renderer's public helpers mapped onto the modern game renderer (post-processing
  * shaders, the totem animation, the lightmap switches of the emulated GL state) and the name plate drawing legacy renderers use.
- * The world itself is drawn by the modern game; {@link #updateCameraAndRender} and {@link #renderWorld} do nothing.
+ * The world itself is drawn by the modern game; a mod's subclass has {@link #updateCameraAndRender}, {@link #renderWorld} and {@link #getMouseOver} called around it.
  */
 public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManagerReloadListener {
     // 1.12's fog and boss-sky state (mods read and set them by reflection; the modern renderer keeps its own)
@@ -225,6 +225,7 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
 
     /** Looks for the block or entity under the crosshair and puts it into {@code Minecraft.objectMouseOver} and {@code pointedEntity}. */
     public void getMouseOver(float partialTicks) {
+        if (org.kylebeep.legacyconnector.v1_12_2.client.RendererOverrides1122.superPick()) return;
         net.minecraft.client.Minecraft.getInstance().gameRenderer.pick(partialTicks);
     }
 
@@ -313,14 +314,18 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
         smoothCamPitch = 0.0F;
     }
 
+    /** Called for every frame when a mod put its subclass into {@code Minecraft.entityRenderer}; this, its {@code super} call, is the modern frame. */
     public void updateCameraAndRender(float partialTicks, long nanoTime) {
+        org.kylebeep.legacyconnector.v1_12_2.client.RendererOverrides1122.superFrame();
     }
 
     /**
      * Draws the world from the render view entity into the bound framebuffer. The game draws its own view itself, so a mod calls this
      * for a second view (a camera monitor, a mirror): {@code SecondWorldView.renderWorld}, which leaves the main view as it was.
+     * As the {@code super} call of a mod's subclass in {@code Minecraft.entityRenderer} it is the game's own view.
      */
     public void renderWorld(float partialTicks, long finishTimeNano) {
+        if (org.kylebeep.legacyconnector.v1_12_2.client.RendererOverrides1122.superWorld()) return;
         org.kylebeep.legacyconnector.v1_12_2.client.SecondView1122.renderWorld(partialTicks);
     }
 

@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.compat.terrablender;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Set;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import terrablender.api.RegionType;
@@ -46,7 +47,7 @@ public final class RegionTypes {
         if (type == null) return;
         Method old;
         try {
-            old = settings.getClass().getMethod("setRegionType", RegionType.class);
+            old = Declared.publicMethod(settings.getClass(), "setRegionType", RegionType.class);
         } catch (NoSuchMethodException none) {
             return;
         }

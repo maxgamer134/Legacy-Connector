@@ -146,9 +146,9 @@ public final class Round13Compat {
 
     static int rgbToInt(float[] rgb) {
         if (rgb == null || rgb.length < 3) return 0xFFFFFFFF;
-        int r = Math.round(Math.max(0.0F, Math.min(1.0F, rgb[0])) * 255.0F);
-        int g = Math.round(Math.max(0.0F, Math.min(1.0F, rgb[1])) * 255.0F);
-        int b = Math.round(Math.max(0.0F, Math.min(1.0F, rgb[2])) * 255.0F);
+        int r = (int) (Math.max(0.0F, Math.min(1.0F, rgb[0])) * 255.0F);
+        int g = (int) (Math.max(0.0F, Math.min(1.0F, rgb[1])) * 255.0F);
+        int b = (int) (Math.max(0.0F, Math.min(1.0F, rgb[2])) * 255.0F);
         return 0xFF000000 | r << 16 | g << 8 | b;
     }
 }

@@ -44,20 +44,28 @@ public final class EntityBridge1122 {
 
     private static void remember(net.minecraft.world.entity.Entity modern, Entity view) {
         if (!(modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122)) OWN_VIEWS.note(view.getClass());
-        ENTITIES.put(modern, view);
+        // the value of an entry holds its key: a host, which knows its own, is not kept until a sweep when a mod builds a mob and throws it away
+        if (own(modern) == view) ENTITIES.remove(modern);
+        else ENTITIES.put(modern, view);
         mirror(modern, view);
     }
 
-    /** Keeps a view on its entity too (perf.entityViewCache). The map stays the record of all views, for saving and sweeping. */
+    /** The legacy entity a host was made for; null for the game's own entities, and while the host is being made. */
+    private static Entity own(net.minecraft.world.entity.Entity modern) {
+        return modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122 host ? host.mcc$legacy() : null;
+    }
+
+    /** Keeps a view on its entity too (perf.entityViewCache). The map stays the record of the views of all entities that are no hosts, for saving and sweeping. */
     private static void mirror(net.minecraft.world.entity.Entity modern, Entity view) {
         if (org.kylebeep.legacyconnector.core.perf.Perf.ENTITY_VIEW_CACHE
                 && modern instanceof org.kylebeep.legacyconnector.core.perf.LegacyEntitySlots slots) slots.legacyconnector$setSlot1122(view);
     }
 
-    /** The view an entity has, or null: from the entity itself where it is kept there, else from the map. */
+    /** The view an entity has, or null: from the entity itself where it is kept there, else from the map or the host. */
     private static Entity known(net.minecraft.world.entity.Entity modern) {
         if (modern instanceof org.kylebeep.legacyconnector.core.perf.LegacyEntitySlots slots && slots.legacyconnector$slot1122() instanceof Entity view) return view;
-        return ENTITIES.get(modern);
+        Entity recorded = ENTITIES.get(modern);
+        return recorded != null ? recorded : own(modern);
     }
 
     /** Hosts and views for {@link org.kylebeep.legacyconnector.core.EntityViewSearch}. */

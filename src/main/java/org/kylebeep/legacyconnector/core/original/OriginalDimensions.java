@@ -6,11 +6,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import org.kylebeep.legacyconnector.core.WorldNotes;
 import org.slf4j.LoggerFactory;
 
 /**
  * The mods' dimensions of a world of the original game: their chunks stay where the old game put them ({@code DIM7}), which the hosted dimension
- * reads and writes, and a player who stood there is put back there. Vanilla's three are the game's own business.
+ * reads and writes, and a player who stood there is put back there. Vanilla's three are the game's own business. 1.14 and 1.15 had names and numbers: the
+ * folder is {@code <namespace>/<path>} in the world's own, the players' numbers are the list Forge kept ({@link WorldNotes#forgeNumbers}).
  */
 public final class OriginalDimensions {
     private static final String MARK = "legacyconnector_dimension";
@@ -26,7 +28,11 @@ public final class OriginalDimensions {
      * of its own for the dimension; else {@code modern}.
      */
     public static Path folder(ResourceKey<Level> dimension, Path root, Path modern) {
-        if (OriginalIds.current() == null || vanilla(dimension) || Files.isDirectory(modern.resolve("region"))) return modern;
+        if (vanilla(dimension) || Files.isDirectory(modern.resolve("region"))) return modern;
+        if (OriginalIds.current() == null) {
+            Path old = root.resolve(dimension.location().getNamespace()).resolve(dimension.location().getPath()).normalize();
+            return old.startsWith(root.normalize()) && Files.isDirectory(old.resolve("region")) ? old : modern;
+        }
         for (OriginalLane lane : OriginalChunks.lanes()) {
             try {
                 String name = lane.dimensionFolder(dimension);
@@ -63,6 +69,16 @@ public final class OriginalDimensions {
         int id = player.getInt("Dimension");
         String key = id >= -1 && id <= 1 ? null : key(id);
         if (key != null) player.putString(MARK, key);
+    }
+
+    /** The same for a player of 1.14 or 1.15; {@code numbers}: the world's, by name. A dimension whose mod is missing leaves them in the overworld, as it did there. */
+    static void mark(CompoundTag player, java.util.Map<String, Integer> numbers) {
+        if (!player.contains("Dimension", Tag.TAG_ANY_NUMERIC)) return;
+        int id = player.getInt("Dimension");
+        if (id < 2) return;
+        numbers.forEach((name, number) -> {
+            if (number == id) player.putString(MARK, name);
+        });
     }
 
     /** A player upgraded and about to be placed: back into the mod's dimension. */

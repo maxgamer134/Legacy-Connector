@@ -143,7 +143,11 @@ final class InputEvents1122 {
                 return;
             }
         }
-        if (playing() && ScreenEvents1122.wants(InputEvent.MouseInputEvent.class)) mouse(-1, false, wheel, () -> ScreenEvents1122.post(new InputEvent.MouseInputEvent()));
+        if (!playing() || !ScreenEvents1122.wants(InputEvent.MouseInputEvent.class)) return;
+        // once the hotbar has turned (Minecraft.runTickMouse: changeCurrentItem, then fireMouseInput)
+        org.kylebeep.legacyconnector.core.input.WheelTurns.after(() -> {
+            if (!e.isCanceled()) mouse(-1, false, wheel, () -> ScreenEvents1122.post(new InputEvent.MouseInputEvent()));
+        });
     }
 
     private static void onChatReceived(net.neoforged.neoforge.client.event.ClientChatReceivedEvent e) {
