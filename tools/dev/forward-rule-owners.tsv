@@ -3,6 +3,7 @@
 addCrashSectionCallable	(Ljava/lang/String;Ljava/util/concurrent/Callable;)V	func_71500_a CrashReportCategory
 addRecipe	(Lnet/minecraft/item/ItemStack;[Ljava/lang/Object;)Lnet/minecraft/item/crafting/ShapedRecipes;	func_92103_a CraftingManager
 attackTargetEntityWithCurrentItem	(Lnet/minecraft/entity/Entity;)V	func_71059_n EntityPlayer,EntityPlayerMP
+calcModifierLiving	(ILnet/minecraft/entity/EntityLivingBase;)I	root:Enchantment Enchantment,EnchantmentDamage
 canBeReplacedByLeaves	(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)Z	forge: Block
 canBeReplacedByLeaves	(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)Z	forge: Block
 canBlockBePlaced	(Lnet/minecraft/block/Block;Lnet/minecraft/util/math/BlockPos;ZLnet/minecraft/util/EnumFacing;Lnet/minecraft/entity/Entity;Lnet/minecraft/item/ItemStack;)Z	func_175716_a World

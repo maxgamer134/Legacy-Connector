@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * GL state while particles draw, as 1.7.10's EntityRenderer had it: lighting off for every layer (#103: dim flames), and the lit
- * layer entered with blending off and the additive function left by the block damage pass.
+ * layer entered with blending off and the additive function left by the block damage pass. The layers before it write no depth.
  */
 class ParticleLightingTest {
     @BeforeAll
@@ -52,7 +52,8 @@ class ParticleLightingTest {
         @Override
         public void renderParticle(Tessellator t, float partialTicks, float rx, float rxz, float rz, float ryz, float rxy) {
             seen.put(layer, (RenderContext.isLightingEnabled() ? "lit" : "unlit")
-                    + (RenderContext.blendEnabled() ? " blend " : " solid ") + RenderContext.blendDst());
+                    + (RenderContext.blendEnabled() ? " blend " : " solid ") + RenderContext.blendDst()
+                    + (RenderContext.writesDepth() ? " depth" : ""));
         }
     }
 
@@ -70,6 +71,6 @@ class ParticleLightingTest {
         } finally {
             RenderContext.end();
         }
-        assertEquals(Map.of(0, "unlit blend 771", 1, "unlit blend 771", 2, "unlit blend 771", 3, "unlit solid 1"), seen);
+        assertEquals(Map.of(0, "unlit blend 771", 1, "unlit blend 771", 2, "unlit blend 771", 3, "unlit solid 1 depth"), seen);
     }
 }

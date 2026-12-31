@@ -13,7 +13,7 @@ import java.util.function.Function;
  * the packs the player chose. Those a coremod puts in after the player's packs, right before the list is loaded, are above everything.
  */
 public final class GeneratedPackOrder {
-    static final String ASSETS = "legacyconnector_legacy_assets";
+    public static final String ASSETS = "legacyconnector_legacy_assets";
 
     /** Packs mods added to the game's list ({@code defaultResourcePacks}, {@code resourcePackList}) or its resource manager, per version. */
     public static final String ADDED_1122 = "legacyconnector_runtime_packs_1122";

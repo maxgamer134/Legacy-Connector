@@ -286,6 +286,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
             if (!level().isClientSide()) discard();
             return;
         }
+        if (BlockedUpdates1122.blocks(this, legacy)) return;
         var ticking = legacy;
         ticking.mcc$beginTick();
         try {
@@ -476,6 +477,32 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     @Override
     public void mcc$superDie(DamageSource source) {
         super.die(source);
+    }
+
+    /** 1.12.2 walked at {@code getAIMoveSpeed()}. */
+    @Override
+    public float getSpeed() {
+        EntityLivingBase l = living();
+        if (l == null || !Hosts1122.overrides(l.getClass(), "getAIMoveSpeed")) return super.getSpeed();
+        return l.getAIMoveSpeed();
+    }
+
+    @Override
+    public float mcc$superSpeed() {
+        return super.getSpeed();
+    }
+
+    /** The table of a hosted mob is rolled by its {@code dropLoot}, which {@link #dropCustomDeathLoot} calls next: a mod's own may leave it out. */
+    @Override
+    protected void dropFromLootTable(DamageSource source, boolean recentlyHit) {
+        if (living() instanceof EntityLiving l && l.mcc$lootTable() != null) return;
+        super.dropFromLootTable(source, recentlyHit);
+    }
+
+    @Override
+    public void mcc$superDropTable(legacyconnector.v1_12_2.net.minecraft.util.DamageSource source, boolean recentlyHit) {
+        if (!(level() instanceof ServerLevel server)) return;
+        super.dropFromLootTable(dropSource != null ? dropSource : source != null ? source.mcc$modern(server) : damageSources().generic(), recentlyHit);
     }
 
     @Override
@@ -2027,7 +2054,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     /** 1.12 {@code canTriggerWalking}: false means no step sounds, trampling or step events. */
     @Override
     protected net.minecraft.world.entity.Entity.MovementEmission getMovementEmission() {
-        if (legacy != null && HookState1122.customWalking(legacy) && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
+        if (legacy != null && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
         return super.getMovementEmission();
     }
 

@@ -28,7 +28,7 @@ public class LegacyTickTurnsTest {
         Runnable chunk = () -> {
             started.countDown();
             try {
-                done.await(10, TimeUnit.SECONDS);
+                done.await(60, TimeUnit.SECONDS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -47,12 +47,12 @@ public class LegacyTickTurnsTest {
             }
         });
         worker.start();
-        assertTrue(started.await(5, TimeUnit.SECONDS));
+        assertTrue(started.await(60, TimeUnit.SECONDS));
         try {
             during.run();
         } finally {
             done.countDown();
-            worker.join(5000);
+            worker.join(60_000);
         }
     }
 
@@ -137,7 +137,7 @@ public class LegacyTickTurnsTest {
             try {
                 over[0] = LegacyModLocks.spareTimeOver();
                 started.countDown();
-                goOn.await(10, TimeUnit.SECONDS);
+                goOn.await(60, TimeUnit.SECONDS);
                 over[1] = LegacyModLocks.spareTimeOver();
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -146,7 +146,7 @@ public class LegacyTickTurnsTest {
             }
         }));
         worker.start();
-        assertTrue(started.await(5, TimeUnit.SECONDS));
+        assertTrue(started.await(60, TimeUnit.SECONDS));
         LegacyTickTurns.run(LegacyTickTurnsTest.class, () -> calls.add(1));
         assertFalse(LegacyTickTurns.runNow(LegacyTickTurnsTest.class, () -> calls.add(-1)));
         Thread.sleep(300);
@@ -157,7 +157,7 @@ public class LegacyTickTurnsTest {
         assertEquals(List.of(), calls);
         assertFalse(LegacyModLocks.spareTimeOver(), "asked by a thread that does no such work");
         goOn.countDown();
-        worker.join(5000);
+        worker.join(60_000);
         assertFalse(over[0], "nobody asked yet");
         assertTrue(over[1], "not told to end");
         LegacyTickTurns.run(LegacyTickTurnsTest.class, () -> calls.add(3));

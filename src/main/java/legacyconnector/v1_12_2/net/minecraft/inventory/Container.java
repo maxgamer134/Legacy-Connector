@@ -517,17 +517,29 @@ public abstract class Container {
         if (world == null || world.isRemote) return;
         ItemStack itemstack;
         legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe recipe = legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager.findMatchingRecipe(inv, world);
+        var server = org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.player(player) instanceof net.minecraft.server.level.ServerPlayer s ? s : null;
+        boolean limited = server != null && server.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_LIMITED_CRAFTING);
         if (recipe != null) {
-            result.setRecipeUsed(recipe);
-            itemstack = recipe.getCraftingResult(inv);
+            // only a recipe the game knows can be unlocked, so no other is held back
+            boolean unlocked = limited && player instanceof EntityPlayerMP mp && (recipe.getRegistryName() == null
+                    || server.server.getRecipeManager().byKey(recipe.getRegistryName().mcc$modern()).isEmpty() || mp.getRecipeBook().isUnlocked(recipe));
+            boolean may = mcc$mayCraft(recipe.isDynamic(), limited, unlocked);
+            result.setRecipeUsed(may ? recipe : null);
+            itemstack = may ? recipe.getCraftingResult(inv) : ItemStack.EMPTY;
         } else {
             result.setRecipeUsed(null);
-            itemstack = org.kylebeep.legacyconnector.v1_12_2.bridge.Crafting1122.modernResult(inv, world);
+            itemstack = limited && org.kylebeep.legacyconnector.v1_12_2.bridge.Crafting1122.modernLocked(inv, world, server) ? ItemStack.EMPTY
+                    : org.kylebeep.legacyconnector.v1_12_2.bridge.Crafting1122.modernResult(inv, world);
         }
         result.setInventorySlotContents(0, itemstack);
         if (org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.player(player) instanceof net.minecraft.server.level.ServerPlayer sp) {
             sp.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(windowId, 0, 0,
                     org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(itemstack)));
         }
+    }
+
+    /** 1.12.2: a recipe crafts when it is dynamic, or doLimitedCrafting is off, or the player's book has it. */
+    static boolean mcc$mayCraft(boolean dynamic, boolean limited, boolean unlocked) {
+        return dynamic || !limited || unlocked;
     }
 }

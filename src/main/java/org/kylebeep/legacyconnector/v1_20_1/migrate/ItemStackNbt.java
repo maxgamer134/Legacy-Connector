@@ -420,8 +420,63 @@ public final class ItemStackNbt {
         putCaps(stack, out);
         // 1.21.1's codec throws on a count above 99, which mods' own stacks reach (a barrel's contents); only the components are taken here
         Tag modern = (stack.getCount() > 99 ? stack.copyWithCount(1) : stack).save(provider);
-        if (modern instanceof CompoundTag m && m.contains("components", Tag.TAG_COMPOUND)) out.put("components", m.getCompound("components"));
+        if (modern instanceof CompoundTag m && m.contains("components", Tag.TAG_COMPOUND)) {
+            out.put("components", m.getCompound("components"));
+            // what the old "tag" held when it was written: a later read tells from it which keys a mod has changed since
+            CompoundTag was = new CompoundTag();
+            if (legacy != null) for (String key : legacy.getAllKeys()) was.putLong(key, fingerprint(legacy.get(key)));
+            out.put(WRITTEN, was);
+        }
         return out;
+    }
+
+    /** Beside {@code components}: per key of the written {@code tag} its {@link #fingerprint}. */
+    static final String WRITTEN = "legacyconnector:written";
+
+    /** A value's hash that depends on which key holds what ({@code CompoundTag.hashCode} adds key^value, so two values swapped can give the same). */
+    private static long fingerprint(Tag value) {
+        long h = value.getId();
+        if (value instanceof CompoundTag c) {
+            for (String key : c.getAllKeys().stream().sorted().toList()) h = (h * 1000003L + key.hashCode()) * 1000003L + fingerprint(c.get(key));
+        } else if (value instanceof ListTag list) {
+            for (Tag element : list) h = h * 1000003L + fingerprint(element);
+        } else {
+            h = h * 1000003L + value.hashCode();
+        }
+        return h;
+    }
+
+    /**
+     * The count of a saved entry. {@link #save} writes {@code count} and beside it 1.20.1's byte {@code Count}, capped at 127; a {@code Count} that is no
+     * longer that, or is gone from an entry this class wrote, was changed by a mod and is what 1.20.1 would read.
+     */
+    private static int savedCount(CompoundTag tag) {
+        boolean old = tag.contains("Count", Tag.TAG_ANY_NUMERIC);
+        if (!tag.contains("count", Tag.TAG_ANY_NUMERIC)) return old ? tag.getByte("Count") : 1;
+        int count = tag.getInt("count");
+        if (old) return tag.getByte("Count") == (byte) Math.min(count, 127) ? count : tag.getByte("Count");
+        return tag.contains(WRITTEN, Tag.TAG_COMPOUND) ? 0 : count;
+    }
+
+    /**
+     * A stack read from the components of an entry: what a mod changed in the entry's old {@code tag} goes onto it. Keys it left alone are not written, so
+     * components without an old form stay. An entry with {@code Count} but without the record (written by an earlier build) is taken as it is.
+     */
+    private static void applyEdits(ItemStack stack, CompoundTag entry) {
+        boolean recorded = entry.contains(WRITTEN, Tag.TAG_COMPOUND);
+        if (!recorded && entry.contains("Count")) return;
+        CompoundTag was = entry.getCompound(WRITTEN);
+        CompoundTag now = entry.getCompound("tag");
+        List<String> changed = now.getAllKeys().stream().filter(k -> !was.contains(k) || was.getLong(k) != fingerprint(now.get(k))).toList();
+        List<String> removed = was.getAllKeys().stream().filter(k -> !now.contains(k)).toList();
+        if (changed.isEmpty() && removed.isEmpty()) return;
+        CompoundTag tag = getTag(stack);
+        CompoundTag edited = tag == null ? new CompoundTag() : tag.copy();
+        for (String key : changed) edited.put(key, now.get(key).copy());
+        for (String key : removed) edited.remove(key);
+        // not setTag: 1.20.1's ItemStack(CompoundTag) assigned the field and asked the item to verify it
+        LiveItemTag.replace(stack, edited.isEmpty() ? null : edited);
+        verify(stack);
     }
 
     /** Whether {@code item} is in the item registry (an item a mod made but never registered has an unbound holder). */
@@ -444,26 +499,30 @@ public final class ItemStackNbt {
                 item.getClass().getName(), new Throwable("where the stack was written"));
     }
 
-    /** The 1.20.1 {@code ItemStack.of(CompoundTag)}: reads the component form when present, else the 1.20.1 {@code id}/{@code Count}/{@code tag}. */
+    /**
+     * The 1.20.1 {@code ItemStack.of(CompoundTag)}: reads the component form when present, with what was changed in the old keys ({@link #savedCount},
+     * {@link #applyEdits}), else the 1.20.1 {@code id}/{@code Count}/{@code tag}.
+     */
     public static ItemStack of(CompoundTag tag) {
         if (tag == null || !tag.contains("id", Tag.TAG_STRING)) return ItemStack.EMPTY;
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("id"));
         if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) return ItemStack.EMPTY;
         Item item = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
-        if (tag.contains("components", Tag.TAG_COMPOUND)) {
+        int count = savedCount(tag);
+        if (count != 0 && tag.contains("components", Tag.TAG_COMPOUND)) {
             CompoundTag modern = new CompoundTag();
             modern.putString("id", id.toString());
-            int saved = Math.max(1, tag.contains("count", Tag.TAG_ANY_NUMERIC) ? tag.getInt("count") : tag.getByte("Count"));
+            int saved = Math.max(1, count);
             modern.putInt("count", Math.min(saved, 99));
             modern.put("components", tag.getCompound("components"));
             ItemStack parsed = ItemStack.parseOptional(MigrateContext.provider(), modern);
             if (!parsed.isEmpty()) {
                 if (saved > 99) parsed.setCount(saved);
+                applyEdits(parsed, tag);
                 takeCaps(parsed, tag);
                 return parsed;
             }
         }
-        int count = tag.contains("count", Tag.TAG_ANY_NUMERIC) ? tag.getInt("count") : tag.contains("Count", Tag.TAG_ANY_NUMERIC) ? tag.getByte("Count") : 1;
         ItemStack stack = new ItemStack(item, count);
         if (tag.contains("tag", Tag.TAG_COMPOUND)) setTag(stack, tag.getCompound("tag"));
         takeCaps(stack, tag);

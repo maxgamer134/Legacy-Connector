@@ -22,6 +22,14 @@ public final class LegacyMobRules {
     }
 
     /**
+     * What water costs the search of a path asked from the world with {@code avoidWater}: 1.7.10's PathFinder shut water off, except for a mob
+     * already in it whose search may drown it (its last argument, {@code swim}); without the flag water was as good as ground.
+     */
+    public static float searchWaterCost(boolean avoid, boolean swim, boolean inWater) {
+        return avoid && !(swim && inWater) ? -1.0F : 0.0F;
+    }
+
+    /**
      * {@code Entity.applyEntityCollision}: two that touch move apart, whatever they are (1.21.1 asks both whether they can be pushed, which a mod's plain
      * entity cannot). The pushed one's {@code entityCollisionReduction} takes its share from both pushes (1: neither moves). Since 1.9 one that carries
      * somebody stays where it is, and nothing happens between riders of one mount or with one that passes through blocks.

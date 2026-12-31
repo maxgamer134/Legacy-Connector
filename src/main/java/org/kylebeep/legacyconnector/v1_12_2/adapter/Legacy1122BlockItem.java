@@ -443,6 +443,11 @@ public class Legacy1122BlockItem extends net.minecraft.world.item.BlockItem impl
     }
 
     @Override
+    public boolean mcc$oneMore() {
+        return !org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.stackDurability(legacy);
+    }
+
+    @Override
     public Boolean mcc$wornOut(ItemStack stack) {
         return Legacy1122Item.wornOut(legacy, cb(), stack);
     }

@@ -11,6 +11,12 @@ public interface LivingHost1122 extends Host1122 {
 
     void mcc$superDie(DamageSource source);
 
+    /** The speed the AI or the input asked for (LivingEntity.getSpeed). */
+    float mcc$superSpeed();
+
+    /** The loot table of the mob, rolled where {@code EntityLiving.dropLoot} rolled it. */
+    void mcc$superDropTable(legacyconnector.v1_12_2.net.minecraft.util.DamageSource source, boolean recentlyHit);
+
     /** Vanilla equipment drops for the death being processed. */
     void mcc$superDropEquipment();
 

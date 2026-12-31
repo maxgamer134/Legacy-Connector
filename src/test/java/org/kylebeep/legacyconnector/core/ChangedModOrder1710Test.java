@@ -88,6 +88,7 @@ class ChangedModOrder1710Test {
         all.addAll(kept);
         ids.clear();
         ids.putAll(keptIds);
+        ModOrderForTests.forget();
         activeModList().set(controller(), keptList);
         Field listed = LoadController.class.getDeclaredField("mcc$listed");
         listed.setAccessible(true);

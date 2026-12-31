@@ -35,7 +35,7 @@ public class ParticleManager {
      * The particles by layer (0 to 3) and, second index, 0 with those that write no depth and 1 with the others: the store itself, so what a mod takes out of
      * a queue is not ticked or drawn any more.
      */
-    private ArrayDeque<Particle>[][] fxLayers = mcc$queues();
+    public ArrayDeque<Particle>[][] fxLayers = mcc$queues();
 
     @SuppressWarnings("unchecked")
     private static ArrayDeque<Particle>[][] mcc$queues() {
@@ -57,6 +57,9 @@ public class ParticleManager {
     public static void mcc$set$renderer(ParticleManager m, legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureManager value) {
         m.mcc$renderer = value;
     }
+    /** Empty: the particles are in {@link #fxLayers}. The member stays for what links to it. */
+    @Deprecated
+    private final ArrayDeque<Particle> particles = new ArrayDeque<>();
     private final ArrayDeque<Particle> queue = new ArrayDeque<>();
     /**
      * The emitters mods put here themselves; {@link #emitParticleAtEntity} uses the modern engine's. The field was a Queue in 1.12.2 and a List in 1.8.9:
@@ -157,7 +160,12 @@ public class ParticleManager {
         return false;
     }
 
-    /** All of them in the order they are drawn. */
+    /** The particles of one queue of {@link #fxLayers}, copied: one that is drawn may add or take out others. */
+    public List<Particle> mcc$queue(int layer, int index) {
+        return new ArrayList<>(fxLayers[layer][index]);
+    }
+
+    /** All of them, layer by layer, those that write no depth first. */
     public List<Particle> mcc$particles() {
         List<Particle> all = new ArrayList<>();
         for (var layer : fxLayers) for (var particles : layer) all.addAll(particles);

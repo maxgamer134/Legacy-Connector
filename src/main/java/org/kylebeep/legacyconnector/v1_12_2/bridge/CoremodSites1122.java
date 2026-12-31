@@ -17,6 +17,10 @@ public final class CoremodSites1122 {
     public static final Site ENTITY_TICK = CoremodSites.site("entity base tick", new Class<?>[] {ENTITY},
             "net/minecraft/entity/Entity.func_70030_z()V#after:aload 0", "net/minecraft/entity/Entity.func_70030_z()V#head");
 
+    /** FML's SplashProgress.getHex, last thing: the hook answers a colour of the loading screen. Values: the colour, its name. */
+    public static final Site SPLASH_COLOUR = CoremodSites.site("loading screen colour", new Class<?>[] {int.class, String.class},
+            "net/minecraftforge/fml/client/SplashProgress.getHex(Ljava/lang/String;I)I#tail").returns(int.class);
+
     /** WorldServer.wakeAllPlayers, first thing. Values: the world. */
     public static final Site PLAYERS_WAKE = CoremodSites.site("all players wake up", new Class<?>[] {WORLD_SERVER},
             "net/minecraft/world/WorldServer.func_73053_d()V#after:aload 0", "net/minecraft/world/WorldServer.func_73053_d()V#head");

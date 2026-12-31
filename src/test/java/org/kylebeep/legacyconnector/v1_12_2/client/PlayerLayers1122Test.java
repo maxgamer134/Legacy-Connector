@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -66,6 +67,13 @@ class PlayerLayers1122Test {
         assertEquals(LayerBipedArmor.class, renderer.mcc$armorLayer().getClass());
     }
 
+    /** RenderPlayer's constructor in 1.12.2. */
+    @Test
+    void vanillasLayersStandInTheirOrder() {
+        assertEquals(List.of("LayerBipedArmor", "LayerHeldItem", "LayerArrow", "LayerDeadmau5Head", "LayerCape", "LayerCustomHead", "LayerElytra",
+                "LayerEntityOnShoulder"), new Renderer().list().stream().map(layer -> layer.getClass().getSimpleName()).toList());
+    }
+
     @Test
     void aLayerInVanillasPlaceIsDrawnAlone() throws Exception {
         Renderer renderer = new Renderer();
@@ -76,7 +84,7 @@ class PlayerLayers1122Test {
         assertSame(own, renderer.mcc$modLayers().get(0));
         assertTrue(renderer.mcc$keeps(LayerCustomHead.class), "the others stay");
         assertEquals(LayerHeldItem.class, PlayerLayers1122.legacyOf(Allocated.of(net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer.class)));
-        assertEquals(null, PlayerLayers1122.legacyOf(Allocated.of(ModernWings.class)), "a modern mod's layer stays");
+        assertNull(PlayerLayers1122.legacyOf(Allocated.of(ModernWings.class)), "a modern mod's layer stays");
     }
 
     /** A mod that gives the head layer another head of the same model makes vanilla's class anew. */
@@ -96,7 +104,7 @@ class PlayerLayers1122Test {
         Renderer renderer = new Renderer();
         renderer.list().removeIf(layer -> layer.getClass() == LayerCape.class || layer.getClass() == LayerBipedArmor.class);
         assertFalse(renderer.mcc$keeps(LayerCape.class));
-        assertEquals(null, renderer.mcc$armorLayer());
+        assertNull(renderer.mcc$armorLayer());
         renderer.list().clear(); // a renderer that keeps them elsewhere
         assertTrue(renderer.mcc$keeps(LayerHeldItem.class));
     }
@@ -123,6 +131,30 @@ class PlayerLayers1122Test {
         modern.body.y = 0F;
         LegacyPlayerLayer1122.pose(legacy, modern, null);
         assertEquals(0F, legacy.bipedBody.rotationPointY, 0F);
+    }
+
+    /** Under a low ceiling today's player crouches on without the key; the layers ask the key and do not move, so neither may the parts. */
+    @Test
+    void onlyASneakingPlayersPartsAreLifted() {
+        assertTrue(LegacyPlayerLayer1122.lifted(true, true));
+        assertFalse(LegacyPlayerLayer1122.lifted(true, false));
+        assertFalse(LegacyPlayerLayer1122.lifted(false, true));
+    }
+
+    /** RenderPlayer.doRender set the skin parts of the player it drew; the arm in first person leaves the local player's in the same model. */
+    @Test
+    void theSkinPartsAreSetBeforeTheLayersRun() throws Exception {
+        var type = new org.objectweb.asm.tree.ClassNode();
+        try (var in = LegacyPlayerLayer1122.class.getResourceAsStream("LegacyPlayerLayer1122.class")) {
+            new org.objectweb.asm.ClassReader(in).accept(type, 0);
+        }
+        var method = type.methods.stream().filter(m -> java.util.stream.StreamSupport.stream(m.instructions.spliterator(), false)
+                .anyMatch(i -> i instanceof org.objectweb.asm.tree.MethodInsnNode call && call.name.equals("doRenderLayer"))).findFirst().orElseThrow();
+        List<String> order = new java.util.ArrayList<>();
+        for (var insn : method.instructions) {
+            if (insn instanceof org.objectweb.asm.tree.MethodInsnNode call && List.of("pose", "mcc$outerLayer", "doRenderLayer").contains(call.name)) order.add(call.name);
+        }
+        assertEquals(List.of("pose", "mcc$outerLayer", "doRenderLayer"), order);
     }
 
     /** Wings a modern mod adds beside the game's. */

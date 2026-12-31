@@ -18,6 +18,12 @@ public final class NativeCommands {
     /** A legacy sender as a source: where it is, what it may do, and its messages go to {@code out}. */
     public static CommandSourceStack source(MinecraftServer server, ServerLevel level, Vec3 at, Entity entity, int permission, String name, boolean feedback,
             Consumer<Component> out) {
+        return source(server, level, at, entity, permission, name, feedback, feedback, out);
+    }
+
+    /** {@code told}: the sender hears of a success; {@code admins}: the operators do. */
+    public static CommandSourceStack source(MinecraftServer server, ServerLevel level, Vec3 at, Entity entity, int permission, String name, boolean told, boolean admins,
+            Consumer<Component> out) {
         CommandSource messages = new CommandSource() {
             @Override
             public void sendSystemMessage(Component message) {
@@ -26,7 +32,7 @@ public final class NativeCommands {
 
             @Override
             public boolean acceptsSuccess() {
-                return feedback;
+                return told;
             }
 
             @Override
@@ -36,7 +42,7 @@ public final class NativeCommands {
 
             @Override
             public boolean shouldInformAdmins() {
-                return feedback;
+                return admins;
             }
         };
         String shown = name == null ? "Server" : name;
@@ -52,6 +58,11 @@ public final class NativeCommands {
 
     /** {@code line} without its slash: one of its own ("/set" of WorldEdit's "//set") belongs to the name. How often the command succeeded (as the old handlers answered). From another thread it runs on the server's, uncounted. */
     public static int run(CommandSourceStack source, String line) {
+        return run(source, line, result -> {});
+    }
+
+    /** The same; {@code results} gets what each success answered (the blocks it changed, the value it asked for). */
+    public static int run(CommandSourceStack source, String line, java.util.function.IntConsumer results) {
         MinecraftServer server = source.getServer();
         if (!server.isSameThread()) {
             server.execute(() -> server.getCommands().performPrefixedCommand(source, "/" + line));
@@ -59,9 +70,16 @@ public final class NativeCommands {
         }
         int[] done = {0};
         server.getCommands().performPrefixedCommand(source.withCallback((success, result) -> {
-            if (success) done[0]++;
+            if (!success) return;
+            done[0]++;
+            results.accept(result);
         }), "/" + line);
         return done[0];
+    }
+
+    /** {@code /toggledownfall} is gone: the game's {@code /weather} with the other weather. Any other line as it is. */
+    public static String downfall(String line, boolean raining) {
+        return !line.matches("(minecraft:)?toggledownfall( .*)?") ? line : raining ? "weather clear" : "weather rain";
     }
 
     /** Whether the game takes the command (without its slash) as it is, from the first word to the last. */

@@ -629,15 +629,15 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     public void attackTargetEntityWithCurrentItem(Entity target) {
         // coremod hook site (no-op unless listed): the sweep check of the game's attack (PlayerGame1122Mixin, CoremodSitesGame1122.SWEEPS)
-        if (target != null && target.mcc$entity != null) mcc$player().attack(target.mcc$entity);
+        if (target != null && target.mcc$target() != null) mcc$player().attack(target.mcc$target());
     }
 
     public void onCriticalHit(Entity target) {
-        if (target != null && target.mcc$entity != null) mcc$player().crit(target.mcc$entity);
+        if (target != null && target.mcc$target() != null) mcc$player().crit(target.mcc$target());
     }
 
     public void onEnchantmentCritical(Entity target) {
-        if (target != null && target.mcc$entity != null) mcc$player().magicCrit(target.mcc$entity);
+        if (target != null && target.mcc$target() != null) mcc$player().magicCrit(target.mcc$target());
     }
 
     public void spawnSweepParticles() {
@@ -657,8 +657,8 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult interactOn(Entity entity, legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
-        if (entity == null || entity.mcc$entity == null) return legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.PASS;
-        var r = mcc$player().interactOn(entity.mcc$entity, mcc$hand(hand));
+        if (entity == null || entity.mcc$target() == null) return legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.PASS;
+        var r = mcc$player().interactOn(entity.mcc$target(), mcc$hand(hand));
         return r.consumesAction() ? legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.SUCCESS
                 : r == net.minecraft.world.InteractionResult.FAIL ? legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.FAIL
                 : legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.PASS;
@@ -1021,7 +1021,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     /** Lies down in the bed at {@code pos} (server: the modern sleep rules and Forge's sleep events); the 1.12 result. */
     public SleepResult trySleep(BlockPos pos) {
         if (pos == null) return SleepResult.OTHER_PROBLEM;
-        var result = mcc$player().startSleepInBed(pos.mcc$modern());
+        var result = org.kylebeep.legacyconnector.core.HostedBeds.asked(() -> mcc$player().startSleepInBed(pos.mcc$modern()));
         return result.right().isPresent() ? SleepResult.OK : switch (result.left().get()) {
             case NOT_POSSIBLE_HERE -> SleepResult.NOT_POSSIBLE_HERE;
             case NOT_POSSIBLE_NOW -> SleepResult.NOT_POSSIBLE_NOW;
@@ -1114,7 +1114,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
     private void mcc$setShoulder(java.lang.reflect.Method setter, legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound tag) {
         if (setter == null) return;
         try {
-            setter.invoke(mcc$player(), tag == null ? new net.minecraft.nbt.CompoundTag() : tag.mcc$modern().copy());
+            setter.invoke(mcc$player(), tag == null ? new net.minecraft.nbt.CompoundTag() : org.kylebeep.legacyconnector.v1_12_2.entity.SavedName1122.toModern(tag.mcc$modern()));
         } catch (ReflectiveOperationException e) {
             // keeps the current shoulder entity
         }
@@ -1130,11 +1130,11 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound getLeftShoulderEntity() {
-        return new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(mcc$player().getShoulderEntityLeft().copy());
+        return new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(org.kylebeep.legacyconnector.v1_12_2.entity.SavedName1122.toLegacy(mcc$player().getShoulderEntityLeft(), mcc$player().registryAccess()));
     }
 
     public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound getRightShoulderEntity() {
-        return new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(mcc$player().getShoulderEntityRight().copy());
+        return new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(org.kylebeep.legacyconnector.v1_12_2.entity.SavedName1122.toLegacy(mcc$player().getShoulderEntityRight(), mcc$player().registryAccess()));
     }
 
     public void setGameType(legacyconnector.v1_12_2.net.minecraft.world.GameType type) {

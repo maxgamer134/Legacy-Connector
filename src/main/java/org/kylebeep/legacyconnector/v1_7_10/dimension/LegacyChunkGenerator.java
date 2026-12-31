@@ -200,7 +200,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
 
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
-        return CompletableFuture.supplyAsync(() -> fill(chunk, false), Util.backgroundExecutor());
+        return CompletableFuture.supplyAsync(() -> org.kylebeep.legacyconnector.core.ServerWork.step(() -> fill(chunk, false)), Util.backgroundExecutor());
     }
 
     private org.kylebeep.legacyconnector.core.worldgen.TerrainRandom terrainRandom;

@@ -282,10 +282,11 @@ public final class StatesBridge1122 {
      * properties to the state it wraps but is not equal to it): lookups by state identity and equals need the container's instance.
      */
     public static IBlockState canonical(IBlockState state) {
-        if (state == null || state instanceof legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.StateImplementation) return state;
+        if (state == null || state.getClass() == legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.StateImplementation.class) return state;
         // the unlisted properties of an extended state are render data, not part of the state's identity
         if (state instanceof legacyconnector.v1_12_2.net.minecraftforge.common.property.IExtendedBlockState extended && extended.getClean() != null
                 && extended.getClean() != state) return canonical(extended.getClean());
+        if (state instanceof legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.StateImplementation) return state;
         try {
             IBlockState out = state.getBlock().getDefaultState();
             for (var e : state.getProperties().entrySet()) out = withValue(out, e.getKey(), e.getValue());

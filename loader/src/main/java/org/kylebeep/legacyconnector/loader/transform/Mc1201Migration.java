@@ -829,6 +829,13 @@ public final class Mc1201Migration {
         String standIn = factory == null ? null : FORMER_BEHAVIORS.get(factory);
         if (standIn == null) return;
         for (MethodNode m : node.methods) {
+            if (!m.name.equals("<init>")) continue;
+            for (AbstractInsnNode in : m.instructions.toArray()) {
+                // no behavior had a constructor without arguments: for this mod's version the class was a holder of static methods as it is today
+                if (in instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESPECIAL && call.owner.equals(factory) && call.desc.equals("()V")) return;
+            }
+        }
+        for (MethodNode m : node.methods) {
             for (AbstractInsnNode in : m.instructions.toArray()) {
                 if (in instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESPECIAL && call.owner.equals(factory)) {
                     call.owner = standIn;

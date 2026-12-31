@@ -111,6 +111,35 @@ public final class SuperCalls {
     }
 
     /**
+     * For a helper that answers a redirected {@code super.<name><type>} whose super class still has that old method (a mixin put it back, or a stand-in
+     * declares it) and whose 1.21.1 method is answered through it: the old method itself, bound to {@code self}, and the mark is used up. Calling the 1.21.1
+     * method instead came back to the mod's override: its bridge used the mark up, and the super class then asked the object for its old method, without end.
+     * Null when no such call is pending or the super class has no such method; the mark then stays for the bridges.
+     */
+    public static MethodHandle oldSuper(Object self, String name, MethodType type) {
+        Pending p = PENDING.get();
+        if (p == null || p.self != self || !p.key.equals(name + type.toMethodDescriptorString())) return null;
+        MethodHandle old = superMethod(self, p.caller, name, type);
+        if (old != null) PENDING.set(null);
+        return old;
+    }
+
+    /** Runs what {@link #oldSuper} found, throwing what it throws. */
+    @SuppressWarnings("unchecked")
+    public static <T> T run(MethodHandle old, Object... args) {
+        try {
+            return (T) old.invokeWithArguments(args);
+        } catch (Throwable t) {
+            throw SuperCalls.<RuntimeException>asItIs(t);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <E extends Throwable> E asItIs(Throwable t) throws E {
+        throw (E) t;
+    }
+
+    /**
      * At the start of a mod method whose redirected super call has its own name and descriptor (the loader's guard): true when that super call of class
      * {@code caller} on {@code self} is pending, so this entry is the helper dispatching back to the override; the mark is consumed and the method answers
      * through {@link #invokeSuper}.

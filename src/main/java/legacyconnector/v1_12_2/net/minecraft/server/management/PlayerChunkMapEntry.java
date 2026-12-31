@@ -95,7 +95,10 @@ public class PlayerChunkMapEntry {
 
     private boolean mcc$base$sent() {
         if (mcc$sent != null) return mcc$sent;
-        return playerChunkMap.contains(pos.x, pos.z) && !getWatchingPlayers().isEmpty();
+        if (!playerChunkMap.contains(pos.x, pos.z)) return false;
+        // every watcher has a player view: whether there is one needs no list of views (a mod's own entry may answer the list itself)
+        if (getClass() == PlayerChunkMapEntry.class) return !playerChunkMap.mcc$watchers(pos.x, pos.z).isEmpty();
+        return !getWatchingPlayers().isEmpty();
     }
 
     public void sendPacket(legacyconnector.v1_12_2.net.minecraft.network.Packet<?> packetIn) {

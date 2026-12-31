@@ -41,7 +41,20 @@ public final class RoundCompat {
 
     public static java.util.List<ItemStack> onSheared(net.neoforged.neoforge.common.IShearable target, net.minecraft.world.entity.player.Player player,
             ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int fortune) {
-        return target.onSheared(player, stack, level, pos);
+        return onSheared(target, player, stack, level, pos, fortune, MixinTargetCompat.sheepShearedHooked());
+    }
+
+    /** Made on first use: a helper class is initialised before the game's classes may be. */
+    private static final class OldSheared {
+        static final java.lang.invoke.MethodType TYPE = java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.world.entity.player.Player.class,
+            ItemStack.class, net.minecraft.world.level.Level.class, net.minecraft.core.BlockPos.class, int.class);
+    }
+
+    /** @param putBack whether the sheep's 1.21.1 method asks the one with the fortune, which is then what a mod's sheep means with its super call */
+    static java.util.List<ItemStack> onSheared(net.neoforged.neoforge.common.IShearable target, net.minecraft.world.entity.player.Player player,
+            ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int fortune, boolean putBack) {
+        var old = putBack ? SuperCalls.oldSuper(target, "onSheared", OldSheared.TYPE) : null;
+        return old != null ? SuperCalls.run(old, player, stack, level, pos, fortune) : target.onSheared(player, stack, level, pos);
     }
 
     /** The fortune level the 1.20.1 {@code onSheared} got as its last argument: read from the shears (the 1.21.1 method has no such argument). */

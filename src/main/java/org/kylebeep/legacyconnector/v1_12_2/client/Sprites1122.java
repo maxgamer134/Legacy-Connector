@@ -102,7 +102,7 @@ public final class Sprites1122 {
     }
 
     /** Whether a pack a mod added in code has the sprite's file: such a pack lists nothing, so the atlas does not find the file in its folders. */
-    private static boolean servedAtRunTime(ResourceLocation id) {
+    public static boolean servedAtRunTime(ResourceLocation id) {
         try {
             var file = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), "textures/" + id.getPath() + ".png");
             var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();

@@ -165,6 +165,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
         int outer = RenderContext.saveCull();
         RenderContext.beginItem(pose, buffers, light, overlay);
         Runnable unblend = null;
+        boolean mirrored = RenderContext.mirrored();
         try {
             RenderContext.setCull(culls(context, view, (outer & 1) != 0));
             // 1.7.10's RenderItem / ItemRenderer bound the stack's sprite sheet (blocks or items atlas) before calling an IItemRenderer, so
@@ -216,14 +217,16 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                         ThirdPersonPose.head(pose, stack, view.getItem(), helper(renderer, type, view, ItemRendererHelper.BLOCK_3D));
                         inHand = true;
                     }
-                    if (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) {
-                        ThirdPersonPose.apply(pose, stack, view.getItem(), helper(renderer, type, view, ItemRendererHelper.BLOCK_3D));
+                    boolean left = context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+                    if (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
+                        ThirdPersonPose.apply(pose, stack, view.getItem(), helper(renderer, type, view, ItemRendererHelper.BLOCK_3D), left);
                         inHand = true;
                     }
-                    if (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) {
-                        inHand = FirstPersonPose.apply(pose, view.getItem().shouldRotateAroundWhenRendering());
-                        legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().entityRenderer.itemRenderer.mcc$setEquipped(FirstPersonPose.equipProgress());
+                    if (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
+                        inHand = FirstPersonPose.apply(pose, view.getItem().shouldRotateAroundWhenRendering(), left);
+                        legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().entityRenderer.itemRenderer.mcc$setEquipped(FirstPersonPose.equipProgress(left));
                     }
+                    if (left && inHand) RenderContext.mirror(!mirrored);
                     data = new Object[] {renderBlocks, holder()};
                 }
             }
@@ -262,6 +265,11 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             logOnce(renderer.getClass().getName(), e);
         } finally {
             if (unblend != null) unblend.run();
+            RenderContext.mirror(mirrored);
+            // 1.7.10 knew the main hand alone: what a mod reads after the off hand's item is the main hand's
+            if (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
+                legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().entityRenderer.itemRenderer.mcc$setEquipped(FirstPersonPose.mainEquipProgress());
+            }
             RenderContext.setFlatSlot(null);
             RenderContext.restoreCull(outer); // an item drawn inside a legacy screen or tile renderer leaves its state alone
             RenderContext.endItem();

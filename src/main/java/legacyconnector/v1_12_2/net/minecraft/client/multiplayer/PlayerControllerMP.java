@@ -258,8 +258,8 @@ public class PlayerControllerMP {
     public void attackEntity(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.entity.Entity target) {
         var m = mode();
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (m == null || mc.player == null || target == null || target.mcc$entity == null) return;
-        m.attack(mc.player, target.mcc$entity);
+        if (m == null || mc.player == null || target == null || target.mcc$target() == null) return;
+        m.attack(mc.player, target.mcc$target());
     }
 
     /** Uses the held item on an entity. */
@@ -267,8 +267,8 @@ public class PlayerControllerMP {
             legacyconnector.v1_12_2.net.minecraft.entity.Entity target, EnumHand hand) {
         var m = mode();
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (m == null || mc.player == null || target == null || target.mcc$entity == null) return EnumActionResult.PASS;
-        var result = m.interact(mc.player, target.mcc$entity, hand == EnumHand.OFF_HAND ? net.minecraft.world.InteractionHand.OFF_HAND
+        if (m == null || mc.player == null || target == null || target.mcc$target() == null) return EnumActionResult.PASS;
+        var result = m.interact(mc.player, target.mcc$target(), hand == EnumHand.OFF_HAND ? net.minecraft.world.InteractionHand.OFF_HAND
                 : net.minecraft.world.InteractionHand.MAIN_HAND);
         return result.consumesAction() ? EnumActionResult.SUCCESS : result == net.minecraft.world.InteractionResult.FAIL ? EnumActionResult.FAIL : EnumActionResult.PASS;
     }
@@ -278,13 +278,13 @@ public class PlayerControllerMP {
             legacyconnector.v1_12_2.net.minecraft.entity.Entity target, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult ray, EnumHand hand) {
         var m = mode();
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (m == null || mc.player == null || target == null || target.mcc$entity == null) return EnumActionResult.PASS;
+        if (m == null || mc.player == null || target == null || target.mcc$target() == null) return EnumActionResult.PASS;
         var h = hand == EnumHand.OFF_HAND ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND;
         if (ray == null || ray.hitVec == null) return interactWithEntity(player, target, hand);
-        var hit = new net.minecraft.world.phys.EntityHitResult(target.mcc$entity,
+        var hit = new net.minecraft.world.phys.EntityHitResult(target.mcc$target(),
                 new net.minecraft.world.phys.Vec3(ray.hitVec.x, ray.hitVec.y, ray.hitVec.z));
-        var result = m.interactAt(mc.player, target.mcc$entity, hit, h);
-        if (!result.consumesAction()) result = m.interact(mc.player, target.mcc$entity, h);
+        var result = m.interactAt(mc.player, target.mcc$target(), hit, h);
+        if (!result.consumesAction()) result = m.interact(mc.player, target.mcc$target(), h);
         return result.consumesAction() ? EnumActionResult.SUCCESS : result == net.minecraft.world.InteractionResult.FAIL ? EnumActionResult.FAIL : EnumActionResult.PASS;
     }
 

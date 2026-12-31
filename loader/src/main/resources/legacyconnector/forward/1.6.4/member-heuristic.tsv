@@ -222,7 +222,6 @@ M	net/minecraft/client/renderer/tileentity/TileEntitySkullRenderer	renderTileEnt
 M	net/minecraft/client/renderer/tileentity/TileEntitySkullRenderer	setTileEntityRenderer	(Lnet/minecraft/client/renderer/tileentity/TileEntityRenderer;)V	func_147497_a
 M	net/minecraft/client/renderer/tileentity/TileEntitySpecialRenderer	getFontRenderer	()Lnet/minecraft/client/gui/FontRenderer;	func_147498_b
 M	net/minecraft/client/renderer/tileentity/TileEntitySpecialRenderer	setTileEntityRenderer	(Lnet/minecraft/client/renderer/tileentity/TileEntityRenderer;)V	func_147497_a
-M	net/minecraft/creativetab/CreativeTabs	getTabIconItemIndex	()I	getIconItemDamage
 M	net/minecraft/entity/Entity	getBlockExplosionResistance	(Lnet/minecraft/world/Explosion;Lnet/minecraft/world/World;IIILnet/minecraft/block/Block;)F	getExplosionResistance
 M	net/minecraft/entity/EntityLiving	getEntityName	()Ljava/lang/String;	getCommandSenderName
 M	net/minecraft/entity/ai/EntityAIEatGrass	getEatGrassTick	()I	getEatingGrassTimer

@@ -39,6 +39,7 @@ class ReflectionTargets1122Test {
         phantom("entity.EntityAreaEffectCloud", "potion", type("potion.PotionType"));
         phantom("client.multiplayer.WorldClient", "entityList", java.util.Set.class);
         phantom("world.end.DragonFightManager", "bossInfo", type("world.BossInfoServer"));
+        phantom("entity.boss.EntityWither", "bossInfo", type("world.BossInfoServer"));
     }
 
     private static void phantom(String owner, String field, Class<?> fieldType) throws Exception {

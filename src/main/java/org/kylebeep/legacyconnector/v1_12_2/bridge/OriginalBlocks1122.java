@@ -110,7 +110,7 @@ public final class OriginalBlocks1122 implements OriginalLane {
 
     @Override
     public String dimensionKey(int id) {
-        if (!legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.isDimensionRegistered(id)) return null;
+        if (!legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$ownRegistered(id)) return null;
         return Dimensions1122.levelKey(id).location().toString();
     }
 

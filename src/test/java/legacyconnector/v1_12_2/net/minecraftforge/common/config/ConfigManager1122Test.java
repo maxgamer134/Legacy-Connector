@@ -73,4 +73,64 @@ class ConfigManager1122Test {
     private static final class Mechanics {
         public boolean showDirtyClock = false;
     }
+
+    private static Object held(Class<?> owner, String field) throws ReflectiveOperationException {
+        var f = owner.getDeclaredField(field);
+        f.setAccessible(true);
+        return f.get(null);
+    }
+
+    /** What a new start of the game knows: the files alone. */
+    private static void startAgain() throws ReflectiveOperationException {
+        for (String map : new String[] {"FILES", "CONFIGS", "LAST"}) ((java.util.Map<?, ?>) held(ConfigManager.class, map)).clear();
+        ((java.util.Map<?, ?>) held(org.kylebeep.legacyconnector.core.ConfigDefaults.class, "BY_FILE")).clear();
+    }
+
+    /** A toggle a mod works out at start (is the other mod there?) follows it as long as the player has not changed it, as it does with {@code Configuration.get}. */
+    @Test
+    void anUntouchedToggleFollowsTheModsDefault() throws Exception {
+        String id = "lcconfig_toggles";
+        File file = configDir.resolve(id + ".cfg").toFile();
+        ConfigManager.mcc$configDir(configDir.toFile());
+        ConfigManager.mcc$register(Toggles.class);
+        java.nio.file.Path store = null;
+        try {
+            Toggles.untouched = false;
+            Toggles.edited = true;
+            ConfigManager.sync(id, Config.Type.INSTANCE);
+            Object record = ((java.util.Map<?, ?>) held(org.kylebeep.legacyconnector.core.ConfigDefaults.class, "BY_FILE")).get(file.getAbsoluteFile().toPath().normalize().toString());
+            if (record != null) {
+                var f = record.getClass().getDeclaredField("store");
+                f.setAccessible(true);
+                store = (java.nio.file.Path) f.get(record);
+            }
+            String text = java.nio.file.Files.readString(file.toPath());
+            assertTrue(text.contains("B:edited=true") && text.contains("B:untouched=false"), text);
+            java.nio.file.Files.writeString(file.toPath(), text.replace("B:edited=true", "B:edited=false"));
+
+            startAgain();
+            Toggles.untouched = true;
+            Toggles.edited = true;
+            ConfigManager.sync(id, Config.Type.INSTANCE);
+            assertTrue(Toggles.untouched, "nobody changed it");
+            assertFalse(Toggles.edited, "the player switched it off");
+            assertTrue(java.nio.file.Files.readString(file.toPath()).contains("B:untouched=true"));
+
+            // a later sync changes nothing, and what the mod sets itself stays
+            Toggles.untouched = false;
+            ConfigManager.sync(id, Config.Type.INSTANCE);
+            assertFalse(Toggles.untouched);
+            assertFalse(Toggles.edited);
+        } finally {
+            startAgain();
+            ConfigManager.mcc$configDir(new File("config"));
+            if (store != null) java.nio.file.Files.deleteIfExists(store);
+        }
+    }
+
+    @Config(modid = "lcconfig_toggles")
+    public static final class Toggles {
+        public static boolean untouched;
+        public static boolean edited = true;
+    }
 }

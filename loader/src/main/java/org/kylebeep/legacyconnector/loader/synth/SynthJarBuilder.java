@@ -854,6 +854,11 @@ public final class SynthJarBuilder {
     }
 
     private String legacyName(String relocated) {
+        return legacyName(version, relocated);
+    }
+
+    /** The old game's dotted name of a relocated class: what every key given to {@code Synth.stub} starts with. */
+    public static String legacyName(LegacyVersion version, String relocated) {
         for (String p : List.of(version.synthPrefix(), version.shimPrefix(), version.linkPrefix())) {
             if (relocated.startsWith(p)) return relocated.substring(p.length()).replace('/', '.');
         }

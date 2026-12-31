@@ -272,7 +272,8 @@ public final class TileEntityBridge {
         // the level loads the chunk and waits for it: never under a monitor its generation may need (a pipe that asks its neighbour for its own shape)
         if (world.mcc$level() instanceof net.minecraft.server.level.ServerLevel live && live.getServer().isSameThread()
                 && live.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null
-                && org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere()) return null;
+                && (org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere() || live.getServer().isRunning()
+                        && !org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(live, pos.getX(), pos.getZ()))) return null;
         var be = blockEntityAt(world.mcc$level(), pos);
         if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel stopping && !stopping.getServer().isRunning()) return null;
         // "none" on another thread does not mean that it was never made: a new one here took the place of the full tank, with every frame drawn (#770)

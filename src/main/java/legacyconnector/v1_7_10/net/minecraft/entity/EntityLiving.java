@@ -97,7 +97,9 @@ public abstract class EntityLiving extends EntityLivingBase {
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
-        getAttributeMap().registerAttribute(SharedMonsterAttributes.followRange);
+        var range = getAttributeMap().registerAttribute(SharedMonsterAttributes.followRange);
+        // 16 for every mob whose class does not say otherwise; a mob of the game's has its own number already
+        if (mcc$entity == null || mcc$hosted()) range.setBaseValue(16.0D);
     }
 
     @Override
@@ -831,7 +833,7 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
     public final int mcc$experience() {
-        return getExperiencePoints(null);
+        return getExperiencePoints(mcc$get$attackingPlayer(this)); // onDeathUpdate hands over the player who hurt it last
     }
 
     public final String mcc$livingSound() {

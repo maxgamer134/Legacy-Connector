@@ -243,6 +243,13 @@ public final class GameRecipes1122 {
         return GAME.containsKey(recipe);
     }
 
+    /** The present ids of the game's recipe that this is, or in whose place a mod registered it; empty for others. */
+    static List<net.minecraft.resources.ResourceLocation> idsOf(IRecipe recipe) {
+        if (recipe.getRegistryName() == null) return List.of();
+        var game = GAME.get(isGame(recipe) ? recipe : replaces(recipe) ? byName.get(recipe.getRegistryName()) : null);
+        return game == null ? List.of() : game.ids();
+    }
+
     /** The recipes in the registry that mods registered. */
     public static int registeredByMods() {
         int n = 0;

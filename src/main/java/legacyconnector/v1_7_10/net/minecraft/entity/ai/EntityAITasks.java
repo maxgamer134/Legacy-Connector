@@ -26,7 +26,8 @@ public class EntityAITasks {
     /** The tasks of a modern mob's view: added tasks run as goals of the mob (null for a legacy mob, which runs {@link #onUpdateTasks}). */
     private net.minecraft.world.entity.ai.goal.GoalSelector mcc$selector;
     private boolean mcc$target;
-    private final java.util.Map<EntityAIBase, net.minecraft.world.entity.ai.goal.Goal> mcc$goals = new java.util.IdentityHashMap<>();
+    /** The goals of the added tasks, null until there is one: a legacy mob never has any. */
+    private java.util.Map<EntityAIBase, net.minecraft.world.entity.ai.goal.Goal> mcc$goals;
 
     /** Makes this the task list of a modern mob ({@code target}: its target tasks). */
     public void mcc$host(net.minecraft.world.entity.ai.goal.GoalSelector selector, boolean target) {
@@ -38,13 +39,14 @@ public class EntityAITasks {
         taskEntries.add(new EntityAITaskEntry(priority, task));
         if (mcc$selector != null && task != null) {
             net.minecraft.world.entity.ai.goal.Goal goal = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyTaskGoal.of(task, mcc$target);
+            if (mcc$goals == null) mcc$goals = new java.util.IdentityHashMap<>();
             mcc$goals.put(task, goal);
             mcc$selector.addGoal(priority, goal);
         }
     }
 
     public void removeTask(EntityAIBase task) {
-        if (mcc$selector != null) {
+        if (mcc$selector != null && mcc$goals != null) {
             net.minecraft.world.entity.ai.goal.Goal goal = mcc$goals.remove(task);
             if (goal != null) mcc$selector.removeGoal(goal);
         }

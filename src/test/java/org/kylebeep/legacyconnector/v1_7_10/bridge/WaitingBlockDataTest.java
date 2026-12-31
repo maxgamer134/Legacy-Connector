@@ -584,4 +584,32 @@ class WaitingBlockDataTest {
             assertEquals(states[i], level.getBlockState(POS.offset(3, 2 * i, 0)), "1.12.2");
         }
     }
+
+    /** The file was cut short: what was in it is kept beside it, and what waits now is saved again. */
+    @Test
+    void aDamagedSaveIsCopiedBeforeTheNextOne(@TempDir Path saves) throws Exception {
+        looksFar(Blocks.CHEST);
+        chest(level, POS);
+        tick(level);
+        try (var access = LevelStorageSource.createDefault(saves).createAccess("world")) {
+            Allocated.set(level.getServer(), MinecraftServer.class, "storageSource", access);
+            DeferredGenWrites.save(level);
+            Path file;
+            try (var all = java.nio.file.Files.walk(saves)) {
+                file = all.filter(f -> f.getFileName().toString().equals("legacyconnector_deferred.nbt")).findFirst().orElseThrow();
+            }
+            byte[] cut = java.util.Arrays.copyOf(java.nio.file.Files.readAllBytes(file), 40);
+            java.nio.file.Files.write(file, cut);
+            var after = land(4, 5);
+            Allocated.set(after.level.getServer(), MinecraftServer.class, "storageSource", access);
+            call("restore", new Class<?>[] {ServerLevel.class}, after.level);
+            Path copy = file.resolveSibling("legacyconnector_deferred.nbt.damaged-1");
+            org.junit.jupiter.api.Assertions.assertArrayEquals(cut, java.nio.file.Files.readAllBytes(copy));
+            chest(after.level, POS);
+            tick(after.level);
+            DeferredGenWrites.save(after.level);
+            org.junit.jupiter.api.Assertions.assertArrayEquals(cut, java.nio.file.Files.readAllBytes(copy));
+            assertEquals(false, net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).isEmpty());
+        }
+    }
 }

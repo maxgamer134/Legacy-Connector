@@ -166,6 +166,7 @@ public final class LegacyBlockEntityRenderer1122 implements BlockEntityRenderer<
         AABB around = new AABB(p.getX() - 1, p.getY() - 1, p.getZ() - 1, p.getX() + 2, p.getY() + 2, p.getZ() + 2);
         TileEntity te = be.legacy();
         if (te == null || org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(be.getLevel())) return around;
+        if (TileEntityRendererDispatcher.instance.getRenderer(te) == null) return around; // 1.12.2 listed only tiles with a renderer: pipes and machines were not asked
         try {
             var box = te.getRenderBoundingBox();
             if (box == null) return around;

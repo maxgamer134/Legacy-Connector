@@ -278,7 +278,8 @@ public abstract class Entity implements ICommandSender {
     /** Modern entity this view represents (null for a legacy entity that is not in a world yet). */
     public net.minecraft.world.entity.Entity mcc$entity;
     private World mcc$world;
-    private UUID mcc$uuid = UUID.randomUUID();
+    /** Only of an entity without a modern one, made when it is first asked for (a random UUID comes from the slow source every thread shares). */
+    private UUID mcc$uuid;
     private NBTTagCompound mcc$customData;
 
     protected DataWatcher dataWatcher;
@@ -341,6 +342,7 @@ public abstract class Entity implements ICommandSender {
 
     /** Forge's EntityConstructing (legacy fired it at the end of the base constructor). */
     public final void mcc$fireConstructing() {
+        if (dataWatcher != null) dataWatcher.mcc$ownDone();
         try {
             legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
                     new legacyconnector.v1_7_10.net.minecraftforge.event.entity.EntityEvent.EntityConstructing(this));
@@ -1501,7 +1503,9 @@ public abstract class Entity implements ICommandSender {
 
     public static java.util.UUID mcc$get$entityUniqueID(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? m.getUUID() : e.mcc$uuid;
+        if (m != null) return m.getUUID();
+        if (e.mcc$uuid == null) e.mcc$uuid = UUID.randomUUID();
+        return e.mcc$uuid;
     }
 
     // ------------------------------------------------------------------ shim-internal accessors
@@ -1574,6 +1578,13 @@ public abstract class Entity implements ICommandSender {
     public static void mcc$set$entityId(Entity e, int id) {
         if (e.mcc$entity == null) e.mcc$localId = id;
         else e.mcc$entity.setId(id);
+    }
+
+    /** What the game attacks and uses in place of this entity: its modern one, or its owner's hit box for a part that is no entity of the level itself. */
+    public final net.minecraft.world.entity.Entity mcc$target() {
+        if (mcc$partOwner == null || mcc$partOwner.mcc$entity == null || mcc$entity != null && mcc$entity.isAddedToLevel()) return mcc$entity;
+        var box = org.kylebeep.legacyconnector.core.host.LegacyPartEntity.of(mcc$partOwner.mcc$entity, mcc$partIndex);
+        return box != null ? box : mcc$entity;
     }
 
     private int mcc$localId = -1;
@@ -1998,6 +2009,11 @@ public abstract class Entity implements ICommandSender {
         return 300;
     }
 
+    /** 1.7.10 asked blocks alone (World.func_147461_a): neither boats and shulkers nor the world border count. */
+    static boolean mcc$meetsNoBlock(net.minecraft.world.level.CollisionGetter level, net.minecraft.world.phys.AABB box) {
+        return level.noBlockCollision(null, box);
+    }
+
     /** Pushes the entity out of the blocks it is stuck in; true when it moved (the base asks the modern game to do it for a hosted entity). */
     public boolean pushOutOfBlocks(double x, double y, double z) {
         var host = mcc$host();
@@ -2006,7 +2022,7 @@ public abstract class Entity implements ICommandSender {
         // (a projectile calling this every tick shook and crawled)
         var level = mcc$entity.level();
         var pos = net.minecraft.core.BlockPos.containing(x, y, z);
-        if (level.noCollision(mcc$entity, mcc$entity.getBoundingBox().deflate(1.0E-7D)) && !level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) return false;
+        if (mcc$meetsNoBlock(level, mcc$entity.getBoundingBox().deflate(1.0E-7D)) && !level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) return false;
         double px = mcc$entity.getX(), py = mcc$entity.getY(), pz = mcc$entity.getZ();
         host.mcc$superPushOut(x, y, z);
         return mcc$entity.getX() != px || mcc$entity.getY() != py || mcc$entity.getZ() != pz;

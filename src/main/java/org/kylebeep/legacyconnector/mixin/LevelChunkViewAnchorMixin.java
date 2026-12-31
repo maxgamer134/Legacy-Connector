@@ -20,4 +20,17 @@ public abstract class LevelChunkViewAnchorMixin implements ChunkViewAnchor {
     public void mcc$anchorView(Object view) {
         legacyconnector$view = view;
     }
+
+    @Unique
+    private volatile Object legacyconnector$view1122;
+
+    @Override
+    public Object mcc$anchoredView1122() {
+        return legacyconnector$view1122;
+    }
+
+    @Override
+    public void mcc$anchorView1122(Object view) {
+        legacyconnector$view1122 = view;
+    }
 }

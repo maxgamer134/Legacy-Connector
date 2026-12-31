@@ -398,8 +398,17 @@ public class CompatBufferBuilder implements VertexConsumer {
         return format.getOffset(currentElement()) + index;
     }
 
+    /** The last vertex looked at as a buffer; only read and written at given places, so it can be used again. */
+    private java.nio.ByteBuffer rawView;
+
+    private java.nio.ByteBuffer view(byte[] vertex) {
+        java.nio.ByteBuffer v = rawView;
+        if (v == null || v.array() != vertex) rawView = v = java.nio.ByteBuffer.wrap(vertex).order(java.nio.ByteOrder.nativeOrder());
+        return v;
+    }
+
     private java.nio.ByteBuffer rawView() {
-        return java.nio.ByteBuffer.wrap(raw()).order(java.nio.ByteOrder.nativeOrder());
+        return view(raw());
     }
 
     public void putByte(int index, byte value) {
@@ -441,7 +450,7 @@ public class CompatBufferBuilder implements VertexConsumer {
 
     /** The staged vertex from element {@code from} on: from 0 a new vertex, past 0 the rest of the vertex a typed call opened. */
     private void flushRaw(byte[] vertex, int from) {
-        java.nio.ByteBuffer in = java.nio.ByteBuffer.wrap(vertex).order(java.nio.ByteOrder.nativeOrder());
+        java.nio.ByteBuffer in = view(vertex);
         java.util.List<com.mojang.blaze3d.vertex.VertexFormatElement> elements = format.getElements();
         BufferBuilder out = b();
         if (from <= 0) {

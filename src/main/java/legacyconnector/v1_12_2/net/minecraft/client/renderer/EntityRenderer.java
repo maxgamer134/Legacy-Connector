@@ -134,6 +134,12 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
         }
     }
 
+    /** Which way the sheet of rain lies in each column around the viewer, as the constructor filled them: mods' own weather renderers draw with them. */
+    private final float[] rainXCoords = new float[1024];
+    private final float[] rainYCoords = new float[1024];
+    /** The game's weather seed, set anew for each tick and column. */
+    private final java.util.Random random = new java.util.Random();
+
     /** The game's ({@code Minecraft.entityRenderer}). */
     public static synchronized EntityRenderer mcc$instance() {
         if (instance == null) instance = new EntityRenderer(Minecraft.getMinecraft(), Minecraft.getMinecraft().getResourceManager());
@@ -143,12 +149,6 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
     @Override
     public void onResourceManagerReload(IResourceManager resourceManager) {
     }
-
-    /** Half the width of a sheet of rain by its place around the viewer (a mod's own weather renderer draws with them). */
-    private final float[] rainXCoords = new float[1024];
-    private final float[] rainYCoords = new float[1024];
-    /** Weather renderers seed it by tick and column. */
-    private final java.util.Random random = new java.util.Random();
 
     /** The renderer's tick count (the game renderer's own, set before the world pass hooks run: they time view wobbles with it). */
     public int rendererUpdateCount;

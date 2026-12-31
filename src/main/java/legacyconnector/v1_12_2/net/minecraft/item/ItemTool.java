@@ -114,6 +114,29 @@ public class ItemTool extends Item {
         return false;
     }
 
+    /** The item classes of mods with a {@code canHarvestBlock} of their own. */
+    private static final ClassValue<Boolean> OWN_HARVEST = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
+                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "canHarvestBlock", IBlockState.class)
+                        || org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "canHarvestBlock", IBlockState.class, ItemStack.class)) return true;
+            }
+            return false;
+        }
+    };
+
+    /**
+     * ForgeHooks.canHarvestBlock for an item whose mod answers {@code canHarvestBlock} itself: the item's level of the block's own tool class decides where
+     * it has one, everywhere else the mod's answer, also when it is no. Null where that is not known: another item, or a block 1.12.2 did not have.
+     */
+    public static Boolean mcc$ownHarvest(Item item, ItemStack stack, IBlockState state) {
+        if (item == null || state == null || state.getBlock() == null || !OWN_HARVEST.get(item.getClass()) || ItemPickaxe.mcc$modernOnly(state.getBlock())) return null;
+        String named = state.getBlock().getHarvestTool(state);
+        int level = named == null ? -1 : item.getHarvestLevel(stack, named, null, state);
+        return level < 0 ? item.canHarvestBlock(state, stack) : level >= state.getBlock().getHarvestLevel(state);
+    }
+
     public ToolMaterial mcc$toolMaterial() {
         return toolMaterial;
     }

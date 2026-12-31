@@ -1476,11 +1476,11 @@ public class Block {
     public void onBlockExploded(World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.world.Explosion explosion) {
         world.setBlockToAir(x, y, z);
         onBlockDestroyedByExplosion(world, x, y, z, explosion);
-        onBlockDestroyedByExplosion(world, x, y, z);
     }
 
-    /** The 1.4.7 form (no explosion argument): hook for blocks that react to being blown up. */
+    /** The 1.4.7 form (no explosion argument). A mod's own is reached through the 1.7.10 form, which the loader gives its class (forward/1.4.7/bridge-methods.tsv). */
     public void onBlockDestroyedByExplosion(World world, int x, int y, int z) {
+        onBlockDestroyedByExplosion(world, x, y, z, null);
     }
 
     /** 1.4.7 Forge: ore generation may replace this block (what 1.7.10 asks per target block through {@link #isReplaceableOreGen}). */

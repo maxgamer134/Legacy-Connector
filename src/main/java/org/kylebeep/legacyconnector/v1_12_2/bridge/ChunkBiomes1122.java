@@ -11,8 +11,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,6 +31,21 @@ public final class ChunkBiomes1122 {
 
     private static final Map<LevelChunk, View> VIEWS = new IdentityHashMap<>();
     private static boolean listening;
+    /**
+     * Saved with a chunk of a dimension whose biomes a 1.12.2 provider makes: the 4x4 cells (a bit each, z * 4 + x) a mod wrote. There the provider is
+     * asked for a column's biome as long as the cell is as it made it, and a mod may write just the biome the cell has.
+     */
+    private static Supplier<AttachmentType<Integer>> writtenCells;
+
+    static void register(DeferredRegister<AttachmentType<?>> types) {
+        writtenCells = types.register("written_biome_cells_1122", () -> AttachmentType.builder(() -> 0).serialize(com.mojang.serialization.Codec.INT).build());
+    }
+
+    /** Whether a mod wrote the biome of this column's cell, so that the chunk's own word stands. */
+    public static boolean wrote(LevelChunk chunk, int x, int z) {
+        if (writtenCells == null || !chunk.hasData(writtenCells.get())) return false;
+        return (chunk.getData(writtenCells.get()) >> ((z >> 2 & 3) * 4 + (x >> 2 & 3)) & 1) != 0;
+    }
 
     private ChunkBiomes1122() {}
 
@@ -45,6 +62,14 @@ public final class ChunkBiomes1122 {
             VIEWS.put(chunk, view);
         }
         return view.array();
+    }
+
+    /** The biome a mod has written for this column since the last tick's end, or null when it wrote none (server thread). */
+    public static Biome written(LevelChunk chunk, int x, int z) {
+        if (VIEWS.isEmpty()) return null;
+        View view = VIEWS.get(chunk);
+        int i = (z & 15) << 4 | x & 15;
+        return view == null || view.array()[i] == view.before()[i] ? null : Biome.getBiomeForId(view.array()[i] & 255);
     }
 
     /** Writes every changed array into its chunk. */
@@ -98,6 +123,11 @@ public final class ChunkBiomes1122 {
             var holder = holders.get((z & 3) * 4 + (x & 3));
             return holder != null ? holder : chunk.getNoiseBiome(x, y, z);
         }, level.getChunkSource().randomState().sampler());
+        if (writtenCells != null && org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.of(level) != null) {
+            int mask = chunk.hasData(writtenCells.get()) ? chunk.getData(writtenCells.get()) : 0;
+            for (int i = 0; i < 16; i++) if (holders.get(i) != null) mask |= 1 << i;
+            chunk.setData(writtenCells.get(), mask);
+        }
         chunk.setUnsaved(true);
         return true;
     }

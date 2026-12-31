@@ -80,6 +80,11 @@ public class SharedMonsterAttributes {
         return List.of(maxHealth, followRange, knockbackResistance, movementSpeed, attackDamage);
     }
 
+    /** After the mods have loaded: the limits they changed, before the first mob is made. */
+    public static void mcc$carryLimits() {
+        for (IAttribute a : mcc$vanilla()) if (a instanceof RangedAttribute ranged) ranged.mcc$carryLimits();
+    }
+
     public static IAttribute mcc$byName(String name) {
         for (IAttribute a : mcc$vanilla()) if (a.getAttributeUnlocalizedName().equals(name)) return a;
         return null;
@@ -105,6 +110,7 @@ public class SharedMonsterAttributes {
         if (entity == null) return null;
         Holder<Attribute> holder = mcc$modern(attribute);
         if (holder == null) return null;
+        if (attribute instanceof RangedAttribute ranged) ranged.mcc$carryLimits();
         AttributeInstance instance = entity.getAttribute(holder);
         if (instance == null) return null;
         if (entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost && (holder == Attributes.MAX_HEALTH || holder == Attributes.ATTACK_DAMAGE)

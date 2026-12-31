@@ -183,7 +183,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
      * The first instance keeps population: it replays each lane chunk's structure starts through {@code recreateStructures}, the hook 1.12
      * itself runs for chunks loaded from disk, so its {@code populate} places the same structure pieces as when it built every chunk.
      */
-    private final java.util.concurrent.locks.ReentrantReadWriteLock order = new java.util.concurrent.locks.ReentrantReadWriteLock(true);
+    private final org.kylebeep.legacyconnector.core.GeneratorLock order = new org.kylebeep.legacyconnector.core.GeneratorLock();
     /** 0: not checked, 1: checking (the first instance builds everything), 2: lanes on, 3: lanes off. */
     private volatile int lanesChecked;
     private static final int LANES;
@@ -214,13 +214,13 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
             return null;
         }
         IChunkGenerator made;
-        order.writeLock().lock(); // never beside a slice of the lane check, or another instance at work
+        order.lockWrite(); // never beside a slice of the lane check, or another instance at work
         try {
             made = create(false);
         } catch (RuntimeException | LinkageError e) {
             made = null;
         } finally {
-            order.writeLock().unlock();
+            order.unlockWrite();
         }
         // a provider that hands out its one generator (or another kind) cannot have lanes: everything stays on the first instance
         if (made == null || made == first || made.getClass() != first.getClass()) {
@@ -288,7 +288,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
             while (!over()) {
                 if (quiet()) {
                     LANE_CHECKS.lock();
-                    order.writeLock().lock();
+                    order.lockWrite();
                     if (quiet() && !over()) return true;
                     leave();
                 }
@@ -299,7 +299,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
 
         @Override
         public void leave() {
-            order.writeLock().unlock();
+            order.unlockWrite();
             LANE_CHECKS.unlock();
         }
 
@@ -501,7 +501,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         try {
             return CompletableFuture.supplyAsync(() -> {
                 try {
-                    return terrain(chunk);
+                    return org.kylebeep.legacyconnector.core.ServerWork.step(() -> terrain(chunk));
                 } finally {
                     chunkDone();
                 }
@@ -558,7 +558,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         }
         for (int n = 0; n < RECREATE_PER_TICK && !queue.isEmpty(); n++) {
             // a chunk is being made: the server does not wait for it
-            if (!order.writeLock().tryLock()) return;
+            if (!order.tryWrite()) return;
             try {
                 Long packed = queue.poll();
                 if (packed == null) return;
@@ -570,7 +570,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
             } catch (RuntimeException | LinkageError e) {
                 org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("legacy recreateStructures", generator, e);
             } finally {
-                order.writeLock().unlock();
+                order.unlockWrite();
             }
         }
     }
@@ -611,33 +611,33 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
             long t0 = System.nanoTime();
             IChunkGenerator lane = borrowLane(generator);
             if (lane == null) {
-                order.writeLock().lock();
+                order.lockWrite();
                 try {
                     synchronized (generator) {
                         generated = terrainRandom(generator).terrain(generator, chunkSeed(cx, cz), () -> generator.generateChunk(cx, cz));
                     }
                 } finally {
-                    order.writeLock().unlock();
+                    order.unlockWrite();
                 }
             } else {
-                order.readLock().lock();
+                order.lockRead();
                 try {
                     synchronized (lane) {
                         generated = lane.generateChunk(cx, cz);
                     }
                 } finally {
-                    order.readLock().unlock();
+                    order.unlockRead();
                     idleLanes.add(lane);
                 }
                 // the first instance learns the chunk's structure starts, as for a chunk loaded from disk (its populate places them)
                 if (generated != null) {
-                    order.writeLock().lock();
+                    order.lockWrite();
                     try {
                         synchronized (generator) {
                             generator.recreateStructures(generated, cx, cz);
                         }
                     } finally {
-                        order.writeLock().unlock();
+                        order.unlockWrite();
                     }
                 }
             }
@@ -732,7 +732,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
     }
 
     private void populate(IChunkGenerator generator, int cx, int cz) {
-        order.writeLock().lock();
+        order.lockWrite();
         try {
             synchronized (generator) {
                 org.kylebeep.legacyconnector.core.worldgen.TerrainRandom.population(generator, chunkSeed(cx, cz), legacyLevel == null ? null : WorldBridge1122.wrap(legacyLevel).rand);
@@ -744,7 +744,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                 }
             }
         } finally {
-            order.writeLock().unlock();
+            order.unlockWrite();
         }
     }
 
@@ -863,12 +863,13 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
     /**
      * The terrain column the mod's generator makes at a position: a populator's read past its generation region ({@code GenerationFarReads}) generated
      * that chunk in 1.12. Taken from {@code generateChunk} of the chunk, kept for the last {@value #PREDICTED_CHUNKS} chunks; an empty column when the
-     * generator fails or is at work itself.
+     * generator fails, and {@code GenerationFarReads.UNKNOWN} when this thread cannot have the generator now.
      */
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
         int min = level.getMinBuildHeight();
         BlockState[][] predicted = predicted(x >> 4, z >> 4);
+        if (predicted == NOT_NOW) return org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads.UNKNOWN;
         if (predicted == null) return new NoiseColumn(min, new BlockState[0]);
         BlockState[] column = predicted[(x & 15) * 16 + (z & 15)];
         BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
@@ -884,8 +885,13 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
     }
 
     private static final int PREDICTED_CHUNKS = 16;
-    /** Seconds a prediction waits for the generator: a thread that holds a mod's lock must not wait for ever for one that wants it. */
-    private static final int PREDICTION_WAIT = 5;
+    /**
+     * How long the server thread waits for the generator (a search for a structure): the holder may want it for something else. A thread that makes land waits
+     * as long as it takes: it builds by the answer.
+     */
+    private static final long SERVER_WAIT = java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+    /** This thread could not have the generator; says nothing about the land. */
+    private static final BlockState[][] NOT_NOW = new BlockState[0][];
     private final java.util.Map<Long, BlockState[][]> predictedChunks = new java.util.LinkedHashMap<>(32, 0.75F, true) {
         @Override
         protected boolean removeEldestEntry(java.util.Map.Entry<Long, BlockState[][]> eldest) {
@@ -895,7 +901,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
     /** Set while this thread predicts a chunk: a generator that reads around itself while it generates gets empty columns. */
     private static final ThreadLocal<int[]> PREDICTING = ThreadLocal.withInitial(() -> new int[1]);
 
-    /** The terrain of a chunk ([x * 16 + z][y], null or air where nothing is), or null. */
+    /** The terrain of a chunk ([x * 16 + z][y], null or air where nothing is), {@link #NOT_NOW}, or null when there is none. */
     private BlockState[][] predicted(int cx, int cz) {
         long key = net.minecraft.world.level.ChunkPos.asLong(cx, cz);
         synchronized (predictedChunks) {
@@ -904,16 +910,12 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         }
         int[] depth = PREDICTING.get();
         // a terrain lane holds the read side: it could never get the write side
-        if (depth[0] > 0 || order.getReadHoldCount() > 0) return null;
+        if (depth[0] > 0 || order.reading()) return NOT_NOW;
         IChunkGenerator generator = legacy();
         if (generator == null) return null;
         BlockState[][] columns;
-        try {
-            if (!order.writeLock().tryLock(PREDICTION_WAIT, java.util.concurrent.TimeUnit.SECONDS)) return null;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return null;
-        }
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (!order.lockWriteUnlessStuck(server != null && server.isSameThread() ? SERVER_WAIT : Long.MAX_VALUE)) return NOT_NOW;
         depth[0]++;
         // terrain is made outside a generation region, as in terrain()
         boolean populating = !World.mcc$notGenerating();
@@ -933,7 +935,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         } finally {
             if (populating) World.mcc$leaveRegion(region);
             depth[0]--;
-            order.writeLock().unlock();
+            order.unlockWrite();
         }
         synchronized (predictedChunks) {
             predictedChunks.put(key, columns);

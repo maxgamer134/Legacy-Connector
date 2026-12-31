@@ -242,10 +242,7 @@ public class Configuration {
                 prop = new Property(prop.getName(), prop.getString(), type);
                 cat.put(key, prop);
             }
-            if (!isChild && type == Property.Type.BOOLEAN) { // a toggle the player never changed follows the mod's current default (core.ConfigDefaults)
-                String follow = org.kylebeep.legacyconnector.core.ConfigDefaults.follow(file, category, key, prop.getString(), defaultValue);
-                if (follow != null) prop.set(follow);
-            }
+            if (type == Property.Type.BOOLEAN) mcc$followDefault(category, key, prop, defaultValue);
             prop.setDefaultValue(defaultValue);
             prop.comment = comment;
             return prop;
@@ -254,10 +251,22 @@ public class Configuration {
             prop.setValue(defaultValue);
             prop.comment = comment;
             cat.put(key, prop);
-            if (!isChild && type == Property.Type.BOOLEAN) org.kylebeep.legacyconnector.core.ConfigDefaults.created(file, category, key, defaultValue);
+            if (type == Property.Type.BOOLEAN) mcc$defaultWritten(category, key, defaultValue);
             return prop;
         }
         return null;
+    }
+
+    /** A toggle read from the file: one the player never changed follows the mod's current default (core.ConfigDefaults). */
+    void mcc$followDefault(String category, String key, Property prop, String defaultValue) {
+        if (isChild) return;
+        String follow = org.kylebeep.legacyconnector.core.ConfigDefaults.follow(file, category, key, prop.getString(), defaultValue);
+        if (follow != null) prop.set(follow);
+    }
+
+    /** A toggle the file did not have was written with this default. */
+    void mcc$defaultWritten(String category, String key, String defaultValue) {
+        if (!isChild) org.kylebeep.legacyconnector.core.ConfigDefaults.created(file, category, key, defaultValue);
     }
 
     public Property get(String category, String key, String defaultValue, String comment, java.util.regex.Pattern validationPattern) {

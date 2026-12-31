@@ -703,21 +703,24 @@ public final class ScreenEvents1122 {
         }
     }
 
+    /** The screen's last event, then the end of the render tick: runGameLoop called that after updateCameraAndRender had drawn the screen. */
     private static void onRenderPost(ScreenEvent.Render.Post e) {
-        if (e.getScreen() == net.minecraft.client.Minecraft.getInstance().screen) {
+        boolean last = e.getScreen() == net.minecraft.client.Minecraft.getInstance().screen; // a handler of the event may open another one
+        if (!legacyHost(e.getScreen()) && wants(GuiScreenEvent.DrawScreenEvent.Post.class)) {
+            RenderContext.beginGui(e.getGuiGraphics());
+            try {
+                post(new GuiScreenEvent.DrawScreenEvent.Post(legacyOf(e.getScreen()), e.getMouseX(), e.getMouseY(), e.getPartialTick()));
+            } finally {
+                RenderContext.end();
+            }
+        }
+        if (last) {
             RenderContext.beginGui(e.getGuiGraphics());
             try {
                 org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.renderTickEnd(e.getPartialTick());
             } finally {
                 RenderContext.end();
             }
-        }
-        if (legacyHost(e.getScreen()) || !wants(GuiScreenEvent.DrawScreenEvent.Post.class)) return;
-        RenderContext.beginGui(e.getGuiGraphics());
-        try {
-            post(new GuiScreenEvent.DrawScreenEvent.Post(legacyOf(e.getScreen()), e.getMouseX(), e.getMouseY(), e.getPartialTick()));
-        } finally {
-            RenderContext.end();
         }
     }
 

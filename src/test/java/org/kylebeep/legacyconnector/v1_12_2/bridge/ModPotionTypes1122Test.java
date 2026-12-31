@@ -272,4 +272,32 @@ class ModPotionTypes1122Test {
         assertSame(net.minecraft.world.item.Items.LINGERING_POTION, out.getItem());
         assertSame(PotionTypes.HEALING, PotionUtils.getPotionFromItem(Stacks1122.fromModern(out)));
     }
+
+    /** A bottle saved before the mod's types were potions of the game: its tag names the type, the potion contents are empty. */
+    private static net.minecraft.world.item.ItemStack old(net.minecraft.world.item.Item item, String type) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("Potion", type);
+        var stack = new net.minecraft.world.item.ItemStack(item);
+        stack.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+        return stack;
+    }
+
+    @Test
+    void aBottleWithTheTagAloneBrewsOn() throws Exception {
+        PotionType type = type("typetest", "tagonly", new PotionType(new PotionEffect(effect("tagonly", false), 100)));
+        PotionType more = type("typetest", "long_tagonly", new PotionType(new PotionEffect(effect("tagonly_more", false), 200)));
+        PotionHelper.addMix(type, Items.REDSTONE, more);
+        var stand = stand();
+        var potion = net.minecraft.world.item.Items.POTION;
+        assertTrue(stand.isInput(old(potion, "typetest:tagonly")));
+        assertSame(more, brewed(stand, net.minecraft.world.item.Items.REDSTONE, old(potion, "typetest:tagonly")));
+        var thrown = stand.mix(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GUNPOWDER), old(potion, "typetest:tagonly"));
+        assertSame(net.minecraft.world.item.Items.SPLASH_POTION, thrown.getItem());
+        assertSame(type, PotionUtils.getPotionFromItem(Stacks1122.fromModern(thrown)));
+        assertEquals(type.mcc$modern(), thrown.get(DataComponents.POTION_CONTENTS).potion().orElseThrow(), "a potion of the game from here on");
+        // no mix, no change; no other item, and nothing that is only called so
+        var sugar = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SUGAR);
+        assertFalse(stand.hasMix(old(potion, "typetest:tagonly"), sugar));
+        assertFalse(stand.isInput(old(net.minecraft.world.item.Items.STICK, "typetest:tagonly")));
+    }
 }

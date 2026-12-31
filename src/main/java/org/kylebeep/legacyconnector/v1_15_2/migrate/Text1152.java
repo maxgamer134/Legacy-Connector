@@ -1,16 +1,25 @@
 package org.kylebeep.legacyconnector.v1_15_2.migrate;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyComponentSerializer;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat;
 
 /**
  * Text components of Minecraft 1.15.2 ({@code ITextComponent}) on 1.21.1 ({@code forward/1.15.2/mc-calls.tsv}). In 1.15 every component was mutable
@@ -104,19 +113,80 @@ public final class Text1152 {
     public static HoverEvent hoverEvent(HoverEvent.Action action, Component value) {
         if (action == HoverEvent.Action.SHOW_ITEM && value != null) {
             try {
-                var tag = TagParser.parseTag(value.getString());
-                var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-                var lookup = server != null ? server.registryAccess() : net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
-                // 1.15's {id, Count, tag} form: the 1.21.1 parser reads id and count; a stack it cannot read shows as the text it was
-                ItemStack stack = tag instanceof net.minecraft.nbt.CompoundTag ct ? ItemStack.parseOptional(lookup, ct) : ItemStack.EMPTY;
+                // 1.15's {id, Count, tag} form; a stack that cannot be read shows as the text it was
+                ItemStack stack = ItemStackNbt.of(TagParser.parseTag(value.getString()));
                 if (stack.isEmpty()) return new HoverEvent(HoverEvent.Action.SHOW_TEXT, value);
                 return new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(stack));
             } catch (Exception e) {
                 return new HoverEvent(HoverEvent.Action.SHOW_TEXT, value);
             }
         }
+        if (action == HoverEvent.Action.SHOW_ENTITY && value != null) {
+            var entity = HoverEvent.EntityTooltipInfo.legacyCreate(value, null).result().orElse(null);
+            if (entity != null) return new HoverEvent(HoverEvent.Action.SHOW_ENTITY, entity);
+        }
         if (action != HoverEvent.Action.SHOW_TEXT) return new HoverEvent(HoverEvent.Action.SHOW_TEXT, value);
         return new HoverEvent((HoverEvent.Action) action, value);
+    }
+
+    private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
+
+    /** {@code ITextComponent.Serializer.toJson}: a hover event has a {@code value} text, for an item and an entity their NBT; {@code contents} came in 1.16. */
+    public static String toJson(Component text) {
+        return GSON.toJson(toJsonTree(text));
+    }
+
+    public static JsonElement toJsonTree(Component text) {
+        return oldHovers(RoundCompat.toJsonTree(text));
+    }
+
+    /** {@code new Component.Serializer()} on a mod's own Gson. */
+    public static LegacyComponentSerializer serializer() {
+        return new LegacyComponentSerializer() {
+            @Override
+            public JsonElement serialize(Component component, java.lang.reflect.Type type, com.google.gson.JsonSerializationContext context) {
+                return Text1152.toJsonTree(component);
+            }
+        };
+    }
+
+    private static JsonElement oldHovers(JsonElement json) {
+        if (json instanceof JsonArray array) {
+            for (JsonElement e : array) oldHovers(e);
+        } else if (json instanceof JsonObject o) {
+            for (var e : o.entrySet()) {
+                if (e.getKey().equals("hoverEvent") && e.getValue() instanceof JsonObject hover && hover.has("contents")) oldHover(hover);
+                else oldHovers(e.getValue());
+            }
+        }
+        return json;
+    }
+
+    private static void oldHover(JsonObject hover) {
+        JsonElement shown = hover.remove("contents");
+        String action = hover.get("action").getAsString();
+        if (action.equals("show_text") || !(shown instanceof JsonObject o) || !o.has("id")) {
+            hover.add("value", oldHovers(shown));
+            return;
+        }
+        CompoundTag nbt = new CompoundTag();
+        nbt.putString("id", o.get("id").getAsString());
+        if (action.equals("show_item")) {
+            nbt.putByte("Count", o.has("count") ? o.get("count").getAsByte() : 1);
+            if (o.has("tag")) {
+                try {
+                    nbt.put("tag", TagParser.parseTag(o.get("tag").getAsString()));
+                } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                    throw new IllegalStateException("a tag the game wrote cannot be read", e);
+                }
+            }
+        } else {
+            nbt.putString("type", o.get("type").getAsString());
+            if (o.has("name")) nbt.putString("name", GSON.toJson(oldHovers(o.get("name"))));
+        }
+        JsonObject value = new JsonObject();
+        value.addProperty("text", nbt.toString());
+        hover.add("value", value);
     }
 
     /** Bridge result: a 1.15 creative tab's own title key as the title 1.16 asks for. */

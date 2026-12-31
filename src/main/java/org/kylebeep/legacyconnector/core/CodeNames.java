@@ -92,14 +92,8 @@ public final class CodeNames {
      */
     private static Built name(Named named, ItemStack stack) {
         if (ASKING.get() != null) return null;
-        ServerWork.enter();
-        try {
-            Built general = ask(named, stack);
-            if (general != null) return general;
-        } finally {
-            ServerWork.exit();
-        }
-        return ask(named, stack);
+        Built general = ServerWork.asServer(() -> ask(named, stack));
+        return general != null ? general : ask(named, stack);
     }
 
     private static Built ask(Named named, ItemStack stack) {

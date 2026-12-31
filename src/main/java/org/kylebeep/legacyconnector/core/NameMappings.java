@@ -618,6 +618,8 @@ public final class NameMappings {
             try {
                 if (items.containsKey(now)) items.addAlias(former, now);
                 if (blocks.containsKey(now)) blocks.addAlias(former, now);
+                TwinNames.aliasFormer(items, former);
+                TwinNames.aliasFormer(blocks, former);
                 aliased++;
             } catch (IllegalArgumentException ex) {
                 if (LOST_RENAMES.add(former)) LOG.warn("Could not alias the former id {} of {}: {}", former, now, ex.getMessage());

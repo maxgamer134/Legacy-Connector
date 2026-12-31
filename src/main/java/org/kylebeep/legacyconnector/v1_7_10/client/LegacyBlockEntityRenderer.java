@@ -240,8 +240,9 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
     @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox(LegacyBlockEntity be) {
         TileEntity te = be.legacy();
+        if (!TileEntityRendererDispatcher.instance.hasSpecialRenderer(te)) return BlockEntityRenderer.super.getRenderBoundingBox(be); // RenderGlobal asked only these
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        if (te == null || !placed(be, camera)) return BlockEntityRenderer.super.getRenderBoundingBox(be);
+        if (!placed(be, camera)) return BlockEntityRenderer.super.getRenderBoundingBox(be);
         try {
             var box = te.getRenderBoundingBox();
             if (box == null) return BlockEntityRenderer.super.getRenderBoundingBox(be);

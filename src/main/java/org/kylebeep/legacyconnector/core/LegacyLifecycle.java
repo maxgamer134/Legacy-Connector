@@ -323,6 +323,11 @@ public final class LegacyLifecycle {
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("The plain names of a mod's older version are not known", e);
         }
+        try {
+            TwinNames.aliasFormer();
+        } catch (RuntimeException | LinkageError e) {
+            LOG.warn("The former names of the deepslate ores are not known", e);
+        }
         loading = false;
         LOG.info("Legacy mods loaded in {} ms ({} failed)", System.currentTimeMillis() - start, FAILED.size() - CLIENT_ONLY.size());
     }

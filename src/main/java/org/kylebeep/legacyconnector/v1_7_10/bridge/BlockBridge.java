@@ -981,7 +981,9 @@ public final class BlockBridge {
 
     /** A block that gets no twin keeps saved worlds readable: a twin id of an earlier build reads as the plain ore. */
     private static void skippedTwin(ResourceLocation id) {
-        aliasRenamed(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"), id);
+        ResourceLocation twin = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate");
+        aliasRenamed(BuiltInRegistries.BLOCK, twin, id);
+        org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.BLOCK, twin, id);
     }
 
     /** After postInit, before the subtype blocks are made: the twins of the name-detected ores whose generators did not say another rock. */
@@ -1003,8 +1005,9 @@ public final class BlockBridge {
     private static void registerDeepVariantUnchecked(Block block, LegacyBlockAdapter adapter, ResourceLocation id) {
         try {
             LegacyBlockAdapter twin = LegacyBlockAdapter.create(block);
-            LegacyRegistrar.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate"),
-                    (net.minecraft.world.level.block.Block) twin);
+            ResourceLocation twinId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_deepslate");
+            LegacyRegistrar.register(BuiltInRegistries.BLOCK, twinId, (net.minecraft.world.level.block.Block) twin);
+            org.kylebeep.legacyconnector.core.TwinNames.note("1.7.10", BuiltInRegistries.BLOCK, twinId, id);
             adapter.linkDeepVariant(twin);
             DEEP_VARIANTS.add(block);
         } catch (RuntimeException | LinkageError e) {

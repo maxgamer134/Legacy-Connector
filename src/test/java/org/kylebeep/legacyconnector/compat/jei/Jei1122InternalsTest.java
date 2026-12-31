@@ -256,7 +256,9 @@ class Jei1122InternalsTest {
         recipes.addRecipe(wrapper, "test.first");
         assertEquals(1, first.recipes.size());
 
-        // in the categories' order, without hidden ones
+        // in the categories' order, without hidden ones and those with nothing to show
+        assertEquals(List.of(first.legacy), recipes.getRecipeCategories(List.of("test.second", "test.first")));
+        recipes.addRecipe(wrapper, "test.second");
         assertEquals(List.of(first.legacy, second.legacy), recipes.getRecipeCategories(List.of("test.second", "test.first")));
         recipes.hideRecipeCategory("test.first");
         assertEquals(List.of(second.legacy), recipes.getRecipeCategories(List.of("test.second", "test.first")));

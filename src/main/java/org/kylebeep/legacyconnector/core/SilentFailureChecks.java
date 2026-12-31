@@ -349,14 +349,15 @@ public final class SilentFailureChecks {
      * payloads of legacy channels in the configuration phase, where NeoForge 1.21.1 put what Forge sent as login queries, the mod lists of
      * its handshake ({@code ConnectionExchange}), the two of
      * {@code BackportHandshake}: a player whose back-port switches differ is told so before joining, and {@code NumbersSync}: a joining client gets the
-     * world's block and item numbers before the first packet of any mod.
+     * world's block, item and dimension numbers before the first packet of any mod.
      */
     static boolean configurationPayloadExpected(String phase, ResourceLocation id) {
         return phase.equals("CONFIGURATION") && (id.equals(legacyconnector.v1_20_1.net.minecraftforge.network.LoginExchange.TYPE.id())
                 || id.equals(legacyconnector.v1_20_1.net.minecraftforge.network.ConnectionExchange.TYPE.id())
                 || id.equals(org.kylebeep.legacyconnector.compat.backport.BackportHandshake.Values.TYPE.id())
                 || id.equals(org.kylebeep.legacyconnector.compat.backport.BackportHandshake.Same.TYPE.id())
-                || id.equals(org.kylebeep.legacyconnector.core.numbers.NumbersSync.Piece.TYPE.id()));
+                || id.equals(org.kylebeep.legacyconnector.core.numbers.NumbersSync.Piece.TYPE.id())
+                || id.equals(org.kylebeep.legacyconnector.core.numbers.NumbersSync.Dimensions.TYPE.id()));
     }
 
     @SuppressWarnings("unchecked")

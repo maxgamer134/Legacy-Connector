@@ -4,7 +4,9 @@ v1_7_10.net.minecraft.enchantment.Enchantment	*	ok	legacy id tables of the shim:
 v1_7_10.net.minecraft.util.DamageSource	*	ok	name-based statics; the modern source (mcc$original) is only set on wrapped instances, never on these
 v1_12_2.net.minecraft.world.DimensionType	*	ok	legacy dimension types mods register once at load
 v1_12_2.net.minecraftforge.common.DimensionManager	DIMENSIONS	ok	registrations by mods at load
-v1_12_2.net.minecraftforge.common.DimensionManager	MODERN_IDS	fixed	numbered in order of first sight from the running server's levels: the next world of a session got other ids than after a restart; cleared on stop and logout
+v1_12_2.net.minecraftforge.common.DimensionManager	NUMBERS	fixed	the numbers of modern dimensions belong to the world (level.dat keeps them): cleared on stop, and on logout from a server elsewhere
+v1_12_2.net.minecraftforge.common.DimensionManager	mcc$levels	fixed	a method reference; holds no world
+v1_12_2.net.minecraftforge.common.DimensionManager	mcc$servers	fixed	the numbers the server elsewhere sent: cleared with NUMBERS
 v1_7_10.net.minecraftforge.common.DimensionManager	*	ok	registrations by mods at load
 v1_12_2.net.minecraftforge.common.ForgeChunkManager	TICKETS	keyed	mcc$unloadWorld on level unload (WorldEvents1122)
 v1_7_10.net.minecraftforge.common.ForgeChunkManager	*	keyed	per ServerLevel, removed through LevelReleases.onLevelUnload (perf.releaseUnloadedLevels, default on)
@@ -36,7 +38,7 @@ v1_7_10.entity.EntitySelfTest	*	ok	self test only, cleared on ServerStoppingEven
 v1_7_10.net.minecraft.world.World	MCC_TEST_PLAYERS	ok	self test only
 v1_7_10.net.minecraft.world.World	REGION_VIEW	keyed	each thread keeps its last region; emptied for a server once it has stopped
 v1_7_10.net.minecraft.world.World	GENERATION	ok	ThreadLocal scratch set and cleared around one generation call
-v1_12_2.bridge.WorldBridge1122	*	keyed	IDS: dimension key to id (stable per key); views released through LevelReleases
+v1_12_2.bridge.WorldBridge1122	*	keyed	views released through LevelReleases
 vb1_7_3.net.minecraft.world.World	CLIENT_MIRROR	ok	function installed by the client; no level held
 vb1_7_3.client.DimensionClientB173	*	fixed	client portal presentation state is scoped to the current player and level and cleared on logout
 vb1_7_3.client.PlayerInventoryClientB173	previousPlayer	fixed	client inventory lifetime releases the old player view on player, level and connection changes and on logout

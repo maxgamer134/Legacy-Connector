@@ -34,7 +34,8 @@ import net.minecraft.world.item.ItemStack;
  * Text components as 1.20.1's {@code Component.Serializer} and {@code Style.Serializer} wrote them (1.16 to 1.20.2 alike). 1.21.1's codec writes the same
  * text shorter or in another shape: a plain text as {@code "Blade"} for {@code {"text":"Blade"}}, a translation's arguments as numbers or bare strings for
  * objects and strings, the item of a hover event with components for its {@code tag}, an entity's id as four numbers. A mod that compares, searches or
- * parses the text (a name in an item's {@code display} tag, a recipe's NBT) found another one. Both games read both forms.
+ * parses the text (a name in an item's {@code display} tag, a recipe's NBT) found another one. Both games read both forms;
+ * the item's {@code tag}, which 1.21.1 passes over, is read by {@link org.kylebeep.legacyconnector.core.OldHoverItems}.
  */
 public final class TextJson1201 {
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();

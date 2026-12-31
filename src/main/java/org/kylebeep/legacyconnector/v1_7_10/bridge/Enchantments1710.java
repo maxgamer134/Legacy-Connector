@@ -343,25 +343,43 @@ public final class Enchantments1710 {
     /**
      * The extra melee damage of the weapon's mod enchantments against the target ({@code Enchantment.func_152376_a} by creature kind; 1.6.4 and older
      * mods override {@code calcModifierLiving(level, target)}). 1.7.10 added it to a hit on a living entity, not to projectiles. Vanilla's enchantments
-     * are left out, 1.21.1 adds theirs from their data.
+     * are left out, 1.21.1 adds theirs from their data. Up to 1.5.2 the sum was the most a hit could add ({@link #hit}).
      */
     public static float meleeBonus(net.minecraft.world.item.ItemStack tool, net.minecraft.world.entity.Entity target) {
         if (!(target instanceof net.minecraft.world.entity.LivingEntity)) return 0.0F;
-        float bonus = 0.0F;
+        java.util.List<Map.Entry<Enchantment, Integer>> own = new java.util.ArrayList<>();
         for (var e : tool.getTagEnchantments().entrySet()) {
             var key = e.getKey().unwrapKey().orElse(null);
             if (key == null || "minecraft".equals(key.location().getNamespace())) continue;
+            int id = legacyId(key.location());
+            Enchantment legacy = id < 0 ? null : Enchantment.enchantmentsList[id];
+            if (legacy != null) own.add(Map.entry(legacy, e.getIntValue()));
+        }
+        if (own.isEmpty() || !(EntityBridge.wrap(target) instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase living)) return 0.0F;
+        return dealt(own, living, java.util.concurrent.ThreadLocalRandom.current()::nextInt);
+    }
+
+    /** What a hit with these enchantments adds. Those of mods for 1.5.2 and older add up to the most they deal: 1 to the sum, drawn once for all of them. */
+    static float dealt(java.util.List<Map.Entry<Enchantment, Integer>> own, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase target,
+            java.util.function.IntUnaryOperator nextInt) {
+        float bonus = 0.0F;
+        int before16 = 0;
+        for (var e : own) {
+            Enchantment enchantment = e.getKey();
             try {
-                int id = legacyId(key.location());
-                Enchantment legacy = id < 0 ? null : Enchantment.enchantmentsList[id];
-                if (legacy != null && EntityBridge.wrap(target) instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase living) {
-                    bonus += damage(legacy, e.getIntValue(), living);
-                }
+                float damage = damage(enchantment, e.getValue(), target);
+                if (legacyconnector.v1_6_4.net.minecraft.util.Ids.before16(enchantment.getClass())) before16 += (int) damage;
+                else bonus += damage;
             } catch (RuntimeException | LinkageError ex) {
-                if (FAILED.add(key.location())) LOG.warn("{} failed while adding its melee damage: {}", key.location(), ex.toString());
+                failed("melee damage of " + enchantment.getClass().getName(), ex);
             }
         }
-        return bonus;
+        return bonus + hit(before16, nextInt);
+    }
+
+    /** What one hit adds where the enchantments of mods for 1.5.2 and older give {@code sum} together: 1 to the sum, drawn once ({@code EnchantmentHelper}). */
+    static int hit(int sum, java.util.function.IntUnaryOperator nextInt) {
+        return sum > 0 ? 1 + nextInt.applyAsInt(sum) : 0;
     }
 
     /** The protection points of the mod enchantments the entity wears ({@code Enchantment.calcModifierDamage}), through the shim's helper. */
@@ -427,11 +445,11 @@ public final class Enchantments1710 {
         if (FAILED_CALLS.add(what)) LOG.warn("a mod enchantment's combat hook failed ({}): {}", what, ex.toString());
     }
 
-    private static final Set<ResourceLocation> FAILED = ConcurrentHashMap.newKeySet();
     private static final Map<Class<?>, java.util.Optional<java.lang.reflect.Method>> BY_TARGET = new ConcurrentHashMap<>();
 
     static float damage(Enchantment enchantment, int level, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase target) {
         java.lang.reflect.Method old = BY_TARGET.computeIfAbsent(enchantment.getClass(), Enchantments1710::byTarget).orElse(null);
+        if (old == null && legacyconnector.v1_6_4.net.minecraft.util.Ids.before16(enchantment.getClass())) return ownDamageBefore16(enchantment, level, target);
         if (old == null) return enchantment.func_152376_a(level, target.getCreatureAttribute());
         if (!old.getParameterTypes()[1].isInstance(target)) return 0.0F;
         try {
@@ -443,6 +461,24 @@ public final class Enchantments1710 {
         } catch (IllegalAccessException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** {@code calcModifierLiving(level, target)} as a mod for 1.5.2 or older calls it: an enchantment's own answer, else {@link #ownDamageBefore16}. */
+    public static int damageBefore16(Enchantment enchantment, int level, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase target) {
+        if (target == null) return 0;
+        return BY_TARGET.computeIfAbsent(enchantment.getClass(), Enchantments1710::byTarget).isPresent() ? (int) damage(enchantment, level, target)
+                : ownDamageBefore16(enchantment, level, target);
+    }
+
+    /** The game's {@code calcModifierLiving} up to 1.5.2: sharpness 2.75 a level, smite and bane of arthropods 4.5, rounded down (1.6 made it 1.25 and 2.5). */
+    public static int ownDamageBefore16(Enchantment enchantment, int level, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase target) {
+        if (target == null) return 0;
+        var kind = target.getCreatureAttribute();
+        if (!(enchantment instanceof legacyconnector.v1_7_10.net.minecraft.enchantment.EnchantmentDamage d)) return net.minecraft.util.Mth.floor(enchantment.func_152376_a(level, kind));
+        if (d.damageType == 0) return net.minecraft.util.Mth.floor(level * 2.75F);
+        boolean meant = d.damageType == 1 && kind == legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureAttribute.UNDEAD
+                || d.damageType == 2 && kind == legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureAttribute.ARTHROPOD;
+        return meant ? net.minecraft.util.Mth.floor(level * 4.5F) : 0;
     }
 
     /** A 1.6.4 or older mod's own {@code calcModifierLiving(int, target)}, which the 1.7.10 shim class has no method for; an int up to 1.5.2. */

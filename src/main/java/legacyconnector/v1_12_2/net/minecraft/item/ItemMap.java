@@ -5,8 +5,8 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraft.world.storage.MapData;
 
 /**
- * 1.12.2 filled map: its metadata is the map id. The map's data is the modern map's ({@code MapItemSavedData}), read into a legacy
- * {@link MapData} view; new maps, biome previews (explorer maps) and drawing are the modern map item's. A mod's own map item works as in 1.12.2: held,
+ * 1.12.2 filled map: its metadata is the map id. Data a mod stored itself ({@code World.setData("map_<id>", ...)}) comes first; else the map's data is
+ * the modern map's ({@code MapItemSavedData}), read into a legacy {@link MapData} view. New maps, biome previews (explorer maps) and drawing are the modern map item's. A mod's own map item works as in 1.12.2: held,
  * it tracks the players, draws the terrain into its {@link #getMapData data} and makes the packet that carries it to the holder.
  */
 public class ItemMap extends ItemMapBase {
@@ -31,9 +31,18 @@ public class ItemMap extends ItemMapBase {
         return org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(made);
     }
 
+    /** What a mod stored under {@code map_<mapId>} in the world's saved data ({@code World.setData}), or null. */
+    private static MapData mcc$own(int mapId, World worldIn) {
+        return worldIn.loadData(MapData.class, "map_" + mapId) instanceof MapData data ? data : null;
+    }
+
     /** The data of map {@code mapId} (null when there is no such map). */
     public static MapData loadMapData(int mapId, World worldIn) {
-        var level = worldIn == null ? null : worldIn.mcc$level();
+        if (worldIn == null) return null;
+        // 1.12.2 read this from the world's saved data, where mods put their own
+        MapData own = mcc$own(mapId, worldIn);
+        if (own != null) return own;
+        var level = worldIn.mcc$level();
         if (level == null) return null;
         var id = new net.minecraft.world.level.saveddata.maps.MapId(mapId);
         var data = net.minecraft.world.item.MapItem.getSavedData(id, level);
@@ -42,8 +51,14 @@ public class ItemMap extends ItemMapBase {
 
     /** The data of the map a stack shows (null when the map has none yet). */
     public MapData getMapData(ItemStack stack, World worldIn) {
-        var level = worldIn == null ? null : worldIn.mcc$level();
-        if (level == null || stack == null || stack.isEmpty()) return null;
+        if (worldIn == null || stack == null || stack.isEmpty()) return null;
+        // a mod's map: what is stored under its number is the map's data (the game's own map keeps the modern map's)
+        if (mcc$vanillaModern == null) {
+            MapData own = mcc$own(stack.getMetadata(), worldIn);
+            if (own != null) return own;
+        }
+        var level = worldIn.mcc$level();
+        if (level == null) return null;
         var m = modern(stack);
         var data = net.minecraft.world.item.MapItem.getSavedData(m, level);
         if (data == null && mcc$vanillaModern == null && level instanceof net.minecraft.server.level.ServerLevel server) {
@@ -70,23 +85,12 @@ public class ItemMap extends ItemMapBase {
     public void updateMapData(World worldIn, legacyconnector.v1_12_2.net.minecraft.entity.Entity viewer, MapData data) {
         var level = worldIn == null ? null : worldIn.mcc$level();
         if (level == null || viewer == null || viewer.mcc$entity == null || data == null) return;
-        if (data.mcc$live == null && !(data.mapName != null && data.mapName.startsWith("map_"))) {
+        if (data.mcc$live == null) {
+            // the mod's own data, whatever its name: the terrain goes into it
             org.kylebeep.legacyconnector.v1_12_2.bridge.Maps1122.scan(level, viewer.mcc$entity, data);
             return;
         }
-        var modern = data.mcc$live != null ? data.mcc$live
-                : net.minecraft.world.item.MapItem.getSavedData(new net.minecraft.world.level.saveddata.maps.MapId(mcc$idOf(data)), level);
-        if (modern != null) ((net.minecraft.world.item.MapItem) net.minecraft.world.item.Items.FILLED_MAP).update(level, viewer.mcc$entity, modern);
-    }
-
-    private static int mcc$idOf(MapData data) {
-        String name = data.mapName;
-        int i = name == null ? -1 : name.lastIndexOf('_');
-        try {
-            return i < 0 ? 0 : Integer.parseInt(name.substring(i + 1));
-        } catch (NumberFormatException e) {
-            return 0;
-        }
+        ((net.minecraft.world.item.MapItem) net.minecraft.world.item.Items.FILLED_MAP).update(level, viewer.mcc$entity, data.mcc$live);
     }
 
     /** A map stack tracked by its holder (the modern map item ticks the tracking itself). */

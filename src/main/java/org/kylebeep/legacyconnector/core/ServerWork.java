@@ -10,16 +10,32 @@ package org.kylebeep.legacyconnector.core;
  */
 public final class ServerWork {
     private static final ThreadLocal<int[]> DEPTH = ThreadLocal.withInitial(() -> new int[1]);
+    /** The threads in the middle of a legacy generator or a step of the game's generation. */
+    private static final java.util.Set<Thread> THREADS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private ServerWork() {}
 
     public static void enter() {
-        DEPTH.get()[0]++;
+        if (DEPTH.get()[0]++ == 0 && STEP.get()[0] == 0) THREADS.add(Thread.currentThread());
     }
 
     public static void exit() {
         int[] d = DEPTH.get();
-        if (d[0] > 0) d[0]--;
+        if (d[0] > 0 && --d[0] == 0 && STEP.get()[0] == 0) THREADS.remove(Thread.currentThread());
+    }
+
+    /**
+     * Asks a mod something as a server would, on any thread. Nothing is generated, so the thread is not put on the list of
+     * {@link #threads}; nor is it for a chunk that is made inside the question, since {@link #enter} lists a thread only from outside.
+     */
+    static <T> T asServer(java.util.function.Supplier<T> question) {
+        int[] d = DEPTH.get();
+        d[0]++;
+        try {
+            return question.get();
+        } finally {
+            d[0]--;
+        }
     }
 
     private static final ThreadLocal<int[]> STEP = ThreadLocal.withInitial(() -> new int[1]);
@@ -30,17 +46,22 @@ public final class ServerWork {
      */
     public static <T> T step(java.util.function.Supplier<T> work) {
         int[] depth = STEP.get();
-        depth[0]++;
+        if (depth[0]++ == 0 && !active()) THREADS.add(Thread.currentThread());
         try {
             return work.get();
         } finally {
-            depth[0]--;
+            if (--depth[0] == 0 && !active()) THREADS.remove(Thread.currentThread());
         }
     }
 
     /** Whether old mods asking for the side on this thread are on the server's: a legacy generator or a step of the game's generation runs here. */
     public static boolean serverSide() {
         return active() || STEP.get()[0] > 0;
+    }
+
+    /** The threads that generate now: those for which {@link #serverSide} holds, without the ones that only ask ({@link #asServer}). */
+    static java.util.List<Thread> threads() {
+        return java.util.List.copyOf(THREADS);
     }
 
     /** Whether this thread is doing server work (a legacy generator) right now. */

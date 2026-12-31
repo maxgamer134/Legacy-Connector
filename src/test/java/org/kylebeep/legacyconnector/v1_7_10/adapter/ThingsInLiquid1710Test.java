@@ -176,4 +176,37 @@ class ThingsInLiquid1710Test {
             lava.pushes = false;
         }
     }
+
+    private static <E extends Entity> E at(BlocksLevel level, double y, E entity) {
+        entity.setPos(3.5, y, 5.5);
+        entity.xo = 3.5;
+        entity.yo = y;
+        entity.zo = 5.5;
+        entity.tickCount = 1;
+        entity.setDeltaMovement(MOVES);
+        level.getBlockState(AT).entityInside(level, AT, entity);
+        return entity;
+    }
+
+    /** EntityBoat.onUpdate: five slices of the box, 0.125 lower than it is; 0.04 is what the game's boat falls before its next move. */
+    @Test
+    void aBoatFloats() throws ReflectiveOperationException {
+        var level = level(water);
+        moves(0.1, -0.2 * 0.95 / 2 + 0.007 + 0.04, 0.3, at(level, 70.3, new net.minecraft.world.entity.vehicle.Boat(EntityType.BOAT, level)));
+        // three of five in the water
+        moves(0.1, -0.2 * 0.95 + 0.04 * (0.6 * 2 - 1) + 0.04, 0.3, at(level, 70.85, new net.minecraft.world.entity.vehicle.Boat(EntityType.BOAT, level)));
+    }
+
+    /** EntityFishHook.onUpdate: lifted by the slices in the water, 0.8 of the fall, 0.9 of all; the game's hook goes on with 0.92 and a fall of 0.03. */
+    @Test
+    void aFishingHookFloats() throws ReflectiveOperationException {
+        var level = level(water);
+        for (double[] c : new double[][] {{70.5, 1}, {70.88, 0.6}}) {
+            var hook = at(level, c[0], new net.minecraft.world.entity.projectile.FishingHook(EntityType.FISHING_BOBBER, level));
+            Vec3 next = hook.getDeltaMovement().scale(0.92).add(0, -0.03, 0);
+            assertEquals(0.1 * 0.92 * 0.9, next.x, 1e-6);
+            assertEquals((-0.2 + 0.04 * (c[1] * 2 - 1)) * 0.8 * 0.92 * 0.9, next.y, 1e-6);
+            assertEquals(0.3 * 0.92 * 0.9, next.z, 1e-6);
+        }
+    }
 }

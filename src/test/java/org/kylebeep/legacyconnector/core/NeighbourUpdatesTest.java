@@ -149,4 +149,36 @@ class NeighbourUpdatesTest {
         assertTrue(region.getBlockState(new BlockPos(20, 64, 5)).isAir(), "nothing there and nothing waits");
         assertEquals(torch, region.getBlockState(new BlockPos(31, 64, 5)), "chunk 2, 0 is past the land");
     }
+
+    private static java.util.List<BlockPos> looks(java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> blocks, BlockPos at) throws Exception {
+        var level = org.kylebeep.legacyconnector.BlocksLevel.of(blocks).withWorldData();
+        var asked = new java.util.ArrayList<BlockPos>();
+        org.kylebeep.legacyconnector.Allocated.set(level, net.minecraft.server.level.ServerLevel.class, "blockTicks",
+                new net.minecraft.world.ticks.LevelTicks<net.minecraft.world.level.block.Block>(p -> true, () -> net.minecraft.util.profiling.InactiveProfiler.INSTANCE) {
+                    @Override
+                    public void schedule(net.minecraft.world.ticks.ScheduledTick<net.minecraft.world.level.block.Block> tick) {
+                        asked.add(tick.pos());
+                    }
+                });
+        NeighbourUpdates.checkLater(level, at);
+        return asked;
+    }
+
+    /** {@code BlockDoublePlant.canBlockStay}: the lower half looks for its upper one at a random tick, not only for its ground. */
+    @Test
+    void aLowerHalfLeftAloneLooksToo() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var at = new BlockPos(5, 64, 5);
+        var half = net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF;
+        var ground = net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState();
+        for (var block : new net.minecraft.world.level.block.Block[] {net.minecraft.world.level.block.Blocks.SUNFLOWER, net.minecraft.world.level.block.Blocks.TALL_GRASS}) {
+            var lower = block.defaultBlockState();
+            var upper = lower.setValue(half, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+            assertEquals(java.util.List.of(at), looks(java.util.Map.of(at.below(), ground, at, lower), at), block + " without its upper half");
+            var whole = java.util.Map.of(at.below(), ground, at, lower, at.above(), upper);
+            assertEquals(java.util.List.of(), looks(whole, at), block + " whole");
+            assertEquals(java.util.List.of(), looks(whole, at.above()), block + " whole");
+            assertEquals(java.util.List.of(at), looks(java.util.Map.of(at, lower, at.above(), upper), at), block + " without ground");
+        }
+    }
 }

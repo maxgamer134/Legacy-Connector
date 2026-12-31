@@ -468,8 +468,9 @@ public class ForgeHooks {
         mcc$bus().post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent(entity, target));
         var living = mcc$living(entity);
         if (living != null) {
-            CommonHooks.onLivingChangeTarget(living, mcc$living(target),
-                    net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET);
+            // modern mods hear of it here; the legacy handlers have, just above
+            org.kylebeep.legacyconnector.v1_12_2.bridge.EntityEvents1122.mcc$targetTold(() -> CommonHooks.onLivingChangeTarget(living, mcc$living(target),
+                    net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET));
         }
     }
 

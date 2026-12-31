@@ -70,8 +70,12 @@ public class SimpleChannel {
         });
         synchronized (CHANNELS) {
             CHANNELS.add(this);
+            for (SimpleChannel c : CHANNELS) if (c.name.equals(name)) c.siblings = null;
         }
     }
+
+    /** What {@link #siblings()} found; null after a channel of this name was created. Every packet asks. */
+    private volatile List<SimpleChannel> siblings;
 
     /**
      * The channels of one name, in creation order. Forge kept one {@code NetworkInstance} per name and a second {@code SimpleChannel} built on it (a library
@@ -80,11 +84,13 @@ public class SimpleChannel {
      * the first channel registers it and a packet goes to all of them ({@link #handle}).
      */
     private List<SimpleChannel> siblings() {
+        List<SimpleChannel> known = siblings;
+        if (known != null) return known;
         List<SimpleChannel> out = new ArrayList<>();
         synchronized (CHANNELS) {
             for (SimpleChannel c : CHANNELS) if (c.name.equals(name)) out.add(c);
+            return siblings = List.copyOf(out);
         }
-        return out;
     }
 
     /** Adds every channel's name and version to {@code out}. */

@@ -11,7 +11,7 @@ class LegacyModsIdentityTest {
     private static Field field(String name)throws Exception{var f=LegacyMods.class.getDeclaredField(name);f.setAccessible(true);return f;}
     @SuppressWarnings("unchecked") private static void withMods(List<LegacyModRecord> mods,Runnable proof)throws Exception{
         var all=(List<LegacyModRecord>)field("MODS").get(null);var byId=(Map<String,LegacyModRecord>)field("BY_LEGACY_ID").get(null);var previous=new ArrayList<>(all);var ids=new HashMap<>(byId);
-        try{all.clear();byId.clear();for(var mod:mods)LegacyMods.add(mod);proof.run();}finally{all.clear();all.addAll(previous);byId.clear();byId.putAll(ids);}
+        try{all.clear();byId.clear();for(var mod:mods)LegacyMods.add(mod);proof.run();}finally{all.clear();all.addAll(previous);byId.clear();byId.putAll(ids);ModOrderForTests.forget();}
     }
     @Test void bothCopiesRunAndDependenciesResolveWithinTheirOwnVersion()throws Exception{
         var beta=mod("b1.7.3","Shared","");var forge=mod("1.7.10","shared","");var betaConsumer=mod("b1.7.3","aaa","after:shared");var forgeConsumer=mod("1.7.10","AAA","required-after:Shared");

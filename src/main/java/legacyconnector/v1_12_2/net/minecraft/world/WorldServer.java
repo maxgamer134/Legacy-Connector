@@ -228,7 +228,7 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
             @Override public void progressStage(net.minecraft.network.chat.Component stage) { progress.displayLoadingString("Saving chunks"); }
             @Override public void progressStagePercentage(int percent) { progress.setLoadingProgress(percent); }
             @Override public void stop() { progress.setDoneWorking(); }
-        }, true);
+        }, true, all);
     }
 
     public void flushToDisk() {
@@ -301,7 +301,7 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
 
     /** The server's advancements (one manager for all worlds). */
     public legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager getAdvancementManager() {
-        return legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager.INSTANCE;
+        return advancementManager;
     }
 
     // ------------------------------------------------------------------ area W: legacy fields

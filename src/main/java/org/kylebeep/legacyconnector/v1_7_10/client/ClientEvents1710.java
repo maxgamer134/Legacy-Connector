@@ -72,6 +72,7 @@ public final class ClientEvents1710 {
         bus.addListener(VoidFog1710::tick);
         org.kylebeep.legacyconnector.client.OldFogColor.register(bus);
         org.kylebeep.legacyconnector.client.OldMobView.register(bus);
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, LegacyFog::keepFogColor);
         bus.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> org.kylebeep.legacyconnector.compat.nei.NeiBridge.nameTooltip(e.getItemStack(), e.getToolTip()));
         bus.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.hideNoCooldownLine(e));
         bus.addListener(net.neoforged.bus.api.EventPriority.HIGH, (net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> org.kylebeep.legacyconnector.v1_7_10.adapter.ItemCallbacks.durabilityLine(e.getItemStack(), e.getToolTip(), e.getFlags().isAdvanced()));
@@ -84,7 +85,7 @@ public final class ClientEvents1710 {
         bus.addListener(net.neoforged.bus.api.EventPriority.HIGH, (net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> {
             if (!org.kylebeep.legacyconnector.core.LegacyMods.hasFamily("1.7.10")) return;
             org.kylebeep.legacyconnector.core.client.ReplacedInput.drain(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().mcc$replacedTasks());
-            if (net.minecraft.client.Minecraft.getInstance().player != null) syncEquipped();
+            if (net.minecraft.client.Minecraft.getInstance().player != null) tickEquipped();
         });
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickRenderer());
         bus.addListener(ClientEvents1710::onItemInFrame);
@@ -276,6 +277,17 @@ public final class ClientEvents1710 {
         if (renderer != null && renderer.itemRenderer != null) renderer.itemRenderer.mcc$syncEquipped();
     }
 
+    /** The call of 1.7.10's EntityRenderer.updateRenderer each tick, which a mod's own item renderer answers. */
+    private static void tickEquipped() {
+        var renderer = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().entityRenderer;
+        if (renderer == null || renderer.itemRenderer == null) return;
+        try {
+            renderer.itemRenderer.updateEquippedItem();
+        } catch (RuntimeException | LinkageError ex) {
+            failed("item renderer tick", ex);
+        }
+    }
+
     /** 1.7.10 drew one hand: the legacy event fires with the first hand of each frame, and its answer holds for both. */
     private static void onHand(net.neoforged.neoforge.client.event.RenderHandEvent e) {
         if (handFrame != frame) {
@@ -303,7 +315,45 @@ public final class ClientEvents1710 {
                 }
             }
         }
-        if (handCanceled) e.setCanceled(true);
+        if (handCanceled || e.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && drawOwnHand(e)) e.setCanceled(true);
+    }
+
+    /** Whether a class replaces the drawing of the first person hand. */
+    private static final ClassValue<Boolean> OWN_HAND = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            try {
+                return org.kylebeep.legacyconnector.util.Declared.publicOwner(type, "renderItemInFirstPerson", float.class)
+                        != legacyconnector.v1_7_10.net.minecraft.client.renderer.ItemRenderer.class;
+            } catch (NoSuchMethodException | RuntimeException | LinkageError ex) {
+                return false;
+            }
+        }
+    };
+
+    static boolean ownHand(Class<?> itemRenderer) {
+        return OWN_HAND.get(itemRenderer);
+    }
+
+    /**
+     * 1.7.10 drew the hand by calling {@code EntityRenderer.itemRenderer}: one of a mod's own, put into that field, draws it in place of the game's main hand
+     * (what it leaves to {@code super} is the game's again). The off hand, which 1.7.10 did not have, stays the game's. False when nothing was replaced or
+     * the mod's drawing failed.
+     */
+    private static boolean drawOwnHand(net.neoforged.neoforge.client.event.RenderHandEvent e) {
+        var renderer = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().entityRenderer;
+        if (renderer == null || renderer.itemRenderer == null || !ownHand(renderer.itemRenderer.getClass())) return false;
+        RenderContext.beginWorld(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
+        RenderContext.startHandEvent();
+        try {
+            renderHand(e.getPartialTick());
+            return true;
+        } catch (RuntimeException | LinkageError ex) {
+            failed("item renderer", ex);
+            return false;
+        } finally {
+            RenderContext.end();
+        }
     }
 
     /** The matrix the hand is drawn from, bobbing and hurt shake in it, while {@code RenderHandEvent} is posted; null at other times. */

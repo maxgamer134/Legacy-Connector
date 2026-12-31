@@ -21,6 +21,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilit
 import legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.DimensionDataStorage;
@@ -114,6 +115,9 @@ class ServerWorldMembers1122Test {
         var level = BlocksLevel.of(Map.of());
         var chunks = Allocated.of(ServerChunkCache.class);
         Allocated.set(chunks, ServerChunkCache.class, "dataStorage", new DimensionDataStorage(dir.toFile(), null, RegistryAccess.EMPTY));
+        var map = Allocated.of(ChunkMap.class); // a save of everything clears the waiting times of its chunks first
+        Allocated.set(map, ChunkMap.class, "chunkSaveCooldowns", new it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap());
+        Allocated.set(chunks, ServerChunkCache.class, "chunkMap", map);
         Allocated.set(level, ServerLevel.class, "chunkSource", chunks);
         var world = loaded(level);
         try {

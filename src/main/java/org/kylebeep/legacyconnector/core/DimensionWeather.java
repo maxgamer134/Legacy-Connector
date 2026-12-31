@@ -62,7 +62,7 @@ public final class DimensionWeather extends SavedData {
         if (!level.dimensionType().hasSkyLight() || !legacyDimension(level)) return;
         try {
             ServerLevelData overworld = level.getServer().getWorldData().overworldData();
-            DimensionWeather weather = level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(() -> {
+            DimensionWeather weather = SavedDataFiles.open(level.getDataStorage(), new SavedData.Factory<>(() -> {
                 DimensionWeather fresh = new DimensionWeather();
                 fresh.raining = overworld.isRaining();
                 fresh.thundering = overworld.isThundering();

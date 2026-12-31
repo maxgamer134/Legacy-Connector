@@ -51,7 +51,7 @@ public class WorldServer extends World {
             @Override public void progressStage(net.minecraft.network.chat.Component stage) { progress.resetProgresAndWorkingMessage("Saving chunks"); }
             @Override public void progressStagePercentage(int percent) { progress.setLoadingProgress(percent); }
             @Override public void stop() { progress.setDoneWorking(); }
-        }, flush);
+        }, flush, flush);
     }
 
     public MinecraftServer func_73046_m() {

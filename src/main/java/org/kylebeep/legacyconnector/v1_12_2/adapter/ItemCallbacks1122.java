@@ -716,6 +716,8 @@ public final class ItemCallbacks1122 {
         if (legacyState == null) return false;
         try {
             var view = Stacks1122.view(stack);
+            Boolean own = legacyconnector.v1_12_2.net.minecraft.item.ItemTool.mcc$ownHarvest(legacy, view, legacyState);
+            if (own != null) return own;
             return legacy.canHarvestBlock(legacyState, view)
                     || legacyconnector.v1_12_2.net.minecraft.item.ItemTool.mcc$canHarvest(legacy, view, legacyState);
         } catch (RuntimeException | LinkageError e) {

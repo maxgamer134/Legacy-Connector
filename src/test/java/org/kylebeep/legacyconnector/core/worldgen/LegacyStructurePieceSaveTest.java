@@ -23,7 +23,7 @@ import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.core.LegacyModLocks;
 
 /** The server thread saves a mod's structure piece while a worker may be building it: the old game did both on one thread, one after the other. */
-@Timeout(20)
+@Timeout(30)
 class LegacyStructurePieceSaveTest {
     private static final String KEY = "structure-piece-save-test";
     private static final BoundingBox BOX = new BoundingBox(0, 60, 0, 15, 70, 15);
@@ -193,17 +193,23 @@ class LegacyStructurePieceSaveTest {
     /** Two workers have neighbouring chunks of one piece. The mod's own lock may be passed by when the server thread keeps it, the piece's is not. */
     @Test
     void aChunkIsBuiltAfterTheOtherIsDone() throws InterruptedException {
-        assertEquals(marks(2, 2), twoChunksAtOnce());
+        assertEquals(marks(2, 2), twoChunksAtOnce(700));
+    }
+
+    /** How long the first chunk takes does not let the second into the middle of it. */
+    @Test
+    void aSlowChunkIsWaitedForAsWell() throws InterruptedException {
+        assertEquals(marks(2, 2), twoChunksAtOnce(6_000));
     }
 
     /** {@code addComponentParts} answered false: the old game took the component out of its start. */
     @Test
     void aChunkThatWaitedBuildsNothingWhenTheComponentGaveUp() throws InterruptedException {
         source.givesUp = true;
-        assertEquals(marks(1, 1), twoChunksAtOnce());
+        assertEquals(marks(1, 1), twoChunksAtOnce(700));
     }
 
-    private CompoundTag twoChunksAtOnce() throws InterruptedException {
+    private CompoundTag twoChunksAtOnce(int millis) throws InterruptedException {
         var piece = piece();
         ReentrantLock kept = source.lock();
         CountDownLatch release = new CountDownLatch(1);
@@ -228,7 +234,7 @@ class LegacyStructurePieceSaveTest {
             first.start();
             assertTrue(source.between.await(10, TimeUnit.SECONDS));
             second.start();
-            second.join(700); // long enough to find the mod's lock kept and go on without it
+            second.join(millis); // long enough to find the mod's lock kept and go on without it
             assertEquals(1, ((Component) handle(piece)).left, "the second chunk has begun in the middle of the first");
             source.goOn.countDown();
             first.join(10_000);

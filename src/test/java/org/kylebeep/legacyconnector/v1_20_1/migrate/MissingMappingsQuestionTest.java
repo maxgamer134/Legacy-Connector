@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -228,5 +229,55 @@ class MissingMappingsQuestionTest {
         org.junit.jupiter.api.Assertions.assertEquals("", text(TagParser.parseTag("{" + asking + "}")));
         String text = text(TagParser.parseTag("{" + asking + ",LegacyConnectorRegistries:{\"minecraft:menu\":\"oldmod\"}}"));
         assertTrue(text.contains("oldmod (menu): gone"), text);
+    }
+
+    @Test
+    void aliasesOfRegistriesNobodyMakesNowStayInTheWorld() throws Exception {
+        CompoundTag registries = TagParser.parseTag("{\"oldmod:spells\":{ids:[{K:\"oldmod:b\",V:1}],aliases:[{K:\"oldmod:a\",V:\"oldmod:b\"}]},"
+                + "\"minecraft:item\":{ids:[],aliases:[{K:\"oldmod:c\",V:\"oldmod:d\"}]}}");
+        try {
+            MissingMappings1201.keepUnused(registries, true);
+            CompoundTag out = new CompoundTag();
+            MissingMappings1201.writeUnused(out);
+            assertEquals(java.util.Set.of("oldmod:spells"), out.getAllKeys(), "the snapshot has the others");
+            assertEquals(registries.getCompound("oldmod:spells").get("aliases"), out.getCompound("oldmod:spells").get("aliases"));
+            // a start without any mod of these versions
+            CompoundTag root = new CompoundTag();
+            root.put("fml", new CompoundTag());
+            root.getCompound("fml").put("Registries", registries);
+            MissingMappings1201.onLevelRead(root);
+            MissingMappings1201.clearAliases();
+            CompoundTag next = new CompoundTag();
+            MissingMappings1201.onLevelWrite(next);
+            CompoundTag kept = next.getCompound("fml").getCompound("Registries");
+            for (String name : registries.getAllKeys()) assertEquals(registries.getCompound(name).get("aliases"), kept.getCompound(name).get("aliases"), name);
+        } finally {
+            MissingMappings1201.clear();
+        }
+    }
+
+    @Test
+    void aRingInTheSnapshotDoesNotStopTheReading() throws Exception {
+        try {
+            MissingMappings1201.apply(TagParser.parseTag("{\"minecraft:item\":{ids:[],aliases:[{K:\"oldmod:a\",V:\"oldmod:b\"},{K:\"oldmod:b\",V:\"oldmod:a\"},"
+                    + "{K:\"oldmod:c\",V:\"minecraft:stick\"}]}}"), e -> {});
+            var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+            assertEquals("minecraft:stick", items.resolve(net.minecraft.resources.ResourceLocation.parse("oldmod:c")).toString());
+        } finally {
+            MissingMappings1201.clear();
+        }
+    }
+
+    @Test
+    void theLayersDeepslateFormOfAnOreThatIsThere() {
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        var name = net.minecraft.resources.ResourceLocation.parse("minecraft:stick_deepslate");
+        try {
+            org.junit.jupiter.api.Assertions.assertFalse(MissingMappings1201.twin(items.key().location(), items, name, ns -> false), "another version's mod has its own");
+            org.junit.jupiter.api.Assertions.assertTrue(MissingMappings1201.twin(items.key().location(), items, name, ns -> true));
+            assertEquals("minecraft:stick", items.resolve(name).toString());
+        } finally {
+            MissingMappings1201.clear();
+        }
     }
 }

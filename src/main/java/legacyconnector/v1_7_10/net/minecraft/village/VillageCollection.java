@@ -25,9 +25,9 @@ public class VillageCollection extends legacyconnector.v1_7_10.net.minecraft.wor
 
     private World worldObj;
     private final List<Village> villageList = new ArrayList<>();
-    private final Map<Long, Village> mcc$byMeetingPoint = new HashMap<>();
+    final Map<Long, Village> mcc$byMeetingPoint = new HashMap<>();
     /** Villages of meeting points read from the save, until their meeting point is found again (its homes are looked up anew then). */
-    private final Map<Long, Village> mcc$saved = new HashMap<>();
+    final Map<Long, Village> mcc$saved = new HashMap<>();
     private final List<ChunkCoordinates> villagerPositionsList = new ArrayList<>();
     private final List<VillageDoorInfo> newDoors = new ArrayList<>();
     private int tickCounter;
@@ -108,6 +108,73 @@ public class VillageCollection extends legacyconnector.v1_7_10.net.minecraft.wor
         }
     }
 
+    /** Looks whether the bells and beds the villages were made of are still there (loaded places only, on the server thread). */
+    private void mcc$checkPoints() {
+        if (mcc$byMeetingPoint.isEmpty() && mcc$saved.isEmpty()) return;
+        if (worldObj == null || !(worldObj.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level) || !level.getServer().isSameThread()) return;
+        try {
+            var poi = level.getPoiManager();
+            mcc$forgetGone(level::hasChunkAt, at -> poi.exists(at, t -> t.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.MEETING)),
+                    at -> poi.exists(at, t -> t.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME)));
+            mcc$addHomes(level::hasChunkAt, at -> poi.getInRange(t -> t.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME), at, MCC_REACH,
+                    net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY).map(net.minecraft.world.entity.ai.village.poi.PoiRecord::getPos).toList());
+        } catch (RuntimeException e) {
+            // the point-of-interest store is not available here: the villages stay
+        }
+    }
+
+    /**
+     * 1.7.10's village ends with its last door. A village whose bell is gone loses its homes (wooden doors keep it going), one whose bell
+     * stands loses the beds that are gone and, left without any door, counts the bell again. Places that are not loaded are not judged.
+     */
+    void mcc$forgetGone(java.util.function.Predicate<net.minecraft.core.BlockPos> loaded, java.util.function.Predicate<net.minecraft.core.BlockPos> meeting,
+            java.util.function.Predicate<net.minecraft.core.BlockPos> home) {
+        for (var it = mcc$byMeetingPoint.entrySet().iterator(); it.hasNext();) {
+            var entry = it.next();
+            var at = net.minecraft.core.BlockPos.of(entry.getKey());
+            if (!loaded.test(at)) continue;
+            boolean bell = meeting.test(at);
+            Village village = entry.getValue();
+            boolean changed = village.mcc$removeModernHomes(door -> {
+                if (!bell) return true;
+                var p = new net.minecraft.core.BlockPos(door.posX, door.posY, door.posZ);
+                return !p.equals(at) && loaded.test(p) && !home.test(p);
+            });
+            if (!bell) {
+                it.remove();
+                changed = true;
+            } else if (village.isAnnihilated()) {
+                village.addVillageDoorInfo(new VillageDoorInfo(at.getX(), at.getY(), at.getZ(), 0, 0, tickCounter));
+            }
+            if (changed) markDirty();
+        }
+        if (mcc$saved.keySet().removeIf(key -> {
+            var at = net.minecraft.core.BlockPos.of(key);
+            return loaded.test(at) && !meeting.test(at);
+        })) markDirty();
+    }
+
+    /** Beds put down since the village was made count for it; the bell that stood in for them no longer does. */
+    void mcc$addHomes(java.util.function.Predicate<net.minecraft.core.BlockPos> loaded,
+            java.util.function.Function<net.minecraft.core.BlockPos, List<net.minecraft.core.BlockPos>> homes) {
+        for (var entry : mcc$byMeetingPoint.entrySet()) {
+            var at = net.minecraft.core.BlockPos.of(entry.getKey());
+            if (!loaded.test(at)) continue;
+            Village village = entry.getValue();
+            java.util.Set<net.minecraft.core.BlockPos> known = new java.util.HashSet<>();
+            for (VillageDoorInfo door : village.getVillageDoorInfoList()) known.add(new net.minecraft.core.BlockPos(door.posX, door.posY, door.posZ));
+            boolean added = false;
+            for (var home : homes.apply(at)) {
+                if (!known.add(home.immutable())) continue;
+                village.addVillageDoorInfo(new VillageDoorInfo(home.getX(), home.getY(), home.getZ(), 0, 0, tickCounter));
+                added = true;
+            }
+            if (!added) continue;
+            village.mcc$removeModernHomes(door -> door.posX == at.getX() && door.posY == at.getY() && door.posZ == at.getZ());
+            markDirty();
+        }
+    }
+
     /** A villager is here: the wooden doors around it are looked at on a later tick, one position a tick (at most 65 wait). */
     public void addVillagerPosition(int x, int y, int z) {
         if (worldObj != null && worldObj.mcc$liveLevel() == null && worldObj.mcc$fullLevel() instanceof net.minecraft.server.level.ServerLevel level) {
@@ -126,6 +193,7 @@ public class VillageCollection extends legacyconnector.v1_7_10.net.minecraft.wor
     public void tick() {
         tickCounter = worldObj == null ? tickCounter + 1 : (int) worldObj.getTotalWorldTime();
         for (Village v : villageList) v.tick(tickCounter);
+        if (tickCounter % 100 == 0) mcc$checkPoints();
         if (villageList.removeIf(Village::isAnnihilated)) markDirty();
         dropOldestVillagerPosition();
         addNewDoorsToVillageOrCreateVillage();

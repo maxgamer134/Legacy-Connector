@@ -1,9 +1,15 @@
 package legacyconnector.v1_12_2.net.minecraft.item;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ItemStackCopyTest {
+    @BeforeAll
+    static void game() {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+    }
+
     @Test
     void copyingDoesNotCallComputedDamageAndPreservesRawMetadata() {
         Item item = new Item() {

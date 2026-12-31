@@ -61,7 +61,7 @@ class OldHand1710Test {
             Object before = FirstPersonPose.begin(callers, 0, 1);
             PoseStack pose = new PoseStack();
             try {
-                assertTrue(FirstPersonPose.apply(pose, false));
+                assertTrue(FirstPersonPose.apply(pose, false, false));
             } finally {
                 FirstPersonPose.end(before);
             }
@@ -69,7 +69,7 @@ class OldHand1710Test {
             at(pose, 1, 0, 0, 0.56 + 0.4 * Math.sqrt(0.5), -0.52 + up, -0.72 - 0.4 * Math.sqrt(0.5));
             at(pose, 0, 1, 0, 0.56, -0.12 + up, -0.72);
         }
-        assertFalse(FirstPersonPose.apply(new PoseStack(), false), "nothing is left behind");
+        assertFalse(FirstPersonPose.apply(new PoseStack(), false, false), "nothing is left behind");
     }
 
     @Test

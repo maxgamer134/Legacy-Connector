@@ -70,6 +70,7 @@ public final class Brewing1122 {
             builder.addRecipe(new LegacyChange(mix));
             mixes++;
         }
+        builder.addRecipe(new TagOnlyBottle());
         for (IBrewingRecipe recipe : BrewingRecipeRegistry.getRecipes()) {
             if (recipe instanceof VanillaBrewingRecipe) continue;
             try {
@@ -135,6 +136,53 @@ public final class Brewing1122 {
         public net.minecraft.world.item.ItemStack getOutput(net.minecraft.world.item.ItemStack input, net.minecraft.world.item.ItemStack ingredient) {
             if (!isInput(input) || !isIngredient(ingredient)) return net.minecraft.world.item.ItemStack.EMPTY;
             return Stacks1122.toModern(PotionUtils.addPotionToItemStack(new ItemStack(mix.mcc$output()), PotionUtils.getPotionFromItem(Stacks1122.fromModern(input))));
+        }
+    }
+
+    /**
+     * A bottle that names a mod's potion type in its tag alone, as the ones saved before these types were potions of the game. The mixes above go by the
+     * game's potion, which it lacks: here the same mixes are looked up by the type ({@code PotionHelper.doReaction}), and what comes out has the potion.
+     */
+    private record TagOnlyBottle() implements net.neoforged.neoforge.common.brewing.IBrewingRecipe {
+        /** The type of such a bottle, or null for any other stack. */
+        private static PotionType type(net.minecraft.world.item.ItemStack input) {
+            if (input.isEmpty() || input.getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                    net.minecraft.world.item.alchemy.PotionContents.EMPTY).potion().isPresent()) return null;
+            ItemStack legacy = Stacks1122.fromModern(input);
+            if (!PotionHelper.IS_POTION_ITEM.apply(legacy)) return null;
+            PotionType type = PotionUtils.getPotionFromItem(legacy);
+            return org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.holder(type) == null ? null : type;
+        }
+
+        @Override
+        public boolean isInput(net.minecraft.world.item.ItemStack input) {
+            return type(input) != null;
+        }
+
+        @Override
+        public boolean isIngredient(net.minecraft.world.item.ItemStack ingredient) {
+            if (ingredient.isEmpty()) return false;
+            ItemStack reagent = Stacks1122.fromModern(ingredient);
+            for (var mix : java.util.List.copyOf(PotionHelper.POTION_ITEM_CONVERSIONS)) if (mix.reagent.apply(reagent)) return true;
+            for (var mix : PotionHelper.mcc$mixes()) if (mix.reagent.apply(reagent)) return true;
+            return false;
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemStack getOutput(net.minecraft.world.item.ItemStack input, net.minecraft.world.item.ItemStack ingredient) {
+            PotionType type = ingredient.isEmpty() ? null : type(input);
+            if (type == null) return net.minecraft.world.item.ItemStack.EMPTY;
+            Item bottle = Stacks1122.fromModern(input).getItem();
+            ItemStack reagent = Stacks1122.fromModern(ingredient);
+            for (var mix : java.util.List.copyOf(PotionHelper.POTION_ITEM_CONVERSIONS)) {
+                if (mix.mcc$input() == bottle && mix.mcc$output() != null && mix.reagent.apply(reagent)) {
+                    return Stacks1122.toModern(PotionUtils.addPotionToItemStack(new ItemStack(mix.mcc$output()), type));
+                }
+            }
+            for (var mix : PotionHelper.mcc$mixes()) {
+                if (mix.mcc$input() == type && mix.reagent.apply(reagent)) return Stacks1122.toModern(PotionUtils.addPotionToItemStack(new ItemStack(bottle), mix.mcc$output()));
+            }
+            return net.minecraft.world.item.ItemStack.EMPTY;
         }
     }
 

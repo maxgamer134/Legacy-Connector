@@ -13,13 +13,18 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ConfigurationTask;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import org.kylebeep.legacyconnector.core.WorldNotes;
 import org.slf4j.LoggerFactory;
 
 /** Sends a joining client the world's numbers, before the first packet of any mod: compressed and in pieces, a big pack has tens of thousands of names. */
@@ -39,6 +44,17 @@ public final class NumbersSync {
         }
     }
 
+    /** The numbers old mods know the server's modern dimensions by, for each old version ({@code WorldNotes}). */
+    public record Dimensions(CompoundTag numbers) implements CustomPacketPayload {
+        public static final Type<Dimensions> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "dimension_numbers"));
+        static final StreamCodec<io.netty.buffer.ByteBuf, Dimensions> CODEC = ByteBufCodecs.COMPOUND_TAG.map(Dimensions::new, Dimensions::numbers);
+
+        @Override
+        public Type<Dimensions> type() {
+            return TYPE;
+        }
+    }
+
     private record Task(ServerConfigurationPacketListener listener) implements ICustomConfigurationTask {
         static final ConfigurationTask.Type TYPE = new ConfigurationTask.Type(ResourceLocation.fromNamespaceAndPath("legacyconnector", "numbers"));
 
@@ -48,6 +64,10 @@ public final class NumbersSync {
             if (!listener.getConnection().isMemoryConnection() && listener.hasChannel(Piece.TYPE)) {
                 CompoundTag table = SavedNumbers.toSend();
                 if (!table.isEmpty()) for (Piece piece : pieces(table)) sender.accept(piece);
+            }
+            if (!listener.getConnection().isMemoryConnection() && listener.hasChannel(Dimensions.TYPE)) {
+                CompoundTag dimensions = WorldNotes.dimensionsToSend();
+                if (!dimensions.isEmpty()) sender.accept(new Dimensions(dimensions));
             }
             listener.finishCurrentTask(TYPE); // no answer needed: the pieces are handled before anything that is sent after them
         }
@@ -61,6 +81,7 @@ public final class NumbersSync {
     private NumbersSync() {}
 
     public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").optional().commonToClient(Dimensions.TYPE, Dimensions.CODEC, (sent, context) -> WorldNotes.onServersDimensions(sent.numbers()));
         Joiner joiner = new Joiner();
         // optional: an older layer on the other side, or none, can still connect
         event.registrar("1").optional().configurationToClient(Piece.TYPE, Piece.CODEC, (piece, context) -> {
@@ -76,6 +97,27 @@ public final class NumbersSync {
 
     public static void onConfigurationTasks(RegisterConfigurationTasksEvent event) {
         event.register(new Task(event.getListener()));
+    }
+
+    /** A dimension made while the server runs: who plays already is told its number, before anything can send them there. */
+    public static void onLevelLoad(LevelEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        var server = level.getServer();
+        if (server != null && server.getPlayerList() != null) sendDimensions(server.getPlayerList().getPlayers());
+    }
+
+    public static void sendDimensions(List<ServerPlayer> players) {
+        ClientboundCustomPayloadPacket packet = null;
+        for (ServerPlayer player : players) {
+            var line = player.connection;
+            if (line == null || line.getConnection().isMemoryConnection() || !line.hasChannel(Dimensions.TYPE)) continue;
+            if (packet == null) {
+                CompoundTag dimensions = WorldNotes.dimensionsToSend();
+                if (dimensions.isEmpty()) return;
+                packet = new ClientboundCustomPayloadPacket(new Dimensions(dimensions));
+            }
+            line.send(packet);
+        }
     }
 
     static List<Piece> pieces(CompoundTag table) {

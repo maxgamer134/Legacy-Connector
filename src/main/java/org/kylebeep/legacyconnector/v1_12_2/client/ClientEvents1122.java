@@ -149,6 +149,7 @@ public final class ClientEvents1122 {
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> postPushOut());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal.mcc$countClouds());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickRenderer());
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog::keepFogColor);
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> ClientGui1122.tickManual());
         bus.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> ClientGui1122.leaveAssigned(e.getNewScreen()));
         bus.addListener((net.neoforged.neoforge.client.event.SelectMusicEvent e) -> {
@@ -1196,6 +1197,16 @@ public final class ClientEvents1122 {
         return yaw + 180.0F;
     }
 
+    /** {@code EntityRenderer.updateRenderer}, which ran each tick a world was there and the game not paused. */
+    private static void tickRenderer() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (!Client1122.present() || mc.level == null || mc.isPaused() || mc.getCameraEntity() == null) return;
+        var eyes = net.minecraft.core.BlockPos.containing(mc.getCameraEntity().getEyePosition());
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.mcc$instance()
+                .mcc$tick(mc.level.getLightLevelDependentMagicValue(eyes), mc.options.renderDistance().get(), mc.gameRenderer);
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.mcc$instance().mcc$smooth(mc.options.smoothCamera, mc.options.sensitivity().get().floatValue());
+    }
+
     private static void onCamera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
         if (!wants(EntityViewRenderEvent.CameraSetup.class)) return;
         var entity = EntityBridge1122.wrap(e.getCamera().getEntity());
@@ -1392,15 +1403,6 @@ public final class ClientEvents1122 {
     }
 
     /** {@code EntityRenderer.updateRenderer}, which ran each tick a world was there and the game not paused. */
-    private static void tickRenderer() {
-        var mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.level == null || mc.isPaused() || mc.getCameraEntity() == null) return;
-        var eyes = net.minecraft.core.BlockPos.containing(mc.getCameraEntity().getEyePosition());
-        legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.mcc$instance()
-                .mcc$tick(mc.level.getLightLevelDependentMagicValue(eyes), mc.options.renderDistance().get(), mc.gameRenderer);
-        legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.mcc$instance().mcc$smooth(mc.options.smoothCamera, mc.options.sensitivity().get().floatValue());
-    }
-
     /** A mod's own music ticker (installed by reflection) is updated every tick and owns the music meanwhile. */
     private static void tickMusic() {
         var ticker = replacedMusic();

@@ -27,7 +27,7 @@ import testmod1122.LayeredCube1122;
 
 /** A mod that draws a model itself gets the layer it draws, or all without one (read from MultiLayerBakedModel.getQuads of Forge 1.12.2). */
 class LayerOfModel1122Test {
-    private static LayeredCube1122 cube;
+    private static LayeredCube1122 cube, cutCube, mippedCube;
 
     @BeforeAll
     static void boot() throws ReflectiveOperationException {
@@ -38,6 +38,21 @@ class LayerOfModel1122Test {
         var register = BlockBridge1122.class.getDeclaredMethod("register", legacyconnector.v1_12_2.net.minecraft.block.Block.class);
         register.setAccessible(true);
         register.invoke(null, cube);
+        cutCube = also(BlockRenderLayer.CUTOUT, "cut_cube");
+        register.invoke(null, cutCube);
+        mippedCube = also(BlockRenderLayer.CUTOUT_MIPPED, "mipped_cube");
+        register.invoke(null, mippedCube);
+    }
+
+    private static LayeredCube1122 also(BlockRenderLayer more, String name) {
+        var block = new LayeredCube1122() {
+            @Override
+            public boolean canRenderInLayer(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, BlockRenderLayer layer) {
+                return layer == more || super.canRenderInLayer(state, layer);
+            }
+        };
+        block.setRegistryName(new ResourceLocation("layerofmodel", name));
+        return block;
     }
 
     @AfterEach
@@ -76,8 +91,12 @@ class LayerOfModel1122Test {
     }
 
     private static List<Integer> drawn(BakedModel model, BlockRenderLayer layer) {
+        return drawn(cube, model, layer);
+    }
+
+    private static List<Integer> drawn(LayeredCube1122 block, BakedModel model, BlockRenderLayer layer) {
         ForgeHooksClient.setRenderLayer(layer);
-        return new Models1122.LegacyView(model).getQuads(cube.getDefaultState(), null, 0L).stream().map(q -> q.getTintIndex()).toList();
+        return new Models1122.LegacyView(model).getQuads(block.getDefaultState(), null, 0L).stream().map(q -> q.getTintIndex()).toList();
     }
 
     @Test
@@ -103,5 +122,17 @@ class LayerOfModel1122Test {
             var model = new Pieces(Map.of(RenderType.cutout(), 1), sorted);
             for (var layer : BlockRenderLayer.values()) assertEquals(List.of(1), drawn(model, layer));
         }
+    }
+
+    /** A block that asks for the cut-out layer as well: the solid piece is drawn with it (Assets1122.renderTypeOf), and the solid layer still has it. */
+    @Test
+    void theSolidPieceOfABlockThatIsAlsoCutOut() {
+        var cut = new Pieces(Map.of(RenderType.cutout(), 1, RenderType.translucent(), 2), true);
+        assertEquals(List.of(1), drawn(cutCube, cut, BlockRenderLayer.SOLID));
+        assertEquals(List.of(1), drawn(cutCube, cut, BlockRenderLayer.CUTOUT));
+        assertEquals(List.of(2), drawn(cutCube, cut, BlockRenderLayer.TRANSLUCENT));
+        var mipped = new Pieces(Map.of(RenderType.cutoutMipped(), 1, RenderType.translucent(), 2), true);
+        assertEquals(List.of(1), drawn(mippedCube, mipped, BlockRenderLayer.SOLID));
+        assertEquals(List.of(2), drawn(mippedCube, mipped, BlockRenderLayer.TRANSLUCENT));
     }
 }

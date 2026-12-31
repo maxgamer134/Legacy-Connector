@@ -5,6 +5,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerArrow;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerCape;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerCustomHead;
+import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerDeadmau5Head;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerElytra;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerEntityOnShoulder;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerHeldItem;
@@ -12,6 +13,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.layers.ArrowLayer;
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
+import net.minecraft.client.renderer.entity.layers.Deadmau5EarsLayer;
 import net.minecraft.client.renderer.entity.layers.ElytraLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.ParrotOnShoulderLayer;
@@ -43,6 +45,7 @@ public final class PlayerLayers1122 {
         Class<?> type = layer.getClass();
         if (type == PlayerItemInHandLayer.class || type == ItemInHandLayer.class) return LayerHeldItem.class;
         if (type == CustomHeadLayer.class) return LayerCustomHead.class;
+        if (type == Deadmau5EarsLayer.class) return LayerDeadmau5Head.class;
         if (type == CapeLayer.class) return LayerCape.class;
         if (type == ElytraLayer.class) return LayerElytra.class;
         if (type == ArrowLayer.class) return LayerArrow.class;

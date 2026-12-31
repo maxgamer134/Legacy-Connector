@@ -126,8 +126,8 @@ public class PlayerControllerMP {
     public void attackEntity(EntityPlayer player, legacyconnector.v1_7_10.net.minecraft.entity.Entity target) {
         var m = mode();
         var local = local();
-        if (m == null || local == null || target == null || target.mcc$entity() == null) return;
-        m.attack(local, target.mcc$entity());
+        if (m == null || local == null || target == null || target.mcc$target() == null) return;
+        m.attack(local, target.mcc$target());
     }
 
     /** Right-clicks the block at (x, y, z) on {@code side} with the held item; true when something happened. */
@@ -199,8 +199,8 @@ public class PlayerControllerMP {
     public boolean interactWithEntitySendPacket(EntityPlayer player, legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
         var m = mode();
         var local = local();
-        if (m == null || local == null || entity == null || entity.mcc$entity() == null) return false;
-        return m.interact(local, entity.mcc$entity(), net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction();
+        if (m == null || local == null || entity == null || entity.mcc$target() == null) return false;
+        return m.interact(local, entity.mcc$target(), net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction();
     }
 
     /** Releases the item in use (a drawn bow fires). */

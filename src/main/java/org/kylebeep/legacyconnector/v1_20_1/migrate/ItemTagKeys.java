@@ -116,6 +116,14 @@ final class ItemTagKeys {
             return value == null && emptyCompound(rest) ? rest.copy() : value;
         }
 
+        /**
+         * Whether {@link #read} with nothing in the custom data answers a tag, told from the components alone; null when only converting tells.
+         * Asked only of a key that is {@link #present} and on the stack.
+         */
+        Boolean bare(ItemStack stack) {
+            return null;
+        }
+
         /** Writes the value ({@code null}: the key was removed) into the components; what they cannot take goes into {@code custom} under the key. */
         void write(ItemStack stack, Map<String, Tag> custom, Tag now, HolderLookup.Provider provider) {
             Tag rest = custom.get(name);
@@ -268,6 +276,13 @@ final class ItemTagKeys {
         }
 
         @Override
+        Boolean bare(ItemStack stack) {
+            ItemEnchantments e = stack.get(type);
+            if (e != null) for (var entry : e.entrySet()) if (entry.getKey().unwrapKey().isPresent()) return true;
+            return false;
+        }
+
+        @Override
         byte kind() {
             return Tag.TAG_LIST;
         }
@@ -343,6 +358,14 @@ final class ItemTagKeys {
     private static final class DisplayKey extends Key {
         DisplayKey() {
             super("display", DataComponents.CUSTOM_NAME, DataComponents.LORE, DataComponents.DYED_COLOR, DataComponents.ITEM_NAME, DataComponents.MAP_COLOR);
+        }
+
+        @Override
+        Boolean bare(ItemStack stack) {
+            ItemLore lore = own(stack, DataComponents.LORE);
+            Component itemName = own(stack, DataComponents.ITEM_NAME);
+            return own(stack, DataComponents.CUSTOM_NAME) != null || lore != null && !lore.lines().isEmpty() || own(stack, DataComponents.DYED_COLOR) != null
+                    || itemName != null && itemName.getContents() instanceof TranslatableContents || isMap(stack) && own(stack, DataComponents.MAP_COLOR) != null;
         }
 
         @Override
@@ -477,6 +500,11 @@ final class ItemTagKeys {
         /** The stack's own modifiers: a component that only hides the item's default ones ({@code HideFlags}) has none. */
         private static ItemAttributeModifiers modifiers(ItemStack stack) {
             return ownModifiers(stack) ? stack.get(DataComponents.ATTRIBUTE_MODIFIERS) : null;
+        }
+
+        @Override
+        Boolean bare(ItemStack stack) {
+            return modifiers(stack) != null;
         }
 
         @Override
@@ -810,6 +838,21 @@ final class ItemTagKeys {
         }
 
         @Override
+        Boolean bare(ItemStack stack) {
+            CustomData data = own(stack, DataComponents.BLOCK_ENTITY_DATA);
+            if (data != null && !data.isEmpty()) return true;
+            ItemContainerContents contents = own(stack, DataComponents.CONTAINER);
+            if (contents != null && contents != ItemContainerContents.EMPTY && contents.nonEmptyItems().iterator().hasNext()) return true;
+            LockCode lock = own(stack, DataComponents.LOCK);
+            if (lock != null && !lock.key().isEmpty()) return true;
+            var layers = own(stack, DataComponents.BANNER_PATTERNS);
+            if (layers != null && !layers.layers().isEmpty()) return true;
+            if (own(stack, DataComponents.BASE_COLOR) != null || readPart(stack, "sherds") != null) return true;
+            var bees = own(stack, DataComponents.BEES);
+            return bees != null && !bees.isEmpty();
+        }
+
+        @Override
         byte kind() {
             return Tag.TAG_COMPOUND;
         }
@@ -866,6 +909,12 @@ final class ItemTagKeys {
     private static final class EntityKey extends Key {
         EntityKey() {
             super("EntityTag", DataComponents.ENTITY_DATA);
+        }
+
+        @Override
+        Boolean bare(ItemStack stack) {
+            CustomData data = own(stack, DataComponents.ENTITY_DATA);
+            return data != null && !data.isEmpty();
         }
 
         @Override

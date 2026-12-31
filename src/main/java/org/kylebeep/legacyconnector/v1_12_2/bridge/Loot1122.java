@@ -147,7 +147,8 @@ public final class Loot1122 {
         String name = legacy.getName();
         if (legacy.mcc$sourcePool() != null && LootPoolProvenance1122.isAlias(legacy.mcc$sourcePool(), name))
             name = legacy.mcc$sourcePool().getName();
-        else if (legacy.mcc$sourcePool() != null && "pool0".equals(legacy.mcc$sourcePool().getName()) && "main".equals(name))
+        else if (legacy.mcc$sourcePool() != null && "pool0".equals(legacy.mcc$sourcePool().getName()) && "main".equals(name)
+                && !LootPoolProvenance1122.isWritten(legacy.mcc$sourcePool()))
             name = "pool0"; // the name the old mod saw is no new name for the game's pool
         if (named && name != null) b.name(name);
         for (LootEntry e : legacy.mcc$entries()) {
@@ -161,7 +162,7 @@ public final class Loot1122 {
         if (legacy.mcc$sourcePool() != null) {
             for (var function : LootMetadata1122.functions(legacy.mcc$sourcePool())) b.apply(() -> function);
         }
-        return b.build();
+        return "pool0".equals(legacy.getName()) ? LootPoolProvenance1122.written(b.build()) : b.build();
     }
 
     @SuppressWarnings("unchecked")

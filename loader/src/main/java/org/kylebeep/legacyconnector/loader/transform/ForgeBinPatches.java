@@ -34,11 +34,34 @@ public final class ForgeBinPatches {
 
     private final Map<String, List<Patch>> bySource;
 
-    private ForgeBinPatches(Map<String, List<Patch>> bySource) {
+    private final Path jar;
+
+    private ForgeBinPatches(Map<String, List<Patch>> bySource, Path jar) {
         this.bySource = bySource;
+        this.jar = jar;
     }
 
-    public static final ForgeBinPatches NONE = new ForgeBinPatches(Map.of());
+    public static final ForgeBinPatches NONE = new ForgeBinPatches(Map.of(), null);
+
+    /** The jar's own classes without its patches (tests). */
+    static ForgeBinPatches of(Path jar) {
+        return new ForgeBinPatches(Map.of(), jar);
+    }
+
+    /** A class of Forge's own (internal name) as its jar has it, or null. */
+    byte[] forgeClass(String name) {
+        if (jar == null) return null;
+        try (ZipFile zip = new ZipFile(jar.toFile())) {
+            ZipEntry e = zip.getEntry(name + ".class");
+            if (e == null) return null;
+            try (InputStream in = zip.getInputStream(e)) {
+                return in.readAllBytes();
+            }
+        } catch (IOException e) {
+            LOG.debug("Legacy Connector: Forge's class {} could not be read: {}", name, e.toString());
+            return null;
+        }
+    }
 
     /** The patches of a Forge universal jar; {@link #NONE} when it cannot be read (the scan then sees vanilla classes, as before). */
     public static ForgeBinPatches read(Path forgeJar, Path cache) {
@@ -66,7 +89,7 @@ public final class ForgeBinPatches {
                     Files.move(part, cache, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }
             }
-            return new ForgeBinPatches(parse(patchJar));
+            return new ForgeBinPatches(parse(patchJar), forgeJar);
         } catch (IOException | RuntimeException e) {
             LOG.warn("Legacy Connector: Forge's patches of Minecraft's classes could not be read from {}: {}", forgeJar, e.toString());
             return NONE;

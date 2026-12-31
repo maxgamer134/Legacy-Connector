@@ -3631,6 +3631,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * {@code block/} and {@code item/} so the atlas gets a source for each.
      */
     public static void registerModelTextures(Map<String, Supplier<byte[]>> out) {
+        java.util.Set<String> added = addedDomains();
         java.util.ArrayDeque<String> queue = new java.util.ArrayDeque<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (var e : out.entrySet()) {
@@ -3655,7 +3656,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             ResourceLocation name = item.getRegistryName() == null ? null : ResourceLocation.parse(UnitIds1122.namespace(item.getRegistryName().getNamespace()) + ":" + Ids.normalizePath(item.getRegistryName().getPath()));
             if (name != null && !name.getNamespace().equals("minecraft")) queue.add(name.getNamespace() + ":item/" + name.getPath());
         }
-        int added = 0;
+        int more = 0;
         while (!queue.isEmpty()) {
             String model = queue.poll();
             int colon = model.indexOf(':');
@@ -3663,6 +3664,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             if (ns.equals("minecraft") || !seen.add(model)) continue;
             JsonObject json = modelJson(ns + ":" + Ids.normalizePath(colon < 0 ? model : model.substring(colon + 1)), out);
             if (json == null) continue;
+            if (added.contains(ns)) json = addedModel(ns, Ids.normalizePath(model.substring(colon + 1)), json, out);
             if (json.has("textures") && json.get("textures").isJsonObject()) {
                 for (var t : json.getAsJsonObject("textures").entrySet()) {
                     if (!t.getValue().isJsonPrimitive()) continue;
@@ -3674,7 +3676,11 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     if (tns.equals("minecraft") && !path.startsWith("block") && !path.startsWith("item") && path.indexOf('/') > 0) {
                         // the game's own picture of a bed or a shulker on a mod's block ("entity/bed/red")
                         org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.register("minecraft:" + path);
-                        added++;
+                        more++;
+                        continue;
+                    }
+                    if (added.contains(tns) && org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.servedAtRunTime(ResourceLocation.fromNamespaceAndPath(tns, path))) {
+                        org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.register(tns + ":" + path);
                         continue;
                     }
                     if (tns.equals("minecraft") || path.startsWith("blocks/") || path.startsWith("items/") || path.startsWith("block/") || path.startsWith("item/")) continue;
@@ -3682,7 +3688,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     String file = "assets/" + tns + "/textures/" + path + ".png";
                     if (!resourceExists(file) && !out.containsKey(file)) continue;
                     org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.register(tns + ":" + path);
-                    added++;
+                    more++;
                 }
             }
             if (json.has("parent") && json.get("parent").isJsonPrimitive()) {
@@ -3708,7 +3714,38 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 }
             }
         }
-        if (added > 0) LOG.info("1.12.2 model textures outside blocks/ and items/: {} added to the atlas", added);
+        if (more > 0) LOG.info("1.12.2 model textures outside blocks/ and items/: {} added to the atlas", more);
+    }
+
+    /** The domains of the resource packs mods added while the game runs. */
+    private static java.util.Set<String> addedDomains() {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        try {
+            var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+            for (boolean forced : new boolean[] {false, true}) for (String domain : mc.mcc$runtimeExtraPackDomains(forced)) out.add(UnitIds1122.own(domain));
+        } catch (RuntimeException | LinkageError e) {
+            // no client
+        }
+        return out;
+    }
+
+    /**
+     * A model that only a pack added while the game runs has: the game takes its models from a list of the packs' files, and an old pack can only be asked
+     * for a name, so the generated pack has the model (its names those of the game), and the list with it.
+     */
+    static JsonObject addedModel(String ns, String path, JsonObject json, Map<String, Supplier<byte[]>> out) {
+        String file = "assets/" + ns + "/models/" + path + ".json";
+        if (out.containsKey(file) || resourceExists(file)) return json;
+        String text = json.toString();
+        try {
+            text = (String) Class.forName("org.kylebeep.legacyconnector.loader.resource.LegacyResourceConverter", true, Assets1122.class.getClassLoader())
+                    .getMethod("addedModel", String.class).invoke(null, text);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            // no loader: the model as it is
+        }
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        out.put(file, () -> bytes);
+        return JsonParser.parseString(text).getAsJsonObject();
     }
 
     /** Every model id a blockstate file names (variants, multipart), as "namespace:path". */

@@ -851,8 +851,8 @@ public abstract class EntityLivingBase extends Entity {
 
     public static legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer mcc$get$attackingPlayer(EntityLivingBase e) {
         var l = e.mcc$living();
-        return l != null && EntityBridge1122.wrap(l.getLastHurtByMob()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p
-                && org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.lastHurtByPlayerTime(l) > 0 ? p : null;
+        return l != null && l.lastHurtByPlayer != null
+                && EntityBridge1122.wrap(l.lastHurtByPlayer) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p ? p : null;
     }
 
     public static void mcc$set$attackingPlayer(EntityLivingBase e, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer v) {
@@ -1065,6 +1065,7 @@ public abstract class EntityLivingBase extends Entity {
     /** The loot of a death: the loot table (when the mod gives one) or dropFewItems, then the equipment. */
     protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, DamageSource source) {
         dropFewItems(wasRecentlyHit, lootingModifier);
+        dropEquipment(wasRecentlyHit, lootingModifier);
     }
 
     protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier) {
@@ -1080,7 +1081,6 @@ public abstract class EntityLivingBase extends Entity {
 
     public final void mcc$dropLoot(boolean recentlyHit, int looting, DamageSource source) {
         dropLoot(recentlyHit, looting, source);
-        dropEquipment(recentlyHit, looting);
     }
 
     protected boolean canDropLoot() {
@@ -1097,7 +1097,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public final int mcc$experience() {
-        return getExperiencePoints(null);
+        return getExperiencePoints(mcc$get$attackingPlayer(this)); // onDeathUpdate hands over the player who hurt it last
     }
 
     /** One tick of lying dead (the modern tickDeath). */
@@ -1259,11 +1259,11 @@ public abstract class EntityLivingBase extends Entity {
 
     protected void applyEntityAttributes() {
         var map = getAttributeMap();
-        map.registerAttribute(SharedMonsterAttributes.MAX_HEALTH);
-        map.registerAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE);
-        map.registerAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
-        map.registerAttribute(SharedMonsterAttributes.ARMOR);
-        map.registerAttribute(SharedMonsterAttributes.ARMOR_TOUGHNESS);
+        map.mcc$register(SharedMonsterAttributes.MAX_HEALTH);
+        map.mcc$register(SharedMonsterAttributes.KNOCKBACK_RESISTANCE);
+        map.mcc$register(SharedMonsterAttributes.MOVEMENT_SPEED);
+        map.mcc$register(SharedMonsterAttributes.ARMOR);
+        map.mcc$register(SharedMonsterAttributes.ARMOR_TOUGHNESS);
     }
 
     /** The attribute map if one was made already (no map is made). */
@@ -1614,7 +1614,9 @@ public abstract class EntityLivingBase extends Entity {
 
     public float getAIMoveSpeed() {
         var l = mcc$living();
-        return l != null ? l.getSpeed() : 0.1F;
+        if (l == null) return 0.1F;
+        var h = mcc$livingHost();
+        return h != null ? h.mcc$superSpeed() : l.getSpeed(); // the host's getSpeed asks a mod's own of this
     }
 
     public void setAIMoveSpeed(float speed) {

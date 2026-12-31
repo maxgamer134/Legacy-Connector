@@ -40,6 +40,39 @@ public final class CritCompat {
         return decodeWith(codec, json, ops());
     }
 
+    /**
+     * A predicate a mod reads, from 1.20.1's keys ({@code tag}, {@code nbt}, {@code biome}...) as well: the codec ignores a key it does not know, and a
+     * predicate that lost its tag matches everything. The loader's converter does it, reached by name as {@link ConventionTags1201} reaches its tag table.
+     */
+    static <T> T decodeOld(String kind, Codec<T> codec, JsonElement json) {
+        if (json == null || json.isJsonNull()) return null;
+        if (Converter.LEGACY_PREDICATE != null) {
+            try {
+                json = com.google.gson.JsonParser.parseString((String) Converter.LEGACY_PREDICATE.invokeExact(kind, json.toString()));
+            } catch (Throwable t) {
+                LOG.warn("Cannot convert the {} predicate {}: {}", kind, json, t.toString());
+            }
+        }
+        // without a decode in progress a tag may not be known yet (loot tables are read before the tags are bound): it is made, as the game's own loot reader does
+        DynamicOps<?> ops = CURRENT.get();
+        if (ops == null) ops = RegistryOps.create(JsonOps.INSTANCE, LootTableRegistries.tagAdding(MigrateContext.registries()));
+        return decodeWith(codec, json, ops);
+    }
+
+    private static final class Converter {
+        static final java.lang.invoke.MethodHandle LEGACY_PREDICATE = find();
+
+        private static java.lang.invoke.MethodHandle find() {
+            try {
+                Class<?> c = Class.forName("org.kylebeep.legacyconnector.loader.resource.DataConverter1201", true, CritCompat.class.getClassLoader());
+                return java.lang.invoke.MethodHandles.publicLookup().findStatic(c, "legacyPredicate",
+                        java.lang.invoke.MethodType.methodType(String.class, String.class, String.class));
+            } catch (ReflectiveOperationException | LinkageError e) {
+                return null;
+            }
+        }
+    }
+
     private static <T, U> T decodeWith(Codec<T> codec, JsonElement json, DynamicOps<U> ops) {
         U converted = JsonOps.INSTANCE.convertTo(ops, json);
         var result = codec.parse(ops, converted);
@@ -99,7 +132,7 @@ public final class CritCompat {
 
     /** {@code EntityPredicate.fromJson(json, name, context)}: a list of loot conditions, or one entity predicate (what most files have). */
     public static ContextAwarePredicate entityFromJson(JsonObject json, String name, LegacyDeserializationContext context) {
-        ContextAwarePredicate p = json.has(name) ? decode(EntityPredicate.ADVANCEMENT_CODEC, json.get(name)) : null;
+        ContextAwarePredicate p = json.has(name) ? decodeOld("entity", EntityPredicate.ADVANCEMENT_CODEC, json.get(name)) : null;
         return p == null ? anyPlayer() : p;
     }
 
@@ -169,7 +202,7 @@ public final class CritCompat {
             var factory = type == null ? null : CUSTOM_ITEM_PREDICATES.get(type);
             if (factory != null) return factory.apply(json.getAsJsonObject());
         }
-        ItemPredicate p = decode(ItemPredicate.CODEC, json);
+        ItemPredicate p = decodeOld("item", ItemPredicate.CODEC, json);
         return p == null ? anyItem() : p;
     }
 
@@ -186,7 +219,7 @@ public final class CritCompat {
     }
 
     public static EntityPredicate entityPredicateFromJson(JsonElement json) {
-        EntityPredicate p = decode(EntityPredicate.CODEC, json);
+        EntityPredicate p = decodeOld("entity", EntityPredicate.CODEC, json);
         return p == null ? anyEntity() : p;
     }
 
@@ -196,12 +229,12 @@ public final class CritCompat {
 
     /** {@code DamageSourcePredicate.fromJson(JsonElement)} (1.20.1): a predicate that is codec-decoded in 1.21.1; absent or malformed JSON is the match-anything predicate. */
     public static net.minecraft.advancements.critereon.DamageSourcePredicate damageSourceFromJson(JsonElement json) {
-        net.minecraft.advancements.critereon.DamageSourcePredicate p = decode(net.minecraft.advancements.critereon.DamageSourcePredicate.CODEC, json);
+        net.minecraft.advancements.critereon.DamageSourcePredicate p = decodeOld("damage", net.minecraft.advancements.critereon.DamageSourcePredicate.CODEC, json);
         return p == null ? new net.minecraft.advancements.critereon.DamageSourcePredicate(java.util.List.of(), java.util.Optional.empty(), java.util.Optional.empty(), java.util.Optional.empty()) : p;
     }
 
     public static LocationPredicate locationFromJson(JsonElement json) {
-        LocationPredicate p = decode(LocationPredicate.CODEC, json);
+        LocationPredicate p = decodeOld("location", LocationPredicate.CODEC, json);
         return p == null ? anyLocation() : p;
     }
 
