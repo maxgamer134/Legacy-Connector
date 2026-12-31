@@ -241,6 +241,9 @@ public final class GenerationReader {
         /** What generators and placed blocks write, by jar ({@link GenerationTable.Answers#writes}). */
         private final Map<Jar, Map<String, String>> writes = new HashMap<>();
         private final Map<Jar, FieldUse.Index> single = new HashMap<>();
+        /** Jars whose code was followed because another one asked, with what that asked: their own turn need not do it again. */
+        private final Map<Jar, GenerationTable.Alone> followed = new HashMap<>();
+        private final Map<Jar, java.util.Set<String>> askedFor = new HashMap<>();
         /** Whether code may be read to answer: not while the kept answers are only looked through. */
         private boolean reading;
 
@@ -295,7 +298,10 @@ public final class GenerationReader {
             } else {
                 if (!reading) throw new IllegalStateException("the code of " + jar.name + " has to be read first");
                 try (Asked code = new Asked(this, jar)) {
-                    out.putAll(GenerationTable.writes(code.all(), code));
+                    GenerationTable.Alone all = GenerationTable.alone(code.all(), code);
+                    out.putAll(all.writes);
+                    followed.put(jar, all);
+                    askedFor.put(jar, code.questions);
                 } catch (IOException e) {
                     throw new java.io.UncheckedIOException("what the generators of " + jar.name + " write is not known", e);
                 }
@@ -414,6 +420,7 @@ public final class GenerationReader {
         private final Map<String, java.util.Optional<ClassNode>> read = new HashMap<>();
         private final Map<String, java.util.Optional<List<String>>> up = new HashMap<>();
         private final Map<Jar, ZipFile> open = new HashMap<>();
+        private final Map<String, String> writers = new HashMap<>();
 
         Asked(Set set, Jar of) {
             this.set = set;
@@ -481,8 +488,9 @@ public final class GenerationReader {
 
         @Override
         public String writtenBy(String field, boolean own) {
-            questions.add((own ? "o " : "w ") + field);
-            return set.writtenBy(of, field, own);
+            String question = (own ? "o " : "w ") + field;
+            questions.add(question);
+            return writers.computeIfAbsent(question, q -> set.writtenBy(of, field, own)); // many generators of a mod read the same
         }
 
         @Override
@@ -558,7 +566,10 @@ public final class GenerationReader {
         List<String> lines = new ArrayList<>(List.of(set.game));
         int free = 0, all = 0;
         try (Asked code = new Asked(set, jar)) {
-            GenerationTable.Answers answers = GenerationTable.answers(code.all(), code);
+            GenerationTable.Alone alone = set.followed.remove(jar);
+            if (alone == null) alone = GenerationTable.alone(code.all(), code);
+            else code.questions.addAll(set.askedFor.remove(jar));
+            GenerationTable.Answers answers = GenerationTable.answers(alone, code);
             String table = GenerationTable.text(answers);
             if (table != null) for (String row : table.split("\n")) lines.add("g\t" + row);
             for (String c : answers.judged()) {

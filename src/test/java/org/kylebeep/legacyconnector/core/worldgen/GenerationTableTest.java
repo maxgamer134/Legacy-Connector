@@ -74,6 +74,46 @@ class GenerationTableTest {
         }
     }
 
+    /** What a mod keeps with a chunk. */
+    static class ChunkData {
+        final java.util.Set<String> marked = new java.util.HashSet<>();
+    }
+
+    static class Chunk {
+        ChunkData data;
+    }
+
+    /** Marks in the chunk's data what it made. */
+    static class Veins {
+        int generate(int x, Chunk chunk) {
+            chunk.data.marked.add("vein " + x);
+            return x;
+        }
+    }
+
+    /** Makes only what the one before marked. */
+    static class Rocks {
+        int generate(int x, Chunk chunk) {
+            return chunk.data.marked.contains("vein " + x) ? 1 : 0;
+        }
+    }
+
+    /** Tells the one after it to stop. */
+    static class Late {
+        static boolean stop;
+
+        int generate(int x) {
+            stop = x > 0;
+            return x;
+        }
+    }
+
+    static class Early {
+        int generate(int x) {
+            return Late.stop ? 0 : x;
+        }
+    }
+
     private static final GenerationState.Code OUTSIDE = new GenerationState.Code() {
         @Override
         public ClassNode get(String name) {
@@ -124,6 +164,37 @@ class GenerationTableTest {
         String[] provide = rows.get("provideChunk");
         assertEquals("turn", provide[2], "a call with a copy would leave it in the copy: " + String.join("|", provide));
         assertTrue(provide[7].contains("Provider.ground") && !provide[7].contains("Provider.scratch"), provide[7]);
+    }
+
+    /** The classes under a mod's name: the layer's own package counts as the game's. */
+    private static Map<String, String[]> byClass(ClassNode... jar) {
+        String here = GenerationTableTest.class.getPackageName().replace('.', '/') + "/";
+        var names = new org.objectweb.asm.commons.Remapper() {
+            @Override
+            public String map(String name) {
+                return name.startsWith(here) ? "a/mod/" + name.substring(here.length()) : name;
+            }
+        };
+        List<ClassNode> mod = new ArrayList<>();
+        for (ClassNode c : jar) {
+            ClassNode named = new ClassNode();
+            c.accept(new org.objectweb.asm.commons.ClassRemapper(named, names));
+            mod.add(named);
+        }
+        return GenerationTable.of(mod, OUTSIDE).lines().map(l -> l.split("\t", -1)).collect(Collectors.toMap(r -> r[0].substring(r[0].lastIndexOf('$') + 1), r -> r));
+    }
+
+    /** Neither the generator that hands a value on nor the one that reads it runs without the turn, whether the value is with the chunk or static. */
+    @Test
+    void aValueHandedToTheNextGeneratorKeepsBothInTurn() {
+        var rows = byClass(node(Veins.class, "IWorldGenerator"), node(Rocks.class, "IWorldGenerator"), node(Late.class, "IWorldGenerator"), node(Early.class, "IWorldGenerator"),
+                node(Chunk.class, null), node(ChunkData.class, null));
+        assertEquals(4, rows.size());
+        for (String[] row : rows.values()) assertEquals("turn", row[2], String.join("|", row));
+        assertTrue(rows.get("Rocks")[7].contains("ChunkData.marked"), rows.get("Rocks")[7]);
+        assertTrue(rows.get("Early")[7].contains("Late.stop"), rows.get("Early")[7]);
+        // the reader alone is free: it is the writer in the same jar that keeps it in turn
+        assertEquals("free", byClass(node(Rocks.class, "IWorldGenerator"), node(Chunk.class, null), node(ChunkData.class, null)).get("Rocks")[2]);
     }
 
     @Test
@@ -234,6 +305,28 @@ class GenerationTableTest {
     void whatTheFirstCallSetsUpAndABlockEmptiesIsShared() {
         String[] row = table(node(SetsUpOnce.class, "IWorldGenerator"), block(EmptyingBlock.class)).get("generate");
         assertEquals("turn", row[2], String.join("|", row));
+    }
+
+    /** The limit is a number of steps: beyond it the answer is the turn, and the code behind the blocks cannot use up what the generators have. */
+    @Test
+    void codeBeyondTheLimitTakesTheTurn() {
+        long most = GenerationState.most, placed = GenerationState.mostPlaced;
+        var jar = List.of(node(Generator.class, "IWorldGenerator"), block(Counts.class));
+        try {
+            var known = GenerationTable.answers(jar, OUTSIDE);
+            assertTrue(known.generators().get(0).free(), known.generators().toString());
+            GenerationState.mostPlaced = 1;
+            var blocks = GenerationTable.answers(jar, OUTSIDE);
+            assertTrue(blocks.generators().get(0).free(), blocks.generators().toString());
+            assertTrue(blocks.placed().get(field(Counts.class, "onBlockAdded")).contains("too much code"), blocks.placed().toString());
+            GenerationState.most = 1;
+            var none = GenerationTable.answers(jar, OUTSIDE);
+            assertEquals(java.util.Set.of("too much code to follow"), none.generators().get(0).shared().keySet());
+            assertEquals(none.generators(), GenerationTable.answers(jar, OUTSIDE).generators());
+        } finally {
+            GenerationState.most = most;
+            GenerationState.mostPlaced = placed;
+        }
     }
 
     @Test

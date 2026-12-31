@@ -19,6 +19,11 @@ import org.objectweb.asm.tree.ClassNode;
 public final class GenerationSurvey {
     private GenerationSurvey() {}
 
+    /** The time this thread has worked, not the time that passed: other programs run beside it. */
+    static long cpu() {
+        return java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
+    }
+
     /** Classes on the class path: those of the layer's own world generation are followed like the jar's. */
     public static final class ClassPath implements GenerationState.Code {
         private final Map<String, Optional<ClassNode>> known = new HashMap<>();
@@ -100,7 +105,7 @@ public final class GenerationSurvey {
                     try (InputStream in = f.getInputStream(e)) {
                         byte[] bytes = in.readAllBytes();
                         code.read(bytes);
-                        randoms(line.split("\t")[0], bytes);
+                        if (RANDOMS) randoms(line.split("\t")[0], bytes);
                     } catch (RuntimeException broken) {
                         // not a class
                     }
@@ -113,6 +118,8 @@ public final class GenerationSurvey {
                 single.computeIfAbsent(of, k -> new java.util.LinkedHashMap<>()).put(jar, alone);
             }
         }
+
+        private static final boolean RANDOMS = Boolean.getBoolean("randoms");
 
         /** Says what is put into a field declared as java.util.Random, unless it is a new java.util.Random. */
         private static void randoms(String label, byte[] bytes) {
@@ -132,6 +139,8 @@ public final class GenerationSurvey {
         /** By old game and jar: what the jar alone does with other mods' fields. */
         private final Map<String, Map<Path, FieldUse.Index>> single = new HashMap<>();
         final Map<Path, Map<String, String>> writes = new HashMap<>();
+        final Map<Path, GenerationTable.Alone> followed = new HashMap<>();
+        final Map<String, Long> spent = new java.util.TreeMap<>();
         private Path asking;
 
         private List<String> up(String name) {
@@ -139,8 +148,19 @@ public final class GenerationSurvey {
             return c == null ? name.startsWith("legacyconnector/") ? parents(name) : null : parents(name);
         }
 
+        private final Map<String, String> writers = new HashMap<>();
+        private Path writersOf;
+
         @Override
         public String writtenBy(String field, boolean ofItself) {
+            if (!asking.equals(writersOf)) writers.clear();
+            writersOf = asking;
+            String question = (ofItself ? "o " : "w ") + field, known = writers.get(question);
+            if (known == null) writers.put(question, known = writer(field, ofItself));
+            return known;
+        }
+
+        private String writer(String field, boolean ofItself) {
             String bare = GenerationTable.bare(field);
             int dot = bare.lastIndexOf('.');
             if (dot < 0 || ofItself && bare.startsWith("legacyconnector/")) return "";
@@ -161,7 +181,12 @@ public final class GenerationSurvey {
                     try {
                         List<ClassNode> classes = classes(jar);
                         own = names(classes);
-                        theirs = GenerationTable.writes(classes, this);
+                        long start = cpu();
+                        GenerationTable.Alone all = GenerationTable.alone(classes, this);
+                        theirs = all.writes;
+                        System.out.println("ALONE " + jar.getParent().getFileName() + "/" + jar.getFileName() + ": " + all.steps + " steps, " + all.generatorSteps + " for the generators, " + (cpu() - start) / 1_000_000 + " ms (asked)");
+                        followed.put(jar, all);
+                        spent.merge("following the code of jars asked", cpu() - start, Long::sum);
                     } catch (IOException | RuntimeException | StackOverflowError broken) {
                         theirs = Map.of();
                         System.out.println("NOT READ for its writes: " + jar.getFileName() + " " + broken);
@@ -289,6 +314,8 @@ public final class GenerationSurvey {
     }
 
     public static void main(String[] args) throws IOException {
+        GenerationState.most = Long.getLong("steps", GenerationState.most);
+        GenerationState.mostPlaced = Long.getLong("placed", GenerationState.mostPlaced);
         List<String> jars = Files.readAllLines(Path.of(args[0]), StandardCharsets.UTF_8);
         ClassPath code = new ClassPath();
         int entries = 0, free = 0;
@@ -296,9 +323,9 @@ public final class GenerationSurvey {
             out.println("jar\tentry\tfree\tshared\town scratch\tstatic scratch\tonce\trunning randoms\treads");
             for (String line : jars) code.add(Path.of(line.split("\t")[1]));
             code.hierarchy(jars, Path.of(args[2]));
-            long before = System.nanoTime();
+            long before = cpu();
             code.uses(jars);
-            System.out.println("PART fields every jar uses of others': " + (System.nanoTime() - before) / 1_000_000 + " ms for " + jars.size() + " jars");
+            System.out.println("PART fields every jar uses of others': " + (cpu() - before) / 1_000_000 + " ms for " + jars.size() + " jars");
             for (String line : jars) {
                 String[] parts = line.split("\t");
                 if (parts.length > 3 && parts[3].equals("other")) continue; // only there for the mods that call it
@@ -306,13 +333,21 @@ public final class GenerationSurvey {
                 Path jar = Path.of(parts[1]);
                 List<ClassNode> classes = ClassPath.classes(jar);
                 int here = 0, freeHere = 0;
-                long start = System.nanoTime();
+                long start = cpu();
                 code.of(jar);
                 code.own = ClassPath.names(classes);
                 code.asking = jar;
                 List<GenerationState.Verdict> all;
                 try {
-                    GenerationTable.Answers answers = GenerationTable.answers(classes, code);
+                    GenerationTable.Alone alone = code.followed.remove(jar);
+                    if (alone == null) {
+                        alone = GenerationTable.alone(classes, code);
+                        System.out.println("ALONE " + label + ": " + alone.steps + " steps, " + alone.generatorSteps + " for the generators, " + (cpu() - start) / 1_000_000 + " ms");
+                    }
+                    long asks = cpu();
+                    code.spent.merge("following its own code", asks - start, Long::sum);
+                    GenerationTable.Answers answers = GenerationTable.answers(alone, code);
+                    code.spent.merge("asking others, with their code", cpu() - asks, Long::sum);
                     code.writes.put(jar, answers.writes());
                     all = answers.generators();
                 } catch (RuntimeException | StackOverflowError broken) {
@@ -327,9 +362,12 @@ public final class GenerationSurvey {
                 entries += here;
                 free += freeHere;
                 out.flush();
-                if (here > 0) System.out.println(label + ": " + freeHere + " of " + here + " entry points free, " + (System.nanoTime() - start) / 1_000_000 + " ms");
+                if (here > 0) System.out.println(label + ": " + freeHere + " of " + here + " entry points free, " + (cpu() - start) / 1_000_000 + " ms");
             }
         }
+        code.spent.forEach((what, nanos) -> System.out.println("PART " + what + ": " + nanos / 1_000_000 + " ms"));
+        for (var pool : java.lang.management.ManagementFactory.getMemoryPoolMXBeans()) System.out.println("PEAK " + pool.getName() + ": " + pool.getPeakUsage().getUsed() / 1_000_000 + " MB");
+        for (var gc : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) System.out.println("PART " + gc.getName() + ": " + gc.getCollectionCount() + " times, " + gc.getCollectionTime() + " ms");
         System.out.println("GENERATION SURVEY " + jars.size() + " jars, " + entries + " entry points, " + free + " free");
     }
 }
