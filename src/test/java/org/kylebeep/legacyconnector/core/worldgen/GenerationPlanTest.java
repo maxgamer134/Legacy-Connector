@@ -166,6 +166,29 @@ class GenerationPlanTest {
         }
     }
 
+    static final class RunsOn {
+        Random rand;
+        static Random all;
+    }
+
+    /** Declared as the game's random, a field may hold a mod's own one, which two calls must not draw from at once. */
+    @Test
+    void onlyTheGamesOwnRandomRunsOnBesideOthers() {
+        var lock = LegacyModLocks.of(java.sql.Driver.class);
+        String own = "own " + at(RunsOn.class, "rand") + ">#seed", all = "static " + at(RunsOn.class, "all") + ">#seed";
+        Object[][] cases = {{own, new Random(), new Random() { }, false}, {own, new Random() { }, new Random(), true}, {all, null, new Random(), false}, {all, null, new Random() { }, true},
+                {"other biome>#seed", null, null, true}};
+        for (Object[] c : cases) {
+            var generator = new RunsOn();
+            generator.rand = (Random) c[1];
+            RunsOn.all = (Random) c[2];
+            var plan = GenerationPlan.read(new String[] {RunsOn.class.getName(), "generate", "free", "", "", "", (String) c[0], ""}, RunsOn.class);
+            var seen = new AtomicInteger();
+            for (int i = 0; i < 2; i++) plan.call(lock, generator, null, 0, 0, g -> seen.addAndGet(lock.isHeldByCurrentThread() ? 1 : 0));
+            assertEquals((boolean) c[3] ? 2 : 0, seen.get(), (String) c[0]);
+        }
+    }
+
     static final class Setting {
         int height = 1;
         int x;

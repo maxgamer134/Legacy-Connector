@@ -91,7 +91,7 @@ class GenerationReaderTest {
 
     private static String line(Path folder) throws IOException {
         try (var files = Files.list(folder)) {
-            return Files.readAllLines(files.toList().get(0)).stream().filter(l -> l.startsWith("g\t")).findFirst().orElseThrow();
+            return Files.readAllLines(files.filter(f -> f.toString().endsWith(".tsv")).findFirst().orElseThrow()).stream().filter(l -> l.startsWith("g\t")).findFirst().orElseThrow();
         }
     }
 
@@ -106,6 +106,79 @@ class GenerationReaderTest {
         GenerationReader.read(set(asks, helper), asks, kept);
         assertTrue(GenerationReader.known(set(asks, helper), asks, kept));
         assertFalse(GenerationReader.known(new GenerationReader.Set(List.of(asks, helper), GenerationReaderTest.class.getClassLoader(), "other rules"), asks, kept));
+    }
+
+    /** Sets up its table once; other mods can reach both fields. */
+    static class SetsUp implements IWorldGenerator {
+        public static boolean ready;
+        public static int[] table;
+        public int left;
+
+        void generate(java.util.Random random, int x, int z) {
+            if (!ready) {
+                table = new int[] {1, 2, 3};
+                ready = true;
+            }
+            left = x;
+            left += table[0];
+        }
+    }
+
+    /** An add-on's handlers. */
+    static class Empties {
+        void onWorldLoad() {
+            SetsUp.ready = false;
+        }
+    }
+
+    static class LooksAtIt extends SetsUp {
+        int command() {
+            return left;
+        }
+    }
+
+    static class LooksAtNothing {
+        boolean command() {
+            return SetsUp.ready;
+        }
+    }
+
+    @Test
+    void whatAnotherModDoesWithTheFieldsCounts() throws IOException {
+        Map<String, String> names = Map.of(name(IWorldGenerator.class), "legacyconnector/v1_7_10/cpw/mods/fml/common/IWorldGenerator", name(SetsUp.class), "main/SetsUp", name(Empties.class), "addon/Empties",
+                name(LooksAtIt.class), "addon/LooksAtIt", name(LooksAtNothing.class), "addon/LooksAtNothing");
+        var main = jar("main.jar", names, SetsUp.class);
+        Path alone = dir.resolve("alone");
+        GenerationReader.read(set(main), main, alone);
+        assertTrue(line(alone).contains("\tfree\t"), line(alone));
+        assertTrue(GenerationReader.known(set(main), main, alone));
+        var harmless = set(main, jar("harmless.jar", names, LooksAtNothing.class));
+        Path more = dir.resolve("more");
+        GenerationReader.read(harmless, main, more);
+        assertTrue(line(more).contains("\tfree\t"), "reads what is set up, empties nothing: " + line(more));
+        for (Class<?> other : List.of(Empties.class, LooksAtIt.class)) {
+            var set = set(main, jar(other.getSimpleName() + ".jar", names, other));
+            assertFalse(GenerationReader.known(set, main, alone), "an add-on came: " + other);
+            Path both = dir.resolve(other.getSimpleName());
+            GenerationReader.read(set, main, both);
+            assertTrue(line(both).contains("\tturn\t") && line(both).contains("of another mod"), line(both));
+            assertTrue(GenerationReader.known(set(set.jars.toArray(new GenerationReader.Jar[0])), main, both), "from the kept uses");
+            assertFalse(GenerationReader.known(set(main), main, both));
+        }
+    }
+
+    /** A jar of the set that cannot be read: nobody knows what it does with the fields. */
+    @Test
+    void whileOneJarCannotBeAskedNothingIsFree() throws IOException {
+        Map<String, String> names = Map.of(name(IWorldGenerator.class), "legacyconnector/v1_7_10/cpw/mods/fml/common/IWorldGenerator", name(SetsUp.class), "main/SetsUp");
+        var main = jar("main.jar", names, SetsUp.class);
+        var gone = new GenerationReader.Jar("gone.jar", dir.resolve("gone.jar"), Map.of(), Map.of());
+        Path kept = dir.resolve("kept");
+        GenerationReader.read(set(main, gone), main, kept);
+        assertFalse(GenerationReader.known(set(main, gone), main, kept));
+        GenerationReader.read(set(main), main, kept);
+        assertTrue(GenerationReader.known(set(main), main, kept));
+        assertFalse(GenerationReader.known(set(main, gone), main, kept));
     }
 
     @Test
@@ -137,6 +210,6 @@ class GenerationReaderTest {
         GenerationReader.read(other, asks, newer);
         assertTrue(line(newer).contains("\tturn\t"), line(newer));
         assertFalse(GenerationReader.known(set(asks), asks, kept));
-        assertEquals(1, Files.list(kept).count());
+        assertEquals(1, Files.list(kept).filter(f -> f.toString().endsWith(".tsv")).count());
     }
 }

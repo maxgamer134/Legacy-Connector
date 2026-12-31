@@ -22,20 +22,23 @@ import org.slf4j.LoggerFactory;
  */
 public final class GenerationPlan {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
-    private static final GenerationPlan TURN = new GenerationPlan("nothing is known of its code", List.of(), List.of());
+    private static final GenerationPlan TURN = new GenerationPlan("nothing is known of its code", List.of(), List.of(), List.of());
 
     /** Why the calls take the mod's turn; null when they need not. */
     private volatile String turn;
     /** Set by the first call, which has the turn. */
     private final List<Place> once;
     private final List<Place> copies;
+    /** Randoms that run on from call to call, looked at in every call. */
+    private final List<Place> randoms;
     /** The generators whose first call is through: a field that is set may still be filled. */
     private final java.util.Set<Object> setUp = java.util.Collections.newSetFromMap(new com.google.common.collect.MapMaker().weakKeys().makeMap());
 
-    private GenerationPlan(String turn, List<Place> once, List<Place> copies) {
+    private GenerationPlan(String turn, List<Place> once, List<Place> copies, List<Place> randoms) {
         this.turn = turn;
         this.once = once;
         this.copies = copies;
+        this.randoms = randoms;
     }
 
     static {
@@ -82,15 +85,21 @@ public final class GenerationPlan {
     }
 
     static GenerationPlan read(String[] row, Class<?> type) {
-        if (!row[2].equals("free")) return new GenerationPlan("shared: " + row[7], List.of(), List.of());
-        if (!row[5].isEmpty()) return new GenerationPlan("static scratch: " + row[5], List.of(), List.of());
+        if (!row[2].equals("free")) return new GenerationPlan("shared: " + row[7], List.of(), List.of(), List.of());
+        if (!row[5].isEmpty()) return new GenerationPlan("static scratch: " + row[5], List.of(), List.of(), List.of());
         try {
             List<Place> once = new ArrayList<>(), copies = new ArrayList<>();
             for (String at : row[3].split(";")) if (!at.isEmpty()) once.add(Place.of(at.substring(at.indexOf(' ') + 1), at.startsWith("static "), type.getClassLoader()));
             for (String at : row[4].split(";")) if (!at.isEmpty()) copies.add(Place.of(at, false, type.getClassLoader()));
-            return new GenerationPlan(null, once, copies);
+            List<Place> randoms = new ArrayList<>();
+            for (String at : row[6].split(";")) {
+                if (at.isEmpty()) continue;
+                if (at.startsWith("other ")) return new GenerationPlan("a random that runs on in an object that cannot be named: " + at.substring(6), List.of(), List.of(), List.of());
+                randoms.add(Place.of(at.substring(at.indexOf(' ') + 1), at.startsWith("static "), type.getClassLoader()));
+            }
+            return new GenerationPlan(null, once, copies, randoms);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            return new GenerationPlan("a field its code uses cannot be reached: " + e, List.of(), List.of());
+            return new GenerationPlan("a field its code uses cannot be reached: " + e, List.of(), List.of(), List.of());
         }
     }
 
@@ -116,13 +125,22 @@ public final class GenerationPlan {
             return new Place(fields, inner, isStatic);
         }
 
-        /** Whether the first call has set it. */
-        boolean set(Object generator) throws IllegalAccessException {
+        /** What stands there, or null when nothing does yet. */
+        Object value(Object generator) throws IllegalAccessException {
             Object at = generator;
             for (Field f : fields) {
-                if (at == null && !Modifier.isStatic(f.getModifiers()) || at != null && !f.getDeclaringClass().isInstance(at) && !Modifier.isStatic(f.getModifiers())) return false;
+                if (!Modifier.isStatic(f.getModifiers())) {
+                    if (at == null) return null;
+                    if (!f.getDeclaringClass().isInstance(at)) throw new IllegalArgumentException(at.getClass().getName() + " has no " + f.getName());
+                }
                 at = f.get(at);
             }
+            return at;
+        }
+
+        /** Whether the first call has set it. */
+        boolean set(Object generator) throws IllegalAccessException {
+            Object at = value(generator);
             return !(at == null || at.equals(Boolean.FALSE) || at instanceof Number n && n.doubleValue() == 0 || at instanceof Character c && c == 0);
         }
     }
@@ -281,6 +299,18 @@ public final class GenerationPlan {
 
     // ------------------------------------------------------------------ calls
 
+    /** Randoms that run on from call to call must be exactly java.util.Random, the only one made for several threads; a field of that type may hold a mod's own. */
+    private void randoms(Object generator) {
+        try {
+            for (Place p : randoms) {
+                Object random = p.value(generator);
+                if (random != null && random.getClass() != java.util.Random.class) throw new NoCopy("its random is a " + random.getClass().getName());
+            }
+        } catch (IllegalAccessException | IllegalArgumentException e) {
+            throw new NoCopy("its random cannot be looked at: " + e);
+        }
+    }
+
     private boolean ready(Object generator) {
         return once.isEmpty() || setUp.contains(generator);
     }
@@ -312,6 +342,7 @@ public final class GenerationPlan {
                     // Copied here and not before: the call may just have waited for the mod's own code, which changes the generator's settings or empties what the first
                     // call set up. The values are looked at first: a call that sets them up again takes the generator out before it begins, so what is copied half done is
                     // seen on the second look.
+                    randoms(generator);
                     G mine = own(generator);
                     if (!once.isEmpty()) {
                         boolean there = set(mine);

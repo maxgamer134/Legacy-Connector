@@ -86,6 +86,57 @@ public final class GenerationSurvey {
             return out;
         }
 
+        private final Map<String, FieldUse.Index> uses = new HashMap<>();
+
+        /** What every jar of the list does with other mods' fields, by old game; a jar names no class of its own here, so its own uses do not count. */
+        void uses(List<String> jars) throws IOException {
+            for (String line : jars) {
+                FieldUse code = new FieldUse();
+                Path jar = Path.of(line.split("\t")[1]);
+                String of = version(jar);
+                JarFile f = file(jar);
+                for (var e : java.util.Collections.list(f.entries())) {
+                    if (!e.getName().endsWith(".class") || e.getName().startsWith("META-INF/")) continue;
+                    try (InputStream in = f.getInputStream(e)) {
+                        byte[] bytes = in.readAllBytes();
+                        code.read(bytes);
+                        randoms(line.split("\t")[0], bytes);
+                    } catch (RuntimeException broken) {
+                        // not a class
+                    }
+                }
+                f.close();
+                open.remove(jar);
+                uses.computeIfAbsent(of, k -> new FieldUse.Index()).add(code.others());
+            }
+        }
+
+        /** Says what is put into a field declared as java.util.Random, unless it is a new java.util.Random. */
+        private static void randoms(String label, byte[] bytes) {
+            ClassNode c = new ClassNode();
+            new ClassReader(bytes).accept(c, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            for (var m : c.methods) for (var i : m.instructions) {
+                if (!(i instanceof org.objectweb.asm.tree.FieldInsnNode f) || !f.desc.equals("Ljava/util/Random;") || f.getOpcode() != 179 && f.getOpcode() != 181) continue;
+                var before = i.getPrevious();
+                while (before != null && before.getOpcode() < 0) before = before.getPrevious();
+                String from = before == null ? "?" : before instanceof org.objectweb.asm.tree.MethodInsnNode n ? n.owner + "." + n.name + n.desc
+                        : before instanceof org.objectweb.asm.tree.FieldInsnNode n ? "field " + n.owner + "." + n.name + " " + n.desc : before instanceof org.objectweb.asm.tree.VarInsnNode n ? "variable " + n.var + " of " + m.desc : "opcode " + before.getOpcode();
+                if (!from.startsWith("java/util/Random.<init>")) System.out.println("RANDOM\t" + label + "\t" + f.owner + "." + f.name + "\t" + c.name + "." + m.name + "\t" + from);
+            }
+        }
+
+        @Override
+        public String touched(String field) {
+            FieldUse.Index index = uses.get(version);
+            return index == null ? "" : index.of(field, name -> {
+                ClassNode c = other(name);
+                if (c == null) return null;
+                List<String> out = new ArrayList<>(c.interfaces);
+                if (c.superName != null) out.add(c.superName);
+                return out;
+            });
+        }
+
         void add(Path jar) throws IOException {
             try (JarFile f = new JarFile(jar.toFile())) {
                 f.stream().map(java.util.zip.ZipEntry::getName).filter(n -> n.endsWith(".class") && !n.startsWith("META-INF/"))
@@ -167,6 +218,7 @@ public final class GenerationSurvey {
             out.println("jar\tentry\tfree\tshared\town scratch\tstatic scratch\tonce\trunning randoms\treads");
             for (String line : jars) code.add(Path.of(line.split("\t")[1]));
             code.hierarchy(jars, Path.of(args[2]));
+            code.uses(jars);
             for (String line : jars) {
                 String[] parts = line.split("\t");
                 if (parts.length > 3 && parts[3].equals("other")) continue; // only there for the mods that call it
