@@ -1,0 +1,55 @@
+# Future MC (1.12.2) adds particle kinds of its own to the game's list: its campfire's smoke and its soul torch's flame are seen, and what the server
+# sends of such a kind is seen too. 1.12.2 passed a kind on by its number and asked the factory the mod registered for it.
+mods: 1.12.2 Future-MC-0.2.21
+mods: 1.12.2 Forgelin-Continuous-2.5.0.0
+world: minecraft:flat
+failures: all
+player: safe
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /kill @e[type=!player]
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 0
+cmd /fill -6 -60 9 6 -50 9 minecraft:black_concrete
+cmd /fill -6 -61 1 6 -61 8 minecraft:black_concrete
+js mc.options.particles().set(Java.type('net.minecraft.client.ParticleStatus').ALL); mc.options.hideGui=true; 'ready'
+js T=Java.type;OLD=T('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft();SEEN=function(k){var n=0,l=OLD.effectRenderer.mcc$particles();for(var i=0;i<l.size();i++)if(l.get(i).getClass().getSimpleName()==k)n++;log.info('ADDP '+k+' '+n);return k+' '+n;};'ready'
+js BLOCK=function(x,y,z){var BP=T('net.minecraft.core.BlockPos');return String(T('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new BP(x,y,z)).getBlock()));};'ready'
+js T('legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes').values().length
+wait 40
+expect ^CampfireParticle 0$ :: SEEN('CampfireParticle')
+expect ^SoulFlameParticle 0$ :: SEEN('SoulFlameParticle')
+
+# --- the campfire, lit (its data value 4)
+cmd /setblock -1 -60 5 futuremc:campfire[meta=4]
+wait 20
+expect ^futuremc:campfire$ :: BLOCK(-1,-60,5)
+expect within 20 ^CampfireParticle [1-9]\d*$ :: SEEN('CampfireParticle')
+wait 60
+shot futuremc-campfire-smoke
+
+# --- the torch
+cmd /setblock 2 -60 3 futuremc:soul_fire_torch[meta=5]
+wait 20
+expect ^futuremc:soul_fire_torch$ :: BLOCK(2,-60,3)
+expect within 30 ^SoulFlameParticle [1-9]\d*$ :: SEEN('SoulFlameParticle')
+shot futuremc-soul-torch-flame
+
+# --- the server's own burst, with neither block there
+cmd /setblock -1 -60 5 minecraft:air
+cmd /setblock 2 -60 3 minecraft:air
+expect within 40 ^CampfireParticle 0$ :: SEEN('CampfireParticle')
+js BURST=function(){var r='not run';server.executeBlocking(function(){try{var w=T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld());w['spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes,boolean,double,double,double,int,double,double,double,double,int[])'](T('thedarkcolour.futuremc.registry.FParticles').CAMPFIRE_SIGNAL_SMOKE,false,0.5,-58.5,5.5,30,1.0,0.5,0.5,0.0,Java.to([],'int[]'));r='sent';}catch(e){r='threw '+e;}});return r;};'ready'
+expect ^sent$ :: BURST()
+expect within 10 ^CampfireParticle (2\d|30)$ :: SEEN('CampfireParticle')
+shot futuremc-server-smoke
+
+# --- the same world opened again
+reload
+wait 60
+js T=Java.type;OLD=T('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft();SEEN=function(k){var n=0,l=OLD.effectRenderer.mcc$particles();for(var i=0;i<l.size();i++)if(l.get(i).getClass().getSimpleName()==k)n++;log.info('ADDP '+k+' '+n);return k+' '+n;};'ready'
+cmd /setblock -1 -60 5 futuremc:campfire[meta=4]
+expect within 30 ^CampfireParticle [1-9]\d*$ :: SEEN('CampfireParticle')
+logabsent (MatchException|Ticking block entity|No enum constant)
