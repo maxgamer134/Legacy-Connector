@@ -102,6 +102,7 @@ class WashedAway1122Test {
     void theMaterialDecidesForEveryOther() {
         check(true, "wire", new Asked1122.Of(legacyconnector.v1_12_2.net.minecraft.block.material.Material.CIRCUITS));
         check(true, "cable", new Asked1122.Cable(legacyconnector.v1_12_2.net.minecraft.block.material.Material.CIRCUITS));
+        check(true, "boxed_wire", new Asked1122.Low(legacyconnector.v1_12_2.net.minecraft.block.material.Material.CIRCUITS));
         check(false, "box", new Asked1122.Of(legacyconnector.v1_12_2.net.minecraft.block.material.Material.IRON));
         check(false, "iron_torch", new Asked1122.Of(legacyconnector.v1_12_2.net.minecraft.block.material.Material.IRON));
     }
