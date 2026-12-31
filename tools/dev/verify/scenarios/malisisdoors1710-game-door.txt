@@ -1,0 +1,43 @@
+# Malisis' Doors 1.13.2 (1.7.10) registers doors with a tile entity and a renderer of their own over the game's wooden door. The world's oak door holds that tile
+# (a door set there by a command as well), opens with the mod's movement, and is drawn by the mod's renderer. The spruce door of today stays the game's.
+# judge: -closed: a wooden door, not magenta and not missing; -moving and -open: the same door turned; the spruce door beside it always there.
+mods: 1.7.10 malisisdoors-1.7.10-1.13.2
+mods: 1.7.10 malisiscore-1.7.10-0.14.3
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -4 148 -3 4 148 6 minecraft:smooth_stone
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /setblock 0 149 3 minecraft:oak_door[half=lower,facing=south]
+cmd /setblock 0 150 3 minecraft:oak_door[half=upper,facing=south]
+cmd /setblock 2 149 3 minecraft:spruce_door[half=lower,facing=south]
+cmd /setblock 2 150 3 minecraft:spruce_door[half=upper,facing=south]
+wait 60
+expect ^MOD true$ :: 'MOD '+Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.Loader').isModLoaded('malisisdoors')
+js tile=function(level,x,y){var t=level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(x,y,3));if(t==null)return 'none';var l=null;try{l=t.legacy()}catch(e){}return (l==null?t:l).getClass().getSimpleName()}; 'ready'
+js onServer=function(x,y){var r='';server.executeBlocking(function(){r=tile(server.overworld(),x,y)});return r}; 'ready'
+js open=function(){return ''+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3)).getValue(Java.type('net.minecraft.world.level.block.state.properties.BlockStateProperties').OPEN)}; 'ready'
+expect ^SERVER DoorTileEntity none$ :: 'SERVER '+onServer(0,149)+' '+onServer(2,149)
+expect ^CLIENT DoorTileEntity none$ :: 'CLIENT '+tile(mc.level,0,149)+' '+tile(mc.level,2,149)
+expect ^DOOR false$ :: 'DOOR '+open()
+shot malisisdoors1710-closed
+slot 8
+useat 0 149 3
+wait 3
+shot malisisdoors1710-moving
+wait 30
+expect ^DOOR true$ :: 'DOOR '+open()
+shot malisisdoors1710-open
+useat 0 149 3
+wait 40
+expect ^DOOR false$ :: 'DOOR '+open()
+reload
+expect within 20 ^AFTER DoorTileEntity$ :: 'AFTER '+tile(mc.level,0,149)
+cmd /setblock 0 149 3 minecraft:air
+wait 20
+expect ^GONE none none$ :: 'GONE '+onServer(0,149)+' '+tile(mc.level,0,149)
+logabsent the world's block keeps vanilla's behaviour
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError
