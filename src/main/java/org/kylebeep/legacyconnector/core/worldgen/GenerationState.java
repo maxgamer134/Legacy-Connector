@@ -338,8 +338,84 @@ public final class GenerationState {
     }
 
     /** Whether nobody can change a value of the type. */
-    private static boolean constant(Type t) {
-        return t.getSort() != Type.ARRAY && (t.getSort() != Type.OBJECT || CONSTANT.contains(t.getInternalName()));
+    private boolean constant(Type t) {
+        return t.getSort() != Type.ARRAY && (t.getSort() != Type.OBJECT || CONSTANT.contains(t.getInternalName()) || fixed(t.getInternalName()));
+    }
+
+    private final Map<String, Boolean> fixed = new HashMap<>();
+    /** The game's own values. */
+    private static final Set<String> VALUES = Set.of("IBlockState", "BlockState", "ResourceLocation");
+    private static final Set<String> VALUE_FIELDS = Set.of("BlockPos.ORIGIN", "Vec3i.NULL_VECTOR", "Vec3d.ZERO");
+
+    /** Whether the class's objects are values: the game's enums, and classes whose fields are all final and values themselves, as those of all classes below. */
+    private boolean fixed(String name) {
+        if (name.equals("java/lang/Object")) return false; // may be anything
+        Boolean known = fixed.get(name);
+        if (known != null) return known;
+        Set<String> seen = new LinkedHashSet<>(List.of(name));
+        ArrayDeque<String> todo = new ArrayDeque<>(seen);
+        while (!todo.isEmpty()) {
+            String n = todo.poll();
+            if (CONSTANT.contains(n) || n.equals("java/lang/Object") || Boolean.TRUE.equals(fixed.get(n))) continue;
+            List<String> more = Boolean.FALSE.equals(fixed.get(n)) ? null : wanted(n);
+            if (more == null) {
+                fixed.put(name, false);
+                return false;
+            }
+            for (String t : more) if (seen.add(t)) todo.add(t);
+        }
+        for (String n : seen) fixed.put(n, true);
+        return true;
+    }
+
+    /** The classes that must be values for this one to be, or null when it is none. */
+    private List<String> wanted(String name) {
+        if (library(name)) return null;
+        if (game(name) && node(name) == null) return VALUES.contains(simple(name)) || above(name).contains("java/lang/Enum") ? List.of() : null;
+        ClassNode c = node(name);
+        if (c == null || (c.access & (Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT)) == Opcodes.ACC_INTERFACE + Opcodes.ACC_ABSTRACT) return null;
+        List<String> out = new ArrayList<>(List.of(c.superName));
+        for (FieldNode f : c.fields) {
+            if ((f.access & Opcodes.ACC_STATIC) != 0) continue;
+            Type t = Type.getType(f.desc);
+            if ((f.access & Opcodes.ACC_FINAL) == 0 || t.getSort() == Type.ARRAY) return null;
+            if (t.getSort() != Type.OBJECT) continue;
+            if (t.getInternalName().equals("java/lang/Object")) return null; // may be anything
+            out.add(t.getInternalName());
+        }
+        out.addAll(subclasses.getOrDefault(name, Set.of()));
+        out.addAll(code.subclasses(name));
+        return out;
+    }
+
+    /** What each field is declared as, by its place's last step. */
+    private final Map<String, String> declared = new HashMap<>();
+
+    private String step(FieldInsnNode f) {
+        String at = step(f.owner, f.name);
+        declared.putIfAbsent(at, f.desc);
+        return at;
+    }
+
+    /** Whether the place is one of the game's objects that hold no others: a block that came out of a list is no list. */
+    private boolean single(Src s) {
+        String type = s.path.isEmpty() ? null : declared.get(s.last());
+        if (type == null || !type.startsWith("L")) return false;
+        String name = type.substring(1, type.length() - 1);
+        if (!game(name) || code.parents(name) == null && node(name) == null) return false;
+        for (String n : above(name)) if (!game(n) && !n.equals("java/lang/Object") && !n.equals("java/lang/Comparable") && !n.equals("java/lang/Enum") && !n.equals("java/io/Serializable")
+                && !n.startsWith("java/lang/constant/")) return false;
+        return true;
+    }
+
+    /** The same places without what cannot be inside of them. */
+    private Set<Src> within(Set<Src> from, Set<Src> inside) {
+        Set<Src> out = new HashSet<>();
+        for (Src s : from) {
+            out.add(single(s) ? s : s.then(INSIDE));
+            if (s.kind == Kind.FRESH) out.addAll(inside);
+        }
+        return out;
     }
 
     private static Set<Src> limited(Set<Src> all) {
@@ -402,7 +478,7 @@ public final class GenerationState {
                 case Opcodes.GETSTATIC: {
                     FieldInsnNode f = (FieldInsnNode) insn;
                     Type t = Type.getType(f.desc);
-                    return constant(t) ? plain(t) : of(Set.of(new Src(Kind.STATIC, 0, step(f.owner, f.name))));
+                    return constant(t) || game(f.owner) && VALUE_FIELDS.contains(simple(f.owner) + "." + f.name) ? plain(t) : of(Set.of(new Src(Kind.STATIC, 0, step(f))));
                 }
                 case Opcodes.LCONST_0, Opcodes.LCONST_1, Opcodes.DCONST_0, Opcodes.DCONST_1:
                     return TWO;
@@ -424,7 +500,7 @@ public final class GenerationState {
                 case Opcodes.GETFIELD: {
                     FieldInsnNode f = (FieldInsnNode) insn;
                     Type t = Type.getType(f.desc);
-                    return constant(t) ? plain(t) : of(through(v.from, step(f.owner, f.name), inside));
+                    return constant(t) ? plain(t) : of(through(v.from, step(f), inside));
                 }
                 case Opcodes.NEWARRAY, Opcodes.ANEWARRAY:
                     return of(Set.of(FRESH));
@@ -588,6 +664,7 @@ public final class GenerationState {
             boolean view = VIEWS.contains(owner);
             boolean changes = view ? name.equals("remove") || name.equals("setValue") || name.equals("set") || name.equals("add") : CHANGES.contains(name);
             for (Src s : args.get(0).from) {
+                if (single(s)) continue;
                 if (changes) write(d, s, INSIDE, null);
                 if (!name.equals("clear")) read(d, s, INSIDE, null);
             }
@@ -601,7 +678,7 @@ public final class GenerationState {
         }
         if (!constant(Type.getReturnType(m.desc))) {
             d.returns.add(FRESH);
-            for (Val a : args) d.returns.addAll(through(a.from, INSIDE, inside));
+            for (Val a : args) d.returns.addAll(within(a.from, inside));
         }
         return d;
     }
@@ -1249,7 +1326,7 @@ public final class GenerationState {
 
     /**
      * The fields the code that could not be read to its end may write, or null when all could: every method it may call is looked through, without asking which
-     * object is meant. An array or a collection it reads counts as written.
+     * object is meant. An array or a collection it does more with than look into it counts as written.
      */
     Set<String> writtenUnread() {
         if (unread.isEmpty()) return null;
@@ -1264,12 +1341,14 @@ public final class GenerationState {
             }
             MethodNode m = declared(k.owner, k.name, k.desc);
             if (m == null) continue;
+            Set<AbstractInsnNode> looked = null;
             for (AbstractInsnNode i : m.instructions) {
                 if (i instanceof FieldInsnNode f) {
                     boolean writes = f.getOpcode() == Opcodes.PUTFIELD || f.getOpcode() == Opcodes.PUTSTATIC;
                     if (writes) out.add(step(f.owner, f.name));
-                    if (f.desc.startsWith("[")) out.add(step(f.owner, f.name) + ELEMENT);
-                    else if (f.desc.startsWith("Ljava/util/")) out.add(step(f.owner, f.name) + INSIDE);
+                    if (!f.desc.startsWith("[") && !f.desc.startsWith("Ljava/util/")) continue;
+                    if (looked == null) looked = onlyLooked(k.owner, m);
+                    if (!looked.contains(f)) out.add(step(f.owner, f.name) + (f.desc.startsWith("[") ? ELEMENT : INSIDE));
                 } else if (i instanceof MethodInsnNode c && !c.owner.startsWith("[")) {
                     for (Key one : answering(new Key(c.owner, c.name, c.desc))) if (seen.add(one)) todo.add(one);
                 } else if (i instanceof InvokeDynamicInsnNode d) {
@@ -1278,6 +1357,48 @@ public final class GenerationState {
                         if (body != null && seen.add(body)) todo.add(body);
                     }
                 }
+            }
+        }
+        return out;
+    }
+
+    private static final Set<String> LOOKS = Set.of("get", "size", "isEmpty", "contains", "containsKey", "containsValue", "getOrDefault", "indexOf", "equals", "hashCode", "toString");
+
+    /** The arrays and collections a method takes out of fields and only looks into: an array's elements and length, a collection's contents, one by one. */
+    static Set<AbstractInsnNode> onlyLooked(String owner, MethodNode m) {
+        Set<AbstractInsnNode> out = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        if (m.instructions.size() > 5000) return out;
+        Frame<org.objectweb.asm.tree.analysis.SourceValue>[] frames;
+        try {
+            frames = new Analyzer<>(new org.objectweb.asm.tree.analysis.SourceInterpreter(Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.tree.analysis.SourceValue copyOperation(AbstractInsnNode insn, org.objectweb.asm.tree.analysis.SourceValue v) {
+                    return v;
+                }
+            }).analyze(owner, m);
+        } catch (AnalyzerException | RuntimeException e) {
+            return out;
+        }
+        for (AbstractInsnNode i : m.instructions) if (i.getOpcode() == Opcodes.GETFIELD || i.getOpcode() == Opcodes.GETSTATIC) out.add(i);
+        for (int n = 0; n < frames.length; n++) {
+            AbstractInsnNode i = m.instructions.get(n);
+            int op = i.getOpcode(), top = frames[n] == null ? -1 : frames[n].getStackSize() - 1;
+            if (op < 0 || top < 0) continue;
+            int uses, looks = -1; // how many values the instruction takes, and which of them it only looks into (counted from the top)
+            if (i instanceof MethodInsnNode c) {
+                int args = Type.getArgumentTypes(c.desc).length;
+                uses = args + (op == Opcodes.INVOKESTATIC ? 0 : 1);
+                if (op != Opcodes.INVOKESTATIC && (c.owner.startsWith("[") && c.name.equals("clone") || c.owner.startsWith("java/util/") && LOOKS.contains(c.name))) looks = args;
+            } else if (i instanceof InvokeDynamicInsnNode d) uses = Type.getArgumentTypes(d.desc).length;
+            else if (op >= Opcodes.IALOAD && op <= Opcodes.SALOAD) {
+                uses = 2;
+                looks = 1;
+            } else if (op == Opcodes.PUTFIELD || op == Opcodes.PUTSTATIC || op == Opcodes.ARETURN) uses = 1;
+            else if (op >= Opcodes.IASTORE && op <= Opcodes.SASTORE) uses = 3;
+            else continue; // copies, tests, the length
+            for (int u = 0; u < uses && u <= top; u++) for (AbstractInsnNode from : frames[n].getStack(top - u).insns) {
+                // an array inside an array is not followed further
+                if (u != looks || from instanceof FieldInsnNode f && f.desc.startsWith("[[") && op == Opcodes.AALOAD) out.remove(from);
             }
         }
         return out;

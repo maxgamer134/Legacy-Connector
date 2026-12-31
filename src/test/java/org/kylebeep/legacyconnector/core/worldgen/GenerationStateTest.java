@@ -441,6 +441,92 @@ class GenerationStateTest {
         shared(ThroughAnother.class, "Loud.last");
     }
 
+    enum Ore {
+        COAL(16), IRON(8);
+
+        final int size;
+
+        Ore(int size) {
+            this.size = size;
+        }
+    }
+
+    enum Used {
+        COAL, IRON;
+
+        int times;
+    }
+
+    static final class Range {
+        final int from, to;
+
+        Range(int from, int to) {
+            this.from = from;
+            this.to = to;
+        }
+    }
+
+    static class HasAny {
+        final Object held = new int[1];
+    }
+
+    static final Range LOW = new Range(0, 16);
+
+    static class PassesValues {
+        void generate(Random random, int x, int z) {
+            List<Object> all = new ArrayList<>(Arrays.asList(LOW, Ore.COAL));
+            all.add(Ore.IRON);
+            ((List<Object>) (List<?>) Arrays.asList(LOW)).set(0, Ore.IRON);
+            out(all.size() + LOW.to + Ore.IRON.size);
+        }
+    }
+
+    static class CountsInAnEnum {
+        void generate(Random random, int x, int z) {
+            out(Used.IRON.times++);
+        }
+    }
+
+    static final HasAny ANY = new HasAny();
+
+    static class ChangesWhatIsHeld {
+        void generate(Random random, int x, int z) {
+            ((int[]) ANY.held)[0]++;
+        }
+    }
+
+    @Test
+    void aValueNobodyCanChangeIsNoState() {
+        var v = of(PassesValues.class);
+        assertTrue(v.free(), v.toString());
+        shared(CountsInAnEnum.class, "Used.times");
+        shared(ChangesWhatIsHeld.class, "HasAny.held[]");
+    }
+
+    static class Arrays2 {
+        static final int[] ASKED = {1, 2}, HANDED = {1}, CHANGED = {1};
+        static final int[][] DEEP = {{1}};
+        final List<String> looked = new ArrayList<>(), emptied = new ArrayList<>();
+
+        int use(int i) {
+            int sum = ASKED.length + ASKED.clone()[0];
+            for (int a : ASKED) sum += a;
+            CHANGED[0] = i;
+            sum += DEEP[0][0] + Arrays.hashCode(HANDED) + looked.size() + looked.get(0).length();
+            emptied.clear();
+            return sum;
+        }
+    }
+
+    @Test
+    void anArrayThatIsOnlyLookedIntoKeepsItsElements() {
+        ClassNode c = node(Arrays2.class);
+        MethodNode use = c.methods.stream().filter(m -> m.name.equals("use")).findFirst().orElseThrow();
+        Set<String> names = new java.util.TreeSet<>();
+        for (var i : GenerationState.onlyLooked(c.name, use)) names.add(((org.objectweb.asm.tree.FieldInsnNode) i).name);
+        assertEquals(Set.of("ASKED", "looked"), names);
+    }
+
     @Test
     void reflectionCannotBeFollowed() {
         assertEquals(Set.of("reflection"), of(Reflects.class).shared().keySet());
