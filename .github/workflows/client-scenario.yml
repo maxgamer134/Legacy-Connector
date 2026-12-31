@@ -1,7 +1,7 @@
 name: Client scenarios
 
 # Scripted client scenarios (tools/dev/verify/scenarios) on GitHub's runners, started by hand: a virtual screen (Xvfb), software OpenGL (Mesa),
-# no sound device, no performance mods. The mod jars are the exact files of Modrinth, MCArchive or CurseForge in tools/dev/verify/jars/client/<scenario>.json; they are
+# no sound device, no performance mods. The mod jars are the exact files of Modrinth, MCArchive, CurseForge or a GitHub release in tools/dev/verify/jars/client/<scenario>.json; they are
 # neither cached nor uploaded (the only cache is the original game's servers as installed, before any mod is near them). Screenshots stay on the runner unless 'screenshots' is ticked (then 3 days). docs/wiki/Development.md, "Client scenarios on GitHub's runners".
 on:
   workflow_dispatch:
