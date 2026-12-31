@@ -1,0 +1,7 @@
+{"suite": "tank-items-1165",
+ "jars": [
+  {"line": ["1.16.5", "ImmersiveEngineering-1.16.5-5.1.0-148"], "file": "ImmersiveEngineering-1.16.5-5.1.0-148.jar", "project": "tIm2nV03", "version": "4e5ym3hC", "size": 9414280, "sha1": "3264b5e3047575faa32d9a32f70c0d0c8039ad37", "sha512": "32ec77b58de89e0e572240672b1371b03ad3e906b9e2660dafc6fb92f3a7436c0e37f70fc36c1912377fb88b7df3f453dd95c4ea7ca2895f85ef45b20fa8b603", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/5.1.0-148/ImmersiveEngineering-1.16.5-5.1.0-148.jar"},
+  {"line": ["1.16.5", "industrial-foregoing-1.16.5-3.2.14.7-16"], "file": "industrial-foregoing-1.16.5-3.2.14.7-16.jar", "project": "lWxpUd04", "version": "bXOVIT2t", "size": 3585819, "sha1": "d1d4815d791f5560f4c2054f09324222723c8adc", "sha512": "cc0443f269dc1f9d2cb9db778dcf2047146158d25569371e753d73ac4f85bc54c2461302ff658d456472ea06b61f0ab53c9e311f250f726e23e3a4b8d8fe9a7c", "url": "https://cdn.modrinth.com/data/lWxpUd04/versions/bXOVIT2t/industrial-foregoing-1.16.5-3.2.14.7-16.jar"},
+  {"line": ["1.16.5", "titanium-1.16.5-3.2.8.7-22"], "file": "titanium-1.16.5-3.2.8.7-22.jar", "project": "1Ro7m06l", "version": "U2ihcjtm", "size": 636007, "sha1": "658ef1ac6f4d69620f83b8e1d3f23e83af2c1707", "sha512": "6c7002acd5fb5050f54e2c80e90adbadb250bb0f8b01f2ebc36045ce037d9b1727beea979af6f1e5b31dfba0c6341e4e323debf047c0375c7c5d13f2bdfcbbbe", "url": "https://cdn.modrinth.com/data/1Ro7m06l/versions/U2ihcjtm/titanium-1.16.5-3.2.8.7-22.jar"}
+ ],
+ "missing": []}
