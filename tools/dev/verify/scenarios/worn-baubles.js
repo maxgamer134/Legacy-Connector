@@ -70,13 +70,12 @@
                 return 'saved before';
             });
         },
-        // what the player's file holds of Curios, written to the log as well
-        savedNow: function (server) {
+        // what the player's file holds of Curios, in pieces of 400 characters
+        savedNow: function (server, piece) {
             return onServer(server, function (player) {
                 var all = player.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))());
                 var text = String(all.getCompound('neoforge:attachments').get('curios:inventory'));
-                Java.type('org.slf4j.LoggerFactory').getLogger('SavedCurios').info('SAVED {} END', text);
-                return 'saved ' + text.length;
+                return 'SAVED ' + piece + ' of ' + text.length + ' [' + text.substring(piece * 400, piece * 400 + 400) + ']';
             });
         },
         // each of these items: how many are in slots, in the bag and on the ground
