@@ -21,7 +21,7 @@ cmd /gamemode survival
 cmd /setblock 4 148 0 minecraft:farmland[moisture=7]
 cmd /fill 6 149 0 6 152 0 minecraft:oak_log
 js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
-js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+js lcFrom=function(cls,mixin){var n=[];Java.from(lcM(cls).class.getDeclaredMethods()).forEach(function(m){Java.from(m.getAnnotations()).forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
 expect ^IN [1-9]\d* [1-9]\d* [1-9]\d* [1-9]\d* [1-9]\d*$ :: 'IN '+[lcFrom('util.FoodStats','applecore'),lcFrom('block.BlockCrops','applecore'),lcFrom('block.Block','sereneseasons'),lcFrom('block.BlockVine','gameruler'),lcFrom('client.gui.FontRenderer','gtnhlib')].join(' ')
 # a mod feeds the player: apple 4 food, 0.3 saturation modifier (2.4)
 expect ^FED 14 2\.4\d*$ :: lcOn(function(w,p){var s=p.getFoodStats(),I=lcM('init.Items'),S=lcM('item.ItemStack');s.setFoodLevel(10);lcPE().getFoodData().setSaturation(0);s.addStats(I.apple,new S(I.apple));return 'FED '+s.getFoodLevel()+' '+s.getSaturationLevel().toFixed(3);})
@@ -34,17 +34,17 @@ expect ^VINES off 1 on ([2-9]|\d\d+)$ :: lcOn(function(w,p){var B=lcM('init.Bloc
 expect ^TEXT (\d+) \1 Hell$ :: (function(){var f=lcM('client.Minecraft').getMinecraft().fontRenderer;return 'TEXT '+f.getStringWidth('Hello World')+' '+mc.font.width('Hello World')+' '+f.trimStringToWidth('Hello World',mc.font.width('Hell'),false);})()
 cmd /sereneseasons setseason mid_summer
 wait 60
-expect ^SUMMER snow=false leaves=\d+$ :: (function(){var w=lcM('client.Minecraft').getMinecraft().theWorld,b=w.getBiomeGenForCoords(0,0);lcSummer=lcM('init.Blocks').leaves.colorMultiplier(w,0,150,0);return 'SUMMER snow='+b.getEnableSnow()+' leaves='+lcSummer;})()
+expect ^SUMMER snow=false leaves=\d+$ :: (function(){var M=lcM('client.Minecraft'),w=M.mcc$get$theWorld(M.getMinecraft()),b=w.getBiomeGenForCoords(0,0);lcSummer=lcM('init.Blocks').leaves.colorMultiplier(w,0,150,0);return 'SUMMER snow='+b.getEnableSnow()+' leaves='+lcSummer;})()
 cmd /sereneseasons setseason late_autumn
 wait 60
-expect ^AUTUMN other leaves true$ :: (function(){var w=lcM('client.Minecraft').getMinecraft().theWorld;return 'AUTUMN other leaves '+(lcM('init.Blocks').leaves.colorMultiplier(w,0,150,0)!=lcSummer);})()
+expect ^AUTUMN other leaves true$ :: (function(){var M=lcM('client.Minecraft'),w=M.mcc$get$theWorld(M.getMinecraft());return 'AUTUMN other leaves '+(lcM('init.Blocks').leaves.colorMultiplier(w,0,150,0)!=lcSummer);})()
 cmd /fill -8 149 -4 -4 152 -2 minecraft:oak_leaves[persistent=true]
 wait 40
 shot autumn
 restart
 wait 60
 js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
-js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+js lcFrom=function(cls,mixin){var n=[];Java.from(lcM(cls).class.getDeclaredMethods()).forEach(function(m){Java.from(m.getAnnotations()).forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
 expect ^RULE spreadVines true$ :: lcOn(function(w,p){return 'RULE spreadVines '+w.getGameRules().getGameRuleBooleanValue('spreadVines');})
 expect ^FED 14 :: lcOn(function(w,p){var s=p.getFoodStats(),I=lcM('init.Items'),S=lcM('item.ItemStack');s.setFoodLevel(10);s.addStats(I.apple,new S(I.apple));return 'FED '+s.getFoodLevel();})
 logabsent The mixin handler .* failed

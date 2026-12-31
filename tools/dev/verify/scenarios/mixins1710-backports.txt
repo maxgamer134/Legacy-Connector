@@ -1,5 +1,5 @@
-# Handlers of the 1.7.10 mixins of a mod with things of later versions, applied to the layer's classes (docs/wiki/Coremods.md): signs with a second side,
-# buttons on floors and ceilings, spectators, end portals and the players' saved data. A second start of the same world reads what was saved.
+# Handlers of the 1.7.10 mixins of a mod with things of later versions, applied to the layer's classes (docs/wiki/Coremods.md): buttons on floors
+# and ceilings, spectators and end portals. A second start of the same world reads what was saved.
 mods: 1.7.10 etfuturum-2.7.12-GTNH
 mods: 1.7.10 gtnhlib-0.12.27
 world: minecraft:flat
@@ -16,20 +16,19 @@ wait 40
 cmd /setblock 2 149 0 minecraft:oak_sign{front_text:{messages:['"front"','""','""','""']}}
 wait 20
 js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
-js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
-expect ^IN [1-9]\d* [1-9]\d* [1-9]\d*$ :: 'IN '+[lcFrom('tileentity.TileEntitySign','etfuturum'),lcFrom('block.BlockButton','etfuturum'),lcFrom('inventory.Slot','etfuturum')].join(' ')
-# what the mixin writes, it reads: wax, dye and the text on the back
-expect ^SIGN true 11 behind$ :: lcOn(function(w,p){var S=lcM('tileentity.TileEntitySign'),N=lcM('nbt.NBTTagCompound'),a=new S(),b=new S(),t=new N();a.setWaxed(true);a.setDyeId(11);a.writeToNBT(t);t.setString('BackText2','behind');b.readFromNBT(t);var u=new N();b.writeToNBT(u);return 'SIGN '+b.isWaxed()+' '+b.getDyeId()+' '+u.getString('BackText2');})
+js lcFrom=function(cls,mixin){var n=[];Java.from(lcM(cls).class.getDeclaredMethods()).forEach(function(m){Java.from(m.getAnnotations()).forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+expect ^IN [1-9]\d* [1-9]\d* [1-9]\d*$ :: 'IN '+[lcFrom('block.BlockEndPortal','etfuturum'),lcFrom('block.BlockButton','etfuturum'),lcFrom('inventory.Slot','etfuturum')].join(' ')
+# signs and gliding are the game's own here: the layer's settings switch the mod's copies off, so their handlers are not there
+expect ^OWN 0$ :: 'OWN '+(function(){var n=0;Java.from(lcM('tileentity.TileEntitySign').class.getDeclaredMethods()).forEach(function(m){if(/onWriteToNBT|onReadFromNBT/.test(m.getName()))n++;});Java.from(lcM('entity.player.EntityPlayer').class.getDeclaredMethods()).forEach(function(m){if(/Elytra/.test(m.getName())&&/handler\$/.test(m.getName()))n++;});return n;})()
 expect ^BUTTON floor true ceiling true air false$ :: lcOn(function(w,p){var b=lcM('init.Blocks').stone_button;w.setBlock(6,152,6,lcM('init.Blocks').stone,0,2);return 'BUTTON floor '+b.canPlaceBlockOnSide(w,4,149,4,1)+' ceiling '+b.canPlaceBlockOnSide(w,6,151,6,0)+' air '+b.canPlaceBlockOnSide(w,-6,153,-6,1);})
 # the portal block is an item of its own, and placing it outside the End leaves it there
 expect ^PORTAL true$ :: lcOn(function(w,p){var B=lcM('init.Blocks'),I=lcM('item.Item'),i=B.end_portal.getItem(w,0,0,0);return 'PORTAL '+(i===I.getItemFromBlock(B.end_portal));})
-expect ^SAVED false$ :: lcOn(function(w,p){var t=new (lcM('nbt.NBTTagCompound'))();p.writeEntityToNBT(t);return 'SAVED '+t.getBoolean('FallFlying')+(t.hasKey('FallFlying')?'':' (missing)');})
 expect ^TAKE true$ :: lcOn(function(w,p){var S=lcM('inventory.Slot'),V=lcM('inventory.InventoryBasic');return 'TAKE '+new S(new V('x',false,9),0,0,0).canTakeStack(p);})
 shot signs
 restart
 wait 60
 js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
-js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+js lcFrom=function(cls,mixin){var n=[];Java.from(lcM(cls).class.getDeclaredMethods()).forEach(function(m){Java.from(m.getAnnotations()).forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
 expect ^SIGN front$ :: lcOn(function(w,p){return 'SIGN '+server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,149,0)).getFrontText().getMessage(0,false).getString();})
 logabsent The mixin handler .* failed
 logabsent A coremod hook failed

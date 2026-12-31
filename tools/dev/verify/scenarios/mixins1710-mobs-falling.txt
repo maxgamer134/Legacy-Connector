@@ -21,7 +21,7 @@ wait 40
 cmd /difficulty normal
 cmd /gamemode survival
 js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
-js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+js lcFrom=function(cls,mixin){var n=[];Java.from(lcM(cls).class.getDeclaredMethods()).forEach(function(m){Java.from(m.getAnnotations()).forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
 expect ^IN [1-9]\d* [1-9]\d* [1-9]\d*$ :: 'IN '+[lcFrom('entity.player.EntityPlayer','okcore'),lcFrom('block.BlockFalling','primal'),lcFrom('entity.EntityLiving','gtnh_customizer')].join(' ')
 # (once: the mod's wrapper calls the original one time)
 expect ^LEVELS 3 7$ :: lcOn(function(w,p){var m=lcPE();m.experienceLevel=0;m.experienceProgress=0;p.addExperienceLevel(3);var a=m.experienceLevel;p.addExperience(0);p.addExperienceLevel(4);return 'LEVELS '+a+' '+m.experienceLevel;})
@@ -38,7 +38,7 @@ shot blocks
 restart
 wait 60
 js lcL='legacyconnector.v1_7_10.net.minecraft.';lcT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;};lcM=function(n){return lcT(lcL+n);};lcPE=function(){return server.getPlayerList().getPlayers().get(0);};lcW=function(){return lcM('world.World').mcc$wrap(server.overworld());};lcWrap=function(e){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);};lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(lcW(),lcWrap(lcPE())));}catch(e){o='error '+e;}});log.info('MIXINS '+o);return o;}; 'ready'
-js lcFrom=function(cls,mixin){var n=[];lcM(cls).class.getDeclaredMethods().forEach(function(m){m.getAnnotations().forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
+js lcFrom=function(cls,mixin){var n=[];Java.from(lcM(cls).class.getDeclaredMethods()).forEach(function(m){Java.from(m.getAnnotations()).forEach(function(a){if(String(a).indexOf(mixin)>=0)n.push(m.getName());});});return n.length;};lcRandom=new (Java.type('java.util.Random'))(5); 'ready'
 expect ^KEPT 5 minecraft:diamond 3$ :: lcOn(function(w,p){var t=server.overworld().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(2,149,0)).getItem(0);return 'KEPT '+t.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem())+' '+lcPE().getInventory().countItem(Java.type('net.minecraft.world.item.Items').GOLDEN_APPLE);})
 expect ^LEVEL 7$ :: lcOn(function(w,p){return 'LEVEL '+lcPE().experienceLevel;})
 logabsent The mixin handler .* failed
