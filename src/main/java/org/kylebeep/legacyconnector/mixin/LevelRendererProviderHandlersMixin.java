@@ -2,10 +2,13 @@ package org.kylebeep.legacyconnector.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import org.joml.Matrix4f;
+import org.kylebeep.legacyconnector.client.EarlyWeather;
 import org.kylebeep.legacyconnector.v1_12_2.client.LegacyDimensionEffects1122;
 import org.kylebeep.legacyconnector.v1_7_10.client.LegacyDimensionEffects;
 import org.spongepowered.asm.mixin.Mixin;
@@ -38,9 +41,21 @@ public abstract class LevelRendererProviderHandlersMixin {
                 || legacyconnector.v1_7_10.net.minecraft.world.WorldProvider.mcc$anyRenderer && LegacyDimensionEffects.hostedClouds(level, partialTick, frustumMatrix)) ci.cancel();
     }
 
+    /**
+     * Both branches of {@code renderLevel} name this step right before the translucent blocks. Not required: without it (another mod rebuilt the
+     * method) the weather is drawn at the game's own place below.
+     */
+    @Inject(method = "renderLevel", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V",
+            args = "ldc=translucent"), require = 0)
+    private void legacyconnector$providerWeatherFirst(DeltaTracker delta, boolean outline, Camera camera, GameRenderer gameRenderer, LightTexture lightTexture,
+                                                      Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci) {
+        EarlyWeather.beforeTranslucent(level, delta.getGameTimeDeltaPartialTick(false));
+    }
+
     @Inject(method = "renderSnowAndRain", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$providerWeather(LightTexture lightTexture, float partialTick, double camX, double camY, double camZ, CallbackInfo ci) {
-        if (legacyconnector.v1_12_2.net.minecraft.world.WorldProvider.mcc$anyRenderer && LegacyDimensionEffects1122.hostedWeather(level, partialTick)
+        if (EarlyWeather.alreadyDrawn()
+                || legacyconnector.v1_12_2.net.minecraft.world.WorldProvider.mcc$anyRenderer && LegacyDimensionEffects1122.hostedWeather(level, partialTick)
                 || legacyconnector.v1_7_10.net.minecraft.world.WorldProvider.mcc$anyRenderer && LegacyDimensionEffects.hostedWeather(level, partialTick)) ci.cancel();
     }
 }
