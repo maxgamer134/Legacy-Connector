@@ -1,0 +1,7 @@
+{"suite": "answers1165-buildings-and-clicks",
+ "jars": [
+  {"line": ["1.16.5", "Quark-r2.4-322"], "file": "Quark-r2.4-322.jar", "project": "qnQsVE2z", "version": "WVcMK697", "size": 8796901, "sha1": "c314a534737baba9416c4947e15f81c6243f9844", "sha512": "59d9aa797f03ccd0c7fa269b9d51ceaadede87ebc4242ecbb9dbbfb5f642a934ead58b59975dcf9f3fcd57686c51b152029dc92097d948248e2660ed5ae5042f", "url": "https://cdn.modrinth.com/data/qnQsVE2z/versions/WVcMK697/Quark-r2.4-322.jar"},
+  {"line": ["1.16.5", "AutoRegLib-1.6-49"], "file": "AutoRegLib-1.6-49.jar", "project": "NvZ9ZhwE", "version": "1DMKg7NT", "size": 57279, "sha1": "921cf73b9d31bce5d332115a5144c3fca2010f93", "sha512": "226bc91622dbbb1f937d366f35221326d310325d4a5f59f370c14347b7d4b6a03a3e11e3282c0528e40badda62edcc60eee562638363e9be76c085973eabff50", "url": "https://cdn.modrinth.com/data/NvZ9ZhwE/versions/1.6-49/AutoRegLib-1.6-49.jar"},
+  {"line": ["1.16.5", "explorations-forge-1.16.5-1.6.5"], "file": "explorations-forge-1.16.5-1.6.5.jar", "project": "pcGnjJ39", "version": "KVxWnB6n", "size": 213009, "sha1": "2d625d8b72c22bd63ff060ac9401d04f5fa48267", "sha512": "27c734a4716ba1b043486de72b829c41381030f7197afecba123dc99f8d49d1a9a49f1a07c720a77cda2cc2b472cfd1a640df269f9ad3ab0688041c6acb2f84a", "url": "https://cdn.modrinth.com/data/pcGnjJ39/versions/KVxWnB6n/explorations-forge-1.16.5-1.6.5.jar"}
+ ],
+ "missing": []}

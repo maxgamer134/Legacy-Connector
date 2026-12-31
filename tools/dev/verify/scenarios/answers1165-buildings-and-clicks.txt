@@ -1,0 +1,54 @@
+# What a player sees of the answers 1.16.5 mods get to old questions: buildings that read the box of their start (Explorations' temples stand on stone bricks down to the
+# ground, Quark's dungeon lies below y 60), a bucket on a wet block of a mod (the water goes beside it) and a slab copied from a mod's block (it drops).
+mods: 1.16.5 Quark-r2.4-322
+mods: 1.16.5 AutoRegLib-1.6-49
+mods: 1.16.5 explorations-forge-1.16.5-1.6.5
+world: minecraft:normal
+failures: all
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};BP=N('core.BlockPos');BR=N('core.registries.BuiltInRegistries');RG=N('core.registries.Registries');RL=N('resources.ResourceLocation');CP=N('world.level.ChunkPos');BB=N('world.level.levelgen.structure.BoundingBox'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{return ''+f(server.overworld());}catch(e){return 'threw '+e;}}})).join();}; ID=function(st){return ''+BR.BLOCK.getKey(st.getBlock());};
+js START=function(lv,id,cx,cz){var s=lv.registryAccess().registryOrThrow(RG.STRUCTURE).get(RL.parse(id)),c=lv.getChunkSource(),g=c.getGenerator(); return s.generate(lv.registryAccess(),g,g.getBiomeSource(),c.randomState(),lv.getStructureManager(),lv.getSeed(),new CP(cx,cz),0,lv,new (T('java.util.function.Predicate'))({test:function(h){return true;}}));}; BUILD=function(lv,st){var b=st.getBoundingBox(),g=lv.getChunkSource().getGenerator();for(var x=b.minX()>>4;x<=b.maxX()>>4;x++)for(var z=b.minZ()>>4;z<=b.maxZ()>>4;z++)lv.getChunk(x,z); for(var x=b.minX()>>4;x<=b.maxX()>>4;x++)for(var z=b.minZ()>>4;z<=b.maxZ()>>4;z++)st.placeInChunk(lv,lv.structureManager(),g,lv.getRandom(),new BB(x*16,lv.getMinBuildHeight(),z*16,x*16+15,lv.getMaxBuildHeight(),z*16+15),new CP(x,z));}; IDS=function(lv,ns){var o=[],i=lv.registryAccess().registryOrThrow(RG.STRUCTURE).keySet().iterator();while(i.hasNext()){var k=i.next();if(k.getNamespace()==ns)o.push(''+k);}return o.sort();}; SOLID=function(s){return !s.isAir()&&s.getFluidState().isEmpty();};
+expect ^quark:oak_post quark:marble_slab explorations [1-9]\d*$ :: ''+BR.BLOCK.getKey(BR.BLOCK.get(RL.parse('quark:oak_post')))+' '+BR.BLOCK.getKey(BR.BLOCK.get(RL.parse('quark:marble_slab')))+' explorations '+SV(function(lv){return IDS(lv,'explorations').length;})
+# the bucket: the post holds water already, so 1.16.5 puts the bucket's water in front of it
+cmd /tp @s 0.5 201 -1.5 0 29
+cmd /fill -6 200 -6 6 200 6 minecraft:stone
+cmd /fill -6 201 -6 6 204 6 minecraft:air
+cmd /setblock 0 201 0 quark:oak_post[waterlogged=true]
+cmd /item replace entity @s hotbar.0 with minecraft:water_bucket
+slot 0
+wait 20
+look 0 29
+expect ^before quark:oak_post wet true in front minecraft:air hand minecraft:water_bucket$ :: SV(function(lv){var s=lv.getBlockState(new BP(0,201,0));return 'before '+ID(s)+' wet '+!s.getFluidState().isEmpty()+' in front '+ID(lv.getBlockState(new BP(0,201,-1)))+' hand '+BR.ITEM.getKey(server.getPlayerList().getPlayers().get(0).getMainHandItem().getItem());})
+useitem
+expect ^after quark:oak_post in front minecraft:water source true hand minecraft:bucket$ :: SV(function(lv){var w=lv.getBlockState(new BP(0,201,-1));return 'after '+ID(lv.getBlockState(new BP(0,201,0)))+' in front '+ID(w)+' source '+w.getFluidState().isSource()+' hand '+BR.ITEM.getKey(server.getPlayerList().getPlayers().get(0).getMainHandItem().getItem());})
+shot bucket-on-wet-post
+# the slab: made with the properties of the mod's marble, pickaxe and all
+cmd /fill -6 201 -6 6 204 6 minecraft:air
+cmd /tp @s 0.5 201 -1.5 0 34
+cmd /setblock 0 201 0 quark:marble
+cmd /item replace entity @s hotbar.0 with minecraft:diamond_pickaxe
+wait 20
+look 0 34
+attack 40
+wait 10
+expect ^block minecraft:air dropped 1$ :: SV(function(lv){var p=server.getPlayerList().getPlayers().get(0),n=p.getInventory().countItem(BR.ITEM.get(RL.parse('quark:marble'))),l=lv.getEntitiesOfClass(N('world.entity.item.ItemEntity').class,new (N('world.phys.AABB'))(-6,195,-6,10,210,10)); for(var i=0;i<l.size();i++)if(''+BR.ITEM.getKey(l.get(i).getItem().getItem())=='quark:marble')n+=l.get(i).getItem().getCount();return 'block '+ID(lv.getBlockState(new BP(0,201,0)))+' dropped '+n;})
+cmd /setblock 0 201 0 quark:marble_slab
+wait 10
+look 0 34
+attack 40
+wait 10
+expect ^block minecraft:air dropped 1$ :: SV(function(lv){var p=server.getPlayerList().getPlayers().get(0),n=p.getInventory().countItem(BR.ITEM.get(RL.parse('quark:marble_slab'))),l=lv.getEntitiesOfClass(N('world.entity.item.ItemEntity').class,new (N('world.phys.AABB'))(-6,195,-6,10,210,10)); for(var i=0;i<l.size();i++)if(''+BR.ITEM.getKey(l.get(i).getItem().getItem())=='quark:marble_slab')n+=l.get(i).getItem().getCount();return 'block '+ID(lv.getBlockState(new BP(0,201,0)))+' dropped '+n;})
+shot slab-mined
+# the buildings
+cmd /gamemode spectator @s
+expect ^starts ([1-9]\d*) of \1$ :: SV(function(lv){var a=IDS(lv,'explorations'),bad=[];for(var i=0;i<a.length;i++){var r;try{var s=START(lv,a[i],60+i*12,60);r=s.isValid()&&s.getPieces().size()>0?'':'empty';}catch(e){r='threw '+e;}if(r)bad.push(a[i]+' '+r);} return 'starts '+(a.length-bad.length)+' of '+a.length+(bad.length?' without '+bad.join(', '):'');})
+expect ^dungeon rooms [1-9]\d* from \d+ to \d+ underground$ :: SV(function(lv){var a=IDS(lv,'quark').filter(function(x){return x.indexOf('dungeon')>=0;});if(a.length!=1)return 'dungeons known '+a.join(',');var s=START(lv,a[0],20,20);if(!s.isValid())return 'no dungeon'; var p=s.getPieces(),lo=9999,hi=-9999;for(var i=0;i<p.size();i++){var b=p.get(i).getBoundingBox();lo=Math.min(lo,b.minY());hi=Math.max(hi,b.maxY());}return 'dungeon rooms '+p.size()+' from '+lo+' to '+hi+(lo>=6&&hi<60?' underground':' misplaced');})
+js FOUND='not built';SV(function(lv){var id=IDS(lv,'explorations').filter(function(x){return x.indexOf('jungle_temple')>=0;})[0],bricks=0,gaps=0,tried=0; for(var k=0;k<16&&bricks<20;k++){var s=START(lv,id,120+k*9,40);if(!s.isValid())continue;tried++;var low=9999,p=s.getPieces();for(var i=0;i<p.size();i++)low=Math.min(low,p.get(i).getBoundingBox().minY());BUILD(lv,s);var b=s.getBoundingBox(),m=new (BP.MutableBlockPos)(); for(var x=b.minX();x<=b.maxX();x++)for(var z=b.minZ();z<=b.maxZ();z++){if(lv.isEmptyBlock(m.set(x,low,z)))continue;var inside=false;for(var i=0;i<p.size()&&!inside;i++)inside=p.get(i).getBoundingBox().isInside(m);if(!inside)continue; var under=lv.getBlockState(m.set(x,low-1,z)),n=ID(under);if(n=='minecraft:stone_bricks'||n=='minecraft:mossy_stone_bricks'){bricks++;}else if(!SOLID(under))gaps++;} SPOT=[b.minX(),low,b.minZ(),b.maxX(),b.maxZ()];} FOUND='temples '+tried+' bricks below '+bricks+' open below '+gaps;return FOUND;})
+expect ^temples [1-9]\d* bricks below [1-9]\d+ open below 0$ :: FOUND
+js SV(function(lv){server.getPlayerList().getPlayers().get(0).teleportTo(lv,SPOT[0]-8,SPOT[1]+6,SPOT[2]-8,-45,25);return 'there';})
+wait 200
+shot temple-foundation
+logabsent NoSuchFieldError
+logabsent SoftLinkException
