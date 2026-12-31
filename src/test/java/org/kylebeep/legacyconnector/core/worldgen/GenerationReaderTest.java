@@ -162,6 +162,7 @@ class GenerationReaderTest {
             Path both = dir.resolve(other.getSimpleName());
             GenerationReader.read(set, main, both);
             assertTrue(line(both).contains("\tturn\t") && line(both).contains("of another mod"), line(both));
+            assertTrue(line(both).endsWith("\t" + set.jars.get(1).parents().keySet().iterator().next()), "and whose: " + line(both));
             assertTrue(GenerationReader.known(set(set.jars.toArray(new GenerationReader.Jar[0])), main, both), "from the kept uses");
             assertFalse(GenerationReader.known(set(main), main, both));
         }
@@ -214,6 +215,7 @@ class GenerationReaderTest {
                 Path kept = dir.resolve(main.name() + "-kept");
                 GenerationReader.read(set(addon, main), addon, kept);
                 assertTrue(line(kept).contains("\tturn\t") && line(kept).contains("in a field of another mod"), line(kept));
+                assertTrue(line(kept).endsWith("\tmain/Tables"), "and whose: " + line(kept));
             }
         }
     }
@@ -279,6 +281,7 @@ class GenerationReaderTest {
             boolean setting = reads == ReadsASetting.class;
             assertEquals(setting, line(kept).contains("\tfree\t"), line(kept));
             if (!setting) assertTrue(line(kept).contains("written by another mod's main/SetsForTheChunk.generate"), line(kept));
+            assertTrue(line(kept).endsWith(setting ? "\t" : "\tmain/SetsForTheChunk"), "and whose: " + line(kept));
             // kept with the other mod's writes: until those are kept too the answer is not known, and after that nothing has to be read
             assertEquals(false, GenerationReader.known(set(addon, main), addon, kept));
             GenerationReader.read(set(addon, main), main, kept);

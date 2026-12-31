@@ -239,6 +239,11 @@ public final class GenerationReader {
 
         /** The generator or placed block of another jar than {@code of} that writes the field, or nothing. Only jars that have a hand on the field at all are read. */
         String writtenBy(Jar of, String field, boolean own) {
+            return writer(of, field, own, false);
+        }
+
+        /** @param place whether one of the writing jar's classes is asked for and not the method */
+        private String writer(Jar of, String field, boolean own, boolean place) {
             String bare = GenerationTable.bare(field);
             int dot = bare.lastIndexOf('.');
             if (dot < 0 || own && bare.startsWith("legacyconnector/")) return "";
@@ -246,19 +251,31 @@ public final class GenerationReader {
             for (Jar jar : jars) {
                 if (jar == of) continue;
                 if (jar != declares) {
-                    String how = single.computeIfAbsent(jar, j -> {
-                        FieldUse.Index index = new FieldUse.Index();
-                        index.add(uses(j));
-                        return index;
-                    }).of(bare, name -> places.containsKey(name) || name.startsWith("legacyconnector/") ? parents(name) : null);
+                    String how = does(jar, bare);
                     if (bare.equals(field) ? !how.contains("w") : how.isEmpty()) continue;
                 }
                 Map<String, String> theirs = writes(jar);
                 String by = theirs.get(field);
                 if (by == null && !own) by = theirs.get("own " + field);
-                if (by != null) return by;
+                if (by != null) return place ? jar.parents.keySet().iterator().next() : by;
             }
             return "";
+        }
+
+        /** What one jar does with a field. */
+        private String does(Jar jar, String field) {
+            return single.computeIfAbsent(jar, j -> {
+                FieldUse.Index index = new FieldUse.Index();
+                index.add(uses(j));
+                return index;
+            }).of(field, name -> places.containsKey(name) || name.startsWith("legacyconnector/") ? parents(name) : null);
+        }
+
+        /** The jars that do something with a field of {@code of}, by their first class. */
+        List<String> touching(Jar of, String field) {
+            List<String> out = new ArrayList<>();
+            for (Jar jar : jars) if (jar != of && !does(jar, field).isEmpty()) out.add(jar.parents.keySet().iterator().next());
+            return out;
         }
 
         private Map<String, String> writes(Jar jar) {
@@ -346,6 +363,8 @@ public final class GenerationReader {
                     return writtenBy(of, name, false);
                 case 'o':
                     return writtenBy(of, name, true);
+                case 't':
+                    return String.join(" ", touching(of, name));
                 case 'f':
                     return touched(name);
                 default:
@@ -457,6 +476,18 @@ public final class GenerationReader {
         public String writtenBy(String field, boolean own) {
             questions.add((own ? "o " : "w ") + field);
             return set.writtenBy(of, field, own);
+        }
+
+        @Override
+        public Collection<String> writing(String field, boolean own) {
+            String type = set.writer(of, field, own, true); // the question who writes it has been asked
+            return type.isEmpty() ? List.of() : List.of(type);
+        }
+
+        @Override
+        public Collection<String> touching(String field) {
+            questions.add("t " + field);
+            return set.touching(of, field);
         }
 
         @Override

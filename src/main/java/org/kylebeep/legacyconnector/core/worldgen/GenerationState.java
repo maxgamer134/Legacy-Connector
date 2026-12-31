@@ -73,6 +73,16 @@ public final class GenerationState {
             return "";
         }
 
+        /** The mod {@link #writtenBy} names, by one of its classes. */
+        default Collection<String> writing(String field, boolean own) {
+            return List.of();
+        }
+
+        /** The other mods that do something with a field of the jar, each by one of its classes. */
+        default Collection<String> touching(String field) {
+            return List.of();
+        }
+
         /** Whether a class belongs to another old mod. */
         default boolean foreign(String name) {
             return false;

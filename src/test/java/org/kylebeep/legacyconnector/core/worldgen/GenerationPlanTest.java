@@ -73,6 +73,72 @@ class GenerationPlanTest {
         }
     }
 
+    /** A generator of a mod: its class is made again by a loader of its own, as each old jar is a module of its own. */
+    public static class OfAMod {}
+
+    private static Class<?> mod(ClassLoader parent) throws Exception {
+        return new ClassLoader(parent) {
+            Class<?> make() throws java.io.IOException {
+                try (var in = OfAMod.class.getResourceAsStream(OfAMod.class.getName().substring(OfAMod.class.getPackageName().length() + 1) + ".class")) {
+                    byte[] bytes = in.readAllBytes();
+                    return defineClass(OfAMod.class.getName(), bytes, 0, bytes.length);
+                }
+            }
+        }.make();
+    }
+
+    /**
+     * Two mods that share a field, each generator asking for the other mod's turn too: never both at once, whoever comes first. With its own mod's turn taken
+     * first each would wait for the other, and one would go on without.
+     */
+    @Test
+    void aFieldOfTwoModsTakesBothTurns() throws Exception {
+        Class<?> one = mod(GenerationPlanTest.class.getClassLoader()), two = mod(GenerationPlanTest.class.getClassLoader());
+        var locks = List.of(LegacyModLocks.of(one), LegacyModLocks.of(two));
+        assertNotEquals(locks.get(0), locks.get(1));
+        AtomicInteger inside = new AtomicInteger(), most = new AtomicInteger(), calls = new AtomicInteger(), without = new AtomicInteger();
+        CyclicBarrier start = new CyclicBarrier(2);
+        List<Throwable> failed = Collections.synchronizedList(new ArrayList<>());
+        List<Thread> threads = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            Class<?> mine = i == 0 ? one : two, other = i == 0 ? two : one;
+            var lock = locks.get(i);
+            // the other mod's class is found by its name, as in the game, where all mods have one loader
+            ClassLoader finds = new ClassLoader(null) {
+                @Override
+                protected Class<?> findClass(String name) throws ClassNotFoundException {
+                    if (name.equals(other.getName())) return other; // any other name the JVM refuses
+                    throw new ClassNotFoundException(name);
+                }
+            };
+            GenerationPlan plan = GenerationPlan.read(new String[] {"one/Generator", "generate", "turn", "", "", "", "", "why", OfAMod.class.getName().replace('.', '/')}, OfAMod.class, finds);
+            Object generator = mine.getConstructor().newInstance();
+            Thread t = new Thread(() -> {
+                try {
+                    for (int n = 0; n < 200; n++) {
+                        meet(start);
+                        plan.call(lock, generator, null, n, 0, g -> {
+                            most.accumulateAndGet(inside.incrementAndGet(), Math::max);
+                            for (var l : locks) if (!l.isHeldByCurrentThread()) without.incrementAndGet();
+                            java.util.concurrent.locks.LockSupport.parkNanos(100_000);
+                            calls.incrementAndGet();
+                            inside.decrementAndGet();
+                        });
+                    }
+                } catch (Throwable e) {
+                    failed.add(e);
+                }
+            });
+            threads.add(t);
+            t.start();
+        }
+        for (Thread t : threads) t.join();
+        assertEquals(List.of(), failed);
+        assertEquals(400, calls.get());
+        assertEquals(1, most.get());
+        assertEquals(0, without.get());
+    }
+
     private static void meet(CyclicBarrier both) {
         if (both == null) return;
         try {

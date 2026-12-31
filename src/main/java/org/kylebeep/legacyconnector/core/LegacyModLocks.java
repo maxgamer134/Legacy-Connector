@@ -58,6 +58,9 @@ public final class LegacyModLocks {
     }
 
     private static final class OwnedLock extends ReentrantLock {
+        private static final java.util.concurrent.atomic.AtomicLong MADE = new java.util.concurrent.atomic.AtomicLong();
+        /** The order in which a call that needs the turns of several mods takes them. */
+        final long number = MADE.incrementAndGet();
         /** A generator found the server thread waiting with the lock in hand: until that thread lets go, the others need not find it out again. */
         volatile boolean keptByServer;
         /** The worker the holder waited its full time for: until the holder lets go it does not wait for the same one again. */
@@ -297,6 +300,21 @@ public final class LegacyModLocks {
         try (var turn = org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(lock, level, cx, cz)) {
             generation(lock, body);
         }
+    }
+
+    /**
+     * {@link #generation(ReentrantLock, net.minecraft.server.level.ServerLevel, int, int, Runnable)} with the turns of several mods, for code that shares a field
+     * with another mod's. Everybody takes them in the same order, whichever mod the generator is of: two such calls never wait for each other. Only a call within
+     * a call may have a later one in its hands already; that ring is seen like the others, and one of its threads goes on without the turn it waits for.
+     */
+    public static void generation(java.util.Collection<ReentrantLock> locks, net.minecraft.server.level.ServerLevel level, int cx, int cz, Runnable body) {
+        Runnable all = body;
+        List<ReentrantLock> order = locks.stream().distinct().sorted(java.util.Comparator.comparingLong(l -> -((OwnedLock) l).number)).toList();
+        for (ReentrantLock lock : order) { // from the last one inwards out
+            Runnable inside = all;
+            all = () -> generation(lock, level, cx, cz, inside);
+        }
+        all.run();
     }
 
     /**

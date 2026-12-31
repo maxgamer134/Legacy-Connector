@@ -119,7 +119,8 @@ class GenerationTableTest {
         String[] populate = rows.get("populate");
         assertEquals("turn", populate[2], String.join("|", populate));
         assertTrue(populate[7].contains("Provider.ground"), populate[7]);
-        assertEquals(8, populate.length);
+        assertEquals(9, populate.length);
+        assertEquals("", populate[8], "no other mod is in it");
         String[] provide = rows.get("provideChunk");
         assertEquals("turn", provide[2], "a call with a copy would leave it in the copy: " + String.join("|", provide));
         assertTrue(provide[7].contains("Provider.ground") && !provide[7].contains("Provider.scratch"), provide[7]);

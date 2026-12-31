@@ -108,6 +108,9 @@ public final class GenerationSurvey {
                 f.close();
                 open.remove(jar);
                 uses.computeIfAbsent(of, k -> new FieldUse.Index()).add(code.others());
+                FieldUse.Index alone = new FieldUse.Index();
+                alone.add(code.others());
+                single.computeIfAbsent(of, k -> new java.util.LinkedHashMap<>()).put(jar, alone);
             }
         }
 
@@ -126,6 +129,74 @@ public final class GenerationSurvey {
         }
 
         private java.util.Set<String> own = java.util.Set.of();
+        /** By old game and jar: what the jar alone does with other mods' fields. */
+        private final Map<String, Map<Path, FieldUse.Index>> single = new HashMap<>();
+        final Map<Path, Map<String, String>> writes = new HashMap<>();
+        private Path asking;
+
+        private List<String> up(String name) {
+            ClassNode c = other(name);
+            return c == null ? name.startsWith("legacyconnector/") ? parents(name) : null : parents(name);
+        }
+
+        @Override
+        public String writtenBy(String field, boolean ofItself) {
+            String bare = GenerationTable.bare(field);
+            int dot = bare.lastIndexOf('.');
+            if (dot < 0 || ofItself && bare.startsWith("legacyconnector/")) return "";
+            String type = bare.substring(0, dot);
+            List<Path> declare = places.getOrDefault(type, List.of());
+            for (var e : single.getOrDefault(version, Map.of()).entrySet()) {
+                Path jar = e.getKey();
+                if (jar.equals(asking)) continue;
+                if (declare.contains(jar)) {
+                    if (own.contains(type)) continue; // another copy of the same mod in the list
+                } else {
+                    String how = e.getValue().of(bare, this::up);
+                    if (bare.equals(field) ? !how.contains("w") : how.isEmpty()) continue;
+                }
+                Map<String, String> theirs = writes.get(jar);
+                if (theirs == null) {
+                    var before = own;
+                    try {
+                        List<ClassNode> classes = classes(jar);
+                        own = names(classes);
+                        theirs = GenerationTable.writes(classes, this);
+                    } catch (IOException | RuntimeException | StackOverflowError broken) {
+                        theirs = Map.of();
+                        System.out.println("NOT READ for its writes: " + jar.getFileName() + " " + broken);
+                    } finally {
+                        own = before;
+                    }
+                    writes.put(jar, theirs);
+                }
+                String by = theirs.get(field);
+                if (by == null && !ofItself) by = theirs.get("own " + field);
+                if (by != null) return by;
+            }
+            return "";
+        }
+
+        static java.util.Set<String> names(List<ClassNode> classes) {
+            return classes.stream().map(c -> c.name).collect(java.util.stream.Collectors.toSet());
+        }
+
+        static List<ClassNode> classes(Path jar) throws IOException {
+            List<ClassNode> classes = new ArrayList<>();
+            try (JarFile f = new JarFile(jar.toFile())) {
+                for (var e : java.util.Collections.list(f.entries())) {
+                    if (!e.getName().endsWith(".class") || e.getName().startsWith("META-INF/")) continue;
+                    try (InputStream in = f.getInputStream(e)) {
+                        ClassNode c = new ClassNode();
+                        new ClassReader(in).accept(c, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                        classes.add(c);
+                    } catch (RuntimeException broken) {
+                        // not a class
+                    }
+                }
+            }
+            return classes;
+        }
 
         @Override
         public boolean foreign(String name) {
@@ -225,30 +296,29 @@ public final class GenerationSurvey {
             out.println("jar\tentry\tfree\tshared\town scratch\tstatic scratch\tonce\trunning randoms\treads");
             for (String line : jars) code.add(Path.of(line.split("\t")[1]));
             code.hierarchy(jars, Path.of(args[2]));
+            long before = System.nanoTime();
             code.uses(jars);
+            System.out.println("PART fields every jar uses of others': " + (System.nanoTime() - before) / 1_000_000 + " ms for " + jars.size() + " jars");
             for (String line : jars) {
                 String[] parts = line.split("\t");
                 if (parts.length > 3 && parts[3].equals("other")) continue; // only there for the mods that call it
                 String label = parts[0];
                 Path jar = Path.of(parts[1]);
-                List<ClassNode> classes = new ArrayList<>();
-                try (JarFile f = new JarFile(jar.toFile())) {
-                    for (var e : java.util.Collections.list(f.entries())) {
-                        if (!e.getName().endsWith(".class") || e.getName().startsWith("META-INF/")) continue;
-                        try (InputStream in = f.getInputStream(e)) {
-                            ClassNode c = new ClassNode();
-                            new ClassReader(in).accept(c, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-                            classes.add(c);
-                        } catch (RuntimeException broken) {
-                            // not a class
-                        }
-                    }
-                }
+                List<ClassNode> classes = ClassPath.classes(jar);
                 int here = 0, freeHere = 0;
                 long start = System.nanoTime();
                 code.of(jar);
-                code.own = classes.stream().map(c -> c.name).collect(java.util.stream.Collectors.toSet());
-                List<GenerationState.Verdict> all = GenerationTable.verdicts(classes, code);
+                code.own = ClassPath.names(classes);
+                code.asking = jar;
+                List<GenerationState.Verdict> all;
+                try {
+                    GenerationTable.Answers answers = GenerationTable.answers(classes, code);
+                    code.writes.put(jar, answers.writes());
+                    all = answers.generators();
+                } catch (RuntimeException | StackOverflowError broken) {
+                    System.out.println("NOT READ: " + label + " " + broken);
+                    continue;
+                }
                 for (GenerationState.Verdict v : all) {
                     here++;
                     if (v.free()) freeHere++;
