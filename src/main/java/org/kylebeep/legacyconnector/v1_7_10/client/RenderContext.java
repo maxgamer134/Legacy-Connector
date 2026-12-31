@@ -1326,7 +1326,8 @@ public final class RenderContext {
         }
         if (boundById >= 0) {
             com.mojang.blaze3d.platform.GlStateManager._bindTexture(boundById);
-            return null;
+            // a dynamic texture stays bound by its number after an update: a filter set now is that texture's, and its draws have to keep it
+            return org.kylebeep.legacyconnector.core.client.PatientDynamicTexture.byNumber(boundById);
         }
         return bindMainTextureToGl();
     }
