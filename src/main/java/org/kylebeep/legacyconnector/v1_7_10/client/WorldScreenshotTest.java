@@ -354,15 +354,19 @@ public final class WorldScreenshotTest {
         return mc -> --left[0] <= 0;
     }
 
-    /** The player is in the world with no screen open. A mod's screen that greets the player is closed after five seconds, or the test never starts. */
+    /**
+     * The player is in the world with no screen open. A mod's screen that greets the player is closed after five seconds; one that keeps
+     * coming back until the player has answered it stays, and the scenario answers it.
+     */
     private static Action waitForWorld() {
-        int[] greeted = {0};
+        int[] greeted = {0, 0};
         return mc -> {
             if (mc.player == null || mc.level == null) return false;
             if (mc.screen == null) return mc.player.tickCount > 40;
             if (mc.screen.getClass().getName().startsWith("net.minecraft.")) {
                 greeted[0] = 0; // the game's own: the level is still arriving
             } else if (++greeted[0] >= 100) {
+                if (++greeted[1] > 3) return true;
                 greeted[0] = 0;
                 LOG.warn("Screenshot test: {} ({}) was open on joining the world; closing it", mc.screen.getClass().getName(), mc.screen.getTitle().getString());
                 mc.setScreen(null);
