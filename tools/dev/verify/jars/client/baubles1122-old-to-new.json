@@ -1,0 +1,6 @@
+{"suite": "baubles1122-old-to-new",
+ "jars": [
+  {"line": ["1.12.2", "Botania+r1.10-364.4"], "file": "Botania+r1.10-364.4.jar", "project": "pfjLUfGv", "version": "QYXVsA5d", "size": 13817704, "sha1": "7ad38e809f785c18fbc17c5beac2650342ae4a96", "sha512": "700a966083210d9be7bd86a2f2abdcc11ba67d0031fa8423cdb9e6b6435b0961bbf380e12a6550d612688d592f40c15374ff80c115996a16030dacda820d1fe2", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.10-364.4-forge/Botania%2Br1.10-364.4.jar"},
+  {"line": [".", "curios-neoforge-9.6.1+1.21.1"], "file": "curios-neoforge-9.6.1+1.21.1.jar", "project": "vvuO3ImH", "version": "8lywiRts", "size": 411934, "sha1": "0655348ff267e114dff016332ea7ed4527b43284", "sha512": "da2b98fac6c9c01cddbc37e35392f9ba4ef430b580549297bfbff2f04632d31b63da66f5db281e28bc7828f7a0f31672c0a71008ac8f2f530fe43e78ae0c4bc0", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1%2B1.21.1.jar"}
+ ],
+ "missing": []}

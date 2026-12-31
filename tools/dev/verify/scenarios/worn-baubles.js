@@ -70,6 +70,24 @@
                 return 'saved before';
             });
         },
+        // what the player's file holds of Curios, in pieces of 400 characters
+        savedNow: function (server, piece) {
+            return onServer(server, function (player) {
+                var all = player.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))());
+                var text = String(all.getCompound('neoforge:attachments').get('curios:inventory'));
+                return 'SAVED ' + piece + ' of ' + text.length + ' [' + text.substring(piece * 400, piece * 400 + 400) + ']';
+            });
+        },
+        // the player is loaded from a file in which Curios' part is this text, as an older build wrote it
+        loadSaved: function (server, text) {
+            return onServer(server, function (player) {
+                var all = player.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))());
+                if (!all.contains('neoforge:attachments')) all.put('neoforge:attachments', new (Java.type('net.minecraft.nbt.CompoundTag'))());
+                all.getCompound('neoforge:attachments').put('curios:inventory', Java.type('net.minecraft.nbt.TagParser').parseTag(text));
+                player.load(all);
+                return 'loaded';
+            });
+        },
         // each of these items: how many are in slots, in the bag and on the ground
         whereAll: function (server, ids) {
             return onServer(server, function (player) {
