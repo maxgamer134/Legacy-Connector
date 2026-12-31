@@ -1,0 +1,5 @@
+{"suite": "comesalive1201-starts",
+ "jars": [
+  {"line": ["1.20.1", "minecraft-comes-alive-7.7.7+1.20.1-universal"], "file": "minecraft-comes-alive-7.7.7+1.20.1-universal.jar", "project": "1W98a849", "version": "lbkwtENH", "size": 13405146, "sha1": "8e5246c865851ba2941b4b4954eb86e784b76a3b", "sha512": "05df42fb4b7d4da63bb37c84c15ef69a10632ce2ec7f813d08823c69118c5744a0b534230e199bd3aec82fc9750dddfdb614252446bb72dbfa5258fa8e384efa", "url": "https://cdn.modrinth.com/data/1W98a849/versions/lbkwtENH/minecraft-comes-alive-7.7.7%2B1.20.1-universal.jar"}
+ ],
+ "missing": []}

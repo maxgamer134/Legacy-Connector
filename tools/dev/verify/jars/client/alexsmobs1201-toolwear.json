@@ -1,0 +1,6 @@
+{"suite": "alexsmobs1201-toolwear",
+ "jars": [
+  {"line": ["1.20.1", "alexsmobs-1.22.9"], "file": "alexsmobs-1.22.9.jar", "project": "2cMuAZAp", "version": "XoIASRVU", "size": 26350793, "sha1": "dbf93d2f1da19e16739e91e8ea0fc6f4bc2f228f", "sha512": "b50280057926d750f9ffbf6a8df36deb37529356895f6bf59f25d272ecf69afccec65ec1a5c3a8bfad24f9475c15b93c5ec4666447b1fce26a90c41445bbfb04", "url": "https://cdn.modrinth.com/data/2cMuAZAp/versions/XoIASRVU/alexsmobs-1.22.9.jar"},
+  {"line": [".", "citadel-2.7.1-1.21.1"], "file": "citadel-2.7.1-1.21.1.jar", "project": "jJfV67b1", "version": "ZkgKf4xj", "size": 3033076, "sha1": "9d7873f74b418f4f83adf2ae41af75d2e8217cd6", "sha512": "e0d1988b9274a43fae5b5c77d022213143d2cb22a8e22caa8e38d13da35d5914cae3c97eefcc1f029afd9481f8db3362bb19ea8bd9ef18b809df15dc37570227", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/ZkgKf4xj/citadel-2.7.1-1.21.1.jar"}
+ ],
+ "missing": []}

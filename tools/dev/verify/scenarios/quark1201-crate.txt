@@ -1,0 +1,26 @@
+# Quark 1.20.1: its crate keeps its items in the item handler Forge asked it for (createUnSidedHandler) and nowhere else. A hopper fills it, the player opens
+# it, and the items are still there after the world was left and opened again.
+mods: 1.20.1 Zeta-1.0-30
+mods: 1.20.1 Quark-4.0-462
+failures: all
+wait 40
+cmd /gamerule fallDamage false
+cmd /difficulty peaceful
+cmd /gamemode creative @a
+cmd /setblock 2 -60 0 quark:crate
+cmd /setblock 2 -59 0 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:diamond",count:5}]}
+# "facing" aims from the feet: the angles are given, so the eye looks at the front of the crate
+cmd /tp @a 2.5 -60 2.8 180 30
+wait 8
+expect ^HOPPER 0 CRATE 5 minecraft:diamond SLOTS [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var lv=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var c=lv.getBlockEntity(new BP(2,-60,0)),h=lv.getBlockEntity(new BP(2,-59,0));var s=c.getItem(0);return 'HOPPER '+h.getItem(0).getCount()+' CRATE '+s.getCount()+' '+BR.ITEM.getKey(s.getItem())+' SLOTS '+c.getContainerSize();}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 2 -59 0 minecraft:air
+wait 1
+use
+wait 3
+expect ^SCREEN .*Crate :: 'SCREEN '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())
+shot quark1201-crate-open
+expect ^CLOSED :: (function(){mc.execute(function(){mc.player.closeContainer();});return 'CLOSED';})()
+wait 2
+reload
+wait 20
+expect ^AGAIN 5 minecraft:diamond$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var lv=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var s=lv.getBlockEntity(new BP(2,-60,0)).getItem(0);return 'AGAIN '+s.getCount()+' '+BR.ITEM.getKey(s.getItem());}catch(e){return 'ERR '+e;}}})).get()

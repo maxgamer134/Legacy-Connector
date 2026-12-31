@@ -1,0 +1,19 @@
+# Species 1.20.1: disguised as something large by the Wicked Mask, the player is seen from further back and has a wide shadow.
+mods: 1.20.1 species-4.0_1.20.1
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+wait 40
+cmd /tp @s 0.5 -60 0.5 0 10
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK)
+wait 20
+expect ^DIST [34]\.[0-9]$ :: (function(){return 'DIST '+mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition()).toFixed(1);})()
+cmd /item replace entity @s armor.head with species:wicked_mask[custom_data={id:"minecraft:ghast"}]
+wait 60
+expect ^DIST ([5-9]|1[0-9])\.[0-9]$ :: (function(){return 'DIST '+mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition()).toFixed(1);})()
+# judge: right: a whole ghast seen from far enough back, with a wide shadow under it; wrong: the camera inside or against the ghast, or a player-sized shadow.
+shot wickedghast
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON)

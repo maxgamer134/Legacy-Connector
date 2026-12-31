@@ -1,0 +1,16 @@
+# Minecraft Comes Alive 7.7.7 (1.20.1) carries its copy of MixinExtras in a jar of another name: the game starts with it and its villager is there.
+mods: 1.20.1 minecraft-comes-alive-7.7.7+1.20.1-universal
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @a
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /tp @a 0.5 -60 0.5 0 15
+wait 40
+expect ^ITEM mca:villager_editor$ :: 'ITEM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('mca:villager_editor')))
+cmd /summon mca:male_villager 0.5 -60 3.5 {NoAI:1b,Invulnerable:1b,Rotation:[180f,0f],Tags:["gapsmca"]}
+wait 40
+expect ^VILLAGER mca:male_villager$ :: (function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next(),k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()));if(k=='mca:male_villager')return 'VILLAGER '+k;}return 'VILLAGER none';})()
+# judge: right: one villager with a human body, face and clothes stands in front of the player; wrong: nothing there, or a missing texture
+shot mca1201-starts
+logabsent (ResolutionException|InvalidInjectionException)

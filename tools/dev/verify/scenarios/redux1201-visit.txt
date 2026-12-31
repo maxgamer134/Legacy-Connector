@@ -1,0 +1,39 @@
+# The Aether: Redux 1.20.1 with the Aether and its own AeroBlender: the game starts, a world is made through the create-world screen, and the Aether can be entered.
+# judge: -ground, -close, -land: the Aether by day: floating land, its grass, trees and clouds with their textures; no pink-black, no missing blocks.
+mods: 1.20.1 aether-redux-2.0.19
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
+mods: 1.20.1 aeroblender-1.20.1
+mods: . TerraBlender-neoforge-1.21.1
+mods: . geckolib-neoforge-1.21.1-4.9.6
+wait 20
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+wait 40
+js Java.type("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen").openFresh(mc, new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); "opened"
+wait 60
+expect ^CreateWorldScreen$ :: mc.screen.getClass().getSimpleName()
+shot create-world
+js var ch = mc.screen.children(); for (var k = 0; k < ch.size(); k++) { var c = ch.get(k); if (c instanceof Java.type("net.minecraft.client.gui.components.Button") && String(c.getMessage().getString()).contains("Create")) { c.onPress(); break; } } "pressed"
+wait 300
+expect within 600 ^Player$ :: mc.player == null ? "none" : "Player"
+js lcT = Java.type; lcRL = lcT("net.minecraft.resources.ResourceLocation"); lcOn = function (f) { var o = ""; server.executeBlocking(function () { try { var p = server.getPlayerList().getPlayers().get(0); o = String(f(p, p.serverLevel())); } catch (x) { o = "failed " + x; } }); return o; }; lcRun = function (c) { return lcOn(function (p) { server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), c); return "ran"; }); }; lcLand = function (id) { return lcOn(function (p) { var l = server.getLevel(lcT("net.minecraft.resources.ResourceKey").create(lcT("net.minecraft.core.registries.Registries").DIMENSION, lcRL.parse(id))), H = lcT("net.minecraft.world.level.levelgen.Heightmap$Types").MOTION_BLOCKING_NO_LEAVES, B = lcT("net.minecraft.core.BlockPos"); if (l == null) return "no " + id; for (var r = 0; r < 9; r++) for (var a = -r; a <= r; a++) for (var b = -r; b <= r; b++) { if (Math.max(Math.abs(a), Math.abs(b)) != r) continue; var x = a * 64 + 8, z = b * 64 + 8; l.getChunk(x >> 4, z >> 4); var y = l.getHeight(H, x, z); if (y < l.getMinBuildHeight() + 20) continue; if (!l.getFluidState(new B(x, y - 1, z)).isEmpty()) continue; p.teleportTo(l, x + 0.5, y, z + 0.5, 45, 25); return "stands"; } return "no land"; }); }; "ready"
+expect ^aether_redux loaded=true items=[1-9][0-9]* blocks=[1-9][0-9]*$ :: (function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');function n(r){return r.keySet().stream().filter(function(k){return k.getNamespace()=='aether_redux';}).count();}return 'aether_redux loaded='+Java.type('net.neoforged.fml.ModList').get().isLoaded('aether_redux')+' items='+n(B.ITEM)+' blocks='+n(B.BLOCK);})()
+expect ^ran$ :: lcRun("gamemode creative @a")
+expect ^ran$ :: lcRun("gamerule doMobSpawning false")
+expect ^ran$ :: lcRun("gamerule doDaylightCycle false")
+expect ^ran$ :: lcRun("time set 6000")
+expect ^stands$ :: lcLand("aether:the_aether")
+wait 300
+expect within 200 ^aether:the_aether$ :: '' + mc.player.level().dimension().location()
+# the ground is the mod's, and the place has one of its biomes
+expect ^own blocks true, biome true$ :: lcOn(function (p, l) { var R = lcT("net.minecraft.core.registries.BuiltInRegistries").BLOCK, B = lcT("net.minecraft.core.BlockPos"), o = p.blockPosition(), n = 0; for (var x = -8; x <= 8; x++) for (var z = -8; z <= 8; z++) for (var y = -6; y < 6; y++) if (/^(aether|aether_redux):/.test(String(R.getKey(l.getBlockState(new B(o.getX() + x, o.getY() + y, o.getZ() + z)).getBlock())))) n++; return "own blocks " + (n > 100) + ", biome " + /^(aether|aether_redux):/.test(String(l.getBiome(o).unwrapKey().get().location())); })
+look 45 25
+wait 20
+shot ground
+look 45 60
+wait 10
+shot close
+look 225 5
+wait 40
+shot land
+expect ^aether:the_aether$ :: lcOn(function (p, l) { return l.dimension().location(); })
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown|MixinApplyError|InvalidInjectionException)

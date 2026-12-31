@@ -1,0 +1,7 @@
+{"suite": "ironjetpacks1201-strict",
+ "jars": [
+  {"line": ["1.20.1", "Cucumber-1.20.1-7.0.15"], "file": "Cucumber-1.20.1-7.0.15.jar", "project": "Rw1NrDzF", "version": "tHDveaxK", "size": 269566, "sha1": "f376bdf46bce7d9d8cf275b05899e1abaed98c3b", "sha512": "9ee45676c1acf8979835610e3f06163a7c69c1fcef872246f118e5dc5c387c9457736c50c7bad63e8319f4e5b75a58e731f49eeb8bfced9c92d1583b43a9afe2", "url": "https://cdn.modrinth.com/data/Rw1NrDzF/versions/tHDveaxK/Cucumber-1.20.1-7.0.15.jar"},
+  {"line": ["1.20.1", "IronJetpacks-1.20.1-7.0.9"], "file": "IronJetpacks-1.20.1-7.0.9.jar", "project": "DWIEOniQ", "version": "lrauJ1WR", "size": 158967, "sha1": "b1fdcfdd48ac4519ea95cb3b8dbaacc5cf819b20", "sha512": "62b527f52f86245643597454f1090ce4861ab62bbf30f3dda34485bcd700b862d6469ff825e1524ac808b58f29cdd49d55c641a9adabd3973445605de0bd08a8", "url": "https://cdn.modrinth.com/data/DWIEOniQ/versions/lrauJ1WR/IronJetpacks-1.20.1-7.0.9.jar"},
+  {"line": [".", "curios-neoforge-9.6.1"], "file": "curios-neoforge-9.6.1+1.21.1.jar", "project": "vvuO3ImH", "version": "8lywiRts", "size": 411934, "sha1": "0655348ff267e114dff016332ea7ed4527b43284", "sha512": "da2b98fac6c9c01cddbc37e35392f9ba4ef430b580549297bfbff2f04632d31b63da66f5db281e28bc7828f7a0f31672c0a71008ac8f2f530fe43e78ae0c4bc0", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1%2B1.21.1.jar"}
+ ],
+ "missing": []}

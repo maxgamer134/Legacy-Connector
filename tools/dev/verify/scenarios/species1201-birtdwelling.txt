@@ -1,0 +1,20 @@
+# Species 1.20.1: the Birt dwelling hears an explosion five blocks away (a block entity that is a game event listener) and pacifies its birts.
+mods: 1.20.1 species-4.0_1.20.1
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 10
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');DC=T('net.minecraft.core.component.DataComponents');TAGP=T('net.minecraft.nbt.TagParser');SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='ERR '+x;}});return r;};FIND=function(id){var out=null;server.overworld().getAllEntities().forEach(function(e){if(String(B.ENTITY_TYPE.getKey(e.getType()))==id)out=e;});return out;};
+cmd /setblock 3 -60 5 species:birt_dwelling
+cmd /setblock 8 -61 5 minecraft:water
+wait 20
+js PT=function(){return SV(function(){var be=server.overworld().getBlockEntity(new BP(3,-60,5));if(be==null)return 'NOBE';return 'PACIFY '+be.saveWithoutMetadata(server.registryAccess()).getInt('PacifyTicks');});};
+expect ^PACIFY 0$ :: PT()
+cmd /summon minecraft:tnt 8.5 -61 5.5 {fuse:5}
+wait 25
+expect ^PACIFY ([1-9]\d?|100)$ :: PT()
+logabsent NoClassDefFoundError

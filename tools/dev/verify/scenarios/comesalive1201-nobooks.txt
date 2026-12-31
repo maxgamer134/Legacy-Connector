@@ -1,0 +1,21 @@
+# Minecraft Comes Alive 7.7.7 (1.20.1): with its option giveAdvancementBooks off an advancement gives no book, with it on it does.
+mods: 1.20.1 minecraft-comes-alive-7.7.7+1.20.1-universal
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+wait 40
+js (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation');var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var BP=Java.type('net.minecraft.core.BlockPos');var cl=B.ITEM.get(RL.parse('mca:villager_editor')).getClass().getClassLoader();var C=cl.loadClass('forge.net.conczin.mca.Config');var i=C.getMethod('getInstance').invoke(null);C.getField('giveAdvancementBooks').setBoolean(i,true);})()
+cmd /advancement revoke @s everything
+cmd /clear @s
+cmd /advancement grant @s only mca:best_friend
+wait 20
+expect ^ITEMS 1$ :: (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation');var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var BP=Java.type('net.minecraft.core.BlockPos');var r='';server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory(),n=0;for(var i=0;i<inv.getContainerSize();i++){if(!inv.getItem(i).isEmpty())n++;}r='ITEMS '+n;});return r;})()
+js (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation');var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var BP=Java.type('net.minecraft.core.BlockPos');var cl=B.ITEM.get(RL.parse('mca:villager_editor')).getClass().getClassLoader();var C=cl.loadClass('forge.net.conczin.mca.Config');var i=C.getMethod('getInstance').invoke(null);C.getField('giveAdvancementBooks').setBoolean(i,false);})()
+cmd /clear @s
+cmd /advancement grant @s only mca:friend
+wait 20
+expect ^ITEMS 0$ :: (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation');var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var BP=Java.type('net.minecraft.core.BlockPos');var r='';server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory(),n=0;for(var i=0;i<inv.getContainerSize();i++){if(!inv.getItem(i).isEmpty())n++;}r='ITEMS '+n;});return r;})()
+logabsent (NoSuchFieldError|MixinApplyError|InvalidInjectionException)

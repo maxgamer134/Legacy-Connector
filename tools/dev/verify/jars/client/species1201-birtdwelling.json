@@ -1,0 +1,5 @@
+{"suite": "species1201-birtdwelling",
+ "jars": [
+  {"line": ["1.20.1", "species-4.0_1.20.1"], "file": "species-4.0_1.20.1.jar", "project": "s5d4P01r", "version": "iIszoKkt", "size": 55821272, "sha1": "b76df793b9ff227a87683aed6cfce70103771835", "sha512": "9de99d9a0645123fe2c4c1f7171a554971aae61b8a148b5382911103290cac0148a83a8df6fc7f407c063a719ed665e148eb4859d7161d9adfd26b2b53ab4361", "url": "https://cdn.modrinth.com/data/s5d4P01r/versions/iIszoKkt/species-4.0_1.20.1.jar"}
+ ],
+ "missing": []}

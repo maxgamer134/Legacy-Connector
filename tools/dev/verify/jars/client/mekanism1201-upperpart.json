@@ -1,0 +1,5 @@
+{"suite": "mekanism1201-upperpart",
+ "jars": [
+  {"line": ["1.20.1", "Mekanism-1.20.1-10.4.15.75"], "file": "Mekanism-1.20.1-10.4.15.75.jar", "project": "Ce6I4WUE", "version": "9iboPfea", "size": 12554112, "sha1": "a969ed0007ddee5bd9c93c66eb735849cf8e5224", "sha512": "bc5d0892e690e649214a1b44733bee39f32295cecb00afe994170b422dc9a076d62818cb3d987f0951095ac8976b2d311bc39700e666d9d0410b46c37f771a35", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/9iboPfea/Mekanism-1.20.1-10.4.15.75.jar"}
+ ],
+ "missing": []}

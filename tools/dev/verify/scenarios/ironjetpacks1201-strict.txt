@@ -1,0 +1,18 @@
+# Iron Jetpacks 1.20.1: its recipes ask for a part of one jetpack by its exact data (StrictNBTIngredient). The part of another jetpack does not fit.
+mods: 1.20.1 Cucumber-1.20.1-7.0.15
+mods: 1.20.1 IronJetpacks-1.20.1-7.0.9
+mods: . curios-neoforge-9.6.1
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+wait 40
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+js CRAFT=function(part,own){return SV(function(){var out=[],n=0,L=server.overworld(),I=T('net.minecraft.world.item.crafting.CraftingInput'),J=T('java.util.ArrayList'),U=T('com.blakebr0.ironjetpacks.util.JetpackUtils'),R=T('com.blakebr0.ironjetpacks.registry.JetpackRegistry').getInstance(),other=R.getJetpackById(RL.parse('ironjetpacks:gold')),all=server.getRecipeManager().getAllRecipesFor(T('net.minecraft.world.item.crafting.RecipeType').CRAFTING);for(var k=0;k<all.size();k++){var r=all.get(k).value(),s=r.getResultItem(L.registryAccess());if(ID(s)!='ironjetpacks:'+part||String(U.getJetpack(s).getId())!='ironjetpacks:iron')continue;n++;var g=new J(),q=r.getIngredients();for(var i=0;i<q.size();i++){var a=q.get(i).getItems(),st=a.length==0?IS.EMPTY:a[0].copy();if(!own&&/ironjetpacks:(cell|capacitor|thruster)/.test(ID(st)))st=U.getItemForComponent(st.getItem(),other);g.add(st);}out.push(r.matches(I.of(r.getWidth(),r.getHeight(),g),L));}return part+' '+(n==0?'no recipe':out.join(','));});};'ready'
+expect ^capacitor true$ :: CRAFT('capacitor',true)
+expect ^capacitor false$ :: CRAFT('capacitor',false)
+expect ^thruster true$ :: CRAFT('thruster',true)
+expect ^thruster false$ :: CRAFT('thruster',false)
