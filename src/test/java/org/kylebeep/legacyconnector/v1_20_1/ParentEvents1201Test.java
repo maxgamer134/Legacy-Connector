@@ -89,6 +89,7 @@ class ParentEvents1201Test {
     @Test
     void theNeoForgeEventBehindALayerEventIsNotDeliveredToo() throws Exception {
         assertEquals(List.of(), heard(LivingEvent.class, blank(LivingIncomingDamageEvent.class), blank(PlayerTickEvent.Pre.class)));
+        assertEquals(List.of(), heard(PlayerEvent.class, blank(PlayerEvent.LoadFromFile.class)));
         // unless the listener names its parent itself
         assertEquals(1, heard(PlayerTickEvent.class, blank(PlayerTickEvent.Pre.class)).size());
     }
