@@ -1,0 +1,22 @@
+# #737: IC2 Classic for 1.19.2 puts its button into the next free place of the sound settings, a grid of buttons then and a scrolling list today: the button stood still on top of the list.
+# It is a row of the list, scrolls with it, and a click on it still opens the mod's own page.
+# judge: sound-top: the list with the mouse at its top. sound-end: scrolled down, "IC2 Classic Audio" is the last row, in line with the rows above it and over none. ic2-page: the mod's own sound page.
+failures: all
+mods: 1.19.2 IC2Classic-1.19.2-2.1.3.5
+mods: 1.19.2 CarbonConfig-1.19.2-2.0.2
+world: minecraft:flat
+wait 20
+js orT=function(s){return Java.type(s);};orSay=function(r){log.info('ROWS '+r);return r;};orFind=function(l){var r=null;l.forEach(function(w){if(w instanceof orT('net.minecraft.client.gui.components.AbstractWidget')&&(''+w.getMessage().getString()).indexOf('IC2 Classic Audio')>=0)r=w;});return r;};orList=function(){var r=null;mc.screen.children().forEach(function(w){if(w instanceof orT('net.minecraft.client.gui.components.OptionsList'))r=w;});return r;};orRow=function(){var r=null;orList().children().forEach(function(e){var w=orFind(e.children());if(w!=null)r=w;});return r;};'ready'
+js mc.setScreen(new (orT('net.minecraft.client.gui.screens.options.SoundOptionsScreen'))(null,mc.options));'open'
+wait 20
+expect ^ON TOP none ROW IC2 Classic Audio$ :: orSay((function(){var t=orFind(mc.screen.children()),r=orRow();return 'ON TOP '+(t==null?'none':t.getX()+','+t.getY())+' ROW '+(r==null?'none':r.getMessage().getString());})())
+shot sound-top
+# the button moves with the list, and at the end of it stands under the game's last row
+js orList().setScrollAmount(100000);'scrolled'
+wait 10
+expect ^SCROLLED [1-9]\d*(\.\d+)? INSIDE true BELOW true$ :: orSay((function(){var l=orList(),w=orRow(),n=l.children().size(),b=l.children().get(n-2).children().get(0);return 'SCROLLED '+l.getScrollAmount()+' INSIDE '+(w.getY()>=l.getY()&&w.getY()+w.getHeight()<=l.getY()+l.getHeight()+4)+' BELOW '+(w.getX()==b.getX()&&w.getY()>=b.getY()+20);})())
+shot sound-end
+js (function(){var w=orRow()||orFind(mc.screen.children());return 'clicked '+mc.screen.mouseClicked(w.getX()+20,w.getY()+8,0);})()
+wait 10
+expect ^PAGE ic2.core.inventory.gui.IC2SoundGui$ :: orSay('PAGE '+(mc.screen==null?null:mc.screen.getClass().getName()))
+shot ic2-page
