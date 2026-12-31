@@ -4521,7 +4521,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         navigation.setCanPassDoors(passOpenDoors);
         navigation.setCanOpenDoors(openDoors);
         navigation.setCanFloat(swim);
-        var path = navigation.mcc$find(legacyconnector.v1_7_10.net.minecraft.pathfinding.PathFinder.mcc$target(entity, x, y, z), distance);
+        var host = mob instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyMobHost h ? h : null;
+        if (host != null) host.mcc$searchWater(org.kylebeep.legacyconnector.core.LegacyMobRules.searchWaterCost(avoidWater, swim, host.isInWater()));
+        net.minecraft.world.level.pathfinder.Path path;
+        try {
+            path = navigation.mcc$find(legacyconnector.v1_7_10.net.minecraft.pathfinding.PathFinder.mcc$target(entity, x, y, z), distance);
+        } finally {
+            if (host != null) host.mcc$searchWater(null);
+        }
         return path == null ? null : new legacyconnector.v1_7_10.net.minecraft.pathfinding.PathEntity(path);
     }
 

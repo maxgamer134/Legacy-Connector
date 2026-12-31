@@ -783,7 +783,9 @@ public class Chunk {
      * chunk it loads, so a populated chunk counts as lit as soon as this runs.
      */
     public void func_150809_p() {
-        if (isTerrainPopulated) isLightPopulated = true;
+        // 1.7.10 marks both first (callers rely on it before they populate); the light itself is the modern engine's
+        isTerrainPopulated = true;
+        isLightPopulated = true;
     }
 
     /**
@@ -906,8 +908,40 @@ public class Chunk {
 
     public void setStorageArrays(legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage[] storage) {
         // A generator's detached chunk takes the sections it built itself (Mystcraft: new ExtendedBlockStorage per section, then
-        // setStorageArrays); mcc$blocks() merges them into the arrays. A loaded chunk keeps its views onto the modern chunk.
-        if (mcc$blocks != null && storage != null) mcc$storage = storage;
+        // setStorageArrays); mcc$blocks() merges them into the arrays. A loaded chunk keeps its views onto the modern chunk and takes
+        // over what the given sections hold (chunk copies and erasers; 1.7.10 replaced the field).
+        if (storage == null) return;
+        if (mcc$blocks != null) mcc$storage = storage;
+        else if (modern != null) mcc$writeSections(storage);
+    }
+
+    /** Writes every block and metadata of heights 0-255 that differs from the given sections (a missing section is air). */
+    void mcc$writeSections(legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage[] given) {
+        // all is read before anything is written: the sections may be views of this chunk at another height
+        java.util.List<Integer> at = new java.util.ArrayList<>();
+        java.util.List<Block> blocks = new java.util.ArrayList<>();
+        java.util.List<Integer> metas = new java.util.ArrayList<>();
+        for (int i = 0; i < 16; i++) {
+            var section = i < given.length ? given[i] : null;
+            if (section != null && section.mcc$isView(this, i << 4)) continue;
+            for (int c = 0; c < 4096; c++) {
+                int x = c & 15, y = c >> 8, z = c >> 4 & 15;
+                Block block = section == null ? legacyconnector.v1_7_10.net.minecraft.init.Blocks.air : section.getBlockByExtId(x, y, z);
+                int meta = section == null ? 0 : section.getExtBlockMetadata(x, y, z);
+                if (getBlock(x, i * 16 + y, z) == block && getBlockMetadata(x, i * 16 + y, z) == meta) continue;
+                at.add(i << 12 | c);
+                blocks.add(block);
+                metas.add(meta);
+            }
+        }
+        for (int n = 0; n < at.size(); n++) {
+            int c = at.get(n);
+            mcc$rawStorageWrite(c & 15, (c >> 12) * 16 + (c >> 8 & 15), c >> 4 & 15, blocks.get(n), metas.get(n));
+        }
+        // the chunk's own array: what a mod put in is the chunk's now, and the array shows the chunk again
+        if (given == mcc$storage) for (int i = 0; i < 16; i++) {
+            if (given[i] == null || !given[i].mcc$isView(this, i << 4)) given[i] = new legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage(this, i << 4);
+        }
     }
 
     public ChunkCoordIntPair getChunkCoordIntPair() {

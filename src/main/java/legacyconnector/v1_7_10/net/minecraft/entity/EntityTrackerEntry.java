@@ -45,6 +45,16 @@ public class EntityTrackerEntry {
     public static void mcc$set$trackingPlayers(EntityTrackerEntry e, Set players) {
     }
 
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof EntityTrackerEntry e && e.myEntity.getEntityId() == myEntity.getEntityId();
+    }
+
+    @Override
+    public int hashCode() {
+        return myEntity.getEntityId();
+    }
+
     /** Sends the packet to every player tracking the entity. */
     public void func_151259_a(Packet packet) {
         for (EntityPlayerMP p : EntityTracker.mcc$trackingPlayers(myEntity)) EntityTracker.mcc$send(p, packet);

@@ -21,6 +21,14 @@ public final class LegacyMobRules {
         return cost == type.getMalus() || cost < 0.0F && swims ? 0.0F : cost;
     }
 
+    /**
+     * What water costs the search of a path asked from the world with {@code avoidWater}: 1.7.10's PathFinder shut water off, except for a mob
+     * already in it whose search may drown it (its last argument, {@code swim}); without the flag water was as good as ground.
+     */
+    public static float searchWaterCost(boolean avoid, boolean swim, boolean inWater) {
+        return avoid && !(swim && inWater) ? -1.0F : 0.0F;
+    }
+
     /** {@code applyEntityCollision}: the pushed one's {@code entityCollisionReduction} takes its share from both pushes (1: neither moves). */
     public static void push(Entity pushed, Entity other, float reduction, Runnable push) {
         if (reduction == 0.0F) {

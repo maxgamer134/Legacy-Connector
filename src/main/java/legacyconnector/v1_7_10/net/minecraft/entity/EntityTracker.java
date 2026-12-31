@@ -20,7 +20,8 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 public class EntityTracker {
     public final World mcc$world;
     public IntHashMap trackedEntityIDs;
-    public java.util.Set trackedEntities = new java.util.HashSet<>();
+    /** 1.7.10's set of the tracker entries, one per tracked entity: a view of what the modern tracker tracks in this level. */
+    public java.util.Set trackedEntities;
 
     /** 1.7.10's constructor takes the server world. */
     public EntityTracker(legacyconnector.v1_7_10.net.minecraft.world.WorldServer world) {
@@ -36,6 +37,70 @@ public class EntityTracker {
                 Entity live = mcc$world.getEntityByID(id);
                 final Entity entity = live != null ? live : mcc$recentlyRemoved(id);
                 return entity == null ? null : entries.computeIfAbsent(id, k -> new EntityTrackerEntry(entity));
+            }
+        };
+        this.trackedEntities = mcc$entriesOf(() -> {
+            if (!(mcc$world.mcc$liveLevel() instanceof ServerLevel level)) return java.util.List.of();
+            java.util.List<Integer> ids = new java.util.ArrayList<>(level.getChunkSource().chunkMap.entityMap.keySet());
+            entries.keySet().retainAll(new java.util.HashSet<>(ids)); // entities no longer tracked are let go
+            return ids;
+        }, id -> (EntityTrackerEntry) this.trackedEntityIDs.lookup(id));
+    }
+
+    /** A set that asks for the ids anew each time and iterates a snapshot, so a caller may start or stop tracking while it loops. */
+    static <T> Set<T> mcc$entriesOf(java.util.function.Supplier<java.util.List<Integer>> ids, java.util.function.IntFunction<T> entry) {
+        return new java.util.AbstractSet<T>() {
+            /** What a mod put in itself, as 1.7.10's plain set took it. */
+            private final Set<T> added = new java.util.LinkedHashSet<>();
+
+            @Override
+            public boolean add(T own) {
+                return !contains(own) && added.add(own);
+            }
+
+            @Override
+            public boolean remove(Object own) {
+                return added.remove(own);
+            }
+
+            private java.util.List<T> snapshot() {
+                java.util.List<T> out = new java.util.ArrayList<>();
+                for (int id : ids.get()) {
+                    T e = entry.apply(id);
+                    if (e != null) out.add(e);
+                }
+                for (T own : added) if (!out.contains(own)) out.add(own);
+                return out;
+            }
+
+            @Override
+            public java.util.Iterator<T> iterator() {
+                var all = snapshot().iterator();
+                return new java.util.Iterator<T>() {
+                    private T last;
+
+                    @Override
+                    public boolean hasNext() {
+                        return all.hasNext();
+                    }
+
+                    @Override
+                    public T next() {
+                        return last = all.next();
+                    }
+
+                    /** What a mod added goes; what the modern tracker tracks stays its own. */
+                    @Override
+                    public void remove() {
+                        all.remove();
+                        added.remove(last);
+                    }
+                };
+            }
+
+            @Override
+            public int size() {
+                return snapshot().size();
             }
         };
     }
