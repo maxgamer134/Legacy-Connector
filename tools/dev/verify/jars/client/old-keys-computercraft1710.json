@@ -1,0 +1,5 @@
+{"suite": "old-keys-computercraft1710",
+ "jars": [
+  {"line": ["1.7.10", "ComputerCraft1.75"], "file": "ComputerCraft1.75.jar", "project": "r7tyeVvQ", "version": "tc473jXB", "size": 1397415, "sha1": "33831bf257d88a4e2a52da10e56c9a950a07c441", "sha512": "40556600281eb375586cc95280feeb622928e2ad1365018a45af96111efc31c81016e6049629739f6213a04a703b65bbb5b8dcae1230af47326bd446ca661204", "url": "https://cdn.modrinth.com/data/r7tyeVvQ/versions/tc473jXB/ComputerCraft1.75.jar"}
+ ],
+ "missing": []}

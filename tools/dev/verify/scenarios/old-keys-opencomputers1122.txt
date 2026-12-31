@@ -1,0 +1,65 @@
+# The keys of an old screen, in OpenComputers 1.8.10 (1.12.2): a program on the computer prints character and code of every key it is told of. Keypad 5, the
+# comma, right Alt and keypad Enter come with LWJGL 2's own codes (76, 51, 184, 156), once each with their character. Then Insert, the mod's key for it, pastes.
+# judge: old-keys-1122: the screen's window with the lines 53-76, 44-51, 0-184 and 13-156. old-keys-1122-paste: the same window with pastedbyinsert in the last line.
+failures: all
+mods: 1.12.2 OpenComputers-MC1.12.2-1.8.10
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /setblock 0 149 3 minecraft:stone
+cmd /give @s opencomputers:screen2
+slot 0
+look 0 30
+wait 5
+useat 0 149 3
+wait 10
+expect ^Block.*opencomputers:screen2.* Screen$ :: R.block(0, 150, 3)
+js function OC(n){return R.type('li.cil.oc.api.Items').get(n);} function TEXT(p){var b=R.tile(p.serverLevel(),0,150,3).buffer(),t=[];for(var y=0;y<b.getHeight();y++){var l='';for(var x=0;x<b.getWidth();x++)l+=b.get(x,y);l=l.trim();if(l)t.push(l);}return t.join(' | ');} 'ready'
+cmd /setblock 1 150 3 opencomputers:casecreative
+wait 5
+expect ^PARTS ([6-9]|1\d) not$ :: R.onServer(function(p){var c=R.tile(p.serverLevel(),1,150,3),put=0,not=[];['cpu3','ram5','ram5','graphicscard2','hdd1','openos','luabios'].forEach(function(n){var s=OC(n).createItemStack(1);for(var i=0;i<c.getSizeInventory();i++)if(c.getStackInSlot(i).isEmpty()&&c.isItemValidForSlot(i,s)){c.setInventorySlotContents(i,s);put++;return;}not.push(n);});return 'PARTS '+put+' not '+not.join(' ');})
+cmd /clear @s
+cmd /give @s opencomputers:keyboard
+wait 5
+expect ^KEYBOARD .*keyboard :: R.onServer(function(p){var B=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction'),V=Java.type('net.minecraft.world.phys.Vec3'),H=Java.type('net.minecraft.world.phys.BlockHitResult');p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new H(new V(0.5,151,3.5),D.UP,new B(0,150,3),false));return 'KEYBOARD '+p.serverLevel().getBlockState(new B(0,151,3));})
+wait 20
+expect ^STARTED true :: R.onServer(function(p){var m=R.tile(p.serverLevel(),1,150,3).machine();return 'STARTED '+m.start()+' '+m.lastError();})
+expect within 60 OpenOS.*# :: R.onServer(function(p){var m=R.tile(p.serverLevel(),1,150,3).machine();return TEXT(p)+' RUNNING '+m.isRunning()+' '+m.lastError();})
+cmd /clear @s
+wait 20
+look 0 0
+wait 5
+useat 0 150 3
+wait 15
+expect ^OPEN .*Screen :: R.open()
+type lua
+key 257
+expect within 15 lua> :: R.onServer(TEXT)
+type e=require("event") for i=1,4 do local _,_,c,k=e.pull("key_down") print(string.format("%d-%d",c,k)) end
+key 257
+wait 20
+js var KEY=function(k,c){var s=mc.screen,H=Java.type('net.neoforged.neoforge.client.ClientHooks');if(!s)return 'no screen';if(!H.onScreenKeyPressedPre(s,k,0,0))s.keyPressed(k,0,0);if(c&&!H.onScreenCharTypedPre(s,c,0))s.charTyped(c,0);if(!H.onScreenKeyReleasedPre(s,k,0,0))s.keyReleased(k,0,0);return 'KEY '+k;}; 'ready'
+js KEY(325,"5")
+wait 5
+js KEY(44,",")
+wait 5
+js KEY(346)
+wait 5
+js KEY(335)
+expect within 10 \| 53-76 \| 44-51 \| 0-184 \| 13-156 \| lua> :: R.onServer(TEXT)
+shot old-keys-1122
+js mc.keyboardHandler.setClipboard("pastedbyinsert"); "copied"
+forcekey 210 on
+key 260
+forcekey 210 off
+expect within 10 lua> pastedbyinsert :: R.onServer(TEXT)
+shot old-keys-1122-paste
+close

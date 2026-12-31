@@ -1,0 +1,39 @@
+# The keys of an old screen, in ComputerCraft 1.75 (1.7.10): a program on the computer prints every key and character it is told of. Keypad 5, the comma,
+# keypad Enter and Insert come with LWJGL 2's own codes (76, 51, 156, 210), each character once.
+# judge: old-keys-1710: the computer's window, a dark screen in a light frame, with the lines key76, char5, key51, char, key156 and key210.
+mods: 1.7.10 ComputerCraft1.75
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /gamemode survival
+cmd /clear @s
+wait 20
+expect ^HAND computercraft\w*: :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var k=find(R.ITEM,/^computercraft(legacy)?:cc-?computer$/);if(k==null)out='no item';else{p.getInventory().selected=0;p.getInventory().setItem(0,new IS(R.ITEM.get(k),1));p.connection.send(new (Java.type('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));out='HAND '+k;}}catch(e){out='error '+e;}});return out;})()
+wait 10
+use
+wait 10
+cmd /clear @s
+wait 5
+use
+expect within 30 CraftOS 1\.\d.*> :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0);var c=t.getTerminal().getTerminal(),a=[];for(var y=0;y<c.getHeight();y++){var l=(''+c.getLine(y)).trim();if(l)a.push(l);}out=a.join(' | ');}catch(e){out='error '+e;}});return out;})()
+wait 10
+type lua
+key 257
+expect within 15 lua> :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0);var c=t.getTerminal().getTerminal(),a=[];for(var y=0;y<c.getHeight();y++){var l=(''+c.getLine(y)).trim();if(l)a.push(l);}out=a.join(' | ');}catch(e){out='error '+e;}});return out;})()
+type while true do local e,a=os.pullEvent() if e=="key" or e=="char" then print(e..a) end end
+key 257
+wait 20
+js var KEY=function(k,c){var s=mc.screen,H=Java.type('net.neoforged.neoforge.client.ClientHooks');if(!s)return 'no screen';if(!H.onScreenKeyPressedPre(s,k,0,0))s.keyPressed(k,0,0);if(c&&!H.onScreenCharTypedPre(s,c,0))s.charTyped(c,0);if(!H.onScreenKeyReleasedPre(s,k,0,0))s.keyReleased(k,0,0);return 'KEY '+k;}; 'ready'
+js KEY(325,"5")
+wait 5
+js KEY(44,",")
+wait 5
+js KEY(335)
+wait 5
+js KEY(260)
+expect within 15 ^key76x1 char5x1 key51x1 char,x1 key156x1 key210x1$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0);var c=t.getTerminal().getTerminal(),a=[];for(var y=0;y<c.getHeight();y++){var l=(''+c.getLine(y)).trim();if(l)a.push(l);}out=['key76','char5','key51','char,','key156','key210'].map(function(w){return w+'x'+a.filter(function(l){return l==w;}).length;}).join(' ');}catch(e){out='error '+e;}});return out;})()
+shot old-keys-1710
+close
