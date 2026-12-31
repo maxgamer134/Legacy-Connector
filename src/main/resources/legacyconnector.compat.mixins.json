@@ -64,6 +64,7 @@
     "PalladiumCoreRendererRegistryProbeMixin",
     "SodiumMeshingDrawnAirMixin",
     "SodiumMeshingHeldFluidMixin",
+    "SodiumMeshingHooks1122Mixin",
     "SodiumMeshingLegacyBlockEntityMixin",
     "SodiumOwnLightMixin",
     "SodiumSliceHeldFluidMixin",

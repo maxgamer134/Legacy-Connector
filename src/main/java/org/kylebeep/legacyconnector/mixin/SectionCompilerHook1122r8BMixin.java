@@ -24,8 +24,8 @@ import org.spongepowered.asm.mixin.injection.At;
  * tile entity of a chunk being compiled and the end of its blocks ({@code RenderChunk.rebuildChunk}), each compiled layer before its buffer is finished
  * ({@code RenderChunk.postRenderBlocks}) and before it is uploaded ({@code ChunkRenderDispatcher.uploadChunk}), and add geometry to it. 1.21's
  * {@code SectionCompiler.compile} asks for the block entities in its block loop, then walks its map of started layers to build their meshes: the layer places
- * run right before that walk. Only for a compile of a known section (see {@link RebuildTaskHook1122r8BMixin}); with Sodium the vanilla compile does not run and
- * nothing fires. A no-op without such a hook.
+ * run right before that walk. Only for a compile of a known section (see {@link RebuildTaskHook1122r8BMixin}); Sodium's own
+ * meshing task has the same places in {@code SodiumMeshingHooks1122Mixin}. A no-op without such a hook.
  */
 @CoremodHook
 @Mixin(SectionCompiler.class)

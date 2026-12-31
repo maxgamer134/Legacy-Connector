@@ -55,6 +55,7 @@ public class ViewFrustum {
 
     public static RenderChunk[] mcc$get$renderChunks(ViewFrustum f) {
         if (f.mcc$own != null) return f.mcc$own;
+        if (org.kylebeep.legacyconnector.v1_12_2.client.SectionChunks1122.serves()) return org.kylebeep.legacyconnector.v1_12_2.client.SectionChunks1122.all();
         var lr = net.minecraft.client.Minecraft.getInstance().levelRenderer;
         if (lr == null || lr.viewArea == null) return new RenderChunk[0];
         var sections = lr.viewArea.sections;
@@ -127,6 +128,9 @@ public class ViewFrustum {
             int at = (Math.floorMod(Math.floorDiv(pos.getZ(), 16), countChunksZ) * countChunksY + y) * countChunksX
                     + Math.floorMod(Math.floorDiv(pos.getX(), 16), countChunksX);
             return at < mcc$own.length ? mcc$own[at] : null;
+        }
+        if (org.kylebeep.legacyconnector.v1_12_2.client.SectionChunks1122.serves()) {
+            return org.kylebeep.legacyconnector.v1_12_2.client.SectionChunks1122.at(pos.getX(), pos.getY(), pos.getZ());
         }
         var lr = net.minecraft.client.Minecraft.getInstance().levelRenderer;
         var section = lr == null || lr.viewArea == null ? null : lr.viewArea.getRenderSectionAt(new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()));

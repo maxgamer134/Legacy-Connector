@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -59,8 +60,8 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
  * runs: it orders the section's index buffer, which covers every quad, including those hooks appended.</li>
  * </ul>
  * Legacy views ({@link RenderChunk}, {@link CompiledChunk}, {@link ChunkCompileTaskGenerator}) are kept per section, so legacy code that keys data by the
- * RenderChunk sees one object per section. With Sodium (or another renderer that replaces the section pipeline) these 1.21 methods do not run and the
- * places simply do not fire. Each place does nothing unless the loader listed a hook for it. Nothing here knows a mod.
+ * RenderChunk sees one object per section. Sodium meshes sections in a task of its own: the places of the compile run there ({@code SodiumMeshingHooks1122Mixin}),
+ * with chunks of {@link SectionChunks1122}; the ones of drawing, moving and resorting have no counterpart in it and do not fire. Each place does nothing unless the loader listed a hook for it. Nothing here knows a mod.
  */
 public final class CoremodSitesR8B1122 {
     /** Initialises the sites (so the start report sees their keys). */
@@ -109,6 +110,8 @@ public final class CoremodSitesR8B1122 {
 
     /** The camera position of the section renderer (any thread), or null before a level is drawn. */
     public static Vec3 camera() {
+        // Sodium sets up the frame itself: the game's dispatcher is told of no camera
+        if (SectionChunks1122.serves()) return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         Minecraft mc = Minecraft.getInstance();
         var renderer = mc == null ? null : mc.levelRenderer;
         SectionRenderDispatcher dispatcher = renderer == null ? null : renderer.getSectionRenderDispatcher();
@@ -241,6 +244,9 @@ public final class CoremodSitesR8B1122 {
         final List<Object> found = new ArrayList<>(0);
         /** The layers 1.12 started for the blocks with a tile entity. */
         final Set<BlockRenderLayer> asked = EnumSet.noneOf(BlockRenderLayer.class);
+        /** A renderer of its own meshes the section: the layers of the blocks it drew, and the states already looked at. */
+        final Set<BlockRenderLayer> drawn = EnumSet.noneOf(BlockRenderLayer.class);
+        final Set<Object> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         CompiledChunk compiled;
 
         Compile(RenderChunk view, net.minecraft.core.BlockPos origin) {
@@ -307,19 +313,84 @@ public final class CoremodSitesR8B1122 {
             Function<RenderType, com.mojang.blaze3d.vertex.BufferBuilder> begin) {
         Compile c = COMPILING.get();
         if (c == null || started == null || pos == null) return;
-        int ox = pos.minBlockX(), oy = pos.minBlockY(), oz = pos.minBlockZ();
+        for (BlockRenderLayer layer : BlockRenderLayer.values()) if (started.get(CompiledChunk.mcc$type(layer)) != null) c.drawn.add(layer);
+        filled(c, pos.minBlockX(), pos.minBlockY(), pos.minBlockZ(), type -> {
+            var mesh = started.get(type);
+            return mesh != null ? mesh : begin.apply(type);
+        });
+    }
+
+    // ---- a renderer that meshes sections itself (Sodium's workers): the same steps, the quads go to its vertex sinks
+
+    /** The section this thread meshes, begun by the first thing found in it. */
+    private static Compile sinkCompile(int ox, int oy, int oz) {
+        Compile c = COMPILING.get();
+        if (c != null && c.origin.getX() == ox && c.origin.getY() == oy && c.origin.getZ() == oz) return c;
+        RenderChunk chunk = SectionChunks1122.at(ox, oy, oz);
+        if (chunk == null) return null;
+        chunk.clearNeedsUpdate(); // from here on a change needs another compile
+        compiling(c = new Compile(chunk, new net.minecraft.core.BlockPos(ox, oy, oz)));
+        return c;
+    }
+
+    /** A block with a model is meshed: its layers are started and used. */
+    public static void sinkBlock(int ox, int oy, int oz, net.minecraft.world.level.block.state.BlockState state, net.minecraft.client.resources.model.BakedModel model) {
+        try {
+            Compile c = sinkCompile(ox, oy, oz);
+            if (c == null || c.drawn.size() == BlockRenderLayer.values().length || !c.seen.add(state)) return;
+            draws(c, model.getRenderTypes(state, net.minecraft.util.RandomSource.create(42L), net.neoforged.neoforge.client.model.data.ModelData.EMPTY));
+        } catch (RuntimeException e) {
+            RenderErrors1122.report("reading the layers of a meshed block", e);
+        }
+    }
+
+    static void draws(Compile c, Iterable<RenderType> types) {
+        for (RenderType type : types) for (BlockRenderLayer layer : BlockRenderLayer.values()) if (CompiledChunk.mcc$type(layer) == type) c.drawn.add(layer);
+    }
+
+    /** The task read a block's fluid, which it meshes unless it is empty. */
+    public static void sinkFluid(int ox, int oy, int oz, net.minecraft.world.level.material.FluidState fluid) {
+        if (fluid == null || fluid.isEmpty()) return;
+        try {
+            Compile c = sinkCompile(ox, oy, oz);
+            if (c != null && c.seen.add(fluid)) draws(c, List.of(net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderLayer(fluid)));
+        } catch (RuntimeException e) {
+            RenderErrors1122.report("reading the layer of a meshed fluid", e);
+        }
+    }
+
+    /** {@link #blockEntity} in a section of that corner. */
+    public static void sinkBlockEntity(int ox, int oy, int oz, BlockEntity be) {
+        if (be != null && sinkCompile(ox, oy, oz) != null) blockEntity(be);
+    }
+
+    /**
+     * {@link #layersFilled} for a renderer with a vertex sink per layer, and the end of the compile. Sinks may share their state between layers, so each is
+     * asked for right before its quads.
+     */
+    public static void sinksFilled(int ox, int oy, int oz, Function<RenderType, ? extends VertexConsumer> sinks) {
+        boolean finished = false;
+        try {
+            Compile c = sinkCompile(ox, oy, oz);
+            if (c != null) filled(c, ox, oy, oz, sinks);
+            finished = c != null;
+        } catch (RuntimeException e) {
+            RenderErrors1122.report("running the chunk compile hooks", e);
+        } finally {
+            compileEnds(finished);
+        }
+    }
+
+    /** @param sinks where a layer's quads go; asked only for a layer that gets some, right before them */
+    static void filled(Compile c, int ox, int oy, int oz, Function<RenderType, ? extends VertexConsumer> sinks) {
         if (c.origin.getX() != ox || c.origin.getY() != oy || c.origin.getZ() != oz) return; // not the section this thread was told about
         boolean post = POST_RENDER.listed() && POST_RENDER.active(), done = BLOCKS_DONE.listed() && BLOCKS_DONE.active(), upload = UPLOAD.listed() && UPLOAD.active();
         if (!post && !done && !upload) return;
         CompiledChunk compiled = c.compiled = new CompiledChunk();
         BlockRenderLayer[] layers = BlockRenderLayer.values();
-        com.mojang.blaze3d.vertex.BufferBuilder[] meshes = new com.mojang.blaze3d.vertex.BufferBuilder[layers.length];
         for (BlockRenderLayer layer : layers) {
-            RenderType type = CompiledChunk.mcc$type(layer);
-            meshes[layer.ordinal()] = started.get(type);
-            if (meshes[layer.ordinal()] != null) compiled.mcc$setLayerUsed(layer);
-            else if (c.asked.contains(layer)) meshes[layer.ordinal()] = begin.apply(type);
-            if (meshes[layer.ordinal()] != null) compiled.setLayerStarted(layer);
+            if (c.drawn.contains(layer)) compiled.mcc$setLayerUsed(layer);
+            if (c.drawn.contains(layer) || c.asked.contains(layer)) compiled.setLayerStarted(layer);
         }
         Vec3 camera = camera();
         double cx = camera == null ? ox + 8.0D : camera.x, cy = camera == null ? oy + 8.0D : camera.y, cz = camera == null ? oz + 8.0D : camera.z;
@@ -327,7 +398,7 @@ public final class CoremodSitesR8B1122 {
         try {
             if (post || upload) {
                 for (BlockRenderLayer layer : layers) {
-                    if (meshes[layer.ordinal()] == null) continue;
+                    if (!compiled.isLayerStarted(layer)) continue;
                     BufferBuilder buffer = fresh(buffers, layer);
                     c.view.preRenderBlocks(buffer, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(ox, oy, oz));
                     // 1.12's postRenderBlocks, with its hook place: sorts a translucent layer and finishes the buffer
@@ -337,10 +408,10 @@ public final class CoremodSitesR8B1122 {
             if (done) BLOCKS_DONE.fire(c.view, c.found);
             double dx = ox + 8.0D - cx, dy = oy + 8.0D - cy, dz = oz + 8.0D - cz;
             for (BlockRenderLayer layer : layers) {
-                if (!post && !upload || meshes[layer.ordinal()] == null) continue;
+                if (!post && !upload || !compiled.isLayerStarted(layer)) continue;
                 BufferBuilder buffer = buffers[layer.ordinal()];
                 if (upload) UPLOAD.fire(layer, buffer, c.view, compiled, dx * dx + dy * dy + dz * dz);
-                append(buffer, meshes[layer.ordinal()]);
+                append(buffer, sinks, CompiledChunk.mcc$type(layer));
             }
         } catch (RuntimeException e) {
             RenderErrors1122.report("running the chunk compile hooks", e);
@@ -358,8 +429,8 @@ public final class CoremodSitesR8B1122 {
         return buffer;
     }
 
-    /** Appends the quads of a legacy chunk buffer (positions relative to the section's corner) to a 1.21 section mesh in the block format. */
-    private static void append(BufferBuilder legacy, com.mojang.blaze3d.vertex.BufferBuilder builder) {
+    /** Appends the quads of a legacy chunk buffer (positions relative to the section's corner) to the layer of a 1.21 section. */
+    private static void append(BufferBuilder legacy, Function<RenderType, ? extends VertexConsumer> sinks, RenderType type) {
         VertexFormat format = legacy.getVertexFormat();
         int n = legacy.getVertexCount();
         if (format == null || n < 4 || legacy.getDrawMode() != 7) return;
@@ -380,6 +451,8 @@ public final class CoremodSitesR8B1122 {
         int normal = format.mcc$offsetOf(VertexFormatElement.EnumUsage.NORMAL, 0);
         VertexFormatElement normalE = format.mcc$elementOf(VertexFormatElement.EnumUsage.NORMAL, 0);
         boolean noColor = legacy.isColorDisabled();
+        if (n < 4) return;
+        VertexConsumer builder = sinks.apply(type);
         float[] p = new float[12];
         for (int q = 0; q < n; q += 4) {
             for (int v = 0; v < 4; v++) {

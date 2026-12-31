@@ -190,6 +190,73 @@ class ChunkCompileHooks1122Test {
         assertEquals(0, vertices(layers.get(RenderType.solid())));
     }
 
+    /** Sodium's sinks: one object for two layers, set to the layer it was asked for last. */
+    private static final class Shared implements com.mojang.blaze3d.vertex.VertexConsumer {
+        final Map<RenderType, Integer> vertices = new LinkedHashMap<>();
+        RenderType now;
+
+        Shared of(RenderType type) {
+            now = type;
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer addVertex(float x, float y, float z) {
+            vertices.merge(now, 1, Integer::sum);
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setColor(int r, int g, int b, int a) {
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+    }
+
+    @Test
+    void aRendererWithSinksGetsTheQuadsPerLayer() {
+        var compile = new CoremodSitesR8B1122.Compile(new RenderChunk(null, null, 0), new BlockPos(16, 32, 48));
+        CoremodSitesR8B1122.compiling(compile);
+        CoremodSitesR8B1122.draws(compile, List.of(RenderType.cutout(), RenderType.solid()));
+        CoremodSitesR8B1122.TILE_FOUND.fire(compile.found, new TileEntityChest());
+        compile.asked.add(BlockRenderLayer.CUTOUT_MIPPED);
+        var sinks = new Shared();
+        CoremodSitesR8B1122.sinksFilled(16, 32, 48, sinks::of);
+        assertEquals(List.of("done 1", "SOLID 1", "CUTOUT_MIPPED 1 empty", "CUTOUT 1"), SAID);
+        assertEquals(Map.of(RenderType.solid(), 4, RenderType.cutoutMipped(), 4, RenderType.cutout(), 4), sinks.vertices);
+        assertTrue(compile.view.getCompiledChunk() != null);
+    }
+
+    @Test
+    void aLayerThatGetsNothingIsNotAskedFor() {
+        var compile = new CoremodSitesR8B1122.Compile(new RenderChunk(null, null, 0), new BlockPos(16, 32, 48));
+        CoremodSitesR8B1122.compiling(compile);
+        CoremodSitesR8B1122.draws(compile, List.of(RenderType.solid()));
+        var sinks = new Shared();
+        CoremodSitesR8B1122.sinksFilled(16, 32, 48, sinks::of);
+        assertEquals(List.of("done 0", "SOLID 0"), SAID);
+        assertEquals(null, sinks.now);
+    }
+
     @Test
     void aBlockWithATileStartsTheLayersItRendersIn() {
         var compile = new CoremodSitesR8B1122.Compile(new RenderChunk(null, null, 0), BlockPos.ZERO);
