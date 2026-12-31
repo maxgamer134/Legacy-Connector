@@ -1,0 +1,39 @@
+# Futurepack's (1.13.2) fireflies: the moving one extends the still one and comes before it in the jar; both are drawn.
+mods: 1.13.2 Futurepack-1.13.2-27.0.3
+world: minecraft:flat
+failures: all
+js say=function(s){log.info('P1132 '+s);return s;}; on2=function(f){var r='';mc.executeBlocking(function(){try{r=String(f());}catch(e){r='ERR '+e;}});return say(r);}; 'ready'
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 18000
+cmd /fill -8 148 -8 8 148 12 minecraft:black_concrete
+cmd /fill -8 149 -8 8 158 12 minecraft:air
+cmd /fill -8 149 9 8 158 9 minecraft:black_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+js MT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('org.kylebeep.legacyconnector.v1_12_2.Platform1122').class.getClassLoader()).static;}; mc.options.particles().set(Java.type('net.minecraft.client.ParticleStatus').ALL); mc.options.hideGui=true; 'ready'
+wait 60
+js LIT=function(l){var r='';mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),q=Math.max(1,Math.floor(w/1280)),n=0;for(var y=Math.floor(h*0.2);y<h*0.75;y+=q)for(var x=Math.floor(w*0.25);x<w*0.75;x+=q){var c=i.getPixelRGBA(x,y);if(Math.max(c&255,(c>>8)&255)>110)n++;}i.close();r=l+' '+n;});return say(r);}; FLY=function(k,c){return on2(function(){mc.particleEngine.setLevel(mc.level);var P=MT('futurepack.client.particle.ParticleFirefly'+k);for(var i=0;i<c;i++)mc.particleEngine.add(new P(mc.level,0.5+(i%4-1.5)*0.6,150+Math.floor(i/4)*0.6,4.5));return 'FLIES '+k;});}; 'ready'
+expect ^DARK 0$ :: LIT('DARK')
+js FLY('Still',12)
+wait 14
+expect within 8 ^STILL [1-9] :: LIT('STILL')
+shot futurepack-still
+js FLY('Moving',12)
+wait 14
+expect within 8 ^MOVING [1-9] :: LIT('MOVING')
+shot futurepack-moving
+reload
+wait 40
+js say=function(s){log.info('P1132 '+s);return s;}; on2=function(f){var r='';mc.executeBlocking(function(){try{r=String(f());}catch(e){r='ERR '+e;}});return say(r);}; 'ready'
+js MT=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('org.kylebeep.legacyconnector.v1_12_2.Platform1122').class.getClassLoader()).static;}; mc.options.particles().set(Java.type('net.minecraft.client.ParticleStatus').ALL); mc.options.hideGui=true; 'ready'
+js LIT=function(l){var r='';mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),q=Math.max(1,Math.floor(w/1280)),n=0;for(var y=Math.floor(h*0.2);y<h*0.75;y+=q)for(var x=Math.floor(w*0.25);x<w*0.75;x+=q){var c=i.getPixelRGBA(x,y);if(Math.max(c&255,(c>>8)&255)>110)n++;}i.close();r=l+' '+n;});return say(r);}; FLY=function(k,c){return on2(function(){mc.particleEngine.setLevel(mc.level);var P=MT('futurepack.client.particle.ParticleFirefly'+k);for(var i=0;i<c;i++)mc.particleEngine.add(new P(mc.level,0.5+(i%4-1.5)*0.6,150+Math.floor(i/4)*0.6,4.5));return 'FLIES '+k;});}; 'ready'
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.hideGui=true; 'hidden'
+wait 20
+js FLY('Moving',12)
+wait 14
+expect within 8 ^MOVING [1-9] :: LIT('MOVING')
+shot futurepack-rejoin
+logabsent (AbstractMethodError|IncompatibleClassChangeError|VerifyError|Rendering Particle|Ticking Particle|Already building)

@@ -1,0 +1,47 @@
+# A listener of Forge 1.20.1's ItemAttributeModifierEvent that a mod adds while the world runs is heard, and no old event is made while nobody listens;
+# two SimpleChannels of one name each get their own packets.
+mods: 1.20.1 appleskin-forge-mc1.20.1-2.5.1
+world: minecraft:flat
+failures: all
+player: safe
+# Without a listener no old event is made: AttributeSlots1201.postForge is given an event that counts how often its stack is taken (once per old event made).
+wait 60
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 20
+js J=Java.type; BUS=J('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; API=J('legacyconnector.v1_20_1.ForgeApi1201'); LEV=J('legacyconnector.v1_20_1.net.minecraftforge.event.ItemAttributeModifierEvent'); NEV=J('net.neoforged.neoforge.event.ItemAttributeModifierEvent'); AS=J('org.kylebeep.legacyconnector.v1_20_1.migrate.AttributeSlots1201'); LS=J('org.kylebeep.legacyconnector.v1_20_1.ZombieAid1201$Listeners'); ATT=J('net.minecraft.world.entity.ai.attributes.Attributes'); AM=J('net.minecraft.world.entity.ai.attributes.AttributeModifier'); OP=J('net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation'); RL=J('net.minecraft.resources.ResourceLocation'); IST=J('net.minecraft.world.item.ItemStack'); I=J('net.minecraft.world.item.Items'); SLOT=J('net.minecraft.world.entity.EquipmentSlot'); HAND=J('net.minecraft.world.InteractionHand').MAIN_HAND; HEARD=0; BONUS=new AM(RL.fromNamespaceAndPath('lcw','probe'),3,OP.ADD_VALUE); H=new (J('java.util.function.Consumer'))(function(e){if(!e.getItemStack().is(I.STICK))return;HEARD++;if(e.getSlotType()==SLOT.MAINHAND)e.addModifier(ATT.ARMOR.value(),BONUS);}); tOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='threw '+e;}});log.info('ATTRRUN '+o);return o;}; tP=function(){return server.getPlayerList().getPlayers().get(0);}; hold=function(item){tOn(function(){tP().setItemInHand(HAND,item==null?IST.EMPTY:new IST(item));return 'held '+item;});}; armor=function(){return tOn(function(){return tP().getAttributeValue(ATT.ARMOR).toFixed(1);});}; listens=function(){return LS.any(BUS,LEV.class,J('net.neoforged.bus.api.Event').class);}; made=function(){var n=0,s=new IST(I.STICK),X=Java.extend(NEV);var ev=new X(s,J('net.minecraft.world.item.component.ItemAttributeModifiers').EMPTY,{getItemStack:function(){n++;return s;}});AS.postForge(ev);return n;}; 'ready'
+# 1. the 1.20.1 mod is loaded and nothing listens for the old event yet; a stick in the hand gives no armor
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('appleskin')
+js hold(I.STICK)
+wait 20
+expect ^BEFORE listens=false armor=0\.0$ :: 'BEFORE listens='+listens()+' armor='+armor()
+expect ^NOLISTENER made=0$ :: 'NOLISTENER made='+made()
+js hold(null)
+wait 20
+# 2. the listener is added now, in the running world: the stick taken into the hand gives the armor
+js API.addListenerSafe(BUS,J('net.neoforged.bus.api.EventPriority').NORMAL,false,LEV.class,H); 'added'
+js hold(I.STICK)
+wait 20
+expect ^LATE listens=true armor=3\.0 heard=true$ :: 'LATE listens='+listens()+' armor='+armor()+' heard='+(HEARD>0)
+expect ^MADE 6$ :: 'MADE '+made()
+shot attributes-armor
+# 3. the stick away (listener still there), then the listener removed: no armor, nothing heard any more
+js hold(null)
+wait 20
+expect ^EMPTY armor=0\.0$ :: 'EMPTY armor='+armor()
+js API.busUnregister(BUS,H); AT=HEARD; 'removed'
+js hold(I.STICK)
+wait 20
+expect ^REMOVED armor=0\.0 heard=0$ :: 'REMOVED armor='+armor()+' heard='+(HEARD-AT)
+# 5. two channels of one name
+js SC=J('legacyconnector.v1_20_1.net.minecraftforge.network.simple.SimpleChannel'); PL=J('legacyconnector.v1_20_1.net.minecraftforge.network.simple.SimpleChannel$Payload'); CTX=J('net.neoforged.neoforge.network.handling.IPayloadContext'); NAME=RL.fromNamespaceAndPath('lcw','two_'+J('java.lang.System').nanoTime()); GOT=[]; chan=function(){return new SC(NAME,function(){return '1';},function(v){return true;},function(v){return true;});}; msg=function(c,i,who){c.registerMessage(i,J('java.lang.Object').class,function(m,b){},function(b){return who+i+':'+b.readByte();},function(m,s){GOT.push(String(m));});}; sib=function(c){var m=SC.class.getDeclaredMethod('siblings');m.setAccessible(true);return m.invoke(c);}; CX=new CTX({flow:function(){return J('net.minecraft.network.protocol.PacketFlow').CLIENTBOUND;},protocol:function(){return J('net.minecraft.network.ConnectionProtocol').PLAY;}}); deliver=function(c,i,v){var k=PL.class.getDeclaredConstructor(SC.class,J('int').class,J('byte[]').class);k.setAccessible(true);var b=new (J('byte[]'))(1);b[0]=v;var h=SC.class.getDeclaredMethod('handle',PL.class,CTX.class);h.setAccessible(true);GOT=[];try{h.invoke(c,k.newInstance(c,J('java.lang.Integer').valueOf(i),b),CX);}catch(e){return 'threw '+(e.getCause?e.getCause():e);}return GOT.join(',');}; A=chan(); msg(A,0,'A'); msg(A,2,'A'); 'ready'
+expect ^ONE siblings=1 first=A0:5$ :: 'ONE siblings='+sib(A).size()+' first='+deliver(A,0,5)
+js B=chan(); msg(B,1,'B'); msg(B,2,'B'); 'second channel'
+expect ^TWO siblings=2 sameforB=2 existing=true$ :: 'TWO siblings='+sib(A).size()+' sameforB='+sib(B).size()+' existing='+(SC.existing(NAME)===A)
+expect ^PACKETS zero=A0:5 one=B1:6 both=A2:7,B2:7$ :: 'PACKETS zero='+deliver(A,0,5)+' one='+deliver(A,1,6)+' both='+deliver(A,2,7)
+expect ^CACHED same=true$ :: 'CACHED same='+(sib(A)===sib(A))
+logabsent ATTRRUN threw
+logabsent A legacy injection into getAttributeModifiers

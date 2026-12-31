@@ -1,0 +1,5 @@
+{"suite": "mcheli1710-smoke-order",
+ "jars": [
+  {"line": ["1.7.10", "mcheli-d4e3692"], "file": "mcheli-d4e3692.jar", "project": "zsMTkPUJ", "version": "hkttts04", "size": 267256777, "sha1": "1e5316f2c39dfb78dee0e38760a73010624a18ce", "sha512": "9b2fb2ed6da56dd057a7d8628667ef9a7cd91347ac81dcc22f70436bba697f899e7f593a60c6e0b44150df97122d1f331a86840863e43fc329ab73d714b066a1", "url": "https://cdn.modrinth.com/data/zsMTkPUJ/versions/hkttts04/mcheli-d4e3692.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,86 @@
+# The Aether's (1.12.2) mobs keep their object, id and numbers, 200 mobs built and thrown away are freed at once, and all is there after the world is
+# left and opened again.
+mods: 1.12.2 aether-1.12.2-v1.5.4.1
+world: minecraft:flat
+failures: all
+player: safe
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.options.hideGui=false; 'hud'
+wait 20
+wait 60
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set noon
+cmd /kill @e[type=!player]
+# a pen, so that no mob walks far
+cmd /fill -10 -60 -10 10 -60 -10 minecraft:oak_fence
+cmd /fill -10 -60 10 10 -60 10 minecraft:oak_fence
+cmd /fill -10 -60 -10 -10 -60 10 minecraft:oak_fence
+cmd /fill 10 -60 -10 10 -60 10 minecraft:oak_fence
+cmd /tp @s 0.5 -60 -14.5 0 15
+wait 40
+js J=Java.type;SYS=J('java.lang.System');EB=J('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122');HOST=J('org.kylebeep.legacyconnector.v1_12_2.entity.Host1122');E=J('legacyconnector.v1_12_2.net.minecraft.entity.Entity');WORLD=J('legacyconnector.v1_12_2.net.minecraft.world.World');SMA=J('legacyconnector.v1_12_2.net.minecraft.entity.SharedMonsterAttributes');AIT=J('legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAITasks');ATT=J('net.minecraft.world.entity.ai.attributes.Attributes');REG=J('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE;BP=J('net.minecraft.core.BlockPos');SPAWN=J('net.minecraft.world.entity.MobSpawnType');ItemE=J('net.minecraft.world.entity.item.ItemEntity');tOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='threw '+e;}});log.info('MOBS '+o);return o;};norm=function(s){return (''+s).toLowerCase().replace(/[^a-z]/g,'');};tType=function(ns,name){var it=REG.keySet().iterator(),r=null,n=0;while(it.hasNext()){var k=it.next();if(norm(k.getNamespace()).indexOf(ns)==0&&norm(k.getPath())==name){r=REG.get(k);n++;log.info('MOBS type '+k);}}if(n!=1)throw n+' entity types for '+ns+' '+name;return r;};tById=function(id){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(''+e.getUUID()==id&&!e.isRemoved())return e;}return null;};'ready'
+js r=function(v){return Math.round(v*10000)/10000;};tNums=function(e){var o=EB.wrap(e);var la=function(a){var i=o.getEntityAttribute(a);return i==null?'-':r(i.getAttributeValue());};var ma=function(h){return e.getAttributes().hasAttribute(h)?r(e.getAttributeValue(h)):'-';};return 'health '+r(o.getHealth())+'/'+r(e.getHealth())+' max '+r(o.getMaxHealth())+'/'+r(e.getMaxHealth())+' speed '+la(SMA.MOVEMENT_SPEED)+'/'+ma(ATT.MOVEMENT_SPEED)+' follow '+la(SMA.FOLLOW_RANGE)+'/'+ma(ATT.FOLLOW_RANGE)+' attack '+la(SMA.ATTACK_DAMAGE)+'/'+ma(ATT.ATTACK_DAMAGE)+' tasks '+(AIT.mcc$get$taskEntries(o.tasks).size()+AIT.mcc$get$taskEntries(o.targetTasks).size());};tNote=function(){NOTE={};var hosts=0,cow=false,legacy=0;for(var i=0;i<KEYS.length;i++){var k=KEYS[i],e=tById(ID[k]);if(e==null)throw 'gone '+k;var o=EB.wrap(e);NOTE[k]={hash:SYS.identityHashCode(o),nums:tNums(e),ticks:e.tickCount,x:e.getX(),z:e.getZ()};var id=''+E.mcc$get$entityUniqueID(o);if(id==ID[k])legacy++;if(k=='cow')cow=(e instanceof HOST);else if(e instanceof HOST&&e.mcc$legacy()===o)hosts++;log.info('MOBS note '+k+' '+o.getClass().getName()+' object '+NOTE[k].hash+' id '+ID[k]+' legacy id '+id+' '+NOTE[k].nums);}return 'NOTED '+KEYS.length+' hosts '+hosts+' cowhost '+cow+' legacyids '+legacy;};'ready'
+js tSame=function(){var ex=0,wr=0,nu=0,tk=0,moved=0,d='';for(var i=0;i<KEYS.length;i++){var k=KEYS[i],e=tById(ID[k]),n=NOTE[k];if(e==null){d+=' gone '+k;continue;}var a=EB.existing(e),b=EB.wrap(e);if(a!=null&&SYS.identityHashCode(a)==n.hash)ex++;else d+=' existing '+k;if(b!=null&&SYS.identityHashCode(b)==n.hash)wr++;else d+=' wrap '+k;var now=tNums(e);if(now==n.nums)nu++;else d+=' numbers '+k+' was ['+n.nums+'] is ['+now+']';if(e.tickCount-n.ticks>=200)tk++;else d+=' ticks '+k;var m=Math.abs(e.getX()-n.x)+Math.abs(e.getZ()-n.z);if(k!='cow'&&m>0.5)moved++;}return 'SAME existing '+ex+' wrap '+wr+' numbers '+nu+' ticking '+tk+' of '+KEYS.length+' moved '+moved+d;};'ready'
+js tBuild=function(){var L=server.overworld(),AL=J('java.util.ArrayList'),WR=J('java.lang.ref.WeakReference'),ctors=[],w=null,hosted=0,added=0,N=200;BUILT=new AL();for(var i=0;i<KEYS.length;i++){if(KEYS[i]=='cow')continue;var o=EB.wrap(tById(ID[KEYS[i]]));w=E.mcc$get$world(o);ctors.push(o.getClass().getConstructor(WORLD.class));}for(var j=0;j<N;j++){var m=ctors[j%ctors.length].newInstance(w);var h=m.mcc$entity;if(h!=null&&h instanceof HOST&&h.mcc$legacy()===m){hosted++;if(h.isAddedToLevel())added++;}BUILT.add(new WR(m));m=null;h=null;}return 'BUILT '+BUILT.size()+' hosted '+hosted+' added '+added;};tEntries=function(){var f=EB.class.getDeclaredField('ENTITIES');f.setAccessible(true);var it=new (J('java.util.ArrayList'))(f.get(null).keySet()).iterator(),n=0;while(it.hasNext()){if(it.next() instanceof HOST)n++;}return n;};tHeld=function(){SYS.gc();var n=0;for(var i=0;i<BUILT.size();i++){if(BUILT.get(i).get()!=null)n++;}var t='held '+n+' entries '+tEntries();log.info('MOBS '+t);return t;};'ready'
+js tAfter=function(){var found=0,legacy=0,nu=0,same=0,d='';for(var i=0;i<KEYS.length;i++){var k=KEYS[i],e=tById(ID[k]);if(e==null){d+=' gone '+k;continue;}found++;var o=EB.wrap(e);if(''+E.mcc$get$entityUniqueID(o)==ID[k])legacy++;else d+=' legacyid '+k;var now=tNums(e);if(now==NOTE[k].nums)nu++;else d+=' numbers '+k+' was ['+NOTE[k].nums+'] is ['+now+']';if(EB.existing(e)===o&&EB.wrap(e)===o)same++;else d+=' object '+k;}return 'AFTER found '+found+' legacyids '+legacy+' numbers '+nu+' sameobject '+same+' of '+KEYS.length+d;};'ready'
+js tLook=function(k){var e=tById(ID[k]);if(e==null)return 'gone '+k;server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'tp @a '+e.getX()+' '+(e.getY()+0.2)+' '+(e.getZ()-2.6)+' facing entity '+ID[k]+' eyes');return 'look '+k;};'ready'
+js tKilled=function(){var it=server.overworld().getAllEntities().iterator(),n=0,w='';while(it.hasNext()){var e=it.next();if(e instanceof ItemE&&e.blockPosition().closerThan(AT,8)){n++;w+=' '+e.getItem();}}return 'KILLED present '+(tById(ID['phyg'])!=null)+' dead '+E.mcc$get$isDead(OLD)+' items '+n+w;};'ready'
+# 1. four mobs of the mod and one of the game
+js tOn(function(){var L=server.overworld(),want=[['phyg','aether','phyg',-6,4],['sheepuff','aether','sheepuff',-2,4],['cockatrice','aether','cockatrice',2,4],['sentry','aether','sentry',6,4],['cow','minecraft','cow',0,8]];KEYS=[];ID={};for(var i=0;i<want.length;i++){var w=want[i],t=tType(w[1],w[2]);var e=t.spawn(L,new BP(w[3],-60,w[4]),SPAWN.COMMAND);if(e==null)throw 'not spawned '+w[0];e.addTag('n7');KEYS.push(w[0]);ID[w[0]]=''+e.getUUID();}return 'SPAWNED '+KEYS.length;})
+wait 60
+expect ^NOTED 5 hosts 4 cowhost false legacyids 5$ :: tOn(tNote)
+# 2. 400 ticks later: the same objects, the same numbers, and they have moved
+wait 400
+expect ^SAME existing 5 wrap 5 numbers 5 ticking 5 of 5 moved [1-4]$ :: tOn(tSame)
+expect ^BUILT 200 hosted 200 added 0$ :: tOn(tBuild)
+expect within 10 ^held 0 entries 0$ :: tHeld()
+expect ^SAME existing 5 wrap 5 numbers 5 ticking 5 of 5 moved [0-4]$ :: tOn(tSame)
+# 4. leave the world and open it again (the game stays, so the notes stay)
+js tOn(tNote)
+reload
+wait 60
+expect within 60 ^AFTER found 5 legacyids 5 numbers 5 sameobject 5 of 5$ :: tOn(tAfter)
+# 6. close-ups, the mobs held still
+cmd /tick freeze
+expect ^look phyg$ :: tOn(function(){return tLook('phyg');})
+wait 30
+shot phyg
+expect ^look sheepuff$ :: tOn(function(){return tLook('sheepuff');})
+wait 30
+shot sheepuff
+expect ^look cockatrice$ :: tOn(function(){return tLook('cockatrice');})
+wait 30
+shot cockatrice
+expect ^look sentry$ :: tOn(function(){return tLook('sentry');})
+wait 30
+shot sentry
+expect ^look cow$ :: tOn(function(){return tLook('cow');})
+wait 30
+shot cow
+cmd /tick unfreeze
+cmd /tp @s 0.5 -60 -14.5 0 15
+wait 20
+# 5. one is killed: it goes, is dead for the mod, and drops
+cmd /kill @e[type=minecraft:item]
+wait 20
+js tOn(function(){var e=tById(ID['phyg']),p=server.getPlayerList().getPlayers().get(0);AT=e.blockPosition();OLD=EB.wrap(e);var hit=e.hurt(server.overworld().damageSources().playerAttack(p),10000);return 'HIT '+hit;})
+expect within 30 ^KILLED present false dead true items [1-9] :: tOn(tKilled)
+shot after-kill
+logabsent 1\.\d+\.\d+ entity .* failed (during|while ticking)
+logabsent Legacy entity .* failed (during|while ticking)
+logabsent entity threw while
+logabsent Removing .* it failed \d+ ticks
+logabsent could not be given a modern host
+logabsent /ERROR\] \[LegacyConnector/Entities
+logabsent UUID of added entity already exists
+logabsent (Exception|Error) (ticking|saving|loading) entity
+logabsent MOBS threw
