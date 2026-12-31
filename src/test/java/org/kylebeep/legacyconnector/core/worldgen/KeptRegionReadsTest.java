@@ -130,6 +130,19 @@ class KeptRegionReadsTest {
         assertNull(onItsOwnThread(() -> kept.getTileEntity(AIR1122)));
     }
 
+    /** The live world itself, asked by a thread that is not the server's: the game's own chest, nothing where nothing is. */
+    @Test
+    void aTileEntityOfTheLiveWorldOnAnotherThread() throws Exception {
+        var level = (BlocksLevel) overAChest().getLevel();
+        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true);
+        var old = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
+        var newer = new legacyconnector.v1_12_2.net.minecraft.world.World(level) {};
+        assertTrue(onItsOwnThread(() -> old.getTileEntity(3, 40, 5)) instanceof legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest);
+        assertTrue(onItsOwnThread(() -> newer.getTileEntity(AT1122)) instanceof legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityChest);
+        assertNull(onItsOwnThread(() -> old.getTileEntity(4, 40, 5)));
+        assertNull(onItsOwnThread(() -> newer.getTileEntity(AIR1122)));
+    }
+
     @Test
     void aTileEntityOfARunningRegionIsItsOwnIn1710() throws Exception {
         var running = in1710(runningWithAChest());

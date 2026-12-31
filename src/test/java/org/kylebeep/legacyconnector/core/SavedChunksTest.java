@@ -37,6 +37,10 @@ class SavedChunksTest {
 
     /** What the game's RegionFile.write leaves: the chunk, its place and the time in the table. */
     private void save(int x, int z, int sector, int time, String status, int saysX) throws Exception {
+        save(file, target, x, z, sector, time, status, saysX);
+    }
+
+    static void save(File file, String target, int x, int z, int sector, int time, String status, int saysX) throws Exception {
         var tag = new CompoundTag();
         var sections = new ListTag();
         for (int i = 0; i < 24; i++) sections.add(new CompoundTag());
@@ -58,7 +62,7 @@ class SavedChunksTest {
             out.writeInt(packed.size() + 1);
             out.writeByte(2);
             out.write(packed.toByteArray());
-            int i = x + z * 32;
+            int i = (x & 31) + (z & 31) * 32;
             out.seek(i * 4L);
             out.writeInt(sector << 8 | 1);
             out.seek(4096 + i * 4L);
@@ -101,6 +105,27 @@ class SavedChunksTest {
         assertTrue(chunks.has(0, 0, 0));
         assertTrue(chunks.has(1, 0, 0));
         assertFalse(chunks.has(2, 0, 0), "it was not finished in the old world either");
+    }
+
+    @Test
+    void onlyAFinishedChunkIsLoadedWithoutMakingAnything() throws Exception {
+        save(0, 0, 2, 100, "minecraft:full");
+        save(1, 0, 3, 100, "minecraft:initialize_light");
+        save(2, 0, 4, 100, "minecraft:features");
+        save(3, 0, 5, 100, null); // from before 1.18
+        target = "minecraft:spawn";
+        save(4, 0, 6, 100, "minecraft:empty");
+        save(5, 0, 7, 100, "minecraft:full");
+        var whole = new StringBuilder();
+        var lit = new StringBuilder();
+        for (int x = 0; x < 7; x++) {
+            whole.append(chunks.whole(x, 0, 0) ? 'x' : '-');
+            lit.append(chunks.lit(x, 0, 0) ? 'x' : '-');
+        }
+        assertEquals("x------", whole.toString());
+        assertEquals("xx-----", lit.toString());
+        chunks.finished(6, 0);
+        assertTrue(chunks.whole(6, 0, 0) && chunks.lit(6, 0, 0), "finished in this session");
     }
 
     @Test

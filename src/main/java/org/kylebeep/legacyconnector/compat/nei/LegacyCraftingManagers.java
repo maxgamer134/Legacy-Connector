@@ -96,7 +96,7 @@ public final class LegacyCraftingManagers {
                     }
                     List<?> recipes = recipeList(type);
                     if (recipes == null || recipes.isEmpty()) continue;
-                    if (recipes == CraftingManager.getInstance().getRecipeList()) continue; // vanilla's own list: JEI has it
+                    if (CraftingManager.getInstance().mcc$isGames(recipes)) continue; // vanilla's own list: JEI has it
                     if (handlerBytes == null) handlerBytes = handlerBytes();
                     if (readByHandler(type, handlerBytes)) {
                         LOG.debug("{} has an NEI handler of its own", name);
@@ -182,7 +182,7 @@ public final class LegacyCraftingManagers {
             if (!Modifier.isStatic(f.getModifiers()) || !List.class.isAssignableFrom(f.getType())) continue;
             f.setAccessible(true);
             if (!(f.get(null) instanceof List<?> l) || l.isEmpty() || !holdsRecipes(l) || !seen.add(l)) continue;
-            if (l == CraftingManager.getInstance().getRecipeList()) continue;
+            if (CraftingManager.getInstance().mcc$isGames(l)) continue;
             for (Spec s : readSpecs(type, l)) {
                 String key = exactKey(s);
                 byKey.putIfAbsent(key, s);

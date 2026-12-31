@@ -80,7 +80,8 @@ public class TileEntityNote extends TileEntity implements org.kylebeep.legacycon
         var level = world == null ? null : world.mcc$access();
         if (level == null || pos == null) return;
         var at = new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ());
-        var state = level.getBlockState(at);
+        var state = org.kylebeep.legacyconnector.core.worldgen.KeptLand.state(level, at);
+        if (state == null) return; // nobody can say: it keeps what it last saw
         mcc$block = state.hasProperty(net.minecraft.world.level.block.NoteBlock.NOTE) ? at : null;
         if (mcc$block == null) return;
         mcc$note = state.getValue(net.minecraft.world.level.block.NoteBlock.NOTE).byteValue();

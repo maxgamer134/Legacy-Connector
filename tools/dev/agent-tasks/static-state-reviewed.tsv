@@ -379,7 +379,6 @@ core.UnchangedChunkSaves	SAVED	thread	only the server's own thread sets it, and 
 v1_12_2.bridge.CoremodSitesGame1122b	EVALUATING	thread	only the server's own thread sets it, and that thread ends with the server
 v1_20_1.migrate.DeathLooting1201	LAZY	thread	only the server's own thread sets it, and that thread ends with the server
 v1_7_10.bridge.CoremodSitesPlants	CURRENT	thread	only the server's own thread sets it, and that thread ends with the server
-v1_7_10.bridge.Shears1710	PENDING	thread	only the server's own thread sets it, and that thread ends with the server
 core.worldgen.InPlaceStructureGuard	BOXES	thread	the level or chunk in it is held weakly
 v1_7_10.bridge.CoremodSitesWorld	LAST_VIEW	thread	the level or chunk in it is held weakly
 v1_7_10.bridge.GenerationFarReads	LAST	thread	the level or chunk in it is held weakly

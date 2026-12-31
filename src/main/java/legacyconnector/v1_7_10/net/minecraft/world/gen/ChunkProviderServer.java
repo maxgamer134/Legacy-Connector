@@ -120,13 +120,9 @@ public class ChunkProviderServer implements IChunkProvider {
         }
     }
 
-    /**
-     * Forge: loads the chunk now, from its save or by generating it. The layer loads and waits only inside one explicit action on the
-     * server thread ({@link World#mcc$mayLoadChunks}: a teleporter, a command, a player's packet); elsewhere a chunk nobody has
-     * loaded is the empty chunk, so per-tick code and events never stall the server, and a worker never waits on the main thread.
-     */
+    /** Forge: loads the chunk now, from its save or by generating it; see {@link #loadChunk(int, int)}. */
     public Chunk originalLoadChunk(int x, int z) {
-        return provideChunk(x, z);
+        return loadChunk(x, z);
     }
 
     /** The list of {@link #mcc$get$loadedChunks} and the tick and chunk count it was made at. */
@@ -159,10 +155,16 @@ public class ChunkProviderServer implements IChunkProvider {
         return mcc$get$loadedChunks(this);
     }
 
+    /**
+     * 1.7.10 had one table of chunks behind this question, {@code World.chunkExists} and every block read, so they agreed: a chunk whose terrain is made but
+     * which the game has not finished reads as air and is not there. Only a mod that tidies what it keeps per chunk is told that the game still holds the
+     * chunk, in whatever state: see {@link org.kylebeep.legacyconnector.v1_7_10.bridge.ChunkRecords1710}.
+     */
     @Override
     public boolean chunkExists(int x, int z) {
         return mcc$world.chunkExists(x, z)
-                || org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.generatedInMemory(mcc$world.mcc$levelObject(), x, z);
+                || mcc$world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level && org.kylebeep.legacyconnector.core.ReadyChunks.inMemory(level, x, z)
+                && org.kylebeep.legacyconnector.v1_7_10.bridge.ChunkRecords1710.askedByTheirKeeper();
     }
 
     @Override
@@ -172,14 +174,26 @@ public class ChunkProviderServer implements IChunkProvider {
         return chunk != null ? chunk : new legacyconnector.v1_7_10.net.minecraft.world.chunk.EmptyChunk(mcc$world, x, z);
     }
 
+    /**
+     * Loads the chunk now, from its save or by generating it. The layer generates and waits only inside one explicit action on the server thread
+     * ({@link World#mcc$mayLoadChunks}: a teleporter, a command, a player's packet). In a tick or an event a saved chunk is loaded; one that is not made
+     * yet is the empty chunk for now, and the game makes it ({@link org.kylebeep.legacyconnector.core.ExplicitLoads}).
+     */
     @Override
     public Chunk loadChunk(int x, int z) {
+        if (!World.mcc$inLoadScope() && mcc$world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+            // what runs while the chunk loads is not part of a tile entity's tick
+            org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.without(() -> {
+                boolean inEvent = legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.get();
+                if (!org.kylebeep.legacyconnector.core.ExplicitLoads.now(level, x, z, inEvent)) org.kylebeep.legacyconnector.core.ExplicitLoads.ask(level, x, z);
+            });
+        }
         return provideChunk(x, z);
     }
 
     /** Loads the chunk and runs the callback afterwards (1.7.10 did the loading on its IO thread; here the host's chunk cache answers at once). */
     public Chunk loadChunk(int x, int z, Runnable callback) {
-        Chunk chunk = provideChunk(x, z);
+        Chunk chunk = loadChunk(x, z);
         if (callback != null) callback.run();
         return chunk;
     }

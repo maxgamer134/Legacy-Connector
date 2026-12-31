@@ -113,8 +113,7 @@ public final class LegacyGeneration {
         if (org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.held(monitor)) return org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.NONE;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null || server.isSameThread()) return org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.NONE; // the server thread never queues behind workers
-        var level = dimension == 0 ? server.overworld()
-                : server.getLevel(dimension == 1 ? net.minecraft.world.level.Level.END : LegacyDimensions.levelKey(dimension));
+        var level = server.getLevel(LegacyDimensions.generatedKey(dimension));
         return level == null ? org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.NONE
                 : org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(monitor, level, cx, cz);
     }

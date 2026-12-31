@@ -2726,6 +2726,11 @@ public final class Forge1201Transformer {
             outResources = new LinkedHashMap<>(org.kylebeep.legacyconnector.loader.resource.JarPacks.convertEach(outResources, m -> org.kylebeep.legacyconnector.loader.resource.OldEntityProperties1132.convertAll(m, stats1132)));
             if (stats1132.total() > 0) result.notes.add("1.13.2 loot conditions converted: " + stats1132);
         }
+        // what its biome files say and 1.21.1's biomes do not have (category, depth, scale, surface builder), for the mods that ask
+        if (ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) {
+            byte[] biomeFiles = org.kylebeep.legacyconnector.loader.resource.BiomeFiles1165.scan(outResources);
+            if (biomeFiles != null) outResources.put(org.kylebeep.legacyconnector.loader.resource.BiomeFiles1165.RESOURCE, biomeFiles);
+        }
         // a 1.18.2 jar (forward stage B): its world generation data to 1.19.2's formats first (Data1182: configured structure features are structures)
         if (ForwardStage.chainFrom(source).contains(ForwardStage.B_1182)) {
             DataConverter1201.Stats stats1182 = new DataConverter1201.Stats();

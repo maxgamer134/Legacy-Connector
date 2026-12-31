@@ -120,6 +120,34 @@ public final class TileViews1122 {
         te.validate();
     }
 
+    /** The tile entities a generator put into the chunk it made go into the game's chunk with the blocks they belong to: 1.12.2 loaded them with the chunk. */
+    public static void intoChunk(net.minecraft.world.level.chunk.ChunkAccess chunk, legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk made) {
+        var tiles = made.getTileEntityMap();
+        if (tiles.isEmpty()) return;
+        for (var entry : new java.util.ArrayList<>(tiles.entrySet())) {
+            TileEntity te = entry.getValue();
+            if (te == null || te.isInvalid()) continue;
+            var at = entry.getKey();
+            var pos = new net.minecraft.core.BlockPos(chunk.getPos().getMinBlockX() + (at.getX() & 15), at.getY(), chunk.getPos().getMinBlockZ() + (at.getZ() & 15));
+            try {
+                var legacy = made.getBlockState(at);
+                var state = chunk.getBlockState(pos);
+                if (!legacy.getBlock().hasTileEntity(legacy) || StatesBridge1122.toModern(legacy) != state) continue;
+                if (!(state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock kind)) continue;
+                var be = kind.newBlockEntity(pos, state);
+                if (be == null) continue;
+                World world = te.getWorld();
+                var level = world == null ? null : world.mcc$access();
+                if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) host.mcc$setLegacy(te);
+                else if (!fill(world, be, te, level == null ? net.minecraft.core.RegistryAccess.EMPTY : level.registryAccess())) continue;
+                chunk.setBlockEntity(be);
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(org.slf4j.LoggerFactory.getLogger("LegacyConnector/TileEntities"),
+                        "a tile entity its generator placed", te, pos.toShortString(), e);
+            }
+        }
+    }
+
     /** A tile entity of legacy code that became the game's block entity: it is the view of it from now on. */
     public static void adopt(BlockEntity be, TileEntity tile) {
         synchronized (VIEWS) {
@@ -217,8 +245,9 @@ public final class TileViews1122 {
      * the flower pot its plant in the block): the class named by the vanilla table, bound to the position, or null.
      */
     public static TileEntity blockView(World world, net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos p) {
-        if (level == null) return null;
-        var block = level.getBlockState(p).getBlock();
+        var state = org.kylebeep.legacyconnector.core.worldgen.KeptLand.state(level, p); // in a region a mod kept the live land's, as getBlockState says
+        if (state == null) return null;
+        var block = state.getBlock();
         if (block instanceof net.minecraft.world.level.block.EntityBlock) return null;
         var type = BLOCK_TILES.computeIfAbsent(block, TileViews1122::vanillaTile);
         if (type.isEmpty()) return null;

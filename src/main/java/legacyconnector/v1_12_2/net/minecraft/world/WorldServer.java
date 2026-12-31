@@ -175,8 +175,14 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
     public java.io.File getChunkSaveLocation() {
         ServerLevel s = server();
         if (s == null) return new java.io.File(".");
-        return net.minecraft.world.level.dimension.DimensionType.getStorageFolder(s.dimension(),
-                s.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)).toFile();
+        var root = s.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
+        var storage = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(s.dimension(), root);
+        if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(s.dimension().location()) == null) return storage.toFile();
+        try {
+            return org.kylebeep.legacyconnector.core.SaveFolders.of(s.dimension(), root, mcc$get$provider(this).getSaveFolder(), storage).toFile();
+        } catch (RuntimeException | LinkageError e) {
+            return storage.toFile(); // a provider that cannot be built names no folder
+        }
     }
 
     public legacyconnector.v1_12_2.net.minecraft.world.gen.structure.template.TemplateManager getStructureTemplateManager() {

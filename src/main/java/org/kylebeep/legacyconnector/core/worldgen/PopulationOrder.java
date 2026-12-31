@@ -81,6 +81,8 @@ public final class PopulationOrder {
 
     public static void register(IEventBus bus) {
         LatePopulation.register(TYPES);
+        OwnLand.register(TYPES);
+        NetherAdditions.register(TYPES);
         RefusedAnimals.register(TYPES);
         TYPES.register(bus);
     }
@@ -95,7 +97,12 @@ public final class PopulationOrder {
      * population at a time, as there. When the chunk was populated ahead already, {@code late} runs instead, in the same turn: it writes into the chunk, and
      * so may the population of a chunk close by that another worker is at.
      */
-    public static void populate(Object generator, Game game, WorldGenRegion region, ChunkAccess chunk, Populate body, Runnable late) {
+    public static boolean populate(Object generator, Game game, WorldGenRegion region, ChunkAccess chunk, Populate body, Runnable late) {
+        return populate(generator, game, region, chunk, body, late, populated -> { });
+    }
+
+    /** The same; {@code after} runs when all that is done (before {@code late}), still in this generator's turn, with the chunks that were populated just now. */
+    public static boolean populate(Object generator, Game game, WorldGenRegion region, ChunkAccess chunk, Populate body, Runnable late, java.util.function.Consumer<List<ChunkPos>> after) {
         ReentrantLock lock = LOCKS.computeIfAbsent(generator, k -> new ReentrantLock());
         ChunkPos at = chunk.getPos();
         try (var turn = GenerationTurns.turn(lock, region.getLevel(), at.x, at.z)) {
@@ -105,9 +112,11 @@ public final class PopulationOrder {
                 Heightmap.primeHeightmaps(chunk, ChunkStatus.FULL.heightmapsAfter());
                 if (done(chunk)) {
                     if (chunk.hasData(AHEAD)) chunk.removeData(AHEAD); // its own step is here
+                    after.accept(List.of());
                     late.run();
-                    return;
+                    return false;
                 }
+                List<ChunkPos> populated = new ArrayList<>();
                 for (ChunkAccess earlier : earlier(game, region, at)) {
                     WorldGenRegion own = regionAround(region, earlier);
                     Heightmap.primeHeightmaps(earlier, ChunkStatus.FULL.heightmapsAfter()); // as the features step does for its own chunk
@@ -115,13 +124,22 @@ public final class PopulationOrder {
                     ChunkMarks.setPopulated(earlier);
                     AHEAD_COUNT.incrementAndGet();
                     body.run(own, earlier);
+                    populated.add(earlier.getPos());
                 }
                 ChunkMarks.setPopulated(chunk);
                 body.run(region, chunk);
+                populated.add(at);
+                after.accept(populated);
+                return true;
             } finally {
                 lock.unlock();
             }
         }
+    }
+
+    /** Whether a chunk's population is over, in this run of the game or an earlier one. */
+    static boolean populated(ChunkAccess chunk) {
+        return chunk != null && (done(chunk) || chunk.getPersistedStatus().isOrAfter(ChunkStatus.FEATURES));
     }
 
     private static boolean done(ChunkAccess chunk) {

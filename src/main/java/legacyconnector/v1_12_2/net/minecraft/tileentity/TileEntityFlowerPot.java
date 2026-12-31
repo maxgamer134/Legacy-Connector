@@ -52,9 +52,10 @@ public class TileEntityFlowerPot extends TileEntity implements org.kylebeep.lega
         var level = world == null ? null : world.mcc$access();
         if (level == null || pos == null) return;
         var at = new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ());
-        var block = level.getBlockState(at).getBlock();
-        mcc$block = block instanceof net.minecraft.world.level.block.FlowerPotBlock ? at : null;
-        if (mcc$block != null) mcc$from(block.defaultBlockState());
+        var state = org.kylebeep.legacyconnector.core.worldgen.KeptLand.state(level, at);
+        if (state == null) return; // nobody can say: it keeps what it last saw
+        mcc$block = state.getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock ? at : null;
+        if (mcc$block != null) mcc$from(state.getBlock().defaultBlockState());
     }
 
     /** A mod takes the tile to another place: it carries its plant there, and the old pot is no longer its own. */
@@ -82,17 +83,20 @@ public class TileEntityFlowerPot extends TileEntity implements org.kylebeep.lega
 
     @Override
     public net.minecraft.world.level.block.state.BlockState mcc$told(net.minecraft.world.level.block.state.BlockState now) {
+        return org.kylebeep.legacyconnector.core.flatten.ToldByTile.pot(now, mcc$plant());
+    }
+
+    private net.minecraft.world.level.block.Block mcc$plant() {
         var plant = flowerPotItem == null ? null : org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(new ItemStack(flowerPotItem, 1, flowerPotData));
-        return org.kylebeep.legacyconnector.core.flatten.ToldByTile.pot(now, plant != null && plant.getItem() instanceof net.minecraft.world.item.BlockItem b ? b.getBlock() : null);
+        return plant != null && plant.getItem() instanceof net.minecraft.world.item.BlockItem b ? b.getBlock() : null;
     }
 
     /** The plant goes into the game's pot: every filled pot is a block of its own today. */
     private void mcc$write() {
         var level = mcc$block == null || world == null ? null : world.mcc$access();
         if (level == null || level.isClientSide()) return;
-        var p = mcc$block;
-        var now = level.getBlockState(p);
-        if (now.getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock) org.kylebeep.legacyconnector.core.flatten.ToldByTile.put(level, p, mcc$told(now));
+        var plant = mcc$plant(); // now: another thread may write it later
+        org.kylebeep.legacyconnector.core.flatten.ToldByTile.change(level, mcc$block, now -> org.kylebeep.legacyconnector.core.flatten.ToldByTile.pot(now, plant));
     }
 
     public void setItemStack(ItemStack stack) {

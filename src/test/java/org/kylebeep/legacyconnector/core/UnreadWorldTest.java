@@ -213,6 +213,47 @@ class UnreadWorldTest {
         assertFalse(UnreadWorld.keep(new CompoundTag()), "it is known from its first write on");
     }
 
+    /** A level.dat of the original 1.7.10, with FML's table. */
+    private static CompoundTag original() {
+        CompoundTag entry = tag("K", "\u0001gonemod:machine");
+        entry.putInt("V", 200);
+        CompoundTag root = in("Data", tag("LevelName", "one"));
+        CompoundTag fml = new CompoundTag();
+        fml.put("ItemData", list(entry));
+        root.put("FML", fml);
+        return root;
+    }
+
+    @Test
+    void aCancelledOriginalWorldLeavesNoNumbers() throws IOException {
+        Path world = world("one", original());
+        OriginalIds.onLevelRead(file(world), world.resolve("level.dat"));
+        assertEquals("gonemod:machine", OriginalIds.current().blocks().get(200));
+        WorldQuestion.closed();
+        assertNull(OriginalIds.current());
+    }
+
+    /** Also where nothing said that the world stays closed: the opening failed after the answer. */
+    @Test
+    void aNewWorldInTheFolderOfAnOriginalOneHasNoNumbers() throws IOException {
+        Path world = world("one", original());
+        OriginalIds.onLevelRead(file(world), world.resolve("level.dat"));
+        read(world);
+        Files.delete(world.resolve("level.dat"));
+        CompoundTag fresh = write(world);
+        assertNull(OriginalIds.current());
+        assertEquals(java.util.Set.of(), fresh.getAllKeys().stream().filter(k -> k.contains("original")).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    @Test
+    void anOriginalWorldKeepsItsNumbersThroughItsFirstWrite() throws IOException {
+        Path world = world("one", original());
+        OriginalIds.onLevelRead(file(world), world.resolve("level.dat"));
+        read(world);
+        write(world);
+        assertEquals("gonemod:machine", OriginalIds.current().blocks().get(200));
+    }
+
     @Test
     void theOlderFileStandsInForADamagedOne() throws IOException {
         CompoundTag before = full();

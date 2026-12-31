@@ -79,7 +79,11 @@ class BundledClassesTest {
     }
 
     private Map<String, byte[]> translated(LegacyVersion version, Map<String, byte[]> mine, Map<String, byte[]> library) throws Exception {
-        LegacyJarTransformer transformer = new LegacyJarTransformer(new ShimIndex(Map.of()), getClass().getClassLoader());
+        return translated(new ShimIndex(Map.of()), version, mine, library);
+    }
+
+    private Map<String, byte[]> translated(ShimIndex shim, LegacyVersion version, Map<String, byte[]> mine, Map<String, byte[]> library) throws Exception {
+        LegacyJarTransformer transformer = new LegacyJarTransformer(shim, getClass().getClassLoader());
         PeerClasses peers = new PeerClasses();
         if (!library.isEmpty()) peers.add(transformer.scan(jar("library.jar", version, library)));
         Path output = temp.resolve("translated.jar");
@@ -129,6 +133,74 @@ class BundledClassesTest {
         assertEquals(List.of(here, moved, (root + text).replace('/', '.')), uses(out.get("mod/Mine.class")));
         assertEquals(List.of(here, root + through), uses(out.get(moved + ".class")));
         assertTrue(out.containsKey(root + through + ".class") && out.containsKey(root + text + ".class"));
+    }
+
+    /** A class whose {@code use} calls static methods without or with one argument; {@code calls}: owner, name, descriptor. */
+    private static byte[] calling(String name, String... calls) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null);
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC, "use", "()V", null, null);
+        m.visitCode();
+        for (int i = 0; i < calls.length; i += 3) {
+            if (!calls[i + 2].startsWith("()")) m.visitInsn(Opcodes.ACONST_NULL);
+            m.visitMethodInsn(Opcodes.INVOKESTATIC, calls[i], calls[i + 1], calls[i + 2], false);
+            m.visitInsn(Opcodes.POP);
+        }
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
+    private static List<String> calls(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        List<String> out = new java.util.ArrayList<>();
+        for (var m : node.methods) for (var i : m.instructions) if (i instanceof org.objectweb.asm.tree.MethodInsnNode c && c.getOpcode() == Opcodes.INVOKESTATIC) out.add(c.owner + "." + c.name + c.desc);
+        return out;
+    }
+
+    private static final String GUAVA = "com/google/common/", COMPAT = "org/kylebeep/legacyconnector/compat/jdk/GuavaCompat";
+
+    /** Guava 18 to 33: {@code Objects.toStringHelper} is {@code MoreObjects}', and the shim has {@code TreeTraverser}. A jar that brings its own Guava calls the same. */
+    @ParameterizedTest
+    @EnumSource(value = LegacyVersion.class, names = {"V1_7_10", "V1_12_2"})
+    void aBundledClassTheLayerHasAnotherForLeadsThere(LegacyVersion version) throws Exception {
+        String helper = GUAVA + "base/Objects$ToStringHelper", now = GUAVA + "base/MoreObjects$ToStringHelper", tree = GUAVA + "collect/TreeTraverser";
+        String inShim = version.shimPrefix() + tree;
+        assertNotNull(getClass().getClassLoader().getResource(now + ".class"), "the test's own library");
+        var shim = new ShimIndex(Map.of(inShim, new org.kylebeep.legacyconnector.loader.shim.ClassInfo(inShim, "java/lang/Object", List.of(), Opcodes.ACC_PUBLIC)));
+        var mine = new LinkedHashMap<String, byte[]>();
+        mine.put("mod/Mine.class", calling("mod/Mine", GUAVA + "base/Objects", "toStringHelper", "(Ljava/lang/Object;)L" + helper + ";",
+                GUAVA + "io/Files", "fileTreeTraverser", "()L" + tree + ";"));
+        mine.put("mod/Names.class", type("mod/Names", List.of(helper, tree)));
+        for (String n : List.of(GUAVA + "base/Objects", helper, helper + "$ValueHolder", tree, tree + "$1")) mine.put(n + ".class", type(n, List.of()));
+        var out = translated(shim, version, mine, Map.of());
+        assertTrue(out.keySet().stream().noneMatch(n -> n.contains("com/google/")), out.keySet().toString());
+        assertEquals(List.of(now, inShim), uses(out.get("mod/Names.class")));
+        var calls = calls(out.get("mod/Mine.class"));
+        assertEquals(GUAVA + "base/MoreObjects.toStringHelper(Ljava/lang/Object;)L" + now + ";", calls.get(0));
+        assertTrue(calls.get(1).startsWith(COMPAT + ".fileTreeTraverser") && calls.get(1).endsWith("()L" + inShim + ";"), calls.toString());
+    }
+
+    /** Nothing of today's Guava stands for {@code CheckedFuture}, so the jar's is kept for its own futures; the methods that made one are gone all the same. */
+    @ParameterizedTest
+    @CsvSource({"V1_7_10, false", "V1_7_10, true", "V1_12_2, false", "V1_12_2, true"})
+    void theCallsThatNameAKeptClassAreStillRedirected(LegacyVersion version, boolean fromAnotherJar) throws Exception {
+        String future = GUAVA + "util/concurrent/CheckedFuture", futures = GUAVA + "util/concurrent/Futures";
+        byte[] caller = calling("mod/Mine", futures, "immediateCheckedFuture", "(Ljava/lang/Object;)L" + future + ";",
+                futures, "immediateFailedCheckedFuture", "(Ljava/lang/Exception;)L" + future + ";");
+        var bundle = new LinkedHashMap<String, byte[]>();
+        bundle.put("lib/Own.class", type("lib/Own", List.of(future)));
+        bundle.put(future + ".class", type(future, List.of()));
+        var mine = new LinkedHashMap<String, byte[]>();
+        mine.put("mod/Mine.class", caller);
+        if (!fromAnotherJar) mine.putAll(bundle);
+        var out = translated(version, mine, fromAnotherJar ? bundle : Map.of());
+        assertEquals(List.of(COMPAT + ".immediateCheckedFuture(Ljava/lang/Object;)L" + GUAVA + "util/concurrent/ListenableFuture;",
+                COMPAT + ".immediateFailedCheckedFuture(Ljava/lang/Exception;)L" + GUAVA + "util/concurrent/ListenableFuture;"), calls(out.get("mod/Mine.class")));
+        if (!fromAnotherJar) assertEquals(List.of(only(out.keySet(), "/" + future + ".class").replace(".class", "")), uses(out.get("lib/Own.class")));
     }
 
     @ParameterizedTest

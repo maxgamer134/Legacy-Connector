@@ -24,7 +24,7 @@ public class GenRegionForTests extends WorldGenRegion {
     public List<String> ticks;
     /** The entities spawned into it. */
     public List<net.minecraft.world.entity.Entity> entities;
-    private Map<ChunkPos, Chunk> chunks;
+    private Map<ChunkPos, ChunkAccess> chunks;
     private ServerLevel level;
 
     private GenRegionForTests() {
@@ -113,9 +113,20 @@ public class GenRegionForTests extends WorldGenRegion {
         return this;
     }
 
-    /** The level it is made for, while its step runs. */
+    /** A region of {@code live}, the level it is made for: asked for its sea level, its generator and its light as in the game. */
     public GenRegionForTests in(ServerLevel live) {
         level = live;
+        try {
+            Allocated.set(this, WorldGenRegion.class, "level", live);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return this;
+    }
+
+    /** Puts {@code chunk} in its place in the region. */
+    public GenRegionForTests with(ChunkAccess chunk) {
+        chunks.put(chunk.getPos(), chunk);
         return this;
     }
 
@@ -165,7 +176,7 @@ public class GenRegionForTests extends WorldGenRegion {
         if (over) throw new AssertionError("a whole crash report for chunk " + x + ", " + z);
         return chunk(x, z);
     }
-    private Chunk chunk(int x, int z) { return chunks.computeIfAbsent(new ChunkPos(x, z), at -> new Chunk(at, -below, 256 + below + above)); }
+    private ChunkAccess chunk(int x, int z) { return chunks.computeIfAbsent(new ChunkPos(x, z), at -> new Chunk(at, -below, 256 + below + above)); }
     @Override public ChunkAccess getChunk(BlockPos pos) { return getChunk(pos.getX() >> 4, pos.getZ() >> 4); }
     @Override public ChunkAccess getChunk(int x, int z, ChunkStatus status, boolean must) { return chunk(x, z); }
     @Override public int getHeight(net.minecraft.world.level.levelgen.Heightmap.Types type, int x, int z) {

@@ -68,6 +68,7 @@
     "GenerationChunkHolderLegacyStatusMixin",
     "GenerationChunkHolderStallMixin",
     "ChunkMapWorldGenContextAccess",
+    "ChunkMapDroppedChunksAccess",
     "StructureManagerLevelAccess",
     "PlayerJumpTriggerAccess",
     "PlayerFoodDataAccess",
@@ -159,6 +160,7 @@
     "ItemTab1192Mixin",
     "ChunkGeneratorStructures1192Mixin",
     "ChunkGeneratorSwappedSourceMixin",
+    "StructureReplacedNetherMixin",
     "ChunkDecorationAnswersMixin", "FinalizedSpawnSideMixin",
     "FileToIdConverterUnlistedMixin",
     "SurfaceRuleStateEmulationMixin",
@@ -170,7 +172,7 @@
     "RecipeManagerEmulationMixin", "RecipeManagerNoRecipe1201Mixin",
     "LootModifierListMissingEntryMixin",
     "LootModifierLocationsLegacy1182Mixin",
-    "ExplosionHarvestMixin", "LootModifierOldOreDropsMixin",
+    "ExplosionHarvestMixin", "ItemStackStateSpeed1165Mixin", "LootModifierOldOreDropsMixin",
     "LootParamsLegacyCreateHooks1192Mixin",
     "LegacyRecipeIdBindMixin",
     "ModLoadedConditionLegacyMixin",
@@ -249,7 +251,7 @@
     "EntityLegacyLeashTick1201Mixin", "MobLeashLegacy1201Mixin", "PathfinderMobLeashLegacy1201Mixin", "PlayerRespawnLegacy1201Mixin", "ServerPlayerRespawnLegacy1201Mixin", "EnchantmentHelperLegacyCurses1201Mixin",
     "RegistrationEventsAccess",
     "PathfinderMobLegacyLeashDistance1201Mixin",
-    "EntityHook1122Mixin",
+    "EntityHook1122Mixin", "EntityLiquidLastMixin",
     "EntityCollisionBoxes1122Mixin",
     "ServerMoveCollisions1122Mixin", "PlayerCollisions1122Mixin", "TeleportCollisions1122Mixin",
     "ItemEntityHook1122Mixin",
@@ -1105,7 +1107,8 @@
     "ClientExtensionsDuplicateMixin",
     "AddReloadListenerEventGuardMixin",
     "ServerConfigDefaultsDropMixin",
-    "FakePlayers1201Mixin"
+    "FakePlayers1201Mixin",
+    "BonemealEventAsksLater1201Mixin"
   ],
   "injectors": {
     "defaultRequire": 1

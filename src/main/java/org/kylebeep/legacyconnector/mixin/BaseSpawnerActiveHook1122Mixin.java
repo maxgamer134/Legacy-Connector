@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Coremod hook site (generic, {@code CoremodSitesMore1122.SPAWNER_ACTIVE}): 1.12.2 coremods decide in {@code MobSpawnerBaseLogic.isActivated} whether a mob
+ * Coremod hook site (generic, {@code CoremodSitesMore1122.SPAWNER_ASKED}, {@code SPAWNER_ACTIVE}): 1.12.2 coremods decide in {@code MobSpawnerBaseLogic.isActivated} whether a mob
  * spawner works (a redstone switch, a longer range). A no-op without such a hook.
  */
 @CoremodHook
@@ -23,7 +23,7 @@ public abstract class BaseSpawnerActiveHook1122Mixin {
 
     @ModifyReturnValue(method = "isNearPlayer", at = @At("RETURN"), require = 0)
     private boolean legacyconnector$coremodActive(boolean near, Level level, BlockPos pos) {
-        if (!CoremodSitesMore1122.SPAWNER_ACTIVE.listed()) return near;
+        if (!CoremodSitesMore1122.spawnerHooked()) return near;
         if (legacyconnector$cartView == null) legacyconnector$cartView = new Object[1];
         return CoremodSitesMore1122.spawnerActive((BaseSpawner) (Object) this, legacyconnector$cartView, level, pos, near);
     }

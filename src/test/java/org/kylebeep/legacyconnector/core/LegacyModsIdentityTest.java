@@ -13,6 +13,10 @@ class LegacyModsIdentityTest {
         var all=(List<LegacyModRecord>)field("MODS").get(null);var byId=(Map<String,LegacyModRecord>)field("BY_LEGACY_ID").get(null);var previous=new ArrayList<>(all);var ids=new HashMap<>(byId);
         try{all.clear();byId.clear();for(var mod:mods)LegacyMods.add(mod);proof.run();}finally{all.clear();all.addAll(previous);byId.clear();byId.putAll(ids);ModOrderForTests.forget();}
     }
+    @Test void theListHasOneOrderHoweverTheModsArrive()throws Exception{
+        var expansion=mod("1.7.10","ThermalExpansion","");var core=mod("1.7.10","CoFHCore","");var arsenal=mod("1.7.10","RedstoneArsenal","");var old=mod("1.12.2","cofhcore","");
+        for(var arriving:List.of(List.of(expansion,arsenal,old,core),List.of(core,old,expansion,arsenal),List.of(old,core,arsenal,expansion)))withMods(arriving,()->assertEquals(List.of(core,old,arsenal,expansion),LegacyMods.all()));
+    }
     @Test void bothCopiesRunAndDependenciesResolveWithinTheirOwnVersion()throws Exception{
         var beta=mod("b1.7.3","Shared","");var forge=mod("1.7.10","shared","");var betaConsumer=mod("b1.7.3","aaa","after:shared");var forgeConsumer=mod("1.7.10","AAA","required-after:Shared");
         withMods(List.of(betaConsumer,forgeConsumer,beta,forge),()->{var ordered=LegacyMods.ordered();assertEquals(List.of(beta,betaConsumer,forge,forgeConsumer),ordered);assertSame(beta,LegacyMods.byLegacyId("SHARED","b1.7.3"));assertSame(forge,LegacyMods.byLegacyId("Shared","1.7.10"));assertNull(LegacyMods.byLegacyId("shared","1.12.2"));});
@@ -20,6 +24,10 @@ class LegacyModsIdentityTest {
     @Test void exactForwardedVersionWinsBeforeCompatibleFamily()throws Exception{
         var old=mod("1.6.4","Shared","");var current=mod("1.7.10","shared","");
         withMods(List.of(old,current),()->{assertEquals(2,LegacyMods.ordered().size());assertSame(old,LegacyMods.byLegacyId("shared","1.6.4"));assertSame(current,LegacyMods.byLegacyId("shared","1.7.10"));assertSame(current,LegacyMods.byLegacyId("shared","1.5.2"));});
+    }
+    @Test void theNewerOfTwoVersionsAnswersHoweverTheyArrive()throws Exception{
+        var older=mod("1.6.4","Shared","");var newer=mod("1.7.10","shared","");
+        for(var arriving:List.of(List.of(older,newer),List.of(newer,older)))withMods(arriving,()->{assertSame(newer,LegacyMods.byLegacyId("shared"));assertSame(newer,LegacyMods.byLegacyId("shared","1.5.2"));assertSame(older,LegacyMods.byLegacyId("shared","1.6.4"));});
     }
     @Test void existingSameVersionDuplicateAndDependencySemanticsStayStable()throws Exception{
         var previous=mod("1.7.10","shared","");var latest=mod("1.7.10","SHARED","");var user=mod("1.7.10","aaa","after:shared@1.0");

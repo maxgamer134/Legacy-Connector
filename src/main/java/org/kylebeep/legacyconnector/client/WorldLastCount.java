@@ -38,6 +38,7 @@ public final class WorldLastCount {
     /** Counts from now. */
     public static void start() {
         events = draws = copies = 0;
+        DepthBlits.asked = 0;
         vertices = 0;
     }
 
@@ -45,5 +46,10 @@ public final class WorldLastCount {
     public static String answer() {
         return "HANDLERS " + (events > 0 ? "called" : "none") + " VERTICES " + (vertices > 0 ? "sent" : "none") + " (" + events + " events, " + draws + " draws, "
                 + vertices + " vertices, " + copies + " depth copies)";
+    }
+
+    /** The depth copies since {@link #start}, and how often the driver was asked for the formats of a copy's two framebuffers. */
+    public static String depth() {
+        return "DEPTH copies " + copies + " asked " + DepthBlits.asked;
     }
 }

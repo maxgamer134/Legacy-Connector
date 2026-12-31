@@ -240,7 +240,8 @@ public final class WorldTypeEditors {
             else others.add(options);
         }
         String options = chosen(own, others, started);
-        if (!options.isEmpty()) GeneratorOptions1122.forNextWorld(state.getTargetFolder(), type == null ? null : type.name(), options);
+        if (options.isEmpty()) GeneratorOptions1122.noneForNextWorld();
+        else GeneratorOptions1122.forNextWorld(state.getTargetFolder(), type == null ? null : type.name(), options);
     }
 
     /**

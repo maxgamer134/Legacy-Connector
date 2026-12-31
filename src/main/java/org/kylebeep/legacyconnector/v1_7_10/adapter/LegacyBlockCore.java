@@ -1572,6 +1572,21 @@ public final class LegacyBlockCore {
         if (water && hosted) return;
         // only the cell the entity's position is in throws it up, and that need not be the first liquid cell it touches in this tick
         if (lava && !hosted) thrownUpByLava(entity, pos);
+        boolean boat = water && entity instanceof net.minecraft.world.entity.vehicle.Boat;
+        if (entity instanceof net.minecraft.world.entity.LivingEntity || boat || water && entity instanceof net.minecraft.world.entity.projectile.FishingHook) {
+            // these moved first, which let every block they touched act on them, and only then lost speed or were lifted
+            BlockPos at = pos.immutable();
+            net.minecraft.world.phys.Vec3 came = entity.getDeltaMovement();
+            if (org.kylebeep.legacyconnector.core.LiquidLast.waits(entity, () -> {
+                // the game's boat tells its blocks a second time in its tick, the old one did once: what they did to its motion now is taken back
+                if (boat && Long.valueOf(level.getGameTime()).equals(LIQUID_TICK.get(entity))) entity.setDeltaMovement(came);
+                else moveInLiquid(level, at, entity, water);
+            })) return;
+        }
+        moveInLiquid(level, pos, entity, water);
+    }
+
+    private void moveInLiquid(Level level, BlockPos pos, Entity entity, boolean water) {
         long now = level.getGameTime();
         Long last = LIQUID_TICK.put(entity, now);
         if (last != null && last == now) return;
@@ -1586,11 +1601,7 @@ public final class LegacyBlockCore {
             // a block without a flow
         }
         if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
-            double drag = water ? 0.8D : 0.5D;
-            // the modern fall (0.08) and air drag follow this call in the same tick: +0.06 leaves 1.7.10's 0.02 per tick in a liquid
-            double y = v.y * drag + (entity.isNoGravity() ? 0 : 0.06D);
-            if (isJumping(living)) y += 0.04D;
-            v = new net.minecraft.world.phys.Vec3(v.x * drag, y, v.z * drag);
+            v = livingInLiquid(living, v, water ? 0.8D : 0.5D);
         } else if (water) {
             v = thingInWater(level, entity, v);
         }
@@ -1602,6 +1613,24 @@ public final class LegacyBlockCore {
         } else if (!level.isClientSide && !entity.fireImmune()) {
             entity.lavaHurt();
         }
+    }
+
+    /**
+     * EntityLivingBase.moveEntityWithHeading after the move: {@code drag} of the motion stays, less a fall of 0.02, and 0.04 more to one that swims up
+     * (onLivingUpdate). EntityFlying's own kept the same and had no fall. The game's update takes this for air and goes on with air's drag and fall, so what
+     * those will do is taken off here: the liquid's motion is the only one. On the ground the drag along it is the block's, not air's, and stays.
+     */
+    private static net.minecraft.world.phys.Vec3 livingInLiquid(net.minecraft.world.entity.LivingEntity living, net.minecraft.world.phys.Vec3 v, double drag) {
+        if (living instanceof net.minecraft.world.entity.FlyingMob
+                || living instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost host
+                        && host.mcc$legacy() instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityFlying) return v.scale(drag / 0.91D);
+        double y = v.y * drag;
+        if (!living.isNoGravity()) y -= 0.02D;
+        if (isJumping(living)) y += 0.04D;
+        double fall = living.getGravity();
+        if (v.y <= 0.0D && living.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)) fall = Math.min(fall, 0.01D);
+        double along = living.onGround() ? drag : drag / 0.91D;
+        return new net.minecraft.world.phys.Vec3(v.x * along, y / (living instanceof net.minecraft.world.entity.animal.FlyingAnimal ? 0.91D : 0.98D) + fall, v.z * along);
     }
 
     /**

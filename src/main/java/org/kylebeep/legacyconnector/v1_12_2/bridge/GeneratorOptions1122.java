@@ -58,6 +58,12 @@ public final class GeneratorOptions1122 {
         nextFolder = folder;
     }
 
+    /** The world about to be created has no options of its own: those of one whose creation was called off are not meant for it. */
+    public static void noneForNextWorld() {
+        next = null;
+        nextFolder = null;
+    }
+
     private static void onAboutToStart(ServerAboutToStartEvent event) {
         MinecraftServer server = event.getServer();
         Path root = root(server);

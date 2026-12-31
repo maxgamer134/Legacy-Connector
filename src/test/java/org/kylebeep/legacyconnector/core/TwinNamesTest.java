@@ -9,8 +9,6 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
-import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -27,6 +25,10 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.MissingMappings1201;
 
 /** The deepslate forms of old ores follow every new name of their ore, as block and as item. */
 class TwinNamesTest {
+    static {
+        org.kylebeep.legacyconnector.GameForTests.boot(); // before the registries below: the class may be the first of its process
+    }
+
     private static final Registry<Block> BLOCKS = BuiltInRegistries.BLOCK;
     private static final Registry<Item> ITEMS = BuiltInRegistries.ITEM;
     private static final List<Registry<?>> BOTH = List.of(BLOCKS, ITEMS);
@@ -56,31 +58,24 @@ class TwinNamesTest {
     };
 
     /** The ores of today: {@code ore} (its subtype 3 is {@code copper_ore}), {@code plain_ore} without a form. */
+    private static org.kylebeep.legacyconnector.util.RegistryAsItWas blocks, items;
+
+    @org.junit.jupiter.api.AfterAll
+    static void takeOut() throws Exception {
+        if (items != null) items.restore();
+        if (blocks != null) blocks.restore();
+    }
+
     @BeforeAll
     static void boot() throws Exception {
         MissingContentTest.bootstrapMinecraft();
+        blocks = org.kylebeep.legacyconnector.util.RegistryAsItWas.open(BLOCKS);
+        items = org.kylebeep.legacyconnector.util.RegistryAsItWas.open(ITEMS);
         for (String path : new String[] {"ore", "ore_deepslate", "copper_ore", "ore_deepslate_3", "plain_ore"}) {
-            open(BLOCKS, id("twintest:" + path), () -> new Block(BlockBehaviour.Properties.of()));
+            Registry.register(BLOCKS, id("twintest:" + path), new Block(BlockBehaviour.Properties.of()));
         }
         for (String path : new String[] {"ore", "ore_deepslate", "copper_ore", "copper_ore_deepslate", "plain_ore"}) {
-            open(ITEMS, id("twintest:" + path), () -> new Item(new Item.Properties()));
-        }
-    }
-
-    private static <T> void open(Registry<T> registry, ResourceLocation id, Supplier<T> thing) throws ReflectiveOperationException {
-        if (registry.containsKey(id)) return;
-        var intrusive = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
-        intrusive.setAccessible(true);
-        MappedRegistry<T> r = (MappedRegistry<T>) registry;
-        Object held = intrusive.get(r);
-        boolean frozen = r.frozen;
-        r.frozen = false;
-        if (held == null) intrusive.set(r, new IdentityHashMap<>());
-        try {
-            Registry.register(registry, id, thing.get());
-        } finally {
-            intrusive.set(r, held);
-            r.frozen = frozen;
+            Registry.register(ITEMS, id("twintest:" + path), new Item(new Item.Properties()));
         }
     }
 

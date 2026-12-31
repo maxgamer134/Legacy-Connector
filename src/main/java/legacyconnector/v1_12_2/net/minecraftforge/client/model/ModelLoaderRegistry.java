@@ -157,6 +157,27 @@ public class ModelLoaderRegistry {
         return joints == null ? still : new AnimatedModel1122(still, joints, rest, format, getter);
     }
 
+    /**
+     * The animation overrides of the json model an item's location names (its model file, or the model of its blockstate variant), or null when
+     * that has no joints.
+     */
+    public static legacyconnector.v1_12_2.net.minecraftforge.client.model.animation.AnimationItemOverrideList mcc$itemAnimation(
+            ModelResourceLocation location, VertexFormat format, Function<ResourceLocation, TextureAtlasSprite> getter) {
+        IModel model = new GameModel(location);
+        IModelState rest = null;
+        if (((GameModel) model).itemFile() == null) {
+            var variant = org.kylebeep.legacyconnector.v1_12_2.client.OrphanVariants1122.jsonModel(location);
+            if (variant == null) return null;
+            model = variant.getLeft();
+            rest = variant.getRight();
+        }
+        var joints = model instanceof GameModel game ? game.jointed() : null;
+        if (joints == null || !joints.mcc$jointed()) return null;
+        return new legacyconnector.v1_12_2.net.minecraftforge.client.model.animation.AnimationItemOverrideList(joints,
+                rest == null ? legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation.identity() : rest, format, getter,
+                com.google.common.collect.ImmutableList.of());
+    }
+
     /** Forgets loaded models (resources were reloaded). */
     public static void clearModelCache(legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManager manager) {
         CACHE.clear();

@@ -1735,6 +1735,22 @@ public final class MiscCompat {
     }
 
     /**
+     * What the trigger's own {@code getId()} answers. The method is public by its interface, but its class need not be, and the game called it through the
+     * interface: it is opened here. Null, with a warning, when there is none or it fails.
+     */
+    static ResourceLocation ownTriggerId(net.minecraft.advancements.CriterionTrigger<?> trigger) {
+        var log = org.slf4j.LoggerFactory.getLogger("LegacyConnector");
+        try {
+            ResourceLocation id = Round5Compat.triggerId(trigger);
+            if (id != null) return id;
+            log.warn("Advancement trigger {} has no id of its own: it is registered under its class name", trigger.getClass().getName());
+        } catch (RuntimeException | LinkageError e) {
+            log.warn("Advancement trigger {} could not tell its id: it is registered under its class name", trigger.getClass().getName(), e);
+        }
+        return null;
+    }
+
+    /**
      * {@code CriteriaTriggers.register(trigger)}: the trigger carried its id ({@code getId()}); 1.21.1 registers by name. The registry may be frozen when a mod
      * registers in common setup, as in {@link #registerLate}.
      */
@@ -1743,10 +1759,9 @@ public final class MiscCompat {
         String name;
         ResourceLocation kept = Round19Compat.TRIGGER_IDS.remove(trigger);   // a vanilla trigger built with its 1.20.1 id
         if (kept != null) name = kept.toString();
-        else try {
-            name = String.valueOf(Declared.publicMethod(trigger.getClass(), "getId").invoke(trigger));
-        } catch (ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {
-            name = trigger.getClass().getName().toLowerCase(java.util.Locale.ROOT).replace('.', '_').replace('$', '_');
+        else {
+            ResourceLocation own = ownTriggerId(trigger);
+            name = own != null ? own.toString() : trigger.getClass().getName().toLowerCase(java.util.Locale.ROOT).replace('.', '_').replace('$', '_');
         }
         net.minecraft.core.Registry registry = BuiltInRegistries.TRIGGER_TYPES;
         // a side-by-side library copy: the native build registers the same ids (maybe later, from its deferred register); the copy keeps its trigger unregistered

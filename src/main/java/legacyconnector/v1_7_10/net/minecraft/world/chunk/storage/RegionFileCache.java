@@ -12,7 +12,7 @@ public class RegionFileCache {
     private static final Map<File, RegionFile> regionsByFilename = new HashMap<>();
 
     public static synchronized RegionFile createOrLoadRegionFile(File worldDir, int chunkX, int chunkZ) {
-        File dir = new File(worldDir, "region");
+        File dir = new File(org.kylebeep.legacyconnector.core.SaveFolders.storageOf(worldDir), "region");
         File file = new File(dir, "r." + (chunkX >> 5) + "." + (chunkZ >> 5) + ".mca");
         RegionFile region = regionsByFilename.get(file);
         if (region != null) return region;

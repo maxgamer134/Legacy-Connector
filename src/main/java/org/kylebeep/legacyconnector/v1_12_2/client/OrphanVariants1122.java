@@ -158,7 +158,7 @@ public final class OrphanVariants1122 {
     }
 
     /** The json model a variant names with the variant's textures, and the variant's own state (null: none); null when it names no json model. */
-    static org.apache.commons.lang3.tuple.Pair<legacyconnector.v1_12_2.net.minecraftforge.client.model.IModel,
+    public static org.apache.commons.lang3.tuple.Pair<legacyconnector.v1_12_2.net.minecraftforge.client.model.IModel,
             legacyconnector.v1_12_2.net.minecraftforge.common.model.IModelState> jsonModel(ModelResourceLocation location) {
         try {
             String ns = org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(location.getNamespace());

@@ -152,6 +152,12 @@ public final class LegacyConfig {
             # the game's outer islands and end cities stay, and the vanilla dragon fight is off. false: the game's End.
             dimensions.replacedEnd = true
 
+            # A mod that replaced the Nether's world provider and brings a chunk generator makes the Nether: chunks that exist stay as they are,
+            # new ones are the mod's (with a hard border between the two in a world that is already explored). The mod's land also gets what its version of the
+            # game did not have yet: ancient debris, bastions and what modern mods add to the Nether. The modern Nether biomes cannot stand beside the
+            # mod's own. false: the game's Nether, with its biomes.
+            dimensions.replacedNether = true
+
             # The climate a mod of 1.12.2 or older writes into a vanilla biome (a mod that makes the forests snowy: temperature, rainfall, setEnableSnow) is applied to the
             # game's biome (grass colour, snow and ice follow). Only biomes a mod changed are touched. false: vanilla biomes keep the game's climate.
             legacy.biomeClimate = true
@@ -759,6 +765,11 @@ public final class LegacyConfig {
     /** {@code dimensions.replacedEnd} (on): a mod that replaced the End's world provider generates the End (ReplacedEnd). */
     public static boolean replacedEnd() {
         return bool("dimensions.replacedEnd", true);
+    }
+
+    /** {@code dimensions.replacedNether} (on): a mod that replaced the Nether's world provider has the Nether (ReplacedNether). */
+    public static boolean replacedNether() {
+        return bool("dimensions.replacedNether", true);
     }
 
     /** {@code legacy.biomeClimate} (on): the climate a legacy mod wrote into a vanilla biome (temperature, rainfall, snow) is applied to the modern biome by a biome modifier, and its {@code BiomeEvent} colour listeners are asked. */

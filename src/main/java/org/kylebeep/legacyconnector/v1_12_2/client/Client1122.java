@@ -303,6 +303,11 @@ public final class Client1122 {
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("installing the held models of items", e);
         }
+        try {
+            AnimatedItems1122.wrap(event.getModels(), net.minecraft.client.Minecraft.getInstance().getResourceManager(), registry.putByName);
+        } catch (RuntimeException | LinkageError e) {
+            RenderErrors1122.report("installing the animated item models", e);
+        }
         if (twinOres != null) twinOres.shareItems();
         try {
             AskedPerMesh1122.wrap(event.getModels());

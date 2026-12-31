@@ -76,8 +76,21 @@ public final class CoremodGetters1122 {
             return any && answers.get(type);
         }
 
+        /** Whether a class below {@code base} brings a getter of its own that no coremod changed: such an object does not run {@code base}'s. */
+        boolean ownBelow(Class<?> type, Class<?> base) {
+            for (Class<?> c = type; c != null && c != base; c = c.getSuperclass()) {
+                if (changed.contains(c.getName())) return false;
+                if (OwnMethods.declaresAny(c, this::is)) return true;
+            }
+            return false;
+        }
+
+        private boolean is(OwnMethods.Sig m) {
+            return !m.isStatic() && m.name().equals(name) && m.count() == arity;
+        }
+
         private boolean find(Class<?> type) {
-            Predicate<OwnMethods.Sig> own = m -> !m.isStatic() && m.name().equals(name) && m.count() == arity;
+            Predicate<OwnMethods.Sig> own = this::is;
             for (Class<?> c = type; c != null; c = c.getSuperclass()) {
                 if (changed.contains(c.getName())) return true;
                 if (OwnMethods.declaresAny(c, own)) return false;
@@ -110,8 +123,17 @@ public final class CoremodGetters1122 {
         return item.getItemEnchantability(legacy);
     }
 
+    /** Whether a coremod changed how many of itself a block of this class drops. */
     static boolean quantityChanged(Class<?> block) {
-        return QUANTITY.of(block) || QUANTITY_BONUS.of(block) || QUANTITY_STATE.of(block);
+        return QUANTITY_STATE.of(block) || plainQuantityChanged(block);
+    }
+
+    /**
+     * Whether Forge's number with the state, which asks the plain ones, comes to one a coremod changed: the table's number of the game's block does not stand
+     * then. A block with such a method of its own (snow layers) never asks them.
+     */
+    public static boolean plainQuantityChanged(Class<?> block) {
+        return (QUANTITY.of(block) || QUANTITY_BONUS.of(block)) && !QUANTITY_STATE.ownBelow(block, Block.class);
     }
 
     /** Listens for the places that are an event of the modern game; nothing without a changed getter. */
@@ -123,7 +145,7 @@ public final class CoremodGetters1122 {
     }
 
     /** One of the game's blocks broke: as many of the item 1.12.2 names for it drop as the changed number says. Silk Touch and shears take the block itself. */
-    private static void onDrops(BlockDropsEvent event) {
+    static void onDrops(BlockDropsEvent event) {
         // a mod's block runs its own legacy drop code, which asks the changed getter already
         if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).getNamespace().equals("minecraft")) return;
         IBlockState state = StatesBridge1122.toLegacy(event.getState());

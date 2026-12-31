@@ -38,6 +38,10 @@ public final class WorldLastDepth {
     /** The main target last asked for its depth attachment, and whether that is the texture it names (another mod may give it something else). */
     private static int askedTarget = -1, askedDepth = -1;
     private static boolean ownDepth;
+    /** Whether the driver itself copies between these two; asked again for another copy or another main target. */
+    private static boolean driverCopies;
+    private static RenderTarget pairCopy;
+    private static int pairTarget = -1, pairDepth = -1;
     private static final DepthStandIn STAND_IN = new DepthStandIn(new DepthStandIn.Copies() {
         @Override
         public boolean keep() {
@@ -135,7 +139,14 @@ public final class WorldLastDepth {
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, to.frameBufferId);
         int what = GL11.GL_DEPTH_BUFFER_BIT | (main.isStencilEnabled() ? GL11.GL_STENCIL_BUFFER_BIT : 0);
-        GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, to.width, to.height, what, GL11.GL_NEAREST);
+        if (pairCopy != to || pairTarget != main.frameBufferId || pairDepth != main.getDepthTextureId()) {
+            pairCopy = to;
+            pairTarget = main.frameBufferId;
+            pairDepth = main.getDepthTextureId();
+            driverCopies = DepthBlits.driverCopies(what);
+        }
+        if (driverCopies) GL30.glBlitFramebuffer(0, 0, main.width, main.height, 0, 0, to.width, to.height, what, GL11.GL_NEAREST);
+        else GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, to.width, to.height, what, GL11.GL_NEAREST);
     }
 
     /** Hangs a depth texture on the main target, the way {@link RenderTarget#createBuffers} does. The bound targets stay. */

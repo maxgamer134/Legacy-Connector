@@ -94,6 +94,26 @@ class SearchBesideChunk1710Test {
         assertEquals(0, chunks.waits);
     }
 
+    /** A search for a village or a spawn asks thousands of columns nobody has made: the biome at the surface, as the worker that makes them, and once per cell. */
+    @Test
+    void theBiomeOfLandNobodyMadeIsTheSurfacesAndRemembered() throws Exception {
+        chunks.nobody = true;
+        chunks.partly(3, 3);
+        var land = chunks.layers(Biomes.PLAINS, Biomes.DESERT);
+        chunks.onServerThread(() -> {
+            for (int i = 0; i < 3; i++) for (int x = 0; x < 16; x++) assertSame(BiomeGenBase.plains, world.getBiomeGenForCoords(32 + x, 32));
+            assertEquals(4, land.asked.get(), "four cells");
+            assertSame(BiomeGenBase.ocean, world.getBiomeGenForCoords(48, 48), "a chunk in the making says its own");
+        });
+        var worker = new Object[1];
+        var other = new Thread(() -> worker[0] = world.getBiomeGenForCoords(32, 32));
+        other.start();
+        other.join();
+        assertSame(BiomeGenBase.plains, worker[0]);
+        assertEquals(4, land.asked.get());
+        assertEquals(0, chunks.waits);
+    }
+
     /** Without a generator to itself the same thread waits as before, and gets the real land. */
     @Test
     void outsideASearchTheChunkIsWaitedFor() throws Exception {

@@ -3123,32 +3123,17 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // A mod dimension's biomes come from its provider's layers (not from the chunks, which may not exist yet).
         var provided = mcc$get$provider(this).worldChunkMgr;
         if (provided != null && !(provided instanceof legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager.WorldView)) {
-            legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase biome;
             var source = isRemote || !(mcc$fullLevel(lvl()) instanceof ServerLevel server)
                     || !(server.getChunkSource().getGenerator().getBiomeSource() instanceof org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyBiomeSource s) ? null : s;
-            if (source != null) {
-                // any thread: a column the manager already answered, without the generation lock (generators ask the same columns over and over)
-                biome = source.exactLegacy(x, z);
-                if (biome != null) return biome;
-                // the server thread then reads what generation already looked up there (at biome-cell resolution), without waiting for the
-                // generation lock (a worker holds it through a whole chunk's population: the server thread stalled behind it for each mob's biome check)
-                if (lvl() instanceof net.minecraft.server.level.ServerLevel sl && sl.getServer().isSameThread()) {
-                    biome = source.peekLegacy(x, z);
-                    if (biome != null) return biome;
-                }
+            var biome = mcc$managerBiome(provided, source, x, z);
+            if (biome != null) {
+                // 1.7.10 read the chunk, which held the manager's 256 answers and what was written over them. The modern chunk keeps one biome for 4x4 columns:
+                // it says whether something else was written there, the manager which biome each column has.
+                var cell = mcc$placedBiome(x, z);
+                if (cell == null || mcc$managerPlaced(provided, source, x, z, biome, cell)) return biome;
+                var written = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.legacyBiome(cell.unwrapKey().map(k -> k.location()).orElse(null));
+                return written != null ? written : biome;
             }
-            // the server's lookups share the generation monitor; a client world's managers must not wait for the server's workers
-            Object monitor = isRemote ? provided : org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyGeneration.monitor(provided);
-            try (var turn = isRemote || !(mcc$fullLevel(lvl()) instanceof ServerLevel full) ? org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.NONE
-                    : org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(monitor, full, x >> 4, z >> 4)) { // nearest a player first
-                synchronized (monitor) {
-                    synchronized (provided) {
-                        biome = provided.getBiomeGenAt(x, z);
-                    }
-                }
-            }
-            if (source != null) source.rememberExact(x, z, biome);
-            if (biome != null) return biome;
         }
         GenerationReads reads = mcc$reads;
         boolean aside = reads != null && reads.mine() && !reads.center(x, z);
@@ -3156,7 +3141,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // Outside a generation region's chunks there is no heightmap to read: sample at sea level.
         // A generation worker must not ask the real level for a chunk: that waits on the main thread, which may be
         // waiting for this very chunk (a self-test or player load that generates synchronously).
-        boolean offThread = lvl() instanceof net.minecraft.server.level.ServerLevel sl && !sl.getServer().isSameThread();
+        boolean offThread = lvl() instanceof net.minecraft.server.level.ServerLevel sl
+                && (!sl.getServer().isSameThread() || org.kylebeep.legacyconnector.core.worldgen.OldLand.shaping());
         if (offThread) {
             var holder = generatorBiome(x, lvl().getSeaLevel(), z);
             var key = holder == null ? null : holder.unwrapKey().map(k -> k.location()).orElse(null);
@@ -3186,8 +3172,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             if (land != null) holder = land.getNoiseBiome(x >> 2, y >> 2, z >> 2);
             else if (!present && lvl() instanceof ServerLevel && org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere()) holder = generatorBiome(x, y, z);
             else if (!present && lvl() instanceof ServerLevel sl) {
-                // the same under a monitor of the mod's own, once its generation stands there
-                holder = org.kylebeep.legacyconnector.core.LegacyChunkRead.biome(sl, x >> 2, y >> 2, z >> 2);
+                // a chunk that has its biomes tells them, a mod may have set them; without one the generator does: once per cell, at the surface, as for a worker.
+                // The same under a monitor of the mod's own, once the chunk's generation stands there
+                holder = org.kylebeep.legacyconnector.core.LegacyChunkRead.biome(sl, x >> 2, org.kylebeep.legacyconnector.core.worldgen.ColumnBiome.height(sl, y) >> 2, z >> 2);
                 if (holder == null) holder = generatorBiome(x, y, z);
             } else if (!(lvl() instanceof net.minecraft.server.level.WorldGenRegion)) holder = lvl().getNoiseBiome(x >> 2, y >> 2, z >> 2);
             // only the centre chunk is safe to read: hasChunk covers the whole cache, getChunk only the step's radius
@@ -3203,6 +3190,74 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // beside the chunk being generated the answer is the generator's for the 4x4 cell at sea level, the same for the whole run
         if (aside && holder != null) reads.rememberBiome(x >> 2, z >> 2, legacy);
         return legacy;
+    }
+
+    /** The chunk manager's own answer for one column, remembered by the level's biome source when it has a legacy one. */
+    private legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase mcc$managerBiome(legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager provided,
+            org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyBiomeSource source, int x, int z) {
+        // any thread: a column the manager already answered, without the generation lock (generators ask the same columns over and over, and the server
+        // thread stalled behind a worker's whole chunk for each mob's biome check)
+        var biome = source == null ? null : source.exactLegacy(x, z);
+        if (biome != null) return biome;
+        // the server's lookups share the generation monitor; a client world's managers must not wait for the server's workers
+        Object monitor = isRemote ? provided : org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyGeneration.monitor(provided);
+        // 1.7.10's cache computes 16x16 columns for the first of them: all are taken under the one lock then. A manager that computes each column is asked for this one only
+        boolean whole = source != null && !org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(provided.getClass(), "getBiomeGenAt", COLUMN);
+        try (var turn = isRemote || !(mcc$fullLevel(lvl()) instanceof ServerLevel full) ? org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.NONE
+                : org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(monitor, full, x >> 4, z >> 4)) { // nearest a player first
+            synchronized (monitor) {
+                synchronized (provided) {
+                    biome = provided.getBiomeGenAt(x, z);
+                    if (whole) {
+                        int x0 = x & ~15, z0 = z & ~15;
+                        for (int i = 0; i < 256; i++) source.rememberExact(x0 + (i & 15), z0 + (i >> 4), provided.getBiomeGenAt(x0 + (i & 15), z0 + (i >> 4)));
+                    }
+                }
+            }
+        }
+        if (source != null) source.rememberExact(x, z, biome);
+        return biome;
+    }
+
+    /** The biome the chunk of a column holds now, at the ground; null when that chunk cannot be read without waiting for it. */
+    private net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> mcc$placedBiome(int x, int z) {
+        try {
+            var level = lvl();
+            net.minecraft.world.level.chunk.ChunkAccess chunk;
+            if (level instanceof net.minecraft.server.level.WorldGenRegion region) {
+                // the chunks its step may read (a population asks for the next one's); the biomes are the same at every height as long as a chunk is being made
+                if (!org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)) return null;
+                chunk = region.getChunk(x >> 4, z >> 4);
+                if (!chunk.getHighestGeneratedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.BIOMES)) return null; // far ones have none yet
+                return chunk.getNoiseBiome(x >> 2, region.getSeaLevel() >> 2, z >> 2);
+            }
+            // old land that is shaped is the same whichever chunks are loaded
+            if (level == null || level instanceof ServerLevel sl && (!sl.getServer().isSameThread() || org.kylebeep.legacyconnector.core.worldgen.OldLand.shaping())) return null;
+            chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+            if (chunk == null) return null;
+            int y = chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
+            return chunk.getNoiseBiome(x >> 2, y >> 2, z >> 2);
+        } catch (RuntimeException e) {
+            return null; // a chunk that has no biomes yet
+        }
+    }
+
+    /** Whether the chunk's biome {@code cell} is the one generation put there for the manager's answers, so that nothing was written over it. */
+    private boolean mcc$managerPlaced(legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager provided,
+            org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyBiomeSource source, int x, int z,
+            legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase biome, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> cell) {
+        if (source != null && source.peekPlaced(x, z) == cell || mcc$sameBiome(source, biome, cell)) return true;
+        // a border runs through the cell: it was filled with the biome at its centre
+        var centre = mcc$managerBiome(provided, source, (x & ~3) + 2, (z & ~3) + 2);
+        return centre == null || mcc$sameBiome(source, centre, cell);
+    }
+
+    private static boolean mcc$sameBiome(org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyBiomeSource source,
+            legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase biome, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> cell) {
+        var placed = source == null ? null : source.placed(biome);
+        if (placed != null) return placed == cell || cell.unwrapKey().isPresent() && cell.unwrapKey().equals(placed.unwrapKey());
+        var id = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.modernBiome(biome);
+        return id == null || cell.is(id); // a biome without a modern one cannot have been placed: the manager's word stands
     }
 
     private net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> generatorBiome(int x, int y, int z) {

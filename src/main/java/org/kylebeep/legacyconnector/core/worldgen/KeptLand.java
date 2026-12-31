@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -53,6 +54,22 @@ public final class KeptLand implements LevelReader {
      */
     public static LevelReader or(LevelReader level, int cx, int cz) {
         return !(level instanceof WorldGenRegion) || RegionChunks.readable(level, cx, cz) ? level : over(level, cx, cz);
+    }
+
+    /** Where a write to this place goes: the live level where a region has let go of the chunk, else {@code level} itself. */
+    public static LevelAccessor live(LevelAccessor level, BlockPos pos) {
+        return level instanceof WorldGenRegion region && RegionChunks.letGo(region, pos.getX() >> 4, pos.getZ() >> 4) != null ? region.getLevel() : level;
+    }
+
+    /** The block that stands there now, read without loading or waiting for a chunk; null where none can be read. */
+    public static BlockState state(LevelAccessor level, BlockPos pos) {
+        if (level == null || pos == null) return null;
+        if (level instanceof ServerLevel server) {
+            LevelChunk chunk = ReadyChunks.now(server, pos.getX() >> 4, pos.getZ() >> 4);
+            return chunk == null ? null : server.isOutsideBuildHeight(pos) ? Blocks.AIR.defaultBlockState() : chunk.getBlockState(pos);
+        }
+        LevelReader land = or(level, pos.getX() >> 4, pos.getZ() >> 4);
+        return land == null ? null : land.getBlockState(pos);
     }
 
     private LevelChunk ready(BlockPos pos) {

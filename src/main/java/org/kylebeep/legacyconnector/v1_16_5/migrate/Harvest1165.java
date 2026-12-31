@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.EventHooks;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
+import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192;
+import org.kylebeep.legacyconnector.v1_19_2.migrate.Materials1192;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201;
 
 /**
@@ -181,7 +183,74 @@ public final class Harvest1165 {
     /** Game bus listener of the runtime, first in line: other mods' listeners see Forge 36's answer, as they did there. */
     public static void onHarvestCheck(net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck event) {
         Boolean own = ownLevelHarvests(event.getEntity().getMainHandItem(), event.getEntity(), event.getTargetBlock());
+        if (own == null) own = stateHarvests(event.getEntity().getMainHandItem(), event.getEntity(), event.getTargetBlock(), event.canHarvest());
         if (own != null) event.setCanHarvest(own);
+    }
+
+    private static final ClassValue<Boolean> BY_STATE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return override(type, "getHarvestTool", ToolType1165.class, BlockState.class) != null
+                    || override(type, "getHarvestLevel", int.class, BlockState.class) != null
+                    || override(type, "isToolEffective", boolean.class, BlockState.class, ToolType1165.class) != null;
+        }
+    };
+
+    /** Whether the block's class answers its tool, its level or {@code isToolEffective} itself: by the state, which the mining tags cannot say. */
+    public static boolean answersByState(Block block) {
+        return BY_STATE.get(block.getClass());
+    }
+
+    /**
+     * Forge's {@code ForgeHooks.canHarvestBlock} (the same from 1.14.4 to 1.16.5) for a block that {@link #answersByState}: the state's tool and level
+     * against the stack's level for that tool. Without a tool, or when the stack has none of that type, the item decided: a pickaxe by the block's material,
+     * the other diggers of the game refused. Null when the item is none of these: {@code now}, its own answer, stays.
+     */
+    static Boolean stateHarvests(ItemStack stack, Player player, BlockState state, boolean now) {
+        if (stack.isEmpty() || !state.requiresCorrectToolForDrops() || !answersByState(state.getBlock())) return null;
+        Item item = stack.getItem();
+        ToolType1165 tool = getHarvestTool(state);
+        if (tool != null) {
+            int level = getHarvestLevel(item, stack, tool, player, state);
+            if (level >= 0) return level >= getHarvestLevel(state);
+        }
+        Tool component = stack.get(DataComponents.TOOL);
+        if (vanillaTool(item) == null || component == null || component.isCorrectForDrops(state) != now) return null;   // an answer of the item's own
+        if (!(item instanceof PickaxeItem pickaxe)) return false;
+        return tool == ToolType1165.PICKAXE ? tierLevel(pickaxe) >= getHarvestLevel(state) : pickaxeMaterial(state);
+    }
+
+    /** 1.16's {@code PickaxeItem}: stone, metal and heavy metal. */
+    private static boolean pickaxeMaterial(BlockState state) {
+        LegacyMaterial1192 material = Materials1192.getMaterial(state);
+        return material == LegacyMaterial1192.STONE || material == LegacyMaterial1192.METAL || material == LegacyMaterial1192.HEAVY_METAL;
+    }
+
+    /** 1.16's {@code AxeItem.DIGGABLE_MATERIALS}. */
+    private static boolean axeMaterial(BlockState state) {
+        LegacyMaterial1192 material = Materials1192.getMaterial(state);
+        return material == LegacyMaterial1192.WOOD || material == LegacyMaterial1192.NETHER_WOOD || material == LegacyMaterial1192.PLANT
+                || material == LegacyMaterial1192.REPLACEABLE_PLANT || material == LegacyMaterial1192.BAMBOO || material == LegacyMaterial1192.VEGETABLE;
+    }
+
+    /**
+     * Forge 36's {@code ToolItem.getDestroySpeed} for a block that {@link #answersByState}: the tier's speed when one of the stack's types is effective on
+     * the state, when the block is in the item's set, or for the material a pickaxe or an axe digs anyway; else 1. {@code now} stays for an item without
+     * tool types and for one that answers its speed itself.
+     */
+    public static float stateSpeed(ItemStack stack, BlockState state, float now) {
+        if (!(stack.getItem() instanceof net.minecraft.world.item.DiggerItem item)) return now;
+        Tool component = stack.get(DataComponents.TOOL);
+        if (component == null || component.getMiningSpeed(state) != now) return now;
+        Set<ToolType1165> types = getToolTypes(stack);
+        if (types.isEmpty()) return now;
+        boolean fast = item instanceof PickaxeItem && pickaxeMaterial(state) || item instanceof AxeItem && axeMaterial(state);
+        for (ToolType1165 type : types) fast |= isToolEffective(state, type);
+        if (!fast) {
+            Set<Block> own = legacyBlockSet(item);
+            fast = own != null && own.contains(state.getBlock());
+        }
+        return fast ? item.getTier().getSpeed() : 1.0F;
     }
 
     // ------------------------------------------------------------------ items
@@ -630,7 +699,8 @@ public final class Harvest1165 {
 
     // ------------------------------------------------------------------ mining tags
 
-    private static void contribute() {
+    /** Adds the tags to the generated data pack: a block that answers by method has no properties to do it. */
+    public static void contribute() {
         if (contributing) return;
         synchronized (Harvest1165.class) {
             if (contributing) return;

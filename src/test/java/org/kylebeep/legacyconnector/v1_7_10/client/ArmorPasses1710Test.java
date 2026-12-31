@@ -25,6 +25,7 @@ class ArmorPasses1710Test {
         final List<Integer> slots = new ArrayList<>();
         int answer = -1;
         ModelBase gives;
+        Runnable paints;
         boolean sneak, drawable, child;
 
         @SubscribeEvent
@@ -34,6 +35,7 @@ class ArmorPasses1710Test {
             sneak = e.renderer.modelBipedMain.isSneak;
             drawable = RenderContext.pose() != null;
             child = e.renderer.modelBipedMain.isChild;
+            if (paints != null) paints.run();
             if (gives != null) e.renderer.setRenderPassModel(gives);
             e.result = answer;
         }
@@ -91,6 +93,27 @@ class ArmorPasses1710Test {
             assertEquals(0.5F, own.onGround);
             assertEquals(5, drawn[0]);
 
+            // a glove the handler draws lies over the skin's sleeve, which is as large
+            var types = new ArrayList<String>();
+            net.minecraft.client.renderer.MultiBufferSource buffers = t -> {
+                types.add(t.toString());
+                return new Sink();
+            };
+            h.gives = null;
+            h.answer = -1;
+            h.paints = ArmorPasses1710Test::quad;
+            ArmorPasses1710.answered(player, renderer, 1, null, null, posed, new ArmorPasses1710.Walk(0, 0, 0, 0, 0, 0), new PoseStack(), buffers, 0, 0);
+            assertFalse(types.isEmpty());
+            assertTrue(types.stream().allMatch(t -> t.contains("/legacy_over_skin")), types.toString());
+            types.clear();
+            RenderContext.beginWorld(new PoseStack(), buffers, 0, 0);
+            quad();
+            RenderContext.end();
+            assertFalse(types.isEmpty());
+            assertTrue(types.stream().noneMatch(t -> t.contains("/legacy_over_skin")), types.toString());
+            h.paints = null;
+            h.gives = own;
+
             h.answer = 16;
             assertTrue(post(player, renderer, 1, posed));
             assertEquals(7, drawn[0], "16: the undyed layer too");
@@ -98,6 +121,22 @@ class ArmorPasses1710Test {
             MinecraftForge.EVENT_BUS.unregister(h);
             ArmorPasses1710.left = null;
         }
+    }
+
+    private static final class Sink implements com.mojang.blaze3d.vertex.VertexConsumer {
+        @Override public com.mojang.blaze3d.vertex.VertexConsumer addVertex(float x, float y, float z) { return this; }
+        @Override public com.mojang.blaze3d.vertex.VertexConsumer setColor(int r, int g, int b, int a) { return this; }
+        @Override public com.mojang.blaze3d.vertex.VertexConsumer setUv(float u, float v) { return this; }
+        @Override public com.mojang.blaze3d.vertex.VertexConsumer setUv1(int u, int v) { return this; }
+        @Override public com.mojang.blaze3d.vertex.VertexConsumer setUv2(int u, int v) { return this; }
+        @Override public com.mojang.blaze3d.vertex.VertexConsumer setNormal(float x, float y, float z) { return this; }
+    }
+
+    private static void quad() {
+        var gl = org.lwjgl.opengl.GL11.GL_QUADS;
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glBegin(gl);
+        for (int[] at : new int[][] {{0, 0}, {1, 0}, {1, 1}, {0, 1}}) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glVertex3f(at[0], at[1], 0);
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnd();
     }
 
     private static boolean post(AbstractClientPlayer player, RenderPlayer renderer, int pass, ModelBiped posed) {

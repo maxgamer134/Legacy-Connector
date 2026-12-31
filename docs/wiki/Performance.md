@@ -119,7 +119,7 @@ comparison comes from object layout, not from a Forge heap dump.
 - The legacy `previousEquipment` copy that follows every `LivingUpdateEvent` wraps only equipment slots whose modern stack
   changed.
 - On a server level, a 1.7.10 existence check (`blockExists`, `chunkExists`, `checkChunksExist`, `activeChunkSet`, the
-  `isSideSolid`/freeze/snow guards) is true only for a chunk that is fully loaded now (`World.mcc$chunkReady`). The game's
+  `isSideSolid`/freeze/snow guards) is true only for a chunk that is fully loaded now (`World.mcc$chunkReady`). `Chunk.isTerrainPopulated` follows the same rule. The game's
   `hasChunk` is also true for a chunk that is still generating, and the legacy read that followed then waited on the server thread
   for its whole generation: Gany's Surface's snow tick, which reads the height of every active chunk, held ticks of up to 25 s next to
   a moving player. The height of a chunk that is not ready reads as sea level, without waiting, except inside one explicit action
@@ -209,7 +209,11 @@ then waits for its chunk builder threads, which may be waiting for that renderer
 The server thread never waits on generation: legacy chunk reads there (`getChunkFromChunkCoords`, `provideChunk`, `blockExists`,
 `activeChunkSet`, biome lookups) answer from loaded chunks or the empty chunk, never from a chunk a worker is still generating, and a chunk nobody has loaded reads
 as not loaded without waiting. Only one explicit action loads and waits, as 1.7.10 did (`World.mcc$mayLoadChunks`: a player's packet,
-a command, a teleporter placing an entity); the same rule covers Forge's `originalLoadChunk` and `AnvilChunkLoader.loadChunk`. Event
+a command, a teleporter placing an entity); the same rule covers `AnvilChunkLoader.loadChunk`. A mod that calls `ChunkProviderServer.loadChunk` (or Forge's
+`originalLoadChunk`) itself in a tick or an event gets a chunk that is saved as finished on the spot, since the server only waits for the disk then; not in a structure
+search, in the load event of a chunk, or while a worker has the chunk in hand. In 1.7.10, where the call also made chunks, one that is not made yet is the empty chunk
+for now and the game makes it. 1.12.2's call answers null for such a chunk, as it did. Either way the chunk is kept for 30 seconds from the last call, at most 32
+chunks of a dimension at a time (`core/ExplicitLoads`): the game itself would let go of it at once, and a mod that calls every tick would have it read again each time. Event
 handlers are not such an action: LOTR's chunk-unwatch handler, which reads the chunk a flying player leaves behind, stood the server
 still until the watchdog killed it when that read waited for the chunk. With C2ME
 the feature step of different chunks runs in parallel; the per-mod locks keep one mod's generators on one chunk at a time, so a pack's

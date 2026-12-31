@@ -253,7 +253,7 @@ qualifies; the server test ran with only qualifying dimensions on, Middle-earth 
 | Alfheim | Niflheim | `ChunkProviderNiflheim` | ineligible (bytecode) | no 684.412 scale, no `getBiomesForGeneration`, no biome heights |
 | Alfheim | Domains | `ChunkProviderDomains` | ineligible (bytecode) | own algorithm |
 | Hardcore Ender Expansion | The End (replaced) | `ChunkProviderHardcoreEnd` | not a mod dimension | a [replaced End](#a-replaced-end); the mode applies to mod dimensions only |
-| Natura | Nether (replaced provider) | `NetheriteChunkProvider` | not a mod dimension | replaces the Nether's provider; its bytecode has no biome heights either |
+| Natura | Nether (replaced provider) | `NetheriteChunkProvider` | not a mod dimension | a [replaced Nether](#a-replaced-nether); its bytecode has no biome heights either |
 
 Biome borders on the same chunks and biome layout (8x8 chunks, `MODERN TERRAIN SELF TEST`; height jump between
 neighbouring columns of different biomes, mod's terrain -> modern terrain):
@@ -300,6 +300,42 @@ file calls these mods use: the folder is moved aside in one step and deleted the
 that dimension unloaded in this session and nobody is inside. An End reset that got stuck under an older version of the layer stays stopped when the
 world is opened, and operators are told to hold the ritual again. After the End is gone its dragon fight starts fresh. A mod that only unloads loses nothing.
 With `false` nothing is unloaded or deleted, and the log says so once per dimension.
+
+## A replaced Nether
+
+A mod of 1.7.10 or 1.12.2 that puts its own `WorldProvider` in the Nether's place (`unregisterProviderType(-1)` and `registerProviderType(-1, ...)`, or
+`unregisterDimension(-1)` and `registerDimension(-1, ...)`) has the Nether, as in the original: `world.provider` and
+`DimensionManager.createProviderFor(-1)` are the mod's. When the provider also has a `createChunkGenerator` of its own, that generator makes the
+land, with the biomes of the provider's chunk manager. A provider without one leaves the game's land and its biomes. The dimension keeps the game's
+type (portals, the scale of 8, height 0 to 255), and nothing of the mod is written into the world's settings.
+
+When a 1.7.10 mod and a 1.12.2 mod both bring a Nether, the 1.12.2 one makes the land.
+
+The mod's land stays block for block what its generator makes. On top of it comes what the Nether of the mod's version did not have:
+
+| Added to the mod's land | Left out, and why |
+|---|---|
+| ancient debris (both sizes), blackstone, nether gold ore, soul fire; magma for 1.7.10 mods | lava springs, fire, glowstone, mushrooms, quartz, gravel and soul sand: the old Nether had them, so the mod's generator decides about them (1.12.2: magma too) |
+| what modern mods add to the `minecraft:nether_wastes` biome (features, and mobs outside the mod's own structures) | world generators of old mods: they run with the mod's own population, those of 1.7.10 and 1.12.2 mods in the order the game's own Nether runs them |
+| bastions, ruined portals and structures of modern mods that may stand in `nether_wastes`, with their mobs | the game's fortress: the mod builds its own. Where the game would choose one its place stays empty, so bastions are as rare as in the game |
+| | the other modern Nether biomes, and what belongs to them alone (nether fossils, basalt, the fungus forests): they cannot stand beside the mod's own biomes |
+
+Which mobs walk in the open land is the mod's decision too, so the game's own newer ones (piglins, striders) are in bastions only. That is a choice, not a limit.
+
+A feature stands where the block tags let it: ancient debris needs a block of `minecraft:base_stone_nether` (netherrack, basalt, blackstone). In land that a mod makes
+of blocks of its own that are not in the tag there is none. The additions of a chunk are made after every old population that builds in it, with random numbers of
+their own (`NetherAdditions`). A bastion and a fortress of the mod may cut into each other, since neither knows of the other. `/locate` finds the added structures;
+for a fortress it asks the mod's generator, and some (Biomes O' Plenty for 1.7.10) have no answer.
+
+Two limits. Each chunk makes its own part of an added feature, from the land as it finds it. So a feature that crosses a chunk border can have two halves that do not
+match. And in a world brought over from the original game, the Nether chunks that exist count as the game's own land for mobs, even where the mod made them there:
+the layer marks only the land it has generated itself.
+
+In a world that already has a Nether, the chunks that exist keep their blocks, biomes, mobs and fortresses (what the provider decides for the whole dimension, such
+as fog, is the mod's there too; `/locate` no longer finds the game's fortresses in them) and new ones come from the mod's generator, so there is a hard border
+between the two (no blending: the old generators know none), also inside a half explored area. The same border appears where the game's generator goes on after the
+mod was removed or `dimensions.replacedNether` was set to `false`. That setting keeps the game's Nether, with its biomes, and its provider. Without such a mod
+nothing changes. Not seen in a game client yet.
 
 ## A replaced End
 

@@ -100,8 +100,15 @@ public record OriginalIds(Map<Integer, String> blocks, Map<Integer, String> item
     /** One line when it closes. */
     public static synchronized void onServerStopped() {
         if (current != null) LOG.info("World {} of Minecraft {}: {} old chunk(s) converted since it was opened", world(), made(), CONVERTED.get());
+        forget();
+    }
+
+    /** The world that was read is not opened, or no longer: its numbers mean nothing in another one, not even in a new one in the same folder. */
+    public static synchronized void forget() {
         current = null;
         origin = Origin.OURS;
+        file = null;
+        CONVERTED.set(0);
     }
 
     private static String world() {

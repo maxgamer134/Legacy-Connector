@@ -230,6 +230,11 @@ public final class Misc1165 {
         return (float) strength;
     }
 
+    /** The strength a hook of {@code knockback(float, ...)} answered: the game's own double where the hook left it alone. */
+    public static double withStrength(double now, float replaced) {
+        return replaced == (float) now ? now : replaced;
+    }
+
     /** {@code ForgeHooks.getBurnTime(stack)}: Forge 37 added the recipe type; null is "any furnace". */
     public static int burnTime(ItemStack stack) {
         return stack.getBurnTime(null);

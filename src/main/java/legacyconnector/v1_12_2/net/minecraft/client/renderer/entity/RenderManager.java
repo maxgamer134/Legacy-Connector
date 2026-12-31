@@ -194,6 +194,17 @@ public class RenderManager {
         return vanilla;
     }
 
+    /**
+     * The renderer 1.12.2 had for this entity, whichever draws it now: a player's by its skin model, which no class map holds. Null when the shim has no port
+     * of it ({@link #getEntityRenderObject} answers a stand-in then, or the one that hands over to the modern game's renderer).
+     */
+    public Render<? extends Entity> mcc$rendererOf(Entity entity) {
+        if (entity == null) return null;
+        if (entity instanceof legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer) return getEntityRenderObject(entity);
+        Render<? extends Entity> render = getEntityClassRenderObject(entity.getClass());
+        return render == mcc$bipedFallback ? null : render;
+    }
+
     /** Whether a mod registered a renderer for exactly this class (a vanilla class's renderer replaced by a mod). */
     public boolean mcc$hasRegistered(Class<?> entityClass) {
         mcc$loadFactories();
