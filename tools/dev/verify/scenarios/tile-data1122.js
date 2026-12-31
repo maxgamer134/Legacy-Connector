@@ -16,7 +16,9 @@ var TD = (function () {
     ['conduit, neither', 'oe:conduit', '', false, false, false, function (n) { n.setBoolean('Can Hunt', true); }, function (n) { return 'hunt ' + n.getBoolean('Can Hunt'); }],
     // sends nothing by the tile itself, but its client asks for the facing by the mod's own packet when the tile loads
     ['arc lamp, neither, own packet', 'galacticraftcore:arclamp', '', true, false, true, int('Facing', 2).put, int('Facing', 2).get],
-    ['bin, only the tag', 'mekanism:basicblock', 'meta=6', true, false, true, function (n) { n.setInteger('itemCount', 64); n.setTag('itemType', item(false)); }, int('itemCount', 64).get],
+    // its tag is the plain one too; the amount a client shows (clientAmount, never saved) comes by the mod's own packet, at markDirty and when the client's tile loads
+    ['bin, plain tag, own packet', 'mekanism:basicblock', 'meta=6', true, true, true, function (n) { n.setInteger('itemCount', 64); n.setTag('itemType', item(false)); },
+      function (n, t, client) { return 'amount ' + (client ? t.clientAmount : n.getInteger('itemCount')); }],
     ['generator, only the tag', 'galacticraftcore:machine', 'meta=0', false, false, true, int('itemCookTime', 300).put, int('itemCookTime', 300).get],
     ['pedestal, only the packet', 'lycanitesmobs:summoningpedestal', '', false, true, false,
       function (n) { n.setString('OwnerUUID', '00000000-0000-0001-0000-000000000002'); n.setString('OwnerName', 'tester'); }, function (n) { return 'owner ' + n.getString('OwnerUUID'); }],
@@ -33,7 +35,7 @@ var TD = (function () {
     var t = tile(level, i), r = rows[i];
     if (t == null) return 'no tile';
     if (r[7] == null) return 'holds ' + (t.getDrawer(0).isEmpty() ? 0 : t.getDrawer(0).getStoredItemCount());
-    return r[7](t.writeToNBT(new N()));
+    return r[7](t.writeToNBT(new N()), t, level.isClientSide());
   }
   function state(r) {
     var k = RL.parse(r[1]), found = null;
