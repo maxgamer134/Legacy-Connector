@@ -1,0 +1,129 @@
+# e4dc2706, 1.8.9: a block of render type 2 is held at 0.375 of its model's size (Reliquary's mortar). The altar is render type 3 and must not change.
+# The probe draws the holder into its own buffers and reads the size of the matrix at the held block's draw, divided by the model's own scale.
+# Run: SEARCH_EXTRA=<test jars dir>/suite-jars tools/dev/verify-client.sh held-grip-189     Control: 2e996484d6 (GRIP2 lines must FAIL there with 1.00)
+failures: all
+mods: 1.8.9 Reliquary-1.8.9-1.3.1.296
+world: minecraft:flat
+wait 100
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:smooth_stone
+cmd /fill -6 149 8 6 154 8 minecraft:white_concrete
+cmd /fill -6 149 -7 6 154 -7 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js mc.options.bobView().set(false); mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.hideGui=false; slotZero=mc.player.getInventory().selected; 'options'
+js lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcS=Java.type('net.minecraft.world.item.ItemStack'); lcE=Java.type('net.minecraft.world.entity.EquipmentSlot'); 'types'
+js lcId=function(ns,res){var a=[];var it=lcR.ITEM.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getNamespace())==ns)a.push(k);}a.sort(function(x,y){return String(x)<String(y)?-1:1;});for(var i=0;i<res.length;i++){for(var j=0;j<a.length;j++){if(res[i].test(String(a[j].getPath())))return a[j];}}log.info('IDS '+ns+' '+a.join(' '));return null;}; 'lcId'
+js lcStack=function(id){return id==null?lcS.EMPTY:new lcS(lcR.ITEM.get(id));}; lcMe=function(slot,id){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).setItemSlot(lcE[slot],lcStack(id));});return slot+' '+id;}; 'lcMe'
+js lcTag=function(tag,slot,id){var n=0;server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains(tag)){e.setItemSlot(lcE[slot],lcStack(id));n++;}}});return 'SET '+n;}; 'lcTag'
+js lcCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);mc.options.hideGui=false;return n;}; 'lcCam'
+js lcSeen=function(tag){var it=mc.level.entitiesForRendering().iterator();var f=null;while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf(tag)>=0)f=e;}return f;}; 'lcSeen'
+js dUse=function(on){if(on)Java.type('net.minecraft.client.KeyMapping').click(mc.options.keyUse.getKey());mc.options.keyUse.setDown(on);return 'use '+on;}; 'dUse'
+js lcProbe=function(ent){var seen=[];var real=mc.renderBuffers().bufferSource();var ps=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))();var src=new (Java.type('net.minecraft.client.renderer.MultiBufferSource'))({getBuffer:function(t){var m=ps.last().pose();seen.push({t:String(t),s:Math.pow(Math.abs(m.determinant3x3()),1/3)});return real.getBuffer(t);}});mc.getEntityRenderDispatcher().render(ent,0.0,0.0,0.0,0.0,1.0,ps,src,15728880);real.endBatch();return seen;}; 'lcProbe'
+js lc_mortar=lcId('xreliquary',[/^apothecary_mortar$/,/mortar/]); ''+lc_mortar
+expect ^xreliquary:.+$ :: ''+lc_mortar
+js lc_altar=lcId('xreliquary',[/^alkahestry_altar$/,/altar/]); ''+lc_altar
+expect ^xreliquary:.+$ :: ''+lc_altar
+js lc_chest=lcId('minecraft',[/^chest$/]); ''+lc_chest
+js lcGrip=function(ent,id,left,body){var t=mc.getItemRenderer().getModel(lcStack(id),mc.level,null,0).getTransforms();var own=Math.abs((left?t.thirdPersonLeftHand:t.thirdPersonRightHand).scale.x);var a=lcProbe(ent).filter(function(c){return c.t.indexOf('atlas/blocks')>=0||c.t.indexOf('atlas/chest')>=0;});if(a.length==0)return 'none';log.info('GRIPRAW '+id+' own '+own+' '+a.map(function(c){return c.s.toFixed(4);}).join(' '));return (a[0].s/(own*body)).toFixed(3);}; 'lcGrip'
+cmd /summon minecraft:armor_stand 0.5 149 3.0 {ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:["lc"],Rotation:[180f,0f]}
+wait 20
+cmd /tp @s 0.5 149 0.5 0 10
+expect ^SET 1$ :: lcTag('lc','OFFHAND',null)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_mortar)
+wait 20
+expect ^GRIP2 0\.37[45]$ :: 'GRIP2 '+lcGrip(lcSeen('armor_stand'),lc_mortar,false,1.0)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',null)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_mortar)
+wait 20
+expect ^GRIP2 0\.37[45]$ :: 'GRIP2 '+lcGrip(lcSeen('armor_stand'),lc_mortar,true,1.0)
+js lcMe('MAINHAND',lc_mortar); lcMe('OFFHAND',lc_mortar)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_mortar))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_mortar))
+js lcMe('OFFHAND',null)
+wait 10
+expect ^GRIP2 0\.37[45]$ :: 'GRIP2 '+lcGrip(mc.player,lc_mortar,false,0.9375)
+js lcMe('MAINHAND',lc_mortar); lcMe('OFFHAND',lc_mortar)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_mortar))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_mortar))
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+wait 10
+shot mortar-player-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 60 10
+wait 10
+shot mortar-player-side
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 10
+wait 10
+shot mortar-player-fp
+js lcMe('MAINHAND',null); lcMe('OFFHAND',null)
+cmd /tp @s 0.5 149 0.5 0 10
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_mortar)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_mortar)
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+wait 20
+shot mortar-stand-front
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 90 0
+wait 20
+shot mortar-stand-side
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+expect ^SET 1$ :: lcTag('lc','OFFHAND',null)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_altar)
+wait 20
+expect ^GRIP3 (1\.000|0\.999)$ :: 'GRIP3 '+lcGrip(lcSeen('armor_stand'),lc_altar,false,1.0)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',null)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_altar)
+wait 20
+expect ^GRIP3 (1\.000|0\.999)$ :: 'GRIP3 '+lcGrip(lcSeen('armor_stand'),lc_altar,true,1.0)
+js lcMe('MAINHAND',lc_altar); lcMe('OFFHAND',lc_altar)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_altar))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_altar))
+js lcMe('OFFHAND',null)
+wait 10
+expect ^GRIP3 (1\.000|0\.999)$ :: 'GRIP3 '+lcGrip(mc.player,lc_altar,false,0.9375)
+js lcMe('MAINHAND',lc_altar); lcMe('OFFHAND',lc_altar)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_altar))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_altar))
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+wait 10
+shot altar-player-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 60 10
+wait 10
+shot altar-player-side
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 10
+wait 10
+shot altar-player-fp
+js lcMe('MAINHAND',null); lcMe('OFFHAND',null)
+cmd /tp @s 0.5 149 0.5 0 10
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_altar)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_altar)
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+wait 20
+shot altar-stand-front
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 90 0
+wait 20
+shot altar-stand-side
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+cmd /summon minecraft:husk 2.2 149 3.0 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,Tags:["lch"],Rotation:[180f,0f]}
+wait 20
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_chest)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',null)
+expect ^SET 1$ :: lcTag('lch','MAINHAND',lc_mortar)
+wait 20
+shot mob-mortar-stand-vanilla-chest
+logabsent legacy mod\(s\) (failed to load|partly loaded)
+logabsent Legacy item renderer .* failed

@@ -1,0 +1,5 @@
+{"suite": "code-models-189",
+ "jars": [
+  {"line": ["1.8.9", "buildcraft-7.2.8.jar"], "file": "buildcraft-7.2.8.jar", "project": "6X5wjPTJ", "version": "b6IRhKDz", "size": 3477068, "sha1": "ee641082447043d287e05e052df1cbbc5af0ce71", "sha512": "93c2e30162daeeaa9985c1d523247e3a823157e52645fb9ca44a31dfb9f898cb2f7048d8e2640446b821a18a15af181347a773e901f1ed080aad96e8d7e44b1e", "url": "https://cdn.modrinth.com/data/6X5wjPTJ/versions/b6IRhKDz/buildcraft-7.2.8.jar"}
+ ],
+ "missing": []}

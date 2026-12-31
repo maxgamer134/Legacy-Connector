@@ -1,0 +1,36 @@
+# Batch K drawing, 1.12.2 (70fbee9367): a painting (Macaw's Paintings) and a banner pattern (Actually Additions) that mods add, hanging and seen.
+# PAINTINGS and BANNER expects, and the two pictures. CONTROL 9f182b4a3f: no such variant or pattern exists; summon fails, the banner is plain red.
+failures: all
+mods: 1.12.2 mcw-paintings-1.0.5
+mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:smooth_stone
+cmd /fill -6 149 4 6 154 4 minecraft:white_concrete
+cmd /tp @s 0.5 149 -1.5 0 -5
+cmd /clear @s
+wait 20
+js mc.options.bobView().set(false); 'options'
+cmd /summon minecraft:painting 1 150 3 {variant:"legacyconnector:1122/sakura",facing:2b}
+cmd /summon minecraft:painting -3 150 3 {variant:"legacyconnector:1122/panda",facing:2b}
+wait 40
+js lcArt=function(){var a=[]; mc.level.entitiesForRendering().forEach(function(e){ if(String(e.getType()).indexOf('painting')>=0){ var v=e.getVariant(); a.push(String(v.unwrapKey().get().location())+'='+v.value().width()+'x'+v.value().height()+' sprite '+String(mc.getPaintingTextures().get(v.value()).contents().name()));}}); a.sort(); return a.join(', ');}; 'lcArt'
+expect ^PAINTINGS legacyconnector:1122/panda=2x2 sprite legacyconnector:1122/panda, legacyconnector:1122/sakura=3x3 sprite legacyconnector:1122/sakura$ :: 'PAINTINGS '+lcArt()
+js mc.options.hideGui=true; 'hud off'
+wait 10
+shot painting-1122-mcw
+cmd /kill @e[type=minecraft:painting]
+cmd /setblock 0 149 3 minecraft:red_banner[rotation=8]{patterns:[{pattern:"legacyconnector:1122/actuallyadditions_drill",color:"white"}]}
+cmd /tp @s 0.5 149 1.2 0 8
+wait 40
+js lcBanner=function(){var be=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3)); if(be==null) return 'no banner'; var l=be.getPatterns().layers(); if(l.size()==0) return 'plain'; var h=l.get(0).pattern(); return String(h.unwrapKey().get().location())+' sprite '+String(Java.type('net.minecraft.client.renderer.Sheets').getBannerMaterial(h).sprite().contents().name());}; 'lcBanner'
+expect ^BANNER legacyconnector:1122/actuallyadditions_drill sprite legacyconnector:entity/banner/1122/actuallyadditions_drill$ :: 'BANNER '+lcBanner()
+shot banner-1122-actuallyadditions-drill
+logabsent legacy mod\(s\) (failed to load|partly loaded)
