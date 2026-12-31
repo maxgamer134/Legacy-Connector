@@ -1,0 +1,29 @@
+# A 1.20.1 add-on's MekaSuit module draws in Mekanism's HUD (ICustomModule.addHUDElements over 10.4's IModule) on Mekanism's native 1.21.1 build: the space breathing
+# unit of Ad Astra: Giselle Addon adds one line, the oxygen left in the armour. Shot: the HUD at the bottom left with the helmet's modules.
+mods: . Mekanism-1.21.1-10.7
+mods: 1.20.1 ad_astra-forge-1.20.1-1.15.20
+mods: 1.20.1 botarium-forge-1.20.1-2.3.4
+mods: 1.20.1 resourcefulconfig-forge-1.20.1-2.1.3
+mods: 1.20.1 resourcefullib-forge-1.20.1-2.1.29
+mods: 1.20.1 Ad-Astra-Giselle-Addon-forge-1.20.1-6.20
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LOADED mekanism 10\.7\.19\S*, ad_astra_giselle_addon (?!no\b)[^ ,]+$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+['mekanism','ad_astra_giselle_addon'].map(function(i){return i+' '+(M.isLoaded(i)?M.getModContainerById(i).get().getModInfo().getVersion():'no')}).join(', ')})()
+cmd /gamemode survival @s
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 0
+js function lgServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0))}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgClient(f){var r='not run';mc.executeBlocking(function(){try{r=f()}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgModule(p){return Java.type('mekanism.common.content.gear.ModuleHelper').get().getModuleContainer(p.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').HEAD))} 'ok'
+js function lgWear(item,mods){return lgServer(function(p){var L=Java.type('net.minecraft.resources.ResourceLocation'),s=new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(L.parse(item))),H=Java.type('mekanism.common.content.gear.ModuleHelper').get(),o=[];mods.forEach(function(m){H.getModuleContainer(s).addModule(server.registryAccess(),s,Java.type('mekanism.api.MekanismAPI').MODULE_REGISTRY.getHolder(L.parse(m)).get(),1);o.push(H.getModuleContainer(s).modules().size())});var e=s.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$EnergyStorage').ITEM);for(var i=0;i<20;i++)e.receiveEnergy(2000000000,false);p.setItemSlot(Java.type('net.minecraft.world.entity.EquipmentSlot').HEAD,s);return 'worn '+o.join(' ')+' energy '+(e.getEnergyStored()>0)})} 'ok'
+js function lgHud(){return lgClient(function(){var o=[],i=lgModule(mc.player).getHUDElements(mc.player,mc.player.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').HEAD)).iterator();while(i.hasNext()){var e=i.next();o.push((''+e.getIcon())+' = '+e.getText().getString())}return 'hud '+o.length+': '+o.join(', ')})} 'ok'
+expect ^worn 1 energy true$ :: lgWear('mekanism:mekasuit_helmet',['mekanism:vision_enhancement_unit'])
+wait 20
+expect ^hud 1: mekanism: :: lgHud()
+shot mekanism1201-module-hud-without
+expect ^worn 1 2 energy true$ :: lgWear('mekanism:mekasuit_helmet',['mekanism:vision_enhancement_unit','ad_astra_giselle_addon:space_breathing_unit'])
+wait 20
+expect ^hud 2: .*ad_astra_giselle_addon:\S+ = [\d.,]+ ?% :: lgHud()
+shot mekanism1201-module-hud-with
+logabsent Exception caught during firing event|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError|Error rendering|Rendering entity in world

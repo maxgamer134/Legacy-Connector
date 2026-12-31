@@ -1,0 +1,6 @@
+{"suite": "create1201-void-tank",
+ "jars": [
+  {"line": [".", "create-1.21.1-6.0.10"], "file": "create-1.21.1-6.0.10.jar", "project": "LNytGWDc", "version": "UjX6dr61", "size": 19123767, "sha1": "0e97e49837bed766e6f28a4c95b04885d6acc353", "sha512": "11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b", "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/UjX6dr61/create-1.21.1-6.0.10.jar"},
+  {"line": ["1.20.1", "createutilities-0.3.2"], "file": "createutilities-0.3.2+1.20.1.jar", "project": "PRHeWeBs", "version": "XZ9y3OVL", "size": 358535, "sha1": "60eff24cdd0f167643e75f14062845c584245e80", "sha512": "e1227c62ab1da181fbbd7789897823c9c4c9d52338f405dcfc9e28c1a65bb6ad52461ba3d2e8d266c80dffe387aed4ec3ade7da50301f6338482c46ca1555e75", "url": "https://cdn.modrinth.com/data/PRHeWeBs/versions/XZ9y3OVL/createutilities-0.3.2%2B1.20.1.jar"}
+ ],
+ "missing": []}

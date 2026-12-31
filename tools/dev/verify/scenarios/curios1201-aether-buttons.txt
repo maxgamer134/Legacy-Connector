@@ -1,0 +1,44 @@
+# The Aether for 1.20.1 on Curios' native 1.21.1 build: its accessories screen sends Curios' own packets through NetworkHandler.INSTANCE, a channel 1.21.1 no longer has.
+# The small button beside the glove slot switches the gloves' drawing off (the server knows it, the gloves are gone from the arms); in creative, a shift click on
+# the destroy slot empties the accessories. Shots: gloves on, the screen, gloves switched off.
+mods: . curios-neoforge-9.6.1
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LOADED curios 9\.6\.1\S*, aether (?!no\b)[^ ,]+$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+['curios','aether'].map(function(i){return i+' '+(M.isLoaded(i)?M.getModContainerById(i).get().getModInfo().getVersion():'no')}).join(', ')})()
+cmd /gamemode survival @s
+cmd /time set noon
+cmd /weather clear
+cmd /tp @s 0.5 -60 0.5 0 0
+js function lgServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0))}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgClient(f){var r='not run';mc.executeBlocking(function(){try{r=f()}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgSlots(p){return Java.type('top.theillusivec4.curios.api.CuriosApi').getCuriosInventory(p).get().getCurios().get('aether_gloves')} 'ok'
+js function lgGloves(){return lgServer(function(p){var c=lgSlots(p);return 'gloves '+c.getStacks().getStackInSlot(0).getItem()+' drawn '+c.getRenders().get(0)})} 'ok'
+js function lgOpen(){return lgClient(function(){mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player));var b=null;mc.screen.children().forEach(function(c){if(c.getClass().getSimpleName()=='AccessoryButton')b=c});if(b==null)return 'no button';b.onPress();return 'pressed'})} 'ok'
+js function lgCam(n){return lgClient(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);return 'cam'})} 'ok'
+expect ^put$ :: lgServer(function(p){lgSlots(p).getStacks().setStackInSlot(0,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('aether:golden_gloves'))));return 'put'})
+wait 20
+expect ^gloves aether:golden_gloves drawn true$ :: lgGloves()
+expect ^cam$ :: lgCam('THIRD_PERSON_FRONT')
+wait 20
+shot curios1201-aether-buttons-on
+expect ^pressed$ :: lgOpen()
+wait 20
+expect AccessoriesScreen$ :: mc.screen==null?'none':mc.screen.getClass().getName()
+shot curios1201-aether-buttons-screen
+expect ^clicked$ :: lgClient(function(){var R=Java.type('top.theillusivec4.curios.client.gui.RenderButton'),F=R.class.getDeclaredField('slot'),b=null;F.setAccessible(true);mc.screen.children().forEach(function(c){if(c instanceof R&&F.get(c).getIdentifier()=='aether_gloves')b=c});if(b==null)return 'no button';mc.screen.mouseClicked(b.getX()+4,b.getY()+4,0);mc.screen.mouseReleased(b.getX()+4,b.getY()+4,0);return 'clicked'})
+wait 20
+expect ^gloves aether:golden_gloves drawn false$ :: lgGloves()
+expect ^closed$ :: lgClient(function(){mc.player.closeContainer();return 'closed'})
+wait 20
+shot curios1201-aether-buttons-off
+cmd /gamemode creative @s
+wait 20
+expect ^asked$ :: lgClient(function(){Java.type('com.aetherteam.nitrogen.network.PacketRelay').sendToServer(Java.type('com.aetherteam.aether.network.AetherPacketHandler').INSTANCE,new (Java.type('com.aetherteam.aether.network.packet.serverbound.OpenAccessoriesPacket'))(Java.type('net.minecraft.world.item.ItemStack').EMPTY));return 'asked'})
+wait 20
+expect AccessoriesScreen$ :: mc.screen==null?'none':mc.screen.getClass().getName()
+expect ^destroyed$ :: lgClient(function(){var A=mc.screen.getClass(),F=A.getDeclaredField('destroyItemSlot'),s,m=null;F.setAccessible(true);s=F.get(mc.screen);if(s==null)return 'no slot';Java.from(A.getDeclaredMethods()).forEach(function(x){if(x.getName()=='slotClicked'&&x.getParameterCount()==4&&!x.isBridge())m=x});m.setAccessible(true);m.invoke(mc.screen,s,Java.type('java.lang.Integer').valueOf(0),Java.type('java.lang.Integer').valueOf(0),Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE);return 'destroyed'})
+wait 20
+expect ^gloves minecraft:air :: lgGloves()
+logabsent Exception caught during firing event|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError|Error rendering|Rendering entity in world

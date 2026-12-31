@@ -1,0 +1,7 @@
+{"suite": "reactors1182-without-mekanism",
+ "jars": [
+  {"line": ["1.18.2", "biggerreactors-1.18.2-0.6.0-beta.1.4"], "file": "biggerreactors-1.18.2-0.6.0-beta.1.4.jar", "project": "curseforge", "version": "4385005", "size": 1140737, "sha1": "979ed78d02f694d56c83daf7f58d2e1936a48e79", "sha512": "bafc616b8b55550c1427d254855b559b6c8d042c6148f5e5d449d48f3a43506d7a7aeee2704946c9bab37ce4ecdf84defe2b95ab2d6e687ae94d797541a9e2a1", "url": "https://mediafilez.forgecdn.net/files/4385/5/biggerreactors-1.18.2-0.6.0-beta.1.4.jar"},
+  {"line": ["1.18.2", "phosphophyllite-1.18.2-0.6.0-beta.1.6"], "file": "phosphophyllite-1.18.2-0.6.0-beta.1.6.jar", "project": "curseforge", "version": "4380158", "size": 1120843, "sha1": "30783e5dead39b6ca4dfae7bd20233870a5274d6", "sha512": "4d1134775769fbd948ce01cfca2ef9fc3d86700c58f40dde98d451231962fe27a8c533e24be398fdace1a07eb4685293f0f224fb5b47cb2855f07af971ece075", "url": "https://mediafilez.forgecdn.net/files/4380/158/phosphophyllite-1.18.2-0.6.0-beta.1.6.jar"},
+  {"line": ["1.18.2", "quartz-1.18.2-0.0.0-beta.1.4"], "file": "quartz-1.18.2-0.0.0-beta.1.4.jar", "project": "curseforge", "version": "4380168", "size": 147158, "sha1": "f504ff582184f9402ae85af64de3f38b148b2be0", "sha512": "ddc5ad1dfe217f411c0776c8f267fd2e8a3668eb7decef4ad742ecf8551199dd8f1d155d76b13e28961edfe04cc41382b905de0347ce9699b93f1cb64653569c", "url": "https://mediafilez.forgecdn.net/files/4380/168/quartz-1.18.2-0.0.0-beta.1.4.jar"}
+ ],
+ "missing": []}
