@@ -392,6 +392,210 @@ class GenerationPlanTest {
         assertEquals(2, seen.get());
     }
 
+    /** Fills a table at its first call and its fields at every one; another class for each test, since a class is known once and for all. */
+    static class Arrives {
+        int[] table;
+        int x;
+        final int[] buffer = new int[8];
+
+        long generate(int x, Runnable middle) {
+            if (table == null) table = new int[] {3, 5};
+            this.x = x;
+            java.util.Arrays.fill(buffer, 0);
+            middle.run();
+            long sum = 0;
+            for (int i = 0; i < buffer.length; i++) sum = sum * 31 + (buffer[i] += this.x * table[i % 2]);
+            return sum;
+        }
+    }
+
+    static final class ArrivesInCall extends Arrives {}
+
+    static final class ArrivesInCrowd extends Arrives {}
+
+    private static void arrives(Class<? extends Arrives> type) {
+        GenerationPlan.know(new String[] {type.getName(), "generate", "free", "own " + at(Arrives.class, "table"), at(Arrives.class, "x") + ";" + at(Arrives.class, "buffer") + ">[]", "", "", ""});
+    }
+
+    /** What is found out about a generator while it runs counts from the next call on: the running one ends in its turn, and the first one after it waits for the turn as well. */
+    @Test
+    void anAnswerThatComesDuringACallCountsFromTheNext() throws Exception {
+        var lock = LegacyModLocks.of(java.sql.Driver.class);
+        var generator = new ArrivesInCall();
+        List<String> order = Collections.synchronizedList(new ArrayList<>());
+        long[] made = new long[2];
+        Thread[] next = new Thread[1];
+        GenerationPlan.run(lock, generator, "generate", null, 0, 0, g -> {
+            assertSame(generator, g);
+            made[0] = g.generate(7, () -> {
+                arrives(ArrivesInCall.class);
+                next[0] = new Thread(() -> GenerationPlan.run(lock, generator, "generate", null, 1, 0, h -> {
+                    order.add("next " + lock.isHeldByCurrentThread());
+                    made[1] = h.generate(9, () -> {});
+                }));
+                next[0].start();
+                java.util.concurrent.locks.LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(300)); // time enough to come in, if it could
+            });
+            order.add("first " + lock.isHeldByCurrentThread());
+        });
+        next[0].join();
+        assertEquals(List.of("first true", "next true"), order);
+        assertEquals(new Arrives().generate(7, () -> {}), made[0]);
+        assertEquals(new Arrives().generate(9, () -> {}), made[1]);
+        GenerationPlan.run(lock, generator, "generate", null, 2, 0, g -> assertTrue(g != generator && !lock.isHeldByCurrentThread()));
+    }
+
+    /** Whenever the answer comes, every call makes what it makes alone. */
+    @Test
+    void theMomentOfTheAnswerChangesNothing() throws Exception {
+        var lock = LegacyModLocks.of(java.sql.Driver.class);
+        var generator = new ArrivesInCrowd();
+        AtomicInteger calls = new AtomicInteger(), inTurn = new AtomicInteger(), wrong = new AtomicInteger();
+        List<Throwable> failed = Collections.synchronizedList(new ArrayList<>());
+        List<Thread> threads = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            int mine = i;
+            threads.add(new Thread(() -> {
+                try {
+                    for (int k = 0; k < 500; k++) {
+                        int x = mine * 1000 + k;
+                        long alone = new Arrives().generate(x, () -> {});
+                        GenerationPlan.run(lock, generator, "generate", null, k, mine, g -> {
+                            if (lock.isHeldByCurrentThread()) inTurn.incrementAndGet();
+                            if (calls.incrementAndGet() == 300) arrives(ArrivesInCrowd.class);
+                            if (g.generate(x, Thread::yield) != alone) wrong.incrementAndGet();
+                        });
+                    }
+                } catch (Throwable e) {
+                    failed.add(e);
+                }
+            }));
+        }
+        for (Thread t : threads) t.start();
+        for (Thread t : threads) t.join();
+        assertEquals(List.of(), failed);
+        assertEquals(2000, calls.get());
+        assertEquals(0, wrong.get());
+        assertTrue(inTurn.get() >= 300 && inTurn.get() < 2000, "both before and after the answer: " + inTurn.get());
+    }
+
+    /** No set-up at its first call; every field is written before it is read. */
+    static final class Tidy {
+        int x;
+        final int[] buffer = new int[64];
+
+        long generate(int x) {
+            this.x = x;
+            java.util.Arrays.fill(buffer, this.x);
+            long sum = this.x;
+            for (int i = 0; i < buffer.length; i++) sum = sum * 31 + (buffer[i] += this.x * i);
+            return sum;
+        }
+    }
+
+    /** The same, but it reads what the call before left. */
+    static final class Leaves {
+        int x;
+        int last;
+
+        long generate(int x) {
+            this.x = x;
+            long sum = last * 31L + this.x;
+            last = x;
+            return sum;
+        }
+    }
+
+    /** The row the check itself writes for a generator. */
+    private static String[] checked(Class<?> type) throws Exception {
+        var c = new org.objectweb.asm.tree.ClassNode();
+        try (var in = type.getResourceAsStream(type.getName().substring(type.getPackageName().length() + 1) + ".class")) {
+            new org.objectweb.asm.ClassReader(in).accept(c, 0);
+        }
+        c.interfaces.add("game/IWorldGenerator");
+        return GenerationTable.of(List.of(c), new GenerationState.Code() {
+            @Override
+            public org.objectweb.asm.tree.ClassNode get(String name) {
+                return null;
+            }
+
+            @Override
+            public List<String> parents(String name) {
+                return name.startsWith("game/") || name.equals("java/lang/Object") ? List.of() : null;
+            }
+        }).strip().split("\t", -1);
+    }
+
+    /**
+     * A free call may begin beside a call of the same generator that still has the turn, and is copied from fields that one is writing. It does not matter what
+     * stands there: only a field that every way through the code writes before it reads it is scratch, and by the check's own answer.
+     */
+    @Test
+    void aCopyMadeInTheMiddleOfACallInTurnIsAsGoodAsAny() throws Exception {
+        String[] row = checked(Tidy.class);
+        assertEquals("free", row[2], String.join("|", row));
+        assertTrue(row[4].contains("Tidy.x") && row[4].contains("Tidy.buffer"), row[4]);
+        var lock = LegacyModLocks.of(java.sql.Driver.class);
+        var generator = new Tidy();
+        // for certain: the first call stands still in its turn while a free one begins, runs and ends
+        long[] beside = new long[1];
+        GenerationPlan.run(lock, generator, "generate", null, 0, 0, g -> {
+            assertTrue(lock.isHeldByCurrentThread());
+            g.generate(77);
+            GenerationPlan.know(row);
+            Thread free = new Thread(() -> GenerationPlan.run(lock, generator, "generate", null, 1, 0, h -> {
+                if (h != generator && !lock.isHeldByCurrentThread()) beside[0] = h.generate(5);
+            }));
+            free.start();
+            try {
+                free.join(20_000);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+            assertEquals(77, generator.x);
+        });
+        assertEquals(new Tidy().generate(5), beside[0]);
+        // by chance: calls in turn write the generator's own fields while others are copied from them
+        var turn = plan(Tidy.class, "turn", "", "");
+        AtomicInteger wrong = new AtomicInteger(), calls = new AtomicInteger();
+        List<Thread> threads = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            int mine = i;
+            threads.add(new Thread(() -> {
+                for (int k = 0; k < 2000; k++) {
+                    int x = mine * 10_000 + k;
+                    java.util.function.Consumer<Tidy> body = g -> {
+                        calls.incrementAndGet();
+                        if (g.generate(x) != new Tidy().generate(x)) wrong.incrementAndGet();
+                    };
+                    if (mine == 0) turn.call(lock, generator, null, k, mine, body);
+                    else GenerationPlan.run(lock, generator, "generate", null, k, mine, body);
+                }
+            }));
+        }
+        for (Thread t : threads) t.start();
+        for (Thread t : threads) t.join();
+        assertEquals(8000, calls.get());
+        assertEquals(0, wrong.get());
+    }
+
+    /** A field that is read before it is written would carry the moment into the land: such a generator is not free. */
+    @Test
+    void whatACallReadsBeforeItWritesItIsNoScratch() throws Exception {
+        String[] row = checked(Leaves.class);
+        assertEquals("turn", row[2], String.join("|", row));
+        assertTrue(row[7].contains("Leaves.last") && row[7].contains("read before it is set") && !row[7].contains("Leaves.x"), row[7]);
+        // and this is why: let run beside others, the same call makes one thing or another by the moment its copy is made
+        var lock = LegacyModLocks.of(java.sql.Driver.class);
+        var forced = plan(Leaves.class, "free", "", at(Leaves.class, "x") + ";" + at(Leaves.class, "last"));
+        var generator = new Leaves();
+        long[] made = new long[2];
+        forced.call(lock, generator, null, 0, 0, g -> made[0] = g.generate(5));
+        generator.generate(77);
+        forced.call(lock, generator, null, 0, 0, g -> made[1] = g.generate(5));
+        assertNotEquals(made[0], made[1]);
+    }
+
     /** A generator of this test alone, known by its class's name. */
     static final class OfAWorld {
         int[] table = {1};
