@@ -1,0 +1,28 @@
+# Files of CurseForge that suites and client scenarios use and that neither Modrinth nor MCArchive has: <SHA-1> <file number> <file name there>.
+# suite_jars.py pin reads this and compares the bytes; find a number with tools/compat/fetch_curseforge.py <slug> --mc <version> --list.
+a4c2d01f98350fe41374666db8e1419f770a1609 3051450 twilightforest-1.12.2-3.11.1021-universal.jar
+36fc3d194aa24101e49c2e6cf755e2f5f84f9c9c 2386733 OpenBlocks-1.7.10-1.6.jar
+208922b8f7983aa2a0ad21fae3459439a6a79e95 2765573 OpenModsLib-1.7.10-0.10.1.jar
+6c231ff28e0c80025b0ec11f86ce9de1e9d109db 2699056 OpenBlocks-1.12.2-1.8.1.jar
+2888052ca2727a875ac13fa266e74b53e90cfab4 2230908 ironchest-1.7.10-6.0.62.742-universal.jar
+8dcce2b05f8502e5057d47575d64436a58be8fed 4448881 HeatAndClimateMod_1.12.2-3.9.11.jar
+6c1c8b6226e538d74b68a00bc875d8e6670e7b5f 3940469 HeatAndClimateLib_1.12.2-3.9.3.jar
+e3197fc44aa2f59897713a8889a5a56c0f8ccbf3 2624732 DefaultOptions_1.12.2-9.2.8.jar
+80b3f24487fca03f659909adfc235512f6a60d97 2238492 twilightforest-1.7.10-2.3.7.jar
+210cc6b18b63ae0d3110b8e8ed843bc847627eb0 2699055 OpenModsLib-1.12.2-0.12.2.jar
+d9e4b54913bbd38543ab873043145e3b4992bf95 2287442 Chisel-2.9.5.11.jar
+b6e6ce2d0476d1d53686440f2fc70d2a27e289c2 2224857 Baubles-1.7.10-1.0.1.10.jar
+706974bd6a4aa0c1a1fd5fc82dfb22c8bfa59dd1 2252457 EnderZoo-1.7.10-1.0.15.32.jar
+3f51b473f9ef7a94d1a9e01f6784af1cfd811649 2227552 Thaumcraft-1.7.10-4.2.3.5.jar
+e5c3c11eafc5daf73652a2dabe855e3759caa8b5 2747063 appliedenergistics2-rv6-stable-7.jar
+cb13fcfb18a9cb0cbd825fd5fe8d813c77368549 2518667 Baubles-1.12-1.5.2.jar
+267269ca7f1a71fb3bb35bdb8e61702a4da6263e 2746011 AutoRegLib-1.3-32.jar
+f0e850ec2a003d5ac08d1611ce30486d34ac9b6a 3028671 rats-3.2.14-1.12.2.jar
+fba97f9dbe750f17904c00db8ff58291595106b8 3116493 llibrary-1.7.20-1.12.2.jar
+b7ba0e9b0f6cad27f67b5ddf110f248e639b3eb8 2454832 hopperducts-mc1.12-1.5.jar
+4eb5df4d3626da0aeb099ad728cd70731728950b 3073920 CreativeCore_v1.10.28_mc1.12.2.jar
+92c265ee43b1171835945a7e52b6e449a0256f22 2680468 vulcanite-1.5.2-mc1.12.x.jar
+20740506142aa1f19cf008207cc8d998f332539a 3080809 bewitchment-1.12.2-0.0.22.41.jar
+9804876a655365926757eda750189cd97b5bad69 2731963 Patchouli-1.0-20.jar
+8aac6e281716a459a6fc15b496bf8a879fc693fd 3075613 LittleTiles_v1.5.0-pre199_64_mc1.12.2.jar
+093fdf7cf4cb7356715741bc56d7c24cabd17a69 2732987 Quark-r1.5-167.jar

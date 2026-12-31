@@ -1,0 +1,58 @@
+# Owed scene, claude/gaps-own-tiles c53c1b0e77 (1.12.2): a hopper's look at a double chest is the whole chest; two single chests stay two.
+# Real mod: Hopper Ducts (grated hopper pulls through vanilla's hopper lookup; the duct pushes through BlockChest.getContainer).
+# MUST FAIL on 1fce4a028f: "sizes=54,27" (control: 27,27), "pulled=true" (control: false), "east=0,duct=4" (control: east=4 or more gone).
+mods: 1.12.2 hopperducts-mc1.12
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /tp @s 1.0 -58 1.0 0 35
+wait 3
+
+js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js BP=Java.type('net.minecraft.core.BlockPos'); WB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'); LP=J('net.minecraft.util.math.BlockPos'); IS=J('net.minecraft.item.ItemStack'); Items=J('net.minecraft.init.Items'); 'ready'
+js TE=function(x,y,z){return WB.wrap(server.overworld()).getTileEntity(new LP(x,y,z));}; CH=function(x,y,z){return server.overworld().getBlockEntity(new BP(x,y,z));}; CNT=function(inv){var n=0; for(var i=0;i<inv.getContainerSize();i++) n+=inv.getItem(i).getCount(); return n;}; 'ready'
+
+# (a) A double chest (left half west, right half east when facing north), diamonds only in the east half, a grated hopper under the west half.
+cmd /setblock 0 -59 3 minecraft:chest[facing=north,type=left]
+cmd /setblock 1 -59 3 minecraft:chest[facing=north,type=right]
+cmd /setblock 6 -59 3 minecraft:chest[facing=north,type=single]
+cmd /item replace block 1 -59 3 container.0 with minecraft:diamond 5
+wait 3
+expect ^sizes=54,27$ :: ON(function(){var H=J('net.minecraft.tileentity.TileEntityHopper'), w=WB.wrap(server.overworld()); return 'sizes='+H.getInventoryAtPosition(w,0,-59,3).getSizeInventory()+','+H.getInventoryAtPosition(w,6,-59,3).getSizeInventory();})
+cmd /setblock 0 -60 3 hopperducts:gratedhopper[meta=0]
+wait 3
+# Filter slot 5: the grated hopper only takes what is set there.
+js ON(function(){TE(0,-60,3).setInventorySlotContents(5,new IS(Items.DIAMOND)); return 'filter';})
+expect within 10 ^pulled=true$ :: ON(function(){return 'pulled='+(CNT(CH(1,-59,3))<5);})
+wait 10
+# judge: a double chest with a grated hopper under its left (west) half. Wrong: two separate small chests, or a missing model.
+shot tiles1122-grated
+
+# (b) Two single chests side by side; the west one is full, so nothing fits and the duct keeps its diamonds.
+cmd /setblock 11 -60 3 minecraft:chest[facing=north,type=single]
+cmd /setblock 12 -60 3 minecraft:chest[facing=north,type=single]
+wait 3
+js ON(function(){var c=CH(11,-60,3), M=Java.type('net.minecraft.world.item.ItemStack'), I=Java.type('net.minecraft.world.item.Items'); for(var i=0;i<27;i++) c.setItem(i,new M(I.COBBLESTONE,64)); c.setChanged(); return 'full';})
+cmd /setblock 10 -60 3 hopperducts:hopperduct[meta=5]
+wait 3
+js ON(function(){TE(10,-60,3).setInventorySlotContents(0,new IS(Items.DIAMOND,4)); return 'loaded';})
+wait 80
+expect ^east=0,duct=4$ :: ON(function(){var s=TE(10,-60,3).getStackInSlot(0); return 'east='+CNT(CH(12,-60,3))+',duct='+(s.isEmpty()?0:s.getCount());})
+cmd /tp @s 11.5 -59 0.5 0 30
+wait 10
+# judge: a duct feeding east into the first of two SEPARATE single chests. Wrong: the two chests joined into one, duct not reaching the chest.
+shot tiles1122-singles
+
+cmd /setblock 0 -60 3 minecraft:air
+cmd /setblock 10 -60 3 minecraft:air
+cmd /setblock 0 -59 3 minecraft:air
+cmd /setblock 1 -59 3 minecraft:air
+cmd /setblock 6 -59 3 minecraft:air
+cmd /setblock 11 -60 3 minecraft:air
+cmd /setblock 12 -60 3 minecraft:air
+cmd /kill @e[type=minecraft:item]

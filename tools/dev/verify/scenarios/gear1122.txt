@@ -1,0 +1,44 @@
+# Owed scene, claude/gaps-mob-gear 785ec08e87: a mob weighs a 1.12.2 mod's sword and armour against vanilla ones.
+# Real mod: Vulcanite (sword damage 2.5: better than iron 2, worse than diamond 3; chestplate 4: better than leather 3).
+# Husks, not zombies, so daylight cannot burn them. A: iron sword, mod sword on the ground. B: mod sword, wooden sword.
+# C: leather chestplate, mod chestplate. D: mod chestplate, leather chestplate.
+# MUST FAIL on 1fce4a028f: A (control keeps minecraft:iron_sword), B (takes minecraft:wooden_sword), C (chest stays leather), D (chest becomes leather).
+mods: 1.12.2 vulcanite-1.5.2
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule mobGriefing true
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /difficulty normal
+cmd /tp @s 0.5 -60 -6.5 0 20
+wait 3
+cmd /kill @e[type=!minecraft:player]
+wait 3
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); ES=Java.type('net.minecraft.world.entity.EquipmentSlot'); 'ready'
+js STACK=function(id){return new (Java.type('net.minecraft.world.item.ItemStack'))(R.ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse(id)));}; 'ready'
+js SET=function(tag,x,slot,has,ground){var l=server.overworld(); var e=Java.type('net.minecraft.world.entity.EntityType').create(Java.type('net.minecraft.nbt.TagParser').parseTag('{id:"minecraft:husk",NoAI:1b,PersistenceRequired:1b,CanPickUpLoot:1b,HandDropChances:[0f,0f],ArmorDropChances:[0f,0f,0f,0f],Tags:["'+tag+'"]}'),l).get(); e.moveTo(x,-60,3.5,180,0); e.setYHeadRot(180); e.setYBodyRot(180); e.setItemSlot(slot,STACK(has)); l.addFreshEntity(e); var i=new (Java.type('net.minecraft.world.entity.item.ItemEntity'))(l,x,-60,3.5,STACK(ground)); i.setDeltaMovement(0,0,0); i.setPickUpDelay(0); l.addFreshEntity(i);}; 'ready'
+js GEAR=function(tag){var it=server.overworld().getAllEntities().iterator(); while(it.hasNext()){var e=it.next(); if(e.getTags().contains(tag)) return 'hand='+R.ITEM.getKey(e.getMainHandItem().getItem())+',chest='+R.ITEM.getKey(e.getItemBySlot(ES.CHEST).getItem());} return 'gone';}; 'ready'
+expect ^vulcanite:vulcanite_sword,vulcanite:vulcanite_chestplate$ :: ON(function(){return R.ITEM.getKey(STACK('vulcanite:vulcanite_sword').getItem())+','+R.ITEM.getKey(STACK('vulcanite:vulcanite_chestplate').getItem());})
+
+js ON(function(){SET('gearA',-5.5,ES.MAINHAND,'minecraft:iron_sword','vulcanite:vulcanite_sword'); SET('gearB',-1.5,ES.MAINHAND,'vulcanite:vulcanite_sword','minecraft:wooden_sword'); SET('gearC',2.5,ES.CHEST,'minecraft:leather_chestplate','vulcanite:vulcanite_chestplate'); SET('gearD',6.5,ES.CHEST,'vulcanite:vulcanite_chestplate','minecraft:leather_chestplate'); return 'set';})
+wait 40
+expect ^hand=vulcanite:vulcanite_sword, :: ON(function(){return GEAR('gearA');})
+expect ^hand=vulcanite:vulcanite_sword, :: ON(function(){return GEAR('gearB');})
+expect ,chest=vulcanite:vulcanite_chestplate$ :: ON(function(){return GEAR('gearC');})
+expect ,chest=vulcanite:vulcanite_chestplate$ :: ON(function(){return GEAR('gearD');})
+
+cmd /tp @s -3.5 -60 0.8 0 12
+wait 10
+# judge: both husks hold the Vulcanite sword (not an iron or wooden one). Wrong: iron or wooden sword in hand, purple/black item.
+shot gear1122-swords
+cmd /tp @s 4.5 -60 0.8 0 12
+wait 10
+# judge: both husks wear the Vulcanite chestplate. Wrong: brown leather on the body.
+shot gear1122-armor
+
+cmd /kill @e[type=!minecraft:player]

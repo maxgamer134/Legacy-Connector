@@ -1,0 +1,81 @@
+# claude/gaps-low-findings-j cee5b0a8eb, the commits after f0611faa26, 1.12.2 side. One start. Control: f0611faa26.
+# Real mods: OpenModsLib 0.12.2 (its client command /om_config_c), OpenBlocks 1.8.1 (its tank: OpenBlock declares hasTileEntity(IBlockState) alone).
+# Expected values are those the branch's tests state from 1.12.2's bytecode. "MUST FAIL" lines fail on the control; "guard" lines pass on both sides.
+# Order matters: the file writer check is last, on the control it leaves the legacy writer thread dead.
+mods: 1.12.2 OpenModsLib-1.12.2-0.12.2
+mods: 1.12.2 OpenBlocks-1.12.2-1.8.1
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /kill @e[type=!minecraft:player]
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); RL=function(s){return Java.type('net.minecraft.resources.ResourceLocation').parse(s);}; 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); ST=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'); WB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'); M=J('net.minecraft.client.Minecraft'); LBP=J('net.minecraft.util.math.BlockPos'); STACK=function(id){return ST.fromModern(new (Java.type('net.minecraft.world.item.ItemStack'))(R.ITEM.get(RL(id))));}; 'ready'
+
+# ---- client commands: the handler's own answers (a command of this scene's own)
+js RAN=0; ALLOW=true; CE=J('net.minecraft.command.CommandException'); Own=Java.extend(J('net.minecraft.command.CommandBase'),{getName:function(){return 'owed';}, getUsage:function(s){return '/owed';}, execute:function(sv,s,a){if(a.length>0 && ''+a[0]=='fail') throw new CE('not here'); RAN++;}, checkPermission:function(sv,s){return ALLOW;}}); CCH=J('net.minecraftforge.client.ClientCommandHandler').instance; CCH.registerCommand(new Own()); ME=function(){return M.mcc$get$player(M.getMinecraft());}; 'ready'
+js ALLOW=true; RAN=0; CMD='own='+CCH.executeCommand(ME(),'/owed')+',failed='+CCH.executeCommand(ME(),'/owed fail'); CMD+=',none='+CCH.executeCommand(ME(),'/nosuch')+',ran='+RAN
+# MUST FAIL on control: failed=0
+expect ^own=1,failed=1,none=0,ran=1$ :: CMD
+js ALLOW=false; RAN=0; NO='refused='+CCH.executeCommand(ME(),'/owed'); NO+=',ran='+RAN; ALLOW=true; NO
+# MUST FAIL on control: refused=0
+expect ^refused=-1,ran=0$ :: NO
+
+# ---- client commands typed as a player types them: OpenModsLib's own, with a CommandEvent listener
+js NC=0; HOOK='not run'; try{var IEL=J('net.minecraftforge.fml.common.eventhandler.IEventListener'), PRI=J('net.minecraftforge.fml.common.eventhandler.EventPriority'), BUS=J('net.minecraftforge.common.MinecraftForge').EVENT_BUS; var f=BUS.getClass().getDeclaredField('busID'); f.setAccessible(true); var ID=f.getInt(BUS); new (J('net.minecraftforge.event.CommandEvent'))(null,null,null).getListenerList().register(ID,PRI.NORMAL,new IEL({invoke:function(e){if(e.getCommand()!=null && ''+e.getCommand().getName()=='om_config_c') NC++;}})); HOOK='listening';}catch(x){HOOK='ERR '+x;} HOOK
+# guard: the listener is there and the mod registered its command
+expect ^listening true$ :: HOOK+' '+CCH.getCommands().containsKey('om_config_c')
+cmd /om_config_c
+# MUST FAIL on control: events=0 (the command ran without CommandEvent)
+expect ^events=1$ :: 'events='+NC
+# judge: the chat shows the command's own answer (usage or a red error), not "Unknown command"
+shot lowfindings1122-command chat
+
+# ---- hasTileEntity() asks hasTileEntity(state): OpenBlocks' tank
+js TE=(function(){var b=J('net.minecraft.block.Block').getBlockFromName('openblocks:tank'); if(b==null) return 'no openblocks:tank'; return 'state='+b.hasTileEntity(b.getDefaultState())+',plain='+b.hasTileEntity();})()
+# MUST FAIL on control: state=true,plain=false
+expect ^state=true,plain=true$ :: TE
+
+# ---- a profile without an id is written without one
+js PROF=(function(){var U=Java.type('java.util.UUID'), GP=Java.type('com.mojang.authlib.GameProfile'), N=J('net.minecraft.nbt.NBTUtil'), T=J('net.minecraft.nbt.NBTTagCompound'); var none=N.writeGameProfile(new T(),new GP(new U(0,0),'Ann')), some=N.writeGameProfile(new T(),new GP(new U(5,6),'Ann')); return 'name='+none.getString('Name')+',id='+none.hasKey('Id')+',other='+some.hasKey('Id');})()
+# MUST FAIL on control: id=true
+expect ^name=Ann,id=false,other=true$ :: PROF
+
+# ---- a 1.12.2 tool wears on the server only
+js WEAR=function(w){var p=new (J('net.minecraft.item.ItemStack'))(J('net.minecraft.init.Items').IRON_PICKAXE); p.getItem().onBlockDestroyed(p,w,J('net.minecraft.init.Blocks').STONE.getDefaultState(),new LBP(1,-60,1),null); return p.getItemDamage();}; WORN='client='+WEAR(WB.wrap(mc.level)); WORN+=',server='+ON(function(){return WEAR(WB.wrap(server.overworld()));})
+# MUST FAIL on control: client=1,server=1
+expect ^client=0,server=1$ :: WORN
+
+# ---- the server sends the particles of an item that breaks outside the hands (the most particles the client had in one tick since the reset)
+js PMAX=0; NF=Java.type('net.neoforged.neoforge.common.NeoForge'); NF.EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL, false, Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class, new (Java.type('java.util.function.Consumer'))({accept:function(e){var n=parseInt(''+mc.particleEngine.countParticles()); if(n>PMAX) PMAX=n;}})); 'counting'
+cmd /tp @s 0.5 -60 0.5 0 5
+js ZED=null; ON(function(){var z=R.ENTITY_TYPE.get(RL('minecraft:husk')).create(server.overworld()); z.moveTo(0.5,-60,3.0,180,0); z.setNoAi(true); server.overworld().addFreshEntity(z); ZED=z; return 'placed';})
+wait 60
+js PMAX=0; 'reset'
+wait 20
+# guard: nothing else throws particles here
+expect ^most=0$ :: 'most='+PMAX
+js PMAX=0; ON(function(){EB.wrap(ZED).renderBrokenItemStack(STACK('minecraft:diamond_pickaxe')); return 'broke';})
+wait 10
+# MUST FAIL on control: most=0
+expect within 10 ^true$ :: ''+(PMAX>=5)
+# judge: the husk (no sunburn), close up (the particles may be gone by the time of the picture)
+shot lowfindings1122-zombie
+js ON(function(){ZED.discard(); return 'gone';})
+
+# ---- the 1.8.9 chest lists stay in the order of the list (the repair's other side; no 1.12.2 mod asks them)
+js CHEST=(function(){var want=Java.type('org.kylebeep.legacyconnector.v1_8_9.bridge.GameChests189').of('villageBlacksmith'); var it=J('net.minecraftforge.common.ChestGenHooks').getInfo('villageBlacksmith').mcc$game().iterator(); var i=0, same=0; while(it.hasNext()){var c=it.next(); if(i<want.size() && c.theItemId.getItem()==want.get(i).theItemId.getItem() && c.itemWeight==want.get(i).itemWeight) same++; i++;} return 'entries='+i+',inorder='+(same==want.size() && i==want.size());})()
+# MUST FAIL on control: inorder=false (the set was ordered by the objects' hashes; a chance match is next to none with 17 entries)
+expect ^entries=17,inorder=true$ :: CHEST
+
+# ---- LAST: a file writer that throws an Error ends only itself
+js AFTER=false; IO=Java.type('legacyconnector.v1_12_2.net.minecraft.world.storage.IThreadedFileIO'); Q=Java.type('legacyconnector.v1_12_2.net.minecraft.world.storage.ThreadedFileIOBase').getThreadedIOInstance(); Q.queueIO(new IO({writeNextIO:function(){throw new (Java.type('java.lang.AssertionError'))('a writer of the scene');}})); Q.queueIO(new IO({writeNextIO:function(){AFTER=true; return false;}})); 'queued'
+# MUST FAIL on control: ran=false (the thread died with the first writer)
+expect within 20 ^ran=true$ :: 'ran='+AFTER

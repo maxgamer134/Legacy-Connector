@@ -1,0 +1,6 @@
+{"suite": "reach1710",
+ "jars": [
+  {"line": ["1.7.10", "Botania+r1.8-249"], "file": "Botania+r1.8-249.jar", "project": "pfjLUfGv", "version": "Vez9CKSz", "size": 15977344, "sha1": "eee543e33c0f57c93d3d83815576cc96236f56f4", "sha512": "6ef7e504051323a7099482b7584279b0d2534a110cf629c4b78d40bfc8aaa0d7037f517f787d2bb1e7c761ceb0509b3e528bddc229faa50e48362c5e1d6b0e3c", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.8-249-forge/Botania%2Br1.8-249.jar"},
+  {"line": ["1.7.10", "Baubles-1.7.10-1.0.1.10"], "file": "Baubles-1.7.10-1.0.1.10.jar", "project": "curseforge", "version": "2224857", "size": 95415, "sha1": "b6e6ce2d0476d1d53686440f2fc70d2a27e289c2", "sha512": "207da717d336b8a44719cd7a157722144f641160f5cb87ed82a79007345dbe19b7b654a9d5824154e24b831919620806cb287487ba2886a823e5045a4c179a52", "url": "https://mediafilez.forgecdn.net/files/2224/857/Baubles-1.7.10-1.0.1.10.jar"}
+ ],
+ "missing": []}

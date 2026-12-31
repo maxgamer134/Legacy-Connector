@@ -1,0 +1,280 @@
+# The client rows of behaviour-1122.tsv (31 rows) in one start, on the shim of 71b6b3852c. Every expected value is what 1.12.2's own method
+# does (read from its bytecode); a FAIL line is therefore a difference of the shim, not a broken scene. Details per row: client-rows-1122.md.
+# No mod's own behaviour is under test: DefaultOptions is only there so that the 1.12.2 layer runs.
+# Drawing: a legacy GuiScreen paints black, then calls the method, so what is on screen is the method's drawing (plus a pixel count of it).
+# NOT called here (they end or leave the game): FMLCommonHandler.handleExit, RealmsBridge.switchToRealms (2 rows),
+# FMLClientHandler.connectToServerAtStartup. How to decide them: see the end of this file.
+mods: 1.12.2 DefaultOptions
+world: minecraft:flat
+failures: all
+
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /weather clear
+cmd /kill @e[type=!minecraft:player]
+cmd /fill -3 -61 -3 3 -61 3 minecraft:smooth_stone
+cmd /tp @s 0.5 -60 0.5 0 0
+cmd /gamemode survival @s
+cmd /xp set @s 5 levels
+cmd /xp add @s 5 points
+cmd /give @s minecraft:diamond 5
+slot 0
+wait 60
+
+js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; C=function(f){var out='not run'; mc.executeBlocking(function(){try{out=''+f();}catch(e){out='ERR '+e;}}); return out;}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); RL=function(s){return Java.type('net.minecraft.resources.ResourceLocation').parse(s);}; M=J('net.minecraft.client.Minecraft'); MC=M.getMinecraft(); F=function(v){return java.lang.reflect.Array.get(Java.to([v],'float[]'),0);}; I=function(v){return java.lang.reflect.Array.get(Java.to([v],'int[]'),0);}; 'ready'
+js REF=function(cls,name,types,target,args){var m=cls.getDeclaredMethod(name,Java.to(types,'java.lang.Class[]')); m.setAccessible(true); return m.invoke(target,Java.to(args,'java.lang.Object[]'));}; FLD=function(cls,name,target){var f=cls.getDeclaredField(name); f.setAccessible(true); return f.get(target);}; 'ready'
+js HOOK='not run'; try{IEL=J('net.minecraftforge.fml.common.eventhandler.IEventListener'); PRI=J('net.minecraftforge.fml.common.eventhandler.EventPriority'); BUS=J('net.minecraftforge.common.MinecraftForge').EVENT_BUS; ID=FLD(BUS.getClass(),'busID',BUS); LISTEN=function(ev,fn){ev.getListenerList().register(ID,PRI.NORMAL,new IEL({invoke:fn}));}; HOOK='ready';}catch(e){HOOK='ERR '+e;} HOOK
+expect ^ready$ :: HOOK
+
+# ---- the drawing screen. DRAW(paint, measure): paint runs every frame, measure once on the finished picture; ZOOM enlarges around a point for the shot.
+js RC=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.RenderContext'); SHOT=Java.type('net.minecraft.client.Screenshot'); RS=Java.type('com.mojang.blaze3d.systems.RenderSystem'); G=J('net.minecraft.client.gui.Gui'); GI=J('net.minecraft.client.gui.GuiIngame').mcc$INSTANCE; GIC=J('net.minecraft.client.gui.GuiIngame').class; SR=J('net.minecraft.client.gui.ScaledResolution'); PAINT=null; MEASURE=null; PENDING=false; ZOOM=null; RES='idle'; 'ready'
+js W=function(){return mc.getWindow().getGuiScaledWidth();}; H=function(){return mc.getWindow().getGuiScaledHeight();}; CNT=function(img,x0,y0,x1,y1){var s=mc.getWindow().getGuiScale(), n=0, ex=Math.min(img.getWidth(),Math.floor(x1*s)), ey=Math.min(img.getHeight(),Math.floor(y1*s)); for(var y=Math.max(0,Math.floor(y0*s));y<ey;y+=2) for(var x=Math.max(0,Math.floor(x0*s));x<ex;x+=2) if((img.getPixelRGBA(x,y)&16777215)!=0) n++; return n;}; PIX=function(img,x,y){var s=mc.getWindow().getGuiScale(); return img.getPixelRGBA(Math.floor(x*s),Math.floor(y*s))&16777215;}; 'ready'
+js SCR=Java.extend(J('net.minecraft.client.gui.GuiScreen'),{drawScreen:function(mx,my,pt){try{var gui=RC.gui(); G.drawRect(0,0,W(),H(),-16777216); var z=ZOOM; if(z!=null){gui.pose().pushPose(); gui.pose().translate(z[0],z[1],0); gui.pose().scale(z[2],z[2],1); gui.pose().translate(-z[0],-z[1],0);} try{if(PAINT!=null) PAINT();}finally{gui.flush(); if(z!=null) gui.pose().popPose();} if(PENDING){PENDING=false; var img=SHOT.takeScreenshot(mc.getMainRenderTarget()); try{RES=''+MEASURE(img);}finally{img.close();}}}catch(e){RES='ERR '+e; PENDING=false;}},doesGuiPauseGame:function(){return false;}}); DRAW=function(p,m){return C(function(){ZOOM=null; PAINT=p; MEASURE=m; RES='pending'; PENDING=true; return 'set';});}; BIG=function(x,y){C(function(){ZOOM=[x,y,2]; return 'zoom';}); return 'zoom';}; 'ready'
+js C(function(){MC.displayGuiScreen(new SCR()); return 'open';})
+wait 20
+
+# ---- GuiIngame.renderPlayerStats: 1.12.2 puts the hearts at height-39, whatever the HUD drew before
+js DRAW(function(){REF(GIC,'renderPlayerStats',[SR.class],GI,[new SR(MC)]);}, function(img){return 'low='+(CNT(img,W()/2-91,H()-39,W()/2-11,H()-30)>0)+',high='+(CNT(img,W()/2-91,H()-90,W()/2-11,H()-41)>0);})
+wait 10
+expect ^low=true,high=false$ :: RES
+js BIG(mc.getWindow().getGuiScaledWidth()/2, mc.getWindow().getGuiScaledHeight())
+wait 5
+shot clientrows1122-playerstats
+
+# ---- GuiIngame.renderHotbar: widgets and items at the bottom middle, for a player entity
+js DRAW(function(){REF(GIC,'renderHotbar',[SR.class,java.lang.Float.TYPE],GI,[new SR(MC),F(1)]);}, function(img){return 'bar='+(CNT(img,W()/2-91,H()-22,W()/2+91,H())>200)+',above='+(CNT(img,W()/2-91,H()-60,W()/2+91,H()-28)>0);})
+wait 10
+expect ^bar=true,above=false$ :: RES
+js BIG(mc.getWindow().getGuiScaledWidth()/2, mc.getWindow().getGuiScaledHeight())
+wait 5
+shot clientrows1122-hotbar
+
+# ---- GuiIngame.renderExpBar: bar at height-29 and the level above it; 1.12.2's method asks for no game mode
+js EXP=function(){return DRAW(function(){GI.renderExpBar(new SR(MC),I(Math.floor(W()/2-91)));}, function(img){return 'bar='+(CNT(img,W()/2-91,H()-29,W()/2+91,H()-24)>100)+',level='+(CNT(img,W()/2-10,H()-36,W()/2+10,H()-30)>0);});}; EXP()
+wait 10
+expect ^bar=true,level=true$ :: RES
+js BIG(mc.getWindow().getGuiScaledWidth()/2, mc.getWindow().getGuiScaledHeight())
+wait 5
+shot clientrows1122-expbar
+cmd /gamemode creative @s
+wait 20
+js EXP()
+wait 10
+expect ^bar=true,level=true$ :: RES
+shot clientrows1122-expbar-creative
+cmd /gamemode survival @s
+wait 20
+
+# ---- GuiIngame.renderHorseJumpBar without a mount: 182x5 empty bar, filled (int)(0.5*183)=91 wide, at x and height-29
+js DRAW(function(){var f=Java.type('net.minecraft.client.player.LocalPlayer').class.getDeclaredField('jumpRidingScale'); f.setAccessible(true); f.setFloat(mc.player,0.5); GI.renderHorseJumpBar(new SR(MC),I(Math.floor(W()/2-91)));}, function(img){var x=Math.floor(W()/2-91), y=H()-27; return 'bar='+(CNT(img,x,H()-29,x+182,H()-24)>100)+',filled='+(PIX(img,x+45.5,y)!=PIX(img,x+136.5,y));})
+wait 10
+expect ^bar=true,filled=true$ :: RES
+js BIG(mc.getWindow().getGuiScaledWidth()/2, mc.getWindow().getGuiScaledHeight())
+wait 5
+shot clientrows1122-jumpbar
+
+# ---- GuiIngame.renderDemo: 1.12.2's method writes its text top right whenever it is called (the demo question is the caller's)
+js DRAW(function(){GI.renderDemo(new SR(MC));}, function(img){return 'text='+(CNT(img,W()-200,4,W()-8,16)>0);})
+wait 10
+expect ^text=true$ :: RES
+shot clientrows1122-demo
+
+# ---- GuiIngame.renderAttackIndicator: the crosshair in the middle in first person, nothing in third person
+js CROSS=function(){return DRAW(function(){J('net.minecraft.client.Minecraft').getMinecraft().getTextureManager().bindTexture(G.ICONS); REF(GIC,'renderAttackIndicator',[java.lang.Float.TYPE,SR.class],GI,[F(1),new SR(MC)]);}, function(img){return 'cross='+(CNT(img,W()/2-9,H()/2-9,W()/2+9,H()/2+9)>0);});}; CROSS()
+wait 10
+expect ^cross=true$ :: RES
+js BIG(mc.getWindow().getGuiScaledWidth()/2, mc.getWindow().getGuiScaledHeight()/2)
+wait 5
+shot clientrows1122-crosshair
+js C(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); return 'third';})
+js CROSS()
+wait 10
+expect ^cross=false$ :: RES
+js C(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); return 'first';})
+
+# ---- GuiIngame.renderPortal(1): the portal veil over the whole screen
+js DRAW(function(){REF(GIC,'renderPortal',[java.lang.Float.TYPE,SR.class],GI,[F(1),new SR(MC)]);}, function(img){return 'corners='+(CNT(img,0,0,8,8)>0&&CNT(img,W()-8,H()-8,W(),H())>0&&CNT(img,0,H()-8,8,H())>0);})
+wait 10
+expect ^corners=true$ :: RES
+shot clientrows1122-portal
+
+# ---- GuiScreen.handleComponentHover: text, item and entity tooltips; an entity one only with advanced tooltips (F3+H)
+js HOVER=function(action,value){var T=J('net.minecraft.util.text.TextComponentString'), HE=J('net.minecraft.util.text.event.HoverEvent'), A=Java.type('legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent$Action'); var c=new T('x'); c.getStyle().setHoverEvent(new HE(A.valueOf(action),new T(value))); return DRAW(function(){REF(J('net.minecraft.client.gui.GuiScreen').class,'handleComponentHover',[J('net.minecraft.util.text.ITextComponent').class,java.lang.Integer.TYPE,java.lang.Integer.TYPE],mc.screen.legacy(),[c,I(60),I(80)]);}, function(img){return 'drawn='+(CNT(img,0,0,W(),H()-30)>0);});}; 'ready'
+js C(function(){mc.options.advancedItemTooltips=false; return 'off';})
+js HOVER('SHOW_TEXT','hover text of the row')
+wait 10
+expect ^drawn=true$ :: RES
+shot clientrows1122-hover-text
+js HOVER('SHOW_ITEM','{id:"minecraft:diamond",Count:1b,Damage:0s}')
+wait 10
+expect ^drawn=true$ :: RES
+shot clientrows1122-hover-item
+js HOVER('SHOW_ITEM','no item at all')
+wait 10
+expect ^drawn=true$ :: RES
+shot clientrows1122-hover-invaliditem
+# 1.12.2: nothing for an entity (valid or not) while advanced tooltips are off
+js HOVER('SHOW_ENTITY','{type:"minecraft:pig",id:"00000000-0000-0000-0000-000000000001",name:"Piggy"}')
+wait 10
+expect ^drawn=false$ :: RES
+js HOVER('SHOW_ENTITY','{{{')
+wait 10
+expect ^drawn=false$ :: RES
+shot clientrows1122-hover-invalidentity-off
+js C(function(){mc.options.advancedItemTooltips=true; return 'on';})
+js HOVER('SHOW_ENTITY','{type:"minecraft:pig",id:"00000000-0000-0000-0000-000000000001",name:"Piggy"}')
+wait 10
+expect ^drawn=true$ :: RES
+shot clientrows1122-hover-entity
+js C(function(){mc.options.advancedItemTooltips=false; return 'off';})
+
+# ---- GuiScrollingList.drawSlot: Forge asks every entry that reaches into the list: 6 entries of 20 in 40..140 are asked for 0..4, right=left+width-7, height-4
+js SLOTS=[]; ARGS=''; LIST=null; C(function(){var L=Java.extend(J('net.minecraftforge.fml.client.GuiScrollingList'),{getSize:function(){return 6;},elementClicked:function(i,d){},isSelected:function(i){return i==1;},drawBackground:function(){},drawSlot:function(i,right,top,buf,tess){if(SLOTS.indexOf(i)<0){SLOTS.push(i); if(i==0) ARGS='right='+right+',top='+top+',height='+buf;} G.drawRect(40,top,right-10,top+buf,-65536);}}); LIST=new L(MC,I(120),I(100),I(40),I(140),I(30),I(20),I(W()),I(H())); return 'made';})
+js DRAW(function(){LIST.drawScreen(I(-1),I(-1),F(0));}, function(img){return 'slots='+SLOTS.join('')+','+ARGS+',red='+(PIX(img,60,50)==255)+',bar='+(PIX(img,146,50)!=0);})
+wait 10
+expect ^slots=01234,right=143,top=44,height=16,red=true,bar=true$ :: RES
+shot clientrows1122-scrolllist
+
+# ---- RenderGlobal.renderEntityOutlineFramebuffer: the outline target laid over the bound buffer (here: the target cleared red)
+js RG=M.mcc$get$renderGlobal(MC); DRAW(function(){var t=mc.levelRenderer.entityTarget(); RC.gui().flush(); t.setClearColor(1,0,0,1); t.clear(false); t.setClearColor(0,0,0,0); mc.getMainRenderTarget().bindWrite(false); RG.renderEntityOutlineFramebuffer();}, function(img){return 'centre='+PIX(img,W()/2,H()/2)+',player='+(mc.player!=null);})
+wait 10
+expect ^centre=255,player=true$ :: RES
+shot clientrows1122-outlinebuffer
+
+# ---- ItemRenderer.renderOverlays: the fire overlay, drawn under a perspective of its own so that it is large
+js DRAW(function(){var ir=J('net.minecraft.client.renderer.ItemRenderer').mcc$instance(); var gui=RC.gui(); gui.flush(); mc.player.setRemainingFireTicks(20); RS.backupProjectionMatrix(); RS.setProjectionMatrix(new (Java.type('org.joml.Matrix4f'))().setPerspective(1.2217,W()/H(),0.05,100),Java.type('com.mojang.blaze3d.vertex.VertexSorting').DISTANCE_TO_ORIGIN); var mv=RS.getModelViewStack(); mv.pushMatrix(); mv.identity(); RS.applyModelViewMatrix(); var ps=gui.pose(); ps.pushPose(); ps.setIdentity(); try{ir.renderOverlays(F(1));}finally{ps.popPose(); mv.popMatrix(); RS.applyModelViewMatrix(); RS.restoreProjectionMatrix(); mc.player.clearFire();}}, function(img){return 'fire='+(CNT(img,0,H()/2,W(),H())>500);})
+wait 10
+expect ^fire=true$ :: RES
+shot clientrows1122-fireoverlay
+js C(function(){PAINT=null; mc.setScreen(null); return 'closed';})
+wait 10
+
+# ---- ViewFrustum.getRenderChunk: the grid wraps sideways (the same slot), null above and below the world
+js C(function(){var vf=M.mcc$get$renderGlobal(MC).viewFrustum; var BP=J('net.minecraft.util.math.BlockPos'), VF=J('net.minecraft.client.renderer.ViewFrustum').class; var get=function(x,y,z){return REF(VF,'getRenderChunk',[BP.class],vf,[new BP(I(x),I(y),I(z))]);}; var n=(mc.options.getEffectiveRenderDistance()*2+1)*16; var a=get(0,-60,0); GRID='nonnull='+(a!=null)+',wraps='+(a!=null&&a===get(n,-60,0))+',above='+(get(0,1000,0)==null)+',below='+(get(0,-100,0)==null)+' y=-1 null:'+(get(0,-1,0)==null); return GRID;})
+expect ^nonnull=true,wraps=true,above=true,below=true :: GRID
+
+# ---- EntityRenderer.getFOVModifier in air: 70 without the setting; the setting times the movement modifier with it
+js FOV=function(){return C(function(){var r=J('net.minecraft.client.renderer.EntityRenderer').mcc$instance(); return 'plain='+Math.round(r.getFOVModifier(F(1),false))+',set='+Math.round(r.getFOVModifier(F(1),true))+',option='+mc.options.fov().get();});}; AIRFOV=FOV()
+expect ^plain=70,set=70,option=70$ :: AIRFOV
+
+# ---- EntityRenderer.fogColorRed/Green/Blue: the colour of the frame's fog (air at noon: bluish)
+js FOG=function(){var E=J('net.minecraft.client.renderer.EntityRenderer'), r=E.mcc$instance(); return [E.mcc$get$fogColorRed(r),E.mcc$get$fogColorGreen(r),E.mcc$get$fogColorBlue(r)];}; C(function(){AIR=FOG(); return 'read';})
+expect ^true$ :: ''+(AIR[2]>0.5&&AIR[2]>AIR[0])
+
+# ---- EntityRenderer.setupFogColor(true) writes black to GL_FOG_COLOR, also over a colour set before; (false) writes the frame's colour
+js GLS=J('net.minecraft.client.renderer.GlStateManager'); FB=Java.type('java.nio.FloatBuffer'); RED=function(){return FB.wrap(Java.to([1,0,0,1],'float[]'));}; GETFOG=function(){var b=FB.allocate(16); GLS.glGetFloat(2918,b); return [b.get(0),b.get(1),b.get(2),b.get(3)];}; 'ready'
+js BLACK=C(function(){var r=J('net.minecraft.client.renderer.EntityRenderer').mcc$instance(); GLS.glFog(2918,RED()); r.setupFogColor(true); var g=GETFOG(); r.setupFogColor(false); return 'fog='+g.map(function(v){return Math.round(v*100);}).join(',');})
+expect ^fog=0,0,0,100$ :: BLACK
+js BACK=C(function(){var r=J('net.minecraft.client.renderer.EntityRenderer').mcc$instance(); GLS.glFog(2918,RED()); r.setupFogColor(false); var g=GETFOG(), f=FOG(); return 'same='+(Math.abs(g[0]-f[0])<0.01&&Math.abs(g[1]-f[1])<0.01&&Math.abs(g[2]-f[2])<0.01);})
+expect ^same=true$ :: BACK
+# 1.12.2: fogColorRed is a plain field; what a mod writes is what setupFogColor(false) hands to GL until the next frame works it out again
+js WRITE=C(function(){var E=J('net.minecraft.client.renderer.EntityRenderer'), r=E.mcc$instance(); E.mcc$set$fogColorRed(r,F(0.125)); r.setupFogColor(false); return 'red='+Math.round(GETFOG()[0]*1000);})
+expect ^red=125$ :: WRITE
+
+# ---- EntityRenderer.updateShaderGroupSize and RenderGlobal.createBindEntityOutlineFbs resize the active post chain and the outline chain
+js PC=Java.type('net.minecraft.client.renderer.PostChain'); OUTLINE=function(){return FLD(Java.type('net.minecraft.client.renderer.LevelRenderer').class,'entityEffect',mc.levelRenderer);}; WOF=function(chain){var t=FLD(PC.class,'fullSizedTargets',chain).get(0); return t.width+'x'+t.height;}; 'ready'
+js SIZE=C(function(){var r=J('net.minecraft.client.renderer.EntityRenderer').mcc$instance(); r.loadShader(new (J('net.minecraft.util.ResourceLocation'))('shaders/post/creeper.json')); var active=mc.gameRenderer.currentEffect(); if(active==null) return 'no shader'; r.updateShaderGroupSize(I(64),I(32)); var out='active='+WOF(active)+',outline='+WOF(OUTLINE()); mc.gameRenderer.shutdownEffect(); return out;})
+expect ^active=64x32,outline=64x32$ :: SIZE
+js OUT=C(function(){var rg=M.mcc$get$renderGlobal(MC); rg.createBindEntityOutlineFbs(I(48),I(24)); var out='outline='+WOF(OUTLINE())+',target='+mc.levelRenderer.entityTarget().width; rg.createBindEntityOutlineFbs(I(mc.getWindow().getWidth()),I(mc.getWindow().getHeight())); return out;})
+expect ^outline=48x24,target=48$ :: OUT
+
+# ---- RenderGlobal.entityOutlineShader: the loaded chain, the same object at every read, named after its file, with its passes
+js SHADER=C(function(){var RGC=J('net.minecraft.client.renderer.RenderGlobal'), rg=M.mcc$get$renderGlobal(MC); var a=RGC.mcc$get$entityOutlineShader(rg), b=RGC.mcc$get$entityOutlineShader(rg); return 'same='+(a!=null&&a===b)+',passes='+(a.listShaders.size()>0)+',name='+a.getShaderGroupName();})
+expect ^same=true,passes=true,name=minecraft:shaders/post/entity_outline\.json$ :: SHADER
+
+# ---- under water: FOV times 60/70, fog colour of the water, and the two overlay events of renderOverlays (fire and water)
+cmd /gamemode creative @s
+cmd /fill -1 -60 -1 1 -58 1 minecraft:water
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 60
+js WETFOV=FOV()
+expect ^plain=60,set=60,option=70$ :: WETFOV
+js C(function(){WET=FOG(); return 'read';})
+expect ^true$ :: ''+(WET[2]>WET[0]&&Math.abs(WET[0]-AIR[0])>0.1)
+js EV=[]; COUNT=false; C(function(){var E=J('net.minecraftforge.client.event.RenderBlockOverlayEvent'); LISTEN(new E(null,0,null,null,null),function(e){if(COUNT) EV.push(''+e.getOverlayType());}); return 'listening';})
+js OVER=function(){return C(function(){var ir=J('net.minecraft.client.renderer.ItemRenderer').mcc$instance(); EV=[]; mc.player.setRemainingFireTicks(20); COUNT=true; try{ir.renderOverlays(F(1));}finally{COUNT=false; mc.player.clearFire();} return 'events='+EV.sort().join(',');});}; EVWET=OVER()
+expect ^events=FIRE,WATER$ :: EVWET
+cmd /fill -1 -60 -1 1 -58 1 minecraft:air
+cmd /fill -1 -60 -1 1 -58 1 minecraft:stone
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 40
+js EVSTONE=OVER()
+expect ^events=BLOCK,FIRE$ :: EVSTONE
+cmd /fill -1 -60 -1 1 -58 1 minecraft:air
+cmd /gamemode survival @s
+wait 20
+
+# ---- FMLClientHandler.getClientPlayHandler and NetworkDispatcher.getConnectionType on the integrated server's connection
+js PLAY=C(function(){var h=J('net.minecraftforge.fml.client.FMLClientHandler').instance().getClientPlayHandler(); return 'handler='+(h instanceof J('net.minecraft.client.network.NetHandlerPlayClient'))+',same='+(h===MC.getConnection());})
+expect ^handler=true,same=true$ :: PLAY
+js CONN=C(function(){var m=J('net.minecraftforge.fml.client.FMLClientHandler').instance().getClientToServerNetworkManager(); var d=J('net.minecraftforge.fml.common.network.handshake.NetworkDispatcher').get(m); return d==null?'no dispatcher':''+d.getConnectionType();})
+expect ^MODDED$ :: CONN
+
+# ---- SoundManager.playingSounds: every sound that plays, by source name, the game's own too; taking one out of the map takes it out
+js SM=J('net.minecraft.client.audio.SoundManager').mcc$INSTANCE; S1=Java.type('org.kylebeep.legacyconnector.v1_12_2.entity.Sounds1122'); LEG=function(){return J('net.minecraft.client.audio.PositionedSoundRecord').getMasterRecord(S1.legacy(R.SOUND_EVENT.get(RL('minecraft:block.portal.ambient'))),F(1));}; 'ready'
+js C(function(){OWN=LEG(); MC.getSoundHandler().playSound(OWN); GAME=Java.type('net.minecraft.client.resources.sounds.SimpleSoundInstance').forUI(R.SOUND_EVENT.get(RL('minecraft:block.portal.trigger')),F(1)); mc.getSoundManager().play(GAME); return 'played';})
+wait 10
+js PLAYING=C(function(){var map=J('net.minecraft.client.audio.SoundManager').mcc$get$playingSounds(SM); var names=[]; var it=map.values().iterator(); while(it.hasNext()) names.push(''+it.next().getSoundLocation()); return 'active='+mc.getSoundManager().isActive(GAME)+',legacy='+(names.indexOf('minecraft:block.portal.ambient')>=0)+',game='+(names.indexOf('minecraft:block.portal.trigger')>=0);})
+expect ^active=true,legacy=true,game=true$ :: PLAYING
+js REMOVED=C(function(){var map=J('net.minecraft.client.audio.SoundManager').mcc$get$playingSounds(SM); if(map.isEmpty()) return 'empty'; var k=map.keySet().iterator().next(); map.remove(k); return 'gone='+(!map.containsKey(k));})
+expect ^gone=true$ :: REMOVED
+
+# ---- SoundManager.reloadSoundSystem: every sound stops, one SoundLoadEvent, and sounds play again after it
+js LOADS=0; C(function(){LISTEN(new (J('net.minecraftforge.client.event.sound.SoundLoadEvent'))(SM),function(e){LOADS++;}); return 'listening';})
+js C(function(){OWN=LEG(); MC.getSoundHandler().playSound(OWN); return 'played';})
+wait 10
+js LOADS=0; C(function(){SM.reloadSoundSystem(); return 'reloaded';})
+wait 40
+js RELOAD=C(function(){return 'loads='+LOADS+',old='+MC.getSoundHandler().isSoundPlaying(OWN);})
+expect ^loads=1,old=false$ :: RELOAD
+js C(function(){OWN=LEG(); MC.getSoundHandler().playSound(OWN); return 'played';})
+wait 20
+js AGAIN=C(function(){return 'playing='+MC.getSoundHandler().isSoundPlaying(OWN);})
+expect ^playing=true$ :: AGAIN
+js C(function(){mc.getSoundManager().stop(); return 'quiet';})
+
+# ---- GuiNewChat.getChatComponent: null while the chat is closed, else the piece under the mouse (window pixels from the bottom left); its text keeps 1.12.2's colour code
+js NC=J('net.minecraft.client.gui.GuiNewChat').mcc$INSTANCE; C(function(){NC.clearChatMessages(true); var T=J('net.minecraft.util.text.TextComponentString'), CE=J('net.minecraft.util.text.event.ClickEvent'), A=Java.type('legacyconnector.v1_12_2.net.minecraft.util.text.event.ClickEvent$Action'), TF=J('net.minecraft.util.text.TextFormatting'); var c=new T('clickme'); c.getStyle().setColor(TF.RED).setClickEvent(new CE(A.RUN_COMMAND,'/scene')); NC.printChatMessage(c); return 'said';})
+wait 5
+js AT=function(){var w=mc.getWindow(), s=w.getGuiScale(); return NC.getChatComponent(I(Math.floor(10*s)),I(w.getHeight()-1-Math.floor((H()-44)*s)));}; CLOSED=C(function(){return 'closed='+(AT()==null);})
+expect ^closed=true$ :: CLOSED
+js C(function(){MC.displayGuiScreen(new (J('net.minecraft.client.gui.GuiChat'))()); return 'chat';})
+wait 10
+js PIECE=C(function(){var p=AT(); if(p==null) return 'null'; var t=''+p.getUnformattedText(); var click=p.getStyle().getClickEvent(); return 'code='+(t.charCodeAt(0)==167&&t.charAt(1)=='c')+',text='+(t.substring(t.length-7))+',click='+(click==null?'none':click.getValue());})
+expect ^code=true,text=clickme,click=/scene$ :: PIECE
+shot clientrows1122-chat
+js C(function(){mc.setScreen(null); return 'closed';})
+wait 10
+
+# ---- Minecraft.displayInGameMenu: the pause menu (a GuiIngameMenu to legacy code), one GuiOpenEvent, the game pauses; with a screen open nothing
+js OPENS=0; C(function(){LISTEN(new (J('net.minecraftforge.client.event.GuiOpenEvent'))(null),function(e){if(e.getGui() instanceof J('net.minecraft.client.gui.GuiIngameMenu')) OPENS++;}); return 'listening';})
+js OPENS=0; C(function(){MC.displayInGameMenu(); FIRST=mc.screen; MC.displayInGameMenu(); return 'called';})
+wait 10
+js MENU=C(function(){return 'menu='+(M.mcc$get$currentScreen(MC) instanceof J('net.minecraft.client.gui.GuiIngameMenu'))+',same='+(mc.screen===FIRST)+',paused='+mc.isPaused()+',opened='+OPENS;})
+expect ^menu=true,same=true,paused=true,opened=1$ :: MENU
+shot clientrows1122-pausemenu
+
+# ---- FMLClientHandler.showInGameModOptions: Forge's mod list over the menu, closing it goes back to the menu
+js C(function(){J('net.minecraftforge.fml.client.FMLClientHandler').instance().showInGameModOptions(M.mcc$get$currentScreen(MC)); return 'called';})
+wait 10
+js MODS=C(function(){return 'screen='+mc.screen.getClass().getSimpleName()+',legacy='+(M.mcc$get$currentScreen(MC) instanceof J('net.minecraftforge.fml.client.GuiModList'));})
+expect ^screen=ModListScreen,legacy=true$ :: MODS
+shot clientrows1122-modlist
+js C(function(){mc.screen.onClose(); return 'closed';})
+wait 10
+js RETURN=C(function(){return 'back='+(mc.screen===FIRST);})
+expect ^back=true$ :: RETURN
+js C(function(){mc.setScreen(null); return 'closed';})
+
+# ---- not called here
+# FMLCommonHandler.handleExit(I): 1.12.2 ends the process with that code (System.exit) and never returns. Decide it in a throwaway run of its
+#   own, last step: handleExit(3) from the client thread with a world open, then read the game process's exit code (3 expected) and that the
+#   world was saved. The shim stops the client through mc.stop(), which by reading returns to the caller and ends with code 0.
+# RealmsBridge.switchToRealms (both rows): contacts Mojang's service. Decide it with a listener on ScreenEvent.Opening that records the screen
+#   and its parent and cancels the opening: expected RealmsMainScreen with the given screen behind it (1.12.2: reflection, then displayGuiScreen).
+# FMLClientHandler.connectToServerAtStartup: leaves the world. Decide it in a scenario with server: from the title screen, call it with the
+#   test server's address: expected the player in that server's world; with a closed port: the game's "failed to connect" screen.

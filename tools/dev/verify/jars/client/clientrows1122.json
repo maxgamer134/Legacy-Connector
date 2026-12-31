@@ -1,0 +1,5 @@
+{"suite": "clientrows1122",
+ "jars": [
+  {"line": ["1.12.2", "DefaultOptions"], "file": "DefaultOptions_1.12.2-9.2.8.jar", "project": "curseforge", "version": "2624732", "size": 15056, "sha1": "e3197fc44aa2f59897713a8889a5a56c0f8ccbf3", "sha512": "2afcb7ff31595548d9e5afc04a3efdbc0eacd782ba3ad0110b926fa0501233c3e0b866884939a52f3d4a051642dd5b86787466fc2dc87c9a67c71182a3e6d060", "url": "https://mediafilez.forgecdn.net/files/2624/732/DefaultOptions_1.12.2-9.2.8.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,6 @@
+{"suite": "hopperpush1122",
+ "jars": [
+  {"line": ["1.12.2", "HeatAndClimateLib_1.12.2-3.9.3"], "file": "HeatAndClimateLib_1.12.2-3.9.3.jar", "project": "curseforge", "version": "3940469", "size": 1069640, "sha1": "6c1c8b6226e538d74b68a00bc875d8e6670e7b5f", "sha512": "91206dec72619853305177872cc8a999173ab6b91a94333dbd053b1d497594fae92808d5e48dae7036323a805f07080bdc448145bf102c327ccb39ad29f465db", "url": "https://mediafilez.forgecdn.net/files/3940/469/HeatAndClimateLib_1.12.2-3.9.3.jar"},
+  {"line": ["1.12.2", "HeatAndClimateMod_1.12.2-3.9.11"], "file": "HeatAndClimateMod_1.12.2-3.9.11.jar", "project": "curseforge", "version": "4448881", "size": 15441270, "sha1": "8dcce2b05f8502e5057d47575d64436a58be8fed", "sha512": "f79a8118678544cc0a9e64b75fdbb64419e5ecd768f4bab8d54482e88b9bdedebd85cac6f234224b79f8b4aee15ec439594ee59fd9435df7bae464a6af25ec94", "url": "https://mediafilez.forgecdn.net/files/4448/881/HeatAndClimateMod_1.12.2-3.9.11.jar"}
+ ],
+ "missing": []}

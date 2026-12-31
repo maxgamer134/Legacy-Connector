@@ -1,0 +1,54 @@
+# Owed scene, claude/gaps-old-bodies 693b8e8b35: a boat and a dragon saved by a 1.7.10 mod come back; a ridden mod entity is still there after rejoining.
+# The boat and dragon part calls the old EntityList/Entity API from JavaScript (no suite mod stores these on demand).
+# The ridden entity is EnderZoo's wither cat, whose writeToNBTOptional calls super when it has no owner (EntityWitherCat.func_70039_c).
+# MUST FAIL on 1fce4a028f: "made=Boat,EnderDragon" (control: made=null,null) and "stored=Boat" (control: stored=minecraft:boat).
+# The ridden-cat line is a regression guard only: it passes on 1fce4a028f too.
+mods: 1.7.10 EnderZoo-1.7.10
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /difficulty normal
+cmd /tp @s 0.5 -60 0.5 0 10
+wait 3
+cmd /kill @e[type=!minecraft:player]
+wait 3
+
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js MS=J('net.minecraft.server.MinecraftServer'); EL=J('net.minecraft.entity.EntityList'); Tag=J('net.minecraft.nbt.NBTTagCompound'); TL=J('net.minecraft.nbt.NBTTagList'); TD=J('net.minecraft.nbt.NBTTagDouble'); EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'ready'
+js COUNT=function(){var n={'minecraft:boat':0,'minecraft:ender_dragon':0}, it=server.overworld().getAllEntities().iterator(); while(it.hasNext()){var e=it.next(), k=''+R.ENTITY_TYPE.getKey(e.getType()); if(n[k]!==undefined) n[k]++;} return 'boats='+n['minecraft:boat']+',dragons='+n['minecraft:ender_dragon'];}; 'ready'
+
+# A vanilla boat that a mod writes is stored under the 1.7.10 name.
+cmd /summon minecraft:boat 4.5 -60 4.5
+wait 5
+expect ^stored=Boat$ :: ON(function(){var it=server.overworld().getAllEntities().iterator(); while(it.hasNext()){var e=it.next(); if(''+R.ENTITY_TYPE.getKey(e.getType())=='minecraft:boat'){var t=new Tag(); var ok=EB.wrap(e).writeToNBTOptional(t); return 'stored='+t.getString('id');}} return 'no boat';})
+cmd /kill @e[type=minecraft:boat]
+wait 3
+
+# The mod reads them back from its own 1.7.10 data.
+js MADE=ON(function(){var w=MS.getServer().worldServerForDimension(0); var mk=function(id,x,y,z){var t=new Tag(); t.setString('id',id); var p=new TL(); p.appendTag(new TD(x)); p.appendTag(new TD(y)); p.appendTag(new TD(z)); t.setTag('Pos',p); var e=EL.createEntityFromNBT(t,w); if(e==null) return 'null'; e.setPosition(x,y,z); w.spawnEntityInWorld(e); return id;}; var a=mk('Boat',-3.5,-60,4.5), b=mk('EnderDragon',0.5,-45,30.5); var it=server.overworld().getAllEntities().iterator(); while(it.hasNext()){var m=it.next(); if(''+R.ENTITY_TYPE.getKey(m.getType())=='minecraft:ender_dragon') m.setNoAi(true);} return 'made='+a+','+b;})
+expect ^made=Boat,EnderDragon$ :: MADE
+
+# A ridden mod entity: cat below, pig on its back.
+js CAT=ON(function(){var it=R.ENTITY_TYPE.keySet().iterator(), id=null; while(it.hasNext()){var k=''+it.next(); if(/enderzoo.*wither.?cat/i.test(k)) id=k;} if(id==null) return 'no cat type'; var P=Java.type('net.minecraft.nbt.TagParser'), T=Java.type('net.minecraft.world.entity.EntityType'), l=server.overworld(); var make=function(s,x){var e=T.create(P.parseTag(s),l).get(); e.moveTo(x,-60,4.5,180,0); l.addFreshEntity(e); return e;}; var c=make('{id:"'+id+'",NoAI:1b,PersistenceRequired:1b,Tags:["owedcat"]}',2.5); var g=make('{id:"minecraft:pig",NoAI:1b,PersistenceRequired:1b,Tags:["owedpig"]}',2.5); return 'riding='+g.startRiding(c,true);})
+expect ^riding=true$ :: CAT
+wait 20
+reload
+wait 60
+expect ^boats=1,dragons=1$ :: ON(function(){return COUNT();})
+expect ^cat=1,pig=1,riding=true$ :: ON(function(){var it=server.overworld().getAllEntities().iterator(), c=0, p=0, r=false; while(it.hasNext()){var e=it.next(); if(e.getTags().contains('owedcat')) c++; if(e.getTags().contains('owedpig')){p++; r=e.getVehicle()!=null && e.getVehicle().getTags().contains('owedcat');}} return 'cat='+c+',pig='+p+',riding='+r;})
+
+cmd /tp @s -0.5 -59 1.8 0 20
+wait 10
+# judge: a boat at the left, a wither cat with a pig on it at the right. Wrong: boat or cat missing, pig standing beside the cat.
+shot bodies1710-back
+cmd /tp @s 0.5 -50 18.5 0 -5
+wait 10
+# judge: an ender dragon hanging in the air ahead, normal textures. Wrong: no dragon.
+shot bodies1710-dragon
+
+cmd /kill @e[type=!minecraft:player]

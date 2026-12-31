@@ -1,0 +1,108 @@
+# claude/gaps-low-findings-j cee5b0a8eb, the commits after f0611faa26, 1.7.10 side. One start. Control: f0611faa26.
+# Real mods: OpenModsLib 0.10.1 (its client command /om_config_c), OpenBlocks 1.6. The rest is the layer's 1.7.10 classes from JavaScript.
+# Expected values are those the branch's tests state from 1.7.10's bytecode. "MUST FAIL" lines fail on the control; "guard" lines pass on both sides.
+# Order matters: the file writer check is last, on the control it leaves the legacy writer thread dead.
+mods: 1.7.10 OpenModsLib-1.7.10-0.10.1
+mods: 1.7.10 OpenBlocks-1.7.10-1.6
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /kill @e[type=!minecraft:player]
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos'); AL=Java.type('java.util.ArrayList'); 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); M=J('net.minecraft.client.Minecraft'); WS=function(){return J('net.minecraft.server.MinecraftServer').getServer().worldServerForDimension(0);}; NBT=J('net.minecraft.nbt.NBTTagCompound'); Blocks=J('net.minecraft.init.Blocks'); Items=J('net.minecraft.init.Items'); Item=J('net.minecraft.item.Item'); LS=J('net.minecraft.item.ItemStack'); 'ready'
+
+# ---- client commands: the handler's own answers (a command of this scene's own)
+js RAN=0; ALLOW=true; Own=Java.extend(J('net.minecraft.command.CommandBase'),{getCommandName:function(){return 'owed';}, getCommandUsage:function(s){return '/owed';}, getCommandAliases:function(){var l=new AL(); l.add('owedtoo'); return l;}, processCommand:function(s,a){RAN++;}, canCommandSenderUseCommand:function(s){return ALLOW;}}); CCH=J('net.minecraftforge.client.ClientCommandHandler').instance; CCH.registerCommand(new Own()); ME=function(){return M.mcc$get$thePlayer(M.getMinecraft());}; 'ready'
+js CMD=''; ALLOW=true; RAN=0; CMD='own='+CCH.executeCommand(ME(),'/owed')+',alias='+CCH.executeCommand(ME(),'/owedtoo')+',none='+CCH.executeCommand(ME(),'/nosuch'); CMD+=',ran='+RAN
+# MUST FAIL on control: own=1,alias=0,none=0,ran=1
+expect ^own=1,alias=1,none=0,ran=2$ :: CMD
+js ALLOW=false; RAN=0; NO='refused='+CCH.executeCommand(ME(),'/owed'); NO+=',ran='+RAN; ALLOW=true; NO
+# MUST FAIL on control: refused=1,ran=1
+expect ^refused=-1,ran=0$ :: NO
+
+# ---- client commands typed as a player types them: OpenModsLib's own, with a CommandEvent listener
+js NC=0; STOP=false; IEL=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.IEventListener'); PRI=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.EventPriority'); MF=J('net.minecraftforge.common.MinecraftForge'); CE=J('net.minecraftforge.event.CommandEvent'); new CE(null,null,null).getListenerList().register(MF.EVENT_BUS.mcc$busId(),PRI.NORMAL,new IEL({invoke:function(e){if(e.command!=null && ''+e.command.getCommandName()=='om_config_c'){NC++; if(STOP) e.setCanceled(true);}}})); 'listening'
+# guard: the mod registered its command
+expect ^true$ :: ''+CCH.getCommands().containsKey('om_config_c')
+cmd /om_config_c
+# MUST FAIL on control: events=0 (the command ran without CommandEvent)
+expect ^events=1$ :: 'events='+NC
+# judge: the chat shows the command's own answer (usage or a red error), not "Unknown command"
+shot lowfindings1710-command chat
+
+# ---- Forge's ore forms of the game's recipes
+js CM=J('net.minecraft.item.crafting.CraftingManager').getInstance(); MADE=function(item,dmg){var l=CM.getRecipeList(), out=[]; for(var i=0;i<l.size();i++){var r=l.get(i), o=r.getRecipeOutput(); if(o!=null && o.getItem()==item && (dmg<0 || o.getItemDamage()==dmg)) out.push(r);} return out;}; CELLS=function(r){return r.getClass().getSimpleName()=='ShapedRecipes'?r.recipeItems:(r.getInput?r.getInput():[]);}; ANY=function(r,block){var c=CELLS(r), n=0, it=Item.getItemFromBlock(block); for(var i=0;i<c.length;i++){var s=c[i]; if(s!=null && s.getItem && s.getItem()==it && s.getItemDamage()==32767) n++;} return n;}; 'ready'
+js SLAB=MADE(Item.getItemFromBlock(Blocks.stone_slab),3); ''+SLAB.length
+# MUST FAIL on control: ShapedRecipes (cobblestone slab kept plain)
+expect ^ShapedOreRecipe$ :: ''+SLAB[0].getClass().getSimpleName()
+js BEA=MADE(Item.getItemFromBlock(Blocks.beacon),-1)[0]; BOT=MADE(Items.glass_bottle,-1)[0]; GL='beacon='+BEA.getClass().getSimpleName()+':'+ANY(BEA,Blocks.glass)+',bottle='+BOT.getClass().getSimpleName()+':'+ANY(BOT,Blocks.glass)
+# MUST FAIL on control: beacon=ShapedOreRecipe:0,bottle=ShapedOreRecipe:0
+expect ^beacon=ShapedRecipes:5,bottle=ShapedRecipes:3$ :: GL
+
+# ---- a chest category's own entries stay in the order of the list
+js CHEST=(function(){var want=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.GameChests1710').of('villageBlacksmith'); var it=J('net.minecraftforge.common.ChestGenHooks').getInfo('villageBlacksmith').mcc$game().iterator(); var i=0, same=0; while(it.hasNext()){var c=it.next(); if(i<want.length && c.theItemId.getItem()==want[i].theItemId.getItem() && c.itemWeight==want[i].itemWeight) same++; i++;} return 'entries='+i+',inorder='+(same==want.length && i==want.length);})()
+# MUST FAIL on control: inorder=false (the set was ordered by the objects' hashes; a chance match is next to none with 17 entries)
+expect ^entries=17,inorder=true$ :: CHEST
+
+# ---- shears wear on the server, not for cobwebs and tripwire (a pig holds them: a creative player takes no wear)
+js SHEAR=ON(function(){var pig=Java.type('net.minecraft.world.entity.EntityType').PIG.create(server.overworld()); pig.moveTo(4,-60,4,0,0); pig.setNoAi(true); server.overworld().addFreshEntity(pig); var who=EB.wrap(pig), w=WS(); var f=function(b){var s=new LS(Items.shears); s.getItem().onBlockDestroyed(s,w,b,1,-60,1,who); return s.getItemDamage();}; var out='leaves='+f(Blocks.leaves)+',web='+f(Blocks.web)+',tripwire='+f(Blocks.tripwire); pig.discard(); return out;})
+# MUST FAIL on control: leaves=1,web=1,tripwire=1
+expect ^leaves=1,web=0,tripwire=0$ :: SHEAR
+
+# ---- NEI's search pattern takes capitals and small letters alike
+js NEI=(function(){var p=J('codechicken.nei.SearchField').getPattern('iron'); return 'found='+p.matcher('Iron Ingot').find();})()
+# MUST FAIL on control: found=false
+expect ^found=true$ :: NEI
+
+# ---- a server packet of 70,000 and of 1,500,000 bytes
+js PAY=(function(){try{var P=J('net.minecraft.network.play.server.S3FPacketCustomPayload'), B=Java.type('byte[]'); var buf=new (J('net.minecraft.network.PacketBuffer'))(Java.type('io.netty.buffer.Unpooled').buffer()); new P('owed',new B(70000)).writePacketData(buf); var r=new P(); r.readPacketData(buf); var big='refused'; try{new P('owed',new B(1500000)); big='taken';}catch(x){} return 'back='+r.func_149168_d().length+',big='+big;}catch(e){return 'ERR '+e;}})()
+# MUST FAIL on control: back=4464,big=refused
+expect ^back=70000,big=taken$ :: PAY
+
+# ---- the sound names of 1.2.5 to 1.5.2's villagers
+js SB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge'); SN=function(n){var s=SB.sound(n); return s==null?'none':''+s.getLocation().getPath();}; VOICE=SN('mob.villager.default')+' '+SN('mob.villager.defaulthurt')+' '+SN('mob.villager.defaultdeath')+' '+SN('damage.hurtflesh')
+# MUST FAIL on control: other names or none
+expect ^entity\.villager\.ambient entity\.villager\.hurt entity\.villager\.death entity\.player\.hurt$ :: VOICE
+
+# ---- a spawner: an entry goes before the name, and the name counts again without it
+cmd /setblock 6 -60 -6 minecraft:spawner
+wait 10
+js SPAWNER=function(){return ON(function(){var L=server.overworld(), p=new BP(6,-60,-6); var logic=WS().getTileEntity(6,-60,-6).func_145881_a(); var id=L.getBlockEntity(p).getSpawner().save(new (Java.type('net.minecraft.nbt.CompoundTag'))()).getCompound('SpawnData').getCompound('entity').getString('id'); return 'name='+logic.getEntityNameToSpawn()+',mob='+id;});}; ON(function(){var logic=WS().getTileEntity(6,-60,-6).func_145881_a(); var E=Java.type('legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic$WeightedRandomMinecart'); logic.setRandomEntity(new E(logic,new NBT(),'Skeleton')); logic.setEntityName('Zombie'); return 'set';})
+js WITH=SPAWNER()
+# MUST FAIL on control: mob=minecraft:zombie
+expect ^name=Skeleton,mob=minecraft:skeleton$ :: WITH
+js ON(function(){WS().getTileEntity(6,-60,-6).func_145881_a().setRandomEntity(null); return 'taken away';})
+js WITHOUT=SPAWNER()
+# guard after the line above (control already shows the zombie there)
+expect ^name=Zombie,mob=minecraft:zombie$ :: WITHOUT
+cmd /setblock 6 -60 -6 minecraft:air
+
+# ---- a moving block of the game is saved with its progress (ticks frozen, two stepped)
+cmd /setblock 8 -60 8 minecraft:piston[facing=up]
+cmd /setblock 8 -59 8 minecraft:stone
+wait 10
+cmd /tick freeze
+cmd /setblock 9 -60 8 minecraft:redstone_block
+cmd /tick step 2
+wait 20
+js PIST=ON(function(){var be=server.overworld().getBlockEntity(new BP(8,-58,8)); if(be==null) return 'no moving block'; var was=be.getProgress(0.0); var view=WS().getTileEntity(8,-58,8); var t=new NBT(); view.writeToNBT(t); return 'view='+view.getClass().getSimpleName()+',moving='+(was>0)+',same='+(t.getFloat('progress')==was)+' progress='+was+' saved='+t.getFloat('progress');})
+cmd /tp @s 8.5 -59.5 5.3 0 5
+wait 10
+# judge: a piston caught half way, the stone between two cells
+shot lowfindings1710-piston
+# MUST FAIL on control: same=false (saved 0). "moving=false" would mean the steps missed the move: then the point is not judged.
+expect ^view=TileEntityPiston,moving=true,same=true :: PIST
+cmd /tick unfreeze
+
+# ---- LAST: a file writer that throws an Error ends only itself
+js AFTER=false; IO=Java.type('legacyconnector.v1_7_10.net.minecraft.world.storage.IThreadedFileIO'); Q=Java.type('legacyconnector.v1_7_10.net.minecraft.world.storage.ThreadedFileIOBase').threadedIOInstance; Q.queueIO(new IO({writeNextIO:function(){throw new (Java.type('java.lang.AssertionError'))('a writer of the scene');}})); Q.queueIO(new IO({writeNextIO:function(){AFTER=true; return false;}})); 'queued'
+# MUST FAIL on control: ran=false (the thread died with the first writer)
+expect within 20 ^ran=true$ :: 'ran='+AFTER

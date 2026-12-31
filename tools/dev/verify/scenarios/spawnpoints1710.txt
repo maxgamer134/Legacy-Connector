@@ -1,0 +1,186 @@
+# Branch claude/gaps-spawn-points, 1.7.10, The Twilight Forest: a spawn point in the mod's dimension leaves the one at home alone.
+# The mod itself calls setSpawnChunk(pos, true, <its dimension>) when a player arrives through its portal (BlockTFPortal), then the scene calls
+# the same legacy method itself. WorldProviderTwilightForest.func_76567_e (canRespawnHere) returns WorldInfo.func_76070_v (guard line below).
+# head 6000e2c4ac (gaps-spawn-points-b; modern first, the old rule as fallback), CONTROL 51e61a1445. Lines that must fail on the control are marked CONTROL FAILS.
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+world: minecraft:flat
+player: mortal
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doImmediateRespawn true
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+# room at the point at home (nothing of a generated structure in it)
+cmd /forceload add 32 32 47 47
+wait 60
+cmd /fill 37 -61 37 43 -61 43 minecraft:grass_block
+cmd /fill 37 -60 37 43 -57 43 minecraft:air
+wait 10
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); TFL=function(){var it=server.getAllLevels().iterator(); while(it.hasNext()){var l=it.next(); if((''+l.dimension().location())=='twilightforest:twilight_forest') return l;} return null;}; TFN=function(){return J('net.minecraft.world.WorldProvider').dimensionId(TFL().dimension());}; 'ready'
+js PT=function(pl,d){var b=pl.getBedLocation(d); return b==null?'none':b.posX+','+b.posY+','+b.posZ+'/'+pl.isSpawnForced(d);}; POINTS=function(){return ON(function(){var pl=EB.wrap(SP()); return 'home='+PT(pl,0)+' tf='+PT(pl,TFN());});}; DIM=function(){return ON(function(){return ''+SP().level().dimension().location();});}; 'ready'
+js NEAR=function(b,x,y,z){return Math.abs(b.getX()-x)<=1&&Math.abs(b.getZ()-z)<=1&&Math.abs(b.getY()-y)<=2;}; WHERE=function(){return ON(function(){var p=SP(), d=''+p.level().dimension().location(), b=p.blockPosition(); var at=(d=='minecraft:overworld'&&NEAR(b,40,-60,40))?'HOME':((d=='twilightforest:twilight_forest'&&NEAR(b,40,200,40))?'TFPOINT':'ELSE '+b.getX()+','+b.getY()+','+b.getZ()); return 'new='+(p!==OLD)+' alive='+p.isAlive()+' dim='+d+' at='+at;});}; MARK=function(){return ON(function(){OLD=SP(); return 'marked in '+OLD.level().dimension().location();});}; 'ready'
+# guards: the dimension's number (the mod's default is 7) and its respawn rule
+expect ^tfdim=7$ :: ON(function(){return 'tfdim='+TFN();})
+expect ^canRespawnHere=true$ :: ON(function(){return 'canRespawnHere='+J('net.minecraft.world.World').mcc$get$provider(J('net.minecraft.world.World').mcc$wrap(TFL())).canRespawnHere();})
+
+# --- A. the real mod: point at home through the game (/spawnpoint sets it forced), then through the mod's portal
+cmd /execute in minecraft:overworld run spawnpoint @s 40 -60 40
+wait 10
+expect ^home=40,-60,40/true tf=none$ :: POINTS()
+cmd /tp @s 0.5 -60 -4.5 0 30
+wait 40
+js ON(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'), it=R.BLOCK.keySet().iterator(), found=null; while(it.hasNext()){var k=it.next(); if(/^twilightforest:.*portal$/i.test(''+k)) found=k;} var st=R.BLOCK.get(found).defaultBlockState(), BP=Java.type('net.minecraft.core.BlockPos'); for(var x=0;x<2;x++) for(var z=0;z<2;z++) SP().serverLevel().setBlock(new BP(x,-61,z), st, 18); return 'placed '+found;})
+wait 20
+expect ^PORTAL 4$ :: (function(){var n=0,B=Java.type('net.minecraft.core.BlockPos');for(var x=0;x<2;x++)for(var z=0;z<2;z++)if((''+mc.level.getBlockState(new B(x,-61,z)).getBlock()).toLowerCase().indexOf('portal')>=0)n++;return 'PORTAL '+n;})()
+cmd /tp @s 1 -60.8 1
+expect within 240 ^twilightforest:twilight_forest$ :: DIM()
+wait 100
+# CONTROL FAILS (A): home=none there, the mod's call moved the one point. Head: home stays, the mod's own point is where the player arrived.
+expect ^home=40,-60,40/true tf=-?\d+,-?\d+,-?\d+/true$ :: POINTS()
+
+# --- B. a distinct point in the mod's dimension (a stone floor at y 199) through the legacy call
+cmd /execute in twilightforest:twilight_forest run tp @s 40.5 201 40.5 0 0
+cmd /execute in twilightforest:twilight_forest run forceload add 32 32 63 63
+wait 200
+cmd /execute in twilightforest:twilight_forest run fill 36 199 36 44 199 44 minecraft:stone
+cmd /execute in twilightforest:twilight_forest run fill 36 200 36 44 203 44 minecraft:air
+wait 20
+expect ^floor=true$ :: ON(function(){return 'floor='+((''+TFL().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(40,199,40)).getBlock()).indexOf('stone')>=0);})
+# home set again from the game, so the legacy call below is judged on its own (A has already lost it on the control)
+cmd /execute in minecraft:overworld run spawnpoint @s 40 -60 40
+wait 10
+js ON(function(){EB.wrap(SP()).setSpawnChunk(new (J('net.minecraft.util.ChunkCoordinates'))(40,200,40), true, TFN()); return 'set';})
+wait 20
+# CONTROL FAILS (B): home=none. getBedLocation(0) and getBedLocation(tf) each answer their own.
+expect ^home=40,-60,40/true tf=40,200,40/true$ :: POINTS()
+
+# --- C. die in the mod's dimension, then at home
+cmd /execute in twilightforest:twilight_forest run tp @s 60.5 200 60.5 0 0
+expect within 120 ^twilightforest:twilight_forest$ :: DIM()
+wait 40
+js MARK()
+cmd /kill @s
+wait 60
+# C1: a valid point at home goes first, also after a death in the mod's dimension (1.21.1's way). CONTROL FAILS (C1): at=TFPOINT
+expect within 60 ^new=true alive=true dim=minecraft:overworld at=HOME$ :: WHERE()
+wait 40
+cmd /execute in minecraft:overworld run tp @s 20.5 -60 20.5 0 0
+expect within 60 ^minecraft:overworld$ :: DIM()
+wait 40
+js MARK()
+cmd /kill @s
+wait 60
+# C2: CONTROL FAILS (C2): the control's one point is in the Twilight Forest, the player comes back there (dim=twilight at=TFPOINT)
+expect within 60 ^new=true alive=true dim=minecraft:overworld at=HOME$ :: WHERE()
+wait 40
+
+# --- D. save, close, open the world again; both deaths once more
+reload
+wait 100
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); TFL=function(){var it=server.getAllLevels().iterator(); while(it.hasNext()){var l=it.next(); if((''+l.dimension().location())=='twilightforest:twilight_forest') return l;} return null;}; TFN=function(){return J('net.minecraft.world.WorldProvider').dimensionId(TFL().dimension());}; 'ready'
+js PT=function(pl,d){var b=pl.getBedLocation(d); return b==null?'none':b.posX+','+b.posY+','+b.posZ+'/'+pl.isSpawnForced(d);}; POINTS=function(){return ON(function(){var pl=EB.wrap(SP()); return 'home='+PT(pl,0)+' tf='+PT(pl,TFN());});}; DIM=function(){return ON(function(){return ''+SP().level().dimension().location();});}; 'ready'
+js NEAR=function(b,x,y,z){return Math.abs(b.getX()-x)<=1&&Math.abs(b.getZ()-z)<=1&&Math.abs(b.getY()-y)<=2;}; WHERE=function(){return ON(function(){var p=SP(), d=''+p.level().dimension().location(), b=p.blockPosition(); var at=(d=='minecraft:overworld'&&NEAR(b,40,-60,40))?'HOME':((d=='twilightforest:twilight_forest'&&NEAR(b,40,200,40))?'TFPOINT':'ELSE '+b.getX()+','+b.getY()+','+b.getZ()); return 'new='+(p!==OLD)+' alive='+p.isAlive()+' dim='+d+' at='+at;});}; MARK=function(){return ON(function(){OLD=SP(); return 'marked in '+OLD.level().dimension().location();});}; 'ready'
+# CONTROL FAILS (D0): home=none
+expect within 30 ^home=40,-60,40/true tf=40,200,40/true$ :: POINTS()
+cmd /execute in twilightforest:twilight_forest run tp @s 60.5 200 60.5 0 0
+expect within 120 ^twilightforest:twilight_forest$ :: DIM()
+wait 40
+js MARK()
+cmd /kill @s
+wait 60
+# D1: after the reload. CONTROL FAILS (D1): at=TFPOINT
+expect within 60 ^new=true alive=true dim=minecraft:overworld at=HOME$ :: WHERE()
+wait 40
+cmd /execute in minecraft:overworld run tp @s 20.5 -60 20.5 0 0
+expect within 60 ^minecraft:overworld$ :: DIM()
+wait 40
+js MARK()
+cmd /kill @s
+wait 60
+# D2: after the reload. CONTROL FAILS (D2): at=TFPOINT
+expect within 60 ^new=true alive=true dim=minecraft:overworld at=HOME$ :: WHERE()
+wait 40
+
+# --- G. no valid point at home: the mod's dimension decides, with the point it has there
+js ON(function(){EB.wrap(SP()).setSpawnChunk(null, false, 0); return 'no home';})
+wait 20
+# CONTROL FAILS (G0) on 1.12.2: its null takes the one point away
+expect ^home=none tf=40,200,40/true$ :: POINTS()
+cmd /execute in twilightforest:twilight_forest run tp @s 60.5 200 60.5 0 0
+expect within 120 ^twilightforest:twilight_forest$ :: DIM()
+wait 40
+js MARK()
+cmd /kill @s
+wait 60
+# G1
+expect within 60 ^new=true alive=true dim=twilightforest:twilight_forest at=TFPOINT$ :: WHERE()
+wait 40
+# a blocked point: the game tells of it, then the same rule
+cmd /execute in minecraft:overworld run spawnpoint @s 40 -60 40
+cmd /execute in minecraft:overworld run fill 40 -60 40 40 -58 40 minecraft:stone
+wait 20
+expect ^home=40,-60,40/true tf=40,200,40/true$ :: POINTS()
+js TOLD=function(){var F=Java.type('java.nio.file.Files'), P=Java.type('java.nio.file.Path'), t=''+F.readString(P.of(''+mc.gameDirectory, 'logs', 'latest.log'), Java.type('java.nio.charset.StandardCharsets').ISO_8859_1); return 'told='+(t.split('You have no home bed or charged respawn anchor').length-1);}; 'ready'
+expect ^told=0$ :: TOLD()
+cmd /execute in twilightforest:twilight_forest run tp @s 60.5 200 60.5 0 0
+expect within 120 ^twilightforest:twilight_forest$ :: DIM()
+wait 40
+js MARK()
+cmd /kill @s
+wait 60
+# G2
+expect within 60 ^new=true alive=true dim=twilightforest:twilight_forest at=TFPOINT$ :: WHERE()
+expect within 20 ^told=1$ :: TOLD()
+shot blocked-point
+expect ^home=none tf=40,200,40/true$ :: POINTS()
+cmd /execute in minecraft:overworld run fill 40 -60 40 40 -58 40 minecraft:air
+cmd /execute in minecraft:overworld run spawnpoint @s 40 -60 40
+wait 20
+
+# --- E. a null point for the mod's dimension takes only that one away
+js ON(function(){EB.wrap(SP()).setSpawnChunk(null, false, TFN()); return 'removed';})
+wait 20
+# CONTROL FAILS (E): home=none; the control's 1.7.10 call ignores null, so tf stays too
+expect ^home=40,-60,40/true tf=none$ :: POINTS()
+cmd /execute in minecraft:overworld run tp @s 20.5 -60 20.5 0 0
+expect within 60 ^minecraft:overworld$ :: DIM()
+wait 40
+js MARK()
+cmd /kill @s
+wait 60
+# E1: home is still there. CONTROL FAILS (E1)
+expect within 60 ^new=true alive=true dim=minecraft:overworld at=HOME$ :: WHERE()
+wait 40
+
+# --- F. no point in the mod's dimension, one at home.
+# 1.21.1's way first: home.
+cmd /execute in twilightforest:twilight_forest run tp @s 60.5 200 60.5 0 0
+expect within 120 ^twilightforest:twilight_forest$ :: DIM()
+wait 40
+js MARK()
+cmd /kill @s
+wait 60
+# F1
+expect within 60 ^new=true alive=true dim=minecraft:overworld at=HOME$ :: WHERE()
+wait 40
+# F must not have moved or taken the point at home
+expect ^home=40,-60,40/true tf=none$ :: POINTS()
+# no point at all: the old rule, a safe place in the dimension died in
+js ON(function(){EB.wrap(SP()).setSpawnChunk(null, false, 0); return 'no home';})
+wait 20
+expect ^home=none tf=none$ :: POINTS()
+cmd /execute in twilightforest:twilight_forest run tp @s 60.5 200 60.5 0 0
+expect within 120 ^twilightforest:twilight_forest$ :: DIM()
+wait 40
+js MARK()
+cmd /kill @s
+wait 60
+# F2
+expect within 60 ^new=true alive=true dim=twilightforest:twilight_forest at=ELSE  :: WHERE()
+logabsent A world provider's respawn rules failed
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError)

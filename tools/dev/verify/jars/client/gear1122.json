@@ -1,0 +1,5 @@
+{"suite": "gear1122",
+ "jars": [
+  {"line": ["1.12.2", "vulcanite-1.5.2"], "file": "vulcanite-1.5.2-mc1.12.x.jar", "project": "curseforge", "version": "2680468", "size": 95894, "sha1": "92c265ee43b1171835945a7e52b6e449a0256f22", "sha512": "279267dac06dba1f7d1fb430b7579010ef9402a265a6e1c7e1fc78aaf52b01fcd4e8a7b478b9abac0876f56c8bc977da60848a11d5f4b96ce1710095bc0d1bb7", "url": "https://mediafilez.forgecdn.net/files/2680/468/vulcanite-1.5.2-mc1.12.x.jar"}
+ ],
+ "missing": []}

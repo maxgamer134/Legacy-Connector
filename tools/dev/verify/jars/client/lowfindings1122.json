@@ -1,0 +1,6 @@
+{"suite": "lowfindings1122",
+ "jars": [
+  {"line": ["1.12.2", "OpenModsLib-1.12.2-0.12.2"], "file": "OpenModsLib-1.12.2-0.12.2.jar", "project": "curseforge", "version": "2699055", "size": 2639587, "sha1": "210cc6b18b63ae0d3110b8e8ed843bc847627eb0", "sha512": "c4a8d32493c09dacc91cba88ae5fa10857a522770024e3149c2c51d4f0717756d458beb39e33985e38e3789ecc36334d9596bea22cc1c560c8a0299c4171e4e3", "url": "https://mediafilez.forgecdn.net/files/2699/55/OpenModsLib-1.12.2-0.12.2.jar"},
+  {"line": ["1.12.2", "OpenBlocks-1.12.2-1.8.1"], "file": "OpenBlocks-1.12.2-1.8.1.jar", "project": "curseforge", "version": "2699056", "size": 3217616, "sha1": "6c231ff28e0c80025b0ec11f86ce9de1e9d109db", "sha512": "ad021e82cdc0d319dddced786ddebe25c45e74ba4c2c41c406b8493439962c9924663fff56c4752d2c8d52f9d2193119f2014f505094de171c9e9dcac81712ce", "url": "https://mediafilez.forgecdn.net/files/2699/56/OpenBlocks-1.12.2-1.8.1.jar"}
+ ],
+ "missing": []}

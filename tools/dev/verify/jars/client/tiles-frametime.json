@@ -1,0 +1,6 @@
+{"suite": "tiles-frametime",
+ "jars": [
+  {"line": ["1.7.10", "Thaumcraft-1.7.10-4.2.3.5"], "file": "Thaumcraft-1.7.10-4.2.3.5.jar", "project": "curseforge", "version": "2227552", "size": 12565807, "sha1": "3f51b473f9ef7a94d1a9e01f6784af1cfd811649", "sha512": "7702c1d4a7fc47031c9daf6aa1edd5972f46ac5fb8b4289ed7ae7c45a3c95070c97e4eeb76c3bf9c14bd95f91575997521249f1c3a64130365dff92a0b766ff3", "url": "https://mediafilez.forgecdn.net/files/2227/552/Thaumcraft-1.7.10-4.2.3.5.jar"},
+  {"line": ["1.7.10", "Botania"], "file": "Botania+r1.8-249.jar", "project": "pfjLUfGv", "version": "Vez9CKSz", "size": 15977344, "sha1": "eee543e33c0f57c93d3d83815576cc96236f56f4", "sha512": "6ef7e504051323a7099482b7584279b0d2534a110cf629c4b78d40bfc8aaa0d7037f517f787d2bb1e7c761ceb0509b3e528bddc229faa50e48362c5e1d6b0e3c", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.8-249-forge/Botania%2Br1.8-249.jar"}
+ ],
+ "missing": []}

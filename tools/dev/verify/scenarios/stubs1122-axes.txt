@@ -1,0 +1,18 @@
+# LittleTiles 1.5 (1.12.2) draws the three axes in the middle of the screen while a place is marked (GuiAxisIndicatorControl, OpenGlHelper.renderDirections):
+# x red, y green, z blue.
+failures: all
+mods: 1.12.2 LittleTiles
+mods: 1.12.2 CreativeCore
+cmd /time set noon
+cmd /setblock 3 -59 0 minecraft:smooth_stone
+cmd /tp @s 0.5 -60 0.5 -90 0
+cmd /give @s littletiles:chisel
+slot 0
+wait 60
+expect ^marked$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var k=Java.type('com.mojang.blaze3d.platform.InputConstants');Java.type('net.minecraft.client.KeyMapping').click(k.getKey('key.keyboard.m'));out='marked';}catch(e){out='ERR '+e;}});return out;})()
+wait 20
+expect ^mark true held .*chisel.*$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var f=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').class.getClassLoader().loadClass('com.creativemd.littletiles.client.render.overlay.PreviewRenderer').getField('marked');out='mark '+(f.get(null)!=null)+' held '+mc.player.getMainHandItem();}catch(e){out='ERR '+e;}});return out;})()
+shot stubs1122-axes-level
+look -45 35
+wait 10
+shot stubs1122-axes-turned

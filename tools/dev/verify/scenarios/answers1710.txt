@@ -1,0 +1,40 @@
+# Owed scene, claude/gaps-world-answers d2229f34ce (1.7.10): reach, and what a line of World.rayTraceBlocks stops at.
+# Reach uses a real mod item: Twilight Forest's huge water lily (ItemBlockTFHugeWaterLily.onItemRightClick calls
+# getMovingObjectPositionFromPlayer; 1.7.10 reach is 5.0). The water is 4.75 from the eyes: past 4.5, within 5.
+# The line checks are API only. MUST FAIL on 1fce4a028f: "lily=true" (control: false), "hitx=4" (control 2), "fence=passed" (control hit).
+mods: 1.7.10 twilightforest-1.7.10
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+wait 3
+
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js MS=J('net.minecraft.server.MinecraftServer'); R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos'); 'ready'
+
+# Reach.
+cmd /setblock 0 -61 4 minecraft:water
+cmd /tp @s 0.5 -60 0.2 0 21.4
+cmd /gamemode survival @s
+js ON(function(){var G=J('cpw.mods.fml.common.registry.GameRegistry'); var s=new (J('net.minecraft.item.ItemStack'))(G.findItem('TwilightForest','tile.HugeWaterLily')).mcc$modern(); server.getPlayerList().getPlayers().get(0).setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,s); return ''+s;})
+wait 20
+useitem
+expect ^lily=true\( :: ON(function(){var k=''+R.BLOCK.getKey(server.overworld().getBlockState(new BP(0,-60,4)).getBlock()); return 'lily='+/lily/i.test(k)+'('+k+')';})
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -59 2.0 0 30
+wait 10
+# judge: a huge lily pad piece on the water ahead. Wrong: bare water, or a missing texture.
+shot answers1710-lily
+cmd /setblock 0 -60 4 minecraft:air
+cmd /setblock 0 -61 4 minecraft:grass_block
+cmd /clear @s
+
+# Lines, built and removed within one server task so that the water cannot flow. Running water does not stop a line, still water does.
+js LINE=function(y,z,a,b,c){var w=MS.getServer().worldServerForDimension(0), V=J('net.minecraft.util.Vec3'); return w.rayTraceBlocks(V.createVectorHelper(0,y,z+0.5),V.createVectorHelper(9,y,z+0.5),a,b,c);}; 'ready'
+expect ^hitx=4$ :: ON(function(){var l=server.overworld(), F=Java.type('net.minecraft.world.level.material.Fluids'), a=new BP(2,-55,12), b=new BP(4,-55,12), air=Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState(); l.setBlock(a,F.FLOWING_WATER.getFlowing(5,false).createLegacyBlock(),2); l.setBlock(b,Java.type('net.minecraft.world.level.block.Blocks').WATER.defaultBlockState(),2); var h=LINE(-54.8,12,true,false,false); l.setBlock(a,air,2); l.setBlock(b,air,2); return h==null?'hitx=none':'hitx='+h.blockX;})
+# A fence is one block high to a line that passes blocks without a collision box (its collision box is 1.5).
+expect ^fence=passed,low=hit$ :: ON(function(){var l=server.overworld(), p=new BP(2,-55,10), B=Java.type('net.minecraft.world.level.block.Blocks'); l.setBlock(p,B.OAK_FENCE.defaultBlockState(),2); var hi=LINE(-53.8,10,false,true,false), lo=LINE(-54.1,10,false,true,false); l.setBlock(p,B.AIR.defaultBlockState(),2); return 'fence='+(hi==null?'passed':'hit')+',low='+(lo==null?'passed':'hit');})

@@ -1,0 +1,7 @@
+{"suite": "gear-drops-reopen",
+ "jars": [
+  {"line": ["1.7.10", "twilightforest-1.7.10-2.3.7"], "file": "twilightforest-1.7.10-2.3.7.jar", "project": "curseforge", "version": "2238492", "size": 3682125, "sha1": "80b3f24487fca03f659909adfc235512f6a60d97", "sha512": "cf5c6809e496f0081b692078dbc6cd7984153ede76082c322d434ef7e0500369cc9eeec96e991619763e2bf9ee8df7fa71e5692ab2883b56d705116dd8104b2e", "url": "https://mediafilez.forgecdn.net/files/2238/492/twilightforest-1.7.10-2.3.7.jar"},
+  {"line": ["1.12.2", "rats-3.2.14"], "file": "rats-3.2.14-1.12.2.jar", "project": "curseforge", "version": "3028671", "size": 4267490, "sha1": "f0e850ec2a003d5ac08d1611ce30486d34ac9b6a", "sha512": "981f6a7b8531df9be5c19e25567f375c3f052d6b2d8fcd70d8c2c979d33028b7241a36fdd05ecf604b2100efd138dfacf885bd748c19eb62040e1482c3e362d7", "url": "https://mediafilez.forgecdn.net/files/3028/671/rats-3.2.14-1.12.2.jar"},
+  {"line": ["1.12.2", "llibrary-1.7.20"], "file": "llibrary-1.7.20-1.12.2.jar", "project": "curseforge", "version": "3116493", "size": 884550, "sha1": "fba97f9dbe750f17904c00db8ff58291595106b8", "sha512": "cb7d572f0ad4b3140ca03c65b1d1d76e55c876d11bde1ffb1d278ecfbaa22d4dda96773f2810a9a2670304b98484346b291cb92bbb451ec0ee2595a1243ee6f7", "url": "https://mediafilez.forgecdn.net/files/3116/493/llibrary-1.7.20-1.12.2.jar"}
+ ],
+ "missing": []}
