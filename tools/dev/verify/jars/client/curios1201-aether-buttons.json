@@ -1,0 +1,6 @@
+{"suite": "curios1201-aether-buttons",
+ "jars": [
+  {"line": [".", "curios-neoforge-9.6.1"], "file": "curios-neoforge-9.6.1-1.21.1.jar", "project": "vvuO3ImH", "version": "8lywiRts", "size": 411934, "sha1": "0655348ff267e114dff016332ea7ed4527b43284", "sha512": "da2b98fac6c9c01cddbc37e35392f9ba4ef430b580549297bfbff2f04632d31b63da66f5db281e28bc7828f7a0f31672c0a71008ac8f2f530fe43e78ae0c4bc0", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1%2B1.21.1.jar"},
+  {"line": ["1.20.1", "aether-1.20.1-1.5.2-neoforge"], "file": "aether-1.20.1-1.5.2-neoforge.jar", "project": "YhmgMVyu", "version": "2411kUqF", "size": 39746073, "sha1": "e2fdd161f35ca1b6db774906e88e266d7f12eab6", "sha512": "60b23e439b244645eafda5f3ddd620ac37e94bd75441d2deea9c328e1e154362f48b08aff1959849a7428ae7664422723fdbdb12aaeddfd56409ba4b54a7eaaf", "url": "https://cdn.modrinth.com/data/YhmgMVyu/versions/2411kUqF/aether-1.20.1-1.5.2-neoforge.jar"}
+ ],
+ "missing": []}

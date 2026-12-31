@@ -1,0 +1,40 @@
+# A 1.20.1 add-on of Iron's Spells 'n Spellbooks gives its staff the library's staff pose through StaffArmPose.initializeClientHelper, which the native 1.21.1 build
+# no longer has. In third person the add-on's staff must be held as the library's own staff is, not as a plain stick.
+# Shots: the player from the front with a stick, the library's staff and the add-on's staff.
+mods: . irons_spellbooks-1.21.1-3.16.5
+mods: . irons_lib-1.21.1-2.5.0
+mods: . curios-neoforge-9.6.1
+mods: . geckolib-neoforge-1.21.1-4.9.6
+mods: . player-animation-lib-forge-2.0.4
+mods: 1.20.1 elder_tales-2.0.2
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LOADED irons_spellbooks 1\.21\.1-3\.16\S*, elder_tales (?!no\b)[^ ,]+$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+['irons_spellbooks','elder_tales'].map(function(i){return i+' '+(M.isLoaded(i)?M.getModContainerById(i).get().getModInfo().getVersion():'no')}).join(', ')})()
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /weather clear
+cmd /tp @s 0.5 -60 0.5 0 0
+js function lgClient(f){var r='not run';mc.executeBlocking(function(){try{r=f()}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgPose(){return lgClient(function(){var s=mc.player.getMainHandItem(),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,p=Java.type('net.neoforged.neoforge.client.extensions.common.IClientItemExtensions').of(s).getArmPose(mc.player,H,s);return s.getItem()+' '+(p==null?'none':p==Java.type('io.redspace.ironsspellbooks.render.StaffArmPose').STAFF_ARM_POSE.getValue()?'staff':''+p)})} 'ok'
+js function lgArm(n){return lgClient(function(){var a=mc.getEntityRenderDispatcher().getRenderer(mc.player).getModel().rightArm;Java.type('java.lang.System').setProperty('lc.staff.'+n,a.xRot+' '+a.yRot);return n+' '+a.xRot.toFixed(2)+' '+a.yRot.toFixed(2)})} 'ok'
+js function lgGap(a,b){var S=Java.type('java.lang.System'),x=(''+S.getProperty('lc.staff.'+a)).split(' '),y=(''+S.getProperty('lc.staff.'+b)).split(' ');return Math.abs(x[0]-y[0])+Math.abs(x[1]-y[1])} 'ok'
+expect ^cam$ :: lgClient(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam'})
+cmd /item replace entity @s weapon.mainhand with minecraft:stick
+wait 30
+expect ^minecraft:stick none$ :: lgPose()
+expect ^stick -?[\d.]+ -?[\d.]+$ :: lgArm('stick')
+shot irons1201-staff-pose-stick
+cmd /item replace entity @s weapon.mainhand with irons_spellbooks:graybeard_staff
+wait 30
+expect ^irons_spellbooks:graybeard_staff staff$ :: lgPose()
+expect ^library -?[\d.]+ -?[\d.]+$ :: lgArm('library')
+shot irons1201-staff-pose-library
+cmd /item replace entity @s weapon.mainhand with elder_tales:water_dragon_staff
+wait 30
+expect ^elder_tales:water_dragon_staff staff$ :: lgPose()
+expect ^addon -?[\d.]+ -?[\d.]+$ :: lgArm('addon')
+shot irons1201-staff-pose-addon
+# the arm as it was drawn: like the library's staff, unlike the stick
+expect ^drawn alike true, unlike a stick true$ :: 'drawn alike '+(lgGap('addon','library')<0.15)+', unlike a stick '+(lgGap('addon','stick')>0.25)
+logabsent Exception caught during firing event|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError|Error rendering|Rendering entity in world
