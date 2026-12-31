@@ -133,6 +133,7 @@ public final class LegacySounds1122 {
         synchronized (PLAYING) {
             STARTED.put(instance, System.nanoTime());
         }
+        org.kylebeep.legacyconnector.core.client.EngineSounds.putBack(instance);
         if (delay > 0) manager.playDelayed(instance, delay);
         else manager.play(instance);
     }
@@ -145,14 +146,14 @@ public final class LegacySounds1122 {
             instance = ref == null ? null : ref.get();
             started = instance == null ? null : STARTED.get(instance);
         }
-        if (instance == null) return false;
+        if (instance == null || org.kylebeep.legacyconnector.core.client.EngineSounds.takenOut(instance)) return false;
         if (Minecraft.getInstance().getSoundManager().isActive(instance)) return true;
         return started != null && System.nanoTime() - started < START_GRACE_NANOS && !(instance instanceof AbstractTickableSoundInstance t && t.isStopped());
     }
 
     /**
      * The sounds still playing, the game's own too, each with a source name (1.12's {@code SoundManager.invPlayingSounds}: sound to paulscode source).
-     * A snapshot: changing it changes nothing.
+     * A snapshot: changing it changes nothing, {@link #takeOut} does.
      */
     public static Map<ISound, String> playing() {
         return playing(org.kylebeep.legacyconnector.core.client.EngineSounds.now(), Minecraft.getInstance().getSoundManager()::isActive);
@@ -166,10 +167,10 @@ public final class LegacySounds1122 {
                 var value = e.getValue().get();
                 if (value == null) continue;
                 known.add(org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.playing(value)); // the engine may play the sound as its wrapper
-                if (active.test(value)) out.put(e.getKey(), sourceName(value));
+                if (active.test(value) && !org.kylebeep.legacyconnector.core.client.EngineSounds.takenOut(value)) out.put(e.getKey(), sourceName(value));
             }
             for (SoundInstance games : engine) {
-                if (known.contains(games)) continue;
+                if (known.contains(games) || org.kylebeep.legacyconnector.core.client.EngineSounds.takenOut(games)) continue;
                 ISound view = legacy(games);
                 PLAYING.put(view, new java.lang.ref.WeakReference<>(games)); // so that a mod can ask for it and stop it
                 out.put(view, sourceName(games));
@@ -185,7 +186,7 @@ public final class LegacySounds1122 {
             var ref = PLAYING.get(sound);
             value = ref == null ? null : ref.get();
         }
-        return value != null && Minecraft.getInstance().getSoundManager().isActive(value) ? sourceName(value) : null;
+        return value != null && !org.kylebeep.legacyconnector.core.client.EngineSounds.takenOut(value) && Minecraft.getInstance().getSoundManager().isActive(value) ? sourceName(value) : null;
     }
 
     /** Every legacy sound the engine was given and that is still held, with its modern instance. */
@@ -244,13 +245,21 @@ public final class LegacySounds1122 {
         return true;
     }
 
+    /** A mod takes the sound out of the sound manager's map: it goes on, but the manager has forgotten it (no longer playing for it, not stopped by it). */
+    public static void takeOut(Object sound) {
+        synchronized (PLAYING) {
+            var ref = PLAYING.get(sound);
+            if (ref != null) org.kylebeep.legacyconnector.core.client.EngineSounds.takeOut(ref.get());
+        }
+    }
+
     public static void stop(ISound sound) {
         SoundInstance instance;
         synchronized (PLAYING) {
             var ref = PLAYING.remove(sound);
             instance = ref == null ? null : ref.get();
         }
-        if (instance != null) Minecraft.getInstance().getSoundManager().stop(instance);
+        if (instance != null && !org.kylebeep.legacyconnector.core.client.EngineSounds.takenOut(instance)) Minecraft.getInstance().getSoundManager().stop(instance);
     }
 
     /** A tickable legacy sound: each tick runs its update and copies its position, volume and pitch. */

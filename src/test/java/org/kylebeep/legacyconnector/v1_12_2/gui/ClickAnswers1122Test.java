@@ -63,6 +63,7 @@ class ClickAnswers1122Test {
 
         @Override
         public void mcc$modernClick(int slotId, int button, ClickType type) {
+            if (type != ClickType.QUICK_MOVE) return;
             for (int round = 0; round < 9; round++) {
                 ItemStack answer = box.transferStackInSlot(null, slotId);
                 box.mcc$transferred(slotId, answer);
@@ -71,12 +72,18 @@ class ClickAnswers1122Test {
         }
     }
 
-    private static ItemStack shiftClick(int most) throws ReflectiveOperationException {
+    /** A box that a window shows. */
+    private static Box shown() throws ReflectiveOperationException {
         var box = new Box();
-        box.most = most;
         var menu = org.kylebeep.legacyconnector.Allocated.of(Menu.class);
         menu.box = box;
         box.mcc$menu = menu;
+        return box;
+    }
+
+    private static ItemStack shiftClick(int most) throws ReflectiveOperationException {
+        var box = shown();
+        box.most = most;
         return box.slotClick(0, 0, ClickType.QUICK_MOVE, null);
     }
 
@@ -95,8 +102,8 @@ class ClickAnswers1122Test {
     }
 
     @Test
-    void aClickAnswersACopyOfWhatLayThere() {
-        var box = new Box();
+    void aClickAnswersACopyOfWhatLayThere() throws ReflectiveOperationException {
+        var box = shown();
         ItemStack answer = box.slotClick(0, 0, ClickType.PICKUP, null);
         assertEquals(3, answer.getCount());
         assertNotSame(box.full.getStack(), answer);
@@ -105,9 +112,8 @@ class ClickAnswers1122Test {
     }
 
     @Test
-    void theOtherClicksAnswerNothing() {
-        var box = new Box();
-        assertTrue(box.slotClick(0, 0, ClickType.QUICK_MOVE, null).isEmpty()); // no player's menu here: nothing moved
+    void theOtherClicksAnswerNothing() throws ReflectiveOperationException {
+        var box = shown();
         assertTrue(box.slotClick(0, 0, ClickType.SWAP, null).isEmpty());
         assertTrue(box.slotClick(0, 2, ClickType.PICKUP, null).isEmpty()); // the middle button is a click of its own kind
     }

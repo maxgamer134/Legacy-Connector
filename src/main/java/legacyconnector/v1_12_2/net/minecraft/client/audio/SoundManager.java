@@ -64,14 +64,14 @@ public class SoundManager {
     public static java.util.Map<ISound, String> mcc$get$invPlayingSounds(SoundManager m) {
         if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return new java.util.HashMap<>();
         return new org.kylebeep.legacyconnector.core.client.LiveMap<>(org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122::playing,
-                org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122::source);
+                org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122::source, org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122::takeOut);
     }
 
     /** This and the setters below do nothing: the modern sound engine has these lists itself, and a mod cannot put others in their place. */
     public static void mcc$set$invPlayingSounds(SoundManager m, java.util.Map<ISound, String> value) {
     }
 
-    /** Phantom: the same sounds by source name (1.12's {@code playingSounds}, the map {@link #invPlayingSounds} is the inverse of), a live view; the game alone adds and removes sounds. */
+    /** Phantom: the same sounds by source name (1.12's {@code playingSounds}, the map {@link #invPlayingSounds} is the inverse of), a live view; the game alone adds sounds, a mod can take one out. */
     @Deprecated
     public java.util.Map<String, ISound> playingSounds;
 
@@ -81,7 +81,7 @@ public class SoundManager {
             java.util.Map<String, ISound> out = new java.util.HashMap<>();
             mcc$get$invPlayingSounds(m).forEach((sound, source) -> out.put(source, sound));
             return out;
-        }, (source, sound) -> {}, source -> {});
+        }, (source, sound) -> {}, source -> mcc$get$invPlayingSounds(m).values().remove(source));
     }
 
     public static void mcc$set$playingSounds(SoundManager m, java.util.Map<String, ISound> value) {

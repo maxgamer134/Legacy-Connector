@@ -550,6 +550,7 @@ public class ModLoader {
 
     static RuntimeException mcc$asModLoader(RuntimeException e, String version) {
         Throwable cause = e.getCause();
+        if (cause instanceof legacyconnector.v1_7_10.cpw.mods.fml.relauncher.ReflectionHelper.UnableToFindFieldException && cause.getCause() != null) cause = cause.getCause();
         if (version == null || !java.util.Set.of("1.0", "1.1", "1.2.5").contains(version) || cause == null || cause instanceof IllegalAccessException) return e;
         return ModLoader.<RuntimeException>mcc$sneak(cause);
     }

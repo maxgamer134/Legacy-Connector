@@ -50,23 +50,30 @@ class ClickAnswers1710Test {
 
         @Override
         public void mcc$modernClick(int slotId, int button, int mode, EntityPlayer player) {
+            if (mode != 1) return;
             box.mcc$transferred(new ItemStack(Items.apple, 3));
             box.mcc$transferred(new ItemStack(Items.apple, 1));
         }
     }
 
-    @Test
-    void aShiftClickAnswersItsFirstRound() throws ReflectiveOperationException {
+    /** A box that a window shows. */
+    private static Box shown() throws ReflectiveOperationException {
         var box = new Box();
         var menu = org.kylebeep.legacyconnector.Allocated.of(Menu.class);
         menu.box = box;
         box.mcc$menu = menu;
+        return box;
+    }
+
+    @Test
+    void aShiftClickAnswersItsFirstRound() throws ReflectiveOperationException {
+        var box = shown();
         assertEquals(3, ItemStack.mcc$get$stackSize(box.slotClick(0, 0, 1, null))); // the slot looks as before: a crafting result is there again at once
     }
 
     @Test
-    void aClickAnswersACopyOfWhatLayThere() {
-        var box = new Box();
+    void aClickAnswersACopyOfWhatLayThere() throws ReflectiveOperationException {
+        var box = shown();
         ItemStack answer = box.slotClick(0, 0, 0, null);
         assertEquals(3, ItemStack.mcc$get$stackSize(answer));
         assertNotSame(box.full.getStack(), answer);
@@ -75,9 +82,8 @@ class ClickAnswers1710Test {
     }
 
     @Test
-    void theOtherClicksAnswerNothing() {
-        var box = new Box();
-        assertNull(box.slotClick(0, 0, 1, null)); // no player's menu here: nothing moved
+    void theOtherClicksAnswerNothing() throws ReflectiveOperationException {
+        var box = shown();
         assertNull(box.slotClick(0, 0, 2, null));
         assertNull(box.slotClick(0, 2, 0, null)); // the middle button is a click of its own kind
     }

@@ -99,6 +99,25 @@ class FindFiles1122Test {
         assertTrue(CraftingHelper.findFiles(container(ID), "assets/" + ID + "/extra", null, (root, file) -> true, true));
     }
 
+    /** Patchouli finds a book's folder by the text "/assets" in the path; a mod's file answers with paths that do not begin with a slash. */
+    @Test
+    void pathsInAJarBeginAtItsRoot() throws Exception {
+        try (var jar = java.nio.file.FileSystems.newFileSystem(dir.resolve("own.jar"), java.util.Map.of("create", "true"))) {
+            Path book = jar.getPath("/assets/" + ID + "/books/guide/book.json");
+            Files.createDirectories(book.getParent());
+            Files.writeString(book, "{}");
+            IModFile file = answering(IModFile.class, "findResource", args -> jar.getPath(String.join("/", (String[]) args[0])));
+            IModFileInfo owning = answering(IModFileInfo.class, "getFile", args -> file);
+            mods.clear();
+            mods.add(new LegacyModRecord("1.12.2", ID, "example.Main", new Host(answering(IModInfo.class, "getOwningFile", args -> owning)), null, null));
+            var seen = new ArrayList<String>();
+            assertTrue(CraftingHelper.findFiles(container(ID), "assets/" + ID + "/books", root -> seen.add(root.toString()),
+                    (root, path) -> seen.add(root.relativize(path) + " in " + path)));
+            String folder = "/assets/" + ID + "/books";
+            assertEquals(List.of(folder, " in " + folder, "guide in " + folder + "/guide", "guide/book.json in " + folder + "/guide/book.json"), seen);
+        }
+    }
+
     @Test
     void whatTheCallbacksSayCounts() {
         int[] asked = {0};

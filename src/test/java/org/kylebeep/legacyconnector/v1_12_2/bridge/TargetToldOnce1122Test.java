@@ -61,7 +61,7 @@ class TargetToldOnce1122Test {
         NeoForge.EVENT_BUS.addListener(LivingChangeTargetEvent.class, layer);
         NeoForge.EVENT_BUS.addListener(LivingChangeTargetEvent.class, other);
         MinecraftForge.EVENT_BUS.register(handler);
-        try {
+        try (var events = new org.kylebeep.legacyconnector.GameEvents()) {
             ForgeHooks.onLivingSetAttackTarget(hunter, hunted);
             assertEquals(1, handler.told.size(), "through Forge's hook");
             assertSame(hunted, handler.told.get(0));
