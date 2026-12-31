@@ -35,6 +35,8 @@ public class NetworkManager {
     /** The connection's Netty channel (null for fake connections). */
     public io.netty.channel.Channel channel;
     private INetHandler mcc$netHandler;
+    /** The 1.6.4 manager over this connection; it holds this object, so it lives here and in no map. Guarded by this object. */
+    public Object mcc$manager164;
     private legacyconnector.v1_7_10.cpw.mods.fml.common.network.handshake.NetworkDispatcher mcc$dispatcher;
 
     public NetworkManager() {
