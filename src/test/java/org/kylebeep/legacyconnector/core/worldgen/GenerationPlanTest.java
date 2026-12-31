@@ -111,6 +111,7 @@ class GenerationPlanTest {
     void twoCallsAtOnceMakeWhatOneAfterTheOtherMakes() throws Exception {
         List<Long> alone = List.of(new Keeps(5).generate(1, null), new Keeps(5).generate(2, null));
         for (int i = 0; i < 20; i++) assertEquals(alone, two(plan(Keeps.class, "free", "", ALL), new Keeps(5)));
+        assertTrue(GenerationPlan.counts().get(Keeps.class.getName()).endsWith("/2"), "two at the same time are counted");
         // without fields of their own the two mix up: both set x before either goes on
         assertNotEquals(alone, two(plan(Keeps.class, "free", "", ""), new Keeps(5)));
     }

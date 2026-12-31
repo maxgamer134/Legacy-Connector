@@ -228,6 +228,48 @@ public final class GenerationPlan {
         return root;
     }
 
+    // ------------------------------------------------------------------ how many at once
+
+    /** The threads in the calls of one class of generators. */
+    private static final class Count {
+        final java.util.Set<Thread> now = ConcurrentHashMap.newKeySet();
+        final java.util.concurrent.atomic.AtomicInteger threads = new java.util.concurrent.atomic.AtomicInteger(), most = new java.util.concurrent.atomic.AtomicInteger();
+        final java.util.concurrent.atomic.LongAdder calls = new java.util.concurrent.atomic.LongAdder();
+    }
+
+    private static final Map<Class<?>, Count> COUNTS = new ConcurrentHashMap<>();
+
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(() -> {
+            if (!COUNTS.isEmpty()) LOG.info("Old generators, calls and the most at the same time: {}", counts());
+            COUNTS.clear();
+        });
+    }
+
+    /** Runs a call and counts it; a call within a call of the same generator is no second one at work. */
+    private static void counted(Object generator, Runnable call) {
+        Count count = COUNTS.computeIfAbsent(generator.getClass(), k -> new Count());
+        count.calls.increment();
+        if (!count.now.add(Thread.currentThread())) {
+            call.run();
+            return;
+        }
+        try {
+            count.most.accumulateAndGet(count.threads.incrementAndGet(), Math::max);
+            call.run();
+        } finally {
+            count.threads.decrementAndGet();
+            count.now.remove(Thread.currentThread());
+        }
+    }
+
+    /** Per class of generators since the server started: its calls, and the most of them that ran at the same time. */
+    static java.util.SortedMap<String, String> counts() {
+        java.util.SortedMap<String, String> out = new java.util.TreeMap<>();
+        COUNTS.forEach((type, count) -> out.put(type.getName(), count.calls.sum() + "/" + count.most.get()));
+        return out;
+    }
+
     // ------------------------------------------------------------------ calls
 
     private boolean ready(Object generator) {
@@ -264,12 +306,12 @@ public final class GenerationPlan {
             }
             if (mine != null) {
                 G called = mine;
-                LegacyModLocks.beside(lock, () -> body.accept(called));
+                LegacyModLocks.beside(lock, () -> counted(generator, () -> body.accept(called)));
                 return;
             }
         }
         LegacyModLocks.generation(lock, level, cx, cz, () -> {
-            body.accept(generator);
+            counted(generator, () -> body.accept(generator));
             if (turn == null && !once.isEmpty() && lock.getHoldCount() == 1 && set(generator)) setUp.add(generator);
         });
     }

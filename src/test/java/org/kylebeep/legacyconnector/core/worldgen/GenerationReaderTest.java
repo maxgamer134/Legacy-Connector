@@ -67,11 +67,13 @@ class GenerationReaderTest {
         Path path = dir.resolve(file);
         Map<String, String> parents = new LinkedHashMap<>();
         Map<String, List<String>> interfaces = new HashMap<>();
+        Map<String, String> names = new HashMap<>(Map.of(name(Helper.class), "called/Helper", name(Below.class), "third/Below", name(Asks.class), "asks/Asks"));
+        names.putAll(renamed);
         try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(path))) {
             for (Class<?> c : classes) {
                 ClassWriter w = new ClassWriter(0);
                 try (var in = c.getClassLoader().getResourceAsStream(name(c) + ".class")) {
-                    new ClassReader(in).accept(new ClassRemapper(w, new SimpleRemapper(renamed)), 0);
+                    new ClassReader(in).accept(new ClassRemapper(w, new SimpleRemapper(names)), 0);
                 }
                 ClassReader made = new ClassReader(w.toByteArray());
                 parents.put(made.getClassName(), made.getSuperName());
@@ -116,7 +118,7 @@ class GenerationReaderTest {
         GenerationReader.read(third, asks, again);
         assertTrue(line(again).contains("\tturn\t"), line(again));
         // another build of the mod that is called, and none
-        var other = set(asks, jar("helper2.jar", Map.of(name(HelperCounts.class), name(Helper.class)), HelperCounts.class));
+        var other = set(asks, jar("helper2.jar", Map.of(name(HelperCounts.class), "called/Helper"), HelperCounts.class));
         assertFalse(GenerationReader.known(other, asks, kept));
         Path newer = dir.resolve("newer");
         GenerationReader.read(other, asks, newer);
