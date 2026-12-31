@@ -62,7 +62,7 @@
                 var Parser = Java.type('net.minecraft.nbt.TagParser');
                 function kind(id, items) {
                     return '{Identifier:"' + id + '",StacksHandler:{SavedBaseSize:' + items.length + ',Stacks:{Size:' + items.length + ',Items:['
-                        + items.map(function (item, i) { return '{Slot:' + i + ',id:"' + item + '",count:1}'; }).join(',') + ']}}}';
+                        + items.map(function (item, i) { return '{Slot:' + i + ',id:"' + item + '",count:1}'; }).join(',') + ']},Cosmetics:{Size:' + items.length + ',Items:[]}}}';
                 }
                 var tag = Parser.parseTag('{Curios:[' + [kind('ring', ['botania:magnetring', 'botania:reachring', 'botania:swapring']), kind('head', ['minecraft:emerald']),
                     kind('body', ['minecraft:gold_ingot']), kind('charm', ['minecraft:iron_ingot']), kind('curio', ['minecraft:diamond'])].join(',') + ']}');
