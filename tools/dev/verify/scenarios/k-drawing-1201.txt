@@ -1,6 +1,6 @@
 # Batch K drawing, 1.20.1: a screen that writes into RenderSystem.getModelViewStack() itself (model view edits, f6af402a21, e8a0cb59d8).
 # Monster Expansion's guidebook draws its bevelled captions through a frame buffer and sets that stack's top matrix to identity in place.
-# RED counts red-brown caption pixels in the three button rects; CONTROL 9f182b4a3f: RED must FAIL, the menu has no captions.
+# RED counts the two caption colours the ribbon under them does not have (the bevel's light and middle red) in the three button rects; CONTROL 9f182b4a3f: RED must FAIL, the menu has no captions.
 failures: all
 mods: 1.20.1 monsterexpansion-1.20.1-v0.7.6
 world: minecraft:flat
@@ -26,7 +26,7 @@ expect ^GuidebookScreen$ :: String(mc.screen==null?'none':mc.screen.getClass().g
 # the captions take the bevel path only with the mod's shader loaded; false means the check below says nothing
 expect ^BEVEL true$ :: 'BEVEL '+(Java.type('net.saksolm.monsterexpansion.client.SplitTextShader').BEVEL_INSTANCE!=null)
 js lcField=function(n){var f=mc.screen.getClass().getDeclaredField(n); f.setAccessible(true); return Number(f.get(mc.screen));}; 'lcField'
-js lcRed=function(){var out=[]; mc.executeBlocking(function(){var t=mc.getMainRenderTarget(); var I=Java.type('com.mojang.blaze3d.platform.NativeImage'); var i=new I(t.width,t.height,false); Java.type('com.mojang.blaze3d.systems.RenderSystem').bindTexture(t.getColorTextureId()); i.downloadTexture(0,false); var s=mc.getWindow().getGuiScale(); ['monsterInfoButton','pathologyButton','questsButton'].forEach(function(b){var x=lcField(b+'X'),y=lcField(b+'Y'),w=lcField(b+'W'),h=lcField(b+'H'),n=0; for(var px=Math.floor((x-1)*s);px<(x+w+1)*s;px++) for(var py=Math.floor((y-8)*s);py<(y+h+2)*s;py++){if(px<0||py<0||px>=t.width||py>=t.height) continue; var c=i.getPixelRGBA(px,t.height-1-py); var r=c&255,g=(c>>8)&255,bl=(c>>16)&255; if((Math.abs(r-75)<=24&&g<=34&&bl<=24)||(Math.abs(r-104)<=24&&g<=38&&bl<=27)) n++;} out.push(n);}); i.close();}); return out.join(' ');}; 'lcRed'
+js lcRed=function(){var out=[]; mc.executeBlocking(function(){var t=mc.getMainRenderTarget(); var I=Java.type('com.mojang.blaze3d.platform.NativeImage'); var i=new I(t.width,t.height,false); Java.type('com.mojang.blaze3d.systems.RenderSystem').bindTexture(t.getColorTextureId()); i.downloadTexture(0,false); var s=mc.getWindow().getGuiScale(); ['monsterInfoButton','pathologyButton','questsButton'].forEach(function(b){var x=lcField(b+'X'),y=lcField(b+'Y'),w=lcField(b+'W'),h=lcField(b+'H'),n=0; for(var px=Math.floor((x-1)*s);px<(x+w+1)*s;px++) for(var py=Math.floor((y-8)*s);py<(y+h+2)*s;py++){if(px<0||py<0||px>=t.width||py>=t.height) continue; var c=i.getPixelRGBA(px,t.height-1-py); var r=c&255,g=(c>>8)&255,bl=(c>>16)&255; if((Math.abs(r-151)<=12&&Math.abs(g-28)<=12&&Math.abs(bl-12)<=12)||(Math.abs(r-222)<=12&&Math.abs(g-60)<=12&&Math.abs(bl-48)<=12)) n++;} out.push(n);}); i.close();}); return out.join(' ');}; 'lcRed'
 expect ^RED [1-9][0-9]+ [1-9][0-9]+ [1-9][0-9]+$ :: 'RED '+lcRed()
 shot modelview-guidebook-menu
 close
