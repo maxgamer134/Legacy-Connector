@@ -112,6 +112,17 @@
                 return 'marked ' + id + ' ' + (mark == 'ivy' ? 'ivy' : stack.getEnchantments().size());
             });
         },
+        // what the game says about a worn bauble at a death
+        boundness: function (server, slot, index) {
+            return onServer(server, function (player) {
+                var stack = stacks(player, slot).getStackInSlot(index), old = Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$wrap(stack);
+                var Context = Java.type('top.theillusivec4.curios.api.SlotContext'), curio = Curios.getCurio(stack);
+                return 'bound ' + Java.type('legacyconnector.v1_7_10.baubles.common.lib.ItemStackHelper').isSoulBound(old)
+                    + ' kept ' + Java.from(Java.type('legacyconnector.v1_7_10.baubles.common.BaublesConfig').soulBoundEnchantments).join(' ')
+                    + ' tag ' + old.getEnchantmentTagList() + ' rule ' + (curio.isPresent() ? curio.get().getDropRule(new Context(slot, player, index, false, true),
+                        player.damageSources().genericKill(), false) : 'no curio') + ' alive ' + player.isAlive();
+            });
+        },
         // each of these items: how many are in slots, in the bag and on the ground
         whereAll: function (server, ids) {
             return onServer(server, function (player) {
