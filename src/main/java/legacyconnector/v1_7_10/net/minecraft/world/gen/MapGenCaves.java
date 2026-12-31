@@ -48,6 +48,7 @@ public class MapGenCaves extends MapGenBase {
         float pitchDrift = 0.0F;
         Random random = new Random(seed);
         mcc$biome = null;
+        mcc$column = 0L;
         if (maxStep <= 0) {
             int limit = range * 16 - 16;
             maxStep = limit - random.nextInt(limit / 4);

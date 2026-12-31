@@ -30,8 +30,8 @@ public class WorldGenFlowers extends WorldGenerator {
     }
 
     private Block plant() {
-        if (field_150552_a == null && mcc$byId != null) field_150552_a = mcc$byId.get();
-        return field_150552_a;
+        // looked up each time and not kept: two chunks may be decorated at once with the same generator
+        return field_150552_a == null && mcc$byId != null ? mcc$byId.get() : field_150552_a;
     }
 
     @Override

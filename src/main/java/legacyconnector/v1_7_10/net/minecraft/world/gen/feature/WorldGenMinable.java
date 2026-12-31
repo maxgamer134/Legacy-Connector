@@ -57,26 +57,28 @@ public class WorldGenMinable extends WorldGenerator {
         this.mineableBlockMeta = meta;
     }
 
-    private void mcc$lookUp() {
-        if (field_150519_a == null && mcc$oreById != null) field_150519_a = mcc$oreById.get();
-        if (field_150518_c == null && mcc$targetById != null) field_150518_c = mcc$targetById.get();
+    // looked up each time and not kept: several chunks may make veins at once
+    private Block mcc$ore() {
+        return field_150519_a == null && mcc$oreById != null ? mcc$oreById.get() : field_150519_a;
+    }
+
+    private Block mcc$target() {
+        return field_150518_c == null && mcc$targetById != null ? mcc$targetById.get() : field_150518_c;
     }
 
     /** Whether this makes veins of the block in plain stone. */
     public final boolean mcc$inStone(Block block) {
-        mcc$lookUp();
-        return field_150519_a == block && mineableBlockMeta == 0 && field_150518_c == Blocks.stone;
+        return mcc$ore() == block && mineableBlockMeta == 0 && mcc$target() == Blocks.stone;
     }
 
     @Override
     public boolean generate(World world, Random rand, int x, int y, int z) {
-        mcc$lookUp();
-        if (field_150519_a == null || field_150518_c == null) return false;
+        if (mcc$ore() == null || mcc$target() == null) return false;
         return org.kylebeep.legacyconnector.core.worldgen.OreSpread.vein(x, y, z, () -> mcc$vein(world, rand, x, y, z));
     }
 
     private boolean mcc$vein(World world, Random rand, int x, int y, int z) {
-        Block ore = field_150519_a, target = field_150518_c;
+        Block ore = mcc$ore(), target = mcc$target();
         float f = rand.nextFloat() * (float) Math.PI;
         double d0 = x + 8 + MathHelper.sin(f) * numberOfBlocks / 8.0F;
         double d1 = x + 8 - MathHelper.sin(f) * numberOfBlocks / 8.0F;

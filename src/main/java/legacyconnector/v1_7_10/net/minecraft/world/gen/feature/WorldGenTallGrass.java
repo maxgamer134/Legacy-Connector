@@ -24,14 +24,14 @@ public class WorldGenTallGrass extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
-        if (block == null && mcc$byId != null) block = mcc$byId.get();
-        if (block == null) return false;
+        Block plant = block == null && mcc$byId != null ? mcc$byId.get() : block; // not kept: two chunks may be decorated at once
+        if (plant == null) return false;
         while (y > 0 && LegacyFeatures.airOrLeaves(world, x, y, z)) y--;
         for (int i = 0; i < 128; i++) {
             int px = x + random.nextInt(8) - random.nextInt(8);
             int py = y + random.nextInt(4) - random.nextInt(4);
             int pz = z + random.nextInt(8) - random.nextInt(8);
-            if (world.isAirBlock(px, py, pz) && block.canBlockStay(world, px, py, pz)) world.setBlock(px, py, pz, block, meta, 2);
+            if (world.isAirBlock(px, py, pz) && plant.canBlockStay(world, px, py, pz)) world.setBlock(px, py, pz, plant, meta, 2);
         }
         return true;
     }

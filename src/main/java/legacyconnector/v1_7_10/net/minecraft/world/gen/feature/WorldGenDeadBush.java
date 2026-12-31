@@ -21,14 +21,14 @@ public class WorldGenDeadBush extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
-        if (field_150547_a == null && mcc$byId != null) field_150547_a = mcc$byId.get();
-        if (field_150547_a == null) return false;
+        Block plant = field_150547_a == null && mcc$byId != null ? mcc$byId.get() : field_150547_a; // not kept: two chunks may be decorated at once
+        if (plant == null) return false;
         while (y > 0 && LegacyFeatures.airOrLeaves(world, x, y, z)) y--;
         for (int i = 0; i < 4; i++) {
             int px = x + random.nextInt(8) - random.nextInt(8);
             int py = y + random.nextInt(4) - random.nextInt(4);
             int pz = z + random.nextInt(8) - random.nextInt(8);
-            if (world.isAirBlock(px, py, pz) && field_150547_a.canBlockStay(world, px, py, pz)) world.setBlock(px, py, pz, field_150547_a, 0, 2);
+            if (world.isAirBlock(px, py, pz) && plant.canBlockStay(world, px, py, pz)) world.setBlock(px, py, pz, plant, 0, 2);
         }
         return true;
     }

@@ -23,8 +23,8 @@ public class WorldGenLiquids extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
-        if (field_150521_a == null && mcc$byId != null) field_150521_a = mcc$byId.get();
-        if (field_150521_a == null) return false;
+        Block liquid = field_150521_a == null && mcc$byId != null ? mcc$byId.get() : field_150521_a; // not kept: two chunks may be decorated at once
+        if (liquid == null) return false;
         if (world.getBlock(x, y + 1, z) != Blocks.stone) return false;
         if (world.getBlock(x, y - 1, z) != Blocks.stone) return false;
         Block here = world.getBlock(x, y, z);
@@ -39,7 +39,7 @@ public class WorldGenLiquids extends WorldGenerator {
         if (world.isAirBlock(x + 1, y, z)) air++;
         if (world.isAirBlock(x, y, z - 1)) air++;
         if (world.isAirBlock(x, y, z + 1)) air++;
-        if (stone == 3 && air == 1) LegacyFeatures.spring(world, field_150521_a, x, y, z, random);
+        if (stone == 3 && air == 1) LegacyFeatures.spring(world, liquid, x, y, z, random);
         return true;
     }
 }

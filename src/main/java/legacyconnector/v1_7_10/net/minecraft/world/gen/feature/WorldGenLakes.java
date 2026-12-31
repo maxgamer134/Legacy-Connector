@@ -22,8 +22,8 @@ public class WorldGenLakes extends WorldGenerator {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
-        if (field_150556_a == null && mcc$byId != null) field_150556_a = mcc$byId.get();
-        if (field_150556_a == null) return false;
+        Block liquid = field_150556_a == null && mcc$byId != null ? mcc$byId.get() : field_150556_a; // not kept: two chunks may be decorated at once
+        if (liquid == null) return false;
         x -= 8;
         z -= 8;
         while (y > 5 && world.isAirBlock(x, y, z)) y--;
@@ -57,7 +57,7 @@ public class WorldGenLakes extends WorldGenerator {
                     Block b = world.getBlock(x + px, y + py, z + pz);
                     var material = b.getMaterial();
                     if (py >= 4 && material.isLiquid()) return false;
-                    if (py < 4 && !material.isSolid() && b != field_150556_a) return false;
+                    if (py < 4 && !material.isSolid() && b != liquid) return false;
                 }
             }
         }
@@ -66,7 +66,7 @@ public class WorldGenLakes extends WorldGenerator {
                 for (int py = 0; py < 8; py++) {
                     if (!shape[(px * 16 + pz) * 8 + py]) continue;
                     // the lower part is filled with the fluid, the upper part is cleared
-                    world.setBlock(x + px, y + py, z + pz, py >= 4 ? Blocks.air : field_150556_a, 0, 2);
+                    world.setBlock(x + px, y + py, z + pz, py >= 4 ? Blocks.air : liquid, 0, 2);
                 }
             }
         }
@@ -87,7 +87,7 @@ public class WorldGenLakes extends WorldGenerator {
                 }
             }
         }
-        if (field_150556_a.getMaterial() == legacyconnector.v1_7_10.net.minecraft.block.material.Material.lava) {
+        if (liquid.getMaterial() == legacyconnector.v1_7_10.net.minecraft.block.material.Material.lava) {
             for (int px = 0; px < 16; px++) {
                 for (int pz = 0; pz < 16; pz++) {
                     for (int py = 0; py < 8; py++) {
@@ -98,7 +98,7 @@ public class WorldGenLakes extends WorldGenerator {
                 }
             }
         }
-        if (field_150556_a.getMaterial() == legacyconnector.v1_7_10.net.minecraft.block.material.Material.water) {
+        if (liquid.getMaterial() == legacyconnector.v1_7_10.net.minecraft.block.material.Material.water) {
             for (int px = 0; px < 16; px++) {
                 for (int pz = 0; pz < 16; pz++) {
                     try {
