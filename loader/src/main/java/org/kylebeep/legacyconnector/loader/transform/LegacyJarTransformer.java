@@ -1453,8 +1453,6 @@ public final class LegacyJarTransformer {
             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
             result.links.forgetReferencesFrom(droppedMixins);
         }
-        String generation = GenerationTable.of(nodes.values(), GenerationTable.game(hierarchy));
-        if (generation != null) outResources.put(GenerationTable.RESOURCE, generation.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         byte[] additions = CoremodAdditionMixins.config(jar, nodes.keySet());
         if (additions != null) {
             String config = CoremodAdditionMixins.configName(jar);

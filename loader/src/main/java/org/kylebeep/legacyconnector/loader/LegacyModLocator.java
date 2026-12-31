@@ -1105,8 +1105,6 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     .map(Path::toString).collect(java.util.stream.Collectors.joining(java.io.File.pathSeparator)));
             // One coremod class loader per API flavour (1.7.10; 1.6.4 and 1.5.2; 1.12.2), loaded on the first class of a jar that uses it.
             var coremods = new java.util.EnumMap<LegacyVersion, org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers>(LegacyVersion.class);
-            String runtimeFolder = LoaderFlags.RUNTIME_CLASSES.get();
-            org.kylebeep.legacyconnector.loader.transform.RuntimeReads.from(runtimeJar != null ? runtimeJar : runtimeFolder == null ? null : Path.of(runtimeFolder));
             boolean captureThaumcraftFix = org.kylebeep.legacyconnector.loader.transform.compat.ThaumcraftFixCoreEvidence.eligible(loading);
             Map<Path, Path> proofOwners = new LinkedHashMap<>();
             Set<Path> rebuiltCoremodTargets = new HashSet<>();

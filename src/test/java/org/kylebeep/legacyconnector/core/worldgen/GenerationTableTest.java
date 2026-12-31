@@ -1,4 +1,4 @@
-package org.kylebeep.legacyconnector.loader.transform;
+package org.kylebeep.legacyconnector.core.worldgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -54,6 +54,26 @@ class GenerationTableTest {
         }
     }
 
+    /** Two blocks of the jar: one counts, one keeps nothing. */
+    static class Counts {
+        static int count;
+
+        void onBlockAdded(int x) {
+            count += x;
+        }
+    }
+
+    static class Plain {
+        void onBlockAdded(int x) {}
+    }
+
+    /** Reads what the block counts. */
+    static class Looks {
+        int generate(int x) {
+            return Counts.count + x;
+        }
+    }
+
     private static final GenerationState.Code OUTSIDE = new GenerationState.Code() {
         @Override
         public ClassNode get(String name) {
@@ -62,9 +82,15 @@ class GenerationTableTest {
 
         @Override
         public List<String> parents(String name) {
-            return name.startsWith("game/") || name.equals("java/lang/Object") ? List.of() : null;
+            return name.startsWith("game/") || name.equals("net/minecraft/block/Block") || name.equals("java/lang/Object") ? List.of() : null;
         }
     };
+
+    private static ClassNode block(Class<?> type) {
+        ClassNode c = node(type, null);
+        c.superName = "net/minecraft/block/Block";
+        return c;
+    }
 
     private static ClassNode node(Class<?> type, String is) {
         String name = type.getName().replace('.', '/');
@@ -107,6 +133,41 @@ class GenerationTableTest {
         String[] read = table(node(Generator.class, "IWorldGenerator"), node(Command.class, null)).get("generate");
         assertEquals("turn", read[2]);
         assertTrue(read[7].contains("Generator.last") && !read[7].contains("Generator.x "), read[7]);
+    }
+
+    /** The block's code takes the turn, not the generator: others place the block too. One that looks at what the block keeps takes it as well. */
+    @Test
+    void whatABlockKeepsIsTheBlocksOwnTurn() {
+        var jar = List.of(node(Generator.class, "IWorldGenerator"), block(Counts.class), block(Plain.class));
+        var answers = GenerationTable.answers(jar, OUTSIDE);
+        assertEquals(java.util.Set.of(Counts.class.getName().replace('.', '/') + ".onBlockAdded"), answers.placed().keySet());
+        assertTrue(answers.generators().get(0).free(), answers.toString());
+        assertEquals("turn", table(node(Looks.class, "IWorldGenerator"), block(Counts.class)).get("generate")[2]);
+    }
+
+    abstract static class HandedOut {
+        abstract boolean generate(int x);
+    }
+
+    /** Runs a tree somebody hands it. */
+    static class Plants {
+        HandedOut own;
+
+        void generate(HandedOut tree, int x) {
+            tree.generate(x);
+        }
+    }
+
+    @Test
+    void aTreeSomebodyHandsOutMayBeAnybodysCode() {
+        ClassNode c = node(Plants.class, "IWorldGenerator");
+        for (var m : c.methods) {
+            if (!m.name.equals("generate")) continue;
+            for (var i : m.instructions) if (i instanceof org.objectweb.asm.tree.MethodInsnNode call) call.owner = "net/minecraft/world/gen/feature/WorldGenerator";
+        }
+        String[] row = table(c).get("generate");
+        assertEquals("turn", row[2]);
+        assertTrue(row[7].contains("any mod's"), row[7]);
     }
 
     @Test

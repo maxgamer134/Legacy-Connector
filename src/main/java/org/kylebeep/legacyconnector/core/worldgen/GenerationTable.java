@@ -1,4 +1,4 @@
-package org.kylebeep.legacyconnector.loader.transform;
+package org.kylebeep.legacyconnector.core.worldgen;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -13,13 +13,11 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * What the generation code of a translated jar keeps ({@link GenerationState}), as a file in that jar: the running game reads it to decide which generators may
- * run beside each other. One line per entry point: class, method, {@code free} or {@code turn}, the fields set up by the first call, the places a call needs a
+ * What the generation code of a translated jar keeps ({@link GenerationState}), as {@link GenerationReader} writes it down and {@link GenerationPlan} reads it.
+ * One line per entry point: class, method, {@code free} or {@code turn}, the fields set up by the first call, the places a call needs a
  * copy of, static scratch, randoms that run on, and what is shared with the reason.
  */
 public final class GenerationTable {
-    public static final String RESOURCE = "META-INF/legacyconnector/generation-state.tsv";
-
     private GenerationTable() {}
 
     /** The game's types a generation entry point belongs to, by simple name, with the entry points each has. */
@@ -37,33 +35,6 @@ public final class GenerationTable {
     /** Whether a class of the layer is followed like the jar's: the old game's own generators, which mods build on. */
     public static boolean followed(String name) {
         return name.startsWith("legacyconnector/") && name.contains("/world/gen/") && !name.endsWith("/ChunkProviderServer");
-    }
-
-    private static final Map<String, java.util.Optional<ClassNode>> GAME = new java.util.concurrent.ConcurrentHashMap<>();
-
-    /** The classes outside a jar in the middle of its translation. */
-    static GenerationState.Code game(Hierarchy hierarchy) {
-        return new GenerationState.Code() {
-            @Override
-            public ClassNode get(String name) {
-                return !followed(name) ? null : GAME.computeIfAbsent(name, n -> {
-                    byte[] bytes = RuntimeReads.bytes(n + ".class");
-                    if (bytes == null) return java.util.Optional.empty();
-                    ClassNode c = new ClassNode();
-                    new org.objectweb.asm.ClassReader(bytes).accept(c, org.objectweb.asm.ClassReader.SKIP_DEBUG | org.objectweb.asm.ClassReader.SKIP_FRAMES);
-                    return java.util.Optional.of(c);
-                }).orElse(null);
-            }
-
-            @Override
-            public List<String> parents(String name) {
-                var info = hierarchy.find(name);
-                if (info == null) return null;
-                List<String> out = new ArrayList<>(info.interfaces);
-                if (info.superName != null) out.add(0, info.superName);
-                return out;
-            }
-        };
     }
 
     /** The entry points of a jar's classes: class, method and descriptor. */
@@ -105,12 +76,27 @@ public final class GenerationTable {
      * of one. What a call leaves in a field for other code of the mod to read is no scratch either: a call with a copy would leave it there.
      */
     public static List<GenerationState.Verdict> verdicts(Collection<ClassNode> jar, GenerationState.Code code) {
+        return answers(jar, code).generators();
+    }
+
+    /**
+     * @param generators the verdict of every entry point
+     * @param judged the blocks and tile entities of the jar
+     * @param placed what blocks and tile entities do when they are placed and share, by class and method: such code runs one call at a time ({@link PlacedCode})
+     */
+    public record Answers(List<GenerationState.Verdict> generators, Map<String, String> placed, Set<String> judged) {}
+
+    public static Answers answers(Collection<ClassNode> jar, GenerationState.Code code) {
         List<String[]> entries = entries(jar, code);
         List<GenerationState.Verdict> out = new ArrayList<>();
-        if (entries.isEmpty()) return out;
+        Map<String, String> placed = new TreeMap<>();
+        Set<String> judged = new java.util.TreeSet<>();
         GenerationState state = new GenerationState(jar, code);
+        for (ClassNode c : jar) if (state.isPlaced(c.name)) judged.add(c.name);
+        if (entries.isEmpty() && judged.isEmpty()) return new Answers(out, placed, judged);
         for (String[] e : entries) out.add(state.verdict(e[0], e[1], e[2]));
-        Set<String> elsewhere = state.readElsewhere();
+        List<GenerationState.Verdict> blocks = state.placed();
+        Set<String> elsewhere = state.readElsewhere(), maybe = state.writtenUnread();
         // by field: who writes it where every generator sees it; by generator class and field: who writes the generator's own
         Map<String, String> written = new HashMap<>(), ownWritten = new HashMap<>(), ownRead = new HashMap<>();
         for (GenerationState.Verdict v : out) {
@@ -128,28 +114,54 @@ public final class GenerationTable {
                 else ownWritten.putIfAbsent(type + field, v.root());
             }
         }
+        for (GenerationState.Verdict v : blocks) {
+            v.shared().forEach((field, why) -> written.putIfAbsent(field, v.root()));
+            for (String field : v.statics()) written.putIfAbsent(field, v.root());
+            for (String at : v.once()) written.putIfAbsent(at.substring(Math.max(at.indexOf(' '), at.lastIndexOf('>')) + 1), v.root());
+            for (Set<String> read : List.of(v.reads(), v.ownReads(), v.shared().keySet())) for (String field : read) elsewhere.add(bare(field));
+        }
+        for (GenerationState.Verdict v : blocks) {
+            List<String> why = new ArrayList<>(v.shared().keySet());
+            why.addAll(v.statics());
+            why.addAll(v.once());
+            for (String field : v.reads()) if (written.containsKey(field)) why.add(field);
+            if (!why.isEmpty()) placed.merge(v.root(), String.join(" ", why), (a, b) -> a + " " + b);
+        }
         for (int i = 0; i < out.size(); i++) {
             GenerationState.Verdict v = out.get(i);
             String type = v.root().substring(0, v.root().lastIndexOf('.') + 1);
             Map<String, String> shared = new TreeMap<>(v.shared());
-            for (String field : v.reads()) if (written.containsKey(field)) shared.putIfAbsent(field, "written by " + written.get(field));
+            for (String field : v.reads()) {
+                if (written.containsKey(field)) shared.putIfAbsent(field, "written by " + written.get(field));
+                else if (maybe != null && maybe.contains(field)) shared.putIfAbsent(field, "perhaps written by code that could not be followed");
+            }
             for (String field : v.ownReads()) {
                 String by = ownWritten.getOrDefault(type + field, written.get(field));
                 if (by != null) shared.putIfAbsent(field, "own, written by " + by);
+                else if (maybe != null && maybe.contains(field)) shared.putIfAbsent(field, "own, perhaps written by code that could not be followed");
             }
             for (Set<String> scratch : List.of(v.own(), v.statics())) for (String field : scratch) {
-                String bare = field.endsWith("[]") || field.endsWith("{}") ? field.substring(0, field.length() - 2) : field;
-                if (elsewhere.contains(bare)) shared.putIfAbsent(field, "read by other code of the mod");
+                if (elsewhere.contains(bare(field))) shared.putIfAbsent(field, "read by other code of the mod");
             }
             for (String field : v.own()) if (ownRead.containsKey(type + field)) shared.putIfAbsent(field, "own, read by " + ownRead.get(type + field));
             if (shared.size() > v.shared().size()) out.set(i, v.with(shared));
         }
-        return out;
+        return new Answers(out, placed, judged);
     }
 
-    /** The file, or null for a jar without generation code. */
-    public static String of(Collection<ClassNode> jar, GenerationState.Code code) {
-        List<GenerationState.Verdict> all = verdicts(jar, code);
+    /** The field without what is meant of it. */
+    private static String bare(String field) {
+        for (String of : List.of("[]", "{}", "#seed")) if (field.endsWith(of)) return field.substring(0, field.length() - of.length());
+        return field;
+    }
+
+    /** The table of a jar, or null when it has no generation code. */
+    static String of(Collection<ClassNode> jar, GenerationState.Code code) {
+        return text(answers(jar, code));
+    }
+
+    static String text(Answers answers) {
+        List<GenerationState.Verdict> all = answers.generators();
         if (all.isEmpty()) return null;
         StringBuilder out = new StringBuilder();
         for (GenerationState.Verdict v : all) {

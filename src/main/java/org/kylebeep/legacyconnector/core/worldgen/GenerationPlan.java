@@ -1,13 +1,8 @@
 package org.kylebeep.legacyconnector.core.worldgen;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.IdentityHashMap;
@@ -22,13 +17,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * How the calls of one generator of an old mod may run, from what its translated jar says of its code ({@code META-INF/legacyconnector/generation-state.tsv},
- * written by the loader's {@code GenerationTable}): beside each other, each call with a copy of the fields the code fills before it reads them, or in the mod's
- * turn, as the old game made one chunk at a time. What the file does not say takes the turn.
+ * How the calls of one generator of an old mod may run, from what is known of its code ({@link GenerationReader}): beside each other, each call with a copy of the fields the code fills before it reads them, or in the mod's
+ * turn, as the old game made one chunk at a time. What is not known, or not yet, takes the turn.
  */
 public final class GenerationPlan {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
-    static final String TABLE = "META-INF/legacyconnector/generation-state.tsv";
     private static final GenerationPlan TURN = new GenerationPlan("nothing is known of its code", List.of(), List.of());
 
     /** Why the calls take the mod's turn; null when they need not. */
@@ -47,32 +40,36 @@ public final class GenerationPlan {
 
     // ------------------------------------------------------------------ the table
 
-    private static final Map<Module, Map<String, String[]>> TABLES = new ConcurrentHashMap<>();
+    private static final Map<String, String[]> ROWS = new ConcurrentHashMap<>();
+    /** How often a generator was asked for that nothing is known of. */
+    private static final Map<String, java.util.concurrent.atomic.LongAdder> ASKED = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Map<String, GenerationPlan>> PLANS = new ConcurrentHashMap<>();
+
+    static void know(String[] row) {
+        if (row.length >= 8) ROWS.put(row[0].replace('/', '.') + " " + row[1], row);
+    }
+
+    static long asked(Collection<String> classes) {
+        long out = 0;
+        for (var e : ASKED.entrySet()) if (classes.contains(e.getKey())) out += e.getValue().sum();
+        return out;
+    }
 
     /** The plan for calls of {@code method} on objects of the class. */
     static GenerationPlan of(Class<?> type, String method) {
-        return PLANS.computeIfAbsent(type, k -> new ConcurrentHashMap<>()).computeIfAbsent(method, m -> {
-            String[] row = TABLES.computeIfAbsent(type.getModule(), GenerationPlan::table).get(type.getName() + " " + method);
-            GenerationPlan plan = row == null ? TURN : read(row, type);
-            if (row != null) LOG.info("Old generator {}: {}", type.getName(), plan.turn == null ? "its calls run beside each other" : "one call at a time, " + plan.turn);
+        Map<String, GenerationPlan> plans = PLANS.computeIfAbsent(type, k -> new ConcurrentHashMap<>());
+        GenerationPlan known = plans.get(method);
+        if (known != null) return known;
+        String[] row = ROWS.get(type.getName() + " " + method);
+        if (row == null) { // it may still come
+            ASKED.computeIfAbsent(type.getName().replace('.', '/'), k -> new java.util.concurrent.atomic.LongAdder()).increment();
+            return TURN;
+        }
+        return plans.computeIfAbsent(method, m -> {
+            GenerationPlan plan = read(row, type);
+            LOG.info("Old generator {}: {}", type.getName(), plan.turn == null ? "its calls run beside each other" : "one call at a time, " + plan.turn);
             return plan;
         });
-    }
-
-    private static Map<String, String[]> table(Module module) {
-        Map<String, String[]> out = new ConcurrentHashMap<>();
-        try (InputStream in = module.getResourceAsStream(TABLE)) {
-            if (in == null) return out;
-            BufferedReader lines = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            for (String line; (line = lines.readLine()) != null;) {
-                String[] row = line.split("\t", -1);
-                if (row.length >= 8) out.put(row[0].replace('/', '.') + " " + row[1], row);
-            }
-        } catch (IOException e) {
-            LOG.warn("The generation code of {} is not known, its generators take turns: {}", module.getName(), e.toString());
-        }
-        return out;
     }
 
     static GenerationPlan read(String[] row, Class<?> type) {
@@ -257,7 +254,7 @@ public final class GenerationPlan {
     }
 
     <G> void call(ReentrantLock lock, G generator, net.minecraft.server.level.ServerLevel level, int cx, int cz, Consumer<G> body) {
-        if (turn == null && !lock.isHeldByCurrentThread() && ready(generator)) {
+        if (turn == null && !lock.isHeldByCurrentThread() && ready(generator) && PlacedCode.ready()) {
             G mine = null;
             try {
                 mine = own(generator);

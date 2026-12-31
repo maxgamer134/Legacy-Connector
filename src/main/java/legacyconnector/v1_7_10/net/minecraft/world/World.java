@@ -835,7 +835,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 BlockState state = (BlockState) entry[0];
                 Block block = BlockBridge.legacyBlock(state);
                 int meta = BlockBridge.legacyMeta(state);
-                TileEntity te = block != null && block.hasTileEntity(meta) ? block.createTileEntity(this, meta) : null;
+                TileEntity te = block != null && block.hasTileEntity(meta) ? org.kylebeep.legacyconnector.core.worldgen.PlacedCode.get(block, () -> block.createTileEntity(this, meta)) : null;
                 if (te != null) {
                     te.worldObj = this;
                     te.xCoord = p.getX();
@@ -1886,7 +1886,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             if (!undirected && (torch || block instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockFire) && mcc$besideUnknown(pos(x, y, z))) return;
         }
         try {
-            block.onBlockAdded(this, x, y, z);
+            org.kylebeep.legacyconnector.core.worldgen.PlacedCode.run(block, () -> block.onBlockAdded(this, x, y, z));
         } catch (RuntimeException | LinkageError e) {
             if (FAILED_GENERATED_ADDED.add(block.getClass())) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldGen").warn("onBlockAdded of the generated block {} failed (logged once)",
@@ -2818,7 +2818,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 Block block = BlockBridge.legacyBlock(modernState);
                 int meta = BlockBridge.legacyMeta(modernState);
                 if (block == null || !block.hasTileEntity(meta)) return null;
-                TileEntity te = block.createTileEntity(this, meta);
+                TileEntity te = org.kylebeep.legacyconnector.core.worldgen.PlacedCode.get(block, () -> block.createTileEntity(this, meta));
                 // a vanilla block whose shim has no factory of its own (chests, dispensers, hoppers): the view of a detached modern
                 // block entity holds what the populator puts in until the block is placed, else far chests came out empty (#124)
                 if (te == null && modernState.getBlock() instanceof net.minecraft.world.level.block.EntityBlock provider) {

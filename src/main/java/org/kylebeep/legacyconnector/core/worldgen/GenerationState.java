@@ -1,4 +1,4 @@
-package org.kylebeep.legacyconnector.loader.transform;
+package org.kylebeep.legacyconnector.core.worldgen;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -54,6 +54,11 @@ public final class GenerationState {
 
         /** The superclass and the interfaces of a class that is not followed, or null when nothing is known of it. */
         List<String> parents(String name);
+
+        /** Every class of another jar that extends or implements the class. */
+        default Collection<String> subclasses(String name) {
+            return List.of();
+        }
     }
 
     /** Where a value may come from. {@code path}: the fields it was read through, outermost first. */
@@ -84,6 +89,12 @@ public final class GenerationState {
         /** Named by what hides it. */ OTHER
     }
 
+    /** So many places one method may touch, and so many steps the code of one jar may take (counted, not timed: the same jar has the same answer everywhere). */
+    private static final int PLACES = 1500;
+    private static final long STEPS = 60_000_000L;
+    /** A call that more methods may answer than this is one place where all their summaries meet, instead of all of them at every call. */
+    private static final int FEW = 4;
+    private static final String ANY = "any ";
     private static final int DEPTH = 4, WIDEST = 24, LONGEST = 20_000, MOST = 40_000, ROUNDS = 40;
     /** Inside an array, inside a collection, the state of a random; further down than is followed. */
     private static final String ELEMENT = "[]", INSIDE = "{}", SEED = "#seed", DEEP = ">...";
@@ -105,6 +116,8 @@ public final class GenerationState {
         boolean writesWorld;
         final Set<Key> callers = new LinkedHashSet<>();
         int rounds;
+        /** When the method was first called for: what it calls comes later and is read first. */
+        int order;
     }
 
     private record Key(String owner, String name, String desc) {
@@ -144,7 +157,13 @@ public final class GenerationState {
     private final Map<String, ClassNode> own = new LinkedHashMap<>();
     private final Map<String, Set<String>> subclasses = new HashMap<>();
     private final Map<Key, Summary> summaries = new HashMap<>();
-    private final ArrayDeque<Key> queue = new ArrayDeque<>();
+    private final java.util.PriorityQueue<Key> queue = new java.util.PriorityQueue<>((a, b) -> Integer.compare(summaries.get(b).order, summaries.get(a).order));
+    private long steps;
+    /** Only what calls answer is asked for: where values come from is worked out first, what is done with them after. */
+    private boolean values;
+    /** Some code could not be read to its end: what it writes is not known. */
+    private final Set<Key> unread = new LinkedHashSet<>();
+    private String exhausted;
     private final Set<Key> queued = new HashSet<>();
 
     /** @param jar the classes of the jar, as they are written */
@@ -214,8 +233,30 @@ public final class GenerationState {
 
     private MethodNode declared(String owner, String name, String desc) {
         ClassNode c = node(owner);
-        if (c != null) for (MethodNode m : c.methods) if (m.name.equals(name) && m.desc.equals(desc)) return m;
-        return null;
+        return c == null ? null : methods.computeIfAbsent(c, k -> {
+            Map<String, MethodNode> out = new HashMap<>();
+            for (MethodNode m : k.methods) out.putIfAbsent(m.name + m.desc, m);
+            return out;
+        }).get(name + desc);
+    }
+
+    private final Map<ClassNode, Map<String, MethodNode>> methods = new java.util.IdentityHashMap<>();
+    /** The followed methods a call may run, by what the call names. */
+    private final Map<Key, List<Key>> answering = new HashMap<>();
+
+    private List<Key> answering(Key named) {
+        return answering.computeIfAbsent(named, k -> {
+            Set<Key> out = new LinkedHashSet<>();
+            Key exact = find(k.owner, k.name, k.desc);
+            if (exact != null) out.add(exact);
+            Set<String> below = new TreeSet<>(subclasses.getOrDefault(k.owner, Set.of()));
+            if (!game(k.owner) && !library(k.owner)) below.addAll(code.subclasses(k.owner));
+            for (String sub : below) {
+                MethodNode o = declared(sub, k.name, k.desc);
+                if (o != null && (o.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_STATIC)) == 0) out.add(new Key(sub, k.name, k.desc));
+            }
+            return List.copyOf(out);
+        });
     }
 
     /** The followed method a call on {@code owner} runs when nothing overrides it, or null. */
@@ -458,6 +499,9 @@ public final class GenerationState {
     /** Objects that belong to one place of the world, or to one stack: who changes them is at that place. */
     private static final Set<String> PLACED = Set.of("TileEntity", "Entity", "ItemStack", "NBTBase", "Chunk", "BlockEntity", "ChunkAccess", "Tag", "CompoundTag");
 
+    /** One object for all places. */
+    private static final Set<String> REGISTERED = Set.of("Block", "Item", "BiomeGenBase", "Biome", "WorldGenerator");
+
     private void write(Deed d, Src at, String step, String owner) {
         if (at.kind == Kind.FRESH) return;
         if (at.kind != Kind.WORLD) d.write(at.then(step));
@@ -635,6 +679,15 @@ public final class GenerationState {
         return d;
     }
 
+    /** Generation code that a call may start in an object nobody can name. */
+    private static final Set<String> GENERATES = Set.of("generate", "decorate", "populate", "provideChunk", "generateChunk", "genTerrainBlocks", "replaceBlocksForBiome", "buildSurface");
+    private static final Set<String> GENERATORS = Set.of("WorldGenerator", "BiomeGenBase", "Biome", "BiomeDecorator", "IChunkProvider", "IChunkGenerator", "MapGenBase", "IWorldGenerator");
+
+    /** Whether an object comes from the game, or from whoever called the method. */
+    private static boolean handedOut(Src s) {
+        return s.kind == Kind.WORLD || s.kind == Kind.OTHER || s.kind == Kind.PARAM && s.param > 0 && s.path.isEmpty();
+    }
+
     /** Everything a call may do, in the terms of the method that calls. */
     private Deed call(Key from, AbstractInsnNode insn, List<? extends Val> args, Set<Src> inside) {
         if (insn instanceof InvokeDynamicInsnNode dyn) {
@@ -651,15 +704,14 @@ public final class GenerationState {
             return d;
         }
         MethodInsnNode m = (MethodInsnNode) insn;
-        Set<Key> targets = new LinkedHashSet<>();
+        Collection<Key> targets = List.of();
         Key exact = m.owner.startsWith("[") ? null : find(m.owner, m.name, m.desc);
-        if (exact != null) targets.add(exact);
+        if (exact != null) targets = List.of(exact);
         boolean open = m.getOpcode() == Opcodes.INVOKEVIRTUAL || m.getOpcode() == Opcodes.INVOKEINTERFACE;
         if (open && !m.owner.equals("java/lang/Object") && !m.owner.startsWith("[")) {
-            for (String sub : subclasses.getOrDefault(m.owner, Set.of())) {
-                MethodNode o = declared(sub, m.name, m.desc);
-                if (o != null && (o.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_STATIC)) == 0) targets.add(new Key(sub, m.name, m.desc));
-            }
+            Key named = new Key(m.owner, m.name, m.desc);
+            targets = answering(named);
+            if (targets.size() > FEW) targets = List.of(new Key(ANY + m.owner, m.name, m.desc)); // read as one method that does what any of them does
         }
         List<Deed> all = new ArrayList<>();
         if (exact == null) {
@@ -671,6 +723,14 @@ public final class GenerationState {
             else all.add(foreign(new Deed(), out));
         }
         for (Key k : targets) all.add(apply(new Deed(), summary(k, from), args, inside, false));
+        if (open && GENERATES.contains(m.name) && game(m.owner) && args.get(0).from.stream().anyMatch(GenerationState::handedOut) && extendsAny(m.owner, GENERATORS)) {
+            // a biome's decoration, the tree a biome hands out: any mod may have made it
+            Src s = new Src(Kind.OTHER, 0, "generator of the game's or any mod's: " + simple(m.owner) + "." + m.name);
+            Deed d = new Deed();
+            d.read(s);
+            d.write(s);
+            all.add(d);
+        }
         if (all.size() == 1) return all.get(0);
         Deed d = new Deed();
         Set<Src> assigned = null;
@@ -692,6 +752,7 @@ public final class GenerationState {
         Summary s = summaries.get(k);
         if (s == null) {
             summaries.put(k, s = new Summary());
+            s.order = summaries.size();
             enqueue(k);
         }
         if (caller != null) s.callers.add(caller);
@@ -715,6 +776,7 @@ public final class GenerationState {
                 else if (cut >= 0) for (Src held : inside) out.add(join(held, s.path.substring(cut + 1)));
             } else out.add(join(a, s.path));
         }
+        steps += out.size();
         return out;
     }
 
@@ -724,7 +786,7 @@ public final class GenerationState {
             String last = new Src(Kind.PARAM, 0, path).last();
             int dot = last.lastIndexOf('.');
             String owner = dot < 0 ? null : last.substring(0, dot);
-            return owner == null || game(owner) || extendsAny(owner, PLACED) ? WORLD : new Src(Kind.OTHER, 0, last);
+            return owner == null || extendsAny(owner, PLACED) || game(owner) && !extendsAny(owner, REGISTERED) ? WORLD : new Src(Kind.OTHER, 0, last);
         }
         Src out = base;
         for (String step : path.split(">")) {
@@ -735,17 +797,25 @@ public final class GenerationState {
     }
 
     private Deed apply(Deed d, Summary s, List<? extends Val> args, Set<Src> inside, boolean function) {
-        s.effects.forEach((x, e) -> {
-            for (Src at : translate(x, args, inside)) if (at.kind != Kind.FRESH && at.kind != Kind.WORLD) d.effects.merge(at, e, (a, b) -> a | b);
-        });
-        for (Src x : s.exposed) for (Src at : translate(x, args, inside)) if (at.kind != Kind.FRESH && at.kind != Kind.WORLD) d.exposed.add(at);
-        for (Src x : s.guards) for (Src at : translate(x, args, inside)) if (at.kind != Kind.FRESH) d.guards.add(at);
+        steps++;
+        if (!values) {
+            s.effects.forEach((x, e) -> {
+                boolean seen = s.exposed.contains(x);
+                for (Src at : translate(x, args, inside)) {
+                    if (at.kind == Kind.FRESH || at.kind == Kind.WORLD) continue;
+                    d.effects.merge(at, e, (a, b) -> a | b);
+                    if (seen) d.exposed.add(at);
+                }
+            });
+            for (Src x : s.exposed) if (!s.effects.containsKey(x)) for (Src at : translate(x, args, inside)) if (at.kind != Kind.FRESH && at.kind != Kind.WORLD) d.exposed.add(at);
+            for (Src x : s.guards) for (Src at : translate(x, args, inside)) if (at.kind != Kind.FRESH) d.guards.add(at);
+        }
         if (!function) for (Src r : s.returns) d.returns.addAll(translate(r, args, inside));
         s.kept.forEach((param, held) -> {
             if (param < args.size() && args.get(param).from.contains(FRESH)) for (Src h : held) inside.addAll(outer(translate(h, args, inside)));
         });
         d.writesWorld |= s.writesWorld;
-        if (function || s.assigned == null) return d;
+        if (values || function || s.assigned == null) return d;
         for (Src a : s.assigned) {
             if (a.kind == Kind.STATIC) d.assigned.add(a);
             else if (a.kind == Kind.PARAM && a.param < args.size() && args.get(a.param).from.size() == 1) {
@@ -827,21 +897,58 @@ public final class GenerationState {
         now.effects.put(s, READ | WRITE);
         now.exposed.add(s);
         now.assigned = Set.of();
+        if (!why.equals("native code")) unread.add(k);
         publish(old, now);
     }
 
     private void read(Key k) {
+        if (++summaries.get(k).rounds > ROUNDS && !k.owner.startsWith(ANY)) {
+            unreadable(k, summaries.get(k), "code too long to follow");
+            return;
+        }
+        // what is put into an object of this method is only known when its calls are read: once more with that, until nothing is added
+        Set<Src> held = Set.of();
+        for (Set<Src> more; (more = read(k, held)) != null;) held = more;
+    }
+
+    /** @return what the method's own objects hold, when that is more than it was read with; null when it is done */
+    private Set<Src> read(Key k, Set<Src> held) {
         Summary old = summaries.get(k), now = new Summary();
+        if (k.owner.startsWith(ANY)) {
+            for (Key one : answering(new Key(k.owner.substring(ANY.length()), k.name, k.desc))) {
+                Summary s = summary(one, k);
+                steps += 1 + s.effects.size();
+                s.effects.forEach((at, e) -> now.effects.merge(at, e, (a, b) -> a | b));
+                now.returns.addAll(s.returns);
+                now.exposed.addAll(s.exposed);
+                now.guards.addAll(s.guards);
+                s.kept.forEach((param, held2) -> now.kept.computeIfAbsent(param, x -> new HashSet<>()).addAll(held2));
+                now.writesWorld |= s.writesWorld;
+                if (s.assigned == null) continue; // not read yet: this is read again when it is
+                if (now.assigned == null) now.assigned = new HashSet<>(s.assigned);
+                else now.assigned.retainAll(s.assigned);
+            }
+            if (now.effects.size() > PLACES) unreadable(k, old, "code that touches too much to follow");
+            else {
+                if (now.returns.size() > WIDEST) {
+                    now.returns.clear();
+                    now.returns.add(MANY);
+                }
+                publish(old, now);
+            }
+            return null;
+        }
         MethodNode m = declared(k.owner, k.name, k.desc);
         if (m == null || (m.access & Opcodes.ACC_NATIVE) != 0) {
             unreadable(k, old, "native code");
-            return;
+            return null;
         }
-        if (m.instructions.size() > LONGEST || ++old.rounds > ROUNDS) {
+        if (m.instructions.size() > LONGEST) {
             unreadable(k, old, "code too long to follow");
-            return;
+            return null;
         }
         Reader reader = new Reader(k, m);
+        reader.inside.addAll(held);
         List<int[]> edges = new ArrayList<>();
         Frame<Val>[] frames;
         int before;
@@ -861,10 +968,13 @@ public final class GenerationState {
                 }
             };
             try {
+                values = true;
                 frames = analyzer.analyze(k.owner, m);
             } catch (AnalyzerException | RuntimeException e) {
                 unreadable(k, old, "code that cannot be read");
-                return;
+                return null;
+            } finally {
+                values = false;
             }
             if (reader.inside.size() > WIDEST) {
                 reader.inside.clear();
@@ -878,6 +988,7 @@ public final class GenerationState {
             if (frames[i] == null) continue;
             Deed d = deeds[i] = deed(k, m.instructions.get(i), frames[i], reader.inside, now);
         }
+        if (reader.inside.size() > before && !reader.inside.contains(MANY)) return reader.inside.size() > WIDEST ? Set.of(MANY) : Set.copyOf(reader.inside);
         List<Set<Src>> in = assigned(m, frames, deeds, edges, now);
         Src[] setUp = setUp(m, frames, deeds, edges, in);
         for (int i = 0; i < n; i++) {
@@ -896,7 +1007,12 @@ public final class GenerationState {
             now.returns.clear();
             now.returns.add(MANY);
         }
+        if (now.effects.size() > PLACES) {
+            unreadable(k, old, "code that touches too much to follow");
+            return null;
+        }
         publish(old, now);
+        return null;
     }
 
     /** Which places have a value of this call at each instruction, and which are read before they have. */
@@ -1026,40 +1142,66 @@ public final class GenerationState {
             Key k = queue.poll();
             queued.remove(k);
             read(k);
+            if (steps > STEPS) throw new IllegalStateException("more than " + STEPS + " steps");
             if (summaries.size() > MOST) throw new IllegalStateException("more than " + MOST + " methods");
         }
     }
 
     // ------------------------------------------------------------------ entry points
 
+    /** Whether a class of the jar is a block or a tile entity, for which {@link #placed} answers. */
+    boolean isPlaced(String name) {
+        return own.containsKey(name) && extendsAny(name, Set.of("TileEntity", "BlockEntity", "Block"));
+    }
+
     /** What the game calls in a jar's blocks and tile entities when a generator places one. */
     private static final Set<String> CALLED_BACK = Set.of("onBlockAdded", "breakBlock", "onNeighborBlockChange", "neighborChanged", "canBlockStay", "canPlaceBlockAt", "createNewTileEntity",
             "createTileEntity", "hasTileEntity", "getLightValue", "getLightOpacity", "getStateFromMeta", "getMetaFromState", "onBlockPreDestroy", "validate", "setWorldObj", "setWorld", "setPos",
             "readFromNBT", "markDirty", "updateContainingBlockInfo", "onLoad", "onPlace", "onRemove", "newBlockEntity", "load", "setLevel");
 
-    /** What a call of {@code method} keeps. Its random is the call's own; every other object it is handed belongs to the world. */
+    /**
+     * What a call of {@code method} keeps. Its random is the call's own; every other object it is handed belongs to the world. What the blocks it places do
+     * when they are placed is not looked at: the game's features and other mods place them as well, so their code has an answer of its own ({@link #placed}).
+     */
     public Verdict verdict(String owner, String method, String desc) {
+        return verdict(owner, method, desc, new Src(Kind.PARAM, 0, ""));
+    }
+
+    /**
+     * The code of the jar's blocks and tile entities that runs when somebody places or removes a block. What a tile entity keeps in itself belongs to its place.
+     * What is called back in a game class's name is not followed from there: each block and tile entity answers for itself.
+     */
+    public List<Verdict> placed() {
+        List<Verdict> out = new ArrayList<>();
+        for (ClassNode c : own.values()) {
+            boolean tile = extendsAny(c.name, Set.of("TileEntity", "BlockEntity"));
+            if (!tile && !extendsAny(c.name, Set.of("Block"))) continue;
+            for (MethodNode m : c.methods) {
+                if ((m.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_STATIC | Opcodes.ACC_NATIVE)) != 0 || !CALLED_BACK.contains(m.name) && !(tile && m.name.equals("<init>"))) continue;
+                out.add(verdict(c.name, m.name, m.desc, m.name.equals("<init>") ? FRESH : WORLD));
+            }
+        }
+        return out;
+    }
+
+    private Verdict verdict(String owner, String method, String desc, Src self) {
         Key root = find(owner, method, desc);
         String name = owner + "." + method;
         if (root == null) return Verdict.not(name, "no code of its own", "another class of the game or of a mod runs");
+        if (exhausted != null) {
+            unread.add(root);
+            return Verdict.not(name, "too much code to follow", exhausted);
+        }
         Map<Src, Integer> effects = new HashMap<>();
         Set<Src> exposed = new HashSet<>(), guards = new HashSet<>();
         try {
-            if (run(root, new Src(Kind.PARAM, 0, ""), effects, exposed, guards)) {
-                for (ClassNode c : own.values()) {
-                    boolean tile = extendsAny(c.name, Set.of("TileEntity", "BlockEntity"));
-                    if (!tile && !extendsAny(c.name, Set.of("Block"))) continue;
-                    for (MethodNode m : c.methods) {
-                        if ((m.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_STATIC)) != 0) continue;
-                        if (CALLED_BACK.contains(m.name)) run(new Key(c.name, m.name, m.desc), WORLD, effects, exposed, guards);
-                        else if (tile && m.name.equals("<init>")) run(new Key(c.name, m.name, m.desc), FRESH, effects, exposed, guards);
-                    }
-                }
-            }
+            run(root, self, effects, exposed, guards);
         } catch (IllegalStateException e) {
+            exhausted = e.getMessage(); // what was read so far is not finished: no later answer may rest on it
+            unread.add(root);
             queue.clear();
             queued.clear();
-            return Verdict.not(name, "too much code to follow", e.getMessage());
+            return Verdict.not(name, "too much code to follow", exhausted);
         }
         return sorted(name, effects, exposed, guards);
     }
@@ -1103,6 +1245,42 @@ public final class GenerationState {
         ownReads.removeAll(shared.keySet());
         ownReads.removeAll(scratch);
         return new Verdict(name, scratch, copies, statics, once, running, shared, reads, ownReads);
+    }
+
+    /**
+     * The fields the code that could not be read to its end may write, or null when all could: every method it may call is looked through, without asking which
+     * object is meant. An array or a collection it reads counts as written.
+     */
+    Set<String> writtenUnread() {
+        if (unread.isEmpty()) return null;
+        Set<String> out = new HashSet<>();
+        Set<Key> seen = new HashSet<>(unread);
+        ArrayDeque<Key> todo = new ArrayDeque<>(unread);
+        while (!todo.isEmpty()) {
+            Key k = todo.poll();
+            if (k.owner.startsWith(ANY)) {
+                for (Key one : answering(new Key(k.owner.substring(ANY.length()), k.name, k.desc))) if (seen.add(one)) todo.add(one);
+                continue;
+            }
+            MethodNode m = declared(k.owner, k.name, k.desc);
+            if (m == null) continue;
+            for (AbstractInsnNode i : m.instructions) {
+                if (i instanceof FieldInsnNode f) {
+                    boolean writes = f.getOpcode() == Opcodes.PUTFIELD || f.getOpcode() == Opcodes.PUTSTATIC;
+                    if (writes) out.add(step(f.owner, f.name));
+                    if (f.desc.startsWith("[")) out.add(step(f.owner, f.name) + ELEMENT);
+                    else if (f.desc.startsWith("Ljava/util/")) out.add(step(f.owner, f.name) + INSIDE);
+                } else if (i instanceof MethodInsnNode c && !c.owner.startsWith("[")) {
+                    for (Key one : answering(new Key(c.owner, c.name, c.desc))) if (seen.add(one)) todo.add(one);
+                } else if (i instanceof InvokeDynamicInsnNode d) {
+                    for (Object o : d.bsmArgs) if (o instanceof Handle h && h.getTag() >= Opcodes.H_INVOKEVIRTUAL) {
+                        Key body = find(h.getOwner(), h.getName(), h.getDesc());
+                        if (body != null && seen.add(body)) todo.add(body);
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     /** The fields (as in {@link Verdict#own}) that code of the jar reads which none of the entry points asked for so far reaches. */

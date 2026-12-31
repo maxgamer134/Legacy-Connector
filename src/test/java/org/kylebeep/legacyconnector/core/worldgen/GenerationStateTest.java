@@ -1,4 +1,4 @@
-package org.kylebeep.legacyconnector.loader.transform;
+package org.kylebeep.legacyconnector.core.worldgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -321,6 +321,25 @@ class GenerationStateTest {
         }
     };
 
+    static class Holder {
+        Tree tree;
+    }
+
+    /** The shared tree comes out of an object of the call, where a method that answers nothing has put it. */
+    static class ThroughAnObject {
+        static final Tree ALL = new Tree();
+
+        static void put(Holder in) {
+            in.tree = ALL;
+        }
+
+        void generate(Random random, int x, int z) {
+            Holder own = new Holder();
+            put(own);
+            own.tree.size = x;
+        }
+    }
+
     private static ClassNode node(Class<?> type) {
         String name = type.getName().replace('.', '/');
         try (InputStream in = type.getClassLoader().getResourceAsStream(name + ".class")) {
@@ -406,6 +425,7 @@ class GenerationStateTest {
         assertEquals(Set.of("StaticScratch.height"), names(v.statics()));
         shared(StaticCache.class, "StaticCache.CACHE{}");
         shared(TreeOfAll.class, "Tree.size");
+        shared(ThroughAnObject.class, "Tree.size");
         shared(HandsOut.class, "HandsOut.last{}");
     }
 

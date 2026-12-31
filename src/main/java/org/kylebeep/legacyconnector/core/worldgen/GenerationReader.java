@@ -1,0 +1,352 @@
+package org.kylebeep.legacyconnector.core.worldgen;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.concurrent.CountDownLatch;
+import java.util.zip.CRC32;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import org.kylebeep.legacyconnector.core.LegacyConfig;
+import org.kylebeep.legacyconnector.core.LegacyModRecord;
+import org.kylebeep.legacyconnector.core.LegacyMods;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.tree.ClassNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Reads the generation code of the old mods ({@link GenerationTable}) while the game runs: one thread of the lowest priority, begun when the server has started,
+ * first the mods whose generators have been asked for most. Until a mod's answer is there its generators take turns ({@link GenerationPlan}), so nothing waits
+ * for it, and the land is the same before and after. What was found is kept by the jar's content and this check's version, with every question that was asked
+ * about code outside the jar and its answer; the file counts as long as all of these are answered the same.
+ */
+public final class GenerationReader {
+    private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
+    /** Counted up when {@link GenerationState} or {@link GenerationTable} answer differently. */
+    static final int VERSION = 1;
+
+    private GenerationReader() {}
+
+    /** A jar of the pack with classes of an old mod. */
+    record Jar(String name, Path path, Map<String, String> parents, Map<String, List<String>> interfaces) {}
+
+    private static boolean begun;
+    private static final CountDownLatch STARTED = new CountDownLatch(1);
+
+    /** The server is about to start: what is known from earlier is looked up beside it. */
+    public static synchronized void serverStarts() {
+        if (begun || LegacyMods.isEmpty() || !LegacyConfig.parallelLegacyGeneration()) return;
+        begun = true;
+        Thread t = new Thread(GenerationReader::work, "legacyconnector-generation-reader");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
+    /** The server has started: code that is not known yet is read. */
+    public static void serverStarted() {
+        STARTED.countDown();
+    }
+
+    private static void work() {
+        try {
+            Path folder = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get().resolve(".legacyconnector/generation");
+            String game = VERSION + " " + net.minecraft.SharedConstants.getCurrentVersion().getName() + " " + net.neoforged.fml.ModList.get().getModContainerById("neoforge").map(m -> m.getModInfo().getVersion().toString()).orElse("");
+            Set set = new Set(jars(), GenerationReader.class.getClassLoader(), game);
+            List<Jar> left = new ArrayList<>();
+            for (Jar jar : set.jars) if (!known(set, jar, folder)) left.add(jar);
+            STARTED.await();
+            while (!left.isEmpty()) {
+                Jar next = left.get(0);
+                long most = -1;
+                for (Jar jar : left) {
+                    long asked = GenerationPlan.asked(jar.parents.keySet());
+                    if (asked > most) {
+                        most = asked;
+                        next = jar;
+                    }
+                }
+                left.remove(next);
+                read(set, next, folder);
+            }
+        } catch (InterruptedException e) {
+            // the game ends
+        } catch (Throwable e) { // the mods take turns, as without it
+            LOG.warn("Reading the generation code of old mods ended early, the mods left take turns: {}", e.toString());
+        }
+    }
+
+    private static List<Jar> jars() {
+        List<Jar> out = new ArrayList<>();
+        java.util.Set<Object> seen = new java.util.HashSet<>();
+        for (LegacyModRecord mod : LegacyMods.all()) {
+            if (mod.container == null) continue;
+            var file = mod.container.getModInfo().getOwningFile().getFile();
+            if (!seen.add(file) || file.getFilePath().getFileSystem() != java.nio.file.FileSystems.getDefault() || !Files.isRegularFile(file.getFilePath())) continue;
+            Map<String, String> parents = new LinkedHashMap<>();
+            Map<String, List<String>> interfaces = new HashMap<>();
+            for (var c : file.getScanResult().getClasses()) {
+                String name = c.clazz().getInternalName();
+                parents.put(name, c.parent() == null ? "java/lang/Object" : c.parent().getInternalName());
+                interfaces.put(name, c.interfaces().stream().map(org.objectweb.asm.Type::getInternalName).toList());
+            }
+            out.add(new Jar(file.getFileName(), file.getFilePath(), parents, interfaces));
+        }
+        return out;
+    }
+
+    /** The old mods of the pack, and what may be asked of the code outside one of them. */
+    static final class Set {
+        final List<Jar> jars;
+        final String game;
+        private final ClassLoader layer;
+        private final Map<String, Jar> places = new HashMap<>();
+        private final Map<String, java.util.Set<String>> children = new HashMap<>();
+        private final Map<Jar, String> contents = new HashMap<>();
+
+        Set(List<Jar> jars, ClassLoader layer, String game) {
+            this.jars = jars;
+            this.layer = layer;
+            this.game = game;
+            for (Jar jar : jars) {
+                jar.parents.forEach((name, up) -> {
+                    if (places.putIfAbsent(name, jar) != null) return;
+                    children.computeIfAbsent(up, k -> new TreeSet<>()).add(name);
+                    for (String i : jar.interfaces.get(name)) children.computeIfAbsent(i, k -> new TreeSet<>()).add(name);
+                });
+            }
+        }
+
+        /** Names the classes of the jar by what they are: another build of a mod is another jar, the same one in another place is not. */
+        String content(Jar jar) {
+            return contents.computeIfAbsent(jar, j -> {
+                var all = new TreeMap<String, Long>();
+                try (ZipFile zip = new ZipFile(j.path.toFile())) {
+                    for (ZipEntry e : java.util.Collections.list(zip.entries())) if (e.getName().endsWith(".class")) all.put(e.getName(), e.getCrc());
+                    var sha = java.security.MessageDigest.getInstance("SHA-256");
+                    all.forEach((name, crc) -> sha.update((name + ' ' + crc + '\n').getBytes(StandardCharsets.UTF_8)));
+                    return java.util.HexFormat.of().formatHex(sha.digest(), 0, 16);
+                } catch (IOException | java.security.NoSuchAlgorithmException e) {
+                    return "unreadable";
+                }
+            });
+        }
+
+        /** A class file of the layer or of the game. */
+        private byte[] outside(String name) {
+            try (InputStream in = layer.getResourceAsStream(name + ".class")) {
+                return in == null ? null : in.readAllBytes();
+            } catch (IOException e) {
+                return null;
+            }
+        }
+
+        /** The answer to a question about code outside a jar, as it is written down. */
+        String answer(String question) {
+            String name = question.substring(2);
+            switch (question.charAt(0)) {
+                case 'c': {
+                    Jar at = places.get(name);
+                    if (at != null) return content(at);
+                    byte[] bytes = GenerationTable.followed(name) ? outside(name) : null;
+                    if (bytes == null) return "-";
+                    CRC32 crc = new CRC32();
+                    crc.update(bytes);
+                    return Long.toHexString(crc.getValue());
+                }
+                case 'p': {
+                    List<String> up = parents(name);
+                    return up == null ? "-" : String.join(" ", up);
+                }
+                default:
+                    return String.join(" ", below(name));
+            }
+        }
+
+        List<String> parents(String name) {
+            Jar at = places.get(name);
+            List<String> out = new ArrayList<>();
+            if (at != null) {
+                out.add(at.parents.get(name));
+                out.addAll(at.interfaces.get(name));
+                return out;
+            }
+            byte[] bytes = outside(name);
+            if (bytes == null) return null;
+            ClassReader c = new ClassReader(bytes);
+            if (c.getSuperName() != null) out.add(c.getSuperName());
+            out.addAll(List.of(c.getInterfaces()));
+            return out;
+        }
+
+        java.util.Set<String> below(String name) {
+            java.util.Set<String> out = new TreeSet<>();
+            var todo = new java.util.ArrayDeque<>(children.getOrDefault(name, java.util.Set.of()));
+            while (!todo.isEmpty()) {
+                String c = todo.poll();
+                if (out.add(c)) todo.addAll(children.getOrDefault(c, java.util.Set.of()));
+            }
+            return out;
+        }
+    }
+
+    /** What one jar's code asks, written down as it asks. */
+    private static final class Asked implements GenerationState.Code, AutoCloseable {
+        final Set set;
+        final Jar of;
+        final java.util.Set<String> questions = new TreeSet<>();
+        private final Map<String, java.util.Optional<ClassNode>> read = new HashMap<>();
+        private final Map<String, java.util.Optional<List<String>>> up = new HashMap<>();
+        private final Map<Jar, ZipFile> open = new HashMap<>();
+
+        Asked(Set set, Jar of) {
+            this.set = set;
+            this.of = of;
+        }
+
+        List<ClassNode> all() throws IOException {
+            List<ClassNode> out = new ArrayList<>();
+            ZipFile zip = zip(of);
+            for (ZipEntry e : java.util.Collections.list(zip.entries())) {
+                if (!e.getName().endsWith(".class") || !of.parents.containsKey(e.getName().substring(0, e.getName().length() - 6))) continue;
+                try (InputStream in = zip.getInputStream(e)) {
+                    out.add(node(in.readAllBytes()));
+                }
+            }
+            return out;
+        }
+
+        private ZipFile zip(Jar jar) throws IOException {
+            ZipFile z = open.get(jar);
+            if (z == null) open.put(jar, z = new ZipFile(jar.path.toFile()));
+            return z;
+        }
+
+        @Override
+        public ClassNode get(String name) {
+            return read.computeIfAbsent(name, n -> {
+                Jar at = set.places.get(n);
+                if (at == null && !n.startsWith("java/")) questions.add("c " + n);
+                if (at == null) return GenerationTable.followed(n) ? java.util.Optional.ofNullable(set.outside(n)).map(Asked::node) : java.util.Optional.empty();
+                if (at != of) questions.add("c " + n);
+                try {
+                    ZipEntry e = zip(at).getEntry(n + ".class");
+                    if (e == null) return java.util.Optional.empty();
+                    try (InputStream in = zip(at).getInputStream(e)) {
+                        return java.util.Optional.of(node(in.readAllBytes()));
+                    }
+                } catch (IOException e) {
+                    return java.util.Optional.empty();
+                }
+            }).orElse(null);
+        }
+
+        @Override
+        public List<String> parents(String name) {
+            return up.computeIfAbsent(name, n -> {
+                Jar at = set.places.get(n);
+                if (n.startsWith("legacyconnector/") || at != null && at != of) questions.add("p " + n);
+                return java.util.Optional.ofNullable(set.parents(n));
+            }).orElse(null);
+        }
+
+        @Override
+        public Collection<String> subclasses(String name) {
+            questions.add("s " + name);
+            return set.below(name);
+        }
+
+        private static ClassNode node(byte[] bytes) {
+            ClassNode c = new ClassNode();
+            new ClassReader(bytes).accept(c, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return c;
+        }
+
+        @Override
+        public void close() throws IOException {
+            for (ZipFile z : open.values()) z.close();
+        }
+    }
+
+    private static Path file(Set set, Jar jar, Path folder) {
+        return folder.resolve(set.content(jar) + ".tsv");
+    }
+
+    /** Whether an earlier answer for the jar still counts; it is given to the generators then. */
+    static boolean known(Set set, Jar jar, Path folder) {
+        Path file = file(set, jar, folder);
+        if (!Files.isRegularFile(file)) return false;
+        try {
+            List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+            if (lines.isEmpty() || !lines.get(0).equals(set.game) || !lines.get(lines.size() - 1).equals("end")) return false;
+            for (String line : lines) {
+                if (!line.startsWith("?\t")) continue;
+                String[] row = line.split("\t", -1);
+                if (!set.answer(row[1]).equals(row[2])) return false;
+            }
+            give(lines);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Reads a jar's code, keeps what was found and gives it to the generators. */
+    static void read(Set set, Jar jar, Path folder) {
+        long start = System.nanoTime();
+        List<String> lines = new ArrayList<>(List.of(set.game));
+        int free = 0, all = 0;
+        try (Asked code = new Asked(set, jar)) {
+            GenerationTable.Answers answers = GenerationTable.answers(code.all(), code);
+            String table = GenerationTable.text(answers);
+            if (table != null) for (String row : table.split("\n")) lines.add("g\t" + row);
+            for (String c : answers.judged()) {
+                List<String> why = new ArrayList<>();
+                answers.placed().forEach((at, what) -> {
+                    if (at.substring(0, at.lastIndexOf('.')).equals(c)) why.add(at.substring(at.lastIndexOf('.') + 1) + ": " + what);
+                });
+                lines.add("p\t" + c + "\t" + (why.isEmpty() ? "free" : "turn") + "\t" + String.join("; ", why).replace('\t', ' ').replace('\n', ' '));
+            }
+            for (String q : code.questions) lines.add("?\t" + q + "\t" + set.answer(q));
+            for (var v : answers.generators()) {
+                all++;
+                if (v.free()) free++;
+            }
+        } catch (IOException | RuntimeException | StackOverflowError | OutOfMemoryError e) {
+            LOG.warn("The generation code of {} could not be read, its generators take turns: {}", jar.name, e.toString());
+            return;
+        }
+        lines.add("end");
+        try {
+            Files.createDirectories(folder);
+            Path part = Files.createTempFile(folder, "part", ".tmp");
+            Files.write(part, lines, StandardCharsets.UTF_8);
+            Files.move(part, file(set, jar, folder), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            LOG.warn("What is known of the generation code of {} could not be kept: {}", jar.name, e.toString());
+        }
+        give(lines);
+        if (all > 0) LOG.info("Read the generation code of {} in {} ms: {} of {} generators share nothing between chunks", jar.name, (System.nanoTime() - start) / 1_000_000, free, all);
+    }
+
+    /** The blocks first: a generator that runs beside others may place them. */
+    private static void give(List<String> lines) {
+        for (String line : lines) if (line.startsWith("p\t")) {
+            String[] row = line.split("\t", -1);
+            PlacedCode.judged(row[1].replace('/', '.'), row[2].equals("free"));
+        }
+        for (String line : lines) if (line.startsWith("g\t")) GenerationPlan.know(line.substring(2).split("\t", -1));
+    }
+}

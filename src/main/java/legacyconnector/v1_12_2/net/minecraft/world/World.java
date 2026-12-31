@@ -1401,7 +1401,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         Block block = state.getBlock();
         if (block == null || !mcc$addedInGeneration(block, state) || mcc$besideUnknown(block, pos)) return;
         try {
-            block.onBlockAdded(this, pos, state);
+            org.kylebeep.legacyconnector.core.worldgen.PlacedCode.run(block, () -> block.onBlockAdded(this, pos, state));
         } catch (RuntimeException | LinkageError e) {
             if (FAILED_GENERATED_ADDED.add(block.getClass())) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldGen").warn("onBlockAdded of the generated block {} failed (logged once)",
@@ -2741,7 +2741,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             IBlockState state = StatesBridge1122.toLegacy(written);
             var block = StatesBridge1122.legacyBlock(written);
             if (state == null || block == null || !block.hasTileEntity(state)) return null;
-            TileEntity te = block.createTileEntity(this, state);
+            TileEntity te = org.kylebeep.legacyconnector.core.worldgen.PlacedCode.get(block, () -> block.createTileEntity(this, state));
             if (te == null) return null;
             te.setWorld(this);
             te.setPos(pos);
@@ -2764,7 +2764,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
                 IBlockState state = StatesBridge1122.toLegacy(modernState);
                 var block = StatesBridge1122.legacyBlock(modernState);
                 if (state == null || block == null || !block.hasTileEntity(state)) return null;
-                TileEntity te = block.createTileEntity(this, state);
+                TileEntity te = org.kylebeep.legacyconnector.core.worldgen.PlacedCode.get(block, () -> block.createTileEntity(this, state));
                 if (te instanceof org.kylebeep.legacyconnector.core.flatten.ToldByTile.OfBlock says) says.mcc$from(modernState);
                 if (te != null) {
                     te.setWorld(this);
