@@ -1,0 +1,7 @@
+{"suite": "cache-front-1710",
+ "jars": [
+  {"line": ["1.7.10", "CoFHCore"], "file": "CoFHCore-[1.7.10]3.1.4-329.jar", "project": "curseforge", "version": "2388750", "size": 1230511, "sha1": "b7d66be19a6898232f5498a50ac0207109a3b2e6", "sha512": "e5345958dd7f1bbf150937dc58e2da34a417210bc37a0b4866dae34917eef3c3af4270e24bcd5c58ec870986b57af861aac01265c7b510d8be2e4da89b54f891", "url": "https://mediafilez.forgecdn.net/files/2388/750/CoFHCore-%5B1.7.10%5D3.1.4-329.jar"},
+  {"line": ["1.7.10", "ThermalFoundation"], "file": "ThermalFoundation-[1.7.10]1.2.6-118.jar", "project": "curseforge", "version": "2388752", "size": 2316321, "sha1": "5a8b566c655738fe02c749206f3e87d32ce74015", "sha512": "3dbed4e9bfe9b0ee59659af30e89990515596dafdeb107092cac212ed94ce4ee1b7ca0f9d1bf86d1429688825fce778d86ef5ae942ac960854b9a0976240ae38", "url": "https://mediafilez.forgecdn.net/files/2388/752/ThermalFoundation-%5B1.7.10%5D1.2.6-118.jar"},
+  {"line": ["1.7.10", "ThermalExpansion"], "file": "ThermalExpansion-[1.7.10]4.1.5-248.jar", "project": "curseforge", "version": "2388758", "size": 2614932, "sha1": "ae0d16da59401fee4ef4dcda42fa2b85efee96bc", "sha512": "e76d65ecc3df279f33ba254efa87a11ed73c652cfd54a067b7d4547694a73d6167952f5fbb9f19fcce0b2abf54908c52334a3279e689e721135b77c0bdabd9b0", "url": "https://mediafilez.forgecdn.net/files/2388/758/ThermalExpansion-%5B1.7.10%5D4.1.5-248.jar"}
+ ],
+ "missing": []}

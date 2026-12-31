@@ -1,0 +1,47 @@
+# Batch K drawing, 1.7.10. (1) b999556b0f: SaltyMod's salt brick stairs, no trace of their own, are hit by their eighths in World.rayTraceBlocks.
+# (2) 328a8fee8b: the baobab fruit of Oh The Biomes We've Gone (native 1.21.1) is a block without an item and an item of the same name.
+# TRACE and TWIN expects. CONTROL 9f182b4a3f: TRACE must read 3 3 3; TWIN must answer the block's item, the hand stays empty.
+failures: all
+mods: 1.7.10 SaltyMod-1.7.10-1.8.c_
+mods: . Oh-The-Biomes-Weve-Gone-NeoForge-2.7.0
+mods: . Corgilib-NeoForge-1.21.1
+mods: . TerraBlender-neoforge-1.21.1
+mods: . Oh-The-Trees-Youll-Grow-neoforge-1.21.1
+mods: . geckolib-neoforge-1.21.1
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:smooth_stone
+cmd /fill -6 149 5 6 154 5 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /clear @s
+wait 20
+js mc.options.bobView().set(false); 'options'
+js lcBB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge'); lcIB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge'); lcS=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'); lcItem=Java.type('legacyconnector.v1_7_10.net.minecraft.item.Item'); lcWorld=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World'); lcVec=Java.type('legacyconnector.v1_7_10.net.minecraft.util.Vec3'); lcReg=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcRL=Java.type('net.minecraft.resources.ResourceLocation'); 'types'
+js server.executeBlocking(function(){lcWorld.mcc$wrap(server.overworld()).setBlock(0,149,3,lcBB.byName('SaltMod:saltBrickStair'),0,3);}); 'stairs'
+wait 20
+expect ^saltmod:.*stair.*$ :: String(lcReg.BLOCK.getKey(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3)).getBlock())).toLowerCase()
+# three rays going south: through the open upper corner (low x), through the raised half, through the lower half. Answers the z of the block hit.
+js lcTrace=function(){var a=[]; server.executeBlocking(function(){var w=lcWorld.mcc$wrap(server.overworld()); [[0.25,149.75],[0.75,149.75],[0.25,149.25]].forEach(function(p){var h=w.rayTraceBlocks(lcVec.createVectorHelper(p[0],p[1],1.5),lcVec.createVectorHelper(p[0],p[1],6.0)); a.push(h==null?'none':h.blockZ);});}); return a.join(' ');}; 'lcTrace'
+expect ^TRACE 5 3 3$ :: 'TRACE '+lcTrace()
+shot trace-1710-saltmod-stairs
+cmd /setblock 0 149 3 minecraft:air
+# the block is asked first, then the item: the order in which the two were mixed up
+js lcTwin=''; server.executeBlocking(function(){var id=lcRL.parse('biomeswevegone:baobab_fruit'); lcIB.fromBlock(lcBB.legacyBlock(lcReg.BLOCK.get(id).defaultBlockState())); var it=lcS.mcc$wrap(new (Java.type('net.minecraft.world.item.ItemStack'))(lcReg.ITEM.get(id))).getItem(); var n=lcItem.getIdFromItem(it); var back=lcS.mcc$toModern(new lcS(it)); lcTwin=String(lcReg.ITEM.getKey(back.getItem()))+' '+it.getClass().getSimpleName()+' '+(n>0&&n<=32767); server.getPlayerList().getPlayers().get(0).getInventory().setItem(0,back);}); 'asked'
+expect ^TWIN biomeswevegone:baobab_fruit Item true$ :: 'TWIN '+lcTwin
+js mc.player.getInventory().selected=0; 'slot 1'
+wait 40
+expect ^biomeswevegone:baobab_fruit$ :: String(lcReg.ITEM.getKey(mc.player.getMainHandItem().getItem()))
+shot twin-1710-held
+useat 0 148 2
+wait 20
+# a plain food item places nothing
+expect ^true$ :: String(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2)).isAir())
+shot twin-1710-used-on-floor
+logabsent legacy mod\(s\) (failed to load|partly loaded)

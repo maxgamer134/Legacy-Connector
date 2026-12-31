@@ -1,0 +1,45 @@
+# claude/block-side-shade-1122 e89b0c7c13, 1.12.2: a block a mod's renderer draws has the sides' shade in its colours.
+# Twilight Forest's sliding block (RenderTFSlideBlock: lighting off, BlockModelRenderer.renderModel) beside the same white concrete placed.
+# CONTROL f7a8ec3743: SHADE must FAIL (the drawn block's side is about 1.25 times as bright as the placed one's).
+# side-shade: two alike blocks on black, the right one drawn by the mod.
+failures: all
+mods: 1.12.2 twilightforest-1.12.2-3.11.1021-universal
+world: minecraft:flat
+wait 100
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -8 148 -4 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 8 8 155 8 minecraft:black_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+cmd /kill @e[type=!player]
+wait 20
+js mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.bobView().set(false); mc.options.fov().set(java.lang.Integer.valueOf(70)); mc.options.fovEffectScale().set(java.lang.Double.valueOf(0)); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); mc.options.hideGui=true; 'options'
+js lcGrab=function(cx,cy,cz,hx,hy){var out=[];mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),cam=mc.gameRenderer.getMainCamera().getPosition(),t=2*Math.tan(35*Math.PI/180),d=cz-cam.z,u=function(x){return Math.floor(w*(0.5-(x-cam.x)/d/(t*w/h)));},v=function(y){return Math.floor(h*(0.5-(y-cam.y)/d/t));};for(var y=v(cy+hy);y<v(cy-hy);y+=2){for(var x=u(cx+hx);x<u(cx-hx);x+=2){var c=im.getPixelRGBA(x,y);out.push(((c&255)+((c>>8)&255)+((c>>16)&255))/3);}}im.close();});return out;}; 'lcGrab'
+js lcDiff=function(a,b){var n=0;for(var i=0;i<a.length;i++){if(Math.abs(a[i]-b[i])>12)n++;}return a.length?n/a.length:0;}; 'lcDiff'
+cmd /setblock 2 150 4 minecraft:white_concrete
+js var a=[]; Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.keySet().forEach(function(k){if(String(k.getNamespace())=='twilightforest'&&/slid/i.test(String(k.getPath())))a.push(String(k));}); lcSl=a[0]; ''+lcSl
+expect ^twilightforest: :: ''+lcSl
+cmd /tick freeze
+js server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),'summon '+lcSl+' -1.5 150 4.5 {TileID:"minecraft:concrete",Meta:0b,Time:2,Direction:1b,NoGravity:1b}');}); 'summoned'
+wait 40
+js lcSeen=function(){var n=0,it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf('slid')>=0)n++;}return n;}; 'lcSeen'
+expect ^SLIDERS 1$ :: 'SLIDERS '+lcSeen()
+shot side-shade
+js lcM=function(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s/a.length;}; lcP=lcM(lcGrab(2.5,150.5,4.0,0.25,0.25)); lcE=lcM(lcGrab(-1.5,150.5,4.0,0.25,0.25)); 'PLACED '+lcP.toFixed(1)+' DRAWN '+lcE.toFixed(1)
+expect ^LIT true true$ :: 'LIT '+(lcP>100)+' '+(lcE>100)
+expect ^SHADE true :: 'SHADE '+(Math.abs(lcE/lcP-1)<0.08)+' '+(lcE/lcP).toFixed(3)
+# from above: the top is full bright on both, the sides below it darker
+cmd /setblock 0 152 0 minecraft:barrier
+cmd /tp @s 0.5 153 0.5 0 35
+wait 20
+expect ^SLIDERS 1$ :: 'SLIDERS '+lcSeen()
+shot side-shade-above
+cmd /tick unfreeze
+js mc.options.hideGui=false; 'restored'
+logabsent legacy mod\(s\) (failed to load|partly loaded)

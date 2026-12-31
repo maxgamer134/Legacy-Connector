@@ -1,0 +1,76 @@
+# 6eeb3293, 1.7.10: a cancelled RenderPlayerEvent.Specials.Pre hides held items and the head block. Galacticraft cancels it while the player rides a rocket.
+# The probe draws the player into its own buffers and counts the draws from the block atlas: only the held items and the head block use it (body: the skin).
+# Run: SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh player-specials-1710     Control: 2e996484d6 (RIDE must FAIL there)
+failures: all
+mods: 1.7.10 Galacticraft-1.7-3.0.12.504
+world: minecraft:flat
+wait 100
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:smooth_stone
+cmd /fill -6 149 8 6 154 8 minecraft:white_concrete
+cmd /fill -6 149 -7 6 154 -7 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js mc.options.bobView().set(false); mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.hideGui=false; slotZero=mc.player.getInventory().selected; 'options'
+js lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcS=Java.type('net.minecraft.world.item.ItemStack'); lcE=Java.type('net.minecraft.world.entity.EquipmentSlot'); 'types'
+js lcId=function(ns,res){var a=[];var it=lcR.ITEM.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getNamespace())==ns)a.push(k);}a.sort(function(x,y){return String(x)<String(y)?-1:1;});for(var i=0;i<res.length;i++){for(var j=0;j<a.length;j++){if(res[i].test(String(a[j].getPath())))return a[j];}}log.info('IDS '+ns+' '+a.join(' '));return null;}; 'lcId'
+js lcStack=function(id){return id==null?lcS.EMPTY:new lcS(lcR.ITEM.get(id));}; lcMe=function(slot,id){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).setItemSlot(lcE[slot],lcStack(id));});return slot+' '+id;}; 'lcMe'
+js lcTag=function(tag,slot,id){var n=0;server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains(tag)){e.setItemSlot(lcE[slot],lcStack(id));n++;}}});return 'SET '+n;}; 'lcTag'
+js lcCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);mc.options.hideGui=false;return n;}; 'lcCam'
+js lcSeen=function(tag){var it=mc.level.entitiesForRendering().iterator();var f=null;while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf(tag)>=0)f=e;}return f;}; 'lcSeen'
+js dUse=function(on){if(on)Java.type('net.minecraft.client.KeyMapping').click(mc.options.keyUse.getKey());mc.options.keyUse.setDown(on);return 'use '+on;}; 'dUse'
+js lcProbe=function(ent){var seen=[];var real=mc.renderBuffers().bufferSource();var ps=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))();var src=new (Java.type('net.minecraft.client.renderer.MultiBufferSource'))({getBuffer:function(t){var m=ps.last().pose();seen.push({t:String(t),s:Math.pow(Math.abs(m.determinant3x3()),1/3)});return real.getBuffer(t);}});mc.getEntityRenderDispatcher().render(ent,0.0,0.0,0.0,0.0,1.0,ps,src,15728880);real.endBatch();return seen;}; 'lcProbe'
+js lcCount=function(){var a=0,o=0;lcProbe(mc.player).forEach(function(c){if(c.t.indexOf('atlas/blocks')>=0)a++;else if(/entity\/player|skins\//.test(c.t))o++;});return 'atlas '+a+' skin '+o;}; 'lcCount'
+js lc_sw=lcId('minecraft',[/^diamond_sword$/]); lc_pu=lcId('minecraft',[/^carved_pumpkin$/]); ''+lc_sw
+expect ^EMPTY atlas 0 skin [1-9][0-9]*$ :: 'EMPTY '+lcCount()
+js lcMe('MAINHAND',lc_sw); lcMe('OFFHAND',lc_sw); lcMe('HEAD',lc_pu)
+wait 20
+expect ^true$ :: ''+(String(mc.player.getMainHandItem().getItem())==String(lc_sw))
+expect ^FOOT atlas [1-9][0-9]* skin [1-9][0-9]*$ :: 'FOOT '+lcCount()
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot foot-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 60 10
+wait 10
+shot foot-back
+js var a=[];lcR.ENTITY_TYPE.keySet().forEach(function(k){if(String(k.getNamespace()).indexOf('galacticraft')==0&&/spaceship|lander/i.test(String(k.getPath())))a.push(String(k));});log.info('ROCKETS '+a.join(' '));lc_rk=a.filter(function(x){return /spaceship/i.test(x);})[0]; ''+lc_rk
+js server.executeBlocking(function(){var c=server.createCommandSourceStack().withSuppressedOutput();var cm=server.getCommands();var p=server.getPlayerList().getPlayers().get(0).getGameProfile().getName();cm.performPrefixedCommand(c,'summon '+lc_rk+' 0.5 149 0.5 {Tags:["lcr"]}');cm.performPrefixedCommand(c,'ride '+p+' mount @e[tag=lcr,limit=1]');}); 'mounted'
+wait 40
+expect ^VEHICLE galacticraft.*spaceship :: 'VEHICLE '+(mc.player.getVehicle()==null?null:lcR.ENTITY_TYPE.getKey(mc.player.getVehicle().getType()))
+js lcMe('MAINHAND',lc_sw); lcMe('OFFHAND',lc_sw); lcMe('HEAD',lc_pu)
+wait 20
+expect ^true$ :: ''+(String(mc.player.getMainHandItem().getItem())==String(lc_sw))
+expect ^RIDE atlas 0 skin [1-9][0-9]*$ :: 'RIDE '+lcCount()
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot ride-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot ride-back
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot ride-fp
+cmd /ride @s dismount
+cmd /kill @e[tag=lcr]
+wait 20
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^VEHICLE null$ :: 'VEHICLE '+mc.player.getVehicle()
+js lcMe('MAINHAND',lc_sw); lcMe('OFFHAND',lc_sw); lcMe('HEAD',lc_pu)
+wait 20
+expect ^true$ :: ''+(String(mc.player.getMainHandItem().getItem())==String(lc_sw))
+expect ^AGAIN atlas [1-9][0-9]* skin [1-9][0-9]*$ :: 'AGAIN '+lcCount()
+logabsent legacy mod\(s\) (failed to load|partly loaded)
+logabsent Legacy item renderer .* failed

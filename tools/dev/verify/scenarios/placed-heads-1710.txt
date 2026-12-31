@@ -1,0 +1,72 @@
+# 1.7.10: a placed mob head shows the kind and the turn a mod gives its tile entity (func_152107_a, func_145903_a); the block itself had no part in it.
+# Runic Dungeons builds the altar of its wither room that way: soul sand with three skulls it sets to kind 1.
+# Run: SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh placed-heads-1710     Control: f7a8ec3743 (every head is a skeleton's)
+# heads-row, on the floor and behind it on the wall: skeleton, wither skeleton, zombie, player, creeper; heads-turned: the same floor heads, each turned
+# a quarter further than the one before; heads-owned: above the wall heads two more player heads; heads-altar: three black wither skeleton skulls on the soul sand, and no wither.
+failures: all
+mods: 1.7.10 RunicDungeons-1.1.7b
+world: minecraft:flat
+wait 100
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -8 148 -4 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 8 8 154 8 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+js mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.hideGui=true; 'options'
+js lcW=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World'); lcB=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks'); lcP=Java.type('net.minecraft.core.BlockPos'); lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'types'
+js lcOn=function(f){var r='not run';server.executeBlocking(function(){try{r=f(lcW.mcc$wrap(server.overworld()));}catch(e){r='ERROR '+e;}});return r;}; 'lcOn'
+js lcRow=function(l,y,z,n,s){var r=[];for(var i=0;i<n;i++){var b=l.getBlockState(new lcP(-4+i*2,y,z));r.push(String(lcR.BLOCK.getKey(b.getBlock())).replace('minecraft:','')+(s?':'+b.getValue(Java.type('net.minecraft.world.level.block.SkullBlock').ROTATION):''));}return r.join(' ');}; 'lcRow'
+js lcId=Java.type('java.util.UUID').fromString('0c5f1b2e-7a34-4c1d-9b0a-3e5d6f708192'); lcOwned=function(){return [-4,0].map(function(x){return String(lcR.BLOCK.getKey(mc.level.getBlockState(new lcP(x,153,7)).getBlock())).replace('minecraft:','');}).join(' ');}; 'lcOwned'
+js lcOwners=function(){return lcOn(function(w){var l=server.overworld(),a=l.getBlockEntity(new lcP(-4,153,7)).getOwnerProfile(),b=l.getBlockEntity(new lcP(0,153,7)).getOwnerProfile();return (a==null?'none':String(a.name().orElse('-')).toLowerCase())+' '+(b==null?'none':String(b.id().orElse('-')));});}; 'lcOwners'
+expect ^placed 10$ :: lcOn(function(w){var n=0;for(var k=0;k<5;k++){w.setBlock(-4+k*2,149,5,lcB.skull,1,3);w.getTileEntity(-4+k*2,149,5).func_152107_a(k);n++;w.setBlock(-4+k*2,151,7,lcB.skull,2,3);w.getTileEntity(-4+k*2,151,7).func_152107_a(k);n++;}return 'placed '+n;})
+wait 20
+expect ^skeleton_skull:0 wither_skeleton_skull:0 zombie_head:0 player_head:0 creeper_head:0$ :: lcRow(server.overworld(),149,5,5,true)
+expect ^skeleton_skull:0 wither_skeleton_skull:0 zombie_head:0 player_head:0 creeper_head:0$ :: lcRow(mc.level,149,5,5,true)
+expect ^skeleton_wall_skull wither_skeleton_wall_skull zombie_wall_head player_wall_head creeper_wall_head$ :: lcRow(mc.level,151,7,5,false)
+expect ^kinds 0 1 2 3 4$ :: lcOn(function(w){var r='kinds';for(var k=0;k<5;k++)r+=' '+w.getTileEntity(-4+k*2,149,5).getSkullType();return r;})
+shot heads-row
+expect ^turned$ :: lcOn(function(w){for(var k=0;k<5;k++)w.getTileEntity(-4+k*2,149,5).func_145903_a(k*4%16);return 'turned';})
+wait 20
+expect ^skeleton_skull:0 wither_skeleton_skull:4 zombie_head:8 player_head:12 creeper_head:0$ :: lcRow(mc.level,149,5,5,true)
+shot heads-turned
+# a player head set by the owner's name, the call of 1.5.2 and older (setSkullType, as its translation makes it), and one whose owner has a name no player can have today
+expect ^owners set$ :: lcOn(function(w){for(var x=-4;x<=0;x+=4)w.setBlock(x,153,7,lcB.skull,2,3);Java.type('legacyconnector.v1_6_4.forward.Forward152Calls').setSkullType(w.getTileEntity(-4,153,7),3,'Notch');w.getTileEntity(0,153,7).func_152106_a(new (Java.type('com.mojang.authlib.GameProfile'))(lcId,'Old Name'));return 'owners set';})
+wait 40
+expect ^player_wall_head player_wall_head$ :: lcOwned()
+expect within 100 ^notch 0c5f1b2e-7a34-4c1d-9b0a-3e5d6f708192$ :: lcOwners()
+cmd /tp @s 0.5 149 -3.5 0 0
+wait 10
+shot heads-owned
+cmd /tp @s 0.5 149 0.5 0 15
+# the mod's own room, with its switches set to always build the altar; the first number its random gives must be 2 of 0 to 3
+expect ^room built$ :: lcOn(function(w){var G=Java.type('mrcomputerghost.runicdungeons.world.WorldGenRunicDungeon'),M=Java.type('mrcomputerghost.runicdungeons.RunicDungeons'),R=Java.type('java.util.Random'),s=0;while(new R(s).nextInt(4)!=2)s++;G.witherBossChance=100;M.canWitherSpawn=true;G.generate(w,new R(s),20,149,0);return 'room built';})
+# its front and roof away, to look in from the north
+cmd /fill 20 149 0 34 164 3 minecraft:air
+cmd /fill 20 154 4 34 164 14 minecraft:air
+cmd /tp @s 27.5 151 2.5 0 10
+wait 40
+expect ^soul_sand soul_sand soul_sand soul_sand$ :: [[27,151],[26,152],[27,152],[28,152]].map(function(a){return String(lcR.BLOCK.getKey(mc.level.getBlockState(new lcP(a[0],a[1],7)).getBlock())).replace('minecraft:','');}).join(' ')
+expect ^wither_skeleton_skull wither_skeleton_skull wither_skeleton_skull$ :: [26,27,28].map(function(x){return String(lcR.BLOCK.getKey(mc.level.getBlockState(new lcP(x,153,7)).getBlock())).replace('minecraft:','');}).join(' ')
+# as in the old game, only a skull somebody places wakes a wither
+expect ^withers 0$ :: (function(){var n=0;server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(String(lcR.ENTITY_TYPE.getKey(it.next().getType()))=='minecraft:wither')n++;});return 'withers '+n;})()
+shot heads-altar
+# saved, read again and sent to the client again
+reload
+wait 40
+expect ^skeleton_skull:0 wither_skeleton_skull:4 zombie_head:8 player_head:12 creeper_head:0$ :: lcRow(mc.level,149,5,5,true)
+expect ^player_wall_head player_wall_head$ :: lcOwned()
+expect ^notch 0c5f1b2e-7a34-4c1d-9b0a-3e5d6f708192$ :: lcOwners()
+js mc.execute(function(){mc.reloadResourcePacks();}); 'reloading'
+wait 100
+expect within 200 ^ready$ :: mc.getOverlay()==null?'ready':'loading'
+cmd /tp @s 0.5 149 0.5 0 15
+wait 20
+cmd /tp @s 0.5 149 -3.5 0 0
+wait 10
+shot heads-reloaded

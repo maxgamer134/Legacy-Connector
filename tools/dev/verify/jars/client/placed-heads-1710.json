@@ -1,0 +1,5 @@
+{"suite": "placed-heads-1710",
+ "jars": [
+  {"line": ["1.7.10", "RunicDungeons-1.1.7b"], "file": "RunicDungeons-1.1.7b.jar", "project": "curseforge", "version": "2310826", "size": 701902, "sha1": "1df562694aed00055a318b19fc9bb172ce157798", "sha512": "6f619102d3101d55c66d2396878ad2e5617b1dee2462cd60293495851162843a79028288dc7c9eb91654fd40236a8cec131f2c870f5bf5b76a2acb3805ef2bd4", "url": "https://mediafilez.forgecdn.net/files/2310/826/RunicDungeons-1.1.7b.jar"}
+ ],
+ "missing": []}

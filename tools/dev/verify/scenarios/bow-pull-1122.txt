@@ -1,0 +1,61 @@
+# local: a 1.12.2 mod's bow in one hand, a torch in the other: while the bow is drawn 1.12.2 showed only the bow (ItemRenderer asks for ItemBow). The game's own bow for comparison.
+# CONTROL 2e996484d6: the torch stays beside the drawn mod bow (tf-drawn), not beside the game's (van-drawn).
+failures: all
+mods: 1.12.2 twilightforest-1.12.2-3.11.1021-universal
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /tp @s 0.5 200 0.5 180 0
+cmd /fill -4 199 -4 4 199 4 minecraft:stone
+cmd /tp @s 0.5 200 0.5 180 0
+wait 100
+cmd /clear @s
+slot 0
+js mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); mc.options.fov().set(java.lang.Integer.valueOf(70)); 'clean'
+js R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM; ST=Java.type('net.minecraft.world.item.ItemStack'); GIVE=function(re){var it=R.iterator(),n=null; while(it.hasNext()){var x=it.next(); if(re.test(String(R.getKey(x)))){n=x;break;}} if(n==null)return 'none for '+re; server.execute(function(){var i=server.getPlayerList().getPlayers().get(0).getInventory(); i.setItem(0,new ST(n)); i.setItem(9,new ST(R.get(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:arrow')),64));}); return String(R.getKey(n));}; 'give'
+js USE=function(d){mc.options.keyUse.setDown(d); return 'use '+d;}; HANDS=function(){var K=Java.type('net.minecraft.client.renderer.ItemInHandRenderer').class,m=null; K.getDeclaredMethods(); var a=K.getDeclaredMethods(); for(var i=0;i<a.length;i++)if(String(a[i].getName())=='evaluateWhichHandsToRender')m=a[i]; m.setAccessible(true); return mc.player.isUsingItem()+' '+m.invoke(null,mc.player);}; 'hands'
+# the zoom with the player's "FOV Effects" at full: 0.85 for a fully drawn bow, as in Forge 1.12.2 for every ItemBow
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities(); mc.options.fovEffectScale().set(java.lang.Double.valueOf(1.0)); ZOOM=function(){return 'ZOOM '+Number(mc.player.getFieldOfViewModifier()).toFixed(3);}; 'zoom'
+cmd /item replace entity @s weapon.offhand with minecraft:torch
+js GIVE(/^minecraft:bow$/)
+wait 40
+expect ^false RENDER_BOTH_HANDS$ :: HANDS()
+expect ^ZOOM 1\.000$ :: ZOOM()
+shot van-rest
+js USE(true)
+wait 30
+expect ^true RENDER_MAIN_HAND_ONLY$ :: HANDS()
+expect ^ZOOM 0\.850$ :: ZOOM()
+shot van-drawn
+js USE(false)
+wait 20
+js GIVE(/^twilightforest:triple_?bow$/)
+wait 40
+expect ^twilightforest:triple_?bow$ :: R.getKey(mc.player.getMainHandItem().getItem())
+expect ^false RENDER_BOTH_HANDS$ :: HANDS()
+shot tf-rest
+js USE(true)
+wait 30
+shot tf-drawn
+expect ^true RENDER_MAIN_HAND_ONLY$ :: HANDS()
+expect ^ZOOM 0\.850$ :: ZOOM()
+js USE(false)
+wait 20
+expect ^false RENDER_BOTH_HANDS$ :: HANDS()
+expect ^ZOOM 1\.000$ :: ZOOM()
+shot tf-after
+# the mod's bow in the left hand, the torch in the right
+js server.execute(function(){var P=server.getPlayerList().getPlayers().get(0),H=Java.type('net.minecraft.world.InteractionHand'),b=P.getMainHandItem().copy();P.setItemInHand(H.OFF_HAND,b);P.setItemInHand(H.MAIN_HAND,new ST(Java.type('net.minecraft.world.item.Items').TORCH));}); 'swapped'
+wait 40
+expect ^twilightforest:triple_?bow$ :: R.getKey(mc.player.getOffhandItem().getItem())
+shot tf-left-rest
+js USE(true)
+wait 30
+shot tf-left-drawn
+expect ^true RENDER_OFF_HAND_ONLY$ :: HANDS()
+expect ^ZOOM 0\.850$ :: ZOOM()
+js USE(false)
+wait 20

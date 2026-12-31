@@ -1,0 +1,35 @@
+# 1.12.2: a mob head a mod writes to a tag and reads back into another head keeps kind, turn, owner and skin (the Owner tag of TileEntitySkull).
+# The calls are made by the scene; the mod is only there to have the 1.12.2 side started.
+# Run: SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh placed-heads-1122     Control: f7a8ec3743
+# heads-copied, two player heads side by side, both turned the same way; the left one was written, the right one was a skeleton skull and read it.
+failures: all
+mods: 1.12.2 Baubles-1.12-1.5
+world: minecraft:flat
+wait 100
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -8 148 -4 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 8 8 154 8 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+cmd /setblock -1 149 4 minecraft:player_head
+cmd /setblock 1 149 4 minecraft:skeleton_skull
+wait 20
+js mc.options.hideGui=true; lcP=Java.type('net.minecraft.core.BlockPos'); lcO=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'); lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcSkin='eyJ0ZXh0dXJlcyI6e319'; lcId='0c5f1b2e-7a34-4c1d-9b0a-3e5d6f708192'; 'types'
+js lcOn=function(f){var r='not run';server.executeBlocking(function(){try{r=f(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld()));}catch(e){r='ERROR '+e;}});return r;}; 'lcOn'
+js lcSeen=function(l,x){var s=l.getBlockState(new lcP(x,149,4)),o=l.getBlockEntity(new lcP(x,149,4)).getOwnerProfile(),k='no skin';if(o!=null){var i=o.properties().get('textures').iterator();if(i.hasNext())k=String(i.next().value())==lcSkin?'skin':'another skin';}return String(lcR.BLOCK.getKey(s.getBlock())).replace('minecraft:','')+':'+s.getValue(Java.type('net.minecraft.world.level.block.SkullBlock').ROTATION)+' '+(o==null?'no owner':String(o.id().orElse('-'))==lcId?'owner':'another owner')+' '+k;}; lcHead=function(l,x){if(l==mc.level)return lcSeen(l,x);var r='not run';server.executeBlocking(function(){try{r=lcSeen(l,x);}catch(e){r='ERROR '+e;}});return r;}; 'lcHead'
+expect ^owner set$ :: lcOn(function(w){var G=Java.type('com.mojang.authlib.GameProfile'),P=Java.type('com.mojang.authlib.properties.Property'),g=new G(Java.type('java.util.UUID').fromString(lcId),'Builder'),t=w.getTileEntity(new lcO(-1,149,4));g.getProperties().put('textures',new P('textures',lcSkin));t.setPlayerProfile(g);t.setSkullRotation(4);return 'owner set';})
+expect ^player_head:4 owner skin$ :: lcHead(server.overworld(),-1)
+expect ^skeleton_skull:0 no owner no skin$ :: lcHead(server.overworld(),1)
+expect ^copied$ :: lcOn(function(w){var N=Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'),t=w.getTileEntity(new lcO(-1,149,4)).writeToNBT(new N());t.setInteger('x',1);w.getTileEntity(new lcO(1,149,4)).readFromNBT(t);return 'copied';})
+wait 20
+expect ^player_head:4 owner skin$ :: lcHead(server.overworld(),1)
+expect ^player_head:4 owner skin$ :: lcHead(mc.level,1)
+shot heads-copied
+reload
+wait 40
+expect ^player_head:4 owner skin$ :: lcHead(server.overworld(),1)
+expect ^player_head:4 owner skin$ :: lcHead(mc.level,1)
+shot heads-copied-rejoined

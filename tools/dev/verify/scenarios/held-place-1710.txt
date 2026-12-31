@@ -1,0 +1,322 @@
+# 7be80e6c, 1.7.10: where items, tools, blocks and worn blocks sit in the hands and on the head (both hands, player, armour stand, husk).
+# Run: SEARCH_EXTRA=<test jars dir>/suite-jars tools/dev/verify-client.sh held-place-1710     Control: 2e996484d6
+failures: all
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+world: minecraft:flat
+wait 100
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:smooth_stone
+cmd /fill -6 149 8 6 154 8 minecraft:white_concrete
+cmd /fill -6 149 -7 6 154 -7 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js mc.options.bobView().set(false); mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.hideGui=false; slotZero=mc.player.getInventory().selected; 'options'
+js lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcS=Java.type('net.minecraft.world.item.ItemStack'); lcE=Java.type('net.minecraft.world.entity.EquipmentSlot'); 'types'
+js lcId=function(ns,res){var a=[];var it=lcR.ITEM.keySet().iterator();while(it.hasNext()){var k=it.next();if(String(k.getNamespace())==ns)a.push(k);}a.sort(function(x,y){return String(x)<String(y)?-1:1;});for(var i=0;i<res.length;i++){for(var j=0;j<a.length;j++){if(res[i].test(String(a[j].getPath())))return a[j];}}log.info('IDS '+ns+' '+a.join(' '));return null;}; 'lcId'
+js lcStack=function(id){return id==null?lcS.EMPTY:new lcS(lcR.ITEM.get(id));}; lcMe=function(slot,id){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).setItemSlot(lcE[slot],lcStack(id));});return slot+' '+id;}; 'lcMe'
+js lcTag=function(tag,slot,id){var n=0;server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains(tag)){e.setItemSlot(lcE[slot],lcStack(id));n++;}}});return 'SET '+n;}; 'lcTag'
+js lcCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);mc.options.hideGui=false;return n;}; 'lcCam'
+js lcSeen=function(tag){var it=mc.level.entitiesForRendering().iterator();var f=null;while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf(tag)>=0)f=e;}return f;}; 'lcSeen'
+js dUse=function(on){if(on)Java.type('net.minecraft.client.KeyMapping').click(mc.options.keyUse.getKey());mc.options.keyUse.setDown(on);return 'use '+on;}; 'dUse'
+js lc_flat=lcId('thaumcraft',[/^itemshard(_0)?$/]); ''+lc_flat
+expect ^thaumcraft:.+$ :: ''+lc_flat
+js lc_pick=lcId('thaumcraft',[/^itempickthaumium$/]); ''+lc_pick
+expect ^thaumcraft:.+$ :: ''+lc_pick
+js lc_cube=lcId('thaumcraft',[/^blockcosmeticsolid_6$/,/^blockcosmeticsolid/]); ''+lc_cube
+expect ^thaumcraft:.+$ :: ''+lc_cube
+js lc_stairs=lcId('thaumcraft',[/^blockstairsgreatwood$/,/stairs/]); ''+lc_stairs
+expect ^thaumcraft:.+$ :: ''+lc_stairs
+js lc_meter=lcId('thaumcraft',[/^itemthaumometer$/]); ''+lc_meter
+expect ^thaumcraft:.+$ :: ''+lc_meter
+js lc_wand=lcId('thaumcraft',[/^itemwandcasting$/,/^wandcasting/]); ''+lc_wand
+expect ^thaumcraft:.+$ :: ''+lc_wand
+js lc_bow=lcId('thaumcraft',[/^itembowbone$/]); ''+lc_bow
+expect ^thaumcraft:.+$ :: ''+lc_bow
+expect ^T r 15\.50 -11\.35 s 0\.5625 y 2\.733$ :: (function(){var t=mc.getItemRenderer().getModel(lcStack(lc_flat),mc.level,null,0).getTransforms().thirdPersonRightHand;return 'T r '+t.rotation.x.toFixed(2)+' '+t.rotation.y.toFixed(2)+' s '+t.scale.x.toFixed(4)+' y '+(t.translation.y*16).toFixed(3);})()
+expect ^T r 0\.00 -85\.00 s 0\.6000 y 3\.66[12]$ :: (function(){var t=mc.getItemRenderer().getModel(lcStack(lc_flat),mc.level,null,0).getTransforms().firstPersonRightHand;return 'T r '+t.rotation.x.toFixed(2)+' '+t.rotation.y.toFixed(2)+' s '+t.scale.x.toFixed(4)+' y '+(t.translation.y*16).toFixed(3);})()
+expect ^T r 170\.00 -85\.00 s 0\.9375 y 3\.190$ :: (function(){var t=mc.getItemRenderer().getModel(lcStack(lc_pick),mc.level,null,0).getTransforms().thirdPersonRightHand;return 'T r '+t.rotation.x.toFixed(2)+' '+t.rotation.y.toFixed(2)+' s '+t.scale.x.toFixed(4)+' y '+(t.translation.y*16).toFixed(3);})()
+expect ^T r 70\.00 -?45\.00 s 0\.3750 y 2\.000$ :: (function(){var t=mc.getItemRenderer().getModel(lcStack(lc_cube),mc.level,null,0).getTransforms().thirdPersonRightHand;return 'T r '+t.rotation.x.toFixed(2)+' '+t.rotation.y.toFixed(2)+' s '+t.scale.x.toFixed(4)+' y '+(t.translation.y*16).toFixed(3);})()
+cmd /summon minecraft:armor_stand 0.5 149 3.0 {ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:["lc"],Rotation:[180f,0f]}
+cmd /summon minecraft:husk 2.2 149 3.0 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,Tags:["lch"],Rotation:[180f,0f]}
+wait 20
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+js lcMe('MAINHAND',lc_flat); lcMe('OFFHAND',lc_flat)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_flat))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_flat))
+wait 20
+shot flat-fp
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot flat-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 40 10
+wait 10
+shot flat-tp-back
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+js lcMe('MAINHAND',null); lcMe('OFFHAND',null)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_flat)
+expect ^SET 1$ :: lcTag('lch','MAINHAND',lc_flat)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_flat)
+expect ^SET 1$ :: lcTag('lch','OFFHAND',lc_flat)
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+wait 20
+shot flat-stand-front
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 90 0
+wait 20
+shot flat-stand-side
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+js lcMe('MAINHAND',lc_pick); lcMe('OFFHAND',lc_pick)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_pick))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_pick))
+wait 20
+shot pick-fp
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot pick-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 40 10
+wait 10
+shot pick-tp-back
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+js lcMe('MAINHAND',null); lcMe('OFFHAND',null)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_pick)
+expect ^SET 1$ :: lcTag('lch','MAINHAND',lc_pick)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_pick)
+expect ^SET 1$ :: lcTag('lch','OFFHAND',lc_pick)
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+wait 20
+shot pick-stand-front
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 90 0
+wait 20
+shot pick-stand-side
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+js lcMe('MAINHAND',lc_cube); lcMe('OFFHAND',lc_cube)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_cube))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_cube))
+wait 20
+shot cube-fp
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot cube-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 40 10
+wait 10
+shot cube-tp-back
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+js lcMe('MAINHAND',null); lcMe('OFFHAND',null)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_cube)
+expect ^SET 1$ :: lcTag('lch','MAINHAND',lc_cube)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_cube)
+expect ^SET 1$ :: lcTag('lch','OFFHAND',lc_cube)
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+wait 20
+shot cube-stand-front
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 90 0
+wait 20
+shot cube-stand-side
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+js lcMe('MAINHAND',lc_stairs); lcMe('OFFHAND',lc_stairs)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_stairs))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_stairs))
+wait 20
+shot stairs-fp
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot stairs-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 40 10
+wait 10
+shot stairs-tp-back
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+js lcMe('MAINHAND',null); lcMe('OFFHAND',null)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_stairs)
+expect ^SET 1$ :: lcTag('lch','MAINHAND',lc_stairs)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_stairs)
+expect ^SET 1$ :: lcTag('lch','OFFHAND',lc_stairs)
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+wait 20
+shot stairs-stand-front
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 90 0
+wait 20
+shot stairs-stand-side
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+js lcMe('MAINHAND',lc_meter); lcMe('OFFHAND',lc_meter)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_meter))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_meter))
+wait 20
+shot meter-fp
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot meter-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 40 10
+wait 10
+shot meter-tp-back
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+js lcMe('MAINHAND',null); lcMe('OFFHAND',null)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_meter)
+expect ^SET 1$ :: lcTag('lch','MAINHAND',lc_meter)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_meter)
+expect ^SET 1$ :: lcTag('lch','OFFHAND',lc_meter)
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+wait 20
+shot meter-stand-front
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 90 0
+wait 20
+shot meter-stand-side
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+js lcMe('MAINHAND',lc_wand); lcMe('OFFHAND',lc_wand)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_wand))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_wand))
+wait 20
+shot wand-fp
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot wand-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 40 10
+wait 10
+shot wand-tp-back
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+js lcMe('MAINHAND',null); lcMe('OFFHAND',null)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_wand)
+expect ^SET 1$ :: lcTag('lch','MAINHAND',lc_wand)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_wand)
+expect ^SET 1$ :: lcTag('lch','OFFHAND',lc_wand)
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+wait 20
+shot wand-stand-front
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 90 0
+wait 20
+shot wand-stand-side
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+js lcMe('MAINHAND',lc_bow); lcMe('OFFHAND',lc_bow)
+expect ^HOLD true true$ :: 'HOLD '+(String(mc.player.getMainHandItem().getItem())==String(lc_bow))+' '+(String(mc.player.getOffhandItem().getItem())==String(lc_bow))
+wait 20
+shot bow-fp
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+wait 10
+shot bow-tp-front
+js lcCam('THIRD_PERSON_BACK')
+expect ^THIRD_PERSON_BACK false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 40 10
+wait 10
+shot bow-tp-back
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 10
+js lcMe('MAINHAND',null); lcMe('OFFHAND',null)
+expect ^SET 1$ :: lcTag('lc','MAINHAND',lc_bow)
+expect ^SET 1$ :: lcTag('lch','MAINHAND',lc_bow)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',lc_bow)
+expect ^SET 1$ :: lcTag('lch','OFFHAND',lc_bow)
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+wait 20
+shot bow-stand-front
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 90 0
+wait 20
+shot bow-stand-side
+cmd /tp @e[tag=lc,limit=1] 0.5 149 3.0 180 0
+expect ^SET 1$ :: lcTag('lc','MAINHAND',null)
+expect ^SET 1$ :: lcTag('lc','OFFHAND',null)
+expect ^SET 1$ :: lcTag('lc','HEAD',lc_cube)
+js lcMe('HEAD',lc_cube)
+expect ^true$ :: ''+(String(mc.player.getItemBySlot(lcE.HEAD).getItem())==String(lc_cube))
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot head-cube-stand
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+wait 10
+shot head-cube-player
+expect ^SET 1$ :: lcTag('lc','HEAD',lc_stairs)
+js lcMe('HEAD',lc_stairs)
+expect ^true$ :: ''+(String(mc.player.getItemBySlot(lcE.HEAD).getItem())==String(lc_stairs))
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot head-stairs-stand
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+wait 10
+shot head-stairs-player
+expect ^SET 1$ :: lcTag('lc','HEAD',lc_flat)
+js lcMe('HEAD',lc_flat)
+expect ^true$ :: ''+(String(mc.player.getItemBySlot(lcE.HEAD).getItem())==String(lc_flat))
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot head-flat-stand
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+wait 10
+shot head-flat-player
+expect ^SET 1$ :: lcTag('lc','HEAD',lc_meter)
+js lcMe('HEAD',lc_meter)
+expect ^true$ :: ''+(String(mc.player.getItemBySlot(lcE.HEAD).getItem())==String(lc_meter))
+js lcCam('FIRST_PERSON')
+expect ^FIRST_PERSON false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot head-meter-stand
+js lcCam('THIRD_PERSON_FRONT')
+expect ^THIRD_PERSON_FRONT false$ :: mc.options.getCameraType()+' '+mc.options.hideGui
+cmd /tp @s 0.5 149 -3.0 0 0
+wait 10
+shot head-meter-player
+logabsent legacy mod\(s\) (failed to load|partly loaded)
+logabsent Legacy item renderer .* failed

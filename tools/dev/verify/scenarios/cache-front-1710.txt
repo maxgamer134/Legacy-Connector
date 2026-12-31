@@ -1,0 +1,45 @@
+# claude/world-gui-lights 3f25e1b301 (1.7.10): the item a Thermal Expansion cache draws on its front with the slot lights. CONTROL 9f182b4a3f: the cobblestone on the front has other shades (top, left, right).
+# a cache with its front to the camera; in the second picture a small cobblestone cube on it, its top lightest, its two sides darker, as in a slot (the slot is in the same picture).
+failures: all
+mods: 1.7.10 CoFHCore
+mods: 1.7.10 ThermalFoundation
+mods: 1.7.10 ThermalExpansion
+world: minecraft:flat
+wait 60
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -4 148 -4 4 148 6 minecraft:smooth_stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 45
+cmd /gamemode survival @s
+cmd /clear @s
+wait 20
+slot 0
+js lcB=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcSt=Java.type('net.minecraft.world.item.ItemStack'); lcP=Java.type('net.minecraft.core.BlockPos'); 'types'
+js mc.executeBlocking(function(){Java.type('net.minecraft.world.item.CreativeModeTabs').tryRebuildTabContents(mc.level.enabledFeatures(),true,mc.level.registryAccess());}); 'tabs'
+expect ^CACHE .*[Cc]ache :: (function(){var out='CACHE none';server.executeBlocking(function(){try{var t=Java.type('net.minecraft.world.item.CreativeModeTabs').searchTab().getDisplayItems().iterator();while(t.hasNext()){var s=t.next(),k=String(lcB.ITEM.getKey(s.getItem()));if(/^thermalexpansion:/i.test(k)&&/Cache/.test(String(s.getHoverName().getString()))){server.getPlayerList().getPlayers().get(0).getInventory().setItem(0,s.copy());out='CACHE '+k+' '+s.getHoverName().getString();break;}}}catch(x){out='error '+x;}});log.info(out);return out;})()
+wait 10
+use
+wait 20
+expect ^PLACED .*cache :: 'PLACED '+lcB.BLOCK.getKey(server.overworld().getBlockState(new lcP(0,149,0)).getBlock())
+look 0 25
+shot cache-empty
+cmd /item replace entity @s hotbar.0 with minecraft:cobblestone 32
+wait 10
+use
+wait 20
+expect ^LEFT 0$ :: 'LEFT '+mc.player.getInventory().getItem(0).getCount()
+cmd /item replace entity @s hotbar.4 with minecraft:cobblestone 32
+cmd /tp @s 0.5 149 -1.0 0 40
+wait 20
+shot cache-cobblestone
+cmd /tp @s -0.6 149 -0.9 -35 40
+wait 10
+shot cache-cobblestone-side
+reload
+wait 40
+shot cache-cobblestone-reloaded
+logabsent legacy mod\(s\) (failed to load|partly loaded)

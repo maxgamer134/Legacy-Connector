@@ -1,0 +1,37 @@
+# 1.7.10: a villager of a mod's profession wears the mod's skin and no badge of its level; the game's own villagers keep theirs.
+# Run: SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh old-villager-badge-1710     Control: f7a8ec3743 (a golden badge on the belt of the mod's villager)
+# one row, from left to right: the mod's villager, a zombie villager of the same profession, a librarian of the game, a zombie librarian. All four have
+# level 3 (gold). The two of the mod have no badge, the two of the game have it. A PASS line alone proves nothing: the pictures decide.
+failures: all
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+world: minecraft:flat
+wait 100
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 14000
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /gamemode creative @s
+cmd /fill -8 148 -4 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 8 8 154 8 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+js mc.options.hideGui=true; lcR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); lcL=Java.type('org.kylebeep.legacyconnector.core.entity.LegacyProfessions'); 'types'
+js lcJob=(function(){var it=lcR.VILLAGER_PROFESSION.iterator(),f=null;while(it.hasNext()){var p=it.next(),k=String(lcR.VILLAGER_PROFESSION.getKey(p));if(f==null&&lcL.contains(p)&&k.indexOf('thaumcraft')>=0)f=p;}return f;})(); 'job'
+expect thaumcraft :: lcJob==null?'none':String(lcR.VILLAGER_PROFESSION.getKey(lcJob))
+expect ^skin true$ :: 'skin '+lcL.wearsLegacySkin(lcJob)
+expect ^placed 4$ :: (function(){var r='not run';server.executeBlocking(function(){try{var T=Java.type('net.minecraft.world.entity.EntityType'),V=Java.type('net.minecraft.world.entity.npc.VillagerType'),P=Java.type('net.minecraft.world.entity.npc.VillagerProfession'),D=Java.type('net.minecraft.world.entity.npc.VillagerData'),l=server.overworld(),n=0;[[T.VILLAGER,lcJob],[T.ZOMBIE_VILLAGER,lcJob],[T.VILLAGER,P.LIBRARIAN],[T.ZOMBIE_VILLAGER,P.LIBRARIAN]].forEach(function(a,i){var e=a[0].create(l);e.moveTo(3.2-i*1.8,149,3.6,180,0);e.setYHeadRot(180);e.setYBodyRot(180);e.setNoAi(true);e.setInvulnerable(true);e.setPersistenceRequired();e.setSilent(true);if(i%2==0)e.setVillagerXp(1);e.setVillagerData(new D(V.PLAINS,a[1],3));if(l.addFreshEntity(e))n++;});r='placed '+n;}catch(x){r='ERROR '+x;}});return r;})()
+wait 40
+cmd /tick freeze
+wait 5
+shot old-villager-badge-1710
+reload
+wait 60
+shot old-villager-badge-1710-rejoined
+js mc.execute(function(){mc.reloadResourcePacks();}); 'reloading'
+wait 100
+expect within 200 ^ready$ :: mc.getOverlay()==null?'ready':'loading'
+wait 20
+shot old-villager-badge-1710-reloaded
