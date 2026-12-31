@@ -1,5 +1,5 @@
 # The keys of an old screen, in OpenComputers 1.8.10 (1.12.2): a program on the computer prints character and code of every key it is told of. Keypad 5, the
-# comma, right Alt and keypad Enter come with LWJGL 2's own codes (76, 51, 184, 156), once each with their character. Then Insert, the mod's key for it, pastes.
+# comma, right Alt and keypad Enter come with LWJGL 2's own codes (76, 51, 184, 156), once each with their character. Then Insert, the mod's key for it, pastes once.
 # judge: old-keys-1122: the screen's window with the lines 53-76, 44-51, 0-184 and 13-156. old-keys-1122-paste: the same window with pastedbyinsert in the last line.
 failures: all
 mods: 1.12.2 OpenComputers-MC1.12.2-1.8.10
@@ -57,9 +57,12 @@ js KEY(335)
 expect within 10 \| 53-76 \| 44-51 \| 0-184 \| 13-156 \| lua> :: R.onServer(TEXT)
 shot old-keys-1122
 js mc.keyboardHandler.setClipboard("pastedbyinsert"); "copied"
+# the mod pastes on every event of the keyboard while its key is down: a real key is up again at its release event
 forcekey 210 on
-key 260
+js mc.screen.keyPressed(260,0,0); "down"
 forcekey 210 off
-expect within 10 lua> pastedbyinsert :: R.onServer(TEXT)
+js mc.screen.keyReleased(260,0,0); "up"
+wait 20
+expect within 10 lua> pastedbyinsert(?!pasted) :: R.onServer(TEXT)
 shot old-keys-1122-paste
 close
