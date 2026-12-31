@@ -645,7 +645,11 @@ of `tools/dev/verify/scenarios` under Xvfb with Mesa's software OpenGL, OpenAL's
 - The original servers of the `original:` scenarios are installed first, with three tries per download, and kept in the Actions cache (key: Forge
   versions and installer hashes; no mod, no world, never an artifact). "original server could not be downloaded" (result `NO-SERVER`) means nothing was tested.
 - Jars are pinned as for the suites, in `tools/dev/verify/jars/client/<scenario>.json` (`suite_jars.py pin-client <list>`; `ci_client.py --check [<scenario>]` tells offline
-  whether they fit and can run there). Up to six scenarios with the same jars and world type share a job and a client, each in a new world (as in "One client per group").
+  whether they fit and can run there). Up to six scenarios with the same jars and world type share a client, each in a new world (as in "One client per group").
+  Scenarios with different jars never share one: a scenario's jars are part of what it proves.
+- One job plays up to three clients one after the other, each with its own jars and game folder (`ci_client.py`, `pack`), because a job's setup and build took longer (about
+  2.7 minutes) than a client (about 2). Such a job is named after its first scenario "and N more"; the verdict stays per scenario (`result.json`, `report.md`), a scenario
+  that was not reached is a failure, and re-running a failed job plays all of its scenarios again. Original worlds and dedicated servers keep a job of their own.
 - Scenarios with `server:` or `script:` lines run there too (the server's EULA line is the one of the server smoke job); those with `data:` do not, their archives have
   no public source. A header line `prop: legacyconnector.<name>=<value>` sets a system property for the game (and the server), and such a scenario gets a client of its own.
   Fabric jars go in `mods: fabric-1.20.1 <fragment>` (`client.py` then builds with `-PvanillaClean`, see [Fabric 1.20.1](Fabric-1.20.1.md)), native NeoForge jars in `mods: . <fragment>`.
