@@ -47,13 +47,13 @@ jobs:
           python3 tools/dev/verify/ci_client.py --check || echo "::warning::a manifest does not fit; a scenario of this run with that problem is left out"
           python3 tools/dev/verify/ci_client.py --matrix >> "$GITHUB_OUTPUT"
 
-  # one client: a scenario, or several with the same jars and world type, each in a new world
+  # up to three clients, one after the other (ci_client.py, pack); each plays a scenario, or several with the same jars and world type in new worlds
   client:
-    name: ${{ matrix.first }}
+    name: ${{ matrix.name }}
     needs: plan
     if: needs.plan.outputs.count != '0'
     runs-on: ${{ inputs.macos && 'macos-15-intel' || 'ubuntu-latest' }}
-    timeout-minutes: 80
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 5
