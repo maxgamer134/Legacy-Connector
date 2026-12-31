@@ -215,7 +215,7 @@ public final class PredicateGaps1201 {
     /** {@code BlockPredicate.fromJson(json)}: null or JSON null is {@code ANY}. */
     public static BlockPredicate blockFromJson(@Nullable JsonElement json) {
         if (json == null || json.isJsonNull()) return blockAny();
-        BlockPredicate p = CritCompat.decode(BlockPredicate.CODEC, json);
+        BlockPredicate p = CritCompat.decodeOld("block", BlockPredicate.CODEC, json);
         return p == null ? blockAny() : p;
     }
 

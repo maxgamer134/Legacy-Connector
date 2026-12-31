@@ -2656,6 +2656,40 @@ public final class DataConverter1201 {
         }
     }
 
+    /**
+     * One predicate of 1.20.1 and older that a mod's own code reads ({@code ItemPredicate.fromJson} and its siblings, in a trigger, loot condition or
+     * recipe of its own), converted as the ones in data files are; one already in 1.21.1's shape comes back as it was. The runtime reaches this by name.
+     *
+     * @param kind item, entity, location, damage or block
+     */
+    public static String legacyPredicate(String kind, String json) {
+        JsonElement e = com.google.gson.JsonParser.parseString(json);
+        Ctx c = new Ctx();
+        if (e.isJsonArray()) { // an entity predicate as a list of loot conditions
+            for (JsonElement x : e.getAsJsonArray()) if (x.isJsonObject() && isString(x.getAsJsonObject().get("condition"))) lootCondition(x.getAsJsonObject(), c);
+            itemPredicates(e, c);
+            return e.toString();
+        }
+        if (!e.isJsonObject()) return json;
+        JsonObject o = e.getAsJsonObject();
+        switch (kind) {
+            case "item" -> itemPredicate(o, c);
+            case "location" -> locationPredicate(o, c);
+            case "block" -> holderPredicate(o, "block", "blocks", c);
+            case "entity" -> {
+                entityPredicate(o, c);
+                itemPredicates(o, c);
+            }
+            case "damage" -> {
+                damageSourcePredicate(o, c);
+                itemPredicates(o, c);
+            }
+            default -> {
+            }
+        }
+        return o.toString();
+    }
+
     /** The one item a legacy item predicate names, or null (a tag, a list, none). */
     private static String predicateItem(JsonObject o) {
         JsonElement items = o.has("items") ? o.get("items") : o.get("item");

@@ -326,6 +326,8 @@ net/minecraft/recipebook/ServerPlaceRecipe	handleRecipeClicked	(Lnet/minecraft/w
 net/minecraft/world/item/Item	onBlockStartBreak	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Z	onBlockStartBreak	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Z	-	mark:org/kylebeep/legacyconnector/v1_20_1/migrate/StartBreak1201$Asked	-
 # the items that cure an effect: NeoForge asks for kinds of cure when an instance is made
 net/minecraft/world/effect/MobEffect	getCurativeItems	()Ljava/util/List;	fillEffectCures	(Ljava/util/Set;Lnet/minecraft/world/effect/MobEffectInstance;)V	-	self:Cures1201.fill:Cures1201$Named	-
+# the same on an interface of the mod that extends Forge's effect interface (the default it declares, or a mixin adds)
+net/neoforged/neoforge/common/extensions/IMobEffectExtension	getCurativeItems	()Ljava/util/List;	fillEffectCures	(Ljava/util/Set;Lnet/minecraft/world/effect/MobEffectInstance;)V	-	self:Cures1201.fill:Cures1201$Named	-
 # the box a block entity is drawn in: the renderer answers in NeoForge and asks it (mc-defaults.tsv, RenderBox1201)
 net/minecraft/world/level/block/entity/BlockEntity	getRenderBoundingBox	()Lnet/minecraft/world/phys/AABB;	getRenderBoundingBox	()Lnet/minecraft/world/phys/AABB;	-	mark:RenderBox1201$Own	-
 # who can wear an item: asked about a living entity since 1.21
