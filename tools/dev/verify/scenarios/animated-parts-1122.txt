@@ -39,18 +39,25 @@ wait 14
 js lcC=lcGrab(-1.5,150.5,4.0,0.7,1.0); ''+lcC.length
 shot pillar-c
 expect ^PILLAR MOVED true :: 'PILLAR MOVED '+(Math.max(lcDiff(lcA,lcB),lcDiff(lcA,lcC))>0.02)+' '+lcDiff(lcA,lcB).toFixed(3)+' '+lcDiff(lcA,lcC).toFixed(3)
-# frozen, with the mod's own animation parameter (TilePump.move, 0 to 0.5) at its two ends: the ring swings by itself, and it makes smoke
+# frozen, with the mod's own animation parameter (TilePump.move, 0 to 0.5) at its two ends. The head follows it only in the state "moving",
+# which TilePump.readPacketNBT enters when the server's "active" changes: the scene hands the client that packet's tag.
 cmd /tick freeze
 js lcMove=function(v){mc.executeBlocking(function(){var t=lcAt(3).legacy(),f=t.getClass().getDeclaredField('move');f.setAccessible(true);f.get(t).setValue(v);mc.particleEngine.setLevel(mc.level);});return 'move '+v;}; lcMove(0.0)
+js lcActive=function(on){mc.executeBlocking(function(){var N=Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'),n=new N();n.setBoolean('active',on);lcAt(3).legacy().readPacketNBT(n);});return 'active '+on;}; lcState=function(){var t=lcAt(3).legacy(),f=t.getClass().getDeclaredField('asm');f.setAccessible(true);return 'STATE '+f.get(t).currentState();}; 'lcActive'
+expect ^STATE default$ :: lcState()
 wait 20
 js lcR=lcGrab(3.5,150.5,4.0,1.0,0.6); ''+lcR.length
 shot pump-rest
+js lcActive(true)
+expect ^STATE moving$ :: lcState()
 js lcMove(0.5)
 wait 20
 js lcO=lcGrab(3.5,150.5,4.0,1.0,0.6); ''+lcO.length
 shot pump-out
 expect ^PUMP MOVED true :: 'PUMP MOVED '+(lcDiff(lcR,lcO)>0.02)+' '+lcDiff(lcR,lcO).toFixed(3)
 js lcMove(0.0)
+js lcActive(false)
+expect ^STATE default$ :: lcState()
 cmd /tick unfreeze
 js mc.reloadResourcePacks(); 'reloading'
 wait 200
