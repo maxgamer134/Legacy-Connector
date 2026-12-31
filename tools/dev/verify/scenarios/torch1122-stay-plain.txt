@@ -1,0 +1,965 @@
+# #311: torches go through what the reporter's kind of mod set can do with them; after each step, and every 5 s in the long part, every torch stack that
+# can be seen (both players' inventories and open menus, the chests and pipes' ends, items on the ground) is compared with a fresh torch. An expect that
+# answers DIFF names the first difference: the action before it, the place and the components. No performance mods.
+mods: 1.12.2 CoFHCore-1.12.2-4.6.6.1
+mods: 1.12.2 CoFHWorld-1.12.2-1.4.0.1
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358
+mods: 1.12.2 RedstoneFlux-1.12-2.1.1.1
+mods: 1.12.2 ThermalFoundation-1.12.2-2.6.7.1
+mods: 1.12.2 ThermalExpansion-1.12.2-5.5.7.1
+mods: 1.12.2 ThermalDynamics-1.12.2-2.5.6.1
+mods: 1.12.2 ThermalCultivation-1.12.2-0.3.6.1
+mods: 1.12.2 ThermalInnovation-1.12.2-0.3.6.1
+mods: 1.12.2 DynamicDynamos-1.12.2-1.10
+mods: 1.12.2 quantumflux-1.12.2-2.0.18
+mods: 1.12.2 Redwoods-1.12-1.2.3
+mods: 1.12.2 Dumpster Diving 1.5.2 - 1.12.2
+mods: 1.12.2 zpmmod-1.2.3
+mods: 1.2.5 RedPowerCore-2.0pr5b2
+mods: 1.2.5 RedPowerControl-2.0pr5b2
+mods: 1.2.5 RedPowerLighting-2.0pr5b2
+mods: 1.2.5 RedPowerLogic-2.0pr5b2
+mods: 1.2.5 RedPowerMachine-2.0pr5b2
+mods: 1.2.5 RedPowerWiring-2.0pr5b2
+mods: 1.2.5 RedPowerWorld-2.0pr5b2
+mods: 1.16.5 DungeonCrawl-1.16.3-2.2.4
+mods: 1.16.5 engineersdecor-1.16.4-1.1.11
+mods: . curios-neoforge-9.6.1
+mods: . pehkui-3.8.3
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+player: mortal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /difficulty peaceful
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival
+cmd /clear @s
+wait 100
+js T=function(n){return Java.type(n);};IS=T("net.minecraft.world.item.ItemStack");ITEMS=T("net.minecraft.world.item.Items");R=T("net.minecraft.core.registries.BuiltInRegistries").ITEM;BP=T("net.minecraft.core.BlockPos");RL=T("net.minecraft.resources.ResourceLocation");CT=T("net.minecraft.world.inventory.ClickType");CAP=T("net.neoforged.neoforge.capabilities.Capabilities$ItemHandler");ID=function(s){return ""+R.getKey(s.getItem());};FIRST="";SEEN=[0,0];CONT=[[0,149,2],[2,149,0],[-2,150,0],[-2,149,0],[-2,148,0],[-2,150,-2],[-2,149,-2],[-2,148,-2],[1,149,-3],[-1,149,-3]];"ok"
+js look1=function(where,s){if(s.isEmpty()||ID(s)!="minecraft:torch")return;SEEN[0]++;SEEN[1]+=s.getCount();if(!s.getComponentsPatch().isEmpty()&&BAD.length<4)BAD.push(where+" x"+s.getCount()+" "+s.getComponentsPatch().toString());};"ok"
+js lookP=function(side,p){var I=p.getInventory();for(var i=0;i<I.getContainerSize();i++)look1(side+" inventory "+i,I.getItem(i));var m=p.containerMenu;for(var i=0;i<m.slots.size();i++)look1(side+" menu "+i,m.slots.get(i).getItem());look1(side+" cursor",m.getCarried());};"ok"
+js lookW=function(){var l=server.overworld();var p=server.getPlayerList().getPlayers().get(0);lookP("server",p);for(var k=0;k<CONT.length;k++){var c=CONT[k],h=l.getCapability(CAP.BLOCK,new BP(c[0],c[1],c[2]),null);if(h!=null)for(var i=0;i<h.getSlots();i++)look1("block "+c+" slot "+i,h.getStackInSlot(i));}var es=l.getEntitiesOfClass(T("net.minecraft.world.entity.item.ItemEntity"),p.getBoundingBox().inflate(24));for(var i=0;i<es.size();i++)look1("on the ground",es.get(i).getItem());};"ok"
+js chk=function(a){BAD=[];SEEN=[0,0];server.executeBlocking(function(){try{lookW();}catch(e){BAD.push("error "+e);}});lookP("client",mc.player);if(BAD.length==0)return "CLEAN "+SEEN[0]+" stacks "+SEEN[1]+" torches after "+a;var d="DIFF after "+a+": "+BAD.join(" | ");if(FIRST==""){FIRST=d;log.info("TORCH311 FIRST "+d);}return d;};"ok"
+js cnt=function(x,y,z){var n=0;server.executeBlocking(function(){var h=server.overworld().getCapability(CAP.BLOCK,new BP(x,y,z),null);if(h!=null)for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(!s.isEmpty()&&ID(s)=="minecraft:torch")n+=s.getCount();}});return n;};"ok"
+js mine=function(){var n=0,I=mc.player.getInventory();for(var i=0;i<I.getContainerSize();i++){var s=I.getItem(i);if(!s.isEmpty()&&ID(s)=="minecraft:torch")n+=s.getCount();}return n;};"ok"
+js click=function(i,b,t){mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,i,b,t,mc.player);};"ok"
+js shift=function(fromMine){var m=mc.player.containerMenu,n=0;for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i),it=s.getItem();if((s.container==mc.player.getInventory())==fromMine&&!it.isEmpty()&&ID(it)=="minecraft:torch"){click(i,0,CT.QUICK_MOVE);n++;}}return n;};"ok"
+js named=function(ns,name){var it=R.keySet().iterator();while(it.hasNext()){var k=it.next();if(""+k.getNamespace()!=ns)continue;var i=R.get(k);if(""+new IS(i).getHoverName().getString()==name)return i;}return null;};"ok"
+js put=function(slot,stack){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).getInventory().setItem(slot,stack.copy());});};"ok"
+js aim=function(x,y,z){mc.player.lookAt(T("net.minecraft.commands.arguments.EntityAnchorArgument$Anchor").EYES,new (T("net.minecraft.world.phys.Vec3"))(x,y,z));};"ok"
+expect ^true true true :: ""+(named("thermaldynamics","Itemduct")!=null)+" "+(named("thermaldynamics","Servo")!=null)+" "+(""+R.getKey(R.get(RL.parse("thermalexpansion:satchel")))=="thermalexpansion:satchel")
+expect ^BAG :: (function(){var ns=["redpowerworld","redpowercore","redpowerbase","redpowerlighting","redpower"];var it=R.keySet().iterator();var f=[];while(it.hasNext()){var k=it.next();var n=""+new IS(R.get(k)).getHoverName().getString();if(n=="Canvas Bag"){BAGITEM=R.get(k);f.push(""+k);}}return "BAG "+f.join(",");})()
+cmd /give @s minecraft:torch 64
+cmd /give @s minecraft:coal 8
+cmd /give @s minecraft:stick 8
+wait 20
+expect ^CLEAN [1-9] :: chk('give')
+slot 0
+wait 5
+js mc.player.drop(true);"ok"
+wait 50
+expect ^CLEAN [1-9] :: chk('dropped')
+cmd /execute at @e[type=item,limit=1,sort=nearest] run tp @s ~ ~ ~
+wait 60
+expect within 10 ^64$ :: mine()
+expect ^CLEAN [1-9] :: chk('picked up')
+cmd /tp @s 0.5 149 0.5 0 0
+inv
+wait 10
+js find=function(n){var m=mc.player.containerMenu;for(var i=9;i<m.slots.size();i++){var s=m.slots.get(i).getItem();if(!s.isEmpty()&&ID(s)==n)return i;}return -1;};"ok"
+js var c=find("minecraft:coal");click(c,0,CT.PICKUP);click(1,0,CT.PICKUP);var t=find("minecraft:stick");click(t,0,CT.PICKUP);click(3,0,CT.PICKUP);"ok"
+wait 10
+js click(0,0,CT.QUICK_MOVE);"ok"
+wait 20
+expect ^CLEAN [1-9] :: chk('crafted')
+js click(1,0,CT.QUICK_MOVE);click(3,0,CT.QUICK_MOVE);"ok"
+close
+wait 10
+cmd /setblock 0 149 2 minecraft:chest
+cmd /setblock 2 149 0 minecraft:chest
+wait 10
+slot 8
+wait 3
+useat 0 149 2
+wait 10
+js shift(true);"ok"
+wait 15
+expect within 10 ^[1-9] :: cnt(0,149,2)
+expect ^CLEAN [1-9] :: chk('into the first chest')
+close
+wait 5
+slot 8
+wait 3
+useat 0 149 2
+wait 10
+js shift(false);"ok"
+wait 15
+expect ^CLEAN [1-9] :: chk('chest to chest: taken out')
+close
+wait 5
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(true);"ok"
+wait 15
+expect ^CLEAN [1-9] :: chk('chest to chest: put in')
+close
+wait 5
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(false);"ok"
+wait 15
+expect ^CLEAN [1-9] :: chk('chest back: taken out')
+close
+wait 5
+slot 8
+wait 3
+useat 0 149 2
+wait 10
+js shift(true);"ok"
+wait 15
+expect ^CLEAN [1-9] :: chk('chest back: put in')
+close
+wait 5
+slot 8
+wait 3
+useat 0 149 2
+wait 10
+js shift(false);"ok"
+wait 15
+expect ^CLEAN [1-9] :: chk('chest again: taken out')
+close
+wait 5
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(true);"ok"
+wait 15
+expect ^CLEAN [1-9] :: chk('chest again: put in')
+close
+wait 5
+cmd /setblock -2 148 0 minecraft:chest
+cmd /setblock -2 149 0 minecraft:hopper[facing=down]
+cmd /setblock -2 150 0 minecraft:chest
+wait 10
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(false);"ok"
+wait 10
+close
+cmd /tp @s -0.5 149 0.5
+wait 10
+slot 8
+wait 3
+useat -2 150 0
+wait 10
+js shift(true);"ok"
+wait 10
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('hopper running')
+expect within 30 ^[1-9] :: cnt(-2,148,0)
+slot 8
+wait 3
+useat -2 148 0
+wait 10
+js shift(false);"ok"
+wait 15
+expect ^CLEAN [1-9] :: chk('hopper: out of the lower chest')
+close
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(true);"ok"
+wait 10
+close
+cmd /setblock -2 148 -2 minecraft:chest
+cmd /setblock -2 149 -2 engineersdecor:factory_hopper
+cmd /setblock -2 150 -2 minecraft:chest
+wait 10
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(false);"ok"
+wait 10
+close
+cmd /tp @s -0.5 149 -2.5
+wait 10
+slot 8
+wait 3
+useat -2 150 -2
+wait 10
+js shift(true);"ok"
+wait 10
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('factory hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('factory hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('factory hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('factory hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('factory hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('factory hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('factory hopper running')
+wait 100
+expect ^CLEAN [1-9] :: chk('factory hopper running')
+expect within 30 ^[1-9] :: cnt(-2,148,-2)
+slot 8
+wait 3
+useat -2 148 -2
+wait 10
+js shift(false);"ok"
+wait 15
+expect ^CLEAN [1-9] :: chk('factory hopper: out of the lower chest')
+close
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(true);"ok"
+wait 10
+close
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(false);"ok"
+wait 10
+close
+js put(8,new IS(R.get(RL.parse("thermalexpansion:satchel"))));"ok"
+slot 8
+wait 10
+useitem
+wait 20
+expect ^open :: (mc.screen==null?"no screen":"open "+mc.screen.getClass().getSimpleName())
+js shift(true);"ok"
+wait 20
+expect ^CLEAN [1-9] :: chk('into the satchel')
+shot torch311-satchel
+close
+wait 40
+useitem
+wait 20
+expect ^CLEAN [1-9] :: chk('satchel opened again')
+js shift(false);"ok"
+wait 20
+expect ^CLEAN [1-9] :: chk('out of the satchel')
+close
+wait 10
+js put(8,IS.EMPTY);"ok"
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(true);"ok"
+wait 10
+close
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(false);"ok"
+wait 10
+close
+js put(8,new IS(BAGITEM));"ok"
+slot 8
+wait 10
+useitem
+wait 20
+expect ^open :: (mc.screen==null?"no screen":"open "+mc.screen.getClass().getSimpleName())
+js shift(true);"ok"
+wait 20
+expect ^CLEAN [1-9] :: chk('into the canvas bag')
+shot torch311-canvas-bag
+close
+wait 40
+useitem
+wait 20
+expect ^CLEAN [1-9] :: chk('canvas bag opened again')
+js shift(false);"ok"
+wait 20
+expect ^CLEAN [1-9] :: chk('out of the canvas bag')
+close
+wait 10
+js put(8,IS.EMPTY);"ok"
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(true);"ok"
+wait 10
+close
+cmd /setblock 1 149 -3 minecraft:chest
+cmd /setblock -1 149 -3 minecraft:chest
+cmd /tp @s 0.5 149 -1.2 180 30
+js put(7,new IS(named("thermaldynamics","Itemduct")));put(6,new IS(named("thermaldynamics","Servo")));"ok"
+wait 10
+slot 7
+wait 5
+useat 0 148 -3
+wait 20
+expect ^DUCT thermaldynamics :: "DUCT "+T("net.minecraft.core.registries.BuiltInRegistries").BLOCK.getKey(mc.level.getBlockState(new BP(0,149,-3)).getBlock())
+slot 6
+wait 5
+js aim(0.12,149.5,-2.5);"ok"
+wait 5
+use
+wait 20
+shot torch311-duct
+slot 8
+wait 3
+useat 2 149 0
+wait 10
+js shift(false);"ok"
+wait 10
+close
+slot 8
+wait 3
+useat -1 149 -3
+wait 10
+js shift(true);"ok"
+wait 10
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('itemduct running')
+wait 100
+expect ^CLEAN [1-9] :: chk('itemduct running')
+wait 100
+expect ^CLEAN [1-9] :: chk('itemduct running')
+wait 100
+expect ^CLEAN [1-9] :: chk('itemduct running')
+wait 100
+expect ^CLEAN [1-9] :: chk('itemduct running')
+wait 100
+expect ^CLEAN [1-9] :: chk('itemduct running')
+wait 100
+expect ^CLEAN [1-9] :: chk('itemduct running')
+wait 100
+expect ^CLEAN [1-9] :: chk('itemduct running')
+expect within 30 ^[1-9] :: cnt(1,149,-3)
+slot 8
+wait 3
+useat 1 149 -3
+wait 10
+js shift(false);"ok"
+wait 15
+expect ^CLEAN [1-9] :: chk('out of the pipe chest')
+close
+slot 8
+wait 3
+useat -1 149 -3
+wait 10
+js shift(false);"ok"
+wait 15
+expect ^CLEAN [1-9] :: chk('out of the pipe chest')
+close
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+cmd /gamerule keepInventory false
+cmd /tp @s 3.5 149 3.5 0 0
+wait 20
+cmd /kill @s
+wait 40
+expect ^CLEAN [1-9] :: chk('death, keepInventory false')
+js mc.player.respawn();"ok"
+wait 40
+cmd /gamemode survival
+cmd /tp @s 3.5 149 3.5 0 0
+wait 80
+expect within 15 ^[1-9] :: mine()
+expect ^CLEAN [1-9] :: chk('after death, keepInventory false')
+cmd /gamerule keepInventory true
+cmd /tp @s 3.5 149 3.5 0 0
+wait 20
+cmd /kill @s
+wait 40
+expect ^CLEAN [1-9] :: chk('death, keepInventory true')
+js mc.player.respawn();"ok"
+wait 40
+cmd /gamemode survival
+cmd /tp @s 3.5 149 3.5 0 0
+wait 80
+expect within 15 ^[1-9] :: mine()
+expect ^CLEAN [1-9] :: chk('after death, keepInventory true')
+cmd /tp @s 0.5 149 0.5 0 0
+slot 8
+wait 3
+useat 0 149 2
+wait 10
+js var m=mc.player.containerMenu;for(var i=27;i<m.slots.size();i++){var s=m.slots.get(i).getItem();if(!s.isEmpty()&&ID(s)=="minecraft:torch"){click(i,1,CT.PICKUP);click(0,0,CT.PICKUP);break;}};"ok"
+wait 10
+close
+wait 10
+reload
+wait 100
+expect ^CLEAN [1-9] :: chk('left and joined 1')
+slot 8
+wait 3
+useat 0 149 2
+wait 10
+js var m=mc.player.containerMenu;for(var i=27;i<m.slots.size();i++){var s=m.slots.get(i).getItem();if(!s.isEmpty()&&ID(s)=="minecraft:torch"){click(i,1,CT.PICKUP);click(0,0,CT.PICKUP);break;}};"ok"
+wait 10
+close
+wait 10
+reload
+wait 100
+expect ^CLEAN [1-9] :: chk('left and joined 2')
+cmd /tp @s 0.5 149 0.5 0 0
+slot 0
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 5 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 10 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 15 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 20 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 25 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 30 s')
+inv
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 35 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 40 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 45 s')
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 50 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 55 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 60 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 65 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 70 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 75 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 80 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 85 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 90 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 95 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 100 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 105 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 110 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 115 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 120 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 125 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 130 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 135 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 140 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 145 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 150 s')
+inv
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 155 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 160 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 165 s')
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 170 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 175 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 180 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 185 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 190 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 195 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 200 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 205 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 210 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 215 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 220 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 225 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 230 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 235 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 240 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 245 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 250 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 255 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 260 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 265 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 270 s')
+inv
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 275 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 280 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 285 s')
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 290 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 295 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 300 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 305 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 310 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 315 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 320 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 325 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 330 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 335 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 340 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 345 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 350 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 355 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 360 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 365 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 370 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 375 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 380 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 385 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 390 s')
+inv
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 395 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 400 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 405 s')
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 410 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 415 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 420 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 425 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 430 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 435 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 440 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 445 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 450 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 455 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 460 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 465 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 470 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 475 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 480 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 485 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 490 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 495 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 500 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 505 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 510 s')
+inv
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 515 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 520 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 525 s')
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 530 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 535 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 540 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 545 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 550 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 555 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 560 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 565 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 570 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 575 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 580 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 585 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 590 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 595 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 600 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 605 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 610 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 615 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 620 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 625 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 630 s')
+inv
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 635 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 640 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 645 s')
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 650 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 655 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 660 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 665 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 670 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 675 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 680 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 685 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 690 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 695 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 700 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 705 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 710 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 715 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 720 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 725 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 730 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 735 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 740 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 745 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 750 s')
+inv
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 755 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 760 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 765 s')
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 770 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 775 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 780 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 785 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 790 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 795 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 800 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 805 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 810 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 815 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 820 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 825 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 830 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 835 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 840 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 845 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 850 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 855 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 860 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 865 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 870 s')
+inv
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 875 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 880 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 885 s')
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 890 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 895 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 900 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 905 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 910 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 915 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 920 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 925 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 930 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 935 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 940 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 945 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 950 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 955 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 960 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 965 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 970 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 975 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 980 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 985 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 990 s')
+inv
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 995 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1000 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1005 s')
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1010 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1015 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1020 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1025 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1030 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1035 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1040 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1045 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1050 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1055 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1060 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1065 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1070 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1075 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1080 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1085 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1090 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1095 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1100 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1105 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1110 s')
+inv
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1115 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1120 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1125 s')
+close
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1130 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1135 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1140 s')
+cmd /save-all
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1145 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1150 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1155 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1160 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1165 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1170 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1175 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1180 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1185 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1190 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1195 s')
+wait 100
+expect ^CLEAN [1-9] :: chk('idle 1200 s')
+expect ^NO DIFFERENCE$ :: (FIRST==""?"NO DIFFERENCE":FIRST)
