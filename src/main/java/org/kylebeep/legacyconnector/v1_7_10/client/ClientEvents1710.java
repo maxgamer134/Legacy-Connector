@@ -72,6 +72,7 @@ public final class ClientEvents1710 {
         bus.addListener(VoidFog1710::tick);
         org.kylebeep.legacyconnector.client.OldFogColor.register(bus);
         org.kylebeep.legacyconnector.client.OldMobView.register(bus);
+        org.kylebeep.legacyconnector.core.client.RidersSneak.register(bus);
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, LegacyFog::keepFogColor);
         bus.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> org.kylebeep.legacyconnector.compat.nei.NeiBridge.nameTooltip(e.getItemStack(), e.getToolTip()));
         bus.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) -> org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.hideNoCooldownLine(e));

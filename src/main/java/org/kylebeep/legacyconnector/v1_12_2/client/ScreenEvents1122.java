@@ -474,8 +474,8 @@ public final class ScreenEvents1122 {
         for (GuiButton b : placed.added()) {
             ButtonWidget widget = new ButtonWidget(placed.view(), b);
             widgets.add(widget);
-            e.addListener(widget);
         }
+        org.kylebeep.legacyconnector.client.OptionRows.place(screen, widgets, e::addListener);
         org.kylebeep.legacyconnector.client.ResizedScreens.watch(screen, resized -> replaceButtons(resized, widgets));
         followRecipeBook(screen);
         applyWorldTypeSelection(screen); // a handler of the InitGuiEvents may have picked the world type
@@ -801,6 +801,13 @@ public final class ScreenEvents1122 {
             return view;
         }
 
+        private boolean inRow;
+
+        @Override
+        public void mcc$inRow() {
+            inRow = true;
+        }
+
         ButtonWidget(GuiScreen view, GuiButton button) {
             this(view, button, false);
         }
@@ -814,6 +821,10 @@ public final class ScreenEvents1122 {
 
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            if (inRow) {
+                button.x = getX();
+                button.y = getY();
+            }
             setX(button.x);
             setY(button.y);
             setWidth(button.width);

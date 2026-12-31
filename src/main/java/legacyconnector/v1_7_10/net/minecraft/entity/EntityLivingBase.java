@@ -862,8 +862,13 @@ public abstract class EntityLivingBase extends Entity {
             return;
         }
         if (attackTime > 0) --attackTime;
-        // the modern update below does the walking; the count runs down as the 1.7.10 one did
-        if (newPosRotationIncrements > 0) --newPosRotationIncrements;
+        // the modern update below does the walking, towards what the fields say now: a mod's setPositionAndRotation2 may only write them, without a super call
+        if (newPosRotationIncrements > 0) {
+            if (mcc$host() instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) {
+                h.mcc$superLerpTo(newPosX, newPosY - mcc$yShift(), newPosZ, (float) newRotationYaw, (float) newRotationPitch, newPosRotationIncrements);
+            }
+            --newPosRotationIncrements;
+        }
         if (mcc$host() instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) h.mcc$superAiStep();
     }
 

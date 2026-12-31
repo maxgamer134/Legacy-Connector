@@ -1095,7 +1095,8 @@
     "EntityRendererOneLead1122Mixin",
     "BlockEntityRendererNullTypeMixin",
     "ClientLevelBrokenItemsMixin",
-    "LocalPlayerBrokenItemMixin"
+    "LocalPlayerBrokenItemMixin",
+    "LocalPlayerRiderKeys1710Mixin"
   ],
   "legacyconnector_guarded": [
     "ConfigValueUnloadedMixin",

@@ -1,0 +1,48 @@
+# Galacticraft (1.7.10): a player set down on the space station by the mod's star map can walk there, in survival, creative and spectator mode, and
+# move while floating. The mod's own player class reads the keys only through movementInput.
+mods: 1.7.10 Galacticraft-1.7-3.0.12.504
+world: minecraft:flat
+player: falls
+cmd /gamemode survival @s
+wait 20
+js lcEB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');lcF=function(b,n){for(var c=b.getClass();c!=null;c=c.getSuperclass()){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(b);}catch(x){}}return 'no '+n;};lcM=function(){lcX=mc.player.getX();lcY=mc.player.getY();lcZ=mc.player.getZ();return 'MARK '+lcX+' '+lcY+' '+lcZ;};lcM()
+js lcS=function(w){var p=mc.player,v=lcEB.wrap(p),s=server.getPlayerList().getPlayers().get(0);var C=Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient').get(v);var gap=p.position().distanceTo(s.position()),way=Math.sqrt(Math.pow(p.getX()-lcX,2)+Math.pow(p.getZ()-lcZ,2));var r=w+' '+(way>1.5?'MOVED ':'STUCK ')+way.toFixed(2)+' input '+v.movementInput.getClass().getSimpleName()+' at '+p.getX().toFixed(2)+' '+p.getY().toFixed(2)+' '+p.getZ().toFixed(2)+' gap '+gap.toFixed(2)+' vehicle '+p.getVehicle()+' / '+s.getVehicle()+' awaiting '+lcF(s.connection,'awaitingPositionFromClient')+' screen '+(mc.screen==null?null:mc.screen.getClass().getSimpleName())+' camera '+(mc.getCameraEntity()===p)+' ground '+p.onGround()+' freefall '+C.inFreefall+' flying '+p.getAbilities().flying+' speed '+p.getDeltaMovement();log.info('GCARRIVE '+r);return r;};'ok'
+expect ^STATION -?\d+ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),v=lcEB.wrap(p),U=Java.type('micdoodle8.mods.galacticraft.core.util.WorldUtil');U.bindSpaceStationToNewDimension(Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(p.serverLevel()),v,0);var st=Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats').get(v);lcD=st.spaceStationDimensionData.values().iterator().next();U.toCelestialSelection(v,st,1);r='STATION '+lcD;}catch(e){r='error: '+e;}});log.info('GCARRIVE '+r);return r;})()
+wait 40
+expect ^MAP GuiCelestialSelection on EntityCelestialFake :: (function(){var s=server.getPlayerList().getPlayers().get(0);var r='MAP '+(function(){var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft'),g=M.mcc$get$currentScreen(M.getMinecraft());return g==null?null:g.getClass().getSimpleName();})()+' on '+(s.getVehicle()==null?null:lcEB.wrap(s.getVehicle()).getClass().getSimpleName());log.info('GCARRIVE '+r);return r;})()
+js (function(){var L=new (Java.type('java.util.ArrayList'))();L.add('Space Station'+lcD);var P=Java.type('micdoodle8.mods.galacticraft.core.network.PacketSimple'),E=Java.type('micdoodle8.mods.galacticraft.core.network.PacketSimple$EnumSimplePacket');Java.type('micdoodle8.mods.galacticraft.core.GalacticraftCore').packetPipeline.sendToServer(P.class.getConstructor(E.class,Java.type('java.util.List').class).newInstance(E.S_TELEPORT_ENTITY,L));return 'sent';})()
+wait 200
+expect ^WEIGHTLESS :: (function(){var c=lcEB.wrap(mc.player).getClass().getName(),w=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(mc.level).provider;return (Java.type('micdoodle8.mods.galacticraft.api.world.IZeroGDimension').class.isInstance(w)&&c.indexOf('GCEntityClientPlayerMP')>=0?'WEIGHTLESS ':'')+c+' in '+w.getClass().getName();})()
+js lcM()
+expect ^ARRIVED STUCK .* at 0\.\d+ 6[4-6]\.\d+ 0\.\d+ gap 0\.[0-2]\d* vehicle null / null awaiting null screen null camera true :: lcS('ARRIVED')
+expect input MovementInputFromOptions :: lcS('KEYS')
+js mc.player.setYRot(0);lcM()
+walk forward 40
+wait 45
+expect ^SURVIVAL MOVED .* gap 0\.[0-4] :: lcS('SURVIVAL')
+shot gc1710-arrival-walked
+cmd /gamemode creative @s
+cmd /tp @s 0.5 65 0.5 0 20
+wait 40
+js lcM()
+walk forward 40
+wait 45
+expect ^CREATIVE MOVED .* gap 0\.[0-4] :: lcS('CREATIVE')
+cmd /gamemode spectator @s
+cmd /tp @s 0.5 65 0.5 0 20
+wait 40
+js lcM()
+walk forward 40
+wait 45
+expect ^SPECTATOR MOVED .* gap 0\.[0-4] :: lcS('SPECTATOR')
+cmd /gamemode survival @s
+cmd /tp @s 0.5 79 0.5 0 20
+wait 40
+js lcM()
+walk forward 40
+wait 45
+expect ^FLOATING MOVED .* gap 0\.[0-4] :: lcS('FLOATING')
+shot gc1710-arrival-floated
+logabsent NoSuchMethodError
+logabsent AbstractMethodError
+logabsent A swapped player class's

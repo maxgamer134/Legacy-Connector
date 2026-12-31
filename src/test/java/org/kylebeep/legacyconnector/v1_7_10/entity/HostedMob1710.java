@@ -51,6 +51,14 @@ public final class HostedMob1710 extends LegacyMobHost implements org.kylebeep.l
         this.height = height;
     }
 
+    /** Leaves out the modern game's own part of the living update, which wants a whole world. */
+    boolean still;
+
+    @Override
+    public void mcc$superAiStep() {
+        if (!still) super.mcc$superAiStep();
+    }
+
     @Override
     public Object legacyconnector$slot1710() {
         return view;
