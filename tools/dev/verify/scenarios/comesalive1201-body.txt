@@ -20,7 +20,12 @@ cmd /data merge entity @e[type=mca:male_villager,limit=1] {NoAI:1b,Invulnerable:
 cmd /tp @e[type=mca:male_villager,limit=1] 0.5 -60 3.5 180 0
 wait 40
 expect ^VILLAGER mca:male_villager$ :: (function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next(),k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()));if(k=='mca:male_villager')return 'VILLAGER '+k;}return 'VILLAGER none';})()
-# judge: right: one villager with a human body, face and clothes stands in front of the player; wrong: nothing there, or a missing texture
+# the player goes to where the villager's body looks: 2.2 blocks in front of it, eye to eye
+js V=(function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))=='mca:male_villager')return e;}return null;})();'villager '+(V!=null)
+js (function(){var a=V.yBodyRot*Math.PI/180,x=V.getX()-Math.sin(a)*2.2,z=V.getZ()+Math.cos(a)*2.2,y=V.getY(),r=V.yBodyRot+180;return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var p=server.getPlayerList().getPlayers().get(0);p.connection.teleport(x,y,z,r,8);return 'in front';}})).get();})()
+wait 20
+expect ^FACING [01]$ :: 'FACING '+Math.round(Math.abs(Java.type('net.minecraft.util.Mth').wrapDegrees(mc.player.getYRot()-V.yBodyRot-180))/20)
+# judge: right: one villager seen from the front, with a human body, a face, hair and clothes; wrong: a head or clothes alone, nothing there, or a missing texture
 close
 wait 5
 shot mca1201-body
