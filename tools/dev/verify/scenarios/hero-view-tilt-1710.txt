@@ -1,5 +1,6 @@
 # A superhero in a right and a left curve, seen in first person, from behind and from the front: the view leans as the old game leaned it.
 failures: all
+player: falls
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 world: minecraft:flat
 wait 100
@@ -139,7 +140,7 @@ expect ^double tap$ :: (function(){var k=mc.options.keyJump;var t=new java.lang.
 wait 25
 expect ^flying true boost false$ :: fly()
 js mc.player.setXRot(0); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); 'go'
-wait 50
+wait 25
 expect ^flying true boost true$ :: fly()
 js mouse=600; 0
 wait 25
@@ -164,11 +165,11 @@ cmd /tp @s 0.5 -44 0.5 0 0
 cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
 cmd /tp @s 0.5 -43 0.5 0 0
 wait 30
-js V.FLYING.set(EB.wrap(mc.player),java.lang.Boolean.TRUE).sync(); 'fly'
-wait 10
+expect ^double tap$ :: (function(){var k=mc.options.keyJump;var t=new java.lang.Thread(function(){k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);java.lang.Thread.sleep(120);k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);});t.setDaemon(true);t.start();return 'double tap';})()
+wait 25
 expect ^flying true boost false$ :: fly()
 js mc.player.setXRot(0); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); 'go'
-wait 50
+wait 25
 expect ^flying true boost true$ :: fly()
 js mouse=600; 0
 wait 25
@@ -193,11 +194,11 @@ cmd /tp @s 0.5 -44 0.5 0 0
 cmd /fill -3 -45 -3 3 -45 3 minecraft:smooth_stone
 cmd /tp @s 0.5 -43 0.5 0 0
 wait 30
-js V.FLYING.set(EB.wrap(mc.player),java.lang.Boolean.TRUE).sync(); 'fly'
-wait 10
+expect ^double tap$ :: (function(){var k=mc.options.keyJump;var t=new java.lang.Thread(function(){k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);java.lang.Thread.sleep(120);k.setDown(true);java.lang.Thread.sleep(120);k.setDown(false);});t.setDaemon(true);t.start();return 'double tap';})()
+wait 25
 expect ^flying true boost false$ :: fly()
 js mc.player.setXRot(0); mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); 'go'
-wait 50
+wait 25
 expect ^flying true boost true$ :: fly()
 js mouse=600; 0
 wait 25
