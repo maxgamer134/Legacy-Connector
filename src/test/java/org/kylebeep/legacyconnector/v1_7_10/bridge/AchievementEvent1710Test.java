@@ -25,7 +25,7 @@ import org.kylebeep.legacyconnector.GameForTests;
 class AchievementEvent1710Test {
     @BeforeAll
     static void boot() {
-        GameForTests.boot();
+        GameForTests.living();
     }
 
     public static final class Refusing {
@@ -126,6 +126,55 @@ class AchievementEvent1710Test {
         assertFalse(modern.getAdvancements().getOrStartProgress(step).isDone(), "still to be earned in the game");
         modern.getAdvancements().award(step, "done");
         assertEquals(5, modern.totalExperience);
+    }
+
+    /** The player leaves and comes back: the achievement is still there, the advancement still open, and it pays once however often the player returns. */
+    @Test
+    void theOpenAdvancementIsEarnedOnceAfterTheWorldIsLoadedAgain(@org.junit.jupiter.api.io.TempDir java.nio.file.Path folder) throws Exception {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.start();
+        var step = step("nether/return_to_sender", 5);
+        var file = folder.resolve("advancements/player.json");
+
+        var first = joined(step, file, null);
+        first.triggerAchievement(AchievementList.ghast);
+        var second = joined(step, file, left(first));
+        var modern = (ServerPlayer) second.mcc$entity;
+        assertTrue(second.hasAchievementUnlocked(AchievementList.ghast));
+        assertFalse(modern.getAdvancements().getOrStartProgress(step).isDone());
+        assertEquals(0, modern.totalExperience);
+        assertTrue(modern.getAdvancements().award(step, "done"));
+        assertFalse(modern.getAdvancements().award(step, "done"));
+        assertEquals(5, modern.totalExperience);
+
+        var third = joined(step, file, left(second));
+        modern = (ServerPlayer) third.mcc$entity;
+        assertTrue(third.hasAchievementUnlocked(AchievementList.ghast));
+        assertTrue(modern.getAdvancements().getOrStartProgress(step).isDone());
+        third.triggerAchievement(AchievementList.ghast);
+        assertFalse(modern.getAdvancements().award(step, "done"));
+        assertEquals(0, modern.totalExperience, "paid before the player left, not again");
+    }
+
+    /** A player whose advancements come from the file, with the data mods keep on the player. */
+    private static EntityPlayerMP joined(net.minecraft.advancements.AdvancementHolder step, java.nio.file.Path file, byte[] data) throws Exception {
+        var player = playerWith(step);
+        var modern = (ServerPlayer) player.mcc$entity;
+        Allocated.set(modern, ServerPlayer.class, "chatVisibility", net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+        if (data != null) {
+            modern.getPersistentData().merge(net.minecraft.nbt.NbtIo.readCompressed(new java.io.ByteArrayInputStream(data), net.minecraft.nbt.NbtAccounter.unlimitedHeap()));
+        }
+        Allocated.set(modern, ServerPlayer.class, "advancements", new net.minecraft.server.PlayerAdvancements(net.minecraft.util.datafix.DataFixers.getDataFixer(), null,
+                modern.getServer().getAdvancements(), file, modern));
+        return player;
+    }
+
+    /** Writes the advancements to their file and gives the bytes of the data mods keep on the player. */
+    private static byte[] left(EntityPlayerMP player) throws Exception {
+        var modern = (ServerPlayer) player.mcc$entity;
+        modern.getAdvancements().save();
+        var out = new java.io.ByteArrayOutputStream();
+        net.minecraft.nbt.NbtIo.writeCompressed(modern.getPersistentData(), out);
+        return out.toByteArray();
     }
 
     /** The steps are looked up by name: a wrong one would count as an advancement a pack removed, and as earned from the start. */

@@ -277,6 +277,8 @@ public final class LegacyConnector {
         LegacyMods.registerPlatform(new org.kylebeep.legacyconnector.v1_12_2.Platform1122());
         org.kylebeep.legacyconnector.core.WorldNotes.lane("1.7.10", new org.kylebeep.legacyconnector.v1_7_10.bridge.WorldNotes1710());
         org.kylebeep.legacyconnector.core.WorldNotes.lane("1.12.2", new org.kylebeep.legacyconnector.v1_12_2.bridge.WorldNotes1122());
+        org.kylebeep.legacyconnector.core.WorldNotes.lane(org.kylebeep.legacyconnector.core.WorldNotes.NUMBERED,
+                new org.kylebeep.legacyconnector.v1_15_2.migrate.DimensionNumbers1152());
         LegacyMods.registerPlatform(new org.kylebeep.legacyconnector.vb1_7_3.PlatformB173());
         org.kylebeep.legacyconnector.vb1_7_3.GameHookNetworkB173.install();
         org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkCapabilities1122.register(modBus);

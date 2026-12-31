@@ -2196,6 +2196,8 @@ public final class ItemBridge {
         // the present game's shape: a mod reads the save of one of the game's entities or chests
         var present = org.kylebeep.legacyconnector.core.OldStackTags.present(nbt.mcc$modern(), org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext::provider);
         if (present != null) return present.isEmpty() ? null : ItemStack.mcc$wrap(present);
+        var foreign = org.kylebeep.legacyconnector.core.OldStackTags.foreign(nbt.mcc$modern(), "1.7.10");
+        if (foreign != null) return foreign.isEmpty() ? null : ItemStack.mcc$wrap(foreign);
         ItemStack copy = org.kylebeep.legacyconnector.compat.backport.BackportItems.legacy(nbt, org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext::registries);
         if (copy != null) return copy;
         Item item = null;

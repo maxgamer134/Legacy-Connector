@@ -466,11 +466,19 @@ public final class ItemStackNbt {
 
     /**
      * A stack read from the components of an entry: what a mod changed in the entry's old {@code tag} goes onto it. Keys it left alone are not written, so
-     * components without an old form stay. An entry with {@code Count} but without the record (written by an earlier build) is taken as it is.
+     * components without an old form stay. An entry with {@code Count} and {@code count} but without the record (written by an earlier build) is taken as it is.
      */
     private static void applyEdits(ItemStack stack, CompoundTag entry) {
         boolean recorded = entry.contains(WRITTEN, Tag.TAG_COMPOUND);
-        if (!recorded && entry.contains("Count")) return;
+        if (!recorded && entry.contains("Count")) {
+            // the old codec's form (LegacyItemStackCodec): no count of today, and the tag it wrote is the whole tag, so what it says now is what the mod left
+            if (entry.contains("count")) return;
+            CompoundTag says = entry.contains("tag", Tag.TAG_COMPOUND) ? entry.getCompound("tag") : null, has = getTag(stack);
+            if (says == null ? has == null : says.equals(has)) return;
+            LiveItemTag.replace(stack, says == null ? null : says.copy());
+            verify(stack);
+            return;
+        }
         CompoundTag was = entry.getCompound(WRITTEN);
         CompoundTag now = entry.getCompound("tag");
         List<String> changed = now.getAllKeys().stream().filter(k -> !was.contains(k) || was.getLong(k) != fingerprint(now.get(k))).toList();
@@ -510,7 +518,10 @@ public final class ItemStackNbt {
      * {@link #applyEdits}), else the 1.20.1 {@code id}/{@code Count}/{@code tag}.
      */
     public static ItemStack of(CompoundTag tag) {
-        if (tag == null || !tag.contains("id", Tag.TAG_STRING)) return ItemStack.EMPTY;
+        if (tag == null) return ItemStack.EMPTY;
+        ItemStack other = tag.contains("Damage") ? org.kylebeep.legacyconnector.core.OldStackTags.foreign(tag, "1.20.1") : null;
+        if (other != null) return other;
+        if (!tag.contains("id", Tag.TAG_STRING)) return ItemStack.EMPTY;
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("id"));
         if (!org.kylebeep.legacyconnector.core.host.HostRegistries.has(BuiltInRegistries.ITEM, id)) return ItemStack.EMPTY;
         Item item = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
