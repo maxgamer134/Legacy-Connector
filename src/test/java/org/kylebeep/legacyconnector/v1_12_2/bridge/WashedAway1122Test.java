@@ -134,6 +134,8 @@ class WashedAway1122Test {
         var holder = new Asked1122.Holder();
         var state = host("holder", holder);
         var level = BlocksLevel.of(Map.of(AT, state)).withWorldData().withServer();
+        // one that stops is asked through its chunk, which has no tile entities here
+        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true);
         // the water asks for its next tick as soon as it is there
         org.kylebeep.legacyconnector.Allocated.set(level, net.minecraft.server.level.ServerLevel.class, "fluidTicks",
                 new net.minecraft.world.ticks.LevelTicks<net.minecraft.world.level.material.Fluid>(chunk -> true, () -> net.minecraft.util.profiling.InactiveProfiler.INSTANCE) {
