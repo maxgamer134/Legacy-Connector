@@ -122,6 +122,7 @@ public final class Client1710 {
         modBus.addListener(Client1710::onRegisterItemColors);
         modBus.addListener(Client1710::onRegisterBlockColors);
         modBus.addListener(Client1710::onModifyBaking);
+        modBus.addListener(LateHeldDisplay::onModifyBaking);
         SharedItemModels.register(modBus);
         modBus.addListener(Client1710::onAddLayers);
     }

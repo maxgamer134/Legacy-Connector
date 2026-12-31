@@ -1238,6 +1238,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             boolean live = first && tabIconWithoutVariant;
             first = false;
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(e.getValue());
+            org.kylebeep.legacyconnector.v1_7_10.client.LateHeldDisplay.forget(id);
             JsonObject model = new JsonObject();
             IIcon icon = null;
             try {
@@ -1266,12 +1267,14 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 // gates: their damage-based icons are empty): LegacyItemRenderer draws it (item/generated transforms).
                 model.addProperty("parent", "minecraft:builtin/entity");
                 // a block drawn by its rendering handler is a cube in hands and as a drop (Thaumcraft's double slabs were 3 times too large)
-                model.add("display", builtinDisplay(item instanceof ItemBlock ib0 && isbrhIn3d(ib0.mcc$block()),
-                        draws(item, meta, true), draws(item, meta, false), full3d(item), turned(item)));
-                if (item instanceof ItemBlock ib1 && !isbrhIn3d(ib1.mcc$block())) {
-                    // where the renderer declines the hand it holds the block itself (LegacyItemRenderer), turned by renderBlockAsItem
-                    if (heldIn3d(item, ib1.mcc$block())) HeldDisplay1710.block(display(model), !draws(item, meta, true), !draws(item, meta, false), false);
-                    else HeldDisplay1710.headIcon(display(model));
+                if (item instanceof ItemBlock ib0 && isbrhIn3d(ib0.mcc$block())) {
+                    model.add("display", builtinDisplay(true, false, false, false, false));
+                } else {
+                    // whether the renderer draws the hands is asked when one is drawn, as in 1.7.10: a mod may load a model for the answer
+                    boolean renderer = legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.mcc$hasRenderer(item);
+                    var look = new BuiltinLook(item instanceof ItemBlock, item instanceof ItemBlock ib1 && heldIn3d(item, ib1.mcc$block()), full3d(item), turned(item));
+                    model.add("display", look.display(renderer, renderer));
+                    if (renderer) org.kylebeep.legacyconnector.v1_7_10.client.LateHeldDisplay.note(id, look, person -> draws(item, meta, person));
                 }
                 // flat sprites are lit from the front in slots, as item/generated is (side lighting left them dim)
                 // (an item renderer that draws a 3D block in slots keeps the side lighting; the icon it falls back to is flat)
@@ -1398,6 +1401,21 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         JsonObject display = (full3d && !drawsThird ? HANDHELD_DISPLAY : GENERATED_DISPLAY).deepCopy();
         HeldDisplay1710.icon(display, !drawsFirst, !drawsThird, full3d, turned);
         return display;
+    }
+
+    /**
+     * The display of a builtin/entity item model that is no cube of a rendering handler. {@code blockItem}: an ItemBlock; {@code heldBlock}: one
+     * whose block is held in 3D where the renderer declines the hand (LegacyItemRenderer draws the block itself, turned by renderBlockAsItem).
+     */
+    record BuiltinLook(boolean blockItem, boolean heldBlock, boolean full3d, boolean turned)
+            implements org.kylebeep.legacyconnector.v1_7_10.client.LateHeldDisplay.Look {
+        @Override
+        public JsonObject display(boolean drawsFirst, boolean drawsThird) {
+            JsonObject display = builtinDisplay(false, drawsFirst, drawsThird, full3d, turned);
+            if (heldBlock) HeldDisplay1710.block(display, !drawsFirst, !drawsThird, false);
+            else if (blockItem) HeldDisplay1710.headIcon(display);
+            return display;
+        }
     }
 
     /**
