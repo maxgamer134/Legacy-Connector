@@ -9,10 +9,10 @@ connect
 wait 80
 cmd /forceload add 3208 8
 serverexpect within 60 ^no furnace$ :: (function(){var c=server.overworld().getChunkSource().getChunkNow(200,0);if(c==null)return 'gone';var b=c.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3208,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();})()
-cmd /setblock 3208 100 8 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+cmd /setblock 3208 100 8 minecraft:furnace{CookTimeTotal:200,Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
 cmd /forceload add 5128 8
 serverexpect within 60 ^no furnace$ :: (function(){var c=server.overworld().getChunkSource().getChunkNow(320,0);if(c==null)return 'gone';var b=c.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(5128,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();})()
-cmd /setblock 5128 100 8 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+cmd /setblock 5128 100 8 minecraft:furnace{CookTimeTotal:200,Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
 serverexpect within 60 ^made [1-9] :: (function(){var c=server.overworld().getChunkSource().getChunkNow(200,0);if(c==null)return 'gone';var b=c.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3208,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();})()
 serverexpect within 60 ^made [1-9] :: (function(){var c=server.overworld().getChunkSource().getChunkNow(320,0);if(c==null)return 'gone';var b=c.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(5128,100,8));return b==null?'no furnace':'made '+b.getItem(2).getCount();})()
 cmd /hc_loadchunk 0 200 0 -1t

@@ -14,8 +14,9 @@ js aS=function(f){var o='not run';server.executeBlocking(function(){try{var p=se
 js aGo=function(dx){return aS(function(l,p){p.teleportTo(l,(62+dx)*16+8,200,8,0,60);return 'WENT '+dx;});}; 'ready'
 js aFull=function(dx){return aS(function(l,p){var n=0,a=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){a++;if(l.getChunkSource().getChunkNow(62+dx+x,z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
 js aOf=function(x,z){return Java.type('thaumcraft.common.world.aura.AuraHandler').getAuraChunk(0,x,z);}; 'ready'
-# the decorated, unfinished chunks with an aura: each gets a base of its own from 1 on, and is marked, for the game may have saved it before
-js aBegin=function(){return aS(function(l,p){aWas={};var n=0,P=Java.type('net.minecraft.world.level.ChunkPos'),S=Java.type('net.minecraft.world.level.chunk.status.ChunkStatus');for(var x=62-30;x<=62+30;x++)for(var z=-30;z<=30;z++){var h=l.getChunkSource().getVisibleChunkIfPresent(P.asLong(x,z)),a=h==null?null:h.getLatestChunk();if(a==null||a.getPersistedStatus().isOrAfter(S.FULL)||!a.getPersistedStatus().isOrAfter(S.FEATURES))continue;var u=aOf(x,z);if(u==null)continue;n++;u.setBase(n);a.setUnsaved(true);aWas[x+' '+z]=n;}return 'BEGUN '+n;});}; 'ready'
+# the decorated, unfinished chunks with an aura: each gets a base of its own from 1 on, and is marked, for the game may have saved it before. Left alone are those whose
+# generators still wait for the land beside them (at the edges in +x and +z): they are not populated yet, and the mod makes their aura (again) when they are.
+js aBegin=function(){return aS(function(l,p){aWas={};var n=0,w=0,T=Java.type('net.neoforged.neoforge.registries.NeoForgeRegistries').ATTACHMENT_TYPES.get(Java.type('net.minecraft.resources.ResourceLocation').parse('legacyconnector:late_population')),P=Java.type('net.minecraft.world.level.ChunkPos'),S=Java.type('net.minecraft.world.level.chunk.status.ChunkStatus');for(var x=62-30;x<=62+30;x++)for(var z=-30;z<=30;z++){var h=l.getChunkSource().getVisibleChunkIfPresent(P.asLong(x,z)),a=h==null?null:h.getLatestChunk();if(a==null||a.getPersistedStatus().isOrAfter(S.FULL)||!a.getPersistedStatus().isOrAfter(S.FEATURES))continue;var u=aOf(x,z);if(u==null)continue;if(a.hasData(T)){w++;continue;}n++;u.setBase(n);a.setUnsaved(true);aWas[x+' '+z]=n;}return 'BEGUN '+n+' waiting '+w;});}; 'ready'
 js aHeld=function(){return aS(function(l,p){var h=0,m=0;for(var k in aWas){var c=k.split(' ');if(l.getChunkSource().getVisibleChunkIfPresent(Java.type('net.minecraft.world.level.ChunkPos').asLong(+c[0],+c[1]))!=null)h++;if(aOf(+c[0],+c[1])!=null)m++;}return 'HELD '+h+' aura in memory '+m;});}; 'ready'
 # what the disk has of them: their last finished step
 js aDisk=function(){return aS(function(l,p){var P=Java.type('net.minecraft.world.level.ChunkPos'),n=0,u=0,g=0,one='',by={};for(var k in aWas){var c=k.split(' '),t=l.getChunkSource().chunkMap.read(new P(+c[0],+c[1])).join();if(!t.isPresent())continue;n++;var s=String(t.get().getString('Status'));by[s]=(by[s]||0)+1;if(s!='minecraft:full')u++;var d=String(t.get().get('Thaumcraft'));if(new RegExp('base:'+aWas[k]+'s?\\b').test(d))g++;else one=k+' had '+aWas[k]+' disk '+d.substring(0,120);}return 'ON DISK '+n+' unfinished '+u+' with their base '+g+' | '+JSON.stringify(by)+' '+one;});}; 'ready'
@@ -27,10 +28,10 @@ expect ^BEGUN [1-9] :: aBegin()
 expect ^WENT :: aGo(400)
 # let go: the mod drops the aura it has written
 expect within 400 ^HELD 0 aura in memory 0 :: aHeld()
-expect within 200 ^ON DISK [1-9]\d* unfinished [1-9] :: aDisk()
+expect within 200 ^ON DISK (\d+) unfinished [1-9]\d* with their base \1 :: aDisk()
 reload
 wait 60
-expect ^WENT :: aGo(14)
-expect within 400 ^FULL :: aFull(14)
+expect ^WENT :: aGo(-14)
+expect within 400 ^FULL :: aFull(-14)
 expect ^FINISHED [1-9]\d* without their aura 0 :: aDone()
 logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError
