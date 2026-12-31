@@ -1,4 +1,5 @@
-# Galosphere 1.20.1: the fog of its astral effect closes in over 22 ticks instead of being there at once.
+# Galosphere 1.20.1: the fog of its astral effect closes in over 22 ticks instead of being there at once. The mod writes the one colour of all effects of a mob
+# itself at every tick: the game goes on, and speed and strength together give their mixed colour.
 # judge: the second picture has a dense fog, the first none.
 mods: 1.20.1 Galosphere-1.20.1-1.5.2
 world: minecraft:flat
@@ -20,3 +21,12 @@ wait 60
 # the distance of the fog's far end, frame by frame: far, several steps on the way, near
 expect ^FADES true .*$ :: (function(){var a=FOG.slice(),hi=Math.max.apply(null,a),lo=a[a.length-1],m={};for(var i=0;i<a.length;i++)if(a[i]<hi-1&&a[i]>lo+1)m[a[i].toFixed(1)]=1;var n=Object.keys(m).length;return 'FADES '+(n>=4&&lo<20)+' from '+hi.toFixed(1)+' to '+lo.toFixed(1)+' steps '+n+' frames '+a.length;})()
 shot after
+cmd /effect clear @s
+cmd /summon minecraft:pig 0.5 -60 3.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}
+cmd /effect give @e[type=minecraft:pig] minecraft:speed 120 0
+cmd /effect give @e[type=minecraft:pig] minecraft:strength 120 0
+look 0 25
+wait 60
+expect ^COLOUR\x20mixed\x20.*$ :: (function(){try{var F=T('net.minecraft.world.entity.LivingEntity').class.getDeclaredField('DATA_EFFECT_PARTICLES');F.setAccessible(true);var k=F.get(null),it=mc.level.entitiesForRendering().iterator(),E=T('net.minecraft.world.effect.MobEffects'),a=E.MOVEMENT_SPEED.value().getColor(),b=E.DAMAGE_BOOST.value().getColor(),mix=function(s){return Math.floor((((a>>s)&255)+((b>>s)&255))/2);};while(it.hasNext()){var e=it.next();if(String(B.ENTITY_TYPE.getKey(e.getType()))!='minecraft:pig')continue;var l=e.getEntityData().get(k);if(l.size()!=1)return 'COLOUR '+l.size()+' entries '+l;var p=l.get(0),got=[p.getRed(),p.getGreen(),p.getBlue()].map(function(x){return Math.round(x*255);}),want=[mix(16),mix(8),mix(0)],near=got.every(function(x,i){return Math.abs(x-want[i])<=1;});return 'COLOUR '+(near?'mixed ':'other ')+got.join(',')+' of '+want.join(',');}return 'COLOUR no pig';}catch(x){return 'ERR '+x;}})()
+# judge: particles of one colour around the pig, a light green (blue and yellow mixed); wrong: none, or blue and yellow ones next to each other
+shot colours
