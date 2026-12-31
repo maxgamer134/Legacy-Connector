@@ -96,7 +96,7 @@ class MissingClientMembers1710Test {
             Matrix4f want = new Matrix4f().rotateZ((float) Math.toRadians(10)).rotateX((float) Math.toRadians(30)).rotateY((float) Math.toRadians(120));
             assertTrue(want.equals(RenderContext.pose().last().pose(), 1.0E-5F), () -> want + " but was " + RenderContext.pose().last().pose());
         } finally {
-            RenderContext.end();
+            RenderContext.endItem();
         }
     }
 }
