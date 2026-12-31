@@ -1,0 +1,17 @@
+# A furnace beside the player and one that /forceload holds far off, with all that their work hangs on, so that a scene that counts ingots can be believed.
+mods: 1.12.2 HammerCore-1.12.2
+world: minecraft:flat
+failures: all
+wait 40
+js dJ=Java.type;dOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('FURNACE '+o);return o;};dP=dJ('net.minecraft.core.BlockPos');'ready'
+js dSay=function(name,x,z){return dOn(function(){var l=server.overworld(),p=new dP(x,100,z),c=l.getChunkSource().getChunkNow(x>>4,z>>4);if(c==null)return name+' gone';var b=c.getBlockEntity(p);if(b==null)return name+' no furnace, block '+l.getBlockState(p);var t=b.saveWithFullMetadata(l.registryAccess());return name+' made '+b.getItem(2).getCount()+' state '+l.getBlockState(p)+' ticks here '+l.shouldTickBlocksAt(p)+' '+l.isPositionEntityTicking(p)+' ticker '+(l.getBlockState(p).getTicker(l,b.getType())!=null)+' frozen '+server.tickRateManager().isFrozen()+' '+t;});};'ready'
+cmd /setblock 8 100 8 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+cmd /forceload add 3208 8
+expect within 60 ^far no furnace :: dSay('far',3208,8)
+cmd /setblock 3208 100 8 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:64},{Slot:1b,id:"minecraft:coal",count:64}]}
+expect ^near made :: dSay('near',8,8)
+expect ^far made :: dSay('far',3208,8)
+js dOn(function(){var l=server.overworld(),b=l.getBlockEntity(new dP(8,100,8)),R=dJ('net.minecraft.world.item.crafting.RecipeType').SMELTING,I=dJ('net.minecraft.world.item.crafting.SingleRecipeInput');return 'recipe '+l.getRecipeManager().getRecipeFor(R,new I(b.getItem(0)),l)+' burns '+b.getItem(1).getBurnTime(R);})
+wait 300
+expect ^near made [1-9] :: dSay('near',8,8)
+expect ^far made [1-9] :: dSay('far',3208,8)

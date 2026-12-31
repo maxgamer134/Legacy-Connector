@@ -1,0 +1,5 @@
+{"suite": "furnace-near-and-far-1122",
+ "jars": [
+  {"line": ["1.12.2", "HammerCore-1.12.2"], "file": "HammerCore-1.12.2-2.0.4.7.jar", "project": "curseforge", "version": "2710204", "size": 2208530, "sha1": "12857c40fce98897685a702e8f3ccc5b18008d67", "sha512": "5f42dba98b7ad26cf1c50133402110e20d25662897d99b48defcdad3e31b95b31d52e68ba5bd54de376711aeedda052a54511fc632a871c3da6eda4837733b36", "url": "https://mediafilez.forgecdn.net/files/2710/204/HammerCore-1.12.2-2.0.4.7.jar"}
+ ],
+ "missing": []}
