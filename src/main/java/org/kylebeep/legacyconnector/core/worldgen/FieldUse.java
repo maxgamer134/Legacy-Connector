@@ -21,7 +21,7 @@ final class FieldUse extends ClassVisitor {
     private static final List<String> NO_MOD = List.of("java/", "javax/", "net/minecraft/", "net/neoforged/", "legacyconnector/", "org/kylebeep/", "com/mojang/", "com/google/", "org/lwjgl/", "it/unimi/",
             "org/apache/", "io/netty/");
 
-    private record Use(String owner, String name, boolean writes) {}
+    private record Use(String owner, String name, boolean writes, boolean isStatic) {}
 
     private final Map<String, String> parents = new HashMap<>();
     private final Map<String, Set<String>> declared = new HashMap<>();
@@ -54,12 +54,15 @@ final class FieldUse extends ClassVisitor {
         return new MethodVisitor(Opcodes.ASM9) {
             @Override
             public void visitFieldInsn(int opcode, String owner, String field, String type) {
-                uses.add(new Use(owner, field, opcode == Opcodes.PUTFIELD || opcode == Opcodes.PUTSTATIC));
+                uses.add(new Use(owner, field, opcode == Opcodes.PUTFIELD || opcode == Opcodes.PUTSTATIC, opcode == Opcodes.GETSTATIC || opcode == Opcodes.PUTSTATIC));
             }
         };
     }
 
-    /** By class and field ({@code a/B.c}): {@code r}, {@code w} or {@code rw}. A field a class of the jar inherits is one of the first class outside. */
+    /**
+     * By class and field ({@code a/B.c}): {@code r}, {@code w} or {@code rw}. A field a class of the jar inherits is one of the first class outside. Of the old
+     * game's own classes only what everybody shares counts, and only who writes it: static fields and a biome's.
+     */
     Map<String, String> others() {
         Map<String, String> out = new TreeMap<>();
         for (Use u : uses) {
@@ -68,6 +71,7 @@ final class FieldUse extends ClassVisitor {
             if (owner == null || owner.startsWith("[") || declared.containsKey(owner)) continue;
             boolean mod = true;
             for (String no : NO_MOD) if (owner.startsWith(no)) mod = false;
+            if (owner.startsWith("legacyconnector/")) mod = u.writes && (u.isStatic || owner.contains("/world/biome/"));
             if (mod) out.merge(owner + "." + u.name, u.writes ? "w" : "r", FieldUse::both);
         }
         return out;

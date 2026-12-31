@@ -83,7 +83,7 @@ public final class LegacyConfig {
             worldgen.oldLandAhead = true
 
             # Generators of old mods run beside each other where their code allows it (nothing kept between two chunks that another one would change); the others
-            # take turns, one chunk at a time for each mod, as before. false: all of them take turns.
+            # take turns, one call at a time for each mod, as before. false: all of them take turns.
             worldgen.parallelLegacyGeneration = true
 
             # The ground under a legacy biome has the height and the relief the biome had in its own version (a swamp half under water, high hills), passes

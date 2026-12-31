@@ -13,7 +13,7 @@ How they behave:
 
 <!-- switches:begin (generated from Flags, CompatFlags and LoaderFlags; run SwitchRegistryTest with SWITCH_DOCS_UPDATE=1 to rewrite) -->
 
-244 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
+245 switches. "Read by" says which half of the layer reads (or, for internal ones, sets) the property.
 
 ### Debug (42)
 
@@ -265,7 +265,7 @@ How they behave:
 | `survey.sample` | int | `30` | loader | 1.20.1 mixin survey: number of samples per target. |
 | `triage.tables` | path | `unset` | loader | 1.20.1 mixin triage: directory with the rename tables. |
 
-### Internal (24)
+### Internal (25)
 
 | Switch | Type | Default | Read by | What it does |
 |---|---|---|---|---|
@@ -288,7 +288,7 @@ How they behave:
 | `legacyconnector.mc125.active` | string | `unset` | both | Set by the loader to true once a 1.2.5 jar is hosted. |
 | `legacyconnector.missingDependencies` | string | empty | both | Set by the loader: mods with missing dependencies (shown in the load report). |
 | `legacyconnector.nativeCalled` | string | empty | both | Set by the loader: the legacy ids of hosted mods whose classes native 1.21.1 mods call; their postInit and loadComplete run after the native mods' common setup. |
-| `legacyconnector.oldJars` | string | empty | both | Set by the loader: the translated jars it handed to the game, one path per line, with the ones that hold no mod (coremods, libraries, the classes several mods share). |
+| `legacyconnector.oldJars` | string | empty | both | Set by the loader: the translated jars it handed to the game, one path per line, with the ones that hold no mod (coremods, libraries, the classes several mods share). Not among them: classes a native mod takes from an old jar, and the classes of content packs. |
 | `legacyconnector.overlayOriginals` | string | empty | both | Set by the loader: one line per class-only translated jar, the translated jar and the user's jar it reads its unchanged files from, tab separated. |
 | `legacyconnector.presentLegacyMods` | string | empty | both | Set by the loader: ids of the legacy mods and APIs present in the pack. |
 | `legacyconnector.presentLegacyVersions` | string | empty | both | Set by the loader: versions of the legacy mods present in the pack. |

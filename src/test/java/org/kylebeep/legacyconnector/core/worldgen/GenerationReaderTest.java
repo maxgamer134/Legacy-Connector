@@ -211,7 +211,7 @@ class GenerationReaderTest {
             assertTrue(line(dir.resolve(of + "-one")).contains("\tfree\t"), "all in one mod: " + line(dir.resolve(of + "-one")));
             var addon = jar(of + "-addon.jar", names, generator);
             for (var main : List.of(jar(of + "-main.jar", names, Tables.class, Forgets.class), jar(of + "-quiet.jar", names, Tables.class))) {
-                Path kept = dir.resolve(main.name());
+                Path kept = dir.resolve(main.name() + "-kept");
                 GenerationReader.read(set(addon, main), addon, kept);
                 assertTrue(line(kept).contains("\tturn\t") && line(kept).contains("in a field of another mod"), line(kept));
             }
@@ -229,6 +229,77 @@ class GenerationReaderTest {
         var calls = jar("calls.jar", names, CallsTables.class);
         GenerationReader.read(set(calls, GenerationReader.plain(jar("tables.jar", names, Tables.class).path())), calls, dir.resolve("called"));
         assertTrue(line(dir.resolve("called")).contains("\tturn\t") && line(dir.resolve("called")).contains("in a field of another mod"), line(dir.resolve("called")));
+    }
+
+    /** Sets a value for the chunk it is called for, in a static field and in itself. */
+    static class SetsForTheChunk implements IWorldGenerator {
+        public static final SetsForTheChunk ONE = new SetsForTheChunk();
+        public static int current;
+        public int mine;
+        public static int setting = 3;
+
+        void generate(java.util.Random random, int x, int z) {
+            current = x;
+            mine = z;
+        }
+
+        void onConfig(int x) {
+            setting = x;
+        }
+    }
+
+    static class ReadsStatic implements IWorldGenerator {
+        int generate(java.util.Random random, int x, int z) {
+            return SetsForTheChunk.current + x;
+        }
+    }
+
+    static class ReadsItsOwn implements IWorldGenerator {
+        int generate(java.util.Random random, int x, int z) {
+            return SetsForTheChunk.ONE.mine + x;
+        }
+    }
+
+    /** What is written, but by no generator: the file of settings is read. */
+    static class ReadsASetting implements IWorldGenerator {
+        int generate(java.util.Random random, int x, int z) {
+            return SetsForTheChunk.setting + x;
+        }
+    }
+
+    /** An add-on's generator reads what another mod's generator sets anew for each chunk. */
+    @Test
+    void whatAnotherModsGeneratorSetsIsNotOnlyRead() throws IOException {
+        for (Class<?> reads : List.of(ReadsStatic.class, ReadsItsOwn.class, ReadsASetting.class)) {
+            Map<String, String> names = Map.of(name(IWorldGenerator.class), "legacyconnector/v1_7_10/cpw/mods/fml/common/IWorldGenerator", name(SetsForTheChunk.class), "main/SetsForTheChunk", name(reads), "addon/Reads");
+            var addon = jar(reads.getSimpleName() + ".jar", names, reads);
+            var main = jar("main.jar", names, SetsForTheChunk.class);
+            Path kept = dir.resolve(reads.getSimpleName());
+            GenerationReader.read(set(addon, main), addon, kept);
+            boolean setting = reads == ReadsASetting.class;
+            assertEquals(setting, line(kept).contains("\tfree\t"), line(kept));
+            if (!setting) assertTrue(line(kept).contains("written by another mod's main/SetsForTheChunk.generate"), line(kept));
+            // kept with the other mod's writes: until those are kept too the answer is not known, and after that nothing has to be read
+            assertEquals(false, GenerationReader.known(set(addon, main), addon, kept));
+            GenerationReader.read(set(addon, main), main, kept);
+            assertTrue(GenerationReader.known(set(addon, main), addon, kept));
+            assertTrue(GenerationReader.known(set(addon, main), main, kept));
+            // the other mod is gone or another build
+            assertFalse(GenerationReader.known(set(addon), addon, kept));
+        }
+    }
+
+    /** The same with both generators in one jar: the one that sets it takes turns as well, a copy of its own would keep the value from the reader. */
+    @Test
+    void aGeneratorsOwnFieldThatAnotherReadsIsShared() throws IOException {
+        Map<String, String> names = Map.of(name(IWorldGenerator.class), "legacyconnector/v1_7_10/cpw/mods/fml/common/IWorldGenerator");
+        var one = jar("both.jar", names, SetsForTheChunk.class, ReadsItsOwn.class);
+        GenerationReader.read(set(one), one, dir.resolve("both"));
+        try (var files = Files.list(dir.resolve("both"))) {
+            List<String> rows = Files.readAllLines(files.filter(f -> f.toString().endsWith(".tsv")).findFirst().orElseThrow()).stream().filter(l -> l.startsWith("g\t")).toList();
+            assertEquals(2, rows.size());
+            for (String row : rows) assertTrue(row.contains("\tturn\t") && row.contains("SetsForTheChunk.mine ("), row);
+        }
     }
 
     static class BiomeGenBase {

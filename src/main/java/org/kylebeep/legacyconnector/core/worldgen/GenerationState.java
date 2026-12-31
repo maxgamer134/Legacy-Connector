@@ -65,6 +65,14 @@ public final class GenerationState {
             return "";
         }
 
+        /**
+         * Which generator or placed block of another old mod writes a field of any class, or nothing. {@code own}: the reader reads it of itself, so that
+         * another object's own does not matter.
+         */
+        default String writtenBy(String field, boolean own) {
+            return "";
+        }
+
         /** Whether a class belongs to another old mod. */
         default boolean foreign(String name) {
             return false;

@@ -18,7 +18,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * How the calls of one generator of an old mod may run, from what is known of its code ({@link GenerationReader}): beside each other, each call with a copy of the fields the code fills before it reads them, or in the mod's
- * turn, as the old game made one chunk at a time. What is not known, or not yet, takes the turn.
+ * turn: no two calls of the same mod at once. What one generator leaves for the next one may still be of another chunk. What is not known, or not yet, takes
+ * the turn.
  */
 public final class GenerationPlan {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");

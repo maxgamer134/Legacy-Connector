@@ -29,8 +29,11 @@ import org.slf4j.LoggerFactory;
 /**
  * Reads the generation code of the old mods ({@link GenerationTable}) while the game runs: one thread of the lowest priority, begun when the server has started,
  * first the mods whose generators have been asked for most. Until a mod's answer is there its generators take turns ({@link GenerationPlan}), so nothing waits
- * for it, and the land is the same before and after. What was found is kept by the jar's content and this check's version, with every question that was asked
+ * for it. What was found is kept by the jar's content and this check's version, with every question that was asked
  * about code outside the jar and its answer; the file counts as long as all of these are answered the same.
+ *
+ * <p>Asked is the code of the old mods, coremods and libraries. Not asked, and so not known when it writes a field of an old mod: native mods, mods of 1.13.2 to
+ * 1.20.1, classes a native mod takes from an old jar, and the classes of content packs.
  */
 public final class GenerationReader {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
@@ -227,6 +230,55 @@ public final class GenerationReader {
             }).of(field, name -> places.containsKey(name) ? parents(name) : null);
         }
 
+        /** What generators and placed blocks write, by jar ({@link GenerationTable.Answers#writes}). */
+        private final Map<Jar, Map<String, String>> writes = new HashMap<>();
+        private final Map<Jar, FieldUse.Index> single = new HashMap<>();
+        /** Whether code may be read to answer: not while the kept answers are only looked through. */
+        private boolean reading;
+
+        /** The generator or placed block of another jar than {@code of} that writes the field, or nothing. Only jars that have a hand on the field at all are read. */
+        String writtenBy(Jar of, String field, boolean own) {
+            String bare = GenerationTable.bare(field);
+            int dot = bare.lastIndexOf('.');
+            if (dot < 0 || own && bare.startsWith("legacyconnector/")) return "";
+            Jar declares = places.get(bare.substring(0, dot));
+            for (Jar jar : jars) {
+                if (jar == of) continue;
+                if (jar != declares) {
+                    String how = single.computeIfAbsent(jar, j -> {
+                        FieldUse.Index index = new FieldUse.Index();
+                        index.add(uses(j));
+                        return index;
+                    }).of(bare, name -> places.containsKey(name) || name.startsWith("legacyconnector/") ? parents(name) : null);
+                    if (bare.equals(field) ? !how.contains("w") : how.isEmpty()) continue;
+                }
+                Map<String, String> theirs = writes(jar);
+                String by = theirs.get(field);
+                if (by == null && !own) by = theirs.get("own " + field);
+                if (by != null) return by;
+            }
+            return "";
+        }
+
+        private Map<String, String> writes(Jar jar) {
+            Map<String, String> known = writes.get(jar);
+            if (known != null) return known;
+            List<String> lines = kept(this, jar, folder, false);
+            Map<String, String> out = new HashMap<>();
+            if (lines != null) {
+                for (String line : lines) if (line.startsWith("w\t")) out.put(line.split("\t", -1)[1], line.split("\t", -1)[2]);
+            } else {
+                if (!reading) throw new IllegalStateException("the code of " + jar.name + " has to be read first");
+                try (Asked code = new Asked(this, jar)) {
+                    out.putAll(GenerationTable.writes(code.all(), code));
+                } catch (IOException e) {
+                    throw new java.io.UncheckedIOException("what the generators of " + jar.name + " write is not known", e);
+                }
+            }
+            writes.put(jar, out);
+            return out;
+        }
+
         private Map<String, String> uses(Jar jar) {
             Map<String, String> known = uses.get(jar);
             if (known != null) return known;
@@ -273,7 +325,7 @@ public final class GenerationReader {
         }
 
         /** The answer to a question about code outside a jar, as it is written down. */
-        String answer(String question) {
+        String answer(Jar of, String question) {
             String name = question.substring(2);
             switch (question.charAt(0)) {
                 case 'c': {
@@ -289,6 +341,10 @@ public final class GenerationReader {
                     List<String> up = parents(name);
                     return up == null ? "-" : String.join(" ", up);
                 }
+                case 'w':
+                    return writtenBy(of, name, false);
+                case 'o':
+                    return writtenBy(of, name, true);
                 case 'f':
                     return touched(name);
                 default:
@@ -397,6 +453,12 @@ public final class GenerationReader {
         }
 
         @Override
+        public String writtenBy(String field, boolean own) {
+            questions.add((own ? "o " : "w ") + field);
+            return set.writtenBy(of, field, own);
+        }
+
+        @Override
         public boolean foreign(String name) {
             Jar at = set.places.get(name);
             return at != null && at != of;
@@ -421,26 +483,38 @@ public final class GenerationReader {
     /** Whether an earlier answer for the jar still counts; it is given to the generators then. */
     static boolean known(Set set, Jar jar, Path folder) {
         set.folder = folder;
-        Path file = file(set, jar, folder);
-        if (!Files.isRegularFile(file)) return false;
+        set.reading = false;
+        List<String> lines = kept(set, jar, folder, true);
+        if (lines == null) return false;
+        give(lines);
+        return true;
+    }
+
+    /**
+     * What is kept of a jar, or null when it does not count any more. {@code all}: also what was asked about the writes of other mods' generators; what the
+     * jar's own write does not rest on that.
+     */
+    private static List<String> kept(Set set, Jar jar, Path folder, boolean all) {
+        Path file = folder == null ? null : file(set, jar, folder);
+        if (file == null || !Files.isRegularFile(file)) return null;
         try {
             List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-            if (lines.isEmpty() || !lines.get(0).equals(set.game) || !lines.get(lines.size() - 1).equals("end")) return false;
+            if (lines.isEmpty() || !lines.get(0).equals(set.game) || !lines.get(lines.size() - 1).equals("end")) return null;
             for (String line : lines) {
-                if (!line.startsWith("?\t")) continue;
+                if (!line.startsWith("?\t") || !all && (line.startsWith("?\tw ") || line.startsWith("?\to "))) continue;
                 String[] row = line.split("\t", -1);
-                if (!set.answer(row[1]).equals(row[2])) return false;
+                if (!set.answer(jar, row[1]).equals(row[2])) return null;
             }
-            give(lines);
-            return true;
+            return lines;
         } catch (IOException | RuntimeException e) {
-            return false;
+            return null;
         }
     }
 
     /** Reads a jar's code, keeps what was found and gives it to the generators. */
     static void read(Set set, Jar jar, Path folder) {
         set.folder = folder;
+        set.reading = true;
         long start = System.nanoTime();
         List<String> lines = new ArrayList<>(List.of(set.game));
         int free = 0, all = 0;
@@ -455,7 +529,9 @@ public final class GenerationReader {
                 });
                 lines.add("p\t" + c + "\t" + (why.isEmpty() ? "free" : "turn") + "\t" + String.join("; ", why).replace('\t', ' ').replace('\n', ' '));
             }
-            for (String q : code.questions) lines.add("?\t" + q + "\t" + set.answer(q));
+            answers.writes().forEach((field, by) -> lines.add("w\t" + field + "\t" + by));
+            set.writes.put(jar, answers.writes());
+            for (String q : code.questions) lines.add("?\t" + q + "\t" + set.answer(jar, q));
             for (var v : answers.generators()) {
                 all++;
                 if (v.free()) free++;
