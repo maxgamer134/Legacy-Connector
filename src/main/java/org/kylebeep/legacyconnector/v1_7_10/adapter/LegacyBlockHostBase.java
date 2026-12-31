@@ -309,6 +309,11 @@ public interface LegacyBlockHostBase {
         return mcc$core().stateForMeta(meta);
     }
 
+    default boolean opacityByPlace(BlockState state) {
+        LegacyBlockCore c = mcc$core();
+        return c != null && c.opacityByPlace(state);
+    }
+
     default boolean dynamicLight() {
         LegacyBlockCore c = mcc$core();
         return c != null && c.dynamicLight();
