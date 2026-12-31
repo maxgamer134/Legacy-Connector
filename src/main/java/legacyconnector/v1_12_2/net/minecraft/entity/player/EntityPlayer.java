@@ -17,6 +17,23 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 
 /** 1.12.2 player: a view over a modern player (inventory, abilities, food, experience, cooldowns). */
 public abstract class EntityPlayer extends EntityLivingBase {
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> PLAYER_SCORE = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(12,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, EntityPlayer.class, 0,
+            e -> e.getScore(),
+            (e, score) -> e.setScore(score));
+    protected static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Byte> MAIN_HAND = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(14,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, EntityPlayer.class, (byte) 1,
+            e -> (byte) e.getPrimaryHand().ordinal(),
+            (e, side) -> e.setPrimaryHand(side == 0 ? legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.LEFT : legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.RIGHT));
+    protected static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound> LEFT_SHOULDER_ENTITY = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(15,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.COMPOUND_TAG, EntityPlayer.class, null,
+            e -> e.getLeftShoulderEntity(),
+            (e, tag) -> e.setLeftShoulderEntity(tag));
+    protected static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound> RIGHT_SHOULDER_ENTITY = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(16,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.COMPOUND_TAG, EntityPlayer.class, null,
+            e -> e.getRightShoulderEntity(),
+            (e, tag) -> e.setRightShoulderEntity(tag));
+
     /** Vanilla's absorption key: the modern player's absorption amount. */
     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Float> ABSORPTION = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(11, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT, EntityPlayer.class, 0.0F, e -> e.mcc$living().getAbsorptionAmount(),
             (e, v) -> e.mcc$living().setAbsorptionAmount(v));

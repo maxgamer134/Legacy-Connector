@@ -53,6 +53,11 @@ public final class LegacyRecipeMaps {
         return new ByType(manager);
     }
 
+    /** The recipes of one type by id, as a library's accessor on 1.20.1's {@code byType(type)} gave them: empty for a type without recipes, never null. */
+    public static Map<ResourceLocation, Recipe<?>> recipeMap(RecipeManager manager, RecipeType<?> type) {
+        return new ById(manager, java.util.Objects.requireNonNull(type, "type"));
+    }
+
     /** {@code RecipeManager.byName} (field read). */
     public static Map<ResourceLocation, Recipe<?>> byName(RecipeManager manager) {
         return new ById(manager, null);

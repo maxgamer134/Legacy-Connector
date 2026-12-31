@@ -498,13 +498,20 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         }
     }
 
+    /** The metadata values a block has states for: 0 to 15, and its subtype blocks' higher ones in a pack with raised limits. */
+    private static int[] modelMetas(Block b) {
+        var low = java.util.stream.IntStream.range(0, 16);
+        if (!(b.mcc$modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter a)) return low.toArray();
+        return java.util.stream.IntStream.concat(low, a.members().stream().flatMapToInt(m -> java.util.Arrays.stream(m.ownMetas())).filter(m -> m > 15)).toArray();
+    }
+
     private static void writeBlockModels(Block b, ResourceLocation id, boolean deepslate, Map<String, Supplier<byte[]>> out) {
         // another version's assets translated this block's own files (a 1.12.2 add-on's block extending a mod's 1.7.10 block)
         if (org.kylebeep.legacyconnector.core.pack.BlockAssetClaims.claimed(id)) return;
         boolean oreBlock = b.mcc$modern instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter a && a.deepVariant() != null;
         JsonObject variants = new JsonObject();
         Map<String, String> written = SHARE_MODELS ? new java.util.HashMap<>() : null;
-        for (int meta = 0; meta < 16; meta++) {
+        for (int meta : modelMetas(b)) {
             String[] faces = new String[6];
             for (int side = 0; side < 6; side++) {
                 faces[side] = iconName(b, side, meta);
@@ -1364,9 +1371,33 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         for (int pass = 0; pass < passes; pass++) {
             try {
                 IIcon layer = item.getIconFromDamageForRenderPass(meta, pass);
-                if (layer != null && !placeholder(nameOf(layer, item))) tex.addProperty("layer" + pass, nameOf(layer, item));
+                if (sheetCorner(layer)) tex.addProperty("layer" + pass, EMPTY_LAYER);
+                else if (layer != null && !placeholder(nameOf(layer, item))) tex.addProperty("layer" + pass, nameOf(layer, item));
             } catch (RuntimeException | LinkageError ignored) {
             }
+        }
+        dropEmptyLayers(tex, passes);
+    }
+
+    /** A texture without a visible pixel, for a pass that draws nothing in front of passes that do. */
+    static final String EMPTY_LAYER = "legacyconnector:item/empty";
+
+    /**
+     * An icon class of a mod that names no texture but the last pixel of the sheet, which no sprite covers: what mods return for a render pass
+     * that shows nothing (GregTech's invisible icon). Its name belongs to no file.
+     */
+    static boolean sheetCorner(IIcon icon) {
+        if (icon == null || icon instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureAtlasSprite) return false;
+        return icon.getIconWidth() <= 1 && icon.getIconHeight() <= 1 && icon.getMinU() >= 0.99F && icon.getMinV() >= 0.99F;
+    }
+
+    /** Empty layers after the last visible one are left out; item models read layers until the first missing number, so one between others stays. */
+    static void dropEmptyLayers(JsonObject tex, int passes) {
+        for (int pass = passes - 1; pass > 0; pass--) {
+            String key = "layer" + pass;
+            if (!tex.has(key)) continue;
+            if (!EMPTY_LAYER.equals(tex.get(key).getAsString())) return;
+            tex.remove(key);
         }
     }
 

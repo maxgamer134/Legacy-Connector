@@ -28,10 +28,19 @@ public final class Round16Compat {
         return p != null && p.isInsidePortalThisTick();
     }
 
-    /** {@code entity.isInsidePortal = value} (field write). Only the current portal process can be updated; a process cannot be created without a portal. */
+    /** {@code entity.isInsidePortal = value} (field write). */
     public static void setInsidePortal(Entity entity, boolean value) {
-        PortalProcessor p = entity.portalProcess;
+        PortalProcessor p = value ? process(entity) : entity.portalProcess;
         if (p != null) p.setAsInsidePortalThisTick(value);
+    }
+
+    /** The entity's portal process; 1.20.1 counted without one, for the nether portal alone. */
+    private static PortalProcessor process(Entity entity) {
+        if (entity.portalProcess == null) {
+            entity.portalProcess = new PortalProcessor((Portal) Blocks.NETHER_PORTAL, entity.blockPosition());
+            entity.portalProcess.setAsInsidePortalThisTick(false);
+        }
+        return entity.portalProcess;
     }
 
     /** {@code Entity.portalTime} (field read, 1.20.1): ticks spent in the portal, 0 outside one. */
@@ -40,8 +49,11 @@ public final class Round16Compat {
         return p == null ? 0 : p.getPortalTime();
     }
 
-    /** {@code entity.portalTime = value} (field write): 1.21.1 keeps the counter in a process that counts by itself; a write is dropped (APPROXIMATION). */
-    public static void setPortalTime(Entity entity, int value) {}
+    /** {@code entity.portalTime = value} (field write): the counter is the process's in 1.21.1, which counts up in a portal and down outside one as 1.20.1 did. */
+    public static void setPortalTime(Entity entity, int value) {
+        PortalProcessor p = value > 0 ? process(entity) : entity.portalProcess;
+        if (p != null) p.portalTime = value;
+    }
 
     /**
      * {@code entity.handleInsidePortal(pos)} (call): 1.20.1 told the entity that it stands in a (nether) portal block; 1.21.1 hands the portal over as well.

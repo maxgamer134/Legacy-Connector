@@ -5,6 +5,7 @@ import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.block.Block;
 import legacyconnector.v1_12_2.net.minecraft.block.material.Material;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
+import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
 import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
@@ -191,9 +192,9 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
 
     /** Whether the fluid could flow into the position (air, blocks its displacement rules or materials let it wash away, lighter fluids). */
     public boolean canDisplace(IBlockAccess world, BlockPos pos) {
-        if (world.isAirBlock(pos)) return true;
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
+        if (block.isAir(state, world, pos)) return true;
         if (block == this) return false;
         if (displacements.containsKey(block)) return displacements.get(block);
         Material material = state.getMaterial();
@@ -203,27 +204,15 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
         return this.density > otherDensity;
     }
 
-    /** Like {@link #canDisplace}, dropping what is washed away; true when the fluid may flow in. */
+    /** {@link #canDisplace}, dropping what is washed away unless it is a fluid; true when the fluid may flow in. */
     public boolean displaceIfPossible(World world, BlockPos pos) {
-        if (world.isAirBlock(pos)) return true;
+        if (!canDisplace(world, pos)) return false;
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
-        if (block == this) return false;
-        if (displacements.containsKey(block)) {
-            if (displacements.get(block)) {
-                if (block != legacyconnector.v1_12_2.net.minecraft.init.Blocks.SNOW_LAYER) block.dropBlockAsItemWithChance(world, pos, state, 1.0F, 0);
-                return true;
-            }
-            return false;
+        if (!block.isAir(state, world, pos) && !mcc$isFluid(state) && block != Blocks.SNOW_LAYER) {
+            block.dropBlockAsItem(world, pos, state, 0);
         }
-        Material material = state.getMaterial();
-        if (material.blocksMovement() || material == Material.PORTAL || material == Material.STRUCTURE_VOID) return false;
-        int otherDensity = getDensity(world, pos);
-        if (otherDensity == Integer.MAX_VALUE) {
-            block.dropBlockAsItemWithChance(world, pos, state, 1.0F, 0);
-            return true;
-        }
-        return this.density > otherDensity;
+        return true;
     }
 
     public abstract int getQuantaValue(IBlockAccess world, BlockPos pos);
@@ -252,17 +241,30 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
 
     // ------------------------------------------------------------------ fluid queries
 
-    /** The density of the fluid block at a position (MAX_VALUE for anything that is not one). */
+    /** The density of the fluid at a position, the game's water (1000) and lava (3000) included; MAX_VALUE where there is none. */
     public static int getDensity(IBlockAccess world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
-        if (!(state.getBlock() instanceof BlockFluidBase f)) return Integer.MAX_VALUE;
-        return f.density;
+        if (state.getBlock() instanceof BlockFluidBase own) return own.getDensity();
+        Fluid fluid = mcc$fluidOf(state);
+        return fluid == null ? Integer.MAX_VALUE : fluid.getDensity();
     }
 
     public static int getTemperature(IBlockAccess world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
-        if (!(state.getBlock() instanceof BlockFluidBase f)) return Integer.MAX_VALUE;
-        return f.temperature;
+        if (state.getBlock() instanceof BlockFluidBase own) return own.getTemperature();
+        Fluid fluid = mcc$fluidOf(state);
+        return fluid == null ? Integer.MAX_VALUE : fluid.getTemperature();
+    }
+
+    /** Forge 1.12.2's private getFluid(IBlockState). */
+    private static Fluid mcc$fluidOf(IBlockState state) {
+        Block block = state.getBlock();
+        if (block instanceof IFluidBlock holder) return holder.getFluid();
+        if (block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid) {
+            if (state.getMaterial() == Material.WATER) return FluidRegistry.WATER;
+            if (state.getMaterial() == Material.LAVA) return FluidRegistry.LAVA;
+        }
+        return null;
     }
 
     /** The angle the fluid flows at a position (-1000 when still), for the flowing texture. */
@@ -275,6 +277,10 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
 
     public final int getDensity() {
         return density;
+    }
+
+    public final int getTemperature() {
+        return temperature;
     }
 
     /** The surface height of the fluid at a position for rendering; {@code up} is the state the fluid would rise into (1 under more fluid). */
@@ -456,14 +462,14 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
     }
 
     static {
-        for (String name : new String[] {"wooden_door", "spruce_door", "birch_door", "jungle_door", "acacia_door", "dark_oak_door", "iron_door", "standing_sign",
-                "wall_sign", "reeds"}) {
-            try {
-                Block b = Block.getBlockFromName(name);
-                if (b != null) defaultDisplacements.put(b, false);
-            } catch (RuntimeException | LinkageError e) {
-                // left to its material
-            }
+        for (Block kept : new Block[] {Blocks.OAK_DOOR, Blocks.SPRUCE_DOOR, Blocks.BIRCH_DOOR, Blocks.JUNGLE_DOOR, Blocks.ACACIA_DOOR, Blocks.DARK_OAK_DOOR,
+                Blocks.TRAPDOOR, Blocks.IRON_TRAPDOOR, Blocks.OAK_FENCE, Blocks.SPRUCE_FENCE, Blocks.BIRCH_FENCE, Blocks.JUNGLE_FENCE, Blocks.DARK_OAK_FENCE,
+                Blocks.ACACIA_FENCE, Blocks.NETHER_BRICK_FENCE, Blocks.OAK_FENCE_GATE, Blocks.SPRUCE_FENCE_GATE, Blocks.BIRCH_FENCE_GATE, Blocks.JUNGLE_FENCE_GATE,
+                Blocks.DARK_OAK_FENCE_GATE, Blocks.ACACIA_FENCE_GATE, Blocks.WOODEN_PRESSURE_PLATE, Blocks.STONE_PRESSURE_PLATE,
+                Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, Blocks.LADDER, Blocks.IRON_BARS, Blocks.GLASS_PANE,
+                Blocks.STAINED_GLASS_PANE, Blocks.PORTAL, Blocks.END_PORTAL, Blocks.COBBLESTONE_WALL, Blocks.BARRIER, Blocks.STANDING_BANNER, Blocks.WALL_BANNER,
+                Blocks.CAKE, Blocks.IRON_DOOR, Blocks.STANDING_SIGN, Blocks.WALL_SIGN, Blocks.REEDS}) {
+            if (kept != null) defaultDisplacements.put(kept, false);
         }
     }
 

@@ -8,6 +8,8 @@ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainerMutable;
 import io.redspace.ironsspellbooks.api.spells.SchoolType;
+import io.redspace.ironsspellbooks.api.spells.SpellData;
+import io.redspace.ironsspellbooks.api.spells.SpellSlot;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.effect.OakskinEffect;
 import io.redspace.ironsspellbooks.item.ArchevokerLogbookItem;
@@ -253,6 +255,24 @@ public final class IronsSpellsCompat {
         CHANGED.put(container, changed);
         if (stack != null) ISpellContainer.set(stack, changed);
         return true;
+    }
+
+    /** As {@link #addSpell}, into the slot the caller names. */
+    public static boolean addSpellAtIndex(ISpellContainer container, AbstractSpell spell, int level, int index, boolean locked, ItemStack stack) {
+        ISpellContainerMutable mutable = current(container).mutableCopy();
+        if (!mutable.addSpellAtIndex(spell, level, index, locked)) return false;
+        ISpellContainer changed = mutable.toImmutable();
+        CHANGED.put(container, changed);
+        if (stack != null) ISpellContainer.set(stack, changed);
+        return true;
+    }
+
+    /** {@code getAllSpells()} of builds before the slots were a type of their own: the spells by slot, null where none is. */
+    public static SpellData[] allSpells(ISpellContainer container) {
+        SpellSlot[] slots = current(container).getAllSpells();
+        SpellData[] spells = new SpellData[slots.length];
+        for (int i = 0; i < slots.length; i++) if (slots[i] != null) spells[i] = slots[i].spellData();
+        return spells;
     }
 
     public static void save(ISpellContainer container, ItemStack stack) {

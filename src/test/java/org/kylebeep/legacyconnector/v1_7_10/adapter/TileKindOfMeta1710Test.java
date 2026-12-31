@@ -1,6 +1,8 @@
 package org.kylebeep.legacyconnector.v1_7_10.adapter;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
@@ -23,7 +25,7 @@ class TileKindOfMeta1710Test {
     private static final class Research extends TileEntity {}
 
     /** Metadata 0 to 5: a table; 6 to 9: a research table; above: nothing. */
-    private static final class Tables extends Block {
+    private static class Tables extends Block {
         Tables() {
             super(Material.wood);
         }
@@ -34,6 +36,35 @@ class TileKindOfMeta1710Test {
 
         @Override public TileEntity createTileEntity(World world, int metadata) {
             return metadata < 6 ? new Table() : new Research();
+        }
+    }
+
+    /** A world nothing is asked of. */
+    private static World world() throws ReflectiveOperationException {
+        var unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        unsafe.setAccessible(true);
+        return (World) ((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(World.class);
+    }
+
+    @Test void aTileMadeToBeComparedKnowsItsWorldAndPlace() throws ReflectiveOperationException {
+        World world = world();
+        var made = new java.util.ArrayList<TileEntity>();
+        var tables = new Tables() {
+            @Override public TileEntity createTileEntity(World w, int metadata) {
+                var tile = super.createTileEntity(w, metadata);
+                made.add(tile);
+                return tile;
+            }
+        };
+        var now = new Table();
+        now.xCoord = 4;
+        now.yCoord = 70;
+        now.zCoord = -9;
+        assertTrue(LegacyBlockEntity.sameKind(now, tables, world, 0, 3));
+        assertFalse(made.isEmpty());
+        for (TileEntity tile : made) {
+            assertSame(world, tile.getWorldObj());
+            assertEquals("4 70 -9", tile.xCoord + " " + tile.yCoord + " " + tile.zCoord);
         }
     }
 

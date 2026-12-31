@@ -577,6 +577,7 @@ public final class ClientEvents1122 {
             WorldFrame1122.toOrigin(view, origin, e.getCamera().getPosition());
             legacyconnector.v1_12_2.net.minecraft.client.renderer.ActiveRenderInfo.mcc$matrices(view.last().pose(), e.getProjectionMatrix());
             LegacyDimensionEffects1122.lowerSky(e);
+            CoremodSitesRender1122b.skyDrawn();
             return;
         }
         WorldPasses1122.onStage(e);

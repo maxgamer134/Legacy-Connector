@@ -113,4 +113,55 @@ class BundledLibrariesOwnCopyTest {
         assertTrue(usage.contains(BundledLibraries.OWN + "config:com/typesafe/config"), usage.toString());
         assertFalse(usage.contains(BundledLibraries.ADDS + "config"), usage.toString());
     }
+
+    /** Mods that read their XML with JAXB get it; the two JAXB helpers the layer replaces do not bring the whole library in. */
+    @Test
+    void jaxbIsForTheModsThatBindXml() throws Exception {
+        assertTrue(BundledLibraries.scanUsage(jar("loot.jar", "mod/Loot.class", "javax/xml/bind/JAXBContext")).contains("jaxb"));
+        assertTrue(BundledLibraries.scanUsage(jar("group.jar", "mod/Group.class", "Ljavax/xml/bind/annotation/XmlRootElement;")).contains("jaxb"));
+        assertFalse(BundledLibraries.scanUsage(jar("hex.jar", "mod/Hex.class", "javax/xml/bind/DatatypeConverter")).contains("jaxb"));
+        assertFalse(BundledLibraries.scanUsage(jar("adapter.jar", "mod/Hash.class", "javax/xml/bind/annotation/adapters/HexBinaryAdapter")).contains("jaxb"));
+        Set<String> carries = BundledLibraries.scanUsage(jar("shades-jaxb.jar", "com/sun/xml/bind/v2/ContextFactory.class", "com/sun/xml/bind/v2/ContextFactory"));
+        assertTrue(carries.contains(BundledLibraries.OWN + "jaxb:com/sun/xml/bind/v2"), carries.toString());
+    }
+
+    /** dom4j's own bridge to JAXB, which nothing in the mods that pack dom4j reaches. */
+    @Test
+    void dom4jAloneNeedsNoJaxb() throws Exception {
+        assertFalse(BundledLibraries.scanUsage(jar("dom4j.jar", "mod/libs/dom4j/jaxb/JAXBReader.class", "javax/xml/bind/JAXBContext")).contains("jaxb"));
+    }
+
+    /** A native mod that brings JAXB's API: two modules with one package stop the game, so ours stays out, and what the native mod lacks is given. */
+    @Test
+    void aNativeModsPartIsUsed() throws Exception {
+        Path mods = java.nio.file.Files.createDirectories(dir.resolve("native-mods"));
+        java.nio.file.Files.copy(jar("native.jar", "javax/xml/bind/JAXBContext.class", "x"), mods.resolve("native.jar"));
+        var others = BundledLibraries.scanProviders(java.util.List.of(mods), Set.of()).keySet();
+        assertTrue(others.contains("javax/xml/bind"), others.toString());
+        var files = new java.util.LinkedHashMap<String, Set<String>>();
+        files.put("api.jar", Set.of("javax/xml/bind", "javax/xml/bind/util"));
+        files.put("runtime.jar", Set.of("com/sun/xml/bind/v2"));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("runtime.jar"), BundledLibraries.without(files, others));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("api.jar", "runtime.jar"), BundledLibraries.without(files, Set.of()));
+    }
+
+    @Test
+    void aModuleDeclarationIsLeftOutOnRequest() throws Exception {
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+            for (String n : new String[] {"module-info.class", "javax/xml/bind/JAXBContext.class"}) {
+                zip.putNextEntry(new ZipEntry(n));
+                zip.write(1);
+                zip.closeEntry();
+            }
+        }
+        for (boolean drop : new boolean[] {true, false}) {
+            Path out = dir.resolve("module-" + drop + ".jar");
+            BundledLibraries.writeLibrary(bytes.toByteArray(), out, drop ? Set.of(BundledLibraries.MODULE_INFO) : Set.of());
+            try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(out.toFile())) {
+                assertTrue(z.getEntry("module-info.class") == null == drop);
+                assertTrue(z.getEntry("javax/xml/bind/JAXBContext.class") != null);
+            }
+        }
+    }
 }

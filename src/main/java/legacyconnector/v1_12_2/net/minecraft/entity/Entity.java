@@ -2897,6 +2897,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public void setCustomNameTag(String name) {
+        // the text it has already, which a mod reads without its colours and its language
+        if (mcc$entity != null && mcc$entity.hasCustomName() && getCustomNameTag().equals(name)) return;
         if (mcc$entity != null) mcc$entity.setCustomName(name == null || name.isEmpty() ? null : net.minecraft.network.chat.Component.literal(name));
     }
 

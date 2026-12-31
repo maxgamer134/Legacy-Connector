@@ -3,17 +3,12 @@ package legacyconnector.v1_7_10.baubles.api;
 import legacyconnector.v1_7_10.baubles.api.expanded.BaubleExpandedSlots;
 
 /**
- * Baubles slot kinds (1.0 and Baubles Expanded). With Curios they map to the "ring", "necklace", "belt", "curio", "head",
- * "body" and "charm" slots; {@link #UNIVERSAL} fits any of them. The first three keep their ordinals.
+ * Baubles slot kinds; {@link #UNIVERSAL} fits any slot. The other kinds of Baubles Expanded have names only ({@link BaubleExpandedSlots}).
  */
 public enum BaubleType {
     RING("ring"),
     AMULET("amulet"),
     BELT("belt"),
-    TRINKET("trinket"),
-    HEAD("head"),
-    BODY("body"),
-    CHARM("charm"),
     UNIVERSAL("universal");
 
     private final String typeName;

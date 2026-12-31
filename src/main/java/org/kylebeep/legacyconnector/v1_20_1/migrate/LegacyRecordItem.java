@@ -1,13 +1,26 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.JukeboxBlock;
+import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 /**
  * Stands in for {@code net.minecraft.world.item.RecordItem} (1.20.1): music discs are a data component ({@code jukebox_playable}) of a plain item in 1.21.1, with
  * the song in a data pack registry. The item registers and stacks like a disc and carries its sound and length for the mod's own code; {@link LegacyJukeboxSongs}
  * writes the {@code jukebox_song} entry (generated data pack) and the default {@code jukebox_playable} component, so vanilla's jukebox plays it.
+ * The disc puts itself into a jukebox ({@link #useOn}), where mods override and hook it; {@code JukeboxLegacyDisc1201Mixin} leaves it to the disc.
  */
 public class LegacyRecordItem extends Item {
     private final int analogOutput;
@@ -21,7 +34,7 @@ public class LegacyRecordItem extends Item {
     }
 
     private LegacyRecordItem(int analogOutput, Supplier<SoundEvent> sound, Item.Properties properties, int lengthInTicks, boolean lengthGiven) {
-        super(properties.stacksTo(1));
+        super(properties);
         this.analogOutput = analogOutput;
         this.sound = sound;
         this.lengthInTicks = lengthInTicks;
@@ -47,6 +60,26 @@ public class LegacyRecordItem extends Item {
     /** Forge 1.18.2's {@code RecordItem(int, Supplier<SoundEvent>, Properties)}. */
     public LegacyRecordItem(int analogOutput, Supplier<SoundEvent> sound, Item.Properties properties) {
         this(analogOutput, sound, properties, LENGTH_1182_TICKS, false);
+    }
+
+    /** As in 1.16.5 to 1.20.1: into an empty jukebox. 1.21.1's jukebox takes the disc itself, before the item is asked. */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(Blocks.JUKEBOX) || state.getValue(JukeboxBlock.HAS_RECORD)) return InteractionResult.PASS;
+        ItemStack stack = context.getItemInHand();
+        if (!level.isClientSide) {
+            Player player = context.getPlayer();
+            if (level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukebox) {
+                jukebox.setTheItem(stack.copyWithCount(1));
+                level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, state));
+            }
+            stack.shrink(1);
+            if (player != null) player.awardStat(Stats.PLAY_RECORD);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     /** Seconds of a record to ticks (a library constructor that passed the vanilla length in seconds: {@code lib-calls.tsv}). */

@@ -114,6 +114,24 @@ public final class WorldBridge1122 {
         return new BlockGetterView(getter);
     }
 
+    /**
+     * The tile entity 1.12.2's chunk made on the spot when a block that should have one was asked for it and had none; it is the caller's alone, never added
+     * to the world. Null for a block that has none or cannot make it.
+     */
+    static legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity detached(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, World world,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        try {
+            if (state == null || !state.getBlock().hasTileEntity(state)) return null;
+            var tile = state.getBlock().createTileEntity(world, state);
+            if (tile == null) return null;
+            if (world != null) tile.setWorld(world);
+            tile.setPos(pos.toImmutable());
+            return tile;
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
     /** The modern block getter behind a read-only view made by {@link #access}, or null for other block views. */
     public static net.minecraft.world.level.BlockGetter viewGetter(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess access) {
         return access instanceof BlockGetterView view ? view.getter : null;
@@ -206,8 +224,13 @@ public final class WorldBridge1122 {
 
         @Override
         public legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity getTileEntity(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
-            var be = getter.getBlockEntity(modern(pos));
-            return be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l ? l.legacy() : null;
+            var at = modern(pos);
+            var be = getter.getBlockEntity(at);
+            if (be != null) return be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l ? l.legacy() : null;
+            // a chunk asks for the light of a block before its tile entity is there
+            var level = org.kylebeep.legacyconnector.core.LightViews.ownLevel(getter);
+            var state = level == null ? null : getter.getBlockState(at);
+            return state == null || !state.hasBlockEntity() ? null : detached(StatesBridge1122.toLegacy(state), wrap(level), pos);
         }
 
         @Override

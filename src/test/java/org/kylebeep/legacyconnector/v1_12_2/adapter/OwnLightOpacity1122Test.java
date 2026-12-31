@@ -61,6 +61,33 @@ class OwnLightOpacity1122Test {
         assertEquals(15, light(new Block(Material.ROCK).setLightOpacity(15), "closed"));
     }
 
+    /** A cover block that takes light by what its tile entity holds. */
+    private static class Cover extends legacyconnector.v1_12_2.net.minecraft.block.BlockContainer {
+        int asked;
+        Cover() { super(Material.IRON); }
+        @Override public boolean isOpaqueCube(IBlockState state) { return false; }
+        @Override public legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity createNewTileEntity(legacyconnector.v1_12_2.net.minecraft.world.World world, int meta) {
+            return new legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity() {};
+        }
+        @Override public int getLightOpacity(IBlockState state, legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+            asked++;
+            return 255;
+        }
+    }
+
+    /** Without a world there is no tile entity to look at: the plain number, and the mod's method is not asked. */
+    @Test
+    void aBlockWithATileEntityIsAskedAtItsPlaceOnly() {
+        var cover = new Cover();
+        cover.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("ownlight", "cover"));
+        var modern = new Legacy1122EntityBlock(cover, BlockBehaviour.Properties.of().noOcclusion());
+        cover.mcc$modern = modern;
+        BlockState state = modern.defaultBlockState();
+        org.junit.jupiter.api.Assertions.assertTrue(((org.kylebeep.legacyconnector.core.PlacedOpacity) modern).mcc$opacityByPlace(state));
+        assertEquals(0, state.getLightBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+        assertEquals(0, cover.asked);
+    }
+
     @Test
     void theNumberIsWhatTheConstructorSaw() {
         assertEquals(0, light(new LateCube(), "late"), "no opaque cube while Block's constructor asked");

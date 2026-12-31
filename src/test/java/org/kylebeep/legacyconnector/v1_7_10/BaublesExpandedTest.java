@@ -16,14 +16,15 @@ class BaublesExpandedTest {
         assertEquals(0, BaubleType.RING.ordinal());
         assertEquals(1, BaubleType.AMULET.ordinal());
         assertEquals(2, BaubleType.BELT.ordinal());
+        assertEquals(3, BaubleType.UNIVERSAL.ordinal());
+        assertEquals(4, BaubleType.values().length);
     }
 
     @Test
     void typesAndSlotsAgree() {
         assertArrayEquals(new int[] {1, 2}, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("ring"));
-        assertArrayEquals(new int[] {7}, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("trinket"));
         assertEquals(0, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("universal").length); // no pack has a universal slot from the start
-        assertEquals(8, BaubleType.UNIVERSAL.getValidSlots().length);
+        assertEquals(4, BaubleType.UNIVERSAL.getValidSlots().length);
         for (BaubleType t : BaubleType.values()) {
             for (int slot : t.getValidSlots()) {
                 if (t != BaubleType.UNIVERSAL) assertEquals(t.getTypeName(), BaubleExpandedSlots.getSlotType(slot));

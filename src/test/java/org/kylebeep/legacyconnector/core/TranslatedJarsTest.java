@@ -61,6 +61,25 @@ class TranslatedJarsTest {
         assertArrayEquals(bytes("translated class"), Files.readAllBytes(TranslatedJars.entryPath(translated, "examplemod/ExampleMod.class")));
     }
 
+    /** FalsePatternLib reads its tables through an address it makes from the place its classes come from. */
+    @Test
+    void anAddressInTheTranslatedJarOpensAFileTheOriginalServes(@TempDir Path dir) throws Exception {
+        Path original = dir.resolve("my mods/example.jar");
+        zip(original, Map.of("a table.csv", TEXTURE, "hidden.csv", TEXTURE));
+        Path translated = dir.resolve("cache/example.jar");
+        zip(translated, Map.of("own.txt", bytes("own"), TranslatedJars.INDEX, bytes("legacyconnector-original-files\t1\n0\t" + TEXTURE.length + "\ta table.csv\n")));
+        Flags.OVERLAY_ORIGINALS.set(translated.toAbsolutePath().normalize() + "\t" + original.toAbsolutePath().normalize() + "\n");
+        TranslatedJars.forget();
+        String jar = "jar:" + translated.toUri() + "!/";
+        try (InputStream in = org.kylebeep.legacyconnector.compat.jdk.NetCompat.openStream(java.net.URI.create(jar + "a%20table.csv").toURL())) {
+            assertArrayEquals(TEXTURE, in.readAllBytes());
+        }
+        for (String same : new String[] {jar + "own.txt", jar + "hidden.csv", "jar:" + original.toUri() + "!/hidden.csv", "https://example.com/a!/b"}) {
+            java.net.URL url = java.net.URI.create(same).toURL();
+            assertEquals(url, TranslatedJars.address(url));
+        }
+    }
+
     @Test
     void aRenamedFileIsSeenUnderItsNewName(@TempDir Path dir) throws Exception {
         String oldName = "assets/ExampleMod/textures/items/Gem.png";

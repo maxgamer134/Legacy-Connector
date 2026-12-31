@@ -1,0 +1,317 @@
+package org.kylebeep.legacyconnector.compat.mekanism;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.netty.buffer.Unpooled;
+import java.util.List;
+import java.util.Map;
+import mekanism.api.Action;
+import mekanism.api.energy.IEnergyConversion;
+import mekanism.api.energy.ISidedStrictEnergyHandler;
+import mekanism.common.capabilities.Capabilities;
+import mekanism.common.config.IMekanismConfig;
+import mekanism.common.config.value.CachedDoubleValue;
+import mekanism.common.config.value.CachedLongValue;
+import mekanism.common.config.value.CachedValue;
+import mekanism.common.util.UnitDisplayUtils;
+import mekanism.common.util.UnitDisplayUtils.EnergyUnit;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.Direction;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.Bootstrap;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/** 1.20.1's Mekanism counted energy with four decimals, its 1.21.1 build counts whole joules: the numbers, and transfers between the two. */
+class EnergyBridge1201Test {
+    @BeforeAll
+    static void bootstrap() throws Exception {
+        var dist = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("dist");
+        dist.setAccessible(true);
+        dist.set(null, net.neoforged.api.distmarker.Dist.CLIENT);
+        net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    private static FloatingLong n(String s) {
+        return FloatingLong.parseFloatingLong(s);
+    }
+
+    private static void is(String expected, FloatingLong n) {
+        assertEquals(expected, n.toString());
+    }
+
+    // ---- the number
+
+    @Test
+    void itCountsWithFourDecimals() {
+        is("2.5000", FloatingLong.create(2.5));
+        is("0.3000", n("0.1").add(n("0.2")));
+        is("2", n("1.5").add(n("0.5")));
+        is("0.7500", n("1.25").subtract(n("0.5")));
+        is("0", n("1").subtract(n("2")));
+        is("6.2500", n("2.5").multiply(n("2.5")));
+        is("25", n("2.5").multiply(10));
+        is("0.3333", n("1").divide(3));
+        is("0.6667", n("2").divide(3));
+        is("0.4000", FloatingLong.ONE.divide(n("2.5")));
+        assertEquals(3, n("10").divideToInt(n("3")));
+        assertThrows(ArithmeticException.class, () -> n("1").divide(0));
+        assertThrows(IllegalArgumentException.class, () -> n("1").multiply(-1.0));
+        is("0", FloatingLong.create(-1.0));
+    }
+
+    /** A constant multiplied past the signed long's end keeps a negative rest in the original, and its text is cut like any other. */
+    @Test
+    void aNegativeRestHasAText() {
+        is("1844489939930217.-257", FloatingLong.createConst(1844674407370955L).timesEqual(n("0.9999")));
+    }
+
+    /** Above the signed long's end, up to its own; the plain long a mod reads stops at the signed one. */
+    @Test
+    void itIsUnsignedAndStopsAtItsEnd() {
+        FloatingLong big = n("18446744073709551000");
+        assertTrue(big.greaterThan(FloatingLong.create(Long.MAX_VALUE)));
+        assertEquals(Long.MAX_VALUE, big.longValue());
+        assertEquals(Integer.MAX_VALUE, big.intValue());
+        is("18446744073709551615.9999", big.add(big));
+        is("18446744073709551615.9999", big.multiply(2));
+        assertSame(FloatingLong.MAX_VALUE, FloatingLong.create(1e30));
+    }
+
+    @Test
+    void theEqualMethodsChangeTheNumberButNoConstant() {
+        FloatingLong a = FloatingLong.create(2);
+        assertSame(a, a.plusEqual(3));
+        is("5", a);
+        assertNotSame(a, a.add(1));
+        is("5", a);
+        FloatingLong c = FloatingLong.createConst(2);
+        assertNotSame(c, c.plusEqual(3));
+        is("2", c);
+        is("0", FloatingLong.ZERO.plusEqual(0));
+        FloatingLong.ONE.timesEqual(7);
+        is("1", FloatingLong.ONE);
+    }
+
+    @Test
+    void itGoesThroughAPacket() {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        n("123456789012.0405").writeToBuffer(buf);
+        is("123456789012.0405", FloatingLong.readFromBuffer(buf));
+        assertFalse(buf.isReadable());
+    }
+
+    // ---- transfers
+
+    /** One container of the native build's handler. */
+    private static final class Store implements ISidedStrictEnergyHandler {
+        long in;
+        final long max;
+
+        Store(long in, long max) {
+            this.in = in;
+            this.max = max;
+        }
+
+        @Override
+        public int getEnergyContainerCount(Direction side) {
+            return 1;
+        }
+
+        @Override
+        public long getEnergy(int container, Direction side) {
+            return in;
+        }
+
+        @Override
+        public void setEnergy(int container, long energy, Direction side) {
+            in = energy;
+        }
+
+        @Override
+        public long getMaxEnergy(int container, Direction side) {
+            return max;
+        }
+
+        @Override
+        public long getNeededEnergy(int container, Direction side) {
+            return max - in;
+        }
+
+        @Override
+        public long insertEnergy(int container, long amount, Direction side, Action action) {
+            long taken = Math.min(amount, max - in);
+            if (action.execute()) in += taken;
+            return amount - taken;
+        }
+
+        @Override
+        public long extractEnergy(int container, long amount, Direction side, Action action) {
+            long got = Math.min(amount, in);
+            if (action.execute()) in -= got;
+            return got;
+        }
+    }
+
+    @Test
+    void theHandlersNumbersAreTheOldOnes() {
+        Store s = new Store(40, 100);
+        is("40", EnergyCompat.getEnergy(s, 0));
+        is("100", EnergyCompat.getMaxEnergy(s, 0));
+        is("60", EnergyCompat.getNeededEnergy(s, 0));
+        EnergyCompat.setEnergy(s, 0, n("7.9"));
+        assertEquals(7, s.in);
+    }
+
+    @Test
+    void anInsertedFractionIsNotTaken() {
+        Store s = new Store(0, 10);
+        is("0.5000", EnergyCompat.insertEnergy(s, n("2.5"), Action.EXECUTE));
+        assertEquals(2, s.in);
+        is("4.2500", EnergyCompat.insertEnergy(s, n("12.25"), Direction.UP, Action.EXECUTE));
+        assertEquals(10, s.in);
+        FloatingLong more = n("3.5");
+        assertSame(more, EnergyCompat.insertEnergy(s, 0, more, Action.EXECUTE), "full: nothing taken");
+        FloatingLong little = n("0.75");
+        assertSame(little, EnergyCompat.insertEnergy(new Store(0, 10), little, Action.EXECUTE));
+        is("0", EnergyCompat.insertEnergy(new Store(0, 10), n("3"), Action.SIMULATE));
+    }
+
+    /** What the mod is told it got was there, and the fraction costs the store its joule. */
+    @Test
+    void anExtractedFractionIsPaidFor() {
+        Store s = new Store(10, 10);
+        is("2.5000", EnergyCompat.extractEnergy(s, n("2.5"), Action.SIMULATE));
+        assertEquals(10, s.in);
+        is("2.5000", EnergyCompat.extractEnergy(s, n("2.5"), Direction.UP, Action.EXECUTE));
+        assertEquals(7, s.in);
+        is("7", EnergyCompat.extractEnergy(s, 0, n("7.5"), Action.EXECUTE));
+        assertEquals(0, s.in);
+        assertTrue(EnergyCompat.extractEnergy(s, n("1"), Action.EXECUTE).isZero());
+    }
+
+    @Test
+    void aTransferNeverMakesEnergy() {
+        for (String amount : List.of("0", "0.0001", "0.5", "1", "2.5", "9.9999", "10", "11.5", "18446744073709551615.9999")) {
+            Store s = new Store(3, 10);
+            FloatingLong left = EnergyCompat.insertEnergy(s, n(amount), Action.EXECUTE);
+            assertEquals(0, n(amount).subtract(left).compareTo(FloatingLong.create(s.in - 3)), "inserted " + amount);
+            long before = s.in;
+            FloatingLong got = EnergyCompat.extractEnergy(s, n(amount), Action.EXECUTE);
+            assertTrue(got.smallerOrEqual(FloatingLong.create(before - s.in)) && got.smallerOrEqual(n(amount)), "extracted " + amount);
+        }
+    }
+
+    // ---- units, configs, display, capability
+
+    @Test
+    void unitsConvertByTheirRate() {
+        IEnergyConversion fe = new IEnergyConversion() {
+            @Override
+            public boolean isEnabled() {
+                return true;
+            }
+
+            @Override
+            public double getConversion() {
+                return 2.5;
+            }
+        };
+        FloatingLong three = FloatingLong.create(3);
+        is("7.5000", EnergyCompat.convertFrom(fe, three));
+        is("3", three);
+        assertSame(three, EnergyCompat.convertInPlaceFrom(fe, three));
+        is("7.5000", three);
+        is("3", EnergyCompat.convertTo(fe, three));
+        assertSame(three, EnergyCompat.convertInPlaceTo(fe, three));
+        is("3", three);
+        assertSame(three, EnergyCompat.convertFrom(EnergyUnit.JOULES, three));
+        assertSame(three, EnergyCompat.convertInPlaceTo(EnergyUnit.JOULES, three));
+    }
+
+    /** A config of the native build, or of an add-on of it: the fields 10.4 had as amounts of energy. */
+    public static final class Config implements IMekanismConfig {
+        private final ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        public final CachedLongValue energyPerInput = CachedLongValue.wrap(this, builder.define("energyPerInput", 1000000L));
+        public final CachedDoubleValue rate = CachedDoubleValue.wrap(this, builder.define("rate", 2.5));
+        public final String other = "";
+        private final ModConfigSpec spec = builder.build();
+
+        @Override
+        public String getFileName() {
+            return "test";
+        }
+
+        @Override
+        public String getTranslation() {
+            return "test";
+        }
+
+        @Override
+        public ModConfigSpec getConfigSpec() {
+            return spec;
+        }
+
+        @Override
+        public ModConfig.Type getConfigType() {
+            return ModConfig.Type.SERVER;
+        }
+
+        @Override
+        public void save() {}
+
+        @Override
+        public void clearCache(boolean unloading) {}
+
+        @Override
+        public void addCachedValue(CachedValue<?> value) {}
+    }
+
+    @Test
+    void aConfigFieldIsReadAsTheOldValue() throws Exception {
+        Config config = new Config();
+        CachedFloatingLongValue rate = EnergyCompat.config(config, "rate");
+        is("2.5000", rate.getOrDefault());
+        is("1000000", EnergyCompat.config(config, "energyPerInput").getOrDefault());
+        rate.getOrDefault().timesEqual(4);
+        is("2.5000", rate.getOrDefault());
+        assertThrows(NoSuchFieldError.class, () -> EnergyCompat.config(config, "gone"));
+        assertThrows(NoSuchFieldError.class, () -> EnergyCompat.config(config, "other"));
+        // the descriptors 1.20.1 mods were compiled against: the value's class was generic
+        for (String m : List.of("get", "getOrDefault")) {
+            assertTrue(java.util.Arrays.stream(CachedFloatingLongValue.class.getMethods()).anyMatch(x -> x.getName().equals(m) && x.getReturnType() == Object.class), m);
+        }
+        assertNotNull(CachedFloatingLongValue.class.getMethod("set", Object.class));
+    }
+
+    @Test
+    void aFractionOfAJouleIsShown() {
+        assertEquals(UnitDisplayUtils.getDisplayShort(7.14, EnergyUnit.JOULES), EnergyDisplay.text(n("7.14"), EnergyUnit.JOULES));
+        assertNotEquals(EnergyDisplay.text(n("7"), EnergyUnit.JOULES).getString(), EnergyDisplay.text(n("7.14"), EnergyUnit.JOULES).getString());
+        assertEquals(UnitDisplayUtils.getDisplayShort(EnergyUnit.FORGE_ENERGY.convertToDouble(1234567), EnergyUnit.FORGE_ENERGY),
+                EnergyDisplay.text(FloatingLong.create(1234567), EnergyUnit.FORGE_ENERGY), "whole joules read as the library writes them");
+        assertEquals(mekanism.common.util.text.EnergyDisplay.of(Long.MAX_VALUE).getTextComponent(), EnergyDisplay.of(FloatingLong.MAX_VALUE).getTextComponent());
+    }
+
+    @Test
+    void theEnergyCapabilityIsTheLibrarysOwn() {
+        var cap = new EnergyCapability().get();
+        assertSame(Capabilities.STRICT_ENERGY.block(), cap.mcc$block);
+        assertSame(Capabilities.STRICT_ENERGY.item(), cap.mcc$item);
+        assertSame(Capabilities.STRICT_ENERGY.entity(), cap.mcc$entity);
+        assertNull(cap.mcc$view);
+        assertEquals("mekanism/api/energy/IStrictEnergyHandler", cap.getName());
+    }
+}

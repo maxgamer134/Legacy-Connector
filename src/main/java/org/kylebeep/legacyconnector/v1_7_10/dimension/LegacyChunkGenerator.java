@@ -311,8 +311,9 @@ public class LegacyChunkGenerator extends ChunkGenerator
         org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.intoChunk(chunk, generated);
         if (chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.intoChunk(proto, generated);
         if (!additive && getBiomeSource() instanceof LegacyBiomeSource source) {
-            source.rememberGenerated(cx, cz, generated.mcc$ownBiomes());
-            source.placeGenerated(chunk, generated.mcc$ownBiomes());
+            int[] biomes = generated.mcc$ownBiomeIds();
+            source.rememberGenerated(cx, cz, biomes);
+            source.placeGenerated(chunk, biomes, generated.mcc$ownWholeIds());
         }
         return chunk;
     }

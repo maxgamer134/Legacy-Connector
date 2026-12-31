@@ -32,7 +32,8 @@ public class EntityGhast extends legacyconnector.v1_12_2.net.minecraft.entity.En
         return mcc$entity instanceof net.minecraft.world.entity.monster.Ghast m ? m : null;
     }
 
-    private static final DataParameter<Boolean> ATTACKING = EntityDataManager.createKey(EntityGhast.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> ATTACKING =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityGhast.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.monster.Ghast.class, "DATA_IS_CHARGING");
     private int explosionStrength = 1;
 
     @Override

@@ -1,0 +1,10 @@
+# 1.17.1: the village distance a mod's code answers (Better Village, 45 and 20 chunks) is the distance of the world's villages.
+mods: 1.17.1 libraryferret
+mods: 1.17.1 bettervillage
+world: minecraft:normal
+failures: all
+expect ^all loaded$ :: (function(){ var L=Java.type("net.neoforged.fml.ModList").get(), m=["libraryferret","bettervillage"], no=[]; for (var i=0;i<m.length;i++) if (!L.isLoaded(m[i])) no.push(m[i]); return no.length ? "NOT loaded " + no : "all loaded"; })()
+expect ^minecraft:overworld 45/20$ :: (function(){ return server.submit(new (Java.type("java.util.function.Supplier"))(function(){ try { var RL=Java.type("net.minecraft.resources.ResourceLocation"), RK=Java.type("net.minecraft.resources.ResourceKey"), R=Java.type("net.minecraft.core.registries.Registries"); function level(d){ return server.getLevel(RK.create(R.DIMENSION, RL.parse(d))); } var out=[], ds=["minecraft:overworld"]; ds.forEach(function(d){ var l=level(d), a="no villages"; if (l == null) { out.push(d + " no level"); return; } l.getChunkSource().getGeneratorState().possibleStructureSets().forEach(function(h){ var p=h.value().placement(); h.value().structures().forEach(function(e){ if (String(e.structure().unwrapKey().get().location()) == "minecraft:village_plains") a=p.spacing() + "/" + p.separation(); }); }); out.push(d + " " + a); }); return out.join(" | "); } catch (x) { return "js error " + x; } })).get(60, Java.type("java.util.concurrent.TimeUnit").SECONDS); })()
+shot world
+logabsent Mixin apply failed
+logabsent NoSuchMethodError

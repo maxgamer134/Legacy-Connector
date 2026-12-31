@@ -1,6 +1,5 @@
 package legacyconnector.v1_12_2.net.minecraftforge.common.property;
 
-import com.google.common.base.Optional;
 import legacyconnector.v1_12_2.net.minecraft.block.properties.IProperty;
 import legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyBool;
 import legacyconnector.v1_12_2.net.minecraftforge.common.model.IModelState;
@@ -37,8 +36,11 @@ public class Properties {
         return new PropertyAdapter<>(property);
     }
 
-    /** A listed property used as an unlisted one (its values are kept per state of an extended block state). */
-    public static class PropertyAdapter<V extends Comparable<V>> implements IUnlistedProperty<V>, IProperty<V> {
+    /**
+     * A listed property used as an unlisted one (its values are kept per state of an extended block state). It is no {@code IProperty}: mods sort their
+     * block's properties by the interface they implement.
+     */
+    public static class PropertyAdapter<V extends Comparable<V>> implements IUnlistedProperty<V> {
         private final IProperty<V> parent;
 
         public PropertyAdapter(IProperty<V> parent) {
@@ -62,26 +64,6 @@ public class Properties {
 
         @Override
         public String valueToString(V value) {
-            return parent.getName(value);
-        }
-
-        @Override
-        public Optional<V> parseValue(String value) {
-            return parent.parseValue(value);
-        }
-
-        @Override
-        public java.util.Collection<V> getAllowedValues() {
-            return parent.getAllowedValues();
-        }
-
-        @Override
-        public Class<V> getValueClass() {
-            return parent.getValueClass();
-        }
-
-        @Override
-        public String getName(V value) {
             return parent.getName(value);
         }
     }

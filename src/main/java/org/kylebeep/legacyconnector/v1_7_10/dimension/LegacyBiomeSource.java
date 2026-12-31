@@ -192,7 +192,8 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
         WorldChunkManager m = manager;
         if (m == null) {
             var provider = worldProvider();
-            if (provider != null) manager = m = provider.worldChunkMgr;
+            // a view of the world's biomes asks this very source
+            if (provider != null && !(provider.worldChunkMgr instanceof WorldChunkManager.WorldView)) manager = m = provider.worldChunkMgr;
         }
         if (m == null) return customTile(tx, tz, key);
         Map<Integer, Holder<Biome>> map = byLegacyId();
@@ -354,22 +355,23 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
      * The biome array of a chunk the mod's generator just made: 1.7.10 kept it with the chunk and answered every column from it. Costs the
      * chunk manager nothing, and the server thread later finds each column without waiting for a worker that generates.
      */
-    void rememberGenerated(int cx, int cz, byte[] ids) {
+    void rememberGenerated(int cx, int cz, int[] ids) {
         if (ids == null || ids.length < 256) return;
         BiomeGenBase[] known = BiomeGenBase.getBiomeGenArray();
         BiomeGenBase[] biomes = new BiomeGenBase[256];
         for (int i = 0; i < 256; i++) {
-            int id = ids[i] & 255;
-            if (id == 255 || (biomes[i] = known[id]) == null) return; // 255: not set, the manager is asked
+            int id = ids[i];
+            if (id < 0 || id >= known.length || (biomes[i] = known[id]) == null) return; // -1: not set, the manager is asked
         }
         rememberChunk(cx, cz, biomes);
     }
 
     /**
      * Biomes a generator wrote into its chunk that are not what the chunk manager says there: 1.7.10 answered every column from the chunk, so they stood. A
-     * cell gets the one at its centre, as the manager's do; the columns are kept as well when the generator set all of them.
+     * cell gets the one at its centre, as the manager's do; the columns are kept as well when the generator set all of them. {@code whole}: the ids are not
+     * only the lower byte of the generator's.
      */
-    void placeGenerated(net.minecraft.world.level.chunk.ChunkAccess chunk, byte[] ids) {
+    void placeGenerated(net.minecraft.world.level.chunk.ChunkAccess chunk, int[] ids, boolean whole) {
         if (ids == null || ids.length < 256) return;
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         BiomeGenBase[] known = BiomeGenBase.getBiomeGenArray();
@@ -377,14 +379,14 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
         Holder<Biome>[] cells = new Holder[16];
         boolean written = false;
         for (int i = 0; i < 16; i++) {
-            int x = (i & 3) * 4 + 2, z = (i >> 2) * 4 + 2, id = ids[z << 4 | x] & 255;
-            if (id == 255 || known[id] == null) continue; // not set
+            int x = (i & 3) * 4 + 2, z = (i >> 2) * 4 + 2, id = ids[z << 4 | x];
+            if (id < 0 || id >= known.length || known[id] == null) continue; // not set
             BiomeGenBase said = peekLegacy(x0 + x, z0 + z);
             if (said == null) {
                 getNoiseBiome((x0 + x) >> 2, 0, (z0 + z) >> 2, null); // not remembered any more
                 said = peekLegacy(x0 + x, z0 + z);
             }
-            if (said != null && (said.biomeID & 255) == id) continue; // the manager's own, also where two biomes share a number
+            if (said != null && (whole ? said.biomeID : said.biomeID & 255) == id) continue; // the manager's own, also where two biomes share a number
             cells[i] = holderOf(known[id], byLegacyId());
             written |= cells[i] != null;
         }
@@ -395,8 +397,8 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
         }, null);
         BiomeGenBase[] columns = new BiomeGenBase[256];
         for (int i = 0; i < 256; i++) {
-            int id = ids[i] & 255;
-            if (id == 255 || (columns[i] = known[id]) == null) return;
+            int id = ids[i];
+            if (id < 0 || id >= known.length || (columns[i] = known[id]) == null) return;
         }
         keepColumns(chunk.getPos().x, chunk.getPos().z, columns);
     }

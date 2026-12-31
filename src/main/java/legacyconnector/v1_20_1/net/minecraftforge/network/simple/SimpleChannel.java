@@ -77,6 +77,13 @@ public class SimpleChannel {
     /** What {@link #siblings()} found; null after a channel of this name was created. Every packet asks. */
     private volatile List<SimpleChannel> siblings;
 
+    /** For {@link LibraryChannel}: a channel that carries nothing of its own and is announced nowhere. */
+    SimpleChannel(ResourceLocation name) {
+        this.name = name;
+        this.version = "";
+        this.type = new CustomPacketPayload.Type<>(name);
+    }
+
     /**
      * The channels of one name, in creation order. Forge kept one {@code NetworkInstance} per name and a second {@code SimpleChannel} built on it (a library
      * shaded into another mod, relocated, asking {@code NetworkRegistry.findTarget} first: GeckoLib 3 in Ars Nouveau) listened on the same channel with its

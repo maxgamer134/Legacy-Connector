@@ -7,6 +7,11 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 
 /** 1.12.2 thrown potion: splashes its effects on the living entities nearby (lingering ones leave a cloud). */
 public class EntityPotion extends EntityThrowable {
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> ITEM = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(6,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.ITEM_STACK, EntityPotion.class, legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY,
+            e -> e.mcc$thrown(),
+            (e, stack) -> e.setItem(stack));
+
     public EntityPotion(World world) {
         super(world);
     }

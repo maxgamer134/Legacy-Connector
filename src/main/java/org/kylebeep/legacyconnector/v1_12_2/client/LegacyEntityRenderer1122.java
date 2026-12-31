@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
  * {@link RenderManager}). Legacy renderers take camera-relative coordinates and translate by them, so the pose (at the entity) is moved
  * back to the camera first. The modern renderer draws the shadow (the legacy shadow size) and fire, unless the legacy one does or leaves them out; name tags are the legacy renderer's.
  */
-public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements org.kylebeep.legacyconnector.client.OwnShadowAndFire {
+public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements org.kylebeep.legacyconnector.client.ReplacedLivingRenderer.Old {
     private static final ResourceLocation NONE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final Map<Class<?>, Integer> FAILURES = new ConcurrentHashMap<>();
     private static final int MAX_FAILURES = 20;
@@ -87,11 +87,24 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
         boolean drawn = drawLegacy(legacy, entity, partialTicks, pose, buffers, light);
         leadTaken = drawn;
         try {
-            super.render(entity, yaw, partialTicks, pose, buffers, light);
+            org.kylebeep.legacyconnector.client.HostedNames.afterwards(names, () -> super.render(entity, yaw, partialTicks, pose, buffers, light));
         } finally {
             leadTaken = false;
         }
     }
+
+    @Override
+    public float mcc$shadowRadius(Entity entity) {
+        return getShadowRadius(entity);
+    }
+
+    @Override
+    public float mcc$shadowStrength() {
+        return shadowStrength;
+    }
+
+    /** What the mods said to the name in the last {@link #drawLegacy}; null when no legacy renderer ran. */
+    protected org.kylebeep.legacyconnector.client.HostedNames names;
 
     /** The legacy renderer drew the entity, and with it the lead if 1.12.2 had one ({@code RenderLiving.renderLeash}). */
     private boolean leadTaken;
@@ -114,6 +127,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
     protected boolean drawLegacy(legacyconnector.v1_12_2.net.minecraft.entity.Entity legacy, Entity entity, float partialTicks, PoseStack pose,
             MultiBufferSource buffers, int light) {
         boolean drawn = false;
+        names = null;
         if (legacy != null) {
             RenderManager manager = RenderManager.mcc$instance();
             Render<legacyconnector.v1_12_2.net.minecraft.entity.Entity> renderer = manager.getEntityRenderObject(legacy);
@@ -131,6 +145,8 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                 int given = light;
                 RenderContext.beginWorld(pose, buffers, light, overlay, RenderContext.KIND_WORLD, org.kylebeep.legacyconnector.v1_12_2.compat.OrbBoomPasses1122.needed(renderer));
                 RenderContext.startCulled(); // a living entity's renderer switches it off
+                var asked = org.kylebeep.legacyconnector.client.HostedNames.of(entity, this, pose, buffers, light, partialTicks);
+                var outerNames = asked.open();
                 pose.pushPose();
                 try {
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
@@ -164,12 +180,14 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                     RenderErrors1122.report("running the entity renderer " + renderer.getClass().getName(), e);
                     if (n == MAX_FAILURES) LoggerFactory.getLogger("LegacyConnector/Render1122").error("Legacy entity renderer {} keeps failing and is disabled", renderer.getClass().getName());
                 } finally {
+                    org.kylebeep.legacyconnector.client.HostedNames.close(outerNames);
+                    names = asked;
                     legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(-1);
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
                     pose.popPose();
                     RenderContext.end();
                 }
-                if (later) LatePasses.add(entity, pose, (p, b) -> drawLegacy(legacy, entity, partialTicks, p, b, given));
+                if (later) LatePasses.add(entity, pose, (p, b) -> org.kylebeep.legacyconnector.client.HostedNames.again(asked, () -> drawLegacy(legacy, entity, partialTicks, p, b, given)));
                 if (drawn && !LatePasses.running() && renderer.isMultipass()) {
                     int passLight = light;
                     org.kylebeep.legacyconnector.client.SecondPasses.add(entity, pose, (p, b) -> secondPass(renderer, legacy, entity, partialTicks, p, b, passLight, overlay));

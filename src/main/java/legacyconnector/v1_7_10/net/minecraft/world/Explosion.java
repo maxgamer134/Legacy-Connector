@@ -56,7 +56,7 @@ public class Explosion {
     public void doExplosionA() {
         var modern = mcc$modern(new ArrayList<>());
         if (modern == null) return;
-        modern.explode();
+        org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.explode(this, modern);
         mcc$hit(modern);
     }
 

@@ -11,9 +11,18 @@ import legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side;
 public class PacketHandler {
     public static final SimpleNetworkWrapper INSTANCE = NetworkRegistry.INSTANCE.newSimpleChannel("baubles");
 
+    private static volatile boolean mcc$open;
+
     public static void init() {
         INSTANCE.registerMessage(PacketOpenBaublesInventory.class, PacketOpenBaublesInventory.class, 0, Side.SERVER);
         INSTANCE.registerMessage(PacketOpenNormalInventory.class, PacketOpenNormalInventory.class, 1, Side.SERVER);
         INSTANCE.registerMessage(PacketSync.Handler.class, PacketSync.class, 2, Side.CLIENT);
+        INSTANCE.registerMessage(PacketWorn.Handler.class, PacketWorn.class, 3, Side.CLIENT);
+        mcc$open = true;
+    }
+
+    /** Whether the messages are known on both sides. */
+    public static boolean mcc$isOpen() {
+        return mcc$open;
     }
 }

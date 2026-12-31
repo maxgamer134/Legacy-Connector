@@ -6,7 +6,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.NonNullList;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry;
 
-public class ShapelessRecipes extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
+public class ShapelessRecipes extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe, org.kylebeep.legacyconnector.v1_12_2.bridge.ListedGrid1122 {
     private final ItemStack recipeOutput;
     public final NonNullList<Ingredient> recipeItems;
     private final String group;
@@ -66,6 +66,31 @@ public class ShapelessRecipes extends IForgeRegistryEntry.Impl<IRecipe> implemen
     /** Whether the grid's stacks match the ingredients one to one, in any order. */
     @Override
     public boolean matches(InventoryCrafting inv, World worldIn) {
+        return mcc$matches(inv, recipeItems);
+    }
+
+    @Override
+    public boolean mcc$shaped() {
+        return false;
+    }
+
+    @Override
+    public int mcc$width() {
+        return 0;
+    }
+
+    @Override
+    public int mcc$height() {
+        return 0;
+    }
+
+    @Override
+    public NonNullList<Ingredient> mcc$items() {
+        return recipeItems;
+    }
+
+    /** The comparison of a list with the grid, the same in the game's recipe and Forge's. */
+    public static boolean mcc$matches(InventoryCrafting inv, NonNullList<Ingredient> recipeItems) {
         java.util.List<ItemStack> inputs = new java.util.ArrayList<>();
         for (int i = 0; i < inv.getSizeInventory(); ++i) {
             ItemStack s = inv.getStackInSlot(i);

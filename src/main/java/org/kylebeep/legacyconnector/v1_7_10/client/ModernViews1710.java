@@ -53,6 +53,21 @@ public final class ModernViews1710 {
         }
     }
 
+    /** NeoForge's list of mods, for a coremod that hooks FML's. */
+    public static final class ModList extends legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList implements View {
+        private final Screen modern;
+
+        ModList(Screen modern) {
+            super(null);
+            this.modern = modern;
+        }
+
+        @Override
+        public Screen modern() {
+            return modern;
+        }
+    }
+
     public static final class MainMenu extends GuiMainMenu implements View {
         private final Screen modern;
 
@@ -717,7 +732,7 @@ public final class ModernViews1710 {
         composing = view;
         gamePart = game;
         try {
-            view.drawScreen(mouseX, mouseY, partialTick);
+            view.drawScreen(mouseX, mouseY, LegacyScreen.partialTicks(partialTick));
             return true;
         } catch (RuntimeException | LinkageError ex) {
             if (ex == gameFault) throw ex;
@@ -844,6 +859,7 @@ public final class ModernViews1710 {
     static GuiScreen viewOf(Screen s) {
         try {
             if (s instanceof net.minecraft.client.gui.screens.TitleScreen) return new MainMenu(s);
+            if (modList(s)) return new ModList(s);
             if (s instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen cs && Minecraft.mcc$get$thePlayer(Minecraft.getMinecraft()) != null) return new Creative(cs);
             if (s instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen inv && Minecraft.mcc$get$thePlayer(Minecraft.getMinecraft()) != null) return new Inventory(inv);
             if (s instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create) return createWorld(create);
@@ -860,6 +876,11 @@ public final class ModernViews1710 {
         return new Plain(s);
     }
 
+    /** The list of mods, when a coremod hooks FML's (else it is a screen like any other). */
+    private static boolean modList(Screen s) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.MOD_LIST.listed() && s instanceof net.neoforged.neoforge.client.gui.ModListScreen;
+    }
+
     /**
      * ScreenEvent.Init.Post of a game screen: posts the legacy InitGuiEvents with a stand-in, and the buttons the handlers added
      * become widgets of the screen. Legacy-hosted screens post their own events (ScreenEvents1710).
@@ -867,7 +888,7 @@ public final class ModernViews1710 {
     static void onInit(ScreenEvent.Init.Post e) {
         Screen screen = e.getScreen();
         if (screen instanceof LegacyScreen || screen instanceof LegacyContainerScreen) return;
-        if (!dressed(screen) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Post.class) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Pre.class)) {
+        if (!dressed(screen) && !modList(screen) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Post.class) && !ScreenEvents1710.wants(GuiScreenEvent.InitGuiEvent.Pre.class)) {
             // setWorldAndResolution emptied the list before initGui: what a tick handler added is placed anew for this size
             synchronized (ModernViews1710.class) {
                 if (slotScreen == screen && slotView != null) slotView.mcc$buttons().clear();
@@ -931,6 +952,7 @@ public final class ModernViews1710 {
                 buttons.clear();
                 if (!(view instanceof View)) view.initGui(); // a mod's own version of this screen
                 if (gameButtons) buttons.addAll(0, mirrors);
+                if (view instanceof ModList list) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.modList(list); // the end of its initGui
             }
             MinecraftForge.EVENT_BUS.post(new GuiScreenEvent.InitGuiEvent.Post(view, buttons));
         } catch (RuntimeException | LinkageError ex) {

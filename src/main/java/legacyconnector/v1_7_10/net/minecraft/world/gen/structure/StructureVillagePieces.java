@@ -18,6 +18,7 @@ public class StructureVillagePieces {
         MapGenStructureIO.registerStructureComponent(House1.class, "ViBH");
         MapGenStructureIO.registerStructureComponent(Field1.class, "ViDF");
         MapGenStructureIO.registerStructureComponent(Field2.class, "ViF");
+        MapGenStructureIO.registerStructureComponent(Torch.class, "ViL");
         MapGenStructureIO.registerStructureComponent(Hall.class, "ViPH");
         MapGenStructureIO.registerStructureComponent(House4Garden.class, "ViSH");
         MapGenStructureIO.registerStructureComponent(WoodHut.class, "ViSmH");
@@ -804,35 +805,88 @@ public class StructureVillagePieces {
         return null;
     }
 
-    /**
-     * The next building at a path of a legacy layout, as 1.7.10 chose it: weighted among the start's pieces that may still
-     * spawn, five tries, within 112 blocks of the start. The building joins the pieces and the start's pending list, whose
-     * entries the planner lets extend the layout in turn.
-     */
+    /** The next building at a path of a legacy layout. It joins the pieces and the start's pending list, whose entries the planner lets extend the layout in turn. */
     static StructureComponent getNextVillageStructureComponent(Start start, List list, Random rand, int x, int y, int z, int facing, int type) {
         if (start == null || type > 50 || start.getBoundingBox() == null) return null;
         if (Math.abs(x - start.getBoundingBox().minX) > 112 || Math.abs(z - start.getBoundingBox().minZ) > 112) return null;
+        Village piece = getNextVillageComponent(start, list, rand, x, y, z, facing, type + 1);
+        if (piece != null) {
+            list.add(piece);
+            start.field_74932_i.add(piece);
+        }
+        return piece;
+    }
+
+    /**
+     * The choice of a building as 1.7.10 made it: weighted among the start's pieces, five tries, none twice in a row while there are others, a lamp post
+     * where nothing fits. A piece with none left leaves the start's list. Private in 1.7.10, mods that lay out villages of their own call it.
+     */
+    static Village getNextVillageComponent(Start start, List list, Random rand, int x, int y, int z, int facing, int type) {
         List<?> weights = start.structureVillageWeightedPieceList;
-        if (weights == null || weights.isEmpty()) return null;
+        int total = weights == null ? 0 : mcc$total(weights);
+        if (total <= 0) return null;
         for (int attempt = 0; attempt < 5; attempt++) {
-            int total = 0;
-            for (Object o : weights) if (o instanceof PieceWeight w && w.canSpawnMoreVillagePieces()) total += w.villagePieceWeight;
-            if (total <= 0) return null;
             int r = rand.nextInt(total);
             for (Object o : weights) {
-                if (!(o instanceof PieceWeight w) || !w.canSpawnMoreVillagePieces()) continue;
+                PieceWeight w = (PieceWeight) o;
                 r -= w.villagePieceWeight;
                 if (r >= 0) continue;
-                StructureComponent piece = mcc$create(w, start, list, rand, x, y, z, facing, type + 1);
-                if (piece != null) {
+                if (!w.canSpawnMoreVillagePiecesOfType(type) || w == start.structVillagePieceWeight && weights.size() > 1) break;
+                if (mcc$create(w, start, list, rand, x, y, z, facing, type) instanceof Village piece) {
                     w.villagePiecesSpawned++;
-                    list.add(piece);
-                    start.field_74932_i.add(piece);
+                    start.structVillagePieceWeight = w;
+                    if (!w.canSpawnMoreVillagePieces()) weights.remove(w);
                     return piece;
                 }
-                break;
             }
         }
-        return null;
+        StructureBoundingBox plot = Torch.func_74904_a(start, list, rand, x, y, z, facing);
+        return plot == null ? null : new Torch(start, type, rand, plot, facing);
+    }
+
+    /** The sum of all weights, -1 when no piece with a limit is left. */
+    private static int mcc$total(List<?> weights) {
+        boolean left = false;
+        int total = 0;
+        for (Object o : weights) {
+            PieceWeight w = (PieceWeight) o;
+            left |= w.villagePiecesLimit > 0 && w.villagePiecesSpawned < w.villagePiecesLimit;
+            total += w.villagePieceWeight;
+        }
+        return left ? total : -1;
+    }
+
+    /** The lamp post: three fences, black wool and four torches. */
+    public static class Torch extends Village {
+        public Torch() {
+        }
+
+        public Torch(Start start, int type, Random rand, StructureBoundingBox box, int facing) {
+            super(start, type);
+            this.coordBaseMode = facing;
+            this.boundingBox = box;
+        }
+
+        public static StructureBoundingBox func_74904_a(Start start, List list, Random rand, int x, int y, int z, int facing) {
+            StructureBoundingBox box = StructureBoundingBox.getComponentToAddBoundingBox(x, y, z, 0, 0, 0, 3, 4, 2, facing);
+            return StructureComponent.findIntersecting(list, box) != null ? null : box;
+        }
+
+        @Override
+        public boolean addComponentParts(World world, Random rand, StructureBoundingBox box) {
+            if (this.field_143015_k < 0) {
+                this.field_143015_k = this.getAverageGroundLevel(world, box);
+                if (this.field_143015_k < 0) return true;
+                this.boundingBox.offset(0, this.field_143015_k - this.boundingBox.maxY + 4 - 1, 0);
+            }
+            this.fillWithBlocks(world, box, 0, 0, 0, 2, 3, 1, Blocks.air, Blocks.air, false);
+            for (int y = 0; y < 3; y++) this.placeBlockAtCurrentPosition(world, Blocks.fence, 0, 1, y, 0, box);
+            this.placeBlockAtCurrentPosition(world, Blocks.wool, 15, 1, 3, 0, box);
+            this.placeBlockAtCurrentPosition(world, Blocks.torch, 0, 0, 3, 0, box);
+            this.placeBlockAtCurrentPosition(world, Blocks.torch, 0, 1, 3, 1, box);
+            this.placeBlockAtCurrentPosition(world, Blocks.torch, 0, 2, 3, 0, box);
+            this.placeBlockAtCurrentPosition(world, Blocks.torch, 0, 1, 3, -1, box);
+            return true;
+        }
     }
 }

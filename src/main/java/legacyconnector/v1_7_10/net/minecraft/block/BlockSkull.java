@@ -103,7 +103,7 @@ public class BlockSkull extends BlockContainer {
     public void onBlockHarvested(World world, int x, int y, int z, int meta, EntityPlayer player) {
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.superToVanilla(this, "onBlockHarvested")) return; // a mod's block running in a vanilla one: the game drops the head itself
         if (!PlayerCapabilities.mcc$get$isCreativeMode(player.capabilities)) dropBlockAsItem(world, x, y, z, meta, 0);
-        if (mcc$vanilla != null) return; // the game's head has no such bit, see harvestBlock
+        if (mcc$games()) return; // the game's head has no such bit, see harvestBlock
         world.setBlockMetadataWithNotify(x, y, z, meta | 8, 4);
         super.onBlockHarvested(world, x, y, z, meta, player);
     }
@@ -111,7 +111,7 @@ public class BlockSkull extends BlockContainer {
     /** The game's head dropped before it went ({@link #onBlockHarvested}): without its tile entity nobody knows whose it was, and nothing drops. */
     @Override
     public void harvestBlock(World world, EntityPlayer player, int x, int y, int z, int meta) {
-        if (mcc$vanilla != null && world.getBlock(x, y, z) != this) mcc$countHarvest(player, meta);
+        if (mcc$games() && world.getBlock(x, y, z) != this) mcc$countHarvest(player, meta);
         else super.harvestBlock(world, player, x, y, z, meta);
     }
 
@@ -145,7 +145,7 @@ public class BlockSkull extends BlockContainer {
     public void makeWither(World world, int x, int y, int z, TileEntitySkull skull) {
         var level = VanillaOps.server(world);
         if (level == null || world.isRemote || y < 2) return;
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             net.minecraft.world.level.block.WitherSkullBlock.checkSpawn(level, VanillaOps.pos(x, y, z));
             return;
         }

@@ -45,6 +45,8 @@ public final class LegacyJarTransformer {
     public static final int TRANSFORMER_VERSION = 310;
     /** Names the legacy coremod plugin class of a translated jar. */
     public static final String COREMOD_RESOURCE = "META-INF/legacyconnector-coremod.txt";
+    /** The tweaker of the manifest (its translated name, the {@code TweakOrder}), which the run time sets up beside the coremod plugins. */
+    public static final String TWEAKER_RESOURCE = "META-INF/legacyconnector-tweaker.txt";
 
     /**
      * Class files before Java 6 (version 50) carry no stack map frames: the JVM verifies them by type inference, and ASM refuses to write a
@@ -510,24 +512,26 @@ public final class LegacyJarTransformer {
 
     /**
      * The bundled classes of a library the game ships that the game's release of it does not have and the mod's code names, itself or through another such
-     * class: on 1.7.10's class path they loaded beside the library. A whole bundled library also holds inner parts the game's release did without; nobody
-     * asks for those, and one the layer has another class for is that class ({@link LegacyRemapper#standIn}): its calls lead there. Empty where the game's
-     * copy cannot be looked at.
+     * class: on 1.7.10's class path they loaded beside the library, for every mod. A whole bundled library also holds inner parts the game's release did
+     * without; nobody asks for those, and one the layer has another class for is that class ({@link LegacyRemapper#standIn}): its calls lead there. A jar with
+     * some classes in the library's packages but not the library is where they come from: all of those stay, since another jar may be the one that names
+     * them, but for the inner classes of one that is replaced. Empty where the game's copy cannot be looked at.
      */
     private java.util.Set<String> missingFromTheGame(Map<String, byte[]> classes, LegacyRemapper remapper) {
-        java.util.Set<String> missing = new java.util.HashSet<>();
+        java.util.Set<String> missing = new java.util.HashSet<>(), named = new java.util.HashSet<>();
         Map<String, Boolean> visible = new java.util.HashMap<>();
         for (String name : classes.keySet()) {
+            // the native transports are no provided library: they stay in their own package, where the native library looks for its classes
             if (!isProvidedLibrary(name)) continue;
-            String other = remapper.standIn(name);
-            if (other != null && (!isProvidedLibrary(other) || gameHas(other))) continue;
+            if (replaced(name, remapper)) continue;
             for (var mark : LIBRARY_MARKS.entrySet()) {
-                if (name.startsWith(mark.getKey()) && visible.computeIfAbsent(mark.getValue(), this::gameHas) && !gameHas(name)) missing.add(name);
+                if (!name.startsWith(mark.getKey()) || !visible.computeIfAbsent(mark.getValue(), this::gameHas) || gameHas(name)) continue;
+                missing.add(name);
+                if (!classes.containsKey(mark.getValue()) && !partOfReplaced(name, remapper)) named.add(name);
             }
         }
         if (missing.isEmpty()) return missing;
-        java.util.Set<String> named = new java.util.HashSet<>();
-        java.util.ArrayDeque<String> ask = new java.util.ArrayDeque<>();
+        java.util.ArrayDeque<String> ask = new java.util.ArrayDeque<>(named);
         for (String name : classes.keySet()) if (!isProvidedLibrary(name)) ask.add(name);
         while (!ask.isEmpty()) {
             for (String text : ConstantPoolTexts.of(classes.get(ask.remove()))) {
@@ -535,6 +539,17 @@ public final class LegacyJarTransformer {
             }
         }
         return named;
+    }
+
+    /** Whether the layer has another class for this one. */
+    private boolean replaced(String name, LegacyRemapper remapper) {
+        String other = remapper.standIn(name);
+        return other != null && (!isProvidedLibrary(other) || gameHas(other));
+    }
+
+    private boolean partOfReplaced(String name, LegacyRemapper remapper) {
+        for (int inner = name.lastIndexOf('$'); inner > 0; inner = name.lastIndexOf('$', inner - 1)) if (replaced(name.substring(0, inner), remapper)) return true;
+        return false;
     }
 
     private boolean gameHas(String name) {
@@ -763,10 +778,12 @@ public final class LegacyJarTransformer {
 
     private static String decisionsOf(MixinQueue.Decisions d) {
         // no answer and an answer that changes nothing are the same to a translation: the first coremod of a set is what brings the queue
-        if (d == null || d.off().isEmpty() && d.refused().isEmpty() && d.notes().isEmpty()) return "none";
+        if (d == null || d.off().isEmpty() && d.refused().isEmpty() && d.notes().isEmpty() && d.listed().isEmpty()) return "none";
         java.util.Map<String, java.util.Set<String>> refused = new java.util.TreeMap<>();
         d.refused().forEach((config, mixins) -> refused.put(config, new java.util.TreeSet<>(mixins)));
-        return TranslationDeps.digest(new java.util.TreeSet<>(d.off()) + "|" + refused + "|" + d.notes());
+        java.util.Map<String, java.util.Set<String>> listed = new java.util.TreeMap<>();
+        d.listed().forEach((config, mixins) -> listed.put(config, new java.util.TreeSet<>(mixins)));
+        return TranslationDeps.digest(new java.util.TreeSet<>(d.off()) + "|" + refused + "|" + d.notes() + (listed.isEmpty() ? "" : "|" + listed));
     }
 
     private LegacyModSet modSet(LegacyVersion version) {
@@ -1296,6 +1313,7 @@ public final class LegacyJarTransformer {
                 hierarchy.addLocal(ClassInfo.of(node));
             }
             result.compatRedirects += JavaCompatRedirects.apply(node);
+            result.compatRedirects += FastutilConsumers.apply(node);
             if (ModsFolderListing.handles(version)) result.compatRedirects += ModsFolderListing.apply(node, (jar.sourceVersion != null ? jar.sourceVersion : version).id());
             int superWrappers = SuperWrappers.apply(node);
             if (superWrappers > 0) result.notes.add(superWrappers + " SuperWrapper placeholder(s) in " + node.name.replace('/', '.') + " call the target class's own method");
@@ -1456,13 +1474,17 @@ public final class LegacyJarTransformer {
             jar.mixinConfigResources.clear();
             java.util.Set<String> droppedMixins = new java.util.HashSet<>(), reducedMixins = new java.util.HashSet<>();
             LegacyModSet mods = modSet(version).recorded();
-            MixinQueue.Decisions own = mixinDecisions == null || version != LegacyVersion.V1_12_2 ? null : mixinDecisions.apply(jar, mods);
-            if (mixinDecisions != null && version == LegacyVersion.V1_12_2) TranslationDeps.record(SetAnswersHosted.MIXINS, "", () -> decisionsOf(own));
-            result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map, mods, own, reducedMixins));
+            // 1.12.2: the booter's conditions and plugins; 1.7.10: the lists its early and late mixin loaders give in code
+            boolean asked = mixinDecisions != null && (version == LegacyVersion.V1_12_2 || version == LegacyVersion.V1_7_10 && nodes.values().stream().anyMatch(LateMixinLists1710::isLoader));
+            MixinsInPlace1710.Result inPlace = new MixinsInPlace1710.Result();
+            MixinQueue.Decisions own = asked ? mixinDecisions.apply(jar, mods) : null;
+            if (asked) TranslationDeps.record(SetAnswersHosted.MIXINS, "", () -> decisionsOf(own));
+            result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map, mods, own, reducedMixins, inPlace));
             for (String name : reducedMixins) outClasses.put(name + ".class", bytes(nodes.get(name)));
             java.util.Set<String> withoutHandlers = new java.util.HashSet<>(droppedMixins);
             withoutHandlers.addAll(reducedMixins);
-            result.notes.addAll(VanillaMixinHooks.finish(jar.mixinHooks, outResources, withoutHandlers, remapper::map, result.links));
+            result.notes.addAll(VanillaMixinHooks.finish(jar.mixinHooks, outResources, withoutHandlers, remapper::map, result.links,
+                    version == LegacyVersion.V1_7_10 ? shim.places() : java.util.Set.of(), inPlace, own == null ? Map.of() : own.listed()));
             // a mixin that is not applied is never loaded: what it references of the legacy API is not a placeholder in use
             result.links.forgetReferencesFrom(droppedMixins);
         }
@@ -1480,6 +1502,10 @@ public final class LegacyJarTransformer {
             // under the name the class has in the translated jar: a relocated package moves the plugin too (Rival Rebels beside a modern mod, #338)
             String plugin = remapper.map(jar.coreModClass.trim().replace('.', '/')).replace('/', '.');
             outResources.put(COREMOD_RESOURCE, (plugin + "\n" + version.id()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        if (jar.ownTweaker() != null) {
+            String tweaker = remapper.map(jar.ownTweaker().replace('.', '/')).replace('/', '.');
+            outResources.put(TWEAKER_RESOURCE, (tweaker + "\n" + jar.tweakOrder).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
         if (!jar.hasMods() && jar.containerMod != null) {
             // a coremod's mod container listed as a mod (CoreModContainers): a mod file, so NeoForge registers its mixin configs; no legacy lifecycle

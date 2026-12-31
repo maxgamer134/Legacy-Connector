@@ -8,7 +8,7 @@ import sun.misc.Unsafe;
 
 /**
  * Forge 1.20.1's {@code net.minecraftforge.fml.unsafe.UnsafeHacks}: create an object without running a constructor and read or write fields (final ones
- * included) through {@link Unsafe}. NeoForge 1.21.1 dropped the class; mods used it to wrap vanilla objects (a shader instance whose constructor loads
+ * included) through {@link Unsafe}. A field a lookup answered with a stand-in ({@code ReflectedFields1165}) is read and written through it. NeoForge 1.21.1 dropped the class; mods used it to wrap vanilla objects (a shader instance whose constructor loads
  * files) or to patch final fields. Same contract as Forge's: no access checks, static fields through their base object.
  */
 public final class UnsafeHacks {
@@ -38,19 +38,23 @@ public final class UnsafeHacks {
 
     @SuppressWarnings("unchecked")
     public static <T> T getField(Field field, Object object) {
+        if (standIn(field)) return (T) org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.get(field, object);
         return (T) UNSAFE.getObject(base(field, object), offset(field));
     }
 
     public static void setField(Field field, Object object, Object value) {
-        UNSAFE.putObject(base(field, object), offset(field), value);
+        if (standIn(field)) org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.set(field, object, value);
+        else UNSAFE.putObject(base(field, object), offset(field), value);
     }
 
     public static int getIntField(Field field, Object object) {
+        if (standIn(field)) return (Integer) org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.get(field, object);
         return UNSAFE.getInt(base(field, object), offset(field));
     }
 
     public static void setIntField(Field field, Object object, int value) {
-        UNSAFE.putInt(base(field, object), offset(field), value);
+        if (standIn(field)) org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.set(field, object, value);
+        else UNSAFE.putInt(base(field, object), offset(field), value);
     }
 
     /** Copies every instance field of {@code source} into {@code target} (a shallow copy between two objects of one class). */
@@ -75,6 +79,11 @@ public final class UnsafeHacks {
 
     public static void cleanDirectBuffer(ByteBuffer buffer) {
         if (buffer != null && buffer.isDirect()) UNSAFE.invokeCleaner(buffer);
+    }
+
+    /** By name: the stand-ins' class names game classes, which an early caller may not load. */
+    private static boolean standIn(Field field) {
+        return field.getDeclaringClass().getName().equals("org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165");
     }
 
     private static Object base(Field field, Object object) {

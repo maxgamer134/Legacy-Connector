@@ -437,6 +437,7 @@ final class PlacedData1122 {
     /** The data a command gives a block of the game, in its new form; another block's as it is. */
     static CompoundTag blockEntity(BlockState state, CompoundTag old) {
         if (!(state.getBlock() instanceof EntityBlock block) || !BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals("minecraft")) return old;
+        if (org.kylebeep.legacyconnector.core.SwappedTiles.of(state) != null) return old; // a mod's tile entity reads its own shape
         var entity = block.newBlockEntity(BlockPos.ZERO, state);
         CompoundTag made = entity == null ? null : Block.made(String.valueOf(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType())), old);
         if (made == null) return old;

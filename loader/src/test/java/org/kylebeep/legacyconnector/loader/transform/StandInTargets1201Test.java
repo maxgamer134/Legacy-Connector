@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.loader.transform;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,6 +46,26 @@ class StandInTargets1201Test implements Opcodes {
         }
         // the game does the work of this one elsewhere in 1.21.1: a mixin there would only change the mods' own calls
         assertFalse(StandInTargets1201.listed(MIG + "LegacyBookAccess"));
+    }
+
+    /** A disc's use on a jukebox, its tooltip name and its constructors are the stand-in's own; a render entry's private bits are too. */
+    @Test
+    void theDiscAndTheRenderEntryTakeMixins() {
+        String cir = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V";
+        ClassNode disc = mixin("java/lang/Object", ACC_PUBLIC);
+        method(disc, ACC_PUBLIC, "use", "(Lnet/minecraft/world/item/context/UseOnContext;" + cir, "Lorg/spongepowered/asm/mixin/injection/Inject;", "method", List.of("useOn"));
+        method(disc, ACC_PUBLIC, "name", "(" + cir, "Lorg/spongepowered/asm/mixin/injection/Inject;", "method", List.of("getDisplayName"));
+        assertNull(StandInTargets1201.unmet(disc, MIG + "LegacyRecordItem", null));
+        ClassNode make = mixin("java/lang/Object", ACC_PUBLIC | ACC_INTERFACE | ACC_ABSTRACT);
+        method(make, ACC_PUBLIC | ACC_STATIC, "create", "(ILnet/minecraft/sounds/SoundEvent;Lnet/minecraft/world/item/Item$Properties;I)L" + MIG + "LegacyRecordItem;",
+                "Lorg/spongepowered/asm/mixin/gen/Invoker;", "value", "<init>");
+        assertNull(StandInTargets1201.unmet(make, MIG + "LegacyRecordItem", null));
+        ClassNode entry = mixin("java/lang/Object", ACC_PUBLIC | ACC_INTERFACE | ACC_ABSTRACT);
+        method(entry, ACC_PUBLIC | ACC_ABSTRACT, "getChunk", "()Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection;",
+                "Lorg/spongepowered/asm/mixin/gen/Accessor;", "value", "chunk");
+        assertNull(StandInTargets1201.unmet(entry, MIG + "ClientRenderChunkInfo1201", null));
+        method(entry, ACC_PUBLIC | ACC_ABSTRACT, "getOther", "()I", "Lorg/spongepowered/asm/mixin/gen/Accessor;", "value", "gone");
+        assertNotNull(StandInTargets1201.unmet(entry, MIG + "ClientRenderChunkInfo1201", null));
     }
 
     @Test

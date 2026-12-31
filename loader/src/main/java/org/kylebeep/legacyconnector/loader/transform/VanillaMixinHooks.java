@@ -48,8 +48,13 @@ import org.objectweb.asm.tree.VarInsnNode;
  * <ul>
  * <li>{@code @Inject} at {@code HEAD}: {@code head-cancel}, answering whether the handler cancelled;</li>
  * <li>{@code @Inject} at {@code TAIL} or {@code RETURN}: {@code tail};</li>
- * <li>{@code @Redirect} of a call: {@code replace:<name><desc>}.</li>
+ * <li>{@code @Redirect} of a call: {@code replace:<name><desc>};</li>
+ * <li>1.7.10: {@code @ModifyReturnValue}: {@code tail}; {@code @ModifyConstant}: {@code const:<value>}; {@code @ModifyVariable} of the method's only parameter of
+ * its type, at {@code HEAD}: {@code head-variable}.</li>
  * </ul>
+ *
+ * <p>In 1.7.10 a handler at a place the run time does not have can still be applied to the layer's own class ({@link MixinsInPlace1710}); what neither
+ * serves is named in the report.
  *
  * <p>A handler that uses the patched object ({@code this}, the members it shadows or inherits) gets it as a parameter: before the method's own arguments for an
  * {@code @Inject}, after the call's for a {@code @Redirect}, as the places order their values. It is copied into a class of its own, so that the link report
@@ -69,6 +74,9 @@ public final class VanillaMixinHooks {
     private static final String MIXIN = "L" + SPONGE + "Mixin;";
     private static final String INJECT = "L" + SPONGE + "injection/Inject;";
     private static final String REDIRECT = "L" + SPONGE + "injection/Redirect;";
+    private static final String CONSTANT = "L" + SPONGE + "injection/ModifyConstant;";
+    private static final String VARIABLE = "L" + SPONGE + "injection/ModifyVariable;";
+    private static final String RETURNED = "Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;";
     private static final String CI = SPONGE + "injection/callback/CallbackInfo";
     private static final String CIR = SPONGE + "injection/callback/CallbackInfoReturnable";
     private static final Gson GSON = new Gson();
@@ -130,6 +138,7 @@ public final class VanillaMixinHooks {
                 for (JsonElement m : cfg.getAsJsonArray(section)) {
                     if (!m.isJsonPrimitive()) continue;
                     if (reason == null) reason = cfg.has("plugin") ? "its config has a plugin that decides" : registeredUnconditionally(jar, e.getKey(), classes) ? "" : "its config is registered under a condition";
+                    if (reason.isEmpty()) jar.mixinConfigsAlways.add(e.getKey());
                     configOf.put(pkg + m.getAsString().replace('.', '/'), new Listed(reason, ""));
                 }
             }
@@ -169,7 +178,7 @@ public final class VanillaMixinHooks {
                         into = new ClassNode();
                         into.visit(hooks.version, hooks.access, hooks.name + "__" + made.size(), null, "java/lang/Object", null);
                     }
-                    handler(mixin, m, a, targets, refs, into, rows, classes, object, listing);
+                    handler(mixin, m, a, targets, refs, into, rows, classes, object, listing, jar.version == LegacyVersion.V1_7_10);
                     if (object) made.add(into);
                 } catch (Unsupported u) {
                     rows.add(new Row(mixin.name, "", mixin.name, m.name, m.desc, u.getMessage(), listing, false));
@@ -215,6 +224,16 @@ public final class VanillaMixinHooks {
 
     /** As above; {@code links}: what the translated classes ask for that the layer does not have. */
     static List<String> finish(List<Row> rows, Map<String, byte[]> resources, Set<String> notApplied, UnaryOperator<String> classMap, LinkReport links) {
+        return finish(rows, resources, notApplied, classMap, links, Set.of(), null, Map.of());
+    }
+
+    /**
+     * As above; {@code places}: the places the run time has (empty: not known, every hook is listed), {@code inPlace}: what is applied to the layer's own
+     * classes, or null, {@code named}: the mixins the mod's own code named for its configs, by config, when it was asked.
+     */
+    static List<String> finish(List<Row> rows, Map<String, byte[]> resources, Set<String> notApplied, UnaryOperator<String> classMap, LinkReport links, Set<String> places,
+            MixinsInPlace1710.Result inPlace, Map<String, Set<String>> named) {
+        Set<String> placed = placed(rows, places, classMap);
         Set<String> placeholders = new HashSet<>();
         Set<String> out = new HashSet<>();
         for (String n : notApplied) out.add(n.replace('.', '/'));
@@ -226,8 +245,18 @@ public final class VanillaMixinHooks {
             // (of the mixins a coremod lists in code only accessors and added interfaces are applied, LegacyMixinConfigs.addCodeListed)
             if (!call && r.listing.isEmpty() && !out.contains(r.mixin) && !out.contains(classMap.apply(r.mixin))) continue;
             String handler = r.mixin.substring(r.mixin.lastIndexOf('/') + 1) + "." + (r.name.startsWith("at$") ? r.name.substring(3) : r.name);
+            if (inPlace != null && inPlace.applied.contains(classMap.apply(r.mixin) + "." + method(r))) continue; // it runs there, and only there
+            int config = r.listing.indexOf(' ');
+            boolean leftOut = config > 0 && named.containsKey(r.listing.substring(0, config)) && !named.get(r.listing.substring(0, config)).contains(r.listing.substring(config + 1));
             if (r.reason != null) {
-                lost.add(handler + " (" + r.reason + ")");
+                if (!leftOut) lost.add(handler + " (" + r.reason + ")");
+                continue;
+            }
+            String site = place(r.site, places);
+            if (site == null) {
+                // (a handler for several methods, some of which have a place, runs there)
+                if (!leftOut) lost.add(handler + (placed.contains(classMap.apply(r.mixin) + "." + method(r)) ? " (one of its places is not in the modern game)" : " (no such place in the modern game)"));
+                if (r.object) placeholders.add(classMap.apply(r.owner).replace('/', '.'));
                 continue;
             }
             String owner = classMap.apply(r.owner), lacks = r.object ? links.lackedBy(owner) : null;
@@ -236,13 +265,20 @@ public final class VanillaMixinHooks {
                 placeholders.add(owner.replace('/', '.'));
                 continue;
             }
-            text.append(r.site).append('\t').append(owner).append('\t').append(r.name).append('\t').append(r.desc).append('\t').append(r.op());
+            text.append(site).append('\t').append(owner).append('\t').append(r.name).append('\t').append(r.desc).append('\t').append(r.op());
             if (!r.listing.isEmpty()) text.append("\t\t\t").append(r.listing);
             text.append('\n');
             (r.listing.isEmpty() ? carried : asked).add(handler);
         }
+        if (inPlace != null) inPlace.lost.forEach((handler, why) -> lost.add(handler + " (" + why + ")"));
         links.forgetReferencesFrom(placeholders); // never called
         List<String> notes = new ArrayList<>();
+        if (inPlace != null && !inPlace.applied.isEmpty()) {
+            Set<String> names = new LinkedHashSet<>();
+            for (String a : inPlace.applied) names.add(a.substring(a.lastIndexOf('/') + 1));
+            notes.add(names.size() + " mixin handler(s) on Minecraft's own classes are applied to the layer's classes, where mods' calls and mods' own subclasses run them "
+                    + "(the modern game's own code does not): " + first(names));
+        }
         if (!text.isEmpty()) resources.put(RESOURCE, text.toString().getBytes(StandardCharsets.UTF_8));
         if (!asked.isEmpty()) {
             notes.add(asked.size() + " mixin handler(s) on Minecraft's own classes are offered to the same places of the modern game when the coremod's own list names their mixin: "
@@ -251,8 +287,33 @@ public final class VanillaMixinHooks {
         if (!carried.isEmpty()) {
             notes.add(carried.size() + " mixin handler(s) on Minecraft's own classes are offered to the same places of the modern game: " + first(carried));
         }
-        if (!lost.isEmpty()) notes.add(lost.size() + " mixin handler(s) on Minecraft's own classes are not carried over: " + first(lost));
+        if (!lost.isEmpty()) notes.add(lost.size() + " mixin handler(s) on Minecraft's own classes are not carried over: " + String.join(", ", lost));
         return notes;
+    }
+
+    /** The handler's name in its mixin (a wrapper of the copy has a prefix). */
+    private static String method(Row r) {
+        return r.name.startsWith("at$") ? r.name.substring(3) : r.name;
+    }
+
+    /** {@code <translated mixin>.<method>} of the handlers the run time has a place for. */
+    static Set<String> placed(List<Row> rows, Set<String> places, UnaryOperator<String> classMap) {
+        Set<String> out = new HashSet<>();
+        if (!places.isEmpty()) for (Row r : rows) if (r.reason == null && place(r.site, places) != null) out.add(classMap.apply(r.mixin) + "." + method(r));
+        return out;
+    }
+
+    /** The place a row's site means, null when the run time has none: one named without the method's descriptor is the only place of that name and kind. */
+    private static String place(String site, Set<String> places) {
+        int kind = site.indexOf('#');
+        if (site.lastIndexOf('(', kind) >= 0) return places.isEmpty() || places.contains(site) ? site : null;
+        String found = null;
+        for (String p : places) {
+            if (!p.startsWith(site.substring(0, kind) + "(") || !p.substring(p.indexOf('#')).equals(site.substring(kind))) continue;
+            if (found != null) return null; // which one the mod meant is not known
+            found = p;
+        }
+        return found;
     }
 
     /** The hooks of all translated jars in one file for the run time; none removes it. Never throws: without it the mods load as before. */
@@ -349,11 +410,16 @@ public final class VanillaMixinHooks {
     }
 
     private static void handler(ClassNode mixin, MethodNode m, AnnotationNode a, List<String> targets, Map<String, String> refs, ClassNode hooks, List<Row> rows,
-            Map<String, byte[]> classes, boolean object, String listing) throws Unsupported {
+            Map<String, byte[]> classes, boolean object, String listing, boolean values) throws Unsupported {
         String target = object ? targets.get(0) : null;
         // the copy of an instance method has the patched object as its first parameter
         Type self = object && (m.access & Opcodes.ACC_STATIC) == 0 ? Type.getObjectType(target) : null;
         boolean inject = a.desc.equals(INJECT);
+        // (1.7.10, whose places the loader knows: a hook of another version that no place takes would not be reported)
+        if (values && (a.desc.equals(RETURNED) || a.desc.equals(CONSTANT) || a.desc.equals(VARIABLE))) {
+            changedValue(mixin, m, a, targets, refs, hooks, rows, classes, target, self, listing);
+            return;
+        }
         if (!inject && !a.desc.equals(REDIRECT)) throw new Unsupported("@" + a.desc.substring(a.desc.lastIndexOf('/') + 1, a.desc.length() - 1));
         if (value(a, "slice") != null) throw new Unsupported("a slice");
         List<?> ats = list(value(a, "at"));
@@ -372,7 +438,8 @@ public final class VanillaMixinHooks {
         for (Object s : list(value(a, "method"))) {
             String ref = strip(refs.getOrDefault(String.valueOf(s), String.valueOf(s)));
             if (inject && ref.matches("[\\w$]+")) ref = withDescriptor(ref, m, args, info);
-            if (ref.indexOf('(') <= 0 || ref.indexOf('*') >= 0) throw new Unsupported("a method without its descriptor");
+            // (a replaced call in 1.7.10 tells enough: see place)
+            if (!(values && !inject && ref.matches("[\\w$]+")) && ref.indexOf('(') <= 0 || ref.indexOf('*') >= 0) throw new Unsupported("a method without its descriptor");
             methods.add(ref);
         }
         if (methods.isEmpty()) throw new Unsupported("no method");
@@ -428,6 +495,67 @@ public final class VanillaMixinHooks {
             }
         }
         for (String t : targets) for (String method : methods) rows.add(new Row(mixin.name, t + "." + method + "#" + place, hooks.name, copied, desc, null, listing, object));
+    }
+
+    /** A handler that takes a value of the method and answers the one to use: its result, a constant in it, or the parameter it starts with. */
+    private static void changedValue(ClassNode mixin, MethodNode m, AnnotationNode a, List<String> targets, Map<String, String> refs, ClassNode hooks, List<Row> rows,
+            Map<String, byte[]> classes, String target, Type self, String listing) throws Unsupported {
+        if (value(a, "slice") != null) throw new Unsupported("a slice");
+        if (annotated(m.visibleParameterAnnotations) || annotated(m.invisibleParameterAnnotations)) throw new Unsupported("captured values");
+        Type[] args = Type.getArgumentTypes(m.desc);
+        if (args.length == 0 || !Type.getReturnType(m.desc).equals(args[0])) throw new Unsupported("captured values");
+        boolean constant = a.desc.equals(CONSTANT), variable = a.desc.equals(VARIABLE);
+        if ((constant || variable) && args.length != 1) throw new Unsupported("captured values");
+        Object number = null;
+        if (constant) {
+            List<?> of = list(value(a, "constant"));
+            if (of.size() != 1 || !(of.get(0) instanceof AnnotationNode c) || c.values == null || c.values.size() != 2 || !String.valueOf(c.values.get(0)).endsWith("Value")) {
+                throw new Unsupported("a choice of constants");
+            }
+            number = c.values.get(1);
+            if (!(number instanceof Number)) throw new Unsupported("a constant that is no number");
+        } else {
+            List<?> ats = list(value(a, "at"));
+            if (ats.size() != 1 || !(ats.get(0) instanceof AnnotationNode at)) throw new Unsupported("several places");
+            String point = String.valueOf(value(at, "value"));
+            if (variable ? !point.equals("HEAD") : !point.equals("RETURN") && !point.equals("TAIL")) throw new Unsupported("a place at " + point);
+            for (String key : List.of("ordinal", "shift", "by", "slice", "opcode", "args")) if (value(at, key) != null) throw new Unsupported("a place with " + key);
+            if (variable && (!Boolean.TRUE.equals(value(a, "argsOnly")) || value(a, "name") != null || value(a, "index") != null)) throw new Unsupported("a local variable");
+            if (variable && value(a, "ordinal") instanceof Integer n && n > 0) throw new Unsupported("one of several parameters");
+        }
+        List<String> methods = new ArrayList<>();
+        for (Object s : list(value(a, "method"))) {
+            String ref = strip(refs.getOrDefault(String.valueOf(s), String.valueOf(s)));
+            boolean bare = ref.matches("[\\w$]+"); // see place
+            if (!bare && ref.indexOf('(') <= 0 || ref.indexOf('*') >= 0) throw new Unsupported("a method without its descriptor");
+            if (variable && !bare && java.util.Arrays.stream(Type.getArgumentTypes(ref.substring(ref.indexOf('(')))).filter(args[0]::equals).count() != 1) {
+                throw new Unsupported("one of several parameters");
+            }
+            methods.add(ref);
+        }
+        if (methods.isEmpty()) throw new Unsupported("no method");
+        String copied = copy(mixin, m, hooks, classes, target), desc = m.desc;
+        if (constant) {
+            desc = Type.getMethodDescriptor(args[0], self == null ? new Type[0] : new Type[] {self});
+            constantGiven(hooks, copied, self == null ? m.desc : withObject(self.getInternalName(), m.desc), desc, number, args[0], self != null);
+            copied = "at$" + copied;
+        } else if (self != null) {
+            desc = objectLast(hooks, copied, m.desc, self);
+            copied = "at$" + copied;
+        }
+        String place = constant ? "const:" + number : variable ? "head-variable" : "tail";
+        for (String t : targets) for (String method : methods) rows.add(new Row(mixin.name, t + "." + method + "#" + place, hooks.name, copied, desc, null, listing, self != null));
+    }
+
+    /** The static method a place of a constant calls: the handler gets the constant the mixin names; it answers the one to use. */
+    private static void constantGiven(ClassNode hooks, String handler, String handlerDesc, String desc, Object number, Type type, boolean object) {
+        MethodNode w = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "at$" + handler, desc, null, null);
+        if (object) w.visitVarInsn(Opcodes.ALOAD, 0);
+        w.visitLdcInsn(number);
+        w.visitMethodInsn(Opcodes.INVOKESTATIC, hooks.name, handler, handlerDesc, false);
+        w.visitInsn(type.getOpcode(Opcodes.IRETURN));
+        w.visitMaxs(3, object ? 1 : 0);
+        hooks.methods.add(w);
     }
 
     /** The descriptor of a method a handler names without one: its parameters are the handler's, its result is that of the callback. */
@@ -810,16 +938,16 @@ public final class VanillaMixinHooks {
     }
 
     /** {@code Lowner;name(desc)} -> {@code name(desc)}. */
-    private static String strip(String ref) {
+    static String strip(String ref) {
         int semi = ref.indexOf(';'), paren = ref.indexOf('(');
         return ref.startsWith("L") && semi > 0 && (paren < 0 || semi < paren) ? ref.substring(semi + 1) : ref;
     }
 
-    private static List<?> list(Object value) {
+    static List<?> list(Object value) {
         return value == null ? List.of() : value instanceof List<?> l ? l : List.of(value);
     }
 
-    private static Object value(AnnotationNode a, String key) {
+    static Object value(AnnotationNode a, String key) {
         if (a.values != null) for (int i = 0; i + 1 < a.values.size(); i += 2) if (a.values.get(i).equals(key)) return a.values.get(i + 1);
         return null;
     }

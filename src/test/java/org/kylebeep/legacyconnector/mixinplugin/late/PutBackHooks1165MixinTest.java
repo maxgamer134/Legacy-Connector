@@ -166,17 +166,26 @@ class PutBackHooks1165MixinTest {
     }
 
     static ClassNode applied(Path dir, String mixin, String target) throws Exception {
+        return applied(dir, List.of(mixin), target, null);
+    }
+
+    /** The layer's mixins, in the config's order, and then those of a mod's mixin class (null: no mod). */
+    static ClassNode applied(Path dir, List<String> mixins, String target, Class<?> modsPackage, String... modMixins) throws Exception {
         Path root = dir.resolve("root"), out = dir.resolve("out.class"), log = dir.resolve("log.txt"), argFile = dir.resolve("args");
         Path services = root.resolve("META-INF/services/org.spongepowered.asm.service.IGlobalPropertyService");
         Files.createDirectories(services.getParent());
         Files.writeString(services, FixtureMixinService.Properties.class.getName());
         Files.writeString(root.resolve("one.json"), "{\"package\":\"org.kylebeep.legacyconnector.mixin\",\"compatibilityLevel\":\"JAVA_21\","
-                + "\"mixins\":[\"" + mixin + "\"],\"injectors\":{\"defaultRequire\":1}}");
+                + "\"mixins\":[\"" + String.join("\",\"", mixins) + "\"],\"injectors\":{\"defaultRequire\":1}}");
+        if (modsPackage != null) {
+            Files.writeString(root.resolve("mod.json"), "{\"package\":\"" + modsPackage.getPackageName() + ".mixins\",\"compatibilityLevel\":\"JAVA_21\","
+                    + "\"mixins\":[\"" + String.join("\",\"", modMixins) + "\"],\"injectors\":{\"defaultRequire\":1}}");
+        }
         // the class path is longer than a Windows command line takes
         String cp = (root + File.pathSeparator + System.getProperty("java.class.path")).replace('\\', '/');
         Files.writeString(argFile, "-Xmx256m\n-Dmixin.service=" + FixtureMixinService.class.getName() + "\n-cp\n\"" + cp + "\"\n");
         Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "@" + argFile, GameMixinRun.class.getName(),
-                out.toString(), "one.json", target).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+                out.toString(), modsPackage == null ? "one.json" : "one.json,mod.json", target).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         if (!p.waitFor(120, TimeUnit.SECONDS)) {
             p.destroyForcibly();
             throw new AssertionError("timed out: " + Files.readString(log));

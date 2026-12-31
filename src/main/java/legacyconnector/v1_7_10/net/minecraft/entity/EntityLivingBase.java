@@ -1306,6 +1306,11 @@ public abstract class EntityLivingBase extends Entity {
         return getHealth() <= 0.0F;
     }
 
+    /** A player's arm swings in the modern game; what a mod added to the method runs here, once per tick as 1.7.10 ran it. */
+    public final void mcc$armSwingTick() {
+        updateArmSwingProgress();
+    }
+
     protected void updateArmSwingProgress() {
         if (mcc$host() instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) h.mcc$superSwing();
     }

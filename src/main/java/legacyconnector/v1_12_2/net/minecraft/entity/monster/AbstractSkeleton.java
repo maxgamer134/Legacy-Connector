@@ -19,7 +19,10 @@ import net.minecraft.sounds.SoundEvents;
  * mod's subclass gets the 1.12 AI, bow switching and arrows.
  */
 public abstract class AbstractSkeleton extends EntityMob implements legacyconnector.v1_12_2.net.minecraft.entity.IRangedAttackMob {
-    private static final DataParameter<Boolean> SWINGING_ARMS = EntityDataManager.createKey(AbstractSkeleton.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> SWINGING_ARMS =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(AbstractSkeleton.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.monster.AbstractSkeleton.class,
+                    (v, m) -> m.isAggressive(),
+                    (v, m, value) -> m.setAggressive(value));
     // made with the object, as in 1.12 (field initializers): subclasses read them in their constructors (by field index, too); the
     // modern goals behind them are made on first use
     private final legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAIAttackRangedBow aiArrowAttack =
@@ -79,6 +82,10 @@ public abstract class AbstractSkeleton extends EntityMob implements legacyconnec
 
     /** A bow in the main hand shoots arrows, anything else fights in melee (hosted skeletons only; the modern one decides for views). */
     public void setCombatTask() {
+        if (!mcc$hosted() && mcc$entity instanceof net.minecraft.world.entity.monster.AbstractSkeleton s) {
+            s.reassessWeaponGoal();
+            return;
+        }
         if (!mcc$hosted() || mcc$entity == null || mcc$entity.level().isClientSide()) return;
         if (aiAttackOnCollide == null) return; // called by a superclass constructor, before this class's fields exist; the constructor calls it again
         tasks.removeTask(aiAttackOnCollide);

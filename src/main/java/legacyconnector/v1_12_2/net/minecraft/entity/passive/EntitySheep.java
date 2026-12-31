@@ -29,7 +29,8 @@ public class EntitySheep extends EntityAnimal implements legacyconnector.v1_12_2
         return mcc$entity instanceof net.minecraft.world.entity.animal.Sheep m ? m : null;
     }
 
-    private static final DataParameter<Byte> DYE_COLOR = EntityDataManager.createKey(EntitySheep.class, DataSerializers.BYTE);
+    private static final DataParameter<Byte> DYE_COLOR =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntitySheep.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.animal.Sheep.class, "DATA_WOOL_ID");
     private int sheepTimer;
     private legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAIEatGrass entityAIEatGrass;
 

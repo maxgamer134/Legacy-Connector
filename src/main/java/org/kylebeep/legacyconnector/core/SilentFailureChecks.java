@@ -86,7 +86,8 @@ public final class SilentFailureChecks {
 
     private List<String> oreTagsPerSubtype() {
         List<String> out = new ArrayList<>();
-        Map<net.minecraft.world.item.Item, Map<Integer, String>> byModern = new LinkedHashMap<>();
+        // by the modern item and the old one: blocks of two mods may both be one vanilla block (granite)
+        Map<Map.Entry<net.minecraft.world.item.Item, Object>, Map<Integer, String>> byModern = new LinkedHashMap<>();
         for (var e : legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.mcc$registrations().entrySet()) {
             String name = e.getKey();
             var key = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.tagFor(name));
@@ -106,7 +107,7 @@ public final class SilentFailureChecks {
                 expected.add(modern.getItem());
                 addTwin(expected, modern.getItem());
                 if (modern.get(org.kylebeep.legacyconnector.core.data.CompatComponents.legacyMeta()) == null && s.getItem().mcc$variants.size() > 1) {
-                    byModern.computeIfAbsent(modern.getItem(), k -> new LinkedHashMap<>()).putIfAbsent(damage, name);
+                    byModern.computeIfAbsent(Map.entry(modern.getItem(), s.getItem()), k -> new LinkedHashMap<>()).putIfAbsent(damage, name);
                     if (!inTag.contains(modern.getItem())) out.add(name + " lacks its own subtype " + BuiltInRegistries.ITEM.getKey(modern.getItem()) + " (damage " + damage + ")");
                 }
             }
@@ -126,7 +127,7 @@ public final class SilentFailureChecks {
             }
         }
         for (var m : byModern.entrySet()) {
-            if (m.getValue().size() > 1) out.add(BuiltInRegistries.ITEM.getKey(m.getKey()) + " stands for several damages " + m.getValue());
+            if (m.getValue().size() > 1) out.add(BuiltInRegistries.ITEM.getKey(m.getKey().getKey()) + " stands for several damages " + m.getValue());
         }
         return out;
     }

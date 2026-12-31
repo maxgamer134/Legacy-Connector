@@ -67,6 +67,16 @@ SOFTWARE.
 
 Not bundled: an optional mod. When it is installed, its public API (`terrablender.api.Regions`) places legacy mod biomes in the overworld. Source and license text: the project page above.
 
+## Mekanism
+
+[Mekanism](https://github.com/mekanism/Mekanism) 10.4, MIT License, Copyright (c) 2017-2024 Aidan C. Brady.
+
+| Our file | Taken from | Changes |
+|---|---|---|
+| `src/main/java/org/kylebeep/legacyconnector/compat/mekanism/FloatingLong.java` | `mekanism/api/math/FloatingLong.java` | The arithmetic of the 1.20.1 build's energy number, which the 1.21.1 build no longer has, rewritten method by method with the same results |
+
+The licence is the MIT License as printed above, with the copyright line given here.
+
 ## Netty (HTTP codec)
 
 [Netty](https://netty.io/) `io.netty:netty-codec-http` 4.1.97.Final, Apache License 2.0, Copyright The Netty Project.
@@ -75,6 +85,16 @@ Bundled unmodified as a plain resource of the distributable jar (`META-INF/legac
 https://www.apache.org/licenses/LICENSE-2.0; source and the project's NOTICE: https://github.com/netty/netty/tree/netty-4.1.97.Final). Minecraft 1.12.2 to 1.16.5 shipped netty-all, whose HTTP codec mods use; 1.21.1 ships the
 other netty modules at the same version without it. The loader hands it to the game only when a legacy mod references `io.netty.handler.codec.http`
 and neither the game nor another jar of the pack provides those packages.
+
+## JAXB (javax.xml.bind)
+
+[Jakarta XML Binding](https://github.com/jakartaee/jaxb-api) `jakarta.xml.bind:jakarta.xml.bind-api` 2.3.3 and
+[Eclipse Implementation of JAXB](https://github.com/eclipse-ee4j/jaxb-ri) `org.glassfish.jaxb:jaxb-runtime` 2.3.9, `org.glassfish.jaxb:txw2` 2.3.9,
+`com.sun.istack:istack-commons-runtime` 3.0.12, Eclipse Distribution License v1.0 (BSD 3-Clause), Copyright (c) Oracle and/or its affiliates.
+
+Bundled as plain resources of the distributable jar (`META-INF/legacyconnector/libs/`, with their `META-INF/LICENSE.md` and `NOTICE.md`). Java 8 had
+these classes, Java 11 removed them. The loader hands them to the game, without their module declarations, only when a legacy mod binds XML with
+`javax.xml.bind` and neither the game nor another jar of the pack provides those packages.
 
 ## Typesafe Config
 

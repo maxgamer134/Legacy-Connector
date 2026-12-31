@@ -52,7 +52,7 @@ public abstract class Render<T extends Entity> {
     }
 
     protected void renderName(T entity, double x, double y, double z) {
-        if (canRenderName(entity)) renderLivingLabel(entity, entity.getDisplayName().getFormattedText(), x, y, z, 64);
+        if (org.kylebeep.legacyconnector.client.HostedNames.shown(entity.mcc$entity, canRenderName(entity))) renderLivingLabel(entity, org.kylebeep.legacyconnector.client.HostedNames.text(entity.mcc$entity, entity.getDisplayName().getFormattedText()), x, y, z, 64);
     }
 
     protected boolean canRenderName(T entity) {

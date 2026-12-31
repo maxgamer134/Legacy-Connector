@@ -251,13 +251,18 @@ public class WorldInfo {
     public int getRainTime() {
         if (saved() != null) return saved().getInteger("rainTime");
         Level level = level();
-        return level instanceof net.minecraft.server.level.ServerLevel l && l.getLevelData() instanceof net.minecraft.world.level.storage.ServerLevelData own ? own.getRainTime() : 0;
+        return level instanceof net.minecraft.server.level.ServerLevel l && l.getLevelData() instanceof net.minecraft.world.level.storage.ServerLevelData own ? mcc$until(own.getRainTime(), own.isRaining(), own.getClearWeatherTime()) : 0;
     }
 
     public int getThunderTime() {
         if (saved() != null) return saved().getInteger("thunderTime");
         Level level = level();
-        return level instanceof net.minecraft.server.level.ServerLevel l && l.getLevelData() instanceof net.minecraft.world.level.storage.ServerLevelData own ? own.getThunderTime() : 0;
+        return level instanceof net.minecraft.server.level.ServerLevel l && l.getLevelData() instanceof net.minecraft.world.level.storage.ServerLevelData own ? mcc$until(own.getThunderTime(), own.isThundering(), own.getClearWeatherTime()) : 0;
+    }
+
+    /** Ticks until the weather changes: a dry spell the modern game holds apart (its own counter rests at 0 or 1 meanwhile) was one number in 1.7.10. */
+    static int mcc$until(int counter, boolean active, int clear) {
+        return active ? counter : counter + clear;
     }
 
     public void setWorldTime(long time) {

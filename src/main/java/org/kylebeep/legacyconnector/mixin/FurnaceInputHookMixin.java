@@ -15,6 +15,8 @@ import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 public abstract class FurnaceInputHookMixin {
     @Inject(method = "canPlaceItem", at = @At("RETURN"), cancellable = true, require = 0)
     private void legacyconnector$coremodFurnaceInput(int slot, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (slot == 0 && CoremodSites1122.FURNACE_INPUT.listed() && cir.getReturnValueZ() && !CoremodSites1122.furnaceInput(stack, true)) cir.setReturnValue(false);
+        if (slot != 0 || !CoremodSites1122.FURNACE_INPUT.listed()) return;
+        boolean value = cir.getReturnValueZ(), fits = CoremodSites1122.furnaceInput(stack, value);
+        if (fits != value) cir.setReturnValue(fits);
     }
 }

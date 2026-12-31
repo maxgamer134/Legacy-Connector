@@ -705,6 +705,7 @@ public class RenderGlobal implements legacyconnector.v1_7_10.net.minecraft.world
      * is drawing.
      */
     public void renderEntities(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase viewer, legacyconnector.v1_7_10.net.minecraft.client.renderer.culling.ICamera camera, float partialTicks) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.WORLD_ENTITIES.listed() && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.worldEntities(this, viewer, camera, partialTicks)) return; // coremod place at its head
         var game = mcc$get$mc(this);
         var world = mcc$get$theWorld(this);
         if (viewer == null || world == null || game == null || this == game.renderGlobal || mcc$boundWorld != null && mcc$boundWorld != world) return;

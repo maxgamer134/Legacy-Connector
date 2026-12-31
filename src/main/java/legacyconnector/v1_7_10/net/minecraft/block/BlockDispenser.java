@@ -85,7 +85,7 @@ public class BlockDispenser extends legacyconnector.v1_7_10.net.minecraft.block.
     @Override
     public void onBlockAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
         super.onBlockAdded(world, x, y, z);
-        if (world.isRemote || mcc$vanilla != null) return;
+        if (world.isRemote || mcc$games()) return;
         var facing = org.kylebeep.legacyconnector.core.LegacyFrontFacing.fromWalls(side ->
                 world.getBlock(x + side.getStepX(), y, z + side.getStepZ()).mcc$turnsFronts());
         world.setBlockMetadataWithNotify(x, y, z, facing.get3DDataValue(), 2);
@@ -103,7 +103,7 @@ public class BlockDispenser extends legacyconnector.v1_7_10.net.minecraft.block.
 
     @Override
     public IIcon getIcon(int side, int meta) {
-        if (mcc$vanilla != null || field_149944_M == null) return super.getIcon(side, meta);
+        if (mcc$games() || field_149944_M == null) return super.getIcon(side, meta);
         int front = meta & 7;
         if (side == front) return front == 0 || front == 1 ? field_149946_O : field_149945_N;
         return front == 0 || front == 1 || side == 0 || side == 1 ? field_149944_M : blockIcon;
@@ -111,7 +111,7 @@ public class BlockDispenser extends legacyconnector.v1_7_10.net.minecraft.block.
 
     @Override
     public void registerBlockIcons(IIconRegister register) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.registerBlockIcons(register);
             return;
         }
@@ -123,7 +123,7 @@ public class BlockDispenser extends legacyconnector.v1_7_10.net.minecraft.block.
 
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
-        if (mcc$vanilla != null) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
+        if (mcc$games()) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
         if (!world.isRemote && world.getTileEntity(x, y, z) instanceof TileEntityDispenser tile) player.func_146102_a(tile);
         return true;
     }
@@ -152,7 +152,7 @@ public class BlockDispenser extends legacyconnector.v1_7_10.net.minecraft.block.
     /** Power here or above dispenses once; metadata bit 8 remembers it until the power is gone. */
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.onNeighborBlockChange(world, x, y, z, neighbor);
             return;
         }
@@ -169,20 +169,20 @@ public class BlockDispenser extends legacyconnector.v1_7_10.net.minecraft.block.
 
     @Override
     public void updateTick(World world, int x, int y, int z, Random random) {
-        if (mcc$vanilla != null) super.updateTick(world, x, y, z, random);
+        if (mcc$games()) super.updateTick(world, x, y, z, random);
         else if (!world.isRemote) func_149941_e(world, x, y, z);
     }
 
     @Override
     public TileEntity createNewTileEntity(World world, int meta) {
         TileEntity own = super.createNewTileEntity(world, meta); // an older mod's factory without the metadata
-        return own != null || mcc$vanilla != null ? own : new TileEntityDispenser();
+        return own != null || mcc$games() ? own : new TileEntityDispenser();
     }
 
     /** Spills the contents, in piles of 10 to 30. */
     @Override
     public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
-        if (mcc$vanilla == null && world.getTileEntity(x, y, z) instanceof TileEntityDispenser tile) {
+        if (!mcc$games() && world.getTileEntity(x, y, z) instanceof TileEntityDispenser tile) {
             for (int slot = 0; slot < tile.getSizeInventory(); ++slot) {
                 ItemStack stack = tile.getStackInSlot(slot);
                 if (stack == null) continue;
@@ -206,12 +206,12 @@ public class BlockDispenser extends legacyconnector.v1_7_10.net.minecraft.block.
 
     @Override
     public boolean hasComparatorInputOverride() {
-        return mcc$vanilla == null || super.hasComparatorInputOverride();
+        return !mcc$games() || super.hasComparatorInputOverride();
     }
 
     @Override
     public int getComparatorInputOverride(World world, int x, int y, int z, int side) {
-        if (mcc$vanilla != null) return super.getComparatorInputOverride(world, x, y, z, side);
+        if (mcc$games()) return super.getComparatorInputOverride(world, x, y, z, side);
         return Container.calcRedstoneFromInventory(world.getTileEntity(x, y, z) instanceof IInventory inventory ? inventory : null);
     }
 

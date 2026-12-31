@@ -16,7 +16,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
  * 1.7.10 chunk: a view of a modern chunk through its world (block, metadata and tile entity access by local
  * coordinates, biome ids per column, the modified flag).
  */
-public class Chunk {
+public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessids.mixin.helpers.ChunkBiomeHook {
     public final int xPosition;
     public final int zPosition;
     public World worldObj;
@@ -248,6 +248,9 @@ public class Chunk {
     private byte[] mcc$biomesRead;
     /** This view was handed out again after another chunk's: its biomes are read anew before they are used. */
     private boolean mcc$biomesOld;
+    /** The same three for {@link #getBiomeShortArray}, the ids of a pack whose mods have biomes above 255. */
+    private short[] mcc$wide, mcc$wideRead;
+    private boolean mcc$wideOld;
 
     /**
      * The world hands this view out again after it handed out another one. Biomes can change without a word to the layer (/fillbiome, another mod), so
@@ -256,6 +259,7 @@ public class Chunk {
      */
     public void mcc$askedAgain() {
         if (mcc$biomesRead != null) mcc$biomesOld = true;
+        if (mcc$wideRead != null) mcc$wideOld = true;
     }
 
     /** Brings {@code shown} up to {@code now} except where it was edited (differs from {@code read}); {@code read} becomes {@code now}. */
@@ -690,7 +694,8 @@ public class Chunk {
         }
         if (modern == null) return 0;
         int top = modern.getHighestFilledSectionIndex();
-        return top < 0 ? 0 : modern.getSectionYFromSectionIndex(top) << 4;
+        // 1.7.10 had no sections below 0, and spawners draw a height up to the answer + 16
+        return top < 0 ? 0 : Math.max(0, modern.getSectionYFromSectionIndex(top) << 4);
     }
 
     /**
@@ -724,6 +729,71 @@ public class Chunk {
         return mcc$blocks == null ? null : mcc$biomes;
     }
 
+    /** The whole biome ids a generator gave its chunk, -1 for a column without one; null when it never touched them. */
+    public int[] mcc$ownBiomeIds() {
+        if (mcc$blocks == null || mcc$biomes == null && mcc$wide == null) return null;
+        int[] ids = new int[256];
+        for (int i = 0; i < 256; i++) ids[i] = mcc$columnBiome(i);
+        return ids;
+    }
+
+    /** Whether the generator wrote whole ids, not only the lower byte of each. */
+    public boolean mcc$ownWholeIds() {
+        return mcc$blocks != null && mcc$wide != null;
+    }
+
+    /**
+     * {@link #getBiomeArray} with whole ids. The two arrays show the same columns: what a mod writes into either reaches the world, and the chunk a
+     * generator builds answers from this one where it is set. A new chunk's columns are unset (-1).
+     */
+    @Override
+    public short[] getBiomeShortArray() {
+        if (mcc$wide != null) {
+            if (mcc$wideOld) {
+                mcc$wideOld = false;
+                short[] now = mcc$wideIds();
+                for (int i = 0; i < 256; i++) {
+                    if (i < mcc$wide.length && mcc$wide[i] == mcc$wideRead[i]) mcc$wide[i] = now[i];
+                    mcc$wideRead[i] = now[i];
+                }
+            }
+            return mcc$wide;
+        }
+        if (mcc$blocks != null) {
+            mcc$wide = new short[256];
+            for (int i = 0; i < 256; i++) mcc$wide[i] = mcc$biomes == null || mcc$biomes[i] == -1 ? -1 : (short) (mcc$biomes[i] & 255);
+            return mcc$wide;
+        }
+        short[] ids = mcc$wideIds();
+        if (mcc$liveChunk() != null) {
+            mcc$wide = ids;
+            mcc$wideRead = ids.clone();
+        }
+        return ids;
+    }
+
+    @Override
+    public void setBiomeShortArray(short[] biomes) {
+        if (mcc$liveChunk() != null && (mcc$wideRead == null || mcc$wideOld)) mcc$wideRead = mcc$wideIds();
+        mcc$wideOld = false;
+        mcc$wide = biomes;
+        mcc$flushBiomes();
+    }
+
+    /** A column of a chunk the layer's own generators build. */
+    public void mcc$setBiomeId(int column, int id) {
+        getBiomeArray()[column] = (byte) id;
+        if (mcc$wide != null || id > 255) getBiomeShortArray()[column] = (short) id;
+    }
+
+    /** The biome id of a column of a chunk with arrays, -1 where none is set. */
+    private int mcc$columnBiome(int i) {
+        if (mcc$wide != null && mcc$wide[i] != -1) return mcc$wide[i] & 0xFFFF;
+        if (mcc$wide != null && mcc$biomes == null) return -1;
+        int id = getBiomeArray()[i] & 255;
+        return id == 255 ? -1 : id;
+    }
+
     /** The loaded chunk behind this view (a full chunk handed out as a proto chunk is wrapped in an ImposterProtoChunk). */
     private net.minecraft.world.level.chunk.LevelChunk mcc$liveChunk() {
         if (modern instanceof net.minecraft.world.level.chunk.LevelChunk c) return c;
@@ -732,16 +802,26 @@ public class Chunk {
     }
 
     /** Not through the world provider: one that names biomes itself may read this very array, as vanilla's own answer did (1.7.10's chunk never asked it either). */
-    private byte[] currentBiomeIds() {
-        byte[] ids = new byte[256];
+    private short[] mcc$wideIds() {
+        short[] ids = new short[256];
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 int wx = wx(x), wz = wz(z);
                 var biome = worldObj.getBiomeGenForCoordsBody(wx, wz);
-                ids[z << 4 | x] = (byte) (biome == null ? 1 : biome.biomeID);
+                ids[z << 4 | x] = (short) (biome == null ? 1 : biome.biomeID);
             }
         }
         return ids;
+    }
+
+    private byte[] currentBiomeIds() {
+        return mcc$low(mcc$wideIds());
+    }
+
+    private static byte[] mcc$low(short[] ids) {
+        byte[] out = new byte[ids.length];
+        for (int i = 0; i < out.length; i++) out[i] = (byte) ids[i];
+        return out;
     }
 
     public void setBiomeArray(byte[] biomes) {
@@ -757,15 +837,21 @@ public class Chunk {
      */
     private void mcc$flushBiomes() {
         var chunk = mcc$liveChunk();
-        if (chunk == null || mcc$biomes == null || mcc$biomesRead == null) return;
+        boolean low = mcc$biomes != null && mcc$biomesRead != null, wide = mcc$wide != null && mcc$wideRead != null;
+        if (chunk == null || !low && !wide) return;
         if (!(chunk.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
         var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
         @SuppressWarnings("unchecked")
         net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>[] cells = new net.minecraft.core.Holder[16];
         boolean any = false;
         for (int i = 0; i < 256; i++) {
-            if (mcc$biomes[i] == mcc$biomesRead[i]) continue;
-            var legacy = legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiome(mcc$biomes[i] & 255);
+            int changed;
+            if (wide && mcc$wide[i] != mcc$wideRead[i]) changed = mcc$wide[i] & 0xFFFF;
+            else if (low && mcc$biomes[i] != mcc$biomesRead[i]) changed = mcc$biomes[i] & 255;
+            else continue;
+            if (wide) mcc$wide[i] = (short) changed; // each array shows what was written into the other
+            if (low) mcc$biomes[i] = (byte) changed;
+            var legacy = legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiome(changed);
             var id = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyEntitySpawns.modernBiome(legacy);
             if (id == null) continue;
             var holder = registry.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, id));
@@ -774,7 +860,8 @@ public class Chunk {
             cells[(z >> 2) << 2 | (x >> 2)] = holder.get();
             any = true;
         }
-        mcc$biomesRead = mcc$biomes.clone();
+        if (low) mcc$biomesRead = mcc$biomes.clone();
+        if (wide) mcc$wideRead = mcc$wide.clone();
         if (!any) return;
         org.kylebeep.legacyconnector.v1_7_10.bridge.ChunkBiomes1710.write(level, chunk, cells);
     }
@@ -786,18 +873,18 @@ public class Chunk {
     public legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase getBiomeGenForWorldCoords(int x, int z,
             legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager chunkManager) {
         // a chunk without blocks or biomes of its own (an empty one) asks the world for this column; the array for it was all 256, made for each question
-        if (mcc$blocks != null || modern == null && (mcc$biomes != null || worldObj == null)) {
-            byte[] biomes = getBiomeArray();
+        if (mcc$blocks != null || modern == null && (mcc$biomes != null || mcc$wide != null || worldObj == null)) {
             int i = (z & 15) << 4 | (x & 15);
-            int id = biomes[i] & 255;
-            if (id == 255 && chunkManager != null) {
+            int id = mcc$columnBiome(i);
+            if (id < 0 && chunkManager != null) {
                 var biome = chunkManager.getBiomeGenAt(wx(x), wz(z));
                 if (biome != null) {
-                    biomes[i] = (byte) (biome.biomeID & 255);
+                    mcc$setBiomeId(i, biome.biomeID);
                     return biome;
                 }
             }
-            if (id != 255 && legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray()[id] != null) {
+            if (id >= 0 && id < legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray().length
+                    && legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray()[id] != null) {
                 return legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray()[id];
             }
             if (chunkManager != null) {

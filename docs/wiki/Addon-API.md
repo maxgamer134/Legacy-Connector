@@ -138,6 +138,7 @@ Use REGISTERED only when the legacy mod must see your data before its own loadCo
 | `LegacyBlocks` | `legacyBlock`, `legacyMeta`, `legacyState` (1.12.2), `fromLegacy`, `fromLegacyState`, `legacyTile(BlockEntity)`, `legacyTile(Level, BlockPos)`, `tileVersion`, `versionOf` |
 | `LegacyWorlds` | `toLegacy(Level, version)`, `fromLegacy(legacyWorld)` |
 | `LegacyOreVeins` | `sinkBy(rule)`: an addon's own spread of legacy ore veins over the heights (0.5) |
+| `LegacyGenerators` | `answerWith(answer)`: an addon places what old mods ask the old game's generators for: ore veins, flowers, grass, dead bushes, lakes, springs (0.5) |
 | `LegacyContentHooks` | `itemKey(id or stack, version)` -> `LegacyItemKey(version, legacyName, damage, legacyItem)`, `legacyStack(id, count, version)`, `legacyBlockStack(id, count, version)`, `modernItemId(legacyStack)`, `numericBlockId` / `numericItemId` / `legacyBlockById` / `legacyItemById` (numeric-id versions and Beta 1.7.3) |
 | `LegacyCapabilities` | `forTile(modId, className, capability, adapter)`, `forAnyTile(capability, adapter)`, adapter constants |
 | `LegacyFluids` | `modernFluid(legacyFluid)`, `legacyFluid(modern, version)`, `fromLegacy(legacyFluidStack)`, `toLegacy(FluidStack, version)`, `bucketOf(legacyFluid)` (added in 0.3) |
@@ -310,6 +311,18 @@ Helpers for addon code that runs inside legacy mods' code paths (hooks called fr
   world-generation region's view); null for anything else.
 - `LegacyOreVeins.sinkBy((y, choices, roll) -> choice)`: how far each ore vein of a legacy generator sinks into the deeper modern world (0 stays, `choices - 1`
   sinks all the way). Without a rule every choice has the same chance; the number of veins and their shape stay the mod's in any case.
+- `LegacyGenerators.answerWith((generator, land, random, x, y, z) -> result)`: answers in the place of the old game's generators `WorldGenMinable`, `WorldGenFlowers`
+  (1.12.2 also `WorldGenBush`), `WorldGenTallGrass`, `WorldGenDeadBush`, `WorldGenLakes` and `WorldGenLiquids`, wherever a mod uses one or its subclass calls `super.generate`.
+  - `YES` and `NO` are what `generate` returns. `NOT_MINE` runs the old generator; only an answer that has placed nothing and drawn nothing from `random` may say it.
+    Without an addon the old generators run as always.
+  - Set it once, while the game loads (`onLegacyRegistered`, common setup). A second one, or one given when a world is there, is refused.
+  - **Several threads call it at once**, each for its own chunk. Keep nothing between calls, not even a buffer, and draw from the given `random` only, in the same
+    way for the same land. `land` lives for one call and throws afterwards.
+  - Read and write through `land`, in the mod's own heights. The deep layer, buildings that must stay whole and chunks that are not there yet are taken care of behind it: an ore
+    vein lands at the depth the layer chose, once. Do not move veins yourself. One call of the mod comes once for each depth and has to draw the same numbers each time;
+    for kinds that are no ore `land.oresOnly()` tells such a pass, in which nothing can be placed.
+  - `land.takes` asks the old rules, with the mod's own blocks: what an ore replaces, where a plant stays. `land.place` puts the mod's block with its metadata; `land.put` one of today's.
+  - If the answer throws, the log says so once for each generator class. The old generator then runs for that call, unless something was placed already: then the call ends there.
 - `LegacyEntities.aiTask(legacyLiving, mutexBits, mob -> goal)`: a legacy AI task that runs a modern goal, for a legacy mob's `tasks` list.
 - `LegacyEffects.byLegacyId(id, version)`: the modern effect behind a legacy potion id.
 - `LegacyItems.breakingTool(player)`: the tool the current block break started with (the hand is empty when the break used it up).
@@ -419,6 +432,7 @@ to rewrite this block).
 | `LegacyRecipes.whileListingHandlers` (API 0.5) | yes (NEI handlers) | yes (NEI handlers) | yes (NEI handlers) | yes (NEI handlers) | yes (NEI/JEI handlers bridged) | n.a. (no NEI) | n.a. (native JEI/EMI plugins) | yes (NEI handlers) | yes (NEI handlers) | yes (NEI handlers) | yes (NEI/JEI handlers bridged) | yes (NEI/JEI handlers bridged) | yes (NEI/JEI handlers bridged) | yes (NEI/JEI handlers bridged) | yes (NEI handlers) | yes (NEI handlers) |
 | `LegacyApi.minecraftClass` (API 0.5) | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) | yes | yes | yes | yes (Forge facades, else the modern class) | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) | yes | yes | yes | yes | yes | yes (1.6.4 layer, then 1.7.10 names) | yes (1.6.4 layer, then 1.7.10 names) |
 | `LegacyOreVeins.sinkBy` (API 0.5) | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) | yes | yes | no-op (never asked) | n.a. (the mods' own placed features) | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) | yes | yes | yes | yes | yes | limited (generators set to `shifted`; `split` is the default) | limited (generators set to `shifted`; `split` is the default) |
+| `LegacyGenerators.answerWith` (API 0.5) | yes | yes | yes | yes | yes | no-op (never asked) | n.a. (the mods' own placed features) | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 
 <!-- support-matrix:end -->
 

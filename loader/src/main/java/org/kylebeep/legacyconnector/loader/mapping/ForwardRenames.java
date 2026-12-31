@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
 
 /**
@@ -64,9 +65,17 @@ public final class ForwardRenames {
 
     /**
      * The other way round: the name {@code source} had for a class of the hosting version. When several stages renamed it, the name of the table closest to the
-     * source counts ({@code BufferBuilder} was {@code VertexBuffer} in 1.10.2 and {@code WorldRenderer} in 1.8.9).
+     * source counts ({@code BufferBuilder} was {@code VertexBuffer} in 1.10.2 and {@code WorldRenderer} in 1.8.9). Unmodifiable, read once per version: a scan
+     * asks for every class of the game and every transformer.
      */
     public static Map<String, String> oldNames(LegacyVersion source) {
+        return OLD_NAMES.computeIfAbsent(source, ForwardRenames::readOldNames);
+    }
+
+    private static final Map<LegacyVersion, Map<String, String>> OLD_NAMES = new ConcurrentHashMap<>();
+    private static final Map<LegacyVersion, Map<String, String>> OLD_METHOD_IDS = new ConcurrentHashMap<>();
+
+    private static Map<String, String> readOldNames(LegacyVersion source) {
         Map<String, String> out = new HashMap<>();
         java.util.List<String> ids = new java.util.ArrayList<>(source.forwardTableIds());
         java.util.Collections.reverse(ids);
@@ -80,16 +89,23 @@ public final class ForwardRenames {
             inverse.forEach(out::putIfAbsent);
         }
         out.entrySet().removeIf(e -> e.getKey().equals(e.getValue()));
-        return out;
+        return Map.copyOf(out);
     }
 
-    /** The methods 1.12 gave a new SRG id although nothing else about them changed: new id to old id ({@code forward/<stage>/coremod-methods.tsv}). */
+    /**
+     * The methods 1.12 gave a new SRG id although nothing else about them changed: new id to old id ({@code forward/<stage>/coremod-methods.tsv}). Unmodifiable,
+     * read once per version.
+     */
     public static Map<String, String> oldMethodIds(LegacyVersion source) {
+        return OLD_METHOD_IDS.computeIfAbsent(source, ForwardRenames::readOldMethodIds);
+    }
+
+    private static Map<String, String> readOldMethodIds(LegacyVersion source) {
         Map<String, String> out = new HashMap<>();
         for (String id : source.forwardTableIds()) {
             readTable("legacyconnector/forward/" + id + "/coremod-methods.tsv").forEach((old, now) -> out.put(now, old));
         }
-        return out;
+        return Map.copyOf(out);
     }
 
     public static synchronized Map<String, String> forVersion(LegacyVersion version) {

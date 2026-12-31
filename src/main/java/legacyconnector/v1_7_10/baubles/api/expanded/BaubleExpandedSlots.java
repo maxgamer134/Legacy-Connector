@@ -7,9 +7,9 @@ import legacyconnector.v1_7_10.cpw.mods.fml.common.Loader;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState;
 
 /**
- * Baubles Expanded's slot registry: mods name kinds of slots and ask for slots of them while they pre-initialize. The Baubles view begins with
- * the same eight places in every pack (0 amulet, 1-2 ring, 3 belt, 4 head, 5 body, 6 charm, 7 trinket), what mods ask for follows. In the
- * original only the first four are there from the start: a head, body, charm or trinket slot a mod asks for is first the one that is there anyway.
+ * Baubles Expanded's slot registry: mods name kinds of slots and ask for slots of them while they pre-initialize. The four places of Baubles are
+ * there from the start (0 amulet, 1-2 ring, 3 belt), what mods ask for follows. A pack that lists its slots itself ({@code manualSlotSelection}
+ * in {@code Baubles.cfg}) has exactly these.
  */
 public class BaubleExpandedSlots {
     public static final int slotLimit = 20;
@@ -31,19 +31,12 @@ public class BaubleExpandedSlots {
     public static final String gauntletType = "gauntlet";
     public static final String earringType = "earring";
     public static final String wingsType = "wings";
-    /** The layer's own kind, not one of Baubles Expanded. */
-    public static final String trinketType = "trinket";
-
-    /** The places every pack has; the original's own are before {@link #ORIGINAL}. */
-    private static final List<String> FIXED = List.of(amuletType, ringType, ringType, beltType, headType, bodyType, charmType, trinketType);
-    private static final int ORIGINAL = 4;
+    private static final List<String> START = List.of(amuletType, ringType, ringType, beltType);
 
     /** The kind of each slot. Never written to: a change puts a new list here. */
-    private static volatile List<String> assigned = FIXED;
-    /** Fixed places after the original's that a mod has asked for. */
-    private static final java.util.Set<Integer> CLAIMED = new java.util.HashSet<>();
+    private static volatile List<String> assigned = START;
     private static final List<String> STANDARD = List.of(unknownType, ringType, amuletType, beltType, universalType, headType, bodyType, charmType, capeType,
-            shieldType, quiverType, gauntletType, earringType, wingsType, trinketType);
+            shieldType, quiverType, gauntletType, earringType, wingsType);
     private static final ArrayList<String> registeredTypes = new ArrayList<>(STANDARD);
 
     private static boolean open() {
@@ -55,10 +48,17 @@ public class BaubleExpandedSlots {
         return assigned;
     }
 
+    /** The pack's own list in place of everything the mods asked for. A name no mod registered leaves a place of the unknown kind, so that the ones after it keep theirs. */
+    public static synchronized void overrideSlots(String[] types) {
+        if (Loader.instance().getLoaderState() != LoaderState.INITIALIZATION) return;
+        List<String> now = new ArrayList<>();
+        for (String type : types) now.add(type != null && isTypeRegistered(type) ? type : unknownType);
+        assigned = List.copyOf(now);
+    }
+
     /** Back to the start, for tests. */
     static synchronized void mcc$reset() {
-        assigned = FIXED;
-        CLAIMED.clear();
+        assigned = START;
         registeredTypes.retainAll(STANDARD);
     }
 
@@ -73,50 +73,39 @@ public class BaubleExpandedSlots {
         return isTypeRegistered(type) && !type.equals(unknownType) && open();
     }
 
-    /** Slots of the kind that the original would have: a fixed place nobody asked for is none. */
-    private static int asked(String type) {
-        int n = 0;
-        for (int i = 0; i < assigned.size(); i++) if (assigned.get(i).equals(type) && (i < ORIGINAL || i >= FIXED.size() || CLAIMED.contains(i))) n++;
-        return n;
-    }
-
     public static synchronized boolean tryAssignSlotsUpToMinimum(String type, int minimumOfType) {
         if (minimumOfType < 1 || !mayAssign(type)) return false;
-        for (int n = minimumOfType - asked(type); n > 0; n--) tryAssignSlotOfType(type);
+        for (int n = minimumOfType - totalCurrentlyAssignedSlotsOfType(type); n > 0; n--) tryAssignSlotOfType(type);
         return true;
     }
 
-    /** False also when one of the first four slots would have to go: these are in every pack. */
     public static synchronized boolean tryUnassignSlotsDownToMaximum(String type, int maximumOfType) {
         if (!mayAssign(type)) return false;
-        for (int n = asked(type) - Math.max(maximumOfType, 0); n > 0; n--) if (!tryUnassignSlotOfType(type)) return false;
+        for (int n = totalCurrentlyAssignedSlotsOfType(type) - Math.max(maximumOfType, 0); n > 0; n--) tryUnassignSlotOfType(type);
         return true;
     }
 
     public static synchronized boolean tryAssignSlotOfType(String type) {
         if (!mayAssign(type)) return false;
-        for (int i = ORIGINAL; i < FIXED.size(); i++) if (FIXED.get(i).equals(type) && CLAIMED.add(i)) return true;
         List<String> now = new ArrayList<>(assigned);
         now.add(type);
         assigned = List.copyOf(now);
         return true;
     }
 
-    /** Takes the last slot of the kind away. The first four stay (see {@link #tryUnassignSlotsDownToMaximum}). */
+    /** Takes the last slot of the kind away. */
     public static synchronized boolean tryUnassignSlotOfType(String type) {
         if (type == null || type.equals(unknownType) || !open()) return false;
         int last = assigned.lastIndexOf(type);
-        if (last < ORIGINAL) return false;
-        if (last < FIXED.size()) return CLAIMED.remove(last);
+        if (last < 0) return false;
         List<String> now = new ArrayList<>(assigned);
         now.remove(last);
         assigned = List.copyOf(now);
         return true;
     }
 
-    /** While mods still ask for slots only those that were asked for, so that a mod counting up to a number gets that many. */
-    public static synchronized int totalCurrentlyAssignedSlotsOfType(String type) {
-        return open() ? asked(type) : getIndexesOfAssignedSlotsOfType(type).length;
+    public static int totalCurrentlyAssignedSlotsOfType(String type) {
+        return getIndexesOfAssignedSlotsOfType(type).length;
     }
 
     public static int[] getIndexesOfAssignedSlotsOfType(String type) {

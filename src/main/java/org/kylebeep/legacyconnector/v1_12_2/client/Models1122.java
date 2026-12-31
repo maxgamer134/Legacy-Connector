@@ -513,6 +513,8 @@ public final class Models1122 {
      */
     public static IBakedModel stateModel(IBlockState state) {
         IBlockState own = StatesBridge1122.canonical(state);
+        IBakedModel placed = PlacedModels1122.get(own);
+        if (placed != null) return placed;
         BakedModel put = bakedLooks.get(own);
         if (put != null) return legacy(put);
         var target = locationIndex().states().get(own);

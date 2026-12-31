@@ -122,7 +122,7 @@ public class DimensionManager {
             Class<?> held = providers.get(id);
             if (held != null) {
                 String holder = mcc$owner(id);
-                if (owner == null || holder == null || owner.equalsIgnoreCase(holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.TYPES.holds(id, owner)) return false;
+                if (owner == null || holder == null || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.sameOwner(owner, holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.TYPES.holds(id, owner)) return false;
                 internal = org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.TYPES.hide(id, owner, providers::containsKey);
             } else {
                 org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.TYPES.first(id, owner);
@@ -251,7 +251,7 @@ public class DimensionManager {
             if (DIMENSIONS.containsKey(id)) {
                 // another mod's id: this mod gets it as a hidden id (DimensionIds); the same mod twice, or an unknown mod, is Forge's error
                 String holder = mcc$owner(id);
-                if (owner == null || holder == null || owner.equalsIgnoreCase(holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.DIMENSIONS.holds(id, owner) || id == 0 || id == -1 || id == 1) {
+                if (owner == null || holder == null || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.sameOwner(owner, holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.DIMENSIONS.holds(id, owner) || id == 0 || id == -1 || id == 1) {
                     throw new IllegalArgumentException(String.format("Failed to register dimension for id %d, One is already registered", id));
                 }
                 internal = org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.DIMENSIONS.hide(id, owner, DIMENSIONS::containsKey);
@@ -296,7 +296,7 @@ public class DimensionManager {
         String asking = org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.callerMod();
         if (asking == null) return true;
         String holder = mcc$owner(dim);
-        return holder == null || asking.equalsIgnoreCase(holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.DIMENSIONS.holds(dim, asking);
+        return holder == null || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.sameOwner(asking, holder) || org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.DIMENSIONS.holds(dim, asking);
     }
 
     /**

@@ -22,7 +22,8 @@ public abstract class MultiPlayerGameModeMixin {
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         if (CoremodSites.Client.BLOCK_DESTRUCTION.listed()) {
-            if (CoremodSites.Client.blockDestruction()) cir.setReturnValue(false);
+            Boolean ended = CoremodSites.Client.blockDestruction();
+            if (ended != null) cir.setReturnValue(ended);
         } else if (player.getAbilities().instabuild
                 && org.kylebeep.legacyconnector.v1_7_10.compat.fiskheroes.FiskHeroesClient.disableBlockDestruction()) {
             cir.setReturnValue(false);

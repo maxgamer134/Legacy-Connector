@@ -642,12 +642,23 @@ public final class Render1165 {
         return net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom();
     }
 
-    /** Forge 36 {@code GuiUtils.preItemToolTip(stack)}: remembered the stack for the tooltip events, which carry it themselves now. */
+    /** Forge 36's private {@code GuiUtils.cachedTooltipStack}. */
+    private static net.minecraft.world.item.ItemStack cachedTooltipStack = net.minecraft.world.item.ItemStack.EMPTY;
+
+    /** Forge 36 {@code GuiUtils.preItemToolTip(stack)}: remembered the stack for the tooltip events, which carry it themselves now; mods read it back. */
     public static void preItemToolTip(net.minecraft.world.item.ItemStack stack) {
+        cachedTooltipStack = stack;
+    }
+
+    /** A read of {@code GuiUtils.cachedTooltipStack}: the stack whose tooltip is being drawn, by a mod's own screen or by the game's. */
+    public static net.minecraft.world.item.ItemStack cachedTooltipStack() {
+        return cachedTooltipStack != null && !cachedTooltipStack.isEmpty() ? cachedTooltipStack
+                : org.kylebeep.legacyconnector.v1_19_2.migrate.GuiGaps1192.tooltipStack(null);
     }
 
     /** Forge 36 {@code GuiUtils.postItemToolTip()}. */
     public static void postItemToolTip() {
+        cachedTooltipStack = net.minecraft.world.item.ItemStack.EMPTY;
     }
 
     /** 1.16 {@code particle.init(pos)}: the tint of the block there, which 1.21's particle takes from its own position. */

@@ -90,10 +90,30 @@ public final class LiquidBlocks1201 {
     /** End of a {@code LiquidBlock} or {@code BucketItem} constructor (mixins): one built on the placeholder waits for its fluid. */
     public static void constructed(Object made) {
         Supplier<?> supplier = takeUnresolved();
-        if (supplier == null) return;
+        if (supplier != null) await(made, supplier);
+    }
+
+    /**
+     * A write of Forge's private {@code supplier} through a looked-up field (access row), and the end of {@link #constructed}: the block waits for its fluid.
+     * A library builds its liquid blocks on water and writes the supplier afterwards.
+     */
+    public static void hold(LiquidBlock block, Supplier<?> supplier) {
+        if (supplier != null) await(block, supplier);
+    }
+
+    private static void await(Object made, Supplier<?> supplier) {
         synchronized (PENDING) {
+            PENDING.removeIf(p -> p[0] == made);
             PENDING.add(new Object[] {made, supplier});
         }
+    }
+
+    /** A read of {@code supplier} (access row): the supplier waiting for its fluid, else the fluid the block has. */
+    public static Supplier<?> supplier(LiquidBlock block) {
+        synchronized (PENDING) {
+            for (Object[] p : PENDING) if (p[0] == block) return (Supplier<?>) p[1];
+        }
+        return () -> block.fluid;
     }
 
     /** Writes the fluid of every waiting block and bucket whose supplier answers now; the others wait for the next call. */

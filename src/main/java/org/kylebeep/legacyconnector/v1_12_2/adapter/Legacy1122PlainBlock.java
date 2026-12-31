@@ -435,6 +435,12 @@ public class Legacy1122PlainBlock extends net.minecraft.world.level.block.Block 
     }
 
     @Override
+    protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        Legacy1122BlockCore c = core;
+        return c == null ? super.isPathfindable(state, type) : c.isPathfindable(state, type);
+    }
+
+    @Override
     protected net.minecraft.world.phys.shapes.VoxelShape getBlockSupportShape(BlockState state, net.minecraft.world.level.BlockGetter getter, BlockPos pos) {
         Legacy1122BlockCore c = core;
         return c == null ? super.getBlockSupportShape(state, getter, pos) : c.getBlockSupportShape(state, getter, pos);
@@ -843,6 +849,11 @@ public class Legacy1122PlainBlock extends net.minecraft.world.level.block.Block 
     @Override
     public net.minecraft.world.level.pathfinder.PathType mcc$super$getBlockPathType(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, @javax.annotation.Nullable net.minecraft.world.entity.Mob mob) {
         return super.getBlockPathType(state, level, pos, mob);
+    }
+
+    @Override
+    public boolean mcc$super$isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        return super.isPathfindable(state, type);
     }
 
     @Override

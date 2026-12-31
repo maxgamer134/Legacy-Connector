@@ -4,10 +4,17 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 
 /** 1.12.2 firework rocket: {@code new EntityFireworkRocket(world, x, y, z, stack)} is a modern rocket of that firework. */
 public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.entity.Entity {
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> FIREWORK_ITEM = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager
-            .createKey(EntityFireworkRocket.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.ITEM_STACK);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> BOOSTED_ENTITY_ID = legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager
-            .createKey(EntityFireworkRocket.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
+    private static final org.kylebeep.legacyconnector.core.entity.GameData<net.minecraft.world.item.ItemStack> MCC$ITEM =
+            new org.kylebeep.legacyconnector.core.entity.GameData<>(net.minecraft.world.entity.projectile.FireworkRocketEntity.class, "DATA_ID_FIREWORKS_ITEM");
+    private static final org.kylebeep.legacyconnector.core.entity.GameData<java.util.OptionalInt> MCC$BOOSTED =
+            new org.kylebeep.legacyconnector.core.entity.GameData<>(net.minecraft.world.entity.projectile.FireworkRocketEntity.class, "DATA_ATTACHED_TO_TARGET");
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> FIREWORK_ITEM =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.stack(EntityFireworkRocket.class, net.minecraft.world.entity.projectile.FireworkRocketEntity.class, "DATA_ID_FIREWORKS_ITEM", m -> m.getItem(),
+                    (m, stack) -> MCC$ITEM.set(m, stack));
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> BOOSTED_ENTITY_ID =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityFireworkRocket.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.projectile.FireworkRocketEntity.class,
+                    (v, m) -> MCC$BOOSTED.get(m).orElse(0),
+                    (v, m, value) -> MCC$BOOSTED.set(m, value > 0 ? java.util.OptionalInt.of(value) : java.util.OptionalInt.empty()));
 
     public EntityFireworkRocket(World world) {
         super(world);

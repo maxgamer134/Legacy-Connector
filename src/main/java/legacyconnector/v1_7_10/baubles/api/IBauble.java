@@ -16,4 +16,8 @@ public interface IBauble {
     boolean canEquip(ItemStack itemstack, EntityLivingBase player);
 
     boolean canUnequip(ItemStack itemstack, EntityLivingBase player);
+
+    /** Baubles Expanded: the player came in with it on, or a client was sent everything the player wears. Neither is putting it on. */
+    default void onPlayerLoad(ItemStack itemstack, EntityLivingBase player) {
+    }
 }

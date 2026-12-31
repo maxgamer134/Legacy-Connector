@@ -16,13 +16,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import org.kylebeep.legacyconnector.mixin.ChunkGeneratorStructureStateAccess;
 import org.kylebeep.legacyconnector.mixin.StructurePlacementAccess;
+import org.kylebeep.legacyconnector.v1_17_1.world.structure.Structures1171;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,8 +35,9 @@ import org.slf4j.LoggerFactory;
  * world with ocean ruins every 10 chunks, a mining dimension with mineshafts on a coarser grid); 1.21 spaces a vanilla structure set alike in every
  * dimension. The loader writes the grids that differ from 1.16's own beside the dimension ({@code data/<namespace>/legacyconnector/
  * structure_spacing_1165/<path>.json}, keyed by the 1.16 structure feature); when that dimension's chunk map makes its structure state, the
- * dimension's copy of each such set gets the grid, everything else of 1.21's placement kept (frequency, exclusion zone, spread type). The
- * overworld and every dimension without such a file keep 1.21's sets, but for the village spacing a 1.7.10 or 1.12.2 mod sets ({@code LegacyVillageGrid}).
+ * dimension's copy of each such set gets the grid, everything else of 1.21's placement kept (frequency, exclusion zone, spread type). A grid a 1.16 or
+ * 1.17 mod's code gave a vanilla feature ({@link Structures1171#vanillaGrids}) goes the same way. The overworld and every other dimension without such
+ * a file keep 1.21's sets, but for the village spacing a 1.7.10 or 1.12.2 mod sets ({@code LegacyVillageGrid}).
  */
 public final class StructureSpacing1165 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector");
@@ -60,9 +65,10 @@ public final class StructureSpacing1165 {
     }
 
     /** Gives the level's structure state the grids its dimension's 1.16 settings gave vanilla structures (ChunkMapStructureSpacing1165Mixin). */
-    public static void apply(ServerLevel level, ChunkGeneratorStructureState state) {
+    public static void apply(ServerLevel level, ChunkGenerator generator, ChunkGeneratorStructureState state) {
         try {
             Map<String, JsonObject> bySet = grids(level.getServer() == null ? null : level.getServer().getResourceManager(), level.dimension());
+            bySet = withCodeGrids(bySet, Structures1171.vanillaGrids(), gamesNoise(generator));
             if (level.dimension() == Level.OVERWORLD) bySet = withLegacyVillages(bySet, org.kylebeep.legacyconnector.core.worldgen.LegacyVillageGrid.asked());
             if (bySet.isEmpty()) return;
             List<Holder<StructureSet>> sets = apply(state.possibleStructureSets(), bySet, StructureSpacing1165::parts);
@@ -86,6 +92,35 @@ public final class StructureSpacing1165 {
         out.put("minecraft:villages", villages.json());
         LOG.info("Villages stand {} chunks apart, at least {}, as a legacy mod set them", villages.distance(), villages.separation());
         return out;
+    }
+
+    /**
+     * The grids with those mods' code gave vanilla features. One that {@code getConfig} answers holds in every dimension, over the dimension's own; one
+     * written into the built-in noise settings holds where the game's own are used, and a file's own wins.
+     */
+    static Map<String, JsonObject> withCodeGrids(Map<String, JsonObject> bySet, Map<String, Structures1171.CodeGrid> code, boolean gamesNoise) {
+        if (code.isEmpty()) return bySet;
+        Map<String, JsonObject> out = new HashMap<>(bySet);
+        code.forEach((feature, c) -> {
+            String set = SETS.get(feature);
+            if (set == null || !c.everywhere() && !gamesNoise) return;
+            JsonObject grid = new JsonObject();
+            grid.addProperty("spacing", c.grid().spacing());
+            grid.addProperty("separation", c.grid().separation());
+            grid.addProperty("salt", c.grid().salt());
+            if (c.everywhere()) out.put(set, grid);
+            else out.putIfAbsent(set, grid);
+        });
+        return out;
+    }
+
+    /**
+     * Whether the generator uses the noise settings of the game's own dimensions. Not the amplified world's: 1.16.5 and 1.17.1 made these apart from
+     * {@code BUILTIN_OVERWORLD}, the object mods write to (large biomes used the overworld's).
+     */
+    static boolean gamesNoise(ChunkGenerator generator) {
+        return generator instanceof NoiseBasedChunkGenerator n && (n.stable(NoiseGeneratorSettings.OVERWORLD) || n.stable(NoiseGeneratorSettings.LARGE_BIOMES)
+                || n.stable(NoiseGeneratorSettings.NETHER) || n.stable(NoiseGeneratorSettings.END));
     }
 
     /** The parts every structure placement has (protected in 1.21.1), kept when it gets a grid. */
@@ -126,19 +161,41 @@ public final class StructureSpacing1165 {
     /** The sets with the dimension's grids, by structure set id; null when none of them changes. */
     static List<Holder<StructureSet>> apply(List<Holder<StructureSet>> sets, Map<String, JsonObject> bySet,
             java.util.function.Function<StructurePlacement, Parts> parts) {
-        List<Holder<StructureSet>> out = new ArrayList<>(sets.size());
-        boolean changed = false;
+        Map<ResourceKey<StructureSet>, Holder<StructureSet>> regridded = new HashMap<>();
         for (Holder<StructureSet> h : sets) {
-            JsonObject grid = h.unwrapKey().map(k -> bySet.get(k.location().toString())).orElse(null);
+            JsonObject grid = gridOf(h, bySet);
             StructurePlacement p = grid == null ? null : placement(h.value().placement(), parts.apply(h.value().placement()), grid);
-            if (p == null) {
-                out.add(h);
-            } else {
-                out.add(new Regridded(h, new StructureSet(h.value().structures(), p)));
-                changed = true;
-            }
+            if (p != null) regridded.put(h.unwrapKey().orElseThrow(), new Regridded(h, new StructureSet(h.value().structures(), p)));
         }
-        return changed ? List.copyOf(out) : null;
+        if (regridded.isEmpty()) return null;
+        List<Holder<StructureSet>> out = new ArrayList<>(sets.size());
+        for (Holder<StructureSet> h : sets) {
+            StructurePlacement p = keepingAway(h.value().placement(), parts, gridOf(h, bySet), regridded);
+            out.add(p != null ? new Regridded(h, new StructureSet(h.value().structures(), p)) : h.unwrapKey().map(regridded::get).orElse(h));
+        }
+        return List.copyOf(out);
+    }
+
+    private static JsonObject gridOf(Holder<StructureSet> set, Map<String, JsonObject> bySet) {
+        return set.unwrapKey().map(k -> bySet.get(k.location().toString())).orElse(null);
+    }
+
+    /**
+     * The placement of a set that keeps away from one with another grid here (pillager outposts from villages): 1.16.5's outpost looked for villages on
+     * the grid of the generator's settings, 1.21's exclusion zone names the registry's set. Null when it keeps away from none of them.
+     */
+    private static StructurePlacement keepingAway(StructurePlacement placement, java.util.function.Function<StructurePlacement, Parts> parts, JsonObject grid,
+            Map<ResourceKey<StructureSet>, Holder<StructureSet>> regridded) {
+        if (placement.getClass() != RandomSpreadStructurePlacement.class) return null;
+        RandomSpreadStructurePlacement r = (RandomSpreadStructurePlacement) placement;
+        Parts a = parts.apply(placement);
+        StructurePlacement.ExclusionZone zone = a.exclusionZone().orElse(null);
+        Holder<StructureSet> other = zone == null ? null : zone.otherSet().unwrapKey().map(regridded::get).orElse(null);
+        if (other == null) return null;
+        Parts here = new Parts(a.locateOffset(), a.reduction(), a.frequency(), a.salt(), Optional.of(new StructurePlacement.ExclusionZone(other, zone.chunkCount())));
+        StructurePlacement p = grid == null ? null : placement(placement, here, grid);
+        return p != null ? p : new RandomSpreadStructurePlacement(here.locateOffset(), here.reduction(), here.frequency(), here.salt(), here.exclusionZone(),
+                r.spacing(), r.separation(), r.spreadType());
     }
 
     /** The dimension's grids, by the 1.21 structure set each stands for (empty when its settings keep 1.16's own). */

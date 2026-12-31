@@ -181,7 +181,8 @@ public class EntityVex extends EntityMob {
         return mcc$entity instanceof net.minecraft.world.entity.monster.Vex m ? m : null;
     }
 
-    private static final DataParameter<Byte> VEX_FLAGS = EntityDataManager.createKey(EntityVex.class, DataSerializers.BYTE);
+    private static final DataParameter<Byte> VEX_FLAGS =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityVex.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.monster.Vex.class, "DATA_FLAGS_ID");
     private legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving owner;
     private legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos boundOrigin;
     private boolean limitedLifespan;

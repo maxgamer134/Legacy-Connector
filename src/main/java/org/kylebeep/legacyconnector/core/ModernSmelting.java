@@ -140,13 +140,18 @@ public final class ModernSmelting {
 
     /** The item tag files of a pack, by tag id. */
     static Map<ResourceLocation, JsonObject> tagFiles(net.minecraft.server.packs.PackResources pack) {
+        return tagFiles(pack, "tags/item");
+    }
+
+    /** The tag files of a pack in {@code folder} ({@code tags/item}, {@code tags/block}), by tag id. */
+    static Map<ResourceLocation, JsonObject> tagFiles(net.minecraft.server.packs.PackResources pack, String folder) {
         Map<ResourceLocation, JsonObject> tags = new HashMap<>();
-        pack.listResources(PackType.SERVER_DATA, "minecraft", "tags/item", (id, supplier) -> {
+        pack.listResources(PackType.SERVER_DATA, "minecraft", folder, (id, supplier) -> {
             try (var in = new InputStreamReader(supplier.get(), StandardCharsets.UTF_8)) {
                 JsonElement json = JsonParser.parseReader(in);
                 if (json.isJsonObject()) {
-                    String path = id.getPath(); // tags/item/<name>.json
-                    tags.put(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), path.substring("tags/item/".length(), path.length() - ".json".length())), json.getAsJsonObject());
+                    String path = id.getPath(); // <folder>/<name>.json
+                    tags.put(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), path.substring(folder.length() + 1, path.length() - ".json".length())), json.getAsJsonObject());
                 }
             } catch (IOException | RuntimeException e) {
                 // an unreadable tag is left out

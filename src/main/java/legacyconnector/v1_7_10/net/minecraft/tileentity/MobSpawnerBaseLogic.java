@@ -325,6 +325,10 @@ public class MobSpawnerBaseLogic {
 
     /** Whether a player is within the activation range (16 blocks by default). */
     public boolean isActivated() {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.SPAWNER_ACTIVE.listed()) { // coremod place at its head
+            Boolean answer = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.spawnerAnswer(this);
+            if (answer != null) return answer;
+        }
         if (host != null) {
             var level = host.getLevel();
             BlockPos p = host.getBlockPos();

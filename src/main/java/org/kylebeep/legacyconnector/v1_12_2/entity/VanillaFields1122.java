@@ -18,6 +18,10 @@ public final class VanillaFields1122 {
     public static final ModernField1122 LIVING_ROT_A = new ModernField1122(net.minecraft.world.entity.LivingEntity.class, "rotA");
     public static final ModernField1122 LIVING_TIME_OFFS = new ModernField1122(net.minecraft.world.entity.LivingEntity.class, "timeOffs");
     public static final ModernField1122 PIG_STEERING_BOOST_TIME = new ModernField1122(net.minecraft.world.entity.ItemBasedSteering.class, "boostTime");
+    public static final ModernField1122 PIG_STEERING = new ModernField1122(net.minecraft.world.entity.animal.Pig.class, "steering");
+    public static final ModernField1122 PIG_STEERING_BOOSTING = new ModernField1122(net.minecraft.world.entity.ItemBasedSteering.class, "boosting");
+    public static final ModernField1122 IRON_GOLEM_ATTACK_TIMER = new ModernField1122(net.minecraft.world.entity.animal.IronGolem.class, "attackAnimationTick");
+    public static final ModernField1122 IRON_GOLEM_HOLD_ROSE_TICK = new ModernField1122(net.minecraft.world.entity.animal.IronGolem.class, "offerFlowerTick");
     public static final ModernField1122 PARROT_NEXT_FLAP = new ModernField1122(net.minecraft.world.entity.animal.Parrot.class, "nextFlap");
     public static final ModernField1122 CHICKEN_NEXT_FLAP = new ModernField1122(net.minecraft.world.entity.animal.Chicken.class, "nextFlap");
     public static final ModernField1122 PLAYER_LAST_LEVEL_UP = new ModernField1122(net.minecraft.world.entity.player.Player.class, "lastLevelUpTime");

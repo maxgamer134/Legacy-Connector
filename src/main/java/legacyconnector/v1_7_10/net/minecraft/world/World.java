@@ -69,7 +69,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     @Deprecated
     public List loadedTileEntityList;
 
-    /** Phantom: redirected to {@link #mcc$get$saveHandler}. */
+    /** The save handler a mod gave this world: by its own constructor call or by a write to {@link #saveHandler}. */
+    private legacyconnector.v1_7_10.net.minecraft.world.storage.ISaveHandler mcc$givenSaveHandler;
+    /** Phantom: redirected to {@link #mcc$get$saveHandler} and {@link #mcc$set$saveHandler}. */
     @Deprecated
     public legacyconnector.v1_7_10.net.minecraft.world.storage.ISaveHandler saveHandler;
 
@@ -151,6 +153,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public World(legacyconnector.v1_7_10.net.minecraft.world.storage.ISaveHandler saveHandler, String name, WorldSettings settings, WorldProvider provider,
             legacyconnector.v1_7_10.net.minecraft.profiler.Profiler profiler) {
         this((LevelAccessor) null);
+        this.mcc$givenSaveHandler = saveHandler;
         var saved = saveHandler == null ? null : saveHandler.loadWorldInfo();
         if (saved != null) {
             // 1.7.10: the info the handler has comes before one made of the settings, under the new name
@@ -206,6 +209,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     protected World(legacyconnector.v1_7_10.net.minecraft.world.storage.ISaveHandler saveHandler, String name, WorldProvider provider, WorldSettings settings,
             legacyconnector.v1_7_10.net.minecraft.profiler.Profiler profiler) {
         this((LevelAccessor) null);
+        this.mcc$givenSaveHandler = saveHandler;
         mcc$own(name, settings, provider);
     }
 
@@ -250,6 +254,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /** 1.2.5's of a world of a client or a mod, before the profiler. There this one asks for the chunk provider too; Forge took that out later. */
     public World(legacyconnector.v1_7_10.net.minecraft.world.storage.ISaveHandler saveHandler, String name, WorldProvider provider, WorldSettings settings) {
         this((LevelAccessor) null);
+        this.mcc$givenSaveHandler = saveHandler;
         mcc$own(name, settings, provider);
         finishSetup();
     }
@@ -1811,7 +1816,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // 1.7.10 (Chunk.func_150807_a) did nothing and returned false for the block and metadata already there. The modern call would get the
         // same answer, but under NeoForge's block snapshot capture (bone meal, item use) it adds a snapshot and removes it again with a linear
         // search, so a generator rewriting its own blocks (a huge tree laying leaves over leaves) turned quadratic and stalled the server.
-        if (!(genLevel instanceof net.minecraft.server.level.WorldGenRegion) && genLevel.getBlockState(p) == state) return false;
+        if (!(genLevel instanceof net.minecraft.server.level.WorldGenRegion) && genLevel.getBlockState(p) == state) {
+            if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.SET_BLOCK_PRE.listed()) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.sameAgain(genLevel, p, state);
+            return false;
+        }
         TileEntityBridge.beforeBlockChange(this, p);
         if (mcc$connectsToNeighbours(state)) {
             if (genLevel instanceof net.minecraft.server.level.WorldGenRegion region) {
@@ -2087,10 +2095,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * but legacy generators fetch the tile entity right after placing the block to fill it (chest loot, spawner mob).
      */
     private static void ensureGeneratedBlockEntity(net.minecraft.server.level.WorldGenRegion region, BlockPos p, BlockState state) {
-        if (!state.hasBlockEntity() || !(state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock entityBlock)) return;
+        if (!state.hasBlockEntity()) return;
         var chunk = region.getChunk(p);
         if (chunk.getBlockEntity(p) != null) return;
-        var be = entityBlock.newBlockEntity(p, state);
+        var be = org.kylebeep.legacyconnector.core.SwappedTiles.make(p, state);
         if (be != null) chunk.setBlockEntity(be);
     }
 
@@ -2201,7 +2209,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         BlockState next = BlockBridge.withMeta(current, meta);
         next = mcc$keepChestPair(p, current, next, flags);
         next = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyWaterlogging.inWater(mcc$pairDoorHalves(p, next), lvl(), p);
-        if (next == current) return false;
+        if (next == current) {
+            if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.SET_BLOCK_PRE.listed()) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.sameAgain(lvl(), p, next);
+            return false;
+        }
         if (!org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.allowWrite(lvl(), p, next)) return false;
         BlockState written = next;
         int how = flags;
@@ -2543,7 +2554,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return updateLightByType(EnumSkyBlock.Block, x, y, z) | sky;
     }
 
+    /** The handler a mod gave this world, else the one of the save the level belongs to. The game itself saves its levels its own way. */
     public legacyconnector.v1_7_10.net.minecraft.world.storage.ISaveHandler getSaveHandler() {
+        var given = mcc$givenSaveHandler;
+        return given != null ? given : mcc$gameSaveHandler();
+    }
+
+    /** The handler of the save the level belongs to, whatever a mod put into the field. */
+    public legacyconnector.v1_7_10.net.minecraft.world.storage.SaveHandler mcc$gameSaveHandler() {
         Level level = mcc$fullLevel();
         net.minecraft.server.MinecraftServer server = level instanceof ServerLevel s ? s.getServer() : null;
         // a client world in single player (1.2.5-1.6.4 mods read Minecraft.theWorld.saveHandler to find the save folder): the integrated server's
@@ -2571,6 +2589,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     /** The {@code saveHandler} field of 1.2.5 to 1.7.10's World (a phantom, see {@link #saveHandler}). */
     public static legacyconnector.v1_7_10.net.minecraft.world.storage.ISaveHandler mcc$get$saveHandler(World w) {
         return w.getSaveHandler();
+    }
+
+    public static void mcc$set$saveHandler(World w, legacyconnector.v1_7_10.net.minecraft.world.storage.ISaveHandler handler) {
+        w.mcc$givenSaveHandler = handler;
     }
 
     /** Whether the player may break blocks here; the provider decides (by default {@link #canMineBlockBody}: spawn protection). */
@@ -2939,8 +2961,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 TileEntity te = block.createTileEntity(this, meta);
                 // a vanilla block whose shim has no factory of its own (chests, dispensers, hoppers): the view of a detached modern
                 // block entity holds what the populator puts in until the block is placed, else far chests came out empty (#124)
-                if (te == null && modernState.getBlock() instanceof net.minecraft.world.level.block.EntityBlock provider) {
-                    var detached = provider.newBlockEntity(p.immutable(), modernState);
+                if (te == null && modernState.hasBlockEntity()) {
+                    var detached = org.kylebeep.legacyconnector.core.SwappedTiles.make(p.immutable(), modernState);
                     if (detached != null && !(detached instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity)) {
                         te = TileEntityBridge.viewOf(detached);
                     }
@@ -2973,8 +2995,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }, modernState -> {
             // the server saves while the block waits: the same contents as a tag, the stand-in itself stays with the queue
             if (!(org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.standIn(r.getLevel(), p) instanceof TileEntity te)
-                    || !(modernState.getBlock() instanceof net.minecraft.world.level.block.EntityBlock provider)) return null;
-            var detached = provider.newBlockEntity(p.immutable(), modernState);
+                    || !modernState.hasBlockEntity()) return null;
+            var detached = org.kylebeep.legacyconnector.core.SwappedTiles.make(p.immutable(), modernState);
             if (detached instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity) {
                 var own = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
                 te.writeToNBT(own);
@@ -3510,7 +3532,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * stood a flying player's server still until the watchdog killed it) an unloaded chunk reads as not loaded, without waiting.
      */
     public static boolean mcc$mayLoadChunks(net.minecraft.server.level.ServerLevel level) {
-        return mcc$inLoadScope() && level.getServer().isSameThread() && level.getServer().isRunning();
+        return mcc$inLoadScope() && level.getServer().isSameThread() && org.kylebeep.legacyconnector.core.Servers.live(level.getServer());
     }
 
     /** Whether this thread runs one explicit action ({@link #mcc$loadingReads}); false for every tick, event and worker. */
@@ -3707,6 +3729,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     public List getEntitiesWithinAABBExcludingEntity(Entity except, AxisAlignedBB box) {
         List<Entity> out = new ArrayList<>();
+        if (lvl() == null) return out; // a mod's own world without a level
         var exceptModern = except == null ? null : except.mcc$entity();
         var wanted = box.mcc$modern();
         var search = org.kylebeep.legacyconnector.core.EntityReach.search(wanted, MAX_ENTITY_RADIUS);
@@ -3768,11 +3791,22 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return n;
     }
 
+    /** The folder's own name; the game gives a world's folder as {@code saves/name/.}, whose last part is the dot. */
+    public static String mcc$folderName(java.io.File dir) {
+        var name = dir.toPath().toAbsolutePath().normalize().getFileName();
+        return name == null ? dir.getName() : name.toString();
+    }
+
     public boolean checkNoEntityCollision(AxisAlignedBB box) {
         return checkNoEntityCollision(box, null);
     }
 
     public boolean checkNoEntityCollision(AxisAlignedBB box, Entity except) {
+        // a mod's own world without a level (a structure preview) has the entities it says it has
+        if (lvl() == null) {
+            for (Object o : getEntitiesWithinAABBExcludingEntity(null, box)) if (o instanceof Entity e && !Entity.mcc$get$isDead(e) && Entity.mcc$get$preventEntitySpawning(e) && e != except) return false;
+            return true;
+        }
         var exceptModern = except == null ? null : except.mcc$entity();
         return lvl().isUnobstructed(exceptModern, net.minecraft.world.phys.shapes.Shapes.create(box.mcc$modern()));
     }
@@ -4783,7 +4817,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     // ------------------------------------------------------------------ helpers used by other shims
 
     public int mcc$maxBuildHeight() {
-        return lvl().getMaxBuildHeight();
+        LevelAccessor level = lvl();
+        return level == null ? 256 : level.getMaxBuildHeight(); // a world of a mod's own (a multiblock preview) is as high as 1.7.10's
     }
 
     public void mcc$playPlaceSound(Block block, int x, int y, int z) {

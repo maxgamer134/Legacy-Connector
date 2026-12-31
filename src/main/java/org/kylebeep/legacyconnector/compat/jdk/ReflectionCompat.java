@@ -225,6 +225,10 @@ public final class ReflectionCompat {
      * class bytes they generated (AE2's multipart layers); the modern loader has no such method, so ours stands in.
      */
     public static java.lang.reflect.Method getDeclaredMethod(Class<?> owner, String name, Class<?>... types) throws NoSuchMethodException {
+        if (owner == org.spongepowered.asm.mixin.Mixins.class && name.startsWith("addConfiguration") && legacyApiOf(Reflection.getCallerClass(2)).length > 0) {
+            // as for the direct call: the translation registered the config, Mixin would take the untranslated one
+            return org.kylebeep.legacyconnector.mixinplugin.LegacyMixinRegistration.class.getMethod(name, types);
+        }
         try {
             return owner.getDeclaredMethod(name, types);
         } catch (NoSuchMethodException e) {
@@ -859,6 +863,10 @@ public final class ReflectionCompat {
     }
 
     public static java.lang.reflect.Method getMethod(Class<?> owner, String name, Class<?>... types) throws NoSuchMethodException {
+        if (owner == org.spongepowered.asm.mixin.Mixins.class && name.startsWith("addConfiguration") && legacyApiOf(Reflection.getCallerClass(2)).length > 0) {
+            // as for the direct call: the translation registered the config, Mixin would take the untranslated one
+            return org.kylebeep.legacyconnector.mixinplugin.LegacyMixinRegistration.class.getMethod(name, types);
+        }
         try {
             return owner.getMethod(name, types);
         } catch (NoSuchMethodException e) {

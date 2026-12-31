@@ -59,10 +59,16 @@ public final class ReflectiveFields1201 {
 
     /**
      * The class to look a field up on: {@code cls}, unless the game has since moved the field down to the class the object really is (a player's
-     * respawn position is {@code ServerPlayer}'s now), then that one.
+     * respawn position is {@code ServerPlayer}'s now), or up into a super class ({@code ReflectedFields1165.movedUp}), then that one.
      */
     static Class<?> declaring(Class<?> cls, Object instance, String name) {
-        if (cls == null || name == null || instance == null || !cls.isInstance(instance) || hasField(cls, name)) return cls;
+        if (cls == null || name == null) return cls;
+        if (hasField(cls, name)) {
+            Class<?> up = cls;
+            while (!declares(up, name)) up = up.getSuperclass();
+            return up == cls || org.kylebeep.legacyconnector.v1_16_5.migrate.ReflectedFields1165.movedUp(cls, name) == null ? cls : up;
+        }
+        if (instance == null || !cls.isInstance(instance)) return cls;
         for (Class<?> c = instance.getClass(); c != null && c != cls; c = c.getSuperclass()) {
             if (!c.getName().startsWith("net.minecraft.")) continue;
             for (java.lang.reflect.Field f : Declared.fields(c)) if (f.getName().equals(name)) return c;
@@ -79,9 +85,12 @@ public final class ReflectiveFields1201 {
 
     /** Whether {@code cls} or a super class declares a field {@code name}. */
     static boolean hasField(Class<?> cls, String name) {
-        for (Class<?> c = cls; c != null; c = c.getSuperclass()) {
-            for (java.lang.reflect.Field f : Declared.fields(c)) if (f.getName().equals(name)) return true;
-        }
+        for (Class<?> c = cls; c != null; c = c.getSuperclass()) if (declares(c, name)) return true;
+        return false;
+    }
+
+    private static boolean declares(Class<?> cls, String name) {
+        for (java.lang.reflect.Field f : Declared.fields(cls)) if (f.getName().equals(name)) return true;
         return false;
     }
 

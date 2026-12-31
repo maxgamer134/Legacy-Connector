@@ -194,6 +194,7 @@ net/minecraftforge/client/model/geometry/IModelGeometryPart	org/kylebeep/legacyc
 net/minecraftforge/client/model/ModelLoaderRegistry$ExpandedBlockModelDeserializer	net/minecraftforge/client/model/ExtendedBlockModelDeserializer	hand
 # Forge 41 renamed the path resource pack
 net/minecraftforge/resource/PathResourcePack	net/minecraftforge/resource/PathPackResources	hand
+net/minecraftforge/resource/DelegatingResourcePack	net/minecraftforge/resource/DelegatingPackResources	hand
 # NeoForge dropped the structure spawn list event (structure modifiers): the layer posts its stand-in per 1.18.2 structure feature
 net/minecraftforge/event/world/StructureSpawnListGatherEvent	org/kylebeep/legacyconnector/v1_18_2/world/structure/StructureSpawnListGatherEvent1182	hand
 # Forge 1.18.2's effect icon renderer (Forge 1.19: IClientMobEffectExtensions): a stand-in so effect classes holding one load on both sides

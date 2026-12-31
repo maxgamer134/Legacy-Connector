@@ -96,6 +96,21 @@ public final class CoremodSitesRender1122b {
     /** LayerCape.doRenderLayer, after the chest stack: false leaves the cape out. Value: the player. */
     public static final Site CAPE_SHOWN = CoremodSites.site("cape shown", new Class<?>[] {CLIENT_PLAYER}, CAPE + "after:astore 9").returns(boolean.class);
 
+    // ---- the frame
+
+    /**
+     * EntityRenderer.renderWorldPass, after a switch of the profiler section: the place name does not say which one. The one known hook stands at
+     * "prepareterrain", when the sky is drawn and nothing else is yet, so that is when it is told.
+     */
+    public static final Site SKY_DRAWN = CoremodSites.site("sky drawn, terrain not yet", new Class<?>[0],
+            MC + "renderer/EntityRenderer.func_175068_a(IFJ)V#after:invokevirtual net/minecraft/profiler/Profiler.func_76318_c(Ljava/lang/String;)V")
+            .returns(void.class);
+
+    /** {@link #SKY_DRAWN}, once a frame. */
+    public static void skyDrawn() {
+        if (SKY_DRAWN.listed() && SKY_DRAWN.active()) SKY_DRAWN.fire();
+    }
+
     // ---- textures, sprites, resources
 
     private static final String TM = MC + "renderer/texture/TextureManager.func_110579_a(Lnet/minecraft/util/ResourceLocation;Lnet/minecraft/client/renderer/texture/ITextureObject;)Z#";

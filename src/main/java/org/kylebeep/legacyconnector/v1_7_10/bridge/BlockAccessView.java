@@ -143,7 +143,9 @@ public final class BlockAccessView implements IBlockAccess {
         var state = getter.getBlockState(pos);
         if (!(state.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyEntityHost host) || !state.hasBlockEntity()) return null;
         BlockPos key = pos.immutable();
-        var world = ClientAccess.level() instanceof net.minecraft.world.level.LevelAccessor level ? World.mcc$wrap(level) : null;
+        LevelAccessor level = org.kylebeep.legacyconnector.core.LightViews.ownLevel(getter);
+        if (level == null && ClientAccess.level() instanceof LevelAccessor client) level = client;
+        var world = level == null ? null : World.mcc$wrap(level);
         var known = DETACHED.get(key);
         if (known != null && known.getKey() == state && known.getValue().worldObj == world) return known.getValue();
         TileEntity te = detached(host, key, state, world);

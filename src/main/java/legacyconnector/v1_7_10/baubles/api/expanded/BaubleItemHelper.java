@@ -15,7 +15,7 @@ public class BaubleItemHelper {
     /** With shift held a heading and the kinds of slots, one a line, else the hint to hold shift. Answers whether shift is held. */
     public static boolean addSlotInformation(List<String> tooltip, String[] types) {
         boolean shift = legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen.isShiftKeyDown();
-        mcc$slotLines(tooltip, types, shift, StatCollector::translateToLocal);
+        mcc$slotLines(tooltip, legacyconnector.v1_7_10.baubles.common.BaublesConfig.getDisplayTypesWithUniversalOverrides(types), shift, StatCollector::translateToLocal);
         return shift;
     }
 
@@ -49,9 +49,10 @@ public class BaubleItemHelper {
         IInventory baubles = BaublesApi.getBaubles(player);
         if (baubles == null) return stack;
         for (int i = 0; i < baubles.getSizeInventory(); i++) {
-            if (baubles.getStackInSlot(i) == null && baubles.isItemValidForSlot(i, stack) && bauble.canEquip(stack, player)) {
+            if (baubles.getStackInSlot(i) == null && baubles.isItemValidForSlot(i, stack)) {
                 baubles.setInventorySlotContents(i, stack.copy());
                 if (!PlayerCapabilities.mcc$get$isCreativeMode(player.capabilities)) {
+                    ItemStack.mcc$set$stackSize(stack, 0);
                     player.inventory.setInventorySlotContents(legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer.mcc$get$currentItem(player.inventory), null);
                 }
                 bauble.onEquipped(stack, player);

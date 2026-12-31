@@ -33,13 +33,43 @@ public final class LegacyResourcePacks {
 
     /**
      * {@code Minecraft.defaultResourcePacks}, which is also FML's {@code resourcePackList} (mods add to it by reflection). Kept here so lookups made before the client
-     * exists (or on a server) do not have to load the legacy Minecraft class.
+     * exists (or on a server) do not have to load the legacy Minecraft class. An {@code ArrayList} as in the game: mods cast it to one (Better Questing).
      */
-    public static final List DEFAULT_PACKS = java.util.Collections.synchronizedList(new ArrayList());
+    public static final List DEFAULT_PACKS = new Packs();
 
-    /** The default packs as they are now: the mods' jars and what mods added to the list. */
+    /** Mods add to the list while other threads read it. */
+    private static final class Packs extends ArrayList<Object> {
+        @Override
+        public synchronized boolean add(Object pack) {
+            return super.add(pack);
+        }
+
+        @Override
+        public synchronized void add(int index, Object pack) {
+            super.add(index, pack);
+        }
+
+        @Override
+        public synchronized boolean remove(Object pack) {
+            return super.remove(pack);
+        }
+
+        @Override
+        public synchronized boolean contains(Object pack) {
+            return super.contains(pack);
+        }
+
+        @Override
+        public synchronized Object[] toArray() {
+            return super.toArray();
+        }
+    }
+
+    /** The default packs as they are now: the game's own assets at the bottom, as 1.7.10 put them there first, the mods' jars and what mods added to the list. */
     static List<IResourcePack> defaultPacks() {
         List<IResourcePack> out = new ArrayList<>();
+        IResourcePack game = legacyconnector.v1_7_10.net.minecraft.client.resources.DefaultResourcePack.mcc$INSTANCE;
+        if (!DEFAULT_PACKS.contains(game)) out.add(game);
         for (Object o : DEFAULT_PACKS.toArray()) if (o instanceof IResourcePack pack) out.add(pack);
         return out;
     }

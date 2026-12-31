@@ -29,7 +29,8 @@ public class EntitySpider extends EntityMob {
         return mcc$entity instanceof net.minecraft.world.entity.monster.Spider m ? m : null;
     }
 
-    private static final DataParameter<Byte> CLIMBING = EntityDataManager.createKey(EntitySpider.class, DataSerializers.BYTE);
+    private static final DataParameter<Byte> CLIMBING =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntitySpider.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.monster.Spider.class, "DATA_FLAGS_ID");
 
     @Override
     protected void entityInit() {

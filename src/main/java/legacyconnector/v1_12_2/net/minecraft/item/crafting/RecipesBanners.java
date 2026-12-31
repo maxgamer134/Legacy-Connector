@@ -31,7 +31,7 @@ public class RecipesBanners {
         }
     }
 
-    /** A banner, one dye and the pattern's shape in dye (or the pattern's item) add that pattern, at most six. */
+    /** A banner, one dye and the pattern's shape in dye (or the pattern's item) add that pattern, at most six (a coremod may count them its own way: {@code CoremodSites1122.BANNER_LAYERS}). */
     public static class RecipeAddPattern extends legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
         @Override
         public boolean matches(InventoryCrafting inv, World worldIn) {
@@ -39,7 +39,7 @@ public class RecipesBanners {
             for (int i = 0; i < inv.getSizeInventory(); ++i) {
                 ItemStack stack = inv.getStackInSlot(i);
                 if (isBanner(stack)) {
-                    if (banner || TileEntityBanner.getPatterns(stack) >= 6) return false;
+                    if (banner || org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.bannerLayers(TileEntityBanner.getPatterns(stack)) >= 6) return false;
                     banner = true;
                 }
             }

@@ -838,6 +838,7 @@ public final class ItemBridge {
     public static synchronized void retryFailedDiscovery() {
         retryFailedDiscovery(null);
         findDroppedSubtypes();
+        addUnlistedBlockSubtypes();
         learnSubtypeNames();
     }
 
@@ -979,6 +980,67 @@ public final class ItemBridge {
         }
     }
 
+    /**
+     * With raised metadata limits: an item for each value of a block that no item list names although it is a subtype, once one value above 15 is known: those the
+     * ore dictionary holds, and those the block drops as itself (see WideIds1710.unlisted). Absent from the item lists, as before.
+     */
+    private static void addUnlistedBlockSubtypes() {
+        if (!org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.ON) return;
+        int items = 0, blocks = 0;
+        Map<Item, TreeSet<Integer>> ores = oreDictionarySubtypes();
+        for (Item item : new ArrayList<>(MOD_ITEMS)) {
+            if (!(item instanceof ItemBlock ib) || ib.mcc$block() == null || item.mcc$variants.isEmpty() || item.mcc$damageCounter) continue;
+            Block block = ib.mcc$block();
+            TreeSet<Integer> known = new TreeSet<>(item.mcc$variants.keySet()), found = new TreeSet<>(ores.getOrDefault(item, new TreeSet<>()));
+            known.addAll(found);
+            if (known.last() <= 15) continue;
+            int before = items;
+            found.addAll(org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.unlisted(known, Short.MAX_VALUE,
+                    m -> ib.getMetadata(block.damageDropped(m)) == m ? m : -1));
+            found.removeAll(item.mcc$variants.keySet());
+            for (int meta : found) {
+                net.minecraft.world.item.Item made = blockVariant(ib, block, meta);
+                if (made == null) break;
+                UNLISTED_VARIANTS.add(made);
+                items++;
+                // an ore the mod leaves out of its own list is one of another world's ground: no deepslate form
+                if (meta > 15 && block.mcc$modern instanceof LegacyBlockAdapter base) base.sitsInOwnRock(ib.getMetadata(meta));
+            }
+            if (items > before) blocks++;
+        }
+        if (items > 0) LOG.info("{} subtype(s) of {} block(s) are in no item list, only in the ore dictionary or what the blocks drop; each has an item of its own, hidden from the recipe viewers", items, blocks);
+    }
+
+    /** The numbered subtypes of blocks that mods entered in the ore dictionary. */
+    private static Map<Item, TreeSet<Integer>> oreDictionarySubtypes() {
+        Map<Item, TreeSet<Integer>> out = new java.util.IdentityHashMap<>();
+        for (var stacks : legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.mcc$registrations().values()) {
+            for (ItemStack s : stacks) {
+                if (s == null || !(s.getItem() instanceof ItemBlock)) continue;
+                int meta = s.getItemDamage();
+                if (meta > 0 && meta < Short.MAX_VALUE) out.computeIfAbsent(s.getItem(), k -> new TreeSet<>()).add(meta);
+            }
+        }
+        return out;
+    }
+
+    private static final List<net.minecraft.world.item.Item> UNLISTED_VARIANTS = new ArrayList<>();
+
+    /** Registers the item of one more metadata of a block, null when the block is not a modern one. */
+    private static net.minecraft.world.item.Item blockVariant(ItemBlock item, Block block, int meta) {
+        if (!(block.mcc$modern instanceof LegacyBlockAdapter adapter)) return null;
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(adapter.block());
+        List<Runnable> late = new ArrayList<>();
+        net.minecraft.world.item.Item[] made = new net.minecraft.world.item.Item[1];
+        LegacyRegistrar.lateKinds(adapter.block(), () -> {
+            made[0] = registerKind(item, id, meta, new LegacyBlockItemAdapter(adapter, item, meta, properties(item)), false,
+                    org.kylebeep.legacyconnector.core.NameMappings.derived(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM, id), late);
+            item.mcc$variants.put(meta, made[0]);
+            late.forEach(Runnable::run);
+        });
+        return made[0];
+    }
+
     /** Whether the item still names the subtype (its name lookups do not throw). */
     private static boolean namesSubtype(Item item, int meta) {
         Item outer = discovering;
@@ -1015,6 +1077,7 @@ public final class ItemBridge {
     public static synchronized List<net.minecraft.world.item.ItemStack> droppedVariantStacks() {
         List<net.minecraft.world.item.ItemStack> out = new ArrayList<>();
         for (var v : DROPPED_VARIANTS) out.add(new net.minecraft.world.item.ItemStack(v));
+        for (var v : UNLISTED_VARIANTS) out.add(new net.minecraft.world.item.ItemStack(v));
         return out;
     }
 
@@ -1531,8 +1594,10 @@ public final class ItemBridge {
             if (item instanceof ItemBlock ib && ib.mcc$block() != null) {
                 ib.mcc$block().registerBlockIcons(new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(0, "textures/blocks"));
             }
-            int sprites = item.getSpriteNumber();
-            item.registerIcons(new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(sprites, sprites == 0 ? "textures/blocks" : "textures/items"));
+            // an item of a mod's own atlas gets that atlas: a map made here under its sprite number would take its place for good, with the item folder
+            item.registerIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap.mcc$forSpriteNumber(item.getSpriteNumber(),
+                    new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(0, "textures/blocks"),
+                    new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(1, "textures/items")));
         } catch (RuntimeException | LinkageError e) {
             LOG.debug("Icon registration for subtype discovery failed for {}", item, e);
         }
@@ -1672,10 +1737,8 @@ public final class ItemBridge {
             if (list.isEmpty()) NOTHING_LISTED.add(item);
             else LISTED_AT_REGISTRATION.computeIfAbsent(item, k -> new TreeSet<>()).addAll(metas);
             addUnlistedSubtypes(item, metas);
-            if (metas.size() > 512) {
-                LOG.warn("{} reports {} subtypes; flattening only the first 512", item, metas.size());
-                while (metas.size() > 512) metas.pollLast();
-            }
+            // every listed one: a material item holds thousands (each part of each material), and one without an item of its own would look like the first
+            if (metas.size() > 512) LOG.info("{} ({}) has {} subtypes", item.getClass().getName(), item.getUnlocalizedName(), metas.size());
         }
         return new ArrayList<>(metas);
     }
@@ -1746,6 +1809,13 @@ public final class ItemBridge {
 
     private static String loose(String s) {
         return s.replace("_", "").replace(".", "").toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static final java.util.Set<Item> WITHOUT_MODERN = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Names an item the game has no item for, once: stacks of it exist for the mods, but nobody can hold one. */
+    public static void noteNoModernItem(Item item, int meta) {
+        if (WITHOUT_MODERN.add(item)) LOG.info("No modern item for {} ({}), first asked for with damage {}", Item.itemRegistry.getNameForObject(item), item.getClass().getName(), meta);
     }
 
     public static net.minecraft.world.item.ItemStack toModern(Item item, int count, int meta) {

@@ -36,7 +36,7 @@ public final class NetCompat {
         URLConnection successor = RetiredServices.open(url);
         if (successor != null) return successor;
         resolve(url.getHost());
-        URLConnection connection = url.openConnection();
+        URLConnection connection = org.kylebeep.legacyconnector.core.TranslatedJars.address(url).openConnection();
         bound(connection);
         return connection;
     }
