@@ -50,6 +50,19 @@ class AlphaRenderType1165Test {
         assertEquals(0.0F, RenderTypes1165.holderForTest(ClientCalls1165.renderTypeState(RenderTypes1165.dragonExplosionAlpha(SKIN, 0.0F))).cutoff);
     }
 
+    /** 1.16's {@code RenderType.outline(texture, cull)} (func_239265_a_): the outline a glowing entity gets, with the culling asked for. */
+    @Test
+    void theOutlineKeepsItsCulling() {
+        RenderType both = RenderType.outline(SKIN);
+        RenderType open = RenderTypes1165.outline(SKIN, net.minecraft.client.renderer.RenderStateShard.NO_CULL);
+        RenderType culled = RenderTypes1165.outline(SKIN, net.minecraft.client.renderer.RenderStateShard.CULL);
+        assertSame(both, open, "the game's own");
+        assertNotSame(open, culled);
+        assertSame(culled, RenderTypes1165.outline(SKIN, net.minecraft.client.renderer.RenderStateShard.CULL));
+        assertTrue(open.isOutline() && culled.isOutline());
+        assertTrue(ClientCalls1165.renderTypeState(culled).toString().contains("test:textures/entity/skin.png"));
+    }
+
     @Test
     void oneTypeForEachTextureAndCutOffAndNoEndlessList() {
         RenderType half = RenderTypes1165.dragonExplosionAlpha(SKIN, 0.5F);
