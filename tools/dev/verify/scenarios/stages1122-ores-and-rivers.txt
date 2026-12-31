@@ -33,9 +33,10 @@ cmd /gamestage add @s miner
 wait 60
 expect within 20 ^WITH minecraft:block/coal_ore$ :: 'WITH '+face()
 shot stages1122-ores-seen
-expect ^RIVERS [1-9]\d* placed$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=0;server.executeBlocking(function(){var x=-10;R.BLOCK.keySet().forEach(function(k){if(k.getNamespace()=='streams'){if(x<=10){server.overworld().setBlock(new P(x,148,7),R.BLOCK.get(k).defaultBlockState(),18);x+=2}n++}})});return 'RIVERS '+n+' placed'})()
+# nine of water and two of lava: Streams has both
+expect ^RIVERS [1-9]\d* placed$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),w=[],o=[];R.BLOCK.keySet().forEach(function(k){if(k.getNamespace()=='streams')(k.getPath().indexOf('water')>=0?w:o).push(k)});server.executeBlocking(function(){var all=w.slice(0,9).concat(o.slice(0,2));for(var i=0;i<all.length;i++)server.overworld().setBlock(new P(-10+2*i,148,7),R.BLOCK.get(all[i]).defaultBlockState(),18)});return 'RIVERS '+(w.length+o.length)+' placed'})()
 wait 20
-expect ^WATER 11 of 11 own currents [1-9]\d*$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),T=Java.type('net.minecraft.tags.FluidTags').WATER,w=0,f=0;mc.executeBlocking(function(){for(var x=-10;x<=10;x+=2){var p=new P(x,148,7),s=mc.level.getFluidState(p);if(s.is(T)&&(''+mc.level.getBlockState(p)).indexOf('streams')>=0){w++;if(s.getFlow(mc.level,p).length()>0.01)f++}}});return 'WATER '+w+' of 11 own currents '+f})()
+expect ^WATER 9 LAVA 2 own currents [1-9]\d*$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),T=Java.type('net.minecraft.tags.FluidTags'),w=0,l=0,f=0;mc.executeBlocking(function(){for(var x=-10;x<=10;x+=2){var p=new P(x,148,7),s=mc.level.getFluidState(p);if((''+mc.level.getBlockState(p)).indexOf('streams')<0)continue;if(s.is(T.WATER))w++;if(s.is(T.LAVA))l++;if(s.getFlow(mc.level,p).length()>0.01)f++}});return 'WATER '+w+' LAVA '+l+' own currents '+f})()
 cmd /tp @s 0.5 150 4.5 0 45
 wait 60
 shot stages1122-river
