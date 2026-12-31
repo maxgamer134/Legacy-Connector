@@ -1,0 +1,17 @@
+# Object streams of a hosted mod without a filter of its own, and with one merged into the filter it finds (claude/gaps-stream-filter).
+# EnderCore writes its settings to an object stream and reads them back with a stream class of its own at every login (PacketConfigSync).
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+world: minecraft:flat
+failures: all
+
+wait 40
+js SYNC=Java.type('com.enderio.core.common.config.PacketConfigSync'); PROC=Java.type('com.enderio.core.common.config.ConfigProcessor'); BUF=Java.type('io.netty.buffer.Unpooled'); GET=function(c,n,o){var f=c.class.getDeclaredField(n); f.setAccessible(true); return f.get(o);}; 'ready'
+# 1. the mod's own packet, written and read back: every setting there, none lost
+expect ^settings=[1-9][0-9]* same=true$ :: (function(){try{var p=GET(PROC,'processorMap',null).values().iterator().next(), a=new SYNC(p), b=new SYNC(), buf=BUF.buffer(); a.toBytes(buf); b.fromBytes(buf); var x=GET(SYNC,'configValues',a), y=GET(SYNC,'configValues',b); return 'settings='+(y==null?0:y.size())+' same='+(y!=null&&x.keySet().equals(y.keySet()));}catch(e){return 'ERR '+e;}})()
+# 2. the layer's stream with a filter merged into the one found there, as Comes Alive does it: both orders end, and the mod's refusal counts
+js LD=Java.type('org.kylebeep.legacyconnector.compat.jdk.LegacyDeserialization'); OIF=Java.type('java.io.ObjectInputFilter'); ST=Java.type('java.io.ObjectInputFilter$Status'); 'ready'
+js READ=function(answer,last){try{var o=new (Java.type('java.io.ByteArrayOutputStream'))(), w=new (Java.type('java.io.ObjectOutputStream'))(o), l=new (Java.type('java.util.ArrayList'))(); l.add('a'); w.writeObject(l); w.close(); var s=LD.objectInputStream(new (Java.type('java.io.ByteArrayInputStream'))(o.toByteArray())), own=new (Java.extend(OIF,{checkInput:function(i){return answer;}}))(), f=s.getObjectInputFilter(); LD.setObjectInputFilter(s,last?OIF.merge(f,own):OIF.merge(own,f)); return ''+s.readObject();}catch(e){return (''+e).indexOf('StackOverflow')>=0?'ENDLESS':(''+e).indexOf('REJECTED')>=0?'REFUSED':'ERR '+e;}}; 'ready'
+expect ^merged=\[a\],\[a\],\[a\],\[a\]$ :: 'merged='+[READ(ST.UNDECIDED,false),READ(ST.UNDECIDED,true),READ(ST.ALLOWED,false),READ(ST.ALLOWED,true)].join(',')
+expect ^refused=REFUSED,REFUSED$ :: 'refused='+[READ(ST.REJECTED,false),READ(ST.REJECTED,true)].join(',')
+logabsent StackOverflowError
+logabsent Refused to deserialize

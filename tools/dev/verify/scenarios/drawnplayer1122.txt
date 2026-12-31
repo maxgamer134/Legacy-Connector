@@ -1,0 +1,32 @@
+# claude/gaps-drawn-players c7fb0ecf5a: a player a mod draws itself (RenderManager.renderEntity, here from a RenderWorldLastEvent handler registered
+# from JavaScript) asks RenderPlayerEvent and shows the chosen skin layers; the chat name of an item has its own rarity's colour (Actually Additions'
+# emerald chestplate: getForgeRarity RARE only). MUST FAIL on cefbaf7da2: "pre=yes,post=yes" (control: no,no), "hat=false,jacket=false,sleeve=true"
+# (control: true,true,true), "AQUA" (control: WHITE). The first failure ends the scene: check the later lines on the control by removing the earlier.
+mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+wait 3
+
+js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; M=J('net.minecraft.client.Minecraft'); MF=J('net.minecraftforge.common.MinecraftForge'); IEL=J('net.minecraftforge.fml.common.eventhandler.IEventListener'); PRI=J('net.minecraftforge.fml.common.eventhandler.EventPriority'); PRE=Java.type('legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderPlayerEvent$Pre'); POST=Java.type('legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderPlayerEvent$Post'); RWL=J('net.minecraftforge.client.event.RenderWorldLastEvent'); 'ready'
+js f=MF.EVENT_BUS.getClass().getDeclaredField('busID'); f.setAccessible(true); ID=f.getInt(MF.EVENT_BUS); ON_=function(ev,fn){ev.getListenerList().register(ID,PRI.NORMAL,new IEL({invoke:fn}));}; NPRE=0; NPOST=0; NDRAW=0; FAIL=''; ON_(new PRE(null,null,0,0,0,0),function(e){NPRE++;}); ON_(new POST(null,null,0,0,0,0),function(e){NPOST++;}); ON_(new RWL(null,0),function(e){try{var mcc=M.getMinecraft(); NDRAW++; mcc.getRenderManager().renderEntity(M.mcc$get$player(mcc),0.0,-1.62,3.0,0.0,e.getPartialTicks(),false);}catch(x){FAIL=''+x;}}); 'listening'
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 40
+expect ^drawn=yes,fail=$ :: 'drawn='+(NDRAW>0?'yes':'no')+',fail='+FAIL
+expect ^pre=yes,post=yes$ :: 'pre='+(NPRE>0?'yes':'no')+',post='+(NPOST>0?'yes':'no')
+js PART=Java.type('net.minecraft.world.entity.player.PlayerModelPart'); mc.options.toggleModelPart(PART.HAT,false); mc.options.toggleModelPart(PART.JACKET,false); 'off'
+wait 40
+js LAYERS=function(){var mcc=M.getMinecraft(), m=mcc.getRenderManager().getEntityRenderObject(M.mcc$get$player(mcc)).getMainModel(); return 'hat='+m.bipedHeadwear.showModel+',jacket='+m.bipedBodyWear.showModel+',sleeve='+m.bipedLeftArmwear.showModel;}; 'ready'
+expect ^hat=false,jacket=false,sleeve=true$ :: LAYERS()
+# judge: the player's own figure standing 3 blocks ahead, seen from behind, textured. Wrong: nothing there, or a white or garbled figure.
+# (A default skin's outer layers are nearly empty: the expect line, not the picture, decides about hat and jacket.)
+shot drawnplayer1122
+js mc.options.toggleModelPart(PART.HAT,true); mc.options.toggleModelPart(PART.JACKET,true); 'on'
+js ST=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'); R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); CHEST=function(){return new (Java.type('net.minecraft.world.item.ItemStack'))(R.ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('actuallyadditions:item_chest_emerald')));}; 'ready'
+expect ^actuallyadditions:item_chest_emerald$ :: ''+R.ITEM.getKey(CHEST().getItem())
+expect ^AQUA$ :: ''+ST.fromModern(CHEST()).getTextComponent().getStyle().getColor().name()

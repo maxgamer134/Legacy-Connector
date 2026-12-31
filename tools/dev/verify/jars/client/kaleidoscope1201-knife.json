@@ -1,0 +1,5 @@
+{"suite": "kaleidoscope1201-knife",
+ "jars": [
+  {"line": ["1.20.1", "kaleidoscopecookery-1.8.0-forge+mc1.20.1"], "file": "kaleidoscopecookery-1.8.0-forge+mc1.20.1.jar", "project": "v17FatAc", "version": "BecN5KQL", "size": 4001414, "sha1": "84f26856ecfe451247b3ae5173aed1cbb7f1b462", "sha512": "a9f3d4fe51c1cf9143e2ca3248833c0005b21fe34d0aa35cb4fecd03f6e8e90d2ee8172f36aef88b11b18b7d078570cee38fb793bc9df6d1c1c19040c7067e1a", "url": "https://cdn.modrinth.com/data/v17FatAc/versions/BecN5KQL/kaleidoscopecookery-1.8.0-forge%2Bmc1.20.1.jar"}
+ ],
+ "missing": []}

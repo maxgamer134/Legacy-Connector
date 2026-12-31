@@ -1,0 +1,5 @@
+{"suite": "bumblezone1201-wrath",
+ "jars": [
+  {"line": ["1.20.1", "the_bumblezone-7.20.3+1.20.1-forge"], "file": "the_bumblezone-7.20.3+1.20.1-forge.jar", "project": "38tpSycf", "version": "dsAwW0Ad", "size": 83319275, "sha1": "730d31b32d671a7e973226b1c9b7322be6e595f9", "sha512": "c65a3a386d6a7a8f88f522ffd0c6c3283a5c9f6a8fefcf2d6e1b5086555329ebb7c7e90616059d36aaaefdf6abf2af64728c57d614143d32341620548f7a875e", "url": "https://cdn.modrinth.com/data/38tpSycf/versions/dsAwW0Ad/the_bumblezone-7.20.3%2B1.20.1-forge.jar"}
+ ],
+ "missing": []}

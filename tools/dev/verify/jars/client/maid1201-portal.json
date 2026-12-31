@@ -1,0 +1,5 @@
+{"suite": "maid1201-portal",
+ "jars": [
+  {"line": ["1.20.1", "touhoulittlemaid-1.5.3-forge+mc1.20.1"], "file": "touhoulittlemaid-1.5.3-forge+mc1.20.1.jar", "project": "R0bDWFAW", "version": "g1SKoGQJ", "size": 24413134, "sha1": "9097a2a57e7ed639bca072dd62e4a9257e86db89", "sha512": "12f29c14e806bf3aeb4f8399ac02199b419426905a27c3b9c7e019ef9daace09bc40d9b2c5c41ee730ce4b67eda5d0e93e8a8f32879b96b70e6003952c651716", "url": "https://cdn.modrinth.com/data/R0bDWFAW/versions/g1SKoGQJ/touhoulittlemaid-1.5.3-forge%2Bmc1.20.1.jar"}
+ ],
+ "missing": []}

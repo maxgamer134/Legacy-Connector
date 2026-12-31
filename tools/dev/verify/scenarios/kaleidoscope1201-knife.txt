@@ -1,0 +1,47 @@
+# claude/gaps-1201-old-answers 84b26de75f (control cefbaf7da2), 1.20.1: a predicate a mod reads itself keeps its "tag" (b3cd883100).
+# KaleidoscopeCookery 1.8.0: loot_tables/pig.json (added to minecraft:entities/pig by its global loot modifier) gives 1..2 kaleidoscope_cookery:oil, one roll,
+# no chance, under kaleidoscope_cookery:advance_entity_match_tool {"slot":"mainhand","predicate":{"tag":"kaleidoscope_cookery:kitchen_knife"}}.
+# The condition's serializer reads the predicate with ItemPredicate.fromJson; on the control 1.21.1's codec ignores "tag", so every item matches.
+# MUST FAIL on cefbaf7da2: "STICK pigs=3 dead=3 porkchop=true oil=0" (expected there: oil=3..6). The KNIFE line passes on both: it proves the drop works.
+# Three adult pigs per item, killed by a player attack on the server thread with the item in the main hand; counted in the same task.
+mods: 1.20.1 kaleidoscopecookery-1.8.0-forge+mc1.20.1
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doMobLoot true
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /weather clear
+cmd /time set noon
+cmd /clear @s
+cmd /tp @s 20.5 -60 -5.5 0 15
+wait 20
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); RL=Java.type('net.minecraft.resources.ResourceLocation'); BP=Java.type('net.minecraft.core.BlockPos'); AB=Java.type('net.minecraft.world.phys.AABB'); IE=Java.type('net.minecraft.world.entity.item.ItemEntity'); IS=Java.type('net.minecraft.world.item.ItemStack'); MS=Java.type('net.minecraft.world.entity.MobSpawnType'); HAND=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND; TK=Java.type('net.minecraft.tags.TagKey'); KNIVES=TK.create(Java.type('net.minecraft.core.registries.Registries').ITEM, RL.parse('kaleidoscope_cookery:kitchen_knife')); 'ready'
+js DROPS=function(x){return server.overworld().getEntitiesOfClass(IE.class, new AB(new BP(x,-60,3)).inflate(1.0));}; 'ready'
+js KILL=function(x,item){return ON(function(){var l=server.overworld(), p=server.getPlayerList().getPlayers().get(0); var old=DROPS(x); for(var i=0;i<old.size();i++) old.get(i).discard(); p.setItemInHand(HAND, new IS(R.ITEM.get(RL.parse(item)))); var dead=0; for(var n=0;n<3;n++){var m=R.ENTITY_TYPE.get(RL.parse('minecraft:pig')).spawn(l, new BP(x,-60,3), MS.COMMAND); m.setBaby(false); m.setNoAi(true); m.hurt(p.damageSources().playerAttack(p), 1000.0); if(m.isDeadOrDying()) dead++;} var f=DROPS(x), pork=0, oil=0; for(var i=0;i<f.size();i++){var s=f.get(i).getItem(), id=''+R.ITEM.getKey(s.getItem()); if(id=='minecraft:porkchop') pork+=s.getCount(); if(id=='kaleidoscope_cookery:oil') oil+=s.getCount();} log.info('pigs at '+x+' killed with '+item+': porkchop='+pork+' oil='+oil); return 'pigs=3 dead='+dead+' porkchop='+(pork>=3)+' oil='+oil;});}; 'ready'
+
+# the knife is in the mod's tag and the stick is not (the tag itself loaded)
+expect ^TAG knife=true stick=false$ :: 'TAG '+ON(function(){return 'knife='+new IS(R.ITEM.get(RL.parse('kaleidoscope_cookery:iron_kitchen_knife'))).is(KNIVES)+' stick='+new IS(R.ITEM.get(RL.parse('minecraft:stick'))).is(KNIVES);})
+
+# knife pigs at x 22 (LEFT of the picture), stick pigs at x 18 (RIGHT)
+js K='KNIFE '+KILL(22, 'kaleidoscope_cookery:iron_kitchen_knife'); log.info(K); K
+expect ^KNIFE pigs=3 dead=3 porkchop=true oil=[3-6]$ :: K
+js S='STICK '+KILL(18, 'minecraft:stick'); log.info(S); S
+expect ^STICK pigs=3 dead=3 porkchop=true oil=0$ :: S
+
+# past the death animation
+wait 40
+cmd /clear @s
+cmd /tp @s 20.5 -60 0.8 0 32
+wait 30
+# judge: right: LEFT group: raw porkchops AND the mod's oil item lying on the grass; RIGHT group: raw porkchops only.
+# judge: wrong: any oil in the right group (the control), no oil in the left group, a purple/black or missing item.
+shot kaleidoscope1201-knife-drops
+
+js ON(function(){var n=0; [18,22].forEach(function(x){var f=DROPS(x); for(var i=0;i<f.size();i++){f.get(i).discard(); n++;}}); return 'removed '+n;})

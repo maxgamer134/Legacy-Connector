@@ -1,0 +1,54 @@
+# claude/gaps-1201-old-answers 84b26de75f (control cefbaf7da2), 1.20.1: cures declared by a mod's interface over IForgeMobEffect are asked (246ec0cdd5).
+# The Bumblezone 7.20.3: WrathOfTheHiveEffect.bz$getCurativeItems returns an empty list (nothing cures it); mixin/forge/effect/EffectExtensionMixin, an
+# interface extending IForgeMobEffect, turns that into getCurativeItems. On the control the bridge exists for MobEffect classes only, so milk cures it.
+# MUST FAIL on cefbaf7da2: "AFTER hand=minecraft:bucket speed=false wrath=true" (expected there: wrath=false). BEFORE passes on both.
+# speed=false and the empty bucket prove that the milk was really drunk.
+# The mod removes Wrath by itself: (1) in Peaceful (BeeAggression.playerTick, WrathOfTheHiveEffect.applyEffectTick) and (2) every tick outside the Bumblezone
+# dimension unless allowWrathOfTheHiveOutsideBumblezone, which is false by default (BeeAggression.playerTick). So: difficulty normal and that field true,
+# both put back at the end. Amplifier 0: from 2 on the effect spawns bees.
+mods: 1.20.1 the_bumblezone-7.20.3+1.20.1-forge
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /clear @s
+cmd /effect clear @s
+# looking up into the air: the right-click drinks and touches no block
+cmd /tp @s -20.5 -60 0.5 0 -30
+wait 20
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); RL=Java.type('net.minecraft.resources.ResourceLocation'); NORMAL=Java.type('net.minecraft.world.Difficulty').NORMAL; CFG=Java.type('com.telepathicgrunt.the_bumblezone.configs.BzBeeAggressionConfigs'); 'ready'
+js D0=server.getWorldData().getDifficulty(); ALLOW0=CFG.allowWrathOfTheHiveOutsideBumblezone; 'was '+D0+' '+ALLOW0
+expect ^SETUP allow=true difficulty=NORMAL$ :: (function(){CFG.allowWrathOfTheHiveOutsideBumblezone=true; return 'SETUP allow='+CFG.allowWrathOfTheHiveOutsideBumblezone+' difficulty='+ON(function(){server.setDifficulty(NORMAL, true); return server.getWorldData().getDifficulty().name();});})()
+js STATE=function(){return ON(function(){var p=server.getPlayerList().getPlayers().get(0), has=function(id){return p.hasEffect(R.MOB_EFFECT.getHolder(RL.parse(id)).get());}; return 'hand='+R.ITEM.getKey(p.getMainHandItem().getItem())+' speed='+has('minecraft:speed')+' wrath='+has('the_bumblezone:wrath_of_the_hive');});}; 'ready'
+
+cmd /gamemode survival @s
+slot 0
+wait 5
+cmd /item replace entity @s weapon.mainhand with minecraft:milk_bucket
+cmd /effect give @s the_bumblezone:wrath_of_the_hive 600 0
+cmd /effect give @s minecraft:speed 600 0
+# past the mod's checks (every tick, and every 20 ticks)
+wait 40
+expect ^BEFORE hand=minecraft:milk_bucket speed=true wrath=true$ :: 'BEFORE '+STATE()
+holduse 40
+wait 40
+js A='AFTER '+STATE(); log.info(A); A
+expect ^AFTER hand=minecraft:bucket speed=false wrath=true$ :: 'AFTER '+STATE()
+inv
+# judge: right: the inventory lists one effect, Wrath of the Hive (with its icon, level I, running time), and no Speed; an empty bucket in the first slot.
+# judge: wrong: no effect listed (the control), Speed still listed, a full milk bucket, a purple/black icon.
+shot bumblezone1201-wrath-inventory
+js mc.setScreen(null); 'closed'
+
+cmd /effect clear @s
+cmd /clear @s
+cmd /gamemode creative @s
+js CFG.allowWrathOfTheHiveOutsideBumblezone=ALLOW0; ON(function(){server.setDifficulty(D0, true); return 'restored '+D0;})

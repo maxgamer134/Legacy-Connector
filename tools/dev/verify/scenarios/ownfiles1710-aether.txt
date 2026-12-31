@@ -1,0 +1,11 @@
+# A 1.7.10 mod's own files below assets/ are found where the mod put them (claude/gaps-own-asset-files): the Aether ships JSON recipes, which the loader moves.
+# The mod itself does not read them; the scene asks as the mod's translated code would, with the mod's own class.
+mods: 1.7.10 aether-1.7.10-v1.1.2.5
+world: minecraft:flat
+failures: all
+wait 40
+js RC=Java.type('org.kylebeep.legacyconnector.compat.jdk.ResourceCompat'); AE=Java.type('com.gildedgames.the_aether.Aether').class; TXT=function(p){var i=RC.getResourceAsStream(AE,p); if(i==null) return 'none'; var s=new (Java.type('java.lang.String'))(i.readAllBytes()); i.close(); return s;}; 'ready'
+expect ^recipe=true$ :: 'recipe='+(TXT('/assets/aether_legacy/recipes/aerogel_slab.json').indexOf('aerogel')>=0)
+expect ^by loader=true$ :: 'by loader='+(RC.getResourceAsStream(AE.getClassLoader(),'assets/aether_legacy/recipes/aerogel_stairs.json')!=null)
+expect ^absent=none$ :: 'absent='+TXT('/assets/aether_legacy/recipes/there_is_none.json')
+logabsent (NoClassDefFoundError|NoSuchMethodError)

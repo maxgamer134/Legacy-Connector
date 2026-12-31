@@ -1,0 +1,42 @@
+# Owed scene, claude/gaps-own-tiles c53c1b0e77 (1.7.10): a mod's own moving piston finishes and pushes; the player inventory reads.
+# API only (JavaScript drives the old classes, as a mod's own code would). IronChest is there only to start the 1.7.10 layer.
+# MUST FAIL on 1fce4a028f: "block=minecraft:stone" (control: minecraft:moving_piston), "pushed=true" (false), "has=true" (false),
+# "slot9=3xdiamond" (control: empty).
+mods: 1.7.10 IronChest-6.2.0
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /tp @s 4.5 -60 1.5 0 25
+cmd /clear @s
+wait 3
+cmd /kill @e[type=!minecraft:player]
+cmd /summon minecraft:pig 4.5 -60 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["owedpig"]}
+wait 5
+
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js MS=J('net.minecraft.server.MinecraftServer'); Blocks=J('net.minecraft.init.Blocks'); Items=J('net.minecraft.init.Items'); R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js ON(function(){var w=MS.getServer().worldServerForDimension(0); w.setBlock(4,-60,4,Blocks.piston_extension,0,3); var t=new (J('net.minecraft.tileentity.TileEntityPiston'))(Blocks.stone,0,1,true,false); t.setWorldObj(w); t.xCoord=4; t.yCoord=-60; t.zCoord=4; t.updateEntity(); t.updateEntity(); t.updateEntity(); return 'ticked';})
+expect ^block=minecraft:stone$ :: ON(function(){return 'block='+R.BLOCK.getKey(server.overworld().getBlockState(new BP(4,-60,4)).getBlock());})
+expect ^pushed=true$ :: ON(function(){var it=server.overworld().getAllEntities().iterator(); while(it.hasNext()){var e=it.next(); if(e.getTags().contains('owedpig')) return 'pushed='+(e.getY()>-59.5);} return 'no pig';})
+wait 10
+# judge: a stone block on the grass with the pig on or above its top. Wrong: no stone, or the pig inside the block.
+shot tiles1710-piston
+
+# Player inventory: a renamed diamond still counts as a diamond; a 1.7.10 saved list loads.
+cmd /give @s minecraft:diamond[minecraft:custom_name='"named"']
+wait 5
+js EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); INV=function(){return EB.wrap(server.getPlayerList().getPlayers().get(0)).inventory;}; 'ready'
+expect ^has=true$ :: ON(function(){return 'has='+INV().hasItemStack(new (J('net.minecraft.item.ItemStack'))(Items.diamond));})
+cmd /clear @s
+wait 3
+js ON(function(){var T=J('net.minecraft.nbt.NBTTagCompound'), l=new (J('net.minecraft.nbt.NBTTagList'))(), c=new T(); c.setByte('Slot',9); c.setShort('id',J('net.minecraft.item.Item').getIdFromItem(Items.diamond)); c.setByte('Count',3); c.setShort('Damage',0); l.appendTag(c); INV().readFromNBT(l); return 'read';})
+expect ^slot9=3xdiamond$ :: ON(function(){var s=INV().getStackInSlot(9); return s==null?'slot9=empty':'slot9='+s.stackSize+'x'+(s.getItem()==Items.diamond?'diamond':'other');})
+
+cmd /clear @s
+cmd /setblock 4 -60 4 minecraft:air
+cmd /kill @e[type=!minecraft:player]

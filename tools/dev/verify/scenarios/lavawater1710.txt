@@ -1,0 +1,59 @@
+# claude/gaps-small-1231 631b7bf34c (922ba127c4), 1.7.10. Control: 5fd694189c (the branch's base line without it).
+# Real mod: Biomes O' Plenty 2.1.0; its poison is a BlockFluidClassic of Material.field_151586_h (water).
+# Original (javap): BlockLiquid beside or under the water MATERIAL: lava level 0 becomes obsidian, 1 to 4 cobblestone, thinner stays;
+# BlockDynamicLiquid.updateTick: lava above the water material makes stone of it and stays above.
+# MUST FAIL on control: the lines marked so (there the lava stays lava and the mod's fluid stays under it). Guards pass on both sides.
+mods: 1.7.10 BiomesOPlenty-1.7.10-2.1.0.1889
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /gamerule randomTickSpeed 0
+cmd /time set day
+cmd /kill @e[type=!minecraft:player]
+# four trenches of two cells (x=2 the mod's fluid, x=3 lava): z=5 source, z=9 flowing, z=13 thin, z=17 the game's own water; a pit with a glass front at x=8
+cmd /fill 1 -60 4 4 -60 18 minecraft:stone
+cmd /fill 2 -60 5 3 -60 5 minecraft:air
+cmd /fill 2 -60 9 3 -60 9 minecraft:air
+cmd /fill 2 -60 13 3 -60 13 minecraft:air
+cmd /fill 2 -60 17 3 -60 17 minecraft:air
+cmd /fill 7 -60 4 9 -58 6 minecraft:stone
+cmd /fill 8 -60 5 8 -58 5 minecraft:air
+cmd /fill 8 -60 4 8 -59 4 minecraft:glass
+cmd /tp @s 3.0 -59 4.3 0 55
+wait 20
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos'); LV=Java.type('net.minecraft.world.level.block.LiquidBlock').LEVEL; BL=Java.type('net.minecraft.world.level.block.Blocks'); 'ready'
+js FLUID=null; (function(){var it=R.BLOCK.keySet().iterator(); while(it.hasNext()){var k=it.next(); if(''+k.getNamespace()=='biomesoplenty' && /poison$/.test(''+k.getPath())) FLUID=k;}})(); ID=function(x,y,z){return ''+R.BLOCK.getKey(server.overworld().getBlockState(new BP(x,y,z)).getBlock());}; AT=function(x,y,z){return ON(function(){return ID(x,y,z);});}; KIND=function(x,y,z){var i=AT(x,y,z); return i==''+FLUID?'fluid':i;}; ''+FLUID
+# guard: the mod's fluid block is there
+expect ^biomesoplenty:.+$ :: ''+FLUID
+# both blocks of a trench in one step of the server, read in the same step: nothing has flowed yet
+js MEET=function(z,left,level){return ON(function(){var L=server.overworld(); L.setBlock(new BP(2,-60,z),left,3); L.setBlock(new BP(3,-60,z),BL.LAVA.defaultBlockState().setValue(LV,Java.type('java.lang.Integer').valueOf(level)),3); var l=ID(2,-60,z); return (l==''+FLUID?'fluid':l)+' '+ID(3,-60,z);});}; MOD=R.BLOCK.get(FLUID).defaultBlockState(); 'ready'
+js A=MEET(5,MOD,0); B=MEET(9,MOD,2); C=MEET(13,MOD,6); W=MEET(17,BL.WATER.defaultBlockState(),0); A+' | '+B+' | '+C+' | '+W
+# MUST FAIL on control: fluid minecraft:lava
+expect ^fluid minecraft:obsidian$ :: A
+# MUST FAIL on control: fluid minecraft:lava
+expect ^fluid minecraft:cobblestone$ :: B
+# guard: thin lava (level 6) stays lava
+expect ^fluid minecraft:lava$ :: C
+# guard: the game's own water does it on both sides
+expect ^minecraft:water minecraft:obsidian$ :: W
+js ON(function(){var L=server.overworld(); L.setBlock(new BP(8,-60,5),MOD,3); L.setBlock(new BP(8,-59,5),BL.LAVA.defaultBlockState(),3); return 'poured';})
+wait 80
+# MUST FAIL on control: below=fluid
+expect within 10 ^below=minecraft:stone$ :: 'below='+KIND(8,-60,5)
+# guard: the lava stands above it
+expect ^above=minecraft:lava$ :: 'above='+KIND(8,-59,5)
+# judge: right cell the mod's fluid, left cell obsidian (control: lava)
+shot lavawater1710-source
+cmd /tp @s 3.0 -59 8.3 0 55
+wait 10
+# judge: right cell the mod's fluid, left cell cobblestone (control: lava or what flowed)
+shot lavawater1710-flow
+cmd /tp @s 8.5 -60 1.4 0 5
+wait 10
+# judge: behind the glass lava above, plain stone below (control: the mod's fluid below)
+shot lavawater1710-below

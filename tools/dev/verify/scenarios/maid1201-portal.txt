@@ -1,0 +1,53 @@
+# claude/gaps-1201-old-answers 84b26de75f (control cefbaf7da2), 1.20.1: a portal asks an entity's own changeDimension(level, teleporter) (84b26de75f).
+# Touhou Little Maid 1.5.3: EntityMaid.changeDimension(ServerLevel, ITeleporter) never travels: up to 16 times TeleportHelper.teleport (a random spot near
+# her; each success adds Glowing for 200 ticks), then null. No other condition than server level and not removed (tamed or not). On the control 1.21.1's
+# Entity.handlePortal calls changeDimension(DimensionTransition) only, so the maid goes to the Nether.
+# MUST FAIL on cefbaf7da2: "MAID overworld=true nether=false glowing=true PIG overworld=false nether=true" (expected there:
+# "MAID overworld=false nether=true glowing=false PIG overworld=false nether=true"). The pig in the second portal proves that the portals work.
+# The mobs keep their AI: a NoAI mob does not move, so 1.21.1 never sees it inside a portal. Non-players cross on the first tick.
+mods: 1.20.1 touhoulittlemaid-1.5.3-forge+mc1.20.1
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /tp @s 33.5 -60 3.5 0 10
+wait 20
+# two full frames (4 wide, 5 high, the bottom in the floor), then their 2x3 insides
+cmd /fill 29 -61 8 32 -57 8 minecraft:obsidian
+cmd /fill 30 -60 8 31 -58 8 minecraft:nether_portal[axis=x]
+cmd /fill 35 -61 8 38 -57 8 minecraft:obsidian
+cmd /fill 36 -60 8 37 -58 8 minecraft:nether_portal[axis=x]
+wait 20
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); RL=Java.type('net.minecraft.resources.ResourceLocation'); BP=Java.type('net.minecraft.core.BlockPos'); MS=Java.type('net.minecraft.world.entity.MobSpawnType'); NETHER=Java.type('net.minecraft.world.level.Level').NETHER; GLOW=Java.type('net.minecraft.world.effect.MobEffects').GLOWING; U={}; 'ready'
+expect ^PORTALS 12$ :: 'PORTALS '+ON(function(){var n=0; [30,31,36,37].forEach(function(x){for(var y=-60;y<=-58;y++){if(''+R.BLOCK.getKey(server.overworld().getBlockState(new BP(x,y,8)).getBlock())=='minecraft:nether_portal') n++;}}); return n;})
+
+js SPAWNED=ON(function(){var l=server.overworld(), p=server.getPlayerList().getPlayers().get(0); var make=function(id,x){var m=R.ENTITY_TYPE.get(RL.parse(id)).spawn(l, new BP(x,-60,8), MS.COMMAND); m.setInvulnerable(true); m.setPersistenceRequired(); return m;}; var maid=make('touhou_little_maid:maid', 31); maid.tame(p); maid.moveTo(31.0, -60.0, 8.5, 180.0, 0.0); var pig=make('minecraft:pig', 37); pig.setBaby(false); pig.moveTo(37.0, -60.0, 8.5, 180.0, 0.0); U.maid=maid.getUUID(); U.pig=pig.getUUID(); return 'maid='+R.ENTITY_TYPE.getKey(maid.getType())+' tame='+maid.isTame()+' pig='+R.ENTITY_TYPE.getKey(pig.getType());}); log.info(SPAWNED); SPAWNED
+expect ^maid=touhou_little_maid:maid tame=true pig=minecraft:pig$ :: SPAWNED
+
+# the chunk on the other side is held for 300 ticks
+wait 60
+js WHERE=function(){return ON(function(){var o=server.overworld(), n=server.getLevel(NETHER), m=o.getEntity(U.maid), mn=n.getEntity(U.maid); return 'MAID overworld='+(m!=null)+' nether='+(mn!=null)+' glowing='+(m!=null&&m.hasEffect(GLOW))+' PIG overworld='+(o.getEntity(U.pig)!=null)+' nether='+(n.getEntity(U.pig)!=null);});}; 'ready'
+js W=WHERE(); log.info(W); W
+expect ^MAID overworld=true nether=false glowing=true PIG overworld=false nether=true$ :: WHERE()
+
+# for the picture: the maid that stayed (she teleported somewhere near) is put in front of her portal
+js ON(function(){var m=server.overworld().getEntity(U.maid); if(m==null) return 'no maid here'; m.setNoAi(true); m.removeEffect(GLOW); m.teleportTo(31.0, -60.0, 6.5); m.setYRot(180.0); m.setYHeadRot(180.0); m.setYBodyRot(180.0); return 'placed';})
+cmd /tp @s 31.0 -60 4.0 0 8
+wait 30
+# judge: right: the maid (a small human figure with face, hair and dress) stands in the overworld in front of a lit nether portal.
+# judge: wrong: only the portal and no maid (the control), a missing or purple/black model or texture.
+shot maid1201-portal-stayed
+
+js ON(function(){var n=0; [server.overworld(), server.getLevel(NETHER)].forEach(function(l){[U.maid, U.pig].forEach(function(u){var e=l.getEntity(u); if(e!=null){e.discard(); n++;}});}); return 'removed '+n;})
+cmd /fill 29 -60 8 32 -57 8 minecraft:air
+cmd /fill 29 -61 8 32 -61 8 minecraft:grass_block
+cmd /fill 35 -60 8 38 -57 8 minecraft:air
+cmd /fill 35 -61 8 38 -61 8 minecraft:grass_block

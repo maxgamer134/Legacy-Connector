@@ -1,0 +1,22 @@
+# Owed scene, claude/gaps-fuel-times 93db56277c (1.7.10): a mod's IFuelHandler cannot change a usual vanilla fuel (the game asks its own table first);
+# it still answers for an item that is no fuel. API only: the handler is registered from JavaScript (no suite mod changes a vanilla fuel).
+# The handler cannot be unregistered, so it answers only while the flag FUEL_ON is set. IronChest is there only to start the 1.7.10 layer.
+# MUST FAIL on 1fce4a028f: "coal=1600" (control answers coal=100). The apple line passes on both.
+mods: 1.7.10 IronChest-6.2.0
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+wait 3
+
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js Items=J('net.minecraft.init.Items'); IS=J('net.minecraft.item.ItemStack'); FUR=J('net.minecraft.tileentity.TileEntityFurnace'); FUEL_ON=true; 'ready'
+js ON(function(){var H=new (J('cpw.mods.fml.common.IFuelHandler'))({getBurnTime:function(s){if(!FUEL_ON) return 0; if(s.getItem()==Items.coal) return 100; if(s.getItem()==Items.apple) return 240; return 0;}}); J('cpw.mods.fml.common.registry.GameRegistry').registerFuelHandler(H); return 'registered';})
+
+expect ^coal=1600$ :: ON(function(){return 'coal='+FUR.getItemBurnTime(new IS(Items.coal));})
+expect ^apple=240$ :: ON(function(){return 'apple='+FUR.getItemBurnTime(new IS(Items.apple));})
+# The modern furnace asks the same way.
+expect ^coal=1600,apple=240$ :: ON(function(){var M=Java.type('net.minecraft.world.item.ItemStack'), I=Java.type('net.minecraft.world.item.Items'), T=Java.type('net.minecraft.world.item.crafting.RecipeType').SMELTING; return 'coal='+new M(I.COAL).getBurnTime(T)+',apple='+new M(I.APPLE).getBurnTime(T);})
+
+js FUEL_ON=false; 'off'
