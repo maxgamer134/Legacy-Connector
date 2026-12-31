@@ -1,0 +1,7 @@
+{"suite": "chisel1122-dimension-packets",
+ "jars": [
+  {"line": ["1.12.2", "Chisel-MC1.12.2-1.0.2.45"], "file": "Chisel-MC1.12.2-1.0.2.45.jar", "project": "curseforge", "version": "2915375", "size": 4755282, "sha1": "d378cee9195841ea78bb9800f543d718ef2c60ef", "sha512": "c8b7b9e25e9a37cd35c78382c9143801ae9aadc8e2a873c95fd9df22c97d5ddd6c3d4fe855e14575cbc0a7204064c891c4a9025e352008ce59abf7b46b6a77b9", "url": "https://mediafilez.forgecdn.net/files/2915/375/Chisel-MC1.12.2-1.0.2.45.jar"},
+  {"line": ["1.12.2", "CTM-MC1.12.2-1.0.2.31"], "file": "CTM-MC1.12.2-1.0.2.31.jar", "project": "curseforge", "version": "2915363", "size": 199045, "sha1": "892e0788531269bfa2f356e4e12825e19d4e5412", "sha512": "e15d82e8d4d6634aecb0e78d1e950893b4828b05002de3ed2ea35d6d91f2b1d3a1a9897239816a92e85219405431c2b41388a427eb3338b87f6b49726f2377d9", "url": "https://mediafilez.forgecdn.net/files/2915/363/CTM-MC1.12.2-1.0.2.31.jar"},
+  {"line": [".", "deeperdarker-neoforge-1.21.1-1.4.1"], "file": "deeperdarker-neoforge-1.21.1-1.4.1.jar", "project": "fnAffV0n", "version": "TuD0Zvi3", "size": 3906057, "sha1": "b6094adde68bd4b909bc75c64901e1f3fb99ad8f", "sha512": "38d8d87878f39a063feb029db17702bedadf7554233ae56db6018c21225b6dff4d4cc31f4b0995254fd488e2a687f3b15bf9647c59dd42b9032791d34316ed0c", "url": "https://cdn.modrinth.com/data/fnAffV0n/versions/TuD0Zvi3/deeperdarker-neoforge-1.21.1-1.4.1.jar"}
+ ],
+ "missing": []}
