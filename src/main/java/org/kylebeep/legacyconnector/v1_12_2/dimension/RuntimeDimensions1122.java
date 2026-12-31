@@ -52,7 +52,7 @@ public final class RuntimeDimensions1122 {
         ServerLevel existing = server.getLevel(key);
         if (existing != null) return existing;
         if (id >= -1 && id <= 1 || !server.isSameThread() || FAILED.contains(id)) return null;
-        if (!DimensionManager.isDimensionRegistered(id)) return null;
+        if (!DimensionManager.mcc$ownRegistered(id)) return null;
         var type = DimensionManager.getProviderType(id);
         if (type == null || type.mcc$providerClass() == null) return null;
         FormerKeys1122.of(id); // a world of an older version: its folder is moved before the level opens it

@@ -1,10 +1,12 @@
 package org.kylebeep.legacyconnector.compat.twilightforest;
 
 import java.util.Locale;
+import legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import org.slf4j.LoggerFactory;
 
 /**
  * MOD-SPECIFIC (Twilight Forest 1.12.2's API library answered by the native Twilight Forest 1.21.1; loader
@@ -28,10 +30,35 @@ public final class TwilightForestNative1122 {
         }
     }
 
-    /** {@code TFConfig.dimension.dimensionID}: the 1.12 id 1.12.2 code sees for the native Twilight Forest dimension. */
+    /** {@code TFConfig.dimension}, whose {@code dimensionID} add-ons read. */
+    private static volatile Object config;
+    private static final Runnable REFRESH = TwilightForestNative1122::refresh;
+
+    /** The config has been made, at startup: its number is that of the world being played, set again whenever that changes. */
+    public static void config(Object dimension) {
+        config = dimension;
+        DimensionManager.mcc$onNumbers(REFRESH);
+        refresh();
+    }
+
+    private static void refresh() {
+        Object made = config;
+        if (made == null) return;
+        try {
+            made.getClass().getField("dimensionID").setInt(made, dimensionId());
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            LoggerFactory.getLogger("LegacyConnector/1.12.2").warn("The Twilight Forest config's dimension id could not be set", e);
+        }
+    }
+
+    /**
+     * {@code TFConfig.dimension.dimensionID}: the number events and entities give the native Twilight Forest dimension in this world. Outside a world the one
+     * made of its name, which leads there in every world ({@code WorldBridge1122.levelOf}).
+     */
     public static int dimensionId() {
         try {
-            return org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.dimensionId(DIMENSION);
+            Integer number = DimensionManager.mcc$worldsNumber(DIMENSION);
+            return number != null ? number : org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.formerId(DIMENSION);
         } catch (RuntimeException | LinkageError e) {
             return 7;
         }

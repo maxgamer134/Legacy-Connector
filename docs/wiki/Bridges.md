@@ -152,7 +152,7 @@ Pack (`transform/compat/TwilightForestApi1122`, runtime `compat/twilightforest/T
 `experimental.nativeApiLibraries = false`, where the add-on runs on the original Twilight Forest 1.12.2 jar):
 
 - its proxy is a common proxy whose `spawnParticle` spawns the native particle of the same name on the client;
-- `TFConfig.dimension.dimensionID` is the 1.12 id of the native dimension;
+- `TFConfig.dimension.dimensionID` is the 1.12 id of the native dimension in the world being played, set again for each world and server;
 - its packet channel registers the mod's messages when it is made.
 
 Not covered yet: its shield capability (`CapabilityList.SHIELDS` stays null), so the Spell Pack's Fortification gives no shields.

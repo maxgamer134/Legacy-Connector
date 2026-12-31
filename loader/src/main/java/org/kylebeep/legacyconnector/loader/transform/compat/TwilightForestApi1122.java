@@ -12,7 +12,8 @@ import org.objectweb.asm.tree.*;
  *   <li>{@code TwilightForestMod.proxy} is a common proxy (it was the {@code @SidedProxy}, left null).</li>
  *   <li>{@code TFCommonProxy.spawnParticle} spawns the native mod's particle of the same name ({@code LARGE_FLAME} is
  *       {@code twilightforest:large_flame}) on the client.</li>
- *   <li>{@code TFConfig.dimension.dimensionID} is the 1.12 id of the native Twilight Forest dimension, not the old default 7.</li>
+ *   <li>{@code TFConfig.dimension.dimensionID} is the 1.12 id of the native Twilight Forest dimension, not the old default 7;
+ *       the runtime gets the config object to set it again in each world.</li>
  *   <li>{@code TFPacketHandler.CHANNEL} registers the mod's messages when it is made.</li>
  * </ul>
  */
@@ -78,7 +79,7 @@ public final class TwilightForestApi1122 {
         }
     }
 
-    /** The default dimension id (7) becomes the native dimension's 1.12 id. */
+    /** The default dimension id (7) becomes the native dimension's 1.12 id, and the hook gets the object: the id differs from world to world. */
     private static void dimension(ClassNode node) {
         for (MethodNode m : node.methods) {
             if (!m.name.equals("<init>")) continue;
@@ -89,6 +90,10 @@ public final class TwilightForestApi1122 {
                 if (value == null || value.getOpcode() != Opcodes.BIPUSH && value.getOpcode() != Opcodes.SIPUSH
                         && !(value.getOpcode() >= Opcodes.ICONST_M1 && value.getOpcode() <= Opcodes.ICONST_5)) continue;
                 m.instructions.set(value, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "dimensionId", "()I", false));
+                InsnList keep = new InsnList();
+                keep.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                keep.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "config", "(Ljava/lang/Object;)V", false));
+                m.instructions.insert(insn, keep);
             }
         }
     }

@@ -27,9 +27,7 @@ public final class EventBridge1122 {
 
     /** The 1.12 numeric id of a dimension (the id {@link WorldBridge1122#dimensionId} gives its level). */
     public static int dimensionId(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> key) {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        var level = server == null || key == null ? null : server.getLevel(key);
-        return level != null ? WorldBridge1122.dimensionId(level) : legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(key);
+        return WorldBridge1122.dimensionId(key);
     }
 
     static boolean wants(Class<? extends Event> type) {

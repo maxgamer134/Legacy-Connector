@@ -232,7 +232,7 @@ public abstract class WorldProvider {
 
     /** The dimension's type. Abstract in 1.12; 1.8's providers have none (their dimension is registered with a provider id), so they get the registered one. */
     public DimensionType getDimensionType() {
-        return legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.isDimensionRegistered(dimensionId)
+        return legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$ownRegistered(dimensionId)
                 ? legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.getProviderType(dimensionId) : DimensionType.OVERWORLD;
     }
 

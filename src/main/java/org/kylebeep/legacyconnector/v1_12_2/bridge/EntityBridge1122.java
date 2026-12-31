@@ -294,32 +294,14 @@ public final class EntityBridge1122 {
         return world.mcc$access().addFreshEntity(modern); // the region while a chunk generates
     }
 
-    /** 1.12 dimension ids: 0 overworld, -1 nether, 1 the end; other levels by their registered legacy dimension type. */
+    /** {@link WorldBridge1122#dimensionId(Level)}, 0 without a level. */
     public static int dimensionId(Level level) {
-        if (level == null) return 0;
-        var key = level.dimension();
-        if (key == Level.OVERWORLD) return 0;
-        if (key == Level.NETHER) return -1;
-        if (key == Level.END) return 1;
-        Integer modId = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
-        if (modId != null) return modId;
-        String path = key.location().getPath();
-        for (var type : legacyconnector.v1_12_2.net.minecraft.world.DimensionType.values()) {
-            if (path.equals(type.getName())) return type.getId();
-        }
-        // a modern mod's level: the number DimensionManager gave it, which maps back to the level (a hash did not: packets sent to an
-        // entity's dimension found no level)
-        return legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(key);
+        return level == null ? 0 : WorldBridge1122.dimensionId(level);
     }
 
     /** The modern level of a 1.12 dimension id on the server, or null. */
     public static ServerLevel level(net.minecraft.server.MinecraftServer server, int dimension) {
-        if (server == null) return null;
-        if (dimension == 0) return server.overworld();
-        if (dimension == -1) return server.getLevel(Level.NETHER);
-        if (dimension == 1) return server.getLevel(Level.END);
-        for (ServerLevel l : server.getAllLevels()) if (dimensionId(l) == dimension) return l;
-        return org.kylebeep.legacyconnector.v1_12_2.dimension.RuntimeDimensions1122.getOrCreate(server, dimension);
+        return WorldBridge1122.levelOf(server, dimension);
     }
 
     /** Where the End's provider puts who comes from another world ({@code getSpawnCoordinate}); null for any other journey. */

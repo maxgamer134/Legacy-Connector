@@ -66,6 +66,28 @@ answer of its own (`LegacyChunkGenerator.findNearestMapStructure`): the vanilla 
 request (modern mods'), providers without an answer of their own and maps that skip known structures (explorer maps) use the modern
 locator; a provider whose answer falls back to its parent's reaches the modern locator, never itself again (`locateNatively`).
 
+## Modern dimensions and 1.12.2 mods
+
+1.12.2 mods know a dimension by its number only, so each modern mod's dimension has one for them (`ModernNumbers1122`): a free number from 2 up, in the order
+of the dimensions' names when a world is opened for the first time. `level.dat` remembers the numbers (`legacyconnector_world.ModernDimensions`), so a mod
+that saved one still means the same dimension after other mods were added, and the number of a dimension whose mod is missing is not given to another.
+`dimensions.modernNumbers` lists fixed ones, for mods whose files name a dimension by number, and wins over what a world remembers. A 1.12.2 mod's own
+registration wins over both.
+
+A world saved by a version without this memory can get other numbers than it had the first time it is opened: those versions counted the dimensions in the
+order they were loaded, which could change with each start, and gave out numbers 1.12.2 mods had used before. From then on they stay.
+
+Events, `MinecraftServer.getWorld` and `PlayerList.transferPlayerToDimension` use the same numbers (`WorldBridge1122.levelOf`). They used to go by a hash of
+the name from 1000 up; a mod that saved such a number still reaches the dimension with it, but is told the new one.
+
+`DimensionManager.isDimensionRegistered` answers true for the running server's modern dimensions, as Forge did for every world a mod could see; `getIDs` and
+`getStaticDimensionIDs` list the dimensions of 1.12.2 mods and the game's three only.
+
+For 1.7.10 mods the number is made from the dimension's name (`WorldProvider.mcc$internalId`), so it is the same in every world and nothing is remembered.
+`isDimensionRegistered` answers true for it as well, unless a 1.7.10 mod used that number for a dimension of its own in this world.
+
+A client is sent the server's numbers when it joins and again when a dimension is made while it plays (`NumbersSync`), and they win over its own setting.
+
 ## Dimension names
 
 Legacy dimensions are numbers. A dimension the shipped list or `dimensions.names` in `config/legacyconnector.properties` names
