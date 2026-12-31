@@ -234,6 +234,42 @@ Gany's Surface; headless server, other servers running on the machine, so a roug
 A teleport into fresh land still holds the server thread while NeoForge loads the destination chunk (`Entity.setPosRaw`), as 1.7.10
 did; the legacy layer no longer makes the server thread wait for anything else a worker is generating.
 
+### Old generators beside each other
+
+One switch, `worldgen.parallelLegacyGeneration` (on by default; off: no two calls of the same mod at once). It matters where several chunks are decorated at the same
+time: with C2ME, with Generator Accelerator 2, or with both. The plain game decorates one chunk after the other, and the layer does not change that.
+
+**How a generator is judged.** From its bytecode, never by the mod's name (`GenerationState`, `GenerationTable`). Every field that a call reads or writes, in its own class and in
+all it calls, ends up in one of these groups:
+
+| What the code does | What follows |
+|---|---|
+| keeps nothing, or only reads what never changes | runs beside others |
+| writes fields of its own object, each before it reads it | runs beside others on a copy of its own per call |
+| a `Random` of its own that is seeded in the call | the same, the copy has its own |
+| writes a static field, writes what another generator, a tick, a packet or a command of the mod reads, or reads a field before it writes it | takes the mod's turn |
+| a field of another old mod's class | takes the turns of both mods, always in the same order |
+| too much code to follow (a fixed number of steps, not a time) | takes the turn |
+
+What a placed block or tile entity of an old mod does is judged by the class that is placed (`PlacedCode`): the generator goes on beside others, code that shares something or is not
+known yet runs one call at a time.
+
+**When.** A quiet thread (`GenerationReader`) reads the code after the server has started, the generators that wait most first. Until a mod's answer is there its
+generators take turns, so a start does not get longer. The answers are kept in `.legacyconnector/generation` under the contents of the jar and are used from the beginning of the next
+start; they are read again when the jar, a jar it asked about, the layer or the game changes. The log says for each jar how many generators share nothing. An answer that comes while a call
+runs counts from the next call.
+
+**Order of locks**, the outer one first; nothing further down is held while something further up is asked for:
+
+1. the area of the chunk step (the game's, C2ME's or the accelerator's)
+2. `PopulationOrder`: overlapping populations of a dimension
+3. `GenerationTurns`: the place in the line for a mod's turn
+4. the mod's turn (`LegacyModLocks`); a call beside others holds none
+5. the monitors of an old dimension's chunk provider
+6. the turn of placed code (`PlacedCode`, one for all mods)
+
+A wait that would close a ring ends without the lock (`RingLock`) instead of standing still.
+
 ## Server tick switches
 
 Profile data from ATM10 put the legacy layer at 8.6% of the server thread (event bridges, `LivingUpdateEvent` for every living
