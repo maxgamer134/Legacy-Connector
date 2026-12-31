@@ -2665,6 +2665,7 @@ public final class DataConverter1201 {
     public static String legacyPredicate(String kind, String json) {
         JsonElement e = com.google.gson.JsonParser.parseString(json);
         Ctx c = new Ctx();
+        presentNames(e, c);
         if (e.isJsonArray()) { // an entity predicate as a list of loot conditions
             for (JsonElement x : e.getAsJsonArray()) if (x.isJsonObject() && isString(x.getAsJsonObject().get("condition"))) lootCondition(x.getAsJsonObject(), c);
             itemPredicates(e, c);
@@ -2688,6 +2689,24 @@ public final class DataConverter1201 {
             }
         }
         return o.toString();
+    }
+
+    /** The {@code forge:} tags and renamed ids among the values, as {@link #generic} has them in a data file. */
+    private static void presentNames(JsonElement e, Ctx c) {
+        if (e.isJsonArray()) {
+            var list = e.getAsJsonArray();
+            for (int i = 0; i < list.size(); i++) {
+                if (isString(list.get(i))) list.set(i, new com.google.gson.JsonPrimitive(mapValue(list.get(i).getAsString(), c)));
+                else presentNames(list.get(i), c);
+            }
+        } else if (e.isJsonObject()) {
+            JsonObject o = e.getAsJsonObject();
+            for (String k : new ArrayList<>(o.keySet())) {
+                JsonElement v = o.get(k);
+                if (isString(v)) o.addProperty(k, k.equals("tag") && v.getAsString().startsWith("forge:") ? mapTag(v.getAsString()) : mapValue(v.getAsString(), c));
+                else presentNames(v, c);
+            }
+        }
     }
 
     /** The one item a legacy item predicate names, or null (a tag, a list, none). */

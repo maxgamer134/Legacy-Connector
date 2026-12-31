@@ -45,6 +45,17 @@ class LegacyPredicate1201Test {
     }
 
     @Test
+    void forgesTagsHaveTheirPresentNames() {
+        same("{\"blocks\":\"#c:stones\"}", "block", "{\"tag\":\"forge:stone\"}");
+        same("{\"block\":{\"blocks\":\"#c:stones\"}}", "location", "{\"block\":{\"tag\":\"forge:stone\"}}");
+        same("{\"fluid\":{\"fluids\":\"" + DataConverter1201.mapTag("#forge:milk") + "\"}}", "location", "{\"fluid\":{\"tag\":\"forge:milk\"}}");
+        same("{\"type\":\"" + DataConverter1201.mapTag("#forge:bosses") + "\",\"location\":{\"block\":{\"blocks\":\"#c:stones\"}}}", "entity",
+                "{\"type\":\"#forge:bosses\",\"location\":{\"block\":{\"tag\":\"forge:stone\"}}}");
+        assertFalse(DataConverter1201.legacyPredicate("damage", "{\"source_entity\":{\"type\":\"#forge:bosses\"}}").contains("forge:"));
+        same("{\"blocks\":\"#minecraft:logs\"}", "block", "{\"tag\":\"minecraft:logs\"}");
+    }
+
+    @Test
     void theNewShapeIsUnchanged() {
         String item = "{\"items\":[\"minecraft:stick\"],\"count\":{\"min\":2}}";
         same(item, "item", item);
