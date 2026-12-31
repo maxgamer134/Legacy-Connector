@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 class HostedReleaseTest {
     private static LegacyModRecord mod(String version, String source) {
         var meta = new JsonObject();
+        meta.addProperty("modernId", "example");
         if (source != null) meta.addProperty("sourceVersion", source);
         return new LegacyModRecord(version, "example", "example.Main", null, null, meta);
     }
