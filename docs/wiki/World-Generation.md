@@ -29,7 +29,7 @@ mushrooms, reeds, pumpkins, cacti, springs, sand, clay and gravel disks, mossy r
 kind, in 1.7.10 and the versions on it and in 1.8.9 to 1.12.2 (`core/worldgen/DeniedKinds`, which tells trees and huge mushrooms by what a feature builds, whatever the biome, and the other kinds by the name of the `minecraft:` placed feature; switch
 `worldgen.deniedKinds`). 1.12.2 also asked from the classes of some biomes: sixteen times for a tree in a roofed forest (one time in twenty for a big mushroom), once more for flowers in forests and taigas, for grass in plains and savannas, for grass and pumpkins in jungles. Otherwise each event goes out once per chunk: when the first feature of its kind is about to be placed, which is before `Populate.Pre`,
 or else with the other population events. A chunk of a legacy biome is not asked for decoration kinds (its own decorator does). A handler that
-throws has not denied. `ANIMALS` and water lakes (`LAKE`, which the game no longer has) and the Nether's and End's kinds that are denied change nothing.
+throws has not denied. A denied `ANIMALS` keeps the game's animals out of that new chunk (not those that spawn later). Water lakes (`LAKE`, which the game no longer has) and the Nether's and End's kinds that are denied change nothing.
 Failures of legacy code on these paths are logged through `core/worldgen/GenerationFailures`: mod, place and stack once per failing thing, then at
 powers of two.
 
@@ -198,6 +198,11 @@ whatever its size or heights, so an overworld biome that gives one another size 
 
 ### Legacy world types
 
+Where a mod makes the land itself (a world type with a generator of its own, a replaced overworld, Nether or End), the world generators of all old mods run, not only
+those of the mod's own version: a 1.7.10 mod's ores are in a 1.12.2 mod's world type and the other way round, in the order the game's own land runs them. They place all their ores at the mod's own heights:
+the deep passes, which take four of five veins further down in the game's own land, do not run there. A mod's own
+further dimensions have the generators of its version only, as no other version knows their numbers.
+
 Since 0.5.3 the world types of 1.12.2 mods are listed as well, and those of 1.13.2 to 1.15.2 mods ([1.15.2](Legacy-1.15.2.md)). A type with its own `getChunkGenerator` generates with the mod's terrain (below legacy y=0 the overworld is deepslate over a bedrock floor), the others use vanilla terrain with the mod's biomes; the layered chain below is for 1.7.10.
 
 A world type a mod registers (BoP's "BIOMESOP") appears on the Create World screen's world type button; on a
@@ -318,6 +323,12 @@ and the deep passes place them lower). 1.7.10 mod dimensions keep `split`, and s
 described below (for 1.12.2 it means no ores below y=0, as before this mode existed). The shifted pass is a placed feature per
 generator, `<modid>:legacy_worldgen_deep/<name>` (type `legacyconnector:legacy_generator_deep` for 1.12.2; `legacyconnector:legacy_worldgen_deep` for
 1.7.10), step `underground_ores`, placed `above_bottom 0`.
+
+**Veins of another pass (1.7.10).** The game's own vein generator (`WorldGenMinable`) draws the same random numbers whatever stands there. In a deep pass a
+vein in stone that belongs to another pass is therefore drawn but not looked at (`World.mcc$vein`), which saves its block reads and refused writes. A vein of blocks without the ore tag may
+be the wall of a room the same generator digs: its places are kept and looked at when the run is over, and only if it dug one (`core/worldgen/StructureWalls`). The blocks and the
+random's state stay the same per seed. The normal pass, veins in other rock than stone, at the world's floor or past the region's edge, mods' own vein generators and 1.12.2 are looked at
+as before, and so is every vein when an ore of the game or of a mod gives way to others (`OresGivingWay1710`).
 
 **Generators that build once per world.** The deep passes run before the normal pass. A generator that builds a landmark once and notes that in a static flag of its own
 (Dragon Block C's Kami Lookout) used the flag up in a deep pass, where its blocks are refused, and the landmark was never built. Such a generator

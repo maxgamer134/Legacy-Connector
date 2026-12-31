@@ -81,17 +81,7 @@ public final class SynthBlocks1122 {
         Synth.addStaticMethod("net.minecraft.item.ItemMonsterPlacer.spawnCreature", args -> {
             if (args.length != 5 || !(args[0] instanceof World w)) return Synth.NONE;
             if (!(args[1] instanceof ResourceLocation id)) return null;
-            var entity = legacyconnector.v1_12_2.net.minecraft.entity.EntityList.createEntityByIDFromName(id, w);
-            if (entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving living) {
-                float yaw = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.wrapDegrees(w.rand.nextFloat() * 360.0F);
-                entity.setLocationAndAngles(Synth.toDouble(args[2]), Synth.toDouble(args[3]), Synth.toDouble(args[4]), yaw, 0.0F);
-                legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$set$rotationYawHead(living, yaw);
-                legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$set$renderYawOffset(living, yaw);
-                living.onInitialSpawn(w.getDifficultyForLocation(new BlockPos(living)), null);
-                w.spawnEntity(entity);
-                living.playLivingSound();
-            }
-            return entity;
+            return legacyconnector.v1_12_2.net.minecraft.item.ItemMonsterPlacer.spawnCreature(w, id, Synth.toDouble(args[2]), Synth.toDouble(args[3]), Synth.toDouble(args[4]));
         });
         // ItemBanner.makeBanner(color, patterns): a banner stack with its base colour and patterns in BlockEntityTag
         Synth.addStaticMethod("net.minecraft.item.ItemBanner.makeBanner", args -> {

@@ -14,3 +14,5 @@ net/minecraft/world/gen/structure/StructurePieceBlockSelector	net/minecraft/worl
 net/minecraft/world/storage/MapCoord	net/minecraft/world/storage/MapData$MapCoord
 net/minecraft/world/storage/MapInfo	net/minecraft/world/storage/MapData$MapInfo
 net/minecraft/entity/ai/EntityAIMoveTwardsRestriction	net/minecraft/entity/ai/EntityAIMoveTowardsRestriction
+# Forge's own interface moved to FML; the thrower is sent with the entity through FML's
+net/minecraftforge/common/IThrowableEntity	cpw/mods/fml/common/registry/IThrowableEntity

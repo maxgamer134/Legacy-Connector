@@ -22,6 +22,11 @@ public class ExtendedBlockStorage {
         this.ownMeta = new byte[4096];
     }
 
+    /** Whether this section shows that chunk's blocks at that height, so that there is nothing to take over from it. */
+    public boolean mcc$isView(Chunk of, int y) {
+        return ownBlocks == null && chunk == of && yBase == y;
+    }
+
     public boolean mcc$standalone() {
         return ownBlocks != null;
     }

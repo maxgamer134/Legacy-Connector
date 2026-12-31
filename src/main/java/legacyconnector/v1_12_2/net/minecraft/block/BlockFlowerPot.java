@@ -98,7 +98,11 @@ public class BlockFlowerPot extends BlockContainer {
 
     @Override
     public TileEntity createNewTileEntity(World worldIn, int meta) {
-        return new TileEntityFlowerPot();
+        // a mod's pot too: the metadata it is written with names the plant
+        var full = org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.state(140, meta & 15);
+        if (!(full.getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock pot) || pot.getPotted() == net.minecraft.world.level.block.Blocks.AIR) return new TileEntityFlowerPot();
+        ItemStack plant = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(pot.getPotted()));
+        return new TileEntityFlowerPot(plant.getItem(), plant.mcc$rawDamage());
     }
 
     @Override

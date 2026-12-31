@@ -2,7 +2,8 @@
 net/minecraft/world/entity/LivingEntity	getDimensions	(Lnet/minecraft/world/entity/Pose;)Lnet/minecraft/world/entity/EntityDimensions;	getDefaultDimensions
 # 1.20.1's getScale() was the factor of the size (a baby's 0.5); 1.21.1 gives that name to the scale attribute, so a mod's baby came out a quarter as big
 net/minecraft/world/entity/LivingEntity	getScale	()F	getAgeScale
-net/minecraft/world/entity/LivingEntity	canBreatheUnderwater	()Z	-
+# final in 1.21.1, which asks a type tag: the layer's mixin asks the override (LivingEntityMobTypeLegacy1201Mixin)
+net/minecraft/world/entity/LivingEntity	canBreatheUnderwater	()Z	lc$breathesUnderwater
 net/minecraft/world/entity/decoration/HangingEntity	recalculateBoundingBox	()V	-
 net/minecraft/client/gui/components/AbstractWidget	render	(Lnet/minecraft/client/gui/GuiGraphics;IIF)V	renderWidget
 net/minecraft/world/entity/Entity	getGravity	()D	getDefaultGravity

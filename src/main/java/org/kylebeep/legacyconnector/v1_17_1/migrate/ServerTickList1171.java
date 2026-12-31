@@ -118,6 +118,37 @@ public class ServerTickList1171<T> implements TickList1171<T> {
     }
 
     /** {@code LevelTicks}' private lists of the game tick being run. */
+    /**
+     * The tick the server runs right now on this block, for a hook of 1.14's to 1.17's {@code ServerLevel.tickBlock(TickNextTickData)}: 1.21.1 hands over only
+     * its place and block, and has put the tick at the end of the ones already run. One without its time when it is not found there.
+     */
+    public static TickNextTickData1171<net.minecraft.world.level.block.Block> runningBlock(BlockPos pos, net.minecraft.world.level.block.Block block) {
+        return running(pos, block, net.minecraft.server.level.ServerLevel::getBlockTicks);
+    }
+
+    /** As {@link #runningBlock}, for {@code ServerLevel.tickLiquid(TickNextTickData)}. */
+    public static TickNextTickData1171<net.minecraft.world.level.material.Fluid> runningFluid(BlockPos pos, net.minecraft.world.level.material.Fluid fluid) {
+        return running(pos, fluid, net.minecraft.server.level.ServerLevel::getFluidTicks);
+    }
+
+    private static <T> TickNextTickData1171<T> running(BlockPos pos, T type, java.util.function.Function<net.minecraft.server.level.ServerLevel, LevelTicks<T>> ticks) {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server != null) {
+            for (var level : server.getAllLevels()) {
+                TickNextTickData1171<T> found = lastRun(ticks.apply(level), pos, type);
+                if (found != null) return found;
+            }
+        }
+        return new TickNextTickData1171<>(pos, type);
+    }
+
+    static <T> TickNextTickData1171<T> lastRun(LevelTicks<T> ticks, BlockPos pos, T type) {
+        List<ScheduledTick<T>> run = RunningTicks.alreadyRun(ticks);
+        if (run == null || run.isEmpty()) return null;
+        ScheduledTick<T> last = run.get(run.size() - 1);
+        return last.type() == type && last.pos().equals(pos) ? TickNextTickData1171.of(last) : null;
+    }
+
     private static final class RunningTicks {
         private static final java.lang.invoke.VarHandle TO_RUN;
         private static final java.lang.invoke.VarHandle TO_RUN_SET;

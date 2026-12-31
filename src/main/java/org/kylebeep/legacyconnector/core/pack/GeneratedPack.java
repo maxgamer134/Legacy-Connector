@@ -563,6 +563,12 @@ public final class GeneratedPack implements PackResources {
                         }
                     }
                     out.add("values", values);
+                    // NeoForge's "remove": what either copy takes out of the tag stays taken out
+                    com.google.gson.JsonArray removed = new com.google.gson.JsonArray();
+                    for (com.google.gson.JsonObject j : List.of(jx, jy)) {
+                        if (j.has("remove")) for (com.google.gson.JsonElement v : j.getAsJsonArray("remove")) if (!removed.contains(v)) removed.add(v);
+                    }
+                    if (!removed.isEmpty()) out.add("remove", removed);
                     return out.toString().getBytes(StandardCharsets.UTF_8);
                 } catch (RuntimeException e) {
                     return y; // not a tag file after all: the later copy, as before

@@ -90,6 +90,8 @@ public class LegacyB173PlainScreen extends Screen {
         }
         return true;
     }
+    /** Beta's handleMouseInput sent every movement to mouseMovedOrUp with button -1; the game calls this once for each, with a button held or without. */
+    @Override public void mouseMoved(double x,double y){if(failed)return;try{gui.mcc$input.event(() -> gui.mcc$mouseReleased((int)x,(int)y,-1));}catch(RuntimeException|LinkageError e){fail("mouseMovedOrUp",e);}}
     @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){try{gui.mcc$input.event(() -> gui.mcc$mouseDragged((int)x,(int)y,button));}catch(RuntimeException|LinkageError e){fail("mouseDragged",e);}return true;}
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){try{gui.mcc$input.event(() -> gui.mcc$mouseScrolled(vertical));}catch(RuntimeException|LinkageError e){fail("mouseScrolled",e);}return true;}
 

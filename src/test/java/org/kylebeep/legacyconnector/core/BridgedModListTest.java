@@ -65,6 +65,7 @@ class BridgedModListTest {
         mods.addAll(modsBefore);
         byId.clear();
         byId.putAll(byIdBefore);
+        ModOrderForTests.forget();
     }
 
     private static LegacyModRecord mod(String version, String id) {

@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,8 +34,8 @@ public final class GoneEnums {
         List<String[]> named = new ArrayList<>();
         for (Object addition : additions) {
             try {
-                named.add(new String[] {(String) addition.getClass().getField("name").get(addition),
-                        (String) addition.getClass().getField("structClass").get(addition)});
+                named.add(new String[] {(String) Declared.publicField(addition.getClass(), "name").get(addition),
+                        (String) Declared.publicField(addition.getClass(), "structClass").get(addition)});
             } catch (ReflectiveOperationException e) {
                 LOGGER.warn("A constant a mod adds to {} could not be read: {}", type.replace('/', '.'), e.toString());
             }
@@ -68,8 +69,8 @@ public final class GoneEnums {
     /** A constant of a stand-in. */
     public static Object get(Class<?> type, String name) {
         try {
-            for (Object constant : (Object[]) type.getMethod("values").invoke(null)) {
-                if (name.equals(constant.getClass().getMethod("name").invoke(constant))) return constant;
+            for (Object constant : (Object[]) Declared.publicMethod(type, "values").invoke(null)) {
+                if (name.equals(Declared.publicMethod(constant.getClass(), "name").invoke(constant))) return constant;
             }
         } catch (ReflectiveOperationException e) {
             throw new IllegalArgumentException("The constant " + name + " cannot be looked up in " + type.getName() + ", a stand-in for an enum 1.21.1 no longer has", e);

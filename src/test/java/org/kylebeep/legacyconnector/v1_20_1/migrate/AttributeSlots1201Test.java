@@ -95,6 +95,34 @@ class AttributeSlots1201Test {
         }
     }
 
+    /** Every stack's modifiers pass here: old events are made only for somebody who hears them. */
+    @Test
+    void nothingIsPostedWhileNobodyListens() {
+        int[] asked = new int[1];
+        class Counted extends ItemAttributeModifierEvent {
+            Counted() {
+                super(new ItemStack(Items.IRON_SWORD), swordDefaults());
+            }
+
+            @Override
+            public ItemStack getItemStack() { // each old event takes the stack
+                asked[0]++;
+                return super.getItemStack();
+            }
+        }
+        var event = new Counted();
+        var start = List.copyOf(event.getModifiers());
+        AttributeSlots1201.postForge(event);
+        assertEquals(0, asked[0]);
+        assertEquals(start, event.getModifiers());
+        withForge(e -> {}, event);
+        assertEquals(AttributeSlots1201.LEGACY_SLOTS.length, asked[0], "a handler that comes later is heard");
+        assertEquals(start, event.getModifiers());
+        asked[0] = 0;
+        AttributeSlots1201.postForge(event);
+        assertEquals(0, asked[0], "and gone again");
+    }
+
     /** Forge 1.20.1's own event: asked for each slot, and armour bonuses count where the handler asked for them. */
     @Test
     void forgesEventIsPostedForEachSlot() {

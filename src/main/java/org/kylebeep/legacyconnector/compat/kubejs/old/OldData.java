@@ -21,6 +21,11 @@ public final class OldData {
     private OldData() {
     }
 
+    /** The server's scripts are read again: what they did to loot tables goes with them, also when no old script is left to do it anew. */
+    static void serverScriptsStart() {
+        LOOT.clear();
+    }
+
     /** The loot tables of one reload, by today's id ({@code minecraft:blocks/stone}), as JSON in today's shape. */
     public static final class Tables {
         private final Map<ResourceLocation, JsonElement> map;

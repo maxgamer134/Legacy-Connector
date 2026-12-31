@@ -146,6 +146,24 @@ public final class BiomeMembers1165 {
         return BiomeCategory1182.of(biome);
     }
 
+    /** {@code biome.getBiomeCategory()} and the field for a mod of 1.16.5 and older, in its version's categories. */
+    public static BiomeCategory1182 categoryOf1165(Biome biome) {
+        return in1165(BiomeCategory1182.of(biome));
+    }
+
+    /** {@code BiomeLoadingEvent.getCategory()} for such a mod: the event is one for the mods of all versions, so the call is answered, not the event. */
+    public static BiomeCategory1182 loadingCategory1165(org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182 event) {
+        return in1165(event.getCategory());
+    }
+
+    /**
+     * 1.16.5 had no {@code MOUNTAIN}: its mountains were {@code EXTREME_HILLS}, and a mod that asks for those means the peaks and meadows too. The cave
+     * biomes stay {@code UNDERGROUND}, which it does not know either: with {@code NONE} a mod that leaves the void out would leave them out.
+     */
+    private static BiomeCategory1182 in1165(BiomeCategory1182 category) {
+        return category == BiomeCategory1182.MOUNTAIN ? BiomeCategory1182.EXTREME_HILLS : category;
+    }
+
     /**
      * 1.16 {@code biome.biomeCategory = category}: what the field and {@code getBiomeCategory()} answer from now on, for this object and, as the category
      * the mod gave it, for the biome's id (1.19 replaced categories by tags; the tags do not change).

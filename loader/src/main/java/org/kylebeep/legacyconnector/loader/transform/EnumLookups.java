@@ -22,6 +22,7 @@ import org.objectweb.asm.tree.TypeInsnNode;
  *   {@code Enum} whose every return is such a lookup) gets an Object-returning twin, and the calls of this jar set whose result is cast
  *   straight to another type use it. The original stays for other callers.</li>
  * </ul>
+ * And {@code values()} of the mods' own enums shows the constants another mod adds late ({@link org.kylebeep.legacyconnector.loader.shim.EnumValuesField}).
  */
 public final class EnumLookups {
     private EnumLookups() {}
@@ -32,8 +33,9 @@ public final class EnumLookups {
     private static final String HELPER_DESC = "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Object;";
     private static final String TWIN_PREFIX = "mcc$obj$";
 
-    /** Rewrites the lookups of a jar set's classes; returns how many call sites changed. */
+    /** Rewrites the lookups of a jar set's classes and opens their enums' arrays; returns how many call sites changed. */
     public static int apply(Map<String, ClassNode> nodes) {
+        for (ClassNode node : nodes.values()) org.kylebeep.legacyconnector.loader.shim.EnumValuesField.open(node);
         // the mods' own lookup methods that qualify, by owner.name+desc
         Map<String, MethodNode> lookups = new HashMap<>();
         Map<String, ClassNode> ownerOf = new HashMap<>();

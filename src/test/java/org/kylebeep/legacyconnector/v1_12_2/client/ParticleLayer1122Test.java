@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
-/** 1.12.2's GL state per particle layer: never lit; the lit layer entered with blending off and the additive function. */
+/** 1.12.2's GL state and order of the particle queues: never lit; the lit layer first, with blending off and the additive function. */
 class ParticleLayer1122Test {
     @BeforeAll
     static void boot() throws Exception {
@@ -19,29 +19,34 @@ class ParticleLayer1122Test {
     }
 
     private static String state() {
-        return (RenderContext.isLightingEnabled() ? "lit" : "unlit") + (RenderContext.blendEnabled() ? " blend " : " solid ") + RenderContext.blendDst();
+        return (RenderContext.isLightingEnabled() ? "lit" : "unlit") + (RenderContext.blendEnabled() ? " blend " : " solid ") + RenderContext.blendDst()
+                + (RenderContext.tracked(0x0B72) == 1 ? " depth " : " nodepth ") + RenderContext.tracked(0x0BC2);
     }
 
     @Test
-    void theLitLayerStartsUnlitAndWithoutBlending() {
+    void eachPassAndQueueGetsItsState() {
         List<String> seen = new ArrayList<>();
         RenderContext.beginWorld(new PoseStack(), type -> {
             throw new AssertionError("nothing is drawn");
         }, 0, OverlayTexture.NO_OVERLAY, RenderContext.KIND_PARTICLES);
         try {
-            RenderContext.setBlend(true);
-            boolean lit = LegacyParticles1122.layerState(0, false);
+            LegacyParticles1122.passState(true);
             seen.add(state());
-            lit = LegacyParticles1122.layerState(3, lit);
+            LegacyParticles1122.passState(false);
+            LegacyParticles1122.queueState(0);
             seen.add(state());
-            RenderContext.setBlend(true); // a lit particle's own glEnable(GL_BLEND) lasts into the next one
-            lit = LegacyParticles1122.layerState(3, lit);
-            seen.add(state());
-            LegacyParticles1122.layerState(1, lit);
+            LegacyParticles1122.queueState(1);
             seen.add(state());
         } finally {
+            RenderContext.resetState();
             RenderContext.end();
         }
-        assertEquals(List.of("unlit blend 771", "unlit solid 1", "unlit blend 1", "unlit blend 771"), seen);
+        float faint = org.kylebeep.legacyconnector.client.FaintParticles.LIMIT;
+        assertEquals(List.of("unlit solid 1 depth 0.1", "unlit blend 771 nodepth " + faint, "unlit blend 771 depth " + faint), seen);
+    }
+
+    @Test
+    void theLitLayerIsDrawnFirstAndTheQueueWithoutDepthBeforeTheOther() {
+        assertEquals("[[3, 0], [3, 1], [0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]]", java.util.Arrays.deepToString(LegacyParticles1122.DRAW_ORDER));
     }
 }

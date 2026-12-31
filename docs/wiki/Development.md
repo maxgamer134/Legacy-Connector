@@ -177,7 +177,7 @@ python3 tools/extract_legacy_hierarchy.py 1.7.10
   local translation is published there. An entry is a directory `<key>/` with the translated jar, its `.synth.txt`/`.links.txt`/`.risk.txt` and a manifest of
   sizes and SHA-256 hashes; it is built under a `.tmp-` name and renamed into place atomically, never overwritten, verified on every read (a corrupt entry is
   logged and ignored) and restored by hard link when the volume allows it, else copy. A jar whose own legacy coremod runs also carries the mod set's coremod lists of its version
-  (`coremod-hooks-<mc>.txt`, `coremod-structure-`, `coremod-swaps-`, written only while the coremods load during a translation, read by the run time's
+  (`coremod-hooks-<mc>.txt`, `coremod-structure-`, `coremod-swaps-`, `coremod-state-`, written only while the coremods load during a translation, read by the run time's
   `CoremodSites` and class swaps) and a `coremods` marker; a fetch puts them back beside the folder's own lists. An entry published before 2026-12-21 lacks the
   marker, and such a jar is translated locally instead (a hit there would have left the coremod's hooks out). Processes of several worktrees can share one directory (no lock is held
   while translating; the loser of a race discards its copy). Publishing runs on one low-priority background thread, so the game does not wait for the copy (after a loader
@@ -453,7 +453,7 @@ job **Packaged Jar Smoke Test** of the `Check` workflow) tests the jar players g
 empty `.legacyconnector` folder, again with what the first start kept, and with the jar in a game folder named with a space, a `#` and an accented letter.
 The repository's own 1.7.10 fixture mod (`testmods`) is in `mods`, so a legacy jar is translated by the packaged loader too.
 It fails when the server does not come up or save, on a crash report, when the unpacked runtime is missing, not loaded or unpacked again on
-the second start, when the fixture mod does not load, and on errors of the loader. It prints the start times and the unpacking time. `SMOKE_JAR=<jar>` tests a jar built before.
+the second start, when the fixture mod does not load or a check of its self test fails, and on errors of the loader. It prints the start times and the unpacking time. `SMOKE_JAR=<jar>` tests a jar built before.
 TerraBlender, which players are advised to install, is next to it, from the jar Gradle resolves for the build (task `syncOptionalMods`).
 
 ## Dimension tour (would the watchdog have fired?)
@@ -602,8 +602,8 @@ owed checks of the notes, partly with other builds or mods than the note names: 
 This workflow and the client one build through `tools/dev/verify/ci_build.py`: a repository that answers 429 or 5xx, or not at all, is asked again
 after a pause (at most 4 tries); a compile error, a missing artifact and everything the suite or scenario itself finds are never retried.
 
-- **Jars** come from Modrinth at run time, and from MCArchive (`b2.mcarchive.net`, its address names the SHA-256) when Modrinth does not have the file; no other
-  host is accepted. Each is the exact file pinned in `tools/dev/verify/jars/<suite>.json` (project, version id, size, SHA-512). They are
+- **Jars** come from Modrinth at run time, and from MCArchive (`b2.mcarchive.net`, its address names the SHA-256) when Modrinth does not have the file, else from CurseForge's
+  download server for the files that `tools/dev/verify/jars/curseforge.txt` names by number; no other host is accepted. Each is the exact file pinned in `tools/dev/verify/jars/<suite>.json` (project, version id, size, SHA-512). They are
   never cached, uploaded or committed. Jars without that source are listed under `missing`: the suite then runs without them, the report names them, and
   neither the baseline nor an owed check is applied (`NOT COMPARED`). A suite with less than half of its jars there has no manifest and cannot be named.
 - **A wrong name** (unknown, without a manifest, or with one that no longer fits) is left out, here and in the client workflow: the others run, and the job
@@ -615,7 +615,8 @@ after a pause (at most 4 tries); a compile error, a missing artifact and everyth
   `# answers: <note> / <check>` (that check is judged on this run although it names other jars), `# expect:`, `# expect-log:`, `# reject-log:`, `# control-log:` (a
   check of the suite itself).
 - **Two worlds, one seed** (`owed-samegen1122`, `owed-samegen1710`, the same with a player in the middle as `owed-samegen-player1122` and `owed-samegen-player1710` (`# env: LC_FINGERPRINT_PLAYER=1`), and `owed-samegen-control` with `# no-mods: yes`, the game with no mod at all): `# launches: 2` with `# fresh-world: yes` gives each launch a new world of the same seed;
-  the script `world-fingerprint` writes the block counts per chunk and the structure starts of a fixed area, and `tools/dev/verify/world_compare.py` lists what
+  the script `world-fingerprint` writes the block counts per chunk and the structure starts of a fixed area (`LC_FINGERPRINT_NETHER=1` adds the Nether,
+  `LC_FINGERPRINT_MORE=1` the biomes and the kinds of block entities of each chunk), and `tools/dev/verify/world_compare.py` lists what
   differs in the job's summary (also after a local run: `world_compare.py run-verify/<suite>/fingerprint <log 1> <log 2>`). A difference is no failure
   ([World generation](World-Generation.md), "Same seed, same place?"); a chunk that never gets finished or a missing fingerprint is.
   What the control run differs in is recorded with `world_compare.py record <its metrics.json>` in `tools/dev/verify/world-control.json`; reports then say whether more
@@ -632,7 +633,7 @@ after a pause (at most 4 tries); a compile error, a missing artifact and everyth
 - **Published** per job: `metrics.json`, `report.md`, and `log.txt` (the layer's lines, errors, first frames of each trace). A failed job also uploads the
   whole `latest.log` and game output, gzipped, as `suite-<name>-full-log` (kept 5 days).
 - **A new or changed suite**: `tools/dev/verify.sh --list <suite> > list.txt`, `python tools/dev/verify/suite_jars.py pin list.txt` (asks Modrinth, then MCArchive,
-  by file hash; look into a jar first: classes and resources only), then `suite_jars.py check` and `suite_jars.py table`. `check` also runs before every workflow run: a changed suite file needs a new manifest.
+  by file hash, and compares the bytes of the files `jars/curseforge.txt` names; `tools/compat/fetch_curseforge.py <slug> --mc <version> --list` finds a number; look into a jar first: classes and resources only), then `suite_jars.py check` and `suite_jars.py table`. `check` also runs before every workflow run: a changed suite file needs a new manifest.
 - The baselines were recorded on Windows: a difference seen only on the runners may be the platform's, so compare with a local run before calling it a defect.
 
 ### Client scenarios on GitHub's runners
@@ -897,7 +898,8 @@ member is as good as untested.
 
 **A difference** is a defect of the shim: fix it there from the values (never by copying the game's code) and put the value into a unit test
 (`OriginalValues1710Test`, `OriginalValues1122Test`, `OriginalValuesB173Test`). If it is meant to be, add a line to `tools/dev/original-check/known.tsv` (tab separated: version, member,
-a pattern that every difference of the member has to match, the reason, and if the pattern is `.` the number of calls that differ: more than that fails). Keep the pattern narrow: it is what still finds a new difference in that member.
+a pattern that every difference of the member has to match, the reason, and if the pattern is `.` the number of calls that differ: more than that fails, and the report then lists every
+one of them as a `CALL` line). Keep the pattern narrow: it is what still finds a new difference in that member.
 
 **The jar is the game without Forge.** Where Forge changed the answer, mods got Forge's: such a difference is a line in `known.tsv` with that reason, never a "fix".
 
@@ -1730,7 +1732,7 @@ Besides the offline resource check above, the layer records broken content while
 | `late_registration` | a hosted mod whose classes native 1.21.1 mods call runs its postInit after every mod's common setup (`LegacyLifecycle`); what it registers there comes after the registries are frozen and is left out; the subject is the id and the registry | `LegacyRegistrar` |
 | `workaround` | the layer did something another way than the mod did (it works, but not exactly as before): a registry a 1.19.2 mod made after the registries were frozen was added to the frozen root registry late | `Common1192.register` |
 | `old_script` | a line of a KubeJS script for 1.14 to 1.20.1 that could not be carried over to the native KubeJS, or an error in one of its handlers; the subject is the file and line. The rest of the script runs. See [KubeJS scripts](KubeJS-Scripts.md) | `OldScope.say`, `OldScope.failed` |
-| `mixin_dropped` | a mixin injection, injection point or mixin class of a translated 1.20.1 mod was dropped at translation because its 1.21.1 target is gone or changed shape (a name-only `@Inject` whose `CallbackInfoReturnable<T>` no longer fits the method's return type counts too); that part of the mod does nothing. The subject is the dropped entry, as listed in the jar's `META-INF/legacyconnector/mixin-dropped.txt`; neutralised members that still answer are not counted, and neither are hooks a `covered` row of `forward/1.20.1/mixin-targets.tsv` names (a gone target whose work 1.21.1 does itself: the row holds the 1.21.1 member and one line of proof, `tools/dev/check_forward_tables.py` fails a row without it; the file lists them as `covered ...` lines and the translation notes say "covered by 1.21.1"; they make no degraded entry and no problem) |
+| `mixin_dropped` | a mixin injection, injection point or mixin class of a translated 1.20.1 mod was dropped at translation because its 1.21.1 target is gone or changed shape (a name-only `@Inject` whose `CallbackInfoReturnable<T>` no longer fits the method's return type counts too); that part of the mod does nothing. The subject is the dropped entry, as listed in the jar's `META-INF/legacyconnector/mixin-dropped.txt`; a hook whose target still exists but whose method no longer makes the call it names is found when the game loads that class (`UnappliedHooks`) and counted too; neutralised members that still answer are not counted, and neither are hooks a `covered` row of `forward/1.20.1/mixin-targets.tsv` names (a gone target whose work 1.21.1 does itself: the row holds the 1.21.1 member and one line of proof, `tools/dev/check_forward_tables.py` fails a row without it; the file lists them as `covered ...` lines and the translation notes say "covered by 1.21.1"; they make no degraded entry and no problem) |
 
 Only plain vanilla-loader models are scanned for textures; models that draw by code (legacy renderers, wrappers) are not asked. Blocks with more than 64 states are sampled.
 

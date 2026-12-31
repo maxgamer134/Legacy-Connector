@@ -57,8 +57,8 @@ public interface IModel {
         return this;
     }
 
-    /** Forge animation: the named clip of this model (Forge's json/B3D animations); plain models have none. */
-    default java.util.Optional<?> getClip(String name) {
+    /** Forge animation: the named clip of this model (a json model's comes from its armature file); others have none. */
+    default java.util.Optional<? extends legacyconnector.v1_12_2.net.minecraftforge.common.model.animation.IClip> getClip(String name) {
         return java.util.Optional.empty();
     }
 

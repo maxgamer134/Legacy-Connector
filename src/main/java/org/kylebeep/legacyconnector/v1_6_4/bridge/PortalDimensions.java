@@ -21,6 +21,8 @@ import org.slf4j.LoggerFactory;
 public final class PortalDimensions {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
+    /** Dimension to the teleporter the mod wrote into the server's journey ({@code EditedDimensions} of the loader). */
+    private static final java.util.Map<Integer, Class<?>> TELEPORTERS = new ConcurrentHashMap<>();
 
     private PortalDimensions() {}
 
@@ -38,6 +40,19 @@ public final class PortalDimensions {
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("Dimension {} of {} could not be registered: {}", number, provider.getName(), e.toString());
         }
+    }
+
+    /** The same for a dimension whose journeys, there and back, use a teleporter of the mod; null for none. */
+    public static void register(int number, Class<?> provider, Class<?> teleporter) {
+        register(number, provider);
+        if (teleporter != null && DimensionManager.mcc$modDimensions().get(number) == provider) TELEPORTERS.put(number, teleporter);
+    }
+
+    /** The teleporter of {@link #register(int, Class, Class)} for a journey between two dimensions, new for every trip; null when neither has one. */
+    public static Teleporter between(int from, int to) {
+        if (TELEPORTERS.isEmpty()) return null;
+        Class<?> cls = TELEPORTERS.getOrDefault(to, TELEPORTERS.get(from));
+        return cls == null ? null : teleporter(cls);
     }
 
     /** The dimension a provider class is registered for (its own field may name another one), else {@code otherwise}. */

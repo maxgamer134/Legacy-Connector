@@ -71,6 +71,7 @@ public class EntityAIVillagerMate extends EntityAIBase {
     }
 
     private boolean checkSufficientDoorsPresentForNewVillager() {
+        if (!villageObj.isMatingSeason()) return false;
         int doors = (int) (villageObj.getNumVillageDoors() * 0.35D);
         return villageObj.getNumVillagers() < doors;
     }

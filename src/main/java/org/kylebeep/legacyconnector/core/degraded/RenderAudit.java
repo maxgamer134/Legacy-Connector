@@ -28,13 +28,16 @@ public final class RenderAudit {
         return n.get() < SAMPLES && n.incrementAndGet() <= SAMPLES;
     }
 
-    /** One sampled call: {@code kind} entity, tile entity or item; {@code quads} the quads and lines the call emitted; {@code texture} the bound texture. */
-    public static void sampled(String kind, Class<?> renderer, long quads, Object texture) {
+    /**
+     * One sampled call: {@code kind} entity, tile entity or item; {@code quads} the quads and lines the call emitted; {@code draws} those and what it had
+     * the game's own renderers draw (an item, a text), which bind their textures themselves; {@code texture} the bound texture.
+     */
+    public static void sampled(String kind, Class<?> renderer, long quads, long draws, Object texture) {
         try {
             String owner = DegradedOwners.of(renderer);
             String key = kind + " renderer " + renderer.getName();
             Ledgers.count(Category.RENDER_EMPTY, owner, key + " sampled calls", 1);
-            if (quads <= 0) Ledgers.count(Category.RENDER_EMPTY, owner, key + " drew nothing", 1, () -> "emitted no quad or line in a sampled call");
+            if (draws <= 0) Ledgers.count(Category.RENDER_EMPTY, owner, key + " drew nothing", 1, () -> "emitted no quad or line in a sampled call");
             String tex = texture == null ? "none" : texture.toString();
             if (quads > 0 && (texture == null || tex.contains("missingno"))) {
                 Ledgers.count(Category.RENDER_TEXTURE, owner, key + " drew with texture " + tex, 1, () -> "drew quads with the missing texture or none bound");

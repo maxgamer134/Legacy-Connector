@@ -41,7 +41,7 @@ public class RenderBlockFluid implements ISimpleBlockRenderingHandler {
         if (world.getBlock(x, y, z) == block) {
             Block verticalOrigin = world.getBlock(x, y - block.densityDir, z);
             if (verticalOrigin.getMaterial().isLiquid() || verticalOrigin instanceof IFluidBlock) return 1;
-            if (world.getBlockMetadata(x, y, z) == block.getMaxRenderHeightMeta(world, x, y, z)) return 0.875F;
+            if (world.getBlockMetadata(x, y, z) == block.getMaxRenderHeightMeta()) return 0.875F;
         }
         return !world.getBlock(x, y, z).getMaterial().isSolid() && world.getBlock(x, y - block.densityDir, z) == block
                 ? 1 : block.getQuantaPercentage(world, x, y, z) * 0.875F;

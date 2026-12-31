@@ -151,6 +151,7 @@ public final class PendingTextures {
     private static void replay(int real, List<IntConsumer> calls) {
         if (calls.isEmpty()) return;
         int previous = org.lwjgl.opengl.GL11C.glGetInteger(org.lwjgl.opengl.GL11C.GL_TEXTURE_BINDING_2D);
+        int byNumber = RenderContext.mcc$boundById();
         GlStateManager._bindTexture(real);
         for (IntConsumer call : calls) {
             try {
@@ -160,6 +161,7 @@ public final class PendingTextures {
             }
         }
         GlStateManager._bindTexture(previous);
+        RenderContext.mcc$boundById(byNumber);
     }
 
     // ------------------------------------------------------------------ copies of the pixel data a call passed

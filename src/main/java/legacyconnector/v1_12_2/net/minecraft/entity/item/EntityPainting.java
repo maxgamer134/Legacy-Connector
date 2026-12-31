@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 
-/** 1.12.2 painting: a view of the modern painting, whose variant is one of the 1.12 arts of the same name. */
+/** 1.12.2 painting: a view of the modern painting, whose variant is the 1.12 art of the same name, or the entry made for an art a mod added. */
 public class EntityPainting extends EntityHanging {
     @Deprecated
     public EnumArt art;
@@ -19,7 +19,7 @@ public class EntityPainting extends EntityHanging {
 
     public EntityPainting(World world, BlockPos pos, EnumFacing facing) {
         super(world, pos);
-        // 1.12 chose, among the arts that fit the wall (onValidSurface), a random one; generators (Twilight Forest's tower wings) rely on that and
+        // 1.12.2 chose a random one of the largest arts that fit the wall (onValidSurface); generators (Twilight Forest's tower wings) rely on the fit and
         // only test for collisions afterwards. Without a wall (no world yet) the first art stays.
         java.util.List<EnumArt> fitting = new java.util.ArrayList<>();
         for (EnumArt a : EnumArt.values()) {
@@ -27,8 +27,17 @@ public class EntityPainting extends EntityHanging {
             updateFacingWithBoundingBox(facing);
             if (onValidSurface()) fitting.add(a);
         }
+        mcc$largest(fitting);
         if (!fitting.isEmpty()) mcc$set$art(this, fitting.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(fitting.size())));
         updateFacingWithBoundingBox(facing);
+    }
+
+    /** Leaves the arts of the largest area. */
+    static void mcc$largest(java.util.List<EnumArt> arts) {
+        int most = 0;
+        for (EnumArt a : arts) most = Math.max(most, a.sizeX * a.sizeY);
+        int area = most;
+        arts.removeIf(a -> a.sizeX * a.sizeY < area);
     }
 
     public EntityPainting(World world, BlockPos pos, EnumFacing facing, String title) {
@@ -53,8 +62,8 @@ public class EntityPainting extends EntityHanging {
     public static EnumArt mcc$get$art(EntityPainting e) {
         var p = e.mcc$painting();
         if (p != null) {
-            String path = p.getVariant().unwrapKey().map(k -> k.location().getPath()).orElse("");
-            for (EnumArt a : EnumArt.values()) if (a.mcc$variant().getPath().equals(path)) return a;
+            var id = p.getVariant().unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
+            for (EnumArt a : EnumArt.values()) if (a.mcc$variant().equals(id)) return a;
         }
         return e.mcc$art;
     }
@@ -106,7 +115,9 @@ public class EntityPainting extends EntityHanging {
     @Override
     protected void readEntityFromNBT(NBTTagCompound tag) {
         String motive = tag.getString("Motive");
-        for (EnumArt a : EnumArt.values()) if (a.title.equals(motive)) mcc$art = a;
+        EnumArt found = EnumArt.KEBAB; // also for a title nobody has (any more)
+        for (EnumArt a : EnumArt.values()) if (a.title.equals(motive)) found = a;
+        mcc$set$art(this, found);
         super.readEntityFromNBT(tag);
     }
 
@@ -127,6 +138,7 @@ public class EntityPainting extends EntityHanging {
         public final int sizeY;
         public final int offsetX;
         public final int offsetY;
+        private net.minecraft.resources.ResourceLocation mcc$id;
 
         EnumArt(String title, int sizeX, int sizeY, int offsetX, int offsetY) {
             this.title = title;
@@ -136,9 +148,17 @@ public class EntityPainting extends EntityHanging {
             this.offsetY = offsetY;
         }
 
+        /** Whether a mod added it ({@code EnumHelper.addArt}). */
+        public boolean mcc$added() {
+            return ordinal() > DONKEY_KONG.ordinal();
+        }
+
         /** The modern variant of this art. */
         public net.minecraft.resources.ResourceLocation mcc$variant() {
-            return net.minecraft.resources.ResourceLocation.withDefaultNamespace(this == AZTEC_2 ? "aztec2" : name().toLowerCase(java.util.Locale.ROOT));
+            var id = mcc$id;
+            if (id == null) mcc$id = id = mcc$added() ? org.kylebeep.legacyconnector.core.pack.AddedPictures.id("1122", title)
+                    : net.minecraft.resources.ResourceLocation.withDefaultNamespace(this == AZTEC_2 ? "aztec2" : name().toLowerCase(java.util.Locale.ROOT));
+            return id;
         }
     }
 }

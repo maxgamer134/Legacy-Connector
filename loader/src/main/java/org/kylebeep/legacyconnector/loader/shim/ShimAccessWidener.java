@@ -26,6 +26,26 @@ import org.objectweb.asm.tree.MethodNode;
 public final class ShimAccessWidener {
     private ShimAccessWidener() {}
 
+    /** Enums of the layer outside the shim that mods add constants to; build.gradle's widenShimClasses names them too. */
+    static final List<String> EXTENDED_ENUMS = List.of("org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantmentCategory.class");
+
+    /** Opens the values arrays of {@link #EXTENDED_ENUMS} under a classes dir; how many changed. */
+    static int openExtendedEnums(Path classes) throws IOException {
+        int opened = 0;
+        for (String name : EXTENDED_ENUMS) {
+            Path p = classes.resolve(name);
+            if (!Files.isRegularFile(p)) continue;
+            ClassNode node = new ClassNode();
+            new ClassReader(Files.readAllBytes(p)).accept(node, 0);
+            if (!EnumValuesField.open(node)) continue;
+            ClassWriter cw = new ClassWriter(0);
+            node.accept(cw);
+            Files.write(p, cw.toByteArray());
+            opened++;
+        }
+        return opened;
+    }
+
     public static void main(String[] args) throws IOException {
         int changed = 0;
         int events = 0;
@@ -40,6 +60,7 @@ public final class ShimAccessWidener {
             args = java.util.Arrays.copyOfRange(args, 2, args.length);
         }
         for (String dir : args) {
+            openExtendedEnums(Path.of(dir));
             Path root = Path.of(dir).resolve("legacyconnector");
             if (!Files.isDirectory(root)) continue;
             List<Path> files;
@@ -421,7 +442,7 @@ public final class ShimAccessWidener {
     }
 
     static boolean widen(ClassNode node) {
-        boolean changed = false;
+        boolean changed = EnumValuesField.open(node);
         int a = publicNonFinal(node.access, true);
         if (a != node.access) {
             node.access = a;

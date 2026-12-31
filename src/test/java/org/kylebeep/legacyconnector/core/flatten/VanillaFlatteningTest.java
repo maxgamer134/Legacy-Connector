@@ -42,6 +42,18 @@ class VanillaFlatteningTest {
         assertEquals(VanillaFlattening.state(18, 4), OldLeaves.written(VanillaFlattening.state(18, 4)));
     }
 
+    /** 1.7.10 and 1.12.2 kept only the walls of a vine (BlockVine.getMetaFromState); one that touches the block above too reads the same. */
+    @Test
+    void aVineReadsAsItsWallsUnderAnyBlock() {
+        for (int walls = 0; walls < 16; walls++) {
+            for (boolean above : new boolean[] {false, true}) {
+                var vine = VanillaFlattening.state(106, walls).setValue(BlockStateProperties.UP, above);
+                assertEquals(106 << 4 | walls, VanillaFlattening.legacyKey(vine), vine.toString());
+                assertEquals(106 << 4 | walls, VanillaFlattening.nearestLegacyKey(vine), vine.toString());
+            }
+        }
+    }
+
     /**
      * 1.7.10 and 1.12.2 (BlockDoublePlant.getMetaFromState): the lower half says the plant (0-5), every upper half only that it is one (8). The
      * upgrade table turns 8 into a peony, so only a peony's upper half has an entry of its own.
@@ -290,5 +302,26 @@ class VanillaFlatteningTest {
             if (fixed == null || fixed.is(Blocks.WATER_CAULDRON)) continue;
             assertEquals(fixed.getBlock(), VanillaFlattening.withoutFixers(tag).getBlock(), (key >> 4) + ":" + (key & 15));
         }
+    }
+
+    /** One block each up to 1.12 (ids 26, 140, 144, 32), whatever the tile entity made of it. */
+    @Test
+    void everyBedPotAndHeadReadsAsTheOldBlock() {
+        for (var color : net.minecraft.world.item.DyeColor.values()) {
+            var bed = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(color.getName() + "_bed"));
+            for (int meta : new int[] {0, 1, 2, 3, 8, 9, 10, 11}) {
+                var state = bed.withPropertiesOf(VanillaFlattening.state(26, meta));
+                assertEquals(26 << 4 | meta, VanillaFlattening.legacyKey(state), state.toString());
+                assertEquals(26 << 4 | meta, VanillaFlattening.nearestLegacyKey(state), state.toString());
+            }
+        }
+        for (var pot : List.of(Blocks.FLOWER_POT, Blocks.POTTED_FERN, Blocks.POTTED_CACTUS, Blocks.POTTED_BLUE_ORCHID)) {
+            assertEquals(140, VanillaFlattening.legacyKey(pot.defaultBlockState()) >> 4, pot.toString());
+            assertEquals(140, VanillaFlattening.nearestLegacyKey(pot.defaultBlockState()) >> 4, pot.toString());
+        }
+        assertEquals(144 << 4 | 1, VanillaFlattening.nearestLegacyKey(Blocks.CREEPER_HEAD.defaultBlockState()));
+        assertEquals(32 << 4, VanillaFlattening.legacyKey(Blocks.DEAD_BUSH.defaultBlockState()));
+        assertEquals(32 << 4, VanillaFlattening.nearestLegacyKey(Blocks.DEAD_BUSH.defaultBlockState()));
+        assertEquals(Blocks.DEAD_BUSH.defaultBlockState(), VanillaFlattening.state(32, 0));
     }
 }

@@ -125,4 +125,31 @@ class StructureSpacing1165Test {
         var file = Map.of("minecraft:villages", json("{\"spacing\":10,\"separation\":5}"));
         assertSame(file, StructureSpacing1165.withLegacyVillages(file, closer));
     }
+
+    /** A dimension whose settings lead to a class the dedicated server refuses. */
+    private static final class RefusingLevel extends net.minecraft.server.level.ServerLevel {
+        private boolean asked;
+
+        private RefusingLevel() {
+            super(null, null, null, null, null, null, null, false, 0, null, false, null);
+        }
+
+        @Override
+        public net.minecraft.server.MinecraftServer getServer() {
+            asked = true;
+            throw new NoClassDefFoundError("testmod/Screen");
+        }
+
+        @Override
+        public ResourceKey<net.minecraft.world.level.Level> dimension() {
+            return net.minecraft.world.level.Level.NETHER;
+        }
+    }
+
+    @Test
+    void aRefusedClientClassLeavesTheGridsOut() throws Exception {
+        var level = org.kylebeep.legacyconnector.Allocated.of(RefusingLevel.class);
+        StructureSpacing1165.apply(level, null); // the dimension is made with 1.21's own grids
+        assertTrue(level.asked);
+    }
 }

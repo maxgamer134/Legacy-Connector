@@ -17,6 +17,12 @@ public abstract class LevelStorageAccessNumbersMixin {
     @Final
     LevelStorageSource.LevelDirectory levelDirectory;
 
+    /** Where the file goes is known here, what the loader and the layer add to it is not made yet. */
+    @Inject(method = "saveDataTag(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/level/storage/WorldData;Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"))
+    private void legacyconnector$writing(net.minecraft.core.RegistryAccess registries, net.minecraft.world.level.storage.WorldData data, CompoundTag player, CallbackInfo ci) {
+        org.kylebeep.legacyconnector.core.UnreadWorld.writing(levelDirectory.path());
+    }
+
     @Inject(method = "saveLevelData", at = @At("HEAD"))
     private void legacyconnector$numbers(CompoundTag tag, CallbackInfo ci) {
         SavedNumbers.onLevelWrite(tag, levelDirectory.dataFile());

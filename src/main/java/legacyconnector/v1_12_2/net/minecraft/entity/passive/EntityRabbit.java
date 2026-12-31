@@ -21,7 +21,7 @@ public class EntityRabbit extends EntityAnimal {
         mcc$kindSize(0.4F, 0.5F);
         jumpHelper = new RabbitJumpHelper(this);
         moveHelper = new RabbitMoveHelper(this);
-        setMovementSpeed(0.0D);
+        if (!mcc$existingNativeView()) setMovementSpeed(0.0D);
     }
 
     protected EntityRabbit(net.minecraft.world.entity.LivingEntity modern) {

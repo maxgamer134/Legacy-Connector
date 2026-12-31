@@ -117,6 +117,7 @@ public final class ForgeEvents1122 {
     }
 
     public static void register(net.neoforged.bus.api.IEventBus game) {
+        Looting1122.register(game);
         org.kylebeep.legacyconnector.core.HostedBeds.install(game);
         org.kylebeep.legacyconnector.core.HostedBeds.askMobs((mob, sleeper) -> mob instanceof Host1122 host && HostForwards1122.keepsAwake(host.mcc$legacy(), player(sleeper)));
         org.kylebeep.legacyconnector.core.HostedBeds.askTime((player, pos, bed) -> {
@@ -150,10 +151,19 @@ public final class ForgeEvents1122 {
                 default -> net.minecraft.world.entity.player.Player.BedSleepingProblem.OTHER_PROBLEM;
             });
         });
+        game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck e) -> {
+            if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck.class)) return;
+            EntityPlayer p = player(e.getEntity());
+            if (p == null) return;
+            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p,
+                    org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(e.getTargetBlock()), e.canHarvest());
+            post(event);
+            e.setCanHarvest(event.canHarvest());
+        });
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent e) -> {
             EntityPlayer p = player(e.getEntity());
             if (p != null) post(new PlayerWakeUpEvent(p, e.wakeImmediately(), e.updateLevel(),
-                    org.kylebeep.legacyconnector.core.HostedBeds.setsSpawn(e.wakeImmediately())));
+                    org.kylebeep.legacyconnector.core.HostedBeds.setsSpawn(e.getEntity().level().isClientSide(), e.wakeImmediately())));
         });
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent e) -> {
             if (org.kylebeep.legacyconnector.core.event.SpawnSet.changesNothing(e)) return;
@@ -306,6 +316,13 @@ public final class ForgeEvents1122 {
         }
     }
 
+    /** Forge 1.12.2 posted it for every player who came, also one without a file yet ({@code SaveHandler.readPlayerData}): mods set up new players there. */
+    public static void loadFromFile(net.minecraft.world.entity.player.Player player, java.io.File directory, String uuid) {
+        if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.LoadFromFile.class)) return;
+        EntityPlayer p = player(player);
+        if (p != null) post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.LoadFromFile(p, directory, uuid));
+    }
+
     static boolean wants(Class<? extends Event> type) {
         return MinecraftForge.EVENT_BUS.mcc$hasListeners(type);
     }
@@ -357,6 +374,28 @@ public final class ForgeEvents1122 {
         }
     }
 
+    /** The sound a legacy caller's {@code ForgeEventFactory.onPlaySoundAtEntity} is about to hand to modern listeners. */
+    private static final ThreadLocal<Object[]> SOUND_TOLD = new ThreadLocal<>();
+
+    /** Runs what fires the modern sound event for a sound the legacy handlers were already told of. */
+    public static <T> T mcc$soundTold(net.minecraft.world.entity.Entity entity, net.minecraft.sounds.SoundEvent sound, java.util.function.Supplier<T> modern) {
+        Object[] before = SOUND_TOLD.get();
+        SOUND_TOLD.set(new Object[] {entity, sound});
+        try {
+            return modern.get();
+        } finally {
+            SOUND_TOLD.set(before);
+        }
+    }
+
+    /** True once for the sound being handed over; a sound a modern listener plays meanwhile is another and is told. */
+    static boolean mcc$soundWasTold(Object entity, Object sound) {
+        Object[] told = SOUND_TOLD.get();
+        if (told == null || told[0] != entity || told[1] != sound) return false;
+        SOUND_TOLD.remove();
+        return true;
+    }
+
     /** Entity, spawn, sound, container, dimension, taming, sleeping, minecart and save-file events (only built when a mod listens). */
     private static void registerEntityEvents(net.neoforged.bus.api.IEventBus game) {
         game.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, ForgeEvents1122::groundRefuses);
@@ -364,7 +403,7 @@ public final class ForgeEvents1122 {
             if (!org.kylebeep.legacyconnector.core.SpawnAsk.due(e.getSpawnType()) || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn.class)) return;
             if (!(entity(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving mob)) return;
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn(mob, WorldBridge1122.wrap(e.getLevel()),
-                    (float) e.getX(), (float) e.getY(), (float) e.getZ(), e.getSpawner() != null);
+                    (float) e.getX(), (float) e.getY(), (float) e.getZ(), Spawners1122.logic(e.getSpawner()));
             post(event);
             if (event.getResult() == Event.Result.ALLOW) e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.SUCCEED);
             else if (event.getResult() == Event.Result.DENY) e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
@@ -377,12 +416,11 @@ public final class ForgeEvents1122 {
             if (event.getResult() == Event.Result.ALLOW) e.setSize(event.getMaxPackSize());
         });
         game.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e) -> {
-            // Forge 1.12's performWorldGenSpawning calls onInitialSpawn directly, without posting SpecialSpawn.
-            if (e.getSpawnType() == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) return;
+            if (!org.kylebeep.legacyconnector.core.SpawnAsk.special1122(e.getSpawnType())) return;
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.SpecialSpawn.class)) return;
             if (!(entity(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving mob)) return;
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSpawnEvent.SpecialSpawn(mob, WorldBridge1122.wrap(e.getLevel()),
-                    (float) e.getX(), (float) e.getY(), (float) e.getZ(), null);
+                    (float) e.getX(), (float) e.getY(), (float) e.getZ(), Spawners1122.ofOwner(e.getSpawner()));
             if (post(event)) e.setCanceled(true);
         });
         game.addListener((net.neoforged.neoforge.event.entity.living.MobDespawnEvent e) -> {
@@ -393,26 +431,11 @@ public final class ForgeEvents1122 {
             if (event.getResult() == Event.Result.ALLOW) e.setResult(net.neoforged.neoforge.event.entity.living.MobDespawnEvent.Result.ALLOW);
             else if (event.getResult() == Event.Result.DENY) e.setResult(net.neoforged.neoforge.event.entity.living.MobDespawnEvent.Result.DENY);
         });
+        org.kylebeep.legacyconnector.core.EntitySounds.add(EntitySounds1122.LANE);
         game.addListener((net.neoforged.neoforge.event.PlayLevelSoundEvent.AtEntity e) -> {
-            if (e.getSound() == null || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.PlaySoundAtEntityEvent.class)) return;
+            if (e.getSound() == null || mcc$soundWasTold(e.getEntity(), e.getSound().value())) return;
             var view = entity(e.getEntity());
-            var sound = Sounds1122.legacy(e.getSound().value());
-            if (view == null || sound == null) return;
-            var category = legacyconnector.v1_12_2.net.minecraft.util.SoundCategory.mcc$of(e.getSource());
-            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.PlaySoundAtEntityEvent(view, sound, category, e.getNewVolume(), e.getNewPitch());
-            if (post(event)) {
-                e.setCanceled(true);
-                return;
-            }
-            if (event.getSound() == null) {
-                e.setCanceled(true);
-            } else if (event.getSound() != sound) {
-                var modern = event.getSound().mcc$event();
-                if (modern != null) e.setSound(net.minecraft.core.Holder.direct(modern));
-            }
-            if (event.getCategory() != null && event.getCategory() != category) e.setSource(event.getCategory().mcc$modern());
-            e.setNewVolume(event.getVolume());
-            e.setNewPitch(event.getPitch());
+            if (view != null) EntitySounds1122.ask(view, e);
         });
         game.addListener((net.neoforged.neoforge.event.entity.living.LivingEvent.LivingVisibilityEvent e) -> {
             if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player)
@@ -436,11 +459,7 @@ public final class ForgeEvents1122 {
             if (p != null) post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerContainerEvent.Close(p, MenuView1122.of(e.getContainer())));
         });
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.LoadFromFile e) -> {
-            if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.LoadFromFile.class)) return;
-            EntityPlayer p = player(e.getEntity());
-            if (p != null) {
-                post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.LoadFromFile(p, e.getPlayerDirectory(), e.getPlayerUUID()));
-            }
+            loadFromFile(e.getEntity(), e.getPlayerDirectory(), e.getPlayerUUID());
         });
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.SaveToFile e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.SaveToFile.class)) return;
@@ -551,6 +570,14 @@ public final class ForgeEvents1122 {
                 post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.minecart.MinecartUpdateEvent(cart, BlockPos.mcc$of(modern.blockPosition())));
             }
         });
+    }
+
+    /** The same for a mob of the game, asked while its loot table rolls (LootContext.getLootingModifier): what it drops more needs a living killer. */
+    static int lootingLevel(net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.damagesource.DamageSource cause, int level) {
+        if (cause == null || !(cause.getEntity() instanceof net.minecraft.world.entity.LivingEntity)) return level;
+        if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LootingLevelEvent.class)) return level;
+        if (!(entity(victim) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase target)) return level;
+        return Math.max(0, lootingLevel(target, legacyconnector.v1_12_2.net.minecraft.util.DamageSource.mcc$of(cause), level));
     }
 
     /** ForgeHooks.getLootingLevel: the looting level of a kill after the 1.12 handlers changed it. */

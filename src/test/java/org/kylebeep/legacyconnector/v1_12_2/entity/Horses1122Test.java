@@ -164,4 +164,20 @@ class Horses1122Test {
         assertEquals(Hosts1122.Kind.MOB, Hosts1122.kindOf(testmod1122.Animals1122.Cow.class));
         assertTrue(net.minecraft.world.entity.HasCustomInventoryScreen.class.isAssignableFrom(HorseHost1122.class));
     }
+
+    /** The inventory key asks this: a mod's own horse is no horse of the modern game. */
+    @Test
+    void aModsHorseIsRiddenAsOne() throws ReflectiveOperationException {
+        var controller = org.kylebeep.legacyconnector.Allocated.of(legacyconnector.v1_12_2.net.minecraft.client.multiplayer.PlayerControllerMP.class);
+        var horse = HostedMob1122.of(Horses1122.Horse.class);
+        var creature = HostedMob1122.of(MobPickup1122Test.Taker.class);
+        try (var game = new org.kylebeep.legacyconnector.RunningGame()) {
+            var player = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.client.player.LocalPlayer.class);
+            game.minecraft.player = player;
+            org.kylebeep.legacyconnector.Allocated.set(player, net.minecraft.world.entity.Entity.class, "vehicle", HostedMob1122.host(horse));
+            assertTrue(controller.isRidingHorse());
+            org.kylebeep.legacyconnector.Allocated.set(player, net.minecraft.world.entity.Entity.class, "vehicle", HostedMob1122.host(creature));
+            assertFalse(controller.isRidingHorse());
+        }
+    }
 }

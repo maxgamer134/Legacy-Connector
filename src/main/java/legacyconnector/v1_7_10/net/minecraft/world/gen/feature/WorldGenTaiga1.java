@@ -2,8 +2,9 @@ package legacyconnector.v1_7_10.net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.core.worldgen.OldForestTrees;
 
-/** The tall, bare-trunked taiga pine: the modern pine feature. */
+/** 1.7.10's pine (a bare trunk with a small crown): the same shape from the same random numbers. */
 public class WorldGenTaiga1 extends WorldGenAbstractTree {
     public WorldGenTaiga1() {
         super(false);
@@ -11,10 +12,6 @@ public class WorldGenTaiga1 extends WorldGenAbstractTree {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
-        return ModernFeature.tree(world, "pine", random, x, y, z, r -> {
-            int height = r.nextInt(5) + 7;
-            int bare = height - r.nextInt(2) - 3;
-            r.nextInt(height - bare + 1);
-        });
+        return OldForestTrees.pine(TreeSite.replacing(this, world, 1), random, x, y, z);
     }
 }

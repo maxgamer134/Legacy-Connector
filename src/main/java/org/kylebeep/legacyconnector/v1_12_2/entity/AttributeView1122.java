@@ -10,12 +10,15 @@ import legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.IAttributeInst
 public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.ModifiableAttributeInstance {
     private final IAttribute attribute;
     private final net.minecraft.world.entity.ai.attributes.AttributeInstance modern;
+    /** The player's reach, which Forge counted half a block longer. */
+    private final boolean reach;
 
     public AttributeView1122(IAttribute attribute, net.minecraft.world.entity.ai.attributes.AttributeInstance modern) {
         // a ModifiableAttributeInstance (1.12's AttributeMap hands those out) whose state is all the modern instance's
         super(null, attribute);
         this.attribute = attribute;
         this.modern = modern;
+        this.reach = org.kylebeep.legacyconnector.core.host.BlockReach.is(modern);
     }
 
     private static net.minecraft.resources.ResourceLocation id(UUID id) {
@@ -94,26 +97,69 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
 
     @Override
     public double getBaseValue() {
-        return modern.getBaseValue();
+        return reach ? org.kylebeep.legacyconnector.core.host.BlockReach.base(modern) : modern.getBaseValue();
     }
 
     @Override
     public void setBaseValue(double value) {
-        modern.setBaseValue(value);
+        if (reach) org.kylebeep.legacyconnector.core.host.BlockReach.setBase(modern, value);
+        else modern.setBaseValue(value);
     }
 
+    /** A live set, as 1.12's stored one: clearing it takes those modifiers off (mods set a base value that way). */
     @Override
     public Collection<AttributeModifier> getModifiersByOperation(int operation) {
+        if (operation < 0 || operation > 2) return null;
         var op = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.values()[operation];
-        Collection<AttributeModifier> out = new java.util.LinkedHashSet<>(); // a set as in 1.12.2: mods cast it
-        for (var m : modern.getModifiers()) if (m.operation() == op) out.add(legacy(m));
-        return out;
+        return new java.util.AbstractSet<>() {
+            private java.util.List<net.minecraft.world.entity.ai.attributes.AttributeModifier> now() {
+                return modern.getModifiers().stream().filter(m -> m.operation() == op && !(reach && org.kylebeep.legacyconnector.core.host.BlockReach.hidden(m))).toList();
+            }
+
+            @Override
+            public java.util.Iterator<AttributeModifier> iterator() {
+                var walk = now().iterator();
+                return new java.util.Iterator<>() {
+                    private net.minecraft.world.entity.ai.attributes.AttributeModifier last;
+
+                    @Override
+                    public boolean hasNext() {
+                        return walk.hasNext();
+                    }
+
+                    @Override
+                    public AttributeModifier next() {
+                        last = walk.next();
+                        return legacy(last);
+                    }
+
+                    @Override
+                    public void remove() {
+                        if (last == null) throw new IllegalStateException();
+                        take(uuidOf(last.id()), last);
+                        last = null;
+                    }
+                };
+            }
+
+            @Override
+            public int size() {
+                return now().size();
+            }
+
+            @Override
+            public boolean add(AttributeModifier modifier) {
+                if (modifier == null || modifier.getOperation() != operation || hasModifier(modifier)) return false;
+                applyModifier(modifier);
+                return true;
+            }
+        };
     }
 
     @Override
     public Collection<AttributeModifier> getModifiers() {
         Collection<AttributeModifier> out = new java.util.LinkedHashSet<>();
-        for (var m : modern.getModifiers()) out.add(legacy(m));
+        for (var m : modern.getModifiers()) if (!(reach && org.kylebeep.legacyconnector.core.host.BlockReach.hidden(m))) out.add(legacy(m));
         return out;
     }
 
@@ -151,7 +197,10 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
     @Override
     public void removeModifier(UUID id) {
         var m = find(id);
-        if (m == null) return;
+        if (m != null) take(id, m);
+    }
+
+    private void take(UUID id, net.minecraft.world.entity.ai.attributes.AttributeModifier m) {
         modern.removeModifier(m.id());
         if (!m.id().getNamespace().equals("legacyconnector") && !m.id().getPath().startsWith("modifier/")) {
             synchronized (TAKEN) {
@@ -173,11 +222,12 @@ public final class AttributeView1122 extends legacyconnector.v1_12_2.net.minecra
 
     @Override
     public void removeAllModifiers() {
-        modern.removeModifiers();
+        if (reach) org.kylebeep.legacyconnector.core.host.BlockReach.removeModifiers(modern);
+        else modern.removeModifiers();
     }
 
     @Override
     public double getAttributeValue() {
-        return modern.getValue();
+        return reach ? org.kylebeep.legacyconnector.core.host.BlockReach.value(modern) : modern.getValue();
     }
 }

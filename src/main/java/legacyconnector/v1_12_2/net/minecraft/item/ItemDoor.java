@@ -49,7 +49,7 @@ public class ItemDoor extends Item {
         int j = (worldIn.getBlockState(right).isNormalCube() ? 1 : 0) + (worldIn.getBlockState(right.up()).isNormalCube() ? 1 : 0);
         boolean doorLeft = worldIn.getBlockState(left).getBlock() == door || worldIn.getBlockState(left.up()).getBlock() == door;
         boolean doorRight = worldIn.getBlockState(right).getBlock() == door || worldIn.getBlockState(right.up()).getBlock() == door;
-        if (doorLeft && !doorRight || j > i) isRightHinge = true;
+        isRightHinge = mcc$rightHinge(isRightHinge, i, j, doorLeft, doorRight);
         BlockPos up = pos.up();
         boolean powered = worldIn.isBlockPowered(pos) || worldIn.isBlockPowered(up);
         IBlockState iblockstate = door.getDefaultState().withProperty(BlockDoor.FACING, facing)
@@ -59,6 +59,12 @@ public class ItemDoor extends Item {
         worldIn.setBlockState(up, iblockstate.withProperty(BlockDoor.HALF, BlockDoor.EnumDoorHalf.UPPER), 2);
         worldIn.notifyNeighborsOfStateChange(pos, door, false);
         worldIn.notifyNeighborsOfStateChange(up, door, false);
+    }
+
+    /** A door beside another opens away from it, else away from the side with more solid blocks; {@code asked} counts when both sides are alike. */
+    public static boolean mcc$rightHinge(boolean asked, int solidLeft, int solidRight, boolean doorLeft, boolean doorRight) {
+        if (doorLeft && !doorRight || solidRight > solidLeft) return true;
+        return !(doorRight && !doorLeft || solidRight < solidLeft) && asked;
     }
 
     /** 1.8: the hinge follows from the neighbours alone. */

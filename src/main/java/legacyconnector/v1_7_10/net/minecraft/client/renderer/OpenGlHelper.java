@@ -204,11 +204,13 @@ public class OpenGlHelper {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("OGH.func_153171_g", target, framebuffer);
         if (!RenderSystem.isOnRenderThread()) return;
         RenderContext.mcc$beforeTargetChange();
+        boolean own = framebuffer != 0;
         if (framebuffer == 0) {
             var main = net.minecraft.client.Minecraft.getInstance().getMainRenderTarget();
             if (main != null) framebuffer = main.frameBufferId;
         }
         com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(target, framebuffer);
+        if (own) org.kylebeep.legacyconnector.v1_7_10.client.TickDrawing.ownTarget();
     }
 
     public static void func_153174_h(int framebuffer) {

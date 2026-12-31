@@ -22,7 +22,7 @@ public class TileEntityHopper extends TileEntity implements IHopper {
     private ItemStack[] field_145900_a = new ItemStack[5];
     private String field_145902_i;
     private int transferCooldown = -1;
-    private final net.minecraft.world.level.block.entity.HopperBlockEntity mcc$hopper;
+    private net.minecraft.world.level.block.entity.HopperBlockEntity mcc$hopper;
 
     public TileEntityHopper() {
         this.mcc$hopper = null;
@@ -31,6 +31,13 @@ public class TileEntityHopper extends TileEntity implements IHopper {
     /** View of a vanilla hopper. */
     public TileEntityHopper(net.minecraft.world.level.block.entity.HopperBlockEntity hopper) {
         this.mcc$hopper = hopper;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.HopperBlockEntity hopper)) return;
+        mcc$hopper = hopper;
     }
 
     /** The vanilla hopper this is a view of, or null for a mod's own hopper. */
@@ -380,8 +387,7 @@ public class TileEntityHopper extends TileEntity implements IHopper {
         if (te instanceof IInventory inv) {
             inventory = inv;
             if (inv instanceof TileEntityChest && world.getBlock(bx, by, bz) instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockChest chest) {
-                IInventory whole = chest.getInventory(world, bx, by, bz);
-                if (whole != null) inventory = whole;
+                inventory = chest.getInventory(world, bx, by, bz); // none while something blocks the lid
             }
         }
         if (inventory == null) {

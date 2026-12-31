@@ -43,9 +43,9 @@ public class TextureUtil extends legacyconnector.v1_7_10.net.minecraft.client.re
     /** Opens a resource of the client's packs, for code that read through the legacy resource manager. */
     public static InputStream open(ResourceLocation location) throws IOException {
         var rl = org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations.modern(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(location.getNamespace()), location.getPath());
-        var resource = net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(rl);
-        if (resource.isPresent()) {
-            InputStream in = resource.get().open();
+        var file = org.kylebeep.legacyconnector.core.pack.ChosenPacks.current(net.minecraft.client.Minecraft.getInstance().getResourceManager(), rl);
+        if (file.isPresent()) {
+            InputStream in = new java.io.ByteArrayInputStream(file.get());
             return rl.getNamespace().equals("minecraft") ? org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(in, rl.getPath()) : in;
         }
         // A mod can read a resource from a pack it just registered, before the next modern resource reload.
@@ -92,6 +92,7 @@ public class TextureUtil extends legacyconnector.v1_7_10.net.minecraft.client.re
         // 1.12 deleted the name and bound it again, which a compatibility context allows; the core profile makes that bind an error (the
         // upload then went to whatever texture was bound). Respecifying the levels of the live texture gives the same result.
         com.mojang.blaze3d.platform.GlStateManager._bindTexture(glTextureId); // through the state cache: a raw bind left the modern renderer skipping its own next bind
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$boundById(glTextureId);
         if (mipmapLevels >= 0) {
             org.lwjgl.opengl.GL11C.glTexParameteri(3553, 33085, mipmapLevels);
             org.lwjgl.opengl.GL11C.glTexParameteri(3553, 33082, 0);

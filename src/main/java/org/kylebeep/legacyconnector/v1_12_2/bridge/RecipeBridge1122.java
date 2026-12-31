@@ -43,6 +43,14 @@ public final class RecipeBridge1122 {
     private static final Set<String> TAG_NAMES = new LinkedHashSet<>();
     /** The id each smelting input key got in the last generated pack. */
     private static volatile Map<Object, net.minecraft.resources.ResourceLocation> smeltingIds = Map.of();
+    /** The recipe of the registry each generated crafting recipe is a copy of. */
+    private static volatile Map<net.minecraft.resources.ResourceLocation, IRecipe> craftingIds = Map.of();
+
+    /** Whether the game's crafting recipe still counts for a 1.12.2 grid: no longer when it stands for a registry entry that was removed or replaced. */
+    static boolean answers(net.minecraft.resources.ResourceLocation id) {
+        IRecipe made = craftingIds.get(id);
+        return made != null ? Registries1122.RECIPES.containsValue(made) : GameRecipes1122.answers(id);
+    }
     private static long generatedState;
     private static int generatedRemoved;
     private static final List<Table> TABLES = new ArrayList<>();
@@ -151,6 +159,7 @@ public final class RecipeBridge1122 {
         Map<Object, net.minecraft.resources.ResourceLocation> ids = new java.util.IdentityHashMap<>();
         var used = new org.kylebeep.legacyconnector.core.pack.UniqueNames();
         int emptyResults = 0;
+        Map<net.minecraft.resources.ResourceLocation, IRecipe> crafted = new java.util.HashMap<>();
         for (IRecipe r : RECIPES) {
             if (!Registries1122.RECIPES.containsValue(r)) continue; // removed (CraftTweaker, mods)
             if (GameRecipes1122.replaces(r)) continue; // written in the place of the game's recipe
@@ -162,6 +171,7 @@ public final class RecipeBridge1122 {
                 String path = Ids.normalizePath(name.getPath()).replace('/', '_') + "_code";
                 byte[] bytes = GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
                 out.put("data/" + ns + "/recipe/" + path + ".json", () -> bytes);
+                crafted.put(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ns, path), r);
             } catch (RuntimeException e) {
                 // A recipe whose result item does not exist: the mod's blocks and items did not register (a required library is missing, the load
                 // report says which): one summary line instead of one per recipe.
@@ -204,6 +214,7 @@ public final class RecipeBridge1122 {
             }
         }
         smeltingIds = ids;
+        craftingIds = crafted;
         generateTables(out);
         generateTags(out);
     }

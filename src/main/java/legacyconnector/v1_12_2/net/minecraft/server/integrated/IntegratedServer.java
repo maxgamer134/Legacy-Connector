@@ -47,6 +47,12 @@ public class IntegratedServer extends legacyconnector.v1_12_2.net.minecraft.serv
             legacyconnector.v1_12_2.net.minecraft.server.management.PlayerProfileCache profileCache) {
     }
 
+    /** 1.12's single player server answers false whatever its world was made with (the world's own setting decides about structures). */
+    @Override
+    public boolean canStructuresSpawn() {
+        return false;
+    }
+
     /** Phantom field: {@link #mcc$get$isGamePaused}. */
     @Deprecated
     private boolean isGamePaused;
@@ -99,8 +105,26 @@ public class IntegratedServer extends legacyconnector.v1_12_2.net.minecraft.serv
     }
 
     public boolean isWorldIconSet() {
-        java.io.File f = getWorldIconFile();
-        return f != null && f.isFile();
+        var running = mcc$server();
+        if (mcc$iconOf.get() != running) { // 1.12.2 made a new server for every world
+            mcc$iconOf = new java.lang.ref.WeakReference<>(running);
+            mcc$iconSet = false;
+        }
+        if (!mcc$iconSet) {
+            java.io.File f = getWorldIconFile();
+            mcc$iconSet = f != null && f.isFile();
+        }
+        return mcc$iconSet;
+    }
+
+    /** Once the world had its icon it stays so for this server. */
+    private boolean mcc$iconSet;
+    private java.lang.ref.WeakReference<net.minecraft.server.MinecraftServer> mcc$iconOf = new java.lang.ref.WeakReference<>(null);
+
+    /** The mode the world was made with; {@code setGameType} changes the mode of new players only. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.world.GameType getGameType() {
+        return worldSettings != null ? worldSettings.getGameType() : super.getGameType();
     }
 
     /** 1.12 opens the world folder here; the game loads its worlds itself before a mod can ask, so there is nothing to load. */

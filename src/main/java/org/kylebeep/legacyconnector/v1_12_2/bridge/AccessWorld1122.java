@@ -55,7 +55,7 @@ public final class AccessWorld1122 extends World {
         BlockGetter getter = WorldBridge1122.viewGetter(view);
         if (getter == null) return _default;
         var p = pos.mcc$modern();
-        return getter.getBlockState(p).isRedstoneConductor(getter, p);
+        return BlockBridge1122.normalCube(getter, p, getter.getBlockState(p));
     }
 
     @Override

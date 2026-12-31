@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import org.kylebeep.legacyconnector.core.client.ComposedSheets;
 import org.kylebeep.legacyconnector.vb1_7_3.AssetsB173;
 import org.kylebeep.legacyconnector.vb1_7_3.GuiDrawB173;
 
@@ -177,6 +178,7 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
         if (t == null) return;
         t.image = image;
         if (t.location != null) {
+            ComposedSheets.forget(t.location); // a picture of the mod's own from now on: a reload must not put the file's back
             Minecraft.getInstance().getTextureManager().release(t.location);
             t.location = null;
         }
@@ -362,8 +364,18 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
 
     private static ResourceLocation upload(Texture t) {
         if (t.location != null) return t.location;
-        BufferedImage img = t.image != null ? t.image : read(t.path);
-        if (img == null) img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        ResourceLocation rl = ResourceLocation.fromNamespaceAndPath("legacyconnector", "b173_gui/" + t.id);
+        if (t.image != null) Minecraft.getInstance().getTextureManager().register(rl, new DynamicTexture(nativeImage(t.image)));
+        else ComposedSheets.ensure(rl, () -> nativeImage(orBlank(read(t.path)))); // again after a reload: vanilla sheets follow the chosen packs
+        t.location = rl;
+        return rl;
+    }
+
+    private static BufferedImage orBlank(BufferedImage image) {
+        return image != null ? image : new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+    }
+
+    private static NativeImage nativeImage(BufferedImage img) {
         NativeImage ni = new NativeImage(img.getWidth(), img.getHeight(), true);
         for (int y = 0; y < img.getHeight(); y++) {
             for (int x = 0; x < img.getWidth(); x++) {
@@ -371,10 +383,12 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
                 ni.setPixelRGBA(x, y, (argb & 0xFF00FF00) | ((argb >> 16) & 0xFF) | ((argb & 0xFF) << 16));
             }
         }
-        ResourceLocation rl = ResourceLocation.fromNamespaceAndPath("legacyconnector", "b173_gui/" + t.id);
-        Minecraft.getInstance().getTextureManager().register(rl, new DynamicTexture(ni));
-        t.location = rl;
-        return rl;
+        return ni;
+    }
+
+    /** For the test. */
+    ResourceLocation locationOf(int id) {
+        return upload(TEXTURES.get(id));
     }
 
     /** A GUI image: from the mods' jars, else a vanilla sheet in its b1.7.3 layout. */
@@ -387,33 +401,28 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
 
     private static BufferedImage vanillaSheet(String path) {
         return switch (path) {
-            case "/gui/furnace.png" -> {
-                BufferedImage sheet = sheet(vanilla("textures/gui/container/furnace.png"));
-                paste(sheet, vanilla("textures/gui/sprites/container/furnace/lit_progress.png"), 176, 0);
-                paste(sheet, vanilla("textures/gui/sprites/container/furnace/burn_progress.png"), 176, 14);
-                yield sheet;
-            }
-            case "/gui/gui.png" -> {
-                BufferedImage sheet = sheet(null);
-                paste(sheet, vanilla("textures/gui/sprites/widget/button_disabled.png"), 0, 46);
-                paste(sheet, vanilla("textures/gui/sprites/widget/button.png"), 0, 66);
-                paste(sheet, vanilla("textures/gui/sprites/widget/button_highlighted.png"), 0, 86);
-                yield sheet;
-            }
-            case "/gui/icons.png" -> {
-                // Beta's HUD sheet, cut from the modern HUD sprites at the cells original code reads
-                BufferedImage sheet = sheet(null);
-                paste(sheet, vanilla("textures/gui/sprites/hud/crosshair.png"), 0, 0);
-                paste(sheet, vanilla("textures/gui/sprites/hud/heart/container.png"), 16, 0);
-                paste(sheet, vanilla("textures/gui/sprites/hud/heart/full.png"), 52, 0);
-                paste(sheet, vanilla("textures/gui/sprites/hud/heart/half.png"), 61, 0);
-                paste(sheet, vanilla("textures/gui/sprites/hud/armor_empty.png"), 16, 9);
-                paste(sheet, vanilla("textures/gui/sprites/hud/armor_half.png"), 25, 9);
-                paste(sheet, vanilla("textures/gui/sprites/hud/armor_full.png"), 34, 9);
-                paste(sheet, vanilla("textures/gui/sprites/hud/air.png"), 16, 18);
-                paste(sheet, vanilla("textures/gui/sprites/hud/air_bursting.png"), 25, 18);
-                yield sheet;
-            }
+            case "/gui/furnace.png" -> sheet(art -> {
+                art.putTexture("textures/gui/container/furnace.png", 0, 0);
+                art.put("container/furnace/lit_progress", 176, 0);
+                art.put("container/furnace/burn_progress", 176, 14);
+            });
+            case "/gui/gui.png" -> sheet(art -> {
+                art.put("widget/button_disabled", 0, 46);
+                art.put("widget/button", 0, 66);
+                art.put("widget/button_highlighted", 0, 86);
+            });
+            // Beta's HUD sheet, cut from the modern HUD sprites at the cells original code reads
+            case "/gui/icons.png" -> sheet(art -> {
+                art.put("hud/crosshair", 0, 0);
+                art.put("hud/heart/container", 16, 0);
+                art.put("hud/heart/full", 52, 0);
+                art.put("hud/heart/half", 61, 0);
+                art.put("hud/armor_empty", 16, 9);
+                art.put("hud/armor_half", 25, 9);
+                art.put("hud/armor_full", 34, 9);
+                art.put("hud/air", 16, 18);
+                art.put("hud/air_bursting", 25, 18);
+            });
             case "/gui/container.png" -> vanilla("textures/gui/container/generic_54.png");
             case "/gui/crafting.png" -> vanilla("textures/gui/container/crafting_table.png");
             case "/gui/trap.png" -> vanilla("textures/gui/container/dispenser.png");
@@ -424,24 +433,15 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
         };
     }
 
-    /** The vanilla GUI sheets as 256-wide images by their b1.7.3 path, for the generated pack (quad replay binds them like any texture). */
-    public static java.util.Map<String, BufferedImage> guiSheets() {
-        var sheets = new java.util.LinkedHashMap<String, BufferedImage>();
-        for (String path : new String[] {"/gui/icons.png", "/gui/gui.png", "/gui/container.png", "/gui/crafting.png", "/gui/trap.png", "/gui/inventory.png", "/gui/furnace.png"}) {
-            BufferedImage image = vanillaSheet(path);
-            if (image != null) sheets.put(path.substring("/gui/".length()), image);
-        }
-        return sheets;
+    /** A vanilla GUI sheet by its b1.7.3 path, for the generated pack (quad replay binds it like any texture); read when the pack's file is. */
+    public static BufferedImage guiSheet(String path) {
+        return vanillaSheet(path);
     }
 
-    /** The biped skins of {@code MobTexturesB173.MOB_SHEETS} in Beta's layout, by their b1.7.3 path. */
-    public static java.util.Map<String, BufferedImage> mobSheets() {
-        var sheets = new java.util.LinkedHashMap<String, BufferedImage>();
-        for (var sheet : org.kylebeep.legacyconnector.vb1_7_3.MobTexturesB173.MOB_SHEETS.entrySet()) {
-            BufferedImage image = vanilla(sheet.getValue());
-            if (image != null) sheets.put(sheet.getKey(), org.kylebeep.legacyconnector.vb1_7_3.MobTexturesB173.upperHalf(image));
-        }
-        return sheets;
+    /** A biped skin of {@code MobTexturesB173.MOB_SHEETS} in Beta's layout. */
+    public static BufferedImage mobSheet(String location) {
+        BufferedImage image = vanilla(location);
+        return image == null ? null : org.kylebeep.legacyconnector.vb1_7_3.MobTexturesB173.upperHalf(image);
     }
 
     private static BufferedImage vanilla(String location) {
@@ -457,20 +457,15 @@ public final class ClientGuiB173 implements GuiDrawB173.Sink {
         }
     }
 
-    /** A 256x256 sheet holding {@code base} at its top left corner. */
-    private static BufferedImage sheet(BufferedImage base) {
-        BufferedImage sheet = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB);
-        paste(sheet, base, 0, 0);
-        return sheet;
-    }
-
-    private static void paste(BufferedImage sheet, BufferedImage part, int x, int y) {
-        if (part == null) return;
-        var g = sheet.createGraphics();
-        try {
-            g.drawImage(part, x, y, null);
-        } finally {
-            g.dispose();
+    /** A sheet of 256x256, or as many times that as the chosen packs draw larger. */
+    private static BufferedImage sheet(java.util.function.Consumer<org.kylebeep.legacyconnector.core.client.SheetArt> places) {
+        try (NativeImage sheet = org.kylebeep.legacyconnector.core.client.SheetArt.composeEarly(256, 256, places)) {
+            BufferedImage out = new BufferedImage(sheet.getWidth(), sheet.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < sheet.getHeight(); y++) for (int x = 0; x < sheet.getWidth(); x++) {
+                int abgr = sheet.getPixelRGBA(x, y);
+                out.setRGB(x, y, (abgr & 0xFF00FF00) | ((abgr >> 16) & 0xFF) | ((abgr & 0xFF) << 16));
+            }
+            return out;
         }
     }
 }

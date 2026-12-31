@@ -31,7 +31,7 @@ public class EntityEnderCrystal extends legacyconnector.v1_12_2.net.minecraft.en
         super(world);
         mcc$set$preventEntitySpawning(this, true);
         mcc$kindSize(2.0F, 2.0F);
-        mcc$set$innerRotation(this, rand.nextInt(100000));
+        if (!mcc$existingNativeView()) mcc$set$innerRotation(this, rand.nextInt(100000));
     }
 
     public EntityEnderCrystal(World world, double x, double y, double z) {

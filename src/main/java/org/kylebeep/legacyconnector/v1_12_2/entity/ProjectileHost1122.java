@@ -82,6 +82,7 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
             if (!level().isClientSide()) discard();
             return;
         }
+        if (BlockedUpdates1122.blocks(this, legacy)) return;
         var ticking = legacy;
         ticking.mcc$beginTick();
         try {
@@ -177,7 +178,7 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
 
     @Override
     public void mcc$superPush(net.minecraft.world.entity.Entity other) {
-        super.push(other);
+        org.kylebeep.legacyconnector.core.LegacyMobRules.collide(this, other, legacy == null ? 0.0F : legacy.entityCollisionReduction, true);
     }
 
     @Override
@@ -351,9 +352,10 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
     protected void readAdditionalSaveData(CompoundTag tag) {
         if (legacy == null) return;
         unread.read(tag, saved -> {
-            legacy.mcc$loadExtended(new NBTTagCompound(saved));
-            legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
-            legacy.mcc$readCaps(new NBTTagCompound(saved));
+            CompoundTag data = org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.entity(saved, legacy);
+            legacy.mcc$loadExtended(new NBTTagCompound(data));
+            legacy.mcc$readEntityFromNBT(new NBTTagCompound(data));
+            legacy.mcc$readCaps(new NBTTagCompound(data));
         }, e -> Hosts1122.nbtFailure(this, "reading", e));
     }
 
@@ -366,6 +368,7 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
             legacy.mcc$writeEntityToNBT(new NBTTagCompound(tag));
             legacy.mcc$writeCaps(new NBTTagCompound(tag));
         }, legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
+        org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.stamp(tag, legacy);
     }
 
     @Override
@@ -470,6 +473,12 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
     public boolean isControlledByLocalInstance() {
         Boolean here = HostForwards1122.steeredHere(legacy);
         return here != null ? here : super.isControlledByLocalInstance();
+    }
+
+    @Override
+    public boolean isAlliedTo(net.minecraft.world.entity.Entity other) {
+        Boolean own = HostForwards1122.allied(legacy, other);
+        return own != null ? own : super.isAlliedTo(other);
     }
 
     @Override
@@ -587,7 +596,7 @@ public class ProjectileHost1122 extends net.minecraft.world.entity.projectile.Pr
     /** 1.12 {@code canTriggerWalking}: false means no step sounds, trampling or step events. */
     @Override
     protected net.minecraft.world.entity.Entity.MovementEmission getMovementEmission() {
-        if (legacy != null && HookState1122.customWalking(legacy) && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
+        if (legacy != null && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
         return super.getMovementEmission();
     }
 

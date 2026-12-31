@@ -45,6 +45,15 @@ public final class Records1710 {
         return false;
     }
 
+    /** The item id of the disc with this song, or 0. */
+    public static int discOf(net.minecraft.world.level.Level level, int song) {
+        for (ItemRecord disc : ItemRecord.mcc$all()) {
+            int id = legacyconnector.v1_7_10.net.minecraft.item.Item.getIdFromItem(disc);
+            if (id != 0 && songId(level, id) == song) return id;
+        }
+        return 0;
+    }
+
     /** The registry id of the song of a legacy disc item id, or -1 when the item is no disc or the level does not know its song. */
     public static int songId(LevelAccessor level, int legacyItemId) {
         if (level == null) return -1;

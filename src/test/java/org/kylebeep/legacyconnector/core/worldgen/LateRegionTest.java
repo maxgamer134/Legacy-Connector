@@ -27,6 +27,61 @@ class LateRegionTest {
         if (Block.BLOCK_STATE_REGISTRY.getId(state) < 0) Block.BLOCK_STATE_REGISTRY.add(state);
     }
 
+    /** A finished chunk hands generation a stand-in that takes no entity: one spawned there was lost. */
+    @Test
+    void anEntityForAChunkTheStepDoesNotHoldWaits() throws Exception {
+        var held = GenRegionForTests.empty();
+        var region = Allocated.of(LateRegion.class);
+        Allocated.set(region, LateRegion.class, "held", held);
+        Allocated.set(region, WorldGenRegion.class, "cache", held.cache);
+        Allocated.set(region, WorldGenRegion.class, "generatingStep", held.generatingStep);
+        Allocated.set(region, WorldGenRegion.class, "center", held.getChunk(-1, 0));
+        Allocated.set(region, WorldGenRegion.class, "level", held.getLevel());
+        BlockPos at = new BlockPos(-20, 70, 5);
+        var near = Allocated.standingFor(new Object(), new BlockPos(-3, 70, 5));
+        var beyond = Allocated.standingFor(new Object(), at);
+        assertFalse(DeferredGenWrites.beyond(region, near), "a chunk the step holds takes it at once");
+        DeferredGenWrites.dropped(() -> {
+            assertTrue(region.addFreshEntity(beyond));
+            assertTrue(((net.minecraft.world.level.chunk.ProtoChunk) held.getChunk(-2, 0)).getEntities().isEmpty(), "nothing goes into the chunk itself");
+            assertTrue(DeferredGenWrites.entityWaits(held.getLevel(), at));
+        });
+        assertFalse(DeferredGenWrites.entityWaits(held.getLevel(), at), "it goes with the step that is undone");
+    }
+
+    /** A plain region, its own chunk's step: two chunks off the chunk may be finished. */
+    @Test
+    void anEntityTwoChunksOffWaits() throws Exception {
+        var held = GenRegionForTests.readable(); // a step that reaches eight chunks, as the features step
+        assertFalse(DeferredGenWrites.beyond(held, Allocated.standingFor(new Object(), new BlockPos(20, 70, 5))));
+        assertTrue(DeferredGenWrites.beyond(held, Allocated.standingFor(new Object(), new BlockPos(40, 70, 5))));
+    }
+
+    /** A finished chunk hands generation tick lists that take nothing: a tick asked for there was lost. */
+    @Test
+    void aTickForAChunkTheStepDoesNotHoldWaits() throws Exception {
+        var held = GenRegionForTests.empty(); // the step of chunk 0, 0
+        var region = Allocated.of(LateRegion.class);
+        Allocated.set(region, LateRegion.class, "held", held);
+        Allocated.set(region, WorldGenRegion.class, "center", held.getChunk(-1, 0));
+        Allocated.set(region, WorldGenRegion.class, "level", held.getLevel());
+        // what the game's own scheduleTick uses
+        Allocated.set(region, WorldGenRegion.class, "levelData", Allocated.of(net.minecraft.world.level.storage.PrimaryLevelData.class));
+        Allocated.set(region, WorldGenRegion.class, "subTickCount", new java.util.concurrent.atomic.AtomicLong());
+        Allocated.set(region, WorldGenRegion.class, "blockTicks",
+                new net.minecraft.world.ticks.WorldGenTickAccess<Block>(p -> held.getChunk(p.getX() >> 4, p.getZ() >> 4).getBlockTicks()));
+        BlockPos beyond = new BlockPos(-20, 70, 5), near = new BlockPos(-3, 70, 5);
+        DeferredGenWrites.dropped(() -> {
+            region.scheduleTick(near, Blocks.BRICKS, 5);
+            assertTrue(held.getChunk(-1, 0).getBlockTicks().hasScheduledTick(near, Blocks.BRICKS), "a chunk the step holds takes it at once");
+            assertFalse(DeferredGenWrites.tickWaits(held.getLevel(), near));
+            region.scheduleTick(beyond, Blocks.BRICKS, 5);
+            assertFalse(held.getChunk(-2, 0).getBlockTicks().hasScheduledTick(beyond, Blocks.BRICKS), "nothing is written into the chunk itself");
+            assertTrue(DeferredGenWrites.tickWaits(held.getLevel(), beyond));
+        });
+        assertFalse(DeferredGenWrites.tickWaits(held.getLevel(), beyond), "it goes with the step that is undone");
+    }
+
     /** What a modern feature sets in a chunk beside the populated one that the running step does not hold is not lost. */
     @Test
     void aBlockForAChunkTheStepDoesNotHoldWaits() throws Exception {
@@ -44,6 +99,58 @@ class LateRegionTest {
             assertSame(Blocks.BRICKS, DeferredGenWrites.pendingState(held.getLevel(), beyond).getBlock());
         });
         assertNull(DeferredGenWrites.pendingState(held.getLevel(), beyond));
+    }
+
+    /** Immediate updates run at the same places whichever of the four chunks was done last: it is decided by the clock, and the land comes from the seed. */
+    @Test
+    void whatALiquidReachesDoesNotDependOnTheChunkDoneLast() throws Exception {
+        var held = GenRegionForTests.empty(); // chunk 0, 0 was the last one
+        for (int[] centre : new int[][] {{0, 0}, {-1, 0}, {0, -1}, {-1, -1}}) {
+            var region = Allocated.of(LateRegion.class);
+            Allocated.set(region, LateRegion.class, "held", held);
+            Allocated.set(region, WorldGenRegion.class, "center", held.getChunk(centre[0], centre[1]));
+            for (int x = -24; x < 40; x++) {
+                for (int z = -24; z < 40; z++) {
+                    boolean beside = x >= -8 && x < 24 && z >= -8 && z < 24;
+                    org.junit.jupiter.api.Assertions.assertEquals(beside, org.kylebeep.legacyconnector.core.ImmediateUpdates.reaches(region,
+                            centre[0] * 16 + x, centre[1] * 16 + z, 8), x + ", " + z + " of chunk " + centre[0] + ", " + centre[1]);
+                }
+            }
+        }
+    }
+
+    /** A mod's liquid goes on into a chunk the running step does not hold; what it sets there waits, and is read back meanwhile. */
+    @Test
+    void aLiquidFlowsIntoAChunkTheStepDoesNotHold() throws Exception {
+        if (net.minecraft.core.registries.BuiltInRegistries.BLOCK instanceof net.minecraft.core.MappedRegistry<?> r) r.unfreeze();
+        var held = GenRegionForTests.empty(); // the step of chunk 0, 0
+        var region = Allocated.of(LateRegion.class);
+        Allocated.set(region, LateRegion.class, "held", held);
+        Allocated.set(region, WorldGenRegion.class, "cache", held.cache);
+        Allocated.set(region, WorldGenRegion.class, "generatingStep", held.generatingStep);
+        Allocated.set(region, WorldGenRegion.class, "center", held.getChunk(-1, 0));
+        Allocated.set(region, WorldGenRegion.class, "level", held.getLevel());
+        var ran = new java.util.ArrayList<Integer>();
+        var west = new legacyconnector.v1_7_10.net.minecraft.block.Block(legacyconnector.v1_7_10.net.minecraft.block.material.Material.rock) {
+            @Override
+            public void updateTick(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, java.util.Random random) {
+                ran.add(x);
+                world.setBlock(x - 1, y, z, this, 0, 2);
+                world.scheduleBlockUpdate(x - 1, y, z, this, 5);
+            }
+        };
+        west.mcc$modern = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.create(west).block();
+        var state = ((Block) west.mcc$modern).defaultBlockState();
+        if (Block.BLOCK_STATE_REGISTRY.getId(state) < 0) Block.BLOCK_STATE_REGISTRY.add(state);
+        DeferredGenWrites.dropped(() -> {
+            var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(region);
+            legacyconnector.v1_7_10.net.minecraft.world.World.mcc$set$scheduledUpdatesAreImmediate(world, true);
+            world.setBlock(-14, 70, 5, west, 0, 2);
+            world.scheduleBlockUpdate(-14, 70, 5, west, 5);
+            org.junit.jupiter.api.Assertions.assertEquals(java.util.stream.IntStream.rangeClosed(14, 24).mapToObj(x -> -x).toList(), ran);
+            assertSame(west.mcc$modern, DeferredGenWrites.pendingState(held.getLevel(), new BlockPos(-20, 70, 5)).getBlock());
+            assertTrue(held.getChunk(-2, 0).getBlockState(new BlockPos(-20, 70, 5)).isAir(), "nothing is written into the chunk itself");
+        });
     }
 
     /** A chunk that was finished before the populated one takes no block of it, as when the generators ran in their own chunk's step; one finished since does. */

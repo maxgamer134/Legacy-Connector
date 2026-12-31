@@ -37,7 +37,7 @@ class GuiFactories1122Test {
         Fluid fluid = new Fluid("bucketfluidstest", null, null);
         FluidRegistry.addBucketForFluid(fluid);
         java.util.Set<String> names = ReflectionHelper.getPrivateValue(FluidRegistry.class, null, "bucketFluids");
-        assertEquals(java.util.Set.of("bucketfluidstest"), names);
+        org.junit.jupiter.api.Assertions.assertTrue(names.contains("bucketfluidstest"), names.toString()); // other tests of this JVM have buckets too
     }
 
     private static <T> T proxy(Class<T> type) {

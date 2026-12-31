@@ -13,6 +13,12 @@ public class IntegratedServer extends MinecraftServer {
         mcc$modern().setUsesAuthentication(online);
     }
 
+    /** The world's mode as it is now. 1.7.10 answered the one the world was opened with, also after a {@code setGameType}. */
+    @Override
+    public WorldSettings.GameType getGameType() {
+        return mcc$modern() == null ? super.getGameType() : WorldSettings.GameType.getByID(mcc$modern().getWorldData().getGameType().getId());
+    }
+
     public boolean getPublic() {
         return mcc$modern().isPublished();
     }

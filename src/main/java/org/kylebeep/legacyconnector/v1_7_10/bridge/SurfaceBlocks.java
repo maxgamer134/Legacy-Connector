@@ -27,6 +27,29 @@ public final class SurfaceBlocks {
     }
 
     /**
+     * What 1.7.10's getTopSolidOrLiquidBlock stops at: a material that blocks movement and is not that of leaves, of a block that does not call itself
+     * foliage there.
+     *
+     * @param legacyY the height as the mod sees it
+     */
+    public static boolean ground(World world, BlockState state, int x, int legacyY, int z) {
+        if (!blocksMovement(state)) return false;
+        if (!(state.getBlock() instanceof LegacyBlockAdapter a && a.legacy() instanceof Block legacy && legacy.getMaterial() != null)) return !leaves(state);
+        if (legacy.getMaterial() == legacyconnector.v1_7_10.net.minecraft.block.material.Material.leaves) return false;
+        try {
+            return !legacy.isFoliage(world, x, legacyY, z);
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("isFoliage", legacy, e, null);
+            return true;
+        }
+    }
+
+    /** Leaves, a mod's own too, as the modern game tells them. */
+    public static boolean leaves(BlockState state) {
+        return state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock || state.is(net.minecraft.tags.BlockTags.LEAVES);
+    }
+
+    /**
      * Whether the block counts in 1.7.10's {@code Chunk.heightMap}: its 1.7.10 light opacity there, or the modern one of a block 1.7.10 never had.
      *
      * @param legacyY the height as the mod sees it, {@code p} being the modern position

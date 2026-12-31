@@ -34,9 +34,9 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
     protected float quantaPerBlockFloat = 8F;
     protected int density = 1;
     protected int densityDir = -1;
-    protected int temperature = 295;
+    protected int temperature = 300;
     protected int tickRate = 20;
-    protected int renderPass = 0;
+    protected int renderPass = 1;
     protected int maxScaledLight = 0;
     protected final String fluidName;
     /** The fluid this block was built for (Forge kept it next to the name). */
@@ -44,17 +44,15 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
 
     public BlockFluidBase(Fluid fluid, Material material) {
         super(material);
-        this.setTickRandomly(false);
+        this.setTickRandomly(true); // a finite fluid at rest, and a mod's own decay, wake up by random ticks only
         this.disableStats();
         this.fluidName = fluid.getName();
         this.definedFluid = fluid;
         this.density = fluid.density;
         this.temperature = fluid.temperature;
         this.maxScaledLight = fluid.luminosity;
-        this.tickRate = Math.max(1, fluid.viscosity / 200);
+        this.tickRate = fluid.viscosity / 200;
         this.densityDir = fluid.density > 0 ? -1 : 1;
-        this.renderPass = material == Material.water || fluid.getName().equals("water") ? 1 : 0;
-        displacements.put(this, false);
         // as Forge's did: the first fluid block becomes the fluid's block (MineFactoryReloaded takes its fluid icons from
         // fluid.getBlock() and failed on null)
         fluid.mcc$constructedBy(this);
@@ -95,27 +93,28 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
         return this;
     }
 
-    public final int getDensity() {
+    public int getDensity() {
         return density;
     }
 
-    public final int getTemperature() {
+    public int getTemperature() {
         return temperature;
     }
 
-    public final int getMaxRenderHeightMeta() {
-        return 0;
-    }
+    /** The metadata of a full block. */
+    public abstract int getMaxRenderHeightMeta();
 
-    public final int getQuantaPerBlock() {
+    public int getQuantaPerBlock() {
         return quantaPerBlock;
     }
 
-    public int getDensity(IBlockAccess world, int x, int y, int z) {
-        Block block = world.getBlock(x, y, z);
-        if (block == null || block == Blocks.air) return Integer.MAX_VALUE;
-        if (block instanceof BlockFluidBase f) return f.density;
-        return Integer.MAX_VALUE;
+    /** The density of the fluid block at a position; {@code Integer.MAX_VALUE} where there is none (vanilla's liquids are none). */
+    public static final int getDensity(IBlockAccess world, int x, int y, int z) {
+        return world.getBlock(x, y, z) instanceof BlockFluidBase fluid ? fluid.density : Integer.MAX_VALUE;
+    }
+
+    public static final int getTemperature(IBlockAccess world, int x, int y, int z) {
+        return world.getBlock(x, y, z) instanceof BlockFluidBase fluid ? fluid.temperature : Integer.MAX_VALUE;
     }
 
     public BlockFluidBase setFluidStack(FluidStack stack) {
@@ -130,8 +129,6 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
 
     public abstract boolean canCollideCheck(int meta, boolean fullHit);
 
-    public abstract int getMaxRenderHeightMeta(IBlockAccess world, int x, int y, int z);
-
     public float getQuantaPercentage(IBlockAccess world, int x, int y, int z) {
         int quantaRemaining = getQuantaValue(world, x, y, z);
         return quantaRemaining / quantaPerBlockFloat;
@@ -142,8 +139,7 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
     @Override
     public boolean shouldSideBeRendered(IBlockAccess world, int x, int y, int z, int side) {
         Block block = world.getBlock(x, y, z);
-        if (block != null && block.getMaterial() == this.getMaterial()) return false;
-        return super.shouldSideBeRendered(world, x, y, z, side);
+        return block != this && (block == null || !block.isOpaqueCube()); // towards another fluid, too
     }
 
     @Override
@@ -162,8 +158,27 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
     }
 
     @Override
-    public boolean isReplaceable(IBlockAccess world, int x, int y, int z) {
+    public boolean requiresUpdates() {
+        return false;
+    }
+
+    @Override
+    public boolean getBlocksMovement(IBlockAccess world, int x, int y, int z) {
         return true;
+    }
+
+    /** A fluid can be put wherever it could flow. */
+    @Override
+    public boolean canPlaceBlockAt(World world, int x, int y, int z) {
+        return canDisplace(world, x, y, z);
+    }
+
+    /** The brighter of its own cell and the one above. */
+    @Override
+    public int getMixedBrightnessForBlock(IBlockAccess world, int x, int y, int z) {
+        int here = world.getLightBrightnessForSkyBlocks(x, y, z, 0);
+        int above = world.getLightBrightnessForSkyBlocks(x, y + 1, z, 0);
+        return Math.max(here & 255, above & 255) | Math.max(here >> 16 & 255, above >> 16 & 255) << 16;
     }
 
     @Override
@@ -246,18 +261,6 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
         return maxScaledLight != 0;
     }
 
-    @Override
-    public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
-        if (entity == null) return;
-        // Fluids slow what is in them (1.7.10 did this through the player's "in water" handling for its own blocks).
-        double drag = Math.min(0.95D, 0.8D + (1000 - Math.min(1000, Math.max(0, density))) / 10000.0D);
-        Entity.mcc$set$motionX(entity, Entity.mcc$get$motionX(entity) * drag);
-        Entity.mcc$set$motionZ(entity, Entity.mcc$get$motionZ(entity) * drag);
-        double my = Entity.mcc$get$motionY(entity);
-        if (my < 0) Entity.mcc$set$motionY(entity, my * drag);
-        if (temperature >= 1000) entity.setFire(5);
-    }
-
     // ------------------------------------------------------------------ flow direction (renderers and entity pushing)
 
     /**
@@ -322,24 +325,33 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
 
     // ------------------------------------------------------------------ helpers shared by the flows
 
-    protected boolean canDisplace(IBlockAccess world, int x, int y, int z) {
+    /** Whether this fluid may take the place of the block there. */
+    public boolean canDisplace(IBlockAccess world, int x, int y, int z) {
         Block block = world.getBlock(x, y, z);
-        if (block == null || block == Blocks.air || block.isAir(world, x, y, z)) return true;
+        if (block == null || block.isAir(world, x, y, z)) return true;
         if (block == this) return false;
         Boolean explicit = displacements.get(block);
         if (explicit != null) return explicit;
         Material material = block.getMaterial();
         if (material.blocksMovement() || material == Material.portal) return false;
-        int otherDensity = getDensity(world, x, y, z);
-        if (otherDensity == Integer.MAX_VALUE) return true;
-        return this.density > otherDensity;
+        int other = getDensity(world, x, y, z);
+        return other == Integer.MAX_VALUE || density > other;
     }
 
-    protected boolean displaceIfPossible(World world, int x, int y, int z) {
+    /** As {@link #canDisplace}, and a block that is no fluid leaves its drops; the caller sets the block. */
+    public boolean displaceIfPossible(World world, int x, int y, int z) {
         Block block = world.getBlock(x, y, z);
-        if (block == null || block == Blocks.air || block.isAir(world, x, y, z)) return true;
+        if (block == null || block.isAir(world, x, y, z)) return true;
         if (block == this) return false;
-        if (!canDisplace(world, x, y, z)) return false;
+        Boolean explicit = displacements.get(block);
+        if (explicit == null) {
+            Material material = block.getMaterial();
+            if (material.blocksMovement() || material == Material.portal) return false;
+            int other = getDensity(world, x, y, z);
+            if (other != Integer.MAX_VALUE) return density > other;
+        } else if (!explicit) {
+            return false;
+        }
         block.dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
         return true;
     }
@@ -352,8 +364,10 @@ public abstract class BlockFluidBase extends Block implements IFluidBlock {
         return false;
     }
 
+    /** How full the block is, a source counting as full; negative for a fluid that rises. */
     public float getFilledPercentage(World world, int x, int y, int z) {
-        return 1;
+        float remaining = (getQuantaValue(world, x, y, z) + 1) / quantaPerBlockFloat;
+        return Math.min(remaining, 1.0F) * (density > 0 ? 1 : -1);
     }
 
     @Override

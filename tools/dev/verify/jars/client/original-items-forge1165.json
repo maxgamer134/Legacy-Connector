@@ -1,0 +1,6 @@
+{"suite": "original-items-forge1165",
+ "jars": [
+  {"line": ["1.16.5", "ImmersiveEngineering-1.16.5-5.1.0-148"], "file": "ImmersiveEngineering-1.16.5-5.1.0-148.jar", "project": "tIm2nV03", "version": "4e5ym3hC", "size": 9414280, "sha1": "3264b5e3047575faa32d9a32f70c0d0c8039ad37", "sha512": "32ec77b58de89e0e572240672b1371b03ad3e906b9e2660dafc6fb92f3a7436c0e37f70fc36c1912377fb88b7df3f453dd95c4ea7ca2895f85ef45b20fa8b603", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/5.1.0-148/ImmersiveEngineering-1.16.5-5.1.0-148.jar"},
+  {"line": ["1.16.5", "Waystones_1.16.5-7.6.4"], "file": "Waystones_1.16.5-7.6.4.jar", "project": "LOpKHB2A", "version": "vUV2WTLr", "size": 375934, "sha1": "986457447ebc040939214d5d59efb5529e3f9648", "sha512": "43e96da4c2d4eb38b5a192d8de40d5c15811ad63e6ac90f42b5d37dd8ddca09a90b4c6e9278319e3beeadaba04c39be8e7e64fdb651b1a2c20bf4e4378dd41b3", "url": "https://cdn.modrinth.com/data/LOpKHB2A/versions/vUV2WTLr/Waystones_1.16.5-7.6.4.jar"}
+ ],
+ "missing": []}

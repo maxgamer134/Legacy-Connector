@@ -27,6 +27,14 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 public final class ModProbes {
     private ModProbes() {}
 
+    /** A listener that keeps neighbours from being told. */
+    public static class Quiet implements java.util.function.Consumer<net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent> {
+        @Override
+        public void accept(net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent event) {
+            legacyconnector.v1_20_1.ForgeApi1201.eventSetCanceled(event, true);
+        }
+    }
+
     public static class OldSlot extends Slot {
         public int told;
 
@@ -129,6 +137,69 @@ public final class ModProbes {
         public IItemHandler createUnSidedHandler() {
             if (own == null) own = new ItemStackHandler(1);
             return own;
+        }
+    }
+
+    /** A plant that writes down what it is asked; {@code lit}: a shovel's block of level 0, else a pickaxe's of level 3. */
+    public static class Asked extends Block implements net.minecraft.world.level.block.BonemealableBlock {
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty LIT = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
+        public final java.util.List<String> asked = new java.util.ArrayList<>();
+
+        public Asked() {
+            super(org.kylebeep.legacyconnector.v1_19_2.migrate.Materials1192.of(org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192.DIRT).requiresCorrectToolForDrops());
+            registerDefaultState(defaultBlockState().setValue(LIT, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(LIT);
+        }
+
+        public org.kylebeep.legacyconnector.v1_16_5.migrate.ToolType1165 getHarvestTool(BlockState state) {
+            return state.getValue(LIT) ? org.kylebeep.legacyconnector.v1_16_5.migrate.ToolType1165.SHOVEL : org.kylebeep.legacyconnector.v1_16_5.migrate.ToolType1165.PICKAXE;
+        }
+
+        public int getHarvestLevel(BlockState state) {
+            return state.getValue(LIT) ? 0 : 3;
+        }
+
+        @Override
+        public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state) {
+            asked.add("valid");
+            return true;
+        }
+
+        @Override
+        public boolean isBonemealSuccess(Level level, net.minecraft.util.RandomSource random, BlockPos pos, BlockState state) {
+            asked.add("success");
+            return true;
+        }
+
+        @Override
+        public void performBonemeal(net.minecraft.server.level.ServerLevel level, net.minecraft.util.RandomSource random, BlockPos pos, BlockState state) {
+            asked.add("grow");
+        }
+
+        @Override
+        public boolean canDropFromExplosion(BlockState state, BlockGetter level, BlockPos pos, net.minecraft.world.level.Explosion explosion) {
+            asked.add("drops?");
+            return true;
+        }
+
+        @Override
+        protected void spawnAfterBreak(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, ItemStack tool, boolean experience) {
+            asked.add("broken");
+        }
+
+        @Override
+        protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+            asked.add("drops");
+            return java.util.List.of();
+        }
+
+        @Override
+        public void onBlockExploded(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.Explosion explosion) {
+            asked.add("exploded");
         }
     }
 }

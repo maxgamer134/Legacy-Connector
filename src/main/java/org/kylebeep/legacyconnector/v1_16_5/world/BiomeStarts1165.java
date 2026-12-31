@@ -118,6 +118,44 @@ public final class BiomeStarts1165 {
         return changed ? HolderSet.direct(List.copyOf(now)) : null;
     }
 
+    /**
+     * Whether the game's structure starts at {@code stub}. 1.16 had one biome from the bottom of the world to the top, and what a mod did to it counted at
+     * every depth. A mineshaft asks at its own depth, where a cave biome may lie: there the biome of the ground above says what a mod changed.
+     */
+    public static boolean starts(Structure structure, Structure.GenerationContext context, Structure.GenerationStub stub, boolean valid) {
+        ResourceLocation id = context.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(structure);
+        if (!changedByMods(id)) return valid;
+        var generator = context.chunkGenerator();
+        var biomes = generator.getBiomeSource();
+        var sampler = context.randomState().sampler();
+        net.minecraft.core.BlockPos at = stub.position();
+        int x = net.minecraft.core.QuartPos.fromBlock(at.getX()), z = net.minecraft.core.QuartPos.fromBlock(at.getZ());
+        return starts(id, valid, context.validBiome(), biomes.getNoiseBiome(x, net.minecraft.core.QuartPos.fromBlock(at.getY()), z, sampler), () -> biomes.getNoiseBiome(x,
+                net.minecraft.core.QuartPos.fromBlock(generator.getFirstFreeHeight(at.getX(), at.getZ(), net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
+                        context.heightAccessor(), context.randomState())), z, sampler));
+    }
+
+    /**
+     * {@code ground} is asked only below a cave biome: it costs a height. {@code rule} is the one the start was judged by: the structure's biomes, which hold what mods
+     * changed, or any biome with {@code /place}.
+     */
+    static boolean starts(ResourceLocation structure, boolean valid, java.util.function.Predicate<Holder<Biome>> rule, Holder<Biome> at, Supplier<Holder<Biome>> ground) {
+        if (org.kylebeep.legacyconnector.v1_18_2.world.BiomeCategory1182.of(at) != org.kylebeep.legacyconnector.v1_18_2.world.BiomeCategory1182.UNDERGROUND) return valid;
+        Holder<Biome> land = ground.get();
+        ResourceLocation above = land.unwrapKey().map(ResourceKey::location).orElse(null);
+        return above == null || change(structure, above) == null ? valid : rule.test(land);
+    }
+
+    private static synchronized boolean changedByMods(ResourceLocation structure) {
+        Map<ResourceLocation, Boolean> changes = structure == null ? null : CHANGES.get(structure);
+        return changes != null && !changes.isEmpty();
+    }
+
+    private static synchronized Boolean change(ResourceLocation structure, ResourceLocation biome) {
+        Map<ResourceLocation, Boolean> changes = CHANGES.get(structure);
+        return changes == null ? null : changes.get(biome);
+    }
+
     /** Gives the game's structures the biomes mods left them. */
     public record Modifier() implements StructureModifier {
         public static final MapCodec<Modifier> CODEC = MapCodec.unit(Modifier::new);

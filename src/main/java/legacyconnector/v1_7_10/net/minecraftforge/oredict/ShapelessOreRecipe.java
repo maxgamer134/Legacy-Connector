@@ -14,6 +14,9 @@ public class ShapelessOreRecipe implements IRecipe {
 
     // Forge's private field, read reflectively by recipe viewers.
     private final java.util.ArrayList<Object> input = new java.util.ArrayList<>();
+    /** Each element the constructor put into {@link #input} with the argument it stands for, and the list as it was then. */
+    private final java.util.Map<Object, Object> mcc$built = new java.util.IdentityHashMap<>();
+    private final Object[] mcc$initial;
 
     public ShapelessOreRecipe(Block result, Object... recipe) {
         this(new ItemStack(result), recipe);
@@ -27,15 +30,37 @@ public class ShapelessOreRecipe implements IRecipe {
         this.output = result.copy();
         this.mcc$args = recipe;
         for (Object o : recipe) {
-            if (o instanceof legacyconnector.v1_7_10.net.minecraft.block.Block b) input.add(new ItemStack(b, 1, 32767));
-            else if (o instanceof Item it) input.add(new ItemStack(it, 1, 32767));
-            else input.add(OreDictionary.mcc$ingredient(o));
+            Object held;
+            if (o instanceof legacyconnector.v1_7_10.net.minecraft.block.Block b) held = new ItemStack(b, 1, 32767);
+            else if (o instanceof Item it) held = new ItemStack(it, 1, 32767);
+            else held = OreDictionary.mcc$ingredient(o);
+            Object value = held;
+            if (held instanceof String name) held = OreDictionary.mcc$view(name);
+            input.add(held);
+            if (held != null) mcc$built.put(held, value);
         }
+        this.mcc$initial = input.toArray();
     }
 
+    /** Forge's list itself: a mod changes what the recipe takes by changing it. An ore name is in it as the dictionary's list of its stacks. */
     public java.util.ArrayList<Object> getInput() {
-        java.util.ArrayList<Object> out = new java.util.ArrayList<>();
-        for (Object o : input) out.add(o instanceof String name ? OreDictionary.getOres(name) : o);
+        return input;
+    }
+
+    /** A digest of which objects the recipe holds, to notice that a mod changed them. */
+    public int mcc$inputHash() {
+        int h = input.size();
+        for (Object o : input) h = h * 31 + System.identityHashCode(o);
+        return h;
+    }
+
+    /** Null while the list is what the constructor was given, else the ingredients it holds now, as recipe arguments. */
+    public java.util.List<Object> mcc$writtenInput() {
+        boolean same = input.size() == mcc$initial.length;
+        for (int i = 0; i < mcc$initial.length && same; i++) same = input.get(i) == mcc$initial[i];
+        if (same) return null;
+        java.util.List<Object> out = new java.util.ArrayList<>(input.size());
+        for (Object o : input) out.add(OreDictionary.mcc$argument(o, mcc$built));
         return out;
     }
 
@@ -46,7 +71,7 @@ public class ShapelessOreRecipe implements IRecipe {
 
     @Override
     public int getRecipeSize() {
-        return mcc$args.length;
+        return input.size();
     }
 
     @Override
@@ -54,25 +79,20 @@ public class ShapelessOreRecipe implements IRecipe {
         return output;
     }
 
-    private java.util.List<Object> mcc$resolved;
-    private long mcc$resolvedAt = -1;
+    /** For a view of the game's recipe: per ingredient what the game's takes besides the stacks shown here (null: nothing). Only matching reads it. */
+    private java.util.Map<Object, java.util.List<ItemStack>> mcc$also;
 
-    /** {@link #getInput()} for matching, kept while the ore dictionary is unchanged (see {@link ShapedOreRecipe}). */
-    private java.util.List<Object> mcc$resolved() {
-        long stamp = OreDictionary.mcc$stamp();
-        java.util.List<Object> list = mcc$resolved;
-        if (list == null || mcc$resolvedAt != stamp) {
-            list = java.util.Collections.unmodifiableList(getInput());
-            mcc$resolved = list;
-            mcc$resolvedAt = stamp;
+    public void mcc$alsoTakes(java.util.List<java.util.List<ItemStack>> perIngredient) {
+        mcc$also = new java.util.IdentityHashMap<>();
+        for (int i = 0; i < perIngredient.size() && i < mcc$initial.length; i++) {
+            if (perIngredient.get(i) != null) mcc$also.put(mcc$initial[i], perIngredient.get(i));
         }
-        return list;
     }
 
     /** Forge's matching (see {@link ShapedOreRecipe#matches}): every non-empty slot must use up one distinct ingredient, none may be left over. */
     @Override
     public boolean matches(InventoryCrafting inv, World world) {
-        java.util.ArrayList<Object> required = new java.util.ArrayList<>(mcc$resolved());
+        java.util.ArrayList<Object> required = new java.util.ArrayList<>(input);
         for (int i = 0; i < inv.getSizeInventory(); i++) {
             ItemStack slot = inv.getStackInSlot(i);
             if (slot == null) continue;
@@ -89,6 +109,7 @@ public class ShapelessOreRecipe implements IRecipe {
                         }
                     }
                 }
+                if (!match && mcc$also != null) match = OreDictionary.mcc$oneOf(mcc$also.get(next), slot);
                 if (match) {
                     inRecipe = true;
                     it.remove();

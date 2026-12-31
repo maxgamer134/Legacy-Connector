@@ -26,6 +26,9 @@ public class PlayerAdvancements {
     public net.minecraft.server.PlayerAdvancements mcc$modern() {
         if (explicit != null) return explicit;
         var sp = player == null ? null : player.mcc$serverPlayer();
+        // a player a mod made is no fake player of Forge's to the original, which alone was refused
+        if (sp instanceof net.neoforged.neoforge.common.util.FakePlayer && !(player instanceof legacyconnector.v1_12_2.net.minecraftforge.common.util.FakePlayer))
+            return org.kylebeep.legacyconnector.v1_12_2.advancement.MadePlayers1122.advancements(sp);
         return sp == null ? null : sp.getAdvancements();
     }
 

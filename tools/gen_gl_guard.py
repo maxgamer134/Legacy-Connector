@@ -65,6 +65,12 @@ COPY = {"glCopyTexImage1D": "1, true, p0, p1, p2, 0, 0, 0, p3, p4, p5, 1, p6",
         "glCopyTexSubImage1D": "1, false, p0, p1, 0, p2, 0, 0, p3, p4, p5, 1, 0",
         "glCopyTexSubImage2D": "2, false, p0, p1, 0, p2, p3, 0, p4, p5, p6, p7, 0",
         "glCopyTexSubImage3D": "3, false, p0, p1, 0, p2, p3, p4, p5, p6, p7, p8, 0"}
+# What reads or changes the bound texture itself: a legacy bind by name only lives in the render context, so it is made real first. The names GL11 (the
+# shim) hides bind there: they are also replayed into a texture bound by the replay (PendingTextures).
+BOUND = re.compile(r"gl(GetTexImage|GetTexLevelParameter\w+|GetTexParameter\w+|TexParameter\w+v|TexImage2D|TexSubImage2D|GenerateMipmap)$")
+BINDS_ITSELF = {("glTexImage2D", "java.nio.ByteBuffer"), ("glTexImage2D", "java.nio.IntBuffer"),
+                ("glTexSubImage2D", "java.nio.ByteBuffer"), ("glTexSubImage2D", "java.nio.IntBuffer")}
+BIND = f"{FLUSH}.mcc$bindForGl(p0);"
 USING = "org.kylebeep.legacyconnector.client.WorldLastDepth.using();"
 DEFAULT = {"void": None, "int": "0", "long": "0L", "float": "0F", "double": "0D", "boolean": "false", "short": "(short) 0", "byte": "(byte) 0"}
 lines = []
@@ -81,6 +87,7 @@ for line in out.splitlines():
     seen.add(key)
     decl = ", ".join(f"{t} p{i}" for i, t in enumerate(ptypes))
     call = ", ".join(f"p{i}" for i in range(len(ptypes)))
+    bound = BOUND.match(name) and (name, ptypes[-1]) not in BINDS_ITSELF
     if name in UNIT0_COORDS and len(ptypes) == 3:
         body = f"        if (p0 == GL_TEXTURE0) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.{UNIT0_COORDS[name]}(p1, p2);"
     elif COMPAT_ONLY.match(name):
@@ -95,10 +102,15 @@ for line in out.splitlines():
     elif ret == "void" and READS.match(name):
         body = f"        if (RenderSystem.isOnRenderThread()) {{\n            {FLUSH}.mcc$beforeTargetChange();\n"
         body += f"            {USING}\n" if DEPTH.match(name) else ""
+        body += f"            {BIND}\n" if bound else ""
         copied = f"if (!org.kylebeep.legacyconnector.v1_7_10.client.PixelDraws.copyTexture({COPY[name]})) " if name in COPY else ""
         body += f"            {copied}org.lwjgl.opengl.{cls}.{name}({call});\n        }}"
     elif ret == "void" and DEPTH.match(name):
         body = f"        if (RenderSystem.isOnRenderThread()) {{\n            {USING}\n            org.lwjgl.opengl.{cls}.{name}({call});\n        }}"
+    elif ret == "void" and bound:
+        body = f"        if (RenderSystem.isOnRenderThread()) {{\n            {BIND}\n            org.lwjgl.opengl.{cls}.{name}({call});\n        }}"
+    elif bound:
+        body = f"        if (!RenderSystem.isOnRenderThread()) return {DEFAULT.get(ret, 'null')};\n        {BIND}\n        return org.lwjgl.opengl.{cls}.{name}({call});"
     elif ret == "void":
         body = f"        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.{cls}.{name}({call});"
     else:

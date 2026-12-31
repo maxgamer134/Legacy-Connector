@@ -64,7 +64,7 @@ public class WorldGenHugeTrees extends WorldGenAbstractTree {
 
     /** Whether the four soil blocks hold a tree; if so they are told a tree grew on them. */
     private boolean func_150532_c(World world, Random random, int x, int y, int z) {
-        if (y < world.mcc$buildBottom() + 2 || !LegacyFeatures.sustainsTree(world, x, y - 1, z)) return false;
+        if (!LegacyFeatures.sustainsTree(world, x, y - 1, z) || y < world.mcc$buildBottom() + 2) return false;
         LegacyFeatures.plantGrew(world, x, y - 1, z, x, y, z);
         LegacyFeatures.plantGrew(world, x + 1, y - 1, z, x, y, z);
         LegacyFeatures.plantGrew(world, x, y - 1, z + 1, x, y, z);

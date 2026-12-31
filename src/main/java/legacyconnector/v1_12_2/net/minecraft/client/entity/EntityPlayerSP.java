@@ -131,7 +131,26 @@ public class EntityPlayerSP extends AbstractClientPlayer {
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.util.MovementInput mcc$get$movementInput(EntityPlayerSP p) {
-        return legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$of(p.mcc$local().input);
+        return p.mcc$ownInput != null ? p.mcc$ownInput : p.mcc$gamesInput(p.mcc$local().input);
+    }
+
+    private legacyconnector.v1_12_2.net.minecraft.util.MovementInput mcc$ownInput;
+    private legacyconnector.v1_12_2.net.minecraft.util.MovementInput mcc$gamesInput;
+
+    /** The view of the game's input: one object for as long as the game keeps that input, as mods remember it to put it back or compare it. */
+    public legacyconnector.v1_12_2.net.minecraft.util.MovementInput mcc$gamesInput(net.minecraft.client.player.Input now) {
+        if (mcc$gamesInput == null || !mcc$gamesInput.mcc$views(now)) mcc$gamesInput = legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$of(now);
+        return mcc$gamesInput;
+    }
+
+    /** A mod's own input steers the player from now on ({@link #mcc$steered}); the game's, or one that reads the keys as the game does, gives it back. */
+    public static void mcc$set$movementInput(EntityPlayerSP p, legacyconnector.v1_12_2.net.minecraft.util.MovementInput v) {
+        p.mcc$ownInput = v == null || v.mcc$isView() || v.getClass() == legacyconnector.v1_12_2.net.minecraft.util.MovementInputFromOptions.class ? null : v;
+    }
+
+    /** The input a mod put in the place of the game's, or null. */
+    public legacyconnector.v1_12_2.net.minecraft.util.MovementInput mcc$steered() {
+        return mcc$ownInput;
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.client.Minecraft mcc$get$mc(EntityPlayerSP p) {
@@ -324,11 +343,11 @@ public class EntityPlayerSP extends AbstractClientPlayer {
     /** The player's operator level (what commands the client may suggest). */
     /** The level the client shows commands for; the server keeps its own. */
     public void setPermissionLevel(int level) {
-        mcc$local().setPermissionLevel(level);
+        mcc$set$permissionLevel(this, level);
     }
 
     public int getPermissionLevel() {
-        return mcc$local().getPermissionLevel();
+        return mcc$get$permissionLevel(this);
     }
 
     /** What the server told this client the player may use. */
@@ -448,5 +467,21 @@ public class EntityPlayerSP extends AbstractClientPlayer {
     public void setSprinting(boolean value) {
         super.setSprinting(value);
         mcc$set$sprintingTicksLeft(this, 0);
+    }
+
+    /** Moves the arm and tells the server, which shows it to the others. */
+    @Override
+    public void swingArm(legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
+        if (mcc$entity instanceof net.minecraft.client.player.LocalPlayer local) {
+            local.swing(hand == legacyconnector.v1_12_2.net.minecraft.util.EnumHand.OFF_HAND ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND);
+        } else super.swingArm(hand);
+    }
+
+    /** Asks the server to drop one of the held item, or all; the entity is the server's, so null. */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem dropItem(boolean dropAll) {
+        if (!(mcc$entity instanceof net.minecraft.client.player.LocalPlayer local)) return super.dropItem(dropAll);
+        local.drop(dropAll);
+        return null;
     }
 }

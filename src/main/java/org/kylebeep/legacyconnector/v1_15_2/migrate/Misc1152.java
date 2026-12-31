@@ -546,4 +546,19 @@ public final class Misc1152 {
     public static void repositionDirectPassengers(net.minecraft.world.entity.Entity vehicle, net.minecraft.world.entity.Entity.MoveFunction move) {
         for (net.minecraft.world.entity.Entity rider : vehicle.getPassengers()) positionRider(vehicle, rider, move);
     }
+
+    /**
+     * {@code world.notifyBlockUpdate}: up to 1.15.2 it did no harm outside the world, a modern chunk holder throws there. 1.13.2's world listeners still
+     * hear of it (the game's level tells them when it is called). A client's level and a mod's own world that is no server level are called as before.
+     */
+    public static void sendBlockUpdated(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState before,
+            net.minecraft.world.level.block.state.BlockState after, int flags) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel) || !level.isOutsideBuildHeight(pos)) level.sendBlockUpdated(pos, before, after, flags);
+        else org.kylebeep.legacyconnector.v1_13_2.migrate.WorldListeners1132.tell(level, l -> l.blockChanged(level, pos, before, after, flags));
+    }
+
+    /** 1.14 and 1.15's {@code ServerChunkProvider.markBlockChanged}, which did no harm outside the world either. */
+    public static void blockChanged(net.minecraft.server.level.ServerChunkCache chunks, BlockPos pos) {
+        if (!chunks.getLevel().isOutsideBuildHeight(pos)) chunks.blockChanged(pos);
+    }
 }

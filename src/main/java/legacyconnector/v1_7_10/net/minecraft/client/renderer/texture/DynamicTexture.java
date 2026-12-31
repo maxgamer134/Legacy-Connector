@@ -61,6 +61,7 @@ public class DynamicTexture extends AbstractTexture {
         if (!texture.draw()) return;
         if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) {
             texture.show();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$boundById(texture.getId()); // it stays bound, as after TextureUtil.uploadTexture
         } else if (!uploadQueued) {
             // made while mods load (LOTR's connected-texture icons in registerBlockIcons): no GL context on this thread, a native call
             // aborts the JVM (#370). The pixels are in the image already; the upload runs on the render thread, once per batch of updates.

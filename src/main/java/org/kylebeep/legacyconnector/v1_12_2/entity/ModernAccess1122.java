@@ -217,6 +217,17 @@ public final class ModernAccess1122 {
         setBoolean(DEAD, e, v);
     }
 
+    /**
+     * The death of one of the game's that a mod asks for ({@code onDeath}). The old games' had no mark for "died already": one that still has health
+     * lives on, and its real death later is a whole one, with its loot.
+     */
+    public static void die(LivingEntity e, net.minecraft.world.damagesource.DamageSource source) {
+        e.die(source);
+        if (e.getHealth() <= 0.0F || !dead(e)) return;
+        setDead(e, false);
+        if (e.getPose() == net.minecraft.world.entity.Pose.DYING) e.setPose(net.minecraft.world.entity.Pose.STANDING);
+    }
+
     /** LivingEntity.animStep / animStepO (1.12 movedDistance / prevMovedDistance). */
     public static float animStep(LivingEntity e, boolean previous) {
         return getFloat(previous ? ANIM_STEP_O : ANIM_STEP, e);

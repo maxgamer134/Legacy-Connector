@@ -126,6 +126,19 @@ public class MapGenVillage extends MapGenStructure {
             tag.setBoolean("Valid", this.hasMoreThanTwoComponents);
         }
 
+        /** The pieces build by their start, which is saved as one of them. */
+        @Override
+        public void func_143020_a(legacyconnector.v1_7_10.net.minecraft.world.World world, legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+            super.func_143020_a(world, tag);
+            if (world == null) return;
+            for (Object o : this.components) {
+                if (!(o instanceof StructureVillagePieces.Start start) || start.getBoundingBox() == null) continue;
+                start.mcc$resume(world.getWorldChunkManager());
+                for (Object piece : this.components) if (piece instanceof StructureVillagePieces.Village v) v.mcc$rejoin(start);
+                return;
+            }
+        }
+
         @Override
         public void func_143017_b(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
             super.func_143017_b(tag);

@@ -63,9 +63,21 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         }
     }
 
+    /** Whether the screen's class has a say in an item's tooltip: its lines or how they are drawn. */
+    protected final boolean mcc$ownTooltip() {
+        return org.kylebeep.legacyconnector.v1_12_2.gui.LegacyMenu1122.overrides(this, "getItemToolTip", ItemStack.class)
+                || org.kylebeep.legacyconnector.v1_12_2.gui.LegacyMenu1122.overrides(this, "drawHoveringText", List.class, int.class, int.class, FontRenderer.class);
+    }
+
     protected void renderToolTip(ItemStack stack, int x, int y) {
         var gui = RenderContext.gui();
         if (gui == null || stack == null || stack.isEmpty()) return;
+        if (mcc$ownTooltip()) {
+            // 1.12: the screen's lines, drawn by the screen's method, in the item's font when it has one
+            FontRenderer own = stack.getItem().getFontRenderer(stack);
+            drawHoveringText(getItemToolTip(stack), x, y, own == null ? fontRenderer : own);
+            return;
+        }
         gui.renderTooltip(net.minecraft.client.Minecraft.getInstance().font, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack), x, y);
     }
 
@@ -106,7 +118,29 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     protected void handleComponentHover(legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent component, int x, int y) {
         var gui = RenderContext.gui();
         if (gui == null || component == null) return;
+        var hover = component.getStyle().getHoverEvent();
+        if (hover != null && hover.getAction() == legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent.Action.SHOW_ENTITY) {
+            if (!net.minecraft.client.Minecraft.getInstance().options.advancedItemTooltips) return;
+            List<String> lines = mcc$entityLines(hover.getValue().getUnformattedText());
+            if (lines == null) drawHoveringText(legacyconnector.v1_12_2.net.minecraft.util.text.TextFormatting.RED + "Invalid Entity!", x, y);
+            else drawHoveringText(lines, x, y);
+            return;
+        }
         gui.renderComponentHoverEffect(net.minecraft.client.Minecraft.getInstance().font, component.mcc$modern().getStyle(), x, y);
+    }
+
+    /** An entity's lines by its data (name, type when it is told, id), or null when that cannot be read. */
+    static List<String> mcc$entityLines(String data) {
+        try {
+            var tag = legacyconnector.v1_12_2.net.minecraft.nbt.JsonToNBT.getTagFromJson(data);
+            List<String> lines = new ArrayList<>();
+            lines.add(tag.getString("name"));
+            if (tag.hasKey("type", 8)) lines.add("Type: " + tag.getString("type"));
+            lines.add(tag.getString("id"));
+            return lines;
+        } catch (legacyconnector.v1_12_2.net.minecraft.nbt.NBTException e) {
+            return null;
+        }
     }
 
     /** Runs the click action of a chat component (open a link, run a command, suggest text) as a modern screen does. */
@@ -138,7 +172,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
                 selectedButton = b;
                 b.playPressSound(mc == null ? null : mc.getSoundHandler());
                 actionPerformed(b);
-                if (org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.currentLegacyScreen() == this) {
+                if (mcc$isShown()) {
                     mcc$post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.ActionPerformedEvent.Post(this, pre.getButton(), buttonList));
                 }
             }
@@ -184,6 +218,29 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         this.itemRender = legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem.mcc$instance();
         this.width = w;
         this.height = h;
+    }
+
+    /** What legacy mods see of the modern screen shown for this object, when a mod made one of the game's screens itself; see {@link #mcc$twinOf}. */
+    private java.lang.ref.WeakReference<GuiScreen> mcc$shownAs;
+
+    /**
+     * The game shows its own screen for this object, a mod's {@code new GuiOptions(...)}, and mods see that screen as {@code view}. In 1.12.2 the two were
+     * one: the mod's object gets the size, the renderers and the very button list of the view, so what the mod keeps works on what is shown.
+     */
+    public void mcc$twinOf(GuiScreen view) {
+        mcc$shownAs = new java.lang.ref.WeakReference<>(view);
+        mc = view.mc;
+        fontRenderer = view.fontRenderer;
+        itemRender = view.itemRender;
+        width = view.width;
+        height = view.height;
+        buttonList = view.buttonList;
+        labelList = view.labelList;
+    }
+
+    private boolean mcc$isShown() {
+        GuiScreen shown = org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.currentLegacyScreen();
+        return shown == this || shown != null && mcc$shownAs != null && mcc$shownAs.get() == shown;
     }
 
     public void setGuiSize(int w, int h) {
@@ -289,7 +346,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
                 Object[] b = colorSite.answer(true);
                 if (b != null && b[0] instanceof Integer c) bottom = c;
             }
-            gui.fillGradient(0, 0, width, height, top, bottom);
+            drawGradientRect(0, 0, width, height, top, bottom);
         }
         else drawBackground(tint);
     }
@@ -374,6 +431,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
             InputEvent1122.eventX = x;
             InputEvent1122.eventY = y;
         }
+        legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$beginMotion();
         try {
             if (!mcc$post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.MouseInputEvent.Pre(this))) {
                 handleMouseInput();
@@ -388,6 +446,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
             legacyconnector.v1_12_2.org.lwjgl.input.Mouse.mcc$setEventWheel(ow);
             InputEvent1122.guiX = ox;
             InputEvent1122.guiY = oy;
+            legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$endMotion();
         }
     }
 
@@ -399,12 +458,8 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         mcc$dispatchMouse(x, y, button, false, 0);
     }
 
-    /** A movement with no button held: 1.7.10 to 1.12 sent it through handleMouseInput too (CoFH GUIs take their tooltip position from it). */
+    /** A movement, with a button held or without: 1.7.10 to 1.12 sent it through handleMouseInput too (CoFH GUIs take their tooltip position from it). */
     public void mcc$mouseMoved(int x, int y) {
-        mcc$dispatchMouse(x, y, -1, false, 0);
-    }
-
-    public void mcc$mouseDragged(int x, int y) {
         mcc$dispatchMouse(x, y, -1, false, 0);
     }
 

@@ -59,4 +59,32 @@ public final class HostBlocks1710 {
             return true;
         }
     }
+
+    /** A small box on a block that says nothing else about its shape. */
+    public static class SmallBox extends Block {
+        public SmallBox() {
+            super(Material.rock);
+            setBlockBounds(0.25F, 0, 0.25F, 0.75F, 0.75F, 0.75F);
+        }
+
+        @Override
+        public boolean isOpaqueCube() {
+            return false;
+        }
+    }
+
+    /** Drawn as a normal block, of a material one walks through. */
+    public static class Weed extends Block {
+        public Weed() {
+            super(Material.plants);
+        }
+    }
+
+    /** The same block, which says it is no full cube. */
+    public static class SmallNoCube extends SmallBox {
+        @Override
+        public boolean renderAsNormalBlock() {
+            return false;
+        }
+    }
 }

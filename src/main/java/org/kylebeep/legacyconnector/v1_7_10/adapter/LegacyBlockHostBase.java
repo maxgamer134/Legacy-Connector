@@ -90,6 +90,10 @@ public interface LegacyBlockHostBase {
 
     void mcc$super$onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving);
 
+    void mcc$super$onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor);
+
+    boolean mcc$super$getWeakChanges(BlockState state, LevelReader level, BlockPos pos);
+
     void mcc$super$onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving);
 
     void mcc$super$neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor, BlockPos from, boolean moving);

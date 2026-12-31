@@ -195,7 +195,7 @@ public final class OracleSelfTest1122 {
     private static String blockName(Block b) {
         String o = ORACLE_NAMES.get(b);
         if (o != null) return o;
-        var n = Block.REGISTRY.getNameForObject(b);
+        var n = org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.BLOCKS.mcc$name(b); // null when not registered
         return n != null ? n.toString() : b.getClass().getSimpleName();
     }
 

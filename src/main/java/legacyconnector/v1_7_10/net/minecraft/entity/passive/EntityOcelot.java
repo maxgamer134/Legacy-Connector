@@ -13,6 +13,9 @@ import legacyconnector.v1_7_10.net.minecraft.util.DamageSource;
 import legacyconnector.v1_7_10.net.minecraft.util.StatCollector;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.Ocelot;
+import org.kylebeep.legacyconnector.core.EntityKinds;
 
 /**
  * Legacy ocelot; in 1.7.10 a tamed ocelot was the cat. Modern cats and ocelots are presented as this class (views keep their
@@ -67,15 +70,125 @@ public class EntityOcelot extends EntityTameable {
         super(modern);
     }
 
+    /** In a game animal's saved data: the skin a mod gave it that its own look does not tell, and the look it had then. */
+    private static final String SKIN = "legacyconnector:tame_skin", SKIN_LOOK = "legacyconnector:tame_skin_look";
+
     /** The cat skin (0 wild ocelot, 1 black, 2 red, 3 siamese), kept in watcher slot 18 as in 1.7.10. */
     public int getTameSkin() {
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Cat && !mcc$hosted()) return 1;
-        if (mcc$entity instanceof net.minecraft.world.entity.animal.Ocelot && !mcc$hosted()) return 0;
-        return dataWatcher.getWatchableObjectByte(18);
+        if (!mcc$gameAnimal()) return dataWatcher.getWatchableObjectByte(18);
+        var kept = mcc$entity.getPersistentData();
+        if (kept.contains(SKIN) && kept.getString(SKIN_LOOK).equals(mcc$look())) return kept.getInt(SKIN);
+        return switch (mcc$look()) {
+            case "" -> 0;
+            case "minecraft:red" -> 2;
+            case "minecraft:siamese" -> 3;
+            default -> 1;
+        };
     }
 
+    /** One of the game's own ocelots and cats, not a mod's animal. */
+    private boolean mcc$gameAnimal() {
+        return (mcc$entity instanceof Cat || mcc$entity instanceof Ocelot) && !mcc$hosted();
+    }
+
+    /** The id of a cat's variant, empty for an ocelot. */
+    private String mcc$look() {
+        return mcc$entity instanceof Cat cat ? cat.getVariant().getRegisteredName() : "";
+    }
+
+    /** The game's wild ocelot and its cat are two animals now: one with a cat's skin is the cat, as RenderOcelot drew it. */
     public void setTameSkin(int skin) {
-        dataWatcher.updateObject(18, Byte.valueOf((byte) skin));
+        skin = (byte) skin; // a byte in the data watcher
+        if (!mcc$gameAnimal()) {
+            dataWatcher.updateObject(18, Byte.valueOf((byte) skin));
+            return;
+        }
+        mcc$wear(skin);
+        if (mcc$changes() || (mcc$wild() ? skin != 0 : skin == 0 && !isTamed())) mcc$change();
+    }
+
+    private void mcc$wear(int skin) {
+        if (mcc$entity instanceof Cat cat) {
+            var variant = switch (skin) {
+                case 1 -> net.minecraft.world.entity.animal.CatVariant.BLACK;
+                case 2 -> net.minecraft.world.entity.animal.CatVariant.RED;
+                case 3 -> net.minecraft.world.entity.animal.CatVariant.SIAMESE;
+                default -> null;
+            };
+            if (variant != null) cat.setVariant(net.minecraft.core.registries.BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(variant));
+        }
+        var kept = mcc$entity.getPersistentData();
+        kept.putInt(SKIN, skin);
+        kept.putString(SKIN_LOOK, mcc$look());
+    }
+
+    /** What the game's ocelot has no place for; it counts until the cat has it. */
+    private boolean mcc$tame, mcc$sits;
+
+    /** The game's own ocelot. */
+    private boolean mcc$wild() {
+        return mcc$entity instanceof Ocelot && mcc$gameAnimal();
+    }
+
+    /** Whether the game's animal is about to become the other one: it does so after the tick it was put into the world in. */
+    private boolean mcc$changes() {
+        return EntityKinds.typeOf(mcc$entity) != mcc$entity.getType();
+    }
+
+    /** Makes the game's animal the one its values ask for. What the mod sets on this object until that happens counts too: 1.7.10 had one animal. */
+    private void mcc$change() {
+        EntityKinds.become(mcc$entity, isTamed() || getTameSkin() != 0 ? net.minecraft.world.entity.EntityType.CAT : net.minecraft.world.entity.EntityType.OCELOT, e -> {
+            if (e == mcc$entity) return;
+            int skin = getTameSkin(); // taming alone changed no number
+            boolean tamed = isTamed(), sits = isSitting();
+            String owner = func_152113_b();
+            org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.bind(this, e);
+            e.getPersistentData().remove(OWNER);
+            if (owner != null && !owner.isEmpty()) func_152115_b(owner);
+            mcc$wear(skin);
+            mcc$tame = tamed && mcc$wild();
+            if (!mcc$wild()) super.setTamed(tamed);
+            setSitting(sits);
+        });
+    }
+
+    private static final String OWNER = "legacyconnector:owner";
+
+    /** The game's ocelot has no owner: one set before it is tamed waits in its saved data. */
+    @Override
+    public String func_152113_b() {
+        return mcc$wild() ? mcc$entity.getPersistentData().getString(OWNER) : super.func_152113_b();
+    }
+
+    @Override
+    public void func_152115_b(String owner) {
+        if (mcc$wild()) mcc$entity.getPersistentData().putString(OWNER, owner == null ? "" : owner);
+        else super.func_152115_b(owner);
+    }
+
+    /** A tamed ocelot was the cat. */
+    @Override
+    public void setTamed(boolean tamed) {
+        if (mcc$wild()) mcc$tame = tamed;
+        else super.setTamed(tamed);
+        if (mcc$gameAnimal() && (mcc$changes() || tamed && mcc$wild())) mcc$change();
+        if (mcc$wild() && !mcc$changes()) mcc$tame = false; // a client's copy: the server sends the cat
+    }
+
+    @Override
+    public boolean isTamed() {
+        return mcc$wild() ? mcc$tame : super.isTamed();
+    }
+
+    @Override
+    public boolean isSitting() {
+        return mcc$wild() ? mcc$sits : super.isSitting();
+    }
+
+    @Override
+    public void setSitting(boolean sitting) {
+        if (mcc$wild()) mcc$sits = sitting;
+        else super.setSitting(sitting);
     }
 
     @Override
@@ -87,7 +200,7 @@ public class EntityOcelot extends EntityTameable {
     @Override
     public void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        setTameSkin(tag.getInteger("CatType"));
+        if (!mcc$gameAnimal() || tag.hasKey("CatType")) setTameSkin(tag.getInteger("CatType"));
     }
 
     @Override

@@ -23,9 +23,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.CollisionGetter;
+import net.minecraft.world.level.EntityGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.AABB;
@@ -267,8 +270,37 @@ public final class Level1165 {
     public static Stream<VoxelShape> entityCollisions(Level level, Entity entity, AABB box, Predicate<Entity> filter) {
         if (box.getSize() < 1.0E-7) return Stream.empty();
         AABB grown = box.inflate(1.0E-7);
-        return level.getEntities(entity, grown, e -> (filter == null || filter.test(e)) && (entity == null || entity.canCollideWith(e)))
-                .stream().map(e -> Shapes.create(e.getBoundingBox()));
+        return level.getEntities(entity, grown, solidFor(entity, filter)).stream().map(e -> Shapes.create(e.getBoundingBox()));
+    }
+
+    /** The entities 1.16 let collide: accepted by the filter, then solid for {@code entity}, or solid for everything when nobody is named (a boat, a shulker). */
+    static Predicate<Entity> solidFor(Entity entity, Predicate<Entity> filter) {
+        return e -> (filter == null || filter.test(e)) && (entity == null ? e.canBeCollidedWith() : entity.canCollideWith(e));
+    }
+
+    /**
+     * {@code level.noCollision(entity, box, filter)} (1.16 and 1.17): no block, no world border and none of the solid entities the filter accepts. The
+     * filter is asked for each entity the box touches, never for {@code entity} itself nor for blocks, and only when nothing before it was in the way.
+     */
+    public static boolean noCollision(CollisionGetter level, Entity entity, AABB box, Predicate<Entity> filter) {
+        if (entity != null && atBorder(level.getWorldBorder(), entity.getBoundingBox())) return false;
+        if (!level.noBlockCollision(entity, box)) return false;
+        // a reader without entities (the chunks around a path) answers its own list: none
+        if (!(level instanceof EntityGetter entities)) return level.getEntityCollisions(entity, box).isEmpty();
+        if (box.getSize() < 1.0E-7) return true;
+        for (Entity other : entities.getEntities(entity, box.inflate(1.0E-7), solidFor(entity, filter))) {
+            if (!Shapes.create(other.getBoundingBox()).isEmpty()) return false;
+        }
+        return true;
+    }
+
+    /** 1.16's border rule: the entity's own box (not the one asked about) reaches the border from inside; one that is already in it moves freely. */
+    private static boolean atBorder(WorldBorder border, AABB box) {
+        double x0 = Mth.floor(border.getMinX()), z0 = Mth.floor(border.getMinZ()), x1 = Mth.ceil(border.getMaxX()), z1 = Mth.ceil(border.getMaxZ());
+        if (box.minX > x0 && box.minX < x1 && box.minZ > z0 && box.minZ < z1 && box.maxX > x0 && box.maxX < x1 && box.maxZ > z0 && box.maxZ < z1) return false;
+        VoxelShape wall = border.getCollisionShape();
+        return !Shapes.joinIsNotEmpty(wall, Shapes.create(box.deflate(1.0E-7)), BooleanOp.AND)
+                && Shapes.joinIsNotEmpty(wall, Shapes.create(box.inflate(1.0E-7)), BooleanOp.AND);
     }
 
     /** {@code level.getCollisions(entity, box, filter)}: blocks, then the entities the filter accepts. */

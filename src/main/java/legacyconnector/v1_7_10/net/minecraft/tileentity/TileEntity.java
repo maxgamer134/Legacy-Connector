@@ -27,6 +27,14 @@ public class TileEntity {
     /** The modern host; set by the bridge. */
     public net.minecraft.world.level.block.entity.BlockEntity mcc$host;
 
+    /**
+     * A mod set this tile entity on a block of the game: from here on it shows that one's block entity, which has taken over what it held, and no longer
+     * the one it was read from. A class that keeps its block entity, or something of it, in fields of its own changes them here.
+     */
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        mcc$host = be;
+    }
+
     /** A mod put this tile entity into {@code World.loadedTileEntityList} (the world ticks it whatever {@code canUpdate()} says). */
     public boolean mcc$modTicked;
     /** A mod took this tile entity out of that list: the world no longer ticks it, until it is added or set into the world again. */

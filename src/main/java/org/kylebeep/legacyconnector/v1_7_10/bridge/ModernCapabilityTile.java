@@ -22,10 +22,16 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
  * Every call goes to the live capability, so the view follows sides and state changes of the modern block.
  */
 public class ModernCapabilityTile extends TileEntity implements IEnergyHandler, IFluidHandler {
-    protected final BlockEntity host;
+    protected BlockEntity host;
 
     public ModernCapabilityTile(BlockEntity host) {
         this.host = host;
+    }
+
+    @Override
+    public void mcc$show(BlockEntity be) {
+        super.mcc$show(be);
+        host = be;
     }
 
     /** The view of a block entity that {@link #offers} something: an {@code ISidedInventory} as well when it has an item handler. */

@@ -2,30 +2,17 @@ package org.kylebeep.legacyconnector.compat.jei;
 
 import java.util.ArrayList;
 import java.util.List;
-import legacyconnector.v1_12_2.mezz.jei.api.ingredients.IIngredients;
 import legacyconnector.v1_12_2.mezz.jei.api.recipe.IRecipeWrapper;
 import legacyconnector.v1_12_2.mezz.jei.api.recipe.IVanillaRecipeFactory;
+import legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.anvil.AnvilRecipeWrapper;
+import legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.brewing.BrewingRecipeWrapper;
+import legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.furnace.SmeltingRecipe;
+import legacyconnector.v1_12_2.mezz.jei.util.ErrorUtil;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 
 /** JEI 1.12's vanilla recipe factory: wrappers a legacy plugin adds to the anvil or brewing category, turned into the modern recipes on registration. */
 public final class VanillaRecipes {
     private VanillaRecipes() {}
-
-    record Anvil(ItemStack left, List<ItemStack> rights, List<ItemStack> outputs) implements IRecipeWrapper {
-        @Override
-        public void getIngredients(IIngredients ingredients) {
-            ingredients.setInputLists(ItemStack.class, List.of(single(left), rights));
-            ingredients.setOutputs(ItemStack.class, outputs);
-        }
-    }
-
-    record Brewing(List<ItemStack> ingredients, ItemStack input, ItemStack output) implements IRecipeWrapper {
-        @Override
-        public void getIngredients(IIngredients in) {
-            in.setInputLists(ItemStack.class, List.of(single(input), ingredients));
-            in.setOutput(ItemStack.class, output);
-        }
-    }
 
     /**
      * A recipe for one of the viewer's own categories ({@code uid}): crafting and smelting as the game's recipe, an anvil recipe as its left stacks,
@@ -36,13 +23,11 @@ public final class VanillaRecipes {
 
     /** What a plugin gave for a category ({@code uid}, or null when only the class tells), or null when it is for none of these. */
     public static Modern modern(Object recipe, String uid, int n) {
-        if (recipe instanceof Anvil a) return anvil(single(a.left()), a.rights(), a.outputs());
-        if (recipe instanceof legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.anvil.AnvilRecipeWrapper a) return anvil(a.mcc$left(), a.mcc$right(), a.mcc$outputs());
-        if (recipe instanceof Brewing b) return brewing(b.input(), b.ingredients(), b.output());
-        if (recipe instanceof legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.brewing.BrewingRecipeWrapper b) return brewing(b.getPotionInput(), b.getIngredients(), b.getPotionOutput());
+        if (recipe instanceof AnvilRecipeWrapper a) return anvil(a.mcc$left(), a.mcc$right(), a.mcc$outputs());
+        if (recipe instanceof BrewingRecipeWrapper b) return brewing(b.getPotionInput(), b.getIngredients(), b.getPotionOutput());
         if (!(recipe instanceof IRecipeWrapper w)) return null;
         String smelting = legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.SMELTING, crafting = legacyconnector.v1_12_2.mezz.jei.api.recipe.VanillaRecipeCategoryUid.CRAFTING;
-        if (smelting.equals(uid) || recipe instanceof legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.furnace.SmeltingRecipe) return holder(smelting, smelting(w, n));
+        if (smelting.equals(uid) || recipe instanceof SmeltingRecipe) return holder(smelting, smelting(w, n));
         return crafting.equals(uid) ? holder(crafting, crafting(w, n)) : null;
     }
 
@@ -134,12 +119,36 @@ public final class VanillaRecipes {
     static final IVanillaRecipeFactory FACTORY = new IVanillaRecipeFactory() {
         @Override
         public IRecipeWrapper createAnvilRecipe(ItemStack left, List<ItemStack> rights, List<ItemStack> outputs) {
-            return new Anvil(left, rights == null ? List.of() : List.copyOf(rights), outputs == null ? List.of() : List.copyOf(outputs));
+            ErrorUtil.checkNotEmpty(left, "leftInput");
+            ErrorUtil.checkNotEmpty(rights, "rightInputs");
+            ErrorUtil.checkNotEmpty(outputs, "outputs");
+            if (rights.size() != outputs.size()) throw new IllegalArgumentException("Input and output sizes must match.");
+            return new AnvilRecipeWrapper(List.of(left), rights, outputs);
+        }
+
+        @Override
+        public IRecipeWrapper createAnvilRecipe(List<ItemStack> lefts, List<ItemStack> rights, List<ItemStack> outputs) {
+            ErrorUtil.checkNotEmpty(lefts, "leftInput");
+            ErrorUtil.checkNotEmpty(rights, "rightInputs");
+            ErrorUtil.checkNotEmpty(outputs, "outputs");
+            if (lefts.size() != rights.size()) throw new IllegalArgumentException("Both input sizes must match.");
+            if (rights.size() != outputs.size()) throw new IllegalArgumentException("Input and output sizes must match.");
+            return new AnvilRecipeWrapper(lefts, rights, outputs);
+        }
+
+        @Override
+        public IRecipeWrapper createSmeltingRecipe(List<ItemStack> inputs, ItemStack output) {
+            ErrorUtil.checkNotEmpty(inputs, "inputs");
+            ErrorUtil.checkNotEmpty(output, "output");
+            return new SmeltingRecipe(inputs, output);
         }
 
         @Override
         public IRecipeWrapper createBrewingRecipe(List<ItemStack> ingredients, ItemStack input, ItemStack output) {
-            return new Brewing(ingredients == null ? List.of() : List.copyOf(ingredients), input, output);
+            ErrorUtil.checkNotEmpty(ingredients, "ingredients");
+            ErrorUtil.checkNotEmpty(input, "potionInput");
+            ErrorUtil.checkNotEmpty(output, "potionOutput");
+            return new BrewingRecipeWrapper(ingredients, input, output);
         }
     };
 }

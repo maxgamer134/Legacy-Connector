@@ -25,7 +25,11 @@ public class Chunk {
     public boolean isChunkLoaded;
     /** What {@code isChunkLoaded} was set to on a chunk that stands for none of the world: false until something loads it, as in the original. */
     private boolean mcc$loaded;
-    public boolean isTerrainPopulated = true;
+    /** Phantom: redirected to {@link #mcc$get$isTerrainPopulated}/{@link #mcc$set$isTerrainPopulated} (a chunk the game is still making is not populated). */
+    @Deprecated
+    public boolean isTerrainPopulated;
+    /** What {@code isTerrainPopulated} was set to; null while nobody has set it. */
+    private Boolean mcc$populated;
     public boolean isLightPopulated = true;
     /** Phantom: redirected to {@link #mcc$get$isModified}/{@link #mcc$set$isModified} (setting it saves edited biomes). */
     @Deprecated
@@ -272,6 +276,25 @@ public class Chunk {
         c.mcc$loaded = loaded;
     }
 
+    /**
+     * 1.7.10 populated a chunk of its world as soon as the neighbours were there, all on the server thread: whoever read the flag of a chunk could read the
+     * chunk. The game makes its chunks on other threads and in steps, and {@code World.getBlock} answers air for one that is not finished: such a
+     * chunk is not populated then. Inside a generation step the chunks within its reach are, as a generator reads them. The empty chunk and a
+     * chunk that a mod builds are not populated until somebody says so (the original's constructor left the flag alone).
+     */
+    public static boolean mcc$get$isTerrainPopulated(Chunk c) {
+        boolean step = c.worldObj != null && c.worldObj.mcc$level() != null && !(c.worldObj.mcc$level() instanceof net.minecraft.world.level.Level);
+        if (!step && c.modern instanceof net.minecraft.world.level.chunk.ProtoChunk && !(c.modern instanceof net.minecraft.world.level.chunk.ImposterProtoChunk)
+                && !(c.worldObj != null && c.worldObj.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level
+                        && World.mcc$chunkReady(level, c.xPosition, c.zPosition))) return false;
+        if (c.mcc$populated != null) return c.mcc$populated;
+        return c.mcc$blocks == null && (c.modern != null || step);
+    }
+
+    public static void mcc$set$isTerrainPopulated(Chunk c, boolean populated) {
+        c.mcc$populated = populated;
+    }
+
     public static boolean mcc$get$isModified(Chunk c) {
         return c.mcc$modified;
     }
@@ -301,7 +324,6 @@ public class Chunk {
             this.mcc$blocks = new Block[65536];
             this.mcc$meta = new byte[65536];
             this.mcc$height = 256;
-            this.isTerrainPopulated = false;
             this.isLightPopulated = false;
         }
     }
@@ -404,7 +426,6 @@ public class Chunk {
         // ... and only what is not air: a generator's leftover metadata at air never reached the chunk
         for (int i = 0; meta != null && i < mcc$meta.length && i < blocks.length; i++)
             if (mcc$meta[i] != 0 && (blocks[i] == null || blocks[i] == legacyconnector.v1_7_10.net.minecraft.init.Blocks.air)) mcc$meta[i] = 0;
-        this.isTerrainPopulated = false;
         this.isLightPopulated = false;
     }
 
@@ -451,6 +472,24 @@ public class Chunk {
 
     public ChunkAccess mcc$modern() {
         return modern;
+    }
+
+    /** The chunk of a mod's own world, which no level of the game stands behind: its blocks and tile entities are here or nowhere. */
+    private boolean mcc$alone() {
+        return modern == null && worldObj != null && worldObj.mcc$ownWorld();
+    }
+
+    /** A chunk that holds its tile entities itself: one of a mod's own world, or one a generator is making, which the world does not have yet. */
+    private boolean mcc$keepsTiles() {
+        return mcc$blocks != null || mcc$alone();
+    }
+
+    /** Room for the blocks of a chunk that has none yet (a mod's own chunk class; see the constructor). */
+    private void mcc$storage() {
+        if (mcc$blocks != null) return;
+        mcc$blocks = new Block[65536];
+        mcc$meta = new byte[65536];
+        mcc$height = 256;
     }
 
     private int wx(int x) {
@@ -522,6 +561,7 @@ public class Chunk {
             Block b = mcc$blocks[index(x, y, z)];
             return b == null ? legacyconnector.v1_7_10.net.minecraft.init.Blocks.air : b;
         }
+        if (mcc$alone()) return legacyconnector.v1_7_10.net.minecraft.init.Blocks.air;
         return worldObj.getBlock(wx(x), y, wz(z));
     }
 
@@ -529,10 +569,12 @@ public class Chunk {
         var fast = mcc$directState(x, y, z);
         if (fast != null) return org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyMeta(fast);
         if (mcc$blocks != null) return y < 0 || y >= mcc$height ? 0 : mcc$meta[index(x, y, z)] & 15;
+        if (mcc$alone()) return 0;
         return worldObj.getBlockMetadata(wx(x), y, wz(z));
     }
 
     public boolean setBlockMetadata(int x, int y, int z, int meta) {
+        if (mcc$alone()) mcc$storage();
         if (mcc$blocks != null) {
             if (y < 0 || y >= mcc$height) return false;
             mcc$meta[index(x, y, z)] = (byte) meta;
@@ -584,6 +626,11 @@ public class Chunk {
     }
 
     public boolean func_150807_a(int x, int y, int z, Block block, int meta) {
+        if (mcc$alone()) return mcc$setAlone(x & 15, y, z & 15, block == null ? legacyconnector.v1_7_10.net.minecraft.init.Blocks.air : block, meta);
+        return mcc$setPlain(x, y, z, block, meta);
+    }
+
+    private boolean mcc$setPlain(int x, int y, int z, Block block, int meta) {
         if (mcc$blocks != null) {
             if (y < 0 || y >= mcc$height) return false;
             int i = index(x, y, z);
@@ -595,6 +642,40 @@ public class Chunk {
             return true;
         }
         return World.mcc$ownSetBlock(worldObj, wx(x), y, wz(z), block, meta, 2);
+    }
+
+    /** 1.7.10's whole write: in a mod's own world nobody else tells the blocks that they go and come, or makes their tile entities. */
+    private boolean mcc$setAlone(int x, int y, int z, Block block, int meta) {
+        mcc$storage();
+        if (y < 0 || y >= mcc$height) return false;
+        Block old = getBlock(x, y, z);
+        int oldMeta = getBlockMetadata(x, y, z);
+        if (old == block && oldMeta == meta) return false;
+        int gx = wx(x), gz = wz(z);
+        boolean remote = worldObj.isRemote;
+        if (!remote) old.onBlockPreDestroy(worldObj, gx, y, gz, oldMeta);
+        mcc$setPlain(x, y, z, block, meta);
+        var key = new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x, y, z);
+        if (!remote) {
+            old.breakBlock(worldObj, gx, y, gz, old, oldMeta);
+            TileEntity te = mcc$tiles.get(key);
+            if (te != null && te.shouldRefresh(old, getBlock(x, y, z), oldMeta, getBlockMetadata(x, y, z), worldObj, gx, y, gz)) removeTileEntity(x, y, z);
+        } else if (old.hasTileEntity(oldMeta)) {
+            TileEntity te = mcc$tiles.get(key);
+            if (te != null && te.shouldRefresh(old, block, oldMeta, meta, worldObj, gx, y, gz)) worldObj.removeTileEntity(gx, y, gz);
+        }
+        if (getBlock(x, y, z) != block) return false; // the old block put something else here
+        setBlockMetadata(x, y, z, meta);
+        if (!remote) block.onBlockAdded(worldObj, gx, y, gz);
+        if (block.hasTileEntity(meta)) {
+            TileEntity te = func_150806_e(x, y, z);
+            if (te != null) {
+                te.updateContainingBlockInfo();
+                te.blockMetadata = meta;
+            }
+        }
+        mcc$modified = true;
+        return true;
     }
 
     public int getHeightValue(int x, int z) {
@@ -624,13 +705,23 @@ public class Chunk {
             }
             return mcc$biomes;
         }
-        if (mcc$blocks != null) return mcc$biomes = new byte[256];
+        if (mcc$blocks != null) {
+            // as the old chunk's constructor left it: 255 is "not set", such a column is asked of the chunk manager
+            byte[] unset = new byte[256];
+            java.util.Arrays.fill(unset, (byte) -1);
+            return mcc$biomes = unset;
+        }
         byte[] ids = currentBiomeIds();
         if (mcc$liveChunk() != null) {
             mcc$biomes = ids;
             mcc$biomesRead = ids.clone();
         }
         return ids;
+    }
+
+    /** The biome array a generator gave its chunk, null when it never touched it. */
+    public byte[] mcc$ownBiomes() {
+        return mcc$blocks == null ? null : mcc$biomes;
     }
 
     /** The loaded chunk behind this view (a full chunk handed out as a proto chunk is wrapped in an ImposterProtoChunk). */
@@ -719,7 +810,24 @@ public class Chunk {
     }
 
     public TileEntity func_150806_e(int x, int y, int z) {
-        if (mcc$blocks != null || modern == null) return mcc$tiles.get(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, y, z & 15));
+        if (mcc$keepsTiles()) {
+            mcc$mergeStorage();
+            var key = new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, y, z & 15);
+            TileEntity te = mcc$tiles.get(key);
+            if (te != null && te.isInvalid()) {
+                mcc$tiles.remove(key);
+                te = null;
+            }
+            if (te != null) return te;
+            Block block = getBlock(x, y, z);
+            int meta = getBlockMetadata(x, y, z);
+            if (!block.hasTileEntity(meta)) return null;
+            te = block.createTileEntity(worldObj, meta);
+            if (mcc$alone()) worldObj.setTileEntity(wx(x), y, wz(z), te);
+            else if (te != null) setBlockTileEntityInChunk(x, y, z, te); // the world would load this very chunk for it
+            return te;
+        }
+        if (modern == null) return mcc$tiles.get(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, y, z & 15));
         return worldObj.getTileEntity(wx(x), y, wz(z));
     }
 
@@ -736,7 +844,11 @@ public class Chunk {
         if (te == null) return;
         int x = te.xCoord - (xPosition << 4);
         int z = te.zCoord - (zPosition << 4);
-        if (mcc$blocks != null || modern == null) {
+        if (mcc$blocks != null) {
+            setBlockTileEntityInChunk(x, te.yCoord, z, te);
+            return;
+        }
+        if (modern == null) {
             te.setWorldObj(worldObj);
             mcc$tiles.put(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, te.yCoord, z & 15), te);
             return;
@@ -758,7 +870,7 @@ public class Chunk {
     public void populateChunk(legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider provider,
             legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider generator, int x, int z) {
         if (provider == null || generator == null) return;
-        if (!isTerrainPopulated && provider.chunkExists(x + 1, z + 1) && provider.chunkExists(x, z + 1) && provider.chunkExists(x + 1, z)) {
+        if (!mcc$get$isTerrainPopulated(this) && provider.chunkExists(x + 1, z + 1) && provider.chunkExists(x, z + 1) && provider.chunkExists(x + 1, z)) {
             provider.populate(generator, x, z);
         }
         if (provider.chunkExists(x - 1, z) && !populated(provider, x - 1, z) && provider.chunkExists(x - 1, z + 1) && provider.chunkExists(x, z + 1)
@@ -775,15 +887,16 @@ public class Chunk {
 
     private static boolean populated(legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider provider, int x, int z) {
         Chunk c = provider.provideChunk(x, z);
-        return c == null || c.isTerrainPopulated;
+        return c == null || mcc$get$isTerrainPopulated(c);
     }
 
     /**
      * {@code func_150809_p} (MCP {@code checkLight}): works out the chunk's light. The host's own light engine lights every
-     * chunk it loads, so a populated chunk counts as lit as soon as this runs.
+     * chunk it loads, so the chunk counts as lit as soon as this runs. The original noted here, before the generator's {@code populate}, that the chunk is populated.
      */
     public void func_150809_p() {
-        if (isTerrainPopulated) isLightPopulated = true;
+        mcc$set$isTerrainPopulated(this, true);
+        isLightPopulated = true;
     }
 
     /**
@@ -791,7 +904,7 @@ public class Chunk {
      * chunk whose light was still pending. The argument asks to skip the deferred relight work, which the host's engine does anyway.
      */
     public void func_150804_b(boolean skipRecheck) {
-        if (isTerrainPopulated && !isLightPopulated) func_150809_p();
+        if (mcc$get$isTerrainPopulated(this) && !isLightPopulated) func_150809_p();
     }
 
     /** Adds to {@code out} the entities of the type inside the box that stand in this chunk and pass the selector (null accepts all). */
@@ -822,7 +935,7 @@ public class Chunk {
 
     /** Whether the chunk is fully generated: populated and lit. */
     public boolean func_150802_k() {
-        return isTerrainPopulated && isLightPopulated;
+        return mcc$get$isTerrainPopulated(this) && isLightPopulated;
     }
 
     /**
@@ -862,6 +975,11 @@ public class Chunk {
     }
 
     public void removeTileEntity(int x, int y, int z) {
+        if (mcc$keepsTiles()) {
+            TileEntity te = mcc$loaded ? mcc$tiles.remove(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, y, z & 15)) : null;
+            if (te != null) te.invalidate();
+            return;
+        }
         worldObj.removeTileEntity(wx(x), y, wz(z));
     }
 
@@ -906,8 +1024,40 @@ public class Chunk {
 
     public void setStorageArrays(legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage[] storage) {
         // A generator's detached chunk takes the sections it built itself (Mystcraft: new ExtendedBlockStorage per section, then
-        // setStorageArrays); mcc$blocks() merges them into the arrays. A loaded chunk keeps its views onto the modern chunk.
-        if (mcc$blocks != null && storage != null) mcc$storage = storage;
+        // setStorageArrays); mcc$blocks() merges them into the arrays. A loaded chunk keeps its views onto the modern chunk and takes
+        // over what the given sections hold (chunk copies and erasers; 1.7.10 replaced the field).
+        if (storage == null) return;
+        if (mcc$blocks != null) mcc$storage = storage;
+        else if (modern != null) mcc$writeSections(storage);
+    }
+
+    /** Writes every block and metadata of heights 0-255 that differs from the given sections (a missing section is air). */
+    void mcc$writeSections(legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage[] given) {
+        // all is read before anything is written: the sections may be views of this chunk at another height
+        java.util.List<Integer> at = new java.util.ArrayList<>();
+        java.util.List<Block> blocks = new java.util.ArrayList<>();
+        java.util.List<Integer> metas = new java.util.ArrayList<>();
+        for (int i = 0; i < 16; i++) {
+            var section = i < given.length ? given[i] : null;
+            if (section != null && section.mcc$isView(this, i << 4)) continue;
+            for (int c = 0; c < 4096; c++) {
+                int x = c & 15, y = c >> 8, z = c >> 4 & 15;
+                Block block = section == null ? legacyconnector.v1_7_10.net.minecraft.init.Blocks.air : section.getBlockByExtId(x, y, z);
+                int meta = section == null ? 0 : section.getExtBlockMetadata(x, y, z);
+                if (getBlock(x, i * 16 + y, z) == block && getBlockMetadata(x, i * 16 + y, z) == meta) continue;
+                at.add(i << 12 | c);
+                blocks.add(block);
+                metas.add(meta);
+            }
+        }
+        for (int n = 0; n < at.size(); n++) {
+            int c = at.get(n);
+            mcc$rawStorageWrite(c & 15, (c >> 12) * 16 + (c >> 8 & 15), c >> 4 & 15, blocks.get(n), metas.get(n));
+        }
+        // the chunk's own array: what a mod put in is the chunk's now, and the array shows the chunk again
+        if (given == mcc$storage) for (int i = 0; i < 16; i++) {
+            if (given[i] == null || !given[i].mcc$isView(this, i << 4)) given[i] = new legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage(this, i << 4);
+        }
     }
 
     public ChunkCoordIntPair getChunkCoordIntPair() {
@@ -960,8 +1110,9 @@ public class Chunk {
         mcc$loaded = false;
     }
 
+    /** Only {@code EmptyChunk} is: a chunk a mod or its generator made counts as one with blocks. */
     public boolean isEmpty() {
-        return modern == null;
+        return false;
     }
 
     public BlockPos mcc$pos(int x, int y, int z) {
@@ -1006,6 +1157,18 @@ public class Chunk {
     }
 
     public void setBlockTileEntityInChunk(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity tile) {
+        if (mcc$keepsTiles()) {
+            mcc$mergeStorage();
+            tile.setWorldObj(worldObj);
+            tile.xCoord = wx(x);
+            tile.yCoord = y;
+            tile.zCoord = wz(z);
+            if (!getBlock(x, y, z).hasTileEntity(getBlockMetadata(x, y, z))) return;
+            tile.validate();
+            TileEntity before = mcc$tiles.put(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, y, z & 15), tile);
+            if (before != null && before != tile) before.invalidate();
+            return;
+        }
         worldObj.setTileEntity(wx(x), y, wz(z), tile);
     }
 

@@ -28,22 +28,24 @@ public final class LegacyGeneration {
     private static volatile boolean modeLogged;
 
     /**
-     * Whether a mod runs the game's feature step on parallel workers (C2ME; vanilla runs it on one queue per level). Nothing in the layer
+     * Whether a mod runs the game's feature step on parallel workers (C2ME, Generator Accelerator; vanilla runs it on one queue per level). Nothing in the layer
      * depends on the answer, the monitors and mod locks hold either way; it only goes to the log once, so a report says how its legacy
      * generation ran. ScalableLux parallelizes lighting, which runs no legacy code.
      */
     public static boolean parallelFeatures() {
         var list = net.neoforged.fml.ModList.get();
         boolean c2me = list != null && list.isLoaded("c2me");
+        boolean accelerator = org.kylebeep.legacyconnector.compat.generatoraccelerator.AcceleratorHooks.installed();
         if (!modeLogged) {
             modeLogged = true;
             boolean lux = list != null && list.isLoaded("scalablelux");
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldGen").info(
                     "Legacy generation: {} feature step{}; legacy code holds its mod's generation monitor and lock (one call per mod at a time), "
-                            + "different mods run in parallel", c2me ? "C2ME's parallel" : "the game's serial",
+                            + "different mods run in parallel", c2me ? "C2ME's parallel"
+                            : accelerator ? "Generator Accelerator's parallel" : "the game's serial",
                     lux ? ", ScalableLux lighting (runs no legacy code)" : "");
         }
-        return c2me;
+        return c2me || accelerator;
     }
 
     /** The generation monitor of the mod whose code {@code legacy} is (a chunk provider, a chunk manager). */
@@ -111,8 +113,7 @@ public final class LegacyGeneration {
         if (org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.held(monitor)) return org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.NONE;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null || server.isSameThread()) return org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.NONE; // the server thread never queues behind workers
-        var level = dimension == 0 ? server.overworld()
-                : server.getLevel(dimension == 1 ? net.minecraft.world.level.Level.END : LegacyDimensions.levelKey(dimension));
+        var level = server.getLevel(LegacyDimensions.generatedKey(dimension));
         return level == null ? org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.NONE
                 : org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(monitor, level, cx, cz);
     }

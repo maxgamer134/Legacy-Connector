@@ -267,7 +267,7 @@ handle that reads the legacy tile on each call instead of copying its state.
 | 1.7.10 Forge `IFluidHandler` | `FluidHandler.BLOCK` | `LegacyCapabilities.FLUIDS_1710` |
 | 1.7.10 CoFH `IEnergyReceiver`/`IEnergyProvider` (1 RF = 1 FE) | `EnergyStorage.BLOCK` | `LegacyCapabilities.RF_ENERGY` |
 | Beta 1.7.3 `IInventory` tile (no sides) | `ItemHandler.BLOCK` | `LegacyCapabilities.INVENTORY_ITEMS_B173` |
-| 1.12.2 tile answering Forge `ITEM_HANDLER_CAPABILITY` | `ItemHandler.BLOCK` | `LegacyCapabilities.FORGE_ITEMS_1122` |
+| 1.12.2 tile answering Forge `ITEM_HANDLER_CAPABILITY`, or an `IInventory`/`ISidedInventory` tile without a handler of its own | `ItemHandler.BLOCK` | `LegacyCapabilities.FORGE_ITEMS_1122` |
 | 1.12.2 tile answering Forge `CapabilityEnergy.ENERGY` | `EnergyStorage.BLOCK` | `LegacyCapabilities.FORGE_ENERGY_1122` |
 | 1.12.2 tile answering Forge `FLUID_HANDLER_CAPABILITY` | `FluidHandler.BLOCK` | `LegacyCapabilities.FORGE_FLUIDS_1122` |
 | 1.7.10 Forge `IFluidTank` tile (not an `IFluidHandler`) | `FluidHandler.BLOCK` (one tank) | built in |

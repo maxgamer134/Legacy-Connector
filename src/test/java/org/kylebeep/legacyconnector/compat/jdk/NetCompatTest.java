@@ -55,6 +55,19 @@ class NetCompatTest {
         }
     }
 
+    /** Forge started the old games with IPv4 only, and mods put the address into a URL as it is. */
+    @Test
+    void thisComputerIsAnIPv4Address() throws Exception {
+        var six = InetAddress.getByAddress("localhost", new byte[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1});
+        assertEquals("127.0.0.1", NetCompat.ofThisComputer(six).getHostAddress());
+        assertEquals("localhost", NetCompat.ofThisComputer(six).getHostName());
+        var other = InetAddress.getByName("2001:db8::1");
+        assertEquals(other, NetCompat.ofThisComputer(other));
+        assertEquals("127.0.0.1", NetCompat.getLoopbackAddress().getHostAddress());
+        assertEquals("127.0.0.1", NetCompat.getByName("localhost").getHostAddress());
+        assertEquals(six, NetCompat.getByName("::1"), "an address written out");
+    }
+
     @Test
     void aPageIsRead() throws IOException {
         assertEquals("[\"a\"]", read("/page"));

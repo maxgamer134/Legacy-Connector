@@ -1157,6 +1157,8 @@ def report_blocks(path):
     for l in path.read_text(encoding="utf-8", errors="replace").splitlines():
         if l and not l[0].isspace() and ".jar" in l and "[" in l:
             cur = out.setdefault(l.split("  [")[0].strip(), {"unresolved": 0, "notes": []})
+        elif l.startswith("Unfinished API called while playing"):   # the first section after the jars: its member names (dropItem) are no jar's notes
+            cur = None
         elif l.startswith("Runtime problems"):
             cur = None
             tail = []

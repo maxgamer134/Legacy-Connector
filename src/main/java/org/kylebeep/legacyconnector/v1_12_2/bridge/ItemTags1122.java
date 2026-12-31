@@ -116,7 +116,9 @@ public final class ItemTags1122 {
             PotionContents contents = own(stack, DataComponents.POTION_CONTENTS);
             if (contents == null) return null;
             CompoundTag out = new CompoundTag();
-            contents.potion().flatMap(Holder::unwrapKey).ifPresent(k -> out.putString("Potion", k.location().toString()));
+            var type = org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.legacy(contents.potion().orElse(null));
+            if (type != null) out.putString("Potion", type.getRegistryName().toString()); // the name the mod gave it
+            else contents.potion().flatMap(Holder::unwrapKey).ifPresent(k -> out.putString("Potion", k.location().toString()));
             contents.customColor().ifPresent(c -> out.putInt("CustomPotionColor", c));
             ListTag effects = new ListTag();
             for (MobEffectInstance e : contents.customEffects()) {
@@ -130,9 +132,7 @@ public final class ItemTags1122 {
         @Override
         protected boolean write(ItemStack stack, Tag value) {
             CompoundTag c = (CompoundTag) value;
-            var id = ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(c.getString("Potion")));
-            Optional<Holder<net.minecraft.world.item.alchemy.Potion>> potion = !c.contains("Potion", Tag.TAG_STRING) || id == null ? Optional.empty()
-                    : BuiltInRegistries.POTION.getHolder(id).map(h -> h);
+            Optional<Holder<net.minecraft.world.item.alchemy.Potion>> potion = c.contains("Potion", Tag.TAG_STRING) ? named(c.getString("Potion")) : Optional.empty();
             Optional<Integer> colour = c.contains("CustomPotionColor", Tag.TAG_ANY_NUMERIC) ? Optional.of(c.getInt("CustomPotionColor")) : Optional.empty();
             List<MobEffectInstance> effects = new ArrayList<>();
             ListTag list = c.getList("CustomPotionEffects", Tag.TAG_COMPOUND);
@@ -144,6 +144,17 @@ public final class ItemTags1122 {
             if (potion.isEmpty() && colour.isEmpty() && effects.isEmpty()) return false;
             set(stack, DataComponents.POTION_CONTENTS, new PotionContents(potion, colour, effects));
             return true;
+        }
+
+        /** The potion of a 1.12.2 name: a mod's type by the name the mod gave it, else the game's or a modern mod's. */
+        private static Optional<Holder<net.minecraft.world.item.alchemy.Potion>> named(String name) {
+            if (name.isEmpty()) return Optional.empty();
+            var type = org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.POTION_TYPES.getValue(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(name))
+                    instanceof legacyconnector.v1_12_2.net.minecraft.potion.PotionType t ? t : null;
+            var own = org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.holder(type);
+            if (own != null) return Optional.of(own);
+            var id = ResourceLocation.tryParse(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(name));
+            return id == null ? Optional.empty() : BuiltInRegistries.POTION.getHolder(id).map(h -> h);
         }
     }
 
@@ -201,9 +212,7 @@ public final class ItemTags1122 {
         }
 
         private static BannerPattern old(BannerPatternLayers.Layer layer) {
-            String name = layer.pattern().unwrapKey().map(k -> k.location().getPath()).orElse(null);
-            for (BannerPattern p : BannerPattern.values()) if (p.getFileName().equals(name)) return p;
-            return null;
+            return BannerPattern.mcc$of(layer.pattern());
         }
 
         @Override
@@ -231,7 +240,7 @@ public final class ItemTags1122 {
                 BannerPattern pattern = BannerPattern.byHash(list.getCompound(i).getString("Pattern"));
                 if (pattern == null) continue;
                 DyeColor colour = DyeColor.byId(15 - (list.getCompound(i).getInt("Color") & 15));
-                registry.getHolder(ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.withDefaultNamespace(pattern.getFileName())))
+                registry.getHolder(ResourceKey.create(Registries.BANNER_PATTERN, pattern.mcc$id()))
                         .ifPresent(holder -> layers.add(new BannerPatternLayers.Layer(holder, colour)));
             }
             if (layers.isEmpty() && !list.isEmpty()) return false;

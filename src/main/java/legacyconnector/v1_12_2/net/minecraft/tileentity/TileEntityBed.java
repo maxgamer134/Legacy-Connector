@@ -5,9 +5,9 @@ import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 
 /** 1.12.2's bed tile entity: the bed's colour. A bed of the game is seen through a view reading its colour and part. */
-public class TileEntityBed extends TileEntity implements org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.Refreshable {
+public class TileEntityBed extends TileEntity implements org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.Refreshable, org.kylebeep.legacyconnector.core.flatten.ToldByTile.OfBlock {
     private EnumDyeColor color = EnumDyeColor.RED;
-    private final net.minecraft.world.level.block.entity.BedBlockEntity mcc$bed;
+    private net.minecraft.world.level.block.entity.BedBlockEntity mcc$bed;
 
     public TileEntityBed() {
         this.mcc$bed = null;
@@ -20,8 +20,41 @@ public class TileEntityBed extends TileEntity implements org.kylebeep.legacyconn
     }
 
     @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.BedBlockEntity bed)) return;
+        mcc$bed = bed;
+        mcc$refresh();
+    }
+
+    @Override
     public void mcc$refresh() {
         if (mcc$bed != null) color = EnumDyeColor.byMetadata(mcc$bed.getColor().getId());
+    }
+
+    @Override
+    public void mcc$from(net.minecraft.world.level.block.state.BlockState state) {
+        if (state.getBlock() instanceof net.minecraft.world.level.block.BedBlock bed) color = EnumDyeColor.byMetadata(bed.getColor().getId());
+    }
+
+    @Override
+    public net.minecraft.world.level.block.state.BlockState mcc$told(net.minecraft.world.level.block.state.BlockState now) {
+        return org.kylebeep.legacyconnector.core.flatten.ToldByTile.bed(now, color.getMetadata());
+    }
+
+    /** The colour goes into the game's bed this is the view of: each colour is a block of its own today. */
+    private void mcc$write() {
+        var level = mcc$bed == null || world == null ? null : world.mcc$access();
+        if (level == null || level.isClientSide()) return;
+        var p = mcc$bed.getBlockPos();
+        var now = level.getBlockState(p);
+        if (!(now.getBlock() instanceof net.minecraft.world.level.block.BedBlock) || !(org.kylebeep.legacyconnector.core.flatten.ToldByTile.put(level, p,
+                org.kylebeep.legacyconnector.core.flatten.ToldByTile.bed(now, color.getMetadata())) instanceof net.minecraft.world.level.block.entity.BedBlockEntity bed)) return;
+        bed.setColor(net.minecraft.world.item.DyeColor.byId(color.getMetadata())); // read from the block once, when it was made
+        if (bed == mcc$bed) return;
+        mcc$bed = bed;
+        mcc$host = bed;
+        org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.adopt(bed, this);
     }
 
     /** The colour of the bed item placed (its metadata). */
@@ -40,6 +73,7 @@ public class TileEntityBed extends TileEntity implements org.kylebeep.legacyconn
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
         if (compound.hasKey("color")) color = EnumDyeColor.byMetadata(compound.getInteger("color"));
+        mcc$write();
     }
 
     @Override
@@ -60,6 +94,7 @@ public class TileEntityBed extends TileEntity implements org.kylebeep.legacyconn
 
     public void setColor(EnumDyeColor colorIn) {
         this.color = colorIn;
+        mcc$write();
         markDirty();
     }
 

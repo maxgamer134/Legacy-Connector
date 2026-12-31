@@ -11,7 +11,8 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 public class MapGenVillage extends MapGenStructure {
     /** The biomes villages may start in (plains, desert, savanna, taiga, and those mods add through {@code BiomeManager.addVillageBiome}). */
     public static java.util.List<legacyconnector.v1_12_2.net.minecraft.world.biome.Biome> VILLAGE_SPAWN_BIOMES =
-            legacyconnector.v1_12_2.net.minecraftforge.common.BiomeManager.mcc$villageBiomes();
+            new java.util.ArrayList<>(java.util.Arrays.asList(legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS, legacyconnector.v1_12_2.net.minecraft.init.Biomes.DESERT,
+                    legacyconnector.v1_12_2.net.minecraft.init.Biomes.SAVANNA, legacyconnector.v1_12_2.net.minecraft.init.Biomes.TAIGA));
 
     /** Mods write these three by reflection or a mixin; the distances reach the modern villages too (LegacyVillageGrid), the size only those made here. */
     private int size;

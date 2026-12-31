@@ -24,14 +24,27 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class Round4Compat {
     private Round4Compat() {}
 
-    /** {@code IForgeBlockGetter.getExistingBlockEntity}: the block entity of a loaded chunk, never loading or creating one. */
+    /**
+     * {@code IForgeBlockGetter.getExistingBlockEntity}: the block entity a loaded chunk has, never loading a chunk or creating one. Forge answered on every
+     * thread: a block whose light comes from its block entity is asked by the light engine's. The server's chunk source answers {@code getChunkNow} on its own
+     * thread only, so another one takes the chunk the light engine itself reads, which neither waits nor loads.
+     */
     public static BlockEntity existingBlockEntity(BlockGetter getter, BlockPos pos) {
         if (getter instanceof Level level) {
-            if (!level.hasChunkAt(pos)) return null;
-            LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-            return chunk == null ? null : chunk.getBlockEntity(pos, LevelChunk.EntityCreationType.CHECK);
+            int x = pos.getX() >> 4;
+            int z = pos.getZ() >> 4;
+            if (level instanceof net.minecraft.server.level.ServerLevel server && !server.getServer().isSameThread()) {
+                return existingIn(server.getChunkSource().getChunkForLighting(x, z), pos);
+            }
+            return level.hasChunk(x, z) ? existingIn(level.getChunkSource().getChunkNow(x, z), pos) : null;
         }
-        return getter.getBlockEntity(pos);
+        return getter instanceof LevelChunk || getter instanceof net.minecraft.world.level.chunk.ImposterProtoChunk ? existingIn(getter, pos) : getter.getBlockEntity(pos);
+    }
+
+    /** Forge read the chunk's map as it is: nothing is taken out of it or made, whichever thread asks. */
+    static BlockEntity existingIn(BlockGetter chunk, BlockPos pos) {
+        LevelChunk full = chunk instanceof LevelChunk c ? c : chunk instanceof net.minecraft.world.level.chunk.ImposterProtoChunk p ? p.getWrapped() : null;
+        return full == null ? null : full.getBlockEntities().get(pos);
     }
 
     /** {@code MapItem.getMapId(stack)}: the map number, or null when the stack carries none (the id is a component in 1.21.1). */

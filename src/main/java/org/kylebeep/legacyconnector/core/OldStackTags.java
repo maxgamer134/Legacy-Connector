@@ -11,6 +11,7 @@ import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffers;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 
 /**
  * Item stacks in the data of the game's own entities, for old mods that load one from a tag of the shape their version wrote ({@code id}, {@code Count},
@@ -25,8 +26,36 @@ public final class OldStackTags {
 
     /** The stack of an entry in the present shape, or null when it is none: for the old versions' own readers, which mods hand entries of either shape. */
     public static ItemStack present(CompoundTag tag, java.util.function.Supplier<HolderLookup.Provider> registries) {
+        CompoundTag given = OldPlayerTags.unchanged(tag);
+        if (given != null) return ItemStack.parseOptional(registries.get(), given);
         if (tag.contains("Count") || !tag.contains("count") && !tag.contains("components")) return null;
         return ItemStack.parseOptional(registries.get(), tag);
+    }
+
+    /**
+     * A stack the layer wrote for a mod of ANOTHER version than the reader's, which would find one item, none, or not all of it: read by the writer's own
+     * reader. The writers leave their marks: 1.7.10 the item's name under a key of the layer's beside the number, 1.12.2 the components its form has no
+     * place for, 1.13 to 1.20.1 today's keys beside {@code Count}. Null when the entry has no such mark or is the reader's own.
+     *
+     * @param own the reader's version: 1.7.10, 1.12.2, 1.20.1, or empty for the present game
+     */
+    public static ItemStack foreign(CompoundTag tag, String own) {
+        if (!tag.contains("Count", Tag.TAG_ANY_NUMERIC) || OldPlayerTags.given(tag)) return null;
+        if (tag.contains("mcc:item", Tag.TAG_STRING)) {
+            if (own.equals("1.7.10")) return null;
+            var read = org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.readLegacyNBT(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(tag.copy()));
+            return read == null ? null : read.mcc$modern();
+        }
+        // beside the tag for a mod's item, in it for one of the game's; with a number for a name it is what a mod of 1.7.10 wrote itself
+        boolean marked = tag.contains(Stacks1122.COMPONENTS) || tag.contains("id", Tag.TAG_STRING) && tag.getCompound("tag").contains(Stacks1122.COMPONENTS);
+        if (tag.contains("Damage")) return !own.equals("1.12.2") && marked ? of1122(tag) : null;
+        if (own.equals("1.20.1") || !tag.contains("count") && !tag.contains("components")) return null;
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.of(tag);
+    }
+
+    /** A stack in 1.12.2's form ({@code Damage} beside the name) as its mods read it. */
+    static ItemStack of1122(CompoundTag tag) {
+        return Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(tag.copy())));
     }
 
     /**
@@ -39,13 +68,13 @@ public final class OldStackTags {
         for (String key : SINGLE) {
             if (!(tag.get(key) instanceof CompoundTag old) || !SavedLiving.older(old)) continue;
             out = shallow(out, tag);
-            put(out, key, stack.apply(old), registries);
+            put(out, key, OldPlayerTags.present(old, stack, () -> registries));
         }
         if (entity instanceof AbstractHorse && !tag.contains("body_armor_item")) {
             for (String key : new String[] {"ArmorItem", "DecorItem"}) {
                 if (!(tag.get(key) instanceof CompoundTag old) || !SavedLiving.older(old)) continue;
                 out = shallow(out, tag);
-                put(out, "body_armor_item", stack.apply(old), registries);
+                put(out, "body_armor_item", OldPlayerTags.present(old, stack, () -> registries));
                 out.putFloat("body_armor_drop_chance", 2.0F); // always dropped, as the game's own upgrade writes it
             }
         }
@@ -62,6 +91,14 @@ public final class OldStackTags {
         return out;
     }
 
+    /**
+     * An entry of a player's file as mods read it (the old keys beside the present ones), in the present form with what the mod changed and with the
+     * components the old form has no word for; any other entry as it is; null when it holds nothing.
+     */
+    public static CompoundTag handedOut(CompoundTag entry, Function<CompoundTag, ItemStack> stack, java.util.function.Supplier<HolderLookup.Provider> registries) {
+        return OldPlayerTags.given(entry) ? OldPlayerTags.present(entry, stack, registries) : entry;
+    }
+
     private static ListTag list(Tag value, int first, Function<CompoundTag, ItemStack> stack, HolderLookup.Provider registries) {
         if (!(value instanceof ListTag old)) return null;
         ListTag out = null;
@@ -74,11 +111,13 @@ public final class OldStackTags {
                 out = new ListTag();
                 for (int j = 0; j < i; j++) out.add(old.get(j));
             }
-            var read = stack.apply(entry);
+            var made = OldPlayerTags.present(entry, stack, () -> registries);
             int slot = (entry.getByte("Slot") & 255) - first;
-            if (read.isEmpty() || slot < 0) continue;
-            var made = (CompoundTag) read.save(registries);
-            if (entry.contains("Slot")) made.putByte("Slot", (byte) slot);
+            if (made == null || slot < 0) continue;
+            if (entry.contains("Slot")) {
+                if (made == entry) made = entry.copy(); // the mod's own tag
+                made.putByte("Slot", (byte) slot);
+            }
             out.add(made);
         }
         return out;
@@ -91,8 +130,8 @@ public final class OldStackTags {
         return false;
     }
 
-    private static void put(CompoundTag out, String key, ItemStack stack, HolderLookup.Provider registries) {
-        if (stack.isEmpty()) out.remove(key); else out.put(key, stack.save(registries));
+    private static void put(CompoundTag out, String key, CompoundTag stack) {
+        if (stack == null) out.remove(key); else out.put(key, stack);
     }
 
     private static CompoundTag shallow(CompoundTag out, CompoundTag tag) {

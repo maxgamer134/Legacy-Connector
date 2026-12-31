@@ -42,8 +42,20 @@ public class Scoreboard {
         return modern;
     }
 
+    /** The one view of each modern objective, as 1.7.10 had one object per objective: mods compare them and hold them. */
+    private static final java.util.Map<Objective, java.lang.ref.WeakReference<ScoreObjective>> OBJECTIVE_VIEWS = new java.util.WeakHashMap<>();
+
     private ScoreObjective view(Objective objective) {
-        return objective == null ? null : new ScoreObjective(this, objective);
+        if (objective == null) return null;
+        synchronized (OBJECTIVE_VIEWS) {
+            var ref = OBJECTIVE_VIEWS.get(objective);
+            ScoreObjective view = ref == null ? null : ref.get();
+            if (view == null) {
+                view = new ScoreObjective(this, objective);
+                OBJECTIVE_VIEWS.put(objective, new java.lang.ref.WeakReference<>(view));
+            }
+            return view;
+        }
     }
 
     /**
@@ -82,6 +94,7 @@ public class Scoreboard {
     }
 
     public Score getValueFromObjective(String name, ScoreObjective objective) {
+        if (objective != null) modern.getOrCreatePlayerScore(ScoreHolder.forNameOnly(name), objective.modern, true); // asked for is entered, with 0
         return new Score(this, objective, name);
     }
 

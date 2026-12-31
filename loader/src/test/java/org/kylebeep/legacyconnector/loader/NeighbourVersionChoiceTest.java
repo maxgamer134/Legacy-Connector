@@ -122,6 +122,7 @@ class NeighbourVersionChoiceTest {
     /** A module whose mod class extends the base class of its core mod, which is another jar. */
     @Test
     void aModClassOnAnotherModsBaseIsAMod(@TempDir Path dir) throws IOException {
+        assumeTrue(Notch125To147.available(), "needs -PtestTables");
         Files.createDirectories(dir.resolve("1.2.5"));
         LegacyJar jar = inspect(dir.resolve("1.2.5/module.zip"), Map.of("mod_Module", extending("mod_Module", "some/core/OwnBaseMod")));
         assertEquals("mod_Module", jar.mods.get(0).mainClass.replace('.', '/'));

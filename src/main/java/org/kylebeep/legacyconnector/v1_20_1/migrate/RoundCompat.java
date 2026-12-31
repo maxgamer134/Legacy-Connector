@@ -41,7 +41,20 @@ public final class RoundCompat {
 
     public static java.util.List<ItemStack> onSheared(net.neoforged.neoforge.common.IShearable target, net.minecraft.world.entity.player.Player player,
             ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int fortune) {
-        return target.onSheared(player, stack, level, pos);
+        return onSheared(target, player, stack, level, pos, fortune, MixinTargetCompat.sheepShearedHooked());
+    }
+
+    /** Made on first use: a helper class is initialised before the game's classes may be. */
+    private static final class OldSheared {
+        static final java.lang.invoke.MethodType TYPE = java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.world.entity.player.Player.class,
+            ItemStack.class, net.minecraft.world.level.Level.class, net.minecraft.core.BlockPos.class, int.class);
+    }
+
+    /** @param putBack whether the sheep's 1.21.1 method asks the one with the fortune, which is then what a mod's sheep means with its super call */
+    static java.util.List<ItemStack> onSheared(net.neoforged.neoforge.common.IShearable target, net.minecraft.world.entity.player.Player player,
+            ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int fortune, boolean putBack) {
+        var old = putBack ? SuperCalls.oldSuper(target, "onSheared", OldSheared.TYPE) : null;
+        return old != null ? SuperCalls.run(old, player, stack, level, pos, fortune) : target.onSheared(player, stack, level, pos);
     }
 
     /** The fortune level the 1.20.1 {@code onSheared} got as its last argument: read from the shears (the 1.21.1 method has no such argument). */
@@ -410,7 +423,9 @@ public final class RoundCompat {
      */
     public static net.minecraft.world.level.block.entity.BannerPattern newBannerPattern(String hashName) {
         String path = hashName == null ? "pattern" : hashName.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
-        return new net.minecraft.world.level.block.entity.BannerPattern(ResourceLocation.fromNamespaceAndPath("legacyconnector", path),
+        ResourceLocation asset = ResourceLocation.fromNamespaceAndPath("legacyconnector", path);
+        if (hashName != null) BannerCodes1201.made(asset, hashName);
+        return new net.minecraft.world.level.block.entity.BannerPattern(asset,
                 "block.legacyconnector.banner." + path);
     }
 
@@ -1269,19 +1284,17 @@ public final class RoundCompat {
      * {@code LegacyModConfig} (no {@code ModConfig}); its data is that of the FML config behind it.
      */
     public static com.electronwill.nightconfig.core.CommentedConfig getConfigData(Object config) {
-        var loaded = loadedConfigOf(config);
-        return loaded == null ? null : loaded.config();
+        Object own = legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig.wrapperOf(config);
+        // the mod's own class answers first (a config that hands out its data before the file is loaded)
+        if (own instanceof legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig l) return l.getConfigData();
+        return config instanceof net.neoforged.fml.config.ModConfig m ? ForgeConfigInternals1201.dataOf(m) : null;
     }
 
     /** {@code config.save()} (receiver: see {@link #getConfigData}). */
     public static void saveConfig(Object config) {
-        ForgeConfigInternals1201.save(loadedConfigOf(config));
-    }
-
-    private static net.neoforged.fml.config.IConfigSpec.ILoadedConfig loadedConfigOf(Object config) {
-        if (config instanceof net.neoforged.fml.config.ModConfig m) return m.getLoadedConfig();
-        if (config instanceof legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig l) return l.getLoadedConfig();
-        return null;
+        Object own = legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig.wrapperOf(config);
+        if (own instanceof legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig l) l.save();
+        else if (config instanceof net.neoforged.fml.config.ModConfig m) ForgeConfigInternals1201.save(m.getLoadedConfig());
     }
 
     // ------------------------------------------------------------------ packs

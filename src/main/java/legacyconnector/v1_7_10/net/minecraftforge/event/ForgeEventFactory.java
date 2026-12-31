@@ -19,6 +19,8 @@ public class ForgeEventFactory {
     /** Posts {@code HarvestDropsEvent} for drops a mod computed; returns the chance each drop should be kept. */
     public static float fireBlockHarvesting(ArrayList<ItemStack> drops, World world, Block block, int x, int y, int z, int meta,
             int fortune, float dropChance, boolean silkTouch, EntityPlayer player) {
+        // a block's own drop method, run for the list of its drops: the game posts the event over that list
+        if (Block.mcc$isListed(block)) return dropChance;
         BlockEvent.HarvestDropsEvent event = new BlockEvent.HarvestDropsEvent(x, y, z, world, block, meta, fortune, dropChance, drops, player, silkTouch);
         MinecraftForge.EVENT_BUS.post(event);
         return event.dropChance;
@@ -180,11 +182,11 @@ public class ForgeEventFactory {
         MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_7_10.net.minecraftforge.event.brewing.PotionBrewEvent.Post(stacks));
     }
 
-    /** Posts {@code FuelBurnTimeEvent}: the burn time a handler set (result ALLOW), or -1 when none decided it. */
+    /** Posts {@code FuelBurnTimeEvent}: the burn time a handler set (with any result), or -1 when none decided it. */
     public static int getFuelBurnTime(ItemStack fuel) {
         var event = new FuelBurnTimeEvent(fuel);
         MinecraftForge.EVENT_BUS.post(event);
-        return event.getResult() == legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.Event.Result.ALLOW ? event.burnTime : -1;
+        return event.getResult() == legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.Event.Result.DEFAULT ? -1 : event.burnTime;
     }
 
     /** Posts {@code ZombieEvent.SummonAidEvent}: the event with the handlers' verdict (DENY, ALLOW, or the chance roll when default). */

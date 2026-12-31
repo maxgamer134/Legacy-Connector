@@ -122,12 +122,12 @@ public final class SpriteSheets147 {
     public static int indexOf(IIcon icon, String sheet) {
         if (icon == null) return 0;
         boolean block = normalize(sheet).equals(TERRAIN);
-        String name = icon.getIconName();
-        Integer i = name == null ? null : REVERSE.get(name);
+        String name = icon.getIconName(), sprite = icon.mcc$modernName(block);
+        Integer i = sprite == null ? null : REVERSE.get(sprite);
         if (i != null) return i;
         int vanilla = block ? terrainIndexOf(name) : itemsIndexOf(name);
-        if (vanilla < 0 && name != null) vanilla = modernIndexOf(name, block);
-        return vanilla >= 0 ? vanilla : modernTile(sheet, icon.mcc$modernName());
+        if (vanilla < 0 && sprite != null) vanilla = modernIndexOf(sprite, block);
+        return vanilla >= 0 ? vanilla : modernTile(sheet, sprite);
     }
 
     /** {@code sheet#index} of the virtual tiles of {@link #modernTile}: a sprite may have one on several sheets, so {@link #REVERSE} does not hold them. */

@@ -5,6 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.player.Player;
+import org.kylebeep.legacyconnector.core.WorldNotes;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -17,7 +18,9 @@ public final class OriginalPlayers {
     /** A {@code playerdata} file as read. */
     public static CompoundTag read(CompoundTag player) {
         OriginalIds ids = OriginalIds.current();
+        if (ids == null) OriginalDimensions.mark(player, WorldNotes.savedDimensions(WorldNotes.NUMBERED));
         if (ids != null && old(player)) {
+            player = OriginalChunks.fixed(OriginalChunks.lanes(ids), player, OriginalLane::fixPlayer, out -> true, "player");
             CompoundTag saved = player.copy();
             OriginalDimensions.mark(player);
             OriginalRepairs.apply(player, ids);
@@ -32,6 +35,14 @@ public final class OriginalPlayers {
         try {
             OriginalIds ids = OriginalIds.read(root);
             CompoundTag data = root.getCompound("Data");
+            if (ids == null && data.contains("Player", Tag.TAG_COMPOUND)) OriginalDimensions.mark(data.getCompound("Player"), WorldNotes.originalDimensions(root));
+            if (ids != null && old(data)) {
+                CompoundTag fixed = OriginalChunks.fixed(OriginalChunks.lanes(ids), data, OriginalLane::fixLevel, out -> true, "level.dat");
+                if (fixed != data) {
+                    data = fixed;
+                    root.put("Data", data);
+                }
+            }
             if (ids != null && old(data) && data.contains("Player", Tag.TAG_COMPOUND)) {
                 CompoundTag player = data.getCompound("Player"), saved = player.copy();
                 OriginalDimensions.mark(player);

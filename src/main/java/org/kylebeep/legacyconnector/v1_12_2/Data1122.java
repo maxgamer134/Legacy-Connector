@@ -18,6 +18,7 @@ public final class Data1122 implements GeneratedPack.Contributor {
         org.kylebeep.legacyconnector.v1_12_2.bridge.Spawns1122.contribute(out);
         org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.contributeClimates(out);
         org.kylebeep.legacyconnector.v1_12_2.bridge.Records1122.contribute(out);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.Pictures1122.data(out);
         org.kylebeep.legacyconnector.v1_12_2.bridge.ToolTags1122.contribute(out);
         org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.contributeTags(out);
         org.kylebeep.legacyconnector.v1_12_2.bridge.CommonTags1122.contribute(out);

@@ -110,6 +110,54 @@ class DeclaredTest {
         assertSame(java.util.Collection.class, OwnMethods.publicOwner(java.util.ArrayDeque.class, "stream"), "an interface's default");
     }
 
+    interface Plain {
+        default void m() {
+        }
+    }
+
+    interface Closer extends Plain {
+        @Override
+        default void m() {
+        }
+
+        static void s() {
+        }
+    }
+
+    static class Both implements Plain, Closer {
+    }
+
+    static class Lower implements Closer {
+    }
+
+    static class LowerFirst extends Lower implements Plain {
+    }
+
+    static class Upper implements Plain {
+    }
+
+    static class CloserBelow extends Upper implements Closer {
+    }
+
+    /** The class files answer as {@link Class#getMethod} does: the most specific interface of those a class has, and no static method of one. */
+    @Test
+    void theClassFilesNameTheInterfaceJavaNames() throws Exception {
+        for (Class<?> c : new Class<?>[] {Both.class, Lower.class, LowerFirst.class, Upper.class, CloserBelow.class}) {
+            assertSame(c.getMethod("m").getDeclaringClass(), OwnMethods.publicOwner(c, "m"), c.getSimpleName());
+        }
+        assertThrows(NoSuchMethodException.class, () -> Both.class.getMethod("s"), "what Java answers");
+        assertNull(OwnMethods.publicOwner(Both.class, "s"));
+        assertSame(Closer.class, OwnMethods.publicOwner(Closer.class, "s"), "asked of the interface itself");
+    }
+
+    @Test
+    void theClassFileIsAskedBeforeTheScreenIsAskedForAgain() throws Exception {
+        Mod mod = new Mod(refusedOnAServer(), Opcodes.ACC_PUBLIC);
+        Class<?> tile = mod.loadClass("testmod.Tile");
+        assertSame(tile, Declared.publicOwner(tile, "id"));
+        assertEquals(1, mod.asked, "one refusal, and so one line of the loader's in the log");
+    }
+
     @Test
     void mixinsErrorIsAnUnloadableType() throws Exception {
         Error mixin = mixinGaveUp();

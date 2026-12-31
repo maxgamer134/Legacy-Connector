@@ -197,6 +197,9 @@ class WorldQuestionTest {
         Files.writeString(world.resolve("level.dat"), "level");
         Files.writeString(world.resolve("session.lock"), "lock");
         Files.writeString(Files.createDirectories(world.resolve("region")).resolve("r.0.0.mca"), "chunks");
+        WorldQuestion.zip(world, Files.createDirectories(dir.resolve("other")));
+        WorldQuestion.closed();
+        org.junit.jupiter.api.Assertions.assertNull(WorldQuestion.takeBackup(), "the world it was made of stays closed");
         Path zip = WorldQuestion.zip(world, dir);
         assertTrue(zip.getFileName().toString().matches("world-\\d{8}-\\d{6}\\.zip"), zip.toString());
         var names = new TreeSet<String>();

@@ -90,6 +90,10 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
 - 1.12.2's `Chunk.getBlockStorageArray()` was the chunk's own array. A loaded server chunk keeps one for as long as it is loaded, and a section a mod stores in it
   (also a copy made field by field, also from a thread of its own, as large explosions do) is written into the modern chunk on the server thread, without
   asking any block, and shows the chunk from then on (`ChunkSections1122`). Not on the client: a section stored in a client chunk's array has no effect.
+- A world a mod kept from its generator answers from the live world once that chunk is finished: blocks (`KeptLand`), block entities, and the tile entities of note
+  blocks and flower pots, which have no block entity today. What a mod sets on those two from a thread of its own is written by the server, in the order it was set.
+  The live world gives a mod's own thread the same tile entities, the game's own chests and furnaces included, without loading or making any.
+  Limits: a read straight after such a write still sees the old value, and the write is dropped when the chunk is no longer loaded or the server has stopped.
 - **Generation is server work.** Legacy code run by world generation on a worker thread (C2ME's or the integrated server's pool) sees `FMLCommonHandler.getEffectiveSide()` as SERVER (`core/ServerWork`, a per-thread marker set by the feature, structure-piece and region entry points). 1.7.10 generated on the server thread; answering CLIENT there made mods send their effects to the server as client packets, so every player heard them (ChromatiCraft crystals dinging hundreds of times while a world was created).
 - **`areAllPlayersAsleep`** is false for a world without players, as in 1.7.10: a mod that skips the night when it holds set the time every tick otherwise (`/time set` did nothing and the sun flickered).
 - Integrations with mods that are not installed: methods that need an absent API are replaced by a lazy
@@ -98,7 +102,16 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
   `xyz.wagyourtail.jvmdg.j21.stub.java_base.J_U_List`, e.g. GTNH builds) without its runtime: `JvmDowngraderStubs` turns each stub call
   (and method reference) back into the Java 21 method it replaced (the stub's package letters and class name name the JDK class; an
   instance method's receiver is the stub's first argument), before absent classes are stubbed out.
+- Names of the game's classes (1.7.2 to 1.12.2 mods, `GameClassNames` and the runtime's `LegacyClassNames`): `getName`, `getSimpleName`, `getCanonicalName` and `toString` of a class of the
+  game answer the name the old version had, the constants a mod compares them with are the old names too, and a lookup by such a name finds the shim's class. Relocated names from
+  older saves and configs are read as the old ones. Not covered: names put together by `"" + clazz` or `Object.toString`, files a mod reads itself, classes that work on byte code (they get the
+  real names), and mods for 1.6.4 and older.
 - Access transformers: the shim is public and non-final throughout, as mods compiled against AT-widened Minecraft.
+- What a 1.12.2 or older jar carries beside its own classes: a jar under `lib/`, `libs/` or `libraries/` is unpacked into the mod and stays a file. Of a
+  multi-release jar (`Multi-Release: true` in its manifest) the copy under `META-INF/versions/N/` with the highest N up to the running Java is the class, as Java itself picks it; without the
+  line those copies are files only. Of a bundled library the game ships too (Guava, Gson, Netty, commons, ...) the game's copy is used, and only classes that copy lacks and the mod
+  names are kept, in a package of the jar's own (`legacyconnector_extra/<mod>/`), because two modules cannot share a package. Classes of a mod in `net.minecraft` or Forge packages move there
+  too, and every jar of the set that names one finds it.
 - FML's Scala language adapter (`object` mods) and the libraries 1.7.10 shipped: Scala 2.11, Trove, vecmath.
 - The release contains no jar inside the jar. The runtime mod, the legacy libraries and the coremod API jars are stored as plain entries with an
   index (`gradle/embed-jar.gradle`), and the loader (`EmbeddedJar`) assembles each jar in `.legacyconnector/cache` when it needs it. `bundleJar` fails

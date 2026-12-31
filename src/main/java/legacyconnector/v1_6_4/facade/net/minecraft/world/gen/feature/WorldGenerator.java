@@ -9,6 +9,6 @@ public final class WorldGenerator {
     public static void setBlockAndMetadata(legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenerator self,
             legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, int id, int meta) {
         legacyconnector.v1_7_10.net.minecraft.block.Block b = id <= 0 ? null : Ids.block(id);
-        world.setBlock(x, y, z, b != null ? b : legacyconnector.v1_7_10.net.minecraft.init.Blocks.air, meta, 3);
+        self.mcc$write(world, x, y, z, b != null ? b : legacyconnector.v1_7_10.net.minecraft.init.Blocks.air, meta);
     }
 }

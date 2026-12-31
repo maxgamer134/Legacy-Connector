@@ -116,6 +116,13 @@ public final class Minecraft1122 {
         return world == null ? null : legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$provider(world);
     }
 
+    /** Whether the player is in no world or in one whose provider is the game's (a modern dimension has such a one too). */
+    public static boolean inGamesDimension() {
+        var level = mc().level;
+        var provider = level == null ? null : provider(level);
+        return provider == null || provider.getClass().getName().startsWith("legacyconnector.");
+    }
+
     /**
      * The music of a mod's dimension for the game's music manager: the type its provider names, or the Nether's or End's when it extends those providers. Null
      * in the game's own dimensions and where 1.12.2 played the plain game music (the game picks by biome there).

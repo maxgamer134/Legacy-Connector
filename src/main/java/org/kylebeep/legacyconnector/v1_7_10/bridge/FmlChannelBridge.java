@@ -34,8 +34,46 @@ public final class FmlChannelBridge {
     static final String FAMILY = "1.7.10-fml";
     private static final Map<String, EnumMap<Side, FMLEmbeddedChannel>> CHANNELS = new ConcurrentHashMap<>();
 
+    /** What a mod's netty handler before the game's gets of a channel message ({@code NetworkDispatcher} made it there). */
+    static final org.kylebeep.legacyconnector.core.network.FmlPipeline.Form FORM = new org.kylebeep.legacyconnector.core.network.FmlPipeline.Form() {
+        @Override
+        public Object packet(io.netty.channel.Channel channel, boolean toClient, String name, byte[] data) {
+            if (!has(name) && !NetworkBridge.has(name)) {
+                try {
+                    return toClient ? new legacyconnector.v1_7_10.net.minecraft.network.play.server.S3FPacketCustomPayload(name, data.clone()) : new legacyconnector.v1_7_10.net.minecraft.network.play.client.C17PacketCustomPayload(name, data.clone());
+                } catch (IllegalArgumentException tooLong) {
+                    return null;
+                }
+            }
+            FMLProxyPacket packet = new FMLProxyPacket(org.kylebeep.legacyconnector.core.network.LegacyBuffers.wrap(data), name);
+            packet.setTarget(toClient ? Side.CLIENT : Side.SERVER);
+            packet.setDispatcher(channel.attr(legacyconnector.v1_7_10.cpw.mods.fml.common.network.handshake.NetworkDispatcher.FML_DISPATCHER).get());
+            return packet;
+        }
+
+        @Override
+        public byte[] data(Object packet) {
+            if (packet instanceof legacyconnector.v1_7_10.net.minecraft.network.play.server.S3FPacketCustomPayload s) return s.func_149168_d();
+            if (packet instanceof legacyconnector.v1_7_10.net.minecraft.network.play.client.C17PacketCustomPayload c) return c.getData();
+            return packet instanceof FMLProxyPacket p ? p.mcc$bytes() : null;
+        }
+
+        @Override
+        public LegacyPayload payload(Object packet) {
+            if (packet instanceof legacyconnector.v1_7_10.net.minecraft.network.play.server.S3FPacketCustomPayload s) return FmlChannelBridge.payload(new FMLProxyPacket(s));
+            if (packet instanceof legacyconnector.v1_7_10.net.minecraft.network.play.client.C17PacketCustomPayload c) return FmlChannelBridge.payload(new FMLProxyPacket(c));
+            return FmlChannelBridge.payload((FMLProxyPacket) packet);
+        }
+
+        @Override
+        public boolean toClient(Object packet) {
+            return packet instanceof FMLProxyPacket p ? p.getTarget() != Side.SERVER : packet instanceof legacyconnector.v1_7_10.net.minecraft.network.play.server.S3FPacketCustomPayload;
+        }
+    };
+
     static {
         LegacyNetwork.registerReceiver(FAMILY, FmlChannelBridge::receive);
+        org.kylebeep.legacyconnector.core.network.FmlPipeline.form(FAMILY, false, FORM);
     }
 
     private FmlChannelBridge() {}
@@ -46,8 +84,41 @@ public final class FmlChannelBridge {
         CHANNELS.put(name, channels);
     }
 
+    /** Forge's own two channels; mods write its messages into them (the registration of a dimension before a player is sent there). */
+    private static final java.util.Set<String> OWN = java.util.Set.of("FML", "FORGE");
+
+    /** Pipelines of channels FML listed that have none of their own here: message and event channels, and Forge's. Nothing arrives in them. */
+    private static final Map<String, EnumMap<Side, FMLEmbeddedChannel>> LISTED = new ConcurrentHashMap<>();
+
+    /** The channels the log was told of (once each). */
+    private static final java.util.Set<String> UNSENT = ConcurrentHashMap.newKeySet();
+
+    private static EnumMap<Side, FMLEmbeddedChannel> listed(String name) {
+        var made = new EnumMap<Side, FMLEmbeddedChannel>(Side.class);
+        for (Side side : Side.values()) made.put(side, new FMLEmbeddedChannel(name, side, new Sink()));
+        return made;
+    }
+
+    /** What no codec turned into a packet ends here; the host does the work of Forge's own messages itself. */
+    private static final class Sink extends io.netty.channel.ChannelOutboundHandlerAdapter {
+        @Override
+        public void write(io.netty.channel.ChannelHandlerContext ctx, Object msg, io.netty.channel.ChannelPromise promise) {
+            if (msg instanceof FMLProxyPacket) {
+                ctx.write(msg, promise);
+                return;
+            }
+            String name = ctx.channel().attr(legacyconnector.v1_7_10.cpw.mods.fml.common.network.NetworkRegistry.FML_CHANNEL).get();
+            if (!OWN.contains(name) && UNSENT.add(name)) {
+                LOG.warn("A mod wrote a {} straight into the pipeline of its channel {}, which only sends packets: it was not sent", msg.getClass().getName(), name);
+            }
+            io.netty.util.ReferenceCountUtil.release(msg);
+            promise.setSuccess();
+        }
+    }
+
     public static FMLEmbeddedChannel channel(String name, Side side) {
         EnumMap<Side, FMLEmbeddedChannel> channels = CHANNELS.get(name);
+        if (channels == null && has(name)) channels = LISTED.computeIfAbsent(name, FmlChannelBridge::listed);
         return channels == null ? null : channels.get(side);
     }
 
@@ -96,7 +167,7 @@ public final class FmlChannelBridge {
     }
 
     public static boolean has(String name) {
-        return CHANNELS.containsKey(name) || EVENT_CHANNELS.containsKey(name) || RAW.containsKey(name);
+        return hasPipeline(name) || NetworkBridge.has(name) || OWN.contains(name);
     }
 
     /** Receives the bytes of a channel as they arrived (1.6.4's {@code IPacketHandler}s: no pipeline, the handler decodes). */
@@ -123,8 +194,14 @@ public final class FmlChannelBridge {
         if (mod != null && mod.getMod() != null) EVENT_CHANNEL_LOCKS.put(channel.mcc$name(), org.kylebeep.legacyconnector.core.LegacyModLocks.of(mod.getMod()));
     }
 
+    /** Whether the other end has a pipeline of its own for the channel; a message channel has its messages instead. */
+    private static boolean hasPipeline(String name) {
+        return CHANNELS.containsKey(name) || EVENT_CHANNELS.containsKey(name) || RAW.containsKey(name);
+    }
+
     private static LegacyPayload payload(FMLProxyPacket packet) {
-        return new LegacyPayload(FAMILY, packet.channel(), 0, packet.mcc$bytes());
+        LegacyPayload simple = hasPipeline(packet.channel()) ? null : NetworkBridge.simple(packet.channel(), packet.mcc$bytes());
+        return simple != null ? simple : new LegacyPayload(FAMILY, packet.channel(), 0, packet.mcc$bytes());
     }
 
     public static void send(FMLProxyPacket packet, FMLOutboundHandler.OutboundTarget target, Object args) {

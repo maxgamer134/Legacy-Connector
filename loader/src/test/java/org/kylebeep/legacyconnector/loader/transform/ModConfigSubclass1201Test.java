@@ -53,6 +53,51 @@ class ModConfigSubclass1201Test {
         assertEquals(List.of(LEGACY + ".wrapperOf", LEGACY + ".addTo"), calls);
     }
 
+    /** A config class that overrides Forge's methods: its super calls stay super calls, from the override and from any other method. */
+    @Test
+    void superCallsOfGetConfigDataAndSaveReachTheStandIn() {
+        String data = "()Lcom/electronwill/nightconfig/core/CommentedConfig;";
+        ClassNode cfg = new ClassNode();
+        cfg.version = Opcodes.V17;
+        cfg.name = "mod/EarlyConfig";
+        cfg.superName = MOD_CONFIG;
+        MethodNode get = new MethodNode(Opcodes.ACC_PUBLIC, "getConfigData", data, null, null);
+        MethodNode save = new MethodNode(Opcodes.ACC_PUBLIC, "save", "()V", null, null);
+        MethodNode writeNow = new MethodNode(Opcodes.ACC_PUBLIC, "writeNow", "()V", null, null);
+        for (MethodNode m : List.of(get, save, writeNow)) {
+            boolean reads = m == get;
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, MOD_CONFIG, reads ? "getConfigData" : "save", m.desc, false));
+            m.instructions.add(new InsnNode(reads ? Opcodes.ARETURN : Opcodes.RETURN));
+            m.maxStack = m.maxLocals = 1;
+            cfg.methods.add(m);
+        }
+        // someone else's question goes through the helper, which asks the mod's object
+        ClassNode user = new ClassNode();
+        user.version = Opcodes.V17;
+        user.name = "mod/Reader";
+        user.superName = "java/lang/Object";
+        MethodNode read = new MethodNode(Opcodes.ACC_STATIC, "read", "(L" + MOD_CONFIG + ";)Ljava/lang/Object;", null, null);
+        read.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        read.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MOD_CONFIG, "getConfigData", data, false));
+        read.instructions.add(new InsnNode(Opcodes.ARETURN));
+        read.maxStack = read.maxLocals = 1;
+        user.methods.add(read);
+
+        List<ClassNode> nodes = new ArrayList<>(List.of(cfg, user));
+        for (ClassNode n : nodes) Mc1201Migration.apply(n, new Mc1201Hierarchy());
+        assertEquals(1, ModConfigSubclass1201.apply(nodes));
+        for (MethodNode m : List.of(get, save, writeNow)) {
+            List<String> calls = new ArrayList<>();
+            for (AbstractInsnNode in : m.instructions) if (in instanceof MethodInsnNode mi) calls.add(mi.getOpcode() + " " + mi.owner + "." + mi.name + mi.desc);
+            assertEquals(List.of(Opcodes.INVOKESPECIAL + " " + LEGACY + "." + (m == get ? "getConfigData" : "save") + m.desc), calls, m.name);
+        }
+        List<String> asked = new ArrayList<>();
+        for (AbstractInsnNode in : read.instructions) if (in instanceof MethodInsnNode mi) asked.add(mi.owner + "." + mi.name);
+        // the parameter takes any config object now and is converted first
+        assertEquals(List.of(LEGACY + ".modConfigOf", "org/kylebeep/legacyconnector/v1_20_1/migrate/RoundCompat.getConfigData"), asked);
+    }
+
     @Test
     void configEventFactoriesTakeAnyConfigObject() {
         String event = "legacyconnector/v1_20_1/net/minecraftforge/fml/config/IConfigEvent";

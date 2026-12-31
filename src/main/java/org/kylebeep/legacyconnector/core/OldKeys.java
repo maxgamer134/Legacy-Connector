@@ -93,6 +93,11 @@ public final class OldKeys {
         return !same(written, tag, "ActiveEffects") || !same(written, tag, "Leash") || tag.getShort("AttackTime") != 0;
     }
 
+    /** Whether the key is one {@link #add} wrote and nobody changed; without any of its keys, false. */
+    public static boolean unchanged(CompoundTag tag, String key) {
+        return tag.get(WRITTEN) instanceof CompoundTag written && written.contains(key) && same(written, tag, key);
+    }
+
     private static boolean same(CompoundTag written, CompoundTag tag, String key) {
         return Objects.equals(written.get(key), tag.get(key));
     }

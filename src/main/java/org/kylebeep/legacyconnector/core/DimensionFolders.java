@@ -24,47 +24,53 @@ import org.slf4j.LoggerFactory;
  * always. A dimension's goes in one step (it is moved aside, then deleted), so it is either all gone or, with an {@link IOException}, all
  * there; and only when nobody can be using it: the level is closed, with nobody inside. The Nether's and the End's go only after a mod had
  * the dimension unloaded in this session ({@code DimensionManager.unloadWorld}, setting {@code legacy.unloadGameDimensions}); a mod still
- * waiting to delete them when the player opens another world does not get that one's.
+ * waiting to delete them when the player opens another world does not get that one's. Where mods know a dimension by the old folder
+ * ({@link SaveFolders}), its chunks go with what the mods kept in there.
  */
 public final class DimensionFolders {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
     static final String ASIDE = "legacyconnector-deleted-";
-    private static final Set<String> CHUNK_FOLDERS = Set.of("region", "entities", "poi");
+    static final Set<String> CHUNK_FOLDERS = Set.of("region", "entities", "poi");
 
     private DimensionFolders() {}
 
     public static void cleanDirectory(File dir) throws IOException {
         var server = ServerLifecycleHooks.getCurrentServer();
-        var key = server == null ? null : dimensionOf(server, dir);
+        File chunks = SaveFolders.storageOfPart(dir);
+        var key = server == null ? null : dimensionOf(server, chunks, dir);
         if (key == null) {
             FileUtils.cleanDirectory(dir);
             return;
         }
-        discard(server, key, dir);
+        discard(server, key, chunks);
+        if (!chunks.equals(dir) && dir.isDirectory()) FileUtils.cleanDirectory(dir);
         Files.createDirectories(dir.toPath());
     }
 
     public static void deleteDirectory(File dir) throws IOException {
         var server = ServerLifecycleHooks.getCurrentServer();
-        var key = server == null ? null : dimensionOf(server, dir);
-        if (key == null) FileUtils.deleteDirectory(dir);
-        else discard(server, key, dir);
+        File chunks = SaveFolders.storageOfPart(dir);
+        var key = server == null ? null : dimensionOf(server, chunks, dir);
+        if (key != null) discard(server, key, chunks);
+        if (key == null || !chunks.equals(dir) && dir.isDirectory()) FileUtils.deleteDirectory(dir);
     }
 
     public static void forceDelete(File file) throws IOException {
         var server = ServerLifecycleHooks.getCurrentServer();
-        var key = server == null ? null : dimensionOf(server, file);
-        if (key == null) FileUtils.forceDelete(file);
-        else discard(server, key, file);
+        File chunks = SaveFolders.storageOfPart(file);
+        var key = server == null ? null : dimensionOf(server, chunks, file);
+        if (key != null) discard(server, key, chunks);
+        if (key == null || !chunks.equals(file) && file.exists()) FileUtils.forceDelete(file);
     }
 
     public static boolean deleteQuietly(File file) {
         var server = ServerLifecycleHooks.getCurrentServer();
-        var key = server == null || file == null ? null : dimensionOf(server, file);
+        File chunks = SaveFolders.storageOfPart(file);
+        var key = server == null || file == null ? null : dimensionOf(server, chunks, file);
         if (key == null) return FileUtils.deleteQuietly(file);
         try {
-            discard(server, key, file);
-            return true;
+            discard(server, key, chunks);
+            return chunks.equals(file) || !file.exists() || FileUtils.deleteQuietly(file);
         } catch (IOException e) {
             LOG.warn("{}", e.getMessage());
             return false;
@@ -73,9 +79,10 @@ public final class DimensionFolders {
 
     /**
      * The dimension whose folder, or whose folder of chunks, entities or points of interest, {@code dir} is; null for any other place, also for
-     * the dimensions that never unload: a mod deletes those as it did before.
+     * the dimensions that never unload: a mod deletes those as it did before. {@code asked}: the folder the mod named. A closed dimension is in no list of
+     * the server's; it is known by the mark in its old folder.
      */
-    private static ResourceKey<Level> dimensionOf(MinecraftServer server, File dir) {
+    private static ResourceKey<Level> dimensionOf(MinecraftServer server, File dir, File asked) {
         if (!dir.isDirectory()) return null;
         Path root = server.getWorldPath(LevelResource.ROOT);
         Set<ResourceKey<Level>> keys = new java.util.LinkedHashSet<>(java.util.List.of(Level.END, Level.NETHER)); // these also while they are closed
@@ -83,7 +90,8 @@ public final class DimensionFolders {
         for (var key : keys) {
             if (key != Level.OVERWORLD && names(DimensionType.getStorageFolder(key, root), dir)) return key;
         }
-        return null;
+        var marked = dir.equals(asked) ? null : SaveFolders.markedPart(asked);
+        return marked == null || server.forgeGetWorldMap().containsKey(marked) ? null : marked;
     }
 
     static boolean names(Path folder, File dir) {
@@ -107,6 +115,7 @@ public final class DimensionFolders {
         if (open != null && LevelUnloads.unload(open, true) != LevelUnloads.Result.UNLOADED) throw new IOException(what + "the dimension is in use");
         boolean whole = !CHUNK_FOLDERS.contains(dir.getName());
         moveAside(server.getWorldPath(LevelResource.ROOT), dir.toPath());
+        SaveFolders.forget();
         if (key == Level.END && whole) freshDragonFight(server);
         LOG.info("The saved chunks of {} were deleted by a legacy mod ({})", key.location(), dir.getName());
         sweep(server);

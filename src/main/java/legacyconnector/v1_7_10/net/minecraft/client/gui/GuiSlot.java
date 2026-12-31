@@ -164,6 +164,7 @@ public abstract class GuiSlot {
         this.mouseX = mouseX;
         this.mouseY = mouseY;
         drawBackground();
+        int size = getSize();
         int barLeft = getScrollBarX();
         int barRight = barLeft + 6;
         if (mouseX > left && mouseX < right && mouseY > top && mouseY < bottom) {
@@ -175,7 +176,7 @@ public abstract class GuiSlot {
                         int maxX = width / 2 + getListWidth() / 2;
                         int rel = mouseY - top - headerPadding + (int) amountScrolled - 4;
                         int index = rel / slotHeight;
-                        if (mouseX >= minX && mouseX <= maxX && index >= 0 && rel >= 0 && index < getSize()) {
+                        if (mouseX >= minX && mouseX <= maxX && index >= 0 && rel >= 0 && index < size) {
                             boolean doubleClick = index == selectedElement && Minecraft.getSystemTime() - lastClicked < 250L;
                             elementClicked(index, doubleClick, mouseX, mouseY);
                             selectedElement = index;
@@ -209,11 +210,17 @@ public abstract class GuiSlot {
         bindAmountScrolled();
 
         var gui = RenderContext.gui();
-        if (gui == null) return;
         Tessellator tessellator = Tessellator.mcc$get$instance();
         drawContainerBackground(tessellator);
         int x = left + width / 2 - getListWidth() / 2 + 2;
         int y = top + 4 - (int) amountScrolled;
+        if (gui == null) {
+            // outside a frame there is no picture; the rows are asked all the same, which is where they learn their places
+            if (hasListHeader) drawListHeader(x, y, tessellator);
+            drawSelectionBox(x, y, mouseX, mouseY);
+            func_148142_b(mouseX, mouseY);
+            return;
+        }
         gui.enableScissor(left, top, right, bottom);
         try {
             if (hasListHeader) drawListHeader(x, y, tessellator);
@@ -272,8 +279,8 @@ public abstract class GuiSlot {
             if (showSelectionBox && isSelected(i)) {
                 int minX = left + (width / 2 - getListWidth() / 2);
                 int maxX = left + width / 2 + getListWidth() / 2;
-                Gui.drawRect(minX, slotTop - 2, maxX, slotTop + h + 2, 0xFF808080);
-                Gui.drawRect(minX + 1, slotTop - 1, maxX - 1, slotTop + h + 1, 0xFF000000);
+                Gui.mcc$box(minX, slotTop - 2, maxX, slotTop + h + 2, 0xFF808080);
+                Gui.mcc$box(minX + 1, slotTop - 1, maxX - 1, slotTop + h + 1, 0xFF000000);
             }
             drawSlot(i, x, slotTop, h, tessellator, mouseX, mouseY);
         }

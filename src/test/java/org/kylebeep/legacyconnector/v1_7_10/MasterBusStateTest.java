@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * What a listener on FML's own bus and a coremod's container see of the loader. FML 7.10 entered a state (LoadController.transition) before it posted the state's
- * event, and its load controller, the first listener on that bus, had handed the event to every mod before the next listener heard it.
+ * event. Its load controller was the first listener for the base event there and handed it to the mods: a listener for a certain event heard it before them.
  */
 class MasterBusStateTest {
     private static final List<String> HEARD = new ArrayList<>();
@@ -35,6 +35,13 @@ class MasterBusStateTest {
         @Subscribe
         public void postInit(FMLPostInitializationEvent event) {
             HEARD.add("bus postInit " + Loader.instance().getLoaderState());
+        }
+    }
+
+    public static final class Any {
+        @Subscribe
+        public void any(legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLEvent event) {
+            HEARD.add("any " + event.getClass().getSimpleName());
         }
     }
 
@@ -68,7 +75,7 @@ class MasterBusStateTest {
     }
 
     @Test
-    void aStatesEventIsHeardInThatStateAndOnTheBusAfterTheMods() throws Exception {
+    void aStatesEventIsHeardInThatStateAndTheBaseEventAfterTheMods() throws Exception {
         var controller = Loader.class.getDeclaredField("modController");
         controller.setAccessible(true);
         var channel = LoadController.class.getDeclaredField("masterChannel");
@@ -76,6 +83,8 @@ class MasterBusStateTest {
         EventBus master = (EventBus) channel.get(controller.get(Loader.instance()));
         Library library = new Library();
         LoaderState before = Loader.instance().getLoaderState();
+        Any any = new Any();
+        master.register(any);
         master.register(library);
         Loader.mcc$registerCoreModBus(new Core());
         try {
@@ -87,9 +96,10 @@ class MasterBusStateTest {
             platform.coreModPhase("postInit");
             HEARD.add("the mods");
             platform.coreModPhase("postInitDone");
-            assertEquals(List.of("container preInit PREINITIALIZATION", "the mods", "bus preInit PREINITIALIZATION true",
-                    "container postInit POSTINITIALIZATION", "the mods", "bus postInit POSTINITIALIZATION"), HEARD);
+            assertEquals(List.of("bus preInit PREINITIALIZATION true", "container preInit PREINITIALIZATION", "the mods", "any FMLPreInitializationEvent",
+                    "bus postInit POSTINITIALIZATION", "container postInit POSTINITIALIZATION", "the mods", "any FMLPostInitializationEvent"), HEARD);
         } finally {
+            master.unregister(any);
             master.unregister(library);
             Loader.mcc$setState(before);
         }

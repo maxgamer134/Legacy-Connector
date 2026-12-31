@@ -11,7 +11,7 @@ import org.kylebeep.legacyconnector.v1_7_10.client.ScreenGuard;
 /** Hosts a 1.12.2 {@link GuiScreen} that has no container (config screens, manuals, client-only GUIs). */
 public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
     private final GuiScreen legacy;
-    private final KeyRouter1122 keys = new KeyRouter1122();
+    private final KeyRouter1122 keys = new KeyRouter1122(true);
     private boolean failed;
 
     public LegacyScreen1122(GuiScreen legacy) {
@@ -64,10 +64,8 @@ public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
         RenderContext.beginGui(graphics);
         try {
             guard(() -> {
-                if (ScreenEvents1122.drawPre(legacy, mouseX, mouseY, partialTick)) {
-                    legacy.drawScreen(mouseX, mouseY, partialTick);
-                    ScreenEvents1122.drawPost(legacy, mouseX, mouseY, partialTick);
-                }
+                if (ScreenEvents1122.drawPre(legacy, mouseX, mouseY, partialTick)) legacy.drawScreen(mouseX, mouseY, partialTick);
+                ScreenEvents1122.drawPost(legacy, mouseX, mouseY, partialTick); // also when a handler drew the screen itself
             });
         } finally {
             RenderContext.end();
@@ -92,6 +90,7 @@ public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
         return true;
     }
 
+    /** Every movement, with a button held or without: the game calls this once for each, and {@link #mouseDragged} after it for the same one. */
     @Override
     public void mouseMoved(double x, double y) {
         guard(() -> legacy.mcc$input.event(() -> legacy.mcc$mouseMoved((int) x, (int) y)));
@@ -100,8 +99,7 @@ public class LegacyScreen1122 extends Screen implements ScreenGuard.Host {
 
     @Override
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        guard(() -> legacy.mcc$input.event(() -> legacy.mcc$mouseDragged((int) x, (int) y)));
-        return true;
+        return true; // the old screen had this movement in mouseMoved
     }
 
     @Override

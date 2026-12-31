@@ -222,11 +222,13 @@ public class Source {
 
     /** Pausing stops the sound; playing it again starts it over (the modern engine resumes no single sound). */
     public void pause() {
+        toPlay = false;
         paused = true;
         Library.mcc$backend().stop(this);
     }
 
     public void stop() {
+        toPlay = false;
         stopped = true;
         paused = false;
         Library.mcc$backend().stop(this);
@@ -244,8 +246,11 @@ public class Source {
 
     /** Culling frees the source's channel; activate makes it playable again. */
     public void cull() {
+        if (!active) return;
+        boolean again = toPlay || playing() && toLoop || rawDataStream;
         active = false;
         stop();
+        if (again) toPlay = true;
     }
 
     public void activate() {

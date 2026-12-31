@@ -64,7 +64,13 @@ public final class LegacyRuntimePacks1122 extends AbstractPackResources {
         // Same early-scan guard as getNamespaces: touching the 1.12.2 Minecraft shim inside Minecraft.<init> poisons its class initializer for good.
         if (!clientReady()) return null;
         var legacy = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(location.getNamespace(), location.getPath());
+        String words = AddedLanguage.oldName(location.getPath());
         try {
+            if (words != null) {
+                var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+                return AddedLanguage.of(mc.mcc$runtimeExtraPackFiles(legacy, forced),
+                        mc.mcc$runtimeExtraPackFiles(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(location.getNamespace(), words), forced));
+            }
             if (!legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mcc$runtimeExtraPackExists(legacy, forced)) return null;
         } catch (RuntimeException | LinkageError e) { return null; }
         IoSupplier<InputStream> raw = () -> {

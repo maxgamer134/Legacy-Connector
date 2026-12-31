@@ -11,8 +11,12 @@ public class WorldInfo {
 
     private final World world;
 
+    /** 1.7.10's empty info, what a mod's own subclass may start from: values of its own, Java's defaults. */
     protected WorldInfo() {
         this.world = null;
+        this.mcc$nbt = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
+        mcc$nbt.setBoolean("MapFeatures", false);
+        mcc$nbt.setBoolean("initialized", false);
     }
 
     public WorldInfo(World world) {
@@ -25,7 +29,9 @@ public class WorldInfo {
     /** A standalone info read from level.dat style data (seed, name, times, spawn, flags): what mods build to inspect a saved world. */
     public WorldInfo(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound nbt) {
         this.world = null;
-        this.mcc$nbt = nbt == null ? null : (legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound) nbt.copy(); // 1.7.10 read it; its own changes never reached it
+        this.mcc$nbt = nbt == null ? new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound()
+                : (legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound) nbt.copy(); // 1.7.10 read it; its own changes never reached it
+        if (!mcc$nbt.hasKey("generatorName", 8)) mcc$nbt.removeTag("generatorOptions"); // read only beside a generator's name
     }
 
     /** A standalone info for new world settings (what a mod's own save handler builds before the first save). */
@@ -38,16 +44,20 @@ public class WorldInfo {
         tag.setBoolean("MapFeatures", settings.isMapFeaturesEnabled());
         tag.setBoolean("hardcore", settings.getHardcoreEnabled());
         tag.setBoolean("allowCommands", settings.areCommandsAllowed());
-        if (settings.getTerrainType() != null) tag.setString("generatorName", settings.getTerrainType().getWorldTypeName());
+        if (settings.getTerrainType() != null) {
+            tag.setString("generatorName", settings.getTerrainType().getWorldTypeName());
+            tag.setInteger("generatorVersion", settings.getTerrainType().getGeneratorVersion()); // without it "default" reads as 1.1's
+        }
         tag.setString("generatorOptions", settings.field_82751_h == null ? "" : settings.field_82751_h);
-        tag.setInteger("SpawnY", 64);
         tag.setBoolean("initialized", false);
         this.mcc$nbt = tag;
     }
 
-    /** A copy that goes its own way: what a mod's own info of a dimension starts from. */
+    /** A copy that goes its own way: what a mod's own info of a dimension starts from. As in 1.7.10 the rules object is the same one. */
     public WorldInfo(WorldInfo other) {
         this(other.getNBTTagCompound());
+        mcc$nbt.setLong("LastPlayed", other.getLastTimePlayed()); // the tag is stamped with now
+        mcc$rules = other.getGameRulesInstance();
     }
 
     /** Changes the game mode: on a live world the server's default mode, on a detached info its saved data. */
@@ -57,6 +67,7 @@ public class WorldInfo {
             saved().setInteger("GameType", type.getID());
             return;
         }
+        if (derived()) return;
         var current = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (current != null) current.setDefaultGameType(net.minecraft.world.level.GameType.byId(type.getID()));
     }
@@ -75,7 +86,12 @@ public class WorldInfo {
     }
 
     private Level level() {
-        return world == null ? null : world.mcc$levelObject();
+        return world == null ? null : world.mcc$homeLevel();
+    }
+
+    /** The info of a server's other dimension: 1.7.10's DerivedWorldInfo, whose setters do nothing (one server has one spawn, game type and world type). */
+    private boolean derived() {
+        return level() instanceof net.minecraft.server.level.ServerLevel s && s.dimension() != Level.OVERWORLD;
     }
 
     public long getSeed() {
@@ -106,7 +122,7 @@ public class WorldInfo {
         if (saved() != null) {
             saved().setString("generatorName", type.getWorldTypeName());
             saved().setInteger("generatorVersion", type.getGeneratorVersion());
-        } else mcc$overworldType = type;
+        } else if (!derived()) mcc$overworldType = type;
     }
 
     public String getGeneratorOptions() {
@@ -116,7 +132,7 @@ public class WorldInfo {
 
     /** The dimension a world with a modded provider uses for its vanilla fields: always the overworld here. */
     public int getVanillaDimension() {
-        return 0;
+        return saved() != null ? saved().getCompoundTag("Player").getInteger("Dimension") : 0; // a read info: where its player was saved
     }
 
     private String mcc$worldNameOverride;
@@ -129,7 +145,7 @@ public class WorldInfo {
 
     public String getWorldName() {
         if (mcc$worldNameOverride != null) return mcc$worldNameOverride;
-        if (saved() != null) return saved().hasKey("LevelName") ? saved().getString("LevelName") : "world";
+        if (saved() != null) return saved().getString("LevelName");
         Level level = level();
         return level != null && level.getServer() != null ? level.getServer().getWorldData().getLevelName() : "world";
     }
@@ -169,7 +185,7 @@ public class WorldInfo {
 
     private void weather(java.util.function.Consumer<net.minecraft.server.level.ServerLevel> change) {
         Level level = level();
-        if (level instanceof net.minecraft.server.level.ServerLevel server) change.accept(server);
+        if (level instanceof net.minecraft.server.level.ServerLevel server && !org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.late(server, () -> change.accept(server))) change.accept(server);
     }
 
     /**
@@ -268,7 +284,7 @@ public class WorldInfo {
     }
 
     public int getSpawnY() {
-        if (saved() != null) return saved().hasKey("SpawnY") ? saved().getInteger("SpawnY") : 64;
+        if (saved() != null) return saved().getInteger("SpawnY");
         Level level = level();
         return level == null ? 64 : level.getSharedSpawnPos().getY();
     }
@@ -288,7 +304,7 @@ public class WorldInfo {
 
     /** The save format version of level.dat: 19133, the Anvil format every 1.7.10 world was saved in. */
     public int getSaveVersion() {
-        if (saved() != null && saved().hasKey("version")) return saved().getInteger("version");
+        if (saved() != null) return saved().getInteger("version");
         return mcc$saveVersion;
     }
 
@@ -327,6 +343,7 @@ public class WorldInfo {
             saved().setInteger("SpawnZ", z);
             return;
         }
+        if (derived()) return;
         weather(l -> l.setDefaultSpawnPos(new net.minecraft.core.BlockPos(x, y, z), l.getSharedSpawnAngle()));
     }
 

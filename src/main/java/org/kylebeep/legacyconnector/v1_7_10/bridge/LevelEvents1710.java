@@ -60,6 +60,34 @@ public final class LevelEvents1710 {
         };
     }
 
+    /** {type, data} 1.7.10 had for a level event of today, or null for one it did not know or whose data says something else (the colour of a splash). */
+    public static int[] toLegacy(net.minecraft.world.level.Level level, int type, int data) {
+        if ((type & 0xFFFF0000) == OldLevelEvents.V1710) return new int[] {type & 0xFFFF, data};
+        return switch (type) {
+            case 1000, 1001, 1002, 2003, 2004 -> new int[] {type, data};
+            case 1009 -> new int[] {1004, 0};
+            case 1010 -> {
+                int disc = Records1710.discOf(level, data);
+                yield disc == 0 ? null : new int[] {1005, disc};
+            }
+            case 1011 -> new int[] {1005, 0};
+            case 1015, 1016 -> new int[] {type - 8, data};
+            case 1018, 1019, 1020, 1021 -> new int[] {type - 9, data};
+            case 1024, 1025, 1026, 1027 -> new int[] {type - 10, data};
+            case 1029, 1030, 1031 -> new int[] {type - 9, data};
+            case 2001 -> {
+                var state = net.minecraft.world.level.block.Block.stateById(data);
+                yield new int[] {2001, legacyconnector.v1_7_10.net.minecraft.block.Block.getIdFromBlock(BlockBridge.legacyBlock(state)) + (BlockBridge.legacyMeta(state) << 12)};
+            }
+            default -> null;
+        };
+    }
+
+    /** The 1.7.10 number of an effect every player hears, or -1. */
+    public static int broadcastOf(int modern) {
+        return modern == 1023 ? 1013 : modern == 1028 ? 1018 : -1;
+    }
+
     private static int[] own(int type, int data) {
         return new int[] {OldLevelEvents.V1710 | type, data};
     }

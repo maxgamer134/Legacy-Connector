@@ -395,9 +395,10 @@ public class MinecraftServer implements ICommandSender, Runnable {
         return mcc$status;
     }
 
-    /** The proxy the server connects through (none). */
+    /** The proxy the server connects through. */
     public java.net.Proxy getServerProxy() {
-        return java.net.Proxy.NO_PROXY;
+        var running = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        return running == null ? java.net.Proxy.NO_PROXY : running.getProxy();
     }
 
     /** Whether this is the demo version of the game (it never is). */
@@ -475,22 +476,18 @@ public class MinecraftServer implements ICommandSender, Runnable {
         if (mcc$server != null) org.kylebeep.legacyconnector.core.ServerSpawnSwitches.setNpcs(mcc$server, allow);
     }
 
-    /** The commands (and the arguments the command offers) that complete a typed command line. */
+    /** The commands (and the arguments the command offers) that complete a typed command line; the players' names in any other line. */
     public java.util.List getPossibleCompletions(ICommandSender sender, String line) {
         java.util.List out = new java.util.ArrayList();
         if (line == null) return out;
-        boolean slash = line.startsWith("/");
-        if (slash) line = line.substring(1);
-        String[] words = line.split(" ", -1);
-        if (words.length <= 1) {
-            for (Object name : getCommandManager().getPossibleCommands(sender, words.length == 0 ? "" : words[0])) out.add(slash ? "/" + name : name);
-        } else {
-            Object command = getCommandManager().getCommands().get(words[0]);
-            if (command instanceof legacyconnector.v1_7_10.net.minecraft.command.ICommand c) {
-                java.util.List options = c.addTabCompletionOptions(sender, java.util.Arrays.copyOfRange(words, 1, words.length));
-                if (options != null) out.addAll(options);
-            }
+        if (line.startsWith("/")) {
+            String typed = line.substring(1);
+            java.util.List options = getCommandManager().getPossibleCommands(sender, typed);
+            if (options != null) for (Object option : options) out.add(typed.contains(" ") ? option : "/" + option);
+            return out;
         }
+        String last = line.substring(line.lastIndexOf(' ') + 1);
+        for (String name : getAllUsernames()) if (legacyconnector.v1_7_10.net.minecraft.command.CommandBase.doesStringStartWith(last, name)) out.add(name);
         return out;
     }
 

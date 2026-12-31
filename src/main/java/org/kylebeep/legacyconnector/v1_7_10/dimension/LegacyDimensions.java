@@ -214,13 +214,18 @@ public final class LegacyDimensions {
         return out;
     }
 
+    /** The level a legacy generator of {@code dimension} makes: the game's own for 0, -1 and 1 (a mod replaced their provider), else the mod dimension's. */
+    static ResourceKey<Level> generatedKey(int dimension) {
+        return dimension == 0 ? Level.OVERWORLD : dimension == -1 ? Level.NETHER : dimension == 1 ? Level.END : levelKey(dimension);
+    }
+
     /** The provider of a mod dimension's level (null before the level exists). */
     public static WorldProvider provider(int dimension) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         // dimension 0: the overworld of a world created with a mod's world type that has its own chunk generator (LegacyWorldPresets);
-        // dimension 1: the End of a mod that replaced its provider (ReplacedEnd)
-        var level = dimension == 0 ? server.overworld() : org.kylebeep.legacyconnector.core.LevelUnloads.loaded(server, dimension == 1 ? Level.END : levelKey(dimension));
+        // dimensions 1 and -1: the End and the Nether of a mod that replaced their provider (ReplacedEnd, ReplacedNether)
+        var level = dimension == 0 ? server.overworld() : org.kylebeep.legacyconnector.core.LevelUnloads.loaded(server, generatedKey(dimension));
         return provider(level, dimension);
     }
 
@@ -300,8 +305,10 @@ public final class LegacyDimensions {
         }
         if (id == null && level.dimension() == Level.END && ReplacedEnd.provider() != null) id = 1;
         if (id == null && level.dimension() == Level.OVERWORLD && ReplacedOverworld.provider() != null) id = 0;
+        if (id == null && level.dimension() == Level.NETHER && ReplacedNether.provider() != null) id = -1;
         if (id != null) {
-            Class<?> cls = id == 1 ? ReplacedEnd.provider() : id == 0 ? ReplacedOverworld.provider() : DimensionManager.mcc$modDimensions().get(id);
+            Class<?> cls = id == 1 ? ReplacedEnd.provider() : id == 0 ? ReplacedOverworld.provider() : id == -1 ? ReplacedNether.provider()
+                    : DimensionManager.mcc$modDimensions().get(id);
             if (cls != null) {
                 try {
                     var ctor = Declared.constructor(cls);

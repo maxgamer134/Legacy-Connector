@@ -23,13 +23,18 @@ public abstract class CommandBlockBaseLogic implements legacyconnector.v1_12_2.n
     private ITextComponent lastOutput;
     private String commandStored = "";
     private String customName = "@";
-    private final net.minecraft.world.level.BaseCommandBlock mcc$modern;
+    private net.minecraft.world.level.BaseCommandBlock mcc$modern;
 
     public CommandBlockBaseLogic() {
         this.mcc$modern = null;
     }
 
     protected CommandBlockBaseLogic(net.minecraft.world.level.BaseCommandBlock modern) {
+        this.mcc$modern = modern;
+    }
+
+    /** Its tile entity shows this command block of the game from here on; a mod that holds the logic keeps it. */
+    final void mcc$show(net.minecraft.world.level.BaseCommandBlock modern) {
         this.mcc$modern = modern;
     }
 

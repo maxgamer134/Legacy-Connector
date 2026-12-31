@@ -12,7 +12,9 @@ public class FakePlayerFactory {
 
     public static FakePlayer get(WorldServer world, GameProfile username) {
         ServerLevel level = (ServerLevel) world.mcc$fullLevel();
-        return (FakePlayer) EntityBridge.wrap(org.kylebeep.legacyconnector.core.LegacyFakePlayers.get(level, username));
+        // a player class of a mod made on the client shares the fake player of its profile
+        var modern = org.kylebeep.legacyconnector.core.LegacyFakePlayers.get(level, username);
+        return EntityBridge.wrap(modern) instanceof FakePlayer p ? p : FakePlayer.mcc$kept(modern);
     }
 
     public static FakePlayer getMinecraft(WorldServer world) {

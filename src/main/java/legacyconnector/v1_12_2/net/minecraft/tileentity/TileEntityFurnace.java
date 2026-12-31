@@ -34,7 +34,7 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
     private int cookTime;
     private int totalCookTime;
     private String furnaceCustomName;
-    private final net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity mcc$furnace;
+    private net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity mcc$furnace;
     private net.minecraft.world.inventory.ContainerData mcc$data;
     IItemHandler handlerTop = new SidedInvWrapper(this, EnumFacing.UP);
     IItemHandler handlerBottom = new SidedInvWrapper(this, EnumFacing.DOWN);
@@ -46,6 +46,17 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 
     /** A view of a game furnace. */
     public TileEntityFurnace(net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace) {
+        mcc$furnace(furnace);
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace)) return;
+        mcc$furnace(furnace);
+    }
+
+    private void mcc$furnace(net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace) {
         this.mcc$furnace = furnace;
         this.furnaceItemStacks = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(furnace);
         try {
@@ -262,10 +273,16 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
         var modern = Stacks1122.toModern(stack);
         // an item that never reached the registry (a mod's item that failed to register) has no data maps: it is no fuel
         if (modern.isEmpty() || !modern.getItem().builtInRegistryHolder().isBound()) return 0;
-        return modern.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING);
+        if (!org.kylebeep.legacyconnector.core.OldFuels.loading()) return modern.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING);
+        int time = modern.getItem().getBurnTime(modern, net.minecraft.world.item.crafting.RecipeType.SMELTING);
+        if (time <= 0) time = org.kylebeep.legacyconnector.core.OldFuels.of1122(modern.getItem());
+        return Math.max(0, org.kylebeep.legacyconnector.v1_12_2.bridge.Fuel1122.answer(stack, time));
     }
 
     public static boolean isItemFuel(ItemStack stack) {
+        // coremod hook site (no-op unless listed)
+        Boolean hooked = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.FUEL_1122.active() ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.FUEL_1122.answers(stack) : null;
+        if (hooked != null) return hooked;
         return getItemBurnTime(stack) > 0;
     }
 

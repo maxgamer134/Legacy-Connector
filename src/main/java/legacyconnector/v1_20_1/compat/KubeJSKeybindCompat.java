@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * KubeJS 7 adapter for legacy ClientEvents.init key-mapping registration.
@@ -330,7 +331,7 @@ public final class KubeJSKeybindCompat {
     }
 
     private static Field publicField(Object owner, String name) throws NoSuchFieldException {
-        return owner.getClass().getField(name);
+        return Declared.publicField(owner.getClass(), name);
     }
 
     private static IllegalStateException compatibilityFailure(String operation, Throwable cause) {

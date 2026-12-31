@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import legacyconnector.v1_7_10.cpw.mods.fml.common.FMLContainerHolder;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer;
 import legacyconnector.v1_7_10.net.minecraft.client.resources.FileResourcePack;
 

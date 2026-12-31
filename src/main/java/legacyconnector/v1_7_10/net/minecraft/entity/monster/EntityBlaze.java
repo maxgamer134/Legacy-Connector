@@ -28,6 +28,7 @@ public class EntityBlaze extends EntityMob {
     }
 
     public boolean func_70845_n() {
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.Blaze blaze && !mcc$hosted()) return blaze.isOnFire();
         return (dataWatcher.getWatchableObjectByte(16) & 1) != 0;
     }
 
@@ -37,6 +38,10 @@ public class EntityBlaze extends EntityMob {
     }
 
     public void func_70844_e(boolean onFire) {
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.Blaze blaze && !mcc$hosted()) {
+            org.kylebeep.legacyconnector.v1_7_10.entity.ModernAccess.setCharged(blaze, onFire);
+            return;
+        }
         byte flags = dataWatcher.getWatchableObjectByte(16);
         dataWatcher.updateObject(16, (byte) (onFire ? flags | 1 : flags & -2));
     }

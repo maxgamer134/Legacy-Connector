@@ -83,4 +83,21 @@ class EntitySwapsTest {
         assertFalse(swaps.overrides(ModZombie.class, SwapSlot.HURT), "a slot the version has no method for is never forwarded");
         assertFalse(swaps.overrides(ShimZombie.class, SwapSlot.TICK), "the shim class's own method is not an override");
     }
+
+    /** The mod's subclass that takes a method of the same name with other parameters. */
+    public static class OtherMove extends ShimZombie {
+        public void move(double x) {}
+    }
+
+    @Test
+    void theAnswerKeptPerClassIsTheOneOfItsMethods() {
+        var swaps = new TestSwaps();
+        for (int round = 0; round < 2; round++) {
+            for (Class<?> c : new Class<?>[] {ModZombie.class, ShimZombie.class, OtherMove.class}) {
+                for (SwapSlot slot : SwapSlot.values()) {
+                    org.junit.jupiter.api.Assertions.assertEquals(c == ModZombie.class && slot == SwapSlot.TICK, swaps.overrides(c, slot), c.getSimpleName() + " " + slot);
+                }
+            }
+        }
+    }
 }

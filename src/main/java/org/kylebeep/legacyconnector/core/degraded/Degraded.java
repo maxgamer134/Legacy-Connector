@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,9 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Bounded: at most {@link #MAX_KEYS_PER_OWNER} distinct keys are kept per owner and category (more only count their calls),
  * and {@link #MAX_OWNERS} owners per category.
+ *
+ * <p>The two categories of unfinished API ({@link Category#staged()}) also count per {@link LedgerStage}, and keep the stack of the first call
+ * while playing. An owner whose keys were used up while the game loaded has as many places again for the keys called while playing.
  */
 public final class Degraded {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Degraded");
@@ -106,23 +110,50 @@ public final class Degraded {
             this.logLimit = logLimit;
             this.stack = ledger == Ledger.SWALLOWED || ledger == Ledger.CENSUS;
         }
+
+        /** Whether its entries count per {@link LedgerStage}: the calls of unfinished API. */
+        boolean staged() {
+            return this == STUB_HIT || this == SOFT_LINK;
+        }
     }
 
     /** One (category, owner, key): its first message and how often it happened. */
     public static final class Entry {
         public final String key;
         public final String message;
-        final AtomicLong count = new AtomicLong();
+        /** Occurrences per {@link LedgerStage}; a category without stages counts them all in the first. */
+        private final AtomicLongArray counts = new AtomicLongArray(LedgerStage.values().length);
         /** The short stack of the first occurrence (ledger categories), or empty. */
         volatile String detail = "";
+        /** The short stack of the first call while playing (categories with stages), or empty. */
+        volatile String playingDetail = "";
 
         Entry(String key, String message) {
             this.key = key;
             this.message = message;
         }
 
+        void add(int stage, long weight) {
+            counts.addAndGet(stage, weight);
+        }
+
+        void set(long n) {
+            for (int i = 1; i < counts.length(); i++) counts.set(i, 0);
+            counts.set(0, n);
+        }
+
         public long count() {
-            return count.get();
+            long n = 0;
+            for (int i = 0; i < counts.length(); i++) n += counts.get(i);
+            return n;
+        }
+
+        public long count(LedgerStage stage) {
+            return counts.get(stage.ordinal());
+        }
+
+        public String playingDetail() {
+            return playingDetail;
         }
 
         public String detail() {
@@ -132,6 +163,10 @@ public final class Degraded {
 
     private static final class Cell {
         final ConcurrentHashMap<String, Entry> entries = new ConcurrentHashMap<>();
+        /** Keys past the limit that were called while playing, with those calls only; they are in {@link #overflow} as well. */
+        final ConcurrentHashMap<String, Entry> late = new ConcurrentHashMap<>();
+        /** Calls while playing of keys that have no place there either. */
+        final AtomicLong lateRest = new AtomicLong();
         /** Calls with keys that are not kept. How many different ones they were nobody knows: remembering that is what the limit saves. */
         final AtomicLong overflow = new AtomicLong();
 
@@ -197,14 +232,19 @@ public final class Degraded {
     }
 
     private static void record(Category category, String owner, String key, Supplier<String> message, boolean warn) {
-        record(category, owner, key, message, warn, 1, null);
+        record(category, owner, key, message, warn, 1, null, stageOf(category), true);
+    }
+
+    private static int stageOf(Category category) {
+        return category != null && category.staged() ? LedgerStage.now : 0;
     }
 
     /**
      * The one write path. {@code weight} occurrences are added; {@code thrown} (may be null) gives the first-occurrence stack, otherwise a
-     * ledger category captures the caller's stack (first occurrence only). False when the owner has too many keys and this one is only counted.
+     * ledger category captures the caller's stack (first occurrence only), if {@code live}: the caller is the code that is counted. {@code stage}
+     * is the {@link LedgerStage} of a category with stages, else 0. False when the owner has too many keys and this one is only counted.
      */
-    private static boolean record(Category category, String owner, String key, Supplier<String> message, boolean warn, long weight, Throwable thrown) {
+    private static boolean record(Category category, String owner, String key, Supplier<String> message, boolean warn, long weight, Throwable thrown, int stage, boolean live) {
         try {
             if (category == null || key == null) return true;
             if (category.ledger != null && !LedgerSwitches.enabled(category.ledger)) return true;
@@ -216,23 +256,30 @@ public final class Degraded {
                 cell = owners.computeIfAbsent(owner, k -> new Cell());
             }
             Entry e = cell.entries.get(key);
+            boolean playing = category.staged() && stage == LedgerStage.PLAYING.ordinal();
             if (e != null) {
-                e.count.addAndGet(weight);
+                e.add(stage, weight);
+                if (playing && live && e.playingDetail.isEmpty()) e.playingDetail = callerStack();
                 return true;
             }
             if (cell.entries.size() >= MAX_KEYS_PER_OWNER) {
                 cell.overflow.addAndGet(weight);
+                if (!playing) return false;
+                if (addLate(cell, key, message, weight, live)) return true;
+                cell.lateRest.addAndGet(weight);
                 return false;
             }
             String text = message == null ? "" : message.get();
             Entry fresh = new Entry(key, text == null ? "" : text);
-            if (category.stack || thrown != null) fresh.detail = thrown != null ? stackOf(thrown) : callerStack();
+            if (live && (category.stack || thrown != null)) fresh.detail = thrown != null ? stackOf(thrown) : callerStack();
+            if (live && playing) fresh.playingDetail = fresh.detail.isEmpty() ? callerStack() : fresh.detail;
             Entry prior = cell.entries.putIfAbsent(key, fresh);
             if (prior != null) {
-                prior.count.addAndGet(weight);
+                prior.add(stage, weight);
+                if (prior.playingDetail.isEmpty()) prior.playingDetail = fresh.playingDetail;
                 return true;
             }
-            fresh.count.addAndGet(weight);
+            fresh.add(stage, weight);
             if (!quiet && category.logLimit > 0 && (category.ledger == null || category.logged.incrementAndGet() <= category.logLimit)) {
                 String tag = category.name().toLowerCase(java.util.Locale.ROOT);
                 String more = category.ledger != null && category.logged.get() == category.logLimit ? " [further " + tag + " entries only in " + FILE + "]" : "";
@@ -243,6 +290,21 @@ public final class Degraded {
         } catch (RuntimeException ignored) {
             // the reporting channel must never break the caller
         }
+        return true;
+    }
+
+    /** A key past the owner's limit, called while playing. False when those places are used up as well. */
+    private static boolean addLate(Cell cell, String key, Supplier<String> message, long weight, boolean live) {
+        Entry e = cell.late.get(key);
+        if (e == null) {
+            if (cell.late.size() >= MAX_KEYS_PER_OWNER) return false;
+            String text = message == null ? "" : message.get();
+            Entry fresh = new Entry(key, text == null ? "" : text);
+            if (live) fresh.playingDetail = callerStack();
+            Entry prior = cell.late.putIfAbsent(key, fresh);
+            e = prior != null ? prior : fresh;
+        }
+        e.add(LedgerStage.PLAYING.ordinal(), weight);
         return true;
     }
 
@@ -288,12 +350,12 @@ public final class Degraded {
      * stack. Never throws; the message is the exception's.
      */
     public static void thrown(Category category, String owner, String key, Throwable t) {
-        record(category, owner, key, t == null ? () -> "" : t::toString, true, 1, t);
+        record(category, owner, key, t == null ? () -> "" : t::toString, true, 1, t, stageOf(category), true);
     }
 
     /** As {@link #thrown(Category, String, String, Throwable)} with a message of its own. */
     public static void thrown(Category category, String owner, String key, String message, Throwable t) {
-        record(category, owner, key, () -> message, true, 1, t);
+        record(category, owner, key, () -> message, true, 1, t, stageOf(category), true);
     }
 
     /** Sets an entry's count to exactly {@code n} (derived facts that are recomputed at each write), or removes it when {@code n} is 0. */
@@ -305,10 +367,10 @@ public final class Degraded {
                 if (cell != null) cell.entries.remove(key);
                 return;
             }
-            record(category, owner, key, message, false, 0, null);
+            record(category, owner, key, message, false, 0, null, 0, true);
             Cell cell = BY_CATEGORY[category.ordinal()].get(owner);
             Entry e = cell == null ? null : cell.entries.get(key);
-            if (e != null) e.count.set(n);
+            if (e != null) e.set(n);
         } catch (RuntimeException ignored) {
             // never breaks the caller
         }
@@ -316,7 +378,12 @@ public final class Degraded {
 
     /** Adds {@code n} occurrences (counters of the audits); the message is built on the first occurrence only. False when the key itself is not kept. */
     public static boolean add(Category category, String owner, String key, long n, Supplier<String> message) {
-        return record(category, owner, key, message, false, n, null);
+        return add(category, owner, key, n, message, stageOf(category), true);
+    }
+
+    /** As {@link #add(Category, String, String, long, Supplier)} for calls of a given stage; not {@code live}: the stack is not that of a call. */
+    static boolean add(Category category, String owner, String key, long n, Supplier<String> message, int stage, boolean live) {
+        return record(category, owner, key, message, false, n, null, category.staged() ? stage : 0, live);
     }
 
     /** Every entry's count, keyed {@code category | owner | key} (the probe's rolling window compares two of these). */
@@ -340,6 +407,51 @@ public final class Degraded {
     public static int distinct(Category category, String owner) {
         Cell cell = BY_CATEGORY[category.ordinal()].get(owner);
         return cell == null ? 0 : cell.entries.size();
+    }
+
+    /** One member of unfinished API and one mod that called it. {@code late}: its calls at other times were past the limit and are not known. */
+    record Called(String owner, String key, long playing, long other, String stack, boolean late) {}
+
+    /** Every recorded call of unfinished API, of every stage. */
+    static List<Called> unfinished() {
+        List<Called> out = new ArrayList<>();
+        for (Category c : Category.values()) {
+            if (!c.staged()) continue;
+            BY_CATEGORY[c.ordinal()].forEach((owner, cell) -> {
+                for (Entry e : cell.entries.values()) {
+                    long playing = e.count(LedgerStage.PLAYING);
+                    out.add(new Called(owner, e.key, playing, e.count() - playing, e.playingDetail, false));
+                }
+                for (Entry e : cell.late.values()) out.add(new Called(owner, e.key, e.count(), 0, e.playingDetail, true));
+            });
+        }
+        return out;
+    }
+
+    /** Calls of unfinished API while playing whose member is not known, per mod: past every limit. */
+    static Map<String, Long> unfinishedRest() {
+        Map<String, Long> out = new TreeMap<>();
+        for (Category c : Category.values()) {
+            if (c.staged()) BY_CATEGORY[c.ordinal()].forEach((owner, cell) -> {
+                if (cell.lateRest.get() > 0) out.merge(owner, cell.lateRest.get(), Long::sum);
+            });
+        }
+        return out;
+    }
+
+    /** Whether a mod called more members of unfinished API than are kept, so that one without a record may have been called all the same. */
+    static boolean unfinishedCut(String owner) {
+        for (Category c : Category.values()) {
+            Cell cell = c.staged() ? BY_CATEGORY[c.ordinal()].get(owner) : null;
+            if (cell != null && cell.overflow.get() > 0) return true;
+        }
+        return false;
+    }
+
+    /** The kept entry of one event, or null. */
+    static Entry entry(Category category, String owner, String key) {
+        Cell cell = BY_CATEGORY[category.ordinal()].get(owner);
+        return cell == null ? null : cell.entries.get(key);
     }
 
     /** Occurrences of one event (0 when never noted). */
@@ -388,6 +500,7 @@ public final class Degraded {
     public static void reset() {
         for (var owners : BY_CATEGORY) owners.clear();
         Ledgers.reset();
+        LedgerStage.reset();
         for (Category c : Category.values()) c.logged.set(0);
         fileOverride = null;
         quiet = false;
@@ -411,6 +524,11 @@ public final class Degraded {
 
     /** As {@link #summaryLines(int)}; {@code detail} adds the first-occurrence stack of ledger entries under each key. */
     public static List<String> summaryLines(int perCategory, boolean detail) {
+        return summaryLines(perCategory, detail, false);
+    }
+
+    /** {@code playing} (the file): the stack of the first call while playing too, and the keys past the limit that were called then. */
+    private static List<String> summaryLines(int perCategory, boolean detail, boolean playing) {
         TreeMap<String, TreeMap<Category, Cell>> byOwner = new TreeMap<>();
         for (Category c : Category.values()) {
             for (Map.Entry<String, Cell> e : BY_CATEGORY[c.ordinal()].entrySet()) {
@@ -432,15 +550,39 @@ public final class Degraded {
                 int shown = 0;
                 for (Entry e : sorted) {
                     if (shown++ >= perCategory) break;
-                    out.add("      " + e.key + " x" + e.count() + (e.message.isEmpty() ? "" : ": " + oneLine(e.message)));
+                    String said = oneLine(e.message);
+                    if (cat.getKey().staged()) said += (said.isEmpty() ? "" : " ") + stages(e);
+                    out.add("      " + e.key + " x" + e.count() + (said.isEmpty() ? "" : ": " + said));
                     if (detail && !e.detail.isEmpty()) for (String d : e.detail.split("\n")) out.add("          " + d);
+                    if (playing && !e.playingDetail.isEmpty() && !e.playingDetail.equals(e.detail)) {
+                        out.add("          first call while playing:");
+                        for (String d : e.playingDetail.split("\n")) out.add("          " + d);
+                    }
                 }
                 int more = sorted.size() - Math.min(perCategory, sorted.size());
                 if (more > 0) out.add("      ...(+" + more + " more)");
                 if (cell.overflow.get() > 0) out.add("      ...(others, not kept: " + cell.overflow.get() + " time(s))");
+                if (playing && !cell.late.isEmpty()) {
+                    out.add("      ...(of the others, called while playing: " + cell.late.size() + ")");
+                    for (Entry e : byPlaying(cell.late.values())) {
+                        out.add("      " + e.key + " x" + e.count() + ": [playing " + e.count() + ", other calls not kept]");
+                        for (String d : e.playingDetail.split("\n")) if (!d.isEmpty()) out.add("          " + d);
+                    }
+                }
             }
         }
         return out;
+    }
+
+    /** How often in each stage, in the form tools/dev/triage_bundle.py reads. */
+    private static String stages(Entry e) {
+        return "[playing " + e.count(LedgerStage.PLAYING) + ", opening a world " + e.count(LedgerStage.OPENING) + ", loading " + e.count(LedgerStage.LOADING) + "]";
+    }
+
+    private static List<Entry> byPlaying(java.util.Collection<Entry> entries) {
+        List<Entry> sorted = new ArrayList<>(entries);
+        sorted.sort(java.util.Comparator.<Entry>comparingLong(e -> -e.count(LedgerStage.PLAYING)).thenComparing(e -> e.key));
+        return sorted;
     }
 
     private static String oneLine(String s) {
@@ -487,7 +629,7 @@ public final class Degraded {
             Ledgers.flush();
             Path p = file();
             if (p == null) return;
-            List<String> lines = summaryLines(Integer.MAX_VALUE / 2, true);
+            List<String> lines = summaryLines(Integer.MAX_VALUE / 2, true, true);
             lines = new java.util.ArrayList<>(lines.isEmpty() ? List.of("Degraded behaviour: none noted (" + phase + ")") : lines);
             lines.add(org.kylebeep.legacyconnector.core.HeapWatch.forFile());
             if (p.getParent() != null) Files.createDirectories(p.getParent());

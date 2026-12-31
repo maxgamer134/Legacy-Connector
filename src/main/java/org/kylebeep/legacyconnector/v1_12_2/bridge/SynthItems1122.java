@@ -57,7 +57,7 @@ public final class SynthItems1122 {
             }
             var modern = Stacks1122.toModernLive(s);
             if (modern.isEmpty()) modern = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_MEAL);
-            boolean grown = net.minecraft.world.item.BoneMealItem.applyBonemeal(modern, w.mcc$level(), pos.mcc$modern(), null);
+            boolean grown = org.kylebeep.legacyconnector.core.worldgen.OldBoneMeal.apply(modern, w.mcc$level(), pos.mcc$modern(), null);
             if (grown && s.mcc$backing() == null) s.shrink(1);
             return grown;
         };

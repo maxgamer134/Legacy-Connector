@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderLivingBase;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager;
+import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerArmorBase;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase;
 import net.minecraft.client.model.EntityModel;
@@ -65,6 +66,8 @@ public class LegacyMobLayer1122<T extends LivingEntity, M extends EntityModel<T>
         // whose hurt flash the layers have: a mob without a 1.12 renderer that wears legacy armour has the armour's
         RenderLivingBase host = renderer != null ? renderer : MobArmor1122.body(null);
         RenderContext.beginWorld(pose, buffers, light, OverlayTexture.NO_OVERLAY);
+        var outer = LayerArmorBase.mcc$armoredByTheGame;
+        LayerArmorBase.mcc$armoredByTheGame = armored ? view : null;
         try {
             for (Object o : layers) {
                 LayerRenderer layer = (LayerRenderer) o;
@@ -80,6 +83,7 @@ public class LegacyMobLayer1122<T extends LivingEntity, M extends EntityModel<T>
                 }
             }
         } finally {
+            LayerArmorBase.mcc$armoredByTheGame = outer;
             legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
             RenderContext.resetState();
             RenderContext.end();

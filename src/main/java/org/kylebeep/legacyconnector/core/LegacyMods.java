@@ -108,6 +108,18 @@ public final class LegacyMods {
         BY_LEGACY_ID.merge(mod.legacyId.toLowerCase(Locale.ROOT), mod, (known, added) -> STABLE.compare(known, added) > 0 ? known : added);
     }
 
+    /** Whether a dependency instruction holds the word; FML 1.12.2 took them in any order ({@code after-required}, {@code required-after-client}). */
+    public static boolean says(String kind, String word) {
+        for (String w : kind.split("-")) if (w.trim().equals(word)) return true;
+        return false;
+    }
+
+    /** An instruction for the other side only, which FML passed over. */
+    public static boolean otherSide(String kind) {
+        boolean client = says(kind, "client");
+        return (client || says(kind, "server")) && client != net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+    }
+
     /**
      * All mods in dependency order. {@code after:X} / {@code required-after:X} add an edge from X to this mod;
      * {@code before:X} / {@code required-before:X} add an edge from this mod to X. The mods are walked in their stable order (coremod
@@ -140,8 +152,8 @@ public final class LegacyMods {
                 int colon = part.indexOf(':');
                 if (colon < 0) continue;
                 String kind = part.substring(0, colon).trim();
-                boolean after = kind.equals("after") || kind.equals("required-after");
-                boolean before = kind.equals("before") || kind.equals("required-before");
+                boolean after = says(kind, "after") && !otherSide(kind);
+                boolean before = says(kind, "before") && !otherSide(kind);
                 if (!after && !before) continue;
                 String target = dependencyTarget(part.substring(colon + 1));
                 if ("*".equals(target)) {
@@ -170,8 +182,8 @@ public final class LegacyMods {
                 int colon = part.indexOf(':');
                 if (colon < 0) continue;
                 String kind = part.substring(0, colon).trim();
-                boolean after = kind.equals("after") || kind.equals("required-after");
-                boolean before = kind.equals("before") || kind.equals("required-before");
+                boolean after = says(kind, "after") && !otherSide(kind);
+                boolean before = says(kind, "before") && !otherSide(kind);
                 if (!after && !before) continue;
 
                 String target = dependencyTarget(part.substring(colon + 1));
@@ -436,6 +448,28 @@ public final class LegacyMods {
         presentParsed = parsed;
         presentRaw = raw;
         return parsed;
+    }
+
+    /**
+     * The version of a legacy mod by its jar, for as long as no mod is registered: the coremods run then and leave out members for a mod (or a version of
+     * one) that is not there. They have to hear what the mod's own container answers later, or the class lacks what the mod uses in the game. Null: not known.
+     */
+    public static String versionOnDisk(String id, String version) {
+        String fam = family(version), other = null;
+        for (String line : org.kylebeep.legacyconnector.core.flags.Flags.PRESENT_LEGACY_VERSIONS.get("").split("\n")) {
+            String[] row = line.split("\t", 3);
+            if (row.length < 3 || !row[1].equalsIgnoreCase(id)) continue;
+            if (row[0].isEmpty() || row[0].equals(fam)) return row[2];
+            if (other == null) other = row[2];
+        }
+        return other;
+    }
+
+    /** What a stand-in container says as the version of {@code id}: the registered mod's, else its jar's, else "1.0.0" (a library a modern mod stands for). */
+    public static String versionOrDefault(String id, String version) {
+        LegacyModRecord record = byLegacyId(id);
+        String known = record != null ? record.modVersion() : versionOnDisk(id, version);
+        return known == null || known.isBlank() ? "1.0.0" : known;
     }
 
     /** The ids {@link #presentOnDisk} answers true for, as the loader spelled them. */

@@ -19,6 +19,18 @@ public final class ClickHand {
         LAST.put(player, new Click(time, offHand));
     }
 
+    /** Runs a use that a mod's code makes with one of the player's hands; the click it happens in, if any, is the last one again afterwards. */
+    public static boolean during(Object player, long time, boolean offHand, java.util.function.BooleanSupplier use) {
+        if (player == null) return use.getAsBoolean();
+        Click outer = LAST.put(player, new Click(time, offHand));
+        try {
+            return use.getAsBoolean();
+        } finally {
+            if (outer == null) LAST.remove(player);
+            else LAST.put(player, outer);
+        }
+    }
+
     /** Whether the player's click of this tick was the off hand's; {@code otherwise} when there was none. */
     public static boolean offHand(Object player, long time, boolean otherwise) {
         Click click = LAST.get(player);

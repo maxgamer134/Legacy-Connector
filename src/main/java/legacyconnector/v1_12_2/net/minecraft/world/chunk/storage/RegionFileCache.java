@@ -9,7 +9,7 @@ public class RegionFileCache {
     private static final Map<File, RegionFile> REGIONS_BY_FILE = new java.util.HashMap<>();
 
     private static File regionFile(File worldDir, int chunkX, int chunkZ) {
-        return new File(new File(worldDir, "region"), "r." + (chunkX >> 5) + "." + (chunkZ >> 5) + ".mca");
+        return new File(new File(org.kylebeep.legacyconnector.core.SaveFolders.storageOf(worldDir), "region"), "r." + (chunkX >> 5) + "." + (chunkZ >> 5) + ".mca");
     }
 
     public static synchronized RegionFile createOrLoadRegionFile(File worldDir, int chunkX, int chunkZ) {

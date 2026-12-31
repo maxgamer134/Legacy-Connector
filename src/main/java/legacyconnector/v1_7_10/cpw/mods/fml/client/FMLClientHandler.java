@@ -12,6 +12,11 @@ public class FMLClientHandler implements legacyconnector.v1_7_10.cpw.mods.fml.co
         return INSTANCE;
     }
 
+    @Override
+    public String stripSpecialChars(String message) {
+        return org.kylebeep.legacyconnector.core.FontChars.strip(message);
+    }
+
     /** Records a texture that failed to load (FML showed them in its error screen); logged instead. */
     public void trackBrokenTexture(legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation location, String error) {
         org.slf4j.LoggerFactory.getLogger("LegacyConnector/Textures").warn("Broken texture {}: {}", location, error);

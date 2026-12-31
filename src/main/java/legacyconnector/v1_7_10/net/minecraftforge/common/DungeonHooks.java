@@ -3,7 +3,10 @@ package legacyconnector.v1_7_10.net.minecraftforge.common;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import legacyconnector.v1_7_10.net.minecraft.util.WeightedRandom;
+import legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent;
+import org.kylebeep.legacyconnector.v1_6_4.bridge.OldDungeons;
 
 /** The mob spawner types a dungeon (monster room) can contain, by name and weight. */
 public class DungeonHooks {
@@ -34,29 +37,70 @@ public class DungeonHooks {
         }
     }
 
-    /** 1.4.7 and 1.5: a stack the dungeon chests can hold (stack size is both the minimum and the maximum), with its weight. */
-    public static void addDungeonLoot(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack, int rarity) {
-        if (stack == null) return;
-        ChestGenHooks.addItem(ChestGenHooks.DUNGEON_CHEST,
-                new legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent(stack, stack.mcc$count(), stack.mcc$count(), rarity));
+    // ---- the chests' items, which 1.3.2 to 1.4.7 had here (weights by those versions' lists: OldDungeons)
+
+    public static void addDungeonLoot(ItemStack item, int rarity) {
+        addDungeonLoot(item, rarity, 1, 1);
     }
 
-    /** 1.4.7: the same with a range of stack sizes; answers the weight. */
-    public static float addDungeonLoot(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack, int rarity, int min, int max) {
-        if (stack == null) return 0;
-        ChestGenHooks.addItem(ChestGenHooks.DUNGEON_CHEST,
-                new legacyconnector.v1_7_10.net.minecraft.util.WeightedRandomChestContent(stack, min, max, rarity));
-        return rarity;
+    public static float addDungeonLoot(ItemStack item, int rarity, int min, int max) {
+        if (item == null) return 0;
+        int total = OldDungeons.hooks();
+        int sum = OldDungeons.add(item, min, max, rarity, total);
+        return total == OldDungeons.total("1.3.2") ? sum : rarity;
     }
 
-    /** 1.4.7: how many stacks a dungeon chest is filled with (mods' own generators fill their chests in this loop). */
+    public static void removeDungeonLoot(ItemStack item) {
+        ChestGenHooks.removeItem(ChestGenHooks.DUNGEON_CHEST, item);
+    }
+
+    /** 1.4.7 took the item out whatever its counts. */
+    public static void removeDungeonLoot(ItemStack item, int min, int max) {
+        if (item != null && OldDungeons.hooks() == OldDungeons.total("1.3.2")) OldDungeons.remove(item, min, max, OldDungeons.hooks());
+        else removeDungeonLoot(item);
+    }
+
+    public void addDungeonLoot(DungeonLoot loot) {
+        ChestGenHooks.getInfo(ChestGenHooks.DUNGEON_CHEST).mcc$add(loot, OldDungeons.hooks());
+    }
+
+    public boolean removeDungeonLoot(DungeonLoot loot) {
+        boolean[] there = new boolean[1];
+        ChestGenHooks.getInfo(ChestGenHooks.DUNGEON_CHEST).mcc$removeIf(c -> c == loot && (there[0] = true));
+        return there[0];
+    }
+
+    /** How many stacks a dungeon's chest is filled with. */
+    public static void setDungeonLootTries(int number) {
+        OldDungeons.tries(number);
+    }
+
     public static int getDungeonLootTries() {
         return ChestGenHooks.getInfo(ChestGenHooks.DUNGEON_CHEST).getMax();
     }
 
-    /** 1.4.7: one random stack of the dungeon loot, or null. */
-    public static legacyconnector.v1_7_10.net.minecraft.item.ItemStack getRandomDungeonLoot(Random rand) {
-        return ChestGenHooks.getOneItem(ChestGenHooks.DUNGEON_CHEST, rand);
+    public static ItemStack getRandomDungeonLoot(Random rand) {
+        return OldDungeons.draw(rand, OldDungeons.hooks());
+    }
+
+    public static class DungeonLoot extends WeightedRandomChestContent {
+        public DungeonLoot(int weight, ItemStack item, int min, int max) {
+            super(item, min, max, weight);
+        }
+
+        public ItemStack generateStack(Random rand) {
+            ItemStack made = theItemId.copy();
+            made.mcc$setCount(theMinimumChanceToGenerateItem + rand.nextInt(theMaximumChanceToGenerateItem - theMinimumChanceToGenerateItem + 1));
+            return made;
+        }
+
+        public boolean equals(ItemStack item, int min, int max) {
+            return min == theMinimumChanceToGenerateItem && max == theMaximumChanceToGenerateItem && equals(item);
+        }
+
+        public boolean equals(ItemStack item) {
+            return item.isItemEqual(theItemId) && ItemStack.areItemStackTagsEqual(item, theItemId);
+        }
     }
 
     public static synchronized float addDungeonMob(String name, int rarity) {
@@ -79,6 +123,16 @@ public class DungeonHooks {
             }
         }
         return 0;
+    }
+
+    /** What the mods changed in the list, for the game's own monster rooms. */
+    public static synchronized void mcc$changes(java.util.Map<net.minecraft.resources.ResourceLocation, Integer> out) {
+        java.util.Map<net.minecraft.resources.ResourceLocation, Integer> list = new java.util.HashMap<>();
+        for (DungeonMob mob : DUNGEON_MOBS) {
+            var type = legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic.typeFor(mob.type);
+            if (type != null) list.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), mob.itemWeight, Integer::sum);
+        }
+        org.kylebeep.legacyconnector.core.worldgen.DungeonMobWeights.changes(list, out);
     }
 
     public static synchronized String getRandomDungeonMob(Random rand) {

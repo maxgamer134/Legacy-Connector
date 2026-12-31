@@ -60,11 +60,13 @@ class SlotBaubleTest {
         assertEquals(0, ring.asked, "this inventory knows no player");
 
         var own = allocate(InventoryBaubles.class);
-        own.player = allocate(EntityPlayerMP.class);
+        var wearer = allocate(EntityPlayerMP.class);
+        own.player = new java.lang.ref.WeakReference<>(wearer);
         assertFalse(new SlotBauble(own, BaubleType.BELT, 3, 8, 26).isItemValid(stack));
         assertEquals(0, ring.asked);
         assertTrue(new SlotBauble(own, BaubleType.RING, 1, 8, 26).isItemValid(stack));
         assertEquals(1, ring.asked);
+        java.lang.ref.Reference.reachabilityFence(wearer);
     }
 
     /** Without its constructor, which wants a world or Curios. */

@@ -36,7 +36,11 @@ public class TextureAtlasSprite implements IIcon {
         this.iconName = name;
     }
 
+    /** The names sprites were made with here, which are sprite ids: {@link TextureMap#mcc$spriteId} leaves them as they are. */
+    static final java.util.Set<String> mcc$MADE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public static TextureAtlasSprite makeAtlasSprite(String name) {
+        if (name != null) mcc$MADE.add(name);
         return new TextureAtlasSprite(name);
     }
 
@@ -382,8 +386,8 @@ public class TextureAtlasSprite implements IIcon {
     }
 
     /**
-     * The name 1.7.10 reported for the icon when it differs from the modern sprite id: vanilla icons are named bare
-     * ("cobblestone", not "minecraft:block/cobblestone"). Mods build file names and further icon names from it (Extra
+     * The name 1.7.10 reported for the icon, which is the one it was registered with ("mod:spark", where the modern sprite id is "mod:blocks/spark");
+     * vanilla icons are named bare ("cobblestone", not "minecraft:block/cobblestone"). Null: the sprite was never registered, its own name counts. Mods build file names and further icon names from it (Extra
      * Utilities' compressed blocks read "textures/blocks/" + name + ".png" and register name + "_compressed_1").
      */
     public String mcc$legacyName;
@@ -395,6 +399,11 @@ public class TextureAtlasSprite implements IIcon {
 
     @Override
     public String mcc$modernName() {
+        return iconName;
+    }
+
+    @Override
+    public String mcc$modernName(boolean block) {
         return iconName;
     }
 

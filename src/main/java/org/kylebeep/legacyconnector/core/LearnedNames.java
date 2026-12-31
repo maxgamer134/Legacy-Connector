@@ -34,11 +34,16 @@ public final class LearnedNames {
     private static boolean changed;
     /** Unit tests: names set by hand, never written. */
     private static boolean testing;
+    /** The file could neither be read nor copied: it stays as it is. */
+    private static boolean left;
+    /** Unit tests: the file; null for the one of the game. */
+    private static Path place;
 
     private LearnedNames() {
     }
 
     private static Path file() {
+        if (place != null) return place;
         return net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("legacyconnector").resolve("learned-names.txt");
     }
 
@@ -58,17 +63,25 @@ public final class LearnedNames {
         }
         try {
             if (Files.isRegularFile(f)) {
-                for (String line : Files.readAllLines(f, StandardCharsets.UTF_8)) {
+                String text = new String(Files.readAllBytes(f), StandardCharsets.UTF_8); // one bad byte costs its line, not all names
+                boolean damaged = !text.isEmpty() && !text.endsWith("\n");
+                for (String line : text.lines().toList()) {
                     if (line.isBlank() || line.startsWith("#")) continue;
                     String[] c = line.split("\t");
-                    if (c.length >= 3 && NameMappings.ownPath(c[2]) != null) names.put(c[0] + "\t" + c[1], c[2]);
+                    if (c.length < 3 || line.indexOf('\uFFFD') >= 0) {
+                        damaged = true;
+                        continue;
+                    }
+                    if (NameMappings.ownPath(c[2]) != null) names.put(c[0] + "\t" + c[1], c[2]);
                     if (c.length >= 4 && !c[3].isBlank()) {
                         for (String former : c[3].split(",")) if (NameMappings.ownPath(former) != null) FORMERS.computeIfAbsent(c[0] + "\t" + c[1], k -> new java.util.ArrayList<>()).add(former);
                     }
                 }
+                if (damaged) left = !SavedDataFiles.keepCopy(f);
             }
         } catch (IOException | RuntimeException e) {
             LOG.warn("Could not read the learned subtype names", e);
+            left = !SavedDataFiles.keepCopy(f);
         }
         count();
         if (HELD.values().stream().anyMatch(n -> n > 1)) {
@@ -209,11 +222,18 @@ public final class LearnedNames {
         off = false;
         testing = false;
         changed = false;
+        left = false;
+        place = null;
+    }
+
+    static synchronized void useForTests(Path file) {
+        resetForTests();
+        place = file;
     }
 
     /** Writes the file when anything was learned. */
     public static synchronized void save() {
-        if (!changed || off || testing) return;
+        if (!changed || off || testing || left) return;
         changed = false;
         StringBuilder sb = new StringBuilder();
         sb.append("# Legacy Connector: the names of legacy subtypes, kept so their ids stay the same across starts (docs/wiki/Bridges.md, \"Subtype ids\").\n")
@@ -228,7 +248,9 @@ public final class LearnedNames {
         });
         try {
             Files.createDirectories(file().getParent());
-            Files.writeString(file(), sb.toString(), StandardCharsets.UTF_8);
+            Path part = file().resolveSibling(file().getFileName() + ".part"); // a stop while it is written leaves the old file whole
+            Files.writeString(part, sb.toString(), StandardCharsets.UTF_8);
+            Files.move(part, file(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             LOG.warn("Could not write {}", file(), e);
         }

@@ -28,4 +28,28 @@ class PortalDimensionsTest {
         assertNull(PortalDimensions.teleporter(String.class));
         assertNull(PortalDimensions.teleporter(NeedsAWorld.class));
     }
+
+    static class WoodProvider extends legacyconnector.v1_7_10.net.minecraft.world.WorldProvider {
+        @Override
+        public String getDimensionName() {
+            return "Wood";
+        }
+    }
+
+    /** 1.1's Twilight Forest wrote its teleporter into the server's journey for both directions; every other journey keeps the game's way. */
+    @Test
+    void aDimensionsOwnTeleporterServesTheWayThereAndBack() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        int id = 4711;
+        try {
+            PortalDimensions.register(id, WoodProvider.class, ModTeleporter.class);
+            assertInstanceOf(ModTeleporter.class, PortalDimensions.between(0, id));
+            assertInstanceOf(ModTeleporter.class, PortalDimensions.between(id, 0));
+            assertNull(PortalDimensions.between(0, -1));
+            PortalDimensions.register(0, WoodProvider.class, ModTeleporter.class);
+            assertNull(PortalDimensions.between(0, -1), "the game's own dimensions stay the game's");
+        } finally {
+            legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.unregisterDimension(id);
+        }
+    }
 }

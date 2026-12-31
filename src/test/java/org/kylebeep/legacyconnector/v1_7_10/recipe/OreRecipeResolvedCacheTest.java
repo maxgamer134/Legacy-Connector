@@ -1,7 +1,7 @@
 package org.kylebeep.legacyconnector.v1_7_10.recipe;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import legacyconnector.v1_7_10.net.minecraft.init.Items;
@@ -14,8 +14,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Ore recipes keep their resolved ore lists for matching while the ore dictionary is unchanged (a crafting table that matches every
- * recipe on each grid change froze the game for seconds), and resolve them again once a stack is registered under one of their names.
+ * Ore recipes hold the dictionary's lists (building them per match froze a crafting table for seconds), so they see a stack that is
+ * registered later.
  */
 class OreRecipeResolvedCacheTest {
     @BeforeAll
@@ -45,7 +45,7 @@ class OreRecipeResolvedCacheTest {
         OreDictionary.registerOre("mccCacheTestShaped", new ItemStack(Items.emerald));
         assertTrue(OreDictionary.mcc$stamp() != before, "a registration changes the stamp");
         assertTrue(recipe.matches(grid, null), "the lists are resolved again after a registration");
-        assertNotSame(recipe.getInput()[0], recipe.getInput()[0], "getInput still hands out its own lists");
+        assertSame(OreDictionary.getOres("mccCacheTestShaped"), recipe.getInput()[0], "the recipe holds the dictionary's list");
     }
 
     @Test

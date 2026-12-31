@@ -164,6 +164,8 @@ public final class TwinOres1165 {
                     // worlds of an earlier build may hold the variant: it reads as the ore
                     BuiltInRegistries.BLOCK.addAlias(deepslateSuffix, id);
                     BuiltInRegistries.ITEM.addAlias(deepslateSuffix, id);
+                    org.kylebeep.legacyconnector.core.TwinNames.note("1.16.5", BuiltInRegistries.BLOCK, deepslateSuffix, id);
+                    org.kylebeep.legacyconnector.core.TwinNames.note("1.16.5", BuiltInRegistries.ITEM, deepslateSuffix, id);
                     continue;
                 }
                 candidates.add(Map.entry(id, entry.getValue()));
@@ -184,6 +186,7 @@ public final class TwinOres1165 {
                                 .strength(Math.max(4.5F, baseDestroy + 1.5F), baseResist);
                         Block twinBlock = new Block(props);
                         helper.register(twinId, twinBlock);
+                        org.kylebeep.legacyconnector.core.TwinNames.note("1.16.5", BuiltInRegistries.BLOCK, twinId, baseId);
                         Twin twin = new Twin(baseId, twinId, base, twinBlock);
                         BY_BASE.put(base, twin);
                         TWINS.add(twin);
@@ -204,6 +207,7 @@ public final class TwinOres1165 {
                     try {
                         BlockItem twinItem = new BlockItem(twin.twinBlock(), new Item.Properties());
                         helper.register(twin.twinId(), twinItem);
+                        org.kylebeep.legacyconnector.core.TwinNames.note("1.16.5", BuiltInRegistries.ITEM, twin.twinId(), twin.baseId());
                         ITEM_BY_BASE.put(baseItem, twinItem);
                     } catch (Throwable t) {
                         LOG.warn("Could not register 1.16.5 deepslate ore item for {}: {}", twin.baseId(), t.toString());

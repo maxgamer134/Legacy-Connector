@@ -1,0 +1,4 @@
+# Call redirects of 1.5.2 jars and older ones (see ForwardRedirects and forward/1.6.4/call-redirects.tsv for the format).
+# The extra damage of an enchantment was a whole number, with other factors than since 1.6 (whose float form is in the facade of Enchantment).
+virtual	*	calcModifierLiving	(IL{S}net/minecraft/entity/EntityLivingBase;)I	legacyconnector/v1_6_4/forward/Forward152Calls	calcModifierLiving
+special	*	calcModifierLiving	(IL{S}net/minecraft/entity/EntityLivingBase;)I	legacyconnector/v1_6_4/forward/Forward152Calls	superCalcModifierLiving

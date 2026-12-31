@@ -77,9 +77,14 @@ public final class HostForwards1710 {
         return name == null ? null : SoundBridge.soundOrSilence(name);
     }
 
-    /** {@code handleWaterMovement}: whether the entity is in water after it; the splash runs when the game's own method finds the entity falling in. */
+    /**
+     * {@code handleWaterMovement}: whether the entity is in water after it; the splash runs when the game's own method finds the entity falling in. Also asked
+     * without a method of the mod's of an item or an orb, which water only pushed, and while the entity touches a mod's water, which the modern game does not see
+     * ({@link ModWater1710}).
+     */
     public static Boolean inWater(Entity legacy, Runnable splash) {
-        return declares(legacy, "handleWaterMovement") ? guarded(legacy, "handleWaterMovement", () -> legacy.mcc$handleWater(splash)) : null;
+        return declares(legacy, "handleWaterMovement") || ModWater1710.onlyPushed(legacy) || ModWater1710.touches(legacy)
+                ? guarded(legacy, "handleWaterMovement", () -> legacy.mcc$handleWater(splash)) : null;
     }
 
     /** {@code handleLavaMovement}: whether the entity is in lava. */

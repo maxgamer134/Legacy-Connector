@@ -178,6 +178,31 @@ public final class OreSpread {
         }
     }
 
+    /** The first ore of a vein that is written without {@link #vein}, for {@link #startY} alone: {@link #ANCHOR} also keeps a pass. */
+    private static final ThreadLocal<int[]> FIRST = new ThreadLocal<>();
+
+    /** The legacy height the vein of this ore write starts at: its own start inside {@link #vein}, else that of the first ore written near it. */
+    public static int startY(int x, int y, int z) {
+        int[] a = ANCHOR.get();
+        if (a != null && a[3] == 2) return a[1];
+        int[] first = FIRST.get();
+        if (first == null || Math.abs(x - first[0]) > REACH || Math.abs(y - first[1]) > REACH || Math.abs(z - first[2]) > REACH) FIRST.set(first = new int[] {x, y, z});
+        return first[1];
+    }
+
+    /**
+     * Whether the split mode refuses an ore in the running pass. Both passes place legacy heights 0 to 63, and a cell belongs to one of them; the normal pass
+     * alone has everything above. The deep pass goes on above modern 0, into the cells the normal pass leaves it there, only with a vein that starts in its own
+     * layer: one that starts higher stands at its own height already and would come a second time.
+     *
+     * @param top    how high above modern 0 the deep layer's own heights begin, in legacy blocks (64 with a world bottom of -64)
+     * @param toDeep whether the cell is the deep pass's
+     */
+    public static boolean refuseSplit(boolean deep, int legacyY, int modernY, int startY, int top, boolean toDeep) {
+        if (deep) return !toDeep || modernY >= 0 && startY >= top;
+        return toDeep && legacyY >= 0 && legacyY <= 63;
+    }
+
     /** The choice for a vein starting at the given legacy position (deterministic: all passes agree). */
     public static int decide(int x, int y, int z, int deepPasses) {
         if (y >= PIVOT || deepPasses <= 0) return 0;
@@ -267,5 +292,6 @@ public final class OreSpread {
     /** Forgets the vein being tracked on this thread (start of a pass, tests). */
     public static void reset() {
         ANCHOR.remove();
+        FIRST.remove();
     }
 }

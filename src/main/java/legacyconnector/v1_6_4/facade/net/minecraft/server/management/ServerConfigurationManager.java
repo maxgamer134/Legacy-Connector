@@ -60,10 +60,12 @@ public final class ServerConfigurationManager {
         return self.createPlayerForUser(profileOf(self, name));
     }
 
-    /** {@code transferPlayerToDimension(player, dimension)}: the same teleport the 1.7.10 form does without a teleporter. */
+    /** {@code transferPlayerToDimension(player, dimension)}: the same teleport the 1.7.10 form does without a teleporter, or with the one a 1.1 mod wrote into it. */
     public static void transferPlayerToDimension(legacyconnector.v1_7_10.net.minecraft.server.management.ServerConfigurationManager self, EntityPlayerMP player,
             int dimension) {
-        self.transferPlayerToDimension(player, dimension, null);
+        var sp = player.mcc$serverPlayer();
+        self.transferPlayerToDimension(player, dimension, sp == null ? null : org.kylebeep.legacyconnector.v1_6_4.bridge.PortalDimensions.between(
+                legacyconnector.v1_7_10.net.minecraft.world.WorldProvider.mcc$internalId(sp.serverLevel().dimension()), dimension));
     }
 
     /** {@code sendChatMsg(ChatMessageComponent)}: a system message to every player. */

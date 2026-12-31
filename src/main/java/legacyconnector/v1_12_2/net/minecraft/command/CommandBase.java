@@ -193,14 +193,6 @@ public abstract class CommandBase implements ICommand {
         return p != null && EntityBridge1122.wrap(p) instanceof EntityPlayerMP mp ? mp : null;
     }
 
-    private static List<EntityPlayerMP> allPlayers() {
-        List<EntityPlayerMP> out = new ArrayList<>();
-        var server = modernServer();
-        if (server == null) return out;
-        for (var p : server.getPlayerList().getPlayers()) if (EntityBridge1122.wrap(p) instanceof EntityPlayerMP mp) out.add(mp);
-        return out;
-    }
-
     private static EntityPlayerMP senderPlayer(ICommandSender sender) {
         if (sender instanceof EntityPlayerMP p) return p;
         return sender != null && sender.getCommandSenderEntity() instanceof EntityPlayerMP p ? p : null;
@@ -212,21 +204,17 @@ public abstract class CommandBase implements ICommand {
         return p;
     }
 
-    /** A player named by an argument: a name, a UUID, or the selectors @p, @s and @r. */
+    /** A player named by an argument: a selector that finds exactly one, a UUID or a name. */
     public static EntityPlayerMP getPlayer(MinecraftServer server, ICommandSender sender, String target) throws CommandException {
-        EntityPlayerMP p = null;
-        if ("@s".equals(target) || "@p".equals(target)) p = senderPlayer(sender);
-        if (p == null && ("@p".equals(target) || "@r".equals(target))) {
-            List<EntityPlayerMP> all = allPlayers();
-            if (!all.isEmpty()) p = all.get("@r".equals(target) ? java.util.concurrent.ThreadLocalRandom.current().nextInt(all.size()) : 0);
-        }
+        EntityPlayerMP p = EntitySelector.matchOnePlayer(sender, target);
         if (p == null) p = playerNamed(target);
         if (p == null) throw new PlayerNotFoundException("commands.generic.player.notFound", target);
         return p;
     }
 
     public static List<EntityPlayerMP> getPlayers(MinecraftServer server, ICommandSender sender, String target) throws CommandException {
-        if ("@a".equals(target)) return allPlayers();
+        List<EntityPlayerMP> found = EntitySelector.getPlayers(sender, target);
+        if (!found.isEmpty()) return found;
         List<EntityPlayerMP> one = new ArrayList<>();
         one.add(getPlayer(server, sender, target));
         return one;
@@ -238,15 +226,7 @@ public abstract class CommandBase implements ICommand {
 
     public static <T extends Entity> T getEntity(MinecraftServer server, ICommandSender sender, String target, Class<? extends T> targetClass)
             throws CommandException {
-        Entity found = null;
-        if ("@s".equals(target) && sender != null) found = sender.getCommandSenderEntity();
-        if (found == null && ("@p".equals(target) || "@r".equals(target))) {
-            try {
-                found = getPlayer(server, sender, target);
-            } catch (CommandException e) {
-                // below
-            }
-        }
+        Entity found = EntitySelector.matchOneEntity(sender, target, targetClass);
         if (found == null) found = playerNamed(target);
         if (found == null) {
             var modern = modernServer();
@@ -274,18 +254,7 @@ public abstract class CommandBase implements ICommand {
     }
 
     public static List<Entity> getEntityList(MinecraftServer server, ICommandSender sender, String target) throws CommandException {
-        if ("@a".equals(target)) return new ArrayList<>(allPlayers());
-        if ("@e".equals(target)) {
-            List<Entity> out = new ArrayList<>();
-            var level = sender == null || sender.getEntityWorld() == null ? null : sender.getEntityWorld().mcc$level();
-            if (level instanceof net.minecraft.server.level.ServerLevel sl) {
-                for (var e : sl.getAllEntities()) {
-                    Entity view = EntityBridge1122.wrap(e);
-                    if (view != null) out.add(view);
-                }
-            }
-            return out;
-        }
+        if (EntitySelector.isSelector(target)) return EntitySelector.matchEntities(sender, target, Entity.class);
         List<Entity> one = new ArrayList<>();
         one.add(getEntity(server, sender, target));
         return one;

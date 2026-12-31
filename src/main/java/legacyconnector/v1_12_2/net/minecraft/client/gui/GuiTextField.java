@@ -297,7 +297,7 @@ public class GuiTextField extends Gui {
     /** The mark over the selected text, up to the box's right edge; 1.12 inverted the pixels with a colour logic op: drawn as a translucent highlight. */
     private void drawSelectionBox(int startX, int startY, int endX, int endY) {
         int edge = x + width;
-        drawRect(Math.min(edge, Math.min(startX, endX)), Math.min(startY, endY), Math.min(edge, Math.max(startX, endX)), Math.max(startY, endY), 0x800000FF);
+        mcc$box(Math.min(edge, Math.min(startX, endX)), Math.min(startY, endY), Math.min(edge, Math.max(startX, endX)), Math.max(startY, endY), 0x800000FF);
     }
 
     public void setMaxStringLength(int length) {

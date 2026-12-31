@@ -61,11 +61,10 @@ public class BlockWall extends Block {
         return false;
     }
 
-    /** Whether the wall has an arm towards the block there: another wall, a fence gate or a solid block that is not a pumpkin or melon. */
+    /** Whether the wall has an arm towards the block there: the same wall (another mod's or the game's is none), a fence gate or a solid block that is not a pumpkin or melon. */
     public boolean canConnectWallTo(IBlockAccess world, int x, int y, int z) {
         Block other = world.getBlock(x, y, z);
         if (other == this || other == legacyconnector.v1_7_10.net.minecraft.init.Blocks.fence_gate) return true;
-        if (other instanceof BlockWall) return true;
         return other.getMaterial().isOpaque() && other.renderAsNormalBlock() && other.getMaterial() != Material.gourd;
     }
 

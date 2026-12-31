@@ -14,4 +14,18 @@ public final class SpawnAsk {
     public static boolean due(MobSpawnType type) {
         return type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION || type == MobSpawnType.SPAWNER || type == MobSpawnType.TRIAL_SPAWNER;
     }
+
+    /**
+     * When Forge 1.7.10 and older posted {@code LivingSpawnEvent.SpecialSpawn}: the natural spawner alone ({@code SpawnerAnimals}), not a mob spawner's block, an egg or the
+     * animals of a new chunk. NeoForge's {@code FinalizeSpawnEvent} comes for every mob that is set up: summoned, bred, from a structure.
+     */
+    public static boolean special1710(MobSpawnType type) {
+        return type == MobSpawnType.NATURAL;
+    }
+
+    /** The same for Forge 1.12.2: the natural spawner, a mob spawner's block and a spawn egg, also from a dispenser. */
+    public static boolean special1122(MobSpawnType type) {
+        return type == MobSpawnType.NATURAL || type == MobSpawnType.SPAWNER || type == MobSpawnType.TRIAL_SPAWNER || type == MobSpawnType.SPAWN_EGG
+                || type == MobSpawnType.DISPENSER;
+    }
 }

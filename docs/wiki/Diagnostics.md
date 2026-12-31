@@ -62,7 +62,8 @@ hooks of the legacy game the host replaced with something else the layer already
 ### Where it shows
 
 * `logs/legacyconnector-report.txt`, under each jar: one line of counts and the five biggest entries per kind.
-* `logs/legacyconnector-audit.json` (in the bug report bundle): every finding of every jar, `{jar, mc, mods, audit:{kinds:{kind:[{member, sites, examples}]}}}`.
+* `logs/legacyconnector-audit.json` (in the bug report bundle): every finding of every jar, `{jar, mc, mods, audit:{kinds:{kind:[{member, sites, examples}]}}, unfinished:{counted:[...], notCounted:[...]}}`.
+  `unfinished` holds the members the jar refers to that link but do nothing yet (`transform/UnfinishedMembers`): `counted` under the keys the running game counts their calls by, `notCounted` the fields and constructors, which it does not count. For a 1.20.1 jar these are its soft links. Files of older builds do not have it.
 * `./gradlew checkLegacyMod -PlegacyJar=a.jar,b.jar -PcheckJson=out.json`: the same per jar in the record (`audit`), printed with the link report.
 * `python tools/compat/audit_report.py out.json [--mc 1.12.2] [--tsv w.tsv] [--md w.md]`: the ranked worklist (kind, member, number of mods, sites,
   example mods). `tools/compat/probe.py` writes `docs/data/audit-worklist-<mc>.tsv` after a run (a run with `--source` only with `--audit-worklist`; the probe workflow passes it, and its lists land on the `site-data` branch).
@@ -129,7 +130,7 @@ To see only the runtime stub and default-return hits that were recorded, not the
 python tools/dev/triage_bundle.py legacyconnector-bundle-<time>.zip --stubs-only
 ```
 
-This lists the members and hit counts under each recorded owner; `--top` limits owners, ranked by their listed hit counts. The same option works with `legacyconnector-degraded.txt` or `legacyconnector-report.txt`. The report summary can omit rows, even the full ledger has limits, and per-mod attribution is sampled. No listed hits does not prove that no stub was called.
+This lists the members and hit counts under each recorded owner; `--top` limits owners, ranked by their listed hit counts. In files that count per stage (see "Loading, opening a world, playing" below) the hits while playing rank first, and each line says how many there were in each stage; bundles of older builds are shown with their one count. The same option works with `legacyconnector-degraded.txt` or `legacyconnector-report.txt`. The report summary can omit rows, even the full ledger has limits, and per-mod attribution is sampled. No listed hits does not prove that no stub was called.
 
 ### The ledgers
 
@@ -137,6 +138,8 @@ A ledger is a table keyed by (category, mod, key) with a count, the first occurr
 
 - `logs/legacyconnector-degraded.txt` (full, with the stacks), rewritten when a server has started, at the title screen, on joining a world, on `/legacyconnector report` and at exit (a crash exits through the same hook);
 - the "Runtime diagnostics ledgers" section of `logs/legacyconnector-report.txt` (the top 8 keys per heading, before the "Runtime problems" section), so the file reporters already attach carries them;
+- "Unfinished API called while playing", the first of the sections the running game adds to `logs/legacyconnector-report.txt`, and a shorter form of it in the bundle's `summary.txt` (`UnfinishedCalls`): per mod the members of unfinished API it called while a world was played, the most called first, with a line for what the limits leave out (20 mods with 10 members each; in the summary 8 with 5). It is written for players and says that a call does not prove a visible fault;
+- a mark behind each member under "Synthesized legacy APIs" in the jars' part of the report (`UnfinishedMarks`, from `unfinished` in the audit file): `[called while playing]`, `[called, not while playing]` or `[no call seen]`, with "by another mod" when only another mod's calls were seen (the calling mod is sampled). The section above has the sums per jar. "No call seen" does not mean that the mod never needs the member: a call the layer has an answer for does not reach the stub. Members of 1.20.1 jars are only in the sums, as the report lists their soft links by the audit's five biggest;
 - the bundle zip (both files).
 
 `latest.log` gets at most 3 lines per ledger heading ("[stub_hit] mod: ... [further stub_hit entries only in legacyconnector-degraded.txt]"); the swallowed-failure ledger adds no log line (the site that swallowed the failure logs its own throttled one).
@@ -153,7 +156,19 @@ Heading "exception swallowed by the layer". `Ledgers.swallowed(site, legacyObjec
 
 Headings "call reached a stub or default return of the legacy API" (every synthesized method calls `Synth.stub`), "reflection lookup by name that found nothing" (`ReflectionHelper`/`ObfuscationReflectionHelper` of 1.7.10 and 1.12.2: fields, methods), "legacy class lookup by name of an absent class" (`ReflectionHelper.getClass`, `LaunchClassLoader.findClass`), "lookup of an absent block, item, entity, sound, fluid or ore name" (`GameRegistry.findBlock/findItem`, `Block.getBlockFromName`, `EntityList.createEntityByName`, `OreDictionary.getOres` that is empty), "legacy network packet dropped" (unknown channel, no handler for a discriminator), and "legacy event with subscribers that the layer never posted" (derived at write time: handlers whose event class, or a subclass, was never posted on any legacy bus in the session; the count is the number of handlers).
 
-These call sites can be hot, so the calling mod is not read from the stack on every call: every call is counted exactly per key, and at the 1st, 2nd, 4th, 8th ... and every 65536th call the stack is read and the calls since the last sample are charged to the calling mod. A key hit by several mods is therefore attributed approximately; the total is exact. At most 3000 keys per heading are tracked (names looked up and absent can be thousands); more are counted under one overflow key. Direct `Class.forName` calls of a mod are not seen (the loader's offline audits cover constant lookups).
+These call sites can be hot, so the calling mod is not read from the stack on every call: every call is counted exactly per key, and at the 1st, 2nd, 4th, 8th ... and every 65536th call the stack is read and the calls since the last sample are charged to the calling mod. A key hit by several mods is therefore attributed approximately; the total is exact. At most 3000 keys per heading are tracked (names looked up and absent can be thousands); more are counted under one overflow key. A mod with more than 200 keys under a heading keeps the first 200. Direct `Class.forName` calls of a mod are not seen (the loader's offline audits cover constant lookups).
+
+**Loading, opening a world, playing.** The two headings of unfinished API, "call reached a stub or default return of the legacy API" and "member missing in 1.21.1 answered by a stand-in", also count per stage of the session (`LedgerStage`), and every entry says so: `x13: [playing 9, opening a world 0, loading 4]`.
+
+| Stage | From | To |
+|---|---|---|
+| loading | the start of the game | every mod has handled load complete |
+| opening a world | load complete, or leaving a world | the client has joined; on a dedicated server, the server has started |
+| playing | the client joins a world or server; on a dedicated server, the server has started | the client leaves; the server stops or crashes |
+
+The title screen and the closing of a world count as "opening a world". A pause does not end playing, and a dedicated server plays with nobody on it, because its levels tick. The stage is one for the whole game: a call on any thread counts for the stage of its moment, and a second world goes on with the same counts.
+
+Each stage has a counter of its own per member, sampled from its own first call. So the first call while playing always has its mod and its stack, however often the member was called before; the file shows that stack under "first call while playing" when it is not the first one of all. The limits hold per stage: 3000 members, and a mod whose 200 places were used up while loading has 200 more for members called while playing ("of the others, called while playing"). What a call costs more than before is the read of one field, the stage, which picks the counter; the count itself is still one atomic add.
 
 ### 3. World generation and spawn audit (`diag.worldgen`)
 

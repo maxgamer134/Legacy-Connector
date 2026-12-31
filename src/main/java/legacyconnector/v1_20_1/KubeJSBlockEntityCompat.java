@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Restores KubeJS 6 BlockEntityInfo conveniences on KubeJS 7.
@@ -59,7 +60,7 @@ public final class KubeJSBlockEntityCompat {
                 throw new IllegalStateException("KubeJS DirectionWrapper.EMPTY_SET is not a Set");
             }
 
-            Method inventory = info.getClass().getMethod(
+            Method inventory = Declared.publicMethod(info.getClass(), 
                     "inventory", String.class, Set.class, int.class, int.class);
             inventory.invoke(info, id, directions, width, height);
 
@@ -192,7 +193,7 @@ public final class KubeJSBlockEntityCompat {
         Class<?> handlerInterface = Class.forName(KUBEJS_EVENT_HANDLER, true, loader);
         Class<?> typeInfoClass = Class.forName(RHINO_TYPE_INFO, true, loader);
         Object handlerTypeInfo = typeInfoClass.getMethod("of", Class.class).invoke(null, handlerInterface);
-        Method jsToJava = context.getClass().getMethod("jsToJava", Object.class, typeInfoClass);
+        Method jsToJava = Declared.publicMethod(context.getClass(), "jsToJava", Object.class, typeInfoClass);
         Object typedCallback = jsToJava.invoke(context, callback, handlerTypeInfo);
         if (!handlerInterface.isInstance(typedCallback)) {
             throw new IllegalStateException("Rhino did not convert the legacy block-entity callback to KubeJS IEventHandler");
@@ -203,7 +204,7 @@ public final class KubeJSBlockEntityCompat {
         Class<?> scriptTypeClass = Class.forName(KUBEJS_SCRIPT_TYPE, true, loader);
         Object serverType = scriptTypeClass.getField("SERVER").get(null);
         Object clientType = scriptTypeClass.getField("CLIENT").get(null);
-        Method listenJava = eventHandler.getClass().getMethod(
+        Method listenJava = Declared.publicMethod(eventHandler.getClass(), 
                 "listenJava", scriptTypeClass, Object.class, handlerInterface);
         if (server) {
             listenJava.invoke(eventHandler, serverType, blockId, typedCallback);
@@ -305,7 +306,7 @@ public final class KubeJSBlockEntityCompat {
 
     private static void invokeRightClickOpensInventory(Object info, String id) {
         try {
-            Method method = info.getClass().getMethod("rightClickOpensInventory", String.class);
+            Method method = Declared.publicMethod(info.getClass(), "rightClickOpensInventory", String.class);
             method.invoke(info, id);
         } catch (ReflectiveOperationException | LinkageError error) {
             throw compatibilityFailure("rightClickOpensInventory()", error);
@@ -322,7 +323,7 @@ public final class KubeJSBlockEntityCompat {
 
     private static Object invoke(Object owner, String name, Class<?>[] parameterTypes, Object[] arguments) {
         try {
-            Method method = owner.getClass().getMethod(name, parameterTypes);
+            Method method = Declared.publicMethod(owner.getClass(), name, parameterTypes);
             return method.invoke(owner, arguments);
         } catch (ReflectiveOperationException | LinkageError error) {
             throw compatibilityFailure(name, error);
@@ -349,7 +350,7 @@ public final class KubeJSBlockEntityCompat {
     }
 
     private static Field publicField(Object owner, String name) throws NoSuchFieldException {
-        return owner.getClass().getField(name);
+        return Declared.publicField(owner.getClass(), name);
     }
 
     private static IllegalStateException compatibilityFailure(String operation, Throwable cause) {

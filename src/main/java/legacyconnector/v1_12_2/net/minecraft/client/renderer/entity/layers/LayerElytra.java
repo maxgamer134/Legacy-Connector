@@ -1,5 +1,6 @@
 package legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers;
 
+import legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer;
 import legacyconnector.v1_12_2.net.minecraft.client.model.ModelElytra;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderLivingBase;
@@ -24,6 +25,16 @@ public class LayerElytra implements LayerRenderer<EntityLivingBase> {
         return (legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer) renderPlayer;
     }
 
+    /** The texture 1.12.2 bound: a player's own elytra texture, else the cape the player shows, else the plain one. */
+    static ResourceLocation mcc$texture(EntityLivingBase wearer) {
+        if (wearer instanceof AbstractClientPlayer player) {
+            if (player.isPlayerInfoSet() && player.getLocationElytra() != null) return player.getLocationElytra();
+            if (player.hasPlayerInfo() && player.getLocationCape() != null
+                    && player.isWearing(legacyconnector.v1_12_2.net.minecraft.entity.player.EnumPlayerModelParts.CAPE)) return player.getLocationCape();
+        }
+        return TEXTURE_ELYTRA;
+    }
+
     @Override
     public void doRenderLayer(EntityLivingBase entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
         var hiddenSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.ELYTRA_HIDDEN; // coremod hook site (no-op unless listed)
@@ -35,7 +46,7 @@ public class LayerElytra implements LayerRenderer<EntityLivingBase> {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-        renderPlayer.bindTexture(TEXTURE_ELYTRA);
+        renderPlayer.bindTexture(mcc$texture(entitylivingbaseIn));
         GlStateManager.pushMatrix();
         GlStateManager.translate(0.0F, 0.0F, 0.125F);
         modelElytra.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, entitylivingbaseIn);

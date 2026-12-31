@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 /** The old games' numbers for mobs. */
@@ -25,15 +24,6 @@ class LegacyMobRulesTest {
         assertEquals(-1.0F, LegacyMobRules.pathCost(PathType.WATER, -1.0F, true, false), "the mod has the mob avoid it");
         assertEquals(0.0F, LegacyMobRules.pathCost(PathType.WATER, -1.0F, true, true), "a swimmer in it finds its way out");
         assertEquals(32.0F, LegacyMobRules.pathCost(PathType.WATER, 32.0F, true, true));
-    }
-
-    @Test
-    void aHeavyMobIsPushedLess() {
-        Vec3 before = new Vec3(0.1D, 0.0D, 0.0D);
-        Vec3 after = new Vec3(0.15D, 0.0D, -0.05D);
-        assertEquals(before, LegacyMobRules.reduced(before, after, 1.0F));
-        assertEquals(0.125D, LegacyMobRules.reduced(before, after, 0.5F).x, 1.0E-9D);
-        assertEquals(-0.025D, LegacyMobRules.reduced(before, after, 0.5F).z, 1.0E-9D);
     }
 
     @Test

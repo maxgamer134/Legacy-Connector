@@ -46,7 +46,8 @@ class OwnTextureSheet1710Test {
             TextureMap.mcc$loadOwnAgain();
             assertEquals(1, icons.stitched);
             assertNotNull(icons.icon);
-            assertEquals("sheettest:sheettest/thing", icons.icon.getIconName());
+            assertEquals("sheettest:sheettest/thing", icons.icon.mcc$modernName());
+            assertEquals("sheettest:thing", icons.icon.getIconName());
         } finally {
             MinecraftForge.EVENT_BUS.unregister(icons);
         }

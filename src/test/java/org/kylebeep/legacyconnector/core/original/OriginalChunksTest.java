@@ -42,6 +42,7 @@ class OriginalChunksTest {
     @AfterAll
     static void forget() {
         OriginalIds.onLevelRead(new CompoundTag(), Path.of("level.dat"));
+        OriginalIds.onServerStopped();
     }
 
     /** Stand-ins for hosted content: blocks show the metadata in their state, stacks become a vanilla item that names them. */
@@ -236,6 +237,143 @@ class OriginalChunksTest {
         root.put("FML", fml);
         OriginalIds.onLevelRead(root, world.resolve("level.dat"));
         return OriginalIds.current();
+    }
+
+    /** The plain lane with mods' data fixes: they mark what they were given, and the hosted forms are marked too. */
+    private static OriginalLane fixing(java.util.List<String> said, boolean throwing) {
+        return new OriginalLane() {
+            @Override
+            public BlockState block(String name, int meta) {
+                return LANE.block(name, meta);
+            }
+
+            @Override
+            public CompoundTag item(String name, CompoundTag stack, HolderLookup.Provider registries) {
+                return LANE.item(name, stack, registries);
+            }
+
+            @Override
+            public CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tile) {
+                return LANE.blockEntity(state, pos, tile);
+            }
+
+            @Override
+            public CompoundTag fixChunk(CompoundTag chunk) {
+                if (throwing) throw new IllegalStateException("test");
+                CompoundTag out = chunk.copy();
+                out.getCompound("Level").getList("TileEntities", Tag.TAG_COMPOUND).getCompound(0).putString("fixed", "chunk");
+                return out;
+            }
+
+            @Override
+            public CompoundTag fixPlayer(CompoundTag player) {
+                if (throwing) throw new IllegalStateException("test");
+                said.add("player");
+                CompoundTag out = player.copy();
+                out.putString("fixed", "player");
+                return out;
+            }
+
+            @Override
+            public CompoundTag fixLevel(CompoundTag data) {
+                said.add("level");
+                CompoundTag out = data.copy();
+                out.putString("fixed", "level");
+                return out;
+            }
+
+            @Override
+            public void fixed(CompoundTag hosted) {
+                hosted.putString("stamped", "yes");
+            }
+
+            @Override
+            public void setAside(CompoundTag kept, CompoundTag chunk) {
+                kept.putInt("savedWith", chunk.getCompound("ForgeDataVersion").getInt("gone"));
+            }
+        };
+    }
+
+    /** {@link #chunk} with the machine that {@link #LANE} hosts where a mod block stands. */
+    private static CompoundTag chunkWithMachine() {
+        CompoundTag chunk = chunk();
+        CompoundTag tile = new CompoundTag();
+        tile.putString("id", "SomeMachine");
+        tile.putInt("x", 2 * 16 + 1);
+        tile.putInt("y", 1);
+        tile.putInt("z", -16 + 2);
+        ListTag tiles = new ListTag();
+        tiles.add(tile);
+        chunk.getCompound("Level").put("TileEntities", tiles);
+        return chunk;
+    }
+
+    @Test
+    void aLanesDataFixRunsBeforeTheChunkIsTakenApart() {
+        table();
+        OriginalChunks.lanes = () -> List.of(fixing(new java.util.ArrayList<>(), false));
+        CompoundTag old = chunkWithMachine(), read = old.copy();
+        CompoundTag hosted = OriginalChunks.upgrade(old, GAME, world.resolve("kept"), registries()).getList("block_entities", Tag.TAG_COMPOUND).getCompound(0);
+        assertEquals("chunk", hosted.getCompound("legacy").getString("fixed"));
+        assertEquals("yes", hosted.getString("stamped"));
+        assertEquals(read, old);
+    }
+
+    /** What no mod here hosts is kept with what its chunk was saved with. */
+    @Test
+    void whatIsSetAsideIsToldOfItsChunk() throws Exception {
+        table();
+        OriginalChunks.lanes = () -> List.of(fixing(new java.util.ArrayList<>(), false));
+        CompoundTag old = chunkWithMachine(), versions = new CompoundTag();
+        versions.putInt("gone", 3);
+        old.put("ForgeDataVersion", versions);
+        ListTag tiles = old.getCompound("Level").getList("TileEntities", Tag.TAG_COMPOUND), entities = new ListTag();
+        tiles.add(tile("GoneThing", 35, 1, -14));
+        entities.add(entity("gone.Beast"));
+        old.getCompound("Level").put("Entities", entities);
+        OriginalChunks.upgrade(old, GAME, world.resolve("kept"), registries());
+        CompoundTag kept = NbtIo.readCompressed(world.resolve("kept/c.2.-1.nbt"), NbtAccounter.unlimitedHeap());
+        assertEquals(3, kept.getList("blockEntities", Tag.TAG_COMPOUND).getCompound(0).getInt("savedWith"));
+        assertEquals(3, kept.getList("entities", Tag.TAG_COMPOUND).getCompound(0).getInt("savedWith"));
+    }
+
+    @Test
+    void aFailingDataFixLeavesTheChunkAsItWas() {
+        table();
+        OriginalChunks.lanes = () -> List.of(fixing(new java.util.ArrayList<>(), true));
+        CompoundTag old = chunkWithMachine(), read = old.copy();
+        CompoundTag out = OriginalChunks.upgrade(old, GAME, world.resolve("kept"), registries());
+        CompoundTag hosted = out.getList("block_entities", Tag.TAG_COMPOUND).getCompound(0);
+        assertEquals("SomeMachine", hosted.getCompound("legacy").getString("id"));
+        assertEquals(false, hosted.getCompound("legacy").contains("fixed"));
+        assertEquals(read, old);
+    }
+
+    @Test
+    void aPlayerFileAndLevelDatGoThroughTheLanesDataFixes() {
+        table();
+        java.util.List<String> said = new java.util.ArrayList<>();
+        OriginalChunks.lanes = () -> List.of(fixing(said, false));
+        CompoundTag player = new CompoundTag();
+        CompoundTag read = OriginalPlayers.read(player);
+        assertEquals("player", read.getString("fixed"));
+        assertEquals(false, player.contains("fixed"));
+
+        CompoundTag item = new CompoundTag(), blocks = new CompoundTag(), fml = new CompoundTag(), root = new CompoundTag(), data = new CompoundTag();
+        item.putString("K", "\u0001somemod:low");
+        item.putInt("V", 200);
+        ListTag ids = new ListTag();
+        ids.add(item);
+        fml.put("ItemData", ids);
+        root.put("FML", fml);
+        root.put("Data", data);
+        assertEquals("level", OriginalPlayers.readLevel(root).getCompound("Data").getString("fixed"));
+        assertEquals(false, data.contains("fixed"));
+        assertEquals(List.of("player", "level"), said);
+
+        OriginalChunks.lanes = () -> List.of(fixing(said, true));
+        CompoundTag kept = new CompoundTag();
+        assertEquals(false, OriginalPlayers.read(kept).contains("fixed"));
     }
 
     private static OriginalLane lane(boolean on1122, BlockState all) {

@@ -64,7 +64,7 @@ public class FluidUtil {
         return null;
     }
 
-    /** The fluid handler a legacy tile entity at the position offers on a side (its fluid capability), or null. */
+    /** What holds fluid at the position: the tile entity's fluid capability on that side, a mod's fluid block or the game's own liquid; or null. */
     public static IFluidHandler getFluidHandler(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side) {
         if (world == null || pos == null) return null;
@@ -77,7 +77,11 @@ public class FluidUtil {
                 return null;
             }
         }
-        return null;
+        var block = world.getBlockState(pos).getBlock();
+        if (block instanceof IFluidBlock fluidBlock) return new legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.wrappers.FluidBlockWrapper(fluidBlock, world, pos);
+        var level = block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid ? world.mcc$liveLevel() : null;
+        return level == null ? null : new legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.wrappers.BlockWrapper.ModernLiquid(level,
+                new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()));
     }
 
     /** Moves up to maxAmount from source to destination (simulated first, as Forge did); the moved fluid or null. */
@@ -130,24 +134,12 @@ public class FluidUtil {
         return new FluidActionResult(containerHandler.getContainer());
     }
 
-    /**
-     * Places the fluid of a container as its block at the position (a full 1000 mB, into air or a replaceable block): the container
-     * is drained when {@code resource} is what it holds; the result is the emptied container.
-     */
+    /** Places fluid from one item of the container into the world, as the handler form does; the result is the emptied container. */
     public static FluidActionResult tryPlaceFluid(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player,
             legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             ItemStack container, FluidStack resource) {
         IFluidHandlerItem handler = getFluidHandler(one(container));
-        if (handler == null || resource == null || resource.getFluid() == null || world == null || pos == null) return FluidActionResult.FAILURE;
-        var fluidBlock = resource.getFluid().getBlock();
-        if (fluidBlock == null || resource.amount < 1000) return FluidActionResult.FAILURE;
-        var existing = world.getBlockState(pos);
-        if (!world.isAirBlock(pos) && !existing.getBlock().isReplaceable(world, pos)) return FluidActionResult.FAILURE;
-        FluidStack toDrain = new FluidStack(resource, 1000);
-        FluidStack drained = handler.drain(toDrain, false);
-        if (drained == null || drained.amount < 1000) return FluidActionResult.FAILURE;
-        if (!world.setBlockState(pos, fluidBlock.getDefaultState(), 11)) return FluidActionResult.FAILURE;
-        handler.drain(toDrain, true);
+        if (handler == null || !tryPlaceFluid(player, world, pos, handler, resource)) return FluidActionResult.FAILURE;
         return new FluidActionResult(handler.getContainer());
     }
 
@@ -247,14 +239,19 @@ public class FluidUtil {
 
     /**
      * A bucket of the fluid: vanilla's water and lava buckets; a mod fluid's own bucket item, else Forge's universal bucket holding it (the
-     * modern bucket of the fluid once converted); empty for a fluid with neither a block nor a universal bucket.
+     * modern bucket of the fluid once converted) with the stack's tag; empty for a fluid with neither a block nor a universal bucket. Water and
+     * lava with a tag are not the plain ones: they need the universal bucket, which they have only when a mod asked for it.
      */
     public static ItemStack getFilledBucket(FluidStack fluidStack) {
         if (fluidStack == null || fluidStack.getFluid() == null) return ItemStack.EMPTY;
         Fluid fluid = fluidStack.getFluid();
-        if (fluid == FluidRegistry.WATER || "water".equals(fluid.getName())) return new ItemStack(Items.WATER_BUCKET);
-        if (fluid == FluidRegistry.LAVA || "lava".equals(fluid.getName())) return new ItemStack(Items.LAVA_BUCKET);
-        return org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.legacyFilledBucket(fluid);
+        boolean water = fluid == FluidRegistry.WATER || "water".equals(fluid.getName());
+        boolean lava = fluid == FluidRegistry.LAVA || "lava".equals(fluid.getName());
+        if (water || lava || "milk".equals(fluid.getName())) {
+            if (fluidStack.tag == null || fluidStack.tag.hasNoTags()) return new ItemStack(water ? Items.WATER_BUCKET : lava ? Items.LAVA_BUCKET : Items.MILK_BUCKET);
+            if (!FluidRegistry.hasBucket(fluid)) return ItemStack.EMPTY;
+        }
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.legacyFilledBucket(fluidStack);
     }
 
     /** Forge's FluidBucketWrapper for the vanilla buckets: empty, water or lava, a bucket (1000 mB) at a time. */
@@ -329,7 +326,7 @@ public class FluidUtil {
             }
             return false;
         }
-        destroyBlockOnFluidPlacement(world, pos);
+        // (a mod's fluid block breaks what is there itself in place(); water and lava take the place of a plant without a drop)
         FluidStack result = tryFluidTransfer(mcc$blockHandler(fluid, world, pos), fluidSource, resource, true);
         if (result == null) return false;
         world.playSound(player, pos, fluid.getEmptySound(resource), legacyconnector.v1_12_2.net.minecraft.util.SoundCategory.BLOCKS, 1.0F, 1.0F);

@@ -9,6 +9,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.util.TriState;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Citadel 2.x for 1.20.1 against Citadel 2.7 for 1.21.1 ({@code lib-calls.tsv}, {@code lib-classes.tsv}): its events carry a {@code TriState} result
@@ -31,7 +32,7 @@ public final class CitadelCompat {
         };
         Method m;
         try {
-            m = event.getClass().getMethod("setResult", TriState.class);
+            m = Declared.publicMethod(event.getClass(), "setResult", TriState.class);
         } catch (NoSuchMethodException e) {
             return; // an event without a result
         }
@@ -46,7 +47,7 @@ public final class CitadelCompat {
     public static Event$Result getResult(Object event) {
         Method m;
         try {
-            m = event.getClass().getMethod("getResult");
+            m = Declared.publicMethod(event.getClass(), "getResult");
         } catch (NoSuchMethodException e) {
             return Event$Result.DEFAULT;
         }

@@ -1,2 +1,3 @@
 org.kylebeep.legacyconnector.loader.NativeCrossCallsCoreMod
 org.kylebeep.legacyconnector.loader.ServerClientEventsCoreMod
+org.kylebeep.legacyconnector.loader.ForgeConstructionOrder

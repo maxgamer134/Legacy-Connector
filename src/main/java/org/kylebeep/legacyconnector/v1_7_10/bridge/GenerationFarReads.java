@@ -42,6 +42,9 @@ public final class GenerationFarReads {
     /** The table this thread used last (a thread generates one level at a time); the level weakly, pool threads outlive servers. */
     private static final ThreadLocal<Object[]> LAST = ThreadLocal.withInitial(() -> new Object[] {new java.lang.ref.WeakReference<>(null), null});
 
+    /** The answer of a generator that cannot tell now: read as air this once and not kept. */
+    public static final net.minecraft.world.level.NoiseColumn UNKNOWN = new net.minecraft.world.level.NoiseColumn(0, new BlockState[0]);
+
     private GenerationFarReads() {
     }
 
@@ -108,7 +111,9 @@ public final class GenerationFarReads {
             }
             if (column.top != Integer.MIN_VALUE && pos.getY() >= column.top) return Blocks.AIR.defaultBlockState();
             if (column.column == null) {
-                column = new Column(key, column.top, generator.getBaseColumn(cellX, cellZ, level, level.getChunkSource().randomState()));
+                var made = generator.getBaseColumn(cellX, cellZ, level, level.getChunkSource().randomState());
+                if (made == UNKNOWN) return Blocks.AIR.defaultBlockState();
+                column = new Column(key, column.top, made);
                 table.set(slot, column);
             }
             BlockState state = column.column.getBlock(pos.getY());

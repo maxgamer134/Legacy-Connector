@@ -131,4 +131,98 @@ class OldCommands1122Test {
         assertEquals("summon minecraft:zombie ~ ~ ~ {broken", OldCommands1122.translate("summon Zombie ~ ~ ~ {broken"));
         assertFalse(OldCommands1122.translate("setblock 1 2 3 no_such_block 4").contains("air"));
     }
+
+    private legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation answered(net.minecraft.world.item.ItemStack held, String line, net.minecraft.network.chat.Component said) throws Exception {
+        var answers = new OldAnswers1122(line);
+        answers.runs(game.dispatcher(), org.kylebeep.legacyconnector.core.commands.HoldingBob.source(held), OldCommands1122.translate("/" + line));
+        return (legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation) answers.old(net.minecraft.network.chat.Component.empty().append(said).withStyle(net.minecraft.ChatFormatting.RED));
+    }
+
+    /** Today one message says that an item does not take the enchantment and that it has another it does not go with; the old game had two. */
+    @Test
+    void whyAnItemIsNotEnchanted() throws Exception {
+        var world = new EnchantmentWorld(net.minecraft.core.HolderSet.direct(net.minecraft.world.item.Items.DIAMOND_BOOTS.builtInRegistryHolder()), "minecraft:protection").join();
+        game = new ParsedLines(MigrateContext.registries());
+        var said = net.minecraft.network.chat.Component.translatable("commands.enchant.failed.incompatible", "Boots");
+        var stick = answered(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK), "enchant @s 0 1", said);
+        assertEquals("commands.enchant.cantEnchant", stick.getKey());
+        assertEquals(0, stick.getFormatArgs().length);
+        var boots = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_BOOTS);
+        world.enchant(boots, net.minecraft.core.component.DataComponents.ENCHANTMENTS, "minecraft:protection", 3);
+        var both = answered(boots, "enchant @s 0 2", said);
+        assertEquals("commands.enchant.cantCombine", both.getKey());
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new Object[] {named(2), named(3)}, both.getFormatArgs());
+        var high = net.minecraft.network.chat.Component.translatable("commands.enchant.failed.level", 9, 5);
+        var tooBig = answered(boots, "enchant @s 0 9", high);
+        assertEquals("commands.generic.num.tooBig", tooBig.getKey());
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new Object[] {9, 5}, tooBig.getFormatArgs());
+        assertEquals("commands.enchant.cantEnchant", answered(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK), "enchant @s 0 9", high).getKey());
+    }
+
+    private static String named(int level) {
+        return "minecraft:protection " + net.minecraft.network.chat.Component.translatable("enchantment.level." + level).getString();
+    }
+
+    /** By the name of whom the line meant. */
+    @Test
+    void whoHasNoEffect() throws Exception {
+        var none = answered(net.minecraft.world.item.ItemStack.EMPTY, "effect @s clear", net.minecraft.network.chat.Component.translatable("commands.effect.clear.everything.failed"));
+        assertEquals("commands.effect.failure.notActive.all", none.getKey());
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new Object[] {"Bob"}, none.getFormatArgs());
+        var one = answered(net.minecraft.world.item.ItemStack.EMPTY, "effect @s 1 0", net.minecraft.network.chat.Component.translatable("commands.effect.clear.specific.failed"));
+        assertEquals("commands.effect.failure.notActive", one.getKey());
+        assertEquals("Bob", one.getFormatArgs()[1]);
+    }
+
+    /** The server heard of a success whatever the game rule said. */
+    @Test
+    void whoHearsOfASuccess() throws Exception {
+        var server = org.kylebeep.legacyconnector.Allocated.of(QuietServer.class);
+        assertTrue(OldCommands1122.told(CommandBridge1122.sender(from(server)), server));
+        assertTrue(OldCommands1122.told(org.kylebeep.legacyconnector.Allocated.of(legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer.class), server));
+        assertFalse(OldCommands1122.told(CommandBridge1122.sender(from(net.minecraft.commands.CommandSource.NULL)), server));
+    }
+
+    /** Its worlds tell nobody what a command did. */
+    private static final class QuietServer extends net.minecraft.server.dedicated.DedicatedServer {
+        private QuietServer() {
+            super(null, null, null, null, null, null, null, null);
+        }
+
+        @Override
+        public net.minecraft.world.level.GameRules getGameRules() {
+            var rules = new net.minecraft.world.level.GameRules();
+            rules.getRule(net.minecraft.world.level.GameRules.RULE_SENDCOMMANDFEEDBACK).set(false, null);
+            return rules;
+        }
+    }
+
+    private static net.minecraft.commands.CommandSourceStack from(net.minecraft.commands.CommandSource source) {
+        return new net.minecraft.commands.CommandSourceStack(source, net.minecraft.world.phys.Vec3.ZERO, net.minecraft.world.phys.Vec2.ZERO, null, 4, "Server",
+                net.minecraft.network.chat.Component.literal("Server"), null, null);
+    }
+
+    @Test
+    void theWeatherTurns() {
+        assertEquals("weather clear", org.kylebeep.legacyconnector.core.commands.NativeCommands.downfall(OldCommands1122.translate("/toggledownfall"), true));
+        assertEquals("weather rain", org.kylebeep.legacyconnector.core.commands.NativeCommands.downfall(OldCommands1122.translate("/toggledownfall"), false));
+        assertEquals("say toggledownfall", org.kylebeep.legacyconnector.core.commands.NativeCommands.downfall("say toggledownfall", false));
+        assertEquals("commands.downfall.success", ((legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentTranslation) new OldAnswers1122("toggledownfall")
+                .old(net.minecraft.network.chat.Component.translatable("commands.weather.set.rain"))).getKey());
+    }
+
+    /** {@code /xp} counted what the player had before. */
+    @Test
+    void theExperienceBefore() throws Exception {
+        var player = org.kylebeep.legacyconnector.Allocated.of(net.neoforged.neoforge.common.util.FakePlayer.class);
+        player.experienceLevel = 7;
+        player.totalExperience = 91;
+        var source = new net.minecraft.commands.CommandSourceStack(net.minecraft.commands.CommandSource.NULL, net.minecraft.world.phys.Vec3.ZERO, net.minecraft.world.phys.Vec2.ZERO, null, 4,
+                "Bob", net.minecraft.network.chat.Component.literal("Bob"), null, player);
+        for (var line : new String[] {"xp 3L @s", "xp 3 @s", "effect @s clear"}) {
+            var answers = new OldAnswers1122(line);
+            answers.runs(game.dispatcher(), source, OldCommands1122.translate("/" + line));
+            assertEquals(line.equals("xp 3L @s") ? Integer.valueOf(7) : line.equals("xp 3 @s") ? Integer.valueOf(91) : null, answers.experience());
+        }
+    }
 }

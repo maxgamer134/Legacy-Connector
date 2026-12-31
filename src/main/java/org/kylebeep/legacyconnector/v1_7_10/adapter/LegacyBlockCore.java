@@ -147,6 +147,7 @@ public final class LegacyBlockCore {
         this.block = (net.minecraft.world.level.block.Block) host;
         this.legacy = legacy;
         this.bound = new Binding(legacy);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710.hosts(legacy);
         synchronized (ALL) {
             ALL.add(host);
             BY_LEGACY.computeIfAbsent(legacy, k -> new java.util.ArrayList<>(1)).add(this);
@@ -169,6 +170,10 @@ public final class LegacyBlockCore {
         final boolean customSideRender;
         final boolean dynamicBounds;
         final boolean customHardness;
+        /** The mod overrides {@code getBlockHardness(world, x, y, z)}: a piston asks it. */
+        final boolean placedHardness;
+        /** The block hears of the tile entities beside it ({@code onNeighborChange}), and of those behind a solid block ({@code getWeakChanges}). */
+        final boolean tileChange, weakChanges;
         /** The mod's block answers the ray trace itself: a multipart block (RedPower's wires, covers and machines) picks the part a ray meets and leaves its bounds. */
         final boolean ownRaycast;
         /** The block computes its own collision box per position (so it may stand taller than its cell, which the state cache cannot know). */
@@ -184,8 +189,13 @@ public final class LegacyBlockCore {
         final boolean customCanHarvest;
         /** The mod overrides harvestBlock (drops twice with an axe, awards stats...): its code runs instead of the plain drop. */
         final boolean customHarvest;
+        /** The mod overrides getHarvestTool or getHarvestLevel: Forge asked them each time, the tags the game reads hold one answer. */
+        final boolean toolAsked;
+        /** The block decides itself whether rays meet it (canCollideCheck, isCollidable), or is a fire, which none met. */
+        final boolean rayRule;
         final boolean customRemoval;
         final boolean sustainsPlants;
+        /** The block hears of an explosion that takes it: {@code onBlockExploded} or {@code onBlockDestroyedByExplosion}, its own or the TNT's or stairs' it is built on. */
         final boolean customExplosion;
         /** The mod overrides {@code isReplaceable}, {@code isBeaconBase}, {@code getBlocksMovement} (see {@link PlacedAnswers1710}). */
         final boolean ownReplaceable, ownBeaconBase, ownWalkable;
@@ -197,7 +207,7 @@ public final class LegacyBlockCore {
         final boolean checkWeakPower;
         /** The mod overrides {@code getExplosionResistance(entity, world, x, y, z, ex, ey, ez)} or the game's {@code getExplosionResistance(entity)}. */
         final boolean explosionResistance;
-        /** The mod overrides {@code canDropFromExplosion(explosion)}. */
+        /** The mod's class or the vanilla one it is built on (TNT: never) has {@code canDropFromExplosion(explosion)}. */
         final boolean explosionDrops;
         /** The mod's class or the vanilla one it is built on has Forge's {@code getExpDrop(world, meta, fortune)}. */
         final boolean expDrop;
@@ -215,6 +225,8 @@ public final class LegacyBlockCore {
         final boolean dynamicOpacity;
         /** The legacy block (including its vanilla shim superclass) supplies its own random-display effects. */
         final boolean displayTick;
+        /** Whether a mod's {@code World.rayTraceBlocks} asks the block: one with a trace of its own, the shim classes' too (stairs are hit by their eighths). */
+        final boolean tracedByMods;
         /** A block of the water material that is no fluid block (underwater plants, corals): see {@link #getFluidState}. */
         final boolean underwater;
         /** The legacy block overrides getLocalizedName (its name is computed, not a lang key). */
@@ -236,7 +248,12 @@ public final class LegacyBlockCore {
             this.dynamicBounds = declaresBelowBlock(legacy, "setBlockBoundsBasedOnState", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class);
             this.customHardness = overrides(legacy, "getPlayerRelativeBlockHardness", EntityPlayer.class, World.class, int.class, int.class, int.class)
                     || overrides(legacy, "getBlockHardness", World.class, int.class, int.class, int.class);
+            this.placedHardness = overrides(legacy, "getBlockHardness", World.class, int.class, int.class, int.class);
+            this.tileChange = declaresBelowBlock(legacy, "onNeighborChange", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class, int.class, int.class, int.class);
+            this.weakChanges = declaresBelowBlock(legacy, "getWeakChanges", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class);
             this.ownRaycast = overrides(legacy, "collisionRayTrace", World.class, int.class, int.class, int.class,
+                    legacyconnector.v1_7_10.net.minecraft.util.Vec3.class, legacyconnector.v1_7_10.net.minecraft.util.Vec3.class);
+            this.tracedByMods = declaresBelowBlock(legacy, "collisionRayTrace", World.class, int.class, int.class, int.class,
                     legacyconnector.v1_7_10.net.minecraft.util.Vec3.class, legacyconnector.v1_7_10.net.minecraft.util.Vec3.class);
             this.customCollisionBox = declaresBelowBlock(legacy, "getCollisionBoundingBoxFromPool", World.class, int.class, int.class, int.class);
             this.collisionList = declaresBelowBlock(legacy, "addCollisionBoxesToList", World.class, int.class, int.class, int.class, AxisAlignedBB.class,
@@ -258,6 +275,10 @@ public final class LegacyBlockCore {
             this.dragonDestroy = overrides(legacy, "canDragonDestroy", World.class, int.class, int.class, int.class);
             this.customCanHarvest = overrides(legacy, "canHarvestBlock", EntityPlayer.class, int.class);
             this.customHarvest = declaresBelowBlock(legacy, "harvestBlock", World.class, EntityPlayer.class, int.class, int.class, int.class, int.class);
+            this.toolAsked = overrides(legacy, "getHarvestTool", int.class) || overrides(legacy, "getHarvestLevel", int.class);
+            this.rayRule = overrides(legacy, "canCollideCheck", int.class, boolean.class) || overrides(legacy, "isCollidable")
+                    || legacy instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockFire;
+            if (rayRule) org.kylebeep.legacyconnector.core.RayPassed.Asked.some();
             this.customRemoval = overrides(legacy, "removedByPlayer", World.class, EntityPlayer.class, int.class, int.class, int.class)
                     || overrides(legacy, "removedByPlayer", World.class, EntityPlayer.class, int.class, int.class, int.class, boolean.class)
                     || legacy instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockFlowerPot; // a mod's pot waits for its drops, as the game's
@@ -269,14 +290,16 @@ public final class LegacyBlockCore {
             this.ownBeaconBase = overrides(legacy, "isBeaconBase", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class,
                     int.class, int.class, int.class);
             this.ownWalkable = overrides(legacy, "getBlocksMovement", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class);
-            this.customExplosion = overrides(legacy, "onBlockExploded", World.class, int.class, int.class, int.class,
-                    legacyconnector.v1_7_10.net.minecraft.world.Explosion.class);
+            Class<?> X = legacyconnector.v1_7_10.net.minecraft.world.Explosion.class;
+            this.customExplosion = overrides(legacy, "onBlockExploded", World.class, int.class, int.class, int.class, X)
+                    // Forge's onBlockExploded removes the block and tells it: TNT that lights, a bomb that goes off with it, stairs that ask their model block
+                    || hearsExplosion(legacy);
             this.redstoneConnect = overrides(legacy, "canConnectRedstone", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class,
                     int.class, int.class);
             this.checkWeakPower = overrides(legacy, "shouldCheckWeakPower", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class,
                     int.class, int.class);
             this.explosionResistance = ownResistance(legacy);
-            this.explosionDrops = overrides(legacy, "canDropFromExplosion", legacyconnector.v1_7_10.net.minecraft.world.Explosion.class);
+            this.explosionDrops = declaresBelowBlock(legacy, "canDropFromExplosion", X); // the TNT's no counts too: a mod's TNT lights instead of dropping
             // an ore or a spawner built on the vanilla ones inherits their experience
             this.expDrop = declaresBelowBlock(legacy, "getExpDrop", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class);
             this.customRotate = overrides(legacy, "rotateBlock", World.class, int.class, int.class, int.class,
@@ -311,6 +334,7 @@ public final class LegacyBlockCore {
         Binding next = new Binding(replacement);
         this.legacy = replacement;
         this.bound = next;
+        org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710.hosts(replacement);
         java.util.Arrays.fill(lastCollision, null);
         this.dynamicOpaque = null;
         this.subtypeNameKey = null;
@@ -496,6 +520,13 @@ public final class LegacyBlockCore {
         return te ? new LegacyEntityBlockAdapter(legacy, p) : new LegacyPlainBlockAdapter(legacy, p);
     }
 
+    /** Whether the block's {@code onBlockDestroyedByExplosion} does something: a mod's own, TNT's, or that of the block its stairs are made of. */
+    private static boolean hearsExplosion(Block legacy) {
+        return legacy != null && (overrides(legacy, "onBlockDestroyedByExplosion", World.class, int.class, int.class, int.class,
+                legacyconnector.v1_7_10.net.minecraft.world.Explosion.class) || legacy instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockTNT
+                || legacy instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockStairs stairs && hearsExplosion(stairs.mcc$modModel()));
+    }
+
     public static boolean overrides(Object obj, String name, Class<?>... params) {
         return declares(obj, true, name, params);
     }
@@ -526,9 +557,15 @@ public final class LegacyBlockCore {
         return false;
     }
 
+    /** A mod's own liquid as a block: Forge's fluid block, or the {@code ILiquid} of Forge up to 1.5.2, which had no block class for one. */
+    public static boolean ownLiquid(Block legacy) {
+        return legacy instanceof legacyconnector.v1_7_10.net.minecraftforge.fluids.IFluidBlock
+                || legacy instanceof legacyconnector.v1_6_4.net.minecraftforge.liquids.ILiquid;
+    }
+
     /** A block of the water material that is no fluid block: a legacy in-water plant (seaweed, coral). */
     static boolean isWaterPlant(Block legacy) {
-        return legacy.getMaterial() == Material.water && !(legacy instanceof legacyconnector.v1_7_10.net.minecraftforge.fluids.IFluidBlock)
+        return legacy.getMaterial() == Material.water && !ownLiquid(legacy)
                 && !(legacy instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockLiquid);
     }
 
@@ -572,6 +609,8 @@ public final class LegacyBlockCore {
             p.noCollission();
             if (waterPlant) p.forceSolidOn();
         }
+        // the material alone said so: a carpet or a circuit with a collision box of the mod's own still gives way to water and is no ground
+        else if (!material.blocksMovement() && !waterPlant) p.forceSolidOff();
         // 1.7.10 flowing liquids displaced only blocks whose material does not block movement (BlockDynamicLiquid.isBlockSolid); the modern
         // fluid spreads into every block whose collision shape is smaller than ~73% of a cube (blocksMotion), which washed away
         // Traincraft's thin rails (material iron) and the trains' tracks. Blocks that block movement are solid for fluids.
@@ -617,7 +656,7 @@ public final class LegacyBlockCore {
 
     private static SoundType sound(Block.SoundType legacy) {
         if (legacy == null) return SoundType.STONE;
-        SoundType own = ownSound(legacy);
+        SoundType own = OwnBlockSound1710.of(legacy);
         if (own != null) return own;
         SoundType base = namedSound(legacy);
         if (legacy.volume == base.getVolume() && legacy.frequency == base.getPitch()) return base;
@@ -643,26 +682,6 @@ public final class LegacyBlockCore {
             case "anvil" -> SoundType.ANVIL;
             default -> legacy == Block.soundTypeGlass ? SoundType.GLASS : legacy.frequency > 1.2F ? SoundType.METAL : SoundType.STONE;
         };
-    }
-
-    /**
-     * A mod's own sound type (a subclass of 1.7.10's SoundType that names its own break/step/place sounds, as LOTR's treasure piles and plates
-     * do): a modern SoundType playing those sounds, as 1.7.10 played them (hits and falls used the step sound). Null for vanilla's types and
-     * for plain instances, which the name mapping covers.
-     */
-    private static SoundType ownSound(Block.SoundType legacy) {
-        if (legacy.getClass() == Block.SoundType.class || legacy == Block.soundTypeGlass || legacy == Block.soundTypeLadder
-                || legacy == Block.soundTypeAnvil) return null;
-        try {
-            var breaking = org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.soundOrSilence(legacy.getBreakSound());
-            var step = org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.soundOrSilence(legacy.getStepResourcePath());
-            var place = org.kylebeep.legacyconnector.v1_7_10.bridge.SoundBridge.soundOrSilence(legacy.getPlaceSound());
-            if (breaking == null || step == null || place == null) return null;
-            return new SoundType(legacy.volume, legacy.frequency, breaking, step, place, step, step);
-        } catch (RuntimeException | LinkageError e) {
-            LegacyCall.failed("SoundType", legacy, e, null);
-            return null;
-        }
     }
 
     /** As BlockBreakable.shouldSideBeRendered: two neighbouring glass-like blocks of the same kind draw no faces between them. */
@@ -915,13 +934,28 @@ public final class LegacyBlockCore {
 
     /** The mod's own {@code isSideSolid} at the place, or null when its class has none or it failed. */
     Boolean mcc$sideSolid(BlockGetter getter, BlockPos pos, Direction face) {
-        if (!bound.sideSolid || face == null) return null;
+        return bound.sideSolid ? forgeSideSolid(getter, pos, face) : null;
+    }
+
+    /** Forge's {@code isSideSolid} at the place, the default included (a normal cube by the block's word, the game's half shapes); null when it failed. */
+    Boolean forgeSideSolid(BlockGetter getter, BlockPos pos, Direction face) {
+        if (face == null) return null;
         try {
             return legacy.isSideSolid(BlockAccessView.of(getter), pos.getX(), pos.getY(), pos.getZ(),
                     legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.mcc$of(face));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("isSideSolid", legacy, e, null);
             return null;
+        }
+    }
+
+    /** {@code BlockVine}'s question to the block beside it: drawn as a normal block, of a material that blocks movement. Its box was not looked at. */
+    boolean holdsVine() {
+        try {
+            return legacy.renderAsNormalBlock() && legacy.getMaterial().blocksMovement();
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("renderAsNormalBlock", legacy, e, null);
+            return false;
         }
     }
 
@@ -972,12 +1006,15 @@ public final class LegacyBlockCore {
         if (memberDescription != null) return shownKey(memberDescription);
         String shown = shownNameKey();
         String key = shown != null ? shown : legacy.getUnlocalizedName() + ".name";
-        if (!aliased) {
+        String given = shownKey(key);
+        // blocks without a name all have one key: each goes by the modern key it was given (none before it is registered)
+        String own = org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.placeholder(key) ? given : key;
+        if (!aliased && !org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.placeholder(own)) {
             aliased = true;
             // a plain key no lang file has (a block named per metadata through its ItemBlock) shows the name of its metadata 0, as getName does
-            org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.alias(key, this::subtypeNameCandidates);
+            org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.alias(own, this::subtypeNameCandidates);
         }
-        return shownKey(key);
+        return given;
     }
 
     private String shownKey(String key) {
@@ -1203,6 +1240,49 @@ public final class LegacyBlockCore {
         return state.isRedstoneConductor(getter, pos);
     }
 
+    /** Forge's {@code onNeighborChange}: the tile entity beside the block changed (every {@code markDirty} said so), appeared or went. */
+    @HostOverride
+    public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
+        if (!bound.tileChange) {
+            host.mcc$super$onNeighborChange(state, level, pos, neighbor);
+            return;
+        }
+        try {
+            legacy.onNeighborChange(access(level), pos.getX(), pos.getY(), pos.getZ(), neighbor.getX(), neighbor.getY(), neighbor.getZ());
+        } catch (RuntimeException | LinkageError e) {
+            legacyFailure("onNeighborChange", e);
+        }
+    }
+
+    /** Forge's {@code getWeakChanges}: whether the block hears of a tile entity behind the solid block beside it. */
+    @HostOverride
+    public boolean getWeakChanges(BlockState state, LevelReader level, BlockPos pos) {
+        if (!bound.weakChanges) return host.mcc$super$getWeakChanges(state, level, pos);
+        try {
+            return legacy.getWeakChanges(access(level), pos.getX(), pos.getY(), pos.getZ());
+        } catch (RuntimeException | LinkageError e) {
+            legacyFailure("getWeakChanges", e);
+            return false;
+        }
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess access(LevelReader level) {
+        return level instanceof LevelAccessor l ? world(l) : BlockAccessView.of(level);
+    }
+
+    /** The hardness a piston asks for, at the block's place as 1.7.10's {@code canPushBlock} did (-1: it does not move); {@code modern} for a block that has one for all. */
+    public static float pistonHardness(BlockState state, BlockGetter getter, BlockPos pos, float modern) {
+        if (!(state.getBlock() instanceof LegacyBlockAdapter host) || !(getter instanceof Level level)) return modern;
+        LegacyBlockCore core = host.mcc$core();
+        if (core == null || !core.bound.placedHardness) return modern;
+        try {
+            return core.legacy.getBlockHardness(world(level), pos.getX(), pos.getY(), pos.getZ());
+        } catch (RuntimeException | LinkageError e) {
+            core.legacyFailure("getBlockHardness", e);
+            return modern;
+        }
+    }
+
     /** {@code through}: the block sits behind a solid one and hears of the change only when its {@code getWeakChanges} says so. */
     private void tileChanged(LegacyBlockAdapter listener, net.minecraft.server.level.ServerLevel server, BlockPos at, BlockPos tile, boolean through) {
         try {
@@ -1315,6 +1395,11 @@ public final class LegacyBlockCore {
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor, BlockPos from, boolean moving) {
         // what a legacy tile offers per side (canConnectEnergy, accessible slots, ...) can depend on its neighbours: let cached capabilities (Create, pipes) re-ask
         if (!level.isClientSide && state.hasBlockEntity()) level.invalidateCapabilities(pos);
+        // the changed tile entity stands behind a solid block: 1.7.10's func_147453_f called onNeighborChange there too, today's this
+        if (bound.weakChanges && org.kylebeep.legacyconnector.core.NeighbourUpdates.throughABlock(pos, from)) {
+            onNeighborChange(state, level, pos, from);
+            return;
+        }
         try {
             legacy.onNeighborBlockChange(world(level), pos.getX(), pos.getY(), pos.getZ(), BlockBridge.legacyBlock(neighbor.defaultBlockState()));
         } catch (RuntimeException | LinkageError e) {
@@ -1381,12 +1466,20 @@ public final class LegacyBlockCore {
     @HostOverride
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         org.kylebeep.legacyconnector.v1_7_10.bridge.BreakingTool.record(player);
+        return host.mcc$super$playerWillDestroy(level, pos, state, player);
+    }
+
+    /**
+     * {@code onBlockHarvested}: 1.7.10's server (ItemInWorldManager.tryHarvestBlock, removeBlock) called it right before {@code removedByPlayer}, after the
+     * tool was told ({@code Item.onBlockDestroyed}) and the block asked whether it can be harvested; the modern game calls playerWillDestroy before both.
+     * The old client (PlayerControllerMP.onPlayerDestroyBlock) never called it.
+     */
+    private void harvested(Level level, BlockPos pos, BlockState state, Player player) {
         try {
             legacy.onBlockHarvested(world(level), pos.getX(), pos.getY(), pos.getZ(), meta(state), player(player));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("onBlockHarvested", legacy, e, null);
         }
-        return host.mcc$super$playerWillDestroy(level, pos, state, player);
     }
 
     @HostOverride
@@ -1446,9 +1539,10 @@ public final class LegacyBlockCore {
     /**
      * The world holds a legacy fluid as this block (its modern fluid exists for tanks and stacks only), so the engine's fluid physics never see it.
      * 1.7.10 gave every block of the water material water's motion and every block of the lava material lava's, whatever mod made it
-     * (Entity.handleWaterMovement / handleLavaMovement, EntityLivingBase.moveEntityWithHeading): drag 0.8 (lava 0.5) and gravity 0.02 instead of the
-     * normal fall, a lift of 0.04 while jumping, the block's flow ({@code velocityToAddToEntity}, scaled 0.014 as handleMaterialAcceleration did),
-     * no fall damage and no fire in water, fire and damage in lava. Other liquid materials had no motion of their own.
+     * (Entity.handleWaterMovement / handleLavaMovement). That something is in water is told to the game itself, with the flow, the fire put out, the fall
+     * forgotten and the motion of living things ({@link org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710}); here follow the lift of a boat and a
+     * fishing hook ({@link #thingInWater}), and lava: for living things a drag of 0.5, a fall of 0.02 and 0.04 up while jumping, for what lies in it a throw
+     * ({@link #thrownUpByLava}), for all of them fire. Other liquid materials had no motion of their own.
      */
     private void liquidMotion(Level level, BlockPos pos, Entity entity) {
         if (bound.underwater) return; // a water-material plant holds vanilla water: the engine moves the entity already
@@ -1456,34 +1550,115 @@ public final class LegacyBlockCore {
         boolean lava = legacy.getMaterial() == Material.lava;
         if (!water && !lava) return;
         if (entity instanceof Player p && p.getAbilities().flying) return;
+        boolean hosted = entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost && !(entity instanceof net.minecraft.world.entity.LivingEntity);
+        if (water && hosted) return;
+        // only the cell the entity's position is in throws it up, and that need not be the first liquid cell it touches in this tick
+        if (lava && !hosted) thrownUpByLava(entity, pos);
+        boolean boat = water && entity instanceof net.minecraft.world.entity.vehicle.Boat;
+        if (water && !boat && !(entity instanceof net.minecraft.world.entity.projectile.FishingHook)) return;
+        if (water || entity instanceof net.minecraft.world.entity.LivingEntity) {
+            // these moved first, which let every block they touched act on them, and only then lost speed or were lifted
+            BlockPos at = pos.immutable();
+            net.minecraft.world.phys.Vec3 came = entity.getDeltaMovement();
+            if (org.kylebeep.legacyconnector.core.LiquidLast.waits(entity, () -> {
+                // the game's boat tells its blocks a second time in its tick, the old one did once: what they did to its motion now is taken back
+                if (boat && Long.valueOf(level.getGameTime()).equals(LIQUID_TICK.get(entity))) entity.setDeltaMovement(came);
+                else moveInLiquid(level, at, entity, water);
+            })) return;
+        }
+        moveInLiquid(level, pos, entity, water);
+    }
+
+    private void moveInLiquid(Level level, BlockPos pos, Entity entity, boolean water) {
         long now = level.getGameTime();
         Long last = LIQUID_TICK.put(entity, now);
         if (last != null && last == now) return;
         net.minecraft.world.phys.Vec3 v = entity.getDeltaMovement();
-        // the block's flow (Forge fluid blocks push along their flow vector)
-        try {
-            var flow = legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(0, 0, 0);
-            legacy.velocityToAddToEntity(world(level), pos.getX(), pos.getY(), pos.getZ(), EntityBridge.wrap(entity), flow);
-            double len = Math.sqrt(flow.xCoord * flow.xCoord + flow.yCoord * flow.yCoord + flow.zCoord * flow.zCoord);
-            if (len > 1.0E-4D && entity.isPushedByFluid()) v = v.add(flow.xCoord / len * 0.014D, flow.yCoord / len * 0.014D, flow.zCoord / len * 0.014D);
-        } catch (RuntimeException | LinkageError ignored) {
-            // a block without a flow
-        }
-        if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
-            double drag = water ? 0.8D : 0.5D;
-            // the modern fall (0.08) and air drag follow this call in the same tick: +0.06 leaves 1.7.10's 0.02 per tick in a liquid
-            double y = v.y * drag + (entity.isNoGravity() ? 0 : 0.06D);
-            if (isJumping(living)) y += 0.04D;
-            v = new net.minecraft.world.phys.Vec3(v.x * drag, y, v.z * drag);
-        } else {
-            v = v.multiply(0.8D, 0.8D, 0.8D);
-        }
-        entity.setDeltaMovement(v);
-        entity.resetFallDistance();
         if (water) {
-            if (entity.isOnFire()) entity.clearFire();
-        } else if (!level.isClientSide && !entity.fireImmune()) {
-            entity.lavaHurt();
+            entity.setDeltaMovement(thingInWater(level, entity, v));
+            return;
+        }
+        // water came first: what is in both moves as in water
+        if (entity instanceof net.minecraft.world.entity.LivingEntity living && !living.isInWater()) entity.setDeltaMovement(livingInLava(living, v));
+        entity.fallDistance *= 0.5F; // Entity.onEntityUpdate
+        if (!level.isClientSide && !entity.fireImmune()) entity.lavaHurt();
+    }
+
+    /**
+     * EntityLivingBase.moveEntityWithHeading in lava, after the move: half of the motion stays, less a fall of 0.02, and 0.04 more to one that swims up
+     * (onLivingUpdate). EntityFlying's own kept the same and had no fall. The game's update takes this for air and goes on with air's drag and fall, so what
+     * those will do is taken off here: the liquid's motion is the only one. On the ground the drag along it is the block's, not air's, and stays.
+     */
+    private static net.minecraft.world.phys.Vec3 livingInLava(net.minecraft.world.entity.LivingEntity living, net.minecraft.world.phys.Vec3 v) {
+        double drag = 0.5D;
+        if (living instanceof net.minecraft.world.entity.FlyingMob
+                || living instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost host
+                        && host.mcc$legacy() instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityFlying) return v.scale(drag / 0.91D);
+        double y = v.y * drag;
+        if (!living.isNoGravity()) y -= 0.02D;
+        if (isJumping(living)) y += 0.04D;
+        double fall = living.getGravity();
+        if (v.y <= 0.0D && living.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)) fall = Math.min(fall, 0.01D);
+        double along = living.onGround() ? drag : drag / 0.91D;
+        return new net.minecraft.world.phys.Vec3(v.x * along, y / (living instanceof net.minecraft.world.entity.animal.FlyingAnimal ? 0.91D : 0.98D) + fall, v.z * along);
+    }
+
+    /**
+     * What the update of a boat and of a fishing hook did about water: they were lifted by as much of their box as was in it, and floated. Arrows, thrown
+     * things and fireballs lose their motion in the game's own update, everything else (items, orbs, falling blocks, primed TNT, carts) moved as in air.
+     */
+    private static net.minecraft.world.phys.Vec3 thingInWater(Level level, Entity entity, net.minecraft.world.phys.Vec3 v) {
+        if (entity instanceof net.minecraft.world.entity.vehicle.Boat boat) {
+            if (!boat.isControlledByLocalInstance()) return v; // it is moved by the side that steers it
+            // EntityBoat: the motion of the last tick keeps 0.95, then the current pushes (Entity.onEntityUpdate), then the water lifts and halves a fall.
+            // The game's boat falls by its gravity before the next move: taken off here
+            boat.setDeltaMovement(v.x, v.y * 0.949999988079071D, v.z);
+            org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710.carry(boat);
+            v = boat.getDeltaMovement();
+            int deep = fifthsInWater(level, boat, 0.125D);
+            double y = v.y;
+            if (deep < 5) y += 0.03999999910593033D * (deep * 0.2D * 2.0D - 1.0D);
+            else y = (y < 0.0D ? y / 2.0D : y) + 0.007000000216066837D;
+            return new net.minecraft.world.phys.Vec3(v.x, y + boat.getGravity(), v.z);
+        }
+        if (entity instanceof net.minecraft.world.entity.projectile.FishingHook) {
+            int deep = fifthsInWater(level, entity, 0.0D);
+            if (deep == 0) return v;
+            // EntityFishHook: lifted, then 0.8 of the fall and 0.9 of all on top of its 0.92, which follows here; so does the game's fall of 0.03, taken off
+            double y = (v.y + 0.03999999910593033D * (deep * 0.2D * 2.0D - 1.0D)) * 0.8D * 0.9D + 0.03D / 0.92D;
+            return new net.minecraft.world.phys.Vec3(v.x * 0.9D, y, v.z * 0.9D);
+        }
+        return v;
+    }
+
+    /** In how many of five slices of its box, {@code down} lower than it is, an entity has water of any kind (the loop of 1.7.10's boat and fishing hook). */
+    private static int fifthsInWater(Level level, Entity entity, double down) {
+        var box = entity.getBoundingBox();
+        World world = world(level);
+        int found = 0;
+        for (int i = 0; i < 5; i++) {
+            double from = box.minY + (box.maxY - box.minY) * i / 5.0D - down, to = box.minY + (box.maxY - box.minY) * (i + 1) / 5.0D - down;
+            if (world.isAABBInMaterial(AxisAlignedBB.getBoundingBox(box.minX, from, box.minZ, box.maxX, to, box.maxZ), Material.water)) found++;
+        }
+        return found;
+    }
+
+    /** An item or an experience orb of the game whose position is in this block of lava is thrown up (EntityItem.onUpdate, EntityXPOrb.onUpdate). */
+    private static void thrownUpByLava(Entity entity, BlockPos pos) {
+        boolean item = entity instanceof net.minecraft.world.entity.item.ItemEntity;
+        if (!item && !(entity instanceof net.minecraft.world.entity.ExperienceOrb)) return;
+        // the old position of both was the middle of their box (yOffset = height / 2), today's is its bottom
+        double up = entity.getBbHeight() / 2.0D, y = entity.getY() + up;
+        if (!BlockPos.containing(entity.getX(), y, entity.getZ()).equals(pos)) return;
+        var random = entity.getRandom();
+        if (item) {
+            boolean looks = (int) entity.xo != (int) entity.getX() || (int) (entity.yo + up) != (int) y || (int) entity.zo != (int) entity.getZ()
+                    || entity.tickCount % 25 == 0;
+            if (looks) entity.setDeltaMovement((random.nextFloat() - random.nextFloat()) * 0.2F, 0.2F, (random.nextFloat() - random.nextFloat()) * 0.2F);
+        } else {
+            // 1.7.10 did it between the orb's fall (0.03) and its move, here its drag (0.98) and the next fall come before that move
+            entity.setDeltaMovement((random.nextFloat() - random.nextFloat()) * 0.2F / 0.98D, (0.2F + 0.03D) / 0.98D,
+                    (random.nextFloat() - random.nextFloat()) * 0.2F / 0.98D);
         }
     }
 
@@ -1506,26 +1681,10 @@ public final class LegacyBlockCore {
             // 1.7.10 called onEntityWalking once per step (when distanceWalkedModified passed nextStepDistance, with the step sound); the
             // modern stepOn runs on every move on the block, gravity's nudge of an entity standing still included, so a block that dings
             // or acts per step (ChromatiCraft's crystal blocks) did it every tick
-            if (!mcc$stepped(entity)) return;
+            if (!org.kylebeep.legacyconnector.core.entity.Footsteps.stepped(entity)) return;
             legacy.onEntityWalking(world(level), pos.getX(), pos.getY(), pos.getZ(), EntityBridge.wrap(entity));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("onEntityWalking", legacy, e, null);
-        }
-    }
-
-    /** The walked distance at which each entity takes its next step (1.7.10's nextStepDistance, on the modern moveDist). */
-    // identity keys: Entity.equals compares ids, so in singleplayer the client player and the server player shared one entry, each side's
-    // distance reset the other's, and a block acting per step (ChromatiCraft's crystal altar dings) acted many times per step
-    private static final java.util.Map<Entity, float[]> NEXT_STEP = new com.google.common.collect.MapMaker().weakKeys().makeMap();
-
-    public static boolean mcc$stepped(Entity entity) {
-        float walked = entity.moveDist;
-        float[] next = NEXT_STEP.computeIfAbsent(entity, e -> new float[] {walked});
-        synchronized (next) {
-            if (walked < next[0] - 1.0F) next[0] = walked; // a reset distance (respawn, dimension change)
-            if (walked < next[0]) return false;
-            next[0] = (int) walked + 1;
-            return true;
         }
     }
 
@@ -1542,7 +1701,7 @@ public final class LegacyBlockCore {
     @HostOverride
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter getter, BlockPos pos) {
         try {
-            if ((bound.customHardness || !SCRIPT_HARDNESS.isEmpty() && SCRIPT_HARDNESS.contains(legacy)) && getter instanceof LevelAccessor level) {
+            if ((bound.customHardness || bound.toolAsked || !SCRIPT_HARDNESS.isEmpty() && SCRIPT_HARDNESS.contains(legacy)) && getter instanceof LevelAccessor level) {
                 return legacy.getPlayerRelativeBlockHardness(player(player), world(level), pos.getX(), pos.getY(), pos.getZ());
             }
             return host.mcc$super$getDestroyProgress(state, player, getter, pos);
@@ -1746,16 +1905,25 @@ public final class LegacyBlockCore {
 
     @HostOverride
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (level instanceof ReadyChunksView line) level = line.level();
         // air and liquids are never targeted (1.7.10's canCollideCheck): a mod fluid (Thaumcraft's purifying fluid) broke at a click
         if (legacy.getMaterial() == Material.air || legacy.getMaterial().isLiquid()) return Shapes.empty();
         if (bound.ownRaycast && context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext entityContext
                 && entityContext.getEntity() instanceof net.minecraft.world.entity.player.Player player && level instanceof net.minecraft.world.level.Level l) {
-            VoxelShape part = targetedPart(l, pos, player);
+            VoxelShape part = targetedPart(l, pos, player, false);
             if (part != null) return part;
         }
-        if (bound.selectedBox && level instanceof LevelAccessor acc) {
-            // IndustrialCraft 2's cables never set their block bounds (full blocks) and answer the selection box from their tile entity:
-            // 1.7.10 outlined and ray traced that box (collisionRayTrace aside), here it is the shape.
+        LegacyRayContext trace = context instanceof LegacyRayContext t ? t : null;
+        if (trace != null && bound.tracedByMods) {
+            VoxelShape met = askedByTrace(trace, pos);
+            if (met != null) return met;
+        }
+        if (bound.selectedBox && !bound.ownRaycast && level instanceof LevelAccessor acc) {
+            VoxelShape met = tracedBounds(trace != null ? trace.world : world(acc), pos);
+            if (met != null) return met;
+        }
+        if (trace == null && bound.selectedBox && bound.ownRaycast && level instanceof LevelAccessor acc) {
+            // asked without a player, whose look the block's own trace answers above: the selection box, since such a block (a cable) may leave its bounds full
             synchronized (legacy) {
                 int[] here = org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.enter();
                 try {
@@ -1763,8 +1931,6 @@ public final class LegacyBlockCore {
                     if (box != null) {
                         VoxelShape selected = Shapes.create(Math.max(0, box.minX - pos.getX()), Math.max(0, box.minY - pos.getY()), Math.max(0, box.minZ - pos.getZ()),
                                 Math.min(1, box.maxX - pos.getX()), Math.min(1, box.maxY - pos.getY()), Math.min(1, box.maxZ - pos.getZ()));
-                        // an empty selection box (Thaumcraft's aura nodes) is not drawn (see hidesOutline), but 1.7.10's ray traces (the player's
-                        // crosshair too, so a wand's right-click reaches the node) still hit the block's bounds
                         if (!selected.isEmpty()) return selected;
                     }
                 } catch (RuntimeException | LinkageError e) {
@@ -1783,11 +1949,12 @@ public final class LegacyBlockCore {
             return s;
         }
         // No world at all (a state cache built at resource load, e.g. MoreCulling's): legacy code that walks neighbours (Booze's grape vine) can loop forever on it
-        if (!(level instanceof net.minecraft.world.level.LevelReader) && !org.kylebeep.legacyconnector.core.LightViews.hasLitChunks(level)) return Shapes.block();
+        // (a mod's trace has one, whatever view of it the clip reads)
+        if (trace == null && !(level instanceof net.minecraft.world.level.LevelReader) && !org.kylebeep.legacyconnector.core.LightViews.hasLitChunks(level)) return Shapes.block();
         synchronized (legacy) {
             int[] here = org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.enter();
             try {
-                legacy.setBlockBoundsBasedOnState(BlockAccessView.of(level), pos.getX(), pos.getY(), pos.getZ());
+                legacy.setBlockBoundsBasedOnState(trace != null ? trace.world : BlockAccessView.of(level), pos.getX(), pos.getY(), pos.getZ());
                 return boundsShape();
             } catch (RuntimeException | LinkageError e) {
                 // Shapes are also computed without a world (state cache init, worldgen) where legacy code expects its
@@ -1801,11 +1968,100 @@ public final class LegacyBlockCore {
     }
 
     /**
+     * What {@code Block.collisionRayTrace} met of a block with a selection box of its own: the bounds, never that box, which was only drawn. It was asked for
+     * the outline in every frame, and what it left in the bounds was there for the next trace, which first let the block set them for the position. Null when
+     * the block cannot be asked.
+     */
+    private VoxelShape tracedBounds(World world, BlockPos pos) {
+        synchronized (legacy) {
+            int[] here = org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.enter();
+            try {
+                selectionBox(legacy, world, pos.getX(), pos.getY(), pos.getZ());
+                legacy.setBlockBoundsBasedOnState(world, pos.getX(), pos.getY(), pos.getZ());
+                return boundsShape();
+            } catch (RuntimeException | LinkageError e) {
+                shapeFailure(e);
+                return null;
+            } finally {
+                org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.leave(here);
+            }
+        }
+    }
+
+    /** The selection box relative to the block, however far it leaves the cell; null when there is none to see. */
+    private VoxelShape selectionShape(World world, BlockPos pos) {
+        synchronized (legacy) {
+            int[] here = org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.enter();
+            try {
+                AxisAlignedBB box = selectionBox(legacy, world, pos.getX(), pos.getY(), pos.getZ());
+                if (box == null) return null;
+                double x1 = box.minX - pos.getX(), y1 = box.minY - pos.getY(), z1 = box.minZ - pos.getZ();
+                double x2 = box.maxX - pos.getX(), y2 = box.maxY - pos.getY(), z2 = box.maxZ - pos.getZ();
+                return reachable(x1, y1, z1, x2, y2, z2) ? Shapes.create(x1, y1, z1, x2, y2, z2) : null;
+            } catch (RuntimeException | LinkageError e) {
+                shapeFailure(e);
+                return null;
+            } finally {
+                org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.leave(here);
+            }
+        }
+    }
+
+    /** The block's own {@code collisionRayTrace} for a mod's {@code World.rayTraceBlocks}; null when it failed (the block's bounds then stand). */
+    private VoxelShape askedByTrace(LegacyRayContext trace, BlockPos pos) {
+        try {
+            return trace.ask(pos, (from, to) -> ownTrace(trace.world, pos, from, to, () -> {}));
+        } catch (RuntimeException | LinkageError e) {
+            shapeFailure(e);
+            return null;
+        }
+    }
+
+    /** Asks the block's own trace under its lock. {@code whenMet} runs while the bounds are those the trace left; they are put back afterwards. */
+    private legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition ownTrace(World world, BlockPos pos, net.minecraft.world.phys.Vec3 from,
+            net.minecraft.world.phys.Vec3 to, Runnable whenMet) {
+        var start = legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(from.x, from.y, from.z);
+        var end = legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(to.x, to.y, to.z);
+        synchronized (legacy) {
+            double x1 = legacy.getBlockBoundsMinX(), y1 = legacy.getBlockBoundsMinY(), z1 = legacy.getBlockBoundsMinZ();
+            double x2 = legacy.getBlockBoundsMaxX(), y2 = legacy.getBlockBoundsMaxY(), z2 = legacy.getBlockBoundsMaxZ();
+            int[] here = org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.enter();
+            try {
+                var hit = legacy.collisionRayTrace(world, pos.getX(), pos.getY(), pos.getZ(), start, end);
+                if (hit != null) whenMet.run();
+                return hit;
+            } finally {
+                org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.leave(here);
+                legacy.setBlockBounds((float) x1, (float) y1, (float) z1, (float) x2, (float) y2, (float) z2);
+            }
+        }
+    }
+
+    /**
+     * What an arrow, a thrown thing or a fireball of the game meets on its way through a block with a trace of its own: 1.7.10 traced their step with
+     * {@code World.func_147447_a}, which asked the block. Such an entity never collides by its box, so its step is the line. Null when the block cannot be asked.
+     */
+    private VoxelShape metInFlight(Level level, BlockPos pos, Entity flying) {
+        var from = org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, flying.position());
+        var to = org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, flying.position().add(flying.getDeltaMovement()));
+        VoxelShape[] left = new VoxelShape[1];
+        try {
+            var hit = ownTrace(world(level), pos, org.kylebeep.legacyconnector.core.TraceContext.entry(pos, from, to), to, () -> left[0] = boundsShape());
+            if (hit == null) return Shapes.empty();
+            return org.kylebeep.legacyconnector.core.TraceContext.hitPart(pos, left[0], from, to, hit.hitVec == null ? null : hit.hitVec.mcc$modern(), hit.sideHit);
+        } catch (RuntimeException | LinkageError e) {
+            shapeFailure(e);
+            return null;
+        }
+    }
+
+    /**
      * What the player's crosshair targets in a multipart block: the part the block's own {@code collisionRayTrace} hits along the player's look (the bounds it leaves are the
      * part's), so a ray through the empty part of the cell reaches the block behind (a second wire is placed against a wall that already carries one). Empty when the ray meets
-     * no part, null when the block cannot be asked (the ordinary shape then applies).
+     * no part, null when the block cannot be asked (the ordinary shape then applies). Where the bounds it leaves are not those of the hit, the click goes by the
+     * hit; {@code drawn}: the outline, which 1.7.10 drew by the bounds all the same.
      */
-    private VoxelShape targetedPart(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player) {
+    private VoxelShape targetedPart(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, boolean drawn) {
         var eye = player.getEyePosition();
         var look = player.getViewVector(1.0F);
         double reach = player.blockInteractionRange() + 1.0;
@@ -1846,7 +2102,10 @@ public final class LegacyBlockCore {
                 double minX = legacy.getBlockBoundsMinX(), minY = legacy.getBlockBoundsMinY(), minZ = legacy.getBlockBoundsMinZ();
                 double maxX = legacy.getBlockBoundsMaxX(), maxY = legacy.getBlockBoundsMaxY(), maxZ = legacy.getBlockBoundsMaxZ();
                 if (maxX <= minX || maxY <= minY || maxZ <= minZ) return null;
-                return clampedBox(minX, minY, minZ, maxX, maxY, maxZ, 1);
+                VoxelShape left = clampedBox(minX, minY, minZ, maxX, maxY, maxZ, 1);
+                if (drawn) return left;
+                VoxelShape part = org.kylebeep.legacyconnector.core.TraceContext.hitPart(pos, left, eye, end, hit.hitVec == null ? null : hit.hitVec.mcc$modern(), hit.sideHit);
+                return part == null ? left : part;
             } catch (RuntimeException | LinkageError e) {
                 shapeFailure(e);
                 return null;
@@ -1855,6 +2114,15 @@ public final class LegacyBlockCore {
                 legacy.setBlockBounds((float) x1, (float) y1, (float) z1, (float) x2, (float) y2, (float) z2);
             }
         }
+    }
+
+    /** See {@link org.kylebeep.legacyconnector.core.DrawnWhole}. */
+    VoxelShape drawnWhole(Level level, BlockPos pos, Player player) {
+        if (!bound.ownRaycast && !bound.selectedBox || legacy.getMaterial() == Material.air || legacy.getMaterial().isLiquid()) return null;
+        if (bound.selectedBox) {
+            return bound.ownRaycast ? null : org.kylebeep.legacyconnector.core.DrawnWhole.differing(selectionShape(world(level), pos), tracedBounds(world(level), pos));
+        }
+        return org.kylebeep.legacyconnector.core.DrawnWhole.differing(targetedPart(level, pos, player, true), targetedPart(level, pos, player, false));
     }
 
     /** How far a selection box may reach out of its block's cell, in blocks. */
@@ -1897,18 +2165,19 @@ public final class LegacyBlockCore {
                 && x2 <= 1 + SELECTION_REACH && y2 <= 1 + SELECTION_REACH && z2 <= 1 + SELECTION_REACH;
     }
 
-    /** True when the block's legacy selection box is empty: the shape stays targetable (ray traces use the bounds) but no outline is drawn. */
+    /** True when the block's legacy selection box is none or empty: the shape stays targetable (ray traces use the bounds) but no outline is drawn. */
     public boolean hidesOutline(BlockGetter level, BlockPos pos) {
         if (!bound.selectedBox || !(level instanceof LevelAccessor acc)) return false;
         synchronized (legacy) {
             int[] here = org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.enter();
             try {
                 AxisAlignedBB box = selectionBox(legacy, world(acc), pos.getX(), pos.getY(), pos.getZ());
-                if (box != null && bound.ownRaycast && reachable(box.minX - pos.getX(), box.minY - pos.getY(), box.minZ - pos.getZ(),
-                        box.maxX - pos.getX(), box.maxY - pos.getY(), box.maxZ - pos.getZ())) return false; // the target itself, see wholeSelection
-                return box != null && (box.maxX - pos.getX() <= 0 || box.maxY - pos.getY() <= 0 || box.maxZ - pos.getZ() <= 0
+                if (box == null) return !bound.ownRaycast;
+                if (reachable(box.minX - pos.getX(), box.minY - pos.getY(), box.minZ - pos.getZ(),
+                        box.maxX - pos.getX(), box.maxY - pos.getY(), box.maxZ - pos.getZ())) return false; // drawn: the target itself (wholeSelection) or drawnWhole
+                return box.maxX - pos.getX() <= 0 || box.maxY - pos.getY() <= 0 || box.maxZ - pos.getZ() <= 0
                         || box.minX - pos.getX() >= 1 || box.minY - pos.getY() >= 1 || box.minZ - pos.getZ() >= 1
-                        || box.maxX <= box.minX || box.maxY <= box.minY || box.maxZ <= box.minZ);
+                        || box.maxX <= box.minX || box.maxY <= box.minY || box.maxZ <= box.minZ;
             } catch (RuntimeException | LinkageError e) {
                 LegacyCall.failed("hidesOutline", legacy, e, null);
                 return false;
@@ -1949,7 +2218,21 @@ public final class LegacyBlockCore {
 
     @HostOverride
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
+        if ((bound.ownRaycast || bound.selectedBox) && org.kylebeep.legacyconnector.core.TraceContext.flies(context) && getter instanceof Level flown
+                && legacy.getMaterial() != Material.air && !legacy.getMaterial().isLiquid()) {
+            Entity flying = ((net.minecraft.world.phys.shapes.EntityCollisionContext) context).getEntity();
+            // only the arrow left out blocks without a collision box (EntityArrow asked func_147447_a so, EntityThrowable and EntityFireball asked for every block)
+            if (flying instanceof net.minecraft.world.entity.projectile.AbstractArrow
+                    && (!bound.hasCollision || bound.customCollisionBox && !hasBox(world(flown), pos))) return Shapes.empty();
+            VoxelShape met = bound.ownRaycast ? metInFlight(flown, pos, flying) : tracedBounds(world(flown), pos);
+            if (met != null) return met;
+        }
         if (!bound.hasCollision) return Shapes.empty();
+        if (context instanceof LegacyRayContext trace) {
+            // ignoreBlockWithoutBoundingBox: 1.7.10 asked only whether there is a collision box, then traced the block as always
+            return bound.customCollisionBox && !hasBox(trace.world, pos) ? Shapes.empty() : getShape(state, getter, pos, context);
+        }
+        if (getter instanceof ReadyChunksView line) getter = line.level();
         // a chunk or a mod's own view of a level (Sable's ship collision) reads the level it views (see LevelViews)
         LevelAccessor viewed = org.kylebeep.legacyconnector.core.LevelViews.of(getter);
         if (viewed == null) {
@@ -1961,6 +2244,20 @@ public final class LegacyBlockCore {
         VoxelShape shape = collisionShape(state, getter, viewed, pos, context);
         if (viewed != null) lastCollision[meta(state)] = shape;
         return shape;
+    }
+
+    private boolean hasBox(World world, BlockPos pos) {
+        synchronized (legacy) {
+            int[] here = org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.enter();
+            try {
+                return legacy.getCollisionBoundingBoxFromPool(world, pos.getX(), pos.getY(), pos.getZ()) != null;
+            } catch (RuntimeException | LinkageError e) {
+                shapeFailure(e);
+                return true;
+            } finally {
+                org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.leave(here);
+            }
+        }
     }
 
     /**
@@ -2095,6 +2392,7 @@ public final class LegacyBlockCore {
     @HostOverride
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest,
             net.minecraft.world.level.material.FluidState fluid) {
+        if (!level.isClientSide) harvested(level, pos, state, player);
         if (!bound.customRemoval) return host.mcc$super$onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
         try {
             return legacy.removedByPlayer(World.mcc$wrap(level), (EntityPlayer) EntityBridge.wrap(player), pos.getX(), pos.getY(), pos.getZ(), willHarvest);
@@ -2360,6 +2658,13 @@ public final class LegacyBlockCore {
                 LegacyCall.failed("canHarvestBlock", legacy, e, null);
                 // fall through to the default tool check
             }
+        } else if (bound.toolAsked && player != null) {
+            try {
+                Boolean own = legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$toolHarvests(legacy, player(player), meta(state));
+                if (own != null) return own;
+            } catch (RuntimeException | LinkageError e) {
+                LegacyCall.failed("getHarvestTool", legacy, e, null);
+            }
         }
         return host.mcc$super$canHarvestBlock(state, level, pos, player);
     }
@@ -2370,6 +2675,7 @@ public final class LegacyBlockCore {
         if (bound.customHarvest && level instanceof ServerLevel) {
             try {
                 legacy.harvestBlock(World.mcc$wrap(level), (EntityPlayer) EntityBridge.wrap(player), pos.getX(), pos.getY(), pos.getZ(), meta(state));
+                ownExperience((ServerLevel) level, player, pos, state, be, tool);
                 return;
             } catch (RuntimeException | LinkageError e) {
                 LegacyCall.failed("playerDestroy", legacy, e, null);
@@ -2378,6 +2684,58 @@ public final class LegacyBlockCore {
         }
         host.mcc$super$playerDestroy(level, player, pos, state, be, tool);
         player.causeFoodExhaustion(HARVEST_EXHAUSTION - 0.005F); // the game's own playerDestroy took 0.005
+    }
+
+    /** 1.7.10 dropped the experience after harvestBlock, whoever dropped the items: what the break event answered, by default the block's getExpDrop without silk touch. */
+    private void ownExperience(ServerLevel level, Player player, BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity be,
+            net.minecraft.world.item.ItemStack tool) {
+        try {
+            World world = World.mcc$wrap(level);
+            int exp = org.kylebeep.legacyconnector.core.BreakExperience.due(level, pos, () -> {
+                if (!bound.expDrop || org.kylebeep.legacyconnector.core.BreakExperience.silkTouch(level, tool)
+                        && legacy.canSilkHarvest(world, player(player), pos.getX(), pos.getY(), pos.getZ(), meta(state))) return 0;
+                return getExpDrop(state, level, pos, be, player, tool);
+            });
+            if (exp > 0) legacy.dropXpOnBlockBreak(world, pos.getX(), pos.getY(), pos.getZ(), exp);
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("dropXpOnBlockBreak", legacy, e, null);
+        }
+    }
+
+    /** BlockDynamicLiquid.func_149809_q: not into its own material or lava's, nor (func_149807_p) into a portal's or one that blocks movement. */
+    boolean mcc$fluidProof(net.minecraft.world.level.material.Fluid fluid) {
+        try {
+            var material = legacy.getMaterial();
+            if (material == null) return false;
+            return material == legacyconnector.v1_7_10.net.minecraft.block.material.Material.portal
+                    || material == legacyconnector.v1_7_10.net.minecraft.block.material.Material.lava
+                    || material == legacyconnector.v1_7_10.net.minecraft.block.material.Material.water && net.minecraft.world.level.material.Fluids.WATER.isSame(fluid)
+                    || material.blocksMovement();
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("getMaterial", legacy, e, null);
+            return false;
+        }
+    }
+
+    /** What BlockLiquid.func_149805_n and BlockDynamicLiquid.updateTick ask of the block beside or below lava. */
+    boolean mcc$waterMaterial() {
+        try {
+            return legacy.getMaterial() == legacyconnector.v1_7_10.net.minecraft.block.material.Material.water;
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("getMaterial", legacy, e, null);
+            return false;
+        }
+    }
+
+    /** Whether a ray trace goes through the block, by its own canCollideCheck. */
+    boolean mcc$passedByRays(BlockState state, boolean liquids) {
+        if (!bound.rayRule) return false;
+        try {
+            return !legacy.canCollideCheck(meta(state), liquids);
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("canCollideCheck", legacy, e, null);
+            return false;
+        }
     }
 
     /** What 1.7.10's {@code Block.harvestBlock} added to the player's exhaustion for every block, five times what the game takes now. */
@@ -2418,6 +2776,13 @@ public final class LegacyBlockCore {
         return left;
     }
 
+    /** The chance of each stack of a block an explosion of this size breaks ({@code Explosion.doExplosionB}; null: not by one that loses drops): up to 1.4.7 the same for every size. */
+    static float explosionChance(Block legacy, Float size) {
+        if (size == null) return 1.0F;
+        if (legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore15(legacy)) return 0.3F;
+        return size <= 1.0F ? 1.0F : 1.0F / size;
+    }
+
     /** What the legacy block drops for the loot call: itself under silk touch where it says so, else its {@code getDrops} with the tool's fortune. */
     public static List<ItemStack> legacyDrops(Block legacy, LootParams.Builder params, int meta) {
         ServerLevel level = params.getLevel();
@@ -2444,7 +2809,7 @@ public final class LegacyBlockCore {
             try {
                 legacy.mcc$harvester(breaker instanceof Player p ? player(p) : null);
                 Float blast = params.getOptionalParameter(LootContextParams.EXPLOSION_RADIUS); // only where the game's own blocks lose drops too
-                legacyDrops = brokenDrops(legacy, w, pos.getX(), pos.getY(), pos.getZ(), meta, blast == null || blast <= 1.0F ? 1.0F : 1.0F / blast, fortune);
+                legacyDrops = brokenDrops(legacy, w, pos.getX(), pos.getY(), pos.getZ(), meta, explosionChance(legacy, blast), fortune);
             } catch (RuntimeException | LinkageError e) {
                 LegacyCall.failed("getDrops", legacy, e, null);
                 // drops asked for a block whose position holds something else (a Create contraption putting a RotaryCraft engine

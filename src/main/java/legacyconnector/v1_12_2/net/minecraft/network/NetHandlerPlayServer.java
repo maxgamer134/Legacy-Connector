@@ -314,13 +314,10 @@ public class NetHandlerPlayServer implements legacyconnector.v1_12_2.net.minecra
         p.connection.handlePlayerAction(packet.mcc$modern());
     }
 
-    /**
-     * Ticks the connection by hand. A real player's connection is ticked by the server already (a second tick would double the keep-alive and
-     * flying checks), so only the handler of a fake player, which nothing else ticks, runs.
-     */
+    /** Ticks the connection by hand, whoever its player is, as 1.12.2 did: a real player's is ticked by the server too, a fake player's by nothing else. */
     public void update() {
         var p = player == null ? null : player.mcc$serverPlayer();
-        if (p != null && p.connection != null && p instanceof net.neoforged.neoforge.common.util.FakePlayer) p.connection.tick();
+        if (p != null && p.connection != null) p.connection.tick();
     }
 
     /** Hands over a movement packet a mod builds for its player. */

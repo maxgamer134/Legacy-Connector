@@ -93,6 +93,33 @@ public final class HostForwards1122 {
         return (Boolean) run(legacy, "canBeRidden", () -> legacy.mcc$canBeRidden(mount));
     }
 
+    /** The entity whose old default {@code isOnSameTeam} asks the modern game: its host answers that one question without the mod's class. */
+    private static final ThreadLocal<Entity> OLD_DEFAULT = new ThreadLocal<>();
+
+    /** What the old default asks the modern game, whoever called it: a mod's code, or the mod's override through super. */
+    public static boolean alliedByTheGame(Entity legacy, net.minecraft.world.entity.Entity other) {
+        Entity before = OLD_DEFAULT.get();
+        OLD_DEFAULT.set(legacy);
+        try {
+            return legacy.mcc$entity.isAlliedTo(other);
+        } finally {
+            if (before == null) OLD_DEFAULT.remove();
+            else OLD_DEFAULT.set(before);
+        }
+    }
+
+    /** {@code Entity.isOnSameTeam(other)} of a mod's class; null for the modern answer, which the old default asks for itself. */
+    public static Boolean allied(Entity legacy, net.minecraft.world.entity.Entity other) {
+        if (legacy == null || other == null) return null;
+        if (OLD_DEFAULT.get() == legacy) {
+            OLD_DEFAULT.remove(); // that question alone
+            return null;
+        }
+        if (!Hosts1122.answers(legacy.getClass(), "isOnSameTeam", Entity.class)) return null;
+        Entity wrapped = EntityBridge1122.wrap(other);
+        return wrapped == null ? null : (Boolean) run(legacy, "isOnSameTeam", () -> legacy.isOnSameTeam(wrapped));
+    }
+
     /**
      * {@code EntityLiving.canBeLeashedTo(player)}, asked when a player uses a lead on the entity; null when neither the class nor the mob it extends overrides it
      * (the modern check then stands).
@@ -405,7 +432,7 @@ public final class HostForwards1122 {
 
     /** {@code handleWaterMovement}: whether the entity is in water after it; the splash runs when the game's own method finds the entity falling in. */
     public static Boolean inWater(Entity legacy, Runnable splash) {
-        return declares(legacy, "handleWaterMovement") ? (Boolean) guarded(legacy, "handleWaterMovement", () -> legacy.mcc$handleWater(splash)) : null;
+        return answers(legacy, "handleWaterMovement") ? (Boolean) guarded(legacy, "handleWaterMovement", () -> legacy.mcc$handleWater(splash)) : null;
     }
 
     /** {@code getMaxFallHeight}: how deep a drop the mob's paths take. */

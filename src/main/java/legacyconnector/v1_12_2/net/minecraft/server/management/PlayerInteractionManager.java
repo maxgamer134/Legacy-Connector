@@ -83,16 +83,15 @@ public class PlayerInteractionManager {
         if (sp != null && serverWorld != null && serverWorld.mcc$level() instanceof net.minecraft.server.level.ServerLevel level) sp.gameMode.setLevel(level);
     }
 
-    /** The player's block reach (the modern block interaction range attribute; 5 for a detached manager, as Forge's default). */
+    /** The player's block reach as Forge counted it: 5 in every game mode until a mod changes it, also for a detached manager. */
     public double getBlockReachDistance() {
         var sp = mcc$player();
-        return sp != null ? sp.blockInteractionRange() : mcc$reach;
+        return sp != null ? org.kylebeep.legacyconnector.core.host.BlockReach.of(sp) : mcc$reach;
     }
 
     public void setBlockReachDistance(double distance) {
         var sp = mcc$player();
-        var attribute = sp == null ? null : sp.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
-        if (attribute != null) attribute.setBaseValue(distance);
+        if (sp != null) org.kylebeep.legacyconnector.core.host.BlockReach.set(sp, distance);
         else mcc$reach = distance;
     }
 
@@ -106,22 +105,18 @@ public class PlayerInteractionManager {
     public void onBlockClicked(BlockPos pos, EnumFacing side) {
         var sp = mcc$player();
         if (sp == null || pos == null) return;
-        sp.gameMode.handleBlockBreakAction(pos.mcc$modern(), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
-                side == null ? net.minecraft.core.Direction.UP : side.mcc$modern(), sp.level().getMaxBuildHeight(), 0);
+        org.kylebeep.legacyconnector.core.Digging.start(sp, pos.mcc$modern(), side == null ? net.minecraft.core.Direction.UP : side.mcc$modern());
     }
 
     public void blockRemoving(BlockPos pos) {
         var sp = mcc$player();
         if (sp == null || pos == null) return;
-        sp.gameMode.handleBlockBreakAction(pos.mcc$modern(), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK,
-                net.minecraft.core.Direction.UP, sp.level().getMaxBuildHeight(), 0);
+        org.kylebeep.legacyconnector.core.Digging.finish(sp, pos.mcc$modern());
     }
 
     public void cancelDestroyingBlock() {
         var sp = mcc$player();
-        if (sp == null) return;
-        sp.gameMode.handleBlockBreakAction(sp.blockPosition(), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK,
-                net.minecraft.core.Direction.UP, sp.level().getMaxBuildHeight(), 0);
+        if (sp != null) org.kylebeep.legacyconnector.core.Digging.cancel(sp);
     }
 
     /**
@@ -232,7 +227,8 @@ public class PlayerInteractionManager {
                 : net.minecraft.world.InteractionHand.MAIN_HAND;
         var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(pos.getX() + hitX, pos.getY() + hitY, pos.getZ() + hitZ),
                 facing == null ? net.minecraft.core.Direction.UP : facing.mcc$modern(), pos.mcc$modern(), false);
-        var result = sp.gameMode.useItemOn(sp, sp.level(), sp.getItemInHand(interaction), interaction, hit);
+        var result = org.kylebeep.legacyconnector.core.PlayerCalls.Asked.clicking(hit.getBlockPos(),
+                () -> sp.gameMode.useItemOn(sp, sp.level(), sp.getItemInHand(interaction), interaction, hit));
         return result.consumesAction() ? legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.SUCCESS
                 : result == net.minecraft.world.InteractionResult.FAIL ? legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.FAIL
                 : legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.PASS;
@@ -248,8 +244,16 @@ public class PlayerInteractionManager {
     public EnumActionResult processRightClick(EntityPlayer player, World world, ItemStack stack, EnumHand hand) {
         var sp = player != null && player.mcc$entity instanceof net.minecraft.server.level.ServerPlayer p ? p : mcc$player();
         if (sp == null || world == null || world.mcc$level() == null) return EnumActionResult.PASS;
-        return EnumActionResult.mcc$of(sp.gameMode.useItem(sp, world.mcc$level(), Stacks1122.toModernLive(stack), hand == EnumHand.OFF_HAND
+        var item = stack.getItem();
+        int count = stack.getCount(), damage = stack.getMetadata();
+        var result = EnumActionResult.mcc$of(sp.gameMode.useItem(sp, world.mcc$level(), Stacks1122.toModernLive(stack), hand == EnumHand.OFF_HAND
                 ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND));
+        // the game told a client; a handler a mod gave to a player without one hears of a changed stack here, as 1.12.2 ended the use
+        if (player instanceof EntityPlayerMP mp && mp.mcc$ownHandler() != null && !mp.isHandActive()) {
+            ItemStack held = mp.getHeldItem(hand);
+            if (held.getItem() != item || held.getCount() != count || held.getMetadata() != damage) mp.sendContainerToPlayer(EntityPlayer.mcc$get$inventoryContainer(mp));
+        }
+        return result;
     }
 
 }

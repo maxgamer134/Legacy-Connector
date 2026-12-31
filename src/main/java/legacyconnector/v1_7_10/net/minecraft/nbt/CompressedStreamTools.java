@@ -18,11 +18,11 @@ import org.kylebeep.legacyconnector.core.network.PeerNbt;
 /** NBT file/stream IO (the format did not change between 1.7.10 and 1.21). */
 public class CompressedStreamTools {
     public static NBTTagCompound readCompressed(InputStream in) throws IOException {
-        return new NBTTagCompound(NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap()));
+        return new NBTTagCompound(org.kylebeep.legacyconnector.v1_7_10.bridge.PlayerTags1710.give(NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap())));
     }
 
     public static void writeCompressed(NBTTagCompound tag, OutputStream out) throws IOException {
-        NbtIo.writeCompressed(tag.mcc$modern(), out);
+        NbtIo.writeCompressed(org.kylebeep.legacyconnector.v1_7_10.bridge.PlayerTags1710.take(tag.mcc$modern()), out);
     }
 
     public static byte[] compress(NBTTagCompound tag) throws IOException {
@@ -36,11 +36,11 @@ public class CompressedStreamTools {
     }
 
     public static NBTTagCompound read(DataInput in) throws IOException {
-        return new NBTTagCompound(NbtIo.read(in));
+        return new NBTTagCompound(org.kylebeep.legacyconnector.v1_7_10.bridge.PlayerTags1710.give(NbtIo.read(in)));
     }
 
     public static void write(NBTTagCompound tag, DataOutput out) throws IOException {
-        NbtIo.write(tag.mcc$modern(), out);
+        NbtIo.write(org.kylebeep.legacyconnector.v1_7_10.bridge.PlayerTags1710.take(tag.mcc$modern()), out);
     }
 
     /**
@@ -91,9 +91,12 @@ public class CompressedStreamTools {
         return read((DataInput) in);
     }
 
+    /** The whole tag is made before the file is opened, which empties it: what stops the making leaves the old file as it is. */
     public static void write(NBTTagCompound tag, File file) throws IOException {
-        try (java.io.DataOutputStream out = new java.io.DataOutputStream(new FileOutputStream(file))) {
-            write(tag, (DataOutput) out);
+        ByteArrayOutputStream whole = new ByteArrayOutputStream();
+        write(tag, (DataOutput) new java.io.DataOutputStream(whole));
+        try (OutputStream out = new FileOutputStream(file)) {
+            whole.writeTo(out);
         }
     }
 }

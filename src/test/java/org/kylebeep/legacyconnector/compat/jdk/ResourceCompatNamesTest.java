@@ -23,6 +23,20 @@ class ResourceCompatNamesTest {
         assertNull(ResourceCompat.original("/assets/mod/models/Pack/2017_Full.pack"));
         assertNull(ResourceCompat.original("assets/mod/lang/models.json"));
         assertNull(ResourceCompat.original("com/example/models/a.json"));
+        assertEquals("legacyconnector_written/assets/mod/blockstates/frame.json", ResourceCompat.written("/assets/mod/blockstates/frame.json"));
+        assertNull(ResourceCompat.written("assets/mod/lang/models.json"));
+        assertNull(ResourceCompat.written("pack.mcmeta"));
+    }
+
+    /** The jar's own pack files; by class path the client's own pack.png came first. */
+    @Test
+    void thePackFilesOfAJarAreKeptToo() {
+        assertEquals("legacyconnector_raw/pack.mcmeta", ResourceCompat.original("pack.mcmeta"));
+        assertEquals("legacyconnector_raw/pack.png", ResourceCompat.original("/pack.png"));
+        assertEquals("legacyconnector_raw/pack.mcmeta", ResourceCompat.originalOnClassPath("/pack.mcmeta", false));
+        assertNull(ResourceCompat.originalOnClassPath("/pack.png", false));
+        assertEquals("legacyconnector_raw/pack.png", ResourceCompat.originalOnClassPath("/pack.png", true));
+        assertNull(ResourceCompat.original("assets/mod/pack.png"));
     }
 
     /** Read through a class loader: the kept original first, the converted copy when there is none. */

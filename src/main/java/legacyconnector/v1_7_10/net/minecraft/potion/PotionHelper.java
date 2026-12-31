@@ -27,7 +27,8 @@ public class PotionHelper {
 
     public static final HashMap potionRequirements = new HashMap();
     public static final HashMap potionAmplifiers = new HashMap();
-    private static final HashMap<Integer, Integer> potionColorCache = new HashMap<>();
+    /** {@code field_77925_n}: the liquid colours already worked out, by potion value. Mods clear it after they add effects. */
+    public static final HashMap field_77925_n = new HashMap();
 
     static {
         potionRequirements.put(Potion.regeneration.getId(), "0 & !1 & !2 & !3 & 0+6");
@@ -68,8 +69,8 @@ public class PotionHelper {
         return func_77908_a(meta, 5, 4, 3, 2, 1);
     }
 
-    /** The 32 name prefixes of potions without effects ({@code field_77925_n}), indexed by {@link #func_77909_a}. */
-    public static final String[] field_77925_n = {"potion.prefix.mundane", "potion.prefix.uninteresting", "potion.prefix.bland",
+    /** The 32 name prefixes of potions without effects ({@code field_77926_o}), indexed by {@link #func_77909_a}. */
+    public static final String[] potionPrefixes = {"potion.prefix.mundane", "potion.prefix.uninteresting", "potion.prefix.bland",
             "potion.prefix.clear", "potion.prefix.milky", "potion.prefix.diffuse", "potion.prefix.artless", "potion.prefix.thin",
             "potion.prefix.awkward", "potion.prefix.flat", "potion.prefix.bulky", "potion.prefix.bungling", "potion.prefix.buttered",
             "potion.prefix.smooth", "potion.prefix.suave", "potion.prefix.debonair", "potion.prefix.thick", "potion.prefix.elegant",
@@ -79,7 +80,7 @@ public class PotionHelper {
 
     /** The name prefix of a potion value ({@code potion.prefix.awkward} for 16): one of the 32 by {@link #func_77909_a}. */
     public static String func_77905_c(int meta) {
-        return field_77925_n[func_77909_a(meta)];
+        return potionPrefixes[func_77909_a(meta)];
     }
 
     public static int func_77908_a(int meta, int a, int b, int c, int d, int e) {
@@ -90,8 +91,12 @@ public class PotionHelper {
     /** Colour of the liquid for a potion value. */
     public static int func_77915_a(int meta, boolean splash) {
         if (splash) return calcPotionLiquidColor(getPotionEffects(meta, true));
-        synchronized (potionColorCache) {
-            return potionColorCache.computeIfAbsent(meta, m -> calcPotionLiquidColor(getPotionEffects(m, false)));
+        synchronized (field_77925_n) {
+            Object known = field_77925_n.get(meta);
+            if (known != null) return (Integer) known;
+            int color = calcPotionLiquidColor(getPotionEffects(meta, false));
+            field_77925_n.put(meta, color);
+            return color;
         }
     }
 

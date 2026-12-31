@@ -33,6 +33,33 @@ public record OriginalIds(Map<Integer, String> blocks, Map<Integer, String> item
     private static Path file;
     private static final java.util.concurrent.atomic.AtomicInteger CONVERTED = new java.util.concurrent.atomic.AtomicInteger();
 
+    /**
+     * Whose saves a world holds. {@code IMPORTED}: it has the original game's mark, FML's table with no newer data version, or the copy kept under
+     * {@link #KEY}. {@code OURS}: no such mark and a data version of today (or a world that is just being made). {@code UNTOLD}: neither, so no
+     * mod's data fix may run over it.
+     */
+    public enum Origin { IMPORTED, OURS, UNTOLD }
+
+    /** Decided once, as the world's {@code level.dat} is read. */
+    private static volatile Origin origin = Origin.OURS;
+    /** Where the one line about an untold world goes (replaced by tests). */
+    static java.util.function.Consumer<String> untoldLine = LOG::warn;
+
+    /** Whether a mod registered a data fix: the hosting platform says so. */
+    static java.util.function.BooleanSupplier dataFixes = () -> false;
+
+    public static void onDataFixes(java.util.function.BooleanSupplier registered) {
+        dataFixes = registered;
+    }
+
+    public static Origin origin() {
+        return origin;
+    }
+
+    public static boolean untold() {
+        return origin == Origin.UNTOLD;
+    }
+
     /** The table of the world being played, or null: then there is nothing to convert. */
     public static OriginalIds current() {
         return current;
@@ -42,10 +69,17 @@ public record OriginalIds(Map<Integer, String> blocks, Map<Integer, String> item
         current = null;
         file = levelDat;
         CONVERTED.set(0);
+        origin = Origin.UNTOLD;
         try {
             current = read(root);
+            if (current != null) origin = Origin.IMPORTED;
+            else if (root.getCompound("Data").getInt("DataVersion") > LAST_VERSION) origin = Origin.OURS;
         } catch (RuntimeException e) {
             LOG.error("The original game's numbers in {} cannot be read; its mods' blocks cannot be converted", levelDat, e);
+        }
+        if (origin == Origin.UNTOLD && dataFixes.getAsBoolean()) {
+            untoldLine.accept("World " + world() + " carries neither the original game's mark (FML in level.dat) nor a data version of today: "
+                    + "it cannot be told whether its saves are imported ones, so no mod's data fix is run over it");
         }
     }
 
@@ -66,7 +100,15 @@ public record OriginalIds(Map<Integer, String> blocks, Map<Integer, String> item
     /** One line when it closes. */
     public static synchronized void onServerStopped() {
         if (current != null) LOG.info("World {} of Minecraft {}: {} old chunk(s) converted since it was opened", world(), made(), CONVERTED.get());
+        forget();
+    }
+
+    /** The world that was read is not opened, or no longer: its numbers mean nothing in another one, not even in a new one in the same folder. */
+    public static synchronized void forget() {
         current = null;
+        origin = Origin.OURS;
+        file = null;
+        CONVERTED.set(0);
     }
 
     private static String world() {

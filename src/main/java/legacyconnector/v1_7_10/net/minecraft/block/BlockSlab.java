@@ -35,6 +35,12 @@ public class BlockSlab extends legacyconnector.v1_7_10.net.minecraft.block.Block
         if (!p0) setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
     }
 
+    /** Up to 1.6.4's {@code BlockStep(id, isDouble)}: the stone slab. */
+    public BlockSlab(boolean isDouble) {
+        this(isDouble, legacyconnector.v1_7_10.net.minecraft.block.material.Material.rock);
+        setCreativeTab(legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs.tabBlock);
+    }
+
     /**
      * The box of a metadata value without a world, for the block model of that value: the whole block for the double slab, else the lower or
      * (metadata bit 8) upper half. Mod slabs only; vanilla wrappers keep their bounds. Mod slabs were drawn as full cubes before (#357).

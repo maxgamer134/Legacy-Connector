@@ -58,10 +58,10 @@ public final class Worldgen1152 {
                 m.setAccessible(true);
                 return Codec.PASSTHROUGH.encode((Dynamic<?>) m.invoke(value, ops), ops, prefix);
             }
-            if (value.getClass().getField("CODEC").get(null) instanceof Codec codec) return codec.encode(value, ops, prefix);
+            if (Declared.publicField(value.getClass(), "CODEC").get(null) instanceof Codec codec) return codec.encode(value, ops, prefix);
         } catch (NoSuchFieldException e) {
             // told below
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {
             Throwable cause = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
             return DataResult.error(() -> "a 1.15 world generation configuration cannot be written: " + value + ": " + cause);
         }

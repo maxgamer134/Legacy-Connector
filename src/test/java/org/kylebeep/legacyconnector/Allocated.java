@@ -25,7 +25,8 @@ public final class Allocated {
         long at = unsafe.objectFieldOffset(declared);
         if (declared.getType() == int.class) unsafe.putInt(object, at, (Integer) value);
         else if (declared.getType() == boolean.class) unsafe.putBoolean(object, at, (Boolean) value);
-        else if (declared.getType().isPrimitive()) throw new IllegalArgumentException(declared + ": only int and boolean");
+        else if (declared.getType() == float.class) unsafe.putFloat(object, at, (Float) value);
+        else if (declared.getType().isPrimitive()) throw new IllegalArgumentException(declared + ": only int, float and boolean");
         else unsafe.putObject(object, at, value);
     }
 

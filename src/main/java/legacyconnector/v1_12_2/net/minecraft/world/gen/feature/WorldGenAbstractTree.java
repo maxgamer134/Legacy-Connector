@@ -42,14 +42,10 @@ public abstract class WorldGenAbstractTree extends WorldGenerator {
         if (!s.is(net.minecraft.world.level.block.Blocks.DIRT)) mcc$setModern(worldIn, pos, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
     }
 
-    /** Forge: the soil under a grown trunk hears {@code onPlantGrow} and decides; a mod's soil stays unless it changes itself. */
+    /** Forge: the soil under a grown trunk hears {@code onPlantGrow} and decides: grass and farmland turn into dirt, podzol and a mod's soil stay. */
     protected void mcc$plantGrows(World worldIn, BlockPos soil, BlockPos source) {
-        if (mcc$modernAt(worldIn, soil).getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) {
-            IBlockState state = worldIn.getBlockState(soil);
-            state.getBlock().onPlantGrow(state, worldIn, soil, source);
-        } else {
-            setDirtAt(worldIn, soil);
-        }
+        IBlockState state = worldIn.getBlockState(soil);
+        if (state != null) state.getBlock().onPlantGrow(state, worldIn, soil, source);
     }
 
     public boolean isReplaceable(World world, BlockPos pos) {
@@ -94,23 +90,6 @@ public abstract class WorldGenAbstractTree extends WorldGenerator {
     protected boolean mcc$soil(IBlockState state, World world, BlockPos pos) {
         return state.getBlock().canSustainPlant(state, world, pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.UP,
                 (legacyconnector.v1_12_2.net.minecraftforge.common.IPlantable) legacyconnector.v1_12_2.net.minecraft.init.Blocks.SAPLING);
-    }
-
-    /**
-     * The modern tree of a kind, on soil that can hold it. Every 1.12.2 tree asks the block under it (canSustainPlant); the modern feature leaves that to its
-     * placement and puts dirt under its trunk wherever it starts, so decorators, which hand over the topmost block, planted trees on treetops.
-     */
-    protected final boolean mcc$modernTree(World world, net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> tree,
-            Random rand, BlockPos pos) {
-        if (!mcc$canSustain(world, pos.down())) {
-            mcc$drawHeight(rand);
-            return false;
-        }
-        return org.kylebeep.legacyconnector.v1_12_2.bridge.ModernFeatures1122.place(world, tree, rand, pos);
-    }
-
-    /** The numbers 1.12.2's tree takes for its size before it looks at the place: a tree that is refused has taken them, and what follows depends on it. */
-    protected void mcc$drawHeight(Random rand) {
     }
 
     /** The trunk or leaves, placed so that modern leaves do not decay before their distance is computed. */

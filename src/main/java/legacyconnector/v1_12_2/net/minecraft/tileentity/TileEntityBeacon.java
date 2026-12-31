@@ -23,7 +23,7 @@ public class TileEntityBeacon extends TileEntityLockable implements legacyconnec
     private int levels = -1;
     private Potion primaryEffect;
     private Potion secondaryEffect;
-    private final net.minecraft.world.level.block.entity.BeaconBlockEntity mcc$beacon;
+    private net.minecraft.world.level.block.entity.BeaconBlockEntity mcc$beacon;
 
     public TileEntityBeacon() {
         this.mcc$beacon = null;
@@ -45,6 +45,15 @@ public class TileEntityBeacon extends TileEntityLockable implements legacyconnec
         } catch (ReflectiveOperationException | RuntimeException e) {
             // keep the last level
         }
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.BeaconBlockEntity beacon)) return;
+        mcc$beacon = beacon;
+        if (hasCustomName()) setName(customName); // no data tag has it
+        mcc$refresh();
     }
 
     /** The pyramid level (0-4; -1 before the first check). */
@@ -150,7 +159,14 @@ public class TileEntityBeacon extends TileEntityLockable implements legacyconnec
     @Override
     public void readFromNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
         super.readFromNBT(compound);
-        if (mcc$beacon != null) return;
+        if (mcc$beacon != null) {
+            if (!compound.hasKey("Primary")) return;
+            setField(0, compound.getInteger("Levels"));
+            setField(1, compound.getInteger("Primary"));
+            setField(2, compound.getInteger("Secondary"));
+            mcc$beacon.setChanged();
+            return;
+        }
         primaryEffect = isBeaconEffect(compound.getInteger("Primary"));
         secondaryEffect = isBeaconEffect(compound.getInteger("Secondary"));
         levels = compound.getInteger("Levels");

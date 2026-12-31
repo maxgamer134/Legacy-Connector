@@ -243,4 +243,28 @@ public class ForgeHooksClient {
         return legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
                 new legacyconnector.v1_7_10.net.minecraftforge.client.event.DrawBlockHighlightEvent(context, player, target, subID, currentItem, partialTicks));
     }
+
+    /** The end of the world pass: mods' RenderWorldLastEvent listeners draw. */
+    public static void dispatchRenderLast(legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal context, float partialTicks) {
+        legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
+                new legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderWorldLastEvent(context, partialTicks));
+    }
+
+    /** Posts RenderHandEvent; true when a handler cancelled the hand. */
+    public static boolean renderFirstPersonHand(legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal context, float partialTicks, int renderPass) {
+        return legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
+                new legacyconnector.v1_7_10.net.minecraftforge.client.event.RenderHandEvent(context, partialTicks, renderPass));
+    }
+
+    /** Turns the camera to the bed's direction while the entity sleeps in a bed the block says is one. */
+    public static void orientBedCamera(legacyconnector.v1_7_10.net.minecraft.client.Minecraft mc, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity) {
+        int x = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posX(entity));
+        int y = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posY(entity));
+        int z = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posZ(entity));
+        legacyconnector.v1_7_10.net.minecraft.world.World world = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$theWorld(mc);
+        legacyconnector.v1_7_10.net.minecraft.block.Block block = world.getBlock(x, y, z);
+        if (block != null && block.isBed(world, x, y, z, entity)) {
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glRotatef((float) (block.getBedDirection(world, x, y, z) * 90), 0.0F, 1.0F, 0.0F);
+        }
+    }
 }

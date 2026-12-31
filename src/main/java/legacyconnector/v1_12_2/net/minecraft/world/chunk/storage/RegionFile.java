@@ -30,7 +30,7 @@ public class RegionFile {
     private boolean mcc$closed;
 
     public RegionFile(File fileNameIn) {
-        this.fileName = fileNameIn;
+        this.fileName = org.kylebeep.legacyconnector.core.SaveFolders.regionFile(fileNameIn); // the game's own, for the old folder of a dimension
         mcc$liveElseOpen();
     }
 

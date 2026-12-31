@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.v1_19_2.migrate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
@@ -79,7 +80,7 @@ class ExpressionMixinTargets1201Test {
                 Type now = Type.getArgumentTypes(row[4])[n];
                 Type was = Type.getArgumentTypes(row[3])[p];
                 String helper = flag.substring(eq + 1);
-                Class<?> owner = Class.forName("org.kylebeep.legacyconnector.v1_20_1.migrate." + helper.substring(0, helper.lastIndexOf('.')));
+                Class<?> owner = owner(helper);
                 String name = helper.substring(helper.lastIndexOf('.') + 1);
                 java.lang.reflect.Method m = self ? owner.getMethod(name, Object.class, classOf(now), classOf(was))
                         : owner.getMethod(name, classOf(now), classOf(was));
@@ -89,6 +90,22 @@ class ExpressionMixinTargets1201Test {
             }
         }
         assertFalse(checked == 0, "no rewrap flags");
+    }
+
+    /** The class of a helper as the loader reads the row: a path is the whole name, else it is one of the 1.20.1 stage's. */
+    private static Class<?> owner(String helper) throws ClassNotFoundException {
+        String name = helper.substring(0, helper.lastIndexOf('.'));
+        return Class.forName(name.contains("/") ? name.replace('/', '.') : "org.kylebeep.legacyconnector.v1_20_1.migrate." + name);
+    }
+
+    /** A helper is found by its full path as well as by its short name, and a wrong name of either kind is not. */
+    @Test
+    void aHelperIsFoundByPathOrShortNameAndAWrongOneIsNot() throws Exception {
+        assertEquals("org.kylebeep.legacyconnector.v1_16_5.migrate.Misc1165", owner("org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165.withStrength").getName());
+        assertEquals("org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat", owner("MiscCompat.any").getName());
+        assertThrows(ClassNotFoundException.class, () -> owner("org/kylebeep/legacyconnector/v1_16_5/migrate/NoSuchHelper.withStrength"));
+        assertThrows(ClassNotFoundException.class, () -> owner("org/kylebeep/legacyconnector/v1_20_1/migrate/Misc1165.withStrength"), "the right class in the wrong place");
+        assertThrows(ClassNotFoundException.class, () -> owner("Misc1165.withStrength"), "a short name is one of the 1.20.1 stage's");
     }
 
     /** Every {@code answer<p>=} flag: the helper exists as {@code static (OldType read, OldType answer) -> void}. */
@@ -106,7 +123,7 @@ class ExpressionMixinTargets1201Test {
                 assertTrue(row[5].split(",")[p].trim().indexOf('@') > 0, row[1] + "." + row[2] + " " + flag + ": parameter " + p + " is not rebuilt by a helper");
                 Type was = Type.getArgumentTypes(row[3])[p];
                 String helper = flag.substring(eq + 1);
-                Class<?> owner = Class.forName("org.kylebeep.legacyconnector.v1_20_1.migrate." + helper.substring(0, helper.lastIndexOf('.')));
+                Class<?> owner = owner(helper);
                 java.lang.reflect.Method m = owner.getMethod(helper.substring(helper.lastIndexOf('.') + 1), classOf(was), classOf(was));
                 assertTrue(java.lang.reflect.Modifier.isStatic(m.getModifiers()), flag);
                 assertEquals(void.class, m.getReturnType(), flag);

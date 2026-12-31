@@ -103,6 +103,45 @@ public final class DirtySections {
         for (int y = low(span); y <= high(span); y++) renderer.setSectionDirty(ChunkPos.getX(column), y, ChunkPos.getZ(column));
     }
 
+    public interface Range {
+        void mark(int x1, int y1, int z1, int x2, int y2, int z2);
+    }
+
+    /** Render thread only: the marking now running is of a range a coremod's hook has heard already. */
+    private static boolean heard;
+
+    /**
+     * 1.7.10's {@code markBlocksForUpdate}. A coremod's hook there read the range asked for: the method changed none of it, and reached its renderers
+     * by the coordinates modulo their number, far outside the view too. So the hook gets {@code asked} ({minX, minY, minZ, maxX, maxY, maxZ}) as it is,
+     * and {@code view}, the same six for what has sections now (null: no bound), only cuts what {@code mark} is given. What {@code mark} runs is not
+     * reported again.
+     */
+    public static void legacy(int[] asked, int[] view, Range mark) {
+        if (CoremodSitesRender.SECTIONS_DIRTY.listed()) CoremodSitesRender.sectionsDirty(asked[0], asked[1], asked[2], asked[3], asked[4], asked[5]);
+        int x1 = asked[0], y1 = asked[1], z1 = asked[2], x2 = asked[3], y2 = asked[4], z2 = asked[5];
+        if (view != null) {
+            x1 = Math.max(x1, view[0]);
+            y1 = Math.max(y1, view[1]);
+            z1 = Math.max(z1, view[2]);
+            x2 = Math.min(x2, view[3]);
+            y2 = Math.min(y2, view[4]);
+            z2 = Math.min(z2, view[5]);
+            if (x1 > x2 || y1 > y2 || z1 > z2) return;
+        }
+        boolean outer = heard;
+        heard = true;
+        try {
+            mark.mark(x1, y1, z1, x2, y2, z2);
+        } finally {
+            heard = outer;
+        }
+    }
+
+    /** Whether the hook of the marked range has had the one now being marked. */
+    public static boolean heard() {
+        return heard;
+    }
+
     public interface Section {
         void at(int x, int y, int z);
     }

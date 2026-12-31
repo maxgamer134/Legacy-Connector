@@ -59,9 +59,11 @@ public final class SharedStacks125 {
     public static boolean during(Object mod, BooleanSupplier code) {
         if (!Mc125Host.singleWorld(mod) || !singlePlayer()) return code.getAsBoolean();
         Before before = Before.take(Minecraft.getInstance().player.getInventory());
+        OneWorld125.enter();
         try {
             return code.getAsBoolean();
         } finally {
+            OneWorld125.exit();
             send(before, false);
         }
     }

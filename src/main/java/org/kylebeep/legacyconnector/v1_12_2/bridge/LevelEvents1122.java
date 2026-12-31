@@ -38,6 +38,24 @@ public final class LevelEvents1122 {
         return song < 0 ? new int[] {1011, 0} : new int[] {1010, song};
     }
 
+    /** {type, data} 1.12.2 had for a level event of today, or null for one it did not know. */
+    public static int[] toLegacy(Level level, int type, int data) {
+        if ((type & 0xFFFF0000) == OldLevelEvents.V1122) return new int[] {type & 0xFFFF, data};
+        return switch (type) {
+            case 1010 -> {
+                int disc = Records1122.discOf(level, data);
+                yield disc == 0 ? null : new int[] {1010, disc};
+            }
+            case 1011 -> new int[] {1010, 0};
+            case 2001 -> {
+                var broken = StatesBridge1122.toLegacy(net.minecraft.world.level.block.Block.stateById(data));
+                yield broken == null ? null : new int[] {2001, Block.getStateId(broken)};
+            }
+            case 1009, 2006 -> new int[] {type, 0};
+            default -> toModern(level, type, data) == null ? null : new int[] {type, data};
+        };
+    }
+
     private static int state(int legacy) {
         try {
             return net.minecraft.world.level.block.Block.getId(StatesBridge1122.toModern(Block.getStateById(legacy)));

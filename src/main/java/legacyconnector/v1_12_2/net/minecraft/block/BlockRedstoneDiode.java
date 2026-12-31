@@ -184,7 +184,7 @@ public abstract class BlockRedstoneDiode extends BlockHorizontal {
     /** Whether the state is of a repeater or comparator. */
     public static boolean isDiode(IBlockState state) {
         Block block = state.getBlock();
-        return block instanceof BlockRedstoneDiode || Block.mcc$named(block, "unpowered_repeater", "powered_repeater", "unpowered_comparator", "powered_comparator");
+        return Block.mcc$named(block, "unpowered_repeater", "powered_repeater", "unpowered_comparator", "powered_comparator");
     }
 
     public boolean isSameDiode(IBlockState state) {

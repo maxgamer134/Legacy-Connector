@@ -262,8 +262,8 @@ public abstract class GuiSlot {
             if (showSelectionBox && isSelected(j)) {
                 int i1 = left + (width / 2 - getListWidth() / 2);
                 int j1 = left + width / 2 + getListWidth() / 2;
-                Gui.drawRect(i1, k - 2, j1, k + l + 2, 0xFF808080);
-                Gui.drawRect(i1 + 1, k - 1, j1 - 1, k + l + 1, 0xFF000000);
+                Gui.mcc$box(i1, k - 2, j1, k + l + 2, 0xFF808080);
+                Gui.mcc$box(i1 + 1, k - 1, j1 - 1, k + l + 1, 0xFF000000);
             }
             drawSlot(j, insideLeft, k, l, mouseXIn, mouseYIn, partialTicks);
         }

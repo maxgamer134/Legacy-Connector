@@ -11,7 +11,12 @@ import org.kylebeep.legacyconnector.util.Declared;
  * places, as their 1.12 counterparts); a mod's own subclass overrides what it computes itself.
  */
 public class BiomeProvider {
-    public static List<Biome> allowedBiomes = new ArrayList<>();
+    /** The biomes the first spawn point is looked for in; mods add and remove some ({@code BiomeManager.addSpawnBiome}) or edit the list themselves. */
+    public static List<Biome> allowedBiomes = new ArrayList<>(java.util.stream.Stream.of(legacyconnector.v1_12_2.net.minecraft.init.Biomes.FOREST,
+            legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS, legacyconnector.v1_12_2.net.minecraft.init.Biomes.TAIGA,
+            legacyconnector.v1_12_2.net.minecraft.init.Biomes.TAIGA_HILLS, legacyconnector.v1_12_2.net.minecraft.init.Biomes.FOREST_HILLS,
+            legacyconnector.v1_12_2.net.minecraft.init.Biomes.JUNGLE, legacyconnector.v1_12_2.net.minecraft.init.Biomes.JUNGLE_HILLS)
+            .filter(java.util.Objects::nonNull).toList());
 
     private final legacyconnector.v1_12_2.net.minecraft.world.World world;
     private final List<Biome> biomesToSpawnIn = new ArrayList<>();

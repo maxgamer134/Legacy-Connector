@@ -14,6 +14,16 @@ public interface SolidFaces {
     /** The mod's own {@code isSideSolid} for the face, or null when its class has none (the shape decides). */
     Boolean mcc$sideSolid(BlockState state, BlockGetter getter, BlockPos pos, Direction face);
 
+    /** What Forge's {@code isSideSolid} said for the block, its default included when the mod leaves it alone; null when the call failed. */
+    default Boolean mcc$forgeSideSolid(BlockState state, BlockGetter getter, BlockPos pos, Direction face) {
+        return mcc$sideSolid(state, getter, pos, face);
+    }
+
+    /** Whether a vine of the mod's version hung on the block though its shape has no full side; false when the shape decides. */
+    default boolean mcc$holdsVine() {
+        return false;
+    }
+
     /** Whether the block keeps a chest under it shut: by its solid bottom, as old Forge asked; null when the game decides. */
     default Boolean mcc$shutsChest(BlockState state, BlockGetter getter, BlockPos pos) {
         return mcc$sideSolid(state, getter, pos, Direction.DOWN);
@@ -22,9 +32,12 @@ public interface SolidFaces {
     /** Whether the mod's own {@code canPlaceTorchOnTop} says yes; false when its class has none. */
     boolean mcc$torchOnTop(BlockState state, BlockGetter getter, BlockPos pos);
 
-    /** Forge's {@code World.isSideSolid} of a loaded position: the block's own answer first, else the modern sturdy face. */
+    /**
+     * Forge's {@code World.isSideSolid} of a loaded position: what the block's method says for a mod's block, never the shape or what may hang on it; the
+     * modern sturdy face for a block of the game (one the version had is asked by its own rule before this).
+     */
     static boolean isSideSolid(BlockState state, BlockGetter getter, BlockPos pos, Direction face) {
-        Boolean own = state.getBlock() instanceof SolidFaces f ? f.mcc$sideSolid(state, getter, pos, face) : null;
+        Boolean own = state.getBlock() instanceof SolidFaces f ? f.mcc$forgeSideSolid(state, getter, pos, face) : null;
         return own != null ? own : state.isFaceSturdy(getter, pos, face);
     }
 

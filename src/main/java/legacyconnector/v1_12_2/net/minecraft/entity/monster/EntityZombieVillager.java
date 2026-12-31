@@ -286,7 +286,12 @@ public class EntityZombieVillager extends EntityZombie {
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        if (mcc$self() != null && mcc$ownTag(tag)) return;
+        if (mcc$self() != null && mcc$ownTag(tag)) {
+            // the modern keys are loaded; another profession in the 1.12.2 ones was put there by the mod that gave the tag
+            var profession = legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.mcc$professionOf(tag);
+            if (profession != null && profession != getForgeProfession()) setForgeProfession(profession);
+            return;
+        }
         setProfession(tag.getInteger("Profession"));
         if (tag.hasKey("ProfessionName")) {
             var profession = legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.ForgeRegistries.VILLAGER_PROFESSIONS.getValue(

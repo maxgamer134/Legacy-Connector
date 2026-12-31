@@ -114,6 +114,29 @@ class CapsCompare1201Test {
         assertEquals(false, Caps1201.sameStack(changed, new ItemStack(Items.STICK)));
     }
 
+    /** Forge 36's ItemStack.deserializeNBT: {@code if (itemStack.capNBT != null) deserializeCaps(itemStack.capNBT);} */
+    @Test
+    void theCapabilitiesTakeTheSavedDataAtOnce() {
+        org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.remember(net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+        try {
+            var saved = org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.save(stick(7), new CompoundTag());
+            var stack = stick(3);
+            var counter = last;
+            org.kylebeep.legacyconnector.v1_16_5.migrate.Items1165.deserializeNBT(stack, saved);
+            assertEquals(7, counter.value);
+            Caps1201.writeBack(stack);
+            assertEquals(true, Caps1201.sameStack(stack, stick(7)));
+            var plain = new CompoundTag();
+            plain.putString("id", "minecraft:stick");
+            plain.putByte("Count", (byte) 1);
+            org.kylebeep.legacyconnector.v1_16_5.migrate.Items1165.deserializeNBT(stack, plain);
+            assertEquals(7, counter.value, "nothing saved: they keep theirs");
+            assertTrue(stack.has(CompatComponents.FORGE_CAPS.get()));
+        } finally {
+            org.kylebeep.legacyconnector.core.WorldStateReset.serverStopped();
+        }
+    }
+
     /** Read from a file: only the component is there, and nobody asked it for anything yet. */
     @Test
     void aStackThatWasLoadedIsTheSame() {

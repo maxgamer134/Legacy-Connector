@@ -11,9 +11,9 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge;
 public class FurnaceRecipes {
     private static final FurnaceRecipes smeltingBase = new FurnaceRecipes();
     @SuppressWarnings("rawtypes")
-    private final Map smeltingList = new HashMap();
+    private final Map smeltingList = new org.kylebeep.legacyconnector.core.SeededMap<>(this::mcc$seed);
     @SuppressWarnings("rawtypes")
-    private final Map experienceList = new HashMap();
+    private final Map experienceList = new org.kylebeep.legacyconnector.core.SeededMap<>(this::mcc$seed);
     /** Forge 3.x's {@code FurnaceRecipes.metaSmeltingList}: (item id, damage) to the result, for the registrations of one damage value (read by name by mods that merge recipes). */
     @SuppressWarnings("rawtypes")
     public final Map metaSmeltingList = new HashMap();
@@ -88,7 +88,7 @@ public class FurnaceRecipes {
     }
 
     private static volatile Object mcc$cacheOwner;
-    private static volatile Map<net.minecraft.world.item.Item, net.minecraft.world.item.ItemStack> MCC$MODERN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile Map<net.minecraft.world.item.Item, Modern> MCC$MODERN = new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile long mcc$generation;
 
     static {
@@ -102,6 +102,28 @@ public class FurnaceRecipes {
         MCC$MODERN = new java.util.concurrent.ConcurrentHashMap<>();
     }
 
+    /** What the game smelts an item to, and the recipe's id (null: to nothing). */
+    private record Modern(net.minecraft.resources.ResourceLocation id, net.minecraft.world.item.ItemStack result) {}
+    private static final Modern NOTHING = new Modern(null, net.minecraft.world.item.ItemStack.EMPTY);
+
+    /**
+     * Whether a recipe of the game may answer for {@code input}: not when a mod took its entry out of the list, which was the end of it in 1.7.10. The
+     * game keeps the recipe until the data packs are loaded again.
+     */
+    static boolean mcc$answers(net.minecraft.resources.ResourceLocation id, ItemStack input) {
+        FurnaceRecipes list = smeltingBase;
+        if (RecipeBridge.smeltingGone(id, list.smeltingList)) return false;
+        // the game's own, or the copy with the result a mod gave it (VanillaSmeltingRemovals)
+        if (!"minecraft".equals(id.getNamespace()) && !("legacyconnector".equals(id.getNamespace()) && id.getPath().startsWith("vanilla_changed/"))) return true;
+        boolean removed = false;
+        for (Object key : list.vanilla) {
+            if (!list.func_151397_a(input, (ItemStack) key)) continue;
+            if (list.smeltingList.containsKey(key)) return true;
+            removed = true;
+        }
+        return !removed;
+    }
+
     /**
      * The vanilla smelting recipes 1.7.10's table held live in the modern recipe manager: once a server runs, an input no legacy
      * recipe takes is looked up there (cached per item, as smelting inputs are matched by item), so mod furnaces and machines
@@ -113,7 +135,7 @@ public class FurnaceRecipes {
         var level = mcc$recipeLevel();
         if (level == null) return null;
         var manager = level.getRecipeManager();
-        Map<net.minecraft.world.item.Item, net.minecraft.world.item.ItemStack> results;
+        Map<net.minecraft.world.item.Item, Modern> results;
         synchronized (FurnaceRecipes.class) {
             if (started != mcc$generation) return null;
             if (mcc$cacheOwner != manager) {
@@ -124,16 +146,24 @@ public class FurnaceRecipes {
         }
         net.minecraft.world.item.ItemStack modern = ItemStack.mcc$toModern(input);
         if (modern.isEmpty()) return null;
-        net.minecraft.world.item.ItemStack result = results.computeIfAbsent(modern.getItem(), item -> {
+        Modern known = results.get(modern.getItem());
+        if (known == null || known.id != null && !mcc$answers(known.id, input)) {
+            boolean refused = false;
             try {
-                var in = new net.minecraft.world.item.crafting.SingleRecipeInput(new net.minecraft.world.item.ItemStack(item));
-                return manager.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, in, level)
-                        .map(h -> h.value().getResultItem(level.registryAccess()).copy()).orElse(net.minecraft.world.item.ItemStack.EMPTY);
+                var in = new net.minecraft.world.item.crafting.SingleRecipeInput(new net.minecraft.world.item.ItemStack(modern.getItem()));
+                var type = net.minecraft.world.item.crafting.RecipeType.SMELTING;
+                var found = manager.getRecipeFor(type, in, level);
+                if (found.isPresent() && !mcc$answers(found.get().id(), input)) {
+                    refused = true; // of this damage value, and until the mod puts it back: not remembered
+                    found = manager.getRecipesFor(type, in, level).stream().filter(h -> mcc$answers(h.id(), input)).findFirst();
+                }
+                known = found.map(h -> new Modern(h.id(), h.value().getResultItem(level.registryAccess()).copy())).orElse(NOTHING);
             } catch (RuntimeException e) {
-                return net.minecraft.world.item.ItemStack.EMPTY;
+                known = NOTHING;
             }
-        });
-        return result.isEmpty() ? null : ItemStack.mcc$wrap(result.copy());
+            if (!refused) results.put(modern.getItem(), known);
+        }
+        return known.result.isEmpty() ? null : ItemStack.mcc$wrap(known.result.copy());
     }
 
     public boolean func_151397_a(ItemStack a, ItemStack b) {
@@ -153,6 +183,12 @@ public class FurnaceRecipes {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public Map getSmeltingList() {
+        mcc$seed();
+        return smeltingList;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void mcc$seed() {
         if (seeded.compareAndSet(false, true)) {
             for (String[] r : new String[][] {
                 {"B", "sand", "32767", "B", "glass", "0", "0.1"}, {"B", "iron_ore", "32767", "I", "iron_ingot", "0", "0.7"},
@@ -182,7 +218,6 @@ public class FurnaceRecipes {
             }
             mcc$seedModern();
         }
-        return smeltingList;
     }
 
     /**

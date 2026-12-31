@@ -851,8 +851,8 @@ public abstract class EntityLivingBase extends Entity {
 
     public static legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer mcc$get$attackingPlayer(EntityLivingBase e) {
         var l = e.mcc$living();
-        return l != null && EntityBridge1122.wrap(l.getLastHurtByMob()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p
-                && org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.lastHurtByPlayerTime(l) > 0 ? p : null;
+        return l != null && l.lastHurtByPlayer != null
+                && EntityBridge1122.wrap(l.lastHurtByPlayer) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p ? p : null;
     }
 
     public static void mcc$set$attackingPlayer(EntityLivingBase e, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer v) {
@@ -877,7 +877,10 @@ public abstract class EntityLivingBase extends Entity {
             return;
         }
         var h = mcc$livingHost();
-        if (h != null) h.mcc$superAiStep();
+        if (h != null) {
+            h.mcc$walkToOwnTarget();
+            h.mcc$superAiStep();
+        }
     }
 
     /**
@@ -1058,13 +1061,14 @@ public abstract class EntityLivingBase extends Entity {
         // a player is never killed by a mod's direct onDeath call (health still above zero): the game kills players through damage
         boolean player = l instanceof net.minecraft.world.entity.player.Player;
         if (l != null && !l.level().isClientSide() && (!player || l.getHealth() <= 0.0F)) {
-            l.die(cause != null ? cause.mcc$modern(l.level()) : l.damageSources().generic());
+            org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.die(l, cause != null ? cause.mcc$modern(l.level()) : l.damageSources().generic());
         }
     }
 
     /** The loot of a death: the loot table (when the mod gives one) or dropFewItems, then the equipment. */
     protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, DamageSource source) {
         dropFewItems(wasRecentlyHit, lootingModifier);
+        dropEquipment(wasRecentlyHit, lootingModifier);
     }
 
     protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier) {
@@ -1080,7 +1084,6 @@ public abstract class EntityLivingBase extends Entity {
 
     public final void mcc$dropLoot(boolean recentlyHit, int looting, DamageSource source) {
         dropLoot(recentlyHit, looting, source);
-        dropEquipment(recentlyHit, looting);
     }
 
     protected boolean canDropLoot() {
@@ -1097,7 +1100,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public final int mcc$experience() {
-        return getExperiencePoints(null);
+        return getExperiencePoints(mcc$get$attackingPlayer(this)); // onDeathUpdate hands over the player who hurt it last
     }
 
     /** One tick of lying dead (the modern tickDeath). */
@@ -1259,11 +1262,11 @@ public abstract class EntityLivingBase extends Entity {
 
     protected void applyEntityAttributes() {
         var map = getAttributeMap();
-        map.registerAttribute(SharedMonsterAttributes.MAX_HEALTH);
-        map.registerAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE);
-        map.registerAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
-        map.registerAttribute(SharedMonsterAttributes.ARMOR);
-        map.registerAttribute(SharedMonsterAttributes.ARMOR_TOUGHNESS);
+        map.mcc$register(SharedMonsterAttributes.MAX_HEALTH);
+        map.mcc$register(SharedMonsterAttributes.KNOCKBACK_RESISTANCE);
+        map.mcc$register(SharedMonsterAttributes.MOVEMENT_SPEED);
+        map.mcc$register(SharedMonsterAttributes.ARMOR);
+        map.mcc$register(SharedMonsterAttributes.ARMOR_TOUGHNESS);
     }
 
     /** The attribute map if one was made already (no map is made). */
@@ -1382,7 +1385,7 @@ public abstract class EntityLivingBase extends Entity {
     @Override
     public boolean isEntityAlive() {
         var l = mcc$living();
-        return l != null ? l.isAlive() : super.isEntityAlive();
+        return l != null ? !(l instanceof net.minecraft.world.entity.player.Player && mcc$get$isDead(this)) && l.isAlive() : super.isEntityAlive();
     }
 
     public boolean canBreatheUnderwater() {
@@ -1437,7 +1440,10 @@ public abstract class EntityLivingBase extends Entity {
 
     public boolean canEntityBeSeen(Entity other) {
         var l = mcc$living();
-        return l != null && other != null && other.mcc$entity != null && l.hasLineOfSight(other.mcc$entity);
+        if (l == null || other == null || other.mcc$entity == null || l.level() != other.mcc$entity.level()) return false;
+        var from = l.getEyePosition(); // the present game sees 128 blocks far
+        return mcc$world().rayTraceBlocks(legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.mcc$of(from), legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d.mcc$of(
+                org.kylebeep.legacyconnector.core.LegacyMobRules.sightEnd(from, other.mcc$entity.getEyePosition())), false, true, false) == null;
     }
 
     public EntityLivingBase getRevengeTarget() {
@@ -1595,9 +1601,15 @@ public abstract class EntityLivingBase extends Entity {
         mcc$modernStep("updateSwingTime");
     }
 
+    /** 1.12.2 played the sound for everybody, which only the server's world does (the holder's client hears it from there), and threw the particles on both sides: Forge's server sends them. */
     public void renderBrokenItemStack(ItemStack stack) {
         var l = mcc$living();
-        if (l != null && stack != null && !stack.isEmpty()) l.playSound(net.minecraft.sounds.SoundEvents.ITEM_BREAK, 0.8F, 0.8F + l.level().random.nextFloat() * 0.4F);
+        if (l == null || stack == null || stack.isEmpty()) return;
+        if (l.level().isClientSide) org.kylebeep.legacyconnector.core.BrokenOnClient.particles(l, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(stack));
+        else {
+            l.level().playSound(null, l.getX(), l.getY(), l.getZ(), net.minecraft.sounds.SoundEvents.ITEM_BREAK, l.getSoundSource(), 0.8F, 0.8F + l.level().random.nextFloat() * 0.4F);
+            org.kylebeep.legacyconnector.core.BrokenOnClient.send(l, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(stack));
+        }
     }
 
     public void setJumping(boolean jumping) {
@@ -1608,7 +1620,9 @@ public abstract class EntityLivingBase extends Entity {
 
     public float getAIMoveSpeed() {
         var l = mcc$living();
-        return l != null ? l.getSpeed() : 0.1F;
+        if (l == null) return 0.1F;
+        var h = mcc$livingHost();
+        return h != null ? h.mcc$superSpeed() : l.getSpeed(); // the host's getSpeed asks a mod's own of this
     }
 
     public void setAIMoveSpeed(float speed) {
@@ -2013,7 +2027,21 @@ public abstract class EntityLivingBase extends Entity {
         var l = mcc$living();
         if (l == null || effect == null) return;
         var modern = effect.mcc$toModern();
-        if (modern != null) l.addEffect(modern);
+        if (modern != null && (mcc$hosted() || mcc$takes(effect))) l.addEffect(modern);
+    }
+
+    /** {@link #isPotionApplicable} is being asked for an effect the game is about to add. */
+    private boolean mcc$adding;
+
+    /** A mod's own class behind one of the game's entities (a machine's player) may refuse the effect; a host asks its mob by itself. */
+    private boolean mcc$takes(PotionEffect effect) {
+        if (!org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(getClass(), "isPotionApplicable", PotionEffect.class)) return true;
+        mcc$adding = true;
+        try {
+            return isPotionApplicable(effect);
+        } finally {
+            mcc$adding = false;
+        }
     }
 
     public boolean isPotionActive(Potion potion) {
@@ -2081,6 +2109,7 @@ public abstract class EntityLivingBase extends Entity {
 
     public boolean isPotionApplicable(PotionEffect effect) {
         if (effect == null) return false;
+        if (mcc$adding) return true; // the game asks, and posts the event, when the effect is added
         var l = mcc$living();
         if (l != null && !mcc$hosted()) {
             var modern = effect.mcc$toModern();
@@ -2208,14 +2237,17 @@ public abstract class EntityLivingBase extends Entity {
         e.mcc$base$setRevengeTarget(v);
     }
 
-    /** Ticks since the last attack (the modern attack strength ticker for players; kept locally for other entities). */
+    private static final org.kylebeep.legacyconnector.v1_12_2.entity.ModernField1122 mcc$SWING =
+            new org.kylebeep.legacyconnector.v1_12_2.entity.ModernField1122(net.minecraft.world.entity.LivingEntity.class, "attackStrengthTicker");
+
+    /** Ticks since the last attack, without a limit (the modern attack strength ticker for players; kept locally for other entities). */
     public static int mcc$get$ticksSinceLastSwing(EntityLivingBase e) {
-        if (e.mcc$entity instanceof net.minecraft.world.entity.player.Player p) return (int) (p.getAttackStrengthScale(0.0F) * p.getCurrentItemAttackStrengthDelay());
+        if (e.mcc$entity instanceof net.minecraft.world.entity.player.Player p) return mcc$SWING.getInt(p);
         return e.mcc$local_ticksSinceLastSwing;
     }
 
     public static void mcc$set$ticksSinceLastSwing(EntityLivingBase e, int v) {
-        if (e.mcc$entity instanceof net.minecraft.world.entity.player.Player p && v == 0) p.resetAttackStrengthTicker();
+        if (e.mcc$entity instanceof net.minecraft.world.entity.player.Player p) mcc$SWING.set(p, v);
         e.mcc$local_ticksSinceLastSwing = v;
     }
 
@@ -2413,5 +2445,23 @@ public abstract class EntityLivingBase extends Entity {
         var m = e.mcc$living();
         if (m != null) org.kylebeep.legacyconnector.v1_12_2.entity.VanillaFields1122.LIVING_USE_LEFT.set(m, v);
         else e.mcc$local_activeItemStackUseCount = v;
+    }
+
+    /** After a fall of more than three blocks the block landed on throws up dust, its own ({@code addLandingEffects}) or the game's; then the fall is dealt with. */
+    @Override
+    protected void updateFallState(double y, boolean onGroundIn, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        if (!isInWater()) handleWaterMovement();
+        float fallen = mcc$get$fallDistance(this);
+        if (onGroundIn && fallen > 3.0F && state != null && mcc$world() instanceof legacyconnector.v1_12_2.net.minecraft.world.WorldServer world && !world.isRemote) {
+            float over = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.ceil(fallen - 3.0F);
+            if (!state.getBlock().isAir(state, world, pos)) {
+                int count = (int) (150.0D * Math.min((double) (0.2F + over / 15.0F), 2.5D));
+                if (!state.getBlock().addLandingEffects(state, world, pos, state, this, count)) {
+                    world.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.BLOCK_DUST, mcc$x(), mcc$y(), mcc$z(), count, 0.0D, 0.0D, 0.0D, 0.15000000596046448D,
+                            legacyconnector.v1_12_2.net.minecraft.block.Block.getStateId(state));
+                }
+            }
+        }
+        super.updateFallState(y, onGroundIn, state, pos);
     }
 }

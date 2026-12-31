@@ -21,12 +21,14 @@ import org.slf4j.Logger;
  * registered {@code FluidType}:
  * <ul>
  *     <li>{@code new ForgeFlowingFluid.Properties(still, flowing, attributesBuilder)} becomes NeoForge's properties with a fluid type built from the
- *     builder ({@link #properties}); source and flowing fluid share it, as they share the builder;</li>
+ *     builder ({@link #properties}); source and flowing fluid share it, as they share the builder. A mod may as well make the properties once for each of
+ *     the two: equal ones share the type too, others get one each, for Forge 36 to 40 built the attributes per fluid ({@code builder.build(this)});</li>
  *     <li>a fluid class overriding {@code createAttributes()} reports a type built from its attributes ({@link #fluidType(Object)}, the bridge of
  *     {@code mc-bridges.tsv});</li>
  *     <li>{@code fluid.getAttributes()} answers the attributes behind the fluid's type, or a view over another mod's type ({@link #attributes}).</li>
  * </ul>
- * The types are registered during NeoForge's fluid type registration, which runs after the fluids', under the (source) fluid's id.
+ * The types are registered during NeoForge's fluid type registration, which runs after the fluids', under the (source) fluid's id; a second
+ * type of the same fluid under the flowing fluid's.
  */
 public final class Fluids1182 {
     private static final Logger LOG = LogUtils.getLogger();
@@ -40,12 +42,16 @@ public final class Fluids1182 {
     /** One builder's type, shared by the source and the flowing fluid of the properties. */
     private static final class Shared implements Supplier<FluidType> {
         final Supplier<? extends Fluid> still;
+        final Supplier<? extends Fluid> flowing;
         final FluidAttributes1182.Builder builder;
+        /** The source fluid the type was built for; under the lock, like the choice of the type. */
+        private Fluid fluid;
         private volatile LegacyFluidType1182 type;
         volatile boolean multiplies;
 
-        Shared(Supplier<? extends Fluid> still, FluidAttributes1182.Builder builder) {
+        Shared(Supplier<? extends Fluid> still, Supplier<? extends Fluid> flowing, FluidAttributes1182.Builder builder) {
             this.still = still;
+            this.flowing = flowing;
             this.builder = builder;
         }
 
@@ -53,21 +59,38 @@ public final class Fluids1182 {
         public LegacyFluidType1182 get() {
             LegacyFluidType1182 t = type;
             if (t == null) {
-                synchronized (this) {
+                // the mod's code runs outside the lock: it may start a class of the mod that another thread is starting, and that one makes properties too
+                Fluid source = still.get();
+                FluidAttributes1182 attributes = builder.build(source);
+                synchronized (SHARED) {
                     if (type == null) {
-                        type = new LegacyFluidType1182(builder.build(still.get()));
-                        type.multiplies = multiplies;
+                        fluid = source;
+                        LegacyFluidType1182 same = same(attributes);
+                        if (same == null) {
+                            same = new LegacyFluidType1182(attributes);
+                            same.multiplies = multiplies;
+                        }
+                        type = same;
                     }
                     t = type;
                 }
             }
             return t;
         }
+
+        /** The type that other properties of the same fluid made from equal attributes, or null. */
+        private LegacyFluidType1182 same(FluidAttributes1182 attributes) {
+            for (Shared other : SHARED) {
+                LegacyFluidType1182 t = other.type;
+                if (other != this && t != null && other.fluid == fluid && t.multiplies == multiplies && t.attributes().sameAs(attributes)) return t;
+            }
+            return null;
+        }
     }
 
     /** {@code new ForgeFlowingFluid.Properties(still, flowing, attributes)}. */
     public static BaseFlowingFluid.Properties properties(Supplier<? extends Fluid> still, Supplier<? extends Fluid> flowing, FluidAttributes1182.Builder builder) {
-        Shared shared = new Shared(still, builder);
+        Shared shared = new Shared(still, flowing, builder);
         synchronized (SHARED) {
             SHARED.add(shared);
         }
@@ -149,7 +172,7 @@ public final class Fluids1182 {
         }
         for (Shared s : shared) {
             try {
-                register(e, s.still.get(), s.get());
+                register(e, s.still.get(), s.flowing, s.get());
             } catch (RuntimeException | LinkageError ex) {
                 LOG.warn("1.18.2 fluid attributes: no fluid type for a fluid of {}: {}", s.builder.getClass().getName(), ex.toString());
             }
@@ -157,7 +180,7 @@ public final class Fluids1182 {
         for (Fluid f : BuiltInRegistries.FLUID) {
             if (!(f instanceof AttributesFluid1182)) continue;
             try {
-                if (f.getFluidType() instanceof LegacyFluidType1182 t) register(e, f, t);
+                if (f.getFluidType() instanceof LegacyFluidType1182 t) register(e, f, () -> f, t);
             } catch (RuntimeException | LinkageError ex) {
                 LOG.warn("1.18.2 fluid attributes: no fluid type for {}: {}", BuiltInRegistries.FLUID.getKey(f), ex.toString());
             }
@@ -165,12 +188,36 @@ public final class Fluids1182 {
         LOG.info("1.18.2 fluid attributes: {} fluid types registered", REGISTERED.size());
     }
 
-    private static void register(RegisterEvent e, Fluid fluid, LegacyFluidType1182 type) {
+    private static void register(RegisterEvent e, Fluid fluid, Supplier<? extends Fluid> flowing, LegacyFluidType1182 type) {
         if (REGISTERED.contains(type)) return;
         // the fluid's own key: the defaulted registry answers getKey of a fluid that was never registered (its mod failed) with minecraft:empty
-        ResourceLocation id = BuiltInRegistries.FLUID.getResourceKey(fluid).map(net.minecraft.resources.ResourceKey::location).orElse(null);
-        if (id == null || fluid == Fluids.EMPTY || NeoForgeRegistries.FLUID_TYPES.containsKey(id)) return;
+        ResourceLocation still = id(fluid);
+        if (still == null || fluid == Fluids.EMPTY) return;
+        ResourceLocation id = freeId(still, () -> id(flowing.get()), NeoForgeRegistries.FLUID_TYPES::containsKey);
         e.register(NeoForgeRegistries.Keys.FLUID_TYPES, id, () -> type);
         REGISTERED.add(type);
+    }
+
+    private static ResourceLocation id(Fluid fluid) {
+        return BuiltInRegistries.FLUID.getResourceKey(fluid).map(net.minecraft.resources.ResourceKey::location).orElse(null);
+    }
+
+    /**
+     * The id a type is registered under: the fluid's, the flowing fluid's when that is taken, else the fluid's with a number. A type that a fluid answers
+     * is never left out: without its client extension it has no texture, and drawing the fluid would stop the game.
+     */
+    static ResourceLocation freeId(ResourceLocation still, Supplier<ResourceLocation> flowing, java.util.function.Predicate<ResourceLocation> taken) {
+        if (!taken.test(still)) return still;
+        ResourceLocation other = null;
+        try {
+            other = flowing.get();
+        } catch (RuntimeException e) {
+            // a flowing fluid that was never registered
+        }
+        if (other != null && !taken.test(other)) return other;
+        for (int n = 2; ; n++) {
+            ResourceLocation numbered = still.withSuffix("_" + n);
+            if (!taken.test(numbered)) return numbered;
+        }
     }
 }

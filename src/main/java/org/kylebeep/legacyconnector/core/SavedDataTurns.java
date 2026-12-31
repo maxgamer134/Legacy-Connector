@@ -21,7 +21,7 @@ public final class SavedDataTurns {
     private final Map<String, Turn> turns = new ConcurrentHashMap<>();
 
     /**
-     * Runs {@code read} when no other thread reads the data {@code name}. While the thread that reads it waits for the workers, a worker that asks for the
+     * Runs {@code read} when no other thread reads the data {@code name}. While the thread that reads it waits for the workers, or for the turn in a mod that this thread has, a worker that asks for the
      * same data reads it itself: the old game made the chunk in the middle of the read, and there it was read once more too.
      */
     public <T> T one(String name, Supplier<T> read) {
@@ -34,7 +34,8 @@ public final class SavedDataTurns {
                 } catch (InterruptedException e) {
                     interrupted = true; // the data is wanted all the same
                 }
-                if (LegacyModLocks.waitsForWorkers(turn.holder())) break;
+                Thread reader = turn.holder();
+                if (LegacyModLocks.waitsForWorkers(reader) || LegacyModLocks.standsFor(reader, Thread.currentThread())) break;
             }
             return read.get();
         } finally {

@@ -143,11 +143,17 @@ final class InputEvents1122 {
                 return;
             }
         }
-        if (playing() && ScreenEvents1122.wants(InputEvent.MouseInputEvent.class)) mouse(-1, false, wheel, () -> ScreenEvents1122.post(new InputEvent.MouseInputEvent()));
+        if (!playing() || !ScreenEvents1122.wants(InputEvent.MouseInputEvent.class)) return;
+        // once the hotbar has turned (Minecraft.runTickMouse: changeCurrentItem, then fireMouseInput)
+        org.kylebeep.legacyconnector.core.input.WheelTurns.after(() -> {
+            if (!e.isCanceled()) mouse(-1, false, wheel, () -> ScreenEvents1122.post(new InputEvent.MouseInputEvent()));
+        });
     }
 
     private static void onChatReceived(net.neoforged.neoforge.client.event.ClientChatReceivedEvent e) {
-        if (!ScreenEvents1122.wants(ClientChatReceivedEvent.class)) return;
+        var hud = legacyconnector.v1_12_2.net.minecraft.client.gui.GuiIngame.mcc$INSTANCE;
+        boolean heard = hud != null && hud.mcc$hasListeners();
+        if (!heard && !ScreenEvents1122.wants(ClientChatReceivedEvent.class)) return;
         // an unchanged message keeps its modern form
         legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent original = org.kylebeep.legacyconnector.v1_12_2.bridge.Texts1122.legacy(
                 org.kylebeep.legacyconnector.core.ChatLines.received(e.getBoundChatType(), e.getMessage()));
@@ -162,6 +168,12 @@ final class InputEvents1122 {
             // another message, or the same one changed in place (appendText, a new style)
             var after = legacy.getMessage().mcc$modern();
             if (!after.equals(before)) e.setMessage(after);
+            if (!heard) return;
+            try {
+                hud.mcc$heard(type, legacy.getMessage());
+            } catch (RuntimeException | LinkageError ex) {
+                RenderErrors1122.report("a legacy chat listener", ex);
+            }
         }
     }
 
@@ -178,6 +190,13 @@ final class InputEvents1122 {
     }
 
     private static void onFov(net.neoforged.neoforge.client.event.ComputeFovModifierEvent e) {
+        org.kylebeep.legacyconnector.client.OldBowZoom.before1122(e);
+        float before = e.getNewFovModifier();
+        postFov(e);
+        org.kylebeep.legacyconnector.client.OldBowZoom.afterOlder(e, before);
+    }
+
+    private static void postFov(net.neoforged.neoforge.client.event.ComputeFovModifierEvent e) {
         if (!ScreenEvents1122.wants(FOVUpdateEvent.class)) return;
         if (!(EntityBridge1122.wrap(e.getPlayer()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
         FOVUpdateEvent legacy = new FOVUpdateEvent(player, e.getNewFovModifier());

@@ -17,13 +17,15 @@ import org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu;
 public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     private final GuiContainer legacy;
     private final boolean customKeys;
+    /** The legacy {@code drawScreen} draws the window where it calls its super method (see {@link GuiContainer#drawScreen}). */
+    private final boolean windowInDrawScreen;
     /** The legacy GUI overrides handleMouseClick: every slot click goes through it (it may send its own packet or rewrite the click). */
     private final boolean customSlotClick;
     /** The legacy GUI overrides the slot drawing (drawSlotInventory / func_146977_a; not a method that is merely named drawSlot): slots are drawn through it. */
     private final boolean customSlotDraw;
     /** The legacy GUI overrides the tooltip methods NEI added to GuiContainer. */
     private final boolean customTooltip, customItemTooltip;
-    /** The GUI overrides {@code renderToolTip}: 1.7.10's drawScreen drew the hovered slot's tooltip through it. */
+    /** The GUI overrides {@code renderToolTip}, or a method that calls: 1.7.10's drawScreen drew the hovered slot's tooltip through it. */
     private final boolean customRenderToolTip;
 
     public LegacyContainerScreen(LegacyMenu menu, Inventory inventory, Component title) {
@@ -39,8 +41,14 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
                 legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class, int.class, java.util.List.class);
         this.customRenderToolTip = legacy != null && (ClientGui.overrides(legacy, "renderToolTip",
                 legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class, int.class)
-                || ClientGui.overrides(legacy, "func_146285_a", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class, int.class));
+                || ClientGui.overrides(legacy, "func_146285_a", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, int.class, int.class)
+                // what the old renderToolTip called: a GUI that draws its tooltips in its own way
+                || ClientGui.overrides(legacy, "drawHoveringText", java.util.List.class, int.class, int.class,
+                        legacyconnector.v1_7_10.net.minecraft.client.gui.FontRenderer.class)
+                || ClientGui.overrides(legacy, "drawGradientRect", int.class, int.class, int.class, int.class, int.class, int.class));
         this.customKeys = legacy != null && ClientGui.readsKeys(legacy.getClass());
+        // an override that never calls its super method showed no window in 1.7.10; its mods are left as they were here (the window, then their drawing)
+        this.windowInDrawScreen = legacy != null && SuperCalls.made(legacy.getClass(), "drawScreen", "(IIF)V") && !LegacyMenu.buttonsOnTop(legacy.getClass());
     }
 
     /** What recipe viewers draw as a tooltip in the middle of this screen, drawn when the legacy GUI is done. */
@@ -49,6 +57,90 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
 
     public GuiContainer legacy() {
         return legacy;
+    }
+
+    /** Whether the GUI has a say in what the mouse is over; found out at the first question. */
+    private Boolean ownRegion;
+
+    /** The old screen asked itself whether the mouse is over a slot: one that covers slots or moves them answers for them. */
+    @Override
+    protected boolean isHovering(int x, int y, int w, int h, double mouseX, double mouseY) {
+        boolean plain = super.isHovering(x, y, w, h, mouseX, mouseY);
+        if (legacy == null || failed) return plain;
+        if (ownRegion == null) ownRegion = ClientGui.overrides(legacy, "isPointInRegion", int.class, int.class, int.class, int.class, int.class, int.class)
+                || ClientGui.overrides(legacy, "func_146978_c", int.class, int.class, int.class, int.class, int.class, int.class);
+        if (!ownRegion) return plain;
+        boolean[] over = {plain};
+        ask(() -> over[0] = legacy.mcc$pointInRegion(x, y, w, h, (int) mouseX, (int) mouseY));
+        return over[0];
+    }
+
+    /** Whether the GUI has gradients or a background of its own; found out at the first question. */
+    private Boolean ownGradient, ownBackground;
+
+    private boolean ownGradient() {
+        if (ownGradient == null) ownGradient = ClientGui.overrides(legacy, "drawGradientRect", int.class, int.class, int.class, int.class, int.class, int.class);
+        return ownGradient;
+    }
+
+    private boolean ownBackground() {
+        if (ownBackground == null) ownBackground = ClientGui.overrides(legacy, "drawDefaultBackground") || ClientGui.overrides(legacy, "drawWorldBackground", int.class)
+                || ownGradient();
+        return ownBackground;
+    }
+
+    /** 1.7.10's drawScreen began with {@code drawDefaultBackground}: a GUI that wants no dark world behind it, or another one, says so there. */
+    @Override
+    public void renderTransparentBackground(GuiGraphics graphics) {
+        if (legacy == null || failed || !ownBackground()) {
+            super.renderTransparentBackground(graphics);
+            return;
+        }
+        RenderContext.beginGui(graphics);
+        try {
+            ask(legacy::drawDefaultBackground);
+        } finally {
+            RenderContext.end();
+        }
+    }
+
+    /** The slot under the pointer that can be hovered, of those drawn so far in this frame. */
+    private net.minecraft.world.inventory.Slot pointed;
+
+    /** The game asks for the light over a slot when it has made it the hovered one; in 1.7.10 a slot that cannot be hovered never was. */
+    @Override
+    protected void renderSlotHighlight(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot, int mouseX, int mouseY, float partialTick) {
+        if (!slot.isHighlightable()) {
+            hoveredSlot = pointed;
+            return;
+        }
+        pointed = slot;
+        if (legacy == null || failed || !ownGradient() || !(slot instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot own)) {
+            super.renderSlotHighlight(graphics, slot, mouseX, mouseY, partialTick);
+            return;
+        }
+        RenderContext.beginGui(graphics);
+        boolean depth = !RenderContext.mcc$guiDepthOff();
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(2929); // over the slot's stack
+        try {
+            ask(() -> legacy.mcc$highlight(own.legacy()));
+        } finally {
+            if (depth) legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(2929);
+            RenderContext.end();
+            com.mojang.blaze3d.systems.RenderSystem.disableDepthTest(); // as the game draws its slots
+        }
+    }
+
+    /** Alone in its world, the game stands still while a screen that says so is open. */
+    @Override
+    public boolean isPauseScreen() {
+        boolean[] pauses = {super.isPauseScreen()};
+        if (legacy != null && !failed) ask(() -> pauses[0] = legacy.doesGuiPauseGame());
+        return pauses[0];
+    }
+
+    private void ask(Runnable question) {
+        if (!ScreenGuard.run(this, question)) failed = true;
     }
 
     @Override
@@ -60,6 +152,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         }
         super.init();
         if (legacy != null) {
+            oldPlaces(true);
             failed = !ScreenGuard.run(this, () -> {
                 legacy.setWorldAndResolution(Minecraft.getMinecraft(), width, height);
                 // A GUI whose initGui does not call super.initGui keeps guiLeft/guiTop at 0 in the legacy game, and the foreground layer is drawn
@@ -88,6 +181,9 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         imageHeight = legacy.mcc$ySize();
     }
 
+    /** The kind of split a held button starts: 0 even shares, 1 one each. */
+    private int dragKind;
+
     /** Legacy GUIs move their slots at run time (CoFH's tabs slide the augment slots in and out): the modern slot only copied the position at creation. */
     private void syncSlotPositions() {
         for (var slot : menu.slots) {
@@ -109,38 +205,71 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             for (var slot : quickCraftSlots) {
                 if (slot instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot ls) dragged.add(ls.legacy());
             }
-            legacy.mcc$setDragSplitting(isQuickCrafting, dragged);
+            legacy.mcc$setDragSplitting(isQuickCrafting, dragged, dragKind);
         }
         sidePanels.begin(leftPos, imageWidth, width);
         // The slot tooltip waits until the legacy screen has drawn: its drawScreen draws on top of the slots (ProjectE's menus showed none).
         deferTooltip = legacy != null && !failed;
-        try {
-            super.render(graphics, mouseX, mouseY, partialTick);
-        } finally {
-            deferTooltip = false;
-            laterTooltips.end();
+        boolean inside = windowInDrawScreen && !failed;
+        if (!inside) {
+            try {
+                super.render(graphics, mouseX, mouseY, partialTick);
+            } finally {
+                deferTooltip = false;
+                laterTooltips.end();
+            }
+            if (legacy == null || failed) {
+                sidePanels.end();
+                laterTooltips.draw(graphics);
+                return;
+            }
+            legacy.mcc$pointAt(legacy.mcc$hovered == null ? null : legacy.mcc$hovered.get());
         }
-        if (legacy == null || failed) {
-            sidePanels.end();
-            laterTooltips.draw(graphics);
-            return;
-        }
-        legacy.mcc$pointAt(legacy.mcc$hovered == null ? null : legacy.mcc$hovered.get());
         legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen.mcc$beginFrame();
-        // Items and slot decorations sit at z 150-200 in the modern GUI, legacy GUIs had no depth: what the mod draws now goes in front.
+        boolean[] drawn = {!inside};
+        int[] pointer = {mouseX, mouseY}; // the tooltip hangs at the pointer the window was drawn with
         graphics.pose().pushPose();
-        graphics.pose().translate(0.0F, 0.0F, FOREGROUND_Z);
+        // Items and slot decorations sit at z 150-200 in the modern GUI, legacy GUIs had no depth: what the mod draws over the window goes in front.
+        if (!inside) graphics.pose().translate(0.0F, 0.0F, FOREGROUND_Z);
         RenderContext.beginGui(graphics);
         try {
-            // Runs the mod's own drawScreen override (CoFH draws its tooltips and gauge hovers there); the base draws the buttons.
-            failed = !ScreenGuard.run(this, () -> legacy.drawScreen(mouseX, mouseY, partialTick));
+            if (inside) legacy.mcc$window = (x, y, partial) -> {
+                drawn[0] = true;
+                pointer[0] = x;
+                pointer[1] = y;
+                drawWindow(graphics, x, y, partial);
+                graphics.pose().translate(0.0F, 0.0F, FOREGROUND_Z); // for what follows the super call
+            };
+            // Runs the mod's own drawScreen override (CoFH draws its tooltips and gauge hovers there).
+            if (!ScreenGuard.run(this, () -> legacy.drawScreen(mouseX, mouseY, partialTick))) failed = true;
         } finally {
+            legacy.mcc$window = null;
             RenderContext.end();
             graphics.pose().popPose();
             sidePanels.end();
+            deferTooltip = false;
+            laterTooltips.end();
         }
-        if (failed || !modTooltip(graphics, mouseX, mouseY) && !screenTooltip(graphics, mouseX, mouseY)) renderTooltip(graphics, mouseX, mouseY);
+        if (!drawn[0]) hoveredSlot = null; // the GUI showed no window this frame
+        else if (inside && !failed && !(legacy.mcc$originUnset() && menu.slots.isEmpty())) followOrigin(); // a GUI may move itself for its super call only
+        if (failed || !modTooltip(graphics, pointer[0], pointer[1]) && !screenTooltip(graphics, pointer[0], pointer[1])) renderTooltip(graphics, pointer[0], pointer[1]);
         laterTooltips.draw(graphics);
+    }
+
+    /** The window, drawn from inside the legacy {@code drawScreen}: what the GUI drew before lies under it. */
+    private void drawWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        RenderContext.flushPending();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1, 1, 1, 1);
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+        if (!(legacy.mcc$originUnset() && menu.slots.isEmpty())) followOrigin();
+        try {
+            super.render(graphics, mouseX, mouseY, partialTick);
+        } finally {
+            laterTooltips.end();
+        }
+        legacy.mcc$pointAt(legacy.mcc$hovered == null ? null : legacy.mcc$hovered.get());
     }
 
     private final SidePanels sidePanels = new SidePanels();
@@ -248,6 +377,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        pointed = null;
         if (legacy == null || failed) return;
         RenderContext.beginGui(graphics);
         try {
@@ -255,6 +385,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         } finally {
             RenderContext.end();
         }
+        syncSlotPositions(); // 1.7.10 read the slots' places after the background layer
     }
 
     @Override
@@ -275,6 +406,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
 
     @Override
     public boolean mouseClicked(double x, double y, int button) {
+        if (!isQuickCrafting) dragKind = button == 0 ? 0 : 1;
         if (legacy != null) syncSlotPositions();
         if (legacy != null && !failed) {
             boolean[] onButton = {false};
@@ -290,7 +422,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
                 HostSlotClicks.during(menu.containerId, onButton[0] ? HostSlotClicks.none() : clickedSlot(x, y, button),
                         () -> legacy.mcc$mouseClicked((int) x, (int) y, button));
             });
-            boolean hostClicks = failed || legacy.mcc$clicks.pressed(HostSlotClicks.claimed());
+            boolean hostClicks = legacy.mcc$clicks.pressed(failed || HostSlotClicks.claimed()); // told of a failed window too: its press is over
             if (legacy.mcc$takeAreaClick() || onButton[0]) return true;
             if (!hostClicks) {
                 org.kylebeep.legacyconnector.core.client.WindowClicks.pressOthers(this, x, y, button);
@@ -341,6 +473,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         return super.mouseReleased(x, y, button);
     }
 
+    /** Every movement, with a button held or without: the game calls this once for each, and {@link #mouseDragged} after it for the same one. */
     @Override
     public void mouseMoved(double x, double y) {
         if (legacy != null && !failed) failed = !ScreenGuard.run(this, () -> legacy.mcc$mouseMoved((int) x, (int) y));
@@ -349,7 +482,6 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
 
     @Override
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        if (legacy != null && !failed) failed = !ScreenGuard.run(this, () -> legacy.mcc$mouseDragged((int) x, (int) y, button));
         return super.mouseDragged(x, y, button, dx, dy);
     }
 
@@ -392,6 +524,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     @Override
     public boolean keyReleased(int key, int scanCode, int modifiers) {
         if (customKeys && !failed) {
+            keyPairing.flush(this::sendKey); // a press that waits for its character comes before the release
             int legacyKey = LegacyKeys.toLegacy(key);
             if (legacyKey != 0) failed = !ScreenGuard.run(this, () -> legacy.mcc$keyReleased(legacyKey));
         }
@@ -417,6 +550,14 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     @Override
     public void removed() {
         if (legacy != null && !failed) failed = !ScreenGuard.runQuiet(this, legacy::onGuiClosed);
+        oldPlaces(false);
         super.removed();
+    }
+
+    /** Over a window of the game (a mod's own trading screen): its slots lie where the old window had them as long as this screen is open. */
+    private void oldPlaces(boolean open) {
+        if (legacy == null || !(legacy.inventorySlots instanceof org.kylebeep.legacyconnector.v1_7_10.gui.ModernMenuView1710 view)) return;
+        view.mcc$oldScreen(open);
+        syncSlotPositions();
     }
 }

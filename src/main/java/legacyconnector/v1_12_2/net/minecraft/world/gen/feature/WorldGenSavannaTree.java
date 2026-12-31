@@ -3,8 +3,9 @@ package legacyconnector.v1_12_2.net.minecraft.world.gen.feature;
 import java.util.Random;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.core.worldgen.OldForkedTrees;
 
-/** 1.12.2's acacia: the modern game's own feature (its successor) is placed. */
+/** 1.12.2's acacia, by 1.12.2's algorithm. */
 public class WorldGenSavannaTree extends WorldGenAbstractTree {
     public WorldGenSavannaTree(boolean notify) {
         super(notify);
@@ -12,12 +13,7 @@ public class WorldGenSavannaTree extends WorldGenAbstractTree {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
-        return mcc$modernTree(worldIn, net.minecraft.data.worldgen.features.TreeFeatures.ACACIA, rand, position);
-    }
-
-    @Override
-    protected void mcc$drawHeight(Random rand) {
-        rand.nextInt(3);
-        rand.nextInt(3);
+        return OldForkedTrees.acacia(new ForkedSite(this, worldIn, false), rand, position.getX(), position.getY(), position.getZ(), true,
+                worldIn.mcc$buildBottom(), worldIn.mcc$buildTop(), worldIn.getHeight());
     }
 }

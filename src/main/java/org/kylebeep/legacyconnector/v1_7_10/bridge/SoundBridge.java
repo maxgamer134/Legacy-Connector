@@ -41,7 +41,7 @@ public final class SoundBridge {
         SOUNDS.put("random.burp", SoundEvents.PLAYER_BURP);
         SOUNDS.put("random.eat", SoundEvents.GENERIC_EAT);
         SOUNDS.put("random.drink", SoundEvents.GENERIC_DRINK);
-        SOUNDS.put("random.splash", SoundEvents.GENERIC_SPLASH);
+        SOUNDS.put("random.splash", SoundEvents.FISHING_BOBBER_SPLASH); // the bite: only EntityFishHook plays it, and the bobber has its recording
         SOUNDS.put("random.swim", SoundEvents.GENERIC_SWIM);
         SOUNDS.put("random.door_open", SoundEvents.WOODEN_DOOR_OPEN);
         SOUNDS.put("random.door_close", SoundEvents.WOODEN_DOOR_CLOSE);
@@ -49,7 +49,7 @@ public final class SoundBridge {
         SOUNDS.put("random.chestclosed", SoundEvents.CHEST_CLOSE);
         SOUNDS.put("random.anvil_land", SoundEvents.ANVIL_LAND);
         SOUNDS.put("random.anvil_use", SoundEvents.ANVIL_USE);
-        SOUNDS.put("random.anvil_break", SoundEvents.ANVIL_BREAK);
+        SOUNDS.put("random.anvil_break", SoundEvents.ANVIL_DESTROY); // worn out; ANVIL_BREAK is the stone sound of mining it
         SOUNDS.put("random.successful_hit", SoundEvents.ARROW_HIT_PLAYER);
         SOUNDS.put("random.glass", SoundEvents.GLASS_BREAK);
         SOUNDS.put("random.fuse", SoundEvents.TNT_PRIMED);
@@ -110,6 +110,10 @@ public final class SoundBridge {
             {"minecart.inside", "entity.minecart.inside"},
             {"note.bass", "block.note_block.bass"},
             {"random.hurt", "entity.player.hurt"},
+            {"damage.hurtflesh", "entity.player.hurt"}, // 1.2.5
+            {"mob.villager.default", "entity.villager.ambient"}, // 1.2.5 to 1.5.2
+            {"mob.villager.defaulthurt", "entity.villager.hurt"},
+            {"mob.villager.defaultdeath", "entity.villager.death"},
             {"game.potion.smash", "entity.splash_potion.break"},
             {"fireworks.blast", "entity.firework_rocket.blast"},
             {"fireworks.blast_far", "entity.firework_rocket.blast_far"},
@@ -428,9 +432,9 @@ public final class SoundBridge {
             case "witchMagic" -> ParticleTypes.WITCH;
             case "spell", "mobSpell", "mobSpellAmbient" -> ParticleTypes.EFFECT;
             case "instantSpell" -> ParticleTypes.INSTANT_EFFECT;
-            case "townaura" -> ParticleTypes.MYCELIUM;
+            case "townaura", "depthsuspend" -> ParticleTypes.MYCELIUM;
             case "fireworksSpark" -> ParticleTypes.FIREWORK;
-            case "suspended", "depthsuspend" -> ParticleTypes.UNDERWATER;
+            case "suspended" -> ParticleTypes.UNDERWATER;
             default -> null;
         };
     }

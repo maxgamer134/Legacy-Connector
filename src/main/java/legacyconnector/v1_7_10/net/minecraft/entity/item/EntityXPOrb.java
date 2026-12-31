@@ -66,7 +66,7 @@ public class EntityXPOrb extends Entity {
     /** An orb is only pushed by water. */
     @Override
     public boolean handleWaterMovement() {
-        return mcc$entity != null && mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D);
+        return mcc$entity != null && mcc$inWaterBlocks();
     }
 
     @Override
@@ -139,6 +139,11 @@ public class EntityXPOrb extends Entity {
 
     @Override
     public void onCollideWithPlayer(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
+        if (mcc$entity != null && !mcc$hosted()) {
+            // one of the game's own orbs, given to the player by a mod (a magnet): the game's pickup, with its event
+            if (player != null && !mcc$entity.isRemoved()) mcc$entity.playerTouch(player.mcc$player());
+            return;
+        }
         if (!mcc$hosted() || mcc$world().isRemote || field_70532_c != 0
                 || legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.mcc$get$xpCooldown(player) != 0) return;
         if (legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(

@@ -7,6 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
  * {@code GuiOpenEvent} (main menu replacements check for it). Mods' subclasses are legacy screens of their own.
  */
 public class GuiMainMenu extends GuiScreen {
+    private static final org.apache.logging.log4j.Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger();
     public static final ResourceLocation[] TITLE_PANORAMA_PATHS = {
         new ResourceLocation("textures/gui/title/background/panorama_0.png"), new ResourceLocation("textures/gui/title/background/panorama_1.png"),
         new ResourceLocation("textures/gui/title/background/panorama_2.png"), new ResourceLocation("textures/gui/title/background/panorama_3.png"),

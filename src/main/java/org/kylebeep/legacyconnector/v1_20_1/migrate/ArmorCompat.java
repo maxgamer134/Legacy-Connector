@@ -3,7 +3,9 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -12,6 +14,8 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
+import org.kylebeep.legacyconnector.core.registry.ArmorMaterialEntries;
 
 /**
  * Armor materials of 1.20.1 (an interface the mod implements, see {@link LegacyArmorMaterial}) as 1.21.1 wants them: a {@code Holder<ArmorMaterial>} for the
@@ -19,6 +23,8 @@ import net.minecraft.world.item.Item;
  */
 public final class ArmorCompat {
     private static final Map<LegacyArmorMaterial, Holder<ArmorMaterial>> CACHE = new ConcurrentHashMap<>();
+    /** What {@link #lookup} made for a material no item was made with (yet). */
+    private static final Map<LegacyArmorMaterial, Holder<ArmorMaterial>> OUTSIDE = new ConcurrentHashMap<>();
     /** By identity: the record's hash asks its sound, which may not be registered yet, and two equal materials stay two. */
     private static final Map<ArmorMaterial, LegacyArmorMaterial> BACK = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
 
@@ -41,12 +47,30 @@ public final class ArmorCompat {
         return material.layers().indexOf(layer) > 0 || layer != null && OVERLAYS.get(material) == layer;
     }
 
+    /**
+     * The entry of the material an item is being made with, registered at the first one. For item constructors only: the registry is compared when a client
+     * joins a server, so an entry may not come from anything only one side does (drawing, a tooltip: {@link #lookup}).
+     */
     public static Holder<ArmorMaterial> holder(LegacyArmorMaterial material) {
-        if (material instanceof LegacyArmorMaterials v) return v.holder;
-        return CACHE.computeIfAbsent(material, ArmorCompat::build);
+        Holder<ArmorMaterial> game = ofTheGame(material);
+        return game != null ? game
+                : CACHE.computeIfAbsent(material, m -> ArmorMaterialEntries.register(entryId(modOfClass.apply(m.getClass()), className(m)), record(m)));
     }
 
-    private static Holder<ArmorMaterial> build(LegacyArmorMaterial m) {
+    /** What a caller that only asks about a material gets: the entry its items were made with, else a holder outside the registry. Registers nothing. */
+    public static Holder<ArmorMaterial> lookup(LegacyArmorMaterial material) {
+        Holder<ArmorMaterial> known = ofTheGame(material);
+        if (known == null) known = CACHE.get(material);
+        return known != null ? known : OUTSIDE.computeIfAbsent(material, m -> Holder.direct(record(m)));
+    }
+
+    /** A vanilla constant, or the view of an entry that is there already ({@link #material}): that entry, never a second one. Null for a mod's own. */
+    private static Holder<ArmorMaterial> ofTheGame(LegacyArmorMaterial material) {
+        if (material instanceof LegacyArmorMaterials v) return v.holder;
+        return material instanceof Wrapped w ? BuiltInRegistries.ARMOR_MATERIAL.wrapAsHolder(w.m()) : null;
+    }
+
+    private static ArmorMaterial record(LegacyArmorMaterial m) {
         EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
         for (ArmorItem.Type t : new ArmorItem.Type[] {ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS}) {
             defense.put(t, m.getDefenseForType(t));
@@ -54,10 +78,49 @@ public final class ArmorCompat {
         defense.put(ArmorItem.Type.BODY, m.getDefenseForType(ArmorItem.Type.CHESTPLATE));
         // up to 1.20.1 the item's constructor never asked for the sound (only ArmorItem.getEquipSound, when the piece is worn): up to 1.18.2 a mod's own
         // sounds are registered after its items
-        ArmorMaterial built = new ArmorMaterial(defense, m.getEnchantmentValue(), new LateHolder<>(BuiltInRegistries.SOUND_EVENT, m::getEquipSound), m::getRepairIngredient,
+        // a registered material is read by native mods: one without a repair ingredient answers an empty one, never null
+        ArmorMaterial built = new ArmorMaterial(defense, m.getEnchantmentValue(), new LateHolder<>(BuiltInRegistries.SOUND_EVENT, m::getEquipSound),
+                () -> Objects.requireNonNullElse(m.getRepairIngredient(), Ingredient.EMPTY),
                 List.of(new ArmorMaterial.Layer(layerId(name(m)))), m.getToughness(), m.getKnockbackResistance());
         BACK.put(built, m);
-        return Holder.direct(built);
+        return built;
+    }
+
+    /**
+     * The registry id of an entry: {@code mod} is the mod whose code it comes from (null: none). Neither part may depend on which mod is loading at the
+     * moment: mod constructors run side by side, so that differs from one start to the next and between a client and its server.
+     */
+    static ResourceLocation entryId(String mod, String path) {
+        return ResourceLocation.fromNamespaceAndPath(mod == null ? "legacyconnector" : mod, clean(path, false));
+    }
+
+    /** The mod whose jar holds a class, or null for the layer's, the game's and NeoForge's own. Replaced by tests, which have no mod files. */
+    static Function<Class<?>, String> modOfClass = ArmorCompat::modOfModFile;
+
+    private static String modOfModFile(Class<?> c) {
+        String module = c.getModule().getName();
+        var mods = net.neoforged.fml.ModList.get();
+        if (module == null || mods == null) return null;
+        for (var file : mods.getModFiles()) {
+            if (!module.equals(file.moduleName()) || file.getMods().isEmpty()) continue;
+            String id = file.getMods().get(0).getModId();
+            return id.equals("minecraft") || id.equals("neoforge") || id.equals("legacyconnector") ? null : id;
+        }
+        return null;
+    }
+
+    /** The mod of the nearest code on the stack that is one's: a subclass's constructor, or whoever called {@code new} on a class of the layer. */
+    static String callingMod() {
+        return StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
+                .walk(s -> s.map(f -> modOfClass.apply(f.getDeclaringClass())).filter(Objects::nonNull).findFirst().orElse(null));
+    }
+
+    /** The enum constant's name, else the class's own (an anonymous class keeps its outer class's: {@code Gear$1}). A proxy's number is left out. */
+    private static String className(LegacyArmorMaterial m) {
+        if (m instanceof Enum<?> e) return e.name();
+        if (java.lang.reflect.Proxy.isProxyClass(m.getClass())) return "proxy";
+        String n = m.getClass().getName();
+        return n.substring(n.lastIndexOf('.') + 1);
     }
 
     /**

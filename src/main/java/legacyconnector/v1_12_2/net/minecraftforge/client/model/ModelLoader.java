@@ -166,7 +166,9 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
      */
     public static synchronized java.util.Map<String, net.minecraft.resources.ResourceLocation> mcc$allItemVariantModels() {
         java.util.Map<String, net.minecraft.resources.ResourceLocation> out = new java.util.LinkedHashMap<>();
-        for (var set : VARIANTS.values()) {
+        java.util.List<java.util.Collection<? extends ResourceLocation>> all = new java.util.ArrayList<>(VARIANTS.values());
+        for (var delegate : java.util.List.copyOf(LOCATIONS.keySet())) all.add(mcc$modelsBeside(delegate.get()));
+        for (var set : all) {
             for (ResourceLocation v : set) {
                 var written = v instanceof ModelResourceLocation ? org.kylebeep.legacyconnector.v1_12_2.Assets1122.variantModel(v.toString()) : null;
                 if (written != null) {
@@ -197,6 +199,22 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
             if (file || ModelLoaderRegistry.mcc$loaderFor(new ResourceLocation(model.getNamespace(), "models/" + model.getPath())) == null) out.add(model);
         }
         return out;
+    }
+
+    /**
+     * The models an item was given for metadata values it never lists, other than those of the listed values. Forge baked every one as a variant of the item,
+     * and a mod asks for them by name: LittleTiles' chisel draws "chisel_background", registered for metadata 1, from inside its own model.
+     */
+    public static synchronized java.util.List<ModelResourceLocation> mcc$modelsBeside(Item item) {
+        if (item == null) return java.util.List.of();
+        item.mcc$initDelegate();
+        var registered = LOCATIONS.get(item.delegate);
+        if (registered == null || registered.size() < 2) return java.util.List.of();
+        var listed = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.variants(item).keySet();
+        var models = mcc$unlistedModels(registered, listed);
+        java.util.Set<String> own = new java.util.HashSet<>();
+        for (Integer meta : listed) if (registered.get(meta) != null) own.add(registered.get(meta).toString());
+        return models.stream().filter(m -> !own.contains(m.toString())).toList();
     }
 
     /** The models an item may show, in registration order (the order {@link #mcc$mesh} results are numbered in). */
@@ -320,7 +338,10 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
             ModelResourceLocation m = mcc$model(item, meta);
             if (m != null && !names.contains(m.toString())) names.add(m.toString());
         }
+        var registered = item == null ? null : LOCATIONS.get(item.delegate); // also at a metadata that is no subtype
+        if (registered != null) for (var m : registered.values()) if (m != null && !names.contains(m.toString())) names.add(m.toString());
         for (ResourceLocation v : mcc$itemVariants(item)) if (!names.contains(v.toString())) names.add(v.toString());
+        if (names.isEmpty() && item != null) names.add(String.valueOf(Item.REGISTRY.getNameForObject(item)));
         return names;
     }
 
@@ -549,8 +570,26 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
             return java.util.Optional.ofNullable(model);
         }
 
+        @Override
+        public java.util.Optional<? extends legacyconnector.v1_12_2.net.minecraftforge.common.model.animation.IClip> getClip(String name) {
+            return animation == null ? java.util.Optional.empty() : java.util.Optional.ofNullable(animation.getClips().get(name));
+        }
+
+        /** Whether the armature of the model has joints: without one no animation moves it. */
+        public boolean mcc$jointed() {
+            return animation != null && !animation.mcc$joints().isEmpty();
+        }
+
+        /** Whether the state moves an element of the model through its joints. */
+        boolean mcc$movedBy(legacyconnector.v1_12_2.net.minecraftforge.common.model.IModelState state) {
+            var elements = model.getElements();
+            for (int i = 0; i < elements.size(); i++) if (animation.getPartTransform(state, elements.get(i), i) != null) return true;
+            return false;
+        }
+
         /** Reads the parents of the model (up the chain) from the resources and links them; a parent that cannot be read ends the chain. */
         private void resolveParents() {
+            if (model == null || model.isResolved()) return;
             var cur = model;
             for (int depth = 0; cur != null && cur.getParentLocation() != null && depth < 24; depth++) {
                 ResourceLocation parentLocation = cur.getParentLocation();
@@ -565,8 +604,7 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
             String path = location.getPath();
             if (path.startsWith("builtin/")) return null;
             try {
-                var resource = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
-                        .getResource(new ResourceLocation(location.getNamespace(), (path.startsWith("models/") ? path : "models/" + path) + ".json"));
+                var resource = legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(new ResourceLocation(location.getNamespace(), (path.startsWith("models/") ? path : "models/" + path) + ".json"));
                 try (java.io.Reader reader = new java.io.InputStreamReader(resource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
                     var parent = legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelBlock.deserialize(reader);
                     parent.name = location.toString();
@@ -624,19 +662,30 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
                 // a generated item model: the layers' textures
                 return new ItemLayerModel(model).bake(state, format, getter);
             }
-            var transformation = state.apply(java.util.Optional.empty()).orElse(
+            var whole = state.apply(java.util.Optional.empty()).orElse(
                     legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation.identity());
-            boolean integer = legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation.isInteger(transformation.getMatrix());
             var particle = getter.apply(new ResourceLocation(model.resolveTextureName("particle")));
             var builder = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.SimpleBakedModel.Builder(model, model.createOverrides())
                     .setTexture(particle);
+            int index = -1;
             for (var part : model.getElements()) {
+                index++;
+                if (state.apply(java.util.Optional.of(legacyconnector.v1_12_2.net.minecraftforge.common.model.Models.getHiddenModelPart(
+                        com.google.common.collect.ImmutableList.of(Integer.toString(index))))).isPresent()) continue;
+                var joint = animation == null ? null : animation.getPartTransform(state, part, index);
+                var transformation = joint == null ? whole : whole.compose(joint);
+                boolean integer = legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation.isInteger(transformation.getMatrix());
+                var rotation = part.partRotation;
+                if (joint != null && rotation == null) { // Forge's: a face of an element with a rotation is not turned back onto the grid
+                    rotation = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.BlockPartRotation(
+                            new legacyconnector.v1_12_2.org.lwjgl.util.vector.Vector3f(), legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.Axis.Y, 0.0F, false);
+                }
                 for (var face : part.mapFaces.entrySet()) {
                     var sprite = getter.apply(new ResourceLocation(model.resolveTextureName(face.getValue().texture)));
                     var quad = faceBakery.makeBakedQuad(part.positionFrom, part.positionTo, face.getValue(), sprite, face.getKey(), transformation,
-                            part.partRotation, uvlock, part.shade);
+                            rotation, uvlock, part.shade);
                     if (face.getValue().cullFace == null || !integer) builder.addGeneralQuad(quad);
-                    else builder.addFaceQuad(transformation.rotate(face.getValue().cullFace), quad);
+                    else builder.addFaceQuad(whole.rotate(face.getValue().cullFace), quad);
                 }
             }
             java.util.Map<legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType,
@@ -644,7 +693,19 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
                             legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType.class);
             transforms.putAll(PerspectiveMapWrapper.getTransforms(model.getAllTransforms()));
             transforms.putAll(PerspectiveMapWrapper.getTransforms(state));
-            return new PerspectiveMapWrapper(builder.makeBakedModel(), com.google.common.collect.ImmutableMap.copyOf(transforms));
+            // Forge's: the item overrides of a baked json model bake it again for a stack with an animation
+            return new PerspectiveMapWrapper(builder.makeBakedModel(), com.google.common.collect.ImmutableMap.copyOf(transforms)) {
+                private legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemOverrideList overrides;
+
+                @Override
+                public legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemOverrideList getOverrides() {
+                    if (overrides == null) {
+                        overrides = new legacyconnector.v1_12_2.net.minecraftforge.client.model.animation.AnimationItemOverrideList(
+                                VanillaModelWrapper.this, state, format, getter, super.getOverrides());
+                    }
+                    return overrides;
+                }
+            };
         }
     }
 }

@@ -49,8 +49,12 @@ public final class VanillaFlattening {
     private static Map<String, Integer> itemIds;
 
     /** 1.7.10's head block. */
+    private static final int DEAD_BUSH_ID = 32;
     private static final int SKULL_ID = 144;
     private static final int FLOWER_POT_ID = 140;
+    private static final Block[] POT_PLANTS = {Blocks.POTTED_POPPY, Blocks.POTTED_DANDELION, Blocks.POTTED_OAK_SAPLING, Blocks.POTTED_SPRUCE_SAPLING,
+            Blocks.POTTED_BIRCH_SAPLING, Blocks.POTTED_JUNGLE_SAPLING, Blocks.POTTED_RED_MUSHROOM, Blocks.POTTED_BROWN_MUSHROOM, Blocks.POTTED_CACTUS,
+            Blocks.POTTED_DEAD_BUSH, Blocks.POTTED_FERN, Blocks.POTTED_ACACIA_SAPLING, Blocks.POTTED_DARK_OAK_SAPLING};
     /** The torch and the unlit and lit redstone torch: metadata 1 to 4 on a wall, 5 standing; 0 is a torch without a direction yet. */
     private static final int[] TORCH_IDS = {50, 75, 76};
     /** Furnaces, chests, ladder, wall sign: metadata 2 to 5 is the side they face, 0 and 1 were never written. */
@@ -138,6 +142,8 @@ public final class VanillaFlattening {
             // fixers never read (1.7.10's metadata was only the plant's damage, 1.12's an unused legacy_data). The legacy pot is the empty pot;
             // its tile entity (TileEntityFlowerPot) swaps in the potted block of the plant.
             for (int meta = 0; meta < 16; meta++) built[FLOWER_POT_ID << 4 | meta] = Blocks.FLOWER_POT.defaultBlockState();
+            // written with a metadata of 1 to 13, the pot got its tile entity with a plant in it (BlockFlowerPot.createNewTileEntity, up to 1.12)
+            for (int i = 0; i < POT_PLANTS.length; i++) built[FLOWER_POT_ID << 4 | i + 1] = POT_PLANTS[i].defaultBlockState();
             // The upgrade table has no entry for a torch's metadata 0 and fills it with its first one, the torch on a wall to the west: every torch
             // a structure wrote without a direction faced east, beside a wall or not (#105). It is a standing torch, as 1.8 and later read it; where
             // it hangs in 1.7.10 is decided as it is written (LegacyTorchSupport).
@@ -159,6 +165,9 @@ public final class VanillaFlattening {
                     builtReverseBlocks.putIfAbsent(block, FLOWER_POT_ID << 4);
                 }
             }
+            // two old blocks are the dead bush of today: the one a desert grows (32), and tall grass without its metadata (31), whose lower id took it
+            builtReverseStates.put(Blocks.DEAD_BUSH.defaultBlockState(), DEAD_BUSH_ID << 4);
+            builtReverseBlocks.put(Blocks.DEAD_BUSH, DEAD_BUSH_ID << 4);
             // the canonical keys of each block, so nearestLegacyKey scans a block's own states instead of all 4096
             Map<Block, int[]> builtKeysByBlock = new IdentityHashMap<>(keysByBlock.size());
             keysByBlock.forEach((block, keys) -> builtKeysByBlock.put(block, keys.stream().mapToInt(Integer::intValue).toArray()));
@@ -280,6 +289,14 @@ public final class VanillaFlattening {
         return s == null ? Blocks.AIR.defaultBlockState() : s;
     }
 
+    /** A vine by its walls alone, as its metadata says it: that it touches the block above as well was worked out for the look of it. */
+    private static BlockState vineOnWalls(BlockState state) {
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.VineBlock)) return state;
+        boolean walls = state.getValue(net.minecraft.world.level.block.VineBlock.NORTH) || state.getValue(net.minecraft.world.level.block.VineBlock.EAST)
+                || state.getValue(net.minecraft.world.level.block.VineBlock.SOUTH) || state.getValue(net.minecraft.world.level.block.VineBlock.WEST);
+        return state.setValue(net.minecraft.world.level.block.VineBlock.UP, !walls);
+    }
+
     /** {@code id << 4 | meta} for a modern state, or -1 if the state has no legacy equivalent. */
     public static int legacyKey(BlockState state) {
         initBlocks();
@@ -287,16 +304,10 @@ public final class VanillaFlattening {
         if (head >= 0) return head;
         int door = doorKey(state);
         if (door >= 0) return door;
-        state = tallPlant(state);
+        state = oneBed(tallPlant(state));
+        state = vineOnWalls(state);
         Integer exact = reverseStates.get(OldLeaves.plain(state));
         if (exact != null) return exact;
-        if (state.getBlock() instanceof net.minecraft.world.level.block.VineBlock) {
-            // a modern vine's "up" does not change which walls it hangs on
-            boolean walls = state.getValue(net.minecraft.world.level.block.VineBlock.NORTH) || state.getValue(net.minecraft.world.level.block.VineBlock.EAST)
-                    || state.getValue(net.minecraft.world.level.block.VineBlock.SOUTH) || state.getValue(net.minecraft.world.level.block.VineBlock.WEST);
-            Integer vine = reverseStates.get(state.setValue(net.minecraft.world.level.block.VineBlock.UP, !walls));
-            if (vine != null) return vine;
-        }
         Integer byBlock = reverseBlocks.get(state.getBlock());
         return byBlock == null ? -1 : byBlock;
     }
@@ -323,6 +334,11 @@ public final class VanillaFlattening {
         return state.getValue(half) == upper ? Blocks.PEONY.defaultBlockState().setValue(half, upper) : state;
     }
 
+    /** Every bed was one block, its colour (since 1.12) in the tile entity: read as the red one, which the upgrade table knows. */
+    private static BlockState oneBed(BlockState state) {
+        return state.getBlock() instanceof net.minecraft.world.level.block.BedBlock ? Blocks.RED_BED.withPropertiesOf(state) : state;
+    }
+
     /**
      * {@code id << 4 | meta} for a modern state: the exact legacy state, else the legacy state of the same block that shares the most
      * property values (a waterlogged or powered state 1.12 never had), else -1.
@@ -333,12 +349,12 @@ public final class VanillaFlattening {
         if (head >= 0) return head;
         int door = doorKey(state);
         if (door >= 0) return door;
-        state = tallPlant(state);
+        state = vineOnWalls(oneBed(tallPlant(state)));
         Integer exact = reverseStates.get(state);
         if (exact != null) return exact;
         Integer known = nearest.get(state);
         if (known != null) return known;
-        int best = -1;
+        int best = state.getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock ? reverseBlocks.getOrDefault(state.getBlock(), -1) : -1;
         int bestScore = -1;
         int[] candidates = reverseStateKeysByBlock.get(state.getBlock());
         if (candidates != null) {

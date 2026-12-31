@@ -89,6 +89,11 @@ public final class CommandBridge1122 {
                 ? usable(player.createCommandSourceStack(), handler.mcc$commands()) : Set.of());
     }
 
+    /** Whether a command typed with this name is a 1.12.2 mod's: its event is posted when it runs. */
+    static boolean ours(String name) {
+        return OURS.contains(name);
+    }
+
     static void register(CommandDispatcher<CommandSourceStack> dispatcher, ICommand command) {
         List<String> names = new ArrayList<>();
         try {
@@ -200,27 +205,32 @@ public final class CommandBridge1122 {
     }
 
     /** 1.12 loaded the chunks a command read (a teleport command looks for the ground far away). */
-    private static int run(CommandContext<CommandSourceStack> ctx, ICommand command, String[] args) {
+    static int run(CommandContext<CommandSourceStack> ctx, ICommand command, String[] args) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         try {
-            return LegacySearches.request(LegacySearches.asker(ctx.getSource()), () -> execute(ctx, command, args));
+            var error = new Throwable[1];
+            int done = LegacySearches.request(LegacySearches.asker(ctx.getSource()), () -> execute(ctx, command, args, error));
+            // the game tells the source and counts the command as failed (command blocks, execute store, 1.12.2's answer 0)
+            if (error[0] != null) throw org.kylebeep.legacyconnector.core.commands.FailedCommands.of(ctx.getSource(), ctx.getInput(), errorText(error[0]).mcc$modern());
+            return done;
         } finally {
             org.kylebeep.legacyconnector.core.CommandAnswers.recheck(ctx.getSource().getServer());
         }
     }
 
-    private static int execute(CommandContext<CommandSourceStack> ctx, ICommand command, String[] args) {
+    /** @param error takes what the source is still to be told of a command that did not succeed once */
+    private static int execute(CommandContext<CommandSourceStack> ctx, ICommand command, String[] args, Throwable[] error) {
         ICommandSender sender = sender(ctx.getSource());
         var lock = org.kylebeep.legacyconnector.core.LegacyModLocks.of(command);
         lock.lock();
         try {
+            int target = usernameIndex(command, args); // asked of the typed words, before the event, as in 1.12.2
             // Forge's CommandEvent: mods may cancel the command, change its arguments or report an exception instead
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.CommandEvent(command, sender, args);
             if (legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event)) {
                 if (event.getException() instanceof Exception thrown) throw thrown;
                 return 1;
             }
-            String[] params = event.getParameters();
-            int target = usernameIndex(command, params);
+            String[] params = event.getParameters() != null ? event.getParameters() : args;
             if (target < 0) {
                 command.execute(MinecraftServer.mcc$instance(), sender, params);
                 return 1;
@@ -231,6 +241,7 @@ public final class CommandBridge1122 {
                     legacyconnector.v1_12_2.net.minecraft.entity.Entity.class);
             if (entities.isEmpty()) throw new legacyconnector.v1_12_2.net.minecraft.command.PlayerNotFoundException("commands.generic.selector.notFound", selector);
             int done = 0;
+            Throwable last = null;
             try {
                 for (var entity : entities) {
                     params[target] = entity.getCachedUniqueIdString();
@@ -239,18 +250,21 @@ public final class CommandBridge1122 {
                         done++;
                     } catch (Exception | LinkageError e) {
                         if (e instanceof RuntimeException || e instanceof LinkageError) LOG.error("Legacy command /{} failed", ctx.getInput(), e);
-                        ctx.getSource().sendFailure(errorText(e).mcc$modern());
+                        if (last != null) ctx.getSource().sendFailure(errorText(last).mcc$modern());
+                        last = e;
                     }
                 }
             } finally {
                 params[target] = selector;
             }
+            if (last != null && done == 0) error[0] = last;
+            else if (last != null) ctx.getSource().sendFailure(errorText(last).mcc$modern());
             return done;
         } catch (Exception | LinkageError e) {
             if (e instanceof RuntimeException || e instanceof LinkageError) {
                 LOG.error("Legacy command /{} failed", ctx.getInput(), e);
             }
-            ctx.getSource().sendFailure(errorText(e).mcc$modern());
+            error[0] = e;
             return 0;
         } finally {
             lock.unlock();
@@ -258,7 +272,7 @@ public final class CommandBridge1122 {
     }
 
     /** 1.12's CommandHandler.getUsernameIndex: the first argument the command takes a name at that holds a selector for several entities, or -1. */
-    static int usernameIndex(ICommand command, String[] args) {
+    public static int usernameIndex(ICommand command, String[] args) {
         for (int i = 0; i < args.length; i++) {
             boolean name;
             try {
@@ -308,7 +322,7 @@ public final class CommandBridge1122 {
     }
 
     /** The console, a command block or another source without an entity. */
-    private record SourceSender(CommandSourceStack source) implements ICommandSender {
+    private record SourceSender(CommandSourceStack source) implements ICommandSender, org.kylebeep.legacyconnector.core.commands.GamesSender {
         @Override
         public String getName() {
             return source.getTextName();

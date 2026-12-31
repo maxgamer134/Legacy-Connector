@@ -110,7 +110,8 @@ public final class CoremodSitesWorld {
 
     /** MobSpawnerBaseLogic.isActivated, the player range check: true activates the spawner. Value: spawner. */
     public static final Site SPAWNER_PLAYER = CoremodSites.site("spawner: a player is near", new Class<?>[] {SPAWNER},
-            "net/minecraft/tileentity/MobSpawnerBaseLogic.func_98279_f()Z#replace:func_98271_a()Lnet/minecraft/world/World;").returns(boolean.class);
+            // also where the coremod replaced the whole method: the game's own spawner never calls the shim's
+            CoremodSites.withSwapped("net/minecraft/tileentity/MobSpawnerBaseLogic.func_98279_f()Z#replace:func_98271_a()Lnet/minecraft/world/World;")).returns(boolean.class);
 
     /** The places that are game events rather than code (tilling and trampling come with NeoForge events of their own). */
     static void register(net.neoforged.bus.api.IEventBus gameBus) {
@@ -520,18 +521,19 @@ public final class CoremodSitesWorld {
         var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
                 .get(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING).orElse(null);
         int unbreaking = holder == null ? 0 : stack.getEnchantmentLevel(holder);
-        // 1.7.10 asked only while the level was above zero; and never more points than can still matter (huge hits ran this billions of times)
+        // 1.7.10 asked only while the level was above zero; and never for more points than LargeHits.POINTS (huge hits ran this billions of times), the rest fares as those did
         if (unbreaking <= 0) return -1;
-        damage = (int) Math.min(damage, ((long) stack.getMaxDamage() - stack.getDamageValue() + 1) * (unbreaking + 1));
+        int points = Math.min(damage, org.kylebeep.legacyconnector.core.LargeHits.POINTS);
         Object legacy = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack);
         java.util.Random random = new java.util.Random(level.getRandom().nextLong());
         int left = 0;
-        for (int i = 0; i < damage; i++) {
+        for (int i = 0; i < points; i++) {
             Object[] a = SPARES_DAMAGE.answer(legacy, unbreaking, random);
             if (a == null || !(a[0] instanceof Boolean spared)) return -1;
             if (!spared) left++;
         }
-        return left;
+        int asked = left;
+        return org.kylebeep.legacyconnector.core.LargeHits.left(damage, n -> asked);
     }
 
     /**
@@ -809,6 +811,16 @@ public final class CoremodSitesWorld {
     public static final Site TRADE_MATCH = CoremodSites.site("trade matching", new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipeList.class, STACK, STACK, int.class},
             "net/minecraft/village/MerchantRecipeList.func_77203_a(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;I)Lnet/minecraft/village/MerchantRecipe;#replace:func_77398_c()Z").returns(legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipe.class);
 
+    /** EntityPlayer.dropOneItem, at the start: true keeps the held stack. Values: player, whether the whole stack is meant. */
+    public static final Site DROP_HELD = CoremodSites.site("held stack thrown", new Class<?>[] {PLAYER, boolean.class},
+            "net/minecraft/entity/player/EntityPlayer.func_71040_bB(Z)Lnet/minecraft/entity/item/EntityItem;#head",
+            "net/minecraft/entity/player/EntityPlayer.func_71040_bB(Z)Lnet/minecraft/entity/item/EntityItem;#after:aload 0").returns(boolean.class);
+
+    /** {@link #DROP_HELD} (the drop key and the shim's dropOneItem). */
+    public static boolean dropRefused(Object player, boolean all) {
+        return DROP_HELD.listed() && DROP_HELD.active() && DROP_HELD.cancels(player, all);
+    }
+
     /** {@link #SLOT_CLICK}: true when a hook canceled the click. */
     public static boolean slotClickCanceled(legacyconnector.v1_7_10.net.minecraft.inventory.Container container, int slot, int button, int mode, net.minecraft.world.entity.player.Player player) {
         if (!SLOT_CLICK.active()) return false;
@@ -1027,8 +1039,6 @@ public final class CoremodSitesWorld {
             java.util.Map.entry("net/minecraft/client/network/NetHandlerPlayClient.func_147259_a(Lnet/minecraft/network/play/server/S14PacketEntity;)V#replace:func_149062_c()B", "1.21's client skips server moves of entities it controls itself (isControlledByLocalInstance, ridden mounts)"),
             java.util.Map.entry("net/minecraft/client/entity/EntityClientPlayerMP.func_110318_g()V#replace:func_110319_bJ()F", "1.21 sends the riding jump for any PlayerRideableJumping vehicle (no horse cast to crash on)"),
             java.util.Map.entry("net/minecraft/client/audio/SoundManager.<init>(Lnet/minecraft/client/audio/SoundHandler;Lnet/minecraft/client/settings/GameSettings;)V#replace:newArrayList()Ljava/util/ArrayList;", "1.21's sound engine skips unknown and empty sounds instead of failing on null"),
-            // a switch for the void fog particles near bedrock: 1.21 has none (1.8 removed them), so the switched-off result already holds
-            java.util.Map.entry("net/minecraft/world/WorldType.hasVoidParticles(Z)Z#const:1", "1.21 draws no void fog particles (removed in 1.8): nothing to switch off"),
             // pre-1.7 only (1.4.7 to 1.6.4 lists, classes renamed to 1.7.10's): a numeric-id clash reporter in the id-taking Block constructor
             java.util.Map.entry("net/minecraft/block/Block.<init>(ILnet/minecraft/block/material/Material;)V#replace:<init>()V", "blocks are registered by name in 1.21; the layer's numeric-id facade hands out ids that never clash"));
 

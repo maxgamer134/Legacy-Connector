@@ -13,6 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureMana
 import legacyconnector.v1_12_2.net.minecraft.client.settings.GameSettings;
 import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.ClientRegistrations1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.LegacyEntityRenderer1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122;
@@ -44,7 +45,8 @@ public class RenderManager {
      * The renderer map mods read: a vanilla class without a registered renderer answers the layer's port of the vanilla renderer of that class
      * or its closest vanilla superclass, as 1.12's map held every vanilla renderer ({@code entityRenderMap.get(EntityWolf.class).addLayer(...)}:
      * Wolf Armor and Storage; {@code entityRenderMap.get(deadMob.getClass())}: Techguns' gore binds the mob's texture and copies its model).
-     * Those answers are not stored, and views of vanilla entities are still drawn by the modern renderer ({@link #getEntityRenderObject}).
+     * A mod that goes through the map finds every vanilla renderer in it ({@link #mcc$fill}). Views of vanilla entities are still drawn by the modern
+     * renderer ({@link #getEntityRenderObject}), unless a mod put its own in the place of the port ({@link #mcc$replacement}).
      */
     private final class RenderMap extends HashMap<Class<? extends Entity>, Render<? extends Entity>> {
         @Override
@@ -60,18 +62,97 @@ public class RenderManager {
 
         // Forge's manager populated factory renderers before mods could enumerate its map.
         // Populate before handing out a live view, not from the getter during its iteration.
-        @Override public Set<Class<? extends Entity>> keySet() { mcc$loadFactories(); return super.keySet(); }
-        @Override public java.util.Collection<Render<? extends Entity>> values() { mcc$loadFactories(); return super.values(); }
-        @Override public Set<Map.Entry<Class<? extends Entity>, Render<? extends Entity>>> entrySet() { mcc$loadFactories(); return super.entrySet(); }
-        @Override public boolean containsKey(Object key) { mcc$loadFactories(); return super.containsKey(key); }
-        @Override public int size() { mcc$loadFactories(); return super.size(); }
-        @Override public boolean isEmpty() { mcc$loadFactories(); return super.isEmpty(); }
+        @Override public Set<Class<? extends Entity>> keySet() { mcc$fill(); return super.keySet(); }
+        @Override public java.util.Collection<Render<? extends Entity>> values() { mcc$fill(); return super.values(); }
+        // an entry's value may be set through it, which the map does not see: from now on the entries are compared when a mob is drawn
+        @Override public Set<Map.Entry<Class<? extends Entity>, Render<? extends Entity>>> entrySet() { mcc$fill(); mcc$changed = true; return super.entrySet(); }
+        @Override public boolean containsKey(Object key) { mcc$fill(); return super.containsKey(key); }
+        @Override public int size() { mcc$fill(); return super.size(); }
+        @Override public boolean isEmpty() { mcc$fill(); return super.isEmpty(); }
+        @Override public boolean containsValue(Object value) { mcc$fill(); return super.containsValue(value); }
+        @Override public void forEach(java.util.function.BiConsumer<? super Class<? extends Entity>, ? super Render<? extends Entity>> with) {
+            mcc$fill();
+            super.forEach(with);
+        }
+
+        /** Factories first: 1.12.2 had asked them when the map was made, so what a mod puts in itself comes after them. */
+        @Override public Render<? extends Entity> put(Class<? extends Entity> key, Render<? extends Entity> value) {
+            Render<? extends Entity> before = get(key);
+            keep(key, value);
+            return before;
+        }
+        @Override public void putAll(Map<? extends Class<? extends Entity>, ? extends Render<? extends Entity>> all) { all.forEach(this::put); }
+        @Override public Render<? extends Entity> putIfAbsent(Class<? extends Entity> key, Render<? extends Entity> value) {
+            Render<? extends Entity> before = get(key);
+            if (before == null) keep(key, value);
+            return before;
+        }
+        @Override public Render<? extends Entity> replace(Class<? extends Entity> key, Render<? extends Entity> value) {
+            return containsKey(key) ? put(key, value) : null;
+        }
+        @Override public void replaceAll(java.util.function.BiFunction<? super Class<? extends Entity>, ? super Render<? extends Entity>, ? extends Render<? extends Entity>> by) {
+            mcc$fill();
+            mcc$changed = true;
+            super.replaceAll(by);
+        }
+
+        /** Stores without looking anything up. */
+        void keep(Class<? extends Entity> key, Render<? extends Entity> value) {
+            super.put(key, value);
+            if (org.kylebeep.legacyconnector.v1_12_2.entity.VanillaEntities1122.isVanilla(key)) mcc$changed = true;
+        }
+
+        void port(Class<? extends Entity> key, Render<? extends Entity> value) {
+            super.putIfAbsent(key, value);
+        }
 
         Render<? extends Entity> raw(Object key) {
             return super.get(key);
         }
     }
+
+    /** Whether a mod may have put a renderer of its own in the place of a vanilla mob's; until then drawing asks nothing. */
+    private static volatile boolean mcc$changed;
+    /** The layer's ports of the vanilla renderers: an entry holding one of these is no mod's. */
+    private Set<Object> mcc$ports;
+    private boolean mcc$filled;
+
+    /** Every renderer 1.12.2's constructor put into the map, before a mod goes through it; what a mod put there already stays. */
+    @SuppressWarnings("unchecked")
+    private void mcc$fill() {
+        mcc$loadFactories();
+        if (mcc$filled) return;
+        mcc$filled = true;
+        RenderMap map = (RenderMap) entityRenderMap;
+        mcc$vanilla(Entity.class);
+        mcc$vanillaRenderers.forEach((cls, render) -> {
+            // the port of the skeletons' common class serves the subclasses mods make; the map had the skeleton itself
+            if (cls != legacyconnector.v1_12_2.net.minecraft.entity.monster.AbstractSkeleton.class) map.port((Class<? extends Entity>) cls, render);
+        });
+        map.port(Entity.class, mcc$placeholder);
+    }
+
+    /** Whether any vanilla mob's renderer can have been replaced. */
+    public static boolean mcc$mayReplace() {
+        return mcc$changed;
+    }
+
+    /** The renderer a mod put in the place of the vanilla one of exactly this vanilla class, or null. */
+    public Render<? extends Entity> mcc$replacement(Class<?> vanillaClass) {
+        if (vanillaClass == null) return null;
+        mcc$loadFactories();
+        Render<? extends Entity> render = ((RenderMap) entityRenderMap).raw(vanillaClass);
+        return render == null || mcc$isPort(render) ? null : render;
+    }
+
+    private boolean mcc$isPort(Render<? extends Entity> render) {
+        return render == mcc$item || render == mcc$placeholder || mcc$ports != null && mcc$ports.contains(render);
+    }
+
     private final Map<String, RenderPlayer> skinMap = new HashMap<>();
+    /** The players' renderers the constructor made ({@link #mcc$ownPlayerRenderer}). */
+    private final Set<Object> mcc$ownPlayers = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private final Render<? extends Entity> mcc$item;
     private final RenderPlayer playerRenderer;
     private FontRenderer textRenderer;
     public double renderPosX;
@@ -102,8 +183,20 @@ public class RenderManager {
         this.playerRenderer = new RenderPlayer(this);
         skinMap.put("default", playerRenderer);
         skinMap.put("slim", new RenderPlayer(this, true));
+        mcc$ownPlayers.addAll(skinMap.values());
         // vanilla's own renderer of dropped items: mods wrap it (CodeChickenLib replaces the entry with its item entity renderer)
-        entityRenderMap.put(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem.class, new RenderEntityItem(this, itemRendererIn));
+        this.mcc$item = new RenderEntityItem(this, itemRendererIn);
+        ((RenderMap) entityRenderMap).port(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem.class, mcc$item);
+    }
+
+    /** Whether this is the game's own renderer of a skin, not one a mod put in its place. */
+    public boolean mcc$ownPlayerRenderer(RenderPlayer renderer) {
+        return mcc$ownPlayers.contains(renderer);
+    }
+
+    /** The game's manager if anything asked for it yet, else null. */
+    public static RenderManager mcc$made() {
+        return instance;
     }
 
     /** The game's manager ({@code Minecraft.getRenderManager()}). */
@@ -151,7 +244,7 @@ public class RenderManager {
             }
             @SuppressWarnings("unchecked")
             Class<? extends Entity> cls = (Class<? extends Entity>) e.getKey();
-            entityRenderMap.put(cls, render);
+            ((RenderMap) entityRenderMap).keep(cls, render);
         }
     }
 
@@ -160,7 +253,7 @@ public class RenderManager {
         if (factory instanceof Render<?> r) return r;
         try {
             // the factory's own method: IRenderFactory may be only synthesized, without the method (no renderer was ever created)
-            for (var m : factory.getClass().getMethods()) {
+            for (var m : Declared.publicMethods(factory.getClass())) {
                 if (m.getName().equals("createRenderFor") && m.getParameterCount() == 1 && !m.isBridge()) {
                     m.setAccessible(true);
                     Object r = m.invoke(factory, this);
@@ -194,10 +287,15 @@ public class RenderManager {
         return vanilla;
     }
 
-    /** Whether a mod registered a renderer for exactly this class (a vanilla class's renderer replaced by a mod). */
-    public boolean mcc$hasRegistered(Class<?> entityClass) {
-        mcc$loadFactories();
-        return entityClass != null && ((RenderMap) entityRenderMap).raw(entityClass) != null;
+    /**
+     * The renderer 1.12.2 had for this entity, whichever draws it now: a player's by its skin model, which no class map holds. Null when the shim has no port
+     * of it ({@link #getEntityRenderObject} answers a stand-in then, or the one that hands over to the modern game's renderer).
+     */
+    public Render<? extends Entity> mcc$rendererOf(Entity entity) {
+        if (entity == null) return null;
+        if (entity instanceof legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer) return getEntityRenderObject(entity);
+        Render<? extends Entity> render = getEntityClassRenderObject(entity.getClass());
+        return render == mcc$bipedFallback ? null : render;
     }
 
     /** The registered renderer of a class or its closest superclass (mods' renderers; vanilla ports are not looked at). */
@@ -207,12 +305,22 @@ public class RenderManager {
         RenderMap map = (RenderMap) entityRenderMap;
         Render<? extends Entity> render = map.raw(entityClass);
         if (render == null && entityClass != null && entityClass != Entity.class) {
+            Class<?> found = null;
             for (Class<?> c = entityClass.getSuperclass(); c != null && c != Object.class && render == null; c = c.getSuperclass()) {
                 render = map.raw(c);
+                found = c;
             }
-            if (render != null) entityRenderMap.put(entityClass, render);
+            if (render == null) return null;
+            // a vanilla renderer closer to the class than a mod's was the one 1.12.2's walk found
+            if (!mcc$isPort(render)) {
+                mcc$vanilla(entityClass);
+                Class<?> port = mcc$portClass(entityClass);
+                if (port != null && port != found && found.isAssignableFrom(port)) return null;
+            }
+            if (render == mcc$item || !mcc$isPort(render)) map.keep(entityClass, render);
         }
-        return (Render<T>) render;
+        // the ports are not a mod's: whoever asks decides between them and the modern renderer
+        return render == mcc$item || render == null || !mcc$isPort(render) ? (Render<T>) render : null;
     }
 
     @SuppressWarnings("unchecked")
@@ -297,7 +405,9 @@ public class RenderManager {
         if (mcc$vanillaRenderers == null) {
             Map<Class<?>, Render<? extends Entity>> m = new HashMap<>();
             m.put(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntitySlime.class, new RenderSlime(this));
-            m.put(legacyconnector.v1_12_2.net.minecraft.entity.monster.AbstractSkeleton.class, new RenderSkeleton(this));
+            RenderSkeleton skeleton = new RenderSkeleton(this);
+            m.put(legacyconnector.v1_12_2.net.minecraft.entity.monster.AbstractSkeleton.class, skeleton);
+            m.put(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntitySkeleton.class, skeleton);
             m.put(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityZombie.class, new RenderZombie(this));
             m.put(legacyconnector.v1_12_2.net.minecraft.entity.monster.EntityCreeper.class, new RenderCreeper(this));
             m.put(legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityVillager.class, new RenderVillager(this));
@@ -332,7 +442,7 @@ public class RenderManager {
             m.put(legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityTippedArrow.class, new RenderTippedArrow(this));
             m.put(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItemFrame.class, new RenderItemFrame(this, null));
             m.put(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityBoat.class, new RenderBoat(this));
-            m.put(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem.class,new RenderEntityItem(this, legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem.mcc$instance()));
+            m.put(legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem.class, mcc$item);
             var items = legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem.mcc$instance();
             m.put(legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityMooshroom.class, new RenderMooshroom(this));
             m.put(legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityRabbit.class, new RenderRabbit(this));
@@ -381,6 +491,8 @@ public class RenderManager {
             m.put(legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityFishHook.class, new RenderFish(this));
             // what mods add to these renderers from now on is drawn over the modern entities too (LegacyMobLayer1122)
             for (var r : m.values()) if (r instanceof RenderLivingBase<?> living) living.mcc$markBuiltIn();
+            mcc$ports = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            mcc$ports.addAll(m.values());
             mcc$vanillaRenderers = m;
         }
         for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {

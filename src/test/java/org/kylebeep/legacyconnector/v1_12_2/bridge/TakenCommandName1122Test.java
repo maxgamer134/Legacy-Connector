@@ -1,8 +1,10 @@
 package org.kylebeep.legacyconnector.v1_12_2.bridge;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.CommandDispatcher;
 import java.lang.reflect.Proxy;
@@ -30,6 +32,8 @@ class TakenCommandName1122Test {
         assertSame(modern, dispatcher.getRoot().getChild("locate"));
         assertNull(modern.getCommand());
         assertNotNull(dispatcher.getRoot().getChild("legacyconnector:locate").getCommand());
+        assertFalse(CommandBridge1122.ours("locate"), "the game's");
+        assertTrue(CommandBridge1122.ours("legacyconnector:locate"));
         CommandBridge1122.register(dispatcher, command("ownlocate"));
         assertNotNull(dispatcher.getRoot().getChild("ownlocate"));
     }

@@ -38,12 +38,14 @@ public final class WorldGenBridge {
             if (known.weight != weight) {
                 GENERATORS.set(i, new Entry(generator, weight, known.lock, known.modId));
                 GENERATORS.sort(Comparator.comparingInt(Entry::weight));
+                lines = null;
             }
             return;
         }
         GENERATORS.add(new Entry(generator, weight, org.kylebeep.legacyconnector.core.LegacyModLocks.of(generator), modIdOf(generator)));
         DeepLayer1710.register(generator, weight, org.kylebeep.legacyconnector.core.LegacyModLocks.of(generator)); // deep layer feature
         GENERATORS.sort(Comparator.comparingInt(Entry::weight));
+        lines = null;
         hook();
     }
 
@@ -103,7 +105,7 @@ public final class WorldGenBridge {
     private static void generateOne(WorldGenLevel level, int chunkX, int chunkZ, Entry e) {
         World world = World.mcc$wrap(level);
         long chunkSeed = chunkSeed(level.getSeed(), chunkX, chunkZ);
-        Random fmlRandom = new Random(chunkSeed);
+        Random fmlRandom = new Random(seed(chunkSeed, e.generator));
         // ---- InPlaceStructureGuard: a call that builds into a modern structure is undone (see the class)
         World.mcc$setOreMode(oreMode(level, e));
         try {
@@ -119,6 +121,7 @@ public final class WorldGenBridge {
     /** Whether the generator's deep layer runs here, so its ores in legacy y 0-63 are shared with it (World.mcc$splitDrops). */
     /** 0: the generator has no deep layer here (or it does not run, or is not known to keep ores), 1: split by cell, 2: shifted (its ores come from the shifted pass, the normal pass refuses them). */
     private static int oreMode(WorldGenLevel level, Entry e) {
+        if (org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.noDeepPass()) return 0;
         return switch (DeepLayer1710.shared(e.generator, level.getMinBuildHeight())) {
             case OFF -> 0;
             case SPLIT -> 1;
@@ -126,7 +129,34 @@ public final class WorldGenBridge {
         };
     }
 
-    /** FML's per-chunk seed ({@code GameRegistry.generateWorld}): every generator starts from it. */
+    /** The place of each generator of a mod for 1.5.2 or older among those, for all but the first; null: to be counted again. */
+    private static volatile java.util.Map<IWorldGenerator, Integer> lines;
+
+    /**
+     * The seed a generator starts a chunk with. From 1.6.4 on FML set the chunk's seed again before each generator. Up to 1.5.2 (and in ModLoader) it set it
+     * once: the first generator drew the same numbers as here, and every other one went on where the one before it had stopped. Started alike, the
+     * ores of two mods, or two ores of one mod, come to lie in the same places, where the second finds no stone left. Where the one before stopped is
+     * not known here (each runs in a step of its own), so each further one gets a line of numbers of its own.
+     */
+    static long seed(long chunkSeed, IWorldGenerator generator) {
+        var known = lines;
+        if (known == null) {
+            synchronized (WorldGenBridge.class) {
+                known = new java.util.IdentityHashMap<>();
+                int old = 0;
+                for (Entry e : GENERATORS) {
+                    if (!legacyconnector.v1_6_4.net.minecraft.util.Ids.before16(org.kylebeep.legacyconnector.core.worldgen.OwnedGenerator.classOf(e.generator))) continue;
+                    if (old > 0) known.put(e.generator, old);
+                    old++;
+                }
+                lines = known;
+            }
+        }
+        Integer line = known.get(generator);
+        return line == null ? chunkSeed : new Random(chunkSeed + line * 0x9E3779B97F4A7C15L).nextLong();
+    }
+
+    /** FML's per-chunk seed ({@code GameRegistry.generateWorld}); what a generator starts from: {@link #seed}. */
     private static long chunkSeed(long worldSeed, int chunkX, int chunkZ) {
         Random fmlRandom = new Random(worldSeed);
         long xSeed = fmlRandom.nextLong() >> 2 + 1L;
@@ -198,7 +228,7 @@ public final class WorldGenBridge {
         // HashMaps (CustomOreGen's per-world caches and geometry buffers): a mod's generators run on one thread at a time.
         IChunkProvider ordinary = modDimension ? chunkGenerator : GeneratorProviders1710.forLevel(level, DUMMY);
         for (Entry e : gens) {
-            fmlRandom.setSeed(chunkSeed);
+            fmlRandom.setSeed(seed(chunkSeed, e.generator));
             IChunkProvider provider = modDimension ? chunkGenerator : ordinary;
             var audit = org.kylebeep.legacyconnector.core.worldgen.GenAudit.begin(e.modId(), e.generator, org.kylebeep.legacyconnector.core.worldgen.GenAudit.dimensionOf(level));
             try {

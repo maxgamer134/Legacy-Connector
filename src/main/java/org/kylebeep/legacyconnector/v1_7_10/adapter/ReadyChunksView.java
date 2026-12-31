@@ -27,6 +27,11 @@ public final class ReadyChunksView implements BlockGetter {
         this.loads = loads;
     }
 
+    /** The world an old block is asked about its bounds with: that block's chunk is ready, and the old world's reads wait for no other. */
+    ServerLevel level() {
+        return level;
+    }
+
     private boolean ready(BlockPos pos) {
         int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
         return loads ? legacyconnector.v1_7_10.net.minecraft.world.World.mcc$readyOrLoaded(level, cx, cz)

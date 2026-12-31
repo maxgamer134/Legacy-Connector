@@ -203,6 +203,13 @@ public final class ItemCallbacks {
         }
     }
 
+    /** The advanced tooltip's durability in 1.7.10's numbers: the modern maximum is one higher. */
+    public static void durabilityLine(net.minecraft.world.item.ItemStack stack, java.util.List<net.minecraft.network.chat.Component> lines, boolean advanced) {
+        if (!advanced || stack.isEmpty() || !stack.isDamageableItem()
+                || !(stack.getItem() instanceof LegacyItemHolder)) return;
+        org.kylebeep.legacyconnector.core.LegacyDurability.tooltipLine(lines, stack, true);
+    }
+
     /** The damage a use does: none to a stack the legacy item gives no maximum. */
     static int wear(net.minecraft.world.item.ItemStack stack, int amount) {
         return org.kylebeep.legacyconnector.core.LegacyDurability.wear(stack.getMaxDamage(), amount);
@@ -306,6 +313,8 @@ public final class ItemCallbacks {
                 else return 0.0F;
             }
             float registered = registeredAttackDamage(source);
+            // up to 1.5.2 the answer was the whole damage, the player's base 1 in it
+            if (form == 1 && legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore16(legacy)) return now - 1.0F - registered;
             // a sword was registered 1 below its legacy damage (items.modernCombat, as 1.9 did to swords): the per-hit answer keeps that
             if (registered > 0 && legacy instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemSword
                     && !Double.isNaN(org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.legacyAttackSpeed(legacy))) now -= 1.0F;
@@ -333,6 +342,21 @@ public final class ItemCallbacks {
         }
         return (float) sum;
     }
+
+    /**
+     * The item classes with an onBlockDestroyed that does something: a mod's own, or that of the old tools, swords and shears. The client calls those too:
+     * the tool wears there, and its player hears and sees it break (the server plays that for the others alone).
+     */
+    static final ClassValue<Boolean> OWN_DESTROYED = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != Item.class; c = c.getSuperclass()) {
+                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "onBlockDestroyed", ItemStack.class, World.class,
+                        legacyconnector.v1_7_10.net.minecraft.block.Block.class, int.class, int.class, int.class, EntityLivingBase.class)) return true;
+            }
+            return false;
+        }
+    };
 
     static boolean mineBlock(Item legacy, net.minecraft.world.item.ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
         return legacy.onBlockDestroyed(ItemStack.mcc$wrap(stack), World.mcc$wrap(level), BlockBridge.legacyBlock(state), pos.getX(), pos.getY(), pos.getZ(),

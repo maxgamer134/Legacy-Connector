@@ -94,11 +94,15 @@ public final class LegacyBiomes1122 {
             }
         }
         if (n > 0) LOG.info("1.12.2: generated {} mod biome(s)", n);
-        // as for 1.7.10: a biome of the default overworld joins every biome tag of its vanilla analog (is_overworld, has_structure/village_*,
+        // as for 1.7.10: a biome of the default overworld joins every biome tag of its vanilla analog (is_overworld, has_structure/mineshaft,
         // NeoForge's climate tags), so vanilla structures, spawns and other mods' biome modifiers reach it
         Map<String, String> templates = new java.util.LinkedHashMap<>();
         placed.forEach((id, analog) -> templates.put(id.toString(), "minecraft:" + analog));
         if (!templates.isEmpty()) org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomes.contributeTags(out, templates);
+        java.util.Set<String> villages = new java.util.TreeSet<>();
+        for (Biome b : legacyconnector.v1_12_2.net.minecraft.world.gen.structure.MapGenVillage.VILLAGE_SPAWN_BIOMES) if (b != null) villages.add(BiomeBridge1122.modernId(b).toString());
+        org.kylebeep.legacyconnector.core.worldgen.VillageBiomes.contribute(out, templates, villages,
+                java.util.List.of("minecraft:plains", "minecraft:desert", "minecraft:savanna", "minecraft:taiga"));
     }
 
     /**
@@ -139,9 +143,42 @@ public final class LegacyBiomes1122 {
         }
         steps.set(6, ores);
         if (!springs) steps.set(8, new JsonArray());
+        flowers(steps);
         json.add("features", steps);
         if (template.has("carvers")) json.add("carvers", template.get("carvers"));
     }
+
+    /** Adds the biome's own flowers for bone meal, see LegacyFlowerFeature. */
+    private static void flowers(JsonArray steps) {
+        while (steps.size() <= org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.STEP) steps.add(new JsonArray());
+        steps.get(org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.STEP).getAsJsonArray().add(org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.ID);
+    }
+
+    /** The flowers bone meal finds: BlockGrass asked the world for its biome, and the biome for a flower. */
+    public static final org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.Source FLOWERS = new org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.Source() {
+        @Override
+        public boolean plant(net.minecraft.world.level.WorldGenLevel level, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, net.minecraft.core.BlockPos pos) {
+            var world = WorldBridge1122.wrap(level);
+            var at = BlockPos.mcc$of(pos);
+            Biome legacy = world.getBiome(at);
+            if (!BiomeBridge1122.isModBiome(legacy)) return false;
+            legacy.plantFlower(world, world.rand, at);
+            return true;
+        }
+
+        @Override
+        public boolean changed() {
+            return Vanilla1122.flowersChanged();
+        }
+
+        @Override
+        public boolean plantAdded(net.minecraft.world.level.WorldGenLevel level, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, net.minecraft.core.BlockPos pos) {
+            if (!org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.gamesOwn(biome)) return false;
+            var world = WorldBridge1122.wrap(level);
+            var at = BlockPos.mcc$of(pos);
+            return world.getBiome(at).mcc$plantAdded(world, world.rand, at);
+        }
+    };
 
     static JsonObject biomeJson(Biome b) {
         JsonObject json = new JsonObject();
@@ -172,6 +209,7 @@ public final class LegacyBiomes1122 {
         json.add("spawn_costs", new JsonObject());
         JsonArray features = new JsonArray();
         for (int i = 0; i < STEPS; i++) features.add(new JsonArray());
+        flowers(features);
         json.add("features", features);
         var carvers = new com.google.gson.JsonObject();
         carvers.add("air", new JsonArray());
@@ -248,6 +286,7 @@ public final class LegacyBiomes1122 {
 
     public static void registerDecoration() {
         org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeFeature.addHook(LegacyBiomes1122::decorate);
+        org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.addSource(FLOWERS);
     }
 
     /** O(1): chunk generation asks for this per column; the registries are final once the first chunk generates, so the map is built once. */

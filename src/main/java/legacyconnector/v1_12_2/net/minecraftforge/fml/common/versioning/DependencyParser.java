@@ -23,44 +23,43 @@ public class DependencyParser {
         DependencyInfo info = new DependencyInfo();
         if (dependencyString == null || dependencyString.isEmpty()) return info;
         // ';' separates entries; a comma that starts another instruction does too (mods wrote "required-after:a, after:b", which loaded)
-        for (String dep : dependencyString.split(";|,(?=\\s*(?:client-|server-)?(?:required-)?(?:after|before|required)\\s*:)")) {
+        for (String dep : dependencyString.split(";|,(?=\\s*(?:(?:client|server|required|after|before)-?)+\\s*:)")) {
             String[] parts = dep.trim().split(":", 2);
             if (parts.length != 2 || parts[1].isEmpty()) continue;
-            String instruction = parts[0].trim();
             String target = parts[1].trim();
             boolean all = target.startsWith("*");
             if (all && target.length() > 1) continue;
-            boolean client = false;
-            boolean server = false;
-            if (instruction.startsWith("client-") || instruction.startsWith("server-")) {
-                client = instruction.startsWith("client-");
-                server = !client;
-                instruction = instruction.substring(7);
-            }
-            if ((client && side == Side.SERVER) || (server && side == Side.CLIENT)) continue;
-            ArtifactVersion ref = all ? null : VersionParser.parseVersionReference(target);
-            switch (instruction) {
-                case "required-before" -> {
-                    if (ref != null) {
-                        info.requirements.add(ref);
-                        info.dependants.add(ref);
+            // the words of an instruction come in any order ("after-required", "required-after-client"); FML refused the mod over one it did not
+            // know and over a combination without sense, here that entry is left out
+            boolean required = false;
+            Side only = null;
+            String order = null;
+            boolean valid = true;
+            for (String word : parts[0].split("-")) {
+                word = word.trim();
+                switch (word) {
+                    case "" -> {
                     }
-                }
-                case "required-after" -> {
-                    if (ref != null) {
-                        info.requirements.add(ref);
-                        info.dependencies.add(ref);
+                    case "client", "server" -> {
+                        valid &= only == null;
+                        only = word.equals("client") ? Side.CLIENT : Side.SERVER;
                     }
-                }
-                case "before" -> {
-                    if (ref != null) info.dependants.add(ref);
-                }
-                case "after" -> {
-                    if (ref != null) info.dependencies.add(ref);
-                }
-                default -> {
+                    case "required" -> {
+                        valid &= !required && !all;
+                        required = true;
+                    }
+                    case "before", "after" -> {
+                        valid &= order == null;
+                        order = word;
+                    }
+                    default -> valid = false;
                 }
             }
+            if (!valid || !required && order == null || only != null && only != side) continue;
+            ArtifactVersion ref = VersionParser.parseVersionReference(target);
+            if (required) info.requirements.add(ref);
+            if ("before".equals(order)) info.dependants.add(ref);
+            else if ("after".equals(order)) info.dependencies.add(ref);
         }
         return info;
     }

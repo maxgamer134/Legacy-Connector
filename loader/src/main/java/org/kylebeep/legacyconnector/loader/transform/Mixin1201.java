@@ -1030,6 +1030,8 @@ final class Mixin1201 {
         if (refmapped > 0) st.repair.notes.add("Mixin " + node.name + ": " + refmapped + " string target(s) in other names than Mojang's read through the refmap (as Mixin does)");
         int nested = nestedStringTargets(mixin, h);
         if (nested > 0) st.repair.notes.add("Mixin " + node.name + ": " + nested + " string target(s) naming a nested class with a dot read as the nested class (as Mixin does through the refmap)");
+        int renamed = forgeStringTargets(mixin, forge);
+        if (renamed > 0) st.repair.notes.add("Mixin " + node.name + ": " + renamed + " string target(s) naming a Forge class follow it to NeoForge's");
         List<String> targets = targets(mixin);
         if (targets.size() == 1) {
             int unread = org.kylebeep.legacyconnector.loader.transform.mixin1201.UnreadArguments1201.apply(node, targets.get(0));
@@ -1092,6 +1094,8 @@ final class Mixin1201 {
         if (targets.size() == 1) {
             int views = RecipeJsonHooks1201.apply(node, targets.get(0));
             if (views > 0) st.repair.notes.add("Mixin " + node.name + ": " + views + " recipe JSON hook(s) see the recipes in the legacy shape");
+            int scans = ScanHooks1201.apply(node, targets.get(0));
+            if (scans > 0) st.repair.notes.add("Mixin " + node.name + ": " + scans + " hook(s) on the reading of data folders know them by their former names");
         }
         if (targets.size() == 1) {
             boolean stoodIn = false;
@@ -2034,8 +2038,11 @@ final class Mixin1201 {
             // the accessor calls that helper, exactly as a plain write of the field would
             Mc1201Tables.Call put = tables.calls.get(target + ".$put$" + name + m.desc);
             McMembers1201.Members host = McMembers1201.get(target);
+            // 1.21.1 may have a field of that name and type with other contents (HoeItem.TILLABLES): the reads that go to a helper say so
+            Mc1201Tables.Field read = tables.fields.get(target + "." + name + ":" + Type.getArgumentTypes(m.desc)[0].getDescriptor());
+            boolean replaced = read != null && "none".equals(read.newDesc());
             if (put != null && !put.helper().startsWith("=") && put.helperName() != null && (put.helperDesc() == null || put.helperDesc().equals(m.desc))
-                    && host != null && !host.fields().contains(name + ":" + Type.getArgumentTypes(m.desc)[0].getDescriptor())) {
+                    && host != null && (replaced || !host.fields().contains(name + ":" + Type.getArgumentTypes(m.desc)[0].getDescriptor()))) {
                 field = (put.helper().contains("/") ? put.helper() : Mc1201Tables.HELPER_PACKAGE + put.helper()) + "#" + put.helperName();
             }
         }
@@ -2818,7 +2825,7 @@ final class Mixin1201 {
      * Fields whose erased type 1.21.1 kept while the type arguments changed: Forge 1.20.1 patched the colour handler maps to be keyed by registry delegates
      * ({@code Map<Holder.Reference<Block>, BlockColor>}), NeoForge 1.21.1 keys them by the block or item; {@code TrackedEntity.seenBy} held players until
      * 1.16 and holds their connections since; the recipe book's {@code RecipeCollection} held recipes until 1.20.1 and
-     * holds their holders since. Their accessors and shadows go to the {@code $get$} / {@code $set$} rows like a retyped field's (a converting view); a jar
+     * holds their holders since. {@code DimensionSpecialEffects.EFFECTS} is kept and unread. Their accessors and shadows go to the {@code $get$} / {@code $set$} rows like a retyped field's (a converting view); a jar
      * of a version without such a row keeps the field.
      */
     static final java.util.Set<String> REKEYED_FIELDS = java.util.Set.of("net/minecraft/client/color/block/BlockColors.blockColors",
@@ -2826,7 +2833,8 @@ final class Mixin1201 {
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.recipes",
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.craftable",
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.fitsDimensions",
-            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.known");
+            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.known",
+            "net/minecraft/client/renderer/DimensionSpecialEffects.EFFECTS");
 
     /** The same for methods: descriptor unchanged, other elements expected. A mixin's own call of such a shadow takes the call row as in any other class. */
     static final java.util.Set<String> REKEYED_METHODS = java.util.Set.of("net/minecraft/world/level/block/state/StateHolder.populateNeighbours(Ljava/util/Map;)V");
@@ -5171,6 +5179,28 @@ final class Mixin1201 {
         return n;
     }
 
+    /**
+     * A Forge class named as text (a hidden one, {@code net.minecraftforge.registries.GameData$BlockCallbacks}) moves to NeoForge's as a class literal does.
+     * Returns how many were rewritten; one whose place a facade of the layer takes stays, there is no game code in it to hook.
+     */
+    static int forgeStringTargets(AnnotationNode mixin, java.util.function.UnaryOperator<String> forge) {
+        if (mixin.values == null) return 0;
+        int n = 0;
+        for (int i = 0; i + 1 < mixin.values.size(); i += 2) {
+            if (!"targets".equals(mixin.values.get(i)) || !(mixin.values.get(i + 1) instanceof List<?> list)) continue;
+            List<Object> out = new ArrayList<>(list.size());
+            for (Object o : list) {
+                String name = o instanceof String str ? str.replace('.', '/') : "";
+                String now = name.startsWith("net/minecraftforge/") ? forge.apply(name) : name;
+                boolean moves = !now.equals(name) && now.startsWith("net/neoforged/");
+                if (moves) n++;
+                out.add(moves ? now.replace('/', '.') : o);
+            }
+            mixin.values.set(i + 1, out);
+        }
+        return n;
+    }
+
     private static String nestedReading(String internal, Mc1201Hierarchy h) {
         if (!(internal.startsWith("net/minecraft/") || internal.startsWith("com/mojang/")) || h.isMinecraft(internal)) return null;
         String candidate = internal;
@@ -5912,9 +5942,33 @@ final class Mixin1201 {
         String newDesc = desc.isEmpty() ? desc : mapDescriptor(standInTarget ? mapAllClasses(desc, ctx.t) : desc, ctx.t, ctx.forge);
         String emulated = desc.startsWith("(") ? emulatedDescriptor(newOwner == null ? ctx.targets : List.of(newOwner), name, desc, ctx.t) : null;
         if (emulated != null) newDesc = emulated;
+        String known = newDesc.startsWith("(") && newDesc.contains("Lnet/minecraftforge/") ? facadeDescriptor(newOwner == null ? ctx.targets : List.of(newOwner), name, newDesc, ctx.forge) : null;
+        if (known != null) newDesc = known;
         if (newOwner != null && newOwner.equals(owner) && name.equals(origName) && newDesc.equals(desc)) return spec;
         ctx.st.stringsMoved++;
         return (newOwner == null ? "" : "L" + newOwner + ";") + name + newDesc;
+    }
+
+    /**
+     * {@code desc} with the layer's facades of the Forge classes 1.21.1 lacks, when a row of {@code mixin-targets.tsv} knows the old method by it (the
+     * registry and its manager that Forge's block callbacks were handed); null otherwise: a selector keeps those classes' own names.
+     */
+    private static String facadeDescriptor(java.util.Collection<String> owners, String name, String desc, java.util.function.UnaryOperator<String> forge) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < desc.length(); i++) {
+            int semi = desc.charAt(i) == 'L' ? desc.indexOf(';', i) : -1;
+            if (semi < 0) {
+                out.append(desc.charAt(i));
+                continue;
+            }
+            String cls = desc.substring(i + 1, semi);
+            out.append('L').append(cls.startsWith("net/minecraftforge/") ? forge.apply(cls) : cls).append(';');
+            i = semi;
+        }
+        String facades = out.toString();
+        if (facades.equals(desc)) return null;
+        for (String o : owners) if (org.kylebeep.legacyconnector.loader.transform.mixin1201.TargetRemap.method(o, name, facades, List.of()) != null) return facades;
+        return null;
     }
 
     /**

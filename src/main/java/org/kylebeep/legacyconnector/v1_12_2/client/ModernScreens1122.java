@@ -448,6 +448,11 @@ public final class ModernScreens1122 {
             data.setBoolean("hardcore", s.isHardcore());
             data.setBoolean("allowCommands", s.hasCommands());
             data.setInteger("GameType", s.getGameMode().getId());
+            data.setInteger("version", 19133);
+            var version = new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(); // to a 1.12.2 mod a world of this game is its own
+            version.setString("Name", "1.12.2");
+            version.setInteger("Id", 1343);
+            data.setTag("Version", version);
             return new legacyconnector.v1_12_2.net.minecraft.world.storage.WorldSummary(new legacyconnector.v1_12_2.net.minecraft.world.storage.WorldInfo(data),
                     s.getLevelId(), s.getLevelName(), 0L, s.requiresManualConversion());
         }

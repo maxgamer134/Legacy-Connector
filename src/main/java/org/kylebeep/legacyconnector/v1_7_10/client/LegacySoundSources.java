@@ -155,6 +155,7 @@ public final class LegacySoundSources {
         private volatile float heard = -1.0F;
         private boolean culled;
         private boolean resumeOnActivate;
+        private boolean paused;
 
         public Source(URL url, String identifier, boolean loop, float x, float y, float z, int attenuation, float distOrRoll, boolean temporary) {
             this.url = url;
@@ -174,11 +175,15 @@ public final class LegacySoundSources {
             return h != null && !h.isStopped();
         }
 
-        /** Runs on the channel if one is held (not acquiring one). */
-        private void onChannel(Consumer<Channel> action) {
+        /**
+         * Runs on the channel if one is held (not acquiring one). Each action waits for the one before: a future runs what hangs on it last first,
+         * so a play and a stop given before the channel was there ended with the sound playing.
+         */
+        private synchronized void onChannel(Consumer<Channel> action) {
             if (handle == null) return;
-            handle.thenAccept(h -> {
+            handle = handle.thenApply(h -> {
                 if (h != null && !h.isStopped()) h.execute(action);
+                return h;
             });
         }
 
@@ -211,10 +216,8 @@ public final class LegacySoundSources {
         }
 
         public synchronized void play(float master) {
-            if (culled) {
-                if (loop) resumeOnActivate = true;
-                return;
-            }
+            if (culled) return; // paulscode's Library.play passed over an inactive source
+            paused = false;
             if (live()) {
                 // as paulscode: a source that is already playing goes on (resumes when paused)
                 onChannel(ch -> {
@@ -245,11 +248,19 @@ public final class LegacySoundSources {
         }
 
         public synchronized void pause() {
+            paused = true;
+            resumeOnActivate = false;
             onChannel(Channel::pause);
         }
 
         /** Stops and rewinds: the channel is given back, the next play starts from the beginning on a new one. */
         public synchronized void stop() {
+            resumeOnActivate = false;
+            paused = false;
+            release();
+        }
+
+        private void release() {
             onChannel(Channel::stop);
             handle = null;
             SOUNDING.remove(this);
@@ -257,8 +268,8 @@ public final class LegacySoundSources {
 
         public synchronized void cull() {
             if (culled) return;
-            resumeOnActivate = loop && live();
-            stop();
+            resumeOnActivate = loop && !paused && live();
+            release();
             culled = true;
         }
 
@@ -272,7 +283,7 @@ public final class LegacySoundSources {
         }
 
         public synchronized boolean playing() {
-            return !culled && live();
+            return !culled && !paused && live();
         }
 
         public synchronized boolean finished() {

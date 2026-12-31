@@ -39,7 +39,7 @@ public class OreFeature extends Feature {
                     if (dx * dx + dy * dy >= 1.0D) continue;
                     for (int bz = minZ; bz <= maxZ; bz++) {
                         double dz = (bz + 0.5D - cz) / (diameter / 2.0D);
-                        if (dx * dx + dy * dy + dz * dz < 1.0D && world.getBlockId(bx, by, bz) == 1) world.setBlockWithoutNotifyingNeighbors(bx, by, bz, blockId);
+                        if (dx * dx + dy * dy + dz * dz < 1.0D && world.mcc$takesOre(bx, by, bz)) world.setBlockWithoutNotifyingNeighbors(bx, by, bz, blockId);
                     }
                 }
             }

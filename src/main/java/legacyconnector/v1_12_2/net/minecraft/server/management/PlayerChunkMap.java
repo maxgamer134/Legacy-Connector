@@ -87,7 +87,8 @@ public class PlayerChunkMap {
 
     /** Sends the block's new state to the players watching its chunk. */
     public void markBlockForUpdate(BlockPos pos) {
-        if (level != null && pos != null) level.getChunkSource().blockChanged(pos.mcc$modern());
+        // 1.12.2 ignored a position outside the world, modern chunk holders throw
+        if (level != null && pos != null && !level.isOutsideBuildHeight(pos.getY())) level.getChunkSource().blockChanged(pos.mcc$modern());
     }
 
     public void addPlayer(EntityPlayerMP player) {

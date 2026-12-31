@@ -64,12 +64,12 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
 
     /**
      * 1.12's lightning aiming: a living entity near the column that can see the sky draws the strike (its position is returned);
-     * with none, the highest position of the column (two blocks up when that is the void floor).
+     * with none, the place rain falls to in the column (two blocks up when that is the void floor).
      */
     protected legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos adjustPosToNearbyEntity(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
-        legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos top = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), getHeight(), pos.getZ());
+        legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos top = getPrecipitationHeight(pos);
         legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB box = new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(top,
-                new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(pos.getX(), 0, pos.getZ())).grow(3.0D);
+                new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(top.getX(), getHeight(), top.getZ())).grow(3.0D);
         java.util.List<?> found = getEntitiesWithinAABB(legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.class, box);
         java.util.List<legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase> list = new ArrayList<>();
         for (Object o : found) {
@@ -99,6 +99,9 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
     public WorldServer(legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer server, legacyconnector.v1_12_2.net.minecraft.world.storage.ISaveHandler saveHandler,
             legacyconnector.v1_12_2.net.minecraft.world.storage.WorldInfo info, int dimensionId, legacyconnector.v1_12_2.net.minecraft.profiler.Profiler profiler) {
         super(saveHandler, info, legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.createProviderFor(dimensionId), profiler, false);
+        var provider = getProvider();
+        if (provider != null) provider.setWorld(this);
+        mcc$makeChunkProvider();
         this.worldTeleporter = new Teleporter(this);
     }
 
@@ -151,6 +154,7 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
 
     @Override
     public legacyconnector.v1_12_2.net.minecraft.world.gen.ChunkProviderServer getChunkProvider() {
+        if (mcc$givenProvider() instanceof legacyconnector.v1_12_2.net.minecraft.world.gen.ChunkProviderServer own) return own; // of a world a mod made itself
         return mcc$serverChunkProvider();
     }
 
@@ -171,8 +175,14 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
     public java.io.File getChunkSaveLocation() {
         ServerLevel s = server();
         if (s == null) return new java.io.File(".");
-        return net.minecraft.world.level.dimension.DimensionType.getStorageFolder(s.dimension(),
-                s.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)).toFile();
+        var root = s.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
+        var storage = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(s.dimension(), root);
+        if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(s.dimension().location()) == null) return storage.toFile();
+        try {
+            return org.kylebeep.legacyconnector.core.SaveFolders.of(s.dimension(), root, mcc$get$provider(this).getSaveFolder(), storage).toFile();
+        } catch (RuntimeException | LinkageError e) {
+            return storage.toFile(); // a provider that cannot be built names no folder
+        }
     }
 
     public legacyconnector.v1_12_2.net.minecraft.world.gen.structure.template.TemplateManager getStructureTemplateManager() {
@@ -184,8 +194,13 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
         return mcc$serverChunkProvider().getPossibleCreatures(type, pos);
     }
 
+    /** That list after the mods' {@code WorldEvent.PotentialSpawns} listeners, null when one refused it. */
+    private List<Biome.SpawnListEntry> mcc$potentialSpawns(EnumCreatureType type, BlockPos pos) {
+        return legacyconnector.v1_12_2.net.minecraftforge.event.ForgeEventFactory.getPotentialSpawns(this, type, pos, mcc$possibleCreatures(type, pos));
+    }
+
     public Biome.SpawnListEntry getSpawnListEntryForTypeAt(EnumCreatureType type, BlockPos pos) {
-        List<Biome.SpawnListEntry> list = mcc$possibleCreatures(type, pos);
+        List<Biome.SpawnListEntry> list = mcc$potentialSpawns(type, pos);
         if (list == null || list.isEmpty()) return null;
         int total = 0;
         for (Biome.SpawnListEntry e : list) total += e.itemWeight;
@@ -199,7 +214,7 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
     }
 
     public boolean canCreatureTypeSpawnHere(EnumCreatureType type, Biome.SpawnListEntry entry, BlockPos pos) {
-        List<Biome.SpawnListEntry> list = mcc$possibleCreatures(type, pos);
+        List<Biome.SpawnListEntry> list = mcc$potentialSpawns(type, pos);
         return list != null && list.contains(entry);
     }
 
@@ -212,7 +227,14 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
 
     public void saveAllChunks(boolean all, legacyconnector.v1_12_2.net.minecraft.util.IProgressUpdate progress) {
         ServerLevel s = server();
-        if (s != null && mcc$liveLevel() != null) s.save(null, true, false);
+        if (s == null || mcc$liveLevel() == null) return;
+        org.kylebeep.legacyconnector.core.LevelSaves.save(s, progress == null ? null : new net.minecraft.util.ProgressListener() {
+            @Override public void progressStartNoAbort(net.minecraft.network.chat.Component title) { progress.displaySavingString("Saving level"); }
+            @Override public void progressStart(net.minecraft.network.chat.Component title) { progress.displaySavingString("Saving level"); }
+            @Override public void progressStage(net.minecraft.network.chat.Component stage) { progress.displayLoadingString("Saving chunks"); }
+            @Override public void progressStagePercentage(int percent) { progress.setLoadingProgress(percent); }
+            @Override public void stop() { progress.setDoneWorking(); }
+        }, true, all);
     }
 
     public void flushToDisk() {
@@ -285,7 +307,7 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
 
     /** The server's advancements (one manager for all worlds). */
     public legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager getAdvancementManager() {
-        return legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager.INSTANCE;
+        return advancementManager;
     }
 
     // ------------------------------------------------------------------ area W: legacy fields
@@ -321,6 +343,15 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
 
     public static legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMap mcc$get$playerChunkMap(WorldServer w) {
         return w.getPlayerChunkMap();
+    }
+
+    /**
+     * 1.12's server world kept its server for good. A mod that remembers a player of the world left before asks that player's world (Erebus, every second),
+     * after the view let its level go.
+     */
+    @Override
+    public legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer getMinecraftServer() {
+        return legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer.mcc$instance();
     }
 
     /** Phantom: the server ({@link #getMinecraftServer()}). */

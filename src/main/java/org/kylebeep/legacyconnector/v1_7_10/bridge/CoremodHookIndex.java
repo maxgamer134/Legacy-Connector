@@ -19,6 +19,8 @@ import java.util.Set;
  *
  * <p>The eighth column names a mixin whose handler the hook is, as {@code <config> <mixin>}: one that a coremod lists in code
  * ({@code IEarlyMixinLoader.getMixins}). It is a hook only while the coremod's answer of this start names it ({@link CoreModPlugins#listsMixin}).
+ *
+ * <p>The ninth column holds the constants the transformer passes for the hook's last parameters ({@link CoremodSites.Listed#pushed}).
  */
 final class CoremodHookIndex {
     /** Key without the {@code @n} of repeats to the hooks there. */
@@ -37,7 +39,7 @@ final class CoremodHookIndex {
         String[] p = line.split("\t");
         if (p.length < 4) return;
         String site = p[0].replaceFirst("@\\d+$", "");
-        CoremodSites.Listed l = new CoremodSites.Listed(site, p[1], p[2], p[3], p.length > 4 ? p[4] : "");
+        CoremodSites.Listed l = new CoremodSites.Listed(site, p[1], p[2], p[3], p.length > 4 ? p[4] : "", p.length > 8 ? p[8] : "");
         if (p.length > 7 && !p[7].isEmpty()) listing.put(l, p[7]);
         listed.computeIfAbsent(site, k -> new ArrayList<>()).add(l);
         exact.computeIfAbsent(p[0], k -> new ArrayList<>()).add(l);
@@ -56,7 +58,10 @@ final class CoremodHookIndex {
         for (String key : keys) {
             List<CoremodSites.Listed> found = key.startsWith("=") ? exact.getOrDefault(key.substring(1), List.of()) : listed.getOrDefault(key, List.of());
             for (CoremodSites.Listed l : found) {
-                once.putIfAbsent(l.owner() + "." + l.name() + l.desc(), l);
+                String method = l.owner() + "." + l.name() + l.desc();
+                CoremodSites.Listed same = once.putIfAbsent(method, l);
+                // one method called twice at the same place with different constants (its ids): two hooks
+                if (same != null && same.site().equals(l.site()) && !same.pushed().equals(l.pushed())) once.putIfAbsent(method + " " + l.pushed(), l);
                 claimed.add(l);
             }
         }

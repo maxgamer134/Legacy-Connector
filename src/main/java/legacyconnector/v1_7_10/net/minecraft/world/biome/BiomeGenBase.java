@@ -86,7 +86,10 @@ public class BiomeGenBase {
 
     static {
         mcc$addVanillaMutations();
-        for (BiomeGenBase b : biomeList) if (b != null) b.mcc$noteSpawns();
+        for (BiomeGenBase b : biomeList) if (b != null) {
+            b.mcc$noteSpawns();
+            b.mcc$firstFlowers = List.copyOf(b.flowers);
+        }
         mcc$vanillaInit = false;
     }
 
@@ -265,7 +268,8 @@ public class BiomeGenBase {
         if (register) id = mcc$resolveIdConflict(id, mcc$owner, getClass());
         this.biomeID = id;
         this.rootHeight = height_Default.rootHeight;
-        this.heightVariation = height_Default.variation;
+        // up to 1.6.4 a biome that sets no height had 0.1 and 0.3
+        this.heightVariation = legacyconnector.v1_6_4.net.minecraft.util.Ids.idEraClass(getClass()) ? 0.3F : height_Default.variation;
         this.temperature = 0.5F;
         this.rainfall = 0.5F;
         this.theBiomeDecorator = createBiomeDecorator();
@@ -629,7 +633,7 @@ public class BiomeGenBase {
     }
 
     protected static final legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant genTallFlowers =
-            new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant();
+            legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant.mcc$shared();
     protected legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenTrees worldGeneratorTrees =
             new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenTrees(false);
     protected legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenBigTree worldGeneratorBigTree =
@@ -819,6 +823,8 @@ public class BiomeGenBase {
         public Class<?> entityClass;
         public int minGroupCount;
         public int maxGroupCount;
+        /** The biome {@code EntityRegistry.addSpawn} put this entry of a mod's mob into: it spawns there through a biome modifier, not from the list. */
+        public transient BiomeGenBase mcc$registered;
 
         public SpawnListEntry(Class<?> entityClass, int weight, int min, int max) {
             super(weight);
@@ -837,21 +843,63 @@ public class BiomeGenBase {
         OCEAN, COLD, MEDIUM, WARM
     }
 
+    /** A biome of the game: its flowers before any mod touched them, else null. */
+    private List<FlowerEntry> mcc$firstFlowers;
+
+    /** Whether a mod changed the flowers of a biome of the game. */
+    public static boolean mcc$flowersChanged() {
+        for (BiomeGenBase b : biomeList) if (b != null && b.mcc$firstFlowers != null && !b.mcc$firstFlowers.equals(b.flowers)) return true;
+        return false;
+    }
+
+    /**
+     * Bone meal's flower in a mod's biome; false in one of the game's. Before 1.7 no biome had a list, every flower came from Forge's one, and it was one of
+     * ten plants, not of eight: one in five of these is tall grass.
+     */
+    public boolean mcc$boneMealFlower(legacyconnector.v1_7_10.net.minecraft.world.World world, Random rand, int x, int y, int z) {
+        if (mcc$owner == null) return false;
+        if (!legacyconnector.v1_6_4.net.minecraft.util.Ids.idEraClass(getClass())) {
+            plantFlower(world, rand, x, y, z);
+        } else if (rand.nextInt(5) != 0) {
+            legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.plantGrass(world, x, y, z);
+        } else if (legacyconnector.v1_7_10.net.minecraft.init.Blocks.tallgrass.canBlockStay(world, x, y, z)) {
+            world.setBlock(x, y, z, legacyconnector.v1_7_10.net.minecraft.init.Blocks.tallgrass, 1, 3);
+        }
+        return true;
+    }
+
+    /**
+     * {@link #plantFlower} in a biome of the game: false, and nothing planted, when the flower drawn is one of the game's own and
+     * the game may choose for itself. A biome a mod took one of them from gets the drawn one.
+     */
+    public boolean mcc$plantAdded(legacyconnector.v1_7_10.net.minecraft.world.World world, Random rand, int x, int y, int z) {
+        if (mcc$firstFlowers == null || mcc$firstFlowers.equals(flowers)) return false;
+        FlowerEntry f = mcc$drawFlower(rand);
+        if (f != null && mcc$firstFlowers.contains(f) && flowers.containsAll(mcc$firstFlowers)) return false;
+        mcc$plant(f, world, x, y, z);
+        return true;
+    }
+
     /** Forge: grows one of the biome's flowers (by weight) where it can stay. */
     public void plantFlower(legacyconnector.v1_7_10.net.minecraft.world.World world, Random rand, int x, int y, int z) {
-        if (flowers == null || flowers.isEmpty()) return;
+        mcc$plant(mcc$drawFlower(rand), world, x, y, z);
+    }
+
+    private FlowerEntry mcc$drawFlower(Random rand) {
+        if (flowers == null || flowers.isEmpty()) return null;
         int total = 0;
         for (FlowerEntry f : flowers) total += Math.max(0, f.itemWeight);
-        if (total <= 0) return;
+        if (total <= 0) return null;
         int pick = rand.nextInt(total);
         for (FlowerEntry f : flowers) {
             pick -= Math.max(0, f.itemWeight);
-            if (pick < 0) {
-                if (f.block == null || !f.block.canBlockStay(world, x, y, z)) return;
-                world.setBlock(x, y, z, f.block, f.metadata, 3);
-                return;
-            }
+            if (pick < 0) return f;
         }
+        return null;
+    }
+
+    private static void mcc$plant(FlowerEntry f, legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        if (f != null && f.block != null && f.block.canBlockStay(world, x, y, z)) world.setBlock(x, y, z, f.block, f.metadata, 3);
     }
 
 }

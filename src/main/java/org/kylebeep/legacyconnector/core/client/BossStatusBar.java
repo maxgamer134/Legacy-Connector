@@ -46,6 +46,7 @@ public final class BossStatusBar {
 
     private final Fields fields;
     private String mirrored;
+    private float mirroredHealth;
     private boolean shown;
 
     BossStatusBar(Fields fields) {
@@ -71,8 +72,8 @@ public final class BossStatusBar {
     void tick(Bars bars) {
         int time = fields.time();
         String name = fields.name();
-        // a mirrored value is left at the full time; anything else with time left was set by a mod
-        if (time > 0 && name != null && !(time == FULL && name.equals(mirrored))) {
+        // a mirrored value is left at the full time, or a mod's HUD that draws it runs its time down; anything else with time left was set by a mod
+        if (time > 0 && name != null && !(name.equals(mirrored) && (time == FULL || fields.health() == mirroredHealth))) {
             mirrored = null;
             if (bars.shows(name)) hide(bars);
             else {
@@ -86,7 +87,7 @@ public final class BossStatusBar {
         var first = bars.first();
         if (first != null) {
             mirrored = first.getKey();
-            fields.set(mirrored, first.getValue(), FULL);
+            fields.set(mirrored, mirroredHealth = first.getValue(), FULL);
         } else if (mirrored != null) {
             mirrored = null;
             fields.set(name, fields.health(), 0);

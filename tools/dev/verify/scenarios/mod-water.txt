@@ -1,0 +1,94 @@
+# A 1.7.10 mod's liquid of the water material is water to whoever asks: BuildCraft's fuel (thin) and oil (thick), beside the motion of what is in them.
+# Fuel is of the water material and does not pull things down itself.
+# Expected values are the original's, worked out from 1.7.10's EntityBoat, EntityFishHook, EntityItem and EntityLivingBase and the mod's own block.
+# FLOAT lines tick the entity by hand on the server thread, one game tick each, so their numbers do not depend on the speed of the computer.
+mods: 1.7.10 buildcraft-7.1.23
+mods: 1.7.10 TConstruct-1.7.10-1.8.8
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.12.2 Cuisine-0.5.22-build929
+mods: 1.12.2 Kiwi-1.12.2-0.5.3.32
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule sendCommandFeedback false
+cmd /weather clear
+cmd /time set 6000
+cmd /gamemode creative
+cmd /tp @s 0.5 100 -0.5 0 30
+slot 0
+wait 60
+js lcP=Java.type("net.minecraft.core.BlockPos"); lcT=Java.type("net.minecraft.world.entity.EntityType"); lcI=Java.type("net.minecraft.world.item.Items"); lcS=Java.type("net.minecraft.world.item.ItemStack"); lcB=Java.type("net.minecraft.core.registries.BuiltInRegistries"); lcOI=Java.type("legacyconnector.v1_7_10.net.minecraft.item.Item"); lcOS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcOB=Java.type("legacyconnector.v1_7_10.net.minecraft.init.Blocks"); lcOW=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"); lcOn=function(f){var out=[""];server.executeBlocking(function(){try{out[0]=""+f(server.overworld());}catch(x){out[0]="error "+x;}});log.info(out[0]);return out[0];}; lcMc=function(f){var out=[""];mc.executeBlocking(function(){try{out[0]=""+f();}catch(x){out[0]="error "+x;}});log.info(out[0]);return out[0];}; lcOil=Java.type("buildcraft.BuildCraftEnergy").blockFuel; lcMe=function(){return server.getPlayerList().getPlayers().get(0);}; lcHold=function(s){var i=lcMe().getInventory();i.clearContent();i.selected=0;i.setItem(0,s);lcMe().inventoryMenu.broadcastChanges();}; lcC=3.5; lcBasin=function(l,full,n){n=n||7;lcC=n/2;var w=lcOW.mcc$wrap(l);for(var x=0;x<n;x++)for(var y=0;y<5;y++)for(var z=0;z<n;z++){var i=x>0&&x<n-1&&y>0&&z>0&&z<n-1;w.setBlock(x,120+y,z,i?full:lcOB.stone,0,2);}}; lcRun=function(l,e,y,v,n){e.setPos(lcC,y,lcC);e.setDeltaMovement(0,v,0);var t=[y];for(var i=0;i<n;i++){server.getWorldData().overworldData().setGameTime(l.getGameTime()+1);l.tickNonPassenger(e);t.push(e.getY());}return t;}; lcSteps=function(t){var r=[];for(var i=1;i<t.length;i++)r.push((t[i]-t[i-1]).toFixed(3).replace("-0.000","0.000"));return r.join(" ");}; lcRest=function(t,lo,hi){var a=t.slice(-100),m=Math.min.apply(null,a),M=Math.max.apply(null,a);return (m>=lo-0.01&&M<=hi+0.01?"floats":"NOT")+" "+m.toFixed(3)+".."+M.toFixed(3);}; "defined"
+js lcMc(function(){mc.options.guiScale().set(3);mc.resizeDisplay();mc.options.advancedItemTooltips=true;return "GUI "+mc.getWindow().getGuiScaledWidth()+"x"+mc.getWindow().getGuiScaledHeight();})
+# the mods are loaded and the fuel is of the water material
+expect ^READY fuel=true water=true family1122=true$ :: lcOn(function(l){return "READY fuel="+(lcOil!=null)+" water="+(lcOil.getMaterial()==Java.type("legacyconnector.v1_7_10.net.minecraft.block.material.Material").water)+" family1122="+Java.type("org.kylebeep.legacyconnector.core.LegacyMods").hasFamily("1.12.2");})
+# 2: the way down per tick, five fifths in the fuel: boat m*0.95/2+0.007, hook (m+0.04)*0.8*0.9*0.92; then where it rests under a surface at 125 (the original's loop gives
+# boat 124.857..124.936, hook 124.893..124.910); in the air both fall
+js lcOn(function(l){lcHold(new lcS(lcI.FISHING_ROD));return "rod";})
+cmd /tp @s 2.5 125 -3.5 0 30
+wait 20
+expect ^BOAT fuel -0\.200 -0\.088 -0\.035 -0\.010 0\.002 0\.009 rest floats .* :: lcOn(function(l){lcBasin(l,lcOil);var e=lcT.BOAT.create(l);var a=lcSteps(lcRun(l,e,122.5,-0.16,6));e=lcT.BOAT.create(l);return "BOAT fuel "+a+" rest "+lcRest(lcRun(l,e,123.5,0,400),124.857,124.936);})
+# in a pool of three blocks the boat touches the cells along the wall, whose current goes down (BlockFluidBase.getFlowVector: six down beside a solid block): 0.014 a tick
+expect ^WALL boat -0\.200 -0\.095 -0\.045 -0\.021 -0\.010 -0\.00[45]$ :: lcOn(function(l){lcBasin(l,lcOil,5);var e=lcT.BOAT.create(l);var a=lcSteps(lcRun(l,e,122.5,-0.16,6));e=lcT.BOAT.create(l);return "WALL boat "+a;})
+expect ^HOOK fuel 0\.000 -0\.300 -0\.172 -0\.088 -0\.032 0\.006 rest floats .* removed=false$ :: lcOn(function(l){lcBasin(l,lcOil);var e=new (Java.type("net.minecraft.world.entity.projectile.FishingHook"))(lcMe(),l,0,0);var a=lcSteps(lcRun(l,e,122.5,-0.27,6));e.discard();var e=new (Java.type("net.minecraft.world.entity.projectile.FishingHook"))(lcMe(),l,0,0);var r=lcRest(lcRun(l,e,123.5,0,400),124.893,124.910),g=e.isRemoved();e.discard();return "HOOK fuel "+a+" rest "+r+" removed="+g;})
+expect ^AIR boat -0\.200 -0\.240 -0\.280 hook -0\.300 -0\.306 -0\.312$ :: lcOn(function(l){lcBasin(l,lcOB.air);var e=lcT.BOAT.create(l);var a=lcSteps(lcRun(l,e,124,-0.16,3));var e=new (Java.type("net.minecraft.world.entity.projectile.FishingHook"))(lcMe(),l,0,0);var b=lcSteps(lcRun(l,e,124,-0.27,3));e.discard();return "AIR boat "+a+" hook "+b;})
+# oil is thick: its block pulls down what touches it, in every cell and before the water lifts, so both sink, slowly (the numbers are the original loop with that pull)
+expect ^OIL boat -0\.200( -0\.018){5} hook 0\.000 -0\.300( -0\.01[6-9]){4}$ :: lcOn(function(l){lcBasin(l,Java.type("buildcraft.BuildCraftEnergy").blockOil);var e=lcT.BOAT.create(l);var a=lcSteps(lcRun(l,e,122.5,-0.16,6));var e=new (Java.type("net.minecraft.world.entity.projectile.FishingHook"))(lcMe(),l,0,0);var b=lcSteps(lcRun(l,e,122.5,-0.27,6));e.discard();return "OIL boat "+a+" hook "+b;})
+# the game's own water, for comparison (its boat and hook have their own rules today; the hook bobs by chance)
+expect ^WATER boat -0\.150 .* rest 121\.000\.\.121\.000 hook .* rest 12[45]\.\d+\.\.12[45]\.\d+$ :: lcOn(function(l){var R=function(t){return lcRest(t,0,0).substring(4);};lcBasin(l,lcOB.water);var e=lcT.BOAT.create(l);var a=lcSteps(lcRun(l,e,122.5,-0.16,6))+" rest "+R(lcRun(l,e,123.5,0,400));var e=new (Java.type("net.minecraft.world.entity.projectile.FishingHook"))(lcMe(),l,0,0);var b=lcSteps(lcRun(l,e,122.5,-0.27,6))+" rest "+R(lcRun(l,e,123.5,0,400));e.discard();return "WATER boat "+a+" hook "+b;})
+# an item falls as in air (EntityItem had nothing about water), in the oil held back by its pull; a mob keeps 0.8 and falls 0.02 (moveEntityWithHeading)
+expect ^ITEM fuel -0\.200 -0\.236 -0\.271 -0\.306 -0\.340 -0\.373 oil -0\.200 -0\.092 -0\.094 -0\.094 -0\.094 -0\.094$ :: lcOn(function(l){var r=[];[lcOil,Java.type("buildcraft.BuildCraftEnergy").blockOil].forEach(function(b){lcBasin(l,b);var e=new (Java.type("net.minecraft.world.entity.item.ItemEntity"))(l,2.5,124,2.5,new lcS(lcI.STONE));r.push(lcSteps(lcRun(l,e,124,-0.16,6)));});return "ITEM fuel "+r[0]+" oil "+r[1];})
+# water only pushes an item or an orb: they fall as in air, burn on and forget no fall (EntityItem and EntityXPOrb.handleWaterMovement)
+expect ^PUSHED item fire=true water=false orb fire=true water=false$ :: lcOn(function(l){lcBasin(l,lcOil);var r="PUSHED",I=Java.type("net.minecraft.world.entity.item.ItemEntity");[["item",new I(l,2.5,122,2.5,new lcS(lcI.NETHERITE_INGOT))],["orb",lcT.EXPERIENCE_ORB.create(l)]].forEach(function(p){p[1].setRemainingFireTicks(200);lcRun(l,p[1],123,0,3);r+=" "+p[0]+" fire="+(p[1].getRemainingFireTicks()>0)+" water="+p[1].isInWater();});return r;})
+expect ^MOB fuel -0\.200 -0\.180 -0\.164 -0\.151 -0\.141 -0\.133 oil -0\.200( -0\.062){5}$ :: lcOn(function(l){var r=[];[lcOil,Java.type("buildcraft.BuildCraftEnergy").blockOil].forEach(function(b){lcBasin(l,b);var e=lcT.SNOW_GOLEM.create(l);r.push(lcSteps(lcRun(l,e,122.5,-0.2,6)));});return "MOB fuel "+r[0]+" oil "+r[1];})
+# what asks: a cow without tasks on the ground of the pool. In water, eyes in it, fire out, the fall forgotten, 100 ticks take 100 of its breath (EntityLivingBase.onEntityUpdate)
+js lcCow=function(l){var e=lcT.COW.create(l);e.goalSelector.removeAllGoals(function(g){return true;});return e;}; "cow"
+expect ^ASKS cow water=true eyes=true fire=0 fall=0 health=10 air=(199|200|201)$ :: lcOn(function(l){lcBasin(l,lcOil);var e=lcCow(l);e.setRemainingFireTicks(200);e.fallDistance=30;lcRun(l,e,121.3,-0.3,100);return "ASKS cow water="+e.isInWater()+" eyes="+e.isUnderWater()+" fire="+Math.max(0,e.getRemainingFireTicks())+" fall="+e.fallDistance+" health="+e.getHealth()+" air="+e.getAirSupply();})
+# lava stays lava, and what never looked for water finds none (EntityTNTPrimed, EntityMinecart)
+expect ^NOT tnt=false cart=false$ :: lcOn(function(l){lcBasin(l,lcOil);var t=lcT.TNT.create(l),c=lcT.MINECART.create(l);t.setFuse(1000);lcRun(l,t,122,0,3);lcRun(l,c,122,0,3);return "NOT tnt="+t.isInWater()+" cart="+c.isInWater();})
+# the swimming task brings a pig up from the ground of the pool; water hurts a snow golem (isWet)
+expect ^SWIMS pig=up .* golem=hurt$ :: lcOn(function(l){lcBasin(l,lcOil);var p=lcT.PIG.create(l);p.setPersistenceRequired();var y=lcRun(l,p,121,0,200).slice(-40),m=Math.max.apply(null,y);var g=lcT.SNOW_GOLEM.create(l);lcRun(l,g,122,0,3);return "SWIMS pig="+(m>124?"up ":"NOT ")+m.toFixed(3)+" golem="+(g.getHealth()<g.getMaxHealth()?"hurt":"well");})
+# a push of 0.04 on the ground under it as anywhere in it, 0.8 of it left; at the wall 0.3 up once the place above is free; Levitation does nothing in water
+expect ^WALKS 0\.032 HOPS 0\.300 deep NOT LEVITATES -0\.200 -0\.180 -0\.164 -0\.151$ :: lcOn(function(l){lcBasin(l,lcOil);var e=lcCow(l),V=Java.type("net.minecraft.world.phys.Vec3");lcRun(l,e,121,0,5);e.setDeltaMovement(V.ZERO);e.setYRot(0);e.travel(new V(0,0,1));var w=e.getDeltaMovement().z.toFixed(3);var H=function(y){var c=lcCow(l);lcRun(l,c,y,0,1);c.setPos(lcC,y,5.5);c.setDeltaMovement(0,0,0.4);c.travel(V.ZERO);return c.getDeltaMovement().y;};var a=H(124.5),b=H(122);var g=lcT.SNOW_GOLEM.create(l);g.addEffect(new (Java.type("net.minecraft.world.effect.MobEffectInstance"))(Java.type("net.minecraft.world.effect.MobEffects").LEVITATION,1000,1));return "WALKS "+w+" HOPS "+a.toFixed(3)+" deep "+(b>0.2?"HOPS":"NOT")+" LEVITATES "+lcSteps(lcRun(l,g,122.5,-0.2,4));})
+# an arrow keeps 0.8 less its fall of 0.05, a snowball 0.8 less 0.03 (EntityArrow, EntityThrowable)
+expect ^SHOT arrow -1\.000 -0\.850 -0\.730 ball -1\.000 -0\.830 -0\.694$ :: lcOn(function(l){lcBasin(l,lcOil);var a=lcT.ARROW.create(l),b=lcT.SNOWBALL.create(l);return "SHOT arrow "+lcSteps(lcRun(l,a,124.3,-1,3))+" ball "+lcSteps(lcRun(l,b,124.3,-1,3));})
+# a 1.12.2 mod's boat in a 1.7.10 mod's liquid (EntityBoat): 0.04 down, 0.0615 up for each part of its height in the water: 0.366 deep under a surface at 124.889. Set down at the surface: under it that boat sinks, 0.01 up against 0.04 down
+expect ^SKIFF fuel floats .* :: lcOn(function(l){var k=null,it=lcB.ENTITY_TYPE.iterator();while(it.hasNext()){var t=it.next();if(/cuisine.*boat/i.test(""+lcB.ENTITY_TYPE.getKey(t)))k=t;}lcBasin(l,lcOil);return "SKIFF fuel "+lcRest(lcRun(l,k.create(l),124.5,0,400),124.513,124.533);})
+# a fish bites within the 700 ticks that luring and hooking can take in the open, a few more under no sky
+expect ^FISH bites$ :: lcOn(function(l){lcBasin(l,lcOil);var e=new (Java.type("net.minecraft.world.entity.projectile.FishingHook"))(lcMe(),l,0,0),y=124,bit=false;e.setPos(lcC,y,lcC);e.setDeltaMovement(0,0,0);for(var i=0;i<1500&&!bit&&!e.isRemoved();i++){server.getWorldData().overworldData().setGameTime(l.getGameTime()+1);l.tickNonPassenger(e);var d=e.getEntityData().getNonDefaultValues();if(d!=null)d.forEach(function(v){if(v.value()===true)bit=true;});}e.discard();return "FISH "+(bit?"bites":"NOT after "+i);})
+# an arrow flies past the arm of a pipe and ends at its core (the block's own collisionRayTrace)
+expect ^PIPE core=2.25 beside=miss$ :: lcOn(function(l){lcBasin(l,lcOB.air);var G=Java.type("buildcraft.transport.BlockGenericPipe"),T=Java.type("buildcraft.BuildCraftTransport"),D=Java.type("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); var w=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(l);G.placePipe(G.createPipe(T.pipeItemsCobblestone),w,2,122,2,T.genericPipeBlock,0,null,D.UNKNOWN); var C=Java.type("net.minecraft.world.level.ClipContext"),B=Java.type("net.minecraft.world.level.ClipContext$Block"),F=Java.type("net.minecraft.world.level.ClipContext$Fluid"); var shot=function(x){var e=lcT.ARROW.create(l);e.setPos(x,122.5,1.2);e.setDeltaMovement(0,0,2);var h=l.clip(new C(new (Java.type("net.minecraft.world.phys.Vec3"))(x,122.5,1.2),new (Java.type("net.minecraft.world.phys.Vec3"))(x,122.5,3.2),B.COLLIDER,F.NONE,e));return (""+h.getType())=="MISS"?"miss":h.getLocation().z.toFixed(2);}; return "PIPE core="+shot(2.5)+" beside="+shot(2.1);})
+# the same played: a pool of fuel with its surface at 100, a boat put on it, a hook cast by the player
+js lcOn(function(l){var w=lcOW.mcc$wrap(l);for(var x=11;x<20;x++)for(var y=96;y<100;y++)for(var z=-4;z<5;z++){var i=x>11&&x<19&&y>96&&z>-4&&z<4;w.setBlock(x,y,z,i?lcOil:lcOB.stone,0,2);}return "pool";})
+cmd /tp @s 13.5 100 -3.5 0 35
+cmd /summon minecraft:boat 16.5 101 -0.6
+wait 20
+useitem
+wait 200
+expect ^PLAYED boat=floats .* hook=floats .* :: lcOn(function(l){var v=l.getEntitiesOfClass(Java.type("net.minecraft.world.entity.vehicle.Boat").class,new (Java.type("net.minecraft.world.phys.AABB"))(11,90,-4,20,105,5)),h=lcMe().fishing;return "PLAYED boat="+(v.isEmpty()?"none":(v.get(0).getY()>=99.847&&v.get(0).getY()<=99.946?"floats ":"NOT ")+v.get(0).getY().toFixed(3))+" hook="+(h==null?"none":(h.getZ()>-3&&h.getY()>=99.883&&h.getY()<=99.92?"floats ":"NOT ")+h.getX().toFixed(1)+" "+h.getY().toFixed(3)+" "+h.getZ().toFixed(1));})
+shot mw-hook
+cmd /tp @s 16.5 100 -3.2 0 35
+wait 20
+shot mw-boat
+useitem
+wait 10
+# the player in it, in survival: both sides say water, the bubbles go, the old picture lies over the view
+cmd /gamemode survival
+cmd /tp @s 13.5 97 1.5 0 0
+wait 60
+expect ^DIVES server=true/true client=true/true air=less swimming=false$ :: lcOn(function(l){var p=lcMe(),c=mc.player;return "DIVES server="+p.isInWater()+"/"+p.isUnderWater()+" client="+c.isInWater()+"/"+c.isUnderWater()+" air="+(p.getAirSupply()<300?"less":"full")+" swimming="+p.isSwimming();})
+shot mw-under
+cmd /gamemode creative
+cmd /tp @s 13.5 100 -3.5 0 35
+wait 10
+# a pattern chest is clicked by its bounds, the whole cube, and outlined by its selection box, 7/8 high (Block.collisionRayTrace, RenderGlobal.drawSelectionBox)
+js lcOn(function(l){var w=lcOW.mcc$wrap(l);for(var x=-13;x<-6;x++)for(var z=-4;z<4;z++)w.setBlock(x,98,z,lcOB.stone,0,2);w.setBlock(-10,99,0,lcOB.stone,0,2);w.setBlock(-10,100,0,Java.type("tconstruct.tools.TinkerTools").toolStationWood,5,2);return "chest";})
+slot 7
+cmd /tp @s -9.5 99 -1.5 0 -12
+wait 40
+expect ^LOOK cell=-10,100,0 outline=0.875 bounds=1$ :: lcMc(function(){var h=mc.hitResult,p=new lcP(-10,100,0),st=mc.level.getBlockState(p),d=st.getBlock().mcc$drawnWhole(mc.level,p,mc.player);return "LOOK cell="+(h!=null&&(""+h.getType())=="BLOCK"?h.getBlockPos().toShortString().replace(/ /g,""):"none")+" outline="+(d==null?"as clicked":d.bounds().maxY)+" bounds="+st.getShape(mc.level,p).bounds().maxY;})
+shot mw-chest-outline
+use
+wait 20
+expect ^OPENS true$ :: lcMc(function(){return "OPENS "+(mc.screen!=null);})
+shot mw-chest-open

@@ -94,6 +94,9 @@ public class BlockCactus extends Block implements IPlantable {
     }
 
     public boolean canBlockStay(World worldIn, BlockPos pos) {
+        // coremod hook site (no-op unless listed)
+        Boolean hooked = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.CACTUS_1122.active() ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.CACTUS_1122.answers(this, worldIn, pos) : null;
+        if (hooked != null) return hooked;
         for (EnumFacing enumfacing : EnumFacing.Plane.HORIZONTAL) {
             Material material = worldIn.getBlockState(pos.offset(enumfacing)).getMaterial();
             if (material != null && (material.isSolid() || material == Material.LAVA)) return false;

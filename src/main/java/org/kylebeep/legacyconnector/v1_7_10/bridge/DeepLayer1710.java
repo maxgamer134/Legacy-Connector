@@ -294,7 +294,8 @@ public final class DeepLayer1710 {
     /** One generator's deep pass with the seeding the catch-all used (FML's chunk seed ^ {@link #DEEP_SEED}). */
     private static void run(Generator g, Random random, long chunkSeed, WorldGenLevel level, int chunkX, int chunkZ, World world) {
         // the shifted pass is the mod's own run (its seed), moved down; the split pass is a second, independent run
-        random.setSeed(World.mcc$inShiftedPass() ? chunkSeed : chunkSeed ^ DEEP_SEED);
+        long own = WorldGenBridge.seed(chunkSeed, g.generator);
+        random.setSeed(World.mcc$inShiftedPass() ? own : own ^ DEEP_SEED);
         World.mcc$takeDeepStructure();
         World.mcc$takeDeepKept();
         boolean stopped = false;

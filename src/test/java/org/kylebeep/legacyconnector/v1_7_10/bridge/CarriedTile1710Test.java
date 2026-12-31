@@ -44,7 +44,7 @@ class CarriedTile1710Test {
         assertEquals(Items.DIAMOND, to.getItem(5).getItem());
         assertEquals(7, to.getItem(5).getCount());
         assertEquals(1, to.getBlockPos().getX());
-        assertTrue(TileEntityBridge.fill(from, carried, registries), "its own block: nothing to do");
+        assertTrue(TileEntityBridge.fill(from, carried, registries), "back where it came from");
         assertEquals(7, from.getItem(5).getCount());
     }
 

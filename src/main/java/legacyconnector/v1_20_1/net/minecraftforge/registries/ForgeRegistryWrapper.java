@@ -213,10 +213,13 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
         return tags;
     }
 
+    /** One view per tag, as Forge kept them; a view holds the key alone and asks the registry of the moment. */
+    private final java.util.Map<TagKey<V>, ITag<V>> tagViews = new java.util.concurrent.ConcurrentHashMap<>();
+
     private final class Tags implements ITagManager<V> {
         @Override
         public ITag<V> getTag(TagKey<V> name) {
-            return new TagView(name);
+            return name == null ? new TagView(null) : tagViews.computeIfAbsent(name, k -> new TagView(k));
         }
 
         @Override

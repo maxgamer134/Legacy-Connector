@@ -163,8 +163,9 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         if (standing(key, value, modern, states, places)) return;
         boolean beyondMeta = !states.isEmpty()
                 && beyond.computeIfAbsent(key.toString(), k -> states.stream().noneMatch(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122::metaHolds));
-        if (beyondMeta) {
+        if (beyondMeta && statesWritten.get(key.toString()) != modern) {
             for (var state : states) stateModels.put(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.canonical(state), modern);
+            statesWritten.put(key.toString(), modern);
         }
         boolean skipped = false;
         for (var location : places) {
@@ -250,6 +251,8 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
     /** Every model put, by the legacy name it was put under (an item mesh may name a block state's model). */
     final Map<String, BakedModel> putByName = new java.util.HashMap<>();
 
+    /** Per name of states beyond the metadata: the model they all have, so one put again is not written to each again. */
+    private final Map<String, BakedModel> statesWritten = new java.util.HashMap<>();
     /** Models put for block states beyond their metadata, by (canonical) legacy state. */
     final Map<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState, BakedModel> stateModels = new java.util.HashMap<>();
     /** Per variant name with states: whether the metadata holds none of them. Kept, since a mod may put a model for each of thousands of states of one name. */

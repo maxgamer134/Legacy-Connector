@@ -114,6 +114,13 @@ public class Advancement {
         return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(holder.value().name().map(c -> c.getString()).orElse(getId().toString()));
     }
 
+    /** Its place in the tab: of its own display, and of the game's, which the server sends to the players. */
+    void mcc$place(float x, float y) {
+        DisplayInfo shown = getDisplay();
+        if (shown != null) shown.setPosition(x, y);
+        if (holder != null) holder.value().display().ifPresent(d -> d.setLocation(x, y));
+    }
+
     /** How it shows in the advancements screen (null for a hidden-root or recipe advancement without display). */
     public DisplayInfo getDisplay() {
         if (holder == null) return display;
@@ -295,6 +302,11 @@ public class Advancement {
 
         public String[][] mcc$requirements() {
             return requirements;
+        }
+
+        /** The modern advancement this builder is a copy of, or null. */
+        net.minecraft.advancements.AdvancementHolder mcc$holder() {
+            return mcc$holder;
         }
 
         /** The criteria a mod gave the constructor (null for a builder of JSON). */

@@ -37,7 +37,7 @@ public class PlayerList {
 
     private static java.lang.reflect.Field mcc$allowCommandsField() {
         try {
-            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.server.players.PlayerList.class, "allowCommandsForAll");
+            return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.server.players.PlayerList.class, "allowCommandsForAllPlayers");
         } catch (RuntimeException e) {
             return null;
         }
@@ -124,15 +124,22 @@ public class PlayerList {
         return server;
     }
 
+    /** The one list object, which mods keep (see {@link org.kylebeep.legacyconnector.core.GameList}). */
+    private org.kylebeep.legacyconnector.core.GameList<EntityPlayerMP> mcc$view;
+
+    /** 1.12.2 handed out its own list: who joins or leaves later shows in what a mod kept. */
     public List<EntityPlayerMP> getPlayers() {
-        List<EntityPlayerMP> out = new ArrayList<>();
-        var m = modern();
-        if (m == null) return out;
-        for (var p : m.getPlayers()) {
-            EntityPlayerMP v = view(p);
-            if (v != null) out.add(v);
+        if (mcc$view == null) {
+            java.util.function.LongSupplier tick = () -> {
+                var s = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+                return s == null ? 0L : s.getTickCount();
+            };
+            mcc$view = new org.kylebeep.legacyconnector.core.GameList<>(new org.kylebeep.legacyconnector.core.Mirrored<>(() -> {
+                var m = modern();
+                return m == null ? List.<net.minecraft.server.level.ServerPlayer>of() : m.getPlayers();
+            }, PlayerList::view, tick), tick);
         }
-        return out;
+        return mcc$view;
     }
 
     public EntityPlayerMP getPlayerByUUID(UUID playerUUID) {
@@ -260,7 +267,10 @@ public class PlayerList {
 
     public void syncPlayerInventory(EntityPlayerMP playerIn) {
         var p = playerIn.mcc$serverPlayer();
-        if (p != null) p.inventoryMenu.sendAllDataToRemote();
+        if (p == null) return;
+        p.inventoryMenu.sendAllDataToRemote();
+        p.resetSentInfo(); // the health goes out again with the next tick
+        if (p.connection != null) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(p.getInventory().selected));
     }
 
     public void saveAllPlayerData() {

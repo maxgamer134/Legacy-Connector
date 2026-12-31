@@ -15,11 +15,11 @@ public interface IIngredient {
     default List<ILiquidStack> getLiquids() { return List.of(); }
     IIngredient amount(int amount);
     default IIngredient or(IIngredient ingredient) { return new IngredientOr(this, ingredient); }
-    default IIngredient transform(IItemTransformer transformer) { return this; }
-    default IIngredient only(IItemCondition condition) { return this; }
-    default IIngredient marked(String mark) { return this; }
+    default IIngredient transform(IItemTransformer transformer) { return new IngredientItem(this, null).transform(transformer); }
+    default IIngredient only(IItemCondition condition) { return new IngredientItem(this, null).only(condition); }
+    default IIngredient marked(String mark) { return new IngredientItem(this, mark); }
     default boolean matches(IItemStack item) {
-        for (IItemStack candidate : getItems()) if (candidate.matchesExact(item)) return true;
+        for (IItemStack candidate : getItems()) if (candidate.matches(item)) return true;
         return false;
     }
     default boolean matchesExact(IItemStack item) { return matches(item); }

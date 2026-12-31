@@ -142,7 +142,7 @@ public class InventoryPlayer implements IInventory {
         for (var slot : new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.FEET, net.minecraft.world.entity.EquipmentSlot.LEGS,
                 net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.HEAD}) {
             var stack = p.getItemBySlot(slot);
-            if (stack.isDamageableItem()) stack.hurtAndBreak(amount, p, slot);
+            if (stack.isDamageableItem()) stack.hurtAndBreak(org.kylebeep.legacyconnector.v1_12_2.adapter.OwnWear1122.hit(stack, amount), p, slot);
         }
     }
 
@@ -241,7 +241,8 @@ public class InventoryPlayer implements IInventory {
 
     /** Whether the selected item harvests the block (or the block needs no tool). */
     public boolean canHarvestBlock(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        return state == null || player.canHarvestBlock(state);
+        // the tool alone: the player's own method asks this one and then posts the event
+        return state == null || player.mcc$player().hasCorrectToolForDrops(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state));
     }
 
     public int getFirstEmptyStack() {
@@ -301,15 +302,22 @@ public class InventoryPlayer implements IInventory {
     public boolean hasItemStack(ItemStack stack) {
         if (mcc$own != null) {
             if (stack == null || stack.isEmpty()) return false;
-            for (ItemStack s : mcc$own) if (!s.isEmpty() && ItemStack.areItemsEqual(s, stack) && ItemStack.areItemStackTagsEqual(s, stack)) return true;
+            for (ItemStack s : mcc$own) if (!s.isEmpty() && s.isItemEqual(stack)) return true;
             return false;
         }
-        return stack != null && !stack.isEmpty() && inv().contains(Stacks1122.toModern(stack));
+        if (stack == null || stack.isEmpty()) return false;
+        // the item and its damage: a name or other data on it does not count
+        for (int i = 0; i < 41; i++) {
+            ItemStack held = getStackInSlot(i);
+            if (!held.isEmpty() && held.isItemEqual(stack)) return true;
+        }
+        return false;
     }
 
     public boolean addItemStackToInventory(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         if (mcc$own != null) return mcc$addOwn(stack);
+        LiveStacks1122.flushAll(); // what a mod just took from a slot makes room there
         var modern = Stacks1122.toModern(stack);
         boolean added = org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> inv().add(modern));
         // vanilla shrank the passed stack by what fitted
@@ -350,6 +358,7 @@ public class InventoryPlayer implements IInventory {
             stack.setCount(0);
             return true;
         }
+        LiveStacks1122.flushAll();
         var modern = Stacks1122.toModern(stack);
         boolean added = slot < 0 ? org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> inv().add(modern)) : inv().add(slot, modern);
         stack.setCount(modern.getCount());
@@ -357,7 +366,9 @@ public class InventoryPlayer implements IInventory {
     }
 
     public void placeItemBackInInventory(legacyconnector.v1_12_2.net.minecraft.world.World world, ItemStack stack) {
-        if (stack != null && !stack.isEmpty()) inv().placeItemBackInInventory(Stacks1122.toModern(stack));
+        if (stack == null || stack.isEmpty()) return;
+        LiveStacks1122.flushAll();
+        inv().placeItemBackInInventory(Stacks1122.toModern(stack));
     }
 
     public void deleteStack(ItemStack stack) {
@@ -510,10 +521,10 @@ public class InventoryPlayer implements IInventory {
 
     /** A slot entry in the 1.21 format, as {@link Inventory#save} writes it (components kept, see Stacks1122.toModern). */
     private static net.minecraft.nbt.CompoundTag mcc$saveStack(ItemStack stack, byte slot) {
-        var entry = new net.minecraft.nbt.CompoundTag();
-        entry.putByte("Slot", slot);
         var modern = Stacks1122.toModern(stack);
-        return modern.isEmpty() ? entry : (net.minecraft.nbt.CompoundTag) modern.save(Stacks1122.registries(), entry);
+        var entry = modern.isEmpty() ? new net.minecraft.nbt.CompoundTag() : org.kylebeep.legacyconnector.core.OldPlayerTags.save(modern, Stacks1122.registries());
+        entry.putByte("Slot", slot);
+        return entry;
     }
 
     /** The list as {@link Inventory#load} reads it: 1.12 entries (written by a mod or another inventory) become 1.21 ones. */

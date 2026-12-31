@@ -2,8 +2,9 @@ package legacyconnector.v1_7_10.net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.core.worldgen.OldSmallTree;
 
-/** A birch tree (the tall variety of birch forests with {@code superBirch}): the modern birch feature. */
+/** A birch tree (the tall variety of birch forests with {@code superBirch}): the same shape from the same random numbers. */
 public class WorldGenForest extends WorldGenAbstractTree {
     private final boolean field_150531_a;
 
@@ -19,9 +20,8 @@ public class WorldGenForest extends WorldGenAbstractTree {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
-        return ModernFeature.tree(world, field_150531_a ? "super_birch_bees_0002" : "birch", random, x, y, z, r -> {
-            r.nextInt(3);
-            if (field_150531_a) r.nextInt(7);
-        });
+        int height = random.nextInt(3) + 5;
+        if (field_150531_a) height += random.nextInt(7);
+        return OldSmallTree.generate(new TreeSite(this, world, 2, 2), null, random, x, y, z, height, 256);
     }
 }

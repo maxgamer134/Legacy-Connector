@@ -15,7 +15,6 @@ public final class WorldBridge1122 {
      * in {@link #WORLDS} the view keeps its level, so every contraption ever assembled stayed in memory.
      */
     private static final Map<Level, java.lang.ref.WeakReference<World>> VIRTUAL_WORLDS = new WeakHashMap<>();
-    private static final Map<net.minecraft.resources.ResourceKey<Level>, Integer> IDS = new java.util.concurrent.ConcurrentHashMap<>();
 
     private WorldBridge1122() {}
 
@@ -149,32 +148,14 @@ public final class WorldBridge1122 {
         };
     }
 
-    /**
-     * The 1.12 dimension id of a level: 0, -1 and 1 for the vanilla three, the id a mod registered for a dimension of that name,
-     * else a stable id of the level's name above 1000 (mods compare against 0 for the overworld, so a new dimension must not be 0).
-     */
+    /** The 1.12 dimension id of a level: the number {@code DimensionManager} knows it by, a 1.12.2 mod's own or a modern dimension's. */
     public static int dimensionId(Level level) {
         return dimensionId(level.dimension());
     }
 
     /** {@link #dimensionId(Level)} by the level's key, also before the server has the level (a config read at startup). */
     public static int dimensionId(net.minecraft.resources.ResourceKey<Level> key) {
-        Integer known = IDS.get(key);
-        if (known != null) return known;
-        int id;
-        if (key == Level.OVERWORLD) id = 0;
-        else if (key == Level.NETHER) id = -1;
-        else if (key == Level.END) id = 1;
-        else if (org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location()) != null) {
-            id = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(key.location());
-        } else {
-            id = 1000 + Math.floorMod(key.location().toString().hashCode(), 1_000_000);
-            for (var type : legacyconnector.v1_12_2.net.minecraft.world.DimensionType.values()) {
-                if (type.getName().equals(key.location().getPath())) id = type.getId();
-            }
-        }
-        IDS.put(key, id);
-        return id;
+        return legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(key);
     }
 
     /** The server level of a 1.12 dimension id, or null. */
@@ -185,7 +166,16 @@ public final class WorldBridge1122 {
         if (id == 1) return server.getLevel(Level.END);
         for (var level : server.getAllLevels()) if (dimensionId(level) == id) return level;
         // a dimension registered while the server runs (Galacticraft's planets) gets its level on first use
-        return org.kylebeep.legacyconnector.v1_12_2.dimension.RuntimeDimensions1122.getOrCreate(server, id);
+        var made = org.kylebeep.legacyconnector.v1_12_2.dimension.RuntimeDimensions1122.getOrCreate(server, id);
+        if (made != null) return made;
+        // a number a mod saved while events still named modern dimensions by a hash
+        for (var level : server.getAllLevels()) if (formerId(level.dimension()) == id) return level;
+        return null;
+    }
+
+    /** The number events and {@code MinecraftServer.getWorld} gave a modern dimension before {@code DimensionManager}'s counted there too. */
+    public static int formerId(net.minecraft.resources.ResourceKey<Level> key) {
+        return 1000 + Math.floorMod(key.location().toString().hashCode(), 1_000_000);
     }
 
     private static final class WorldView extends World {
@@ -195,6 +185,14 @@ public final class WorldBridge1122 {
     }
 
     /** Read access to a modern block getter that is not a level (a chunk section cache, a render region). */
+    /** The modern state at a loaded position of a world or view made here, with what a legacy state leaves out (a stair's corner); null when there is none to read. */
+    static net.minecraft.world.level.block.state.BlockState stateAt(Object world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        if (pos == null) return null;
+        if (world instanceof BlockGetterView v) return v.getter.getBlockState(BlockGetterView.modern(pos));
+        if (!(world instanceof legacyconnector.v1_12_2.net.minecraft.world.World w) || w.mcc$access() == null || !w.isBlockLoaded(pos)) return null;
+        return w.mcc$state(new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()));
+    }
+
     private static final class BlockGetterView implements legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess {
         private final net.minecraft.world.level.BlockGetter getter;
 
@@ -253,6 +251,8 @@ public final class WorldBridge1122 {
         @Override
         public boolean isSideSolid(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side,
                 boolean _default) {
+            Boolean game = BlockFaces1122.gameSideSolid(getBlockState(pos), this, pos, side);
+            if (game != null) return game;
             var p = modern(pos);
             return org.kylebeep.legacyconnector.core.SolidFaces.isSideSolid(getter.getBlockState(p), getter, p, side.mcc$modern());
         }

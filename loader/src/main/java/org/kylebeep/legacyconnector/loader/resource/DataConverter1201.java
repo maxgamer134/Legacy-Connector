@@ -1676,16 +1676,37 @@ public final class DataConverter1201 {
         c.hit("forge_conditions");
     }
 
+    /** On the first file of a conditional recipe or advancement: how many branches there are (runtime {@code ConditionalChoices1201}). */
+    public static final String CHOICES_KEY = "legacyconnector:choices";
+    /** On each further file: the path of the first, whose id it gets when it is the first branch whose conditions hold. */
+    public static final String CHOICE_OF_KEY = "legacyconnector:choice_of";
+
+    /**
+     * Forge read a conditional file as its first branch whose conditions hold, under the file's own id. The branches become {@code name.json},
+     * {@code name_alt1.json}, ..., marked as belonging together: conditions are known only while the data is loaded.
+     */
+    private static void choices(String path, List<JsonObject> choices, List<Out> outs) {
+        String name = path.substring(0, path.length() - 5);
+        for (int i = 0; i < choices.size(); i++) {
+            JsonObject choice = choices.get(i);
+            if (choices.size() > 1) {
+                if (i == 0) choice.addProperty(CHOICES_KEY, choices.size());
+                else choice.addProperty(CHOICE_OF_KEY, name.substring(name.lastIndexOf('/') + 1));
+            }
+            outs.add(new Out(i == 0 ? path : name + "_alt" + i + ".json", bytes(choice)));
+        }
+    }
+
     // ---- recipes ------------------------------------------------------------------------------------------------------------------
 
     private static List<Out> recipe(String path, JsonObject o, Ctx c) {
         List<Out> outs = new ArrayList<>();
         String type = o.has("type") && o.get("type").isJsonPrimitive() ? o.get("type").getAsString() : "";
         if ((type.equals("forge:conditional") || type.equals("neoforge:conditional")) && o.has("recipes") && o.get("recipes").isJsonArray()) {
-            // 1.21 has no conditional recipe: every branch is a recipe of its own with the branch's conditions
+            // 1.21 has no conditional recipe: every branch is a recipe of its own with the branch's conditions, and the runtime takes the first that holds
             c.hit("recipe_conditional");
             JsonArray branches = o.getAsJsonArray("recipes");
-            int i = 0;
+            List<JsonObject> choices = new ArrayList<>();
             for (JsonElement b : branches) {
                 if (!b.isJsonObject() || !b.getAsJsonObject().has("recipe") || !b.getAsJsonObject().get("recipe").isJsonObject()) continue;
                 JsonObject branch = b.getAsJsonObject();
@@ -1700,10 +1721,9 @@ public final class DataConverter1201 {
                 generic(r, bc, false);
                 keepOriginal(r, original, bc);
                 c.categories.addAll(bc.categories);
-                String p = i == 0 ? path : path.substring(0, path.length() - 5) + "_alt" + i + ".json";
-                outs.add(new Out(p, bytes(r)));
-                i++;
+                choices.add(r);
             }
+            choices(path, choices, outs);
             // a conditional recipe without any usable branch is nothing at all (1.21.1 has no such serializer, so the file would fail to parse)
             return outs;
         }
@@ -2202,9 +2222,9 @@ public final class DataConverter1201 {
     private static List<Out> advancement(String path, JsonObject o, Ctx c) {
         List<Out> outs = new ArrayList<>();
         if (!o.has("criteria") && o.has("advancements") && o.get("advancements").isJsonArray()) {
-            // Forge's conditional advancement: the first branch
+            // Forge's conditional advancement: the first branch whose conditions hold
             c.hit("recipe_conditional");
-            int i = 0;
+            List<JsonObject> choices = new ArrayList<>();
             for (JsonElement b : o.getAsJsonArray("advancements")) {
                 if (!b.isJsonObject() || !b.getAsJsonObject().has("advancement") || !b.getAsJsonObject().get("advancement").isJsonObject()) continue;
                 JsonObject branch = b.getAsJsonObject();
@@ -2214,9 +2234,9 @@ public final class DataConverter1201 {
                 advancementBody(adv, bc);
                 generic(adv, bc, false);
                 c.categories.addAll(bc.categories);
-                outs.add(new Out(i == 0 ? path : path.substring(0, path.length() - 5) + "_alt" + i + ".json", bytes(adv)));
-                i++;
+                choices.add(adv);
             }
+            choices(path, choices, outs);
             if (!outs.isEmpty()) return outs;
             // no branch carries an advancement (Forge wrote the file as "no advancement when the conditions hold"): nothing for 1.21.1 to load
             c.hit("adv_conditional_empty");
@@ -2491,8 +2511,71 @@ public final class DataConverter1201 {
                 c.hit("legacy_predicate_location");
             }
         }
-        if (o.has("block") && o.get("block").isJsonObject()) holderPredicate(o.getAsJsonObject("block"), "block", "blocks", c);
+        if (o.has("block") && o.get("block").isJsonObject()) {
+            holderPredicate(o.getAsJsonObject("block"), "block", "blocks", c);
+            if (gamesBlocks(o.getAsJsonObject("block").get("blocks"))) savedText(o.getAsJsonObject("block"), GAME_TEXT_KEYS, c);
+        }
         if (o.has("fluid") && o.get("fluid").isJsonObject()) holderPredicate(o.getAsJsonObject("fluid"), "fluid", "fluids", c);
+    }
+
+    /** Whether the blocks named are the game's own, whose block entities the game saves. */
+    private static boolean gamesBlocks(JsonElement blocks) {
+        if (isString(blocks)) return !blocks.getAsString().contains(":") || blocks.getAsString().startsWith("minecraft:");
+        if (!(blocks instanceof JsonArray list) || list.isEmpty()) return false;
+        for (JsonElement b : list) if (!gamesBlocks(b)) return false;
+        return true;
+    }
+
+    /** What the game saves as text JSON: a name, the lines of a sign's sides, a text display's text. */
+    private static final Set<String> GAME_TEXT_KEYS = Set.of("CustomName", "messages", "filtered_messages", "text");
+    /** The one of them every entity has, a mod's too; what else a mod's entity saves is in the form its mod writes. */
+    private static final Set<String> NAME_KEYS = Set.of("CustomName");
+
+    /**
+     * The {@code nbt} of an entity or block predicate is compared with what the game saves, text as the very string. A plain text was saved as
+     * {@code {"text":"Name"}} and is {@code "Name"} since 1.20.3, so a predicate on a name never matched.
+     */
+    private static void savedText(JsonObject predicate, Set<String> keys, Ctx c) {
+        if (!isString(predicate.get("nbt"))) return;
+        Snbt1201.Compound tag = Snbt1201.parseField(predicate.get("nbt"));
+        if (tag == null || !savedText(tag, keys)) return;
+        predicate.addProperty("nbt", Snbt1201.write(tag));
+        c.hit("predicate_text");
+    }
+
+    private static boolean savedText(Snbt1201.Tag tag, Set<String> keys) {
+        boolean changed = false;
+        if (tag instanceof Snbt1201.Compound compound) {
+            for (var e : compound.entries().entrySet()) {
+                Snbt1201.Tag now = keys.contains(e.getKey()) ? plainText(e.getValue()) : null;
+                if (now != null) e.setValue(now);
+                changed |= now != null || savedText(e.getValue(), keys);
+            }
+        } else if (tag instanceof Snbt1201.ListTag list) {
+            for (Snbt1201.Tag t : list.items()) changed |= savedText(t, keys);
+        }
+        return changed;
+    }
+
+    /** A text (or a list of them) in today's form when it is a plain one, else null: any other text is saved with the same keys as before. */
+    private static Snbt1201.Tag plainText(Snbt1201.Tag value) {
+        if (value instanceof Snbt1201.ListTag list) {
+            List<Snbt1201.Tag> out = new ArrayList<>();
+            boolean changed = false;
+            for (Snbt1201.Tag t : list.items()) {
+                Snbt1201.Tag now = t instanceof Snbt1201.Str ? plainText(t) : null;
+                changed |= now != null;
+                out.add(now != null ? now : t);
+            }
+            return changed ? new Snbt1201.ListTag(out) : null;
+        }
+        if (!(value instanceof Snbt1201.Str s) || !s.value().startsWith("{")) return null;
+        try {
+            return JsonParser.parseString(s.value()) instanceof JsonObject text && text.size() == 1 && isString(text.get("text"))
+                    ? new Snbt1201.Str(GSON.toJson(text.get("text"))) : null;
+        } catch (RuntimeException noJson) {
+            return null;
+        }
     }
 
     /** A block or fluid predicate: 1.16 named one {@code block}/{@code fluid} or a {@code tag}; 1.17+ reads the holder set {@code blocks}/{@code fluids}. */
@@ -2514,6 +2597,7 @@ public final class DataConverter1201 {
     static void entityPredicate(JsonElement e, Ctx c) {
         if (e == null || !e.isJsonObject()) return;
         JsonObject o = e.getAsJsonObject();
+        savedText(o, isString(o.get("type")) && id(o.get("type").getAsString()).equals("minecraft:text_display") ? GAME_TEXT_KEYS : NAME_KEYS, c);
         if (!o.has("type_specific")) {
             JsonObject specific = null;
             if (o.has("player") && o.get("player").isJsonObject()) {
@@ -2660,6 +2744,59 @@ public final class DataConverter1201 {
         if (changed) {
             if (preds.size() > 0) o.add("predicates", preds);
             c.hit("item_predicate");
+        }
+    }
+
+    /**
+     * One predicate of 1.20.1 and older that a mod's own code reads ({@code ItemPredicate.fromJson} and its siblings, in a trigger, loot condition or
+     * recipe of its own), converted as the ones in data files are; one already in 1.21.1's shape comes back as it was. The runtime reaches this by name.
+     *
+     * @param kind item, entity, location, damage or block
+     */
+    public static String legacyPredicate(String kind, String json) {
+        JsonElement e = com.google.gson.JsonParser.parseString(json);
+        Ctx c = new Ctx();
+        presentNames(e, c);
+        if (e.isJsonArray()) { // an entity predicate as a list of loot conditions
+            for (JsonElement x : e.getAsJsonArray()) if (x.isJsonObject() && isString(x.getAsJsonObject().get("condition"))) lootCondition(x.getAsJsonObject(), c);
+            itemPredicates(e, c);
+            return e.toString();
+        }
+        if (!e.isJsonObject()) return json;
+        JsonObject o = e.getAsJsonObject();
+        switch (kind) {
+            case "item" -> itemPredicate(o, c);
+            case "location" -> locationPredicate(o, c);
+            case "block" -> holderPredicate(o, "block", "blocks", c);
+            case "entity" -> {
+                entityPredicate(o, c);
+                itemPredicates(o, c);
+            }
+            case "damage" -> {
+                damageSourcePredicate(o, c);
+                itemPredicates(o, c);
+            }
+            default -> {
+            }
+        }
+        return o.toString();
+    }
+
+    /** The {@code forge:} tags and renamed ids among the values, as {@link #generic} has them in a data file. */
+    private static void presentNames(JsonElement e, Ctx c) {
+        if (e.isJsonArray()) {
+            var list = e.getAsJsonArray();
+            for (int i = 0; i < list.size(); i++) {
+                if (isString(list.get(i))) list.set(i, new com.google.gson.JsonPrimitive(mapValue(list.get(i).getAsString(), c)));
+                else presentNames(list.get(i), c);
+            }
+        } else if (e.isJsonObject()) {
+            JsonObject o = e.getAsJsonObject();
+            for (String k : new ArrayList<>(o.keySet())) {
+                JsonElement v = o.get(k);
+                if (isString(v)) o.addProperty(k, k.equals("tag") && v.getAsString().startsWith("forge:") ? mapTag(v.getAsString()) : mapValue(v.getAsString(), c));
+                else presentNames(v, c);
+            }
         }
     }
 

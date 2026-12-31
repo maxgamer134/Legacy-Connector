@@ -49,6 +49,8 @@ public class EffectRenderer {
     public void addEffect(EntityFX fx) {
         // a tile entity or entity renderer that spawns particles while it draws runs a second time in Iris's shadow pass
         if (fx == null || org.kylebeep.legacyconnector.compat.IrisState.compatShadowPass()) return;
+        // coremod hook site (no-op unless listed)
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.Client.PARTICLE.listed() && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.Client.PARTICLE.cancels(this, fx)) return;
         int layer = mcc$layerOf(fx.getFXLayer());
         List<EntityFX> list = fxLayers[layer];
         if (list.size() >= MAX_PER_LAYER) list.remove(0);
@@ -173,12 +175,12 @@ public class EffectRenderer {
      */
     public void mcc$render(float partialTicks, float rx, float rxz, float rz, float ryz, float rxy, net.minecraft.client.renderer.culling.Frustum frustum,
             boolean cullBuiltIn, boolean cullMods) {
-        // 1.7.10's EntityRenderer had switched the item lighting off after the entities, before either particle pass
+        // 1.7.10's EntityRenderer.renderWorld: the item lighting is off since the entities, then the lit layer, then the others. Those write no depth, so a
+        // lit layer drawn after them would be drawn over those in front of it
         RenderContext.setLighting(false);
-        mcc$renderUnlit(partialTicks, rx, rxz, rz, ryz, rxy, frustum, cullBuiltIn, cullMods);
         mcc$litLayerState();
         mcc$renderLayers(3, 3, partialTicks, rx, rxz, rz, ryz, rxy, frustum, cullBuiltIn, cullMods);
-        RenderContext.setBlendFunc(770, 771);
+        mcc$renderUnlit(partialTicks, rx, rxz, rz, ryz, rxy, frustum, cullBuiltIn, cullMods);
         RenderContext.setLighting(true);
     }
 
@@ -200,12 +202,24 @@ public class EffectRenderer {
         boolean stepped = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_NEXT_LAYER.active();
         int end = stepped ? fxLayers.length : 3;
         // 1.7.10's renderParticles: glAlphaFunc(GL_GREATER, 0.003921569F) before its layers, 0.1F after them; the lit layer is drawn at 0.1
+        // (depth writing off and blending on for each of these layers, the other way round after it: see mcc$renderLayers)
         RenderContext.setAlphaFunc(516, org.kylebeep.legacyconnector.client.FaintParticles.LIMIT);
+        // EntityRenderer: RenderHelper.disableStandardItemLighting() before these layers; lit, a flame had three quarters of its colour (#103)
+        RenderContext.setLighting(false);
+        RenderContext.setBlend(true); // as renderParticles does for its layers, whatever the lit layer left
+        RenderContext.setBlendFunc(770, 771);
         for (int layer = 0; layer < end; layer = stepped ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.nextParticleLayer(layer) : layer + 1) {
             if (layer == 3) continue; // the lit layer is drawn by its own pass
             mcc$renderLayers(layer, layer, partialTicks, rx, rxz, rz, ryz, rxy, frustum, cullBuiltIn, cullMods);
         }
         RenderContext.setAlphaFunc(516, 0.1F);
+        mcc$depthMask(true);
+    }
+
+    /** glDepthMask, for what goes through the layer's state and for what a particle draws with GL itself. */
+    private static void mcc$depthMask(boolean on) {
+        RenderContext.setDepthWrite(on);
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDepthMask(on);
     }
 
     /** The culling of the frame being drawn, for renderParticles / renderLitParticles (set by the layer's particle pass). */
@@ -255,7 +269,13 @@ public class EffectRenderer {
             // the default of 1.7.10's switch: a layer a coremod adds draws from the particle sheet too, unless its hook binds another
             if (layer == 0 || layer > 3) RenderContext.bindTexture(TextureLocations.modern(particleTextures.getResourceDomain(), particleTextures.getResourcePath()));
             if (layer == 1 || layer == 2) RenderContext.bindTexture(TextureLocations.modern(BLOCKS.getResourceDomain(), BLOCKS.getResourcePath()));
-            if (layer != 3) RenderContext.color(1.0F, 1.0F, 1.0F, 1.0F); // renderParticles reset the colour per layer: a particle's glColor tinted the next layers
+            if (layer != 3) {
+                RenderContext.color(1.0F, 1.0F, 1.0F, 1.0F); // renderParticles reset the colour per layer: a particle's glColor tinted the next layers
+                // renderParticles: glDepthMask(false) before each layer. With depth written, the see-through part of a puff cut a square out of those behind it
+                mcc$depthMask(false);
+                RenderContext.setBlend(true);
+                RenderContext.setBlendFunc(770, 771);
+            }
             if (layer != 3 && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_LAYER_TEXTURE.active())
                 org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_LAYER_TEXTURE.fire(layer);
             List<EntityFX> snapshot = mcc$snapshot == null ? new ArrayList<>() : mcc$snapshot;
@@ -284,6 +304,10 @@ public class EffectRenderer {
             }
             snapshot.clear(); // else the last frame's particles hold the world they were in after it is left
             mcc$snapshot = snapshot;
+            if (layer != 3) {
+                RenderContext.setBlend(false);
+                RenderContext.setDepthWrite(true);
+            }
         }
     }
 

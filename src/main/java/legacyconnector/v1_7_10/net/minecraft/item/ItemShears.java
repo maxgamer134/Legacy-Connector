@@ -25,7 +25,10 @@ public class ItemShears extends Item {
         if (m == Material.leaves || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.web || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.tallgrass
                 || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.vine || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.tripwire
                 || block instanceof legacyconnector.v1_7_10.net.minecraftforge.common.IShearable) {
-            stack.damageItem(1, entity);
+            // Forge wore them in onBlockStartBreak, on the server, for what they shear; that is no cobweb and no tripwire
+            if (!world.isRemote && block != legacyconnector.v1_7_10.net.minecraft.init.Blocks.web && block != legacyconnector.v1_7_10.net.minecraft.init.Blocks.tripwire) {
+                stack.damageItem(1, entity);
+            }
             return true;
         }
         return super.onBlockDestroyed(stack, world, block, x, y, z, entity);

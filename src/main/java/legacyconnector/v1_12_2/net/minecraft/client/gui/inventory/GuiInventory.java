@@ -46,6 +46,12 @@ public class GuiInventory extends InventoryEffectRenderer implements IRecipeShow
         this.recipeBookGui = book;
     }
 
+    @Override
+    public void mcc$twinOf(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen view) {
+        super.mcc$twinOf(view);
+        if (view instanceof GuiInventory shown) mcc$setRecipeBook(shown.recipeBookGui);
+    }
+
     private static boolean creative() {
         var gm = net.minecraft.client.Minecraft.getInstance().gameMode;
         return gm != null && gm.hasInfiniteItems();

@@ -40,11 +40,11 @@ public class DataFixer implements IDataFixer {
         return compound;
     }
 
-    private synchronized List<IFixableData> fixesOf(IFixType type) {
+    protected synchronized List<IFixableData> fixesOf(IFixType type) {
         return new ArrayList<>(fixes.getOrDefault(type, List.of()));
     }
 
-    private synchronized List<IDataWalker> walkersOf(IFixType type) {
+    protected synchronized List<IDataWalker> walkersOf(IFixType type) {
         return new ArrayList<>(walkers.getOrDefault(type, List.of()));
     }
 

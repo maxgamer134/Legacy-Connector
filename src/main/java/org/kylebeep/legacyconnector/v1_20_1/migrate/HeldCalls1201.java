@@ -30,7 +30,7 @@ public final class HeldCalls1201 {
         if (value == null) return null;
         if (given != null && value.equals(value(given))) return given;
         if (value instanceof LegacyEnchantment e) return MixinTargetCompat.withEnchantment((Holder<Enchantment>) given, e);
-        if (value instanceof LegacyArmorMaterial m) return ArmorCompat.holder(m);
+        if (value instanceof LegacyArmorMaterial m) return ArmorCompat.lookup(m);
         if (value instanceof LegacyMapDecorationType t) return LegacyMapDecorationType.holder(t);
         if (value instanceof net.minecraft.world.entity.ai.attributes.Attribute a) return HolderCompat.holder(a);
         return HolderCompat.holderOf(value);

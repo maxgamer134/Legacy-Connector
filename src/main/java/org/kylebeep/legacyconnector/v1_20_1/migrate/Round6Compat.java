@@ -308,7 +308,7 @@ public final class Round6Compat {
 
     /** {@code ArmorTrim.innerTexture(material)} for a 1.20.1 armor material. */
     public static ResourceLocation trimInner(net.minecraft.world.item.armortrim.ArmorTrim trim, LegacyArmorMaterial material) {
-        return trim.innerTexture(ArmorCompat.holder(material));
+        return trim.innerTexture(ArmorCompat.lookup(material));
     }
 
     private static volatile java.lang.invoke.MethodHandle isOwnContainer;
@@ -376,13 +376,13 @@ public final class Round6Compat {
      */
     public static String trimPaletteSuffix(net.minecraft.world.item.armortrim.ArmorTrim trim, LegacyArmorMaterial material) {
         net.minecraft.world.item.armortrim.TrimMaterial trimMaterial = trim.material().value();
-        String s = material == null ? null : trimMaterial.overrideArmorMaterials().get(ArmorCompat.holder(material));
+        String s = material == null ? null : trimMaterial.overrideArmorMaterials().get(ArmorCompat.lookup(material));
         return s != null ? s : trimMaterial.assetName();
     }
 
     /** {@code ArmorTrim.outerTexture(material)} for a 1.20.1 armor material. */
     public static ResourceLocation trimOuter(net.minecraft.world.item.armortrim.ArmorTrim trim, LegacyArmorMaterial material) {
-        return trim.outerTexture(ArmorCompat.holder(material));
+        return trim.outerTexture(ArmorCompat.lookup(material));
     }
 
     /** {@code RecipeManager.recipes} (field read): recipes by type and id, the shape 1.20.1 kept, written through to the manager ({@link LegacyRecipeMaps}). */
@@ -480,7 +480,8 @@ public final class Round6Compat {
 
     /** {@code new MerchantOffers(tag)}: the offers of a compound with a {@code Recipes} list (empty offers for a tag that does not read). */
     public static net.minecraft.world.item.trading.MerchantOffers merchantOffersFromTag(net.minecraft.nbt.CompoundTag tag) {
-        return net.minecraft.world.item.trading.MerchantOffers.CODEC.parse(MigrateContext.provider().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag)
+        return net.minecraft.world.item.trading.MerchantOffers.CODEC.parse(MigrateContext.provider().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
+                        org.kylebeep.legacyconnector.core.OldForgeStacks.offers(tag, MigrateContext.provider()))
                 .result().map(offers -> Merchant1201.fromTag(offers, tag)).orElseGet(net.minecraft.world.item.trading.MerchantOffers::new);
     }
 

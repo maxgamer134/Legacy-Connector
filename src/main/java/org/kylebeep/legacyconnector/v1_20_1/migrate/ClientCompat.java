@@ -278,6 +278,7 @@ public final class ClientCompat {
     public static PoseStack getModelViewStack() {
         ModelViewStack s = modelView;
         if (s == null) modelView = s = new ModelViewStack(com.mojang.blaze3d.systems.RenderSystem.getModelViewStack());
+        s.sync();
         return s;
     }
 
@@ -311,65 +312,101 @@ public final class ClientCompat {
      * unequally keeps the length along the axes only. A flattening one has no direction to give and leaves the normals alone.
      */
     public static void superMulPoseMatrix(PoseStack stack, Matrix4f matrix) {
-        org.joml.Matrix3f before = new org.joml.Matrix3f(stack.last().normal());
+        PoseStack.Pose top = stack.last(); // once: the model view stack takes an edit of its top matrix in when asked again
+        org.joml.Matrix3f before = new org.joml.Matrix3f(top.normal());
         if (stack.getClass() == PoseStack.class) stack.mulPose(matrix); // the game's own, which also notes that normals want measuring
-        else stack.last().pose().mul(matrix);
+        else top.pose().mul(matrix);
         org.joml.Matrix3f turn = new org.joml.Matrix3f(matrix).invert().transpose();
         org.joml.Vector3f column = new org.joml.Vector3f();
         float x = turn.getColumn(0, column).length();
         float y = turn.getColumn(1, column).length();
         float z = turn.getColumn(2, column).length();
         boolean usable = x > 0.0F && y > 0.0F && z > 0.0F && Float.isFinite(x) && Float.isFinite(y) && Float.isFinite(z);
-        stack.last().normal().set(usable ? before.mul(turn.scale(1.0F / x, 1.0F / y, 1.0F / z)) : before);
+        top.normal().set(usable ? before.mul(turn.scale(1.0F / x, 1.0F / y, 1.0F / z)) : before);
     }
 
-    /** Before {@code RenderSystem.applyModelViewMatrix()} takes the matrix: what mods changed in {@code getModelViewStack().last().pose()} counts, as it did. */
+    /** {@code RenderSystem.applyModelViewMatrix()}: first what a mod wrote into the returned stack's top matrix itself (1.20.1's was the real one). */
+    public static void applyModelViewMatrix() {
+        ModelViewStack s = modelView;
+        if (s != null) s.flush();
+        com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+    }
+
+    /**
+     * Before the game takes the model view ({@code GuiHoldRenderSystemMixin}): 1.20.1 had one stack for it and the mods, so an edit a mod left in the matrix
+     * counts for the game's own drawing too, and a stack a mod keeps shows where the game is now. Nothing is done until a mod has asked for the stack.
+     */
     public static void settleModelView() {
         ModelViewStack s = modelView;
-        if (s != null) s.settle();
+        if (s != null && com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) s.settle();
     }
 
     private static final class ModelViewStack extends PoseStack {
         private final org.joml.Matrix4fStack target;
-        /** The top as the target knows it, and those of the levels below. */
+        private int depth;
+        /** The real matrix and the top one as this class last left them: a different top was written by the mod ({@code last().pose().identity()}). */
         private final Matrix4f seen = new Matrix4f();
-        private final java.util.ArrayDeque<Matrix4f> below = new java.util.ArrayDeque<>();
 
         ModelViewStack(org.joml.Matrix4fStack target) {
             this.target = target;
         }
 
         /**
-         * Brings what a mod did to {@code last().pose()} itself into the target. The target is changed by the difference: it also holds what the game put there
-         * (the camera of the level, the depth of a screen), which this stack does not know.
+         * Writes the mod's own edit of the top matrix through; true when there was one. Only while the real matrix is still the one the mod was given: once
+         * the game has moved or popped it, the edit belongs to a level that is gone and is forgotten.
          */
-        void settle() {
-            Matrix4f top = last().pose();
-            if (top.equals(seen)) return;
-            Matrix4f change = new Matrix4f(seen).invert();
-            if (change.isFinite()) target.mul(change.mul(top));
-            else target.set(top);
+        private boolean flush() {
+            Matrix4f top = top();
+            if (top.equals(seen)) return false;
+            if (!seen.equals(target)) {
+                mark();
+                return false;
+            }
+            target.set(top);
             seen.set(top);
+            return true;
         }
 
-        private void moved() {
-            seen.set(last().pose());
+        /** The top matrix becomes the real one, which game code may have moved since. */
+        private void mark() {
+            seen.set(top().set(target));
+        }
+
+        private void sync() {
+            if (!flush()) mark();
+        }
+
+        void settle() {
+            sync();
+        }
+
+        private Matrix4f top() {
+            return super.last().pose();
+        }
+
+        /** Asked of a stack the mod kept while the game went on (from the level to the interface): its top is the game's now, as when both had one stack. */
+        @Override
+        public Pose last() {
+            sync();
+            return super.last();
         }
 
         @Override
         public void pushPose() {
-            settle();
+            flush();
             super.pushPose();
             target.pushMatrix();
-            below.push(new Matrix4f(seen));
+            depth++;
+            mark();
         }
 
         @Override
         public void popPose() {
-            if (below.isEmpty()) return;
+            if (depth <= 0) return;
+            depth--;
             super.popPose();
             target.popMatrix();
-            seen.set(below.pop());
+            mark();
         }
 
         @Override
@@ -381,57 +418,57 @@ public final class ClientCompat {
 
         @Override
         public void translate(float x, float y, float z) {
-            settle();
+            flush();
             super.translate(x, y, z);
             target.translate(x, y, z);
-            moved();
+            mark();
         }
 
         @Override
         public void scale(float x, float y, float z) {
-            settle();
+            flush();
             super.scale(x, y, z);
             target.scale(x, y, z);
-            moved();
+            mark();
         }
 
         @Override
         public void mulPose(org.joml.Quaternionf q) {
-            settle();
+            flush();
             super.mulPose(q);
             target.rotate(q);
-            moved();
+            mark();
         }
 
         @Override
         public void mulPose(Matrix4f m) {
-            settle();
+            flush();
             super.mulPose(m);
             target.mul(m);
-            moved();
+            mark();
         }
 
         void mulPoseMatrix(Matrix4f m) {
-            settle();
+            flush();
             superMulPoseMatrix(this, m);
             target.mul(m);
-            moved();
+            mark();
         }
 
         @Override
         public void rotateAround(org.joml.Quaternionf q, float x, float y, float z) {
-            settle();
+            flush();
             super.rotateAround(q, x, y, z);
             target.rotateAround(q, x, y, z);
-            moved();
+            mark();
         }
 
         @Override
         public void setIdentity() {
-            settle();
+            flush();
             super.setIdentity();
             target.identity();
-            moved();
+            mark();
         }
     }
 

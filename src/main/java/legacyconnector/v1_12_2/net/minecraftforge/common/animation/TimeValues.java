@@ -45,7 +45,47 @@ public final class TimeValues {
         }
     }
 
-    /** {@code (input - offset) / scale} of another value. */
+    /** A parameter of the animation file or of the mod, looked up when it is first asked. */
+    public static final class ParameterValue implements ITimeValue {
+        private final String parameterName;
+        private final java.util.function.Function<String, ITimeValue> valueResolver;
+        private ITimeValue parameter;
+
+        public ParameterValue(String parameterName, java.util.function.Function<String, ITimeValue> valueResolver) {
+            this.parameterName = parameterName;
+            this.valueResolver = valueResolver;
+        }
+
+        public String getName() {
+            return parameterName;
+        }
+
+        @Override
+        public float apply(float input) {
+            if (parameter == null) {
+                parameter = valueResolver.apply(parameterName);
+                if (parameter == null) throw new IllegalArgumentException("Couldn't resolve parameter value " + parameterName);
+            }
+            return parameter.apply(input);
+        }
+    }
+
+    /** {@code g(f(input))}. */
+    public static final class CompositionValue implements ITimeValue {
+        private final ITimeValue g, f;
+
+        public CompositionValue(ITimeValue g, ITimeValue f) {
+            this.g = g;
+            this.f = f;
+        }
+
+        @Override
+        public float apply(float input) {
+            return g.apply(f.apply(input));
+        }
+    }
+
+    /** Operators applied one after the other to the input; each has one argument, which is asked with the input too. */
     public static final class SimpleExprValue implements ITimeValue {
         private final String operators;
         private final java.util.List<ITimeValue> args;
@@ -53,6 +93,10 @@ public final class TimeValues {
         public SimpleExprValue(String operators, java.util.List<ITimeValue> args) {
             this.operators = operators;
             this.args = args;
+        }
+
+        public SimpleExprValue(String operators, com.google.common.collect.ImmutableList<ITimeValue> args) {
+            this(operators, (java.util.List<ITimeValue>) args);
         }
 
         @Override
@@ -70,7 +114,7 @@ public final class TimeValues {
                     case 'r' -> ret = (float) Math.floor(ret / arg) * arg;
                     case 'R' -> ret = (float) Math.ceil(ret / arg) * arg;
                     case 'f' -> ret -= (float) Math.floor(ret / arg) * arg;
-                    case 's' -> ret = (float) Math.signum(ret);
+                    case 'F' -> ret = (float) Math.ceil(ret / arg) * arg - ret;
                     default -> {
                     }
                 }

@@ -140,7 +140,7 @@ public final class Hosts1122 {
             id = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), second);
         }
         EntityType.Builder<?> builder = builder(kind, categoryOf(cls))
-                .clientTrackingRange(Math.max(4, (entry.trackingRange + 15) / 16))
+                .clientTrackingRange(org.kylebeep.legacyconnector.core.host.TrackingRange.chunks(entry.trackingRange))
                 .updateInterval(Math.max(1, entry.updateFrequency))
                 .setShouldReceiveVelocityUpdates(entry.sendsVelocityUpdates);
         if (kindOf(cls) != Kind.ENTITY && isFireImmune(cls)) builder.fireImmune();

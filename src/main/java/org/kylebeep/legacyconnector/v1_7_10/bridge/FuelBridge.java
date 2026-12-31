@@ -35,8 +35,28 @@ public final class FuelBridge {
     private static final java.util.Set<Class<?>> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public static void onBurnTime(FurnaceFuelBurnTimeEvent event) {
-        if (GameRegistry.mcc$fuelHandlers().isEmpty()) return;
-        int t = burnTime(ItemStack.mcc$wrap(event.getItemStack()));
-        if (t > 0) event.setBurnTime(t);
+        if (event.getItemStack().isEmpty()) return;
+        int time = answer(event.getItemStack(), event.getBurnTime());
+        if (time != event.getBurnTime()) event.setBurnTime(time);
+    }
+
+    /** The handlers were asked last: for what the furnace's own table does not name. A mod's own item asked them itself. */
+    static int withHandlers(net.minecraft.world.item.ItemStack stack, int time) {
+        if (stack.getItem() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder) return time;
+        if (legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFurnace.mcc$usualBurnTime(stack) > 0) return time;
+        int t = burnTime(ItemStack.mcc$wrap(stack));
+        return t > 0 ? t : time;
+    }
+
+    /** The burn time while mods load, when the present event bus tells nobody: the handlers and the old event are asked here. */
+    public static int whileLoading(net.minecraft.world.item.ItemStack stack, int time) {
+        return answer(stack, time);
+    }
+
+    /** The mods' event first; then the table and the handlers, when no mod decided it. */
+    private static int answer(net.minecraft.world.item.ItemStack stack, int time) {
+        int told = ForgeEvents1710.fuel(stack);
+        if (told >= 0) return told;
+        return GameRegistry.mcc$fuelHandlers().isEmpty() ? time : withHandlers(stack, time);
     }
 }

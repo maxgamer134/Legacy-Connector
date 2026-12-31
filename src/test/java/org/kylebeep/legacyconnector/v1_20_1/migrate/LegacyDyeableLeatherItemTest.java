@@ -64,7 +64,9 @@ class LegacyDyeableLeatherItemTest {
         var tag = net.minecraft.tags.ItemTags.DYEABLE;
         var tags = new java.util.HashMap<net.minecraft.resources.ResourceLocation, List<net.minecraft.tags.TagLoader.EntryWithSource>>();
         LegacyDyeableLeatherItem.addToTag(tags);
-        assertTrue(tags.isEmpty()); // none of the game's items is a legacy one
+        // none of the game's items is a legacy one; items that another test registered do not count
+        assertTrue(tags.values().stream().flatMap(List::stream).noneMatch(e -> e.entry().getId().getNamespace().equals("minecraft")));
+        tags.clear();
         FoodMeat1201.addItems(tags, tag, item -> item == Items.LEATHER_BOOTS);
         FoodMeat1201.addItems(tags, tag, item -> item == Items.STICK);
         assertEquals(List.of("minecraft:leather_boots", "minecraft:stick"), tags.get(tag.location()).stream().map(e -> e.entry().getId().toString()).toList());

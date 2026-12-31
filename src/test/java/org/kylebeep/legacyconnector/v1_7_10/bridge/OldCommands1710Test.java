@@ -90,4 +90,46 @@ class OldCommands1710Test {
         now("/weather thunder 20000");
         now("/gamemode 1 @p");
     }
+
+    private legacyconnector.v1_7_10.net.minecraft.util.ChatComponentTranslation answered(net.minecraft.world.item.ItemStack held, String line, net.minecraft.network.chat.Component said) throws Exception {
+        var answers = new OldAnswers1710(line);
+        answers.runs(game.dispatcher(), org.kylebeep.legacyconnector.core.commands.HoldingBob.source(held), OldCommands1710.translate("/" + line));
+        return (legacyconnector.v1_7_10.net.minecraft.util.ChatComponentTranslation) answers.old(net.minecraft.network.chat.Component.empty().append(said).withStyle(net.minecraft.ChatFormatting.RED));
+    }
+
+    /** Today one message says that an item does not take the enchantment and that it has another it does not go with; the old game had two. */
+    @Test
+    void whyAnItemIsNotEnchanted() throws Exception {
+        var world = new EnchantmentWorld(net.minecraft.core.HolderSet.direct(net.minecraft.world.item.Items.DIAMOND_BOOTS.builtInRegistryHolder()), "minecraft:protection").join();
+        game = new ParsedLines(MigrateContext.registries());
+        var said = net.minecraft.network.chat.Component.translatable("commands.enchant.failed.incompatible", "Boots");
+        var stick = answered(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK), "enchant @s 0 1", said);
+        assertEquals("commands.enchant.cantEnchant", stick.getKey());
+        assertEquals(0, stick.getFormatArgs().length);
+        var boots = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_BOOTS);
+        world.enchant(boots, net.minecraft.core.component.DataComponents.ENCHANTMENTS, "minecraft:protection", 3);
+        var both = answered(boots, "enchant @s 0 2", said);
+        assertEquals("commands.enchant.cantCombine", both.getKey());
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new Object[] {named(2), named(3)}, both.getFormatArgs());
+        var high = net.minecraft.network.chat.Component.translatable("commands.enchant.failed.level", 9, 5);
+        var tooBig = answered(boots, "enchant @s 0 9", high);
+        assertEquals("commands.generic.num.tooBig", tooBig.getKey());
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new Object[] {9, 5}, tooBig.getFormatArgs());
+        assertEquals("commands.enchant.cantEnchant", answered(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK), "enchant @s 0 9", high).getKey());
+    }
+
+    private static String named(int level) {
+        return "minecraft:protection " + net.minecraft.network.chat.Component.translatable("enchantment.level." + level).getString();
+    }
+
+    /** By the name of whom the line meant. */
+    @Test
+    void whoHasNoEffect() throws Exception {
+        var none = answered(net.minecraft.world.item.ItemStack.EMPTY, "effect @s clear", net.minecraft.network.chat.Component.translatable("commands.effect.clear.everything.failed"));
+        assertEquals("commands.effect.failure.notActive.all", none.getKey());
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new Object[] {"Bob"}, none.getFormatArgs());
+        var one = answered(net.minecraft.world.item.ItemStack.EMPTY, "effect @s 1 0", net.minecraft.network.chat.Component.translatable("commands.effect.clear.specific.failed"));
+        assertEquals("commands.effect.failure.notActive", one.getKey());
+        assertEquals("Bob", one.getFormatArgs()[1]);
+    }
 }

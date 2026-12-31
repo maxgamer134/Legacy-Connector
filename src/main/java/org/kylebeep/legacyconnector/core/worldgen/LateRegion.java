@@ -6,9 +6,12 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.ticks.TickPriority;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites;
 
 /**
@@ -56,6 +59,39 @@ final class LateRegion extends WorldGenRegion {
         if (isOutsideBuildHeight(pos) || RegionChunks.oldLand(this, pos)) return false;
         DeferredGenWrites.block(getLevel(), pos.immutable(), state);
         return true;
+    }
+
+    /** Whether a tick waits for its chunk like a block there ({@link DeferredGenWrites#tick}); one for land that stood before is dropped with its block. */
+    private boolean waits(BlockPos pos, Object blockOrFluid, int delay, TickPriority priority) {
+        int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
+        if (getCenter().getChessboardDistance(cx, cz) > 1 || holds(cx, cz)) return false;
+        if (!RegionChunks.oldLand(this, pos)) DeferredGenWrites.tick(getLevel(), pos, blockOrFluid, delay, priority);
+        return true;
+    }
+
+    @Override
+    public void scheduleTick(BlockPos pos, Block block, int delay) {
+        if (!waits(pos, block, delay, TickPriority.NORMAL)) super.scheduleTick(pos, block, delay);
+    }
+
+    @Override
+    public void scheduleTick(BlockPos pos, Block block, int delay, TickPriority priority) {
+        if (!waits(pos, block, delay, priority)) super.scheduleTick(pos, block, delay, priority);
+    }
+
+    @Override
+    public void scheduleTick(BlockPos pos, Fluid fluid, int delay) {
+        if (!waits(pos, fluid, delay, TickPriority.NORMAL)) super.scheduleTick(pos, fluid, delay);
+    }
+
+    @Override
+    public void scheduleTick(BlockPos pos, Fluid fluid, int delay, TickPriority priority) {
+        if (!waits(pos, fluid, delay, priority)) super.scheduleTick(pos, fluid, delay, priority);
+    }
+
+    @Override
+    public boolean addFreshEntity(net.minecraft.world.entity.Entity entity) {
+        return DeferredGenWrites.beyond(this, entity) ? DeferredGenWrites.entity(this, entity) : super.addFreshEntity(entity);
     }
 
     /** A chunk beside the centre that the running step does not hold can be at any stage: it is handed out as it is, where the region would throw. */

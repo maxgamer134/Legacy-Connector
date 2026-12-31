@@ -7,8 +7,8 @@ import legacyconnector.v1_12_2.net.minecraft.client.multiplayer.WorldClient;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 
-/** FML's client side: the client, its player and world, screens, and texture error tracking. */
-public class FMLClientHandler {
+/** FML's client side: the client, its player and world, screens, and texture error tracking. It is the client's sided delegate. */
+public class FMLClientHandler implements legacyconnector.v1_12_2.net.minecraftforge.fml.common.IFMLSidedHandler {
     private static final FMLClientHandler INSTANCE = new FMLClientHandler();
 
     /** FML's records of textures that failed to load (private; mods read them by reflection to report broken textures: Blood Magic). They stay empty here. */
@@ -144,9 +144,30 @@ public class FMLClientHandler {
         return connection == null ? null : legacyconnector.v1_12_2.net.minecraft.network.NetworkManager.mcc$of(connection.getConnection());
     }
 
-    /** The integrated server while playing single player (null on a remote server). */
+    /** The integrated server while a world runs (null in the menus and on a remote server). */
+    @Override
     public legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer getServer() {
-        return net.minecraft.client.Minecraft.getInstance().hasSingleplayerServer() ? legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer.mcc$instance() : null;
+        return legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance();
+    }
+
+    /** Lets the window answer; a test puts its own here. */
+    static Runnable mcc$pump = () -> org.lwjgl.glfw.GLFW.glfwPollEvents();
+
+    /** As FML: on Windows only (it marks a window that does not answer as hung). GLFW allows it on the window's own thread only. */
+    @Override
+    public void processWindowMessages() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc != null && mc.isSameThread()) mcc$pump(net.minecraft.Util.getPlatform());
+    }
+
+    static void mcc$pump(net.minecraft.Util.OS system) {
+        if (system == net.minecraft.Util.OS.WINDOWS) mcc$pump.run();
+    }
+
+    /** A client drops the formatting codes and the characters its font does not have. */
+    @Override
+    public String stripSpecialChars(String message) {
+        return org.kylebeep.legacyconnector.core.FontChars.strip(message);
     }
 
     /** FML drew its own loading or error screen here; the modern game has its own loading overlay, so nothing is drawn. */

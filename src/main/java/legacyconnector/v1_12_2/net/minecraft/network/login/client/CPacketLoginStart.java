@@ -19,8 +19,7 @@ public class CPacketLoginStart implements Packet<INetHandlerLoginServer> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // 1.12.2 leaves the id null (only the name is sent); a modern profile refuses that: the nil id stands for "not known yet"
-        profile = new GameProfile(net.minecraft.Util.NIL_UUID, buf.readString(16));
+        profile = org.kylebeep.legacyconnector.compat.jdk.GameProfileCompat.named(buf.readString(16));
     }
 
     @Override

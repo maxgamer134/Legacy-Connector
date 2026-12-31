@@ -100,7 +100,7 @@ public final class SameGridRecipes {
     }
 
     /** The ids a 1.12.2 recipe can have in the game: made in code (RecipeBridge1122), or a file of the mod's jar. */
-    private static List<ResourceLocation> ids1122(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
+    public static List<ResourceLocation> ids1122(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
         String ns = org.kylebeep.legacyconnector.core.Ids.modernModId(name.getNamespace());
         String path = org.kylebeep.legacyconnector.core.Ids.normalizePath(name.getPath());
         return List.of(ResourceLocation.fromNamespaceAndPath(ns, path.replace('/', '_') + "_code"), ResourceLocation.fromNamespaceAndPath(ns, path));

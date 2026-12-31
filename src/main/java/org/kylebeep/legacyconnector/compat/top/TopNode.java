@@ -20,22 +20,26 @@ public sealed interface TopNode {
 
     record Text(String text) implements TopNode {}
 
-    /** An item icon; {@code stack} is the modern stack saved as NBT (empty tag: nothing to draw). */
-    record Item(CompoundTag stack) implements TopNode {}
+    /** An item icon; {@code stack} is one of the modern stack saved as NBT (empty tag: nothing to draw), {@code count} how many the mod had in it. */
+    record Item(CompoundTag stack, int count, int width, int height) implements TopNode {}
 
     /** An item shown as its name. */
     record ItemLabel(CompoundTag stack) implements TopNode {}
 
     record Progress(long current, long max, int filled, int alternate, int border, int background, boolean showText, int format, String prefix,
-            String suffix, boolean life, boolean armor) implements TopNode {}
+            String suffix, boolean life, boolean armor, int width, int height) implements TopNode {}
 
-    /** A mob portrait; Jade cannot draw one in a tooltip line, so it is shown as the name. */
-    record Entity(String name) implements TopNode {}
+    /** A picture of an entity: {@code saved} makes it again on the client (empty: {@code name} is the kind), {@code player} is the id of a player there. */
+    record Entity(String name, CompoundTag saved, int player, float scale, int width, int height) implements TopNode {}
+
+    /** A piece of a texture ({@code u} -1: the block atlas' picture of that name), {@code w} x {@code h} of it in room for {@code width} x {@code height}. */
+    record Icon(String icon, int u, int v, int w, int h, int width, int height, int textureWidth, int textureHeight) implements TopNode {}
 
     /** An element of a mod's own kind: the id its factory was registered under and what it wrote about itself; the client's factory makes it again. */
     record Custom(int id, byte[] data) implements TopNode {}
 
-    record Layout(boolean vertical, int spacing, List<TopNode> children) implements TopNode {}
+    /** {@code alignment}: 0 at the top or left, 1 in the middle, 2 at the bottom or right; {@code border}: its colour, null for none. */
+    record Layout(boolean vertical, int spacing, int alignment, Integer border, List<TopNode> children) implements TopNode {}
 
     // ------------------------------------------------------------------ wire format
 
@@ -54,6 +58,8 @@ public sealed interface TopNode {
         } else if (node instanceof Item n) {
             t.putString("k", "i");
             t.put("i", n.stack());
+            t.putInt("n", n.count());
+            size(t, n.width(), n.height());
         } else if (node instanceof ItemLabel n) {
             t.putString("k", "l");
             t.put("i", n.stack());
@@ -71,9 +77,19 @@ public sealed interface TopNode {
             t.putString("suf", clip(n.suffix()));
             t.putBoolean("lf", n.life());
             t.putBoolean("ar", n.armor());
+            size(t, n.width(), n.height());
         } else if (node instanceof Entity n) {
             t.putString("k", "e");
             t.putString("s", clip(n.name()));
+            if (n.saved().sizeInBytes() <= MAX_CUSTOM) t.put("e", n.saved());
+            t.putInt("p", n.player());
+            t.putFloat("sc", n.scale());
+            size(t, n.width(), n.height());
+        } else if (node instanceof Icon n) {
+            t.putString("k", "x");
+            t.putString("s", clip(n.icon()));
+            t.putIntArray("d", new int[] {n.u(), n.v(), n.w(), n.h(), n.textureWidth(), n.textureHeight()});
+            size(t, n.width(), n.height());
         } else if (node instanceof Custom n) {
             t.putString("k", "c");
             t.putInt("n", n.id());
@@ -81,6 +97,8 @@ public sealed interface TopNode {
         } else if (node instanceof Layout n) {
             t.putString("k", n.vertical() ? "v" : "h");
             t.putInt("sp", n.spacing());
+            t.putInt("al", n.alignment());
+            if (n.border() != null) t.putInt("b", n.border());
             ListTag list = new ListTag();
             for (TopNode child : n.children()) {
                 CompoundTag c = encode(child, budget);
@@ -91,6 +109,11 @@ public sealed interface TopNode {
         return t;
     }
 
+    private static void size(CompoundTag t, int width, int height) {
+        t.putInt("w", width);
+        t.putInt("h", height);
+    }
+
     /** The tree in {@code tag}, or null when it is not one. */
     static TopNode decode(CompoundTag tag) {
         if (tag == null || !tag.contains("k")) return null;
@@ -98,14 +121,19 @@ public sealed interface TopNode {
             case "t":
                 return new Text(tag.getString("s"));
             case "i":
-                return new Item(tag.getCompound("i"));
+                return new Item(tag.getCompound("i"), tag.getInt("n"), tag.getInt("w"), tag.getInt("h"));
             case "l":
                 return new ItemLabel(tag.getCompound("i"));
             case "p":
                 return new Progress(tag.getLong("c"), tag.getLong("m"), tag.getInt("f"), tag.getInt("a"), tag.getInt("b"), tag.getInt("g"),
-                        tag.getBoolean("x"), tag.getInt("n"), tag.getString("pre"), tag.getString("suf"), tag.getBoolean("lf"), tag.getBoolean("ar"));
+                        tag.getBoolean("x"), tag.getInt("n"), tag.getString("pre"), tag.getString("suf"), tag.getBoolean("lf"), tag.getBoolean("ar"),
+                        tag.getInt("w"), tag.getInt("h"));
             case "e":
-                return new Entity(tag.getString("s"));
+                return new Entity(tag.getString("s"), tag.getCompound("e"), tag.getInt("p"), tag.getFloat("sc"), tag.getInt("w"), tag.getInt("h"));
+            case "x": {
+                int[] d = tag.getIntArray("d");
+                return d.length != 6 ? null : new Icon(tag.getString("s"), d[0], d[1], d[2], d[3], tag.getInt("w"), tag.getInt("h"), d[4], d[5]);
+            }
             case "c":
                 return new Custom(tag.getInt("n"), tag.getByteArray("d"));
             case "v":
@@ -115,7 +143,7 @@ public sealed interface TopNode {
                     TopNode child = decode((CompoundTag) c);
                     if (child != null) children.add(child);
                 }
-                return new Layout(tag.getString("k").equals("v"), tag.getInt("sp"), children);
+                return new Layout(tag.getString("k").equals("v"), tag.getInt("sp"), tag.getInt("al"), tag.contains("b") ? tag.getInt("b") : null, children);
             }
             default:
                 return null;

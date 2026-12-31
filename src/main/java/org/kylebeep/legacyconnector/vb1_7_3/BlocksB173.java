@@ -46,6 +46,17 @@ public final class BlocksB173 {
         return state.canOcclude() ? 1 : 0;
     }
 
+    /**
+     * Beta's ore feature took stone alone. Many a block of today reads as stone here because Beta had none like it (spruce planks, stone bricks, copper ore);
+     * of those only the kinds of rock the land is made of take ore.
+     */
+    public static boolean takesOre(BlockState state) {
+        if (state.is(Blocks.STONE)) return true;
+        return (state.is(Blocks.DEEPSLATE) || state.is(Blocks.GRANITE) || state.is(Blocks.DIORITE) || state.is(Blocks.ANDESITE) || state.is(Blocks.TUFF)
+                || state.is(net.minecraft.tags.BlockTags.STONE_ORE_REPLACEABLES) || state.is(net.minecraft.tags.BlockTags.DEEPSLATE_ORE_REPLACEABLES))
+                && legacyId(state) == 1;
+    }
+
     private static boolean isLiquid(BlockState state) { return state.is(Blocks.WATER) || state.is(Blocks.LAVA); }
 
     static boolean hasVanillaId(BlockState state){return reverse().containsKey(state.getBlock());}

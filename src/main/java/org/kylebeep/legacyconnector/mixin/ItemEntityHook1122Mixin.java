@@ -12,7 +12,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
- * Coremod hook sites (generic, {@code CoremodSitesMore1122.ITEM_GRAVITY_APPLIED}, {@code ITEM_ENTITY_HURT}): 1.12.2 coremods apply an item entity's gravity themselves in place of {@code motionY -= 0.04}, and cancel damage to item entities first thing. A no-op without such a hook.
+ * Coremod hook sites (generic, {@code CoremodSitesMore1122.ITEM_GRAVITY_APPLIED}, {@code ITEM_ENTITY_HURT}): 1.12.2 coremods apply an item entity's gravity themselves in place of {@code motionY -= 0.04}, and end the damage to item entities first thing. A no-op without such a hook.
  */
 @CoremodHook
 @Mixin(ItemEntity.class)
@@ -25,8 +25,8 @@ public abstract class ItemEntityHook1122Mixin {
 
     @Inject(method = "hurt", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$coremodItemEntityHurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (CoremodSitesMore1122.ITEM_ENTITY_HURT.listed() && CoremodSitesMore1122.itemEntityHurtCancelled((ItemEntity) (Object) this, source, amount)) {
-            cir.setReturnValue(false);
-        }
+        if (!CoremodSitesMore1122.ITEM_ENTITY_HURT.listed()) return;
+        Boolean answer = CoremodSitesMore1122.itemEntityHurt((ItemEntity) (Object) this, source, amount);
+        if (answer != null) cir.setReturnValue(answer);
     }
 }

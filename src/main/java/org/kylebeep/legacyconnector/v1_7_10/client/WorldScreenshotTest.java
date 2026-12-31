@@ -1507,8 +1507,7 @@ public final class WorldScreenshotTest {
     private static void confirmWarnings(Minecraft mc) {
         var screen = mc.screen;
         if (screen == null) return;
-        if (!(screen instanceof net.minecraft.client.gui.screens.ConfirmScreen) && !screen.getClass().getSimpleName().contains("Experimental")
-                && !screen.getClass().getSimpleName().contains("Backup")) return;
+        if (!asksAboutTheWorld(screen.getClass(), screen.getTitle())) return;
         net.minecraft.client.gui.components.Button chosen = null;
         for (var child : screen.children()) {
             if (!(child instanceof net.minecraft.client.gui.components.Button button)) continue;
@@ -1523,6 +1522,15 @@ public final class WorldScreenshotTest {
             LOG.info("Confirming the '{}' prompt with '{}'", screen.getClass().getSimpleName(), chosen.getMessage().getString());
         }
         if (chosen != null && chosen.active) chosen.onPress();
+    }
+
+    /** The game's own questions on the way into a world. A mod's question, or one a scene opened, waits for the scene's answer. */
+    static boolean asksAboutTheWorld(Class<?> screen, net.minecraft.network.chat.Component title) {
+        if (screen == net.minecraft.client.gui.screens.BackupConfirmScreen.class
+                || screen == net.minecraft.client.gui.screens.worldselection.ConfirmExperimentalFeaturesScreen.class) return true;
+        String key = title.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc ? tc.getKey() : "";
+        return screen == net.minecraft.client.gui.screens.ConfirmScreen.class
+                && (key.startsWith("selectWorld.warning.") || key.equals("dataPack.validation.failed") || key.startsWith("multiplayer.texturePrompt.failure."));
     }
 
     private static int warned;

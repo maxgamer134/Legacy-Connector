@@ -84,6 +84,17 @@ public final class Arguments1182 {
         return type != null && ArgumentTypeInfos.isClassRecognized(type.getClass());
     }
 
+    /** Forge's {@code ArgumentTypes.getId(type)} (36 to 40): the id the argument's class was registered under, or null. */
+    public static ResourceLocation getId(ArgumentType<?> type) {
+        if (type == null) return null;
+        ResourceLocation late = LATE_ID_BY_CLASS.get(type.getClass());
+        if (late != null) return late;
+        synchronized (Arguments1182.class) {
+            for (Pending p : PENDING) if (p.type() == type.getClass()) return p.name();
+        }
+        return isTypeRegistered(type) ? net.minecraft.core.registries.BuiltInRegistries.COMMAND_ARGUMENT_TYPE.getKey(ArgumentTypeInfos.byClass(type)) : null;
+    }
+
     /** The build context a read argument template is made into an argument with: the running game's registries, else the built-in ones. */
     static CommandBuildContext buildContext() {
         net.minecraft.core.HolderLookup.Provider registries = legacyconnector.v1_20_1.ForgeApi1201.registries();

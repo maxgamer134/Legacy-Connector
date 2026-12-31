@@ -143,14 +143,19 @@ public class PlayerControllerMP {
     /** Releases the item in use (a drawn bow fires). */
     public void onStoppedUsingItem(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
         var m = mode();
-        var local = net.minecraft.client.Minecraft.getInstance().player;
-        if (m != null && local != null) m.releaseUsingItem(local);
+        net.minecraft.world.entity.player.Player user = player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player given
+                ? given : net.minecraft.client.Minecraft.getInstance().player;
+        if (m != null && user != null) m.releaseUsingItem(user);
     }
 
-    /** Whether the player rides a mount that can jump (a horse). */
+    /** Whether the player sits on a horse, donkey, mule or llama, tamed and saddled or not. */
     public boolean isRidingHorse() {
         var local = net.minecraft.client.Minecraft.getInstance().player;
-        return local != null && local.isPassenger() && local.getControlledVehicle() instanceof net.minecraft.world.entity.PlayerRideableJumping;
+        if (local == null || !local.isPassenger()) return false;
+        // a mod's own horse is hosted by a creature that is none of the game's horses
+        return local.getVehicle() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse
+                || local.getVehicle() instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122 host
+                        && host.mcc$legacy() instanceof legacyconnector.v1_12_2.net.minecraft.entity.passive.AbstractHorse;
     }
 
     /** A click on a container button (enchanting table slots, mod GUIs' buttons): the server container's enchantItem. */
@@ -253,8 +258,8 @@ public class PlayerControllerMP {
     public void attackEntity(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.entity.Entity target) {
         var m = mode();
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (m == null || mc.player == null || target == null || target.mcc$entity == null) return;
-        m.attack(mc.player, target.mcc$entity);
+        if (m == null || mc.player == null || target == null || target.mcc$target() == null) return;
+        m.attack(mc.player, target.mcc$target());
     }
 
     /** Uses the held item on an entity. */
@@ -262,8 +267,8 @@ public class PlayerControllerMP {
             legacyconnector.v1_12_2.net.minecraft.entity.Entity target, EnumHand hand) {
         var m = mode();
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (m == null || mc.player == null || target == null || target.mcc$entity == null) return EnumActionResult.PASS;
-        var result = m.interact(mc.player, target.mcc$entity, hand == EnumHand.OFF_HAND ? net.minecraft.world.InteractionHand.OFF_HAND
+        if (m == null || mc.player == null || target == null || target.mcc$target() == null) return EnumActionResult.PASS;
+        var result = m.interact(mc.player, target.mcc$target(), hand == EnumHand.OFF_HAND ? net.minecraft.world.InteractionHand.OFF_HAND
                 : net.minecraft.world.InteractionHand.MAIN_HAND);
         return result.consumesAction() ? EnumActionResult.SUCCESS : result == net.minecraft.world.InteractionResult.FAIL ? EnumActionResult.FAIL : EnumActionResult.PASS;
     }
@@ -273,13 +278,13 @@ public class PlayerControllerMP {
             legacyconnector.v1_12_2.net.minecraft.entity.Entity target, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult ray, EnumHand hand) {
         var m = mode();
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (m == null || mc.player == null || target == null || target.mcc$entity == null) return EnumActionResult.PASS;
+        if (m == null || mc.player == null || target == null || target.mcc$target() == null) return EnumActionResult.PASS;
         var h = hand == EnumHand.OFF_HAND ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND;
         if (ray == null || ray.hitVec == null) return interactWithEntity(player, target, hand);
-        var hit = new net.minecraft.world.phys.EntityHitResult(target.mcc$entity,
+        var hit = new net.minecraft.world.phys.EntityHitResult(target.mcc$target(),
                 new net.minecraft.world.phys.Vec3(ray.hitVec.x, ray.hitVec.y, ray.hitVec.z));
-        var result = m.interactAt(mc.player, target.mcc$entity, hit, h);
-        if (!result.consumesAction()) result = m.interact(mc.player, target.mcc$entity, h);
+        var result = m.interactAt(mc.player, target.mcc$target(), hit, h);
+        if (!result.consumesAction()) result = m.interact(mc.player, target.mcc$target(), h);
         return result.consumesAction() ? EnumActionResult.SUCCESS : result == net.minecraft.world.InteractionResult.FAIL ? EnumActionResult.FAIL : EnumActionResult.PASS;
     }
 

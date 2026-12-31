@@ -20,7 +20,7 @@ class AlphaRenderTypeRows1165Test implements Opcodes {
             m.visitVarInsn(ALOAD, 1);
             m.visitLdcInsn(0.5F);
         } else m.visitVarInsn(ALOAD, 0);
-        m.visitMethodInsn(opcode, owner, name, desc, false);
+        m.visitMethodInsn(opcode, owner, name, desc, opcode == INVOKEINTERFACE);
         if (!desc.endsWith("V")) m.visitInsn(POP);
         m.visitInsn(RETURN);
         m.maxStack = 2;
@@ -56,6 +56,54 @@ class AlphaRenderTypeRows1165Test implements Opcodes {
             for (String owner : new String[] {TYPE, "mod/OwnTypes"}) {
                 assertEquals("RenderTypes1165.dragonExplosionAlpha" + DESC, migrated(version, INVOKESTATIC, owner, name, DESC), version + " " + owner);
             }
+        }
+    }
+
+    @Test
+    void theOutlineKeepsItsCulling() {
+        String desc = "(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/renderer/RenderStateShard$CullStateShard;)L" + TYPE + ";";
+        for (String version : new String[] {"1.16.1", "1.16.5"}) {
+            for (String owner : new String[] {TYPE, "mod/OwnTypes"}) {
+                assertEquals("RenderTypes1165.outline" + desc, migrated(version, INVOKESTATIC, owner, "outline", desc), version + " " + owner);
+            }
+        }
+    }
+
+    /** 1.18 dropped the entity filter of {@code noCollision}: each level type a mod calls it on reaches the helper (1.16 and 1.17). */
+    @Test
+    void theEntityFilterOfNoCollisionIsKept() {
+        String world = "net/minecraft/world/level/", args = "Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Z";
+        for (String version : new String[] {"1.16.1", "1.16.5", "1.17.1"}) {
+            for (String owner : new String[] {world + "Level", "net/minecraft/server/level/ServerLevel", "net/minecraft/client/multiplayer/ClientLevel",
+                    world + "LevelReader", world + "LevelAccessor", world + "CollisionGetter", "net/minecraft/server/level/WorldGenRegion"}) {
+                int opcode = owner.endsWith("Reader") || owner.endsWith("Accessor") || owner.endsWith("Getter") ? INVOKEINTERFACE : INVOKEVIRTUAL;
+                assertEquals("Level1165.noCollision(L" + world + "CollisionGetter;" + args, migrated(version, opcode, owner, "noCollision", "(" + args),
+                        version + " " + owner);
+            }
+        }
+    }
+
+    /** A mod's scattered piece saves what the game's own part of it saved: size and ground height (its super call was left out without a word). */
+    @Test
+    void aScatteredPieceSavesItsGroundHeight() {
+        String piece = "net/minecraft/world/level/levelgen/structure/ScatteredFeaturePiece", tag = "Lnet/minecraft/nbt/CompoundTag;)V";
+        for (String version : new String[] {"1.14.4", "1.15.2", "1.16.1", "1.16.5"}) {
+            ClassNode mod = cls("mod/Piece", piece);
+            MethodNode m = new MethodNode(ACC_PROTECTED, "saveMine", "(" + tag, null, null);
+            m.visitVarInsn(ALOAD, 0);
+            m.visitVarInsn(ALOAD, 1);
+            m.visitMethodInsn(INVOKESPECIAL, piece, "addAdditionalSaveData", "(" + tag, false);
+            m.visitInsn(RETURN);
+            m.maxStack = 2;
+            m.maxLocals = 2;
+            mod.methods.add(m);
+            Mc1201Hierarchy h = new Mc1201Hierarchy();
+            h.add(mod);
+            Mc1201Migration.apply(mod, h, Mc1201Tables.forSource(version));
+            MethodInsnNode last = null;
+            for (var in : m.instructions) if (in instanceof MethodInsnNode c && c.getOpcode() == INVOKESPECIAL) last = c;
+            assertEquals(piece + ".addAdditionalSaveData(Lnet/minecraft/world/level/levelgen/structure/pieces/StructurePieceSerializationContext;" + tag,
+                    last.owner + "." + last.name + last.desc, version);
         }
     }
 

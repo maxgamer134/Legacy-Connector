@@ -74,7 +74,7 @@ public final class StructureSpacing1165 {
             }
             ((ChunkGeneratorStructureStateAccess) state).legacyconnector$setPossibleStructureSets(sets);
             LOG.info("1.16 structure grids of {}: {}", level.dimension().location(), bySet.keySet());
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | NoClassDefFoundError e) {
             LOG.warn("1.16 structure grids of {} left out: {}", level.dimension().location(), e.toString());
         }
     }

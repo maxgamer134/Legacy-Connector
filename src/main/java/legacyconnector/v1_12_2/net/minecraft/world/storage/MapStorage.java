@@ -14,17 +14,28 @@ import org.kylebeep.legacyconnector.util.Declared;
 public class MapStorage {
     private static final String VERSION = "1.12.2";
     private final DimensionDataStorage storage;
+    /** The files of a mod's own save handler, when there is no modern storage. */
+    private final org.kylebeep.legacyconnector.core.HandlerStorage files;
     private final Map<String, WorldSavedData> loadedDataMap = new HashMap<>();
     private final org.kylebeep.legacyconnector.core.SavedDataTurns turns = new org.kylebeep.legacyconnector.core.SavedDataTurns();
 
     public MapStorage(DimensionDataStorage storage) {
+        this(storage, (org.kylebeep.legacyconnector.core.HandlerStorage) null);
+    }
+
+    private MapStorage(DimensionDataStorage storage, org.kylebeep.legacyconnector.core.HandlerStorage files) {
         this.storage = storage;
+        this.files = files;
         org.kylebeep.legacyconnector.core.SavedDataFiles.migrate(storage);
     }
 
-    /** A storage a mod builds over a save handler: it keeps its data in memory (the world's own storages are the saved ones). */
+    private MapStorage(DimensionDataStorage storage, ISaveHandler handler) {
+        this(storage, storage != null || handler == null ? null : new org.kylebeep.legacyconnector.core.HandlerStorage(handler::getMapFileFromName));
+    }
+
+    /** A storage a mod makes over a save handler: the running world's own files, or the files its handler names; in memory for none. */
     public MapStorage(ISaveHandler handler) {
-        this((DimensionDataStorage) null);
+        this(org.kylebeep.legacyconnector.core.HandlerStorage.live(handler == null ? null : handler.getMapFileFromName("idcounts")), handler);
     }
 
     private static final Map<DimensionDataStorage, MapStorage> STORAGES = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
@@ -63,18 +74,35 @@ public class MapStorage {
     /** The saved data, or null when none was saved yet (mods then create it and call {@link #setData}). The monitor is not held while the mod reads it. */
     public WorldSavedData getOrLoadData(Class<? extends WorldSavedData> clazz, String dataIdentifier) {
         WorldSavedData known = known(dataIdentifier);
-        return known != null || storage == null ? known : turns.one(dataIdentifier, () -> read(clazz, dataIdentifier));
+        return known != null || storage == null && files == null ? known : turns.one(dataIdentifier, () -> read(clazz, dataIdentifier));
     }
 
     private WorldSavedData read(Class<? extends WorldSavedData> clazz, String dataIdentifier) {
         WorldSavedData known = known(dataIdentifier);
         if (known != null) return known;
+        if (files != null) return ofHandler(clazz, dataIdentifier);
         org.kylebeep.legacyconnector.core.SavedDataFiles.adoptOriginal(storage, dataIdentifier);
         Adapter adapter = (Adapter) org.kylebeep.legacyconnector.core.LayerSavedData.load(storage, file(dataIdentifier), VERSION, tag -> Adapter.load(create(clazz, dataIdentifier), tag));
         if (adapter == null || adapter.legacy == null || !clazz.isInstance(adapter.legacy)) return null;
         synchronized (this) {
             WorldSavedData meanwhile = loadedDataMap.putIfAbsent(dataIdentifier, adapter.legacy);
             return meanwhile != null ? meanwhile : adapter.legacy;
+        }
+    }
+
+    /** The data of the handler's file, as it was made when that cannot be read; null for no file. */
+    private WorldSavedData ofHandler(Class<? extends WorldSavedData> clazz, String name) {
+        if (!files.has(name)) return null;
+        WorldSavedData made = create(clazz, name);
+        if (made == null) return null;
+        try {
+            made.readFromNBT(new NBTTagCompound(files.read(name, VERSION)));
+        } catch (java.io.IOException | RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/SavedData").error("Cannot read legacy saved data {}", name, e);
+        }
+        synchronized (this) {
+            WorldSavedData meanwhile = loadedDataMap.putIfAbsent(name, made);
+            return meanwhile != null ? meanwhile : made;
         }
     }
 
@@ -132,23 +160,48 @@ public class MapStorage {
     }
 
     public void saveAllData() {
-        if (storage != null) storage.save();
+        if (storage != null) {
+            storage.save();
+            org.kylebeep.legacyconnector.core.HandlerStorage.written();
+        } else if (files != null) {
+            java.util.List<WorldSavedData> all;
+            synchronized (this) {
+                all = new java.util.ArrayList<>(loadedDataMap.values());
+            }
+            for (WorldSavedData data : all) {
+                if (data.mcc$unsaved || !data.isDirty()) continue;
+                if (mcc$written(data)) data.setDirty(false);
+            }
+        }
     }
 
     /** Writes one saved data to its file at once, changed or not (private in the game, mods open it with an access transformer). The dirty mark stays the caller's. */
     public void saveData(WorldSavedData data) {
-        if (storage == null) return;
+        mcc$written(data);
+    }
+
+    /** False when the file could not be written: the data stays marked, and the next save tries again. The original forgot the change. */
+    private boolean mcc$written(WorldSavedData data) {
+        if (storage == null && files == null) return true;
         try {
             NBTTagCompound tag = new NBTTagCompound();
             NBTTagCompound written = data.writeToNBT(tag);
-            org.kylebeep.legacyconnector.core.LayerSavedData.write(storage, file(data.mapName), VERSION, (written != null ? written : tag).mcc$modern());
+            CompoundTag modern = (written != null ? written : tag).mcc$modern();
+            if (files != null) {
+                files.write(data.mapName, VERSION, modern);
+                return true;
+            }
+            org.kylebeep.legacyconnector.core.LayerSavedData.write(storage, file(data.mapName), VERSION, modern);
+            org.kylebeep.legacyconnector.core.HandlerStorage.written();
+            return true;
         } catch (Exception e) {
-            org.slf4j.LoggerFactory.getLogger("LegacyConnector/SavedData").warn("Cannot save legacy saved data {}", data == null ? null : data.mapName, e);
+            if (files == null || files.firstFailure(data == null ? null : data.mapName)) org.slf4j.LoggerFactory.getLogger("LegacyConnector/SavedData").warn("Cannot save legacy saved data {}", data == null ? null : data.mapName, e);
+            return false;
         }
     }
 
     public int getUniqueDataId(String key) {
-        return turns.one("idcounts", () -> next(key));
+        return files != null ? files.nextId(key) : turns.one("idcounts", () -> next(key));
     }
 
     private int next(String key) {
@@ -159,7 +212,8 @@ public class MapStorage {
             counts = fresh;
             setData("idcounts", counts);
         }
-        return ((IdCounts) counts).next(key);
+        IdCounts own = (IdCounts) counts;
+        return storage != null && org.kylebeep.legacyconnector.core.MapNumbers.KEY.equals(key) ? own.nextMap(storage) : own.next(key);
     }
 
     private static WorldSavedData create(Class<?> type, String name) {
@@ -211,6 +265,15 @@ public class MapStorage {
         synchronized int next(String key) {
             short id = (short) (counts.getOrDefault(key, (short) -1) + 1);
             counts.put(key, id);
+            markDirty();
+            return id;
+        }
+
+        /** The game counts its own maps with the same counter. */
+        synchronized int nextMap(DimensionDataStorage storage) {
+            String key = org.kylebeep.legacyconnector.core.MapNumbers.KEY;
+            int id = org.kylebeep.legacyconnector.core.MapNumbers.next(storage, counts.getOrDefault(key, (short) -1));
+            counts.put(key, (short) id);
             markDirty();
             return id;
         }

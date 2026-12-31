@@ -36,6 +36,16 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
         return live() && !gui.mcc$drewSlots;
     }
 
+    /** Alone in its world, the game stands still while a screen that says so is open. */
+    @Override
+    public boolean isPauseScreen() {
+        try {
+            return live() && gui.shouldPause();
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
     private boolean live() {
         return gui != null && !failed;
     }
@@ -229,6 +239,19 @@ public class LegacyB173Screen extends AbstractContainerScreen<LegacyB173Menu> {
         }
         return super.mouseClicked(mouseX, mouseY, button);
         }
+    }
+
+    /** Beta's handleMouseInput sent every movement to mouseMovedOrUp with button -1 (a server's own screen has no movements). */
+    @Override
+    public void mouseMoved(double mouseX, double mouseY) {
+        if (remote == null && live()) {
+            try (var serverReads = legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$serverReads()) {
+                gui.mcc$mouseReleased((int) mouseX, (int) mouseY, -1);
+            } catch (RuntimeException | LinkageError e) {
+                fail("mouseMovedOrUp", e);
+            }
+        }
+        super.mouseMoved(mouseX, mouseY);
     }
 
     @Override

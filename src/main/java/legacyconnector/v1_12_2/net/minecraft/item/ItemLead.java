@@ -15,7 +15,7 @@ public class ItemLead extends Item {
 
     @Override
     public EnumActionResult onItemUse(EntityPlayer player, World worldIn, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
-        var level = worldIn.mcc$level();
+        var level = worldIn.mcc$liveLevel();
         if (level == null || !level.getBlockState(pos.mcc$modern()).is(net.minecraft.tags.BlockTags.FENCES)) return EnumActionResult.PASS;
         if (!worldIn.isRemote) attachToFence(player, worldIn, pos);
         return EnumActionResult.SUCCESS;
@@ -24,7 +24,7 @@ public class ItemLead extends Item {
     /** Ties every mob the player leads within seven blocks to a knot on the fence; true when there was one. */
     public static boolean attachToFence(EntityPlayer player, World worldIn, BlockPos fence) {
         var p = player == null ? null : player.mcc$player();
-        var level = worldIn == null ? null : worldIn.mcc$level();
+        var level = worldIn == null ? null : worldIn.mcc$liveLevel();
         if (p == null || level == null || fence == null) return false;
         return net.minecraft.world.item.LeadItem.bindPlayerMobs(p, level, fence.mcc$modern()).consumesAction();
     }

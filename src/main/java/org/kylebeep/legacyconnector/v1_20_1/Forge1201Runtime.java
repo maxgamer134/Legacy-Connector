@@ -174,7 +174,6 @@ public final class Forge1201Runtime {
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyJukeboxSongs::contribute);
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201::contribute);
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_18_2.migrate.Paintings1182::contribute);
-        org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.DungeonMobs1201::contribute);
         // the plants that keep farmland, which Forge's farmland asked and 1.21.1's looks up in a tag
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.FarmlandPlants1201::contribute);
         org.kylebeep.legacyconnector.v1_20_1.migrate.CuriosSlots1201.install();
@@ -224,8 +223,11 @@ public final class Forge1201Runtime {
                 org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments.reportUnresolved());
         // 1.15.2 and older: the commands mods added when the server started stay after a /reload (KeptCommands)
         if (modIds.stream().anyMatch(id -> org.kylebeep.legacyconnector.core.LegacyKnockback.byChance(sourceVersion(id)))) keepCommands();
-        // a Forge 36 tool whose harvest level depends on the stack: its own getHarvestLevel decides
+        // a Forge 36 tool whose harvest level depends on the stack, or a block whose tool depends on the state: their own answers decide
+        if (modIds.stream().anyMatch(id -> before1165(sourceVersion(id)) || sourceVersion(id).startsWith("1.16"))) org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165.contribute();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165::onHarvestCheck);
+        // soils mods of 1.16.5 and older put into the hoe's table
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165::onTill);
         // Forge 1.19.2/1.20.1 code that rewrote every item's enchantment level answers (IForgeItem defaults): NeoForge's level event runs it
         NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantLevelHooks::onGetLevel);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> org.kylebeep.legacyconnector.v1_20_1.compat.ForgeItemDelegates1201.install());

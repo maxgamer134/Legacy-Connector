@@ -186,7 +186,8 @@ class LinkGapRows1171Test {
         call("net/minecraft/world/level/biome/MobSpawnSettings$Builder.build()Lnet/minecraft/world/level/biome/MobSpawnSettings;",
                 W + "v1_16_5/world/BiomeMembers1165.buildSpawns", "1.16.5", "1.17.1");
         String biome = "net/minecraft/world/level/biome/Biome.", kind = "L" + W + "v1_18_2/world/BiomeCategory1182;";
-        call(biome + "$get$biomeCategory()" + kind, W + "v1_16_5/world/BiomeMembers1165.biomeCategory", "1.16.5", "1.17.1");
+        call(biome + "$get$biomeCategory()" + kind, W + "v1_16_5/world/BiomeMembers1165.biomeCategory", "1.17.1");
+        call(biome + "$get$biomeCategory()" + kind, W + "v1_16_5/world/BiomeMembers1165.categoryOf1165", "1.16.5"); // the same, without the later MOUNTAIN
         call(biome + "$set$biomeCategory(" + kind + ")V", W + "v1_16_5/world/BiomeMembers1165.setBiomeCategory", "1.16.5", "1.17.1");
     }
 

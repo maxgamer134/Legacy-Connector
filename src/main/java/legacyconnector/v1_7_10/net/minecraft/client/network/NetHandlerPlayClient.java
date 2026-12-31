@@ -73,9 +73,18 @@ public class NetHandlerPlayClient implements legacyconnector.v1_7_10.net.minecra
         if (manager != null) manager.closeChannel(packet == null ? null : packet.func_149165_c());
     }
 
-    /** The players the server lists, with their ping, in the order they came. The list is kept while the connection lasts: a mod may put entries of its own in. */
+    /** The players the server lists, with their ping, in the order they came: one list a mod may keep and put entries of its own in, as the old client's. */
     public static java.util.List mcc$get$playerInfoList(NetHandlerPlayClient handler) {
-        return mcc$players().list;
+        return PLAYER_LIST;
+    }
+
+    private static final org.kylebeep.legacyconnector.core.GameList<legacyconnector.v1_7_10.net.minecraft.client.gui.GuiPlayerInfo> PLAYER_LIST =
+            new org.kylebeep.legacyconnector.core.GameList<>(() -> mcc$players().list, NetHandlerPlayClient::mcc$tick);
+
+    /** Asked of the client's level itself: handed on as a {@code Level} it would be loaded with this class, which a dedicated server refuses. */
+    private static long mcc$tick() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        return level == null ? 0L : level.getGameTime();
     }
 
     /** The same entries by player name (redirected from {@link #playerInfoMap}). */
@@ -106,12 +115,14 @@ public class NetHandlerPlayClient implements legacyconnector.v1_7_10.net.minecra
 
     /** The entries of one connection. */
     static final class PlayerInfos {
-        final java.util.List<legacyconnector.v1_7_10.net.minecraft.client.gui.GuiPlayerInfo> list = new java.util.ArrayList<>();
+        /** Another list when somebody joined or left: a walk over the one before goes on. */
+        java.util.List<legacyconnector.v1_7_10.net.minecraft.client.gui.GuiPlayerInfo> list = new java.util.ArrayList<>();
         final java.util.Map<String, legacyconnector.v1_7_10.net.minecraft.client.gui.GuiPlayerInfo> map = new java.util.HashMap<>();
         private final java.util.Set<String> known = new java.util.HashSet<>();
 
         /** Takes in who is on the server now, by name with the ping, as 1.7.10 did from the server's packets. */
         void update(java.util.Map<String, Integer> online) {
+            if (!known.equals(online.keySet())) list = new java.util.ArrayList<>(list);
             known.removeIf(name -> {
                 if (online.containsKey(name)) return false;
                 var gone = map.remove(name);

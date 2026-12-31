@@ -119,7 +119,7 @@ public final class VanillaEntities {
             type = () -> EntityType.EXPERIENCE_ORB;
         }
         if (type == null) return null;
-        Level level = world == null ? null : world.mcc$levelObject();
+        Level level = world == null ? null : world.mcc$homeLevel();
         if (level == null) return null;
         try {
             return type.get().create(level);

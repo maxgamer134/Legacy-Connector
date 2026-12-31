@@ -151,16 +151,28 @@ public final class LegacySounds1122 {
     }
 
     /**
-     * The legacy sounds still playing, each with a source name (1.12's {@code SoundManager.invPlayingSounds}: sound to paulscode source).
+     * The sounds still playing, the game's own too, each with a source name (1.12's {@code SoundManager.invPlayingSounds}: sound to paulscode source).
      * A snapshot: changing it changes nothing.
      */
     public static Map<ISound, String> playing() {
+        return playing(org.kylebeep.legacyconnector.core.client.EngineSounds.now(), Minecraft.getInstance().getSoundManager()::isActive);
+    }
+
+    static Map<ISound, String> playing(java.util.Collection<SoundInstance> engine, java.util.function.Predicate<SoundInstance> active) {
         Map<ISound, String> out = new java.util.LinkedHashMap<>();
-        var manager = Minecraft.getInstance().getSoundManager();
+        var known = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<SoundInstance, Boolean>());
         synchronized (PLAYING) {
             for (var e : PLAYING.entrySet()) {
                 var value = e.getValue().get();
-                if (value != null && manager.isActive(value)) out.put(e.getKey(), sourceName(value));
+                if (value == null) continue;
+                known.add(org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.playing(value)); // the engine may play the sound as its wrapper
+                if (active.test(value)) out.put(e.getKey(), sourceName(value));
+            }
+            for (SoundInstance games : engine) {
+                if (known.contains(games)) continue;
+                ISound view = legacy(games);
+                PLAYING.put(view, new java.lang.ref.WeakReference<>(games)); // so that a mod can ask for it and stop it
+                out.put(view, sourceName(games));
             }
         }
         return out;
