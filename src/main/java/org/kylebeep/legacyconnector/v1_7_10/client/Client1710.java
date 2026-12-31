@@ -90,6 +90,9 @@ public final class Client1710 {
             });
         }
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> IsbrhBlockModel.drawFailedAgain());
+        LoadingScreens1710.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
+                (net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> ReplacedKeys1710.tick());
         WorldScreenshotTest.register();
         ScreenEvents1710.register();
         org.kylebeep.legacyconnector.core.client.TooltipOnTop.register();
@@ -124,6 +127,8 @@ public final class Client1710 {
         modBus.addListener(Client1710::onModifyBaking);
         SharedItemModels.register(modBus);
         modBus.addListener(Client1710::onAddLayers);
+        // after the mods that add layers to the game's renderers
+        modBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, VanillaOverrides1710::onAddLayers);
     }
 
     /** Legacy armor is drawn by its own layer on players and humanoid mobs. */

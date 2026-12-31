@@ -604,8 +604,7 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
             String path = location.getPath();
             if (path.startsWith("builtin/")) return null;
             try {
-                var resource = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
-                        .getResource(new ResourceLocation(location.getNamespace(), (path.startsWith("models/") ? path : "models/" + path) + ".json"));
+                var resource = legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(new ResourceLocation(location.getNamespace(), (path.startsWith("models/") ? path : "models/" + path) + ".json"));
                 try (java.io.Reader reader = new java.io.InputStreamReader(resource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
                     var parent = legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelBlock.deserialize(reader);
                     parent.name = location.toString();

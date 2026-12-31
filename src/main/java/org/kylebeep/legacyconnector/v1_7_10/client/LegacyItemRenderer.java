@@ -468,7 +468,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
             int useRemaining = 0;
             if (holder != null) {
                 legacyHolder = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(holder);
-                if (holder.isUsingItem()) {
+                if (org.kylebeep.legacyconnector.client.ItemUseFrame.using(holder)) {
                     usingItem = ItemStack.mcc$wrap(holder.getUseItem());
                     useRemaining = org.kylebeep.legacyconnector.client.ItemUseFrame.remaining(holder);
                 }

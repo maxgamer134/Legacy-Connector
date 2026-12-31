@@ -10,7 +10,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_12_2.net.minecraftforge.event.CommandEvent;
 import legacyconnector.v1_12_2.net.minecraftforge.event.entity.item.ItemExpireEvent;
 import legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.SaplingGrowTreeEvent;
-import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event;
+import legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.TerrainGen;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import org.kylebeep.legacyconnector.core.ItemExpiry;
@@ -31,14 +31,15 @@ final class GameEvents1122 {
             var event = new ItemExpireEvent(item, stack.getItem().getEntityLifespan(stack, item.getEntityWorld()));
             if (EventBridge1122.post(event) && event.getExtraLife() >= 0) ItemExpiry.keep(e, event.getExtraLife(), before);
         });
-        MinecraftForge.TERRAIN_GEN_BUS.mcc$whenListened(SaplingGrowTreeEvent.class, () -> bus.addListener((net.neoforged.neoforge.event.level.BlockGrowFeatureEvent e) -> {
+        // through Forge's own method, which a coremod may have put code into
+        Runnable saplings = () -> bus.addListener((net.neoforged.neoforge.event.level.BlockGrowFeatureEvent e) -> {
             if (!(e.getLevel() instanceof net.minecraft.world.level.Level level) || !Saplings.growsTree(level.getBlockState(e.getPos()))) return;
             var at = e.getPos();
-            var event = new SaplingGrowTreeEvent(WorldBridge1122.wrap(level), new java.util.Random(e.getRandom().nextLong()),
-                    new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(at.getX(), at.getY(), at.getZ()));
-            MinecraftForge.TERRAIN_GEN_BUS.post(event);
-            if (event.getResult() == Event.Result.DENY) e.setCanceled(true);
-        }));
+            if (!TerrainGen.saplingGrowTree(WorldBridge1122.wrap(level), new java.util.Random(e.getRandom().nextLong()),
+                    new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(at.getX(), at.getY(), at.getZ()))) e.setCanceled(true);
+        });
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.lists("net/minecraftforge/event/terraingen/TerrainGen.saplingGrowTree(Lnet/minecraft/world/World;Ljava/util/Random;Lnet/minecraft/util/math/BlockPos;)")) saplings.run();
+        else MinecraftForge.TERRAIN_GEN_BUS.mcc$whenListened(SaplingGrowTreeEvent.class, saplings);
         bus.addListener(EventPriority.LOW, (net.neoforged.neoforge.event.CommandEvent e) -> {
             if (!EventBridge1122.wants(CommandEvent.class)) return;
             var parse = e.getParseResults();

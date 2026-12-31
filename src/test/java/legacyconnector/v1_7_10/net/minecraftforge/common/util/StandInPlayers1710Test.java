@@ -49,13 +49,26 @@ class StandInPlayers1710Test {
         Allocated.set(modern, net.minecraft.world.entity.player.Player.class, "foodData", new net.minecraft.world.food.FoodData());
         Allocated.set(modern, net.minecraft.server.level.ServerPlayer.class, "server", level.getServer());
         players().put(level, new HashMap<>(Map.of(profile, modern)));
+        before = placing(own());
         MinecraftForge.EVENT_BUS.register(listener);
     }
+
+    /** The players made for {@code new FakePlayer}: a test has no server to make one in. */
+    private static Object placing(Object now) throws ReflectiveOperationException {
+        var field = LegacyFakePlayers.class.getDeclaredField("placing");
+        field.setAccessible(true);
+        Object before = field.get(null);
+        field.set(null, now);
+        return before;
+    }
+
+    private Object before;
 
     @AfterEach
     void forget() throws Exception {
         MinecraftForge.EVENT_BUS.unregister(listener);
         players().remove(level);
+        placing(before);
     }
 
     @SuppressWarnings("unchecked")
@@ -95,6 +108,21 @@ class StandInPlayers1710Test {
         org.junit.jupiter.api.Assertions.assertNull(EntityPlayerMP.mcc$get$playerNetServerHandler(made));
         var handler = new legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer(null, null, made);
         assertSame(handler, EntityPlayerMP.mcc$get$playerNetServerHandler(made));
+    }
+
+    /** Forge's constructor made a player each time; only its factory keeps one for a profile. */
+    @Test
+    void twoOfOneProfileAreTwo() {
+        var world = (WorldServer) legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
+        var one = new FakePlayer(world, profile);
+        var two = new FakePlayer(world, profile);
+        org.junit.jupiter.api.Assertions.assertNotSame(one.mcc$entity, two.mcc$entity);
+        assertSame(one, org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(one.mcc$entity));
+        assertSame(two, org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.existing(two.mcc$entity));
+        var kept = FakePlayerFactory.get(world, profile);
+        org.junit.jupiter.api.Assertions.assertNotSame(one, kept);
+        org.junit.jupiter.api.Assertions.assertNotSame(two, kept);
+        assertSame(kept, FakePlayerFactory.get(world, profile));
     }
 
     private static Object making(Object now) throws ReflectiveOperationException {

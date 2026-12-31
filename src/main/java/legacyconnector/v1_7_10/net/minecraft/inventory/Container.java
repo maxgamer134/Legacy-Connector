@@ -399,7 +399,7 @@ public abstract class Container {
     }
 
     public void putStacksInSlots(ItemStack[] stacks) {
-        for (int i = 0; i < stacks.length; ++i) putStackInSlot(i, stacks[i]);
+        for (int i = 0; i < stacks.length; ++i) getSlot(i).putStack(stacks[i]);
     }
 
     /** Client side: receives values sent through {@link ICrafting#sendProgressBarUpdate}. */

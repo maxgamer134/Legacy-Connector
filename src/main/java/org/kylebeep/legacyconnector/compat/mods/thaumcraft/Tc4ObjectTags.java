@@ -16,6 +16,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import org.kylebeep.legacyconnector.core.LegacyMods;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -126,8 +127,8 @@ public final class Tc4ObjectTags {
 
     private static boolean isEmpty(Object aspects) {
         try {
-            return aspects != null && ((Integer) aspects.getClass().getMethod("size").invoke(aspects)) == 0;
-        } catch (ReflectiveOperationException | RuntimeException e) {
+            return aspects != null && ((Integer) Declared.publicMethod(aspects.getClass(), "size").invoke(aspects)) == 0;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             return false;
         }
     }
@@ -136,7 +137,7 @@ public final class Tc4ObjectTags {
     private static Object copyOf(Object value) {
         if (value == null || value instanceof int[]) return value;
         try {
-            return value.getClass().getMethod("copy").invoke(value);
+            return Declared.publicMethod(value.getClass(), "copy").invoke(value);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }

@@ -2980,6 +2980,16 @@ public abstract class Entity implements ICommandSender {
     public void func_145781_i(int id) {
     }
 
+    /** What the game's own entity behind this view holds instead of the watcher's slot {@code id}; null: the watcher holds it. */
+    public Object mcc$heldValue(int id) {
+        return null;
+    }
+
+    /** Gives the game's own entity behind this view what a mod writes in slot {@code id}; false: the watcher holds that slot. */
+    public boolean mcc$holdValue(int id, Object value) {
+        return false;
+    }
+
     /** Whether flowing water pushes the entity (flying players are not pushed). */
     public boolean isPushedByWater() {
         return true;

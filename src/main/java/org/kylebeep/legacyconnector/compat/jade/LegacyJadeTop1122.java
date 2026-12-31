@@ -1,16 +1,16 @@
 package org.kylebeep.legacyconnector.compat.jade;
 
-import java.util.List;
-import legacyconnector.v1_12_2.mcjty.theoneprobe.api.NumberFormat;
-import legacyconnector.v1_12_2.mcjty.theoneprobe.apiimpl.elements.ElementProgress;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.DiodeBlock;
+import net.minecraft.world.level.block.LeverBlock;
 import org.kylebeep.legacyconnector.compat.top.TopNode;
 import org.kylebeep.legacyconnector.compat.top.TopServer1122;
-import org.kylebeep.legacyconnector.compat.top.TopText1122;
+import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -19,15 +19,14 @@ import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
+import snownee.jade.api.JadeIds;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.BoxStyle;
 import snownee.jade.api.ui.IElement;
-import snownee.jade.api.ui.IElementHelper;
 
 /**
  * The One Probe (1.12.2) -> Jade bridge, Jade half: the providers legacy mods registered on TOP run on the server for the legacy block or entity the
- * player looks at ({@link TopServer1122}), their probe info travels in Jade's server data and is drawn here as tooltip lines: text with TOP's style
- * classes, item icons, progress bars. TOP shows extended information while the player sneaks; so does the server side here.
+ * player looks at ({@link TopServer1122}), their probe info travels in Jade's server data and is drawn here in Jade's tooltip
+ * ({@link TopElements1122}). TOP shows extended information while the player sneaks; so does the server side here.
  */
 final class LegacyJadeTop1122 {
     private static final ResourceLocation BLOCKS = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_top_blocks_1122");
@@ -40,19 +39,21 @@ final class LegacyJadeTop1122 {
     static void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(new Blocks(), net.minecraft.world.level.block.Block.class);
         registration.registerEntityComponent(new Entities(), net.minecraft.world.entity.Entity.class);
+        registration.addTooltipCollectedCallback((box, accessor) -> leaveOut(box.getTooltip(), accessor));
     }
 
     static void registerCommon(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(new BlockData(), net.minecraft.world.level.block.entity.BlockEntity.class);
+        // for the block, not the block entity: Jade asks these also where there is no block entity, and The One Probe asked for every block
+        registration.registerBlockDataProvider(new BlockData(), net.minecraft.world.level.block.Block.class);
         registration.registerEntityDataProvider(new EntityData(), net.minecraft.world.entity.Entity.class);
     }
 
     private static final class BlockData implements IServerDataProvider<BlockAccessor> {
         @Override
         public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            CompoundTag tree = TopServer1122.blockData(accessor.getPlayer(), accessor.getLevel(), accessor.getPosition(), accessor.getBlockState(),
+            CompoundTag look = TopServer1122.blockData(accessor.getPlayer(), accessor.getLevel(), accessor.getPosition(), accessor.getBlockState(),
                     accessor.getSide(), accessor.getHitResult().getLocation(), pick(accessor));
-            if (tree != null) data.put(TopServer1122.KEY, tree);
+            if (look != null) data.merge(look);
         }
 
         private static ItemStack pick(BlockAccessor accessor) {
@@ -77,8 +78,8 @@ final class LegacyJadeTop1122 {
     private static final class EntityData implements IServerDataProvider<EntityAccessor> {
         @Override
         public void appendServerData(CompoundTag data, EntityAccessor accessor) {
-            CompoundTag tree = TopServer1122.entityData(accessor.getPlayer(), accessor.getLevel(), accessor.getEntity(), accessor.getHitResult().getLocation());
-            if (tree != null) data.put(TopServer1122.KEY, tree);
+            CompoundTag look = TopServer1122.entityData(accessor.getPlayer(), accessor.getLevel(), accessor.getEntity(), accessor.getHitResult().getLocation());
+            if (look != null) data.merge(look);
         }
 
         @Override
@@ -116,68 +117,62 @@ final class LegacyJadeTop1122 {
         }
     }
 
-    private static String translate(String key) {
-        return legacyconnector.v1_12_2.net.minecraft.util.text.translation.I18n.translateToLocal(key);
-    }
-
     private static void draw(ITooltip tooltip, CompoundTag serverData, HolderLookup.Provider registries) {
         if (serverData == null || !serverData.contains(TopServer1122.KEY)) return;
         try {
-            TopNode root = TopNode.decode(serverData.getCompound(TopServer1122.KEY));
-            IElementHelper helper = IElementHelper.get();
-            for (List<TopNode> line : TopText1122.flatten(root)) {
-                boolean first = true;
-                for (TopNode leaf : line) {
-                    IElement element = element(helper, leaf, registries);
-                    if (element == null) continue;
-                    if (first) {
-                        tooltip.add(element);
-                        first = false;
-                    } else {
-                        tooltip.append(helper.spacer(3, 0));
-                        tooltip.append(element);
-                    }
-                }
+            // the box itself is a column: each of its parts is a line
+            if (!(TopNode.decode(serverData.getCompound(TopServer1122.KEY)) instanceof TopNode.Layout root)) return;
+            for (TopNode part : root.children()) {
+                IElement element = TopElements1122.of(part, registries);
+                if (element != null) tooltip.add(element);
             }
         } catch (RuntimeException e) {
             // a malformed tree draws nothing
         }
     }
 
-    private static IElement element(IElementHelper helper, TopNode node, HolderLookup.Provider registries) {
-        if (node instanceof TopNode.Text t) {
-            Component c = TopText1122.component(t.text(), LegacyJadeTop1122::translate);
-            return c.getString().isBlank() ? null : helper.text(c);
-        }
-        if (node instanceof TopNode.Entity e) return helper.text(Component.literal(e.name()));
-        if (node instanceof TopNode.Item i) {
-            ItemStack stack = ItemStack.parse(registries, i.stack()).orElse(ItemStack.EMPTY);
-            return stack.isEmpty() ? null : helper.smallItem(stack);
-        }
-        if (node instanceof TopNode.ItemLabel i) {
-            ItemStack stack = ItemStack.parse(registries, i.stack()).orElse(ItemStack.EMPTY);
-            return stack.isEmpty() ? null : helper.text(stack.getHoverName());
-        }
-        if (node instanceof TopNode.Progress p) {
-            float ratio = p.max() <= 0 ? 0f : (float) Math.max(0.0, Math.min(1.0, (double) p.current() / p.max()));
-            Component text = p.showText() ? Component.literal(progressText(p)) : Component.empty();
-            var style = helper.progressStyle().color(p.filled(), p.alternate());
-            return helper.progress(ratio, text, style, BoxStyle.getNestedBox(), false);
-        }
-        if (node instanceof TopNode.Custom c) {
-            var own = org.kylebeep.legacyconnector.compat.top.TopBridge1122.restore(c);
-            return own == null ? null : new LegacyElement1122(() -> new java.awt.Dimension(own.getWidth(), own.getHeight()), () -> own.render(0, 0));
-        }
-        return null;
+    /** Takes Jade's lines away that stand for what The One Probe would not have shown here. */
+    private static void leaveOut(ITooltip tooltip, Accessor<?> accessor) {
+        CompoundTag data = accessor.getServerData();
+        if (data == null || !data.contains(TopServer1122.REPLACED) && !data.contains(TopServer1122.OFF)) return;
+        boolean lever = accessor instanceof BlockAccessor b && (b.getBlock() instanceof LeverBlock || b.getBlock() instanceof DiodeBlock);
+        for (ResourceLocation line : linesOf(data.getBoolean(TopServer1122.REPLACED), data.getString(TopServer1122.OFF), lever)) tooltip.remove(line);
     }
 
-    /** The text TOP printed on a bar: prefix, the current value (and the maximum) in the bar's number format, suffix. */
-    static String progressText(TopNode.Progress p) {
-        NumberFormat[] formats = NumberFormat.values();
-        NumberFormat format = p.format() >= 0 && p.format() < formats.length ? formats[p.format()] : NumberFormat.FULL;
-        if (format == NumberFormat.NONE) return p.prefix() + p.suffix();
-        String text = p.prefix() + ElementProgress.format(p.current(), format, "");
-        if (p.max() > 0 && !p.life() && !p.armor()) text += " / " + ElementProgress.format(p.max(), format, "");
-        return text + p.suffix();
+    /** Jade's lines for the standard part (the name and the mod) and for the settings that are off. */
+    static Set<ResourceLocation> linesOf(boolean replaced, String off, boolean lever) {
+        Set<ResourceLocation> lines = new LinkedHashSet<>();
+        if (replaced) {
+            lines.add(JadeIds.CORE_OBJECT_NAME);
+            lines.add(JadeIds.CORE_MOD_NAME);
+        }
+        for (String setting : off.split(",")) {
+            switch (setting) {
+                case "energy" -> lines.add(JadeIds.UNIVERSAL_ENERGY_STORAGE);
+                case "tank" -> lines.add(JadeIds.UNIVERSAL_FLUID_STORAGE);
+                case "chest" -> lines.add(JadeIds.UNIVERSAL_ITEM_STORAGE);
+                case "mod" -> lines.add(JadeIds.CORE_MOD_NAME);
+                case "harvest" -> lines.add(JadeIds.MC_HARVEST_TOOL);
+                case "crop" -> lines.add(JadeIds.MC_CROP_PROGRESS);
+                case "brewing" -> lines.add(JadeIds.MC_BREWING_STAND);
+                // Jade has one line for the setting of a lever, a repeater or a comparator and for the power of other blocks
+                case "lever" -> {
+                    if (lever) lines.add(JadeIds.MC_REDSTONE);
+                }
+                case "redstone" -> {
+                    if (!lever) lines.add(JadeIds.MC_REDSTONE);
+                }
+                case "health" -> {
+                    lines.add(JadeIds.MC_ENTITY_HEALTH);
+                    lines.add(JadeIds.MC_ENTITY_ARMOR);
+                }
+                case "growth" -> lines.add(JadeIds.MC_MOB_GROWTH);
+                case "effects" -> lines.add(JadeIds.MC_POTION_EFFECTS);
+                case "owner" -> lines.add(JadeIds.MC_ANIMAL_OWNER);
+                case "horse" -> lines.add(JadeIds.MC_HORSE_STATS);
+                default -> { }
+            }
+        }
+        return lines;
     }
 }

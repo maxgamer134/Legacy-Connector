@@ -44,20 +44,28 @@ public final class EntityBridge1122 {
 
     private static void remember(net.minecraft.world.entity.Entity modern, Entity view) {
         if (!(modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122)) OWN_VIEWS.note(view.getClass());
-        ENTITIES.put(modern, view);
+        // the value of an entry holds its key: a host, which knows its own, is not kept until a sweep when a mod builds a mob and throws it away
+        if (own(modern) == view) ENTITIES.remove(modern);
+        else ENTITIES.put(modern, view);
         mirror(modern, view);
     }
 
-    /** Keeps a view on its entity too (perf.entityViewCache). The map stays the record of all views, for saving and sweeping. */
+    /** The legacy entity a host was made for; null for the game's own entities, and while the host is being made. */
+    private static Entity own(net.minecraft.world.entity.Entity modern) {
+        return modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122 host ? host.mcc$legacy() : null;
+    }
+
+    /** Keeps a view on its entity too (perf.entityViewCache). The map stays the record of the views of all entities that are no hosts, for saving and sweeping. */
     private static void mirror(net.minecraft.world.entity.Entity modern, Entity view) {
         if (org.kylebeep.legacyconnector.core.perf.Perf.ENTITY_VIEW_CACHE
                 && modern instanceof org.kylebeep.legacyconnector.core.perf.LegacyEntitySlots slots) slots.legacyconnector$setSlot1122(view);
     }
 
-    /** The view an entity has, or null: from the entity itself where it is kept there, else from the map. */
+    /** The view an entity has, or null: from the entity itself where it is kept there, else from the map or the host. */
     private static Entity known(net.minecraft.world.entity.Entity modern) {
         if (modern instanceof org.kylebeep.legacyconnector.core.perf.LegacyEntitySlots slots && slots.legacyconnector$slot1122() instanceof Entity view) return view;
-        return ENTITIES.get(modern);
+        Entity recorded = ENTITIES.get(modern);
+        return recorded != null ? recorded : own(modern);
     }
 
     /** Hosts and views for {@link org.kylebeep.legacyconnector.core.EntityViewSearch}. */
@@ -99,7 +107,7 @@ public final class EntityBridge1122 {
         if (modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122 host && host.mcc$legacy() instanceof Entity legacy) return legacy;
         Entity view = known(modern);
         if (view != null) return view;
-        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Own own && own.view instanceof Entity mods) return mods;
+        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Made own && own.view instanceof Entity mods) return mods;
         synchronized (ENTITIES) {
             view = ENTITIES.get(modern);
             if (view != null) return view;
@@ -158,7 +166,7 @@ public final class EntityBridge1122 {
 
     /** The view already made for a modern entity, or null (no view is created). */
     public static Entity existing(net.minecraft.world.entity.Entity modern) {
-        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Own own && own.view instanceof Entity mods) return mods;
+        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Made own && own.view instanceof Entity mods) return mods;
         return modern == null ? null : known(modern);
     }
 
@@ -274,7 +282,10 @@ public final class EntityBridge1122 {
     /** Registers a legacy object as the view of a modern entity (a host's legacy object, or a vanilla class a mod constructed). */
     public static void bind(Entity legacy, net.minecraft.world.entity.Entity modern) {
         legacy.mcc$entity = modern;
-        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Own own) own.view = legacy;
+        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Made made) {
+            made.calls(org.kylebeep.legacyconnector.v1_12_2.entity.PlayerCalls1122.of(legacy));
+        }
+        if (modern instanceof org.kylebeep.legacyconnector.core.LegacyFakePlayers.Made own && own.single()) own.view = legacy;
         else remember(modern, legacy);
     }
 

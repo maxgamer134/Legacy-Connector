@@ -111,7 +111,7 @@ public class NBTTagList extends NBTBase implements Iterable<NBTBase> {
     }
 
     public String getStringTagAt(int index) {
-        return index >= 0 && index < mcc$list.size() ? mcc$list.get(index).getAsString() : "";
+        return index >= 0 && index < mcc$list.size() ? org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.saved(mcc$list.get(index).getAsString()) : "";
     }
 
     public int tagCount() {

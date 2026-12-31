@@ -66,6 +66,27 @@ class EntitySounds1122Test {
         assertEquals(SoundEvents.STONE_PLACE, sound.getSound().value());
     }
 
+    /** 1.12.2's {@code WorldClient.playSound(player, ...)} posts nothing and tells nobody. */
+    @Test
+    void aClientAsksAndTellsNobody() throws Exception {
+        var level = org.kylebeep.legacyconnector.AClientLevel.of();
+        EntitySounds1122.LANE.ask(null, null, new PlayLevelSoundEvent.AtPosition(level, Vec3.ZERO, Holder.direct(SoundEvents.STONE_PLACE), SoundSource.BLOCKS, 1.0F, 1.0F));
+        var world = new legacyconnector.v1_12_2.net.minecraft.client.multiplayer.WorldClient((net.minecraft.world.level.Level) null);
+        var told = new ArrayList<String>();
+        world.addEventListener((legacyconnector.v1_12_2.net.minecraft.world.IWorldEventListener) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.world.IWorldEventListener.class}, (p, m, a) -> {
+                    if (m.getName().equals("equals")) return p == a[0];
+                    if (m.getName().equals("hashCode")) return 1;
+                    told.add(m.getName());
+                    return null;
+                }));
+        world.playSound(null, 1.0D, 2.0D, 3.0D, Sounds1122.legacy(SoundEvents.STONE_PLACE), SoundCategory.BLOCKS, 1.0F, 1.0F);
+        assertEquals(List.of(), ears.heard);
+        assertEquals(List.of(), told);
+        assertTrue(EntitySounds1122.quiet(level));
+        org.junit.jupiter.api.Assertions.assertFalse(EntitySounds1122.quiet(org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()).withServer()), "the server's");
+    }
+
     @Test
     void noSoundLeftIsSilence() {
         ears.refuse = true;

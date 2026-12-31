@@ -634,7 +634,11 @@ public final class CoremodSitesGame1122 {
     public static final Site PROFILER_END_START = CoremodSites.site("profiler section switched", new Class<?>[] {String.class},
             PROFILER + "func_76318_c(Ljava/lang/String;)V#head").returns(void.class);
 
-    private static final boolean PROFILER_LISTED = PROFILER_START.listed() || PROFILER_END.listed() || PROFILER_END_START.listed();
+    /** Profiler.endStartSection, at its end. Values: the profiler, the section. The shim's own profilers run such a hook themselves. */
+    public static final Site PROFILER_SWITCHED = CoremodSites.site("profiler section switched (end)", new Class<?>[] {
+            legacyconnector.v1_12_2.net.minecraft.profiler.Profiler.class, String.class}, PROFILER + "func_76318_c(Ljava/lang/String;)V#tail").returns(void.class).besideShim();
+
+    private static final boolean PROFILER_LISTED = PROFILER_START.listed() || PROFILER_END.listed() || PROFILER_END_START.listed() || PROFILER_SWITCHED.listed();
 
     public static boolean profilerListed() {
         return PROFILER_LISTED;
@@ -658,9 +662,23 @@ public final class CoremodSitesGame1122 {
         if (PROFILER_END_START.listed() && PROFILED_THREAD.get() && PROFILER_END_START.active()) PROFILER_END_START.fire(name);
     }
 
+    public static void profilerSwitched(String name) {
+        if (!PROFILER_SWITCHED.listed() || !PROFILED_THREAD.get() || !PROFILER_SWITCHED.active()) return;
+        // 1.12.2 had one profiler for the client and one for the server
+        PROFILER_SWITCHED.fire("Render thread".equals(Thread.currentThread().getName()) ? ClientProfiler.get()
+                : legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer.mcc$instance().profiler, name);
+    }
+
+    /** Names a client class: initialised on the render thread only. */
+    private static final class ClientProfiler {
+        static legacyconnector.v1_12_2.net.minecraft.profiler.Profiler get() {
+            return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().profiler;
+        }
+    }
+
     /** For the profiler methods that take a name supplier: whether a name is needed at all. */
     public static boolean profilerWantsName(boolean switching) {
-        return PROFILED_THREAD.get() && (switching ? PROFILER_END_START.listed() || PROFILER_START.listed() : PROFILER_START.listed());
+        return PROFILED_THREAD.get() && (switching ? PROFILER_END_START.listed() || PROFILER_SWITCHED.listed() || PROFILER_START.listed() : PROFILER_START.listed());
     }
 
     /** The shim's own profilers (legacy code's): the hooks run whatever the thread. */

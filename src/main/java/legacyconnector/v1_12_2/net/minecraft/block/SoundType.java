@@ -93,7 +93,18 @@ public class SoundType {
         if (converted == null) {
             converted = new net.neoforged.neoforge.common.util.DeferredSoundType(volume, pitch, () -> mcc$event(getBreakSound(), net.minecraft.sounds.SoundEvents.STONE_BREAK),
                     () -> mcc$event(getStepSound(), net.minecraft.sounds.SoundEvents.STONE_STEP), () -> mcc$event(getPlaceSound(), net.minecraft.sounds.SoundEvents.STONE_PLACE),
-                    () -> mcc$event(getHitSound(), net.minecraft.sounds.SoundEvents.STONE_HIT), () -> mcc$event(getFallSound(), net.minecraft.sounds.SoundEvents.STONE_FALL));
+                    () -> mcc$event(getHitSound(), net.minecraft.sounds.SoundEvents.STONE_HIT), () -> mcc$event(getFallSound(), net.minecraft.sounds.SoundEvents.STONE_FALL)) {
+                // 1.12.2 asked for these with every sound too: a mod's type may answer another each time
+                @Override
+                public float getVolume() {
+                    return legacyconnector.v1_12_2.net.minecraft.block.SoundType.this.getVolume();
+                }
+
+                @Override
+                public float getPitch() {
+                    return legacyconnector.v1_12_2.net.minecraft.block.SoundType.this.getPitch();
+                }
+            };
             mcc$converted = converted;
         }
         return converted;

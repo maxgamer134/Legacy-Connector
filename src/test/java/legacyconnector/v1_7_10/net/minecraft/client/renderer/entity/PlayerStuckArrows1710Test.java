@@ -28,6 +28,7 @@ class PlayerStuckArrows1710Test {
         // without models the helmet, cape and held item draw nothing; the helmet step would still read the inventory
         Probe renderer = Allocated.of(Probe.class);
         var player = Allocated.of(legacyconnector.v1_7_10.net.minecraft.client.entity.EntityOtherPlayerMP.class);
+        player.mcc$username = "Alex"; // asked for: one name has ears
         var bus = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
         NoHelmet noHelmet = new NoHelmet();
         bus.register(noHelmet);

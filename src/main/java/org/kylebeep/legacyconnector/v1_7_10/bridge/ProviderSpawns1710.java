@@ -82,7 +82,7 @@ public final class ProviderSpawns1710 {
         if (biomes) added(e, additions, category);
     }
 
-    /** On the land of a replaced Nether the mobs join that modern mods gave the game's, except inside a structure of the mod's with a list of its own. */
+    /** On the land of a replaced Nether the mobs join that the modern game and modern mods gave the game's, except inside a structure of the mod's with a list of its own. */
     public static void added(LevelEvent.PotentialSpawns e, org.kylebeep.legacyconnector.core.worldgen.NetherAdditions additions, MobCategory category) {
         if (additions == null) return;
         Set<EntityType<?>> before = listed(e);

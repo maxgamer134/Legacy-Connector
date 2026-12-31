@@ -81,6 +81,55 @@ public final class ClientGui1122 {
         return new LegacyMenu1122(type, windowId, inv, new Empty(), null);
     }
 
+    /** The window of an inventory with a container of the mod's own (see {@code OwnWindow1122}): the screen its GUI id names, over an empty inventory of its size. */
+    public static LegacyMenu1122 own(MenuType<LegacyMenu1122> type, int windowId, Inventory inv, int slots, String gui, net.minecraft.network.chat.Component title) {
+        try {
+            GuiContainer screen = screen(gui, EntityPlayer.mcc$get$inventory(player(inv.player)), new Local(title, slots));
+            return new LegacyMenu1122(type, windowId, inv, screen.inventorySlots, screen);
+        } catch (RuntimeException | LinkageError e) {
+            LoggerFactory.getLogger("LegacyConnector/Gui").error("The 1.12.2 screen {} failed to construct", gui, e);
+            return new LegacyMenu1122(type, windowId, inv, new Empty(), null);
+        }
+    }
+
+    /** {@code EntityPlayerSP.displayGUIChest}. */
+    private static GuiContainer screen(String gui, legacyconnector.v1_12_2.net.minecraft.entity.player.InventoryPlayer player,
+            legacyconnector.v1_12_2.net.minecraft.inventory.IInventory over) {
+        return switch (gui) {
+            case "minecraft:hopper" -> new legacyconnector.v1_12_2.net.minecraft.client.gui.GuiHopper(player, over);
+            case "minecraft:furnace" -> new legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiFurnace(player, over);
+            case "minecraft:brewing_stand" -> new legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiBrewingStand(player, over);
+            case "minecraft:beacon" -> new legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiBeacon(player, over);
+            case "minecraft:dispenser", "minecraft:dropper" -> new legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiDispenser(player, over);
+            case "minecraft:shulker_box" -> new legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiShulkerBox(player, over);
+            default -> new legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiChest(player, over);
+        };
+    }
+
+    /** The client's side of such an inventory (1.12's {@code ContainerLocalMenu}): it keeps the values the server sends for the progress bars. */
+    static final class Local extends legacyconnector.v1_12_2.net.minecraft.inventory.InventoryBasic {
+        private final java.util.Map<Integer, Integer> values = new java.util.HashMap<>();
+
+        Local(net.minecraft.network.chat.Component title, int slots) {
+            super(title.getString(), true, slots);
+        }
+
+        @Override
+        public int getField(int id) {
+            return values.getOrDefault(id, 0);
+        }
+
+        @Override
+        public void setField(int id, int value) {
+            values.put(id, value);
+        }
+
+        @Override
+        public int getFieldCount() {
+            return values.size();
+        }
+    }
+
     public static LegacyMenu1122 createMenu(MenuType<LegacyMenu1122> type, IGuiHandler handler, int windowId, Inventory inv, int id, int x, int y, int z) {
         Object gui = null;
         if (handler != null) {
@@ -242,6 +291,14 @@ public final class ClientGui1122 {
                     screen instanceof legacyconnector.v1_12_2.net.minecraft.client.gui.GuiChat chat ? chat.mcc$defaultText() : "");
             default -> null;
         };
+    }
+
+    /** A mod assigned the field of the open screen. */
+    public static void assigned(GuiScreen screen) {
+        var open = Minecraft.getInstance().screen;
+        var viewed = screen instanceof ScreenEvents1122.Modern view ? view.mcc$modern() : null;
+        if (screen == null ? org.kylebeep.legacyconnector.core.client.AssignedScreen.closes(open)
+                : org.kylebeep.legacyconnector.core.client.AssignedScreen.shows(open, viewed)) display(screen);
     }
 
     /** The legacy screen showing, or a placeholder for any other open screen (legacy code mostly asks whether one is open). */

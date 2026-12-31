@@ -295,7 +295,7 @@ public final class CoremodClientSites {
             if (mc == null || mc.entityRenderer == null) return;
             org.joml.Matrix4f m = drawnTurn(() -> CoremodSites.Client.CAMERA_START.fire(mc.entityRenderer, (float) e.getPartialTick()), "camera orientation (start)");
             if (m != null) {
-                float[] angles = turnView(new org.joml.Matrix3f(m), e.getRoll(), e.getPitch(), e.getYaw());
+                float[] angles = turnView(new org.joml.Matrix3f(m), e.getRoll(), e.getPitch(), e.getYaw(), seenFromTheFront());
                 e.setRoll(angles[0]);
                 e.setPitch(angles[1]);
                 e.setYaw(angles[2]);
@@ -344,6 +344,21 @@ public final class CoremodClientSites {
             RenderContext.end();
             RenderContext.restoreMatrixMode(mode);
         }
+    }
+
+    /** Whether the game turns the camera round after the camera event (yaw + 180, pitch and roll the other way): the third person view from the front. */
+    static boolean seenFromTheFront() {
+        return net.minecraft.client.Minecraft.getInstance().options.getCameraType().isMirrored();
+    }
+
+    /**
+     * {@link #turnView(org.joml.Matrix3f, float, float, float)} for angles the game still turns round ({@link #seenFromTheFront}). 1.7.10 drew the hook's turn
+     * in front of that half turn as well, so it belongs to the view that is seen: put before the angles as they come, a bank to the left was one to the right.
+     */
+    static float[] turnView(org.joml.Matrix3f turn, float roll, float pitch, float yaw, boolean front) {
+        if (!front) return turnView(turn, roll, pitch, yaw);
+        float[] seen = turnView(turn, -roll, -pitch, yaw + 180.0F);
+        return new float[] {-seen[0], -seen[1], seen[2] - 180.0F};
     }
 
     /**

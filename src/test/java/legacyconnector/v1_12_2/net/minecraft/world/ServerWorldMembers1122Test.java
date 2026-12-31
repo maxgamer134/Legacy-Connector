@@ -25,6 +25,7 @@ import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.DimensionDataStorage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,6 +38,12 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
 class ServerWorldMembers1122Test {
     @TempDir
     Path dir;
+
+    /** Reading a file queues a clean-up of the folder too: it fails once the folder is gone, in whichever test waits for the IO worker next. */
+    @AfterEach
+    void finishFileWork() {
+        net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
+    }
 
     @BeforeAll
     static void boot() {

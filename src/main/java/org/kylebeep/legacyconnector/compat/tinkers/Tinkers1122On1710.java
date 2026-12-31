@@ -15,6 +15,7 @@ import java.util.zip.CRC32;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLInterModComms;
 import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import net.neoforged.fml.ModList;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.FluidBridge;
@@ -343,8 +344,8 @@ public final class Tinkers1122On1710 {
         try {
             for (Object integration : (Collection<?>) registry.getMethod("getMaterialIntegrations").invoke(null)) {
                 try {
-                    asOriginal(() -> integration.getClass().getMethod("preInit").invoke(integration)); // the owner of what it registers
-                    asOriginal(() -> integration.getClass().getMethod("integrate").invoke(integration));
+                    asOriginal(() -> Declared.publicMethod(integration.getClass(), "preInit").invoke(integration)); // the owner of what it registers
+                    asOriginal(() -> Declared.publicMethod(integration.getClass(), "integrate").invoke(integration));
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                     LOG.debug("A material integration failed: {}", e.toString());
                 }
@@ -390,7 +391,7 @@ public final class Tinkers1122On1710 {
                 if (own != null && !originals.contains(material)) ToolStandIns1122.traitsOnly(own, material);
                 continue;
             }
-            Method stats = material.getClass().getMethod("getStats", String.class);
+            Method stats = Declared.publicMethod(material.getClass(), "getStats", String.class);
             Object head = stats.invoke(material, "head");
             if (head == null) continue;
             Object handle = stats.invoke(material, "handle");
@@ -429,11 +430,11 @@ public final class Tinkers1122On1710 {
             var fluid = fluids.get(identifier) instanceof legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid f ? fluid1710(f) : null;
             // part builder: the material's own items, and its ingot or gem by ore name; what 1.12.2 only casts is only cast here too
             List<legacyconnector.v1_7_10.net.minecraft.item.ItemStack> items = new ArrayList<>();
-            if (fluid == null || (boolean) material.getClass().getMethod("isCraftable").invoke(material)) {
+            if (fluid == null || (boolean) Declared.publicMethod(material.getClass(), "isCraftable").invoke(material)) {
                 try {
-                    var representative = item1710(material.getClass().getMethod("getRepresentativeItem").invoke(material));
+                    var representative = item1710(Declared.publicMethod(material.getClass(), "getRepresentativeItem").invoke(material));
                     if (representative != null) items.add(representative);
-                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
                     // no representative item
                 }
                 if (suffix != null) {
@@ -458,7 +459,7 @@ public final class Tinkers1122On1710 {
                 casting.setInteger("Amount", 144);
                 FMLInterModComms.sendMessage(TINKERS, "addPartCastingMaterial", casting);
                 if (suffix != null) {
-                    oreMelting(fluid, suffix.toString(), head.getClass().getField("harvestLevel").getInt(head), null);
+                    oreMelting(fluid, suffix.toString(), Declared.publicField(head.getClass(), "harvestLevel").getInt(head), null);
                     melted.add(suffix.toString());
                 }
             }
@@ -517,8 +518,8 @@ public final class Tinkers1122On1710 {
             var out = stack1710(field(recipe, "output"));
             Object input = field(recipe, "input");
             if (out == null || input == null) continue;
-            int temperature = recipe.getClass().getField("temperature").getInt(recipe);
-            for (Object in : (Collection<?>) input.getClass().getMethod("getInputs").invoke(input)) {
+            int temperature = Declared.publicField(recipe.getClass(), "temperature").getInt(recipe);
+            for (Object in : (Collection<?>) Declared.publicMethod(input.getClass(), "getInputs").invoke(input)) {
                 var stack = item1710(in);
                 if (stack == null) continue;
                 sendMelting(stack, stack, out.getFluid(), out.amount, Math.max(300, temperature));
@@ -534,8 +535,8 @@ public final class Tinkers1122On1710 {
                 legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack[].class);
         int count = 0;
         for (Object alloy : (Collection<?>) registry.getMethod("getAlloys").invoke(null)) {
-            var result = stack1710(alloy.getClass().getMethod("getResult").invoke(alloy));
-            List<?> parts = (List<?>) alloy.getClass().getMethod("getFluids").invoke(alloy);
+            var result = stack1710(Declared.publicMethod(alloy.getClass(), "getResult").invoke(alloy));
+            List<?> parts = (List<?>) Declared.publicMethod(alloy.getClass(), "getFluids").invoke(alloy);
             if (result == null || parts == null || parts.isEmpty()) continue;
             var inputs = new legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack[parts.size()];
             boolean ok = true;
@@ -549,26 +550,26 @@ public final class Tinkers1122On1710 {
 
     private static int casting(Class<?> registry, String list, String table, ClassLoader loader) throws ReflectiveOperationException {
         Object casting = Class.forName("tconstruct.library.TConstructRegistry", true, loader).getMethod(table).invoke(null);
-        Method add = casting.getClass().getMethod("addCastingRecipe", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class,
+        Method add = Declared.publicMethod(casting.getClass(), "addCastingRecipe", legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class,
                 legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack.class, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, boolean.class, int.class);
         int count = 0;
         for (Object recipe : (Collection<?>) registry.getMethod(list).invoke(null)) {
             try {
-                var output = cast1710(recipe.getClass().getMethod("getResult").invoke(recipe), loader);
-                var fluid = stack1710(recipe.getClass().getMethod("getFluid").invoke(recipe));
+                var output = cast1710(Declared.publicMethod(recipe.getClass(), "getResult").invoke(recipe), loader);
+                var fluid = stack1710(Declared.publicMethod(recipe.getClass(), "getFluid").invoke(recipe));
                 if (output == null || fluid == null) continue;
                 legacyconnector.v1_7_10.net.minecraft.item.ItemStack cast = null;
                 Object match = field(recipe, "cast");
                 if (match != null) {
-                    List<?> casts = (List<?>) match.getClass().getMethod("getInputs").invoke(match);
+                    List<?> casts = (List<?>) Declared.publicMethod(match.getClass(), "getInputs").invoke(match);
                     if (casts != null && !casts.isEmpty()) cast = cast1710(casts.get(0), loader);
                     if (cast == null) continue; // a cast this game does not have
                 }
-                boolean consumes = (boolean) recipe.getClass().getMethod("consumesCast").invoke(recipe);
-                int time = (int) recipe.getClass().getMethod("getTime").invoke(recipe);
+                boolean consumes = (boolean) Declared.publicMethod(recipe.getClass(), "consumesCast").invoke(recipe);
+                int time = (int) Declared.publicMethod(recipe.getClass(), "getTime").invoke(recipe);
                 add.invoke(casting, output, fluid, cast, consumes, Math.max(1, time));
                 count++;
-            } catch (ReflectiveOperationException | RuntimeException e) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 LOG.debug("A casting recipe was not carried over: {}", e.toString());
             }
         }
@@ -608,8 +609,8 @@ public final class Tinkers1122On1710 {
                 int amount = (Integer) shape[1];
                 var poured = new legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack(fluid, amount);
                 Object casting = tc.getMethod((String) shape[2]).invoke(null);
-                if (casting.getClass().getMethod("getCastingRecipe", fluid1710, stack1710).invoke(casting, poured, cast) != null) continue;
-                casting.getClass().getMethod("addCastingRecipe", stack1710, fluid1710, stack1710, boolean.class, int.class)
+                if (Declared.publicMethod(casting.getClass(), "getCastingRecipe", fluid1710, stack1710).invoke(casting, poured, cast) != null) continue;
+                Declared.publicMethod(casting.getClass(), "addCastingRecipe", stack1710, fluid1710, stack1710, boolean.class, int.class)
                         .invoke(casting, output, poured, cast, false, Math.max(1, (int) cooling.invoke(null, metal.getValue(), amount)));
                 count++;
             }

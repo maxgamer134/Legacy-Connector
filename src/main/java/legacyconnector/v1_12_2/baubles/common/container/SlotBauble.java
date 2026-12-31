@@ -1,5 +1,7 @@
 package legacyconnector.v1_12_2.baubles.common.container;
 
+import legacyconnector.v1_12_2.baubles.api.IBauble;
+import legacyconnector.v1_12_2.baubles.api.cap.BaublesCapabilities;
 import legacyconnector.v1_12_2.baubles.api.cap.IBaublesItemHandler;
 import legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
@@ -25,10 +27,39 @@ public class SlotBauble extends SlotItemHandler {
     public boolean canTakeStack(EntityPlayer playerIn) {
         ItemStack stack = getStack();
         if (stack.isEmpty()) return false;
-        var cap = legacyconnector.v1_12_2.baubles.api.cap.BaublesCapabilities.CAPABILITY_ITEM_BAUBLE;
-        var b = stack.getItem() instanceof legacyconnector.v1_12_2.baubles.api.IBauble i ? i : cap == null ? null : stack.getCapability(cap, null);
-        if (b != null) return b.canUnequip(stack, playerIn);
-        return true;
+        IBauble bauble = BaublesCapabilities.mcc$bauble(stack);
+        // a slot of the Curios view can hold a modern curio, which has no say here
+        return bauble == null || bauble.canUnequip(stack, playerIn);
+    }
+
+    private boolean blocked() {
+        return ((IBaublesItemHandler) getItemHandler()).isEventBlocked();
+    }
+
+    @Override
+    public ItemStack onTake(EntityPlayer playerIn, ItemStack stack) {
+        if (!getHasStack() && !blocked()) {
+            IBauble bauble = BaublesCapabilities.mcc$bauble(stack);
+            if (bauble != null) bauble.onUnequipped(stack, playerIn);
+        }
+        super.onTake(playerIn, stack);
+        return stack;
+    }
+
+    @Override
+    public void putStack(ItemStack stack) {
+        ItemStack worn = getStack();
+        if (!worn.isEmpty() && !ItemStack.areItemStacksEqual(stack, worn) && !blocked()) {
+            IBauble bauble = BaublesCapabilities.mcc$bauble(worn);
+            if (bauble != null) bauble.onUnequipped(worn, player);
+        }
+        ItemStack before = getStack().copy();
+        super.putStack(stack);
+        worn = getStack();
+        if (!worn.isEmpty() && !ItemStack.areItemStacksEqual(before, worn) && !blocked()) {
+            IBauble bauble = BaublesCapabilities.mcc$bauble(worn);
+            if (bauble != null) bauble.onEquipped(worn, player);
+        }
     }
 
     @Override

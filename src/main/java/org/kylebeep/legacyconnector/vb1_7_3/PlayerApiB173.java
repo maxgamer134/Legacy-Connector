@@ -10,6 +10,7 @@ import legacyconnector.vb1_7_3.net.minecraft.entity.player.ClientPlayerEntity;
 import legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound;
 import legacyconnector.vb1_7_3.net.minecraft.src.PlayerBase;
 import legacyconnector.vb1_7_3.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /** Registered PlayerAPI extensions belong to the stable legacy player view. */
 public final class PlayerApiB173 {
@@ -67,7 +68,7 @@ public final class PlayerApiB173 {
                 if(state.bases.containsKey(type))continue;
                 try{
                     PlayerBase base=withPlayer(player,()->{
-                        try{return (PlayerBase)type.getConstructor(ClientPlayerEntity.class).newInstance(player);}
+                        try{return (PlayerBase)Declared.publicConstructor(type,ClientPlayerEntity.class).newInstance(player);}
                         catch(ReflectiveOperationException error){throw new IllegalStateException("Cannot construct PlayerBase "+type.getName(),error.getCause()==null?error:error.getCause());}
                     });
                     state.bases.put(type,base);

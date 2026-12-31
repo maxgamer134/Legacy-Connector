@@ -9,6 +9,7 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderLiving
 import legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase;
 import legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122;
 
 /** 1.12.2 biped armour layer: armour on the 1.0-inflated biped (0.5 for leggings), only the parts of the slot shown. */
@@ -62,7 +63,7 @@ public class LayerBipedArmor extends LayerArmorBase<ModelBiped> {
         Object item = itemStack.getItem();
         Optional<Method> hook = MODEL_HOOKS.computeIfAbsent(item.getClass(), c -> {
             try {
-                return Optional.of(c.getMethod("getArmorModel", EntityLivingBase.class, ItemStack.class, EntityEquipmentSlot.class, ModelBiped.class));
+                return Optional.of(Declared.publicMethod(c, "getArmorModel", EntityLivingBase.class, ItemStack.class, EntityEquipmentSlot.class, ModelBiped.class));
             } catch (NoSuchMethodException e) {
                 return Optional.empty();
             }

@@ -28,22 +28,24 @@ public final class LegacyGeneration {
     private static volatile boolean modeLogged;
 
     /**
-     * Whether a mod runs the game's feature step on parallel workers (C2ME; vanilla runs it on one queue per level). Nothing in the layer
+     * Whether a mod runs the game's feature step on parallel workers (C2ME, Generator Accelerator; vanilla runs it on one queue per level). Nothing in the layer
      * depends on the answer, the monitors and mod locks hold either way; it only goes to the log once, so a report says how its legacy
      * generation ran. ScalableLux parallelizes lighting, which runs no legacy code.
      */
     public static boolean parallelFeatures() {
         var list = net.neoforged.fml.ModList.get();
         boolean c2me = list != null && list.isLoaded("c2me");
+        boolean accelerator = org.kylebeep.legacyconnector.compat.generatoraccelerator.AcceleratorHooks.installed();
         if (!modeLogged) {
             modeLogged = true;
             boolean lux = list != null && list.isLoaded("scalablelux");
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/WorldGen").info(
                     "Legacy generation: {} feature step{}; legacy code holds its mod's generation monitor and lock (one call per mod at a time), "
-                            + "different mods run in parallel", c2me ? "C2ME's parallel" : "the game's serial",
+                            + "different mods run in parallel", c2me ? "C2ME's parallel"
+                            : accelerator ? "Generator Accelerator's parallel" : "the game's serial",
                     lux ? ", ScalableLux lighting (runs no legacy code)" : "");
         }
-        return c2me;
+        return c2me || accelerator;
     }
 
     /** The generation monitor of the mod whose code {@code legacy} is (a chunk provider, a chunk manager). */

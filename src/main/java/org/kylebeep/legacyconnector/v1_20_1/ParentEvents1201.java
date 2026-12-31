@@ -92,6 +92,18 @@ public final class ParentEvents1201 {
         return out;
     }
 
+    /** Whether the bus takes the class: it refuses, for listeners and for posting alike, one with an abstract parent below a concrete event. */
+    private static boolean accepted(Class<?> type) {
+        boolean abstractBelow = false;
+        for (Class<?> p = type.getSuperclass(); p != null && p != Object.class; p = p.getSuperclass()) {
+            // read upwards: once a parent is abstract, everything above it has to be
+            if (!Modifier.isAbstract(p.getModifiers())) {
+                if (abstractBelow) return false;
+            } else abstractBelow = true;
+        }
+        return true;
+    }
+
     /**
      * The classes of {@code candidates} to register for a listener of {@code base}: concrete, and none that has a concrete parent below the base, as NeoForge
      * passes such an event on to its parent's listeners itself (a listener of {@code BlockEvent} got {@code EntityMultiPlaceEvent} twice).
@@ -105,6 +117,7 @@ public final class ParentEvents1201 {
             if (IModBusEvent.class.isAssignableFrom(c) && !IModBusEvent.class.isAssignableFrom(base)) continue;
             // a listener of the NeoForge event's own two-part parent (LivingDamageEvent of 1.21.1) names it and gets it
             if (NOT_IN_FORGE.contains(c.getName()) && c.getDeclaringClass() != base) continue;
+            if (!accepted(c)) continue;
             boolean passedOn = false;
             for (Class<?> p = c.getSuperclass(); p != null && p != base; p = p.getSuperclass()) passedOn |= !Modifier.isAbstract(p.getModifiers());
             if (!passedOn) out.add((Class<? extends Event>) c);

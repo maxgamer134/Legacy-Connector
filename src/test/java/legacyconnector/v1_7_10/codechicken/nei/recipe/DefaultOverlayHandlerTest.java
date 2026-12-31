@@ -33,7 +33,7 @@ class DefaultOverlayHandlerTest {
     private final Item stick = Items.stick;
     private final DefaultOverlayHandler handler = new DefaultOverlayHandler();
 
-    private static PositionedStack at(int x, Object... alternatives) {
+    private static PositionedStack at(int x, ItemStack... alternatives) {
         return new PositionedStack(alternatives, x, 0, false);
     }
 

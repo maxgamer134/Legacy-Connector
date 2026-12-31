@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Class path scans of ClassGraph, the scanner some old mods bundle: one scan reads every class of the game and of all mods, and a mod that looks for the
@@ -129,7 +130,7 @@ public final class ClassScans {
 
     private static Object call(Object target, String name) {
         try {
-            Method method = target.getClass().getMethod(name);
+            Method method = Declared.publicMethod(target.getClass(), name);
             return ModuleReaders.invoke(method, target);
         } catch (java.lang.reflect.InvocationTargetException e) {
             throw thrown(e.getCause() == null ? e : e.getCause());

@@ -240,7 +240,7 @@ class FmlPipelineTest {
         for (String family : new String[] {"1.7.10-fml", "1.12.2-fml"}) {
             seen.clear();
             game.clear();
-            var large = new ClientboundCustomPayloadPacket(new LegacyPayload(family, "nobody's", 0, new byte[1048577]));
+            var large = new ClientboundCustomPayloadPacket(new LegacyPayload(family, "nobody's", 0, new byte[family.startsWith("1.7") ? 2097051 : 1048577]));
             var toServer = new ServerboundCustomPayloadPacket(new LegacyPayload(family, "nobody's", 0, new byte[32768]));
             channel.writeInbound(large, toServer);
             assertEquals(List.of(large, toServer), seen, family);

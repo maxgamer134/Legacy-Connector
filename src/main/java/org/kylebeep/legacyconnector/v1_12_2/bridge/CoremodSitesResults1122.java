@@ -38,6 +38,20 @@ public final class CoremodSitesResults1122 {
     /** EnchantmentHelper.getEnchantmentLevel, the answer. Values: the level, the enchantment, the stack. */
     public static final Site ENCHANTMENT_LEVEL = CoremodSites.site("enchantment level of a stack", new Class<?>[] {int.class, Enchantment.class, STACK},
             HELPER + "func_77506_a(Lnet/minecraft/enchantment/Enchantment;Lnet/minecraft/item/ItemStack;)I#tail").returns(int.class);
+    /** The same method, first thing. Values: the enchantment, the stack. */
+    public static final Site ENCHANTMENT_LEVEL_START = CoremodSites.site("enchantment level of a stack (start)", new Class<?>[] {Enchantment.class, STACK},
+            HELPER + "func_77506_a(Lnet/minecraft/enchantment/Enchantment;Lnet/minecraft/item/ItemStack;)I#head").returns(void.class);
+    private static final boolean LEVEL_LISTED = ENCHANTMENT_LEVEL.listed() || ENCHANTMENT_LEVEL_START.listed();
+
+    /** Whether a coremod hooks how the level of an enchantment is asked. */
+    public static boolean levelListed() {
+        return LEVEL_LISTED;
+    }
+
+    private static boolean levelActive() {
+        return LEVEL_LISTED && (ENCHANTMENT_LEVEL.active() || ENCHANTMENT_LEVEL_START.active());
+    }
+
     /** EnchantmentHelper.getEnchantments, the answer. Values: the map, the stack. */
     public static final Site ENCHANTMENT_MAP = CoremodSites.site("enchantments of a stack", new Class<?>[] {Map.class, STACK},
             HELPER + "func_82781_a(Lnet/minecraft/item/ItemStack;)Ljava/util/Map;#tail").returns(Map.class);
@@ -63,7 +77,7 @@ public final class CoremodSitesResults1122 {
 
     /** Wiring of the places that are an event of the modern game (called from {@link CoremodSitesMore1122#register}). */
     static void register(net.neoforged.bus.api.IEventBus gameBus) {
-        if (ENCHANTMENT_LEVEL.listed() || ENCHANTMENT_MAP.listed()) gameBus.addListener(CoremodSitesResults1122::levels);
+        if (LEVEL_LISTED || ENCHANTMENT_MAP.listed()) gameBus.addListener(CoremodSitesResults1122::levels);
         if (EFFECT_NEW.listed() || EFFECT_CHANGED.listed()) gameBus.addListener(CoremodSitesResults1122::effectAdded);
     }
 
@@ -91,7 +105,7 @@ public final class CoremodSitesResults1122 {
     private static void answer(GetEnchantmentLevelEvent event) {
         var target = event.getTargetEnchant();
         if (target != null) {
-            if (!ENCHANTMENT_LEVEL.listed() || !ENCHANTMENT_LEVEL.active()) return;
+            if (!levelActive()) return;
             Enchantment enchantment = legacy(target);
             if (enchantment == null) return;
             int level = event.getEnchantments().getLevel(target);
@@ -134,7 +148,7 @@ public final class CoremodSitesResults1122 {
 
     /** The shim's EnchantmentHelper.getEnchantmentLevel: the level after the hooks. */
     public static int legacyLevel(int level, Enchantment enchantment, ItemStack stack) {
-        if (ASKING.get() != null || !ENCHANTMENT_LEVEL.listed() || !ENCHANTMENT_LEVEL.active()) return level;
+        if (ASKING.get() != null || !levelActive()) return level;
         ASKING.set(Boolean.TRUE);
         try {
             return hookedLevel(level, enchantment, stack);
@@ -144,6 +158,8 @@ public final class CoremodSitesResults1122 {
     }
 
     private static int hookedLevel(int level, Enchantment enchantment, ItemStack stack) {
+        if (ENCHANTMENT_LEVEL_START.listed() && ENCHANTMENT_LEVEL_START.active()) ENCHANTMENT_LEVEL_START.fire(enchantment, stack);
+        if (!ENCHANTMENT_LEVEL.listed() || !ENCHANTMENT_LEVEL.active()) return level;
         return ENCHANTMENT_LEVEL.modify(0, level, enchantment, stack) instanceof Number n ? n.intValue() : level;
     }
 

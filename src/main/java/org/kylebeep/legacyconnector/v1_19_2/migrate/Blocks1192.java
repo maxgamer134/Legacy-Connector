@@ -142,4 +142,28 @@ public final class Blocks1192 {
     public static net.minecraft.resources.ResourceKey mushroomFeature(java.util.function.Supplier supplier) {
         return LateFeatures1192.placeholder(supplier);
     }
+
+    /**
+     * {@code container.canPlaceLiquid(level, pos, state, fluid)} asked by a mod's code: up to 1.19.2 a waterlogged block had no room for more water, where
+     * 1.21.1 says yes and then places none, so a machine that emptied its tank on that word lost the water.
+     */
+    public static boolean canPlaceLiquid(net.minecraft.world.level.block.LiquidBlockContainer container, net.minecraft.world.level.BlockGetter level,
+            net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.material.Fluid fluid) {
+        if (container instanceof net.minecraft.world.level.block.SimpleWaterloggedBlock && fluid == net.minecraft.world.level.material.Fluids.WATER
+                && state.getOptionalValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED).orElse(false)) return false;
+        return container.canPlaceLiquid(null, level, pos, state, fluid);
+    }
+
+    /** Whether {@code state} is a waterlogged block of a mod made for 1.19.2 or older, whose block answered no to more water ({@code SimpleWaterloggedBlockMixin}). */
+    public static boolean oldWetBlock(net.minecraft.world.level.block.state.BlockState state) {
+        if (!state.getOptionalValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED).orElse(false)) return false;
+        String mod = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace();
+        return org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds().contains(mod)
+                && noMoreWater(org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.sourceVersion(mod));
+    }
+
+    /** Read in the classes of 1.16.5, 1.18.2 and 1.19.2 (no) and 1.20.1 (yes). */
+    static boolean noMoreWater(String version) {
+        return !version.equals("1.20.1");
+    }
 }

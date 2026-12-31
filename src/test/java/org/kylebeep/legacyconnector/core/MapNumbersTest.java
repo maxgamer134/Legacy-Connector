@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.saveddata.maps.MapIndex;
 import net.minecraft.world.level.storage.DimensionDataStorage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,6 +16,12 @@ import org.kylebeep.legacyconnector.GameForTests;
 class MapNumbersTest {
     @TempDir
     Path dir;
+
+    /** Reading a file queues a clean-up of the folder too: it fails once the folder is gone, in whichever test waits for the IO worker next. */
+    @AfterEach
+    void finishFileWork() {
+        net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
+    }
 
     @BeforeAll
     static void bootstrap() {

@@ -135,7 +135,7 @@ public final class TopSelfTest1122 {
 
     private static List<String> lines(net.minecraft.nbt.CompoundTag tag, TopBridge1122.StackEncoder stacks) {
         if (tag == null) return List.of();
-        TopNode node = TopNode.decode(tag);
+        TopNode node = TopNode.decode(tag.getCompound(TopServer1122.KEY));
         return node == null ? List.of() : TopBridge1122.describe(node, stacks);
     }
 }

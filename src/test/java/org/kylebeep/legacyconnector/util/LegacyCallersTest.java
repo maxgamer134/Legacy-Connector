@@ -78,6 +78,17 @@ class LegacyCallersTest {
         assertFalse(LegacyCallers.fromTranslatedJar(inModule(dir, "nativemod", null)));
     }
 
+    /** What Forge changed in the game counts for a Forge mod only: a Fabric mod of the same version knew the plain game. */
+    @Test
+    void theForgeAModWasWrittenWith(@TempDir(cleanup = CleanupMode.NEVER) Path dir) throws Exception {
+        assertEquals("1.20.1", LegacyCallers.forgeOf(inModule(dir, "newforge", "{\"legacyVersion\": \"1.20.1\"}")));
+        assertEquals("1.16.5", LegacyCallers.forgeOf(inModule(dir, "oldforge", "{\"legacyVersion\": \"1.20.1\", \"sourceVersion\": \"1.16.5\"}")));
+        assertEquals("", LegacyCallers.forgeOf(inModule(dir, "oldfabric",
+                "{\"legacyVersion\": \"1.20.1\", \"sourceVersion\": \"1.16.5\", \"modLoader\": \"fabric\"}")));
+        assertEquals("", LegacyCallers.forgeOf(inModule(dir, "nativeforge", null)));
+        assertEquals("", LegacyCallers.forgeOf(LegacyCallersTest.class));
+    }
+
     @Test
     void classesOfNoTranslatedJarWereWrittenForNoVersion() {
         assertTrue(LegacyCallers.writtenFor(String.class).isEmpty());

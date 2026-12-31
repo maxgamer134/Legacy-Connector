@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.events.ContainerEventHandler;
 public final class WindowClicks {
     private boolean reached;
     private boolean kept;
+    private boolean asking;
 
     /** The game's own handling was called: by the window's super call, or because it overrides nothing. */
     public void reached() {
@@ -19,10 +20,12 @@ public final class WindowClicks {
     /** Before the window is given a press or a release. */
     public void begin() {
         reached = false;
+        asking = true;
     }
 
     /** After the press: true when the hosting screen clicks. {@code hostOwned}: the window sent a click the host does in its place. */
     public boolean pressed(boolean hostOwned) {
+        asking = false;
         kept = !reached && !hostOwned;
         return !kept;
     }
@@ -44,6 +47,11 @@ public final class WindowClicks {
         if (pressed && screen.getFocused() != null) screen.getFocused().mouseReleased(x, y, button);
     }
 
+    /** Whether the hosting screen is giving the window a press or a release now. Outside of that a mod calls the window itself. */
+    public boolean asking() {
+        return asking;
+    }
+
     /** Whether the window kept the last press: what it sends until the release is its own. */
     public boolean kept() {
         return kept;
@@ -51,6 +59,7 @@ public final class WindowClicks {
 
     /** After the release: true when the hosting screen handles it. A release the window kept after a press it passed on still ends the host's drag. */
     public boolean released() {
+        asking = false;
         boolean host = !kept || reached;
         kept = false;
         return host;

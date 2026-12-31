@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.function.DoubleSupplier;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Create 0.5's {@code BlockStressDefaults.setNoImpact()/setImpact(d)/setCapacity(d)} returned a Registrate {@code NonNullUnaryOperator} that recorded a block's
@@ -51,12 +52,12 @@ public final class StressCompat {
                         if (m2.getDeclaringClass() == Object.class) return m2.getName().equals("hashCode") ? 0 : m2.getName().equals("equals") ? p2 == a2[0] : "StressCompat";
                         if (m2.isDefault()) return InvocationHandler.invokeDefault(p2, m2, a2);
                         Method register = null;
-                        for (Method r : reg.getClass().getMethods()) if (r.getName().equals("register") && r.getParameterCount() == 2) register = r;
+                        for (Method r : Declared.publicMethods(reg.getClass())) if (r.getName().equals("register") && r.getParameterCount() == 2) register = r;
                         if (register != null) register.invoke(reg, a2[0], (DoubleSupplier) () -> value);
                         return null;
                     };
                     Object cb = Proxy.newProxyInstance(consumer.getClassLoader(), new Class<?>[] {consumer}, onReg);
-                    for (Method b : builder.getClass().getMethods()) {
+                    for (Method b : Declared.publicMethods(builder.getClass())) {
                         if (b.getName().equals("onRegister") && b.getParameterCount() == 1 && b.getParameterTypes()[0] == consumer) {
                             b.invoke(builder, cb);
                             break;

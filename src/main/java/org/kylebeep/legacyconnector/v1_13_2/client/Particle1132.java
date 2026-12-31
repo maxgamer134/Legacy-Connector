@@ -161,7 +161,7 @@ public abstract class Particle1132 extends TextureSheetParticle {
             }
             if (sprite == null) return;
         }
-        super.render(consumer, camera, partialTicks);
+        super.render(Particles1144.target(builder, consumer), camera, partialTicks);
     }
 
     private static TextureAtlasSprite sheet(String name) {
