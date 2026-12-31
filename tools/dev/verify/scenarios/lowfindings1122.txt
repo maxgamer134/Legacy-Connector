@@ -66,6 +66,9 @@ js PMAX=0; ON(function(){EB.wrap(ZED).renderBrokenItemStack(STACK('minecraft:dia
 wait 10
 # MUST FAIL on control: most=0
 expect within 10 ^true$ :: ''+(PMAX>=5)
+# guard: the husk still stands there, on the server and on the client
+js HUSK=(function(){var c=mc.level.getEntity(ZED.getId()); return 'server='+(ZED.getRemovalReason()==null)+',client='+(c!=null)+',difficulty='+server.overworld().getDifficulty()+',removed='+ZED.getRemovalReason()+',at='+ZED.position()+',shown='+(c==null?'':''+c.position()+' invisible='+c.isInvisible());})(); log.info('HUSK '+HUSK); HUSK
+expect ^server=true,client=true, :: HUSK
 # judge: the husk (no sunburn), close up (the particles may be gone by the time of the picture)
 shot lowfindings1122-zombie
 js ON(function(){ZED.discard(); return 'gone';})
