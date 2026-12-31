@@ -1,0 +1,32 @@
+# Botania's ring of far reach tells its wearer's client only when the player comes in (onPlayerLoad), and Tinkers' Construct asks for slots of its own for its
+# heart canisters: after the world was closed and opened again the client still reaches farther, by one ring, and the health is as before.
+mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
+mods: 1.7.10 gtnhlib-0.11.60
+mods: 1.7.10 BaublesExpanded-2.2.1
+mods: 1.7.10 Botania-1.13.46-GTNH
+mods: 1.7.10 TConstruct-1.14.126-GTNH
+mods: 1.7.10 Mantle-0.5.4
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5
+wait 40
+expect ^slots amulet ring ring belt .*heartcanister_red :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).slots()
+expect ^reach 0(\.0)?$ :: 'reach '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().playerController.getReachDistanceExtension()
+expect ^max health 20$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).maxHealth(server)
+expect ^put botania:reachring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',0,'botania:reachring')
+expect ^put 1 of it$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putStack(server,'heartcanister_red',Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge').toModern(Java.type('tconstruct.armor.TinkerArmor').heartCanister,1,2))
+wait 30
+expect ^reach 3\.5$ :: 'reach '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().playerController.getReachDistanceExtension()
+expect ^max health 22$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).maxHealth(server)
+reload
+wait 60
+expect ^worn botania:reachring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).worn(server,'ring',0)
+expect ^reach 3\.5$ :: 'reach '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().playerController.getReachDistanceExtension()
+expect ^max health 22$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).maxHealth(server)
+expect ^put 0 nothing$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putStack(server,'ring',Java.type('net.minecraft.world.item.ItemStack').EMPTY)
+wait 30
+expect ^reach 0(\.0)?$ :: 'reach '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().playerController.getReachDistanceExtension()
+logabsent VerifyError|NoSuchMethodError|NoSuchFieldError|AbstractMethodError

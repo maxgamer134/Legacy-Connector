@@ -35,6 +35,10 @@
                 return 'put ' + id;
             });
         },
+        putStack: function (server, slot, stack) {
+            return onServer(server, function (player) { stacks(player, slot).setStackInSlot(0, stack); return 'put ' + stack.getCount() + ' ' + (stack.isEmpty() ? 'nothing' : 'of it'); });
+        },
+        maxHealth: function (server) { return onServer(server, function (player) { return 'max health ' + Math.round(player.getMaxHealth()); }); },
         calls: function () { return 'put on ' + System.getProperty('lc.worn') + ' times'; },
         worn: function (server, slot, index) {
             return onServer(server, function (player) { return 'worn ' + Items.getKey(stacks(player, slot).getStackInSlot(index).getItem()); });
