@@ -595,9 +595,11 @@ public class RenderManager {
             // the modern dispatcher, which a renderer may draw this entity through, must not announce it to the hooks again
             var announced = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.announcedEntity;
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.announcedEntity = entityIn.mcc$entity;
+            boolean asked = LegacyEntityRenderer1122.managerAsks(true);
             try {
                 render.doRender(entityIn, x, y, z, yaw, partialTicks);
             } finally {
+                LegacyEntityRenderer1122.managerAsks(asked);
                 org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.announcedEntity = announced;
             }
             var drawnSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.ENTITY_DRAWN; // coremod hook site (no-op unless listed)
