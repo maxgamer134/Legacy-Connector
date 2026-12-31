@@ -41,7 +41,7 @@ public final class PlacedCode {
     static boolean harmless(Class<?> type) {
         Boolean known = HARMLESS.get(type);
         if (known != null) return known;
-        for (Class<?> c = type; c != null && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
+        for (Class<?> c = type; c != null && c != Object.class && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
             Boolean own = JUDGED.get(c.getName());
             if (own == null) return false; // may still come
             if (own) continue;
