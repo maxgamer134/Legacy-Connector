@@ -64,8 +64,10 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
         pose.pushPose();
         try {
             // (the modern renderer moves the model by half a block itself, as vanilla's renderItem did)
+            var modern = Models1122.modern(model);
+            org.kylebeep.legacyconnector.v1_12_2.client.ItemDraws18.before(pose, modern);
             modernRenderer().render(Stacks1122.toModern(stack), ItemDisplayContext.NONE, false, pose, RenderContext.buffers(), RenderContext.vertexLight(),
-                    RenderContext.overlay(), Models1122.modern(model));
+                    RenderContext.overlay(), modern);
         } catch (RuntimeException e) {
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("drawing an item model", e);
         } finally {
@@ -102,9 +104,12 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
             var model = modernRenderer().getModel(modernStack, net.minecraft.client.Minecraft.getInstance().level, living, 0);
             // coremod hook site (no-op unless listed): the modern draw asks the held-item hooks for this stack and holder (CoremodSitesRender1122.itemDraw)
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.staticDrawStart(living, modernStack);
+            pose.pushPose();
             try {
+                org.kylebeep.legacyconnector.v1_12_2.client.ItemDraws18.before(pose, type.mcc$modern(), model);
                 modernRenderer().render(modernStack, type.mcc$modern(), leftHanded, pose, RenderContext.buffers(), RenderContext.vertexLight(), RenderContext.overlay(), model);
             } finally {
+                pose.popPose();
                 org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.staticDrawEnd();
             }
         } catch (RuntimeException e) {
@@ -339,13 +344,17 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
         var displaySite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.ITEM_DISPLAY_MODEL; // coremod hook site (no-op unless listed)
         if (displaySite.listed() && displaySite.active()) displaySite.fire(stack, bakedmodel, transform, leftHanded);
         boolean rescaled = RenderContext.rescaleNormal();
+        pose.pushPose();
         try {
             RenderContext.setRescaleNormal(true); // as 1.12.2 had it for every item model
-            modernRenderer().render(Stacks1122.toModern(stack), transform == null ? ItemDisplayContext.NONE : transform.mcc$modern(), leftHanded, pose,
-                    RenderContext.buffers(), RenderContext.vertexLight(), RenderContext.overlay(), Models1122.modern(bakedmodel));
+            var modern = Models1122.modern(bakedmodel);
+            var context = transform == null ? ItemDisplayContext.NONE : transform.mcc$modern();
+            org.kylebeep.legacyconnector.v1_12_2.client.ItemDraws18.before(pose, context, modern);
+            modernRenderer().render(Stacks1122.toModern(stack), context, leftHanded, pose, RenderContext.buffers(), RenderContext.vertexLight(), RenderContext.overlay(), modern);
         } catch (RuntimeException e) {
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("drawing an item model", e);
         } finally {
+            pose.popPose();
             RenderContext.setRescaleNormal(rescaled);
         }
     }

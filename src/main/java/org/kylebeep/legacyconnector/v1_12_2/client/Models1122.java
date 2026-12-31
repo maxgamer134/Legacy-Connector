@@ -889,18 +889,29 @@ public final class Models1122 {
         /** The legacy perspective handler picks the model and the matrix of a display type (Forge 1.12's handlePerspective). */
         @Override
         public BakedModel applyTransform(net.minecraft.world.item.ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack pose, boolean leftHand) {
+            return applyTransform(context, pose, leftHand, CodeModels18.written(legacy));
+        }
+
+        /** {@code of18}: the model was written for 1.8, whose transforms sat at another place of the drawing, see {@link CodeModels18}. */
+        BakedModel applyTransform(net.minecraft.world.item.ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack pose, boolean leftHand, boolean of18) {
             Pair<? extends IBakedModel, Matrix4f> pair;
+            org.joml.Matrix4f matrix;
             try {
-                var type = ItemCameraTransforms.TransformType.mcc$of(context);
+                var type = ItemCameraTransforms.TransformType.mcc$of(of18 ? CodeModels18.rightHand(context) : context);
+                CodeModels18.ask();
                 pair = PerspectiveDraw1122.perspective(legacy, pose, () -> legacy.handlePerspective(type));
+                Matrix4f m = pair == null ? null : pair.getRight();
+                matrix = m == null ? null : new legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation(m).mcc$joml();
+                if (of18 && pair != null && !CodeModels18.gaveGames()) {
+                    IBakedModel drawn = pair.getLeft() == null ? legacy : pair.getLeft();
+                    matrix = CodeModels18.modern(context, matrix, legacy.isGui3d(), drawn.isBuiltInRenderer());
+                }
             } catch (RuntimeException | LinkageError e) {
                 RenderErrors1122.report("a legacy model's perspective transform", e);
                 return this;
             }
             if (pair == null) return this;
-            Matrix4f m = pair.getRight();
-            if (m != null) {
-                org.joml.Matrix4f matrix = new legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation(m).mcc$joml();
+            if (matrix != null) {
                 if (leftHand) {
                     // flip * matrix * flip: JOML's mul changes the receiver, so the chain must not start on (and then multiply by) flip itself,
                     // which gave (flip * matrix)^2 and drew left-hand items with a perspective handler far off (shields floating beside the offhand)

@@ -114,7 +114,7 @@ public class ForgeHooksClient {
 
     @Deprecated
     public static Pair<? extends IBakedModel, Matrix4f> handlePerspective(IBakedModel model, ItemCameraTransforms.TransformType type) {
-        TRSRTransformation tr = TRSRTransformation.from(model.getItemCameraTransforms().getTransform(type));
+        TRSRTransformation tr = org.kylebeep.legacyconnector.v1_12_2.client.CodeModels18.transform(model, model.getItemCameraTransforms().getTransform(type));
         Matrix4f mat = null;
         if (!tr.equals(TRSRTransformation.identity())) mat = tr.getMatrix();
         return Pair.of(model, mat);
