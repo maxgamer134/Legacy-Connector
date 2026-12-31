@@ -1325,9 +1325,15 @@ swapped (`RegistrySwapRebindTest`; the fixture add-on `LegacyTestSwap` swaps `Le
 `GameRegistry.addSubstitutionAlias` (with FML's checks and its two exceptions), runs in the world's vanilla block: `VanillaSwap1710` forwards the hooks the mod's
 class declares (placing, breaking, ticks, neighbours, clicks, touching, walking, falling, block events, harvest and drops) from the game's call sites;
 hardness, explosion resistance and light its constructor set are written into the vanilla block (`core/SwappedNumbers`), the hooks run from
-(`mixin/VanillaSwap*`), and a call the mod passes on to `super` runs vanilla's part of the same call. Hooks the class does not declare stay vanilla's. Two limits:
-a replacement with a tile entity of its own class does not run (the vanilla block entity could not hold its data; logged), and a mod that only
-writes the `Blocks` constant changes lookups, not the world, as in 1.7.10. A substituted item answers lookups; its code does not run in the vanilla
+(`mixin/VanillaSwap*`), and a call the mod passes on to `super` runs vanilla's part of the same call. Hooks the class does not declare stay vanilla's. One limit:
+a mod that only writes the `Blocks` constant changes lookups, not the world, as in 1.7.10.
+A replacement with a tile entity of its own class has it in the vanilla block, whether or not that block has a block entity today (`core/SwappedTiles`: the block
+makes, ticks and compares by the host of the mod's tile entity; the other blocks of the kind stay the game's). The hooks the old game's class had for its tile
+entity (open it, drop what is in it, name it) then run too, and a furnace of a world from before the mod keeps its contents (`core/GameTileData`). A 1.7.10
+replacement that draws itself (render type -1 or a block handler: a door mod's doors) also has the outline, collision boxes and look of the mod's; doors saved
+without a tile entity get one when their chunk loads. Limits: such a block blocks light as the game's does, and when the mod or the layer is
+taken out of a pack, what its tile entities held is gone, as in the old game. In 1.12.2 a mod's flower pot keeps a block of its own, since a filled pot is a block for each plant today; a plant
+the game's empty pot does not take is offered to the mod's, which then stands there (`core/HandedPot`). The comparator value such a mod gives to the game's own plants is missing. A substituted item answers lookups; its code does not run in the vanilla
 item (`VanillaSwap1710Test`). When a second mod replaces the same block, its object takes the first one's place. Placed by a player, a replacement
 hears `onBlockAdded` before `onBlockPlacedBy` (and, without a tile entity, once more after it, as Forge replayed it); in an explosion one that says its own drops is asked with the chance 1 / size, both as in 1.7.10. Two
 small differences stay: `setBlock` with the same block and another metadata does not call the breaking and adding hooks (it looks like

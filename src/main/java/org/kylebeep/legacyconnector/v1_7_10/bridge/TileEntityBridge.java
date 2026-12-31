@@ -205,7 +205,9 @@ public final class TileEntityBridge {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerType(List<LegacyBlockAdapter> adapters) {
         if (type != null) return;
-        var blocks = adapters.stream().filter(a -> a instanceof LegacyEntityHost).toArray(net.minecraft.world.level.block.Block[]::new);
+        // and the vanilla blocks that run a mod's block with its own tile entity
+        var blocks = java.util.stream.Stream.concat(adapters.stream().filter(a -> a instanceof LegacyEntityHost), VanillaSwap1710.tileBlocks().stream())
+                .toArray(net.minecraft.world.level.block.Block[]::new);
         BlockEntityType<LegacyBlockEntity> built = BlockEntityType.Builder.of(LegacyBlockEntity::new, blocks).build(null);
         LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_tile_1_7_10"),
                 (BlockEntityType<?>) built);
@@ -239,8 +241,7 @@ public final class TileEntityBridge {
             // the legacy block has no tile entity for this metadata (the region warns: Thaumcraft's hilltop stones, IE ores)
             if ("DUMMY".equals(pending.getString("id"))) {
                 var state = chunk.getBlockState(pos);
-                if (!(state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock eb)) return null;
-                be = eb.newBlockEntity(pos, state);
+                be = org.kylebeep.legacyconnector.core.SwappedTiles.make(pos, state);
                 if (be != null) chunk.setBlockEntity(be);
                 return be;
             }
@@ -606,8 +607,7 @@ public final class TileEntityBridge {
                 int meta = made.getBlockMetadata(x, y, z);
                 var state = chunk.getBlockState(pos);
                 if (!made.getBlock(x, y, z).hasTileEntity(meta) || BlockBridge.toModern(made.getBlock(x, y, z), meta) != state) continue;
-                if (!(state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock kind)) continue;
-                var be = kind.newBlockEntity(pos, state);
+                var be = org.kylebeep.legacyconnector.core.SwappedTiles.make(pos, state);
                 if (be == null) continue;
                 var level = te.worldObj == null ? null : te.worldObj.mcc$levelObject();
                 if (be instanceof LegacyBlockEntity host) host.replaceLegacy(te);

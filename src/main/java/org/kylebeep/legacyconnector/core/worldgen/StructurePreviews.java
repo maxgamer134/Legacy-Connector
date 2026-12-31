@@ -21,7 +21,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ProtoChunk;
@@ -397,8 +396,8 @@ public final class StructurePreviews {
             if (!ensureCanWrite(pos)) return false;
             ChunkAccess chunk = getChunk(pos);
             chunk.setBlockState(pos, state, false);
-            if (state.getBlock() instanceof EntityBlock block && state.hasBlockEntity()) {
-                var tile = block.newBlockEntity(pos, state);
+            if (state.hasBlockEntity()) {
+                var tile = org.kylebeep.legacyconnector.core.SwappedTiles.make(pos, state);
                 if (tile != null) chunk.setBlockEntity(tile);
                 else chunk.removeBlockEntity(pos);
             } else {

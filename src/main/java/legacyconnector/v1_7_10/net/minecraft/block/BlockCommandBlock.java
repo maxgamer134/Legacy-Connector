@@ -30,7 +30,7 @@ public class BlockCommandBlock extends BlockContainer {
 
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.onNeighborBlockChange(world, x, y, z, neighbor);
             return;
         }
@@ -48,7 +48,7 @@ public class BlockCommandBlock extends BlockContainer {
 
     @Override
     public void updateTick(World world, int x, int y, int z, Random random) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.updateTick(world, x, y, z, random);
             return;
         }
@@ -60,12 +60,12 @@ public class BlockCommandBlock extends BlockContainer {
 
     @Override
     public int tickRate(World world) {
-        return mcc$vanilla != null ? super.tickRate(world) : 1;
+        return mcc$games() ? super.tickRate(world) : 1;
     }
 
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
-        if (mcc$vanilla != null) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
+        if (mcc$games()) return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
         if (world.getTileEntity(x, y, z) instanceof TileEntityCommandBlock command) player.func_146095_a(command.func_145993_a());
         return true;
     }
@@ -77,7 +77,7 @@ public class BlockCommandBlock extends BlockContainer {
 
     @Override
     public int getComparatorInputOverride(World world, int x, int y, int z, int side) {
-        if (mcc$vanilla != null) return super.getComparatorInputOverride(world, x, y, z, side);
+        if (mcc$games()) return super.getComparatorInputOverride(world, x, y, z, side);
         return world.getTileEntity(x, y, z) instanceof TileEntityCommandBlock command ? command.func_145993_a().getSuccessCount() : 0;
     }
 

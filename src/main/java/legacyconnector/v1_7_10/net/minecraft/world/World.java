@@ -2022,10 +2022,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * but legacy generators fetch the tile entity right after placing the block to fill it (chest loot, spawner mob).
      */
     private static void ensureGeneratedBlockEntity(net.minecraft.server.level.WorldGenRegion region, BlockPos p, BlockState state) {
-        if (!state.hasBlockEntity() || !(state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock entityBlock)) return;
+        if (!state.hasBlockEntity()) return;
         var chunk = region.getChunk(p);
         if (chunk.getBlockEntity(p) != null) return;
-        var be = entityBlock.newBlockEntity(p, state);
+        var be = org.kylebeep.legacyconnector.core.SwappedTiles.make(p, state);
         if (be != null) chunk.setBlockEntity(be);
     }
 
@@ -2821,8 +2821,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 TileEntity te = block.createTileEntity(this, meta);
                 // a vanilla block whose shim has no factory of its own (chests, dispensers, hoppers): the view of a detached modern
                 // block entity holds what the populator puts in until the block is placed, else far chests came out empty (#124)
-                if (te == null && modernState.getBlock() instanceof net.minecraft.world.level.block.EntityBlock provider) {
-                    var detached = provider.newBlockEntity(p.immutable(), modernState);
+                if (te == null && modernState.hasBlockEntity()) {
+                    var detached = org.kylebeep.legacyconnector.core.SwappedTiles.make(p.immutable(), modernState);
                     if (detached != null && !(detached instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity)) {
                         te = TileEntityBridge.viewOf(detached);
                     }
@@ -2855,8 +2855,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }, modernState -> {
             // the server saves while the block waits: the same contents as a tag, the stand-in itself stays with the queue
             if (!(org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.standIn(r.getLevel(), p) instanceof TileEntity te)
-                    || !(modernState.getBlock() instanceof net.minecraft.world.level.block.EntityBlock provider)) return null;
-            var detached = provider.newBlockEntity(p.immutable(), modernState);
+                    || !modernState.hasBlockEntity()) return null;
+            var detached = org.kylebeep.legacyconnector.core.SwappedTiles.make(p.immutable(), modernState);
             if (detached instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity) {
                 var own = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
                 te.writeToNBT(own);

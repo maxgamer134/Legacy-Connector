@@ -569,8 +569,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         if (this instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.VanillaBlock // the stand-ins of blocks without a class of their own here
                 || this instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.VanillaStairs
                 || getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.")) return true;
-        var swap = org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.swapOf(modern);
-        return swap != null && swap.replacement() == this;
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.runsIn(modern, this);
     }
 
     /**

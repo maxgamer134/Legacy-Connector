@@ -611,7 +611,9 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
             else hostedPending = tag.getCompound("hosted");
             return;
         }
-        CompoundTag flat = tag.contains("legacy") ? null : flatLegacyTag(tag);
+        CompoundTag flat = tag.contains("legacy") ? null : org.kylebeep.legacyconnector.core.GameTileData.read(this, tag, registries,
+                stack -> org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(stack).writeToNBT(new NBTTagCompound()).mcc$modern());
+        if (flat == null && !tag.contains("legacy")) flat = flatLegacyTag(tag);
         if (tag.contains("legacy") || flat != null) {
             // a tag in the 1.12 shape (fields of the tile entity at the top level: /setblock ...{color:5}, /data merge, a structure template, an item's
             // BlockEntityTag) is the legacy tile entity's own data; the layer's saves keep it under "legacy"

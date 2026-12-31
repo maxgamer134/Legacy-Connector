@@ -477,6 +477,15 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     /** Whether {@link #setBlock} writes, and asks the old and the new block in the order {@code LevelChunk.setBlockState} does; the only block entities are {@link #tiles} then. */
     public boolean writes;
 
+    /** The places whose block entity was taken away, once a test sets the list. */
+    public java.util.List<BlockPos> removedTiles;
+
+    @Override
+    public void removeBlockEntity(BlockPos pos) {
+        if (removedTiles != null) removedTiles.add(pos.immutable());
+        else super.removeBlockEntity(pos);
+    }
+
     /** The block entities a test puts into a level that writes. */
     public Map<BlockPos, net.minecraft.world.level.block.entity.BlockEntity> tiles;
 
@@ -495,7 +504,7 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
         if (madeTiles != null) {
             BlockState state = getBlockState(pos);
-            var tile = madeTiles.computeIfAbsent(pos.immutable(), p -> state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock b ? b.newBlockEntity(p, state) : null);
+            var tile = madeTiles.computeIfAbsent(pos.immutable(), p -> org.kylebeep.legacyconnector.core.SwappedTiles.make(p, state));
             if (tile != null && tile.getLevel() == null) tile.setLevel(this); // as a loaded chunk does
             return tile;
         }

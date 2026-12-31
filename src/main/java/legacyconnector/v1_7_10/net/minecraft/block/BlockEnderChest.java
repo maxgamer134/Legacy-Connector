@@ -90,7 +90,7 @@ public class BlockEnderChest extends BlockContainer {
     /** Three portal particles drawn towards the chest from its corners; the game's own chest makes them itself. */
     @Override
     public void randomDisplayTick(World world, int x, int y, int z, Random random) {
-        if (mcc$vanilla != null) {
+        if (mcc$games()) {
             super.randomDisplayTick(world, x, y, z, random);
             return;
         }
