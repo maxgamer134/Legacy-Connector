@@ -82,6 +82,11 @@ def local(body, typ="ThreadLocal<Step>", made="ThreadLocal<>()", reviewed=None):
 
 
 class ThreadKeeps(unittest.TestCase):
+    def test_dollar_field_name_is_not_lost(self):
+        match = audit.FIELD_RE.match('    private static final ThreadLocal<World> lc$world = new ThreadLocal<>();')
+        self.assertEqual('lc$world', match[3])
+        self.assertTrue(audit.thread_keeps('lc$world', 'ThreadLocal<World>', 'lc$world.set(world);'))
+
     RESET = "    static {\n        WorldStateReset.onServerStopped(WAITING::remove);\n    }\n"
 
     def test_a_value_only_its_own_thread_can_clear(self):
@@ -101,6 +106,23 @@ class ThreadKeeps(unittest.TestCase):
 
 
 class SingletonFields(unittest.TestCase):
+    def test_inventory_includes_non_singleton_nested_and_dollar_fields(self):
+        path = os.path.join(audit.ROOT, 'src', 'main', 'java', 'made', 'Outer.java')
+        fields = []
+        list(audit.singleton_fields({path: '''@Mixin(value = Example.class, priority = 100) class Outer {
+    static class Inner {
+        @Unique private final ThreadLocal<Object[]> lc$slot = new ThreadLocal<>();
+        private static final WorldLocal<World> VIEW = new WorldLocal<>();
+        void save() {
+            ThreadLocal<String> alias = new ThreadLocal<>();
+            lc$slot.remove();
+            VIEW.setIfCurrent(0, null);
+        }
+    }
+}'''}, fields))
+        self.assertEqual([('made.Outer.Inner', 'lc$slot', 'ThreadLocal<Object[]>', '3', 'remove'),
+                          ('made.Outer.Inner', 'VIEW', 'WorldLocal<World>', '4', 'setIfCurrent')], fields)
+
     def test_a_clear_is_not_an_explicit_lifetime_decision_for_an_instance(self):
         row = ('made.Owner', 'level', 'World', 'level')
         self.assertTrue(audit.needs_review((*row, 'cleared', 'Owner:7 | singleton-owned')))

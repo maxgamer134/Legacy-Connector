@@ -1,0 +1,41 @@
+# Buckets of mods whose blockstates name the pictures of Forge 1.12.2's own bucket (forge:forgebucket with forge:items/bucket_base, bucket_fluid, bucket_cover):
+# Ceramics 1.3.7 clay bucket (own base and cover, Forge's fluid mask; its milk is an item-layer model with the mask as a layer), TerraFirmaCraft 1.7.23.181 wooden
+# bucket (own base and cover, Forge's mask), OpenBlocks 1.8.1 experience bucket (all three of Forge's). The stacks are the ones the mods list in their tabs.
+# Forge cut the fluid to the opening of the bucket (34 of 256 pixels). Without the mask's picture the fluid, or the missing texture, fills the whole square.
+# judge: the picture, slot by slot in the order of the log lines "BUCKET n": every filled bucket is a bucket with its fluid in the opening and a few drips below it,
+# judge: each empty one the bucket alone. A square of fluid, or purple and black, is a failure. The experience bucket is the game's iron bucket with green experience in it.
+failures: all
+mods: 1.12.2 Ceramics-1.12-1.3.7
+mods: 1.12.2 Mantle-1.12-1.3.3.55
+mods: 1.12.2 OpenBlocks-1.12.2-1.8.1
+mods: 1.12.2 OpenModsLib-1.12.2-0.12.2
+mods: 1.12.2 TerraFirmaCraft-MC1.12.2-1.7.23.181
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+js function fluid751(st) { var S = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"), U = Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidUtil"); var f = U.getFluidContained(S.fromModern(st)); return f === null ? "none" : String(f.getFluid().getName()); } "ok"
+js function sprites751(st) { var D = Java.type("net.minecraft.core.Direction"), R = Java.type("net.minecraft.util.RandomSource"), m = mc.getItemRenderer().getModel(st, mc.level, mc.player, 0), seen = {}; [null, D.UP, D.DOWN, D.NORTH, D.SOUTH, D.EAST, D.WEST].forEach(function (d) { var q = m.getQuads(null, d, R.create(1)).iterator(); while (q.hasNext()) seen[String(q.next().getSprite().contents().name())] = 1; }); return Object.keys(seen).sort().join(" "); } "ok"
+js function area751(st, sprite) { var D = Java.type("net.minecraft.core.Direction"), R = Java.type("net.minecraft.util.RandomSource"), F = Java.type("java.lang.Float"), m = mc.getItemRenderer().getModel(st, mc.level, mc.player, 0), sum = 0; [null, D.NORTH, D.SOUTH].forEach(function (d) { var q = m.getQuads(null, d, R.create(1)).iterator(); while (q.hasNext()) { var b = q.next(); if (String(b.getSprite().contents().name()) !== sprite) continue; var v = b.getVertices(), n = v.length / 4, xs = [], ys = []; for (var i = 0; i < 4; i++) { xs.push(F.intBitsToFloat(v[i * n])); ys.push(F.intBitsToFloat(v[i * n + 1])); } sum += (Math.max.apply(null, xs) - Math.min.apply(null, xs)) * (Math.max.apply(null, ys) - Math.min.apply(null, ys)); } }); return Math.round(sum * 1000) / 1000; } "ok"
+js function still751(st) { var S = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"), U = Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidUtil"), N = Java.type("org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122"); var f = U.getFluidContained(S.fromModern(st)); return f === null ? "none" : String(N.modernName(String(f.getFluid().getStill()))); } "ok"
+js function buckets751(ns) { return L751.stacks(ns).filter(function (st) { return /^(ceramics:clay_bucket(_[0-9]+)?|tfc:wooden_bucket|openblocks:xp_bucket)([|]|$)/.test(L751.label(st)); }); } "ok"
+js function all751() { return buckets751("openblocks").concat(buckets751("tfc").slice(0, 17)).concat(buckets751("ceramics")).slice(0, 36); } "ok"
+js function check751() { var all = all751(), wrong = []; all.forEach(function (st, i) { var s = sprites751(st), f = fluid751(st), a = f === "none" ? 0 : area751(st, still751(st)), layer = s.indexOf("forge:items/bucket_fluid") >= 0, ok = s.indexOf("missingno") < 0 && (f === "none" || layer || (a > 0.05 && a < 0.8)); log.info("BUCKET " + i + " " + L751.label(st) + " fluid=" + f + " area=" + a + " textures=" + s + (ok ? "" : " WRONG")); if (!ok) wrong.push(i + " " + f + " " + a); }); return "CHECKED " + all.length + " WRONG " + wrong.length + " " + wrong.join("; "); } "ok"
+expect ^FOUND xp 1 wooden true clay true filled true$ :: "FOUND xp " + buckets751("openblocks").length + " wooden " + (buckets751("tfc").length > 2) + " clay " + (buckets751("ceramics").length > 3) + " filled " + (all751().filter(function (st) { return fluid751(st) !== "none"; }).length > 5)
+expect ^CHECKED [0-9]+ WRONG 0$ :: check751()
+expect ^PAGE 0 HAS ([0-9]+) OF [0-9]+$ :: L751.fill(all751(), 0)
+js function milk751() { var S = Java.type("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"), I = Java.type("legacyconnector.v1_12_2.net.minecraft.init.Items"), U = Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidUtil"), R = Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry"), F = Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack"); var m = R.getFluid("milk"); if (m === null) return "no milk"; var w = new (Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.wrappers.FluidBucketWrapper"))(new S(I.BUCKET)), n = w.fill(new F(m, 1000), true), c = U.getFluidContained(new S(I.MILK_BUCKET)); return "MILK filled " + n + " into " + (w.getContainer().getItem() === I.MILK_BUCKET ? "the milk bucket" : "another") + ", the milk bucket holds " + (c === null ? "nothing" : String(c.getFluid().getName()) + " " + c.amount); } "ok"
+expect ^MILK filled 1000 into the milk bucket, the milk bucket holds milk 1000$ :: milk751()
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+js mc.getToasts().clear(); 'no pop-ups'
+wait 2
+shot forge1122-bucket-pictures
+expect ^DRAWN ([0-9]+) OF [0-9]+ ALL$ :: L751.drawn()
+close
+logabsent NoSuchMethodError|AbstractMethodError

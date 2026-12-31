@@ -1,0 +1,32 @@
+# claude/gaps-mob-hooks d6203b59c5, the parts without a unit test, 1.7.10 (old API from JavaScript; IronChest only makes the game a 1.7.10 one):
+# Scoreboard.getValueFromObjective enters the score; ServerConfigurationManager.syncPlayerInventory resends health and held slot.
+# MUST FAIL on cefbaf7da2: "entries=1" (control: entries=0) and, run alone after it, "health=20,slot=4" (control: health=3,slot=0).
+mods: 1.7.10 IronChest-6.2.0
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+wait 3
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); 'ready'
+cmd /scoreboard objectives add owed dummy
+wait 10
+js ON(function(){var b=new (J('net.minecraft.scoreboard.Scoreboard'))(server.getScoreboard()); return ''+b.getValueFromObjective('Nobody',b.getObjective('owed')).getScorePoints();})
+expect ^entries=1$ :: ON(function(){var b=server.getScoreboard(); return 'entries='+b.listPlayerScores(b.getObjective('owed')).size();})
+js HS=function(){return 'health='+Math.round(mc.player.getHealth())+',slot='+mc.player.getInventory().selected;}; 'ready'
+slot 0
+wait 20
+js mc.player.setHealth(3); HS()
+wait 10
+# The client is now wrong and the server's slot moved without telling: only a resend can put both right.
+js ON(function(){SP().getInventory().selected=4; return 'server slot 4';})
+wait 10
+expect ^health=3,slot=0$ :: HS()
+js ON(function(){J('net.minecraft.server.MinecraftServer').getServer().getConfigurationManager().syncPlayerInventory(EB.wrap(SP())); return 'synced';})
+wait 20
+expect ^health=20,slot=4$ :: HS()

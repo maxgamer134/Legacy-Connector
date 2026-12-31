@@ -1,0 +1,78 @@
+# claude/gaps-small-1231 631b7bf34c (922ba127c4), 1.12.2. Control: 5fd694189c (the branch's base line without it).
+# Real mod: Forestry 5.8.2; its juice is a BlockFluidClassic of the water material (not flammable) with no mixing rule of its own.
+# Original (javap): BlockLiquid beside or under the water MATERIAL: lava level 0 becomes obsidian, 1 to 4 cobblestone, thinner stays;
+# BlockDynamicLiquid.updateTick: lava above the water material makes stone of it and stays above.
+# MUST FAIL on control: the lines marked so (there the lava stays lava and the mod's fluid stays under it). Guards pass on both sides.
+mods: 1.12.2 forestry_1.12.2-5.8.2.427
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /gamerule randomTickSpeed 0
+cmd /time set day
+cmd /kill @e[type=!minecraft:player]
+# four trenches of two cells (x=2 the mod's fluid, x=3 lava): z=5 source, z=9 flowing, z=13 thin, z=17 the game's own water; a pit with a glass front at x=8
+cmd /fill 1 -60 4 4 -60 18 minecraft:stone
+cmd /fill 2 -60 5 3 -60 5 minecraft:air
+cmd /fill 2 -60 9 3 -60 9 minecraft:air
+cmd /fill 2 -60 13 3 -60 13 minecraft:air
+cmd /fill 2 -60 17 3 -60 17 minecraft:air
+cmd /fill 7 -60 4 9 -58 6 minecraft:stone
+cmd /fill 8 -60 5 8 -58 5 minecraft:air
+cmd /fill 8 -60 4 8 -59 4 minecraft:glass
+cmd /tp @s 3.0 -59 4.3 0 55
+wait 20
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos'); LV=Java.type('net.minecraft.world.level.block.LiquidBlock').LEVEL; BL=Java.type('net.minecraft.world.level.block.Blocks'); 'ready'
+js FLUID=null; (function(){var it=R.BLOCK.keySet().iterator(); while(it.hasNext()){var k=it.next(); if(''+k.getNamespace()=='forestry' && /fluid.*juice$/.test(''+k.getPath())) FLUID=k;}})(); ID=function(x,y,z){return ''+R.BLOCK.getKey(server.overworld().getBlockState(new BP(x,y,z)).getBlock());}; AT=function(x,y,z){return ON(function(){return ID(x,y,z);});}; KIND=function(x,y,z){var i=AT(x,y,z); return i==''+FLUID?'fluid':i;}; ''+FLUID
+# guard: the mod's fluid block is there
+expect ^forestry:.+$ :: ''+FLUID
+# both blocks of a trench in one step of the server, read in the same step: nothing has flowed yet
+js MEET=function(z,left,level){return ON(function(){var L=server.overworld(); L.setBlock(new BP(2,-60,z),left,3); L.setBlock(new BP(3,-60,z),BL.LAVA.defaultBlockState().setValue(LV,Java.type('java.lang.Integer').valueOf(level)),3); var l=ID(2,-60,z); return (l==''+FLUID?'fluid':l)+' '+ID(3,-60,z);});}; MOD=R.BLOCK.get(FLUID).defaultBlockState(); 'ready'
+js A=MEET(5,MOD,0); B=MEET(9,MOD,2); C=MEET(13,MOD,6); W=MEET(17,BL.WATER.defaultBlockState(),0); A+' | '+B+' | '+C+' | '+W
+# MUST FAIL on control: fluid minecraft:lava
+expect ^fluid minecraft:obsidian$ :: A
+# MUST FAIL on control: fluid minecraft:lava
+expect ^fluid minecraft:cobblestone$ :: B
+# guard: thin lava (level 6) stays lava
+expect ^fluid minecraft:lava$ :: C
+# guard: the game's own water does it on both sides
+expect ^minecraft:water minecraft:obsidian$ :: W
+js ON(function(){var L=server.overworld(); L.setBlock(new BP(8,-60,5),MOD,3); L.setBlock(new BP(8,-59,5),BL.LAVA.defaultBlockState(),3); return 'poured';})
+wait 80
+# MUST FAIL on control: below=fluid
+expect within 10 ^below=minecraft:stone$ :: 'below='+KIND(8,-60,5)
+# guard: the lava stands above it
+expect ^above=minecraft:lava$ :: 'above='+KIND(8,-59,5)
+# judge: right cell the mod's fluid, left cell obsidian (control: lava)
+shot lavawater1122-source
+cmd /tp @s 3.0 -59 8.3 0 55
+wait 10
+# judge: right cell the mod's fluid, left cell cobblestone (control: lava or what flowed)
+shot lavawater1122-flow
+cmd /tp @s 8.5 -60 1.4 0 5
+wait 10
+# judge: behind the glass lava above, plain stone below (control: the mod's fluid below)
+shot lavawater1122-below
+
+# ---- 9b00fb48ed: Forge's bucket lists one filled bucket per fluid that has one, when a mod asks its getSubItems (the creative list itself is the layer's own)
+js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; FR=J('net.minecraftforge.fluids.FluidRegistry'); FU=J('net.minecraftforge.fluids.FluidUtil'); 'ready'
+js WANT=[]; (function(){var it=FR.getRegisteredFluids().values().iterator(); while(it.hasNext()){var f=it.next(), n=''+f.getName(); if(n!='water' && n!='lava' && n!='milk' && FR.hasBucket(f)) WANT.push(n);}})(); WANT.sort(); WANT.join()
+# guard: Forestry's fluids have buckets
+expect juice :: WANT.join()
+js SUB=ON(function(){var U=J('net.minecraftforge.common.ForgeModContainer').mcc$get$universalBucket(null), N=J('net.minecraft.util.NonNullList').create(); U.getSubItems(J('net.minecraft.creativetab.CreativeTabs').MISC,N); var got=[], empty=0; LIST=[]; for(var i=0;i<N.size();i++){var f=FU.getFluidContained(N.get(i)); if(f==null) empty++; else {got.push(''+f.getFluid().getName()); LIST.push(N.get(i));}} got.sort(); return 'same='+(got.join()==WANT.join())+',empty='+empty+',n>3='+(got.length>3);})
+# MUST FAIL on control: same=false,empty=1,n>3=false
+expect ^same=true,empty=0,n>3=true$ :: SUB
+js TABS=(''+mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{Java.type('net.minecraft.world.item.CreativeModeTabs').tryRebuildTabContents(mc.level.enabledFeatures(),true,mc.level.registryAccess()); var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BucketItem').class, n=0, twice=0; R.CREATIVE_MODE_TAB.forEach(function(t){if(''+t.getType()!='CATEGORY') return; var seen={}; t.getDisplayItems().forEach(function(s){if(!B.isInstance(s.getItem())) return; n++; var k=''+R.ITEM.getKey(s.getItem()); if(seen[k]) twice++; seen[k]=1;});}); return 'some='+(n>0)+',twice='+twice;}catch(e){return 'ERR '+e;}}})).get())
+# guard: the creative list shows each bucket once per tab
+expect ^some=true,twice=0$ :: TABS
+js ON(function(){var p=server.getPlayerList().getPlayers().get(0), ST=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'); for(var i=0;i<LIST.length && i<27;i++) p.getInventory().setItem(9+i,ST.toModern(LIST[i])); return 'filled '+LIST.length;})
+cmd /gamemode survival @s
+wait 10
+inv
+wait 10
+# judge: a row of filled buckets, each with its fluid's colour, none magenta or empty (control: none)
+shot lavawater1122-buckets

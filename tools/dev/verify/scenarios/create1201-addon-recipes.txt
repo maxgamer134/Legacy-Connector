@@ -1,0 +1,15 @@
+# Two addons written for Create on 1.20.1, with Create 6 for 1.21.1 installed: an addon's own recipe class reads values of its own from the recipe file and from the
+# packet (readAdditional). Create 6 has no such hooks, so the energy an energising recipe needs was 0 and a recipe with a fluid result was not read.
+# Control 9f182b4a3f: energy=, packet= and xp= fail.
+mods: . create-1.21.1-6.0.10
+mods: 1.20.1 botarium
+mods: 1.20.1 create-new-age-forge-1.20.1
+mods: 1.20.1 create_enchantment_industry-1.3.3
+world: minecraft:flat
+failures: all
+wait 40
+# the numbers of the six files under data/create_new_age/recipes/energising
+expect ^ENERGY (?=.*=1000\b)(?=.*=2000\b)(?=.*=10000\b)(?=.*=50000\b)(?!.*=0\b) :: (function(){try{var L=server.getRecipeManager().getRecipes().iterator(),o=[];while(L.hasNext()){var h=L.next(),r=h.value(),id=String(h.id());if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').RECIPE_SERIALIZER.getKey(r.getSerializer()))=='create_new_age:energising')o.push(id.replace('create_new_age:energising/','')+'='+r.energyNeeded)}o.sort();return 'ENERGY '+o.join(' ')}catch(e){return 'FAIL '+e}})()
+expect ^PACKET n=[1-9][0-9]* wrong=0$ :: (function(){try{var L=server.getRecipeManager().getRecipes().iterator(),o=[];while(L.hasNext()){var h=L.next(),r=h.value(),id=String(h.id());if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').RECIPE_SERIALIZER.getKey(r.getSerializer()))=='create_new_age:energising'){var b=new (Java.type('net.minecraft.network.RegistryFriendlyByteBuf'))(Java.type('io.netty.buffer.Unpooled').buffer(),server.registryAccess());var s=r.getSerializer().streamCodec();s.encode(b,r);o.push(s.decode(b).energyNeeded==r.energyNeeded&&r.energyNeeded>0&&b.readableBytes()==0)}}return 'PACKET n='+o.length+' wrong='+o.filter(function(x){return !x}).length}catch(e){return 'FAIL '+e}})()
+expect ^XP n=[1-9][0-9]* least=[1-9] :: (function(){try{var L=server.getRecipeManager().getRecipes().iterator(),o=[];while(L.hasNext()){var h=L.next(),r=h.value(),id=String(h.id());if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').RECIPE_SERIALIZER.getKey(r.getSerializer()))=='create_enchantment_industry:disenchanting')o.push(r.getExperience())}return 'XP n='+o.length+' least='+(o.length?Math.min.apply(null,o):-1)}catch(e){return 'FAIL '+e}})()
+logabsent Parsing error loading recipe create_(new_age|enchantment_industry):

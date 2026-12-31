@@ -1,0 +1,56 @@
+# Owed scene, claude/gaps-world-answers d2229f34ce (1.12.2): reach, armour wear, water plants, solid entities.
+# Reach uses a real mod item: Essentials' candle lily pad (ItemCandleLily.onItemRightClick calls Item.rayTrace; 1.12.2 reach is 5.0).
+# The water is 4.75 from the eyes: past survival's 4.5, within 5. The other lines are API only.
+# MUST FAIL on 1fce4a028f: "lily=essentials:candle_lilypad" (control: minecraft:air), "armor=true" (control about 50), "running=false"
+# (control true), "solid=1" (control 0). "pickaxe=true" and the null-entity 0 are guards that pass on both.
+mods: 1.12.2 essentials-1.12.2
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+wait 3
+cmd /kill @e[type=!minecraft:player]
+
+js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos'); IS=J('net.minecraft.item.ItemStack'); Items=J('net.minecraft.init.Items'); Blocks=J('net.minecraft.init.Blocks'); 'ready'
+
+# Reach.
+cmd /setblock 0 -61 4 minecraft:water
+cmd /tp @s 0.5 -60 0.2 0 21.4
+cmd /gamemode survival @s
+cmd /item replace entity @s weapon.mainhand with essentials:candle_lilypad
+wait 20
+useitem
+expect ^lily=essentials:candle_lilypad$ :: ON(function(){return 'lily='+R.BLOCK.getKey(server.overworld().getBlockState(new BP(0,-60,4)).getBlock());})
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -59 2.0 0 30
+wait 10
+# judge: a candle lily pad lying on the water in the hole ahead. Wrong: bare water, or a missing model.
+shot answers1122-lily
+cmd /setblock 0 -60 4 minecraft:air
+cmd /setblock 0 -61 4 minecraft:grass_block
+cmd /clear @s
+
+# Armour wear: Unbreaking III saves armour much less often than a tool (about 140 of 200 points against about 50).
+js WEAR=function(item){var s=new IS(item); s.addEnchantment(J('net.minecraft.init.Enchantments').UNBREAKING,3); s.attemptDamageItem(200,new java.util.Random(1),null); return s.getItemDamage();}; 'ready'
+expect ^armor=true\(\d+\)$ :: ON(function(){var d=WEAR(Items.DIAMOND_HELMET); return 'armor='+(d>110&&d<170)+'('+d+')';})
+expect ^pickaxe=true\(\d+\)$ :: ON(function(){var d=WEAR(Items.DIAMOND_PICKAXE); return 'pickaxe='+(d>25&&d<80)+'('+d+')';})
+
+# Water plants: only still water holds them.
+js PLANT=function(){var T=J('net.minecraftforge.common.EnumPlantType'); return new (J('net.minecraftforge.common.IPlantable'))({getPlantType:function(w,p){return T.Water;},getPlant:function(w,p){return null;}});}; HOLDS=function(meta){var s=meta==0?Blocks.WATER.getDefaultState():Blocks.WATER.getStateFromMeta(meta); return Blocks.WATER.canSustainPlant(s,null,J('net.minecraft.util.math.BlockPos').ORIGIN,J('net.minecraft.util.EnumFacing').UP,PLANT());}; 'ready'
+expect ^still=true$ :: ON(function(){return 'still='+HOLDS(0);})
+expect ^running=false$ :: ON(function(){return 'running='+HOLDS(3);})
+
+# Solid entities: a boat is in the collision list of a moving entity, not in that of no entity.
+cmd /summon minecraft:boat 6.5 -60 6.5
+cmd /summon minecraft:pig 12.5 -60 6.5 {NoAI:1b,Tags:["owedpig"]}
+wait 10
+js BOXES=function(who){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld()); var e=null; if(who){var it=server.overworld().getAllEntities().iterator(); while(it.hasNext()){var m=it.next(); if(m.getTags().contains('owedpig')) e=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(m);}} return w.getCollisionBoxes(e,new (J('net.minecraft.util.math.AxisAlignedBB'))(6.2,-59.9,6.2,6.8,-59.5,6.8)).size();}; 'ready'
+expect ^solid=1$ :: ON(function(){return 'solid='+BOXES(true);})
+expect ^none=0$ :: ON(function(){return 'none='+BOXES(false);})
+
+cmd /kill @e[type=!minecraft:player]

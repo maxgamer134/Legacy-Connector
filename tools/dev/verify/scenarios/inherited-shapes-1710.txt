@@ -1,0 +1,112 @@
+# Mods' trapdoors, buttons, pressure plates and cakes that only inherit their shape from the game's class (1.7.10): each metadata is drawn with its own box.
+# Read in 1.7.10: RenderBlocks.renderBlockByRenderType asks setBlockBoundsBasedOnState before it draws any block; BlockTrapDoor.func_150117_b (a plate of 3/16 at the
+# bottom, bit 8 at the top, bit 4 upright at the side of bits 0 and 1), BlockButton.func_150043_b (2/16 deep, pressed 1/16), BlockBasePressurePlate.func_150063_b
+# (1/16 high, pressed half of it), BlockCake.setBlockBoundsBasedOnState (1/16 plus 2/16 a bite).
+# judge: -traps: front row upright at the four sides, the back rows flat, one low and one high; -trapsopen: the upright plates close up; -buttons: small buttons on the
+#   pillars, those of the right pillar half as deep; -small: two flat plates, then a cake that gets shorter from the left; -used: the trapdoor a player opened stands upright.
+failures: all
+mods: 1.7.10 natura-1.7.10-2.2.1a2
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.7.10 Wintercraft-1.7.10-1.1.3
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /gamerule doDaylightCycle false
+cmd /gamemode spectator @s
+cmd /time set noon
+cmd /tp @s 5 152 14 180 40
+wait 40
+cmd /fill -4 149 -6 44 149 16 minecraft:smooth_stone
+js sT=Java.type; sDir=sT("net.minecraft.core.Direction"); sReg=sT("net.minecraft.core.registries.BuiltInRegistries"); sRl=sT("net.minecraft.resources.ResourceLocation"); sF=sT("java.lang.Float"); sSides=[null].concat(Java.from(sDir.values())); 'ready'
+js sBox=function(id,meta){var st=null;sReg.BLOCK.get(sRl.parse(id)).getStateDefinition().getPossibleStates().forEach(function(s){if(new RegExp("[\\[,]meta="+meta+"[,\\]]").test(String(s)))st=s;});if(st==null)return "no state";var m=mc.getBlockRenderer().getBlockModel(st),r=sT("net.minecraft.util.RandomSource").create(42),lo=[99,99,99],hi=[-99,-99,-99];sSides.forEach(function(d){m.getQuads(st,d,r).forEach(function(q){var v=q.getVertices(),n=v.length/4;for(var i=0;i<4;i++)for(var k=0;k<3;k++){var c=sF.intBitsToFloat(v[i*n+k])*16;lo[k]=Math.min(lo[k],c);hi[k]=Math.max(hi[k],c);}});});return lo.concat(hi).map(function(c){return String(Math.round(c*100)/100);}).join(",");}; sAll=function(id,from,to){var l=[];for(var i=from;i<=to;i++)l.push(sBox(id,i));return l.join(" ");}; 'ready'
+expect ^0,0,0,16,3,16 0,0,0,16,3,16 0,0,0,16,3,16 0,0,0,16,3,16 0,0,13,16,16,16 0,0,0,16,16,3 13,0,0,16,16,16 0,0,0,3,16,16 0,13,0,16,16,16 0,13,0,16,16,16 0,13,0,16,16,16 0,13,0,16,16,16 0,0,13,16,16,16 0,0,0,16,16,3 13,0,0,16,16,16 0,0,0,3,16,16$ :: sAll("natura:trapdoor.redwood",0,15)
+expect ^0,6,5,2,10,11 14,6,5,16,10,11 5,6,0,11,10,2 5,6,14,11,10,16$ :: sAll("natura:button.redwood",1,4)
+expect ^0,6,5,1,10,11 15,6,5,16,10,11 5,6,0,11,10,1 5,6,15,11,10,16$ :: sAll("natura:button.redwood",9,12)
+expect ^1,0,1,15,1,15 1,0,1,15,0\.5,15$ :: sAll("natura:pressureplate.redwood",0,1)
+expect ^1,0,1,15,8,15 3,0,1,15,8,15 5,0,1,15,8,15 7,0,1,15,8,15 9,0,1,15,8,15 11,0,1,15,8,15$ :: sAll("wintercraft:fruitcake",0,5)
+cmd /setblock 0 150 1 minecraft:light_blue_concrete
+cmd /setblock 0 150 0 natura:trapdoor.redwood[meta=8]
+cmd /setblock 3 150 -1 minecraft:light_blue_concrete
+cmd /setblock 3 150 0 natura:trapdoor.redwood[meta=9]
+cmd /setblock 7 150 0 minecraft:light_blue_concrete
+cmd /setblock 6 150 0 natura:trapdoor.redwood[meta=10]
+cmd /setblock 8 150 0 minecraft:light_blue_concrete
+cmd /setblock 9 150 0 natura:trapdoor.redwood[meta=11]
+cmd /setblock 0 150 4 minecraft:light_blue_concrete
+cmd /setblock 0 150 3 natura:trapdoor.redwood[meta=0]
+cmd /setblock 3 150 2 minecraft:light_blue_concrete
+cmd /setblock 3 150 3 natura:trapdoor.redwood[meta=1]
+cmd /setblock 7 150 3 minecraft:light_blue_concrete
+cmd /setblock 6 150 3 natura:trapdoor.redwood[meta=2]
+cmd /setblock 8 150 3 minecraft:light_blue_concrete
+cmd /setblock 9 150 3 natura:trapdoor.redwood[meta=3]
+cmd /setblock 0 150 7 minecraft:light_blue_concrete
+cmd /setblock 0 150 6 natura:trapdoor.redwood[meta=4]
+cmd /setblock 3 150 5 minecraft:light_blue_concrete
+cmd /setblock 3 150 6 natura:trapdoor.redwood[meta=5]
+cmd /setblock 7 150 6 minecraft:light_blue_concrete
+cmd /setblock 6 150 6 natura:trapdoor.redwood[meta=6]
+cmd /setblock 8 150 6 minecraft:light_blue_concrete
+cmd /setblock 9 150 6 natura:trapdoor.redwood[meta=7]
+cmd /setblock 0 150 10 minecraft:light_blue_concrete
+cmd /setblock 0 150 9 natura:trapdoor.redwood[meta=12]
+cmd /setblock 3 150 8 minecraft:light_blue_concrete
+cmd /setblock 3 150 9 natura:trapdoor.redwood[meta=13]
+cmd /setblock 7 150 9 minecraft:light_blue_concrete
+cmd /setblock 6 150 9 natura:trapdoor.redwood[meta=14]
+cmd /setblock 8 150 9 minecraft:light_blue_concrete
+cmd /setblock 9 150 9 natura:trapdoor.redwood[meta=15]
+cmd /setblock 20 150 0 minecraft:light_blue_concrete
+cmd /setblock 21 150 0 natura:button.redwood[meta=1]
+cmd /setblock 19 150 0 natura:button.redwood[meta=2]
+cmd /setblock 20 150 1 natura:button.redwood[meta=3]
+cmd /setblock 20 150 -1 natura:button.redwood[meta=4]
+cmd /setblock 24 150 0 minecraft:light_blue_concrete
+cmd /setblock 25 150 0 natura:button.redwood[meta=9]
+cmd /setblock 23 150 0 natura:button.redwood[meta=10]
+cmd /setblock 24 150 1 natura:button.redwood[meta=11]
+cmd /setblock 24 150 -1 natura:button.redwood[meta=12]
+cmd /setblock 30 150 0 natura:pressureplate.redwood[meta=0]
+cmd /setblock 32 150 0 natura:pressureplate.redwood[meta=1]
+cmd /setblock 34 150 0 wintercraft:fruitcake[meta=0]
+cmd /setblock 35 150 0 wintercraft:fruitcake[meta=1]
+cmd /setblock 36 150 0 wintercraft:fruitcake[meta=2]
+cmd /setblock 37 150 0 wintercraft:fruitcake[meta=3]
+cmd /setblock 38 150 0 wintercraft:fruitcake[meta=4]
+cmd /setblock 39 150 0 wintercraft:fruitcake[meta=5]
+wait 40
+cmd /tp @s 5 154 15 180 42
+wait 30
+shot traps
+cmd /tp @s 5 151.2 13.2 180 38
+wait 30
+shot trapsopen
+cmd /tp @s 25.6 150.2 3.4 140 30
+wait 30
+shot buttons
+cmd /tp @s 35 150.6 3.6 180 38
+wait 30
+shot small
+# a player opens one: the box in the picture moves with the state
+cmd /setblock 14 150 12 minecraft:light_blue_concrete
+cmd /setblock 14 150 11 natura:trapdoor.redwood[meta=0]
+cmd /gamemode creative @s
+cmd /tp @s 14.5 150 9 0 35
+wait 20
+useat 14 150 11
+wait 20
+expect within 10 ^4$ :: String(mc.level.getBlockState(new (sT("net.minecraft.core.BlockPos"))(14,150,11))).replace(/.*meta=(\d+).*/,"$1")
+shot used
+# after the resources are read again
+js mc.reloadResourcePacks(); 'reloading'
+wait 200
+expect within 60 ^null$ :: String(mc.getOverlay())
+expect within 20 ^0,0,0,16,3,16 0,0,0,16,3,16 0,0,0,16,3,16 0,0,0,16,3,16 0,0,13,16,16,16 0,0,0,16,16,3 13,0,0,16,16,16 0,0,0,3,16,16 0,13,0,16,16,16 0,13,0,16,16,16 0,13,0,16,16,16 0,13,0,16,16,16 0,0,13,16,16,16 0,0,0,16,16,3 13,0,0,16,16,16 0,0,0,3,16,16$ :: sAll("natura:trapdoor.redwood",0,15)
+expect within 20 ^0,6,5,2,10,11 14,6,5,16,10,11 5,6,0,11,10,2 5,6,14,11,10,16$ :: sAll("natura:button.redwood",1,4)
+expect within 20 ^0,6,5,1,10,11 15,6,5,16,10,11 5,6,0,11,10,1 5,6,15,11,10,16$ :: sAll("natura:button.redwood",9,12)
+expect within 20 ^1,0,1,15,1,15 1,0,1,15,0\.5,15$ :: sAll("natura:pressureplate.redwood",0,1)
+expect within 20 ^1,0,1,15,8,15 3,0,1,15,8,15 5,0,1,15,8,15 7,0,1,15,8,15 9,0,1,15,8,15 11,0,1,15,8,15$ :: sAll("wintercraft:fruitcake",0,5)
+cmd /gamemode spectator @s
+cmd /tp @s 5 151.2 13.2 180 38
+wait 30
+shot trapsopen-again

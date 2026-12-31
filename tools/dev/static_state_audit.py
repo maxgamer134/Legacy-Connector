@@ -18,7 +18,7 @@ lifecycle  weak (weak keys/values: dies with its referent), cleared (some code c
            server stops), none (never cleared)
 cleared-where  files:lines where the field is cleared, reset or reassigned null/new, plus the lifecycle hooks of the owner file
 
-Usage: python tools/dev/static_state_audit.py [--summary] [--check] [--out FILE]
+Usage: python tools/dev/static_state_audit.py [--summary] [--check] [--out FILE] [--locals-out FILE]
 Singleton-owned rows are candidates reached through declared source types of named or constructed static roots,
 and their directly constructed instance fields. They require an explicit field-level disposition in --check mode.
 Review `none`, `consumed` and `thread-keeps` rows by hand (`thread`: looked at, and no thread that outlives the world keeps anything); add a justified entry to tools/dev/agent-tasks/static-state-reviewed.tsv
@@ -66,7 +66,7 @@ IMMUTABLE_TYPE = re.compile(r"^(int|long|short|byte|boolean|char|float|double|St
                             r"Identifier|ResourceLocation|AtomicInteger|AtomicLong|AtomicBoolean|Lock|ReentrantLock|ReadWriteLock|Object|UUID|Path|File|Charset|DecimalFormat|Codec<.*>|MapCodec<.*>|"
                             r"StreamCodec<.*>|Direction|RandomSource|Unsafe|Throwable)$")
 
-FIELD_RE = re.compile(r"^\s*((?:(?:public|private|protected|static|final|volatile|transient)\s+)+)([\w.<>,?\[\]& ]+?)\s+(\w+)\s*(=|;)")
+FIELD_RE = re.compile(r"^\s*((?:(?:public|private|protected|static|final|volatile|transient)\s+)+)([\w.<>,?\[\]& ]+?)\s+([\w$]+)\s*(=|;)")
 JAVA_TOKEN = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[{}]')
 CLASS_HEAD = re.compile(r"\b(?:class|enum|interface|record)\s+([\w$]+)(?=\s|[<{(])")
 MODIFIERS = re.compile(r"^(?:(?:public|private|protected|static|final|volatile|transient)\s+)*")
@@ -183,7 +183,8 @@ def declared_fields(text):
     scopes, header = [], ""
     for i, line in enumerate(masked.splitlines()):
         if scopes and scopes[-1]:
-            left = line.lstrip()
+            # Same-line annotations (notably @Unique) can precede the modifiers.
+            left = re.sub(r'^(?:@[\w$.]+(?:\([^()]*\))?\s+)+', '', line.lstrip())
             mods = MODIFIERS.match(left)
             match = INSTANCE_FIELD.match(left[mods.end():])
             if match:
@@ -192,7 +193,8 @@ def declared_fields(text):
         for part in re.split(r'([{};])', line):
             if part == '{':
                 match = CLASS_HEAD.search(header)
-                scopes.append(match[1] if match and '=' not in header and all(scopes) else None)
+                # Named annotation arguments before a class (e.g. @Mixin(value = ...)) are not assignments to a field.
+                scopes.append(match[1] if match and '=' not in header[match.start():] and all(scopes) else None)
                 header = ""
             elif part == '}':
                 if scopes:
@@ -204,7 +206,7 @@ def declared_fields(text):
                 header += " " + part
 
 
-def singleton_fields(texts):
+def singleton_fields(texts, locals_out=None):
     """Find fields behind source-owned static instance roots, including nested owned objects.
 
     Resolve source types using package/import names; never guess between unrelated shims sharing a simple name.
@@ -215,7 +217,14 @@ def singleton_fields(texts):
     for p, text in texts.items():
         package = classname(p).rpartition('.')[0]
         for scope, i, mods, typ, name in declared_fields(text):
-            owners[package + '.' + '.'.join(scope)].append((p, i, mods, typ, name))
+            owner = package + '.' + '.'.join(scope)
+            owners[owner].append((p, i, mods, typ, name))
+            if locals_out is not None and re.search(r'\b(?:ThreadLocal|WorldLocal|ThreadRegion)\s*<', typ):
+                # Include non-singleton fields, aliases, nested types and erased payloads too.
+                # Absence of a set() in this file does not prove the field is harmless.
+                uses = re.compile(r'(?<![\w$])' + re.escape(name) + r'\s*\.\s*(setIfCurrent|set|remove|dropAll|get|view)\s*\(')
+                operations = sorted(set(uses.findall(text)))
+                locals_out.append((owner, name, typ, str(i + 1), ','.join(operations)))
 
     @lru_cache(None)
     def imports(p):
@@ -282,8 +291,17 @@ def main():
     # clearing patterns per field name, searched in every file (static fields are mostly referenced by simple name in the owner)
     rows = []
     owned = defaultdict(lambda: defaultdict(list))
-    for p, i, owner, mods, typ, name in singleton_fields(texts):
+    inventory = [] if '--locals-out' in args else None
+    for p, i, owner, mods, typ, name in singleton_fields(texts, inventory):
         owned[p][i].append((owner, mods, typ, name))
+    if inventory is not None:
+        target = args[args.index('--locals-out') + 1]
+        os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+        with open(target, 'w', encoding='utf-8', newline='\n') as f:
+            f.write('class\tfield\ttype\tline\toperations-in-file\n')
+            for row in sorted(inventory):
+                f.write('\t'.join(row) + '\n')
+        print('%d thread fields -> %s' % (len(inventory), target))
     by_field = defaultdict(list)
     for p, text in texts.items():
         for token in sorted(set(re.findall(r'\b\w+\b', text))):
@@ -307,7 +325,8 @@ def main():
             cats = categories(held_types(typ, text), name)
             world_local = bool(re.search(r"\bWorldLocal<", typ) or re.search(r"\b%s\s*=\s*new [\w.]*\bWorldLocal<" % re.escape(name), ln))
             keeps = not world_local and thread_keeps(name, typ, text)
-            if not cats and (world_local or keeps):
+            if not cats and (world_local or keeps or 'ThreadLocal<' in typ and any(
+                    rf == name and (owner == rc or owner.endswith('.' + rc)) for rc, rf in reviewed)):
                 cats = ["thread"]
             mutable = bool(MUTABLE_TYPE.search(typ))
             if not cats:

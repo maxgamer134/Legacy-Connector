@@ -1,0 +1,42 @@
+# claude/gaps-screen-events-1122 06cf56eebb, 1.12.2: a GuiOpenEvent handler puts Quark r1.6's GuiArchaeologist (a real mod's subclass of GuiMerchant) in place
+# of the trading window. The condition is supplied from JavaScript (Quark's own handler asks for a merchant that 1.12.2's client never has).
+# Control for this one is cdcfed7ffd (the window-id repair without "a view leaves the window open"), NOT cefbaf7da2: there the handler's screen never took
+# the window id, and this scene is expected to pass. MUST FAIL on cdcfed7ffd: "menu=MerchantMenu,offers=1" (control: menu=ClientMenu1122,offers=none).
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+wait 3
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_12_2.'+n);}; M=J('net.minecraft.client.Minecraft'); MF=J('net.minecraftforge.common.MinecraftForge'); GOE=J('net.minecraftforge.client.event.GuiOpenEvent'); GM=J('net.minecraft.client.gui.GuiMerchant'); IEL=Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.IEventListener'); PRI=Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.EventPriority'); SWAPS=0; FAIL=''; 'ready'
+js GA=Java.type('vazkii.quark.world.client.gui.GuiArchaeologist'); L=new IEL({invoke:function(e){try{var g=e.getGui(); if(SWAPS==0 && g!=null && GM.class.isInstance(g)){SWAPS=1; var mcc=M.getMinecraft(); e.setGui(new GA(J('net.minecraft.entity.player.EntityPlayer').mcc$get$inventory(M.mcc$get$player(mcc)),g.getMerchant(),M.mcc$get$world(mcc)));}}catch(x){FAIL=''+x;}}}); f=MF.EVENT_BUS.getClass().getDeclaredField('busID'); f.setAccessible(true); new GOE(null).getListenerList().register(f.getInt(MF.EVENT_BUS),PRI.NORMAL,L); 'listening'
+cmd /kill @e[type=minecraft:villager]
+cmd /clear @s
+cmd /give @s minecraft:dirt 64
+cmd /gamemode survival @s
+cmd /summon minecraft:villager 0.5 -60 2.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f],VillagerData:{profession:"minecraft:farmer",level:5,type:"minecraft:plains"},Offers:{Recipes:[{buy:{id:"minecraft:dirt",count:1},sell:{id:"minecraft:diamond",count:1},maxUses:99}]}}
+slot 8
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 20
+button 1 2
+wait 20
+expect ^swaps=1,fail=$ :: 'swaps='+SWAPS+',fail='+FAIL
+expect ^screen=LegacyContainerScreen1122,menu=MerchantMenu,offers=1$ :: (function(){var s=mc.screen, m=mc.player.containerMenu, n=m.getClass().getSimpleName(); return 'screen='+(s==null?'none':s.getClass().getSimpleName())+',menu='+n+',offers='+(n=='MerchantMenu'?m.getOffers().size():'none');})()
+js ON(function(){var m=SP().containerMenu; m.setSelectionHint(0); m.tryMoveItems(0); m.broadcastChanges(); return 'paid='+m.getSlot(0).getItem();})
+wait 20
+expect ^1xminecraft:diamond$ :: ''+mc.player.containerMenu.getSlot(2).getItem()
+# judge: the trading window with one trade, dirt in the left slot and a diamond in the result slot. Wrong: no trade shown, empty slots.
+shot merchant1122-offers
+js (function(){var s=mc.screen, x=Math.floor((mc.getWindow().getGuiScaledWidth()-176)/2)+128, y=Math.floor((mc.getWindow().getGuiScaledHeight()-166)/2)+61; s.mouseClicked(x,y,0); s.mouseReleased(x,y,0); return 'clicked '+x+','+y;})()
+wait 30
+expect ^carried=1xminecraft:diamond,dirt=63$ :: ON(function(){var p=SP(), m=p.containerMenu, D=Java.type('net.minecraft.world.item.Items').DIRT, pay=m.getSlot(0).getItem(); return 'carried='+m.getCarried()+',dirt='+(p.getInventory().countItem(D)+(pay.is(D)?pay.getCount():0));})
+expect ^1xminecraft:diamond$ :: ''+mc.player.containerMenu.getCarried()
+# judge: exactly one diamond on the cursor. Wrong: none, or two.
+shot merchant1122-bought

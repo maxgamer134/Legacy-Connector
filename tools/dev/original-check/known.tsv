@@ -115,7 +115,7 @@
 1.12.2	net.minecraft.item.crafting.CraftingManager.getRemainingItems(InventoryCrafting,World)	.	Forge changed it: getContainerItem of the stack decides	233
 1.12.2	net.minecraft.item.crafting.Ingredient.apply(ItemStack)	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
 1.12.2	net.minecraft.item.crafting.Ingredient.fromItem(Item)	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	240
-1.12.2	net.minecraft.item.crafting.Ingredient.fromItems(Item[])	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	82
+1.12.2	net.minecraft.item.crafting.Ingredient.fromItems(Item[])	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	83
 1.12.2	net.minecraft.item.crafting.Ingredient.fromStacks(ItemStack[])	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
 1.12.2	net.minecraft.item.crafting.Ingredient.getMatchingStacks()	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
 1.12.2	net.minecraft.item.crafting.Ingredient.getValidItemStacksPacked()	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	2

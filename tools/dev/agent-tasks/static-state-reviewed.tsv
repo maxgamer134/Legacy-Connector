@@ -4,7 +4,9 @@ v1_7_10.net.minecraft.enchantment.Enchantment	*	ok	legacy id tables of the shim:
 v1_7_10.net.minecraft.util.DamageSource	*	ok	name-based statics; the modern source (mcc$original) is only set on wrapped instances, never on these
 v1_12_2.net.minecraft.world.DimensionType	*	ok	legacy dimension types mods register once at load
 v1_12_2.net.minecraftforge.common.DimensionManager	DIMENSIONS	ok	registrations by mods at load
-v1_12_2.net.minecraftforge.common.DimensionManager	MODERN_IDS	fixed	numbered in order of first sight from the running server's levels: the next world of a session got other ids than after a restart; cleared on stop and logout
+v1_12_2.net.minecraftforge.common.DimensionManager	NUMBERS	fixed	the numbers of modern dimensions belong to the world (level.dat keeps them): cleared on stop, and on logout from a server elsewhere
+v1_12_2.net.minecraftforge.common.DimensionManager	mcc$levels	fixed	a method reference; holds no world
+v1_12_2.net.minecraftforge.common.DimensionManager	mcc$servers	fixed	the numbers the server elsewhere sent: cleared with NUMBERS
 v1_7_10.net.minecraftforge.common.DimensionManager	*	ok	registrations by mods at load
 v1_12_2.net.minecraftforge.common.ForgeChunkManager	TICKETS	keyed	mcc$unloadWorld on level unload (WorldEvents1122)
 v1_7_10.net.minecraftforge.common.ForgeChunkManager	*	keyed	per ServerLevel, removed through LevelReleases.onLevelUnload (perf.releaseUnloadedLevels, default on)
@@ -36,7 +38,7 @@ v1_7_10.entity.EntitySelfTest	*	ok	self test only, cleared on ServerStoppingEven
 v1_7_10.net.minecraft.world.World	MCC_TEST_PLAYERS	ok	self test only
 v1_7_10.net.minecraft.world.World	REGION_VIEW	keyed	each thread keeps its last region; emptied for a server once it has stopped
 v1_7_10.net.minecraft.world.World	GENERATION	ok	ThreadLocal scratch set and cleared around one generation call
-v1_12_2.bridge.WorldBridge1122	*	keyed	IDS: dimension key to id (stable per key); views released through LevelReleases
+v1_12_2.bridge.WorldBridge1122	*	keyed	views released through LevelReleases
 vb1_7_3.net.minecraft.world.World	CLIENT_MIRROR	ok	function installed by the client; no level held
 vb1_7_3.client.DimensionClientB173	*	fixed	client portal presentation state is scoped to the current player and level and cleared on logout
 vb1_7_3.client.PlayerInventoryClientB173	previousPlayer	fixed	client inventory lifetime releases the old player view on player, level and connection changes and on logout
@@ -46,6 +48,9 @@ vb1_7_3.WorldStorageB173	client	ok	client-installed function, evaluated per call
 v1_12_2.entity.LiveStacks1122	SERVER	keyed	entries flushed and forgotten after every legacy call and tick (flushAll)
 v1_12_2.net.minecraft.client.renderer.entity.RenderHorse	*	ok	texture names
 v1_12_2.net.minecraftforge.fml.client.config.GuiUtils	cachedTooltipStack	fixed	client tooltip stack cleared after each paired tooltip and on client logout even if a mod does not close its tooltip
+v1_12_2.net.minecraftforge.fml.common.registry.EntityRegistry	entityClassEntries	ok	Phantom field. The getter derives class-to-entry mappings on demand from ForgeRegistries.ENTITIES. The singleton never stores the view or live entities.
+v1_12_2.net.minecraftforge.fml.common.registry.EntityRegistry	entityClassRegistrations	ok	Phantom field. The live BiMap creates registration wrappers for the current entity classes on access. The singleton never stores the view or live entities.
+v1_12_2.net.minecraftforge.fml.common.registry.EntityRegistry	entityRegistrations	ok	Phantom field. The forwarding multimap rebuilds registrations by container from ForgeRegistries.ENTITIES for each delegate call. The singleton never stores the view or live entities.
 v1_12_2.net.minecraftforge.fml.common.registry.GameRegistry	*	ok	world generators registered by mods at load
 v1_7_10.cpw.mods.fml.common.registry.GameRegistry	*	ok	world generators registered by mods at load
 v1_12_2.net.minecraft.world.biome.Biome	MCC_IDS	ok	ids of the mods' shim biomes
@@ -118,7 +123,6 @@ input.Keyboard	QUEUE	ok	input scratch
 # 2026-12-12 thread-safety pass (render, server, generation/meshing threads): lazily built static tables
 v1_7_10.bridge.ItemBridge	vanillaReverse	fixed	2026-12-12: built in place on first use from any thread (stack conversions on server, render and generation threads); now built into its own map and published through a volatile field
 v1_12_2.net.minecraft.world.World$BiomeCells	level	fixed	2026-12-12: per-thread biome cell cache of pooled generation threads held the stopped server's level strongly; now a weak reference
-v1_12_2.bridge.WorldBridge1122	*	ok	2026-12-12 thread check: wrap and release are synchronized
 v1_12_2.bridge.TileViews1122	*	ok	2026-12-12 thread check: both weak maps are used under their own lock
 v1_12_2.bridge.ChunkBiomes1122	VIEWS	ok	2026-12-12 thread check: synchronized methods
 v1_7_10.bridge.GenerationFarReads	TABLES	ok	2026-12-12 thread check: created under the map's lock, AtomicReferenceArray slots
@@ -375,7 +379,6 @@ core.UnchangedChunkSaves	SAVED	thread	only the server's own thread sets it, and 
 v1_12_2.bridge.CoremodSitesGame1122b	EVALUATING	thread	only the server's own thread sets it, and that thread ends with the server
 v1_20_1.migrate.DeathLooting1201	LAZY	thread	only the server's own thread sets it, and that thread ends with the server
 v1_7_10.bridge.CoremodSitesPlants	CURRENT	thread	only the server's own thread sets it, and that thread ends with the server
-v1_7_10.bridge.Shears1710	PENDING	thread	only the server's own thread sets it, and that thread ends with the server
 core.worldgen.InPlaceStructureGuard	BOXES	thread	the level or chunk in it is held weakly
 v1_7_10.bridge.CoremodSitesWorld	LAST_VIEW	thread	the level or chunk in it is held weakly
 v1_7_10.bridge.GenerationFarReads	LAST	thread	the level or chunk in it is held weakly
@@ -521,7 +524,6 @@ v1_7_10.net.minecraft.client.gui.GuiIngame	highlightingItemStack	ok	Phantom fiel
 v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP	currentItemHittingBlock	ok	Phantom field; the getter reads the current modern game mode's destroyingItem without assigning a shim field.
 v1_7_10.net.minecraft.client.network.NetHandlerPlayClient	clientWorldController	ok	Phantom field; getter resolves Minecraft's current world rather than holding a client world on INSTANCE.
 v1_7_10.net.minecraft.client.network.NetHandlerPlayClient	mapStorageOrigin	ok	Phantom field; translated reads use clientStorage and the disconnect bridge drops that per-connection storage root via mcc$connectionClosed.
-v1_7_10.net.minecraft.client.network.NetHandlerPlayClient	playerInfoList	ok	Phantom field; getter makes a new name/latency snapshot from the current connection and setter stores nothing.
 v1_7_10.net.minecraft.client.settings.GameSettings	chatVisibility	ok	Phantom field; accessor maps the native option to a legacy enum, not a reference to the chat session.
 v1_7_10.net.minecraft.client.settings.GameSettings	mapSoundLevels	ok	Phantom field; translated access reads or adjusts the current options' sound category volumes, not a cached map of active sounds.
 v1_7_10.net.minecraft.world.storage.MapStorage	storage	ok	The connection factory uses the ISaveHandler constructor with null native storage; real storage views are constructed separately by world ownership.
@@ -608,3 +610,229 @@ v1_12_2.entity.LiveStacks1122.Side	owners	fixed	Ordinary eviction and level unlo
 v1_19_2.migrate.LegacyCreativeModeTab1192	iconItemStack	fixed	The legacy tab objects are process registrations; logout clears their cached icon, allowing the next call to ask the original mod for its icon again.
 vb1_7_3.SpawnRulesB173.Registry	raw	ok	Snapshot of entity class and weights from registration-time prototype biomes discovered using PrototypeWorld, not live level biome holders. New discovery replaces the snapshot.
 vb1_7_3.SpawnRulesB173.Registry	rules	ok	Persistent ModLoader add/remove registrations (entity class, group, registered biome identity and weight), including edits adopted from standard static biome lists. They define generated pack spawn settings rather than storing live entities or native levels.
+# RFC 2.3 / 2.5: retained values and synchronous scopes
+v1_12_2.bridge.Stacks1122	SERVER_TOUCHED	fixed	Strong identity set for server tag write-back, not a weak set. A flush consumes it and server stop drops any unfinished tick.
+v1_12_2.bridge.Stacks1122	WORKERS_TOUCHED	fixed	Workers own pending tag views until flush. Weak thread keys do not expire for idle pool threads, so logout and server stop detach the remaining sets without writing them back.
+v1_12_2.net.minecraft.block.BlockFalling	mcc$leaving	fixed	The falling entity and source level belong to one update tick. A matching write or tick end consumes them; server stop also drops an interrupted tick.
+v1_12_2.net.minecraft.entity.Entity	mcc$ignoreFieldMoves	thread	ArmorBridge1122 sets the player view for one armor item tick and removes it in finally, including when the callback throws.
+v1_12_2.net.minecraft.world.biome.Biome	mcc$numberedOf	ok	The legacy numeric ID index remembers the registration list identity, not a live native biome registry. The next lookup after registration changes replaces that snapshot.
+v1_7_10.net.minecraft.block.Block	mcc$SCHEDULED	thread	CoremodSitesWorld.blockTick restores its previous Boolean in finally. The marker carries no block or level.
+v1_7_10.net.minecraft.client.renderer.entity.Render	mcc$drawn	ok	Render-thread call scratch only. mcc$drawsOwnTag restores the outer entity and tag flag in finally, leaving no entity after the outermost draw.
+v1_7_10.net.minecraft.client.renderer.entity.RendererLivingEntity	mcc$tagHidden	fixed	The client consumes the suppressed entity at the name tag check. Logout releases any draw that skipped that check.
+v1_7_10.net.minecraft.client.settings.GameSettings	mcc$addedLevels	ok	Client settings retain sound category volumes as floats until the slider changes or the process ends. These levels are not worlds.
+v1_7_10.net.minecraft.item.crafting.FurnaceRecipes	MCC$MODERN	fixed	The current recipe manager owns the result cache. Manager replacement, stop and logout detach the old map; a late recipe computation can only populate its detached map.
+vb1_7_3.net.minecraft.world.World	mcc$flashReader	ok	The client installs a noncapturing lightning query at setup. It receives the live level as an argument, retaining only the function until replacement or process exit.
+compat.emi.PageInputWidget	hovered	fixed	Client scroll dispatch holds the last drawn widget until hover changes or logout. A timeout alone would not release its recipe supplier.
+core.ServerPlayerScript	lent	fixed	Scripted flight tracks the test player only until landing or server stop, including quitting while airborne.
+core.worldgen.LatePopulation	STEP	thread	The decoration call owns its level and chunk position. The finally in step restores the outer scope or removes the slot before running waiting turns.
+v1_12_2.client.ClientEvents1122	specialsOpen	fixed	The client render pair owns the entity through Post. Logout discards an unmatched Pre without firing a callback in another world.
+v1_12_2.client.LightSets1122	pending	fixed	The client light engine owns a batch until finished; logout drops any unfinished level and positions without dispatching them.
+v1_12_2.net.minecraft.advancements.critereon.InventoryChangeTrigger	SUPPRESS_NATIVE	thread	Native inventory forwarding consumes this player marker once; the enclosing trigger restores or removes it in finally even when no listener runs.
+v1_17_1.world.structure.Structures1171	RESOLVED	fixed	The current biome registry owns resolved holders. Switching registries or stopping the server discards the index and late computations must still match the registry identity.
+v1_20_1.migrate.LegacyRecipeIds	PENDING	ok	A constructor handoff of an immutable resource name, not a recipe or registry. bind consumes it; the next pend replaces it.
+v1_20_1.migrate.LootTableRegistries	loading	fixed	The loot parser releases loading access at parsed; server stop also releases it if parsing was interrupted.
+v1_6_4.bridge.PlayerHookData	last	fixed	The client player hook bridge retains the current player for integrated saves; disconnect and server stop both call Client.forget.
+v1_6_4.bridge.SharedStacks147	before	fixed	The open creative screen owns detached comparison copies until close or logout. A queued close skips sending after the client generation changes.
+v1_6_4.bridge.SharedStacks147	stacks	fixed	The open creative screen borrows live inventory stacks until close or logout. A queued close checks its original client generation before use.
+v1_7_10.bridge.EventBridge1710	replacedHatPlayer	fixed	Client player rendering holds the player through its paired draw; LoggingOut drops a marker left by an interrupted draw.
+v1_7_10.bridge.EventBridge1710	specialsOpen	fixed	Client specials rendering holds the entity until Post or LoggingOut if Post never arrived.
+v1_7_10.bridge.LateSpawnEdits1710	BIOMES	fixed	The server spawn lookup holds biome holders until rebuilding or server stop. Both release the index and tick edits under the same lock as readers.
+vb1_7_3.LegacyB173BlockEntity	TICKS	ok	Process class metadata only: Boolean flags by class, not instances. It goes with the class loader, not a level.
+vb1_7_3.client.PlayerRendererClientB173	PENDING	fixed	Client player plans belong to a render pair. Post consumes them; the next tick or logout drops unmatched plans without replay.
+compat.emi.EmiList	unnamed	ok	A snapshot of TechnicalItems.unnamed, which is a process-wide set of item presentation stacks, not a world or datapack registry lookup. It is replaced on EMI registration and only used to filter hidden item entries.
+compat.nei.PageSize	FIRST	fixed	Client layout measurement retains the first recipe and its handler until relisting or client logout. Logout drops both the recipe and derived layout caches.
+core.worldgen.LevelUnderConstruction	LEVEL	thread	The new ServerLevel is held only during its synchronous construction callback and restored or removed in finally. It is not submitted to another thread; subsequent lifecycle ownership is the server/level's.
+core.worldgen.StepRandom	STEPS	thread	World.mcc$enterRegion pushes the step. Generation.close or the dimension generator finally calls mcc$leaveRegion, popping nested state and removing the outermost region. OPEN holds only a count.
+v1_12_2.bridge.WorldBridge1122	ENTERED	thread	Each worker retains only a weak view between steps. worldOf checks the native level by identity on each hit and replaces cleared or mismatched views.
+v1_12_2.bridge.WorldBridge1122	REGION_VIEW	keyed	ThreadRegion caches by region identity until step close or replacement. Server stop clears idle worker slots and invalidates in-flight construction.
+v1_12_2.gui.LegacyInventory1122	handed	ok	The singleton NONE has no inventory; getItem returns before recording stacks. Real slot snapshots follow the inventory view, held by weak keys and values and forgotten on slot replacement or clearContent.
+v1_12_2.net.minecraft.client.renderer.entity.RenderManager	mcc$unsent	ok	A lazily made no-op renderer is owned by the process renderer manager. It stores only that manager reference, draws nothing, and has no world, entity, registry or resource state; it intentionally lives with the process-wide renderer registration.
+v1_12_2.net.minecraft.world.World	ASKING_SPAWN	thread	The provider callback is synchronous on the caller's thread. getSpawnPoint/setSpawnPoint save the prior value and restore it in finally, including nested calls; the slot contains only that callback's world and is empty between calls. No queued work receives this slot.
+v1_12_2.net.minecraft.world.World	MCC_BEFORE_WORLD_CAPS	thread	A per-thread identity set prevents recursive capability gathering only while mcc$beforeCapabilities runs. The owner is removed in finally and the ThreadLocal is removed when the set becomes empty; it is not a deferred work queue.
+v1_12_2.net.minecraft.world.World	WALLS	thread	Structure wall decisions belong to one synchronous generator call. mcc$buildingWalls restores the outer nested value or removes the slot in finally, then settles the temporary wall data before returning.
+v1_12_2.net.minecraft.world.gen.ChunkProviderServer	STEP_STAND_INS	keyed	One map per worker and region identity. mcc$releaseStep removes it at step close; ThreadRegion invalidates idle workers and rejects late construction on server stop.
+v1_20_1.migrate.LegacyBrewing	ADDED_CONTAINER_MIXES	ok	Legacy mods register these mixes during the process-wide mod loading lifecycle. Entries hold built-in item registry holders and ingredients as registration data, then replay into each server/client PotionBrewing builder; no current server or datapack registry is cached here.
+v1_20_1.migrate.LegacyBrewing	ADDED_POTION_MIXES	ok	Legacy mods register these mixes during the process-wide mod loading lifecycle. Entries hold built-in potion registry holders and ingredients as registration data, then replay into each server/client PotionBrewing builder; no current server or datapack registry is cached here.
+v1_20_1.migrate.LegacyBrewing	CONTAINER_MIXES	ok	A compatibility view, not an owned cache: each read obtains vanilla mixes from the currently active PotionBrewing and appends the process registration list. The only retained additions are handled by the separate ADDED_CONTAINER_MIXES disposition.
+v1_20_1.migrate.LegacyBrewing	POTION_MIXES	ok	A compatibility view, not an owned cache: each read obtains vanilla mixes from the currently active PotionBrewing and appends the process registration list. The only retained additions are handled by the separate ADDED_POTION_MIXES disposition.
+v1_20_1.migrate.LegacyPlayerSkin1201	ASKING	thread	A recursion guard used only while synchronously reading one player's legacy skin getters. apply and gameSkin restore the previous player (or remove the slot) in finally, including nested calls; no callback or task retains the guard after return.
+v1_7_10.codechicken.nei.BookmarkPanel	draggedStack	keyed	LayoutManager owns the active bookmark panel, including replacements. Its client logout action nulls the dragged stack without discarding the panel.
+v1_7_10.net.minecraft.client.network.NetHandlerPlayClient	playerInfoList	fixed	Phantom list backed by connection-local PlayerInfos. Disconnect replaces the entire snapshot, including custom entries.
+v1_7_10.net.minecraft.client.network.NetHandlerPlayClient	playerInfoMap	fixed	Phantom map; the connection owns the shared PlayerInfos list and map, both detached by mcc$connectionClosed on disconnect.
+vb1_7_3.GuiSessionsB173	SENDER	thread	The player-bound packet sender is installed only during the synchronous GUI packet callback and restored/removed in finally. The payload is sent from that callback and the sender does not cross an async boundary.
+# RFC 2.3: explicit owners for fields previously inferred from a clear or assignment.
+compat.jdk.FileCompat	CACHE	ok	Bounded path resolution cache with ten-second freshness and a size cap. Stores path results, not file streams or resource managers.
+compat.patchouli.PatchouliApi1122	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+core.CreativeGaps	LISTED	fixed	The creative screen uses tab listings until relisting or client logout, including tabs never shown again.
+core.LegacyChunkLoading	PENDING	keyed	Each level owns its entries. Level unload removes them even if individual player or ticket requests are outstanding.
+core.LegacyFakePlayers	PLAYERS	keyed	Each level owns its entries. Level unload removes them even if individual player or ticket requests are outstanding.
+core.LegacyLifecycle	DEFERRED	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+core.LevelUnloads	CLOSED	fixed	Dimension lifecycle tracking belongs to the active server; LevelUnloads.clear drops the dimension tables at server stop.
+core.LevelUnloads	REFUSED	fixed	Dimension lifecycle tracking belongs to the active server; LevelUnloads.clear drops the dimension tables at server stop.
+core.LevelUnloads	RUNTIME	fixed	Dimension lifecycle tracking belongs to the active server; LevelUnloads.clear drops the dimension tables at server stop.
+core.LevelUnloads	UNLOADED	fixed	Dimension lifecycle tracking belongs to the active server; LevelUnloads.clear drops the dimension tables at server stop.
+core.LevelUnloads	settling	ok	Single server-thread unload operation; the settling level is nulled when that operation finishes.
+core.MissingContent	WORLDS	keyed	Saved mappings belong to one server. The stop path drops world mappings and reverses aliases before the next save opens.
+core.ReloadRecipes	manager	fixed	Server stop releases the recipe manager, registry lookup and derived comparison state for that server. Bootstrap definitions are separate.
+core.ReloadRecipes	registries	fixed	Server stop releases the recipe manager, registry lookup and derived comparison state for that server. Bootstrap definitions are separate.
+core.ServerLagLog	running	keyed	The diagnostic sampler follows the running server. ServerStoppedEvent releases the server reference.
+core.WeatherStep	ASKED	thread	The weather query owns its level only until the finally removes ASKED.
+core.network.ReceiverTasks	QUEUED	thread	Packet dispatch owns a same-thread queue. The dispatch finally removes its binding; tasks submitted to an executor have separate ownership.
+core.original.OriginalKept	PENDING	fixed	Pending save-file NBT is consumed only on actual chunk load. Server stop abandons unconfirmed restores without writing success to disk.
+core.scripts.ScriptStacks	scriptRegistries	fixed	Server stop releases the recipe manager, registry lookup and derived comparison state for that server. Bootstrap definitions are separate.
+core.swap.PlayerSwapRuntime	PENDING	thread	The player swap callback borrows arguments, restoring the prior array or removing the slot on exit.
+core.worldgen.DeniedKinds	KINDS	fixed	Server generation owns the registry or derived lookups. The owner registers server-stop cleanup so the next server resolves its own entries.
+core.worldgen.LegacyGeneratorStructures	NATURAL_CACHE	ok	Block metadata lookup. Keys are registered blocks or states, values are decisions or sentinels; invalidation rebuilds the index without storing the queried level.
+core.worldgen.OldBiomeMap	worlds	keyed	BiomePlacement binds overlays to the running server and calls OldBiomeMap.clear on ServerStoppedEvent.
+core.worldgen.PlayerLoads	PLAYERS	fixed	Server runtime tracking only. The owner clears outstanding entries on server stop independently of ordinary consumption.
+core.worldgen.WaitingBlockReach	NOW	thread	The block placement scope restores the previous level and coordinates or removes the binding in finally.
+fabric.v1_20_1.GoneEnums	PENDING	ok	Loader registration metadata: IDs, names, keys or tool rules, not world instances. Registration consumes or replaces them, otherwise they live with the loader.
+mixin.CrossbowLoadLegacy1201Mixin	legacyconnector$loaded	thread	Item stacks belong to the intercepted invocation only. The wrapper removes the slot in finally.
+mixin.RepairItemRecipeLegacy1201Mixin	LC$PAIR	thread	Item stacks belong to the intercepted invocation only. The wrapper removes the slot in finally.
+mixin.SkullRenderCoremodHookMixin	lc$pendingHead	ok	Skull rendering passes a detached game profile to the next stage. A profile is not a player entity; the next setup overwrites an unused handoff.
+mixin.SkullRenderLegacy1165Mixin	lc$pendingProfile	ok	Skull rendering passes a detached game profile to the next stage. A profile is not a player entity; the next setup overwrites an unused handoff.
+v1_11_2.bridge.Redirects1112	PLACING	thread	One placement stack. Legacy1122BlockItem calls placing(null) in finally after checking placement.
+v1_12_2.Assets1122	ITEM_SOURCE_CACHE	thread	JSON source map for one asset translation. The enclosing finally calls closeItemSourcePacks, which removes the lookup slot.
+v1_12_2.Platform1122	MISSING_BLOCK_HOLDERS	ok	Missing registration diagnostics contain names only. The platform clears the set without retaining missing registry objects.
+v1_12_2.Platform1122	MISSING_HOLDERS	ok	Missing registration diagnostics contain names only. The platform clears the set without retaining missing registry objects.
+v1_12_2.adapter.LegacyRecipes1122	BY_NAME	ok	The registry owns recipe registrations. A miss or removed registration rebuilds this index from the legacy registry, not a world recipe manager.
+v1_12_2.bridge.ChunkSections1122	LOADED	keyed	Server entity or chunk tracking. Stop clears the index even for entries that never receive an individual removal.
+v1_12_2.bridge.CoremodSites1122	IN_WORLD_HOOK	thread	Call-local recursion or query marker. Only a Boolean or integer can survive until the next call or thread exit, not the queried object.
+v1_12_2.bridge.CoremodSitesGame1122b	IN_PLAYER_DAMAGE	thread	Call-local recursion or query marker. Only a Boolean or integer can survive until the next call or thread exit, not the queried object.
+v1_12_2.bridge.CoremodSitesMore1122	IN_WORLD_RULE	thread	Call-local recursion or query marker. Only a Boolean or integer can survive until the next call or thread exit, not the queried object.
+v1_12_2.bridge.Dispensers1122	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_12_2.bridge.EntityBridge1122	VIEW_BINDING	thread	Wrapper construction consumes the entity binding. The surrounding finally restores the enclosing binding or removes it.
+v1_12_2.bridge.GameRecipes1122	GAME	ok	Process recipe definitions from fill: legacy registration keys, textual IDs and built-in prototypes. The active recipe manager is held separately in bound and goneIn.
+v1_12_2.bridge.GameRecipes1122	bound	fixed	Server stop releases the recipe manager, registry lookup and derived comparison state for that server. Bootstrap definitions are separate.
+v1_12_2.bridge.GameRecipes1122	gone	fixed	Server stop releases the recipe manager, registry lookup and derived comparison state for that server. Bootstrap definitions are separate.
+v1_12_2.bridge.GameRecipes1122	goneIn	fixed	Server stop releases the recipe manager, registry lookup and derived comparison state for that server. Bootstrap definitions are separate.
+v1_12_2.bridge.ItemBridge1122	DEFERRED_ENUMERATION	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_12_2.bridge.ItemBridge1122	PENDING_BLOCK_ITEMS	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_12_2.bridge.ItemBridge1122	PENDING_ORDER	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_12_2.bridge.Registries1122	world	keyed	The saved-number lane owns numeric remapping tables for one world. SavedNumbers.onServerStopped calls lane.use(null, true); useNumbers(null) installs an empty map.
+v1_12_2.bridge.StatesBridge1122	DIMS_LIGHT	ok	Block metadata lookup. Keys are registered blocks or states, values are decisions or sentinels; invalidation rebuilds the index without storing the queried level.
+v1_12_2.client.LegacyEntityRenderer1122	DRAWING	thread	The draw call owns its current entity; finally removes the recursion marker.
+v1_12_2.client.OrphanVariants1122	CACHE	ok	Client resource state. Model or atlas rebuild replaces cached resource views; switching worlds does not unload the resource pack.
+v1_12_2.dimension.FormerKeys1122	PENDING	fixed	Server runtime tracking only. The owner clears outstanding entries on server stop independently of ordinary consumption.
+v1_12_2.entity.Effects1122	pending	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_12_2.entity.ModAttributeSync1122	PENDING	fixed	Server runtime tracking only. The owner clears outstanding entries on server stop independently of ordinary consumption.
+v1_12_2.net.minecraft.item.ItemStack	mcc$askingMetadata	thread	Metadata query recursion guard. The query restores the previous stack in finally, including null on outermost return.
+v1_12_2.net.minecraft.world.biome.BiomeProvider	allowedBiomes	ok	Biome registration metadata (legacy definitions or keys), updated by the registration API. No native level is indexed.
+v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry	CACHE	ok	Client resource state. Model or atlas rebuild replaces cached resource views; switching worlds does not unload the resource pack.
+v1_12_2.net.minecraftforge.common.DimensionManager	TICKS_WAITED	fixed	Dimension wait counters are numeric; the world-left hook clears them with the unload queue.
+v1_12_2.net.minecraftforge.common.ForgeHooks	mcc$pendingBreak	thread	A break notification consumes the event once. The dispatch finally removes an unconsumed event, including when a handler fails.
+v1_12_2.net.minecraftforge.fml.common.event.FMLInterModComms	QUEUE	ok	Process inter-mod mailbox keyed by recipient ID, consumed on retrieval. Explicit messages belong to sender and recipient, not a world lookup.
+v1_15_2.migrate.TagSources1152	READ	ok	Reload staging stores tag keys and entry declarations rather than resolved holders. A new tag load clears the table.
+v1_16_5.client.ClientNet1165	offline	ok	Offline fallback freezes built-in lookup copies. A live connection supplies its own registries without replacing this process fallback.
+v1_16_5.migrate.Banners1165	builtIn	ok	Process fallback patterns are records made from built-in names before any world exists. The API returns a cloned array.
+v1_16_5.migrate.ClickResult1165	RECORDING	thread	Menu click recording restores its previous stack array in finally, including null at outermost return.
+v1_16_5.migrate.LateReloadListeners1165	OF_SERVER	keyed	Server-specific reload listeners are removed by stopped on ServerStoppedEvent, separately from process registrations.
+v1_16_5.newbiome.LegacyBiomeIds1165	lastRegistry	fixed	Server generation owns the registry or derived lookups. The owner registers server-stop cleanup so the next server resolves its own entries.
+v1_16_5.newbiome.OldBiomeMap1165	known	fixed	Server generation owns the registry or derived lookups. The owner registers server-stop cleanup so the next server resolves its own entries.
+v1_16_5.world.Generators1165	loadingRegistries	fixed	Server generation owns the registry or derived lookups. The owner registers server-stop cleanup so the next server resolves its own entries.
+v1_16_5.world.WorldTypeBiomes1165	cached	fixed	Server generation owns the registry or derived lookups. The owner registers server-stop cleanup so the next server resolves its own entries.
+v1_18_2.Registry1182	HELD	ok	Loader registration metadata: IDs, names, keys or tool rules, not world instances. Registration consumes or replaces them, otherwise they live with the loader.
+v1_18_2.Registry1182	HELD_FOR_ITEMS	ok	Loader registration metadata: IDs, names, keys or tool rules, not world instances. Registration consumes or replaces them, otherwise they live with the loader.
+v1_18_2.Registry1182	PENDING_LATE	ok	Loader registration metadata: IDs, names, keys or tool rules, not world instances. Registration consumes or replaces them, otherwise they live with the loader.
+v1_18_2.client.model.ModelLoaderRegistry1182	LISTENERS_PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_18_2.migrate.Arguments1182	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_18_2.world.BiomeDictionary1182	ADDED	ok	Biome registration metadata (legacy definitions or keys), updated by the registration API. No native level is indexed.
+v1_18_2.world.Biomes1182	DIRECT_FEATURES	fixed	Server generation owns the registry or derived lookups. The owner registers server-stop cleanup so the next server resolves its own entries.
+v1_18_2.world.structure.Generators1182	NEW_LEVEL	thread	The construction callback borrows seed, random state and registry access. Its finally restores the enclosing context or removes it.
+v1_19_2.migrate.BiomeSources1192	HOLDERS	fixed	Server generation owns the registry or derived lookups. The owner registers server-stop cleanup so the next server resolves its own entries.
+v1_19_2.migrate.BiomeSources1192	cachedFor	fixed	Server generation owns the registry or derived lookups. The owner registers server-stop cleanup so the next server resolves its own entries.
+v1_19_2.migrate.BuiltinRegistries1192	access	ok	Process proxy identity. The proxy dispatches lookups through its handler rather than storing the active registry here.
+v1_19_2.migrate.BuiltinRegistries1192	root	ok	Process proxy identity. The proxy dispatches lookups through its handler rather than storing the active registry here.
+v1_19_2.migrate.Damage1192	cache	fixed	The damage lookup cache belongs to the server registry and is nulled by the registered server-stop action.
+v1_19_2.migrate.DataRegisters1192	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.EnchantmentQueries1201	ASKING_LEVEL	thread	Call-local recursion or query marker. Only a Boolean or integer can survive until the next call or thread exit, not the queried object.
+v1_20_1.EnchantmentQueries1201	LOOTING_LEVEL	thread	Call-local recursion or query marker. Only a Boolean or integer can survive until the next call or thread exit, not the queried object.
+v1_20_1.ObjectHolders1201	pending	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.PlayerItemEvents1201	PICKED	thread	Pickup dispatch temporarily supplies a stack. Nested events consume their own stack and the outer finally restores or removes the binding.
+v1_20_1.RegisterOrder1201	DATA_PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.compat.EvilCraftJeiRegistrar	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.migrate.ApiCompat	PLAYER_HITS	thread	The synchronous callback owns this binding only until its finally restores the previous value or removes the outermost slot. No cache of the last call is intended.
+v1_20_1.migrate.ClientTagsAfterLogin1201	pending	keyed	Client connection state only. Logout drops the reference without waiting for another login.
+v1_20_1.migrate.EarlyAttributes	EARLY	ok	Bootstrap attribute identity uses deferred registration holders and the objects their suppliers register, not a server lookup.
+v1_20_1.migrate.EnchantCandidates1201	CANDIDATES	thread	Enchantment selection temporarily binds candidates. Replacements require an active list and the outer finally restores or removes it.
+v1_20_1.migrate.ItemComponentFields1201	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.migrate.ItemComponentFields1201	PENDING_COMPONENTS	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.migrate.JadeCompat	SERVER_ACCESSOR	thread	The synchronous callback owns this binding only until its finally restores the previous value or removes the outermost slot. No cache of the last call is intended.
+v1_20_1.migrate.LegacyEnchantments	DEFERRED	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.migrate.LegacyEnchantments	DEFERRED_OWNER	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.migrate.LegacyFood1201	PENDING	thread	Item callback context. The callback finally restores the previous value or removes the outermost slot.
+v1_20_1.migrate.LegacyItemModifiers	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.migrate.LegacyRespawn	SEARCH	thread	The synchronous callback owns this binding only until its finally restores the previous value or removes the outermost slot. No cache of the last call is intended.
+v1_20_1.migrate.MissingMappings1201	ADDED	keyed	Saved mappings belong to one server. The stop path drops world mappings and reverses aliases before the next save opens.
+v1_20_1.migrate.MixinTargetCompat	LEASHING	thread	The synchronous callback owns this binding only until its finally restores the previous value or removes the outermost slot. No cache of the last call is intended.
+v1_20_1.migrate.OverrideHooks1201	IN_RARITY	thread	Item callback context. The callback finally restores the previous value or removes the outermost slot.
+v1_20_1.migrate.RecipeJson1201	READ	thread	One recipe read owns the binding. The parsing scope removes it in finally.
+v1_20_1.migrate.Sheets1201	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.migrate.SuperCalls	PENDING	thread	One marked dispatch owns the receiver. Mc1201Migration.exitAfter emits exit on normal and exceptional returns; bridge consumption can clear it earlier.
+v1_20_1.net.minecraftforge.client.ClientRegistry	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.net.minecraftforge.common.crafting.CraftingHelper	PENDING_CONDITIONS	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.net.minecraftforge.common.crafting.CraftingHelper	PENDING_TYPES	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_20_1.net.minecraftforge.network.LoginExchange	PENDING	fixed	Login negotiation owns pending records. Its server-stop hook clears unfinished exchanges.
+v1_6_4.bridge.BlockSwaps164	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_6_4.bridge.HandlerOverrides164	PENDING	thread	One override dispatch owns the pending record. The finally reinstalls the previous value, including null.
+v1_6_4.bridge.ItemSwaps164	PENDING	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_6_4.bridge.Liquids164	PENDING	ok	Cart or liquid item prototypes, not inventory views. They follow the registration until removal or process exit.
+v1_6_4.net.minecraft.src.forge.MinecraftForge	CARTS	ok	Cart or liquid item prototypes, not inventory views. They follow the registration until removal or process exit.
+v1_6_4.net.minecraft.util.Ids	pendingItemBlocks	ok	Loader registration metadata: IDs, names, keys or tool rules, not world instances. Registration consumes or replaces them, otherwise they live with the loader.
+v1_7_10.adapter.LegacyBlockCore	PENDING	thread	Construction metadata supplied to the block adapter. The constructor wrapper removes the record on exit.
+v1_7_10.bridge.BlockAccessView	DETACHED	fixed	Detached block views are scoped to the current session. The world-left action clears the index on logout or stop.
+v1_7_10.bridge.BlockBridge	PENDING_ORES	ok	Registration staging owned by the declaring bridge. Explicit definitions are consumed or replaced during setup, not populated from a running level. State inside external callbacks remains their responsibility.
+v1_7_10.bridge.CoremodSitesBlockRender	PENDING	fixed	The client water tint queue holds packed section numbers. resetWater discards requests on level change or logout; the owner level is weak.
+v1_7_10.bridge.CoremodSitesBlockRender	QUEUE	fixed	The client water tint queue holds packed section numbers. resetWater discards requests on level change or logout; the owner level is weak.
+v1_7_10.bridge.CoremodSitesClient	provider	keyed	Client connection state only. Logout drops the reference without waiting for another login.
+v1_7_10.bridge.CreativeTabBridge	CRAFTED	ok	Creative prototypes from item and recipe registration, not inventory slots. Rebuilding the listing replaces the prototypes.
+v1_7_10.bridge.Enchantments1710	named	ok	Process name and numeric ID index over legacy enchantment definitions. Naming rebuilds the snapshot; it does not store a live data-pack lookup.
+v1_7_10.bridge.EntityBridge	VIEW_BINDING	thread	Wrapper construction consumes the entity binding. The surrounding finally restores the enclosing binding or removes it.
+v1_7_10.bridge.GeneratedEntities1710	KNOWN	keyed	Server entity or chunk tracking. Stop clears the index even for entries that never receive an individual removal.
+v1_7_10.bridge.MapGens1710	HELD	keyed	Server entity or chunk tracking. Stop clears the index even for entries that never receive an individual removal.
+v1_7_10.bridge.TileTickReads	ticking	ok	The server tick borrows the tile until leave restores the enclosing tick. without restores the saved pointer in finally.
+v1_7_10.client.AtlasUV	CACHE	ok	Client resource state. Model or atlas rebuild replaces cached resource views; switching worlds does not unload the resource pack.
+v1_7_10.client.ClasspathTextures	QUEUED	ok	Client texture staging. The resource pipeline consumes pending names, listeners or upload data, not a level or entity lookup.
+v1_7_10.client.ClientGui	PENDING_BARS	ok	GUI drawing queue contains integer arrays, drained by the GUI; no reference to the screen or world is stored.
+v1_7_10.client.LegacyAttenuation	THIS_TICK	fixed	The engine merges non-looping sounds for one tick. Tick change, stop-all or client logout clears the instances.
+v1_7_10.client.LegacySprites	PENDING	ok	Client texture staging. The resource pipeline consumes pending names, listeners or upload data, not a level or entity lookup.
+v1_7_10.client.OwnSpriteTicks1710	TICKED	ok	Client resource state. Model or atlas rebuild replaces cached resource views; switching worlds does not unload the resource pack.
+v1_7_10.client.PendingTextures	PENDING	ok	Client texture staging. The resource pipeline consumes pending names, listeners or upload data, not a level or entity lookup.
+v1_7_10.codechicken.nei.ItemPanel	items	ok	Creative prototypes from item and recipe registration, not inventory slots. Rebuilding the listing replaces the prototypes.
+v1_7_10.cpw.mods.fml.common.event.FMLInterModComms	QUEUE	ok	Process inter-mod mailbox keyed by recipient ID, consumed on retrieval. Explicit messages belong to sender and recipient, not a world lookup.
+v1_7_10.dimension.DimensionIds	DIMENSIONS	ok	Legacy dimension registration table, not loaded levels. Numeric claims or provider definitions follow the registrations until removal or process exit.
+v1_7_10.dimension.LegacyDimensions	PLACEHOLDERS	fixed	Dimension placeholders are per server and the stop action clears them with failed dimension tracking.
+v1_7_10.entity.BlockSelfTest	firstTry	keyed	Self-test holds entities for the next assertion; ServerStoppingEvent releases outstanding test state.
+v1_7_10.entity.LegacyMobHost	TICKING	thread	The synchronous callback owns this binding only until its finally restores the previous value or removes the outermost slot. No cache of the last call is intended.
+v1_7_10.net.minecraft.block.Block	mcc$LISTING	thread	The current drop listing belongs to a single call. The enclosing listing is restored or the thread slot removed on exit.
+v1_7_10.net.minecraft.command.CommandHandler	PENDING	ok	Command registrations submitted before a server is available. mcc$flushPending drains them on binding.
+v1_7_10.net.minecraft.entity.EntityTracker	REMOVED	keyed	Server entity or chunk tracking. Stop clears the index even for entries that never receive an individual removal.
+v1_7_10.net.minecraft.item.crafting.CraftingManager	MODERN_LOOKUP	thread	Call-local recursion or query marker. Only a Boolean or integer can survive until the next call or thread exit, not the queried object.
+v1_7_10.net.minecraftforge.common.ForgeHooks	mcc$pendingBreak	thread	A break notification consumes the event once. The dispatch finally removes an unconsumed event, including when a handler fails.
+v1_7_10.net.minecraftforge.common.ForgeHooks	toolHarvestLevels	ok	Loader registration metadata: IDs, names, keys or tool rules, not world instances. Registration consumes or replaces them, otherwise they live with the loader.
+v1_7_10.net.minecraftforge.common.MinecartRegistry	ITEMS	ok	Cart or liquid item prototypes, not inventory views. They follow the registration until removal or process exit.
+v1_8_9.bridge.Worldgen189	PROVIDERS	ok	Legacy dimension registration table, not loaded levels. Numeric claims or provider definitions follow the registrations until removal or process exit.
+vb1_7_3.LegacyB173Block	SHAPE_LEVEL	thread	The synchronous callback owns this binding only until its finally restores the previous value or removes the outermost slot. No cache of the last call is intended.
+vb1_7_3.net.minecraft.network.packet.Packet	SERVER_IDS	ok	Loader registration metadata: IDs, names, keys or tool rules, not world instances. Registration consumes or replaces them, otherwise they live with the loader.
+vb1_7_3.net.minecraft.src.CanHarvest	LEVELS	ok	Loader registration metadata: IDs, names, keys or tool rules, not world instances. Registration consumes or replaces them, otherwise they live with the loader.
+vb1_7_3.net.minecraft.world.World	GENERATION	thread	The Beta generation scope temporarily binds the worker region. Scope.close restores or removes both the region and terrain reader.
+vb1_7_3.net.minecraft.world.World	MCC_DROPS	thread	The Beta drop callback temporarily owns the stacks. Its finally restores the enclosing list or removes the slot.
+v1_12_2.compat.botania.CorporeaInputHandler	jeiPanelSupplier	ok	a supplier a mod sets once at load
+client.renderer.entity.layers.LayerArmorBase	mcc$armoredByTheGame	ok	the entity being drawn: both layers that set it put the outer one back in finally
+client.renderer.entity.layers.LayerCustomHead	ASKED	ok	player profiles by name, no world in them
+server.management.PlayerList	mcc$view	ok	an instance field: it goes with its player list
+net.minecraft.world.World.Spawned	listed	ok	an instance field: it goes with its world's record
+crafting.CraftingManager.WithVanilla	vanilla	ok	an instance field of the list; vanilla's recipes hold no world
+core.EntityLegacyData	NOW	thread	the reading in progress: its close restores the outer one or removes the slot
+core.EntitySounds	NOTE	thread	the note of one sound: taken and removed by the sound, else restored or removed after the call
+core.LegacyFakePlayers	making	ok	a constructor reference, replaced only by tests
+core.registry.KindBases	holders	ok	an instance field: items by kind and number
+v1_12_2.adapter.Legacy1122BlockCore	ADDED_NOW	ok	dimension key, position and block only; records of an earlier tick go with the next one
+v1_12_2.bridge.RecipeBridge1122	craftingIds	ok	recipes by id, replaced as a whole with each generation
+v1_12_2.entity.PotionTypes1122	POTIONS	ok	holders of the built-in potion registry, which lives as long as the game
+v1_20_1.migrate.ArmorCompat	OUTSIDE	ok	direct holders of materials mods made, no registry of a world
+v1_20_1.migrate.BridgeHelpers	TOOLTIP	thread	only a weak reference is kept
+v1_20_1.migrate.DroppedMembers1201	SHOULD_PANIC	thread	a predicate from a constructor's argument to its body, which takes and removes it
+v1_20_1.migrate.GeckoCompat	SERVER_VARIABLES	ok	animation variables by name
+v1_6_4.bridge.BlockWriteHooks	OWN	thread	a write holds its level only while it runs: pushed and popped in one try and finally
+v1_7_10.bridge.VanillaOreForms1710	EXCLUSIONS	ok	a constant list of vanilla stacks

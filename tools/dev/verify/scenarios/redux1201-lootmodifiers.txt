@@ -1,0 +1,32 @@
+# The Aether: Redux 2.0.19 (1.20.1, issue 866). Its loot modifier codecs call IGlobalLootModifier.getJson (AddDrops, RawOreModifier, ReplaceDrops; ca1917a997).
+# Before the branch the data packs fail to load with NoSuchMethodError, so already the test world is never reached. After: 11 data files with "functions" are decoded.
+# Then the reported action (create-world screen) and the Aether. Steps after the first block taken from redux1201-own-aeroblender.
+# judge: redux-aether: the Aether's floating land with textures; wrong: pink-black, the overworld, an error screen.
+mods: 1.20.1 aether-redux-2.0.19
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
+mods: 1.20.1 aeroblender-1.20.1
+mods: . TerraBlender-neoforge-1.21.1
+mods: . geckolib-neoforge-1.21.1
+world: minecraft:flat
+failures: all
+wait 20
+expect ^redux modifiers total=[0-9]+ withFunctions=11$ :: (function(){var E=Java.type('net.neoforged.neoforge.common.NeoForgeEventHandler');var m=E.class.getDeclaredMethod('getLootModifierManager');m.setAccessible(true);var it=m.invoke(null).getAllLootMods().iterator(),n=0,f=0;while(it.hasNext()){var c=String(it.next().getClass().getName());if(c.indexOf('net.zepalesque.redux.')!=0)continue;n++;if(/\.(AddDrops|RawOreModifier|ReplaceDrops)$/.test(c))f++;}return 'redux modifiers total='+n+' withFunctions='+f;})()
+logabsent Could not decode GlobalLootModifier with json id aether_redux
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+wait 40
+js Java.type("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen").openFresh(mc, new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); "opened"
+wait 60
+expect ^CreateWorldScreen$ :: mc.screen.getClass().getSimpleName()
+shot redux-create-world
+js var ch = mc.screen.children(); for (var k = 0; k < ch.size(); k++) { var c = ch.get(k); if (c instanceof Java.type("net.minecraft.client.gui.components.Button") && String(c.getMessage().getString()).contains("Create")) { c.onPress(); break; } } "pressed"
+wait 300
+expect within 600 ^Player$ :: mc.player == null ? "none" : "Player"
+expect ^aether_redux loaded=true items=[1-9][0-9]* blocks=[1-9][0-9]*$ :: (function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');function n(r){return r.keySet().stream().filter(function(k){return k.getNamespace()=='aether_redux';}).count();}return 'aether_redux loaded='+Java.type('net.neoforged.fml.ModList').get().isLoaded('aether_redux')+' items='+n(B.ITEM)+' blocks='+n(B.BLOCK);})()
+expect within 200 ^true$ :: '' + (server.getLevel(Java.type('net.minecraft.resources.ResourceKey').create(Java.type('net.minecraft.core.registries.Registries').DIMENSION, Java.type('net.minecraft.resources.ResourceLocation').parse('aether:the_aether'))) != null)
+js server.execute(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"gamemode spectator @a");}); "asked"
+wait 10
+js server.execute(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"execute in aether:the_aether run tp @p 0 140 0 0 30");}); "asked"
+wait 10
+wait 400
+shot redux-aether
+expect ^aether:the_aether$ :: '' + mc.player.level().dimension().location()

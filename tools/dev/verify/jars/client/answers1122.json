@@ -1,0 +1,5 @@
+{"suite": "answers1122",
+ "jars": [
+  {"line": ["1.12.2", "essentials-1.12.2"], "file": "essentials-1.12.2-1.2.1.jar", "project": "M09T0qPI", "version": "r5ecGNQw", "size": 192176, "sha1": "5f85596568c14293c3406b3641d32a90a7262fd5", "sha512": "6130795b69a804f15d51bf0b305cf15dfb976752883931b813a9a73fdb5ad2e508df92c8bac96fb76611d89df90e0e951fb69082f14cf1aa3abed9ec904c8c94", "url": "https://cdn.modrinth.com/data/M09T0qPI/versions/r5ecGNQw/essentials-1.12.2-1.2.1.jar"}
+ ],
+ "missing": []}
