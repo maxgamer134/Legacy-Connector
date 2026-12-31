@@ -1,5 +1,5 @@
 # 1.16.5 mods and three things of the old game: a sky put into the private dimension effects map by reflection (Extra Dimensions' dimensions: each has a fog
-# colour of its own and thick fog), a structure its mod takes out of every dimension but the overworld while a level loads (End Remastered), an armour piece
+# colour of its own, two of the three thick fog), a structure its mod takes out of every dimension but the overworld while a level loads (End Remastered), an armour piece
 # that says itself that it broke and puts another in its place (Bygone Nether's gilded netherite), and the village distance a mod's code answers (Better Village).
 mods: 1.16.5 Extra Dimensions v8.3.0
 mods: 1.16.5 endrem-5.0.3
@@ -34,9 +34,11 @@ expect ^extra_dim:volcano fog 0.400 0.075 0.075 foggy true$ :: (function(){ var 
 look 0 0
 wait 10
 shot volcano-level
-look 0 35
+cmd /execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~2 ~ 0 10
+wait 100
+look 0 10
 wait 10
-shot volcano-down
+shot volcano-ground
 cmd /execute in extra_dim:obsidian_dimension run tp @s 8 110 8 0 0
 expect within 120 ^extra_dim:obsidian_dimension$ :: String(mc.level.dimension().location())
 wait 300
@@ -44,19 +46,23 @@ expect ^extra_dim:obsidian_dimension fog 0.800 0.400 1.000 foggy true$ :: (funct
 look 0 0
 wait 10
 shot obsidian_dimension-level
-look 0 35
+cmd /execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~2 ~ 0 10
+wait 100
+look 0 10
 wait 10
-shot obsidian_dimension-down
+shot obsidian_dimension-ground
 cmd /execute in extra_dim:dark_continent run tp @s 8 110 8 0 0
 expect within 120 ^extra_dim:dark_continent$ :: String(mc.level.dimension().location())
 wait 300
-expect ^extra_dim:dark_continent fog 0.737 0.859 0.322 foggy true$ :: (function(){ var V=Java.type("net.minecraft.world.phys.Vec3"), e=mc.level.effects(), c=e.getBrightnessDependentFogColor(new V(1, 1, 1), 1); return mc.level.dimension().location() + " fog " + c.x.toFixed(3) + " " + c.y.toFixed(3) + " " + c.z.toFixed(3) + " foggy " + e.isFoggyAt(0, 0); })()
+expect ^extra_dim:dark_continent fog 0.737 0.859 0.322 foggy false$ :: (function(){ var V=Java.type("net.minecraft.world.phys.Vec3"), e=mc.level.effects(), c=e.getBrightnessDependentFogColor(new V(1, 1, 1), 1); return mc.level.dimension().location() + " fog " + c.x.toFixed(3) + " " + c.y.toFixed(3) + " " + c.z.toFixed(3) + " foggy " + e.isFoggyAt(0, 0); })()
 look 0 0
 wait 10
 shot dark_continent-level
-look 0 35
+cmd /execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~2 ~ 0 10
+wait 100
+look 0 10
 wait 10
-shot dark_continent-down
+shot dark_continent-ground
 # a mob breaks the helmet; last, a crash here ends the game
 cmd /execute in minecraft:overworld run tp @s 8.5 200 8.5 0 0
 expect within 120 ^minecraft:overworld$ :: String(mc.level.dimension().location())
@@ -83,6 +89,7 @@ wait 10
 shot helmet-after
 js mc.execute(function(){ mc.setScreen(null); }); "closed"
 wait 5
-logabsent ClassCastException
+# not every ClassCastException: Bygone Nether's own setup casts a decorated feature's configuration, which failed unseen in 1.16.5 too
+logabsent ServerPlayer cannot be cast to class net.minecraft.world.item.Item
 logabsent Mixin apply failed
 logabsent NoSuchMethodError
