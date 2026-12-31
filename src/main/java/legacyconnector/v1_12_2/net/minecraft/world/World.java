@@ -1685,7 +1685,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         }
         int under = mcc$underWorld(pos);
         if (under != 0) return under == 2;
-        return mcc$state(modern(pos)).isAir();
+        var state = mcc$state(modern(pos));
+        return state.isAir() || org.kylebeep.legacyconnector.v1_12_2.bridge.OwnAir1122.says(state, this, pos);
     }
 
     public boolean isBlockLoaded(BlockPos pos) {
@@ -3266,7 +3267,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     public List getEntitiesWithinAABB(Class type, AxisAlignedBB bb) {
-        return getEntitiesWithinAABB(type, bb, null);
+        return getEntitiesWithinAABB(type, bb, legacyconnector.v1_12_2.net.minecraft.util.EntitySelectors.NOT_SPECTATING);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -3276,7 +3277,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     public List getEntitiesWithinAABBExcludingEntity(Entity except, AxisAlignedBB bb) {
-        return getEntitiesInAABBexcluding(except, bb, null);
+        return getEntitiesInAABBexcluding(except, bb, legacyconnector.v1_12_2.net.minecraft.util.EntitySelectors.NOT_SPECTATING);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

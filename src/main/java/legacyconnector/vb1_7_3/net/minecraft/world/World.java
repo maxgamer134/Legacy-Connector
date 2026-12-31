@@ -90,6 +90,7 @@ public class World implements BlockView {
         this.mcc$level = levelOf(from, dimension);
         this.storage = from.storage;
         this.properties = mcc$level == null ? new WorldProperties(this, from.properties) : new WorldProperties(this);
+        properties.mcc$named();
         this.dimension = dimension;
         if (mcc$level != null) {
             isRemote = mcc$level.isClientSide;
@@ -132,6 +133,7 @@ public class World implements BlockView {
 
     World(Level level) {
         this.mcc$level = level;
+        properties.mcc$named();
         liveLists(level);
         this.isRemote = level.isClientSide;
         dimension.evaporatesWater = level.dimensionType().ultraWarm();
@@ -1217,8 +1219,25 @@ public class World implements BlockView {
         for(Object object:players)if(object instanceof legacyconnector.vb1_7_3.net.minecraft.entity.player.PlayerEntity player&&name.equalsIgnoreCase(player.name))return player;
         return null;
     }
-    /** Beta's {@code markBlocksDirty}: render invalidation of a block range; the modern chunk renderer re-meshes on block updates, so there is nothing to queue. */
-    public void setBlocksDirty(int x0,int y0,int z0,int x1,int y1,int z1){}
+    /**
+     * Beta's {@code markBlocksDirty}: a client draws the range anew (the look of a block may hang on tile data alone, which changes no block). A server has
+     * no drawing: it sends the tile data of the range, and a client redraws the blocks whose data it gets.
+     */
+    public void setBlocksDirty(int x0,int y0,int z0,int x1,int y1,int z1){
+        if(mcc$level==null||GENERATION.get()!=null)return; // nothing of a chunk in the making is drawn
+        y0=Math.max(y0,mcc$level.getMinBuildHeight());y1=Math.min(y1,mcc$level.getMaxBuildHeight()-1);
+        if(mcc$level.isClientSide){org.kylebeep.legacyconnector.vb1_7_3.client.RedrawClientB173.range(x0,y0,z0,x1,y1,z1);return;}
+        for(int cx=x0>>4;cx<=x1>>4;cx++)for(int cz=z0>>4;cz<=z1>>4;cz++){
+            if(!mcc$level.hasChunk(cx,cz))continue;
+            int fromX=Math.max(x0,cx<<4),toX=Math.min(x1,(cx<<4)+15),fromZ=Math.max(z0,cz<<4),toZ=Math.min(z1,(cz<<4)+15);
+            for(var at:List.copyOf(mcc$level.getChunk(cx,cz).getBlockEntities().keySet())) // a copy: telling about one may add another
+                if(at.getX()>=fromX&&at.getX()<=toX&&at.getY()>=y0&&at.getY()<=y1&&at.getZ()>=fromZ&&at.getZ()<=toZ)blockUpdateEvent(at.getX(),at.getY(),at.getZ());
+        }
+    }
+    /** Beta's {@code markBlocksDirtyVertical}: a column between two heights, given in either order. */
+    public void setBlocksDirty(int x,int z,int y0,int y1){
+        setBlocksDirty(x,Math.min(y0,y1),z,x,Math.max(y0,y1),z);
+    }
     public legacyconnector.vb1_7_3.net.minecraft.entity.player.PlayerEntity getClosestPlayer(double x,double y,double z,double range) {
         legacyconnector.vb1_7_3.net.minecraft.entity.player.PlayerEntity closest=null;
         double best=range<0?Double.POSITIVE_INFINITY:range*range;

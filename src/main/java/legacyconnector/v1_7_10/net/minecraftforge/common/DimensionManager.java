@@ -498,7 +498,7 @@ public class DimensionManager {
 
     public static File getCurrentSaveRootDirectory() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        return server == null ? null : server.getWorldPath(LevelResource.ROOT).toFile();
+        return server == null ? null : server.getWorldPath(LevelResource.ROOT).normalize().toFile();
     }
 
     public static boolean shouldLoadSpawn(int dim) {

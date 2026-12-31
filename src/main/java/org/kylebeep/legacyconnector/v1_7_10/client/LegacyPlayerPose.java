@@ -145,7 +145,7 @@ public final class LegacyPlayerPose {
     /** A coremod patched the pose method, or the player wears legacy armor (whose mod may animate its wearer). */
     private static boolean wanted(Player player) {
         if (CoremodSites.Client.ANGLES_PRE.listed() || CoremodSites.Client.ANGLES_POST.listed() || CoremodSites.Client.RENDER_POSED.listed()
-                || CoremodSites.Client.RENDER_PRE.listed()) return true;
+                || CoremodSites.Client.RENDER_PRE.listed() || PlayerExtras.any()) return true;
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             if (LegacyArmorLayer.legacyArmor(player, slot)) return true;
         }

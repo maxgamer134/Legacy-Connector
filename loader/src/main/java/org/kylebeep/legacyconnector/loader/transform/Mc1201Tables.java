@@ -388,7 +388,7 @@ public final class Mc1201Tables {
             java.util.Map<String, java.util.Set<String>> out = new java.util.HashMap<>();
             for (var e : calls.entrySet()) {
                 Call r = e.getValue();
-                if (e.getKey().endsWith("@special") || e.getKey().endsWith("@own") || r.helper().startsWith("=")) continue;
+                if (e.getKey().endsWith("@special") || e.getKey().endsWith("@own") || e.getKey().endsWith("@default") || r.helper().startsWith("=")) continue;
                 String key = r.name() + r.desc().replace("@virtual", "").replace("@native", "");
                 if (bridged.contains(key) && !inPlaceSuper.contains(r.owner() + "." + key)) out.computeIfAbsent(key, k -> new java.util.HashSet<>()).add(r.owner());
             }

@@ -2241,7 +2241,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         GenerationReads reads = mcc$reads;
         if (reads != null && reads.mine() && MCC_OWN_ACTIVE.get() == 0 && (x != 0 || y != 0 || z != 0)) { // the origin has a rule of its own, below
             BlockState read = reads.state(x, y, z);
-            if (read != null) return read.isAir();
+            if (read != null) return read.isAir() || org.kylebeep.legacyconnector.v1_7_10.bridge.OwnAir1710.says(read, this, x, y, z);
         }
         if (mcc$aboveLegacyTop(y)) return true;
         if (mcc$aboveDeepLayer(y)) return false;
@@ -2253,7 +2253,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (far == null && unloaded(x, z)) return true;
         BlockState offThread = far != null ? far : mcc$offThreadState(x, y, z);
         BlockState state = offThread != null ? offThread : lvl().getBlockState(pos(x, y, z));
-        return state.isAir() && !mcc$bedrockFloor(x, y, z, state);
+        if (!state.isAir()) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnAir1710.says(state, this, x, y, z);
+        return !mcc$bedrockFloor(x, y, z, state);
     }
 
     public boolean blockExists(int x, int y, int z) {
@@ -2535,8 +2536,15 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         net.minecraft.server.MinecraftServer server = level instanceof ServerLevel s ? s.getServer() : null;
         // a client world in single player (1.2.5-1.6.4 mods read Minecraft.theWorld.saveHandler to find the save folder): the integrated server's
         if (server == null && level != null && level.isClientSide() && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) server = ClientServers.integrated();
-        java.io.File dir = server != null ? server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toFile() : new java.io.File(".");
-        return new legacyconnector.v1_7_10.net.minecraft.world.storage.SaveHandler(dir, dir.getName());
+        if (server == null) return new legacyconnector.v1_7_10.net.minecraft.world.storage.SaveHandler(new java.io.File("."), ".");
+        return mcc$anvil(server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT));
+    }
+
+    /** The game's own kind of handler (mods cast to it to find a dimension's folder), for a world folder whose path ends in "/." */
+    static legacyconnector.v1_7_10.net.minecraft.world.storage.SaveHandler mcc$anvil(java.nio.file.Path root) {
+        java.nio.file.Path world = root.normalize();
+        java.io.File saves = world.getParent() == null ? new java.io.File(".") : world.getParent().toFile();
+        return new legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.AnvilSaveHandler(saves, world.getFileName() == null ? "" : world.getFileName().toString(), true);
     }
 
     /** Client-only lookup in its own class: a dedicated server must never load the client classes. */
@@ -2994,6 +3002,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorlds1710.setTile(this, x, y, z, te);
             return;
         }
+        if (te == null) return; // the one there stays: removeTileEntity takes it away
         boolean waits = mcc$waitsInRegion(pos(x, y, z));
         if (waits || outsideRegion(pos(x, y, z))) {
             if (waits) deferredTile(pos(x, y, z)); // the stand-in to replace
@@ -3026,6 +3035,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (te != null) org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_ATTACHED);
         // client: the block may be drawn from its tile (a packet handler swaps in the tile that names the texture)
         if (isRemote) markBlockRangeForRenderUpdate(x, y, z, x, y, z);
+        func_147453_f(x, y, z, getBlock(x, y, z)); // the comparators beside it
     }
 
     public void removeTileEntity(int x, int y, int z) {
@@ -3035,6 +3045,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         }
         if (outsideRegion(pos(x, y, z))) return;
         lvl().getChunk(pos(x, y, z)).removeBlockEntity(pos(x, y, z));
+        func_147453_f(x, y, z, getBlock(x, y, z));
     }
 
     // ------------------------------------------------------------------ entities
@@ -4389,7 +4400,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return canBlockFreeze(x, y, z, true);
     }
 
-    /** Whether a snow layer may form here: a cold biome, dim light, air above a block snow can rest on. */
+    /** Whether a snow layer may form here: a cold biome and (with {@code checkLight}) dim light and air above a block snow can rest on. */
     public boolean canSnowAtBody(int x, int y, int z, boolean checkLight) {
         try {
             BlockPos p = pos(x, y, z);
@@ -4397,8 +4408,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             if (land == null) return false;
             var biome = land.getBiome(p).value();
             if (checkLight) return biome.shouldSnow(land, p);
-            return !biome.warmEnoughToRain(p) && land.getBlockState(p).isAir()
-                    && net.minecraft.world.level.block.Blocks.SNOW.defaultBlockState().canSurvive(land, p);
+            return !biome.warmEnoughToRain(p); // the old check ended here
         } catch (RuntimeException e) {
             return false;
         }
@@ -4879,12 +4889,20 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return w.mcc$weatherEffects;
     }
 
-    /** Lightning a mod creates strikes as a modern lightning bolt (fire, damage, sound and flash included). */
+    /**
+     * Lightning a mod creates strikes as a modern lightning bolt (fire, damage, sound and flash included). Anything else (fireflies, a shield's glow) was
+     * ticked and drawn from the weather list of the side that added it: on a client it is an entity of that client alone, without the join event.
+     */
     public boolean addWeatherEffect(Entity entity) {
         if (isRemote && entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.effect.EntityLightningBolt
                 && org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, w -> w.addWeatherEffect(entity))) return true;
         Level level = mcc$liveLevel();
-        if (!(entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.effect.EntityLightningBolt) || level == null) return false;
+        if (entity == null || level == null) return false;
+        if (!(entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.effect.EntityLightningBolt)) {
+            if (level.isClientSide()) return mcc$spawn(entity, false);
+            org.kylebeep.legacyconnector.v1_7_10.bridge.WeatherEffects1710.add(level, entity);
+            return true;
+        }
         var bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level);
         if (bolt == null) return false;
         bolt.moveTo(Entity.mcc$get$posX(entity), Entity.mcc$get$posY(entity), Entity.mcc$get$posZ(entity));

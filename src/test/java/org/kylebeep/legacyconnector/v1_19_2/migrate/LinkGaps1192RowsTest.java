@@ -26,7 +26,7 @@ class LinkGaps1192RowsTest {
             String[] f = l.split("\t", -1);
             if (f.length < 6 || !f[3].endsWith("/LinkGaps1192") && !f[3].endsWith("/Tooltips1192") && !f[3].endsWith("/PlayerInfo1192")
                     && !f[3].endsWith("/GuiGaps1192") && !f[3].endsWith("/EntityData1192")) continue;
-            String desc = f[2].replace("@special", "").replace("@virtual", "");
+            String desc = f[2].replace("@special", "").replace("@default", "").replace("@virtual", "");
             String helperDesc = f[5];
             if (helperDesc.equals("-")) continue;   // a descriptor derived at the call site (some 1.20.1 rows): nothing to compare
             String args = desc.substring(1, desc.indexOf(')'));

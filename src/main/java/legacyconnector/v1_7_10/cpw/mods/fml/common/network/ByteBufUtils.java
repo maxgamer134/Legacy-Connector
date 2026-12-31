@@ -83,28 +83,16 @@ public class ByteBufUtils {
     }
 
     public static void writeTag(ByteBuf to, NBTTagCompound tag) {
-        if (tag == null) {
-            to.writeShort(-1);
-            return;
-        }
-        try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            NbtIo.write(tag.mcc$modern(), new DataOutputStream(bytes));
-            to.writeShort(bytes.size());
-            to.writeBytes(bytes.toByteArray());
+        try { // compressed, as FML sent it: the length is a short
+            new legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer(to).writeNBTTagCompoundToBuffer(tag);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
     public static NBTTagCompound readTag(ByteBuf from) {
-        short len = from.readShort();
-        if (len < 0) return null;
-        byte[] data = new byte[len];
-        from.readBytes(data);
         try {
-            CompoundTag tag = NbtIo.read(new DataInputStream(new ByteArrayInputStream(data)), NbtAccounter.create(2097152L));
-            return new NBTTagCompound(tag);
+            return new legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer(from).readNBTTagCompoundFromBuffer();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

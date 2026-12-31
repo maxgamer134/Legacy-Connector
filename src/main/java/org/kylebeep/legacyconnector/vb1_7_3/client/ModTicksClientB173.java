@@ -37,6 +37,8 @@ final class ModTicksClientB173 {
             display = List.of();
             lastTick = Long.MIN_VALUE;
             clearRemote();
+            legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$set$world(Game.TICK, null);
+            legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$set$player(Game.TICK, null);
         });
     }
 
@@ -47,6 +49,8 @@ final class ModTicksClientB173 {
         remoteFrame = null;
         helloTicks = 0;
     }
+    /** Beta had one game object for its whole run, and a mod that keeps the one of its first hook reads window size, options and open screen from it later. */
+    private static final class Game{static final TickMinecraft TICK=new TickMinecraft();}
     private static final class TickMinecraft extends legacyconnector.vb1_7_3.net.minecraft.client.Minecraft {}
     private record Options(int width,int height,int guiWidth,int guiHeight,int scale,boolean hide,boolean thirdPerson,
             boolean screen,boolean paused,boolean focused,int[] metrics,HookScreensB173.Window window,List<Object> input){}
@@ -63,7 +67,7 @@ final class ModTicksClientB173 {
         var first=net.neoforged.bus.api.EventPriority.HIGH;
         bus.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Post event)->{
             var drawing=over;
-            if(drawing.shown()==event.getScreen()&&!drawing.gui().isEmpty())replay(event.getGuiGraphics(),drawing.gui());
+            if(drawing.shown()==event.getScreen()&&!drawing.gui().isEmpty())replay(event.getGuiGraphics(),drawing.gui(),false);
         });
         bus.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening event)->{synchronized(INPUT){INPUT.clear();}polled=new HookInputB173.Polled(false,false);});
         bus.addListener(first,(net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Pre event)->{if(mouse(event.getMouseX(),event.getMouseY(),event.getButton(),true,0))event.setCanceled(true);});
@@ -138,14 +142,15 @@ final class ModTicksClientB173 {
                 finally{PENDING.set(false);}
             });
         }
-        if(server!=null||!remoteReady){replay(graphics,display);return;}
+        if(server!=null||!remoteReady){replay(graphics,display,true);return;}
         var before=HudState.capture();
         try{graphics.flush();ClientGuiB173.begin(graphics);replayRemote(graphics);}
         finally{try{ClientGuiB173.end();graphics.flush();}finally{before.restore();}}
     }
-    private static void replay(GuiGraphics graphics,List<Consumer<GuiGraphics>> commands){
+    /** @param own the game hooks' part, which Beta drew last of the HUD, in depths of its own: what the game's HUD left there hides nothing of it */
+    private static void replay(GuiGraphics graphics,List<Consumer<GuiGraphics>> commands,boolean own){
         var before=HudState.capture();
-        try{graphics.flush();ClientGuiB173.begin(graphics);for(var command:commands)command.accept(graphics);}
+        try{graphics.flush();if(own&&!commands.isEmpty())clearDepth(graphics);ClientGuiB173.begin(graphics);for(var command:commands)command.accept(graphics);}
         finally{try{ClientGuiB173.end();graphics.flush();}finally{before.restore();}}
     }
     private static void replayRemote(GuiGraphics graphics){
@@ -154,14 +159,16 @@ final class ModTicksClientB173 {
         var commands=frame.getList("commands",Tag.TAG_COMPOUND);
         graphics.pose().pushPose();int depth=0;
         try{
+        if(!commands.isEmpty())clearDepth(graphics);
         graphics.pose().scale(scale.x(),scale.y(),1);
         for(Tag raw:commands){var command=(CompoundTag)raw;int[] v=command.getIntArray("values");switch(command.getString("op")){
             case "quad"->{
                 var points=command.getList("vertices",Tag.TAG_COMPOUND);if(points.size()!=4)continue;
                 var vertices=new ArrayList<RendererContextB173.Vertex>();for(Tag point:points){var p=(CompoundTag)point;vertices.add(new RendererContextB173.Vertex(p.getDouble("x"),p.getDouble("y"),p.getDouble("z"),p.getDouble("u"),p.getDouble("v"),p.getInt("color"),0,1,0));}
-                var state=command.getCompound("style");var style=new RendererContextB173.Style(true,false,state.getBoolean("depthTest"),state.getBoolean("depthWrite"),state.getBoolean("blend"),state.getInt("src"),state.getInt("dst"),state.getInt("depthFunc"),GameHookHudB173.matrix(state,"textureMatrix"));
-                var texture=net.minecraft.resources.ResourceLocation.tryParse(command.getString("texture"));if(texture!=null)drawQuad(graphics,vertices,GameHookHudB173.matrix(command,"matrix"),texture,command.getInt("color"),style,1,1);
+                var style=GameHookHudB173.style(command.getCompound("style"));
+                var texture=net.minecraft.resources.ResourceLocation.tryParse(command.getString("texture"));if(texture!=null)drawQuad(graphics,vertices,GameHookHudB173.matrix(command,"matrix"),texture,command.getInt("color"),style,1,1,false,null);
             }
+            case "clear"->clearDepth(graphics);
             case "blit"->{if(v.length==6)GuiDrawB173.blit(v[0],v[1],v[2],v[3],v[4],v[5]);}
             case "fill"->{if(v.length==5)GuiDrawB173.fill(v[0],v[1],v[2],v[3],v[4]);}
             case "gradient"->{if(v.length==6)GuiDrawB173.fillGradient(v[0],v[1],v[2],v[3],v[4],v[5]);}
@@ -175,7 +182,7 @@ final class ModTicksClientB173 {
         }finally{while(depth>0){graphics.pose().popPose();depth--;}graphics.pose().popPose();}
     }
     private static Drawing capture(net.minecraft.world.entity.player.Player nativePlayer,Options options){
-        var game=new ArrayList<Consumer<GuiGraphics>>();var gui=new ArrayList<Consumer<GuiGraphics>>();var original=new TickMinecraft();
+        var game=new ArrayList<Consumer<GuiGraphics>>();var gui=new ArrayList<Consumer<GuiGraphics>>();var original=Game.TICK;
         legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$set$world(original,legacyconnector.vb1_7_3.net.minecraft.world.World.mcc$wrap(nativePlayer.level()));
         original.displayWidth=options.width;original.displayHeight=options.height;original.paused=options.paused;
         original.options.hideHud=options.hide;original.options.thirdPerson=options.thirdPerson;original.options.guiScale=options.scale;
@@ -193,12 +200,13 @@ final class ModTicksClientB173 {
                                 new RendererContextB173.Extras(){
                                     @Override public void quad(List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f matrix,
                                             net.minecraft.resources.ResourceLocation texture,RendererContextB173.Style style){
-                                        var copy=List.copyOf(vertices);var transform=new org.joml.Matrix4f(matrix);int color=RendererContextB173.argb();
-                                        sink.add(g->drawQuad(g,copy,transform,texture,color,style,(float)options.guiWidth/scaler.getScaledWidth(),(float)options.guiHeight/scaler.getScaledHeight()));
+                                        var picture=RawGlB173.snapshot(texture);boolean flat=sink.over;var copy=List.copyOf(vertices);var transform=new org.joml.Matrix4f(matrix);int color=RendererContextB173.argb();
+                                        sink.add(g->drawQuad(g,copy,transform,texture,color,style,(float)options.guiWidth/scaler.getScaledWidth(),(float)options.guiHeight/scaler.getScaledHeight(),flat,picture));
                                     }
                                     @Override public void text(String text,float x,float y,int color,boolean shadow,org.joml.Matrix4f matrix,RendererContextB173.Style style){
                                         sink.text(text,(int)x,(int)y,color,shadow);
                                     }
+                                    @Override public void clearDepth(){if(!sink.over)sink.add(ModTicksClientB173::clearDepth);}
                                     @Override public int width(String text){return sink.width(text);}
                                 })){
                     original.currentScreen=HookScreensB173.of(options.window,player,original);
@@ -235,25 +243,47 @@ final class ModTicksClientB173 {
             }
         }
     }
+    private static void clearDepth(GuiGraphics graphics){
+        boolean write=GlStateManager.DEPTH.mask;graphics.flush();
+        RenderSystem.depthMask(true);RenderSystem.clear(256,Minecraft.ON_OSX);RenderSystem.depthMask(write);
+    }
     private static void drawQuad(GuiGraphics graphics,List<RendererContextB173.Vertex> vertices,org.joml.Matrix4f matrix,
-            net.minecraft.resources.ResourceLocation texture,int color,RendererContextB173.Style style,float sx,float sy){
-        if(!RawTexturesClientB173.prepare(texture))return;
-        double minX=Double.POSITIVE_INFINITY,minY=minX,maxX=Double.NEGATIVE_INFINITY,maxY=maxX,minU=1,minV=1,maxU=0,maxV=0;
-        for(var vertex:vertices){var p=matrix.transformPosition(new org.joml.Vector3f((float)vertex.x(),(float)vertex.y(),(float)vertex.z()));
-            minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);
-            minU=Math.min(minU,vertex.u());minV=Math.min(minV,vertex.v());maxU=Math.max(maxU,vertex.u());maxV=Math.max(maxV,vertex.v());}
-        var before=HudState.capture();
+            net.minecraft.resources.ResourceLocation texture,int color,RendererContextB173.Style style,float sx,float sy,boolean flat,RawGlB173.Snapshot picture){
+        var corners=HudQuadB173.corners(vertices,matrix,style.textureMatrix(),color,sx,sy,flat);
+        var shader=HudQuadB173.shader(style,corners);
+        if(shader!=HudQuadB173.Shader.COLOR&&!RawTexturesClientB173.prepare(texture,picture))return;
+        var before=HudState.capture();int light=RenderSystem.getShaderTexture(2);
         try{
             graphics.flush();
             if(style.blend())RenderSystem.enableBlend();else RenderSystem.disableBlend();
             RenderSystem.blendFunc(style.blendSrc(),style.blendDst());
             if(style.depthTest())RenderSystem.enableDepthTest();else RenderSystem.disableDepthTest();
             RenderSystem.depthMask(style.depthWrite());RenderSystem.depthFunc(style.depthFunc());
-            RenderSystem.setShaderColor((color>>16&255)/255F,(color>>8&255)/255F,(color&255)/255F,(color>>>24)/255F);
-            // This immediate blit leaves blending to the captured original GL state, including PNG alpha.
-            graphics.blit(texture,(int)(minX*sx),(int)(minY*sy),(int)((maxX-minX)*sx),(int)((maxY-minY)*sy),
-                    (float)(minU*256),(float)(minV*256),(int)((maxU-minU)*256),(int)((maxV-minV)*256),256,256);
-        }finally{before.restore();}
+            RenderSystem.colorMask((style.colorMask()&1)!=0,(style.colorMask()&2)!=0,(style.colorMask()&4)!=0,(style.colorMask()&8)!=0);
+            RenderSystem.disableCull();RenderSystem.setShaderColor(1,1,1,1);
+            // immediate, so blending stays what the captured original GL state says, including PNG alpha
+            var pose=graphics.pose().last().pose();
+            var builder=com.mojang.blaze3d.vertex.Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,switch(shader){
+                case COLOR->com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR;
+                case TEXTURED->com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX;
+                case BLENDED->com.mojang.blaze3d.vertex.DefaultVertexFormat.BLOCK;
+                case CUTOUT->com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR;
+            });
+            switch(shader){
+                case COLOR->{RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionColorShader);
+                    for(var c:corners)builder.addVertex(pose,c.x(),c.y(),c.z()).setColor(c.argb());}
+                case TEXTURED->{RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexShader);RenderSystem.setShaderTexture(0,texture);
+                    int one=corners[0].argb();RenderSystem.setShaderColor((one>>16&255)/255F,(one>>8&255)/255F,(one&255)/255F,(one>>>24)/255F);
+                    for(var c:corners)builder.addVertex(pose,c.x(),c.y(),c.z()).setUv(c.u(),c.v());}
+                case BLENDED->{ // the game's only shader for this without fog and without an alpha limit; it also takes light, here from a white picture
+                    RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getRendertypeTranslucentMovingBlockShader);RenderSystem.setShaderTexture(0,texture);
+                    RenderSystem.setShaderTexture(2,net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/misc/white.png"));
+                    for(var c:corners)builder.addVertex(pose,c.x(),c.y(),c.z()).setColor(c.argb()).setUv(c.u(),c.v()).setUv2(0,0).setNormal(0,0,1);}
+                case CUTOUT->{RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader);RenderSystem.setShaderTexture(0,texture);
+                    for(var c:corners)builder.addVertex(pose,c.x(),c.y(),c.z()).setUv(c.u(),c.v()).setColor(c.argb());}
+            }
+            com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(builder.buildOrThrow());
+        }finally{RenderSystem.colorMask(true,true,true,true);RenderSystem.enableCull();RenderSystem.setShaderTexture(2,light);before.restore();}
     }
     /** Native cache snapshots avoid GL queries and keep legacy HUD state from leaking into later GUI draws. */
     private record HudState(boolean blend,int srcRgb,int dstRgb,int srcAlpha,int dstAlpha,
@@ -294,8 +324,8 @@ final class ModTicksClientB173 {
         public void text(String text,int x,int y,int color,boolean shadow){placed(g->GuiDrawB173.text(text,x,y,color,shadow));}
         public int width(String text){int width=0;for(char c:text.toCharArray())width+=c<metrics.length?metrics[c]:6;return width;}
         public int textureId(String path){int id=paths.size()+1;paths.put(id,path);return id;}
-        public int load(java.awt.image.BufferedImage image){throw new UnsupportedOperationException("Dynamic HUD bitmap capture is not implemented");}
-        public void bind(int id){String path=paths.get(id);commands.add(g->GuiDrawB173.bind(GuiDrawB173.textureId(path)));}
+        public int load(java.awt.image.BufferedImage image){return RawGlB173.load(image);}
+        public void bind(int id){String path=paths.get(id);if(path==null)return;commands.add(g->GuiDrawB173.bind(GuiDrawB173.textureId(path)));}
         public void color(float r,float g,float b,float a){commands.add(gg->GuiDrawB173.color(r,g,b,a));}
         public void push(){commands.add(g->GuiDrawB173.push());}public void pop(){commands.add(g->GuiDrawB173.pop());}
         public void translate(float x,float y,float z){commands.add(g->GuiDrawB173.translate(x,y,z));}

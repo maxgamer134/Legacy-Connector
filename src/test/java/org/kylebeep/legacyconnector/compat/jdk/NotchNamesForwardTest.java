@@ -32,6 +32,7 @@ class NotchNamesForwardTest {
             assertEquals("floatingTickCount", ReflectionCompat.getDeclaredField(HANDLER, "ticksForFloatKick").getName());
             // a class 1.7.10 kept, a field the hand table renames
             assertEquals("chunkPosX", ReflectionCompat.getDeclaredField(legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition.class, "x").getName());
+            assertEquals("field_149877_a", ReflectionCompat.getDeclaredField(legacyconnector.v1_7_10.net.minecraft.block.BlockStem.class, "fruitType").getName());
             assertNull(NotchNames.forwardField(HANDLER, "noSuchFieldAnywhere"));
         });
     }

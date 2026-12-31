@@ -49,6 +49,7 @@ public final class CheckJar {
         if (!low.endsWith(".zip") && !low.endsWith(".jar")) return List.of(archive);
         try {
             List<Path> bundled = org.kylebeep.legacyconnector.loader.LegacyModLocator.bundledMods(archive, dir);
+            if (bundled.isEmpty()) bundled = org.kylebeep.legacyconnector.loader.TwoBuildArchive.split(archive, dir); // as the game does
             if (!bundled.isEmpty()) return bundled;
             java.util.Map<String, List<String>> byRoot = new java.util.LinkedHashMap<>();
             try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(archive.toFile())) {

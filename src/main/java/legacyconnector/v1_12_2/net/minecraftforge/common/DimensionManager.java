@@ -380,7 +380,7 @@ public class DimensionManager {
 
     public static java.io.File getCurrentSaveRootDirectory() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server == null ? null : server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toFile();
+        return server == null ? null : server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).normalize().toFile();
     }
 
     public static boolean isDimensionLoaded(int dim) {

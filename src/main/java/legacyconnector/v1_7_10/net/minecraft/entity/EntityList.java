@@ -169,6 +169,7 @@ public class EntityList {
             if (modern != null) return modern;
         }
         String present = stringToClassMapping.containsKey(id) ? org.kylebeep.legacyconnector.core.entity.SavedKind.id(tag.mcc$modern(), id) : mcc$presentId(id);
+        if (present == null && mcc$onlyModern(stringToClassMapping.get(id))) present = mcc$modernId(stringToClassMapping.get(id));
         if (present != null) { // the name getEntityString gave a mob the old game did not have (soul vials put it in the tag as the id), or a husk named "Zombie"
             NBTTagCompound named = (NBTTagCompound) tag.copy();
             named.setString("id", present);
@@ -207,9 +208,24 @@ public class EntityList {
         }
     }
 
+    /** One of the game's classes whose constructor makes no present entity (a boat, a dropped item, the dragon). */
+    private static boolean mcc$onlyModern(Class<?> cls) {
+        return cls != null && VANILLA.contains(cls) && !org.kylebeep.legacyconnector.v1_7_10.entity.VanillaEntities.isVanilla(cls) && mcc$modernId(cls) != null;
+    }
+
+    private static String mcc$modernId(Class<?> cls) {
+        var type = legacyconnector.v1_7_10.net.minecraft.tileentity.MobSpawnerBaseLogic.typeFor(classToStringMapping.get(cls));
+        return type == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+    }
+
     private static Entity mcc$create(Class<?> cls, World world) {
-        // vanilla classes that are views of a modern entity can be created (MFR's safari nets, spawners); the others have no behaviour
-        if (cls == null || VANILLA.contains(cls) && !org.kylebeep.legacyconnector.v1_7_10.entity.VanillaEntities.isVanilla(cls)) return null;
+        // the game's classes that are views of a modern entity can be created (MFR's safari nets, spawners); for the others the present entity is made
+        if (cls == null) return null;
+        if (mcc$onlyModern(cls)) {
+            NBTTagCompound tag = new NBTTagCompound();
+            tag.setString("id", mcc$modernId(cls));
+            return mcc$createModern(tag, world);
+        }
         try {
             return (Entity) Declared.publicConstructor(cls, World.class).newInstance(world);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {

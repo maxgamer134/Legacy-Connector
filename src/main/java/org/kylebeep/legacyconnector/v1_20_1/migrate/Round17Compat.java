@@ -140,6 +140,16 @@ public final class Round17Compat {
         return itemEnchantmentLevel(receiver instanceof Item i ? i : null, stack, enchantment);
     }
 
+    /** {@code IForgeItem.super.getAllEnchantments(stack)}: Forge's default, what the stack itself holds. */
+    public static java.util.Map<LegacyEnchantment, Integer> defaultAllEnchantments(Object receiver, ItemStack stack) {
+        return itemAllEnchantments(null, stack);
+    }
+
+    /** {@code IForgeItem.super.getEnchantmentLevel(stack, enchantment)}: Forge's default, what the stack itself holds. */
+    public static int defaultEnchantmentLevel(Object receiver, ItemStack stack, LegacyEnchantment enchantment) {
+        return itemEnchantmentLevel(null, stack, enchantment);
+    }
+
     private static final ClassValue<java.lang.invoke.MethodHandle> ALL_ENCHANTMENTS = ownMethod("getAllEnchantments", java.util.Map.class, ItemStack.class);
     private static final ClassValue<java.lang.invoke.MethodHandle> ENCHANTMENT_LEVEL = ownMethod("getEnchantmentLevel", int.class, ItemStack.class, LegacyEnchantment.class);
 

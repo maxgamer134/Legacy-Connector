@@ -137,6 +137,12 @@ public final class Misc1165 {
         return level.isEmptyBlock(pos) || isAir(level.getBlockState(pos), level, pos);
     }
 
+    /** {@code LevelReader.super.isEmptyBlock(pos)} of a mod's own level: what stands there, without asking the level's own answer again. */
+    public static boolean isEmptyBlockByDefault(net.minecraft.world.level.LevelReader level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        return state.isAir() || isAir(state, level, pos);
+    }
+
     /** 1.16 {@code Slot.onTake} answered the stack it was given; 1.17's returns nothing. */
     public static ItemStack onTake(Slot slot, net.minecraft.world.entity.player.Player player, ItemStack stack) {
         slot.onTake(player, stack);

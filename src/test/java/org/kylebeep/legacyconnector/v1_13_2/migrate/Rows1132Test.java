@@ -26,7 +26,7 @@ class Rows1132Test {
             if (l.isBlank() || l.startsWith("#")) continue;
             String[] f = l.split("\t", -1);
             if (!HELPERS.contains(f[3].substring(f[3].lastIndexOf('/') + 1))) continue;
-            String desc = f[2].replace("@special", "");
+            String desc = f[2].replace("@special", "").replace("@default", "");
             String[] wanted = f.length > 5 && !f[5].equals("-") ? new String[] {f[5]}
                     : new String[] {desc, "(L" + f[0] + ";" + desc.substring(1)};
             Class<?> helper = Class.forName(f[3].replace('/', '.'), false, getClass().getClassLoader());

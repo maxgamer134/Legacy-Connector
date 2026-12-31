@@ -83,6 +83,7 @@ public final class ForgeEvents1710 {
 
         // FurnaceFuelBurnTimeEvent: FuelBridge.onBurnTime asks the mods' event and their handlers
 
+        GameAsks1710.register(game);
         game.addListener(BrewEvents1710::before);
         game.addListener(BrewEvents1710::after);
 
@@ -229,8 +230,8 @@ public final class ForgeEvents1710 {
             if (e.isCanceled() || !wants(legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent.class)) return;
             if (!(EntityBridge.wrap(e.getEntity()) instanceof EntityLivingBase living)) return;
             var target = e.getNewAboutToBeSetTarget() == null ? null : EntityBridge.wrap(e.getNewAboutToBeSetTarget());
-            forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent(living,
-                    target instanceof EntityLivingBase t ? t : null));
+            org.kylebeep.legacyconnector.core.AttackTargets.tell(e, () -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent(living,
+                    target instanceof EntityLivingBase t ? t : null)));
         });
 
         game.addListener((net.neoforged.neoforge.event.entity.living.MobDespawnEvent e) -> {

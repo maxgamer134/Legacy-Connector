@@ -10,20 +10,23 @@ import org.joml.Matrix4f;
 /** Beta model rendering state, shared by the client adapter and graphics-free callback tests. */
 public final class RendererContextB173 {
     public record Style(boolean texture2d,boolean lighting,boolean depthTest,boolean depthWrite,boolean blend,int blendSrc,int blendDst,int depthFunc,Matrix4f textureMatrix,
-            boolean alphaTest,int alphaFunc,float alphaRef){
+            boolean alphaTest,int alphaFunc,float alphaRef,int colorMask){
         /** Beta's usual alpha test (GL_GREATER 0.1, on). */
         public Style(boolean texture2d,boolean lighting,boolean depthTest,boolean depthWrite,boolean blend,int blendSrc,int blendDst,int depthFunc,Matrix4f textureMatrix){
-            this(texture2d,lighting,depthTest,depthWrite,blend,blendSrc,blendDst,depthFunc,textureMatrix,true,516,.1F);
+            this(texture2d,lighting,depthTest,depthWrite,blend,blendSrc,blendDst,depthFunc,textureMatrix,true,516,.1F,15);
         }
     }
     public record Normal(float x,float y,float z){}
-    private record CurrentAttributes(int mask,int argb,Normal normal){}
+    private record CurrentAttributes(int mask,int argb,Normal normal,ResourceLocation texture,boolean texture2d,boolean lighting,boolean depthTest,boolean depthWrite,
+            boolean blend,boolean alphaTest,int blendSrc,int blendDst,int depthFunc,int alphaFunc,float alphaRef,int colorMask){}
     public record Vertex(double x,double y,double z,double u,double v,int argb,float nx,float ny,float nz){}
     public interface Extras {
         default void item(legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity entity,legacyconnector.vb1_7_3.net.minecraft.item.ItemStack stack,Matrix4f transform,Style style){}
         default void text(String text,float x,float y,int argb,boolean shadow,Matrix4f transform,Style style){}
         default void quad(List<Vertex> vertices,Matrix4f transform,ResourceLocation texture,Style style){}
         default void line(Vertex start,Vertex end,Matrix4f transform,Style style){}
+        /** {@code glClear(GL_DEPTH_BUFFER_BIT)} between the things drawn. */
+        default void clearDepth(){}
         default int width(String text){return text==null?0:text.replaceAll("§.","").length()*6;}
         default legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity camera(){return null;}
         default float yaw(){return 0;}
@@ -44,7 +47,7 @@ public final class RendererContextB173 {
         final ArrayDeque<CurrentAttributes> currentAttributes=new ArrayDeque<>();
         int matrixMode=5888,blendSrc=770,blendDst=771,depthFunc=515;
         boolean texture2d=true,lighting=true,depthTest=true,depthWrite=true,blend,alphaTest=true;
-        int alphaFunc=516;float alphaRef=.1F;
+        int alphaFunc=516,colorMask=15;float alphaRef=.1F;
         State(Function<String,ResourceLocation> textures,BiConsumer<ModelGeometryB173.Draw,ResourceLocation> sink,Extras extras){this.textures=textures;this.sink=sink;this.extras=extras;poses.push(new Matrix4f());texturePoses.push(new Matrix4f());}
         ArrayDeque<Matrix4f> stack(){return matrixMode==5890?texturePoses:poses;}
     }
@@ -70,14 +73,23 @@ public final class RendererContextB173 {
     public static int argb(){return CURRENT.get().argb;}
     public static Normal normal(){return CURRENT.get().normal;}
     public static void normal(float x,float y,float z){CURRENT.get().normal=new Normal(x,y,z);}
-    /** GL_CURRENT_BIT saves current attributes, independently of either matrix stack. */
-    public static void pushCurrentAttributes(int mask){var s=CURRENT.get();s.currentAttributes.push(new CurrentAttributes(mask,s.argb,s.normal));}
+    /** Saves the attributes of the groups in {@code mask} (current, lighting, depth buffer, enable, colour buffer, texture), independently of either matrix stack. */
+    public static void pushCurrentAttributes(int mask){var s=CURRENT.get();s.currentAttributes.push(new CurrentAttributes(mask,s.argb,s.normal,s.texture,s.texture2d,s.lighting,s.depthTest,s.depthWrite,
+            s.blend,s.alphaTest,s.blendSrc,s.blendDst,s.depthFunc,s.alphaFunc,s.alphaRef,s.colorMask));}
     public static void popCurrentAttributes(){
         var s=CURRENT.get();if(s.currentAttributes.isEmpty())throw new IllegalStateException("Unbalanced Beta renderer attribute pop");
         var previous=s.currentAttributes.pop();if((previous.mask()&1)!=0){s.argb=previous.argb();s.normal=previous.normal();}
+        int mask=previous.mask();boolean enables=(mask&8192)!=0,color=(mask&16384)!=0,depth=(mask&256)!=0,texture=(mask&262144)!=0;
+        if(enables||texture)s.texture2d=previous.texture2d();
+        if(texture)s.texture=previous.texture();
+        if(enables||(mask&64)!=0)s.lighting=previous.lighting();
+        if(enables||depth)s.depthTest=previous.depthTest();
+        if(depth){s.depthWrite=previous.depthWrite();s.depthFunc=previous.depthFunc();}
+        if(enables||color){s.blend=previous.blend();s.alphaTest=previous.alphaTest();}
+        if(color){s.blendSrc=previous.blendSrc();s.blendDst=previous.blendDst();s.alphaFunc=previous.alphaFunc();s.alphaRef=previous.alphaRef();s.colorMask=previous.colorMask();}
     }
     public static ResourceLocation texture(){return CURRENT.get().texture;}
-    public static Style style(){var s=CURRENT.get();return new Style(s.texture2d,s.lighting,s.depthTest,s.depthWrite,s.blend,s.blendSrc,s.blendDst,s.depthFunc,new Matrix4f(s.texturePoses.peek()),s.alphaTest,s.alphaFunc,s.alphaRef);}
+    public static Style style(){var s=CURRENT.get();return new Style(s.texture2d,s.lighting,s.depthTest,s.depthWrite,s.blend,s.blendSrc,s.blendDst,s.depthFunc,new Matrix4f(s.texturePoses.peek()),s.alphaTest,s.alphaFunc,s.alphaRef,s.colorMask);}
     public static void push(){var stack=CURRENT.get().stack();stack.push(new Matrix4f(stack.peek()));}
     public static void pop(){var stack=CURRENT.get().stack();if(stack.size()<=1)throw new IllegalStateException("Unbalanced Beta renderer matrix pop");stack.pop();}
     public static void matrixMode(int mode){if(mode!=5888&&mode!=5890)throw new UnsupportedOperationException("Beta render matrix mode "+mode);CURRENT.get().matrixMode=mode;}
@@ -89,6 +101,10 @@ public final class RendererContextB173 {
     public static void enable(int cap,boolean enabled){var s=CURRENT.get();switch(cap){case 3553->s.texture2d=enabled;case 2896->s.lighting=enabled;case 2929->s.depthTest=enabled;case 3042->s.blend=enabled;case 3008->s.alphaTest=enabled;case 32826,2977,2884,32823->{}default->throw new UnsupportedOperationException("Beta render capability "+cap);}}
     public static void blendFunc(int src,int dst){var s=CURRENT.get();s.blendSrc=src;s.blendDst=dst;}
     public static void alphaFunc(int func,float ref){if(func<512||func>519)return;var s=CURRENT.get();s.alphaFunc=func;s.alphaRef=ref;}
+    /** Which colour channels are written: 1 red, 2 green, 4 blue, 8 alpha. */
+    public static void colorMask(boolean red,boolean green,boolean blue,boolean alpha){CURRENT.get().colorMask=(red?1:0)|(green?2:0)|(blue?4:0)|(alpha?8:0);}
+    /** The depth buffer only (256), and as in OpenGL only while depth is written; the colours of the screen are the game's. */
+    public static void clear(int mask){var s=CURRENT.get();if((mask&256)!=0&&s.depthWrite)s.extras.clearDepth();}
     public static void depthMask(boolean write){CURRENT.get().depthWrite=write;}
     public static void depthFunc(int func){CURRENT.get().depthFunc=func;}
     public static void color(float r,float g,float b,float a){CURRENT.get().argb=(channel(a)<<24)|(channel(r)<<16)|(channel(g)<<8)|channel(b);}

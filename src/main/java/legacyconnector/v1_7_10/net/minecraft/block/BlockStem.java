@@ -27,7 +27,7 @@ public class BlockStem extends BlockBush implements IGrowable {
     }
 
     /** The fruit; vanilla stems name theirs lazily (the wrappers are made while {@code Blocks} is still initialising). */
-    private Block mcc$fruit() {
+    public Block mcc$fruit() {
         if (field_149877_a == null && mcc$vanilla != null) {
             field_149877_a = mcc$vanilla.legacyName().endsWith("melon_stem") ? Blocks.melon_block : Blocks.pumpkin;
         }

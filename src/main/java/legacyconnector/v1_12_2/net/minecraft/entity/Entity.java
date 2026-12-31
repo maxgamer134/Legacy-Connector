@@ -1419,16 +1419,20 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public boolean writeToNBTOptional(NBTTagCompound tag) {
-        if (mcc$get$isDead(this) || mcc$entity == null) return false;
         String id = getEntityString();
-        if (id == null) return false;
+        if (mcc$get$isDead(this) || mcc$entity == null || id == null || isRiding()) return false; // a rider is saved with what it rides
         tag.setString("id", id);
         writeToNBT(tag);
         return true;
     }
 
+    /** As a rider of the one that is saved. */
     public boolean writeToNBTAtomically(NBTTagCompound tag) {
-        return writeToNBTOptional(tag);
+        String id = getEntityString();
+        if (mcc$get$isDead(this) || mcc$entity == null || id == null) return false;
+        tag.setString("id", id);
+        writeToNBT(tag);
+        return true;
     }
 
     /** Forge: the entity as NBT (with its id). */
@@ -2248,7 +2252,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public int getBrightnessForRender() {
         if (mcc$entity == null) return 0;
-        var pos = mcc$entity.blockPosition();
+        var pos = net.minecraft.core.BlockPos.containing(mcc$entity.getX(), mcc$entity.getY() + getEyeHeight(), mcc$entity.getZ());
         var level = mcc$entity.level();
         int block = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos);
         int sky = level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos);
@@ -2875,7 +2879,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     @Override
     public legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent getDisplayName() {
         var m = mcc$entity;
-        return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(m == null ? getName() : m.getDisplayName().getString());
+        // the name with its team's colour as codes, the entity in the hover text and its id for a click with shift
+        var name = new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(
+                m == null ? getName() : org.kylebeep.legacyconnector.core.LegacyText.of(m.getDisplayName()));
+        name.getStyle().setHoverEvent(getHoverEvent());
+        name.getStyle().setInsertion(getCachedUniqueIdString());
+        return name;
     }
 
     public boolean hasCustomName() {

@@ -38,7 +38,12 @@ public class BlockPumpkin extends BlockDirectional {
     @Override
     public IIcon getIcon(int side, int meta) {
         if (mcc$vanilla != null) return super.getIcon(side, meta); // a vanilla wrapper keeps the vanilla rule; the fields filled for it (VanillaIconFields) are only for mods that read them
-        if (side == 1 || side == 0) return field_149984_b;
+        // 1.4.7: the constructor's tile is the top, the side is a row below it, the face beside that, the lit face next
+        boolean end = side == 1 || side == 0;
+        boolean front = meta == 2 && side == 2 || meta == 3 && side == 5 || meta == 0 && side == 3 || meta == 1 && side == 4;
+        var sheet = mcc$sheetTile(end ? 0 : !front ? 16 : field_149985_a ? 18 : 17);
+        if (sheet != null) return sheet;
+        if (end) return field_149984_b;
         boolean face = meta == 2 && side == 2 || meta == 3 && side == 5 || meta == 0 && side == 3 || meta == 1 && side == 4;
         return face ? field_149986_M : blockIcon;
     }

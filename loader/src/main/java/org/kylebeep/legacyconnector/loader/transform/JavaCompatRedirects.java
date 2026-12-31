@@ -91,6 +91,7 @@ public final class JavaCompatRedirects {
         virtualToStatic("java/lang/invoke/MethodHandles$Lookup", "unreflectGetter", "(Ljava/lang/reflect/Field;)Ljava/lang/invoke/MethodHandle;", COMPAT + "ReflectionCompat");
         // Beta 1.7.3 mods look for a game class's field by its obfuscated name among the declared ones
         virtualToStatic("java/lang/reflect/Field", "getName", "()Ljava/lang/String;", COMPAT + "ReflectionCompat");
+        virtualToStatic("java/lang/reflect/Field", "getType", "()Ljava/lang/Class;", COMPAT + "ReflectionCompat");
         virtualToStatic("java/lang/reflect/Field", "getModifiers", "()I", COMPAT + "ReflectionCompat");
         virtualToStatic("java/lang/reflect/Field", "setInt", "(Ljava/lang/Object;I)V", COMPAT + "ReflectionCompat");
         virtualToStatic("java/lang/reflect/Field", "set", "(Ljava/lang/Object;Ljava/lang/Object;)V", COMPAT + "ReflectionCompat");

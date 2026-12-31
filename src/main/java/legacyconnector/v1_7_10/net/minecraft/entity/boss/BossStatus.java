@@ -1,6 +1,6 @@
 package legacyconnector.v1_7_10.net.minecraft.entity.boss;
 
-/** The boss the HUD bar shows; legacy code sets it from the boss entity tick. */
+/** The boss the HUD bar shows; the boss's renderer sets it on every frame it draws. */
 public final class BossStatus {
     public static float healthScale;
     public static int statusBarTime;

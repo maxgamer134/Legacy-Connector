@@ -257,6 +257,8 @@ public final class LegacyJarTransformer {
         jar.mixinHooks = VanillaMixinHooks.extract(jar, c.classes, c.other);
         // Beta 1.7.3 jars are obfuscated: named first, then relocated like the other families
         if (jar.version == LegacyVersion.VB1_7_3) c.notes.addAll(BetaDeobfuscator.apply(jar, c.classes, c.other, shim));
+        String ownArmor = OwnArmorNames.keep(jar.sourceVersion != null ? jar.sourceVersion : jar.version, c.classes, c.other);
+        if (ownArmor != null) c.notes.add(ownArmor);
         // Minecraft 1.2.5 jars (opt-in) are renamed to 1.4.7's obfuscation first and are 1.4.7 jars from here on
         if (jar.sourceVersion != null && jar.sourceVersion.isNotchSource()) {
             if (!jar.droppedClasses.isEmpty()) {
@@ -879,9 +881,9 @@ public final class LegacyJarTransformer {
 
     /**
      * Copies of obfuscated vanilla classes a mod jar carries in its default package (Crafting Dead ships the reobfuscated ModelBiped,
-     * RenderPlayer and ThreadDownloadImageData$1 of its build): Forge's class loader read the game's own jar first, so the copy was never
-     * used. Dropping it lets the mod's references resolve to the vanilla class they name, as they did. Recognised by a notch name of the
-     * version whose SourceFile is the vanilla class's simple name.
+     * RenderPlayer and ThreadDownloadImageData$1 of its build). Its coremod put them in the place of the game's; here the game's renderer draws, so
+     * the copies are left out and the mod's references resolve to the vanilla class they name. What the copies did besides runs from
+     * {@code v1_6_4.compat.craftingdead.CraftingDeadPlayers}. Recognised by a notch name of the version whose SourceFile is the vanilla class's simple name.
      */
     static int dropBundledVanilla(Map<String, byte[]> classes, LegacyVersion version) {
         if (!version.numericIds()) return 0; // 1.7.10 has a notch table too (CoremodHookScan), but its mods are in SRG names

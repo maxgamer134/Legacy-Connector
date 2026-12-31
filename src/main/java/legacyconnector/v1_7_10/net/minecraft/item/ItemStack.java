@@ -975,6 +975,10 @@ public final class ItemStack {
         return org.kylebeep.legacyconnector.v1_7_10.bridge.ItemUse1710.onBlock(this, player, world, x, y, z, side, hitX, hitY, hitZ);
     }
 
+    private static void mcc$countUse(EntityPlayer player, net.minecraft.world.item.Item used) {
+        if (player != null && player.mcc$player() instanceof net.minecraft.server.level.ServerPlayer sp) sp.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(used));
+    }
+
     public float getStrVsBlock(Block block) {
         return mcc$item == null ? 1.0F : mcc$item.getStrVsBlock(this, block);
     }
@@ -1000,7 +1004,8 @@ public final class ItemStack {
     }
 
     public void hitEntity(EntityLivingBase target, EntityPlayer attacker) {
-        if (mcc$item != null && mcc$item.hitEntity(this, target, attacker)) attacker.mcc$addStat("useItem");
+        var used = mcc$modern().getItem();
+        if (mcc$item != null && mcc$item.hitEntity(this, target, attacker)) mcc$countUse(attacker, used);
     }
 
     public boolean interactWithEntity(EntityPlayer player, EntityLivingBase entity) {
@@ -1196,7 +1201,8 @@ public final class ItemStack {
 
     public void onBlockDestroyed(legacyconnector.v1_7_10.net.minecraft.world.World world, legacyconnector.v1_7_10.net.minecraft.block.Block block, int x, int y, int z,
             legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
-        if (mcc$item != null) mcc$item.onBlockDestroyed(this, world, block, x, y, z, player);
+        var used = mcc$modern().getItem();
+        if (mcc$item != null && mcc$item.onBlockDestroyed(this, world, block, x, y, z, player)) mcc$countUse(player, used);
     }
 
     /** {@code field_82843_f}: the frame this stack is shown in (legacy frames that have no modern entity). */

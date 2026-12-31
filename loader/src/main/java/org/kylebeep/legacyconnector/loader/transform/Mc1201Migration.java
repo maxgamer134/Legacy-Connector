@@ -2044,7 +2044,8 @@ public final class Mc1201Migration {
             // constructors are not inherited: MaterialStatsId::new (a ResourceLocation subclass) is not ResourceLocation::new
             for (String owner : ctor ? List.of(hd.getOwner()) : h.minecraftAncestors(hd.getOwner())) {
                 if (special) {
-                    rule = t.calls.get(owner + "." + hd.getName() + hd.getDesc() + "@special");
+                    if (hd.isInterface()) rule = t.calls.get(owner + "." + hd.getName() + hd.getDesc() + "@default");
+                    if (rule == null) rule = t.calls.get(owner + "." + hd.getName() + hd.getDesc() + "@special");
                 } else if (!ctor && tag != Opcodes.H_INVOKESTATIC) {
                     rule = t.calls.get(owner + "." + hd.getName() + hd.getDesc() + "@virtual");
                 }
@@ -2351,8 +2352,10 @@ public final class Mc1201Migration {
         boolean special = call.getOpcode() == Opcodes.INVOKESPECIAL;
         boolean nativeRow = false, specialRow = false, virtualRow = false;
         for (String owner : h.minecraftAncestors(call.owner)) {
-            if (special) rule = t.calls.get(owner + "." + call.name + call.desc + "@special");
-            else rule = t.calls.get(owner + "." + call.name + call.desc + "@virtual");   // rows that must not touch super calls
+            // Interface.super.method(): the old interface's own default. A super call into a class (Sheep) runs that class's method and never takes such a row
+            if (special && call.itf) rule = t.calls.get(owner + "." + call.name + call.desc + "@default");
+            if (special && rule == null) rule = t.calls.get(owner + "." + call.name + call.desc + "@special");
+            else if (!special) rule = t.calls.get(owner + "." + call.name + call.desc + "@virtual");   // rows that must not touch super calls
             specialRow = special && rule != null;
             virtualRow = !special && rule != null;
             if (rule == null) rule = t.calls.get(owner + "." + call.name + call.desc);

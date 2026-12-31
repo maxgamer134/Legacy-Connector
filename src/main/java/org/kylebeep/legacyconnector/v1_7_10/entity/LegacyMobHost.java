@@ -154,63 +154,6 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     // ------------------------------------------------------------------ ticking
 
     private int failedTicks;
-    /** The boss bar of a legacy boss (IBossDisplayData): 1.7.10 showed it to every player that had the boss loaded, not only to those next to it. */
-    private net.minecraft.server.level.ServerBossEvent bossEvent;
-
-    private void updateBossBar() {
-        if (!(level() instanceof ServerLevel sl)) return;
-        if (isRemoved()) {
-            clearBossBar();
-            return;
-        }
-        float health, max;
-        if (legacy instanceof legacyconnector.v1_7_10.net.minecraft.entity.boss.IBossDisplayData boss) {
-            health = boss.getHealth();
-            max = boss.getMaxHealth();
-        } else {
-            return;
-        }
-        if (health <= 0) {
-            clearBossBar();
-            return;
-        }
-        if (bossEvent == null) {
-            bossEvent = new net.minecraft.server.level.ServerBossEvent(getDisplayName(), net.minecraft.world.BossEvent.BossBarColor.PURPLE,
-                    net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
-        }
-        bossEvent.setProgress(max <= 0 ? 0 : Math.max(0, Math.min(1, health / max)));
-        bossEvent.setName(getDisplayName());
-        if (tickCount % 20 != 0) return;
-        for (var player : sl.players()) {
-            boolean near = player.distanceToSqr(this) < 128.0 * 128.0;
-            if (near) bossEvent.addPlayer(player);
-            else bossEvent.removePlayer(player);
-        }
-        // A player that left this dimension is no longer in sl.players(): drop it from the bar too.
-        for (var viewer : java.util.List.copyOf(bossEvent.getPlayers())) {
-            if (viewer.level() != sl) bossEvent.removePlayer(viewer);
-        }
-    }
-
-    /** Also called when the chunk unloads the entity (remove() is not): the bar must not outlive it. */
-    @Override
-    public void onRemovedFromLevel() {
-        clearBossBar();
-        super.onRemovedFromLevel();
-    }
-
-    @Override
-    public void stopSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        if (bossEvent != null && player.level() != level()) bossEvent.removePlayer(player);
-    }
-
-    private void clearBossBar() {
-        if (bossEvent == null) return;
-        bossEvent.removeAllPlayers();
-        bossEvent = null;
-    }
-
     private boolean inLegacySetDead;
 
     @Override
@@ -225,7 +168,6 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             }
             if (isRemoved()) return;
         }
-        clearBossBar();
         legacyconnector.v1_7_10.net.minecraft.entity.EntityTracker.mcc$noteRemoved(legacy, level());
         super.remove(reason);
     }
@@ -292,7 +234,6 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             if (!level().isClientSide() && legacy instanceof EntityLiving l) l.mcc$updateLeashedState();
             mcc$followEyes();
             failedTicks = 0;
-            updateBossBar();
         } catch (RuntimeException | LinkageError e) {
             if (LegacyHosts.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
         } finally {
@@ -571,7 +512,6 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         EntityLivingBase l = living();
         if (l == null) super.die(source);
         else l.onDeath(legacyconnector.v1_7_10.net.minecraft.util.DamageSource.mcc$wrap(source));
-        if (isDeadOrDying() || isRemoved()) clearBossBar();
     }
 
     @Override

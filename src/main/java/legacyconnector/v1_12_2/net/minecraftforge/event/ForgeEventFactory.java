@@ -303,7 +303,7 @@ public class ForgeEventFactory {
         return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).canHarvest();
     }
 
-    /** The burn time mods give the stack (-1: the item's own). */
+    /** The burn time the item and the mods give the stack (-1: the game's own). */
     public static int getItemBurnTime(ItemStack itemStack) {
         if (itemStack == null || itemStack.isEmpty()) return 0;
         return org.kylebeep.legacyconnector.v1_12_2.bridge.Fuel1122.answer(itemStack, itemStack.getItem().getItemBurnTime(itemStack));

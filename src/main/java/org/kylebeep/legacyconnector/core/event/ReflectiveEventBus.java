@@ -619,14 +619,14 @@ public final class ReflectiveEventBus {
             if (some != null && l.owner != null && !some.mcc$reaches(ownerClass(l))) continue;
             org.kylebeep.legacyconnector.core.LegacyModLocks.Turn modLock = null;
             if (tick && l.owner != null) {
-                org.kylebeep.legacyconnector.core.LegacyTickTurns.run(ownerClass(l), () -> dispatch(l, index, event, eventClass, null, canceledBefore));
+                org.kylebeep.legacyconnector.core.LegacyTickTurns.run(ownerClass(l), () -> dispatch(l, targets, index, event, eventClass, null, canceledBefore));
                 continue;
             }
             if (MOD_LOCKED.get() != null && l.owner != null) {
                 modLock = org.kylebeep.legacyconnector.core.LegacyModLocks.forHandler(org.kylebeep.legacyconnector.core.LegacyModLocks.of(ownerClass(l)));
             }
             try {
-                dispatch(l, index, event, eventClass, hudEvent ? hud : null, canceledBefore);
+                dispatch(l, targets, index, event, eventClass, hudEvent ? hud : null, canceledBefore);
             } finally {
                 if (modLock != null) modLock.unlock();
             }
@@ -638,8 +638,8 @@ public final class ReflectiveEventBus {
         return l.owner instanceof Class<?> c ? c : l.owner.getClass();
     }
 
-    /** Runs one listener, the {@code index}th of the event; {@code hud} is the hook for an event of the screen, else null. */
-    private void dispatch(Listener l, int index, Object event, Class<?> eventClass, HudHook hud, boolean canceledBefore) {
+    /** Runs one listener, the {@code index}th of the event's {@code targets}; {@code hud} is the hook for an event of the screen, else null. */
+    private void dispatch(Listener l, List<Listener> targets, int index, Object event, Class<?> eventClass, HudHook hud, boolean canceledBefore) {
         Object previousOwner = l.ownerToken == null ? null : adapter.enter(l.ownerToken);
         Object hudToken = null;
         try {
@@ -664,7 +664,7 @@ public final class ReflectiveEventBus {
             org.kylebeep.legacyconnector.core.SafeLog.repairAfter(l.ranBefore);
             org.kylebeep.legacyconnector.core.LegacyLifecycle.handlerFailed(l.ownerToken);
             FailureHandler own = failureHandler;
-            if (own != null) own.failed(event, listenersFor(eventClass), index, t);
+            if (own != null) own.failed(event, targets.stream().map(ReflectiveEventBus::view).toList(), index, t);
             // A handler that fails every tick would flood the log (and the disk) in seconds: say so a few times.
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("legacy event handler " + l.name + " for " + eventClass.getSimpleName(), l.owner, t);
             String dead = DeadClass.of(t);

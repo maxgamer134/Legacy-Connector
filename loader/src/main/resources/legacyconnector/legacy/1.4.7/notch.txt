@@ -3976,201 +3976,201 @@ M bfe a (IFF)V func_77475_a
 C apr argo/format/CompactJsonFormatter_JsonNodeType java/lang/Object -
 F apr a field_74790_a
 C apq argo/format/CompactJsonFormatter java/lang/Object apt
-M apq a (Lare;)Ljava/lang/String; func_74785_a
-M apq a (Lare;Ljava/io/Writer;)V func_74787_a
-M apq a (Laqh;Ljava/io/Writer;)V func_74786_a
+M apq a (Lare;)Ljava/lang/String; format
+M apq a (Lare;Ljava/io/Writer;)V format
+M apq a (Laqh;Ljava/io/Writer;)V formatJsonNode
 C aps argo/format/JsonEscapedString java/lang/Object -
 F aps a field_74791_a
 M aps toString ()Ljava/lang/String; toString
 C apt argo/format/JsonFormatter java/lang/Object -
-M apt a (Lare;)Ljava/lang/String; func_74785_a
+M apt a (Lare;)Ljava/lang/String; format
 C apu argo/jdom/ChainedFunctor java/lang/Object apv
 F apu a field_74632_a
 F apu b field_74631_b
-M apu a (Ljava/lang/Object;)Z func_74630_a
-M apu b (Ljava/lang/Object;)Ljava/lang/Object; func_74629_b
-M apu a ()Ljava/lang/String; func_74628_a
+M apu a (Ljava/lang/Object;)Z matchesNode
+M apu b (Ljava/lang/Object;)Ljava/lang/Object; applyTo
+M apu a ()Ljava/lang/String; shortForm
 M apu toString ()Ljava/lang/String; toString
 C apv argo/jdom/Functor java/lang/Object -
-M apv a (Ljava/lang/Object;)Z func_74630_a
-M apv b (Ljava/lang/Object;)Ljava/lang/Object; func_74629_b
-M apv a ()Ljava/lang/String; func_74628_a
+M apv a (Ljava/lang/Object;)Z matchesNode
+M apv b (Ljava/lang/Object;)Ljava/lang/Object; applyTo
+M apv a ()Ljava/lang/String; shortForm
 C apw argo/jdom/JdomParser java/lang/Object -
-M apw a (Ljava/io/Reader;)Lare; func_74788_a
+M apw a (Ljava/io/Reader;)Lare; parse
 M apw a (Ljava/lang/String;)Lare; parse
 C apy argo/jdom/JsonArray_NodeList java/util/ArrayList -
 F apy a field_74730_a
 C apx argo/jdom/JsonArray are -
 F apx a field_74619_a
-M apx a ()Laqy; func_74616_a
-M apx b ()Ljava/util/List; func_74610_b
+M apx a ()Laqy; getType
+M apx b ()Ljava/util/List; getElements
 M apx c ()Ljava/lang/String; getText
 M apx d ()Ljava/util/Map; getFields
 M apx equals (Ljava/lang/Object;)Z equals
 M apx hashCode ()I hashCode
 M apx toString ()Ljava/lang/String; toString
-M apx a (Ljava/lang/Iterable;)Ljava/util/List; func_74618_a
+M apx a (Ljava/lang/Iterable;)Ljava/util/List; asList
 C apz argo/jdom/JsonArrayNodeBuilder java/lang/Object aqi
 F apz a field_74605_a
-M apz a (Laqi;)Lapz; func_74603_a
-M apz a ()Lare; func_74604_a
-M apz b ()Laqh; func_74599_b
+M apz a (Laqi;)Lapz; withElement
+M apz a ()Lare; build
+M apz b ()Laqh; build
 C aqa argo/jdom/JsonConstants aqh -
 F aqa a field_74625_a
 F aqa b field_74623_b
 F aqa c field_74624_c
 F aqa d field_74622_d
-M aqa a ()Laqy; func_74616_a
+M aqa a ()Laqy; getType
 M aqa c ()Ljava/lang/String; getText
 M aqa d ()Ljava/util/Map; getFields
-M aqa b ()Ljava/util/List; func_74610_b
+M aqa b ()Ljava/util/List; getElements
 C aqb argo/jdom/JsonFieldBuilder java/lang/Object -
 F aqb a field_74729_a
 F aqb b field_74728_b
-M aqb a ()Laqb; func_74727_a
-M aqb a (Laqi;)Laqb; func_74726_a
-M aqb b (Laqi;)Laqb; func_74723_b
-M aqb b ()Larf; func_74724_b
-M aqb c ()Laqh; func_74725_c
+M aqb a ()Laqb; aJsonFieldBuilder
+M aqb a (Laqi;)Laqb; withKey
+M aqb b (Laqi;)Laqb; withValue
+M aqb b ()Larf; buildKey
+M aqb c ()Laqh; buildValue
 C aqd argo/jdom/JsonListenerToJdomAdapter_Array java/lang/Object aqg
 F aqd a field_74722_a
 F aqd b field_74721_b
-M aqd a (Laqi;)V func_74715_a
-M aqd a (Laqb;)V func_74716_a
+M aqd a (Laqi;)V addNode
+M aqd a (Laqb;)V addField
 C aqe argo/jdom/JsonListenerToJdomAdapter_Object java/lang/Object aqg
 F aqe a field_74720_a
 F aqe b field_74719_b
-M aqe a (Laqi;)V func_74715_a
-M aqe a (Laqb;)V func_74716_a
+M aqe a (Laqi;)V addNode
+M aqe a (Laqb;)V addField
 C aqf argo/jdom/JsonListenerToJdomAdapter_Field java/lang/Object aqg
 F aqf a field_74718_a
 F aqf b field_74717_b
-M aqf a (Laqi;)V func_74715_a
-M aqf a (Laqb;)V func_74716_a
+M aqf a (Laqi;)V addNode
+M aqf a (Laqb;)V addField
 C aqg argo/jdom/JsonListenerToJdomAdapter_NodeContainer java/lang/Object -
-M aqg a (Laqi;)V func_74715_a
-M aqg a (Laqb;)V func_74716_a
+M aqg a (Laqi;)V addNode
+M aqg a (Laqb;)V addField
 C aqc argo/jdom/JsonListenerToJdomAdapter java/lang/Object arj
 F aqc a field_74663_a
 F aqc b field_74662_b
-M aqc a ()Lare; func_74660_a
-M aqc b ()V func_74656_b
-M aqc c ()V func_74657_c
-M aqc d ()V func_74652_d
-M aqc e ()V func_74655_e
-M aqc f ()V func_74651_f
-M aqc g ()V func_74653_g
-M aqc a (Ljava/lang/String;)V func_74648_a
-M aqc h ()V func_74658_h
-M aqc b (Ljava/lang/String;)V func_74650_b
-M aqc i ()V func_74654_i
-M aqc c (Ljava/lang/String;)V func_74647_c
-M aqc j ()V func_74649_j
-M aqc k ()V func_74646_k
-M aqc a (Laqi;)V func_74661_a
-M aqc b (Laqi;)V func_74659_b
+M aqc a ()Lare; getDocument
+M aqc b ()V startDocument
+M aqc c ()V endDocument
+M aqc d ()V startArray
+M aqc e ()V endArray
+M aqc f ()V startObject
+M aqc g ()V endObject
+M aqc a (Ljava/lang/String;)V startField
+M aqc h ()V endField
+M aqc b (Ljava/lang/String;)V numberValue
+M aqc i ()V trueValue
+M aqc c (Ljava/lang/String;)V stringValue
+M aqc j ()V falseValue
+M aqc k ()V nullValue
+M aqc a (Laqi;)V addRootNode
+M aqc b (Laqi;)V addValue
 C aqh argo/jdom/JsonNode java/lang/Object -
-M aqh a ()Laqy; func_74616_a
+M aqh a ()Laqy; getType
 M aqh c ()Ljava/lang/String; getText
 M aqh d ()Ljava/util/Map; getFields
-M aqh b ()Ljava/util/List; func_74610_b
+M aqh b ()Ljava/util/List; getElements
 M aqh a ([Ljava/lang/Object;)Ljava/lang/String; getStringValue
 M aqh b ([Ljava/lang/Object;)Ljava/util/List; getArrayNode
-M aqh a (Laqr;Laqh;[Ljava/lang/Object;)Ljava/lang/Object; func_74613_a
+M aqh a (Laqr;Laqh;[Ljava/lang/Object;)Ljava/lang/Object; wrapExceptionsFor
 C aqi argo/jdom/JsonNodeBuilder java/lang/Object -
-M aqi b ()Laqh; func_74599_b
+M aqi b ()Laqh; build
 C aqk argo/jdom/JsonNodeBuilders_Null java/lang/Object aqi
-M aqk b ()Laqh; func_74599_b
+M aqk b ()Laqh; build
 C aql argo/jdom/JsonNodeBuilders_True java/lang/Object aqi
-M aql b ()Laqh; func_74599_b
+M aql b ()Laqh; build
 C aqm argo/jdom/JsonNodeBuilders_False java/lang/Object aqi
-M aqm b ()Laqh; func_74599_b
+M aqm b ()Laqh; build
 C aqj argo/jdom/JsonNodeBuilders java/lang/Object -
-M aqj a ()Laqi; func_74714_a
-M aqj b ()Laqi; func_74713_b
-M aqj c ()Laqi; func_74709_c
-M aqj a (Ljava/lang/String;)Laqi; func_74712_a
-M aqj b (Ljava/lang/String;)Larg; func_74710_b
-M aqj d ()Larc; func_74711_d
-M aqj e ()Lapz; func_74708_e
+M aqj a ()Laqi; aNullBuilder
+M aqj b ()Laqi; aTrueBuilder
+M aqj c ()Laqi; aFalseBuilder
+M aqj a (Ljava/lang/String;)Laqi; aNumberBuilder
+M aqj b (Ljava/lang/String;)Larg; aStringBuilder
+M aqj d ()Larc; anObjectBuilder
+M aqj e ()Lapz; anArrayBuilder
 C aqn argo/jdom/JsonNodeDoesNotMatchChainedJsonNodeSelectorException aqo -
 F aqn a field_74703_a
 F aqn b field_74702_b
-M aqn a (Lapv;)Laqo; func_74701_a
-M aqn a (Laqn;Laqr;)Laqo; func_74699_a
-M aqn b (Laqn;Laqr;)Laqo; func_74698_b
-M aqn a (Ljava/util/List;)Ljava/lang/String; func_74700_a
+M aqn a (Lapv;)Laqo; createJsonNodeDoesNotMatchJsonNodeSelectorException
+M aqn a (Laqn;Laqr;)Laqo; createChainedJsonNodeDoesNotMatchJsonNodeSelectorException
+M aqn b (Laqn;Laqr;)Laqo; createUnchainedJsonNodeDoesNotMatchJsonNodeSelectorException
+M aqn a (Ljava/util/List;)Ljava/lang/String; getShortFormFailPath
 M aqn toString ()Ljava/lang/String; toString
 C aqo argo/jdom/JsonNodeDoesNotMatchJsonNodeSelectorException java/lang/IllegalArgumentException -
 C aqp argo/jdom/JsonNodeDoesNotMatchPathElementsException aqo -
 F aqp a field_74707_a
-M aqp a (Laqn;[Ljava/lang/Object;Lare;)Laqp; func_74704_a
-M aqp b (Laqn;[Ljava/lang/Object;Lare;)Ljava/lang/String; func_74706_b
-M aqp a ([Ljava/lang/Object;)Ljava/lang/String; func_74705_a
+M aqp a (Laqn;[Ljava/lang/Object;Lare;)Laqp; jsonNodeDoesNotMatchPathElementsException
+M aqp b (Laqn;[Ljava/lang/Object;Lare;)Ljava/lang/String; formatMessage
+M aqp a ([Ljava/lang/Object;)Ljava/lang/String; commaSeparate
 C aqq argo/jdom/JsonNodeFactories java/lang/Object -
-M aqq a ()Laqh; func_74696_a
-M aqq b ()Laqh; func_74693_b
-M aqq c ()Laqh; func_74694_c
-M aqq a (Ljava/lang/String;)Larf; func_74697_a
-M aqq b (Ljava/lang/String;)Laqh; func_74691_b
-M aqq a (Ljava/lang/Iterable;)Lare; func_74690_a
-M aqq a ([Laqh;)Lare; func_74695_a
-M aqq a (Ljava/util/Map;)Lare; func_74692_a
+M aqq a ()Laqh; aJsonNull
+M aqq b ()Laqh; aJsonTrue
+M aqq c ()Laqh; aJsonFalse
+M aqq a (Ljava/lang/String;)Larf; aJsonString
+M aqq b (Ljava/lang/String;)Laqh; aJsonNumber
+M aqq a (Ljava/lang/Iterable;)Lare; aJsonArray
+M aqq a ([Laqh;)Lare; aJsonArray
+M aqq a (Ljava/util/Map;)Lare; aJsonObject
 C aqr argo/jdom/JsonNodeSelector java/lang/Object -
 F aqr a field_74689_a
-M aqr a (Ljava/lang/Object;)Z func_74688_a
-M aqr b (Ljava/lang/Object;)Ljava/lang/Object; func_74687_b
-M aqr a (Laqr;)Laqr; func_74686_a
-M aqr a ()Ljava/lang/String; func_74685_a
+M aqr a (Ljava/lang/Object;)Z matches
+M aqr b (Ljava/lang/Object;)Ljava/lang/Object; getValue
+M aqr a (Laqr;)Laqr; with
+M aqr a ()Ljava/lang/String; shortForm
 M aqr toString ()Ljava/lang/String; toString
 C aqt argo/jdom/JsonNodeSelectors_String arh -
-M aqt a (Laqh;)Z func_74645_a
-M aqt a ()Ljava/lang/String; func_74628_a
-M aqt b (Laqh;)Ljava/lang/String; func_74644_b
+M aqt a (Laqh;)Z matchesNode
+M aqt a ()Ljava/lang/String; shortForm
+M aqt b (Laqh;)Ljava/lang/String; typeSafeApplyTo
 M aqt toString ()Ljava/lang/String; toString
-M aqt c (Ljava/lang/Object;)Ljava/lang/Object; func_74633_c
-M aqt a (Ljava/lang/Object;)Z func_74630_a
+M aqt c (Ljava/lang/Object;)Ljava/lang/Object; typeSafeApplyTo
+M aqt a (Ljava/lang/Object;)Z matchesNode
 C aqu argo/jdom/JsonNodeSelectors_Object arh -
-M aqu a (Laqh;)Z func_74640_a
-M aqu a ()Ljava/lang/String; func_74628_a
-M aqu b (Laqh;)Ljava/util/Map; func_74639_b
+M aqu a (Laqh;)Z matchesNode
+M aqu a ()Ljava/lang/String; shortForm
+M aqu b (Laqh;)Ljava/util/Map; typeSafeApplyTo
 M aqu toString ()Ljava/lang/String; toString
-M aqu c (Ljava/lang/Object;)Ljava/lang/Object; func_74633_c
-M aqu a (Ljava/lang/Object;)Z func_74630_a
+M aqu c (Ljava/lang/Object;)Ljava/lang/Object; typeSafeApplyTo
+M aqu a (Ljava/lang/Object;)Z matchesNode
 C aqv argo/jdom/JsonNodeSelectors_Field arh -
 F aqv a field_74643_a
-M aqv a (Ljava/util/Map;)Z func_74641_a
-M aqv a ()Ljava/lang/String; func_74628_a
-M aqv b (Ljava/util/Map;)Laqh; func_74642_b
+M aqv a (Ljava/util/Map;)Z matchesNode
+M aqv a ()Ljava/lang/String; shortForm
+M aqv b (Ljava/util/Map;)Laqh; typeSafeApplyTo
 M aqv toString ()Ljava/lang/String; toString
-M aqv c (Ljava/lang/Object;)Ljava/lang/Object; func_74633_c
-M aqv a (Ljava/lang/Object;)Z func_74630_a
+M aqv c (Ljava/lang/Object;)Ljava/lang/Object; typeSafeApplyTo
+M aqv a (Ljava/lang/Object;)Z matchesNode
 C aqw argo/jdom/JsonNodeSelectors_Element arh -
 F aqw a field_74636_a
-M aqw a (Ljava/util/List;)Z func_74634_a
-M aqw a ()Ljava/lang/String; func_74628_a
-M aqw b (Ljava/util/List;)Laqh; func_74635_b
+M aqw a (Ljava/util/List;)Z matchesNode
+M aqw a ()Ljava/lang/String; shortForm
+M aqw b (Ljava/util/List;)Laqh; typeSafeApplyTo
 M aqw toString ()Ljava/lang/String; toString
-M aqw c (Ljava/lang/Object;)Ljava/lang/Object; func_74633_c
-M aqw a (Ljava/lang/Object;)Z func_74630_a
+M aqw c (Ljava/lang/Object;)Ljava/lang/Object; typeSafeApplyTo
+M aqw a (Ljava/lang/Object;)Z matchesNode
 C aqx argo/jdom/JsonNodeSelectors_Array arh -
-M aqx a (Laqh;)Z func_74638_a
-M aqx a ()Ljava/lang/String; func_74628_a
-M aqx b (Laqh;)Ljava/util/List; func_74637_b
+M aqx a (Laqh;)Z matchesNode
+M aqx a ()Ljava/lang/String; shortForm
+M aqx b (Laqh;)Ljava/util/List; typeSafeApplyTo
 M aqx toString ()Ljava/lang/String; toString
-M aqx c (Ljava/lang/Object;)Ljava/lang/Object; func_74633_c
-M aqx a (Ljava/lang/Object;)Z func_74630_a
+M aqx c (Ljava/lang/Object;)Ljava/lang/Object; typeSafeApplyTo
+M aqx a (Ljava/lang/Object;)Z matchesNode
 C aqs argo/jdom/JsonNodeSelectors java/lang/Object -
-M aqs a ([Ljava/lang/Object;)Laqr; func_74682_a
-M aqs b ([Ljava/lang/Object;)Laqr; func_74683_b
-M aqs c ([Ljava/lang/Object;)Laqr; func_74681_c
-M aqs a (Ljava/lang/String;)Laqr; func_74675_a
-M aqs a (Larf;)Laqr; func_74680_a
-M aqs b (Ljava/lang/String;)Laqr; func_74684_b
-M aqs a (I)Laqr; func_74678_a
-M aqs b (I)Laqr; func_74679_b
-M aqs a ([Ljava/lang/Object;Laqr;)Laqr; func_74677_a
-M aqs a (Laqr;Laqr;)Laqr; func_74676_a
+M aqs a ([Ljava/lang/Object;)Laqr; aStringNode
+M aqs b ([Ljava/lang/Object;)Laqr; anArrayNode
+M aqs c ([Ljava/lang/Object;)Laqr; anObjectNode
+M aqs a (Ljava/lang/String;)Laqr; aField
+M aqs a (Larf;)Laqr; aField
+M aqs b (Ljava/lang/String;)Laqr; anObjectNodeWithField
+M aqs a (I)Laqr; anElement
+M aqs b (I)Laqr; anArrayNodeWithElement
+M aqs a ([Ljava/lang/Object;Laqr;)Laqr; chainOn
+M aqs a (Laqr;Laqr;)Laqr; chainedJsonNodeSelector
 C aqy argo/jdom/JsonNodeType java/lang/Enum -
 F aqy a OBJECT
 F aqy b ARRAY
@@ -4185,22 +4185,22 @@ M aqy valueOf (Ljava/lang/String;)Laqy; valueOf
 C aqz argo/jdom/JsonNumberNode aqh -
 F aqz a field_74621_a
 F aqz b field_74620_b
-M aqz a ()Laqy; func_74616_a
+M aqz a ()Laqy; getType
 M aqz c ()Ljava/lang/String; getText
 M aqz d ()Ljava/util/Map; getFields
-M aqz b ()Ljava/util/List; func_74610_b
+M aqz b ()Ljava/util/List; getElements
 M aqz equals (Ljava/lang/Object;)Z equals
 M aqz hashCode ()I hashCode
 M aqz toString ()Ljava/lang/String; toString
 C ara argo/jdom/JsonNumberNodeBuilder java/lang/Object aqi
 F ara a field_74602_a
-M ara b ()Laqh; func_74599_b
+M ara b ()Laqh; build
 C arb argo/jdom/JsonObject are -
 F arb a field_74617_a
 M arb d ()Ljava/util/Map; getFields
-M arb a ()Laqy; func_74616_a
+M arb a ()Laqy; getType
 M arb c ()Ljava/lang/String; getText
-M arb b ()Ljava/util/List; func_74610_b
+M arb b ()Ljava/util/List; getElements
 M arb equals (Ljava/lang/Object;)Z equals
 M arb hashCode ()I hashCode
 M arb toString ()Ljava/lang/String; toString
@@ -4208,79 +4208,79 @@ C ard argo/jdom/JsonObjectNodeBuilder_List java/util/HashMap -
 F ard a field_74598_a
 C arc argo/jdom/JsonObjectNodeBuilder java/lang/Object aqi
 F arc a field_74609_a
-M arc a (Laqb;)Larc; func_74608_a
-M arc a ()Lare; func_74606_a
-M arc b ()Laqh; func_74599_b
-M arc a (Larc;)Ljava/util/List; func_74607_a
+M arc a (Laqb;)Larc; withFieldBuilder
+M arc a ()Lare; build
+M arc b ()Laqh; build
+M arc a (Larc;)Ljava/util/List; access$000
 C are argo/jdom/JsonRootNode aqh -
 C arf argo/jdom/JsonStringNode aqh java/lang/Comparable
 F arf a field_74627_a
-M arf a ()Laqy; func_74616_a
+M arf a ()Laqy; getType
 M arf c ()Ljava/lang/String; getText
 M arf d ()Ljava/util/Map; getFields
-M arf b ()Ljava/util/List; func_74610_b
+M arf b ()Ljava/util/List; getElements
 M arf equals (Ljava/lang/Object;)Z equals
 M arf hashCode ()I hashCode
 M arf toString ()Ljava/lang/String; toString
-M arf a (Larf;)I func_74626_a
+M arf a (Larf;)I compareTo
 M arf compareTo (Ljava/lang/Object;)I compareTo
 C arg argo/jdom/JsonStringNodeBuilder java/lang/Object aqi
 F arg a field_74601_a
-M arg a ()Larf; func_74600_a
-M arg b ()Laqh; func_74599_b
+M arg a ()Larf; build
+M arg b ()Laqh; build
 C arh argo/jdom/LeafFunctor java/lang/Object apv
-M arh b (Ljava/lang/Object;)Ljava/lang/Object; func_74629_b
-M arh c (Ljava/lang/Object;)Ljava/lang/Object; func_74633_c
+M arh b (Ljava/lang/Object;)Ljava/lang/Object; applyTo
+M arh c (Ljava/lang/Object;)Ljava/lang/Object; typeSafeApplyTo
 C ari argo/saj/InvalidSyntaxException java/lang/Exception -
 F ari a field_74665_a
 F ari b field_74664_b
 C arj argo/saj/JsonListener java/lang/Object -
-M arj b ()V func_74656_b
-M arj c ()V func_74657_c
-M arj d ()V func_74652_d
-M arj e ()V func_74655_e
-M arj f ()V func_74651_f
-M arj g ()V func_74653_g
-M arj a (Ljava/lang/String;)V func_74648_a
-M arj h ()V func_74658_h
-M arj c (Ljava/lang/String;)V func_74647_c
-M arj b (Ljava/lang/String;)V func_74650_b
-M arj i ()V func_74654_i
-M arj j ()V func_74649_j
-M arj k ()V func_74646_k
+M arj b ()V startDocument
+M arj c ()V endDocument
+M arj d ()V startArray
+M arj e ()V endArray
+M arj f ()V startObject
+M arj g ()V endObject
+M arj a (Ljava/lang/String;)V startField
+M arj h ()V endField
+M arj c (Ljava/lang/String;)V stringValue
+M arj b (Ljava/lang/String;)V numberValue
+M arj i ()V trueValue
+M arj j ()V falseValue
+M arj k ()V nullValue
 C ark argo/saj/PositionTrackingPushbackReader java/lang/Object arm
 F ark a field_74571_a
 F ark b field_74569_b
 F ark c field_74570_c
 F ark d field_74568_d
-M ark a (C)V func_74567_a
-M ark a ([C)V func_74566_a
-M ark a ()I func_74564_a
-M ark b ([C)I func_74565_b
-M ark a (I)V func_74563_a
-M ark b ()I func_74562_b
-M ark c ()I func_74561_c
+M ark a (C)V unread
+M ark a ([C)V uncount
+M ark a ()I read
+M ark b ([C)I read
+M ark a (I)V updateCharacterAndLineCounts
+M ark b ()I getColumn
+M ark c ()I getRow
 C arl argo/saj/SajParser java/lang/Object -
-M arl a (Ljava/io/Reader;Larj;)V func_74552_a
-M arl a (Lark;Larj;)V func_74559_a
-M arl b (Lark;Larj;)V func_74555_b
-M arl c (Lark;Larj;)V func_74558_c
-M arl d (Lark;Larj;)V func_74545_d
-M arl a (Lark;)Ljava/lang/String; func_74549_a
-M arl b (Lark;)Ljava/lang/String; func_74557_b
-M arl c (Lark;)C func_74560_c
-M arl d (Lark;)C func_74554_d
-M arl e (Lark;)Ljava/lang/String; func_74551_e
-M arl f (Lark;)Ljava/lang/String; func_74556_f
-M arl g (Lark;)Ljava/lang/String; func_74546_g
-M arl h (Lark;)Ljava/lang/String; func_74547_h
-M arl i (Lark;)Ljava/lang/String; func_74548_i
-M arl j (Lark;)C func_74544_j
-M arl k (Lark;)I func_74550_k
-M arl l (Lark;)I func_74553_l
+M arl a (Ljava/io/Reader;Larj;)V parse
+M arl a (Lark;Larj;)V arrayString
+M arl b (Lark;Larj;)V objectString
+M arl c (Lark;Larj;)V aFieldToken
+M arl d (Lark;Larj;)V aJsonValue
+M arl a (Lark;)Ljava/lang/String; numberToken
+M arl b (Lark;)Ljava/lang/String; nonNegativeNumberToken
+M arl c (Lark;)C nonZeroDigitToken
+M arl d (Lark;)C digitToken
+M arl e (Lark;)Ljava/lang/String; digitString
+M arl f (Lark;)Ljava/lang/String; possibleFractionalComponent
+M arl g (Lark;)Ljava/lang/String; possibleExponent
+M arl h (Lark;)Ljava/lang/String; possibleSign
+M arl i (Lark;)Ljava/lang/String; stringToken
+M arl j (Lark;)C escapedStringChar
+M arl k (Lark;)I hexadecimalNumber
+M arl l (Lark;)I readNextNonWhitespaceChar
 C arm argo/saj/ThingWithPosition java/lang/Object -
-M arm b ()I func_74562_b
-M arm c ()I func_74561_c
+M arm b ()I getColumn
+M arm c ()I getRow
 C b net/minecraft/src/CallableMinecraftVersion java/lang/Object java/util/concurrent/Callable
 F b a field_71494_a
 M b a ()Ljava/lang/String; func_71493_a

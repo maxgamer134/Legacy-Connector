@@ -116,7 +116,8 @@ public class EventBus implements IEventExceptionHandler {
     private void mcc$failed(Object event, java.util.List<ReflectiveEventBus.ListenerView> reached, int index, Throwable failure) {
         IEventExceptionHandler handler = exceptionHandler;
         if (handler == null || handler == this && !mcc$handlesFailures()) return;
-        handler.handleException(this, (Event) event, ListenerList.mcc$listeners(reached), ListenerList.mcc$indexIn(reached, index), failure);
+        var entries = ((Event) event).getListenerList().mcc$entries(this, reached); // the objects getListeners shows
+        handler.handleException(this, (Event) event, ListenerList.mcc$listeners(entries), ListenerList.mcc$indexIn(reached, index), failure);
         com.google.common.base.Throwables.throwIfUnchecked(failure);
         throw new RuntimeException(failure);
     }

@@ -1001,11 +1001,15 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     /** Drops a stack as an item entity with 1.12's random offset in the block. */
     public static void spawnAsEntity(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
         if (world == null || world.isRemote || stack == null || stack.isEmpty()) return;
+        var level = world.mcc$levelObject(); // only to construct the entity: drops happen during generation too
+        // 1.12.2 asked both before anything else, the drops a mod collects included
+        if (legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$restoringBlockSnapshots(world)
+                || level instanceof net.minecraft.server.level.ServerLevel server
+                        && !server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS)) return;
         if (captureDrops.get()) {
             capturedDrops.get().add(stack);
             return;
         }
-        var level = world.mcc$levelObject(); // only to construct the entity: drops happen during generation too
         if (!(level instanceof net.minecraft.server.level.ServerLevel)) return;
         // the legacy world's own random, as 1.12 (worldIn.rand): drops happen during generation too, and the level's random throws when a
         // generation thread and the server thread draw from it together
@@ -1347,7 +1351,8 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     /** Drops experience orbs worth the amount (ores). */
     public void dropXpOnBlockBreak(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int amount) {
         if (world == null || world.isRemote || amount <= 0) return;
-        if (world.mcc$level() instanceof net.minecraft.server.level.ServerLevel level) {
+        if (world.mcc$level() instanceof net.minecraft.server.level.ServerLevel level
+                && level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS)) {
             net.minecraft.world.entity.ExperienceOrb.award(level, net.minecraft.world.phys.Vec3.atCenterOf(pos.mcc$modern()), amount);
         }
     }

@@ -80,7 +80,7 @@ public final class TextureAtlasSprite {
 
     /**
      * Forge's {@code loadTexture(manager, pack, name, file, image, frames)}: a sprite that loads its own pixels returns true; the default (false) leaves the loading to the
-     * stitcher. Nothing in the layer calls it (the atlas is stitched by the host), so a sprite class's own loader does not run; as a default it answers false.
+     * stitcher. {@code Sprites152} asks a sprite class's own one before the atlas is made.
      */
     public static boolean loadTexture(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureAtlasSprite self,
             legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager manager, legacyconnector.v1_6_4.net.minecraft.client.texturepacks.ITexturePack pack,

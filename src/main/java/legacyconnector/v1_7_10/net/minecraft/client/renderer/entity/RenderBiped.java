@@ -65,7 +65,10 @@ public class RenderBiped extends RenderLiving {
                 : legacyconnector.v1_7_10.cpw.mods.fml.client.registry.RenderingRegistry.mcc$armourPrefix(index);
         // for every piece of every wearer in every frame: no String.format
         String custom = item == null ? null : item.getArmorTexture(stack, entity, slot, type);
-        String path = custom != null ? custom : "textures/models/armor/" + prefix + (slot == 2 ? "_layer_2" : "_layer_1") + (type == null ? "" : "_" + type) + ".png";
+        String own = custom == null && item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor armor
+                ? org.kylebeep.legacyconnector.v1_7_10.client.OwnArmorNames.own(armor) : null;
+        String path = custom != null ? custom : own != null ? "/armor/" + own + (slot == 2 ? "_2" : "_1") + (type == null ? "" : "_b") + ".png"
+                : "textures/models/armor/" + prefix + (slot == 2 ? "_layer_2" : "_layer_1") + (type == null ? "" : "_" + type) + ".png";
         return field_110859_k.computeIfAbsent(path, ResourceLocation::new);
     }
 

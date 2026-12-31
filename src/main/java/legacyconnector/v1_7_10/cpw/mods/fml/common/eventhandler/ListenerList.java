@@ -37,10 +37,13 @@ public class ListenerList {
 
     public IEventListener[] getListeners(int id) {
         EventBus bus = EventBus.mcc$byId(id);
-        if (bus == null) return new IEventListener[0];
+        return bus == null ? new IEventListener[0] : mcc$listeners(bus, bus.mcc$listenersFor(eventType));
+    }
+
+    static IEventListener[] mcc$listeners(EventBus bus, List<org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.ListenerView> views) {
         List<IEventListener> out = new ArrayList<>();
         EventPriority current = null;
-        for (var view : bus.mcc$listenersFor(eventType)) {
+        for (var view : views) {
             EventPriority p = EventPriority.mcc$of(view.priority());
             if (p != current) {
                 out.add(p);
@@ -49,6 +52,13 @@ public class ListenerList {
             out.add(view.owner() instanceof IEventListener direct ? direct : new ASMEventHandler(view, p, bus.mcc$owner(view.owner())));
         }
         return out.toArray(new IEventListener[0]);
+    }
+
+    /** Where the {@code index}th listener is among {@link #mcc$listeners}: the priorities up to it are entries too. */
+    static int mcc$indexIn(List<org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.ListenerView> views, int index) {
+        int markers = 0;
+        for (int i = 0; i <= index && i < views.size(); i++) if (i == 0 || views.get(i).priority() != views.get(i - 1).priority()) markers++;
+        return index + markers;
     }
 
     /** A listener added to this event on bus {@code id} directly, as Forge's own list took it; posted in its priority's place. */

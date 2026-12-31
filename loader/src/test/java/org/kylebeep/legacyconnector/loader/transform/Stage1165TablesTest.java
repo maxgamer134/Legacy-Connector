@@ -194,7 +194,7 @@ class Stage1165TablesTest {
         List<String> bad = new ArrayList<>();
         for (String[] r : rows("mc-calls.tsv")) {
             if (r[3].startsWith("=") || r[1].equals("<init>")) continue;
-            String desc = r[2].replace("@special", "").replace("@virtual", "");
+            String desc = r[2].replace("@special", "").replace("@default", "").replace("@virtual", "");
             String method = r[4];
             Set<String> declared = staticsOf(r[3]);
             if (declared.isEmpty()) {

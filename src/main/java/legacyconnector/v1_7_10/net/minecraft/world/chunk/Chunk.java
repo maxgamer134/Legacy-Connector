@@ -224,7 +224,7 @@ public class Chunk {
         if (!c.mcc$ofWorld()) c.mcc$built().lowest(lowest);
     }
 
-    public boolean isLit;
+    public static boolean isLit;
     public boolean sendUpdates;
     public boolean isGapLightingUpdated;
     public int queuedLightChecks = 4096;

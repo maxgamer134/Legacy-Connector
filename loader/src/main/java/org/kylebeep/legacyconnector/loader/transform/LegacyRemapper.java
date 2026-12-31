@@ -683,7 +683,8 @@ public final class LegacyRemapper extends Remapper {
                     return true;
                 }
                 // fixed-function calls the game's core profile has no more: the driver's own end the game. 1.7.10 and 1.12.2 reach the shims through the shim index
-                case "GL13", "GL14", "ARBMultitexture", "ARBTransposeMatrix", "ARBVertexBufferObject", "EXTCompiledVertexArray",
+                // and the ones a mod may call while it loads, on a thread without a GL context: that ends the game too
+                case "GL12", "GL30", "GL13", "GL14", "ARBMultitexture", "ARBTransposeMatrix", "ARBVertexBufferObject", "EXTCompiledVertexArray",
                         "ARBWindowPos", "EXTSecondaryColor", "EXTFogCoord" -> {
                     return true;
                 }

@@ -402,7 +402,21 @@ public class Block {
         if (metadata < 0 || metadata > 15) return;
         mcc$harvestTool[metadata] = toolClass;
         mcc$harvestLevel[metadata] = level;
+        mcc$dull.remove(toolClass + metadata);
         legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$blockHarvest(this, metadata, toolClass, level);
+    }
+
+    /** The tool classes (with the metadata) that dig this block no faster than the hand, though its harvest level names them ({@link #mcc$notEffective}). */
+    private final java.util.Set<String> mcc$dull = java.util.concurrent.ConcurrentHashMap.newKeySet(0);
+
+    /** Forge up to 1.6.4's {@code MinecraftForge.removeBlockEffectiveness(block, metadata, toolClass)}. */
+    public void mcc$notEffective(String toolClass, int metadata) {
+        mcc$dull.add(toolClass + metadata);
+        org.kylebeep.legacyconnector.v1_6_4.bridge.OldToolTables.notEffective(this, metadata, toolClass);
+    }
+
+    public boolean mcc$isDull(String toolClass, int metadata) {
+        return !mcc$dull.isEmpty() && mcc$dull.contains(toolClass + metadata);
     }
 
     public String getHarvestTool(int metadata) {
@@ -457,7 +471,7 @@ public class Block {
         // Forge left these three to the pickaxe itself, which asks for their level
         if ("pickaxe".equals(type) && (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.redstone_ore
                 || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.lit_redstone_ore || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.obsidian)) return false;
-        return type != null && type.equals(getHarvestTool(metadata));
+        return type != null && !mcc$isDull(type, metadata) && type.equals(getHarvestTool(metadata));
     }
 
     // ------------------------------------------------------------------ getters

@@ -569,7 +569,10 @@ public final class LegacySprites {
                 String path = colon < 0 ? name : name.substring(colon + 1);
                 // Forge hands custom loaders the plain name; they build the texture path themselves.
                 ResourceLocation location = new ResourceLocation(domain, path);
-                if (!sprite.hasCustomLoader(resources, location)) {
+                boolean own152 = org.kylebeep.legacyconnector.v1_6_4.bridge.Sprites152.loadsItself(sprite);
+                if (own152) {
+                    if (!org.kylebeep.legacyconnector.v1_6_4.bridge.Sprites152.load(sprite, name, folder)) continue;
+                } else if (!sprite.hasCustomLoader(resources, location)) {
                     if (OWN_PICTURE.get(sprite.getClass())) ownPicture(sprite, domain, path, "textures/" + folder, resources, out);
                     continue;
                 }
@@ -581,7 +584,7 @@ public final class LegacySprites {
                 // with a hasCustomLoader of their own are 1.7.10 ones, which get the plain name.
                 ResourceLocation handed = declaresCustomLoaderCheck(sprite.getClass()) ? location
                         : new ResourceLocation(domain, "textures/" + folder + "/" + path + ".png");
-                boolean loaderResult = sprite.load(resources, handed);
+                boolean loaderResult = own152 || sprite.load(resources, handed);
                 if (sprite.getFrameCount() == 0 && (loaderResult || aliasOf(sprite) != null)) {
                     // The loader found the same texture already loaded and aliased it (IC2 does for repeated sides): the model
                     // names this sprite, so it gets the same picture.
@@ -611,7 +614,7 @@ public final class LegacySprites {
                 String file = "assets/" + id.substring(0, idColon) + "/textures/" + id.substring(idColon + 1) + ".png";
                 built[0]++;
                 out.putIfAbsent(file, () -> bytes);
-                byte[] meta = frames > 1 ? "{\"animation\":{\"frametime\":2}}".getBytes(java.nio.charset.StandardCharsets.UTF_8) : null;
+                byte[] meta = frames > 1 ? ("{\"animation\":{\"frametime\":" + (own152 ? 1 : 2) + "}}").getBytes(java.nio.charset.StandardCharsets.UTF_8) : null;
                 if (meta != null) out.putIfAbsent(file + ".mcmeta", () -> meta);
                 done.put(sprite, new Built(bytes, meta));
             } catch (IOException | RuntimeException | LinkageError e) {

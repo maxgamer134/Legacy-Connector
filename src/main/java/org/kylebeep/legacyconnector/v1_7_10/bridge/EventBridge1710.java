@@ -731,7 +731,8 @@ public final class EventBridge1710 {
         });
         gameBus.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e) -> explosionDetonate(e));
         gameBus.addListener((net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) -> {
-            if (!org.kylebeep.legacyconnector.core.SpawnAsk.due(e.getSpawnType()) || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn.class)) return;
+            // SpawnerAnimals' natural spawning alone; a mob spawner's block and a new chunk's animals were not asked for before 1.8
+            if (e.getSpawnType() != net.minecraft.world.entity.MobSpawnType.NATURAL || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn.class)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn(
                     (EntityLivingBase) EntityBridge.wrap(e.getEntity()), World.mcc$wrap(e.getLevel()), (float) e.getX(), (float) e.getY(), (float) e.getZ());
             forge().post(legacy);
@@ -1034,6 +1035,7 @@ public final class EventBridge1710 {
         PlayerSwaps1710.register(gameBus); // a coremod's subclass of the player class: its overrides are forwarded from the modern player
         CoremodSites.register(gameBus); // hooks of legacy coremods in Minecraft's own classes, replayed generically
         org.kylebeep.legacyconnector.v1_7_10.compat.fiskheroes.FiskHeroesHooks.register(gameBus);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_6_4.compat.craftingdead.CraftingDeadPlayers.register(gameBus);
     }
 
     /**
@@ -1998,7 +2000,7 @@ public final class EventBridge1710 {
 
     /** Applies the {@code ISpecialArmor} pieces a living entity wears to incoming damage (1.7.10 slots: 0 boots .. 3 helmet). */
     /** A player using a legacy item whose use action is {@code block} (a 1.7.10 sword held up). */
-    private static boolean legacyBlocking(net.minecraft.world.entity.LivingEntity living) {
+    public static boolean legacyBlocking(net.minecraft.world.entity.LivingEntity living) {
         if (!(living instanceof net.minecraft.world.entity.player.Player player) || !player.isUsingItem()) return false;
         var stack = player.getUseItem();
         return !stack.isEmpty() && (stack.getItem() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemAdapter

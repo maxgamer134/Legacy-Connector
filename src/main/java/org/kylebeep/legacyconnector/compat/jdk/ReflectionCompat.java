@@ -543,6 +543,12 @@ public final class ReflectionCompat {
         }
     }
 
+    /** Whether the mod that asks was built against Beta's dedicated server, whose classes had other letters than the client's. */
+    public static boolean betaServerNames() {
+        org.kylebeep.legacyconnector.core.LegacyModRecord caller = callerRecord();
+        return caller != null && caller.flag("serverNames");
+    }
+
     private static boolean isBeta(Class<?> owner) {
         String type = owner.getName();
         return type.startsWith("legacyconnector.vb1_7_3.") || type.startsWith("legacyconnector_synth.vb1_7_3.");
@@ -553,9 +559,55 @@ public final class ReflectionCompat {
         return isBeta(owner) ? org.kylebeep.legacyconnector.vb1_7_3.ReflectionB173.method(owner, name, types) : null;
     }
 
-    /** {@code Field.getName()}: a Beta mod walks the fields of a game class for their obfuscated names. */
+    /**
+     * {@code Field.getName()}: a mod up to 1.4.7 walks the fields of a game class for their obfuscated names (TooManyItems does), those of its own release.
+     * A stand-in has the name of the field it stands for.
+     */
     public static String getName(Field field) {
-        return isBeta(field.getDeclaringClass()) ? org.kylebeep.legacyconnector.vb1_7_3.ReflectionB173.name(field) : field.getName();
+        if (isBeta(field.getDeclaringClass())) return org.kylebeep.legacyconnector.vb1_7_3.ReflectionB173.name(field);
+        if (!org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) return NotchNames.ownName(field.getDeclaringClass(), field.getName());
+        String owner = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.ownerOf(field), name = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.nameOf(field);
+        if (owner == null) return name;
+        Class<?> shim = shimOf(owner);
+        return shim == null ? name : NotchNames.ownName(shim, name);
+    }
+
+    /** The shim class a stand-in's owner names, also for a static field 1.7 took from its class ({@code facade/net/minecraft/block/Block}); null for none. */
+    static Class<?> shimOf(String owner) {
+        String name = owner.startsWith("facade/") ? owner.substring("facade/".length()) : owner;
+        try {
+            return Class.forName(SHIM_1710 + name.replace('/', '.'), false, ReflectionCompat.class.getClassLoader());
+        } catch (ClassNotFoundException | LinkageError e) {
+            return null;
+        }
+    }
+
+    /** {@code Field.getType()}: the type the field had in the game of the mod that asks (IC2 looks for the one field that is exactly a {@code SoundSystem}). */
+    public static Class<?> getType(Field field) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) {
+            return OldFieldTypes.typeAsked(field, org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.typeOf(field));
+        }
+        return field.getDeclaringClass().getName().startsWith(SHIM_1710) ? OldFieldTypes.typeAsked(field, field.getType()) : field.getType();
+    }
+
+    /**
+     * The object for an access without one to a field that was static in the game of the mod that asks and is not in the shim ({@code SoundManager.sndSystem} up to
+     * 1.5.2): the one there is.
+     */
+    private static Object orTheOne(Field field, Object target) {
+        if (target != null || !field.getDeclaringClass().getName().startsWith(SHIM_1710) || !wasStatic(field)) return target;
+        try {
+            Field one = field.getDeclaringClass().getDeclaredField("INSTANCE");
+            return Modifier.isStatic(one.getModifiers()) && one.getType() == field.getDeclaringClass() ? one.get(null) : null;
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    private static boolean wasStatic(Field field) {
+        if (Modifier.isStatic(field.getModifiers())) return false;
+        String version = legacyconnector.v1_6_4.net.minecraft.util.Ids.sourceVersionOnStack();
+        return version != null && LegacyFieldOrder.wasStatic(field.getDeclaringClass(), field.getName(), version);
     }
 
     private static Field notchField(Class<?> owner, String name, boolean declared) {
@@ -911,6 +963,7 @@ public final class ReflectionCompat {
     public static int getModifiers(Field field) {
         int modifiers = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)
                 ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.modifiers(field) : field.getModifiers();
+        if (field.getDeclaringClass().getName().startsWith(SHIM_1710) && wasStatic(field)) modifiers |= Modifier.STATIC;
         return isUnfinalized(field) ? modifiers & ~Modifier.FINAL : modifiers;
     }
 
@@ -922,8 +975,14 @@ public final class ReflectionCompat {
     }
 
     public static void setInt(Field field, Object target, int value) throws IllegalAccessException {
+        target = orTheOne(field, target);
+        Field older = OldFieldTypes.writtenAs(field, value);
+        if (older != null) {
+            org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(older, target, value);
+            return;
+        }
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) {
-            org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
+            org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, OldFieldTypes.standInWritten(field, value));
             return;
         }
         if (field.equals(MODIFIERS_PLACEHOLDER)) {
@@ -946,7 +1005,7 @@ public final class ReflectionCompat {
 
     public static void set(Field field, Object target, Object value) throws IllegalAccessException {
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) {
-            org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
+            org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, OldFieldTypes.standInWritten(field, value));
             return;
         }
         if (field.equals(MODIFIERS_PLACEHOLDER)) {
@@ -958,6 +1017,12 @@ public final class ReflectionCompat {
             StackTraceElement[] st = new Throwable().getStackTrace();
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Reflection").info("{}.{} set to null by {}", field.getDeclaringClass().getName(), field.getName(),
                     st.length > 1 ? st[1] : "?");
+        }
+        target = orTheOne(field, target);
+        Field older = OldFieldTypes.writtenAs(field, value);
+        if (older != null) {
+            org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(older, target, value);
+            return;
         }
         if (EnumFieldCompat.isEnumInternal(field)) {
             // Enum.ordinal / Enum.name: java.lang is closed to legacy mods since Java 16
@@ -987,6 +1052,7 @@ public final class ReflectionCompat {
     }
 
     public static void setBoolean(Field field, Object target, boolean value) throws IllegalAccessException {
+        target = orTheOne(field, target);
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) {
             org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
             return;
@@ -1000,6 +1066,7 @@ public final class ReflectionCompat {
     }
 
     public static void setLong(Field field, Object target, long value) throws IllegalAccessException {
+        target = orTheOne(field, target);
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) {
             org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
             return;
@@ -1014,6 +1081,7 @@ public final class ReflectionCompat {
     }
 
     public static void setFloat(Field field, Object target, float value) throws IllegalAccessException {
+        target = orTheOne(field, target);
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) {
             org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
             return;
@@ -1028,6 +1096,7 @@ public final class ReflectionCompat {
     }
 
     public static void setDouble(Field field, Object target, double value) throws IllegalAccessException {
+        target = orTheOne(field, target);
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) {
             org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectSet(field, target, value);
             return;
@@ -1180,12 +1249,18 @@ public final class ReflectionCompat {
             if (own != null) return own;
         }
         if (field != null && field.equals(THREAD_TARGET)) return threadTarget((Thread) target);
-        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectGet(field, target);
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.isSlot(field)) return OldFieldTypes.standInRead(org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectGet(field, target));
+        target = orTheOne(field, target);
+        Field older = OldFieldTypes.retyped(field);
+        if (older != null) {
+            org.kylebeep.legacyconnector.core.LegacyModRecord mod = callerRecord();
+            if (mod != null && OldFieldTypes.facadeShapes(mod.version)) return OldFieldTypes.standInRead(org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.reflectGet(older, target));
+        }
         java.lang.reflect.Method getter = virtualAccessor(field, false);
-        if (getter != null) return invokeVirtual(getter, field, target);
+        if (getter != null) return OldFieldTypes.asRead(field, invokeVirtual(getter, field, target));
         if (target instanceof FieldSync sync) sync.mcc$beforeFieldRead(field);
         try {
-            return field.get(target);
+            return OldFieldTypes.asRead(field, field.get(target));
         } catch (IllegalAccessException e) {
             if (!isStaticOk(field, target)) throw e;
             return unsafeGet(field, target);
@@ -1204,7 +1279,7 @@ public final class ReflectionCompat {
     }
 
     /** The translated mod on top of the stack, or null. */
-    private static org.kylebeep.legacyconnector.core.LegacyModRecord callerRecord() {
+    static org.kylebeep.legacyconnector.core.LegacyModRecord callerRecord() {
         try {
             return StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(frames -> frames.map(f -> f.getDeclaringClass().getModule())
                     .filter(m -> m != null && m.isNamed() && "TRANSFORMER".equals(m.getClassLoader() == null ? null : m.getClassLoader().getName()))

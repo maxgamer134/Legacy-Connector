@@ -72,6 +72,15 @@ public class WorldInfo {
         if (current != null) current.setDefaultGameType(net.minecraft.world.level.GameType.byId(type.getID()));
     }
 
+    /** The field of the game mode, which mods read and write by reflection (NEI 1.0.5 switches the mode with it). */
+    public static legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType mcc$get$theGameType(WorldInfo self) {
+        return self.getGameType();
+    }
+
+    public static void mcc$set$theGameType(WorldInfo self, legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType type) {
+        self.setGameType(type);
+    }
+
     private int mcc$saveVersion = 19133;
 
     /** Records the save format version (a detached info keeps it in its data; a live world is always saved in the host's format). */

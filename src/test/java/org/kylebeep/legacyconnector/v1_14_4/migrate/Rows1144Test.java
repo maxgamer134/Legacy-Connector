@@ -26,7 +26,7 @@ class Rows1144Test {
         for (String l : lines) {
             if (l.isBlank() || l.startsWith("#")) continue;
             String[] f = l.split("\t", -1);
-            String desc = f[2].replace("@special", "").replace("@virtual", "");
+            String desc = f[2].replace("@special", "").replace("@default", "").replace("@virtual", "");
             if (f[3].equals("=args") || f[3].startsWith("=args:")) {
                 Type[] now = Type.getArgumentTypes(f[5]);
                 Type[] old = Type.getArgumentTypes(desc);

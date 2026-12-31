@@ -90,11 +90,14 @@ public final class LegacyHosts {
     static boolean legacyKeeps(LegacyHost host) {
         var legacy = host.mcc$legacy();
         if (legacy == null || !SAVE_OVERRIDE.get(legacy.getClass())) return true;
+        legacy.mcc$asksToSave = true;
         try {
             return legacy.writeToNBTOptional(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound());
         } catch (RuntimeException | LinkageError e) {
             nbtFailure((net.minecraft.world.entity.Entity) host, "asking whether to save", e);
             return true;
+        } finally {
+            legacy.mcc$asksToSave = false;
         }
     }
 

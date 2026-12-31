@@ -91,9 +91,31 @@ public abstract class Container {
      * its own) does what 1.7.10 did.
      */
     public ItemStack slotClick(int slotId, int mouseButton, int mode, EntityPlayer player) {
-        if (mcc$menu instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu menu) menu.mcc$modernClick(slotId, mouseButton, mode, player);
-        else return mcc$click(slotId, mouseButton, mode, player);
-        return null;
+        if (!(mcc$menu instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu menu)) return mcc$click(slotId, mouseButton, mode, player);
+        boolean left = (mouseButton == 0 || mouseButton == 1) && slotId >= 0 && slotId < inventorySlots.size();
+        if (left && mode == 1) {
+            ItemStack outer = mcc$told;
+            mcc$told = null;
+            try {
+                menu.mcc$modernClick(slotId, mouseButton, mode, player);
+                return mcc$told;
+            } finally {
+                mcc$told = outer;
+            }
+        }
+        boolean answers = left && mode == 0;
+        ItemStack before = answers ? ((Slot) inventorySlots.get(slotId)).getStack() : null;
+        if (before != null) before = before.copy();
+        menu.mcc$modernClick(slotId, mouseButton, mode, player);
+        return before;
+    }
+
+    /** What the running shift-click answers: the stack its first {@link #transferStackInSlot} answered (the answers of the repeats were dropped). */
+    private ItemStack mcc$told;
+
+    /** The menu asked {@link #transferStackInSlot} for a shift-click and got {@code answer}. */
+    public final void mcc$transferred(ItemStack answer) {
+        if (mcc$told == null && answer != null) mcc$told = answer.copy();
     }
 
     private static boolean mcc$mayTake(Slot slot, EntityPlayer player) {

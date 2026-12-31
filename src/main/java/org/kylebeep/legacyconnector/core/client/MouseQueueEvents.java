@@ -45,7 +45,7 @@ public final class MouseQueueEvents {
                 screen.afterMouseAction();
             }, "mouseScrolled event handler")) e.setCanceled(true);
         });
-        bus.addListener(EventPriority.HIGHEST, (RenderFrameEvent.Pre e) -> Mouse.mcc$poll()); // LWJGL 2 polled the mouse once a frame
+        bus.addListener(EventPriority.HIGHEST, (RenderFrameEvent.Pre e) -> Mouse.mcc$beginFrame()); // LWJGL 2 polled the mouse once a frame
         // after the mods' handlers of the tick's start, before the screen's tick: where the old game's screen took its input
         bus.addListener(EventPriority.LOWEST, (ClientTickEvent.Pre e) -> MouseQueue.GAME.tick(Minecraft.getInstance().screen));
         bus.addListener(EventPriority.HIGHEST, true, ScreenEvent.Render.Pre.class, e -> MouseQueue.GAME.beginDrawing());

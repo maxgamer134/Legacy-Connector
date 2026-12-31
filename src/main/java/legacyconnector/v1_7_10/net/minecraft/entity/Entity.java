@@ -2586,17 +2586,15 @@ public abstract class Entity implements ICommandSender {
         if (!mcc$hosted()) mcc$callRead(tag);
     }
 
+    /** While the present game asks whether to save this one: it saves a mount with its riders, 1.7.10 a rider with its mount. */
+    public boolean mcc$asksToSave;
+
     public boolean writeToNBTOptional(NBTTagCompound tag) {
-        if (mcc$get$isDead(this) || mcc$entity == null) return false;
-        if (mcc$entity.getType().canSerialize()) {
-            tag.setString("id", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mcc$entity.getType()).toString());
-        }
-        writeToNBT(tag);
-        return true;
+        return (mcc$asksToSave || mcc$get$riddenByEntity(this) == null) && writeMountToNBT(tag); // one that is ridden is saved with its rider
     }
 
     public String getEntityString() {
-        return EntityBridge.legacyName(this);
+        return legacyconnector.v1_7_10.net.minecraft.entity.EntityList.getEntityString(this);
     }
 
     @Override
@@ -2713,7 +2711,7 @@ public abstract class Entity implements ICommandSender {
 
     public int getBrightnessForRender(float partial) {
         if (mcc$entity == null) return 0;
-        var pos = mcc$entity.blockPosition();
+        var pos = net.minecraft.core.BlockPos.containing(mcc$entity.getX(), mcc$entity.getY() + mcc$entity.getBbHeight() * 0.66D, mcc$entity.getZ());
         int block = mcc$entity.level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos);
         int sky = mcc$entity.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, pos);
         return sky << 20 | block << 4;
@@ -2997,8 +2995,9 @@ public abstract class Entity implements ICommandSender {
 
     /** Saves this entity as a mount ("id" and its data); false when it is dead or has no name to be saved under. */
     public boolean writeMountToNBT(NBTTagCompound tag) {
-        if (mcc$get$isDead(this) || mcc$entity == null || !mcc$entity.getType().canSerialize()) return false;
-        tag.setString("id", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mcc$entity.getType()).toString());
+        String id = getEntityString();
+        if (mcc$get$isDead(this) || mcc$entity == null || id == null) return false;
+        tag.setString("id", id);
         writeToNBT(tag);
         return true;
     }

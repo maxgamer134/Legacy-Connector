@@ -124,6 +124,7 @@ public class EntityDragon extends EntityLiving implements IBossDisplayData, IEnt
         mcc$set$noClip(this, true);
         this.isImmuneToFire = true;
         this.targetY = 100.0D;
+        mcc$set$ignoreFrustumCheck(this, true); // its boss bar is set by its renderer, so it is asked for also when the player looks away
     }
 
     /** The hit box that stands for this one of the game's dragon, or null. Its neck is not among 1.7.10's seven. */

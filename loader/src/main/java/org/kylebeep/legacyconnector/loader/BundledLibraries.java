@@ -158,7 +158,7 @@ final class BundledLibraries {
                 keys.put(jar, usageKey(jar.existing()));
             }
             Map<LegacyJar, Set<String>> scanned = new java.util.concurrent.ConcurrentHashMap<>();
-            legacy.parallelStream().filter(jar -> cache.getProperty(keys.get(jar)) == null).forEach(jar -> scanned.put(jar, scanUsage(jar.existing())));
+            legacy.parallelStream().filter(jar -> cache.getProperty(keys.get(jar)) == null).forEach(jar -> scanned.put(jar, usageOf(jar)));
             for (LegacyJar jar : legacy) {
                 String key = keys.get(jar);
                 String cached = cache.getProperty(key);
@@ -552,6 +552,60 @@ final class BundledLibraries {
 
     // ---- which libraries does a legacy jar reference? ----
 
+    /** {@link #scanUsage} of the jar, and argo for a jar that calls it by the short class names it had inside the obfuscated game. */
+    private static Set<String> usageOf(LegacyJar jar) {
+        Set<String> used = scanUsage(jar.existing());
+        if (!used.contains("argo") && callsGameArgo(jar.existing(), gameClassNames(jar))) used.add("argo");
+        return used;
+    }
+
+    /**
+     * The game's class names in the letters the jar was compiled with, to readable ones; null when the jar names argo itself. Up to Minecraft 1.5.2 argo was
+     * part of the game's jar and obfuscated with it ({@code ol} is {@code JsonNodeFactories} in Beta 1.7.3); translation gives the calls their real names, and
+     * then the library has to be there.
+     */
+    static java.util.function.UnaryOperator<String> gameClassNames(LegacyJar jar) {
+        if (jar.version == LegacyVersion.VB1_7_3) return org.kylebeep.legacyconnector.loader.mapping.BetaMappings.get().side(BetaJars.side(jar)).classes::get;
+        if (jar.version == LegacyVersion.V1_5_2) return org.kylebeep.legacyconnector.loader.mapping.NotchNames.get("1.5.2")::mcpClass;
+        if (jar.version != LegacyVersion.V1_4_7) return null;
+        var names = org.kylebeep.legacyconnector.loader.mapping.NotchNames.get("1.4.7");
+        if (jar.sourceVersion == null || !jar.sourceVersion.isNotchSource()) return names::mcpClass;
+        var tables = org.kylebeep.legacyconnector.loader.transform.Notch125To147.fromResource(jar.neighbour != null ? jar.neighbour : jar.sourceVersion.id());
+        if (tables == null) return null;
+        var table = tables[jar.notchSide == 's' && tables.length > 1 ? 1 : 0];
+        return old -> {
+            String now = table.classIn147(old);
+            return now == null ? null : names.mcpClass(now);
+        };
+    }
+
+    /** Whether a class of the jar refers to a class whose readable name is one of argo's; the jar's own class of that name is not the game's. */
+    static boolean callsGameArgo(Path jar, java.util.function.UnaryOperator<String> names) {
+        if (names == null) return false;
+        try (ZipFile zip = new ZipFile(jar.toFile())) {
+            for (Enumeration<? extends ZipEntry> en = zip.entries(); en.hasMoreElements(); ) {
+                ZipEntry e = en.nextElement();
+                if (!e.getName().endsWith(".class") || e.getName().startsWith("META-INF/")) continue;
+                byte[] data;
+                try (InputStream in = zip.getInputStream(e)) {
+                    data = in.readAllBytes();
+                }
+                if (!ClassRefs.isClassFile(data)) continue;
+                org.objectweb.asm.ClassReader reader = new org.objectweb.asm.ClassReader(data);
+                char[] buffer = new char[reader.getMaxStringLength()];
+                for (int i = 1; i < reader.getItemCount(); i++) {
+                    int at = reader.getItem(i);
+                    if (at == 0 || reader.readByte(at - 1) != 7) continue; // CONSTANT_Class
+                    String name = reader.readUTF8(at, buffer), readable = name == null ? null : names.apply(name);
+                    if (readable != null && readable.startsWith("argo/") && zip.getEntry(name + ".class") == null) return true;
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            LOG.debug("Legacy Connector: could not look for the game's argo in {}", jar, e);
+        }
+        return false;
+    }
+
     static Set<String> scanUsage(Path jar) {
         Set<String> out = new TreeSet<>();
         List<Group> open = new ArrayList<>(GROUPS);
@@ -629,7 +683,7 @@ final class BundledLibraries {
 
     /** The usage cache's key of a jar; the last part changes with what {@link #scanUsage} records. */
     private static String usageKey(Path p) {
-        return p.toAbsolutePath() + "|" + safeSize(p) + "|" + safeMtime(p) + "|g" + GROUPS.size() + "|own3";
+        return p.toAbsolutePath() + "|" + safeSize(p) + "|" + safeMtime(p) + "|g" + GROUPS.size() + "|own4";
     }
 
     private static Properties loadUsageCache(Path cacheDir) {

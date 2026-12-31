@@ -380,6 +380,7 @@ public class LegacyMenu extends AbstractContainerMenu {
             return net.minecraft.world.item.ItemStack.EMPTY;
         }
         ItemStack result = legacy.transferStackInSlot(legacyPlayer(player), index);
+        legacy.mcc$transferred(result);
         return ItemStack.mcc$toModern(result);
     }
 

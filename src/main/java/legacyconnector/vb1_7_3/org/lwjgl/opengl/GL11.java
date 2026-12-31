@@ -108,8 +108,8 @@ public final class GL11 {
 
     public static void glAlphaFunc(int func, float ref) {if(RendererContextB173.active())RendererContextB173.alphaFunc(func,ref);}
 
-    /** Colour channel writes; renderers that mask colour to draw only depth (a glow's outline) draw normally. */
-    public static void glColorMask(boolean red, boolean green, boolean blue, boolean alpha) {}
+    /** Colour channel writes, kept for HUD drawing (a map's mask that is only depth); model renderers that mask colour (a glow's outline) draw normally. */
+    public static void glColorMask(boolean red, boolean green, boolean blue, boolean alpha) {if(RendererContextB173.active())RendererContextB173.colorMask(red,green,blue,alpha);}
 
     public static void glDepthMask(boolean flag) {if(RendererContextB173.active())RendererContextB173.depthMask(flag);}
     public static void glDepthFunc(int func) {if(RendererContextB173.active())RendererContextB173.depthFunc(func);}
@@ -124,7 +124,7 @@ public final class GL11 {
 
     /** A GUI's orthographic projection maps its coordinates onto the screen; a model renderer's is ignored. */
     public static void glOrtho(double left,double right,double bottom,double top,double near,double far) {if(!RendererContextB173.active())GuiDrawB173.ortho(left,right,bottom,top);}
-    public static void glClear(int mask) {}
+    public static void glClear(int mask) {if(RendererContextB173.active())RendererContextB173.clear(mask);}
     public static void glViewport(int x,int y,int width,int height) {}
 
     public static void glShadeModel(int mode) {}

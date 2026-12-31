@@ -236,7 +236,8 @@ public final class BlockAccessView implements IBlockAccess {
 
     @Override
     public boolean isAirBlock(int x, int y, int z) {
-        return getter.getBlockState(at(x, y, z)).isAir();
+        var state = getter.getBlockState(at(x, y, z));
+        return state.isAir() || OwnAir1710.says(state, this, x, y, z);
     }
 
     @Override
