@@ -1526,8 +1526,10 @@ public final class ItemBridge {
             if (item instanceof ItemBlock ib && ib.mcc$block() != null) {
                 ib.mcc$block().registerBlockIcons(new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(0, "textures/blocks"));
             }
-            int sprites = item.getSpriteNumber();
-            item.registerIcons(new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(sprites, sprites == 0 ? "textures/blocks" : "textures/items"));
+            // an item of a mod's own atlas gets that atlas: a map made here under its sprite number would take its place for good, with the item folder
+            item.registerIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap.mcc$forSpriteNumber(item.getSpriteNumber(),
+                    new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(0, "textures/blocks"),
+                    new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(1, "textures/items")));
         } catch (RuntimeException | LinkageError e) {
             LOG.debug("Icon registration for subtype discovery failed for {}", item, e);
         }
