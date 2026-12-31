@@ -427,6 +427,15 @@ net/minecraft/world/item/Item	getMaxStackSize	()I	MiddleCompat	itemMaxStackSize
 net/minecraft/world/item/ItemStack	getMaxStackSize	()I	MiddleCompat	stackMaxStackSize
 net/minecraft/world/item/ItemStack	isStackable	()Z	MiddleCompat	stackStackable
 net/minecraft/world/item/Item	getMaxStackSize	(Lnet/minecraft/world/item/ItemStack;)I@virtual	MiddleCompat	itemStackMaxStackSize
+# containers, slots and item handlers without a limit of their own: 64, now 99 (StackLimits1201; a mod's own classes: mc-defaults.tsv)
+net/minecraft/world/Container	getMaxStackSize	()I@virtual	StackLimits1201	ofContainer	(Lnet/minecraft/world/Container;)I
+net/minecraft/world/Container	getMaxStackSize	()I@special	=post:StackLimits1201.above	-	()I
+net/minecraft/world/inventory/Slot	getMaxStackSize	()I@virtual	StackLimits1201	ofSlot	(Lnet/minecraft/world/inventory/Slot;)I
+net/minecraft/world/inventory/Slot	getMaxStackSize	()I@special	=post:StackLimits1201.above	-	()I
+net/minecraft/world/inventory/Slot	getMaxStackSize	(Lnet/minecraft/world/item/ItemStack;)I@virtual	StackLimits1201	ofSlot	(Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/world/item/ItemStack;)I
+net/minecraft/world/inventory/Slot	getMaxStackSize	(Lnet/minecraft/world/item/ItemStack;)I@special	=post:StackLimits1201.above	-	(Lnet/minecraft/world/item/ItemStack;)I
+net/neoforged/neoforge/items/IItemHandler	getSlotLimit	(I)I@virtual	StackLimits1201	ofHandler	(Lnet/neoforged/neoforge/items/IItemHandler;I)I
+net/neoforged/neoforge/items/IItemHandler	getSlotLimit	(I)I@special	=post:StackLimits1201.above	-	(I)I
 net/minecraft/world/item/Item	getRarity	(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/Rarity;	MiddleCompat	getRarity
 net/minecraft/world/item/Item	isFireResistant	()Z	MiddleCompat	isFireResistant
 net/minecraft/world/item/Item	getUseDuration	(Lnet/minecraft/world/item/ItemStack;)I	MiddleCompat	getUseDuration
@@ -462,6 +471,16 @@ net/minecraft/world/item/enchantment/EnchantmentHelper	getFishingSpeedBonus	(Lne
 net/minecraft/world/entity/projectile/FishingHook	<init>	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;II)V	=args	0,1,2,MiddleCompat.lureTicks@3	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;II)V
 net/minecraft/world/entity/Entity	serializeNBT	()Lnet/minecraft/nbt/CompoundTag;	MiddleCompat	serializeNBT
 net/minecraft/world/entity/Entity	deserializeNBT	(Lnet/minecraft/nbt/CompoundTag;)V	MiddleCompat	deserializeNBT
+# items in entities' data: the old keys beside today's, and read again (OldItemKeys1201)
+net/minecraft/world/entity/Entity	saveWithoutId	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;@virtual	OldItemKeys1201	saveWithoutId
+net/minecraft/world/entity/Entity	save	(Lnet/minecraft/nbt/CompoundTag;)Z@virtual	OldItemKeys1201	save
+net/minecraft/world/entity/Entity	saveAsPassenger	(Lnet/minecraft/nbt/CompoundTag;)Z@virtual	OldItemKeys1201	saveAsPassenger
+net/minecraft/world/entity/Entity	load	(Lnet/minecraft/nbt/CompoundTag;)V@virtual	OldItemKeys1201	load
+net/minecraft/world/entity/EntityType	create	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;	=args	OldItemKeys1201.present@0,1	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;
+net/minecraft/world/entity/EntityType	loadEntityRecursive	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/world/level/Level;Ljava/util/function/Function;)Lnet/minecraft/world/entity/Entity;	=args	OldItemKeys1201.present@0,1,2	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/world/level/Level;Ljava/util/function/Function;)Lnet/minecraft/world/entity/Entity;
+net/minecraft/world/entity/EntityType	loadEntitiesRecursive	(Ljava/util/List;Lnet/minecraft/world/level/Level;)Ljava/util/stream/Stream;	=args	OldItemKeys1201.presentAll@0,1	(Ljava/util/List;Lnet/minecraft/world/level/Level;)Ljava/util/stream/Stream;
+# the same for a block entity a mod hands its data (super.load goes on through the bridge row)
+net/minecraft/world/level/block/entity/BlockEntity	load	(Lnet/minecraft/nbt/CompoundTag;)V@virtual	=args:loadAdditional	OldItemKeys1201.present@0,MiddleCompat.providerOf@this:net/minecraft/world/level/block/entity/BlockEntity	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)V
 net/minecraft/world/entity/Entity	ignoreExplosion	()Z	MiddleCompat	ignoreExplosion
 net/minecraft/world/entity/Entity	getHandSlots	()Ljava/lang/Iterable;	MiddleCompat	getHandSlots
 net/minecraft/world/entity/Entity	getArmorSlots	()Ljava/lang/Iterable;	MiddleCompat	getArmorSlots
@@ -489,6 +508,9 @@ net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect
 net/minecraft/world/effect/MobEffect	byId	(I)Lnet/minecraft/world/effect/MobEffect;	MiddleCompat	effectById
 net/minecraft/world/effect/MobEffect	getId	(Lnet/minecraft/world/effect/MobEffect;)I	MiddleCompat	effectGetId
 net/minecraft/world/entity/ai/attributes/AttributeModifier	getId	()Ljava/util/UUID;	MiddleCompat	modifierUuid
+# the stored form: Name, Amount, Operation (a number) and UUID; 1.21.1 writes id, amount and operation (a word)
+net/minecraft/world/entity/ai/attributes/AttributeModifier	save	()Lnet/minecraft/nbt/CompoundTag;	SavedModifiers1201	save	(Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;)Lnet/minecraft/nbt/CompoundTag;
+net/minecraft/world/entity/ai/attributes/AttributeModifier	load	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;	SavedModifiers1201	load	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;
 net/minecraft/world/item/BlockItem	getBlockEntityData	(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/nbt/CompoundTag;	MiddleCompat	getBlockEntityData
 net/minecraft/world/entity/EntityType	getDefaultLootTable	()Lnet/minecraft/resources/ResourceLocation;	MiddleCompat	getDefaultLootTable
 net/minecraft/world/entity/EntityType	getAABB	(DDD)Lnet/minecraft/world/phys/AABB;	MiddleCompat	getAABB
@@ -623,6 +645,13 @@ com/google/gson/Gson	toJsonTree	(Ljava/lang/Object;)Lcom/google/gson/JsonElement
 com/google/gson/Gson	toJson	(Ljava/lang/Object;)Ljava/lang/String;@virtual	GsonTags1201	toJson	-
 java/lang/Object	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	-
 java/lang/String	valueOf	(Ljava/lang/Object;)Ljava/lang/String;	ObjectNames1201	stringOf	-
+# the same text through Java 8's string concatenation (jars up to 1.16.5) and through the other ways of making text of an object
+java/lang/StringBuilder	append	(Ljava/lang/Object;)Ljava/lang/StringBuilder;@virtual	ObjectNames1201	append	-
+java/lang/StringBuffer	append	(Ljava/lang/Object;)Ljava/lang/StringBuffer;@virtual	ObjectNames1201	append	-
+java/util/Objects	toString	(Ljava/lang/Object;)Ljava/lang/String;	ObjectNames1201	stringOf	-
+java/util/Objects	toString	(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;	ObjectNames1201	stringOf	-
+java/lang/String	format	(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;	ObjectNames1201	format	-
+java/lang/String	format	(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;	ObjectNames1201	format	-
 # --- round 2 batch 4
 net/minecraft/world/level/block/Block	canSustainPlant	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Llegacyconnector/v1_20_1/net/minecraftforge/common/IPlantable;)Z@special	MiddleCompat	superCanSustainPlant
 net/minecraft/world/level/block/Block	canSustainPlant	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Llegacyconnector/v1_20_1/net/minecraftforge/common/IPlantable;)Z	MiddleCompat	blockCanSustainPlant
@@ -653,7 +682,7 @@ net/minecraft/server/MinecraftServer	getServerDirectory	()Ljava/io/File;	MiddleC
 net/minecraft/server/MinecraftServer	getFile	(Ljava/lang/String;)Ljava/io/File;	MiddleCompat	getServerFile
 net/minecraft/server/MinecraftServer	isNetherEnabled	()Z	MiddleCompat	isNetherEnabled
 net/minecraft/world/level/Level	getFreeMapId	()I	MiddleCompat	getFreeMapId
-net/minecraft/world/level/Level	getExistingBlockEntity	(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;	MiddleCompat	getExistingBlockEntity
+net/minecraft/world/level/Level	getExistingBlockEntity	(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;	Round4Compat	existingBlockEntity	(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;
 net/minecraft/world/level/Level	dimensionTypeId	()Lnet/minecraft/resources/ResourceKey;	MiddleCompat	dimensionTypeId
 # --- round 2 batch 6
 net/minecraft/world/item/ItemStack	canApplyAtEnchantingTable	(Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyEnchantment;)Z	Round4Compat	stackCanApplyAtEnchantingTable
@@ -797,6 +826,11 @@ net/minecraft/advancements/critereon/MinMaxBounds$Doubles	fromJson	(Lcom/google/
 net/minecraft/advancements/critereon/MinMaxBounds$Ints	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/MinMaxBounds$Ints;	RoundCompat	intsFromJson	-
 net/minecraft/commands/arguments/item/ItemParser	parseForItem	(Lnet/minecraft/core/HolderLookup;Lcom/mojang/brigadier/StringReader;)Lnet/minecraft/commands/arguments/item/ItemParser$ItemResult;	ItemStackNbt	parseForItem	-
 net/minecraft/commands/arguments/item/ItemParser$ItemResult	nbt	()Lnet/minecraft/nbt/CompoundTag;	ItemStackNbt	itemResultNbt	-
+# the item arguments of mods' own commands read a data tag (stick{Damage:3}) as well as today's components
+net/minecraft/commands/arguments/item/ItemArgument	item	(Lnet/minecraft/commands/CommandBuildContext;)Lnet/minecraft/commands/arguments/item/ItemArgument;	OldItemArguments1201	item	-
+net/minecraft/commands/arguments/item/ItemArgument	<init>	(Lnet/minecraft/commands/CommandBuildContext;)V	OldItemArguments1201	item	(Lnet/minecraft/commands/CommandBuildContext;)Lnet/minecraft/commands/arguments/item/ItemArgument;
+net/minecraft/commands/arguments/item/ItemPredicateArgument	itemPredicate	(Lnet/minecraft/commands/CommandBuildContext;)Lnet/minecraft/commands/arguments/item/ItemPredicateArgument;	OldItemArguments1201	itemPredicate	-
+net/minecraft/commands/arguments/item/ItemPredicateArgument	<init>	(Lnet/minecraft/commands/CommandBuildContext;)V	OldItemArguments1201	itemPredicate	(Lnet/minecraft/commands/CommandBuildContext;)Lnet/minecraft/commands/arguments/item/ItemPredicateArgument;
 # 1.20.1 command functions: generic source erasure changed to ExecutionCommandSource<T> in 1.21.1.
 net/minecraft/commands/functions/CommandFunction	fromLines	(Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/brigadier/CommandDispatcher;Lnet/minecraft/commands/CommandSourceStack;Ljava/util/List;)Lnet/minecraft/commands/functions/CommandFunction;	CommandFunctionCompat	fromLines	(Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/brigadier/CommandDispatcher;Lnet/minecraft/commands/CommandSourceStack;Ljava/util/List;)Lnet/minecraft/commands/functions/CommandFunction;
 # The 1.20.1 execute call returned an immediate command count; 1.21.1 queues execution and returns void.
@@ -822,6 +856,8 @@ net/minecraft/world/level/block/state/BlockState	getExpDrop	(Lnet/minecraft/worl
 net/minecraft/world/level/block/Block	getExpDrop	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos;II)I	GapCompat	blockExpDrop
 # super calls inside a block's own isValidSpawn/getExpDrop override (marked or bridged: the plain rows above would ask it back): Forge's defaults
 net/minecraft/world/level/block/Block	getExpDrop	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos;II)I@special	GapCompat	blockExpDropDefault
+# super.spawnAfterBreak(..., dropExperience): Forge 1.20.1 asked getExpDrop there; the experience is among the drops now (BlockExperience1201)
+net/minecraft/world/level/block/state/BlockBehaviour	spawnAfterBreak	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;Z)V@special	=args	0,1,2,3,org/kylebeep/legacyconnector/v1_20_1/migrate/BlockExperience1201.above@4	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;Z)V
 net/minecraft/world/level/block/Block	isValidSpawn	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/SpawnPlacementType;Lnet/minecraft/world/entity/EntityType;)Z@special	GapCompat	blockIsValidSpawnDefault
 net/minecraft/world/damagesource/DamageSource	isIndirect	()Z	GapCompat	isIndirect
 net/minecraft/world/SimpleContainer	createTag	()Lnet/minecraft/nbt/ListTag;	GapCompat	containerCreateTag
@@ -1313,6 +1349,11 @@ net/minecraft/server/packs/resources/ResourceProvider	getResource	(Lnet/minecraf
 net/minecraft/server/packs/resources/ResourceProvider	getResourceOrThrow	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/server/packs/resources/Resource;	PackPaths1201	getResourceOrThrow	-
 net/minecraft/server/packs/resources/ResourceProvider	open	(Lnet/minecraft/resources/ResourceLocation;)Ljava/io/InputStream;	PackPaths1201	open	-
 net/minecraft/server/packs/resources/ResourceManager	getResourceStack	(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/List;	PackPaths1201	getResourceStack	-
+# the same for its listings: a folder named as 1.20.1 did lists today's folder too, answered in the old spelling
+net/minecraft/server/packs/resources/ResourceManager	listResources	(Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/Map;	PackPaths1201	listResources	-
+net/minecraft/server/packs/resources/ResourceManager	listResourceStacks	(Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/Map;	PackPaths1201	listResourceStacks	-
+net/minecraft/resources/FileToIdConverter	listMatchingResources	(Lnet/minecraft/server/packs/resources/ResourceManager;)Ljava/util/Map;	PackPaths1201	listMatchingResources	-
+net/minecraft/resources/FileToIdConverter	listMatchingResourceStacks	(Lnet/minecraft/server/packs/resources/ResourceManager;)Ljava/util/Map;	PackPaths1201	listMatchingResourceStacks	-
 net/minecraft/core/WritableRegistry	registerMapping	(ILnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/core/Holder$Reference;	Round11Compat	registerMapping	(Lnet/minecraft/core/WritableRegistry;ILnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/core/Holder$Reference;
 net/minecraft/core/MappedRegistry	registerMapping	(ILnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/core/Holder$Reference;	Round11Compat	registerMapping	(Lnet/minecraft/core/WritableRegistry;ILnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/core/Holder$Reference;
 net/minecraft/Util$OS	openUrl	(Ljava/net/URL;)V	Round11Compat	openUrl	-
@@ -2110,6 +2151,7 @@ net/minecraft/world/entity/LivingEntity	removeSoulSpeed	()V	Members1201Compat	re
 net/minecraft/world/entity/LivingEntity	tryAddSoulSpeed	()V	Members1201Compat	tryAddSoulSpeed	(Lnet/minecraft/world/entity/LivingEntity;)V
 net/minecraft/world/entity/Saddleable	equipSaddle	(Lnet/minecraft/sounds/SoundSource;)V	Members1201Compat	saddleableEquip	(Lnet/minecraft/world/entity/Saddleable;Lnet/minecraft/sounds/SoundSource;)V
 net/minecraft/world/item/enchantment/EnchantmentHelper	selectEnchantment	(Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/item/ItemStack;IZ)Ljava/util/List;	Members1201Compat	selectEnchantment	(Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/item/ItemStack;IZ)Ljava/util/List;
+net/minecraft/world/item/enchantment/EnchantmentHelper	getAvailableEnchantmentResults	(ILnet/minecraft/world/item/ItemStack;Z)Ljava/util/List;	EnchantCandidates1201	results	(ILnet/minecraft/world/item/ItemStack;Z)Ljava/util/List;
 net/minecraft/network/FriendlyByteBuf	readById	(Lnet/minecraft/core/IdMap;Lnet/minecraft/network/codec/StreamDecoder;)Lnet/minecraft/core/Holder;	Members1201Compat	readHolderById	(Lnet/minecraft/network/FriendlyByteBuf;Lnet/minecraft/core/IdMap;Lnet/minecraft/network/codec/StreamDecoder;)Lnet/minecraft/core/Holder;
 net/minecraft/network/FriendlyByteBuf	writeId	(Lnet/minecraft/core/IdMap;Lnet/minecraft/core/Holder;Lnet/minecraft/network/codec/StreamEncoder;)V	Members1201Compat	writeHolderId	(Lnet/minecraft/network/FriendlyByteBuf;Lnet/minecraft/core/IdMap;Lnet/minecraft/core/Holder;Lnet/minecraft/network/codec/StreamEncoder;)V
 # FriendlyByteBuf.readEither / writeEither (1.19.2-1.20.4; 1.20.5 has ByteBufCodecs.either)
@@ -2938,6 +2980,8 @@ net/neoforged/neoforge/fluids/FluidStack	getOrCreateChildTag	(Ljava/lang/String;
 net/minecraft/world/entity/LivingEntity	onSoulSpeedBlock	()Z	MemberGaps1201	onSoulSpeedBlock	-
 net/minecraft/world/entity/projectile/Fireball	getItemRaw	()Lnet/minecraft/world/item/ItemStack;	=	getItem
 net/minecraft/world/level/ForcedChunksSavedData	load	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/ForcedChunksSavedData;	MemberGaps1201	loadForcedChunks	-
+net/minecraft/world/level/ForcedChunksSavedData	getBlockForcedChunks	()Llegacyconnector/v1_20_1/net/minecraftforge/common/world/ForgeChunkManager$TicketTracker;	MemberGaps1201	blockForcedChunks	-
+net/minecraft/world/level/ForcedChunksSavedData	getEntityForcedChunks	()Llegacyconnector/v1_20_1/net/minecraftforge/common/world/ForgeChunkManager$TicketTracker;	MemberGaps1201	entityForcedChunks	-
 net/minecraft/advancements/AdvancementRewards$Builder	loot	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/advancements/AdvancementRewards$Builder;	MemberGaps1201	rewardLoot	-
 net/minecraft/advancements/AdvancementRewards$Builder	addLootTable	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/advancements/AdvancementRewards$Builder;	MemberGaps1201	addRewardLoot	-
 # the jigsaw assembler run by the mod itself (JigsawPlacer1182)

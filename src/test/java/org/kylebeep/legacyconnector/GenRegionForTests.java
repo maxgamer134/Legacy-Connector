@@ -85,7 +85,7 @@ public class GenRegionForTests extends WorldGenRegion {
         var dependencies = new net.minecraft.world.level.chunk.status.ChunkDependencies(com.google.common.collect.ImmutableList.of(ChunkStatus.CARVERS, ChunkStatus.CARVERS));
         Allocated.set(region, WorldGenRegion.class, "generatingStep",
                 new net.minecraft.world.level.chunk.status.ChunkStep(ChunkStatus.FEATURES, dependencies, dependencies, 1, (context, step, cache, chunk) -> null));
-        Allocated.set(region, WorldGenRegion.class, "cache", net.minecraft.util.StaticCache2D.create(0, 0, 1, (x, z) -> new Holder(region.getChunk(x, z))));
+        Allocated.set(region, WorldGenRegion.class, "cache", net.minecraft.util.StaticCache2D.create(0, 0, 2, (x, z) -> new Holder(region.getChunk(x, z))));
         region.level = Allocated.of(ServerLevel.class);
         Allocated.set(region.level, net.minecraft.world.level.Level.class, "dimension", net.minecraft.world.level.Level.END); // its sea level needs no generator
         Allocated.set(region.level, ServerLevel.class, "server", Allocated.of(net.minecraft.server.dedicated.DedicatedServer.class));

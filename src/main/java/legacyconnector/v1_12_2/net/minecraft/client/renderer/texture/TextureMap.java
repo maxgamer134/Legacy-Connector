@@ -97,10 +97,20 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 
     /**
      * The sprite of a name: the registered one, or one made on demand showing the modern sprite of that name. A name the atlas does not have
-     * gives the one missing sprite, as in 1.12.2; before there is an atlas nobody can tell, and the sprite finds its place later.
+     * gives the one missing sprite, as in 1.12.2; before there is an atlas nobody can tell, and the sprite finds its place later. A map a mod made
+     * for itself has only what was registered in it: the block atlas' sprites are not its own.
      */
     public TextureAtlasSprite getAtlasSprite(String iconName) {
         TextureAtlasSprite sprite;
+        if (this != blocks) {
+            synchronized (this) {
+                sprite = mapUploadedSprites.get(iconName);
+                if (sprite == null) sprite = mapRegisteredSprites.get(iconName);
+            }
+            if (sprite == null) return getMissingSprite();
+            sprite.mcc$modern(); // finds its place
+            return sprite;
+        }
         boolean registered;
         synchronized (this) {
             sprite = mapUploadedSprites.get(iconName);
@@ -326,10 +336,13 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         if (mcc$gameFilters) org.kylebeep.legacyconnector.v1_7_10.client.LegacyTextureFilters.forgetBoundAtlas();
     }
 
-    /** The legacy sprite of a modern block-atlas sprite (named by the modern id), synchronized with it; the missing one for the game's missing one. */
+    /**
+     * The legacy sprite of a modern block-atlas sprite, synchronized with it; the missing one for the game's missing one. The game's own have the
+     * name 1.12.2 registered them under ({@code minecraft:blocks/stone}): mods compare it, and find the sprite they registered under that name.
+     */
     public TextureAtlasSprite mcc$spriteOf(net.minecraft.client.renderer.texture.TextureAtlasSprite modern) {
         if (mcc$isMissing(modern)) return mcc$missing(modern);
-        String name = modern.contents().name().toString();
+        String name = Sprites1122.legacyName(modern.contents().name());
         TextureAtlasSprite sprite;
         synchronized (this) {
             sprite = mapUploadedSprites.get(name);

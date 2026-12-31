@@ -65,6 +65,31 @@ class OwnBoat1122Test {
         });
     }
 
+    /** 1.12.2's boat asked for the material: a 1.7.10 mod's liquid of the water material carries it, its lava does not. */
+    @Test
+    void anOlderModsWaterIsWater() throws Exception {
+        if (net.minecraft.core.registries.BuiltInRegistries.BLOCK instanceof net.minecraft.core.MappedRegistry<?> r) r.unfreeze();
+        BlockState[] made = new BlockState[2];
+        for (int i = 0; i < 2; i++) {
+            var block = new legacyconnector.v1_7_10.net.minecraftforge.fluids.BlockFluidClassic(new legacyconnector.v1_7_10.net.minecraftforge.fluids.Fluid("boated" + i),
+                    i == 0 ? legacyconnector.v1_7_10.net.minecraft.block.material.Material.water : legacyconnector.v1_7_10.net.minecraft.block.material.Material.lava);
+            var modern = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.create(block).block();
+            block.mcc$modern = modern;
+            made[i] = modern.defaultBlockState();
+        }
+        withWater(() -> {
+            var boat = skiff(made[0], 63.5);
+            assertEquals(EntityBoat.Status.IN_WATER, boat.getBoatStatus());
+            assertEquals(EntityBoat.Status.UNDER_WATER, skiff(made[0], 63.1).getBoatStatus());
+            // its hull ends in the upper ninth of the cell: under water only where more of the liquid lies above
+            assertEquals(EntityBoat.Status.IN_WATER, skiff(made[0], 63.35).getBoatStatus());
+            var deep = skiff(made[0], 63.35);
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) ((BlocksLevel) deep.mcc$entity.level()).put(new BlockPos(x, 64, z), made[0]);
+            assertEquals(EntityBoat.Status.UNDER_WATER, deep.getBoatStatus());
+            assertEquals(EntityBoat.Status.IN_AIR, skiff(made[1], 63.5).getBoatStatus());
+        });
+    }
+
     @Test
     void waterLiftsIt() throws Exception {
         withWater(() -> {

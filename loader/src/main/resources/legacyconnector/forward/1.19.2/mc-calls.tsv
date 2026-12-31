@@ -2304,3 +2304,5 @@ net/minecraft/client/model/geom/builders/CubeDefinition	<init>	(Ljava/lang/Strin
 # fields of 1.19.2 read through a mixin accessor: the pack folder (a File, 1.21.1 a Path), the generator's placements by structure (1.19.3 moved them to the level's structure state)
 net/minecraft/server/packs/repository/FolderRepositorySource	$get$folder	()Ljava/io/File;	org/kylebeep/legacyconnector/v1_19_2/migrate/LinkGaps1192	packFolder	(Lnet/minecraft/server/packs/repository/FolderRepositorySource;)Ljava/io/File;
 net/minecraft/world/level/chunk/ChunkGenerator	$get$placementsForStructure	()Ljava/util/Map;	org/kylebeep/legacyconnector/v1_19_2/migrate/LinkGaps1192	placementsByStructure	(Lnet/minecraft/world/level/chunk/ChunkGenerator;)Ljava/util/Map;
+# a waterlogged block takes no more water (to 1.19.2); super calls keep the later stage's row
+net/minecraft/world/level/block/LiquidBlockContainer	canPlaceLiquid	(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z@virtual	org/kylebeep/legacyconnector/v1_19_2/migrate/Blocks1192	canPlaceLiquid	-

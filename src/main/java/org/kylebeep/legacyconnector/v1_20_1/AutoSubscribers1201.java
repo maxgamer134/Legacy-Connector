@@ -261,7 +261,7 @@ public final class AutoSubscribers1201 {
         // Forge subscribed the class (a Kotlin object: the object) itself, so that is what a mod takes off again
         Object target = instance == null ? subscribed : instance;
         for (Class<? extends Event> t : types) {
-            EventCensus1201.subscribed(bus, t, null);
+            if (type != Event.class) EventCensus1201.subscribed(bus, t, null);
             ScreenBackgrounds1201.add(bus, sub.priority(), sub.receiveCanceled(), t, listener, bus, target);
         }
     }

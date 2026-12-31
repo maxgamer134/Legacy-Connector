@@ -66,6 +66,8 @@ public final class LambdaSelector implements ITargetSelectorDynamic {
         if (chosen == null) {
             System.err.println("[LegacyConnector] " + where + " cannot be told from the others in this NeoForge build; the hook is not applied");
             REFUSED.add(new String[] {context.getMixin().getMixin().getConfig().getName(), context.getMixin().getClassRef(), target.name + "." + f[0] + f[1]});
+            Object handler = context.getMethod();
+            UnappliedHooks.TOLD.add(target.name + "." + (handler instanceof MethodNode m ? m.name : handler));
         } else if (!chosen.equals(f[0])) {
             System.out.println("[LegacyConnector] " + where + " is " + chosen + " in this NeoForge build; the hook follows it");
         }

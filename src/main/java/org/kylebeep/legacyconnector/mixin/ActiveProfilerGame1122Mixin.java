@@ -39,4 +39,16 @@ public abstract class ActiveProfilerGame1122Mixin {
             CoremodSitesGame1122.profilerEndStart(name.get());
         }
     }
+
+    @Inject(method = "popPush(Ljava/lang/String;)V", at = @At("RETURN"), require = 0)
+    private void legacyconnector$coremodProfilerSwitched(String name, CallbackInfo ci) {
+        if (CoremodSitesGame1122.PROFILER_SWITCHED.listed()) CoremodSitesGame1122.profilerSwitched(name);
+    }
+
+    @Inject(method = "popPush(Ljava/util/function/Supplier;)V", at = @At("RETURN"), require = 0)
+    private void legacyconnector$coremodProfilerSwitchedSupplied(Supplier<String> name, CallbackInfo ci) {
+        if (CoremodSitesGame1122.PROFILER_SWITCHED.listed() && name != null && CoremodSitesGame1122.profilerWantsName(true)) {
+            CoremodSitesGame1122.profilerSwitched(name.get());
+        }
+    }
 }

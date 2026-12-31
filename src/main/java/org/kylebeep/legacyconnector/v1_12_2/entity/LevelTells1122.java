@@ -32,6 +32,7 @@ public final class LevelTells1122 implements LevelTells.Teller {
 
     @Override
     public void sound(Level level, Player except, double x, double y, double z, PlayLevelSoundEvent sound, String name) {
+        if (EntitySounds1122.quiet(level)) return;
         var world = WorldBridge1122.wrap(level);
         if (world == null || world.mcc$listeners().isEmpty()) return;
         var legacy = Sounds1122.legacy(sound.getSound().value());

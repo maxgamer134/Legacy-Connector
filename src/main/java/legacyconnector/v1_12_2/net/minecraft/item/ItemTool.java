@@ -179,7 +179,7 @@ public class ItemTool extends Item {
     public boolean onBlockDestroyed(ItemStack stack, legacyconnector.v1_12_2.net.minecraft.world.World world,
             legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity) {
-        if ((double) state.getBlockHardness(world, pos) != 0.0D) stack.damageItem(1, entity);
+        if (!world.isRemote && (double) state.getBlockHardness(world, pos) != 0.0D) stack.damageItem(1, entity);
         return true;
     }
 

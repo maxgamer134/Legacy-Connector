@@ -113,6 +113,39 @@ class RepeatedEnumNamesTest {
                 legacyconnector.v1_12_2.net.minecraftforge.common.EnumPlantType.getPlantType("lctest_plant"));
     }
 
+    /** Java builds a static final field into the code it compiles, so the array behind values() may not be one. */
+    @Test
+    void theArrayOfAnExtendableEnumIsNotFinal() throws Exception {
+        for (Class<?> type : new Class<?>[] {Item.ToolMaterial.class, ItemArmor.ArmorMaterial.class, legacyconnector.v1_7_10.net.minecraft.item.EnumAction.class,
+                EnumEnchantmentType.class, EnumRarity.class, legacyconnector.v1_12_2.net.minecraft.item.Item.ToolMaterial.class,
+                org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantmentCategory.class}) {
+            assertFalse(java.lang.reflect.Modifier.isFinal(type.getDeclaredField("$VALUES").getModifiers()), type.getName());
+        }
+    }
+
+    /** A values() in much use kept answering the array from before; Class keeps copies of its own for valueOf, EnumMap and EnumSet. */
+    @Test
+    void anEnumInMuchUseShowsWhatIsAdded() throws Exception {
+        String name = "LCTEST_HOT";
+        assertThrows(IllegalArgumentException.class, () -> EnumEnchantmentType.valueOf(name));
+        assertFalse(EnumSet.allOf(EnumEnchantmentType.class).isEmpty());
+        long seen = 0;
+        for (int round = 0; round < 20; round++) { // the compiler works beside the test: many calls, and time for it between them
+            for (int i = 0; i < 50_000; i++) seen += EnumEnchantmentType.values().length;
+            Thread.sleep(50);
+        }
+        assertTrue(seen > 0);
+        int before = EnumEnchantmentType.values().length;
+        var added = legacyconnector.v1_12_2.net.minecraftforge.common.util.EnumHelper.addEnchantmentType(name, i -> true);
+        assertEquals(before + 1, EnumEnchantmentType.values().length);
+        assertSame(added, EnumEnchantmentType.values()[before]);
+        assertSame(added, EnumEnchantmentType.valueOf(name));
+        assertTrue(EnumSet.allOf(EnumEnchantmentType.class).contains(added));
+        EnumMap<EnumEnchantmentType, String> map = new EnumMap<>(EnumEnchantmentType.class);
+        map.put(added, "added");
+        assertEquals("added", map.get(added));
+    }
+
     @Test
     void theInPlaceVersionsCreate() {
         // the extender of these versions writes a loop over values() into create: a name that is there, in any case, answers its constant

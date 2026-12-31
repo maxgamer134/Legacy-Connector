@@ -88,7 +88,9 @@ public final class RegistryNames1182 {
         if (setter.isEmpty()) return;
         try {
             setter.get().invoke(entry, id);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (IllegalAccessException | RuntimeException e) {
+            org.kylebeep.legacyconnector.core.degraded.FailedCalls.report(entry.getClass(), "setRegistryName could not be called, the entry keeps no name of its own", e);
+        } catch (java.lang.reflect.InvocationTargetException e) {
             // Forge refused a second name too ("Attempted to set registry name with existing registry name!"): the first one stays
         }
     }
@@ -126,7 +128,7 @@ public final class RegistryNames1182 {
             try {
                 return (ResourceLocation) method.get().invoke(entry);
             } catch (ReflectiveOperationException | RuntimeException e) {
-                // fall through to the registries
+                org.kylebeep.legacyconnector.core.degraded.FailedCalls.report(entry.getClass(), "getRegistryName() failed, the name the registry has is used", e);
             } finally {
                 ASKING.set(outer);
             }

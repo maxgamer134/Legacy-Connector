@@ -517,7 +517,7 @@ net/neoforged/fml/loading/FMLEnvironment	production	Z	-	none	legacyconnector/v1_
 # 2026-12-15 (recipes): Forge 1.20.1's FluidStack.CODEC read {FluidName, Amount, Tag}; NeoForge's reads {id, amount, components}. A mod's recipe or
 # block entity codec built on it reads both forms (LegacyFluidStackCodec)
 net/neoforged/neoforge/fluids/FluidStack	CODEC	Lcom/mojang/serialization/Codec;	-	none	LegacyFluidStackCodec.legacyCodec
-# the same for items: 1.20.1's ItemStack.CODEC read {id, Count, tag}, 1.21.1's passes over Count and tag (LegacyItemStackCodec)
+# the same for items: 1.20.1's ItemStack.CODEC read and wrote {id, Count, tag}, 1.21.1's passes over Count and tag (LegacyItemStackCodec)
 net/minecraft/world/item/ItemStack	CODEC	Lcom/mojang/serialization/Codec;	-	none	LegacyItemStackCodec.legacyCodec
 # FML: FMLEnvironment.naming ("srg" in a release game, as Forge answered there; Registrate's dev check reads it)
 net/neoforged/fml/loading/FMLEnvironment	naming	Ljava/lang/String;	-	none	legacyconnector/v1_20_1/Early1201.naming

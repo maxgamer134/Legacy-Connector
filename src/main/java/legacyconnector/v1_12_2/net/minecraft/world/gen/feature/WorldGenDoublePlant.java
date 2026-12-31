@@ -11,8 +11,26 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 public class WorldGenDoublePlant extends WorldGenerator {
     private net.minecraft.world.level.block.Block mcc$plant;
 
+    /** Only of the one generator all biomes share: the plant each thread chose last. Two chunks are decorated at once, 1.12 did one after the other. */
+    private final ThreadLocal<net.minecraft.world.level.block.Block[]> mcc$ofThread;
+
     public WorldGenDoublePlant() {
+        this(null);
+    }
+
+    private WorldGenDoublePlant(ThreadLocal<net.minecraft.world.level.block.Block[]> ofThread) {
         super(false);
+        this.mcc$ofThread = ofThread;
+    }
+
+    /** {@code Biome.DOUBLE_PLANT_GENERATOR}: what a thread chooses is what that thread places. */
+    public static WorldGenDoublePlant mcc$shared() {
+        return new WorldGenDoublePlant(new ThreadLocal<>());
+    }
+
+    private net.minecraft.world.level.block.Block mcc$chosen() {
+        var mine = mcc$ofThread == null ? null : mcc$ofThread.get();
+        return mine != null ? mine[0] : mcc$plant;
     }
 
     /** Selects the plant that {@link #generate} scatters (1.12 signature of {@link #mcc$setPlantType}). */
@@ -22,7 +40,7 @@ public class WorldGenDoublePlant extends WorldGenerator {
 
     /** The legacy plant type by its constant name (SUNFLOWER, SYRINGA, GRASS, FERN, ROSE, PAEONIA). */
     public void mcc$setPlantType(String name) {
-        this.mcc$plant = name == null ? null : switch (name) {
+        net.minecraft.world.level.block.Block chosen = name == null ? null : switch (name) {
             case "SUNFLOWER" -> net.minecraft.world.level.block.Blocks.SUNFLOWER;
             case "SYRINGA" -> net.minecraft.world.level.block.Blocks.LILAC;
             case "GRASS" -> net.minecraft.world.level.block.Blocks.TALL_GRASS;
@@ -31,17 +49,20 @@ public class WorldGenDoublePlant extends WorldGenerator {
             case "PAEONIA" -> net.minecraft.world.level.block.Blocks.PEONY;
             default -> null;
         };
+        this.mcc$plant = chosen;
+        if (mcc$ofThread != null) mcc$ofThread.set(new net.minecraft.world.level.block.Block[] {chosen});
     }
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
-        if (mcc$plant == null) {
+        var plant = mcc$chosen();
+        if (plant == null) {
             return org.kylebeep.legacyconnector.v1_12_2.bridge.ModernFeatures1122.place(worldIn, net.minecraft.data.worldgen.features.VegetationFeatures.PATCH_SUNFLOWER, rand, position);
         }
         var access = worldIn == null ? null : worldIn.mcc$access();
         if (access == null || position == null) return false;
         boolean placed = false;
-        var state = mcc$plant.defaultBlockState();
+        var state = plant.defaultBlockState();
         for (int i = 0; i < 64; ++i) {
             BlockPos p = position.add(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
             if (!worldIn.isAirBlock(p) || World.mcc$get$provider(worldIn).isNether() && p.getY() >= 254

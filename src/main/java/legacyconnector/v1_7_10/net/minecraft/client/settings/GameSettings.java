@@ -773,7 +773,7 @@ public class GameSettings {
         try {
             return new KeyBinding(get.apply(net.minecraft.client.Minecraft.getInstance().options));
         } catch (RuntimeException | LinkageError e) {
-            return new KeyBinding(name, 0, "key.categories.misc");
+            return KeyBinding.mcc$gameKey(name);
         }
     }
 

@@ -88,7 +88,18 @@ public final class Buffer1144 {
     /** {@code begin(mode, format)}: a format the mod built element by element is the game's own one with these elements, so its shader is found. */
     public static void begin(CompatBufferBuilder b, int mode, VertexFormat format) {
         if (anyColorless) COLORLESS.remove(b);
+        if (!b.isBuilding()) dropFinished(b);
         org.kylebeep.legacyconnector.v1_16_5.migrate.Render1165.begin(b, mode, Vf1144.known(format));
+    }
+
+    /**
+     * Up to 1.14.4 {@code begin} set the one buffer back, so a draw that was finished ({@code end()}) and never uploaded was gone (read in 1.13.2's and
+     * 1.14.4's {@code BufferBuilder}); 1.15 began to queue them, and there a later draw would show it.
+     */
+    public static void dropFinished(CompatBufferBuilder b) {
+        for (var ended = org.kylebeep.legacyconnector.v1_18_2.migrate.Render1182.poll(b); ended != null; ended = org.kylebeep.legacyconnector.v1_18_2.migrate.Render1182.poll(b)) {
+            if (ended.mesh() != null) ended.mesh().close();
+        }
     }
 
     /**

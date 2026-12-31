@@ -121,26 +121,32 @@ public class MapStorage {
             }
             for (WorldSavedData data : all) {
                 if (!data.isDirty()) continue;
-                saveData(data);
-                data.setDirty(false);
+                if (mcc$written(data)) data.setDirty(false);
             }
         }
     }
 
     /** Writes one saved data to its file at once, changed or not (private in the game, mods open it with an access transformer). The dirty mark stays the caller's. */
     public void saveData(WorldSavedData data) {
-        if (storage == null && files == null) return;
+        mcc$written(data);
+    }
+
+    /** False when the file could not be written: the data stays marked, and the next save tries again. The original forgot the change. */
+    private boolean mcc$written(WorldSavedData data) {
+        if (storage == null && files == null) return true;
         try {
             NBTTagCompound tag = new NBTTagCompound();
             data.writeToNBT(tag);
             if (files != null) {
                 files.write(data.mapName, VERSION, tag.mcc$modern());
-                return;
+                return true;
             }
             org.kylebeep.legacyconnector.core.LayerSavedData.write(storage, file(data.mapName), VERSION, tag.mcc$modern());
             org.kylebeep.legacyconnector.core.HandlerStorage.written();
+            return true;
         } catch (Exception e) {
-            org.slf4j.LoggerFactory.getLogger("LegacyConnector/SavedData").warn("Cannot save legacy saved data {}", data == null ? null : data.mapName, e);
+            if (files == null || files.firstFailure(data == null ? null : data.mapName)) org.slf4j.LoggerFactory.getLogger("LegacyConnector/SavedData").warn("Cannot save legacy saved data {}", data == null ? null : data.mapName, e);
+            return false;
         }
     }
 

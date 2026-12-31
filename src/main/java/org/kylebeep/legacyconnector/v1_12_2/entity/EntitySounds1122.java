@@ -13,12 +13,24 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 
 /**
  * {@code PlaySoundAtEntityEvent} of 1.12.2. {@code World.playSound(player, x, y, z, ...)} posted it for every sound at a place, with the player who is
- * left out as its entity: null for a mob's sound and for most others.
+ * left out as its entity: null for a mob's sound and for most others. That is the server's; a client posted it for its player's own {@code playSound} only.
  */
 public final class EntitySounds1122 implements EntitySounds.Lane {
     public static final EntitySounds1122 LANE = new EntitySounds1122();
 
     private EntitySounds1122() {}
+
+    /** Whether a mod for 1.8 is there, whose client asked and told as its server did. Looked up at the first sound of a client, long after loading. */
+    private static Boolean before19;
+
+    /** Whether 1.12.2 posted no event and told no listener of a sound at a place: its client's world had a {@code playSound} of its own. */
+    public static boolean quiet(net.minecraft.world.level.Level level) {
+        if (level == null || !level.isClientSide()) return false;
+        if (before19 == null) {
+            before19 = org.kylebeep.legacyconnector.core.LegacyMods.all().stream().anyMatch(m -> m.minecraftVersion().startsWith("1.8"));
+        }
+        return !before19;
+    }
 
     /** The event after the mods' handlers, or null when one wants no sound. */
     public static PlaySoundAtEntityEvent asked(Entity entity, SoundEvent sound, SoundCategory category, float volume, float pitch) {
@@ -28,6 +40,7 @@ public final class EntitySounds1122 implements EntitySounds.Lane {
     }
 
     static void ask(Entity entity, PlayLevelSoundEvent sound) {
+        if (quiet(sound.getLevel()) && !(sound instanceof PlayLevelSoundEvent.AtEntity at && at.getEntity() instanceof Player own && own.isLocalPlayer())) return;
         if (sound.getSound() == null || !MinecraftForge.EVENT_BUS.mcc$hasListeners(PlaySoundAtEntityEvent.class)) return;
         SoundEvent legacy = Sounds1122.legacy(sound.getSound().value());
         if (legacy == null) return;

@@ -393,6 +393,15 @@ public final class ResourceCompat {
         return "legacyconnector_raw/" + org.kylebeep.legacyconnector.core.Ids.normalizePath(path);
     }
 
+    /**
+     * Where the translated jar keeps a model or block state as the mod wrote it when the game's copy says something else (the loader's
+     * {@code LegacyResourceConverter.WRITTEN_ROOT}), or null for any other name. Asked after {@link #original(String)}, which a file is never kept beside.
+     */
+    public static String written(String name) {
+        String kept = name.endsWith(".json") ? original(name) : null;
+        return kept == null ? null : "legacyconnector_written/" + kept.substring("legacyconnector_raw/".length());
+    }
+
     /** {@link #original(String)} for a read by class path: the client's own jar held a pack.png and came before the mods', the server's held none. */
     static String originalOnClassPath(String name, boolean server) {
         return !server && (name.equals("pack.png") || name.equals("/pack.png")) ? null : original(name);
@@ -404,12 +413,16 @@ public final class ResourceCompat {
 
     private static URL original(ClassLoader loader, String name) {
         String kept = originalOnClassPath(name);
-        return kept == null ? null : loader.getResource(kept);
+        URL found = kept == null ? null : loader.getResource(kept);
+        String written = found == null ? written(name) : null;
+        return written == null ? found : loader.getResource(written);
     }
 
     private static java.io.InputStream originalStream(ClassLoader loader, String name) {
         String kept = originalOnClassPath(name);
-        return kept == null ? null : loader.getResourceAsStream(kept);
+        java.io.InputStream found = kept == null ? null : loader.getResourceAsStream(kept);
+        String written = found == null ? written(name) : null;
+        return written == null ? found : loader.getResourceAsStream(written);
     }
 
     /**

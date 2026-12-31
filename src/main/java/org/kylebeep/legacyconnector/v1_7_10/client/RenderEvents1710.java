@@ -39,6 +39,21 @@ public final class RenderEvents1710 {
                 sp.mcc$syncInput();
             }
         });
+        // before the coremod hooks, which stood behind the read
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, RenderEvents1710::onInput);
+    }
+
+    private static boolean inputFailed;
+
+    private static void onInput(net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) {
+        if (inputFailed || !(e.getEntity() instanceof net.minecraft.client.player.LocalPlayer local)
+                || !(EntityBridge.wrap(local) instanceof legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP sp)) return;
+        try {
+            sp.mcc$steer(e.getInput(), local.isMovingSlowly(), (float) local.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SNEAKING_SPEED));
+        } catch (RuntimeException | LinkageError ex) {
+            inputFailed = true;
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector").warn("The movement input {} failed; the game's keys count again", sp.movementInput.getClass().getName(), ex);
+        }
     }
 
     private static void onStage(RenderLevelStageEvent e) {

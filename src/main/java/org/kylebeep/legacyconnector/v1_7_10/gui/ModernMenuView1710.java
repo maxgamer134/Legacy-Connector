@@ -16,4 +16,10 @@ public interface ModernMenuView1710 {
 
     /** Runs the container's change detection when a mod listens on it. */
     void mcc$tickCrafters();
+
+    /**
+     * An old screen over this container opens or closes. A window whose slots the game has moved since puts them where the old screen draws them, and back:
+     * the game's own window is announced to mods with the same container and needs its own places.
+     */
+    default void mcc$oldScreen(boolean open) {}
 }

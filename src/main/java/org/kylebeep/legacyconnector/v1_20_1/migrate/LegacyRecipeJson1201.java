@@ -101,7 +101,7 @@ public final class LegacyRecipeJson1201 {
         if (recipes instanceof View view) view.commit();
     }
 
-    private static long fingerprint(JsonElement json) {
+    static long fingerprint(JsonElement json) {
         String s = json == null ? "" : GSON.toJson(json);
         return ((long) s.hashCode() << 32) ^ s.length();
     }

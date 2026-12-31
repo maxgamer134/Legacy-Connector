@@ -126,6 +126,7 @@ public final class LegacyProblems {
             if (!hookInstalled) {
                 hookInstalled = true;
                 Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections(); // hooks of classes loaded since
                     writeReport();
                     org.kylebeep.legacyconnector.core.degraded.Degraded.writeFile("exit");
                 }, "LegacyConnector-problems"));

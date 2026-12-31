@@ -41,7 +41,7 @@ public final class ItemStackNbt {
         if (provider == null || provider == net.minecraft.core.RegistryAccess.EMPTY) // before any server or level: a provider of the built-in registries
             provider = net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.asLookup(),
                     net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.asLookup()));
-        return new net.minecraft.commands.arguments.item.ItemParser(provider).parse(reader);
+        return OldItemArguments1201.parse(new net.minecraft.commands.arguments.item.ItemParser(provider), reader);
     }
 
     /** {@code ItemResult.nbt()}: the tag a 1.20.1 stack of this result would have carried (null when none). */
@@ -70,6 +70,7 @@ public final class ItemStackNbt {
             ItemStack kept = emptied(stack);
             return kept != null ? getTag(kept) : EMPTY_TAGS.isEmpty() ? null : EMPTY_TAGS.get(stack);
         }
+        ItemFluidTag1201.adopt(stack);
         CustomData data = WaitingItemData.adopt(stack, stack.get(DataComponents.CUSTOM_DATA));
         // an explicitly empty custom data is an empty tag, as in 1.20.1 (`if (!hasTag()) setTag(new CompoundTag()); getTag().put(...)` is a common pattern)
         if (data != null) return new LiveItemTag(stack, detach(stack, data)); // live: a mod that mutates what hasTag/getTag handed out keeps working
@@ -293,6 +294,7 @@ public final class ItemStackNbt {
             ItemStack kept = emptied(stack);
             return kept != null ? getOrCreateTag(kept) : EMPTY_TAGS.computeIfAbsent(stack, s -> new CompoundTag());
         }
+        ItemFluidTag1201.adopt(stack);
         CustomData data = WaitingItemData.adopt(stack, stack.get(DataComponents.CUSTOM_DATA));
         LiveItemTag tag = new LiveItemTag(stack, detach(stack, data == null ? CustomData.EMPTY : data));
         tag.absorb(); // asking for a tag to write into: number keys left in the custom data move to their components now (getTag only reads)
@@ -426,6 +428,10 @@ public final class ItemStackNbt {
             CompoundTag was = new CompoundTag();
             if (legacy != null) for (String key : legacy.getAllKeys()) was.putLong(key, fingerprint(legacy.get(key)));
             out.put(WRITTEN, was);
+        } else {
+            // a tag that held another stack: its components would be read before all else
+            out.remove("components");
+            out.remove(WRITTEN);
         }
         return out;
     }
@@ -506,7 +512,7 @@ public final class ItemStackNbt {
     public static ItemStack of(CompoundTag tag) {
         if (tag == null || !tag.contains("id", Tag.TAG_STRING)) return ItemStack.EMPTY;
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("id"));
-        if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) return ItemStack.EMPTY;
+        if (!org.kylebeep.legacyconnector.core.host.HostRegistries.has(BuiltInRegistries.ITEM, id)) return ItemStack.EMPTY;
         Item item = org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, id);
         int count = savedCount(tag);
         if (count != 0 && tag.contains("components", Tag.TAG_COMPOUND)) {
@@ -518,14 +524,14 @@ public final class ItemStackNbt {
             ItemStack parsed = ItemStack.parseOptional(MigrateContext.provider(), modern);
             if (!parsed.isEmpty()) {
                 if (saved > 99) parsed.setCount(saved);
+                takeCaps(parsed, tag); // before the edits, as below
                 applyEdits(parsed, tag);
-                takeCaps(parsed, tag);
                 return parsed;
             }
         }
         ItemStack stack = new ItemStack(item, count);
+        takeCaps(stack, tag); // before the tag: what the item checks in it may ask for a capability, and Forge had read them by then
         if (tag.contains("tag", Tag.TAG_COMPOUND)) setTag(stack, tag.getCompound("tag"));
-        takeCaps(stack, tag);
         loaded(stack, MigrateContext.provider());
         return stack;
     }
@@ -538,6 +544,7 @@ public final class ItemStackNbt {
         legacyconnector.v1_20_1.Caps1201.writeBack(stack);
         CompoundTag caps = stack.get(org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get());
         if (caps != null && !caps.isEmpty()) out.put(FORGE_CAPS, caps.copy());
+        else out.remove(FORGE_CAPS); // a tag that is written again must not keep what the stack had before
     }
 
     /**
@@ -546,6 +553,8 @@ public final class ItemStackNbt {
      */
     private static void takeCaps(ItemStack stack, CompoundTag saved) {
         if (stack.isEmpty() || !saved.contains(FORGE_CAPS) || !org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.isBound()) return;
+        // an earlier build of the layer did not know the key: written into a tag of an original world, its component is the newer one
+        if (!saved.contains(WRITTEN) && stack.has(org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get())) return;
         CompoundTag caps = saved.getCompound(FORGE_CAPS);
         if (caps.isEmpty()) stack.remove(org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get());
         else stack.set(org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get(), caps.copy());

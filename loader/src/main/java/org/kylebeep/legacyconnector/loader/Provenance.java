@@ -54,6 +54,8 @@ public final class Provenance {
         // the version the jar was written for, when it is hosted as another (a 1.16.5 jar runs as 1.20.1): the runtime reads it per module
         if (jar.sourceVersion != null && jar.sourceVersion != jar.version) o.addProperty("sourceVersion", jar.sourceVersion.id());
         if (jar.sourceVersionDetail != null) o.addProperty("sourceVersionDetail", jar.sourceVersionDetail);
+        // written for the plain game: where Forge changed it, the runtime must not go by Forge
+        if (jar.fabric) o.addProperty("modLoader", "fabric");
         o.addProperty("originalFile", jar.fileName());
         o.addProperty("originalSha256", originalSha256);
         JsonArray mods = new JsonArray();

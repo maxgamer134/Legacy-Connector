@@ -811,6 +811,16 @@ public final class CoremodSitesWorld {
     public static final Site TRADE_MATCH = CoremodSites.site("trade matching", new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipeList.class, STACK, STACK, int.class},
             "net/minecraft/village/MerchantRecipeList.func_77203_a(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;I)Lnet/minecraft/village/MerchantRecipe;#replace:func_77398_c()Z").returns(legacyconnector.v1_7_10.net.minecraft.village.MerchantRecipe.class);
 
+    /** EntityPlayer.dropOneItem, at the start: true keeps the held stack. Values: player, whether the whole stack is meant. */
+    public static final Site DROP_HELD = CoremodSites.site("held stack thrown", new Class<?>[] {PLAYER, boolean.class},
+            "net/minecraft/entity/player/EntityPlayer.func_71040_bB(Z)Lnet/minecraft/entity/item/EntityItem;#head",
+            "net/minecraft/entity/player/EntityPlayer.func_71040_bB(Z)Lnet/minecraft/entity/item/EntityItem;#after:aload 0").returns(boolean.class);
+
+    /** {@link #DROP_HELD} (the drop key and the shim's dropOneItem). */
+    public static boolean dropRefused(Object player, boolean all) {
+        return DROP_HELD.listed() && DROP_HELD.active() && DROP_HELD.cancels(player, all);
+    }
+
     /** {@link #SLOT_CLICK}: true when a hook canceled the click. */
     public static boolean slotClickCanceled(legacyconnector.v1_7_10.net.minecraft.inventory.Container container, int slot, int button, int mode, net.minecraft.world.entity.player.Player player) {
         if (!SLOT_CLICK.active()) return false;

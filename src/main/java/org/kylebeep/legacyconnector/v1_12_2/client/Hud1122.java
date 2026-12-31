@@ -61,6 +61,20 @@ public final class Hud1122 {
         else com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
 
+    /** {@link #drawKeepingBlend} for rows of icons: 1.12.2 began at the lowest, whatever stood there; the rows drawn since count for what follows. */
+    public static void drawFromTheBottom(String method) {
+        Gui hud = Minecraft.getInstance().gui;
+        if (hud == null) return;
+        int left = hud.leftHeight, right = hud.rightHeight;
+        hud.leftHeight = hud.rightHeight = 39;
+        try {
+            drawKeepingBlend(method);
+        } finally {
+            hud.leftHeight = Math.max(left, hud.leftHeight);
+            hud.rightHeight = Math.max(right, hud.rightHeight);
+        }
+    }
+
     static Optional<Method> find(String name, int parameters) {
         for (Method m : Gui.class.getDeclaredMethods()) {
             if (m.isSynthetic() || !m.getName().equals(name) || m.getParameterCount() != parameters) continue;
@@ -133,6 +147,24 @@ public final class Hud1122 {
         } finally {
             leftOut = false;
         }
+    }
+
+    /**
+     * Before each layer the game draws within a mod's HUD: the state 1.12.2's own elements began with ({@code GuiIngame.renderHotbar}: colour white;
+     * {@code GuiIngameForge}: blending as usual). Outside such a HUD each event gives the state back at its end; within one the frame of the HUD does so, at the
+     * very end, and what a handler left (a colour nearly see-through) would lie on the next layer.
+     */
+    public static void beforeLayer() {
+        if (gameLayers != null) neutral();
+    }
+
+    /** White, the usual blending, depth tested and written. */
+    public static void neutral() {
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+        com.mojang.blaze3d.systems.RenderSystem.depthFunc(515); // GL_LEQUAL
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
     }
 
     /** Whether the game's own layer {@code name} is not drawn now, because a mod's HUD took its place. */

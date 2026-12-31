@@ -64,6 +64,19 @@ class DispensedItems1710Test {
     }
 
     @Test
+    void aUsedUpStackLeavesTheSlotEmpty() {
+        var apples = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.APPLE, 2);
+        var modern = DispenserBridge.toModern((source, stack) -> {
+            ItemStack.mcc$set$stackSize(stack, ItemStack.mcc$get$stackSize(stack) - 1);
+            return stack;
+        });
+        var left = modern.dispense(null, apples);
+        assertSame(net.minecraft.world.item.Items.APPLE, left.getItem());
+        assertTrue(left.getCount() == 1);
+        assertSame(net.minecraft.world.item.ItemStack.EMPTY, modern.dispense(null, left), "BlockDispenser stored null for a stack of none");
+    }
+
+    @Test
     void armourIsPutOnAndCartsOnRails() {
         assertSame(ArmorItem.DISPENSE_ITEM_BEHAVIOR, registered(new ItemArmor(ItemArmor.ArmorMaterial.IRON, 0, 1)));
         assertNotNull(registered(new ItemMinecart(0)));

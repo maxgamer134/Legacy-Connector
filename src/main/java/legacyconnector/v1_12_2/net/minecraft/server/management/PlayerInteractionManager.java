@@ -227,7 +227,8 @@ public class PlayerInteractionManager {
                 : net.minecraft.world.InteractionHand.MAIN_HAND;
         var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(pos.getX() + hitX, pos.getY() + hitY, pos.getZ() + hitZ),
                 facing == null ? net.minecraft.core.Direction.UP : facing.mcc$modern(), pos.mcc$modern(), false);
-        var result = sp.gameMode.useItemOn(sp, sp.level(), sp.getItemInHand(interaction), interaction, hit);
+        var result = org.kylebeep.legacyconnector.core.PlayerCalls.Asked.clicking(hit.getBlockPos(),
+                () -> sp.gameMode.useItemOn(sp, sp.level(), sp.getItemInHand(interaction), interaction, hit));
         return result.consumesAction() ? legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.SUCCESS
                 : result == net.minecraft.world.InteractionResult.FAIL ? legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.FAIL
                 : legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.PASS;

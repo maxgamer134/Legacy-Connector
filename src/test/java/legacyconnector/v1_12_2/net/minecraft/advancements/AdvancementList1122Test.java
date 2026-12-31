@@ -144,6 +144,22 @@ class AdvancementList1122Test {
         assertSame(before, game.get(before.id()));
     }
 
+    /** What {@code ForgeHooks.loadAdvancements} asks for: only the namespaces of the mods, and none that is in the map already. */
+    @Test
+    void theOnesOfSomeNamespacesAreRead() throws Exception {
+        var more = holder("wires:root", null);
+        var read = new HashMap<>(game.advancements);
+        read.put(more.id(), more);
+        game.advancements = Map.copyOf(read);
+        game.tree().addAll(List.of(more));
+        Map<ResourceLocation, Advancement.Builder> into = new HashMap<>();
+        var own = builder("coils:root");
+        into.put(new ResourceLocation("coils:wire"), own);
+        ServerAdvancementList.read(into, "coils"::equals);
+        assertEquals(Set.of(new ResourceLocation("coils:root"), new ResourceLocation("coils:wire"), new ResourceLocation("coils:spool")), into.keySet());
+        assertSame(own, into.get(new ResourceLocation("coils:wire")));
+    }
+
     private static final class Own extends AdvancementManager {
         int reloads;
 

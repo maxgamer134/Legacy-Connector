@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.compat.nei.RecipeGroups;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Which recipe of a grouped page ({@link RecipeGroups}) EMI shows. EMI has no link between slots: a slot with several stacks shows the one of the
@@ -43,7 +44,7 @@ public final class EmiSteps {
                 parts = new ArrayList<>();
                 // a list shows its parts in turn, a tag its first item (ListEmiIngredient is not part of EMI's API jar)
                 if (slot.getClass().getName().equals("dev.emi.emi.api.stack.ListEmiIngredient")) {
-                    for (Object part : (List<?>) slot.getClass().getMethod("getIngredients").invoke(slot)) parts.add(((EmiIngredient) part).getEmiStacks().get(0));
+                    for (Object part : (List<?>) Declared.publicMethod(slot.getClass(), "getIngredients").invoke(slot)) parts.add(((EmiIngredient) part).getEmiStacks().get(0));
                 } else {
                     parts.add(slot.getEmiStacks().get(0));
                 }

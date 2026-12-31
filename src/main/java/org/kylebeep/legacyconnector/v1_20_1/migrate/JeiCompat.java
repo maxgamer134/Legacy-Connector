@@ -11,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.material.Fluid;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /** JEI 15 (1.20.1) calls against JEI 19 (1.21.1): fluids are holders with component patches, item NBT is the custom data component. */
 public final class JeiCompat {
@@ -362,7 +363,7 @@ public final class JeiCompat {
         try {
             java.lang.reflect.Method m = SUPPLIER_INGREDIENTS.get(supplier.getClass());
             if (m == null) {
-                m = supplier.getClass().getMethod("getIngredients", mezz.jei.api.recipe.RecipeIngredientRole.class);
+                m = Declared.publicMethod(supplier.getClass(), "getIngredients", mezz.jei.api.recipe.RecipeIngredientRole.class);
                 SUPPLIER_INGREDIENTS.put(supplier.getClass(), m);
             }
             return (java.util.Collection<?>) m.invoke(supplier, role);

@@ -12,14 +12,14 @@ public final class ForgeCapabilities {
     }
 
     public static final Capability<IItemHandler> ITEM_HANDLER = CapabilityManager.builtin(IItemHandler.class.getName(),
-            new Capability<>("item_handler", Capabilities.ItemHandler.BLOCK, Capabilities.ItemHandler.ENTITY, Capabilities.ItemHandler.ITEM));
+            new Capability<>("net/minecraftforge/items/IItemHandler", Capabilities.ItemHandler.BLOCK, Capabilities.ItemHandler.ENTITY, Capabilities.ItemHandler.ITEM));
     public static final Capability<IFluidHandler> FLUID_HANDLER = CapabilityManager.builtin(IFluidHandler.class.getName(),
-            new Capability<>("fluid_handler", Capabilities.FluidHandler.BLOCK, Capabilities.FluidHandler.ENTITY, null));
+            new Capability<>("net/minecraftforge/fluids/capability/IFluidHandler", Capabilities.FluidHandler.BLOCK, Capabilities.FluidHandler.ENTITY, null));
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final Capability<IFluidHandlerItem> FLUID_HANDLER_ITEM = CapabilityManager.builtin(IFluidHandlerItem.class.getName(),
-            new Capability("fluid_handler_item", null, null, Capabilities.FluidHandler.ITEM));
+            new Capability("net/minecraftforge/fluids/capability/IFluidHandlerItem", null, null, Capabilities.FluidHandler.ITEM));
     public static final Capability<IEnergyStorage> ENERGY = CapabilityManager.builtin(IEnergyStorage.class.getName(),
-            new Capability<>("energy", Capabilities.EnergyStorage.BLOCK, Capabilities.EnergyStorage.ENTITY, Capabilities.EnergyStorage.ITEM));
+            new Capability<>("net/minecraftforge/energy/IEnergyStorage", Capabilities.EnergyStorage.BLOCK, Capabilities.EnergyStorage.ENTITY, Capabilities.EnergyStorage.ITEM));
 
     static {
         // Forge 36 (1.16.5) and older registered each of them with a storage and a default instance; later Forge versions never ask for either

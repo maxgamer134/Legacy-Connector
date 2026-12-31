@@ -64,6 +64,11 @@ public class ConfigHandler implements IWailaConfigHandler {
         return WailaBridge.INSTANCE.getConfig(key, defaultValue);
     }
 
+    /** Waila's numbers (places and colours of its overlay), which Jade has its own settings for: always the caller's default. */
+    public int getConfig(String category, String key, int defaultValue) {
+        return defaultValue;
+    }
+
     public boolean isServerRequired(String key) {
         return false;
     }

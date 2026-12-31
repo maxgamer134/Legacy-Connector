@@ -76,13 +76,13 @@ public final class LegacyFeatures {
             if (!fluid.isEmpty()) level.scheduleTick(pos, fluid.getType(), 0);
             return true;
         }
-        world.scheduledUpdatesAreImmediate = true;
+        World.mcc$set$scheduledUpdatesAreImmediate(world, true);
         try {
             liquid.updateTick(world, x, y, z, random);
         } catch (RuntimeException e) {
             // a liquid that cannot update during generation just sits there
         } finally {
-            world.scheduledUpdatesAreImmediate = false;
+            World.mcc$set$scheduledUpdatesAreImmediate(world, false);
         }
         return true;
     }

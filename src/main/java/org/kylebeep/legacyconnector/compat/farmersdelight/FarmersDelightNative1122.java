@@ -18,6 +18,7 @@ import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
+import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.BlockBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
@@ -299,7 +300,7 @@ public final class FarmersDelightNative1122 {
 
     private static Object call(Object target, String method) throws ReflectiveOperationException {
         if (target == null) return null;
-        Method m = target.getClass().getMethod(method);
+        Method m = Declared.publicMethod(target.getClass(), method);
         m.setAccessible(true);
         return m.invoke(target);
     }

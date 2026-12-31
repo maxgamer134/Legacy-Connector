@@ -19,6 +19,8 @@ public final class VanillaTextures1122 {
 
     /** "block/old" or "item/old" to the new basename path. */
     private static final Map<String, String> RENAMES = new HashMap<>();
+    /** The other way round; of two old names of one picture the first in the table. */
+    private static final Map<String, String> OLD_NAMES = new HashMap<>();
 
     static {
         try (InputStream in = VanillaTextures1122.class.getResourceAsStream("/legacyconnector/resource/vanilla-texture-renames.tsv")) {
@@ -27,7 +29,10 @@ public final class VanillaTextures1122 {
                 for (String line; (line = r.readLine()) != null; ) {
                     if (line.isEmpty() || line.charAt(0) == '#') continue;
                     String[] f = line.split("\t");
-                    if (f.length >= 3 && (f[0].equals("block") || f[0].equals("item"))) RENAMES.put(f[0] + "/" + f[1], f[0] + "/" + f[2]);
+                    if (f.length >= 3 && (f[0].equals("block") || f[0].equals("item"))) {
+                        RENAMES.put(f[0] + "/" + f[1], f[0] + "/" + f[2]);
+                        OLD_NAMES.putIfAbsent(f[0] + "/" + f[2], f[0] + "/" + f[1]);
+                    }
                 }
             }
         } catch (IOException ignored) {
@@ -41,5 +46,13 @@ public final class VanillaTextures1122 {
         else if (path.startsWith("items/")) path = "item/" + path.substring("items/".length());
         String renamed = RENAMES.get(path);
         return renamed != null ? renamed : path;
+    }
+
+    /** The 1.12.2 path of a 1.21.1 texture path ({@code block/oak_planks} gives {@code blocks/planks_oak}). */
+    public static String legacy(String path) {
+        path = OLD_NAMES.getOrDefault(path, path);
+        if (path.startsWith("block/")) return "blocks/" + path.substring("block/".length());
+        if (path.startsWith("item/")) return "items/" + path.substring("item/".length());
+        return path;
     }
 }

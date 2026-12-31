@@ -152,7 +152,7 @@ public class NBTTagList extends NBTBase {
     public String getStringTagAt(int index) {
         if (index < 0 || index >= mcc$list.size()) return "";
         Tag tag = mcc$list.get(index);
-        return tag instanceof net.minecraft.nbt.StringTag ? tag.getAsString() : NBTBase.mcc$text(tag);
+        return tag instanceof net.minecraft.nbt.StringTag ? org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.saved(tag.getAsString()) : NBTBase.mcc$text(tag);
     }
 
     public int tagCount() {

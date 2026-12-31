@@ -116,7 +116,8 @@ public final class DispenserBridge {
         public net.minecraft.world.item.ItemStack dispense(BlockSource source, net.minecraft.world.item.ItemStack stack) {
             ItemStack legacyStack = ItemStack.mcc$wrap(stack);
             ItemStack rest = legacy.dispense(new Source(source), legacyStack);
-            return rest == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(rest);
+            // BlockDispenser.func_149941_e emptied the slot when nothing was left, it did not keep a stack of none
+            return rest == null || ItemStack.mcc$get$stackSize(rest) <= 0 ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(rest);
         }
     }
 

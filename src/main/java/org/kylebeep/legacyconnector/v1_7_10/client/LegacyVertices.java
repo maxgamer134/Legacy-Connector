@@ -434,6 +434,7 @@ public final class LegacyVertices {
         boolean gui = RenderContext.gui(st) != null;
         st.flatGuiQuad = !s.hasNormal && gui;
         st.noOwnNormal = !s.hasNormal;
+        st.ownNormal = s.hasNormal;
         try {
             for (int q = 0, n = corners.length / 4; q < n; q++) {
                 float fx, fy, fz;
@@ -458,6 +459,7 @@ public final class LegacyVertices {
         } finally {
             st.flatGuiQuad = false;
             st.noOwnNormal = false;
+            st.ownNormal = false;
         }
     }
 
@@ -796,11 +798,13 @@ public final class LegacyVertices {
         st.flatGuiQuad = !s.hasNormal() && gui;
         // not the items lit as a block's top face above: they keep that normal
         st.noOwnNormal = !s.hasNormal() && own == null && !(a.length > 9 && a[9] == RAW_NORMAL);
+        st.ownNormal = s.hasNormal();
         try {
             RenderContext.quad(st, a, b, c, d, fx, fy, fz);
         } finally {
             st.flatGuiQuad = false;
             st.noOwnNormal = false;
+            st.ownNormal = false;
         }
     }
 }

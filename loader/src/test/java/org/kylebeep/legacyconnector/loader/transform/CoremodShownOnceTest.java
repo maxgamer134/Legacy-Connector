@@ -29,7 +29,7 @@ import org.objectweb.asm.tree.ClassNode;
  * one name is not asked about it again: it would find nothing and log a failure (Fisk's Superheroes: "Patching Class ItemBow FAILED!", twice for every class).
  */
 class CoremodShownOnceTest {
-    private static final String ASKED = "legacyconnector.test.shownOnce";
+    static final String ASKED = "legacyconnector.test.shownOnce";
 
     private static ClassWriter type(String name, String iface) {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
@@ -96,7 +96,7 @@ class CoremodShownOnceTest {
     }
 
     /** Notes each name it is asked about, and adds a field to the class {@code qa} only. */
-    private static byte[] transformer() {
+    static byte[] transformer() {
         ClassWriter w = type("my/Transformer", "net/minecraft/launchwrapper/IClassTransformer");
         MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC, "transform", "(Ljava/lang/String;Ljava/lang/String;[B)[B", null, null);
         m.visitCode();
@@ -178,6 +178,32 @@ class CoremodShownOnceTest {
         var changes = CoremodHookScan.changes(transformers, oldClasses(), "1.12.2", c -> {});
         assertEquals(List.of("net/minecraft/test/Patched"), changes.stream().map(CoremodHookScan.Change::className).toList());
         assertEquals("qa qb net.minecraft.test.Other qb", System.clearProperty(ASKED).strip());
+    }
+
+    /** A class of Forge's own names Minecraft's by their obfuscated names in its jar: what a coremod changed is listed in the deobfuscated ones. */
+    @Test
+    void aClassOfForgesOwnIsShownLikeMinecrafts(@TempDir(cleanup = CleanupMode.NEVER) Path dir) throws Exception {
+        String gen = "net/minecraftforge/event/terraingen/TerrainGen", shown = gen.replace('/', '.');
+        ClassNode c = new ClassNode();
+        new ClassReader(transformer()).accept(c, 0);
+        for (var m : c.methods) for (var i : m.instructions) if (i instanceof org.objectweb.asm.tree.LdcInsnNode l && "qa".equals(l.cst)) l.cst = shown;
+        ClassWriter patches = new ClassWriter(0);
+        c.accept(patches);
+        ClassWriter w = type(gen, null);
+        w.visitField(Opcodes.ACC_PUBLIC, "world", "Lqa;", null, null).visitEnd();
+        w.visitEnd();
+        Path jar = dir.resolve("forge.jar");
+        try (var zip = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(jar))) {
+            zip.putNextEntry(new java.util.zip.ZipEntry(gen + ".class"));
+            zip.write(w.toByteArray());
+        }
+        var transformers = load(dir, patches.toByteArray());
+        System.clearProperty(ASKED);
+        var changes = CoremodHookScan.forgeChanges(transformers, ForgeBinPatches.of(jar), oldClasses(), "1.12.2");
+        assertEquals(shown, System.clearProperty(ASKED).strip(), "shown once");
+        assertEquals(List.of(gen), changes.stream().map(CoremodHookScan.Change::className).toList());
+        assertEquals("Lnet/minecraft/test/Patched;", changes.getFirst().before().fields.getFirst().desc);
+        assertEquals(List.of("world", "added"), changes.getFirst().after().fields.stream().map(f -> f.name).toList());
     }
 
     @Test
@@ -324,7 +350,7 @@ class CoremodShownOnceTest {
         assertTrue(node.methods.stream().anyMatch(x -> x.name.equals("added")));
     }
 
-    private static LegacyCoreModTransformers load(Path dir, byte[] transformer) throws Exception {
+    static LegacyCoreModTransformers load(Path dir, byte[] transformer) throws Exception {
         return load(dir, plugin(), transformer, null, null);
     }
 
@@ -347,7 +373,7 @@ class CoremodShownOnceTest {
         return LegacyCoreModTransformers.load(List.of(jar), cache, dir, "CLIENT", Files.createDirectories(dir.resolve("runtime")), LegacyVersion.V1_12_2);
     }
 
-    private static CoremodHookScan.OldClasses oldClasses() {
+    static CoremodHookScan.OldClasses oldClasses() {
         var classes = new TreeMap<String, byte[]>();
         for (String name : new String[] {"qa", "qb"}) {
             ClassWriter w = type(name, null);

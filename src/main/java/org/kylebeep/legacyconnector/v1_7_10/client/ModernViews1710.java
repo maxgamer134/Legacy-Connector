@@ -853,8 +853,8 @@ public final class ModernViews1710 {
         for (GuiButton b : placed.added()) {
             ButtonWidget widget = new ButtonWidget(placed.view(), b);
             widgets.add(widget);
-            e.addListener(widget);
         }
+        org.kylebeep.legacyconnector.client.OptionRows.place(screen, widgets, e::addListener);
         org.kylebeep.legacyconnector.client.ResizedScreens.watch(screen, resized -> replaceButtons(resized, widgets));
     }
 
@@ -1047,6 +1047,13 @@ public final class ModernViews1710 {
             return view;
         }
 
+        private boolean inRow;
+
+        @Override
+        public void mcc$inRow() {
+            inRow = true;
+        }
+
         ButtonWidget(GuiScreen view, GuiButton button) {
             super(button.xPosition, button.yPosition, button.width, button.height, Component.literal(button.displayString == null ? "" : button.displayString));
             this.view = view;
@@ -1067,6 +1074,10 @@ public final class ModernViews1710 {
             if (window != null && window.getGuiLeft() != windowLeft) {
                 button.xPosition += window.getGuiLeft() - windowLeft;
                 windowLeft = window.getGuiLeft();
+            }
+            if (inRow) {
+                button.xPosition = getX();
+                button.yPosition = getY();
             }
             setX(button.xPosition);
             setY(button.yPosition);

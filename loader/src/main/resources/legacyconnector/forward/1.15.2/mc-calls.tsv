@@ -1405,6 +1405,8 @@ org/kylebeep/legacyconnector/v1_18_2/world/BiomeDictionary1182	getBiomes	(Lorg/k
 # the text of a jigsaw element was Single[location] (1.16: Single[Left[location]]); mods compare it to find one of the game's own (PoolElementNames1152)
 java/lang/Object	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 java/lang/String	valueOf	(Ljava/lang/Object;)Ljava/lang/String;	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	stringOf	(Ljava/lang/Object;)Ljava/lang/String;
+java/lang/StringBuilder	append	(Ljava/lang/Object;)Ljava/lang/StringBuilder;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	append	(Ljava/lang/StringBuilder;Ljava/lang/Object;)Ljava/lang/StringBuilder;
+java/lang/StringBuffer	append	(Ljava/lang/Object;)Ljava/lang/StringBuffer;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	append	(Ljava/lang/StringBuffer;Ljava/lang/Object;)Ljava/lang/StringBuffer;
 net/minecraft/world/level/levelgen/structure/pools/StructurePoolElement	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 net/minecraft/world/level/levelgen/structure/pools/SinglePoolElement	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 net/minecraft/world/level/levelgen/structure/pools/ListPoolElement	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_15_2/migrate/PoolElementNames1152	objectName	(Ljava/lang/Object;)Ljava/lang/String;

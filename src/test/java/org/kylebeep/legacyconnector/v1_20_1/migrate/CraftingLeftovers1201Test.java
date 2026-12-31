@@ -102,6 +102,15 @@ class CraftingLeftovers1201Test {
         only(RecipeCompat.getRemainingItems(new AnyCraft(), grid(3, 3, 0, Items.MILK_BUCKET, 8, Items.SUGAR)), 9, 0, Items.BUCKET);
     }
 
+    /** A mod's grid of two by two with a slot for a tool behind it. */
+    @Test
+    void aSlotBesideTheGridLeavesItsBucketToo() {
+        NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
+        items.set(0, new ItemStack(Items.MILK_BUCKET));
+        items.set(4, new ItemStack(Items.WATER_BUCKET));
+        only(RecipeCompat.getRemainingItems(new AnyCraft(), new TransientCraftingContainer(null, 2, 2, items)), 5, 0, Items.BUCKET, 4, Items.BUCKET);
+    }
+
     @Test
     void anEmptyGridHasAnEntryPerSlotToo() {
         only(RecipeCompat.getRemainingItems(new AnyCraft(), grid(3, 3)), 9);

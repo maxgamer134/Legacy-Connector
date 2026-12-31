@@ -55,6 +55,54 @@ class CoremodPlaceKeys1122Test {
         });
     }
 
+    /** Hooks that keep a slot locked: the key of the click's start, and whether the click goes on when the hook answers true. */
+    @Test
+    void theStartOfAClickAndOfADrop() {
+        String box = MC + "inventory/Container", stack = "L" + MC + "item/ItemStack;", click = "(IIL" + MC + "inventory/ClickType;L" + PLAYER + ";)" + stack;
+        Consumer<MethodNode> empty = m -> m.visitFieldInsn(Opcodes.GETSTATIC, MC + "item/ItemStack", "field_190927_a", stack);
+        for (int jump : new int[] {Opcodes.IFEQ, Opcodes.IFNE}) {
+            Consumer<MethodNode> locked = m -> {
+                load(m, 0);
+                m.visitVarInsn(Opcodes.ILOAD, 1);
+                load(m, 4);
+                hook(m, "(L" + box + ";IL" + PLAYER + ";)Z");
+                Label on = new Label();
+                m.visitJumpInsn(jump, on);
+                empty.accept(m);
+                m.visitInsn(Opcodes.ARETURN);
+                m.visitLabel(on);
+            };
+            Consumer<MethodNode> rest = m -> {
+                empty.accept(m);
+                m.visitVarInsn(Opcodes.ASTORE, 5);
+                load(m, 4);
+                m.visitFieldInsn(Opcodes.GETFIELD, PLAYER, "field_71071_by", "L" + MC + "entity/player/InventoryPlayer;");
+                m.visitVarInsn(Opcodes.ASTORE, 6);
+                load(m, 5);
+                m.visitInsn(Opcodes.ARETURN);
+            };
+            key("head", box, "func_184996_a", click, NOTHING, locked, rest);
+            var hooks = CoremodHookDiscovery.hooks(node(box, "func_184996_a", click, rest), node(box, "func_184996_a", click, locked.andThen(rest)));
+            assertEquals(jump == Opcodes.IFNE ? CoremodHookDiscovery.RETURNS_ON_FALSE : "", hooks.getFirst().combineOp());
+        }
+        key("after:aload 0", PLAYER, "func_71040_bB", "(Z)L" + MC + "entity/item/EntityItem;", NOTHING, m -> {
+            load(m, 0);
+            m.visitVarInsn(Opcodes.ILOAD, 1);
+            hook(m, "(L" + PLAYER + ";Z)Z");
+            Label on = new Label();
+            m.visitJumpInsn(Opcodes.IFEQ, on);
+            m.visitInsn(Opcodes.ACONST_NULL);
+            m.visitInsn(Opcodes.ARETURN);
+            m.visitLabel(on);
+        }, m -> {
+            load(m, 0);
+            m.visitFieldInsn(Opcodes.GETFIELD, PLAYER, "field_71071_by", "L" + MC + "entity/player/InventoryPlayer;");
+            m.visitInsn(Opcodes.POP);
+            m.visitInsn(Opcodes.ACONST_NULL);
+            m.visitInsn(Opcodes.ARETURN);
+        });
+    }
+
     @Test
     void theStartOfAnItemEntitysDamage() {
         key("after:aload 0", MC + "entity/item/EntityItem", "func_70097_a", "(L" + MC + "util/DamageSource;F)Z", NOTHING, m -> {

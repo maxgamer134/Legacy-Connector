@@ -7,6 +7,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.component.CustomData;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Helpers of 1.20.1 calls that 1.21.1 dropped or changed (ATM 9 gap round three, 2026-11-13): the Architectury 13 networking calls and fluid stacks.
@@ -34,9 +35,9 @@ public final class Round3Compat {
     public static void fluidSetTag(Object stack, CompoundTag tag) {
         try {
             if (tag == null || tag.isEmpty()) {
-                stack.getClass().getMethod("remove", net.minecraft.core.component.DataComponentType.class).invoke(stack, DataComponents.CUSTOM_DATA);
+                Declared.publicMethod(stack.getClass(), "remove", net.minecraft.core.component.DataComponentType.class).invoke(stack, DataComponents.CUSTOM_DATA);
             } else {
-                stack.getClass().getMethod("set", net.minecraft.core.component.DataComponentType.class, Object.class).invoke(stack, DataComponents.CUSTOM_DATA, CustomData.of(tag.copy()));
+                Declared.publicMethod(stack.getClass(), "set", net.minecraft.core.component.DataComponentType.class, Object.class).invoke(stack, DataComponents.CUSTOM_DATA, CustomData.of(tag.copy()));
             }
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Architectury FluidStack components are not available", e);
@@ -46,7 +47,7 @@ public final class Round3Compat {
     /** {@code FluidStack.write(CompoundTag)}: writes the stack into the tag and returns it (13 writes into a fresh tag and returns that). */
     public static CompoundTag fluidWrite(Object stack, CompoundTag into) {
         try {
-            var m = stack.getClass().getMethod("write", net.minecraft.core.HolderLookup.Provider.class, Tag.class);
+            var m = Declared.publicMethod(stack.getClass(), "write", net.minecraft.core.HolderLookup.Provider.class, Tag.class);
             Tag written = (Tag) m.invoke(stack, MigrateContext.provider(), new CompoundTag());
             if (into == null) into = new CompoundTag();
             if (written instanceof CompoundTag c) into.merge(c);

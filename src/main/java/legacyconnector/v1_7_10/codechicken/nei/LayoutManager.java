@@ -65,12 +65,15 @@ public class LayoutManager {
         return INSTANCE;
     }
 
+    /** The item of the viewer's list at the position. */
     public ItemStack getStackUnderMouse(GuiContainer gui, int mousex, int mousey) {
-        return null;
+        if (NEIClientConfig.isHidden() || !NEIClientConfig.isEnabled() || itemPanel == null) return null;
+        var slot = itemPanel.getSlotMouseOver(mousex, mousey);
+        return slot == null ? null : slot.item;
     }
 
     public static boolean isHidden() {
-        return true;
+        return NEIClientConfig.isHidden();
     }
 
     /** The style of that id, the first one when there is none. */
