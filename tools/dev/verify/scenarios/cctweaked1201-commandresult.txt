@@ -14,13 +14,21 @@ cmd /setblock 0 -60 2 computercraft:computer_command
 wait 10
 useat 0 -60 2
 expect within 20 (?i)command computer|craftos :: (function(){try{var t=mc.screen.getMenu().getTerminal(),o='';for(var i=0;i<t.getHeight();i++)o+=t.getLine(i).toString().trim()+'|';return o;}catch(e){return 'error '+e;}})()
+# the first word is typed alone: at the space the computer asks the server for its commands and takes no letters until the answer is there
+type exec warm
+wait 40
+key 257
+wait 20
+type clear
+key 257
+wait 20
 type exec time set 6000
 key 257
 expect within 20 \|Success\| :: (function(){try{var t=mc.screen.getMenu().getTerminal(),o='';for(var i=0;i<t.getHeight();i++)o+=t.getLine(i).toString().trim()+'|';return o;}catch(e){return 'error '+e;}})()
 type clear
 key 257
 wait 20
-type exec kill @e[type=minecraft:cow]
+type exec kill @e[type=minecraft:wither]
 key 257
 expect within 20 \|Failed\| :: (function(){try{var t=mc.screen.getMenu().getTerminal(),o='';for(var i=0;i<t.getHeight();i++)o+=t.getLine(i).toString().trim()+'|';return o;}catch(e){return 'error '+e;}})()
 shot commandcomputer
