@@ -102,6 +102,7 @@ class DrawnOnce1122Test {
     @BeforeEach
     void game() throws Exception {
         GameForTests.boot();
+        GameForTests.entities();
         CALLS.clear();
         context = Allocated.of(EntityRendererProvider.Context.class);
         Dispatcher.renderer = new Game(context);
