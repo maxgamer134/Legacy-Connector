@@ -1,6 +1,7 @@
 # IndustrialCraft 2 (1.12.2): the scanner's slot gets its answer from the server, filled fluid cells have their own fluid's texture, and the volume bar
 # is a row of the sound options' list.
 mods: 1.12.2 industrialcraft-2-2.8.221-ex112
+failures: all
 wait 60
 cmd /fill -6 148 -6 6 148 6 minecraft:stone
 cmd /fill -6 149 -6 6 156 6 minecraft:air
