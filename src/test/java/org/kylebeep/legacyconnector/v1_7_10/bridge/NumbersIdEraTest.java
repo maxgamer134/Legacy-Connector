@@ -269,8 +269,8 @@ class NumbersIdEraTest {
             today.putIfAbsent(block(modern), modern);
         }
         for (var modern : BuiltInRegistries.ITEM) {
-            // (another test's items, registered past the bridge, have no name)
-            if (modern == Items.AIR || item(modern) == null || BuiltInRegistries.ITEM.getKey(modern).getNamespace().equals("testmod")) continue;
+            // (another test's items stay in the registry too)
+            if (modern == Items.AIR || !BuiltInRegistries.ITEM.getKey(modern).getNamespace().equals("minecraft") || item(modern) == null) continue;
             all.put(1_000_000 + Ids.itemId(item(modern)), item(modern));
             today.putIfAbsent(item(modern), BuiltInRegistries.ITEM.getKey(modern) + " " + modern.getClass().getName());
         }
