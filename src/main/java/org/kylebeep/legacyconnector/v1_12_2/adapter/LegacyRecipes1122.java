@@ -495,8 +495,7 @@ public final class LegacyRecipes1122 {
 
         private legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient own() {
             IRecipe r = LegacyRecipes1122.legacy(legacy);
-            var slots = r instanceof legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes s ? s.recipeItems
-                    : r instanceof legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapelessRecipes s ? s.recipeItems : null;
+            var slots = r instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.ListedGrid1122 s ? s.mcc$items() : null;
             var all = slots == null || slot < 0 || slot >= slots.size() ? null : slots.get(slot);
             if (part < 0) return all;
             return all instanceof legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CompoundIngredient c

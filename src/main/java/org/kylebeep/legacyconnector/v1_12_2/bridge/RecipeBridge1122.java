@@ -18,8 +18,6 @@ import java.util.function.Supplier;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient;
-import legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes;
-import legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapelessRecipes;
 import legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary;
 import legacyconnector.v1_12_2.net.minecraftforge.oredict.OreIngredient;
 import legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CompoundIngredient;
@@ -221,10 +219,10 @@ public final class RecipeBridge1122 {
 
     /** The recipe as data; null when it has no form there (recorded as dropped, if it is of a class that should have one). */
     private static JsonObject crafting(IRecipe r) {
-        JsonObject json = r instanceof ShapedRecipes s ? shaped(s) : r instanceof ShapelessRecipes s ? shapeless(s) : null;
+        JsonObject json = !(r instanceof ListedGrid1122 s) ? null : s.mcc$shaped() ? shaped(r, s) : shapeless(r, s);
         var name = r.getRegistryName();
         if (json == null) {
-            if (r instanceof ShapedRecipes || r instanceof ShapelessRecipes) {
+            if (r instanceof ListedGrid1122) {
                 dropped(r, "an ingredient cannot be expressed (missing item or empty ore name)");
                 return null;
             }
@@ -235,7 +233,7 @@ public final class RecipeBridge1122 {
             json.addProperty("legacy", name.toString());
         } else if (LegacyRecipes1122.overridesLogic(r)) {
             // the mod's own matching or result (upgrades keeping NBT, kits that fit one tier): the pattern is the data pack's, the logic the legacy object's
-            json.addProperty("type", r instanceof ShapedRecipes ? LegacyRecipes1122.shapedType() : LegacyRecipes1122.shapelessType());
+            json.addProperty("type", r instanceof ListedGrid1122 s && s.mcc$shaped() ? LegacyRecipes1122.shapedType() : LegacyRecipes1122.shapelessType());
             json.addProperty("legacy", name.toString());
         }
         return json;
@@ -248,7 +246,7 @@ public final class RecipeBridge1122 {
     static synchronized byte[] inPlace(IRecipe r) {
         try {
             JsonObject json = null;
-            if (!(r instanceof ShapedRecipes) && !(r instanceof ShapelessRecipes) && !r.isDynamic() && LegacyRecipes1122.overridesLogic(r)) {
+            if (!(r instanceof ListedGrid1122) && !r.isDynamic() && LegacyRecipes1122.overridesLogic(r)) {
                 List<Ingredient> listed = new ArrayList<>();
                 for (Ingredient ing : r.getIngredients()) listed.add(ing == null || ing == Ingredient.EMPTY ? Ingredient.EMPTY : Ingredient.fromStacks(ing.mcc$listedStacks()));
                 if (!listed.isEmpty()) {
@@ -318,8 +316,8 @@ public final class RecipeBridge1122 {
                 name == null ? "(unnamed)" : UnitIds1122.modernModId(name.getNamespace()), String.valueOf(name), why);
     }
 
-    private static JsonObject shaped(ShapedRecipes s) {
-        return pattern(s, "minecraft:crafting_shaped", s.recipeWidth, s.recipeHeight, s.recipeItems, s.getRecipeOutput());
+    private static JsonObject shaped(IRecipe r, ListedGrid1122 s) {
+        return pattern(r, "minecraft:crafting_shaped", s.mcc$width(), s.mcc$height(), s.mcc$items(), r.getRecipeOutput());
     }
 
     /** {@code owner}: the crafting recipe a mod's own ingredient is asked through ({@link #ingredient(IRecipe, List, int)}), or null. */
@@ -359,8 +357,8 @@ public final class RecipeBridge1122 {
         return o;
     }
 
-    private static JsonObject shapeless(ShapelessRecipes s) {
-        return list(s, "minecraft:crafting_shapeless", s.recipeItems, s.getRecipeOutput());
+    private static JsonObject shapeless(IRecipe r, ListedGrid1122 s) {
+        return list(r, "minecraft:crafting_shapeless", s.mcc$items(), r.getRecipeOutput());
     }
 
     private static JsonObject list(IRecipe owner, String type, List<Ingredient> input, ItemStack output) {
@@ -398,7 +396,7 @@ public final class RecipeBridge1122 {
     static JsonElement ingredient(IRecipe r, List<Ingredient> slots, int slot) {
         Ingredient ing = slots.get(slot);
         if (ing == null || ing == Ingredient.EMPTY || !ownMatching(ing)) return ingredient(ing);
-        if (r instanceof ShapelessRecipes && slots.stream().allMatch(i -> i == null || i.isSimple())) {
+        if (r instanceof ListedGrid1122 s && !s.mcc$shaped() && slots.stream().allMatch(i -> i == null || i.isSimple())) {
             List<ItemStack> counted = new ArrayList<>();
             for (int packed : ing.getValidItemStacksPacked()) {
                 counted.add(legacyconnector.v1_12_2.net.minecraft.client.util.RecipeItemHelper.unpack(packed));
