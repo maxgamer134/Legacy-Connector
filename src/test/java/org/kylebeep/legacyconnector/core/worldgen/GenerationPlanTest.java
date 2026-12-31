@@ -523,7 +523,7 @@ class GenerationPlanTest {
             public List<String> parents(String name) {
                 return name.startsWith("game/") || name.equals("java/lang/Object") ? List.of() : null;
             }
-        }).strip().split("\t", -1);
+        }).lines().findFirst().orElseThrow().split("\t", -1); // its last columns may be empty
     }
 
     /**
@@ -537,6 +537,7 @@ class GenerationPlanTest {
         assertTrue(row[4].contains("Tidy.x") && row[4].contains("Tidy.buffer"), row[4]);
         var lock = LegacyModLocks.of(java.sql.Driver.class);
         var generator = new Tidy();
+        assertEquals(9, row.length);
         // for certain: the first call stands still in its turn while a free one begins, runs and ends
         long[] beside = new long[1];
         GenerationPlan.run(lock, generator, "generate", null, 0, 0, g -> {
