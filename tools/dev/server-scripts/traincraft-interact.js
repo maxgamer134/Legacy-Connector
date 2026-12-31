@@ -8,7 +8,7 @@ function legacyOf(e) { return Java.type("org.kylebeep.legacyconnector.v1_7_10.br
 function colorOf(e) { try { return String(legacyOf(e).getColor()); } catch (ex) { return "?" + ex; } }
 function tryUse(e, id) {
   var p = fp();
-  p.getInventory().setItem(p.getInventory().selected, modItem(id, 4));
+  p.getInventory().setItem(Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').getInt(p.getInventory()), modItem(id, 4));
   var before = colorOf(e);
   var r = "?";
   try { r = String(p.interactOn(e, Hand.MAIN_HAND)); } catch (ex) { r = "threw " + ex; }
@@ -40,7 +40,7 @@ if (tick == 0) {
   var P = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");
   ["minecraft:red_dye", "minecraft:blue_dye", "minecraft:coal", "minecraft:lava_bucket"].forEach(function (id) {
     var p = fp();
-    p.getInventory().setItem(p.getInventory().selected, modItem(id, 4));
+    p.getInventory().setItem(Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').getInt(p.getInventory()), modItem(id, 4));
     var pl = P.wrap(p);
     var cur = pl.inventory.getCurrentItem();
     var r;

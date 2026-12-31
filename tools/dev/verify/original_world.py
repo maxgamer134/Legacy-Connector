@@ -627,7 +627,7 @@ def build(spec, destination, jars):
         if server.process.poll() is None:
             server.process.kill()
     server.drain()
-    said = [line for line in server.log if re.search(r"Block placed|placed|[Ss]ummoned|Changed the block|<--|Unknown|Incorrect argument|Unable|Cannot|Invalid|Usage|[Ee]rror|Exception", line)]
+    said = [line for line in server.log if re.search(r"Block placed|placed|has the following|[Ss]ummoned|Changed the block|<--|Unknown|Incorrect argument|Unable|Cannot|Invalid|Usage|[Ee]rror|Exception", line)]
     print("original_world: the original server said:\n%s" % "\n".join(said[-60:]))
     if modern(plan["mc"]):
         for x, z in ((0, 0), (1, 0), (0, 1), (1, 1)):

@@ -1,0 +1,51 @@
+# The Lord of the Rings Mod (1.7.10) keeps the biome variants of every chunk in a map, writes them with the chunk, and every 100 ticks drops those of chunks that
+# do not "exist". Beside new land the game reads saved chunks only as far as it needs, and it saves a dropped chunk some ticks later: the variants stay then, too.
+# The mod gives the ground of its fixed villages no variants, so A is the first place east of one that has them (vPlace).
+#   A: land is made, its variants noted; far away, it is saved and let go. B: new land beside it, for four rounds of the mod's tidying. Back at A, and once more
+#   after everything was written again and the world was closed and opened: every noted chunk has the variants it was made with.
+# Control: the build before the repair (missing is not 0 at the first look, changed is not 0 at the second: a chunk saved without its variants gets plain ones).
+#   NOPERF=1 tools/dev/verify-client.sh lotr1710-variants-kept
+mods: 1.7.10 LOTRMod
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(5));mc.options.broadcastOptions();'view'
+js vS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=null,it=server.getAllLevels().iterator();while(it.hasNext()){var k=it.next();if(String(k.dimension().location())=='lotr:middle_earth')l=k;}o=String(f(l,p));}catch(e){o='error '+e;}});log.info('VARIANTS '+o);return o;}; 'ready'
+js vMap=function(){var f=Java.type('lotr.common.world.biome.variant.LOTRBiomeVariantStorage').class.getDeclaredField('chunkVariantMap');f.setAccessible(true);var r={};f.get(null).values().forEach(function(m){m.forEach(function(k,v){r[k.chunkXPos+' '+k.chunkZPos]=Java.type('java.util.Arrays').toString(v);});});return r;}; 'ready'
+js vPlace=function(){return vS(function(l,p){var W=Java.type('lotr.common.world.map.LOTRWaypoint').HOBBITON,m=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l).getWorldChunkManager(),bx=Math.floor(W.getXCoord())>>4;vZ=Math.floor(W.getZCoord())>>4;for(var d=24;d<=360;d+=8){var n=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++)if(m.getBiomeVariants(null,(bx+d+x)*16+8,(vZ+z)*16+8,1,1)[0].variantID>0)n++;if(n>=20){vX=bx+d;return 'PLACE '+d+' east, '+n+' of 81';}}return 'no place';});}; 'ready'
+js vGo=function(dx){return vS(function(l,p){p.teleportTo(l,(vX+dx)*16+8,160,vZ*16+8,0,60);return 'WENT '+dx;});}; 'ready'
+js vFull=function(dx){return vS(function(l,p){var n=0,a=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){a++;if(l.getChunkSource().getChunkNow(vX+dx+x,vZ+z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
+js vNote=function(){return vS(function(l,p){vWas={};vN=0;vO=0;var m=vMap();for(var k in m){var c=k.split(' ');if(Math.abs(c[0]-vX)<9&&Math.abs(c[1]-vZ)<9&&l.getChunkSource().getChunkNow(+c[0],+c[1])!=null){vWas[k]=m[k];vN++;if(/[1-9]/.test(m[k]))vO++;}}return 'NOTED '+vN+' with variants '+vO;});}; 'ready'
+js vHeld=function(){return vS(function(l,p){var h=0,r=0;for(var k in vWas){var c=k.split(' '),x=+c[0],z=+c[1];if(l.getChunkSource().getVisibleChunkIfPresent(Java.type('net.minecraft.world.level.ChunkPos').asLong(x,z))!=null){h++;if(l.getChunkSource().getChunkNow(x,z)==null)r++;}}return 'HELD '+h+' read only '+r;});}; 'ready'
+js vCompare=function(){return vS(function(l,p){var m=vMap(),n=0,g=0,d=0;for(var k in vWas){var c=k.split(' ');if(l.getChunkSource().getChunkNow(+c[0],+c[1])==null)continue;n++;if(m[k]===undefined)g++;else if(m[k]!=vWas[k])d++;}return 'COMPARED '+n+' missing '+g+' changed '+d;});}; 'ready'
+js vTouch=function(){return vS(function(l,p){var n=0;for(var k in vWas){var c=k.split(' '),h=l.getChunkSource().getChunkNow(+c[0],+c[1]);if(h!=null){h.setUnsaved(true);n++;}}return 'TOUCHED '+n;});}; 'ready'
+# A
+expect ^PLACE :: vPlace()
+expect ^WENT :: vGo(0)
+expect within 400 ^FULL :: vFull(0)
+wait 60
+expect ^NOTED ([89]\d|1\d\d|2\d\d) with variants [1-9]\d* :: vNote()
+expect ^WENT :: vGo(400)
+expect within 400 ^FULL :: vFull(400)
+expect within 200 ^HELD 0 :: vHeld()
+# B: new land beside A
+expect ^WENT :: vGo(14)
+expect within 400 ^FULL :: vFull(14)
+expect ^HELD \d+ read only [1-9] :: vHeld()
+wait 420
+expect ^HELD \d+ read only [1-9] :: vHeld()
+# back at A
+expect ^WENT :: vGo(0)
+expect within 400 ^FULL :: vFull(0)
+wait 20
+expect ^COMPARED ([89]\d|1\d\d|2\d\d) missing 0 changed 0$ :: vCompare()
+# something changes in every chunk, as it does where a player lives, so all of them are written again
+expect ^TOUCHED :: vTouch()
+expect ^WENT :: vGo(400)
+expect within 200 ^HELD 0 :: vHeld()
+reload
+wait 60
+expect ^WENT :: vGo(0)
+expect within 400 ^FULL :: vFull(0)
+expect ^COMPARED ([89]\d|1\d\d|2\d\d) missing 0 changed 0$ :: vCompare()
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError

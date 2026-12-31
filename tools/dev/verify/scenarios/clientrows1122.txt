@@ -30,10 +30,11 @@ js REF=function(cls,name,types,target,args){var m=cls.getDeclaredMethod(name,Jav
 js HOOK='not run'; try{IEL=J('net.minecraftforge.fml.common.eventhandler.IEventListener'); PRI=J('net.minecraftforge.fml.common.eventhandler.EventPriority'); BUS=J('net.minecraftforge.common.MinecraftForge').EVENT_BUS; ID=FLD(BUS.getClass(),'busID',BUS); LISTEN=function(ev,fn){ev.getListenerList().register(ID,PRI.NORMAL,new IEL({invoke:fn}));}; HOOK='ready';}catch(e){HOOK='ERR '+e;} HOOK
 expect ^ready$ :: HOOK
 
+# The black ground lies far behind: 1.12.2 draws the hotbar at -90.
 # ---- the drawing screen. DRAW(paint, measure): paint runs every frame, measure once on the finished picture; ZOOM enlarges around a point for the shot.
 js RC=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.RenderContext'); SHOT=Java.type('net.minecraft.client.Screenshot'); RS=Java.type('com.mojang.blaze3d.systems.RenderSystem'); G=J('net.minecraft.client.gui.Gui'); GI=J('net.minecraft.client.gui.GuiIngame').mcc$INSTANCE; GIC=J('net.minecraft.client.gui.GuiIngame').class; SR=J('net.minecraft.client.gui.ScaledResolution'); PAINT=null; MEASURE=null; PENDING=false; ZOOM=null; RES='idle'; 'ready'
-js W=function(){return mc.getWindow().getGuiScaledWidth();}; H=function(){return mc.getWindow().getGuiScaledHeight();}; CNT=function(img,x0,y0,x1,y1){var s=mc.getWindow().getGuiScale(), n=0, ex=Math.min(img.getWidth(),Math.floor(x1*s)), ey=Math.min(img.getHeight(),Math.floor(y1*s)); for(var y=Math.max(0,Math.floor(y0*s));y<ey;y+=2) for(var x=Math.max(0,Math.floor(x0*s));x<ex;x+=2) if((img.getPixelRGBA(x,y)&16777215)!=0) n++; return n;}; PIX=function(img,x,y){var s=mc.getWindow().getGuiScale(); return img.getPixelRGBA(Math.floor(x*s),Math.floor(y*s))&16777215;}; 'ready'
-js SCR=Java.extend(J('net.minecraft.client.gui.GuiScreen'),{drawScreen:function(mx,my,pt){try{var gui=RC.gui(); G.drawRect(0,0,W(),H(),-16777216); var z=ZOOM; if(z!=null){gui.pose().pushPose(); gui.pose().translate(z[0],z[1],0); gui.pose().scale(z[2],z[2],1); gui.pose().translate(-z[0],-z[1],0);} try{if(PAINT!=null) PAINT();}finally{gui.flush(); if(z!=null) gui.pose().popPose();} if(PENDING){PENDING=false; var img=SHOT.takeScreenshot(mc.getMainRenderTarget()); try{RES=''+MEASURE(img);}finally{img.close();}}}catch(e){RES='ERR '+e; PENDING=false;}},doesGuiPauseGame:function(){return false;}}); DRAW=function(p,m){return C(function(){ZOOM=null; PAINT=p; MEASURE=m; RES='pending'; PENDING=true; return 'set';});}; BIG=function(x,y){C(function(){ZOOM=[x,y,2]; return 'zoom';}); return 'zoom';}; 'ready'
+js W=function(){return mc.getWindow().getGuiScaledWidth();}; H=function(){return mc.getWindow().getGuiScaledHeight();}; CNT=function(img,x0,y0,x1,y1){var s=mc.getWindow().getGuiScale(), n=0, ex=Math.min(img.getWidth(),Math.floor(x1*s)), ey=Math.min(img.getHeight(),Math.floor(y1*s)); for(var y=Math.max(0,Math.floor(y0*s));y<ey;y++) for(var x=Math.max(0,Math.floor(x0*s));x<ex;x++) if((img.getPixelRGBA(x,y)&16777215)!=0) n++; return n;}; PIX=function(img,x,y){var s=mc.getWindow().getGuiScale(); return img.getPixelRGBA(Math.floor(x*s),Math.floor(y*s))&16777215;}; 'ready'
+js SCR=Java.extend(J('net.minecraft.client.gui.GuiScreen'),{drawScreen:function(mx,my,pt){try{var gui=RC.gui(); gui.pose().pushPose(); gui.pose().translate(0,0,-500); gui.fill(0,0,W(),H(),-16777216); gui.pose().popPose(); gui.flush(); var z=ZOOM; if(z!=null){gui.pose().pushPose(); gui.pose().translate(z[0],z[1],0); gui.pose().scale(z[2],z[2],1); gui.pose().translate(-z[0],-z[1],0);} try{if(PAINT!=null) PAINT();}finally{gui.flush(); if(z!=null) gui.pose().popPose();} if(PENDING){PENDING=false; RC.flushPending(); var img=SHOT.takeScreenshot(mc.getMainRenderTarget()); try{RES=''+MEASURE(img);}finally{img.close();}}}catch(e){RES='ERR '+e; PENDING=false;}},doesGuiPauseGame:function(){return false;}}); DRAW=function(p,m){return C(function(){ZOOM=null; PAINT=p; MEASURE=m; RES='pending'; PENDING=true; return 'set';});}; BIG=function(x,y){C(function(){ZOOM=[x,y,2]; return 'zoom';}); return 'zoom';}; 'ready'
 js C(function(){MC.displayGuiScreen(new SCR()); return 'open';})
 wait 20
 
@@ -166,7 +167,7 @@ js FOG=function(){var E=J('net.minecraft.client.renderer.EntityRenderer'), r=E.m
 expect ^true$ :: ''+(AIR[2]>0.5&&AIR[2]>AIR[0])
 
 # ---- EntityRenderer.setupFogColor(true) writes black to GL_FOG_COLOR, also over a colour set before; (false) writes the frame's colour
-js GLS=J('net.minecraft.client.renderer.GlStateManager'); FB=Java.type('java.nio.FloatBuffer'); RED=function(){return FB.wrap(Java.to([1,0,0,1],'float[]'));}; GETFOG=function(){var b=FB.allocate(16); GLS.glGetFloat(2918,b); return [b.get(0),b.get(1),b.get(2),b.get(3)];}; 'ready'
+js GLS=J('net.minecraft.client.renderer.GlStateManager'); FB=Java.type('java.nio.FloatBuffer'); RED=function(){return FB.wrap(Java.to([1,0,0,1],'float[]'));}; GETFOG=function(){var b=Java.type('java.nio.ByteBuffer').allocateDirect(64).order(Java.type('java.nio.ByteOrder').nativeOrder()).asFloatBuffer(); GLS.getFloat(2918,b); return [b.get(0),b.get(1),b.get(2),b.get(3)];}; 'ready'
 js BLACK=C(function(){var r=J('net.minecraft.client.renderer.EntityRenderer').mcc$instance(); GLS.glFog(2918,RED()); r.setupFogColor(true); var g=GETFOG(); r.setupFogColor(false); return 'fog='+g.map(function(v){return Math.round(v*100);}).join(',');})
 expect ^fog=0,0,0,100$ :: BLACK
 js BACK=C(function(){var r=J('net.minecraft.client.renderer.EntityRenderer').mcc$instance(); GLS.glFog(2918,RED()); r.setupFogColor(false); var g=GETFOG(), f=FOG(); return 'same='+(Math.abs(g[0]-f[0])<0.01&&Math.abs(g[1]-f[1])<0.01&&Math.abs(g[2]-f[2])<0.01);})
@@ -215,6 +216,9 @@ js CONN=C(function(){var m=J('net.minecraftforge.fml.client.FMLClientHandler').i
 expect ^MODDED$ :: CONN
 
 # ---- SoundManager.playingSounds: every sound that plays, by source name, the game's own too; taking one out of the map takes it out
+# the test profile's master volume is 0, and the game starts no sound that cannot be heard
+js LOUD=function(v){return C(function(){mc.options.getSoundSourceOptionInstance(Java.type('net.minecraft.sounds.SoundSource').MASTER).set(java.lang.Double.valueOf(v)); return 'volume '+mc.options.getSoundSourceVolume(Java.type('net.minecraft.sounds.SoundSource').MASTER);});}; LOUD(0.01)
+wait 5
 js SM=J('net.minecraft.client.audio.SoundManager').mcc$INSTANCE; S1=Java.type('org.kylebeep.legacyconnector.v1_12_2.entity.Sounds1122'); LEG=function(){return J('net.minecraft.client.audio.PositionedSoundRecord').getMasterRecord(S1.legacy(R.SOUND_EVENT.get(RL('minecraft:block.portal.ambient'))),F(1));}; 'ready'
 js C(function(){OWN=LEG(); MC.getSoundHandler().playSound(OWN); GAME=Java.type('net.minecraft.client.resources.sounds.SimpleSoundInstance').forUI(R.SOUND_EVENT.get(RL('minecraft:block.portal.trigger')),F(1)); mc.getSoundManager().play(GAME); return 'played';})
 wait 10
@@ -236,6 +240,7 @@ wait 20
 js AGAIN=C(function(){return 'playing='+MC.getSoundHandler().isSoundPlaying(OWN);})
 expect ^playing=true$ :: AGAIN
 js C(function(){mc.getSoundManager().stop(); return 'quiet';})
+js LOUD(0)
 
 # ---- GuiNewChat.getChatComponent: null while the chat is closed, else the piece under the mouse (window pixels from the bottom left); its text keeps 1.12.2's colour code
 js NC=J('net.minecraft.client.gui.GuiNewChat').mcc$INSTANCE; C(function(){NC.clearChatMessages(true); var T=J('net.minecraft.util.text.TextComponentString'), CE=J('net.minecraft.util.text.event.ClickEvent'), A=Java.type('legacyconnector.v1_12_2.net.minecraft.util.text.event.ClickEvent$Action'), TF=J('net.minecraft.util.text.TextFormatting'); var c=new T('clickme'); c.getStyle().setColor(TF.RED).setClickEvent(new CE(A.RUN_COMMAND,'/scene')); NC.printChatMessage(c); return 'said';})

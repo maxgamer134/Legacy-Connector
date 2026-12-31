@@ -1,0 +1,30 @@
+# The mobs of the open land of a mod's own Nether (1.7.10), counted as the game makes them: first with the game's newer mobs, then, in the same world, without.
+# The mod's own must be there both times; piglins and striders only the first time. Both lines with their counts are the result.
+mods: 1.7.10 BiomesOPlenty-1.7.10
+world: minecraft:normal
+failures: all
+wait 40
+js nJ=Java.type;nOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('NETHER '+o);return o;};nL=function(){return server.getLevel(nJ('net.minecraft.world.level.Level').NETHER);}; 'ready'
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /effect give @s minecraft:fire_resistance infinite 0 true
+cmd /execute in minecraft:the_nether run tp @s 648.5 100 8.5
+js nOn(function(){var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();return 'flying';})
+wait 400
+# every look counts the mobs that have come since the last one, and takes them away, so the game goes on making new ones
+js nMix={};nLooks=0;nLook=function(){var l=nL(),M=nJ('net.minecraft.world.entity.Mob'),all=[],it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e instanceof M)all.push(e);}all.forEach(function(e){var id=nJ('net.minecraft.world.entity.EntityType').getKey(e.getType()).toString().replace('minecraft:','');if(nLooks>0)nMix[id]=(nMix[id]||0)+1;e.discard();});nLooks++;var n=0,o=Object.keys(nMix).sort().map(function(k){n+=nMix[k];return k+'='+nMix[k];}).join(' ');return {n:n,o:o};}; 'ready'
+expect within 1500 ^MIX on all=\d+ (?=.*\bpiglin=[1-9])(?=.*strider=[1-9])(?=.*ghast=[1-9]).* :: nOn(function(){var m=nLook();return nLooks<400?'counting '+m.n:'MIX on all='+m.n+' '+m.o;})
+js Java.type('org.kylebeep.legacyconnector.core.LegacyConfig').save(Java.type('java.util.Map').of('dimensions.replacedNetherAdditions','false'));'additions off'
+restart
+wait 40
+js nJ=Java.type;nOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('NETHER '+o);return o;};nL=function(){return server.getLevel(nJ('net.minecraft.world.level.Level').NETHER);}; 'ready'
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /effect give @s minecraft:fire_resistance infinite 0 true
+cmd /execute in minecraft:the_nether run tp @s 648.5 100 8.5
+js nOn(function(){var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();return 'flying';})
+wait 400
+# every look counts the mobs that have come since the last one, and takes them away, so the game goes on making new ones
+js nMix={};nLooks=0;nLook=function(){var l=nL(),M=nJ('net.minecraft.world.entity.Mob'),all=[],it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e instanceof M)all.push(e);}all.forEach(function(e){var id=nJ('net.minecraft.world.entity.EntityType').getKey(e.getType()).toString().replace('minecraft:','');if(nLooks>0)nMix[id]=(nMix[id]||0)+1;e.discard();});nLooks++;var n=0,o=Object.keys(nMix).sort().map(function(k){n+=nMix[k];return k+'='+nMix[k];}).join(' ');return {n:n,o:o};}; 'ready'
+expect within 1500 ^MIX off all=\d+ (?!.*\bpiglin=)(?!.*strider=)(?=.*ghast=[1-9]).* :: nOn(function(){var m=nLook();return nLooks<400?'counting '+m.n:'MIX off all='+m.n+' '+m.o;})
+js Java.type('org.kylebeep.legacyconnector.core.LegacyConfig').save(Java.type('java.util.Map').of('dimensions.replacedNetherAdditions','true'));'as before'
