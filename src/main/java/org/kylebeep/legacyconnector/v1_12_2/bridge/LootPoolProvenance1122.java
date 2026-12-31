@@ -10,13 +10,39 @@ import java.util.Objects;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-/** Scoped source-name metadata for one loot codec invocation, never retained across reloads. */
+/** Source names of one loot codec invocation, never retained across reloads; of a pool only that its name "pool0" is its own stays known, while the pool lives. */
 public final class LootPoolProvenance1122 {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Loot1122");
     private static final java.util.concurrent.atomic.AtomicBoolean MISSING_HOOK_LOGGED = new java.util.concurrent.atomic.AtomicBoolean();
     private static final java.util.Set<String> WARNED_FAILURES = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final ThreadLocal<ArrayDeque<Frame>> FRAMES = new ThreadLocal<>();
+    /** The pools whose file, or whose mod, names them "pool0" itself; by identity, as long as the pool lives. NeoForge gives the same name to a nameless first pool. */
+    private static final java.util.Set<LootPool> WRITTEN = java.util.Collections.newSetFromMap(new com.google.common.collect.MapMaker().weakKeys().makeMap());
     private LootPoolProvenance1122() {}
+
+    /** Whether the name "pool0" of this pool is its own, not one the loader made up. */
+    public static boolean isWritten(LootPool pool) {
+        return WRITTEN.contains(pool);
+    }
+
+    /** {@code pool} got its name from a mod or a file. */
+    public static LootPool written(LootPool pool) {
+        if ("pool0".equals(pool.getName())) WRITTEN.add(pool);
+        return pool;
+    }
+
+    private static void rememberWritten(JsonElement table, List<LootPool> pools) {
+        if (table == null || !table.isJsonObject() || !table.getAsJsonObject().has("pools") || !table.getAsJsonObject().get("pools").isJsonArray()) return;
+        JsonArray raw = table.getAsJsonObject().getAsJsonArray("pools");
+        // a pool with a condition may have been left out, and the others then stand elsewhere: only a file that names every pool is clear
+        boolean placed = raw.size() == pools.size(), allNamed = true;
+        for (JsonElement pool : raw) {
+            if (!pool.isJsonObject()) return;
+            placed &= !pool.getAsJsonObject().has("neoforge:conditions");
+            allNamed &= pool.getAsJsonObject().has("name");
+        }
+        for (int i = 0; i < pools.size(); i++) if (allNamed || placed && raw.get(i).getAsJsonObject().has("name")) written(pools.get(i));
+    }
     public static void failed(String phase, Throwable failure) {
         if (WARNED_FAILURES.add(phase))
             LOG.warn("Cannot capture loot pool source names during {}; retaining existing pool names: {}", phase, failure.toString());
@@ -51,7 +77,7 @@ public final class LootPoolProvenance1122 {
         if (stack == null || stack.isEmpty()) return;
         var frame = stack.peek();
         frame.captured = true;
-        try { frame.pools = LootMetadata1122.pools(table); frame.table = table; }
+        try { frame.pools = LootMetadata1122.pools(table); frame.table = table; rememberWritten(frame.json, frame.pools); }
         catch (RuntimeException | LinkageError ex) { frame.table = null; frame.pools = null; failed("pool reflection", ex); }
     }
     /** A proven synthetic alias must not rename the corresponding modern pool. */

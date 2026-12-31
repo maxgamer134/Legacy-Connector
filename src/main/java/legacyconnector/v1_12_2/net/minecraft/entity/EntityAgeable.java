@@ -135,16 +135,30 @@ public abstract class EntityAgeable extends EntityCreature {
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
+        mcc$growTick();
+    }
+
+    /** The age counts towards 0 on the server; on the client a child that was fed sparkles. */
+    public final void mcc$growTick() {
         if (mcc$ageable() != null || mcc$entity == null) return;
         if (mcc$entity.level().isClientSide()) {
-            if (forcedAgeTimer > 0) --forcedAgeTimer;
-        } else if (isEntityAlive()) {
+            if (forcedAgeTimer > 0) {
+                if (forcedAgeTimer % 4 == 0) {
+                    mcc$get$world(this).spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.VILLAGER_HAPPY, mcc$get$posX(this) + rand.nextFloat() * mcc$get$width(this) * 2.0F - mcc$get$width(this),
+                            mcc$get$posY(this) + 0.5D + rand.nextFloat() * mcc$get$height(this), mcc$get$posZ(this) + rand.nextFloat() * mcc$get$width(this) * 2.0F - mcc$get$width(this), 0.0D, 0.0D, 0.0D);
+                }
+                --forcedAgeTimer;
+            }
+        } else {
             int i = getGrowingAge();
-            if (i < 0) setGrowingAge(i + 1);
-            else if (i > 0) setGrowingAge(i - 1);
+            if (i < 0) {
+                setGrowingAge(++i);
+                if (i == 0) onGrowingAdult();
+            } else if (i > 0) setGrowingAge(i - 1);
         }
     }
 
+    /** The child has just grown up, by itself or by what it was fed. */
     protected void onGrowingAdult() {
     }
 

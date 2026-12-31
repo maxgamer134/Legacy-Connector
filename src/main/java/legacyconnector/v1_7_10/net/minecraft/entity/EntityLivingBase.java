@@ -50,7 +50,6 @@ public abstract class EntityLivingBase extends Entity {
     public int deathTime;
     @Deprecated
     public float prevHealth;
-    private final Random mcc$rng = new Random();
 
     private legacyconnector.v1_7_10.net.minecraft.entity.ai.attributes.BaseAttributeMap mcc$attributeMap;
     public int attackTime;

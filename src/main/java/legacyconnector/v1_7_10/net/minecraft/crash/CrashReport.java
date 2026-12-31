@@ -28,10 +28,11 @@ public class CrashReport {
         return category;
     }
 
-    /** The first category of the report (vanilla's own "System Details" category). */
+    /** The report's system details, where mods add lines of their own. */
+    private final CrashReportCategory theReportCategory = new CrashReportCategory(this, "System Details");
+
     public CrashReportCategory getCategory() {
-        if (categories.isEmpty()) makeCategory("System Details");
-        return categories.get(0);
+        return theReportCategory;
     }
 
     public String getDescription() {
@@ -62,9 +63,11 @@ public class CrashReport {
     }
 
     public String getCompleteReport() {
-        StringBuilder sb = new StringBuilder("---- Minecraft Crash Report ----\n\nDescription: ").append(description).append("\n\n");
-        if (cause != null) sb.append(cause).append('\n');
+        java.io.StringWriter trace = new java.io.StringWriter();
+        if (cause != null) cause.printStackTrace(new java.io.PrintWriter(trace, true));
+        StringBuilder sb = org.kylebeep.legacyconnector.core.CrashDetails.head(description, trace.toString());
         for (CrashReportCategory c : categories) c.appendTo(sb);
+        org.kylebeep.legacyconnector.core.CrashDetails.append(sb, theReportCategory.mcc$sections());
         return sb.toString();
     }
 }

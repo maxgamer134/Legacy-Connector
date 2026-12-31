@@ -93,7 +93,7 @@ class OwnTrace1710Test {
     private static Post post;
     private static Posts posts;
     private static Plate plate;
-    private static Block wall;
+    private static Block wall, stairs;
 
     @BeforeAll
     static void boot() {
@@ -103,6 +103,7 @@ class OwnTrace1710Test {
         plate = hosted(new Plate());
         post = hosted(new Post());
         wall = hosted(new Block(Material.rock) {});
+        stairs = hosted(new testmod1710.BareKinds1710.Stairs(wall));
     }
 
     private static <B extends Block> B hosted(B block) {
@@ -234,6 +235,17 @@ class OwnTrace1710Test {
             assertEquals(HitResult.Type.MISS, shot(level, 0.5, net.minecraft.world.entity.projectile.Snowball.class).getType());
         } finally {
             posts.box = true;
+        }
+    }
+
+    /** {@code BlockStairs.collisionRayTrace} asks its eighths: with metadata 0 the upper half is open at low x. A mod's stairs have it from the game's class. */
+    @Test
+    void aLinePassesTheOpenCornerOfAModsStairs() throws ReflectiveOperationException {
+        for (boolean onlyBoxes : new boolean[] {false, true}) {
+            var level = level(stairs);
+            assertEquals(7, south(level, 0.25, 0.75, onlyBoxes).blockZ, "the wall behind");
+            assertEquals(5, south(level, 0.75, 0.75, onlyBoxes).blockZ, "the step");
+            assertEquals(5, south(level, 0.25, 0.25, onlyBoxes).blockZ, "the lower half");
         }
     }
 }

@@ -36,6 +36,27 @@ public final class GenerationChunkWait {
         return WAITING.contains(thread);
     }
 
+    /** The same for a thread known by its id. */
+    public static boolean waits(long thread) {
+        for (Thread waiting : WAITING) if (waiting.threadId() == thread) return true;
+        return false;
+    }
+
+    private static void over() {
+        WAITING.remove(Thread.currentThread());
+        org.kylebeep.legacyconnector.core.RingLock.takeBack();
+    }
+
+    /** {@code future.join()} on a worker, for a step of terrain that others work out. */
+    public static <T> T join(CompletableFuture<T> future) {
+        boolean first = WAITING.add(Thread.currentThread());
+        try {
+            return future.join();
+        } finally {
+            if (first) over();
+        }
+    }
+
     /** The chunk when it arrives in time (null when there is none and it was not to be loaded), else an {@link IllegalStateException}. */
     public static <T> T await(CompletableFuture<ChunkResult<T>> chunk, int x, int z, boolean load) {
         return await(chunk, x, z, load, inVain ? NEXT_MILLIS : FIRST_MILLIS);
@@ -58,7 +79,7 @@ public final class GenerationChunkWait {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Interrupted while waiting for chunk [" + x + ", " + z + "]", e);
         } finally {
-            if (first) WAITING.remove(Thread.currentThread());
+            if (first) over();
         }
         T got = result.orElse(null);
         if (got == null && load) throw new IllegalStateException("Chunk [" + x + ", " + z + "] was not there: " + result.getError());

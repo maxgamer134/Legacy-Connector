@@ -577,15 +577,23 @@ public final class Models1122 {
             return modern.getQuads(state, side, RandomSource.create(rand));
         }
 
-        /** The solid piece of a layered model is drawn cut out today (Assets1122.renderTypeOf): it is the one in a layer its block does not ask for. */
+        /** The solid piece of a layered model is drawn cut out today (Assets1122.renderTypeOf): it is the one in a layer its block does not ask for,
+         * and when the block asks for them all, the one that takes the solid piece in. */
         private List<net.minecraft.client.renderer.block.model.BakedQuad> solidPiece(BlockState state, net.minecraft.core.Direction side, long rand,
                 net.neoforged.neoforge.client.ChunkRenderTypeSet types) {
             IBlockState legacy = state.getBlock() instanceof Legacy1122Block ? StatesBridge1122.toLegacy(state) : null;
             List<net.minecraft.client.renderer.block.model.BakedQuad> out = new ArrayList<>();
             if (legacy == null) return out;
+            boolean found = false;
             for (var type : types) {
                 if (legacy.getBlock().canRenderInLayer(legacy, layer(type))) continue;
+                found = true;
                 out.addAll(modern.getQuads(state, side, RandomSource.create(rand), net.neoforged.neoforge.client.model.data.ModelData.EMPTY, type));
+            }
+            if (!found && legacy.getBlock().canRenderInLayer(legacy, legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.SOLID)) {
+                var cutout = net.minecraft.client.renderer.RenderType.cutout();
+                var type = types.contains(cutout) ? cutout : net.minecraft.client.renderer.RenderType.cutoutMipped();
+                if (types.contains(type)) return modern.getQuads(state, side, RandomSource.create(rand), net.neoforged.neoforge.client.model.data.ModelData.EMPTY, type);
             }
             return out;
         }

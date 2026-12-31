@@ -156,7 +156,8 @@ public class MapStorage {
             counts = fresh;
             setData("idcounts", counts);
         }
-        return ((IdCounts) counts).next(key);
+        IdCounts own = (IdCounts) counts;
+        return storage != null && org.kylebeep.legacyconnector.core.MapNumbers.KEY.equals(key) ? own.nextMap(storage) : own.next(key);
     }
 
     private static WorldSavedData create(Class<?> type, String name) {
@@ -207,6 +208,15 @@ public class MapStorage {
 
         synchronized int next(String key) {
             int id = counts.getOrDefault(key, -1) + 1;
+            counts.put(key, id);
+            markDirty();
+            return id;
+        }
+
+        /** The game counts its own maps with the same counter. */
+        synchronized int nextMap(DimensionDataStorage storage) {
+            String key = org.kylebeep.legacyconnector.core.MapNumbers.KEY;
+            int id = org.kylebeep.legacyconnector.core.MapNumbers.next(storage, counts.getOrDefault(key, -1));
             counts.put(key, id);
             markDirty();
             return id;

@@ -1476,7 +1476,8 @@ public final class ItemBridge {
         }
         if (anyModifier && damage <= 0) p.attributes(modifiers.build());
         if (damage > 0) {
-            // Legacy weapon damage is the total; the modern attribute adds to the player's base 1.
+            // 1.6 and 1.7.10 added the weapon's number to the player's base 1, as the modern attribute does; up to 1.5.2 it was the whole damage
+            boolean whole = legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore16(item);
             double speed = registeredAttackSpeed(item, org.kylebeep.legacyconnector.core.LegacyConfig.modernWeaponCombat(),
                     org.kylebeep.legacyconnector.core.LegacyConfig.legacyAttacks());
             // only the 1.9 table takes 1 off a sword (legacy damage plus the player's base 1 is the old game's total)
@@ -1485,7 +1486,7 @@ public final class ItemBridge {
             var weapon = net.minecraft.world.item.component.ItemAttributeModifiers.builder()
                     .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
                             new net.minecraft.world.entity.ai.attributes.AttributeModifier(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID,
-                                    sword ? Math.max(0, damage - 1) : damage, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                                    sword || whole ? Math.max(0, damage - 1) : damage, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
                             net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
             if (!Double.isNaN(speed)) {
                 weapon.add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED,
@@ -1503,6 +1504,19 @@ public final class ItemBridge {
             p.craftRemainder(item.getContainerItem().mcc$variants.get(0));
         }
         return p;
+    }
+
+    /**
+     * What a mob's hit has to add for its held weapon: up to 1.5.2 it added the item's whole number to its own damage, and the item's attribute is one
+     * lower than that for the player ({@link #properties}).
+     */
+    public static float heldByMobBonus(net.minecraft.world.item.ItemStack tool) {
+        if (!(tool.getItem() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder holder) || !(holder.legacyItem() instanceof Item item)
+                || !tool.has(DataComponents.ATTRIBUTE_MODIFIERS) || !legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore16(item)) return 0.0F;
+        for (var e : tool.get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers()) {
+            if (e.modifier().is(net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID)) return 1.0F;
+        }
+        return 0.0F;
     }
 
     /** Asks the legacy item which subtypes exist ({@code getSubItems}); always includes 0. */

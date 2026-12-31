@@ -21,6 +21,7 @@ public class LayerEndermanEyes implements LayerRenderer<EntityEnderman> {
         GlStateManager.disableLighting();
         GlStateManager.depthMask(!entity.isInvisible());
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 61680, 0);
+        GlStateManager.enableLighting(); // 1.12.2 lit the eyes again before drawing them
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         try {
             endermanRenderer.getMainModel().render(entity, swing, amount, age, yaw, pitch, scale);

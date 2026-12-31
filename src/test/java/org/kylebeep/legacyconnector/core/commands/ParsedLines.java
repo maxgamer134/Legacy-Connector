@@ -60,6 +60,10 @@ public final class ParsedLines {
         ItemCommands.register(dispatcher, context);
     }
 
+    public CommandDispatcher<CommandSourceStack> dispatcher() {
+        return dispatcher;
+    }
+
     /** What a client asks its copy of the server's commands before it sends a mod's line. */
     public boolean understands(String command) {
         return NativeCommands.understands(dispatcher, source, command);

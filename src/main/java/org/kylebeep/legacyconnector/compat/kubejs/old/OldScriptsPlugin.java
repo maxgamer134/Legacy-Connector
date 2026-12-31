@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class OldScriptsPlugin implements KubeJSPlugin {
     @Override
     public void beforeScriptsLoaded(ScriptManager manager) {
+        if (manager.scriptType == dev.latvian.mods.kubejs.script.ScriptType.SERVER) OldData.serverScriptsStart();
         OldScripts.oldFolders(manager);
     }
 

@@ -27,9 +27,7 @@ public final class EventBridge1122 {
 
     /** The 1.12 numeric id of a dimension (the id {@link WorldBridge1122#dimensionId} gives its level). */
     public static int dimensionId(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> key) {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        var level = server == null || key == null ? null : server.getLevel(key);
-        return level != null ? WorldBridge1122.dimensionId(level) : legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(key);
+        return WorldBridge1122.dimensionId(key);
     }
 
     static boolean wants(Class<? extends Event> type) {
@@ -722,6 +720,8 @@ public final class EventBridge1122 {
                 if (listener != null) connected(listener.getConnection());
             });
             bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) -> connected(e.getConnection()));
+            bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.Clone e) ->
+                    org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.takeOver(e.getOldPlayer(), e.getNewPlayer()));
             bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
                 if (e.getConnection() == null) return;
                 connectedPostedFor = null;

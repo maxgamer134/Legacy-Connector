@@ -161,6 +161,19 @@ public class HoverEvent {
         }
     }
 
+    /** The stack of an item's tooltip in 1.7.10's form, the text of its NBT with the item's number; null when {@code nbt} is none. */
+    public static net.minecraft.world.item.ItemStack mcc$shown(String nbt) {
+        try {
+            if (!(legacyconnector.v1_7_10.net.minecraft.nbt.JsonToNBT.func_150315_a(nbt) instanceof legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag)
+                    || !tag.hasKey("id", 99)) return null;
+            ItemStack stack = ItemStack.loadItemStackFromNBT(tag);
+            var modern = stack == null ? net.minecraft.world.item.ItemStack.EMPTY : stack.mcc$modern();
+            return modern.isEmpty() ? null : modern.copy();
+        } catch (Exception e) {
+            return null; // no NBT
+        }
+    }
+
     private static net.minecraft.network.chat.HoverEvent mcc$text(Component text) {
         return new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, text);
     }

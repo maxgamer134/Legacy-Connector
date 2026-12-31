@@ -76,6 +76,25 @@ final class Emi1122Stacks {
         return item.isEmpty() ? null : item;
     }
 
+    /** The slots of an EMI recipe in the viewer's own terms, without the empty ones. */
+    static List<List<Object>> slots(List<? extends EmiIngredient> slots) {
+        List<List<Object>> out = new ArrayList<>();
+        for (var slot : slots) {
+            var stacks = slot(slot);
+            if (!stacks.isEmpty()) out.add(stacks);
+        }
+        return out;
+    }
+
+    static List<Object> slot(EmiIngredient slot) {
+        List<Object> out = new ArrayList<>();
+        for (EmiStack s : slot.getEmiStacks()) {
+            Object modern = modern(s);
+            if (modern != null) out.add(modern);
+        }
+        return out;
+    }
+
     /** The legacy ingredient of what EMI holds, or null. */
     static Object legacy(EmiIngredient ingredient) {
         Object modern = modern(ingredient);

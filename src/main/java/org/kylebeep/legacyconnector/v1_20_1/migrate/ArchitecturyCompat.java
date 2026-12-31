@@ -22,10 +22,21 @@ public final class ArchitecturyCompat {
         }
     }
 
+    private static final ClassValue<java.lang.reflect.Method> GET_PATCH = new ClassValue<>() {
+        @Override
+        protected java.lang.reflect.Method computeValue(Class<?> type) {
+            try {
+                return type.getMethod("getPatch");
+            } catch (NoSuchMethodException e) {
+                throw new IllegalStateException("Architectury FluidStack.getPatch is not available", e);
+            }
+        }
+    };
+
     /** {@code FluidStack.getTag()}: the stack's NBT is the custom data component of its patch (null without one). */
     public static net.minecraft.nbt.CompoundTag fluidGetTag(Object stack) {
         try {
-            var patch = (net.minecraft.core.component.DataComponentPatch) stack.getClass().getMethod("getPatch").invoke(stack);
+            var patch = (net.minecraft.core.component.DataComponentPatch) GET_PATCH.get(stack.getClass()).invoke(stack);
             var data = patch.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
             return data == null || data.isEmpty() ? null : data.get().copyTag();
         } catch (ReflectiveOperationException e) {

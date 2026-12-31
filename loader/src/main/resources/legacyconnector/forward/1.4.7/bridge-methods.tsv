@@ -13,6 +13,8 @@ net/minecraft/block/Block	isProvidingWeakPower	(Lnet/minecraft/world/IBlockAcces
 net/minecraft/block/Block	isProvidingStrongPower	(Lnet/minecraft/world/IBlockAccess;IIII)Z	isProvidingStrongPower	(Lnet/minecraft/world/IBlockAccess;IIII)I
 # 1.4.7 onBlockPlacedBy had no ItemStack (1.5 added it): the override is called with the 1.7.10 shaped arguments, the stack dropped
 net/minecraft/block/Block	onBlockPlacedBy	(Lnet/minecraft/world/World;IIILnet/minecraft/entity/EntityLivingBase;)V	onBlockPlacedBy	(Lnet/minecraft/world/World;IIILnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;)V
+# an explosion that took the block told it without itself (1.5 added the parameter): one shape for TNT, stairs, a mod's own and its super call
+net/minecraft/block/Block	onBlockDestroyedByExplosion	(Lnet/minecraft/world/World;III)V	onBlockDestroyedByExplosion	(Lnet/minecraft/world/World;IIILnet/minecraft/world/Explosion;)V
 # --- 1.4.7 hooks that returned nothing (void) where 1.5 asks whether the event was handled: the bridge answers true
 net/minecraft/block/Block	onBlockEventReceived	(Lnet/minecraft/world/World;IIIII)V	onBlockEventReceived	(Lnet/minecraft/world/World;IIIII)Z
 net/minecraft/tileentity/TileEntity	receiveClientEvent	(II)V	receiveClientEvent	(II)Z

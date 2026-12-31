@@ -123,7 +123,22 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
     public EntityRenderer(Minecraft mc, IResourceManager resourceManager) {
         this.mc = mc;
         this.itemRenderer = ItemRenderer.mcc$instance();
+        for (int z = 0; z < 32; z++) {
+            for (int x = 0; x < 32; x++) {
+                float dx = x - 16;
+                float dz = z - 16;
+                float distance = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.sqrt(dx * dx + dz * dz);
+                rainXCoords[z << 5 | x] = -dz / distance;
+                rainYCoords[z << 5 | x] = dx / distance;
+            }
+        }
     }
+
+    /** Which way the sheet of rain lies in each column around the viewer, as the constructor filled them: mods' own weather renderers draw with them. */
+    private final float[] rainXCoords = new float[1024];
+    private final float[] rainYCoords = new float[1024];
+    /** The game's weather seed, set anew for each tick and column. */
+    private final java.util.Random random = new java.util.Random();
 
     /** The game's ({@code Minecraft.entityRenderer}). */
     public static synchronized EntityRenderer mcc$instance() {
@@ -262,6 +277,20 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
 
     /** The modern game ticks the renderer itself. */
     public void updateRenderer() {
+    }
+
+    /**
+     * What {@code updateRenderer} kept for mods that work out the fog themselves, each tick: how bright it is at the viewer's eyes, eased, the more alike
+     * everywhere the farther the view, and how dark a boss makes the sky. The second and the tick count are the game renderer's.
+     */
+    public void mcc$tick(float lightAtTheEyes, int renderDistanceChunks, net.minecraft.client.renderer.GameRenderer game) {
+        fogColor2 = fogColor1;
+        float far = renderDistanceChunks / 32.0F;
+        fogColor1 += (lightAtTheEyes * (1.0F - far) + far - fogColor1) * 0.1F;
+        var renderer = net.minecraft.client.renderer.GameRenderer.class;
+        rendererUpdateCount = org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.getInt(renderer, game, "confusionAnimationTick");
+        if (org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.get(renderer, game, "darkenWorldAmount") instanceof Float now) bossColorModifier = now;
+        if (org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.get(renderer, game, "darkenWorldAmountO") instanceof Float before) bossColorModifierPrev = before;
     }
 
     public void updateCameraAndRender(float partialTicks, long nanoTime) {

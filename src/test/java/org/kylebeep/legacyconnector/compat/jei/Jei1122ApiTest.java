@@ -145,8 +145,9 @@ class Jei1122ApiTest {
     @Test
     void vanillaRecipeFactoryMakesAnvilAndBrewingWrappers() {
         var factory = Jei1122Bridge.Helpers.INSTANCE.getVanillaRecipeFactory();
-        assertTrue(factory.createAnvilRecipe(null, null, null) instanceof VanillaRecipes.Anvil);
-        assertTrue(factory.createBrewingRecipe(null, null, null) instanceof VanillaRecipes.Brewing);
+        var stick = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.STICK);
+        assertTrue(factory.createAnvilRecipe(stick, List.of(stick), List.of(stick)) instanceof legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.anvil.AnvilRecipeWrapper);
+        assertTrue(factory.createBrewingRecipe(List.of(stick), stick, stick) instanceof legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.brewing.BrewingRecipeWrapper);
     }
 
     @Test

@@ -43,6 +43,12 @@ public class LegacyAcquirePoi1192 extends Behavior<PathfinderMob> {
         this(holder -> type != null && holder.value() == type, validated, acquired, onlyIfAdult, event);
     }
 
+    /** A static method of the old class, which a subclass calls as its own. */
+    public static net.minecraft.world.level.pathfinder.Path findPathToPois(net.minecraft.world.entity.Mob mob,
+            java.util.Set<com.mojang.datafixers.util.Pair<Holder<PoiType>, net.minecraft.core.BlockPos>> places) {
+        return AcquirePoi.findPathToPois(mob, places);
+    }
+
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob mob) {
         return !(onlyIfAdult && mob.isBaby());

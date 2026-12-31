@@ -97,6 +97,9 @@ class WorldMembers1152Test {
     @Test
     void textsPotionsAndPackets() {
         String text = "Lnet/minecraft/network/chat/Component;";
+        String serializer = MC + "network/chat/Component$Serializer";
+        rows(OLD, "Text1152.toJson", Opcodes.INVOKESTATIC, serializer, "toJson", "(" + text + ")Ljava/lang/String;");
+        rows(OLD, "Text1152.toJsonTree", Opcodes.INVOKESTATIC, serializer, "toJsonTree", "(" + text + ")Lcom/google/gson/JsonElement;");
         rows(OLD, "WorldMembers1152.hoverValue", Opcodes.INVOKEVIRTUAL, MC + "network/chat/HoverEvent", "getValue", "()" + text);
         rows(OLD, "ClientMembers1152.message", Opcodes.INVOKEVIRTUAL, MC + "client/GuiMessage", "getMessage", "()" + text);
         rows(OLD, "Language.getOrDefault", Opcodes.INVOKEVIRTUAL, MC + "locale/Language", "getElement", "(Ljava/lang/String;)Ljava/lang/String;");

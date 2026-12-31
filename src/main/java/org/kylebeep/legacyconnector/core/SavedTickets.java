@@ -54,7 +54,7 @@ public final class SavedTickets extends SavedData {
         own = new SavedTickets(old == null || old.loaded == null ? null : old.loaded.copy(), live);
         own.shared = own.loaded != null;
         if (own.shared) own.setDirty(); // the version has a file of its own from now on: a ticket released later does not come back from the shared one
-        storage.set(file(version), own);
+        SavedDataFiles.put(storage, file(version), own);
         return own;
     }
 

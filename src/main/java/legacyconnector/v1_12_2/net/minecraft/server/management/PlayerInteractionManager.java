@@ -83,16 +83,15 @@ public class PlayerInteractionManager {
         if (sp != null && serverWorld != null && serverWorld.mcc$level() instanceof net.minecraft.server.level.ServerLevel level) sp.gameMode.setLevel(level);
     }
 
-    /** The player's block reach (the modern block interaction range attribute; 5 for a detached manager, as Forge's default). */
+    /** The player's block reach as Forge counted it: 5 in every game mode until a mod changes it, also for a detached manager. */
     public double getBlockReachDistance() {
         var sp = mcc$player();
-        return sp != null ? sp.blockInteractionRange() : mcc$reach;
+        return sp != null ? org.kylebeep.legacyconnector.core.host.BlockReach.of(sp) : mcc$reach;
     }
 
     public void setBlockReachDistance(double distance) {
         var sp = mcc$player();
-        var attribute = sp == null ? null : sp.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
-        if (attribute != null) attribute.setBaseValue(distance);
+        if (sp != null) org.kylebeep.legacyconnector.core.host.BlockReach.set(sp, distance);
         else mcc$reach = distance;
     }
 
@@ -106,22 +105,18 @@ public class PlayerInteractionManager {
     public void onBlockClicked(BlockPos pos, EnumFacing side) {
         var sp = mcc$player();
         if (sp == null || pos == null) return;
-        sp.gameMode.handleBlockBreakAction(pos.mcc$modern(), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
-                side == null ? net.minecraft.core.Direction.UP : side.mcc$modern(), sp.level().getMaxBuildHeight(), 0);
+        org.kylebeep.legacyconnector.core.Digging.start(sp, pos.mcc$modern(), side == null ? net.minecraft.core.Direction.UP : side.mcc$modern());
     }
 
     public void blockRemoving(BlockPos pos) {
         var sp = mcc$player();
         if (sp == null || pos == null) return;
-        sp.gameMode.handleBlockBreakAction(pos.mcc$modern(), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK,
-                net.minecraft.core.Direction.UP, sp.level().getMaxBuildHeight(), 0);
+        org.kylebeep.legacyconnector.core.Digging.finish(sp, pos.mcc$modern());
     }
 
     public void cancelDestroyingBlock() {
         var sp = mcc$player();
-        if (sp == null) return;
-        sp.gameMode.handleBlockBreakAction(sp.blockPosition(), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK,
-                net.minecraft.core.Direction.UP, sp.level().getMaxBuildHeight(), 0);
+        if (sp != null) org.kylebeep.legacyconnector.core.Digging.cancel(sp);
     }
 
     /**

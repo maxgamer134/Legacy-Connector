@@ -649,7 +649,8 @@ public class ForgeEventFactory {
         var sound = event.getSound() == null ? null : event.getSound().mcc$event();
         if (modern == null || sound == null || event.getCategory() == null) return event;
         var holder = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound);
-        var result = EventHooks.onPlaySoundAtEntity(modern, holder, event.getCategory().mcc$modern(), event.getVolume(), event.getPitch());
+        var result = org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$soundTold(modern, sound,
+                () -> EventHooks.onPlaySoundAtEntity(modern, holder, event.getCategory().mcc$modern(), event.getVolume(), event.getPitch()));
         if (result.isCanceled() || result.getSound() == null) {
             event.setCanceled(true);
             return event;

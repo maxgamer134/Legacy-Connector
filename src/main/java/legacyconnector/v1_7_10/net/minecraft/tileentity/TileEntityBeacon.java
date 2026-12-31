@@ -72,6 +72,7 @@ public class TileEntityBeacon extends TileEntity implements IInventory {
 
     /** Counts the complete layers of beacon base blocks below (up to 4); none while the sky is blocked. */
     private void func_146003_y() {
+        int before = levels;
         if (!worldObj.canBlockSeeTheSky(xCoord, yCoord + 1, zCoord)) {
             isComplete = false;
             levels = 0;
@@ -95,6 +96,12 @@ public class TileEntityBeacon extends TileEntity implements IInventory {
             if (!full) break;
         }
         if (levels == 0) isComplete = false;
+        if (!worldObj.isRemote && levels == 4 && before < levels) {
+            AxisAlignedBB near = AxisAlignedBB.getBoundingBox(xCoord, yCoord, zCoord, xCoord, yCoord - 4, zCoord).expand(10.0D, 5.0D, 10.0D);
+            for (Object o : worldObj.getEntitiesWithinAABB(EntityPlayer.class, near)) {
+                ((EntityPlayer) o).triggerAchievement(legacyconnector.v1_7_10.net.minecraft.stats.AchievementList.fullBeacon);
+            }
+        }
     }
 
     /** The beam's brightness (0-1) this frame; it fades in while the beacon is complete. */

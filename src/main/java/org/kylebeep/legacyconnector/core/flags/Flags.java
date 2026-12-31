@@ -282,6 +282,8 @@ public enum Flags implements Switch {
     SIDE("legacyconnector.side", Type.STRING, "unset", Category.INTERNAL, "Set by the loader: SERVER or CLIENT, answered to coremods asking for the side."),
     /** Seconds the process may stay alive after System.exit before the exit watchdog dumps the threads and halts it (0 = off). */
     EXIT_GRACE_SECONDS("legacyconnector.exitGraceSeconds", Type.INT, "60", Category.WORKAROUND, "Seconds the process may stay alive after the game called System.exit (a shutdown hook that never returns); then the threads go to logs/legacyconnector-exit-threads.txt and the JVM is halted, after naming the shutdown hooks that did not return (0 = off; also turns off ending a dedicated server whose start failed). A game still stopping 120 s after it was asked to quit also writes that file, without stopping anything."),
+    OPEN_NEWER_WORLD("legacyconnector.openNewerWorld", Type.FLAG, "false", Category.WORKAROUND, "true: a world saved by a newer Legacy Connector, or whose save number cannot be read, is opened after a backup without a question; a dedicated server refuses it otherwise (wiki Save-Format)."),
+    SAVE_VERBOSE("legacyconnector.saveVerbose", Type.FLAG, "false", Category.DEBUG, "true: failures of the steps that bring an older world's saved data to today's form are logged with their stack, which may name folders."),
     /** true: legacy renderers take the capture lock (the loader sets it when a jar has a render library with static state). */
     RENDER_LOCK("legacyconnector.renderLock", Type.FLAG, "unset", Category.WORKAROUND, "true: legacy renderers take the capture lock (the loader sets it when a jar has a render library with static state).");
 

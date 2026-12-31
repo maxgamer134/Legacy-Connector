@@ -146,6 +146,26 @@ public final class CoremodHookScan {
         return new OldClasses(vanilla, srg, vanillaJar);
     }
 
+    /**
+     * Forge's own classes with a place in the run time ({@code CoremodSites1122.SPLASH_COLOUR}). Only hook calls are taken from them: their shim classes keep
+     * their methods.
+     */
+    private static final Map<String, List<String>> FORGE_CLASSES = Map.of("1.12.2", List.of("net/minecraftforge/fml/client/SplashProgress"));
+
+    /** What the transformers change in {@link #FORGE_CLASSES}; Forge's jar is in SRG names, and FML showed its classes under that one name. */
+    static List<Change> forgeChanges(LegacyCoreModTransformers transformers, ForgeBinPatches forge, String mc) {
+        List<Change> out = new ArrayList<>();
+        for (String name : FORGE_CLASSES.getOrDefault(mc, List.of())) {
+            byte[] bytes = forge.forgeClass(name);
+            if (bytes == null) continue;
+            String dotted = name.replace('/', '.');
+            for (boolean afterDeobf : new boolean[] {false, true}) {
+                transformers.applyToVanilla(dotted, dotted, bytes, afterDeobf, mc, false, (transformer, result) -> out.add(new Change(transformer, name, false, node(bytes), node(result))));
+            }
+        }
+        return out;
+    }
+
     /** The hooks of every change, each once. */
     public static List<CoremodHookDiscovery.Hook> hooks(List<Change> changes) {
         Map<String, CoremodHookDiscovery.Hook> out = new LinkedHashMap<>();
@@ -183,7 +203,8 @@ public final class CoremodHookScan {
                 if (!own.isEmpty()) LOG.info("Legacy Connector: {} (a Minecraft {} coremod) was shown Minecraft {}'s classes under the MCP names of its version: {} class(es) patched {}, {} hook call(s)",
                         name, source, mc, own.size(), own.stream().map(Change::className).sorted().toList(), hooks(own).size());
             });
-            List<CoremodHookDiscovery.Hook> hooks = CoremodInPlaceSwaps.markSwapped(hooks(changes), changes, mc);
+            List<CoremodHookDiscovery.Hook> hooks = new ArrayList<>(CoremodInPlaceSwaps.markSwapped(hooks(changes), changes, mc));
+            hooks.addAll(hooks(forgeChanges(transformers, forge, mc)));
             CoremodAdditionMixins.record(mc, changes);
             CoremodClassSwaps.write(changes, file.resolveSibling(file.getFileName().toString().replace("coremod-hooks-", "coremod-swaps-")), mc);
             CoremodInPlaceSwaps.list(changes, file.resolveSibling(file.getFileName().toString().replace("coremod-hooks-", "coremod-swaps-")), mc);

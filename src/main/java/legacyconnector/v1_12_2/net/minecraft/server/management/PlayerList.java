@@ -267,7 +267,10 @@ public class PlayerList {
 
     public void syncPlayerInventory(EntityPlayerMP playerIn) {
         var p = playerIn.mcc$serverPlayer();
-        if (p != null) p.inventoryMenu.sendAllDataToRemote();
+        if (p == null) return;
+        p.inventoryMenu.sendAllDataToRemote();
+        p.resetSentInfo(); // the health goes out again with the next tick
+        if (p.connection != null) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(p.getInventory().selected));
     }
 
     public void saveAllPlayerData() {

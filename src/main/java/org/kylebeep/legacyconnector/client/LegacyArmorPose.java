@@ -27,6 +27,8 @@ public final class LegacyArmorPose {
     private static final boolean[] POSED = new boolean[6];
     /** Where 1.7.10 to 1.12.2 pivoted the six parts sideways, in the order of {@link #begin}. */
     private static final float[] CLASSIC_X = {0.0F, 0.0F, -5.0F, 5.0F, -1.9F, 1.9F};
+    /** Pixels the modern pose stands lower than the matrix the armor model draws in expects (see {@link #lowered}). */
+    private static float lowered;
     private static boolean slim;
     private static boolean active;
 
@@ -100,8 +102,17 @@ public final class LegacyArmorPose {
         active = true;
     }
 
+    /**
+     * The armor model moves the matrix down itself as far as the wearer's modern parts stand lower already (1.12.2 on a sneaking wearer): the
+     * parts are raised by these pixels until {@link #end}.
+     */
+    public static void lowered(float pixels) {
+        if (active) lowered = pixels;
+    }
+
     public static void end() {
         if (!active) return;
+        lowered = 0.0F;
         java.util.Arrays.fill(LEGACY, null);
         java.util.Arrays.fill(MODERN, null);
         java.util.Arrays.fill(POSED, false);
@@ -143,7 +154,7 @@ public final class LegacyArmorPose {
         while (i < 6 && LEGACY[i] != part) i++;
         if (i == 6 || atOrigin && POSED[i]) return false;
         ModelPart m = MODERN[i];
-        pose.translate(sideways(i, m.x, ownX) * scale, m.y * scale, m.z * scale);
+        pose.translate(sideways(i, m.x, ownX) * scale, (m.y - lowered) * scale, m.z * scale);
         if (m.xRot != 0 || m.yRot != 0 || m.zRot != 0) pose.mulPose(new Quaternionf().rotationZYX(m.zRot, m.yRot, m.xRot));
         if (m.xScale != 1.0F || m.yScale != 1.0F || m.zScale != 1.0F) pose.scale(m.xScale, m.yScale, m.zScale);
         if (slim && (i == 2 || i == 3) && narrows(((Part) part).mcc$reach(i == 2 ? -1 : 1, scale))) {

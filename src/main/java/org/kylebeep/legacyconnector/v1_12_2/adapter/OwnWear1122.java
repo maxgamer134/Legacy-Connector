@@ -8,7 +8,7 @@ import org.kylebeep.legacyconnector.core.LargeHits;
  * A hosted item whose class may answer {@code getMaxDamage(stack)}, {@code getDamage} or {@code setDamage} itself. 1.12.2's {@code attemptDamageItem} set the damage, read it again and
  * broke the tool when that was past its maximum: one that stops there, or pays with energy, stays. The modern game breaks it by the sum it worked out before.
  */
-public interface OwnWear1122 {
+public interface OwnWear1122 extends org.kylebeep.legacyconnector.core.LegacyDurability.OneMore {
     /** Whether the stack can be damaged though the modern item has no durability: only the legacy item knows its maximum. */
     boolean mcc$damageable(ItemStack stack);
 

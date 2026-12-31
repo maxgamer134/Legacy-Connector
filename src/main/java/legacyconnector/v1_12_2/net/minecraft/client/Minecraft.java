@@ -777,6 +777,21 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         return null;
     }
 
+    /** This file of every pack added at run time that has it, oldest first (a language file adds to those of the other packs). */
+    public java.util.List<net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream>> mcc$runtimeExtraPackFiles(
+            legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location, boolean forced) {
+        var out = new java.util.ArrayList<net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream>>();
+        for (var pack : mcc$runtimeExtraPacks(location.getResourceDomain(), forced)) {
+            try {
+                if (legacyconnector.v1_12_2.net.minecraft.client.resources.RuntimePackGuard.exists(pack, location))
+                    out.add(() -> legacyconnector.v1_12_2.net.minecraft.client.resources.RuntimePackGuard.open(pack, location));
+            } catch (RuntimeException | LinkageError ignored) {
+                // Continue to the next registered pack.
+            }
+        }
+        return out;
+    }
+
     /** The packs added at run time (oldest first): those below the player's, or those hooks put behind them ({@code forced}). */
     private java.util.List<legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack> mcc$runtimeExtraPacks(String domain, boolean forced) {
         var packs = new java.util.ArrayList<legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack>();

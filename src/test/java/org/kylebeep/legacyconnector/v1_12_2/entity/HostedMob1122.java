@@ -58,6 +58,14 @@ final class HostedMob1122 extends MobHost1122 {
         return type.cast(legacy);
     }
 
+    /** Leaves out the modern game's own part of the living update, which wants a whole world. */
+    boolean still;
+
+    @Override
+    public void mcc$superAiStep() {
+        if (!still) super.mcc$superAiStep();
+    }
+
     static HostedMob1122 host(Entity mob) {
         return (HostedMob1122) mob.mcc$entity;
     }

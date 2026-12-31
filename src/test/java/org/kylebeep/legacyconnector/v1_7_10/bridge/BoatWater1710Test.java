@@ -37,6 +37,14 @@ class BoatWater1710Test {
         assertEquals(1, BoatWater1710.of(pool, 0).getAmount());
     }
 
+    /** Forge up to 1.5.2 had no block class for a liquid, only an interface. */
+    @Test
+    void aLiquidBlockOfForgeUpTo152IsWater() {
+        assertTrue(BoatWater1710.of(new testmod1710.OldAnswers1710.Pool(Material.water, false), 0).isSource());
+        assertTrue(BoatWater1710.of(new testmod1710.OldAnswers1710.Pool(Material.water, true), 5).isSource(), "the metadata names the liquid");
+        assertNull(BoatWater1710.of(new testmod1710.OldAnswers1710.Pool(Material.lava, false), 0));
+    }
+
     @Test
     void noBoatFloatsOnAnythingElse() {
         assertNull(BoatWater1710.of(new BlockFluidClassic(new Fluid("slag"), Material.lava), 0));

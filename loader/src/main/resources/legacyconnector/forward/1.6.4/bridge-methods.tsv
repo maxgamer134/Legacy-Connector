@@ -63,6 +63,7 @@ net/minecraft/item/ItemFood	getHealAmount	()I	getHealAmount	(Lnet/minecraft/item
 net/minecraft/item/ItemFood	getSaturationModifier	()F	getSaturationModifier	(Lnet/minecraft/item/ItemStack;)F
 net/minecraft/block/Block	idPicked	(Lnet/minecraft/world/World;III)I	getItem	(Lnet/minecraft/world/World;III)Lnet/minecraft/item/Item;
 # what a crop drops and is picked as (BlockCrops, BlockCarrot and BlockPotato have both in 1.4.7, 1.5.2 and 1.6.4)
+net/minecraft/creativetab/CreativeTabs	getTabIconItemIndex	()I	getTabIconItem	()Lnet/minecraft/item/Item;
 net/minecraft/block/BlockCrops	getSeedItem	()I	getSeed	()Lnet/minecraft/item/Item;
 net/minecraft/block/BlockCrops	getCropItem	()I	getCrop	()Lnet/minecraft/item/Item;
 net/minecraft/block/Block	canCreatureSpawn	(Lnet/minecraft/entity/EnumCreatureType;Lnet/minecraft/world/World;III)Z	canCreatureSpawn	(Lnet/minecraft/entity/EnumCreatureType;Lnet/minecraft/world/IBlockAccess;III)Z

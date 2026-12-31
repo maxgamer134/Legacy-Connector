@@ -127,7 +127,7 @@ public final class TextureLocations {
         // 1.7.10's single painting sheet (mods' painting item renderers draw from it), composed from the per-painting files
         if (ns.equals("minecraft") && p.equals("textures/painting/paintings_kristoffer_zetterstrand.png")) return LegacyEntityTextures.paintings();
         if (ns.equals("minecraft") && p.equals("textures/gui/icons.png")) LegacyIcons.ensure();
-        if (ns.equals("minecraft") && p.equals(LegacyEnchantingSheet.PATH)) return LegacyEnchantingSheet.location();
+        if (ns.equals("minecraft")) LegacyScreenSheets.ensure(p);
         if (ns.equals("minecraft") && p.equals("textures/gui/widgets.png")) LegacyWidgets.ensure();
         if (ns.equals("minecraft") && p.equals("textures/gui/toasts.png")) LegacyToastSheet.ensure();
         if (ns.equals("minecraft") && p.equals("textures/gui/container/creative_inventory/tabs.png")) LegacyCreativeTabs.ensure();

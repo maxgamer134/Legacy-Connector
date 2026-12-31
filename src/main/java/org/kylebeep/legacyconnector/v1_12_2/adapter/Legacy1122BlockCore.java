@@ -1053,21 +1053,25 @@ public final class Legacy1122BlockCore {
 
     @HostOverride
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (harvested && !removed) {
-            try {
-                legacy.onBlockHarvested(world(level), pos(pos), state(state), player(player));
-            } catch (RuntimeException | LinkageError e) {
-                LegacyCall.failed("playerWillDestroy", legacy, e, null);
-                failure("onBlockHarvested", e);
-            }
-        }
+        // the mod's onBlockHarvested: see onDestroyedByPlayer
         return host.mcc$super$playerWillDestroy(level, pos, state, player);
     }
 
     @HostOverride
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest,
             net.minecraft.world.level.material.FluidState fluid) {
-        if (!removed) return host.mcc$super$onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        if (!removed) {
+            // Forge's Block.removedByPlayer began with it, after the tool was told (ItemStack.onBlockDestroyed): the modern playerWillDestroy comes before that
+            if (harvested) {
+                try {
+                    legacy.onBlockHarvested(world(level), pos(pos), state(state), player(player));
+                } catch (RuntimeException | LinkageError e) {
+                    LegacyCall.failed("onBlockHarvested", legacy, e, null);
+                    failure("onBlockHarvested", e);
+                }
+            }
+            return host.mcc$super$onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        }
         // the mod's removedByPlayer calls onBlockHarvested itself, as Forge's did
         try {
             return legacy.removedByPlayer(state(state), world(level), pos(pos), player(player), willHarvest);
@@ -1160,6 +1164,7 @@ public final class Legacy1122BlockCore {
             host.mcc$super$stepOn(level, pos, state, entity);
             return;
         }
+        if (!org.kylebeep.legacyconnector.core.entity.Footsteps.walks(entity)) return; // canTriggerWalking() came first
         try {
             legacy.onEntityWalk(world(level), pos(pos), entity(entity));
         } catch (RuntimeException | LinkageError e) {

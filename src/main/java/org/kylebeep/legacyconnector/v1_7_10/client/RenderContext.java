@@ -1186,11 +1186,15 @@ public final class RenderContext {
     /**
      * Lays the red of a hurt entity and the ARGB colour of a living renderer's {@code getColorMultiplier} over whatever is drawn until {@link #endTint};
      * false (nothing to end) when there is neither. The entity is the one the renderer draws, which need not be the one the game asked to draw (a
-     * multipart boss drawn by one of its parts). A hurt model keeps its red, which the overlay texture cannot mix with white.
+     * multipart boss drawn by one of its parts). A hurt model keeps its red, which the overlay texture cannot mix with white;
+     * any other colour is mixed over the model and its red ({@link HitTint#over}).
      */
     public static boolean beginTint(int argb, boolean hurt) {
         var tint = org.kylebeep.legacyconnector.core.client.LivingTint.of(argb);
         if (tint == null && !hurt) return false;
+        float[] mix = HitTint.over(argb, hurt);
+        int texel = mix == null ? -1 : HitTint.coords(mix[0], mix[1], mix[2], mix[3]);
+        if (texel >= 0) return beginOverlay(texel);
         st().tintOverlay = OverlayTexture.pack(tint == null ? 0 : tint.white(), OverlayTexture.v(hurt));
         if (tint != null && tint.coloured()) color(tint.r(), tint.g(), tint.b(), 1.0F);
         return true;

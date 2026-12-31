@@ -79,6 +79,31 @@ class CodeNamesTest {
         assertNull(CodeNames.words("item.null.name"));
     }
 
+    /** The mod answers as on a server, but the thread that asks makes no chunk: a read that waits for one must not take it for a generator. */
+    @Test
+    void askingForANameGeneratesNothing() {
+        var seen = new java.util.ArrayList<String>();
+        var item = new NamedItem("asked", () -> {
+            seen.add(ServerWork.serverSide() + " " + ServerWork.threads().contains(Thread.currentThread()));
+            return "Asked For";
+        });
+        key(item);
+        assertEquals("true false", seen.get(0));
+        ServerWork.enter();
+        try {
+            seen.clear();
+            key(new NamedItem("asked_there", () -> {
+                seen.add(ServerWork.serverSide() + " " + ServerWork.threads().contains(Thread.currentThread()));
+                return "Asked There";
+            }));
+            assertEquals("true true", seen.get(0));
+            org.junit.jupiter.api.Assertions.assertTrue(ServerWork.threads().contains(Thread.currentThread()), "still generating afterwards");
+        } finally {
+            ServerWork.exit();
+        }
+        org.junit.jupiter.api.Assertions.assertFalse(ServerWork.active());
+    }
+
     /** A name asked for while mods load, before any lang file is read. */
     @Test
     void whatWasNamelessBeforeTheLanguagesHasItsTextAfterwards() {

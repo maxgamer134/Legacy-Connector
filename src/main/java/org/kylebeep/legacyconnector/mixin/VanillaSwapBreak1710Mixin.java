@@ -20,20 +20,15 @@ import org.spongepowered.asm.mixin.injection.At;
 /** A vanilla block a 1.7.10 or 1.12.2 mod replaced in the registry ({@link VanillaSwap1710}, {@link VanillaSwap1122}), broken by a player on the server. */
 @Mixin(ServerPlayerGameMode.class)
 public abstract class VanillaSwapBreak1710Mixin {
-    @WrapOperation(method = "destroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;playerWillDestroy(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;"))
-    private BlockState legacyconnector$swapHarvested(Block block, Level level, BlockPos pos, BlockState state, Player player, Operation<BlockState> original) {
-        var s = VanillaSwap1710.swapOf(block, state);
-        if (s != null) VanillaSwap1710.harvested(s, state, level, pos, player);
-        var later = VanillaSwap1122.swapOf(block);
-        if (later != null) VanillaSwap1122.harvested(later, state, level, pos, player);
-        return original.call(block, level, pos, state, player);
-    }
-
     @WrapOperation(method = "removeBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;onDestroyedByPlayer(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;ZLnet/minecraft/world/level/material/FluidState;)Z"))
     private boolean legacyconnector$swapRemoved(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid, Operation<Boolean> original) {
+        // both games told the block right here, after the tool (Item.onBlockDestroyed); the modern playerWillDestroy comes before that
         var s = VanillaSwap1710.swapOf(state.getBlock(), state);
+        if (s != null) VanillaSwap1710.harvested(s, state, level, pos, player);
+        var swapped = VanillaSwap1122.swapOf(state.getBlock());
+        if (swapped != null) VanillaSwap1122.harvested(swapped, state, level, pos, player);
         Boolean answer = s == null ? null : VanillaSwap1710.removed(s, level, pos, player, willHarvest, () -> original.call(state, level, pos, player, willHarvest, fluid));
-        var later = answer != null ? null : VanillaSwap1122.swapOf(state.getBlock());
+        var later = answer != null ? null : swapped;
         if (later != null) answer = VanillaSwap1122.removed(later, state, level, pos, player, willHarvest, () -> original.call(state, level, pos, player, willHarvest, fluid));
         return answer != null ? answer : original.call(state, level, pos, player, willHarvest, fluid);
     }

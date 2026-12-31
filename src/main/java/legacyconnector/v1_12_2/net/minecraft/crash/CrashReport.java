@@ -36,8 +36,11 @@ public class CrashReport {
         return makeCategory(name);
     }
 
+    /** The report's system details, where mods add lines of their own. */
+    private final CrashReportCategory systemDetailsCategory = new CrashReportCategory(this, "System Details");
+
     public CrashReportCategory getCategory() {
-        return categories.isEmpty() ? makeCategory("Details") : categories.get(0);
+        return systemDetailsCategory;
     }
 
     /** The cause's stack trace; a cause without a message of the kinds that rarely have one is printed with the report's description. */
@@ -69,13 +72,12 @@ public class CrashReport {
             c.appendToStringBuilder(builder);
             builder.append("\n\n");
         }
-        new net.minecraft.SystemReport().appendToCrashReportString(builder);
+        org.kylebeep.legacyconnector.core.CrashDetails.append(builder, systemDetailsCategory.mcc$details());
     }
 
     public String getCompleteReport() {
-        StringBuilder b = new StringBuilder("---- Minecraft Crash Report ----\n\nDescription: ").append(description).append("\n\n");
-        for (CrashReportCategory c : categories) c.appendToStringBuilder(b);
-        if (cause != null) b.append('\n').append(cause);
+        StringBuilder b = org.kylebeep.legacyconnector.core.CrashDetails.head(description, getCauseStackTraceOrString());
+        getSectionsInStringBuilder(b);
         return b.toString();
     }
 

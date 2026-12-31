@@ -304,6 +304,11 @@ public class Advancement {
             return requirements;
         }
 
+        /** The modern advancement this builder is a copy of, or null. */
+        net.minecraft.advancements.AdvancementHolder mcc$holder() {
+            return mcc$holder;
+        }
+
         /** The criteria a mod gave the constructor (null for a builder of JSON). */
         public java.util.Map<String, Criterion> mcc$givenCriteria() {
             return mcc$source != null || mcc$file != null ? null : criteria;

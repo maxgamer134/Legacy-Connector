@@ -65,8 +65,21 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
         if (access == null) return null;
         org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkSections1122.settle(access);
         if (world == null || !(world.mcc$access() instanceof net.minecraft.world.level.Level level)
-                || !level.isClientSide() || !(access instanceof net.minecraft.world.level.chunk.LevelChunk)) return new Chunk(world, access);
+                || !(access instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) return new Chunk(world, access);
+        if (!level.isClientSide()) return mcc$onServer(world, chunk);
         return org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkCapabilities1122.clientView(access, () -> new Chunk(world, access));
+    }
+
+    /** A loaded chunk is one object as long as it lives: mods compare the chunk of an event with the one they hold. */
+    private static Chunk mcc$onServer(World world, net.minecraft.world.level.chunk.LevelChunk chunk) {
+        if (!(chunk instanceof org.kylebeep.legacyconnector.core.ChunkViewAnchor anchor)) return new Chunk(world, chunk);
+        if (anchor.mcc$anchoredView1122() instanceof Chunk known && known.world == world) return known;
+        synchronized (chunk) {
+            if (anchor.mcc$anchoredView1122() instanceof Chunk known) return known.world == world ? known : new Chunk(world, chunk);
+            Chunk made = new Chunk(world, chunk);
+            anchor.mcc$anchorView1122(made);
+            return made;
+        }
     }
 
     /** The modern chunk this one views, or null for a chunk built from a primer. */
@@ -148,7 +161,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
                 standInGenerations = 0;
             }
             // (never under a monitor the chunk's own generation may need)
-            if (!org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere() && standInGenerations++ < STAND_IN_GENERATIONS_PER_TICK)
+            if (!org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere() && standInGenerations++ < STAND_IN_GENERATIONS_PER_TICK
+                    && org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(sl, x << 4, z << 4))
                 return mcc$lightHeight(sl.getChunk(x, z), bx, bz);
         }
         if (access != null) return mcc$lightHeight(access, bx, bz); // in a shifted pass too, see World#surface
@@ -670,9 +684,9 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     public byte[] getBiomeArray() {
         if (blockBiomeArray != null) return blockBiomeArray;
         // a loaded server chunk: writing into the array changes the world's biomes
-        if (access instanceof net.minecraft.world.level.chunk.LevelChunk chunk && chunk.getLevel() instanceof net.minecraft.server.level.ServerLevel level
-                && level.getServer().isSameThread()) {
-            return org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkBiomes1122.array(level, chunk, this::mcc$readBiomes);
+        if (access instanceof net.minecraft.world.level.chunk.LevelChunk chunk && chunk.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+            return level.getServer().isSameThread() ? org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkBiomes1122.array(level, chunk, this::mcc$readBiomes)
+                    : mcc$readBiomes(); // for another thread to read; kept, it would hide what the chunk gets later
         }
         blockBiomeArray = mcc$readBiomes();
         return blockBiomeArray;
@@ -687,7 +701,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
                 for (int j = 0; j < 16; j++) {
                     int y = Math.max(access.getMinBuildHeight(), Math.min(access.getMaxBuildHeight() - 1, mcc$lightHeight(access, i, j)));
                     var holder = access.getNoiseBiome(((x << 4) + i) >> 2, y >> 2, ((z << 4) + j) >> 2);
-                    var legacy = server == null ? null : org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.exact(server, holder, (x << 4) + i, (z << 4) + j);
+                    var legacy = server == null ? null : org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyBiomeSource1122.exact(server,
+                            (net.minecraft.world.level.chunk.LevelChunk) access, holder, (x << 4) + i, (z << 4) + j);
                     if (legacy == null) legacy = org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122.legacy(holder);
                     out[j << 4 | i] = (byte) (legacy == null ? -1 : legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.getIdForBiome(legacy));
                 }
@@ -698,7 +713,12 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
 
     public void setBiomeArray(byte[] biomes) {
         if (biomes == null || biomes.length != 256) return;
-        if (access instanceof net.minecraft.world.level.chunk.LevelChunk chunk && chunk.getLevel() instanceof net.minecraft.server.level.ServerLevel) {
+        if (access instanceof net.minecraft.world.level.chunk.LevelChunk chunk && chunk.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+            if (!level.getServer().isSameThread()) {
+                byte[] copy = biomes.clone();
+                level.getServer().execute(() -> setBiomeArray(copy));
+                return;
+            }
             byte[] current = getBiomeArray();
             if (current != biomes) System.arraycopy(biomes, 0, current, 0, 256);
         } else {
@@ -894,6 +914,10 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     }
 
     public legacyconnector.v1_12_2.net.minecraft.world.biome.Biome getBiome(BlockPos pos, legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProvider provider) {
+        if (access == null && blockBiomeArray != null) { // a chunk of a mod's own, with biomes it was given
+            var own = legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.getBiomeForId(blockBiomeArray[(pos.getZ() & 15) << 4 | pos.getX() & 15] & 255);
+            if (own != null) return own;
+        }
         if (world != null && (access != null || world.mcc$level() != null)) return world.getBiomeForCoordsBody(pos); // not the provider: it may be the one asking
         return provider == null ? legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS : provider.getBiome(pos, legacyconnector.v1_12_2.net.minecraft.init.Biomes.PLAINS);
     }

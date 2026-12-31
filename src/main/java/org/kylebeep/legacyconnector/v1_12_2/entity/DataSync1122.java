@@ -60,10 +60,10 @@ final class DataSync1122 {
             // every value travels (a client that starts tracking needs them all); as in 1.12 only those the server changed are set and announced
             var fresh = dm.mcc$changedSince(tag.contains("r") ? tag.getIntArray("r") : null);
             if (fresh != null) entries.removeIf(e -> !fresh.contains(e.getKey().getId()));
-            dm.setEntryValues(entries);
+            dm.mcc$putValues(entries);
             for (var e : entries) {
                 try {
-                    legacy.notifyDataManagerChange(e.getKey());
+                    legacy.notifyDataManagerChange(dm.mcc$registered(e.getKey()));
                     int old = e.getKey().getId() - legacyconnector.v1_12_2.net.minecraft.entity.DataWatcher.BASE;
                     if (old >= 0) legacy.onDataWatcherUpdate(old);
                 } catch (RuntimeException | LinkageError ex) {

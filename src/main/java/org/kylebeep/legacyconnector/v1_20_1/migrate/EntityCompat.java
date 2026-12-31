@@ -237,12 +237,15 @@ public final class EntityCompat {
         return out.build();
     }
 
+    private static final UUID BASE_ATTACK_DAMAGE = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+    private static final UUID BASE_ATTACK_SPEED = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
+
     public static UUID baseAttackDamageUuid() {
-        return UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+        return BASE_ATTACK_DAMAGE;
     }
 
     public static UUID baseAttackSpeedUuid() {
-        return UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
+        return BASE_ATTACK_SPEED;
     }
 
     public static void readShareTag(Item item, ItemStack stack, CompoundTag tag) {

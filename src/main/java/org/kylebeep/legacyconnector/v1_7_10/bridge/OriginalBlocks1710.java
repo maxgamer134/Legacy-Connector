@@ -105,7 +105,7 @@ public final class OriginalBlocks1710 implements OriginalLane {
 
     @Override
     public String dimensionKey(int id) {
-        if (!legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.isDimensionRegistered(id)) return null;
+        if (!legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.mcc$registered(id)) return null;
         return LegacyDimensions.levelKey(id).location().toString();
     }
 

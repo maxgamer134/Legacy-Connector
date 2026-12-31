@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.core;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -408,6 +409,112 @@ class UnitWorldsTest {
         assertEquals(1, state.era());
         assertEquals(0, state.done());
         assertEquals(1, state.folders());
+    }
+
+    private UnitWorlds.State open(CompoundTag note) throws IOException {
+        return UnitWorlds.open(folder, note, UNITS, Map.of(), (what, name) -> HAS.contains(name), n -> BOTH, n -> BOTH);
+    }
+
+    private static void set(String field, Object value) throws ReflectiveOperationException {
+        var f = UnitWorlds.class.getDeclaredField(field);
+        f.setAccessible(true);
+        f.set(null, value);
+    }
+
+    /** Whose the names were is told by level.dat when the file cannot be read, is cut short or gone; what the file held is kept. */
+    @Test
+    void aDamagedFileIsReadFromLevelDat() throws Exception {
+        world();
+        var state = start(ALONE, BOTH);
+        assertEquals(1, state.done());
+        Path file = folder.resolve("data/" + UnitWorlds.FILE), copy = folder.resolve("data/" + UnitWorlds.FILE + ".damaged-1");
+        CompoundTag root = new CompoundTag();
+        try {
+            set("state", state);
+            UnitWorlds.onLevelWrite(root);
+        } finally {
+            UnitWorlds.onServerStopped();
+        }
+        CompoundTag note = root.getCompound(UnitWorlds.NOTE);
+        assertEquals(folder.getFileName().toString(), note.getString("World"));
+        assertEquals(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getList("Eras", 10), note.getList("Eras", 10));
+
+        byte[] whole = Files.readAllBytes(file), cut = java.util.Arrays.copyOf(whole, whole.length / 2);
+        Files.write(file, cut);
+        var again = open(note);
+        assertEquals(state.eras(), again.eras());
+        assertEquals(1, again.done());
+        assertEquals(1, again.folders());
+        assertArrayEquals(cut, Files.readAllBytes(copy));
+        CompoundTag chunk = nbt("{sections:[{block_states:{palette:[{Name:\"magic:altar\"}]}}]}");
+        assertEquals("[{Name:\"magic_l1122:altar\"}]", UnitWorlds.chunk(chunk, again).getList("sections", 10).getCompound(0).getCompound("block_states").getList("palette", 10).toString());
+        UnitWorlds.change(again, UNITS, false);
+        assertEquals(state.eras(), open(new CompoundTag()).eras(), "the file is whole again");
+        assertArrayEquals(cut, Files.readAllBytes(copy));
+
+        Files.delete(file);
+        assertEquals(state.eras(), open(note).eras());
+    }
+
+    /** There is no room for a copy: the damaged file stays, and level.dat goes on telling. */
+    @Test
+    void aDamagedFileWithoutACopyIsNotWritten() throws Exception {
+        CompoundTag note = saved(List.of(Map.of("magic", ALONE), Map.of("magic", BOTH)));
+        note.putInt("Done", 1);
+        note.putInt("Folders", 1);
+        text("data/" + UnitWorlds.FILE, "cut short");
+        Files.createDirectories(folder.resolve("data/" + UnitWorlds.FILE + ".damaged-1.part/full"));
+        var state = UnitWorlds.change(open(note), UNITS, false);
+        assertEquals(1, state.era());
+        assertEquals("cut short", text("data/" + UnitWorlds.FILE));
+        CompoundTag root = new CompoundTag();
+        try {
+            set("state", state);
+            set("unwritten", true);
+            UnitWorlds.onLevelWrite(root);
+        } finally {
+            UnitWorlds.onServerStopped();
+        }
+        assertEquals("cut short", text("data/" + UnitWorlds.FILE));
+        assertEquals(2, root.getCompound(UnitWorlds.NOTE).getList("Eras", 10).size());
+    }
+
+    /** Worlds of earlier builds have no copy in level.dat: nothing is guessed, and what is saved meanwhile is right when the file is back. */
+    @Test
+    void aWorldWhoseErasAreLostMarksWhatItSaves() throws Exception {
+        world();
+        var state = start(ALONE, BOTH);
+        Path file = folder.resolve("data/" + UnitWorlds.FILE);
+        byte[] whole = Files.readAllBytes(file);
+        Files.writeString(file, "cut short");
+        org.junit.jupiter.api.Assertions.assertThrows(IOException.class, () -> open(new CompoundTag()));
+        assertEquals("cut short", text("data/" + UnitWorlds.FILE + ".damaged-1"));
+        CompoundTag root = nbt("{legacyconnector_units:{World:\"w\",Level:{magic:\"1.12.2\"}}}"), before = new CompoundTag(), after = new CompoundTag();
+        CompoundTag chunk = nbt("{sections:[{block_states:{palette:[{Name:\"magic:altar\"}]}}]}"), player = nbt(SLATE);
+        try {
+            UnitWorlds.lose(root, folder);
+            UnitWorlds.onLevelWrite(before);
+            assertEquals(root, before, "not started yet: as it was read");
+            UnitWorlds.lostStarts(folder);
+            UnitWorlds.onLevelWrite(after);
+            assertEquals(nbt("{legacyconnector_units:{World:\"w\"}}"), after, "the player is saved with the names of today");
+            UnitWorlds.stamp(chunk);
+            UnitWorlds.playerSaved(player);
+            UnitWorlds.lostStarts(folder.resolve("another"));
+            CompoundTag other = new CompoundTag();
+            UnitWorlds.onLevelWrite(other);
+            UnitWorlds.stamp(other);
+            assertEquals(new CompoundTag(), other, "nothing of it goes into another world");
+        } finally {
+            UnitWorlds.onServerStopped();
+        }
+        assertEquals("cut short", text("data/" + UnitWorlds.FILE), "nobody wrote over it");
+        Files.write(file, whole);
+        var back = open(new CompoundTag());
+        assertEquals(state.eras(), back.eras());
+        CompoundTag same = chunk.copy();
+        assertEquals(same, UnitWorlds.chunk(chunk, back), "saved with the names of today");
+        assertFalse(UnitWorlds.player(player, back));
     }
 
     /** The game upgrades every chunk it reads, C2ME only those of another version: whichever way it comes, a chunk is changed once. */

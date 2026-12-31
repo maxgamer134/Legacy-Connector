@@ -3,11 +3,11 @@ package legacyconnector.v1_7_10.net.minecraft.server.management;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.kylebeep.legacyconnector.core.Digging;
 import org.kylebeep.legacyconnector.core.DiggingState;
 
 /**
@@ -49,15 +49,20 @@ public class ItemInWorldManager {
         m.mcc$thisPlayer = player;
     }
 
+    /** What was set, without the modifiers of other mods: Forge 1.7.10 kept a plain field, and a mod that adds to it takes the same away again. */
     public double getBlockReachDistance() {
-        return mcc$player() != null ? mcc$player().blockInteractionRange() : 5.0D;
+        var attribute = mcc$player() == null ? null : mcc$player().getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
+        return attribute != null ? attribute.getBaseValue() + MCC_REACH_AHEAD : 5.0D;
     }
 
-    /** The player's block reach: the host's block-interaction-range attribute, which also bounds what the server accepts. */
+    /** 1.7.10's server began at 5.0 for every player, the game's attribute at 4.5 (and a modifier of 0.5 for a creative one, which is not a mod's to see). */
+    private static final double MCC_REACH_AHEAD = 0.5D;
+
+    /** The player's block reach: the base of the host's block-interaction-range attribute, which also bounds what the server accepts. */
     public void setBlockReachDistance(double distance) {
         if (mcc$player() == null) return;
         var attribute = mcc$player().getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
-        if (attribute != null) attribute.setBaseValue(Math.max(0.0D, Math.min(distance, 1024.0D)));
+        if (attribute != null) attribute.setBaseValue(Math.max(0.0D, Math.min(distance - MCC_REACH_AHEAD, 1024.0D)));
     }
 
     /** Phantom: redirected to {@link #mcc$get$blockReachDistance} / {@link #mcc$set$blockReachDistance} (Forge made the field public). */
@@ -116,10 +121,6 @@ public class ItemInWorldManager {
 
     public void setWorld(legacyconnector.v1_7_10.net.minecraft.world.WorldServer world) {
         this.theWorld = world;
-    }
-
-    private int mcc$buildHeight() {
-        return mcc$player().serverLevel().getMaxBuildHeight();
     }
 
     // ------------------------------------------------------------------ the digging state (1.7.10 private fields, read by reflection or an access transformer)
@@ -269,24 +270,17 @@ public class ItemInWorldManager {
 
     /** The player starts hitting a block: creative players break it at once, others start breaking it. */
     public void onBlockClicked(int x, int y, int z, int side) {
-        if (mcc$player() == null) return;
-        mcc$player().gameMode.handleBlockBreakAction(new BlockPos(x, y, z), ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
-                Direction.from3DDataValue(side), mcc$buildHeight(), 0);
+        if (mcc$player() != null) Digging.start(mcc$player(), new BlockPos(x, y, z), Direction.from3DDataValue(side));
     }
 
     /** Stops breaking the block and clears its crack overlay. */
     public void cancelDestroyingBlock(int x, int y, int z) {
-        if (mcc$player() == null) return;
-        mcc$player().gameMode.handleBlockBreakAction(new BlockPos(x, y, z), ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK,
-                Direction.UP, mcc$buildHeight(), 0);
+        if (mcc$player() != null) Digging.cancel(mcc$player());
     }
 
-    /** Clears the crack overlay and harvests the block without the breaking-time checks. */
+    /** The end of the digging: harvests the block {@link #onBlockClicked} started on when enough work is done, else {@link #updateBlockRemoving} does later. */
     public void uncheckedTryHarvestBlock(int x, int y, int z) {
-        if (mcc$player() == null) return;
-        BlockPos pos = new BlockPos(x, y, z);
-        mcc$player().serverLevel().destroyBlockProgress(mcc$player().getId(), pos, -1);
-        mcc$player().gameMode.destroyBlock(pos);
+        if (mcc$player() != null) Digging.finish(mcc$player(), new BlockPos(x, y, z));
     }
 
     private static ServerPlayer mcc$serverPlayer(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, ServerPlayer fallback) {
@@ -310,14 +304,28 @@ public class ItemInWorldManager {
         }
     }
 
-    /** Right-click with an item in the air; true when the item did something. */
+    /**
+     * Right-click with an item in the air; true when the item did something. The stack it leaves then goes to the player's current slot, whichever slot
+     * the one passed in came from; when nothing happened the slot is left alone.
+     */
     public boolean tryUseItem(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, World world,
             legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
         ServerPlayer sp = mcc$serverPlayer(player, mcc$player());
         if (sp == null || stack == null) return false;
         net.minecraft.world.level.Level level = world == null ? sp.level() : world.mcc$liveLevel();
         if (level == null) return false; // no player acts in a chunk that is being generated
-        return mcc$withHeld(sp, stack, () -> sp.gameMode.useItem(sp, level, sp.getMainHandItem(), InteractionHand.MAIN_HAND).consumesAction());
+        net.minecraft.world.item.ItemStack modern = stack.mcc$modern(), held = sp.getMainHandItem();
+        int size = modern.getCount(), damage = stack.getItemDamage();
+        if (held != modern) sp.setItemInHand(InteractionHand.MAIN_HAND, modern);
+        boolean used = false;
+        try {
+            sp.gameMode.useItem(sp, level, modern, InteractionHand.MAIN_HAND);
+            net.minecraft.world.item.ItemStack result = sp.getMainHandItem();
+            used = result != modern || modern.getCount() != size || modern.getUseDuration(sp) > 0 || stack.getItemDamage() != damage;
+        } finally {
+            if (!used && held != modern) sp.setItemInHand(InteractionHand.MAIN_HAND, held);
+        }
+        return used;
     }
 
     /**

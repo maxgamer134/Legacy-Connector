@@ -27,6 +27,16 @@ public final class Forward152Calls {
         return item == null ? 1 : item.getDamageVsEntity(target);
     }
 
+    /** {@code enchantment.calcModifierLiving(level, target)}: the extra damage of a hit, a whole number up to 1.5.2; a mod's own answer included. */
+    public static int calcModifierLiving(Object enchantment, int level, EntityLivingBase target) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.Enchantments1710.damageBefore16((legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment) enchantment, level, target);
+    }
+
+    /** {@code super.calcModifierLiving(level, target)}: the game's own answer. */
+    public static int superCalcModifierLiving(Object enchantment, int level, EntityLivingBase target) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.Enchantments1710.ownDamageBefore16((legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment) enchantment, level, target);
+    }
+
     /** {@code FurnaceRecipes.getExperience(itemId)}: the experience of smelting that item. */
     public static float smeltingExperience(legacyconnector.v1_7_10.net.minecraft.item.crafting.FurnaceRecipes recipes, int itemId) {
         Item item = Forward152.item(itemId);
@@ -40,8 +50,9 @@ public final class Forward152Calls {
         return (1.0F - f) / (f * 3.0F + 1.0F);
     }
 
-    /** {@code villagers.registerVillagerType(id, texturePath)}: the old name of {@code registerVillagerSkin}, the skin a path string. */
+    /** {@code villagers.registerVillagerType(id, texturePath)}: 1.6 split it into {@code registerVillagerId} and {@code registerVillagerSkin}; the skin is a path string. */
     public static void registerVillagerType(legacyconnector.v1_7_10.cpw.mods.fml.common.registry.VillagerRegistry registry, int id, String texture) {
+        registry.registerVillagerId(id);
         registry.registerVillagerSkin(id, org.kylebeep.legacyconnector.v1_6_4.bridge.Textures152.location(texture));
     }
 

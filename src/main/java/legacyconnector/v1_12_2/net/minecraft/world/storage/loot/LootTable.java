@@ -37,7 +37,7 @@ public class LootTable {
             int unnamed = 0;
             int position = 0;
             for (var pool : nativePools) {
-                String name = sourceNames != null ? sourceNames.get(position) : mainTaken ? pool.getName() : LootPool.mcc$oldName(pool.getName());
+                String name = sourceNames != null ? sourceNames.get(position) : mainTaken ? pool.getName() : LootPool.mcc$oldName(pool);
                 position++;
                 // Forge 1.12 supplies names to unnamed vanilla pools in their encounter order. A name an earlier pool already holds is
                 // skipped: NeoForge names a single-pool table's pool "main" itself, and a pool another mod appends without a name must not

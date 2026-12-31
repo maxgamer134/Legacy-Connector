@@ -71,6 +71,7 @@ class OtherVersionModListTest {
             all.addAll(previous);
             byId.clear();
             byId.putAll(ids);
+            ModOrderForTests.forget();
         }
     }
 }

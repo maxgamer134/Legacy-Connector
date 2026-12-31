@@ -44,7 +44,7 @@ public final class Dimensions1122 {
         ResourceLocation known = KEYS.get(dimension);
         if (known != null) return known;
         // an id no mod registered (a modern level's number) has no provider: its key is the plain one, not an exception
-        DimensionType type = dimension >= -1 && dimension <= 1 || !DimensionManager.isDimensionRegistered(dimension) ? null
+        DimensionType type = dimension >= -1 && dimension <= 1 || !DimensionManager.mcc$ownRegistered(dimension) ? null
                 : DimensionManager.getProviderType(dimension);
         ResourceLocation key = null;
         String mod = null, source = "derived";
@@ -154,7 +154,7 @@ public final class Dimensions1122 {
         if (id == 1 && replacedEnd() != null) names.add(ResourceLocation.parse(REPLACED_END_TYPE));
         if (id >= -1 && id <= 1) {
             names.add(ResourceLocation.withDefaultNamespace(id == 0 ? "overworld" : id == 1 ? "the_end" : "the_nether"));
-        } else if (DimensionManager.isDimensionRegistered(id)) {
+        } else if (DimensionManager.mcc$ownRegistered(id)) {
             names.add(plain(id));
             boolean sky = true;
             try {

@@ -334,43 +334,60 @@ public final class LegacyProblems {
         try {
             Path report = reportPath();
             if (!Files.isRegularFile(report)) return; // the loader writes the file first; nothing to extend without it
-            String text = Files.readString(report, StandardCharsets.UTF_8);
-            text = stripSection(text);
-            text = stripLedgerSection(text);
-            text = strip(text, LAG_SECTION);
-            StringBuilder sb = new StringBuilder(text);
-            if (!text.endsWith("\n")) sb.append('\n');
-            sb.append('\n');
-            // what a server that fell behind was busy with (core.ServerLagLog), before the two sections the tools read
-            List<String> lag = org.kylebeep.legacyconnector.core.ServerLagLog.reportLines();
-            if (!lag.isEmpty()) {
-                sb.append(LAG_SECTION).append(NL);
-                for (String line : lag) sb.append("  ").append(line).append(NL);
-                sb.append(NL);
-            }
-            // the runtime diagnostics ledgers (the full list with stacks is logs/legacyconnector-degraded.txt); before the problems section,
-            // which stays last in the file (tools/compat/from_client.py reads it to the end)
-            org.kylebeep.legacyconnector.core.degraded.Degraded.flushForReport();
-            var ledgers = org.kylebeep.legacyconnector.core.degraded.Degraded.summaryLines(8, true);
-            sb.append(LEDGER_SECTION).append(NL);
-            if (ledgers.isEmpty()) sb.append("none noted").append(NL);
-            int shown = 0;
-            for (String line : ledgers) {
-                if (shown++ >= 700) {
-                    sb.append("... (cut; the full list is logs/legacyconnector-degraded.txt)").append(NL);
-                    break;
-                }
-                sb.append(line).append(NL);
-            }
-            sb.append(NL);
-            for (String line : reportLines()) sb.append(line).append('\n');
-            Files.writeString(report, sb.toString(), StandardCharsets.UTF_8);
+            Files.writeString(report, withRuntimeSections(Files.readString(report, StandardCharsets.UTF_8), org.kylebeep.legacyconnector.core.degraded.UnfinishedMarks.of(report.resolveSibling("legacyconnector-audit.json"))), StandardCharsets.UTF_8);
         } catch (IOException | RuntimeException e) {
             LOG.debug("could not write the problems section: {}", e.toString());
         }
     }
 
+    /** The loader's report with the sections and marks of this session in place of older ones. */
+    static String withRuntimeSections(String text, org.kylebeep.legacyconnector.core.degraded.UnfinishedMarks marks) {
+        text = stripSection(text);
+        text = stripLedgerSection(text);
+        text = strip(text, LAG_SECTION);
+        text = strip(text, SAVE_SECTION);
+        text = strip(text, org.kylebeep.legacyconnector.core.degraded.UnfinishedCalls.SECTION);
+        org.kylebeep.legacyconnector.core.degraded.Degraded.flushForReport();
+        text = marks.mark(text);
+        StringBuilder sb = new StringBuilder(text);
+        if (!text.endsWith("\n")) sb.append('\n');
+        sb.append('\n');
+        for (String line : org.kylebeep.legacyconnector.core.degraded.UnfinishedCalls.reportLines(marks)) sb.append(line).append(NL);
+        sb.append(NL);
+        List<String> saves = org.kylebeep.legacyconnector.core.save.SaveVersion.reportLines();
+        if (!saves.isEmpty()) {
+            sb.append(SAVE_SECTION).append(NL);
+            for (String line : saves) sb.append("  ").append(line).append(NL);
+            sb.append(NL);
+        }
+        // what a server that fell behind was busy with (core.ServerLagLog), before the two sections the tools read
+        List<String> lag = org.kylebeep.legacyconnector.core.ServerLagLog.reportLines();
+        if (!lag.isEmpty()) {
+            sb.append(LAG_SECTION).append(NL);
+            for (String line : lag) sb.append("  ").append(line).append(NL);
+            sb.append(NL);
+        }
+        // the runtime diagnostics ledgers (the full list with stacks is logs/legacyconnector-degraded.txt); before the problems section,
+        // which stays last in the file (tools/compat/from_client.py reads it to the end)
+        var ledgers = org.kylebeep.legacyconnector.core.degraded.Degraded.summaryLines(8, true);
+        sb.append(LEDGER_SECTION).append(NL);
+        if (ledgers.isEmpty()) sb.append("none noted").append(NL);
+        int shown = 0;
+        for (String line : ledgers) {
+            if (shown++ >= 700) {
+                sb.append("... (cut; the full list is logs/legacyconnector-degraded.txt)").append(NL);
+                break;
+            }
+            sb.append(line).append(NL);
+        }
+        sb.append(NL);
+        for (String line : reportLines()) sb.append(line).append('\n');
+        return sb.toString();
+    }
+
     static final String LEDGER_SECTION = "Runtime diagnostics ledgers (swallowed failures, stub and miss census, world generation, render audit; per mod, with the first stack)";
+
+    static final String SAVE_SECTION = "Saved data of the worlds opened (number of its form, steps for older worlds)";
 
     static final String LAG_SECTION = "Slow server (samples of the server thread while it was behind, and what the levels held)";
 

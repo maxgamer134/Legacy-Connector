@@ -972,7 +972,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
             mcc$player().startSleeping(pos);
             return EnumStatus.OK;
         }
-        var result = sp.startSleepInBed(pos);
+        var result = org.kylebeep.legacyconnector.core.HostedBeds.asked(() -> sp.startSleepInBed(pos));
         if (result.right().isPresent()) return EnumStatus.OK;
         return switch (result.left().get()) {
             case NOT_POSSIBLE_HERE -> EnumStatus.NOT_POSSIBLE_HERE;
@@ -1046,13 +1046,13 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
 
     /** Right-clicks an entity with the held item (the entity's own interaction first, then the item's). */
     public boolean interactWith(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
-        if (entity == null || entity.mcc$entity == null) return false;
-        return mcc$player().interactOn(entity.mcc$entity, net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction();
+        if (entity == null || entity.mcc$target() == null) return false;
+        return mcc$player().interactOn(entity.mcc$target(), net.minecraft.world.InteractionHand.MAIN_HAND).consumesAction();
     }
 
     /** Attacks an entity with the held item (criticals, sweeping, knockback and enchantments included); a fake player's hit always has its full strength. */
     public void attackTargetEntityWithCurrentItem(legacyconnector.v1_7_10.net.minecraft.entity.Entity target) {
-        if (target != null && target.mcc$entity != null) org.kylebeep.legacyconnector.core.FakePlayerAttacks.attack(mcc$player(), target.mcc$entity);
+        if (target != null && target.mcc$target() != null) org.kylebeep.legacyconnector.core.FakePlayerAttacks.attack(mcc$player(), target.mcc$target());
     }
 
     /** Opens the trading screen of a merchant (a villager or a mod's trader). */

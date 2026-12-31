@@ -542,9 +542,10 @@ public final class RecipeBridge {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         var manager = server.getRecipeManager();
-        if (replacementsOwner != manager) {
+        // the table, not the manager: recipes no client can be sent are taken out of the same manager
+        if (replacementsOwner != manager.byName) {
             REPLACEMENTS.clear();
-            replacementsOwner = manager;
+            replacementsOwner = manager.byName;
         }
         Replacement r = REPLACEMENTS.computeIfAbsent(id, k -> compare(server, k));
         return r == UNCHANGED ? null : r;

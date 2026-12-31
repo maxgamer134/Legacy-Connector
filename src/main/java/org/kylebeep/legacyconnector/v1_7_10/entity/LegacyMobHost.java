@@ -37,6 +37,8 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     static final EntityDataAccessor<CompoundTag> WATCHER = SynchedEntityData.defineId(LegacyMobHost.class, EntityDataSerializers.COMPOUND_TAG);
 
     private Entity legacy;
+    /** What water costs the path search under way, when its caller said; null otherwise. */
+    private Float mcc$searchWater;
     private float width = -1.0F;
     private float height = -1.0F;
     /** The legacy entity gave a size of its own, 0 x 0 too. No start value: the game asks for the dimensions before this class is constructed. */
@@ -90,6 +92,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
      */
     @Override
     public float getPathfindingMalus(net.minecraft.world.level.pathfinder.PathType type) {
+        if (type == net.minecraft.world.level.pathfinder.PathType.WATER && mcc$searchWater != null) return mcc$searchWater;
         float malus = super.getPathfindingMalus(type);
         if (malus != 0.0F && legacy != null && legacy.isImmuneToFire && (type == net.minecraft.world.level.pathfinder.PathType.LAVA
                 || type == net.minecraft.world.level.pathfinder.PathType.DANGER_FIRE || type == net.minecraft.world.level.pathfinder.PathType.DAMAGE_FIRE)) return 0.0F;
@@ -97,6 +100,11 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         // 1.7.10's PathFinder dropped setAvoidsWater for a mob in the water that can swim
         boolean swims = malus < 0.0F && isInWater() && getNavigation().canFloat();
         return org.kylebeep.legacyconnector.core.LegacyMobRules.pathCost(type, malus, true, swims);
+    }
+
+    /** Sets (or with null clears) what water costs the next search, around {@code World.getEntityPathToXYZ}. */
+    public void mcc$searchWater(Float cost) {
+        mcc$searchWater = cost;
     }
 
     @Override
@@ -1467,7 +1475,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     /** 1.7.10 {@code canTriggerWalking}: false means no step sounds, no trampling and no step events. */
     @Override
     protected net.minecraft.world.entity.Entity.MovementEmission getMovementEmission() {
-        if (legacy != null && LegacyHookState.customWalking(legacy) && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
+        if (legacy != null && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
         return super.getMovementEmission();
     }
 

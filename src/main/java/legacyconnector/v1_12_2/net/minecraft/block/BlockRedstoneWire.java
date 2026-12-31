@@ -69,8 +69,8 @@ public class BlockRedstoneWire extends Block {
     /** Whether redstone dust connects to that block from a side (dust, diodes facing it, power sources). */
     protected static boolean canConnectTo(IBlockState blockState, EnumFacing side, IBlockAccess world, BlockPos pos) {
         Block block = blockState.getBlock();
-        if (block instanceof BlockRedstoneWire || Block.mcc$named(block, "redstone_wire")) return true;
-        if (BlockRedstoneDiode.isDiode(blockState)) {
+        if (block == legacyconnector.v1_12_2.net.minecraft.init.Blocks.REDSTONE_WIRE) return true; // a mod's own wire says itself what connects to it
+        if (Block.mcc$named(block, "unpowered_repeater", "powered_repeater")) { // a comparator is asked like any other block
             if (!blockState.getPropertyKeys().contains(BlockHorizontal.FACING)) return true;
             EnumFacing facing = blockState.getValue(BlockHorizontal.FACING);
             return facing == side || facing.getOpposite() == side;

@@ -237,7 +237,12 @@ final class Emi1122Host extends Jei1122Host {
     IRecipeCategory<?> legacyOf(EmiRecipeCategory category) {
         for (Page page : categories) if (((EmiPage) page).category == category) return page.legacy();
         String uid = category.getId().toString();
-        for (var e : vanillaCategories().entrySet()) if (e.getValue() == category) uid = e.getKey();
+        for (var e : vanillaCategories().entrySet()) {
+            if (e.getValue() != category) continue;
+            uid = e.getKey();
+            var page = vanilla.page(uid);
+            if (page != null) return page.legacy();
+        }
         return otherCategory(uid, category.getName().getString(), category.getId().getNamespace(), 134, 60);
     }
 
@@ -285,25 +290,43 @@ final class Emi1122Host extends Jei1122Host {
 
     // ------------------------------------------------------------------ the viewer's own categories
 
+    /** The plugins' wrappers behind recipes on EMI's own pages. */
+    private final Map<ResourceLocation, Object> wrappers = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** A recipe on a page of EMI's own as JEI 4's: as the plugin gave it, or made from what it shows; null when it cannot be one. */
+    Recipe legacyOf(EmiRecipe recipe, String uid) {
+        var page = vanilla.page(uid);
+        if (page == null) return null;
+        if (recipe.getId() != null && wrappers.get(recipe.getId()) instanceof IRecipeWrapper own) return new Recipe(own, page);
+        List<List<Object>> in = new ArrayList<>();
+        for (EmiIngredient slot : recipe.getInputs()) in.add(Emi1122Stacks.slot(slot));
+        return vanilla.recipeOf(uid, in, Emi1122Stacks.slots(recipe.getOutputs()));
+    }
+
     private void vanilla(EmiRegistry registry) {
+        wrappers.clear();
         int n = 0;
         for (String uid : List.of(VanillaRecipeCategoryUid.CRAFTING, VanillaRecipeCategoryUid.SMELTING, VanillaRecipeCategoryUid.ANVIL, VanillaRecipeCategoryUid.BREWING)) {
             for (Object o : recipesOf(uid)) {
                 try {
-                    if (!viewer.vanillaHidden(o)) add(registry, VanillaRecipes.modern(o, uid, n), n);
+                    if (!viewer.vanillaHidden(o)) add(registry, o, VanillaRecipes.modern(o, uid, n), n);
                 } catch (RuntimeException | LinkageError e) {
                     LOG.debug("EMI refused a 1.12.2 recipe for {}: {}", uid, e.toString());
                 }
                 n++;
             }
+            var page = vanilla.page(uid);
+            if (page != null) for (Recipe r : pluginRecipes(page)) add(registry, r.wrapper(), VanillaRecipes.modern(r.wrapper(), uid, n), n++);
         }
         n = 1_000_000; // past those of the registration
-        for (var modern : viewer.vanillaAdded()) add(registry, modern, n++);
+        for (var e : viewer.vanillaAdded()) add(registry, e.getKey(), e.getValue(), n++);
+        var hidden = viewer.hiddenTwins();
+        if (hidden != null) registry.removeRecipes(hidden);
         // a category of the game a plugin hid: EMI shows none that has no recipes
         for (var e : vanillaCategories().entrySet()) if (categoryHidden(e.getKey())) registry.removeRecipes(r -> r.getCategory() == e.getValue());
     }
 
-    private static void add(EmiRegistry registry, VanillaRecipes.Modern m, int n) {
+    private void add(EmiRegistry registry, Object wrapper, VanillaRecipes.Modern m, int n) {
         if (m == null) return;
         ResourceLocation id = m.holder() != null ? m.holder().id() : ResourceLocation.fromNamespaceAndPath("legacyconnector", "/jei1122/" + m.uid().replaceAll("[^a-z0-9_./-]", "_") + "/" + n);
         EmiRecipe out = null;
@@ -316,7 +339,9 @@ final class Emi1122Host extends Jei1122Host {
         } else if (!m.first().isEmpty() && !m.made().isEmpty()) {
             out = EmiInside.brewing(EmiStack.of(m.first().get(0)), EmiIngredient.of(Emi1122Stacks.of(m.second())), EmiStack.of(m.made().get(0)), id);
         }
-        if (out != null) registry.addRecipe(out);
+        if (out == null) return;
+        wrappers.put(id, wrapper);
+        registry.addRecipe(out);
     }
 
     /** The slots of a crafting table a recipe fills: a shaped one in rows of three. */
@@ -362,7 +387,9 @@ final class Emi1122Host extends Jei1122Host {
         List<EmiStack> hide = new ArrayList<>(viewer.unlisted());
         List<ItemStack> items = new ArrayList<>();
         List<FluidStack> fluids = new ArrayList<>();
-        blacklisted(items, fluids);
+        List<Object> own = new ArrayList<>();
+        blacklisted(items, fluids, own);
+        for (Object o : own) hide.add(Emi1122Stacks.ofLegacy(o));
         for (FluidStack placeholder : untaggedStackDependentFluids()) {
             if (used.contains(placeholder.getFluid())) continue;
             fluids.add(placeholder);

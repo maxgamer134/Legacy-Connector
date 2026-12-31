@@ -235,7 +235,10 @@ public class ServerConfigurationManager {
     }
 
     public void syncPlayerInventory(EntityPlayerMP player) {
-        player.mcc$serverPlayer().inventoryMenu.sendAllDataToRemote();
+        var p = player.mcc$serverPlayer();
+        p.inventoryMenu.sendAllDataToRemote();
+        p.resetSentInfo(); // the health goes out again with the next tick
+        if (p.connection != null) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(p.getInventory().selected));
     }
 
     public void updateTimeAndWeatherForPlayer(EntityPlayerMP player, legacyconnector.v1_7_10.net.minecraft.world.WorldServer world) {

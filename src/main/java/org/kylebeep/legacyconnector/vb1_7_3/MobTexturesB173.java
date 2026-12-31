@@ -51,19 +51,19 @@ public final class MobTexturesB173 implements GeneratedPack.Contributor {
     }
     /** Vanilla GUI sheets a renderer may bind by their b1.7.3 path (the HUD of a mod's frame callback); the pack carries them. */
     private static final java.util.Set<String> GUI_SHEETS=java.util.Set.of("gui/icons.png","gui/gui.png","gui/container.png","gui/crafting.png","gui/trap.png","gui/inventory.png","gui/furnace.png");
-    private static void sheets(String folder,Map<String,java.awt.image.BufferedImage> sheets,Map<String,Supplier<byte[]>> out){
-        for(var sheet:sheets.entrySet()){
-            var bytes=new java.io.ByteArrayOutputStream();
-            try{javax.imageio.ImageIO.write(sheet.getValue(),"png",bytes);}catch(java.io.IOException e){throw new java.io.UncheckedIOException(e);}
-            byte[] data=bytes.toByteArray();out.put("assets/legacyconnector/textures/b173/"+folder+sheet.getKey(),()->data);
-        }
+    private static byte[] png(java.awt.image.BufferedImage image){
+        if(image==null)image=new java.awt.image.BufferedImage(256,256,java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        var bytes=new java.io.ByteArrayOutputStream();
+        try{javax.imageio.ImageIO.write(image,"png",bytes);}catch(java.io.IOException e){throw new java.io.UncheckedIOException(e);}
+        return bytes.toByteArray();
     }
     @Override public void contribute(PackType type,Map<String,Supplier<byte[]>> out){
         if(type!=PackType.CLIENT_RESOURCES)return;
         // the vanilla sheets come from the client's resource manager; a dedicated server (the self test) must not load client classes
         if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient()){
-            sheets("gui/",org.kylebeep.legacyconnector.vb1_7_3.client.ClientGuiB173.guiSheets(),out);
-            sheets("",org.kylebeep.legacyconnector.vb1_7_3.client.ClientGuiB173.mobSheets(),out);
+            // read when the file is: while this pack is built the resource manager still has the packs from before the reload
+            for(String name:GUI_SHEETS)out.put("assets/legacyconnector/textures/b173/"+name,()->png(org.kylebeep.legacyconnector.vb1_7_3.client.ClientGuiB173.guiSheet("/"+name)));
+            for(var sheet:MOB_SHEETS.entrySet())out.put("assets/legacyconnector/textures/b173/"+sheet.getKey(),()->png(org.kylebeep.legacyconnector.vb1_7_3.client.ClientGuiB173.mobSheet(sheet.getValue())));
         }
         for(var mod:LegacyMods.all())if(PlatformB173.VERSION.equals(mod.version)){
             var root=mod.container.getModInfo().getOwningFile().getFile().getSecureJar().getRootPath();

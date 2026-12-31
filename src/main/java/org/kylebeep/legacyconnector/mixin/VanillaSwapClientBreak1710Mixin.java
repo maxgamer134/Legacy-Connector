@@ -20,8 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class VanillaSwapClientBreak1710Mixin {
     @WrapOperation(method = "destroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;playerWillDestroy(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;"))
     private BlockState legacyconnector$swapHarvested(Block block, Level level, BlockPos pos, BlockState state, Player player, Operation<BlockState> original) {
-        var s = VanillaSwap1710.swapOf(block, state);
-        if (s != null) VanillaSwap1710.harvested(s, state, level, pos, player);
+        // 1.7.10's client never told a block (PlayerControllerMP.onPlayerDestroyBlock); Forge 1.12.2's removedByPlayer did
         var later = VanillaSwap1122.swapOf(block);
         if (later != null) VanillaSwap1122.harvested(later, state, level, pos, player);
         return original.call(block, level, pos, state, player);

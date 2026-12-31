@@ -52,8 +52,7 @@ public final class LegacyParticles1122 {
 
     private static void onRender(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
-        var list = effects().mcc$particles();
-        if (list.isEmpty()) return;
+        if (effects().mcc$particles().isEmpty()) return;
         var camera = event.getCamera();
         var cam = camera.getPosition();
         var look = camera.getLookVector();
@@ -76,48 +75,59 @@ public final class LegacyParticles1122 {
         RenderContext.beginWorld(pose, buffers, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
                 RenderContext.KIND_PARTICLES);
         try {
-            RenderContext.setBlend(true);
-            RenderContext.bindTexture(org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations.modern("minecraft", "textures/particle/particles.png"));
             var frustum = event.getFrustum();
             boolean cullBuiltIn = CULL_BUILT_IN && frustum != null, cullMods = CULL_MODS && frustum != null;
             double[][] v = QUAD;
-            boolean litLayer = false;
-            for (Particle p : list) {
-                try {
-                    litLayer = layerState(p.getFXLayer(), litLayer);
-                    // 1.12's renderParticles drew layers 0 to 2 at GL_GREATER 0.003921569F, renderLitParticles layer 3 at 0.1F
-                    RenderContext.setAlphaFunc(516, p.getFXLayer() == 3 ? 0.1F : org.kylebeep.legacyconnector.client.FaintParticles.LIMIT);
-                    if (custom(p.getClass())) {
-                        if (cullMods && p.mcc$outside(frustum, true)) continue;
-                        ParticleManager.CustomRenderer r = ParticleManager.mcc$customRenderer;
-                        if (r != null) r.render(p, partial, rx, rxz, rz, ryz, rxy);
-                        RenderContext.bindTexture(org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations.modern("minecraft", "textures/particle/particles.png"));
-                        continue;
+            Boolean litPass = null;
+            var sheet = org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations.modern("minecraft", "textures/particle/particles.png");
+            RenderContext.bindTexture(sheet);
+            for (int[] queue : DRAW_ORDER) {
+                int layer = queue[0];
+                var particles = effects().mcc$queue(layer, queue[1]);
+                if (particles.isEmpty()) continue;
+                boolean lit = layer == 3;
+                if (litPass == null || litPass != lit) passState(lit);
+                litPass = lit;
+                // renderLitParticles set nothing per queue and bound no texture
+                var texture = layer == 1 ? net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS : sheet;
+                if (!lit) {
+                    queueState(queue[1]);
+                    RenderContext.bindTexture(texture);
+                }
+                for (Particle p : particles) {
+                    try {
+                        if (custom(p.getClass())) {
+                            if (cullMods && p.mcc$outside(frustum, true)) continue;
+                            ParticleManager.CustomRenderer r = ParticleManager.mcc$customRenderer;
+                            if (r != null) r.render(p, partial, rx, rxz, rz, ryz, rxy);
+                            RenderContext.bindTexture(texture);
+                            continue;
+                        }
+                        if (cullBuiltIn && p.mcc$outside(frustum, false)) continue;
+                        if (layer != 0) {
+                            // a sprite of the block atlas (or a self-drawing layer): the default renderParticle with the atlas bound
+                            ParticleManager.CustomRenderer r = ParticleManager.mcc$customRenderer;
+                            if (r != null) r.render(p, partial, rx, rxz, rz, ryz, rxy);
+                            RenderContext.bindTexture(texture);
+                            continue;
+                        }
+                        double[][] q = p.mcc$defaultQuad(partial, rx, rxz, rz, ryz, rxy);
+                        int light = p.getBrightnessForRender(partial);
+                        int argb = p.mcc$argb();
+                        for (int i = 0; i < 4; i++) {
+                            double[] c = v[i], from = q[i];
+                            c[0] = from[0];
+                            c[1] = from[1];
+                            c[2] = from[2];
+                            c[3] = from[3];
+                            c[4] = from[4];
+                            c[5] = argb;
+                            c[6] = light;
+                        }
+                        RenderContext.quad(v, 0.0F, 1.0F, 0.0F);
+                    } catch (RuntimeException | LinkageError e) {
+                        p.setExpired();
                     }
-                    if (cullBuiltIn && p.mcc$outside(frustum, false)) continue;
-                    if (p.getFXLayer() != 0) {
-                        // a sprite of the block atlas (or a self-drawing layer): the default renderParticle with the atlas bound
-                        ParticleManager.CustomRenderer r = ParticleManager.mcc$customRenderer;
-                        if (r != null) r.render(p, partial, rx, rxz, rz, ryz, rxy);
-                        RenderContext.bindTexture(org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations.modern("minecraft", "textures/particle/particles.png"));
-                        continue;
-                    }
-                    double[][] q = p.mcc$defaultQuad(partial, rx, rxz, rz, ryz, rxy);
-                    int light = p.getBrightnessForRender(partial);
-                    int argb = p.mcc$argb();
-                    for (int i = 0; i < 4; i++) {
-                        double[] c = v[i], from = q[i];
-                        c[0] = from[0];
-                        c[1] = from[1];
-                        c[2] = from[2];
-                        c[3] = from[3];
-                        c[4] = from[4];
-                        c[5] = argb;
-                        c[6] = light;
-                    }
-                    RenderContext.quad(v, 0.0F, 1.0F, 0.0F);
-                } catch (RuntimeException | LinkageError e) {
-                    p.setExpired();
                 }
             }
         } finally {
@@ -129,18 +139,27 @@ public final class LegacyParticles1122 {
     }
 
     /**
-     * The GL state of a particle's layer; returns whether it is the lit one, to be given back for the next particle. 1.12.2 had GL
-     * lighting off for every layer and entered the lit one with blending off and the block damage pass's additive function; set on
-     * a change of layer only, so that lit particles keep what one of them switched on.
+     * 1.12.2's order of the queues (layer, second index): renderLitParticles (layer 3) ran before renderParticles (layers 0 to 2), each layer
+     * first the queue that writes no depth.
      */
-    static boolean layerState(int layer, boolean litBefore) {
-        boolean lit = layer == 3;
+    static final int[][] DRAW_ORDER = {{3, 0}, {3, 1}, {0, 0}, {0, 1}, {1, 0}, {1, 1}, {2, 0}, {2, 1}};
+
+    /**
+     * The GL state 1.12.2 entered a pass with, set once: what a particle switches lasts into the next ones. Never lit. The lit pass came with blending
+     * off, the block damage pass's additive function, depth writes and GL_GREATER 0.1F; renderParticles blended at GL_GREATER 0.003921569F.
+     */
+    static void passState(boolean lit) {
         RenderContext.setLighting(false);
-        if (lit != litBefore) {
-            RenderContext.setBlend(!lit);
-            RenderContext.setBlendFunc(770, lit ? 1 : 771);
-        }
-        return lit;
+        RenderContext.setBlend(!lit);
+        RenderContext.setBlendFunc(770, lit ? 1 : 771);
+        RenderContext.setAlphaFunc(516, lit ? 0.1F : org.kylebeep.legacyconnector.client.FaintParticles.LIMIT);
+        if (lit) RenderContext.setDepthWrite(true);
+    }
+
+    /** The start of one of renderParticles' queues: the first writes no depth, the second does; white. */
+    static void queueState(int index) {
+        RenderContext.setDepthWrite(index == 1);
+        RenderContext.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     /** A vanilla particle by its 1.12 {@code EnumParticleTypes} id, as the modern particle with the same look. */

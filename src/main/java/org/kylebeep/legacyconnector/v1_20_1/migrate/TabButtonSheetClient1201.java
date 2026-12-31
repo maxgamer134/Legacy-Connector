@@ -31,7 +31,12 @@ public final class TabButtonSheetClient1201 implements ResourceManagerReloadList
     @Override
     public void onResourceManagerReload(ResourceManager manager) {
         try {
-            if (manager.getResource(TabButtonCompat.DEFAULT).isPresent()) return; // a pack ships the 1.20.1 sheet: the texture manager loads it
+            if (manager.getResource(TabButtonCompat.DEFAULT).isPresent()) { // a pack ships the 1.20.1 sheet: the texture manager loads it
+                var textures = Minecraft.getInstance().getTextureManager();
+                // but not over the sheet composed before that pack was chosen
+                if (textures.getTexture(TabButtonCompat.DEFAULT, null) instanceof DynamicTexture) textures.release(TabButtonCompat.DEFAULT);
+                return;
+            }
             NativeImage sheet = new NativeImage(SHEET, SHEET, true);
             for (int row = 0; row < ROWS.length; row++) {
                 ResourceLocation sprite = ResourceLocation.withDefaultNamespace("textures/gui/sprites/widget/" + ROWS[row] + ".png");

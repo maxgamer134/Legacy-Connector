@@ -113,7 +113,9 @@ public class RayTracer {
     }
 
     public static double getBlockReachDistance(EntityPlayer player) {
-        return PlayerCapabilities.mcc$get$isCreativeMode(player.capabilities) ? 5.0 : 4.5;
+        // the server's manager, the client's controller
+        return player instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP
+                ? legacyconnector.v1_7_10.net.minecraft.item.Item.mcc$reach(player) : player.mcc$player().blockInteractionRange();
     }
 
     /** The block at (x, y, z) traced from the player's eyes along the look, with the block's own ray trace (its parts, its bounds). */

@@ -36,11 +36,11 @@ import org.slf4j.LoggerFactory;
 
 /**
  * JEI 4's (1.12.2) recipe transfer packet. A plugin's own transfer handler matches the recipe against the open container on the client and
- * sends JEI's packet: which container slot fills which grid slot, the grid and inventory slots, all or one set, whole sets only. JEI 4's
+ * sends JEI's packet: which container slot fills which input of the recipe, the grid and inventory slots, all or one set, whole sets only. JEI 4's
  * server moved the items; the modern JEI has no server side for a legacy packet, so the layer carries it and moves them the same way: it
  * takes one item per filled grid slot from the given slots (as many sets as fit with all or one), clears the grid into the inventory, fills
  * the grid, and puts back or drops what no slot takes. The server checks the request against the player's open container: it hosts a 1.12.2
- * container, every slot exists in it once, sources come from the given slots only, the player may take and place there, and the container
+ * container or is one of the game's own that JEI 4 filled, every slot exists in it once, sources come from the given slots only, the player may take and place there, and the container
  * must still be usable.
  */
 public final class RecipeTransfer1122 {
@@ -48,6 +48,9 @@ public final class RecipeTransfer1122 {
     static final String FAMILY = "1.12.2-jei-transfer";
     /** No container has more slots than this; a larger request is not a real one. */
     private static final int MAX_SLOTS = 1024;
+
+    /** A unit test reads here what a server would get. */
+    static java.util.function.Consumer<LegacyPayload> sender = payload -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(payload);
 
     private RecipeTransfer1122() {}
 
@@ -61,7 +64,7 @@ public final class RecipeTransfer1122 {
         if (recipeMap == null || craftingSlots == null || inventorySlots == null) return;
         try {
             var payload = new LegacyPayload(FAMILY, "", 0, encode(recipeMap, craftingSlots, inventorySlots, maxTransfer, requireCompleteSets));
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(payload);
+            sender.accept(payload);
         } catch (IOException | RuntimeException e) {
             LOG.debug("Could not send a 1.12.2 JEI recipe transfer: {}", e.toString());
         }
@@ -128,9 +131,14 @@ public final class RecipeTransfer1122 {
         });
     }
 
-    /** The menus a legacy plugin's transfer handler runs for: those that host a 1.12.2 container (the client's bridge offers it no other). */
+    /**
+     * The menus a legacy plugin's transfer handler runs for: those that host a 1.12.2 container, and the game's own ones JEI 4 filled, which number
+     * their slots as 1.12.2 did.
+     */
     static boolean accepts(AbstractContainerMenu menu) {
-        return menu instanceof LegacyMenu1122;
+        return menu instanceof LegacyMenu1122 || menu instanceof net.minecraft.world.inventory.InventoryMenu || menu instanceof net.minecraft.world.inventory.CraftingMenu
+                || menu instanceof net.minecraft.world.inventory.FurnaceMenu || menu instanceof net.minecraft.world.inventory.BrewingStandMenu
+                || menu instanceof net.minecraft.world.inventory.AnvilMenu;
     }
 
     /** Moves the items of a request in {@code menu}; the number of sets put into the grid (0: nothing changed). */
@@ -154,8 +162,10 @@ public final class RecipeTransfer1122 {
         // the item each grid slot needs: one of what the named source slot holds
         Map<Integer, ItemStack> required = new TreeMap<>();
         for (var e : r.recipeMap().entrySet()) {
-            int grid = e.getKey(), source = e.getValue();
-            if (!crafting.contains(grid) || !sources.contains(source)) return 0;
+            // JEI 4 numbered the inputs: the first goes into the first of the crafting slots, whatever number that has in the container
+            int input = e.getKey(), source = e.getValue();
+            if (input < 0 || input >= r.craftingSlots().size() || !sources.contains(source)) return 0;
+            int grid = r.craftingSlots().get(input);
             ItemStack stack = menu.getSlot(source).getItem();
             if (stack.isEmpty()) return 0;
             required.put(grid, stack.copyWithCount(1));

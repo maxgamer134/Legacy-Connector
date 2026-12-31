@@ -318,6 +318,12 @@ public class DamageSource {
         // the flags through their methods: a mod's source may override them instead of calling the setters
         boolean projectile = isProjectile(), magicDamage = isMagicDamage(), explosion = isExplosion(), fireDamage = isFireDamage();
         boolean unblockable = isUnblockable();
+        if (projectile && directModern != null && !magicDamage && !explosion && !unblockable) {
+            // a fireball's hit, by its thrower or (type "onFire") by nobody; and the hit of a mob's shot (llama spit, shulker bullet), whose message is the mob's
+            if (fireDamage) return sources.source("onFire".equals(damageType) ? net.minecraft.world.damagesource.DamageTypes.UNATTRIBUTED_FIREBALL
+                    : net.minecraft.world.damagesource.DamageTypes.FIREBALL, directModern, attacker);
+            if ("mob".equals(damageType)) return sources.source(net.minecraft.world.damagesource.DamageTypes.MOB_PROJECTILE, directModern, attacker);
+        }
         switch (damageType) {
             case "inFire": return sources.inFire();
             case "lightningBolt": return sources.lightningBolt();

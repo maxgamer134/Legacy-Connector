@@ -247,6 +247,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.v1_7_10.bridge.BreakingTool.register(); // LegacyItems.breakingTool for every block break
         org.kylebeep.legacyconnector.core.ExitWatchdog.install();
         org.kylebeep.legacyconnector.core.worldgen.GenerationStallLog.register();
+        org.kylebeep.legacyconnector.core.degraded.LedgerStage.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS, net.neoforged.fml.loading.FMLEnvironment.dist);
         org.kylebeep.legacyconnector.core.problems.LegacyProblems.register(modBus);
         org.kylebeep.legacyconnector.core.LegacyCrashInfo.register();
         org.kylebeep.legacyconnector.core.scripts.LegacyScripts.register(); // legacy pack scripts as data pack recipes and tags
@@ -378,6 +379,7 @@ public final class LegacyConnector {
         else org.kylebeep.legacyconnector.core.problems.StuckThreads.watchServerStart();
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.DrawStats.install();
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.core.client.LateProjectileRemoval.register();
+        if (FMLEnvironment.dist.isClient()) modBus.addListener(org.kylebeep.legacyconnector.core.client.ComposedSheets::register);
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_7_10.client.Client1710.register(modBus);
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_12_2.client.Client1122.register(modBus);
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.vb1_7_3.client.ClientB173.register(modBus);
@@ -492,6 +494,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.LevelReleases.register(game);
         org.kylebeep.legacyconnector.core.FallingStart.register(game);
         org.kylebeep.legacyconnector.core.WorldStateReset.register(game);
+        org.kylebeep.legacyconnector.core.save.SaveVersion.check();
         org.kylebeep.legacyconnector.core.LevelUnloads.register(game);
         org.kylebeep.legacyconnector.core.DimensionWeather.register(game);
         org.kylebeep.legacyconnector.core.pack.LegacyRecipeSync.register(game);
@@ -501,6 +504,8 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionPhysics1710.register(game);
         org.kylebeep.legacyconnector.v1_12_2.bridge.DimensionPhysics1122.register(game);
         org.kylebeep.legacyconnector.v1_7_10.compat.chromaticraft.ChromaDimensionBarriers.register(game);
+        org.kylebeep.legacyconnector.core.ForeignData.register(game);
+        org.kylebeep.legacyconnector.v1_7_10.entity.ViewData1710.register();
         org.kylebeep.legacyconnector.v1_12_2.entity.Entities1122.register(game);
         org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.register(game);
         org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173.register(game);
@@ -525,6 +530,7 @@ public final class LegacyConnector {
         game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.MissingContent.onServerStarting(e.getServer().registryAccess()));
         // what old mods keep in level.dat (core/WorldNotes): after their own handlers of this event and before the first level is made, as in Forge
         game.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.WorldNotes.onServerStarting());
+        game.addListener(org.kylebeep.legacyconnector.core.numbers.NumbersSync::onLevelLoad);
         // subtypes renamed since an earlier start keep their former ids as aliases (core/LearnedNames), before any level reads a stack
         game.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> org.kylebeep.legacyconnector.core.NameMappings.aliasRenamedSubtypes());
         // the names legacy content resolved to (core/NameMappings), for the player to look up instead of guessing numbers
