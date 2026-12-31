@@ -703,6 +703,15 @@ public final class GenerationState {
         Deed d = new Deed();
         boolean instance = m.getOpcode() != Opcodes.INVOKESTATIC;
         Type returned = Type.getReturnType(m.desc);
+        // a random that is handed on is drawn from there: its code is not read
+        Type[] handed = Type.getArgumentTypes(m.desc);
+        for (int i = 0; i < handed.length; i++) {
+            if (handed[i].getSort() != Type.OBJECT || !random(handed[i].getInternalName())) continue;
+            for (Src s : args.get(args.size() - handed.length + i).from) {
+                read(d, s, SEED, null);
+                write(d, s, SEED, null);
+            }
+        }
         if (!instance && PER_THREAD.contains(simple(m.owner) + "." + m.name)) return d;
         // a field of the old game that the layer keeps behind two methods
         if (!instance && m.name.startsWith("mcc$get$")) {

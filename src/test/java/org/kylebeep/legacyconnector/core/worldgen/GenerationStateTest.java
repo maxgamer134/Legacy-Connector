@@ -503,6 +503,28 @@ class GenerationStateTest {
         shared(ChangesWhatIsHeld.class, "HasAny.held[]");
     }
 
+    /** Its random runs on from chunk to chunk, in code of the layer that is not read. */
+    static class HandsItsRandomOn {
+        final Random kept = new Random();
+
+        void generate(Random random, int x, int z) {
+            OfARandom.draw(kept);
+        }
+    }
+
+    static class HandsTheCallsRandomOn {
+        void generate(Random random, int x, int z) {
+            OfARandom.draw(random);
+        }
+    }
+
+    @Test
+    void aRandomHandedToCodeThatIsNotReadIsDrawnFrom() {
+        assertTrue(of(HandsTheCallsRandomOn.class).free());
+        var v = of(HandsItsRandomOn.class);
+        assertTrue(!v.free() || !v.running().isEmpty(), v.toString());
+    }
+
     static class Arrays2 {
         static final int[] ASKED = {1, 2}, HANDED = {1}, CHANGED = {1};
         static final int[][] DEEP = {{1}};
@@ -530,5 +552,12 @@ class GenerationStateTest {
     @Test
     void reflectionCannotBeFollowed() {
         assertEquals(Set.of("reflection"), of(Reflects.class).shared().keySet());
+    }
+}
+
+/** Stands for code of the layer, which the check does not read. */
+final class OfARandom {
+    static int draw(Random random) {
+        return random.nextInt();
     }
 }
