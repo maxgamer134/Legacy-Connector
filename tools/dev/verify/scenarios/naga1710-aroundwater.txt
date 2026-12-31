@@ -1,0 +1,21 @@
+# 1.7.10: a mob whose path finder is asked to keep out of water (The Twilight Forest's naga) goes around it: the water was shut off, not only avoided.
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+world: minecraft:flat
+failures: all
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+cmd /fill -12 98 -12 12 98 12 minecraft:stone
+cmd /fill -12 99 -12 12 99 12 minecraft:stone
+cmd /tp @s 0.5 100 -11.5 0 25
+wait 40
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); WS=function(){return J('net.minecraft.server.MinecraftServer').getServer().worldServerForDimension(0);}; 'ready'
+js SPAWN=function(part,x,y,z){var id=null, it=R.ENTITY_TYPE.keySet().iterator(); while(it.hasNext()){var k=it.next(); var s=''+k; if(s.indexOf('twilight')>=0 && s.toLowerCase().replace(/^.*[:.\/_]/,'')==part){id=k; break;}} if(id===null) throw 'no entity type ending in '+part; var e=R.ENTITY_TYPE.get(id).create(server.overworld()); e.moveTo(x,y,z,0,0); e.setNoAi(true); server.overworld().addFreshEntity(e); return e;}; 'ready'
+cmd /fill -11 99 -1 6 99 1 minecraft:water
+wait 40
+js NAGA=ON(function(){var m=SPAWN('naga',-0.5,100,-6.5); m.setOnGround(true); var L=server.overworld(); var p=WS().getEntityPathToXYZ(m.mcc$legacy(),0,100,6,48,true,false,true,false); m.discard(); if(p==null) return 'no path'; var way='', wet=0,n=p.getCurrentPathLength(); for(var i=0;i<n;i++){var q=p.getPathPointFromIndex(i); for(var dy=-1;dy<1;dy++){if(!L.getFluidState(new BP(q.xCoord,q.yCoord+dy,q.zCoord)).isEmpty()) wet++;} way+=' '+q.xCoord+'/'+q.zCoord;} var f=p.getFinalPathPoint(); return 'wet='+(wet>0)+',arrives='+(f.zCoord>=5)+' points='+n+' cells='+wet+' way='+way;})
+expect ^wet=false,arrives=true :: NAGA
+shot naga-water
