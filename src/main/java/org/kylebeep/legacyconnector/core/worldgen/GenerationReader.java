@@ -44,7 +44,7 @@ public final class GenerationReader {
             throw new IllegalStateException(e);
         }
         List<Class<?>> all = new ArrayList<>();
-        for (Class<?> c : List.of(GenerationState.class, GenerationTable.class, GenerationReader.class)) all.addAll(List.of(c.getNestMembers()));
+        for (Class<?> c : List.of(GenerationState.class, GenerationTable.class, GenerationReader.class, FieldUse.class)) all.addAll(List.of(c.getNestMembers()));
         all.sort(java.util.Comparator.comparing(Class::getName));
         for (Class<?> c : all) {
             try (var in = c.getResourceAsStream(c.getName().substring(c.getPackageName().length() + 1) + ".class")) {
@@ -162,6 +162,57 @@ public final class GenerationReader {
             });
         }
 
+        private final Map<Jar, Map<String, String>> uses = new HashMap<>();
+        private final Map<Jar, FieldUse.Index> others = new HashMap<>();
+        /** Where the uses of each jar are kept, by its content. */
+        private Path folder;
+
+        /** What every other jar of the set does with a field of this one. When one of them cannot be read nobody knows, and the generators take turns. */
+        String touched(String field) {
+            Jar at = places.get(field.substring(0, field.lastIndexOf('.')));
+            return others.computeIfAbsent(at, a -> {
+                FieldUse.Index index = new FieldUse.Index();
+                for (Jar jar : jars) if (jar != a) index.add(uses(jar));
+                return index;
+            }).of(field, name -> places.containsKey(name) ? parents(name) : null);
+        }
+
+        private Map<String, String> uses(Jar jar) {
+            Map<String, String> known = uses.get(jar);
+            if (known != null) return known;
+            Path kept = folder == null ? null : folder.resolve(content(jar) + ".uses");
+            Map<String, String> out = new TreeMap<>();
+            try {
+                List<String> lines = kept != null && Files.isRegularFile(kept) ? Files.readAllLines(kept, StandardCharsets.UTF_8) : List.of();
+                if (lines.size() > 1 && lines.get(0).equals(game) && lines.get(lines.size() - 1).equals("end")) {
+                    for (String line : lines.subList(1, lines.size() - 1)) out.put(line.substring(0, line.indexOf('\t')), line.substring(line.indexOf('\t') + 1));
+                } else {
+                    FieldUse code = new FieldUse();
+                    try (ZipFile zip = new ZipFile(jar.path.toFile())) {
+                        for (ZipEntry e : java.util.Collections.list(zip.entries())) {
+                            if (!e.getName().endsWith(".class") || !jar.parents.containsKey(e.getName().substring(0, e.getName().length() - 6))) continue;
+                            try (InputStream in = zip.getInputStream(e)) {
+                                code.read(in.readAllBytes());
+                            }
+                        }
+                    }
+                    out.putAll(code.others());
+                    if (kept != null) keep(folder, kept, out, game);
+                }
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException("what " + jar.name + " does with other mods' fields is not known", e);
+            }
+            uses.put(jar, out);
+            return out;
+        }
+
+        private static void keep(Path folder, Path kept, Map<String, String> uses, String game) {
+            List<String> lines = new ArrayList<>(List.of(game));
+            uses.forEach((field, how) -> lines.add(field + "\t" + how));
+            lines.add("end");
+            write(folder, kept, lines);
+        }
+
         /** A class file of the layer or of the game. */
         private byte[] outside(String name) {
             try (InputStream in = layer.getResourceAsStream(name + ".class")) {
@@ -188,6 +239,8 @@ public final class GenerationReader {
                     List<String> up = parents(name);
                     return up == null ? "-" : String.join(" ", up);
                 }
+                case 'f':
+                    return touched(name);
                 default:
                     return String.join(" ", below(name));
             }
@@ -286,6 +339,13 @@ public final class GenerationReader {
             return set.below(name);
         }
 
+        @Override
+        public String touched(String field) {
+            if (set.places.get(field.substring(0, field.lastIndexOf('.'))) != of) return "";
+            questions.add("f " + field);
+            return set.touched(field);
+        }
+
         private static ClassNode node(byte[] bytes) {
             ClassNode c = new ClassNode();
             new ClassReader(bytes).accept(c, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
@@ -304,6 +364,7 @@ public final class GenerationReader {
 
     /** Whether an earlier answer for the jar still counts; it is given to the generators then. */
     static boolean known(Set set, Jar jar, Path folder) {
+        set.folder = folder;
         Path file = file(set, jar, folder);
         if (!Files.isRegularFile(file)) return false;
         try {
@@ -323,6 +384,7 @@ public final class GenerationReader {
 
     /** Reads a jar's code, keeps what was found and gives it to the generators. */
     static void read(Set set, Jar jar, Path folder) {
+        set.folder = folder;
         long start = System.nanoTime();
         List<String> lines = new ArrayList<>(List.of(set.game));
         int free = 0, all = 0;
@@ -347,16 +409,20 @@ public final class GenerationReader {
             return;
         }
         lines.add("end");
+        write(folder, file(set, jar, folder), lines);
+        give(lines);
+        if (all > 0) LOG.info("Read the generation code of {} in {} ms: {} of {} generators share nothing between chunks", jar.name, (System.nanoTime() - start) / 1_000_000, free, all);
+    }
+
+    private static void write(Path folder, Path file, List<String> lines) {
         try {
             Files.createDirectories(folder);
             Path part = Files.createTempFile(folder, "part", ".tmp");
             Files.write(part, lines, StandardCharsets.UTF_8);
-            Files.move(part, file(set, jar, folder), StandardCopyOption.REPLACE_EXISTING);
+            Files.move(part, file, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            LOG.warn("What is known of the generation code of {} could not be kept: {}", jar.name, e.toString());
+            LOG.warn("What is known of old mods' generation code could not be kept in {}: {}", file.getFileName(), e.toString());
         }
-        give(lines);
-        if (all > 0) LOG.info("Read the generation code of {} in {} ms: {} of {} generators share nothing between chunks", jar.name, (System.nanoTime() - start) / 1_000_000, free, all);
     }
 
     /** The blocks first: a generator that runs beside others may place them. */

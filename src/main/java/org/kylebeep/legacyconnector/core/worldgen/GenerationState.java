@@ -59,6 +59,11 @@ public final class GenerationState {
         default Collection<String> subclasses(String name) {
             return List.of();
         }
+
+        /** What the code of other mods does with a field of the jar ({@code a/B.c}): {@code r}, {@code w}, {@code rw} or nothing. */
+        default String touched(String field) {
+            return "";
+        }
     }
 
     /** Where a value may come from. {@code path}: the fields it was read through, outermost first. */
@@ -1239,7 +1244,7 @@ public final class GenerationState {
             }
             boolean seen = exposed.contains(s) || s.path.endsWith(DEEP);
             boolean isStatic = s.kind == Kind.STATIC;
-            if (at.endsWith(SEED) && seen) running.add(at);
+            if (at.endsWith(SEED) && seen) running.add((isStatic ? "static " : s.kind == Kind.PARAM && s.param == 0 ? "own " : "other ") + s.path);
             else if (s.kind == Kind.OTHER) shared.put(at, at.indexOf('.') < 0 || at.contains(": ") ? "cannot be followed" : "a field of a registered object");
             else if (kinds.get(at).size() > 1) shared.put(at, "reached both from the generator and from elsewhere");
             else if (seen) shared.put(at, (isStatic ? "static, " : "own, ") + (at.endsWith(ELEMENT) ? "array read before it is filled" : at.endsWith(INSIDE) ? "collection" : "read before it is set"));

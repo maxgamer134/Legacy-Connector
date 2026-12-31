@@ -197,6 +197,20 @@ class GenerationTableTest {
         }
     }
 
+    static class Draws {
+        static final java.util.Random RAND = new java.util.Random();
+
+        int onBlockAdded(int x) {
+            return RAND.nextInt(x);
+        }
+    }
+
+    /** Nobody looks at a block's random in the game, so its class is not known to be safe. */
+    @Test
+    void aBlocksOwnRandomIsTheBlocksTurn() {
+        assertTrue(GenerationTable.answers(List.of(block(Draws.class), node(Generator.class, "IWorldGenerator")), OUTSIDE).placed().toString().contains("Draws.RAND"));
+    }
+
     static class MayEmpty {
         void onWorldLoad(SetsUpOnce g, boolean to) {
             g.ready = to;

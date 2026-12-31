@@ -463,7 +463,8 @@ class GenerationStateTest {
     void aRandomNobodySeedsRunsOn() {
         var v = of(RunningRandom.class);
         assertTrue(v.free(), v.toString());
-        assertEquals(Set.of("RunningRandom.rand#seed"), names(v.running()));
+        assertEquals(Set.of("RunningRandom.rand>#seed"), names(v.running()));
+        assertTrue(v.running().iterator().next().startsWith("own "), v.toString());
     }
 
     @Test

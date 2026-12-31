@@ -130,6 +130,7 @@ public final class GenerationTable {
             why.addAll(v.statics());
             why.addAll(v.once());
             for (String field : v.reads()) if (written.containsKey(field)) why.add(field);
+            why.addAll(v.running()); // which class of random stands there is only known in the game, and nobody asks for a block
             if (!why.isEmpty()) placed.merge(v.root(), String.join(" ", why), (a, b) -> a + " " + b);
         }
         for (int i = 0; i < out.size(); i++) {
@@ -154,6 +155,14 @@ public final class GenerationTable {
                 boolean inside = !bare(field).equals(field) && elsewhere.contains(bare(field)); // whoever has the collection may empty it
                 if (inside || changed.contains(field) || changed.contains(bare(field))) shared.putIfAbsent(field, "set up by the first call, written by other code of the mod");
                 else if (maybe != null && (maybe.contains(field) || maybe.contains(bare(field)))) shared.putIfAbsent(field, "set up by the first call, perhaps written by code that could not be followed");
+            }
+            // the same by another mod's code: an add-on empties what was set up, or reads what the generator left
+            for (String at : v.once()) {
+                String field = at.substring(Math.max(at.indexOf(' '), at.lastIndexOf('>')) + 1), how = code.touched(bare(field));
+                if (how.contains("w") || !bare(field).equals(field) && !how.isEmpty()) shared.putIfAbsent(field, "set up by the first call, written by the code of another mod");
+            }
+            for (Set<String> scratch : List.of(v.own(), v.statics())) for (String field : scratch) {
+                if (code.touched(bare(field)).contains("r")) shared.putIfAbsent(field, "read by the code of another mod");
             }
             for (String field : v.own()) if (ownRead.containsKey(type + field)) shared.putIfAbsent(field, "own, read by " + ownRead.get(type + field));
             if (shared.size() > v.shared().size()) out.set(i, v.with(shared));
