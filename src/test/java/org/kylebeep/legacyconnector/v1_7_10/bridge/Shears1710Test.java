@@ -47,7 +47,7 @@ class Shears1710Test {
         items.restore();
     }
 
-    private static final class Creative extends Player implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
+    private static class Creative extends Player implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
         private Object view;
 
         Creative(Level level) {
@@ -72,6 +72,17 @@ class Shears1710Test {
         @Override
         public void legacyconnector$setSlot1710(Object value) {
             view = value;
+        }
+    }
+
+    private static final class Survivor extends Creative {
+        Survivor(Level level) {
+            super(level);
+        }
+
+        @Override
+        public boolean isCreative() {
+            return false;
         }
     }
 
@@ -146,6 +157,18 @@ class Shears1710Test {
         assertEquals("2 minecraft:stick", item.getItem().toString());
         assertTrue(item.hasPickUpDelay());
         assertTrue(item.getX() >= 3.15 && item.getX() < 3.85 && item.getY() >= 70.15 && item.getZ() < -4.15, item.position().toString());
+    }
+
+    /** A tall flower of a mod drops nothing of its own when shears break it: no drop event follows, and what it gives to shears is there all the same. */
+    @Test
+    void survivalShearsTakeItWithoutWaitingForTheBlocksOwnDrops() throws Exception {
+        var state = LegacyBlockAdapter.create(new testmod1710.Hedge1710()).block().defaultBlockState();
+        var level = BlocksLevel.of(Map.of(AT, state));
+        var player = new Survivor(level);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+        Shears1710.beforeBreak(new BlockEvent.BreakEvent(level, AT, state, player));
+        assertEquals(1, level.added.size());
+        assertEquals("2 minecraft:stick", ((ItemEntity) level.added.get(0)).getItem().toString());
     }
 
     @Test

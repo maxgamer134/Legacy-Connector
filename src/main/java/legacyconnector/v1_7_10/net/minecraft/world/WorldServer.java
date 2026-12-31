@@ -138,8 +138,14 @@ public class WorldServer extends World {
 
     public java.io.File getChunkSaveLocation() {
         if (!(mcc$fullLevel() instanceof ServerLevel s)) return getSaveHandler().getWorldDirectory();
-        return net.minecraft.world.level.dimension.DimensionType.getStorageFolder(s.dimension(),
-                s.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)).toFile(); // each dimension's own, as DIM-1 in the old game
+        var root = s.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
+        var storage = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(s.dimension(), root); // each dimension's own, as DIM-1 in the old game
+        if (org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(s.dimension().location()) == null) return storage.toFile();
+        try {
+            return org.kylebeep.legacyconnector.core.SaveFolders.of(s.dimension(), root, mcc$get$provider(this).getSaveFolder(), storage).toFile();
+        } catch (RuntimeException | LinkageError e) {
+            return storage.toFile(); // a provider that cannot be built names no folder
+        }
     }
 
     /**

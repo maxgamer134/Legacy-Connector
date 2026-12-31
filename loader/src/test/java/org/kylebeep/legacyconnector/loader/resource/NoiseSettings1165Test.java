@@ -320,6 +320,28 @@ class NoiseSettings1165Test {
         assertTrue(settings.indexOf("legacyconnector:surface_builder_1165") < settings.indexOf("minecraft:bedrock_floor"), settings);
     }
 
+    /** A mod's own biome source: 1.16 asked the biome of each column for its builder, whichever biomes the source gives. */
+    @Test
+    void aModsBiomeSourceLeavesTheBuilderToTheBiomeOfTheColumn() {
+        JsonObject rule = json(NoiseSettings1165.applyAll(jar("{\"type\":\"m:own\"}"), new DataConverter1201.Stats()).get(OTHER)).getAsJsonObject("surface_rule");
+        JsonObject first = rule.getAsJsonArray("sequence").get(0).getAsJsonObject();
+        assertEquals("legacyconnector:surface_builder_1165", first.get("type").getAsString(), "no biome condition before it");
+        assertFalse(first.has("builder"));
+        assertEquals(0, first.getAsJsonObject("bedrock").get("floor").getAsInt());
+        assertEquals("minecraft:netherrack", first.getAsJsonObject("default_block").get("Name").getAsString());
+    }
+
+    /** A biome file may name a configured surface builder that only the mod's code registered. */
+    @Test
+    void aBuilderTheFilesDoNotHaveIsAskedAtRunTime() {
+        Map<String, byte[]> m = jar("{\"type\":\"minecraft:fixed\",\"biome\":\"m:sandy\"}");
+        m.put("data/m/worldgen/biome/sandy.json", "{\"depth\":0.1,\"scale\":0.2,\"surface_builder\":\"m:from_code\"}".getBytes(StandardCharsets.UTF_8));
+        JsonObject first = json(NoiseSettings1165.applyAll(m, new DataConverter1201.Stats()).get(OTHER)).getAsJsonObject("surface_rule")
+                .getAsJsonArray("sequence").get(0).getAsJsonObject();
+        assertEquals("[\"m:sandy\"]", first.getAsJsonObject("if_true").get("biome_is").toString());
+        assertEquals("legacyconnector:surface_builder_1165", first.getAsJsonObject("then_run").get("type").getAsString());
+    }
+
     @Test
     void settingsNoDimensionNamesAreLeftToTheFileConversion() {
         Map<String, byte[]> m = new LinkedHashMap<>();

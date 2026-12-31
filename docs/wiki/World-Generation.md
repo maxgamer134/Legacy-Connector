@@ -198,6 +198,11 @@ whatever its size or heights, so an overworld biome that gives one another size 
 
 ### Legacy world types
 
+Where a mod makes the land itself (a world type with a generator of its own, a replaced overworld, Nether or End), the world generators of all old mods run, not only
+those of the mod's own version: a 1.7.10 mod's ores are in a 1.12.2 mod's world type and the other way round, in the order the game's own land runs them. They place all their ores at the mod's own heights:
+the deep passes, which take four of five veins further down in the game's own land, do not run there. A mod's own
+further dimensions have the generators of its version only, as no other version knows their numbers.
+
 Since 0.5.3 the world types of 1.12.2 mods are listed as well, and those of 1.13.2 to 1.15.2 mods ([1.15.2](Legacy-1.15.2.md)). A type with its own `getChunkGenerator` generates with the mod's terrain (below legacy y=0 the overworld is deepslate over a bedrock floor), the others use vanilla terrain with the mod's biomes; the layered chain below is for 1.7.10.
 
 A world type a mod registers (BoP's "BIOMESOP") appears on the Create World screen's world type button; on a

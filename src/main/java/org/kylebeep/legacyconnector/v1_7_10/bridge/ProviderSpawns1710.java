@@ -40,6 +40,8 @@ public final class ProviderSpawns1710 {
     public static void onPotentialSpawns(LevelEvent.PotentialSpawns e) {
         if (!(e.getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread()) return;
         if (!(level.getChunkSource().getGenerator() instanceof LegacyChunkGenerator generator) || !generator.mcc$worldType().isEmpty()) return;
+        // the game's land in a Nether a mod replaced keeps its mobs, those of its fortresses too
+        if (org.kylebeep.legacyconnector.core.worldgen.OwnLand.keepsItsMobs(level, e.getPos(), e.getMobCategory())) return;
         IChunkProvider provider = generator.mcc$provider();
         if (provider == null) return;
         MobCategory category = e.getMobCategory();
@@ -48,7 +50,8 @@ public final class ProviderSpawns1710 {
         // spawner asked only the provider. The biome's own list (modern monsters of the plains template...) would otherwise stay.
         String providerClass = provider.getClass().getName();
         boolean replace = !providerClass.startsWith("legacyconnector.") && !providerClass.startsWith("org.kylebeep.");
-        boolean cleared = false;
+        var additions = generator.mcc$netherAdditions();
+        boolean cleared = false, biomes = additions != null;
         for (EnumCreatureType type : EnumCreatureType.values()) {
             if (type.mcc$modern() != category) continue;
             try {
@@ -57,7 +60,10 @@ public final class ProviderSpawns1710 {
                     cleared = true;
                     for (var old : List.copyOf(e.getSpawnerDataList())) e.removeSpawnerData(old);
                 }
-                if (list == null) continue;
+                if (list == null) {
+                    biomes = false;
+                    continue;
+                }
                 Set<EntityType<?>> before = listed(e);
                 for (Object o : list) {
                     if (!(o instanceof BiomeGenBase.SpawnListEntry entry) || entry.itemWeight <= 0) continue;
@@ -67,10 +73,20 @@ public final class ProviderSpawns1710 {
                     if (entry.mcc$registered != null && modern.getCategory() != category) continue;
                     e.addSpawnerData(data(modern, entry.itemWeight, entry.minGroupCount, entry.maxGroupCount));
                 }
+                biomes = biomes && list == biomeList(level, type, pos.getX(), pos.getZ());
             } catch (RuntimeException | LinkageError failure) {
+                biomes = false;
                 LegacyCall.failed("getPossibleCreatures", provider, failure, null);
             }
         }
+        if (biomes) added(e, additions, category);
+    }
+
+    /** On the land of a replaced Nether the mobs join that modern mods gave the game's, except inside a structure of the mod's with a list of its own. */
+    public static void added(LevelEvent.PotentialSpawns e, org.kylebeep.legacyconnector.core.worldgen.NetherAdditions additions, MobCategory category) {
+        if (additions == null) return;
+        Set<EntityType<?>> before = listed(e);
+        for (var data : additions.mobs(category)) if (!before.contains(data.type)) e.addSpawnerData(data);
     }
 
     /** The old game's own generator answers with its biome's list, or, inside a hut or a fortress, with that structure's alone: nothing of the biome joins it. */

@@ -50,7 +50,7 @@ public final class HudEvents1710 {
     public static void register() {
         ReplacedHud1710.enable();
         HudParts.register(NeoForge.EVENT_BUS);
-        registerLayers();
+        registerLayers(NeoForge.EVENT_BUS);
         CameraOverlays.add(NeoForge.EVENT_BUS, new Camera());
         registerText();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, (net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> {
@@ -167,9 +167,9 @@ public final class HudEvents1710 {
     private static org.joml.Matrix4f experienceTransform;
     private static ResourceLocation transformed;
 
-    private static void registerLayers() {
+    static void registerLayers(net.neoforged.bus.api.IEventBus bus) {
         // lowest priority: a layer another listener cancels gets no Post, which would leave the pose pushed
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (RenderGuiLayerEvent.Pre e) -> {
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (RenderGuiLayerEvent.Pre e) -> {
             if (ReplacedHud1710.active()) return;
             float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
             boolean heard = wants(RenderGameOverlayEvent.Pre.class);
@@ -202,7 +202,7 @@ public final class HudEvents1710 {
                 transformed = e.getName();
             }
         });
-        NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Post e) -> {
+        bus.addListener((RenderGuiLayerEvent.Post e) -> {
             if (ReplacedHud1710.active()) return;
             if (e.getName().equals(transformed)) {
                 e.getGuiGraphics().pose().popPose();

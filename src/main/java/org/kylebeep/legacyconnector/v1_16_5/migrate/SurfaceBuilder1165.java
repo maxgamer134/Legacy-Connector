@@ -56,9 +56,17 @@ public class SurfaceBuilder1165 {
 
     private final String name;
 
+    private com.mojang.serialization.Codec<?> configCodec = SurfaceBuilderConfig1165.CODEC;
+
+    /** The codec of this builder's configuration in a data file: the one its constructor was given, else the usual three blocks. */
+    public com.mojang.serialization.Codec<?> configCodec() {
+        return configCodec;
+    }
+
     /** 1.16's constructor took the config codec; a mod's subclass passes one. */
     public SurfaceBuilder1165(Object codec) {
         this.name = codec instanceof String s ? s : getClass().getName();
+        if (codec instanceof com.mojang.serialization.Codec<?> c) configCodec = c;
     }
 
     /** 1.16 {@code new SurfaceBuilder(codec)} as a mod's subclass calls it. */

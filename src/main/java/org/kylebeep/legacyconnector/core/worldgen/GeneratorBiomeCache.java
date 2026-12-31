@@ -29,6 +29,17 @@ public final class GeneratorBiomeCache {
     /** The table asked for last, one volatile pair so a reader never sees one level's table under another level (weak: a closed world is not kept). */
     private static volatile Last last;
 
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(GeneratorBiomeCache::forget); // the biomes are those of that world's registries
+    }
+
+    private static void forget() {
+        synchronized (TABLES) {
+            TABLES.clear();
+            last = null;
+        }
+    }
+
     /** The generator's biome of quart cell {@code qx, qy, qz} of {@code level}. */
     public static Holder<Biome> biome(ServerLevel level, int qx, int qy, int qz) {
         AtomicReferenceArray<Entry> table = table(level);

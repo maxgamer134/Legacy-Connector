@@ -161,20 +161,26 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      scenario `xaero1710-net`.
   - 1.12.2 getters of the game's own classes that a coremod changed in place on the shim class (`CoremodGetters1122`): the modern game asks the jump power
     (`getJumpUpwardsMotion`), the enchantability of its items, how many items its blocks drop (`BlockDropsEvent`; explosions and a changed `getItemDropped`
-    or `damageDropped` still follow the loot table) and the moon phase, only for classes in the loader's swap list, read once at start.
+    or `damageDropped` still follow the loot table; a changed plain number also counts without Fortune, where the table of 1.12.2's drops answers for the
+    other blocks) and the moon phase with the brightness that follows from it, only for classes in the loader's swap list, read once at start.
   - 1.12.2 gravity places take a hook that stands in for the number and one put right after its load, which gets the number (`#after:ldc`, as 1.7.10's
-    `GRAVITY`). `MobSpawnerBaseLogic.isActivated`: `SPAWNER_ACTIVE`, on `BaseSpawner.isNearPlayer`, for spawner blocks and minecarts.
+    `GRAVITY`). `MobSpawnerBaseLogic.isActivated`: `SPAWNER_ASKED` (its head) and `SPAWNER_ACTIVE` (its end), on
+    `BaseSpawner.isNearPlayer`, for spawner blocks and minecarts.
+  - A hook at the head of a method that answers true or false is a condition (`if (Hooks.disabled(this)) return false;`), not the method's answer. The
+    list's op column says what the method returned on it (`answers:true:0`, `answers:itself`; loader `CoremodHookDiscovery.ANSWERS`), and
+    `Site.answers(...)` gives that, or null when the method went on.
   - 1.12.2 methods every class of a family has, hooked at their start or end (`CoremodAsked1122`): the places are made from the hook list, one per class it
     names, and asked where the modern game asks its own object: `Container.canInteractWith` (where a player's tick or a click asks the menu),
-    `Render.getEntityTexture` (`LivingEntityRenderer.getRenderType`, so the layers drawn over a mob keep their textures) and `initGui` of the game's screens
-    (around the building of their button list, before `InitGuiEvent.Post`). `Biome.getTemperature(pos)` (`TEMPERATURE`, outside the game's cache) and
+    `Render.getEntityTexture` (`LivingEntityRenderer.getRenderType`, so the layers drawn over a mob keep their textures; a player's renderer is found by its skin model) and
+    `initGui` of the game's screens (around the building of their button list, before `InitGuiEvent.Post`; the hooks of the classes above run where the
+    screen's own `initGui` called theirs). `Biome.getTemperature(pos)` (`TEMPERATURE`, outside the game's cache) and
     `NetHandlerPlayServer.processChatMessage` (`CHAT`: chat and commands, on the server thread before and after the message; it cannot stop one). The
     temperature and texture mixins are applied only with such a hook.
   - 1.12.2 starts and ends of methods many coremods patch (`CoremodSitesMore1122`): `World.setBlockState` (`BLOCK_CHANGING`, on `Level.setBlock`; blocks
     placed by world generation go through the generation region and do not ask it), `EntityPlayer.onUpdate` and `updateSize` (`PLAYER_TICK_START`,
     `PLAYER_SIZE_UPDATED`, `PLAYER_TICK_END`, on NeoForge's player tick events), `EntityPlayer.getEyeHeight` (`PLAYER_EYE_HEIGHT` for a hook that gives the
     height or null, `PLAYER_EYE_HEIGHT_CHANGED` for one that changes it; the mixin on `Entity.getEyeHeight` and `getEyeY` is applied only with such a hook),
-    `EntityItem.attackEntityFrom` (`ITEM_ENTITY_HURT`, wherever at its start). `ModelBiped.setRotationAngles`: `BIPED_ANGLES` also takes hooks put before or
+    `EntityItem.attackEntityFrom` (`ITEM_ENTITY_HURT`, wherever at its start; the damage ends only when the method returned). `ModelBiped.setRotationAngles`: `BIPED_ANGLES` also takes hooks put before or
     inside the last statement; `RenderItem.renderItem` right after the quads: `ITEM_QUADS_DRAWN`.
    - 1.12.2 places: `CoremodSites1122` and `CoremodSitesMore1122` (declared with 1.12.2 types on the same lists and binding); 1.12.2 places that 1.21
      handles itself (performance replacements, fixes of 1.12.2 bugs) are in `CoremodNative1122`, the 1.12.2 half of the `NATIVE` map.

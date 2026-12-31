@@ -37,6 +37,7 @@ final class ArmorPasses1710 {
         int right = main.heldItemRight;
         boolean[] answered = new boolean[1];
         RenderContext.beginWorld(pose, buffers, light, overlay);
+        boolean overSkin = RenderContext.setOverSkin(true);
         try {
             // handlers copy these onto models of their own
             main.onGround = posed.onGround;
@@ -61,6 +62,7 @@ final class ArmorPasses1710 {
                 if (answer > 0) draw(player, renderer, pass, model, answer, body, walk, pose, buffers, light, overlay);
             });
         } finally {
+            RenderContext.setOverSkin(overSkin);
             RenderContext.end();
             main.onGround = onGround;
             main.isRiding = riding;

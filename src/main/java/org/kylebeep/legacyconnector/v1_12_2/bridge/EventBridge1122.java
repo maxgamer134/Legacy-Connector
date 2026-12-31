@@ -167,6 +167,12 @@ public final class EventBridge1122 {
                 legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLCommonHandler.mcc$restoreEffectiveSide(previousSide);
             }
         });
+        // which folder the mods get for a dimension is decided while a new one has no files yet (SaveFolders), whenever they ask first
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.level.LevelEvent.Load e) -> {
+            if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel sl
+                    && org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.idOf(sl.dimension().location()) != null
+                    && WorldBridge1122.wrap(sl) instanceof legacyconnector.v1_12_2.net.minecraft.world.WorldServer w) w.getChunkSaveLocation();
+        });
         org.kylebeep.legacyconnector.core.WeatherStep.register(bus, new org.kylebeep.legacyconnector.v1_12_2.dimension.DimensionTime1122.OwnWeather());
         bus.addListener((net.neoforged.neoforge.event.level.LevelEvent.Load e) -> {
             // a world type with its own generator: the mod's generator exists before the mods hear of the world (RTG's onWorldLoad reads it)

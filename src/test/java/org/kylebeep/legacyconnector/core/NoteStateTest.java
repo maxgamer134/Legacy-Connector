@@ -138,4 +138,173 @@ class NoteStateTest {
         assertEquals(9, there.getBlockState(AT).getValue(NoteBlock.NOTE));
         assertEquals(9, note());
     }
+
+    // ---- a world a generator was handed and a mod kept: the region is done, the live world is what stands there
+
+    private static final BlockPos POT = new BlockPos(9, 64, 8);
+
+    /** A finished region that had other blocks there, over the live world. */
+    private org.kylebeep.legacyconnector.GenRegionForTests kept() throws Exception {
+        running(true);
+        level.put(AT, Blocks.NOTE_BLOCK.defaultBlockState().setValue(NoteBlock.NOTE, 5));
+        level.put(POT, Blocks.POTTED_POPPY.defaultBlockState());
+        var region = org.kylebeep.legacyconnector.GenRegionForTests.readable();
+        region.blocks = new java.util.HashMap<>(Map.of(AT, Blocks.STONE.defaultBlockState(), POT, Blocks.STONE.defaultBlockState()));
+        return region.over(level);
+    }
+
+    private void onlyTheLiveWorldChanged(org.kylebeep.legacyconnector.GenRegionForTests region, int note, net.minecraft.world.level.block.Block pot) {
+        assertEquals(note, note());
+        assertEquals(pot, level.getBlockState(POT).getBlock());
+        assertEquals(Map.of(AT, Blocks.STONE.defaultBlockState(), POT, Blocks.STONE.defaultBlockState()), region.blocks);
+    }
+
+    private void running(boolean yes) throws Exception {
+        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", yes);
+    }
+
+    /** The world itself, not a region: another thread, and the time the server saves and stops in, get the same answer. */
+    @Test
+    void theLiveWorldFromAnotherThreadAndWhileTheServerStops() throws Exception {
+        level.put(AT, Blocks.NOTE_BLOCK.defaultBlockState().setValue(NoteBlock.NOTE, 5));
+        var old = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
+        var newer = new legacyconnector.v1_12_2.net.minecraft.world.World(level) {};
+        var at = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(8, 64, 8);
+        java.util.concurrent.Callable<java.util.List<Integer>> notes = () -> java.util.List.of(
+                (int) legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote.mcc$get$note((legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote) old.getTileEntity(8, 64, 8)),
+                (int) legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote.mcc$get$note((legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote) newer.getTileEntity(at)));
+        for (boolean yes : new boolean[] {true, false}) {
+            running(yes);
+            assertEquals(java.util.List.of(5, 5), notes.call(), "running " + yes);
+            assertEquals(java.util.List.of(5, 5), onAModsThread(notes), "on another thread, running " + yes);
+        }
+    }
+
+    private static <T> T onAModsThread(java.util.concurrent.Callable<T> call) throws Exception {
+        try (var thread = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            return thread.submit(call).get();
+        }
+    }
+
+    /** What other threads handed to the server's. */
+    private void serverTurn() throws Exception {
+        var tasks = net.minecraft.util.thread.BlockableEventLoop.class.getDeclaredField("pendingRunnables");
+        tasks.setAccessible(true);
+        for (Object task; (task = ((java.util.Queue<?>) tasks.get(level.getServer())).poll()) != null;) ((Runnable) task).run();
+    }
+
+    @Test
+    void throughAKeptRegionBlockAndTileAgree1710() throws Exception {
+        var region = kept();
+        var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(region);
+        assertEquals(legacyconnector.v1_7_10.net.minecraft.init.Blocks.noteblock, world.getBlock(8, 64, 8));
+        var tile = (legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote) world.getTileEntity(8, 64, 8);
+        var pot = (legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFlowerPot) world.getTileEntity(9, 64, 8);
+        assertEquals(5, legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote.mcc$get$note(tile));
+        legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote.mcc$set$note(tile, (byte) 7);
+        pot.func_145964_a(null, 0);
+        onlyTheLiveWorldChanged(region, 7, Blocks.FLOWER_POT);
+    }
+
+    @Test
+    void throughAKeptRegionBlockAndTileAgree1122() throws Exception {
+        var region = kept();
+        var world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(region);
+        var at = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(8, 64, 8);
+        assertEquals(legacyconnector.v1_12_2.net.minecraft.init.Blocks.NOTEBLOCK, world.getBlockState(at).getBlock());
+        var tile = (legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote) world.getTileEntity(at);
+        var pot = (legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityFlowerPot) world.getTileEntity(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(9, 64, 8));
+        assertEquals(5, legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote.mcc$get$note(tile));
+        legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote.mcc$set$note(tile, (byte) 7);
+        pot.setItemStack(legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY);
+        onlyTheLiveWorldChanged(region, 7, Blocks.FLOWER_POT);
+    }
+
+    /** The mod's own thread neither waits for the server nor changes the world itself: the server does. */
+    @Test
+    void onAModsOwnThreadTheServerWrites1710() throws Exception {
+        var region = kept();
+        var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(region);
+        assertEquals(5, onAModsThread(() -> {
+            var tile = (legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote) world.getTileEntity(8, 64, 8);
+            byte seen = legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote.mcc$get$note(tile);
+            legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote.mcc$set$note(tile, (byte) 7);
+            ((legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFlowerPot) world.getTileEntity(9, 64, 8)).func_145964_a(null, 0);
+            return (int) seen;
+        }));
+        onlyTheLiveWorldChanged(region, 5, Blocks.POTTED_POPPY);
+        serverTurn();
+        onlyTheLiveWorldChanged(region, 7, Blocks.FLOWER_POT);
+    }
+
+    @Test
+    void onAModsOwnThreadTheServerWrites1122() throws Exception {
+        var region = kept();
+        var world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(region);
+        var potAt = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(9, 64, 8);
+        assertEquals(5, onAModsThread(() -> {
+            var tile = (legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote) world.getTileEntity(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(8, 64, 8));
+            byte seen = legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote.mcc$get$note(tile);
+            legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote.mcc$set$note(tile, (byte) 7);
+            ((legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityFlowerPot) world.getTileEntity(potAt)).setItemStack(legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY);
+            world.getTileEntity(potAt); // asked again before the server's turn: what was set is not lost
+            return (int) seen;
+        }));
+        onlyTheLiveWorldChanged(region, 5, Blocks.POTTED_POPPY);
+        serverTurn();
+        onlyTheLiveWorldChanged(region, 7, Blocks.FLOWER_POT);
+    }
+
+    /** The chunk was unloaded before the server's turn: whoever asks for it to be loaded fails here. */
+    private static final class Gone extends net.minecraft.server.level.ServerChunkCache {
+        private Gone() {
+            super(null, null, null, null, null, null, 0, 0, false, null, null, null);
+        }
+
+        @Override
+        public net.minecraft.server.level.ChunkHolder getVisibleChunkIfPresent(long pos) {
+            return null;
+        }
+
+        @Override
+        public net.minecraft.world.level.chunk.LevelChunk getChunkNow(int x, int z) {
+            return null;
+        }
+
+        @Override
+        public net.minecraft.world.level.chunk.ChunkAccess getChunk(int x, int z, net.minecraft.world.level.chunk.status.ChunkStatus status, boolean load) {
+            throw new AssertionError("the chunk is asked for");
+        }
+    }
+
+    private void sets(int... notes) throws Exception {
+        onAModsThread(() -> {
+            for (int note : notes) NoteState.setNote(level, AT, (byte) note);
+            return null;
+        });
+    }
+
+    @Test
+    void theServerWritesInTheOrderOfTheModsThread() throws Exception {
+        sets(7, 3, 9);
+        assertEquals(0, note());
+        serverTurn();
+        assertEquals(9, note());
+    }
+
+    @Test
+    void aChunkThatIsGoneByThenIsNotLoaded() throws Exception {
+        sets(7);
+        org.kylebeep.legacyconnector.Allocated.set(level, BlocksLevel.class, "chunks", org.kylebeep.legacyconnector.Allocated.of(Gone.class));
+        serverTurn();
+        assertEquals(0, note());
+    }
+
+    @Test
+    void aStoppedServerWritesNothingAndKeepsNothing() throws Exception {
+        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "stopped", true);
+        sets(7);
+        serverTurn();
+        assertEquals(0, note());
+    }
 }

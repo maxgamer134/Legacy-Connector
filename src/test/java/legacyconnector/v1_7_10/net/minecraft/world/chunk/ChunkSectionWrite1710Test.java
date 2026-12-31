@@ -87,7 +87,7 @@ class ChunkSectionWrite1710Test {
             Chunk.mcc$endDetached();
         }
         chunk.func_150809_p();
-        assertTrue(chunk.isTerrainPopulated);
+        assertTrue(Chunk.mcc$get$isTerrainPopulated(chunk));
         assertTrue(chunk.isLightPopulated);
     }
 }

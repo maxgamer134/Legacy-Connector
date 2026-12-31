@@ -26,11 +26,18 @@ public final class LegacyChunkRead {
         return ReadyChunks.ready(level, cx, cz) || waited(level, x, z, () -> level.getChunk(cx, cz));
     }
 
-    /** The biome of a cell as {@code level.getNoiseBiome} answers it, or null where the wait for its chunk could not end: the generator then tells the biome. */
+    /**
+     * The biome its chunk has for a cell, or null where none has one yet, or where the wait for the chunk could not end: the generator then tells the biome.
+     * The caller asks it, which may remember what it said.
+     */
     public static Holder<Biome> biome(ServerLevel level, int x, int y, int z) {
         if (ReadyChunks.ready(level, x >> 2, z >> 2)) return level.getNoiseBiome(x, y, z);
         var found = new AtomicReference<Holder<Biome>>();
-        return LegacyModLocks.waitForRead(() -> found.set(level.getNoiseBiome(x, y, z))) ? found.get() : null;
+        LegacyModLocks.waitForRead(() -> {
+            var made = level.getChunkSource().getChunk(x >> 2, z >> 2, net.minecraft.world.level.chunk.status.ChunkStatus.BIOMES, false);
+            if (made != null) found.set(made.getNoiseBiome(x, y, z));
+        });
+        return found.get();
     }
 
     /** A read that finds nothing for this reason is named, so that what a mod makes of it can be traced. */

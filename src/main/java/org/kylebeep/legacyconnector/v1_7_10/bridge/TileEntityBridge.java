@@ -275,9 +275,9 @@ public final class TileEntityBridge {
                 && (org.kylebeep.legacyconnector.core.worldgen.GenerationMonitors.heldHere() || live.getServer().isRunning()
                         && !org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(live, pos.getX(), pos.getZ()))) return null;
         var be = blockEntityAt(world.mcc$level(), pos);
-        if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel stopping && !stopping.getServer().isRunning()) return null;
+        if (be == null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel stopping && !stopping.getServer().isRunning()) return stateView(world, pos); // which waits for nothing
         // "none" on another thread does not mean that it was never made: a new one here took the place of the full tank, with every frame drawn (#770)
-        if (be == null && otherThread(world.mcc$level())) return null;
+        if (be == null && otherThread(world.mcc$level())) return stateView(world, pos); // a note block's is never "not made yet"
         if (be == null && world.mcc$level() instanceof net.minecraft.world.level.Level live) {
             // 1.7.10's Chunk.func_150806_e creates the tile entity of a block that has one on the first request: a block's onBlockAdded asks for it
             // (ReactorCraft's steam line, many pipes) before the modern chunk has made the block entity
@@ -375,9 +375,10 @@ public final class TileEntityBridge {
      */
     private static TileEntity stateView(World world, BlockPos pos) {
         var level = world.mcc$level();
-        // a region a mod kept answers no more: its live land is asked for block entities only (blockEntityAt), as in 1.12.2
-        if (level == null || org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(level, pos.getX(), pos.getZ())) return null;
-        var block = level.getBlockState(pos).getBlock();
+        // a region a mod kept has the live land there, as getBlock says: the block always had its tile entity
+        var state = org.kylebeep.legacyconnector.core.worldgen.KeptLand.state(level, pos);
+        if (state == null) return null;
+        var block = state.getBlock();
         TileEntity view;
         if (block instanceof net.minecraft.world.level.block.NoteBlock) {
             view = new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote(level, pos);
@@ -385,8 +386,7 @@ public final class TileEntityBridge {
             view = new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFlowerPot(level, pos);
         } else if (block instanceof net.minecraft.world.WorldlyContainerHolder holder) {
             // a block that is an inventory without a block entity (the composter): its container, as a hopper reaches it
-            var state = level.getBlockState(pos);
-            view = new VanillaSidedInventoryTile(holder.getContainer(state, level, pos));
+            view = new VanillaSidedInventoryTile(holder.getContainer(state, org.kylebeep.legacyconnector.core.worldgen.KeptLand.live(level, pos), pos));
         } else {
             return null;
         }
@@ -582,6 +582,35 @@ public final class TileEntityBridge {
         }
         te.updateContainingBlockInfo();
         te.validate();
+    }
+
+    /**
+     * The tile entities a generator put into the chunk it made go into the game's chunk with the blocks they belong to: 1.7.10 loaded them with the chunk. One
+     * whose block did not get there (terrain added only where there was air) has no place.
+     */
+    public static void intoChunk(net.minecraft.world.level.chunk.ChunkAccess chunk, legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk made) {
+        var tiles = legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$get$chunkTileEntityMap(made);
+        if (tiles.isEmpty()) return;
+        for (var entry : new java.util.ArrayList<>(tiles.entrySet())) {
+            TileEntity te = entry.getValue();
+            if (te == null || te.isInvalid() || !(entry.getKey() instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition at)) continue;
+            int x = at.chunkPosX & 15, y = at.chunkPosY, z = at.chunkPosZ & 15;
+            var pos = new BlockPos(chunk.getPos().getMinBlockX() + x, y, chunk.getPos().getMinBlockZ() + z);
+            try {
+                int meta = made.getBlockMetadata(x, y, z);
+                var state = chunk.getBlockState(pos);
+                if (!made.getBlock(x, y, z).hasTileEntity(meta) || BlockBridge.toModern(made.getBlock(x, y, z), meta) != state) continue;
+                if (!(state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock kind)) continue;
+                var be = kind.newBlockEntity(pos, state);
+                if (be == null) continue;
+                var level = te.worldObj == null ? null : te.worldObj.mcc$levelObject();
+                if (be instanceof LegacyBlockEntity host) host.replaceLegacy(te);
+                else if (!fill(be, te, level == null ? net.minecraft.core.RegistryAccess.EMPTY : level.registryAccess())) continue;
+                chunk.setBlockEntity(be);
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "a tile entity its generator placed", te, pos.toShortString(), e);
+            }
+        }
     }
 
     /**

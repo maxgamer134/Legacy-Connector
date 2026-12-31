@@ -97,6 +97,28 @@ public final class ToldByTile {
         return tile;
     }
 
+    /**
+     * What a tile entity without a block entity of its own (a note, a pot's plant) says is written into the block that stands there now, telling no neighbour.
+     * A mod's own thread hands it to the server's, in the order it wrote; a chunk that is gone by then is not loaded again, and a server that has stopped
+     * writes nothing.
+     */
+    public static void change(LevelAccessor level, BlockPos pos, java.util.function.UnaryOperator<BlockState> says) {
+        if (level == null || pos == null) return;
+        LevelAccessor at = org.kylebeep.legacyconnector.core.worldgen.KeptLand.live(level, pos);
+        if (at instanceof net.minecraft.server.level.ServerLevel server && !server.getServer().isSameThread()) {
+            BlockPos there = pos.immutable();
+            // a stopped server runs what it is handed at once, on this very thread
+            server.getServer().execute(() -> { if (server.getServer().isSameThread()) write(server, there, says); });
+            return;
+        }
+        write(at, pos, says);
+    }
+
+    private static void write(LevelAccessor at, BlockPos pos, java.util.function.UnaryOperator<BlockState> says) {
+        BlockState now = org.kylebeep.legacyconnector.core.worldgen.KeptLand.state(at, pos), then = now == null ? null : says.apply(now);
+        if (then != now) put(at, pos, then);
+    }
+
     /** Puts the block there that the tile entity names; the block entity that stands there then. */
     public static BlockEntity place(LevelAccessor level, BlockPos pos, OfBlock says) {
         BlockState now = level.getBlockState(pos), then = says.mcc$told(now);

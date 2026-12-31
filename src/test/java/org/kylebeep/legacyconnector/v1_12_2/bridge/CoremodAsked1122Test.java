@@ -3,7 +3,6 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import askedmod.AskedContainers;
@@ -51,9 +50,24 @@ class CoremodAsked1122Test {
         String menu = "net/minecraft/client/gui/GuiIngameMenu", base = "net/minecraft/client/gui/GuiScreen";
         var ofMenu = new CoremodAsked1122.Method("menu", Set.of(menu + ".func_73866_w_()V"), null, null, GuiScreen.class);
         var ofBase = new CoremodAsked1122.Method("screen", Set.of(base + ".func_73866_w_()V"), null, null, GuiScreen.class);
-        assertSame(ofMenu, CoremodAsked1122.Client.screen(GuiIngameMenu.class, Map.of(menu, ofMenu, base, ofBase)));
-        assertNull(CoremodAsked1122.Client.screen(GuiIngameMenu.class, Map.of(base, ofBase)), "GuiIngameMenu.initGui replaces the empty one");
-        assertSame(ofBase, CoremodAsked1122.Client.screen(GuiScreen.class, Map.of(menu, ofMenu, base, ofBase)));
+        assertEquals(List.of(ofMenu), CoremodAsked1122.Client.screen(GuiIngameMenu.class, Map.of(menu, ofMenu, base, ofBase)));
+        assertEquals(List.of(), CoremodAsked1122.Client.screen(GuiIngameMenu.class, Map.of(base, ofBase)), "GuiIngameMenu.initGui replaces the empty one");
+        assertEquals(List.of(ofBase), CoremodAsked1122.Client.screen(GuiScreen.class, Map.of(menu, ofMenu, base, ofBase)));
+    }
+
+    /** GuiInventory.initGui calls GuiContainer's, and that calls GuiScreen's. */
+    @Test
+    void aContainerScreenRunsTheHooksOfTheClassesItsMethodCalls() {
+        String own = "net/minecraft/client/gui/inventory/GuiInventory", container = "net/minecraft/client/gui/inventory/GuiContainer", base = "net/minecraft/client/gui/GuiScreen";
+        var ofOwn = new CoremodAsked1122.Method("inventory", Set.of(own + ".func_73866_w_()V"), null, null, GuiScreen.class);
+        var ofContainer = new CoremodAsked1122.Method("container", Set.of(container + ".func_73866_w_()V"), null, null, GuiScreen.class);
+        var ofBase = new CoremodAsked1122.Method("screen", Set.of(base + ".func_73866_w_()V"), null, null, GuiScreen.class);
+        var all = Map.of(own, ofOwn, container, ofContainer, base, ofBase);
+        var inventory = legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiInventory.class;
+        assertEquals(List.of(ofOwn, ofContainer, ofBase), CoremodAsked1122.Client.screen(inventory, all));
+        assertEquals(List.of(ofBase), CoremodAsked1122.Client.screen(inventory, Map.of(base, ofBase)));
+        assertEquals(List.of(ofBase), CoremodAsked1122.Client.screen(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiErrorScreen.class, all));
+        assertEquals(List.of(ofBase), CoremodAsked1122.Client.screen(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreenWorking.class, all));
     }
 
     @Test

@@ -21,7 +21,7 @@ class EmptyChunkFlagsTest {
         var world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(BlocksLevel.of(Map.of()).withServer());
         var chunk = new legacyconnector.v1_7_10.net.minecraft.world.chunk.EmptyChunk(world, 2, 3);
         assertTrue(chunk.isEmpty());
-        assertFalse(chunk.isTerrainPopulated);
+        assertFalse(legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$get$isTerrainPopulated(chunk));
         assertFalse(chunk.isLightPopulated);
     }
 

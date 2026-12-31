@@ -64,7 +64,8 @@ public abstract class WorldProvider {
         // (the base implementation answers world.getBiomeProvider(), i.e. this very provider's: only a type's own override counts)
         // A mod's provider that makes the overworld's land has the type's as well: no modern biomes lie under its land.
         boolean makesTheOverworld = dimensionId == 0 && !world.isRemote && org.kylebeep.legacyconnector.v1_12_2.dimension.SwitchGenerator1122.makesTerrain(getClass());
-        if (makesTheOverworld || org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnGenerator(terrainType)) {
+        if (makesTheOverworld || org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnGenerator(terrainType)
+                || org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.makesTheNether(this)) {
             try {
                 BiomeProvider own = terrainType == WorldType.FLAT || terrainType == WorldType.DEBUG_ALL_BLOCK_STATES
                         || org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnBiomeProvider(terrainType)
@@ -460,6 +461,7 @@ public abstract class WorldProvider {
         if (modId == null && key == net.minecraft.world.level.Level.OVERWORLD && org.kylebeep.legacyconnector.v1_12_2.dimension.SwitchGenerator1122.replaced()) modId = 0;
         // a mod that replaced the End's provider (DimensionManager.registerDimension(1, its type)): the mod's provider is the End's
         if (modId == null && key == net.minecraft.world.level.Level.END && org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.replacedEnd() != null) modId = 1;
+        if (modId == null && key == net.minecraft.world.level.Level.NETHER && org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.replacedNether() != null) modId = -1;
         if (modId != null) {
             // a mod's dimension: the mod's own provider class (its init() builds the biome provider, light table and so on)
             WorldProvider mod = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.newProvider(modId);

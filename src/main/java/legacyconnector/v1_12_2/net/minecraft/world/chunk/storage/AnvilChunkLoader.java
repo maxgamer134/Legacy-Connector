@@ -77,7 +77,7 @@ public class AnvilChunkLoader implements IChunkLoader {
         try {
             var root = level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
             File own = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(), root).toFile();
-            return own.getCanonicalFile().equals(chunkSaveLocation.getCanonicalFile());
+            return own.getCanonicalFile().equals(org.kylebeep.legacyconnector.core.SaveFolders.storageOf(chunkSaveLocation).getCanonicalFile());
         } catch (java.io.IOException | RuntimeException e) {
             return false;
         }

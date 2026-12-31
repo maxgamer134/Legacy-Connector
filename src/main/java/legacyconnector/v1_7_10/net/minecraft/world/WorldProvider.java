@@ -72,13 +72,21 @@ public class WorldProvider {
         } catch (RuntimeException | LinkageError ignored) {
             // generation regions have no world info yet: the default world type applies
         }
+        boolean overTheGamesNether = mcc$overTheGamesNether(); // asked first: the Nether's class sets its own id below, whatever dimension it is
         registerWorldChunkManager();
         // the class of the game's Nether and End names one biome for the whole world; the real ones have the biomes they have
-        if (mcc$ofLevel && !(this instanceof WorldProviderSurface)) worldChunkMgr = null;
+        if (mcc$ofLevel && !(this instanceof WorldProviderSurface) || overTheGamesNether) worldChunkMgr = null;
         generateLightBrightnessTable();
     }
 
     private boolean mcc$ofLevel;
+
+    /** A mod's provider of the Nether that makes neither its terrain nor its biomes: the land is the game's, with the biomes it has. */
+    private boolean mcc$overTheGamesNether() {
+        return dimensionId == -1 && getClass() == org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedNether.provider()
+                && org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedNether.terrainProvider() == null
+                && !org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(getClass(), "registerWorldChunkManager");
+    }
 
     /**
      * The provider of a level no mod made. Forge's {@code DimensionManager.init} gives the overworld, the Nether and the End a class each, and mods ask
@@ -99,9 +107,9 @@ public class WorldProvider {
     protected void registerWorldChunkManager() {
         // 1.7.10: worldChunkMgr = terrainType.getChunkManager(worldObj). The overworld of a world type with its own terrain generator (ATG, Planetoid,
         // ...) must have the type's manager (its generator casts it); the plain vanilla types keep the actual biomes of the world (WorldView). A mod's
-        // provider that took the overworld over with a generator of its own has the type's as well: no modern biomes lie under its land.
+        // provider that took the overworld or the Nether over with a generator of its own has the type's as well: no modern biomes lie under its land.
         if (terrainType != null && worldObj != null && worldChunkMgr == null
-                && (org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.hasOwnGenerator(terrainType) || mcc$makesTheOverworld())) {
+                && (org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.hasOwnGenerator(terrainType) || mcc$makesItsLand())) {
             try {
                 worldChunkMgr = terrainType.getChunkManager(worldObj);
             } catch (RuntimeException | LinkageError e) {
@@ -110,8 +118,9 @@ public class WorldProvider {
         }
     }
 
-    private boolean mcc$makesTheOverworld() {
-        return dimensionId == 0 && legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.mcc$replacedGeneratorProvider(0) == getClass();
+    private boolean mcc$makesItsLand() {
+        return dimensionId == 0 && legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.mcc$replacedGeneratorProvider(0) == getClass()
+                || dimensionId == -1 && org.kylebeep.legacyconnector.v1_7_10.dimension.ReplacedNether.terrainProvider() == getClass();
     }
 
     /** 1.7.10's curve with no ambient light (the Nether's class lifts it by 0.1); index 0 is the brightness of complete darkness. */

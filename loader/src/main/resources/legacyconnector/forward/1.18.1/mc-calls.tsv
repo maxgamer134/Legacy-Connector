@@ -393,6 +393,7 @@ net/neoforged/neoforge/client/gui/ScreenUtils	drawHoveringText	(Lnet/minecraft/w
 net/neoforged/neoforge/client/event/sound/PlaySoundEvent	getResultSound	()Lnet/minecraft/client/resources/sounds/SoundInstance;	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	resultSound	-
 net/neoforged/neoforge/client/event/sound/PlaySoundEvent	setResultSound	(Lnet/minecraft/client/resources/sounds/SoundInstance;)V	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	setResultSound	-
 net/neoforged/neoforge/client/event/ClientPlayerNetworkEvent	getNetworkManager	()Lnet/minecraft/network/Connection;	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	networkManager	-
+net/neoforged/neoforge/client/event/ClientPlayerNetworkEvent	getController	()Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	controller	-
 net/neoforged/neoforge/client/event/RenderTooltipEvent$Pre	getMaxWidth	()I	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	maxWidth	-
 net/neoforged/neoforge/client/event/RenderTooltipEvent$Pre	setMaxWidth	(I)V	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	setMaxWidth	-
 net/neoforged/neoforge/client/event/RenderTooltipEvent	getLines	()Ljava/util/List;	org/kylebeep/legacyconnector/v1_16_5/client/ClientEvents1165	lines	-

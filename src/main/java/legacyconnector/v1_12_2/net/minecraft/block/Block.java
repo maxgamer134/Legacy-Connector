@@ -947,7 +947,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     public int quantityDropped(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, int fortune, java.util.Random random) {
-        if (mcc$vanilla != null && fortune == 0) {
+        if (mcc$vanilla != null && fortune == 0 && !org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodGetters1122.plainQuantityChanged(getClass())) {
             var v = mcc$vanilla.integer(mcc$vmeta(state), "qty");
             if (v != null) return v;
         }

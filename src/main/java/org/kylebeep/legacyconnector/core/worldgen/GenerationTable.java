@@ -82,24 +82,61 @@ public final class GenerationTable {
     /**
      * @param generators the verdict of every entry point
      * @param judged the blocks and tile entities of the jar
+     * @param writes the fields that generators and placed blocks write, with who does; a generator's own as {@code own a/B.c}. The jar alone answers it, so
+     *     that two jars can ask each other ({@link GenerationState.Code#writtenBy})
+     * @param with by entry point: the other mods it shares a field with, each by one of its classes; a call takes their turns as well
      * @param placed what blocks and tile entities do when they are placed and share, by class and method: such code runs one call at a time ({@link PlacedCode})
      */
-    public record Answers(List<GenerationState.Verdict> generators, Map<String, String> placed, Set<String> judged) {}
+    public record Answers(List<GenerationState.Verdict> generators, Map<String, String> placed, Set<String> judged, Map<String, String> writes, Map<String, Set<String>> with) {}
 
     public static Answers answers(Collection<ClassNode> jar, GenerationState.Code code) {
+        return answers(alone(jar, code), code);
+    }
+
+    /** What a jar's code says before any other mod is asked about its fields; following the code is nearly all of the work, so it is done once for {@link Answers#writes} and for the answers. */
+    static final class Alone {
+        private final List<GenerationState.Verdict> generators = new ArrayList<>();
+        private List<GenerationState.Verdict> blocks = List.of();
+        private final Set<String> judged = new java.util.TreeSet<>();
+        private Set<String> changed = Set.of(), elsewhere = Set.of(), maybe;
+        /** What generators and placed blocks write ({@link Answers#writes}). */
+        Map<String, String> writes = Map.of();
+        long steps, generatorSteps;
+    }
+
+    static Alone alone(Collection<ClassNode> jar, GenerationState.Code code) {
+        Alone all = new Alone();
         List<String[]> entries = entries(jar, code);
-        List<GenerationState.Verdict> out = new ArrayList<>();
-        Map<String, String> placed = new TreeMap<>();
-        Set<String> judged = new java.util.TreeSet<>();
         GenerationState state = new GenerationState(jar, code);
-        for (ClassNode c : jar) if (state.isPlaced(c.name)) judged.add(c.name);
-        if (entries.isEmpty() && judged.isEmpty()) return new Answers(out, placed, judged);
-        for (String[] e : entries) out.add(state.verdict(e[0], e[1], e[2]));
-        Set<String> changed = state.writtenElsewhere(); // before the blocks are read: what they write is written elsewhere too
-        List<GenerationState.Verdict> blocks = state.placed();
-        Set<String> elsewhere = state.readElsewhere(), maybe = state.writtenUnread();
+        for (ClassNode c : jar) if (state.isPlaced(c.name)) all.judged.add(c.name);
+        if (entries.isEmpty() && all.judged.isEmpty()) return all;
+        for (String[] e : entries) all.generators.add(state.verdict(e[0], e[1], e[2]));
+        all.generatorSteps = state.steps();
+        all.changed = state.writtenElsewhere(); // before the blocks are read: what they write is written elsewhere too
+        all.blocks = state.placed();
+        all.elsewhere = state.readElsewhere();
+        all.maybe = state.writtenUnread();
+        all.writes = writes(all.generators, all.blocks, all.maybe);
+        all.steps = state.steps();
+        return all;
+    }
+
+    static Answers answers(Alone alone, GenerationState.Code code) {
+        List<GenerationState.Verdict> out = new ArrayList<>(alone.generators), blocks = alone.blocks;
+        Map<String, String> placed = new TreeMap<>(), writes = alone.writes;
+        Set<String> judged = alone.judged, changed = new HashSet<>(alone.changed), elsewhere = new HashSet<>(alone.elsewhere), maybe = alone.maybe;
+        if (out.isEmpty() && judged.isEmpty()) return new Answers(out, placed, judged, Map.of(), Map.of());
+        Map<String, Set<String>> with = new HashMap<>();
         // by field: who writes it where every generator sees it; by generator class and field: who writes the generator's own
         Map<String, String> written = new HashMap<>(), ownWritten = new HashMap<>(), ownRead = new HashMap<>();
+        // one generator's own field, read by another one that knows the first (a static field holds it)
+        Map<String, String> ofAnother = new HashMap<>(), readOfAnother = new HashMap<>();
+        for (GenerationState.Verdict v : out) {
+            for (String field : v.reads()) if (told(field)) readOfAnother.putIfAbsent(field, v.root());
+        }
+        writes.forEach((field, by) -> {
+            if (field.startsWith("own ") && told(field.substring(4))) ofAnother.put(field.substring(4), by);
+        });
         for (GenerationState.Verdict v : out) {
             String type = v.root().substring(0, v.root().lastIndexOf('.') + 1);
             v.shared().forEach((field, why) -> {
@@ -130,6 +167,7 @@ public final class GenerationTable {
             why.addAll(v.statics());
             why.addAll(v.once());
             for (String field : v.reads()) if (written.containsKey(field)) why.add(field);
+            if (why.isEmpty()) for (String field : v.reads()) if (!code.writtenBy(field, false).isEmpty()) why.add(field);
             why.addAll(v.running()); // which class of random stands there is only known in the game, and nobody asks for a block
             if (!why.isEmpty()) placed.merge(v.root(), String.join(" ", why), (a, b) -> a + " " + b);
         }
@@ -137,8 +175,10 @@ public final class GenerationTable {
             GenerationState.Verdict v = out.get(i);
             String type = v.root().substring(0, v.root().lastIndexOf('.') + 1);
             Map<String, String> shared = new TreeMap<>(v.shared());
+            Set<String> others = new java.util.TreeSet<>();
             for (String field : v.reads()) {
-                if (written.containsKey(field)) shared.putIfAbsent(field, "written by " + written.get(field));
+                String by = written.getOrDefault(field, ofAnother.get(field));
+                if (by != null) shared.putIfAbsent(field, "written by " + by);
                 else if (maybe != null && maybe.contains(field)) shared.putIfAbsent(field, "perhaps written by code that could not be followed");
             }
             for (String field : v.ownReads()) {
@@ -159,40 +199,79 @@ public final class GenerationTable {
             // the same by another mod's code: an add-on empties what was set up, or reads what the generator left
             for (String at : v.once()) {
                 String field = at.substring(Math.max(at.indexOf(' '), at.lastIndexOf('>')) + 1), how = code.touched(bare(field));
-                if (how.contains("w") || !bare(field).equals(field) && !how.isEmpty()) shared.putIfAbsent(field, "set up by the first call, written by the code of another mod");
+                if (how.contains("w") || !bare(field).equals(field) && !how.isEmpty()) {
+                    shared.putIfAbsent(field, "set up by the first call, written by the code of another mod");
+                    others.addAll(code.touching(bare(field)));
+                }
             }
             for (Set<String> scratch : List.of(v.own(), v.statics())) for (String field : scratch) {
-                if (code.touched(bare(field)).contains("r")) shared.putIfAbsent(field, "read by the code of another mod");
+                if (!code.touched(bare(field)).contains("r")) continue;
+                shared.putIfAbsent(field, "read by the code of another mod");
+                others.addAll(code.touching(bare(field)));
             }
             // a field of another mod's class: what that mod's own code does with it is not read here
             for (String at : v.once()) {
-                if (foreign(at.substring(at.indexOf(' ') + 1), code)) shared.putIfAbsent(at.substring(Math.max(at.indexOf(' '), at.lastIndexOf('>')) + 1), "set up by the first call, in a field of another mod");
+                if (foreign(at.substring(at.indexOf(' ') + 1), code, others)) shared.putIfAbsent(at.substring(Math.max(at.indexOf(' '), at.lastIndexOf('>')) + 1), "set up by the first call, in a field of another mod");
             }
             for (Set<String> scratch : List.of(v.own(), v.statics(), v.copies())) for (String at : scratch) {
-                if (foreign(at, code)) shared.putIfAbsent(at.substring(at.lastIndexOf('>') + 1), "scratch in a field of another mod");
+                if (foreign(at, code, others)) shared.putIfAbsent(at.substring(at.lastIndexOf('>') + 1), "scratch in a field of another mod");
             }
             // the game's fields of a biome (its top block): whoever asks the world for the biome reads what the last call left there
             for (String field : v.own()) {
                 String owner = field.substring(0, Math.max(0, field.lastIndexOf('.')));
                 if (owner.startsWith("legacyconnector/") && (owner.endsWith("/BiomeGenBase") || owner.endsWith("/Biome"))) shared.putIfAbsent(field, "a biome's, which everybody may read");
             }
+            for (String field : v.own()) if (readOfAnother.containsKey(field)) shared.putIfAbsent(field, "own, read by " + readOfAnother.get(field));
+            for (String field : v.statics()) if (readOfAnother.containsKey(field)) shared.putIfAbsent(field, "static, read by " + readOfAnother.get(field));
             for (String field : v.own()) if (ownRead.containsKey(type + field)) shared.putIfAbsent(field, "own, read by " + ownRead.get(type + field));
+            // what a generator of another mod sets for its chunk: a call beside it would read the value of another one
+            for (Set<String> read : List.of(v.reads(), v.ownReads())) for (String field : read) {
+                String by = code.writtenBy(field, read == v.ownReads());
+                if (by.isEmpty()) continue;
+                shared.putIfAbsent(field, "written by another mod's " + by);
+                foreign(field, code, others);
+                others.addAll(code.writing(field, read == v.ownReads()));
+            }
+            // what the call shares anyway, in another mod's field
+            for (String field : v.shared().keySet()) foreign(field, code, others);
+            if (!others.isEmpty()) with.computeIfAbsent(v.root(), k -> new java.util.TreeSet<>()).addAll(others);
             if (shared.size() > v.shared().size()) out.set(i, v.with(shared));
         }
-        return new Answers(out, placed, judged);
+        return new Answers(out, placed, judged, writes, with);
     }
 
-    /** Whether a step of the path is a field that another old mod's class declares. */
-    private static boolean foreign(String path, GenerationState.Code code) {
+    /** Whether a field says whose it is: the old game's own classes are in everybody's objects, but for a biome. */
+    private static boolean told(String field) {
+        return !field.startsWith("legacyconnector/") || field.contains("/world/biome/");
+    }
+
+    private static Map<String, String> writes(List<GenerationState.Verdict> generators, List<GenerationState.Verdict> blocks, Set<String> maybe) {
+        Map<String, String> writes = new TreeMap<>();
+        for (List<GenerationState.Verdict> all : List.of(generators, blocks)) for (GenerationState.Verdict v : all) {
+            v.shared().forEach((field, why) -> writes.putIfAbsent((why.startsWith("own, ") ? "own " : "") + field, v.root()));
+            for (String field : v.statics()) writes.putIfAbsent(field, v.root());
+            for (String field : v.own()) writes.putIfAbsent("own " + field, v.root());
+            for (String at : v.once()) writes.putIfAbsent((at.startsWith("static ") ? "" : "own ") + at.substring(Math.max(at.indexOf(' '), at.lastIndexOf('>')) + 1), v.root());
+        }
+        // code that could not be followed: whose object it writes is not known, and the old game's fields are in everybody's objects
+        if (maybe != null) for (String field : maybe) if (!field.startsWith("legacyconnector/")) writes.putIfAbsent(field, "code that could not be followed");
+        return writes;
+    }
+
+    /** Whether a step of the path is a field that another old mod's class declares; the classes go into {@code others}. */
+    private static boolean foreign(String path, GenerationState.Code code, Set<String> others) {
+        boolean any = false;
         for (String step : path.split(">")) {
             int dot = step.lastIndexOf('.');
-            if (dot > 0 && code.foreign(step.substring(0, dot))) return true;
+            if (dot <= 0 || !code.foreign(step.substring(0, dot))) continue;
+            others.add(step.substring(0, dot));
+            any = true;
         }
-        return false;
+        return any;
     }
 
     /** The field without what is meant of it. */
-    private static String bare(String field) {
+    static String bare(String field) {
         for (String of : List.of("[]", "{}", "#seed")) if (field.endsWith(of)) return field.substring(0, field.length() - of.length());
         return field;
     }
@@ -212,7 +291,8 @@ public final class GenerationTable {
             v.shared().forEach((field, reason) -> why.add(field + " (" + reason + ")"));
             out.append(v.root(), 0, dot).append('\t').append(v.root(), dot + 1, v.root().length()).append('\t').append(v.free() ? "free" : "turn").append('\t')
                     .append(String.join(";", v.once())).append('\t').append(String.join(";", v.copies())).append('\t').append(String.join(";", v.statics())).append('\t')
-                    .append(String.join(";", v.running())).append('\t').append(String.join("; ", why).replace('\t', ' ').replace('\n', ' ')).append('\n');
+                    .append(String.join(";", v.running())).append('\t').append(String.join("; ", why).replace('\t', ' ').replace('\n', ' ')).append('\t')
+                    .append(String.join(";", answers.with().getOrDefault(v.root(), Set.of()))).append('\n');
         }
         return out.toString();
     }

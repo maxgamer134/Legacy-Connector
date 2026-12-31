@@ -28,7 +28,7 @@ public class AnvilChunkLoader implements IChunkLoader, legacyconnector.v1_7_10.n
     /** Whether the region file holds the chunk: its entry in the location table at the start of the file is set. */
     public static boolean savedInRegion(File dimensionFolder, int x, int z) {
         if (dimensionFolder == null) return false;
-        File region = new File(new File(dimensionFolder, "region"), "r." + (x >> 5) + "." + (z >> 5) + ".mca");
+        File region = new File(new File(org.kylebeep.legacyconnector.core.SaveFolders.storageOf(dimensionFolder), "region"), "r." + (x >> 5) + "." + (z >> 5) + ".mca");
         if (!region.isFile() || region.length() < 8192) return false;
         try (RandomAccessFile file = new RandomAccessFile(region, "r")) {
             file.seek(4L * ((x & 31) + (z & 31) * 32));
@@ -44,7 +44,7 @@ public class AnvilChunkLoader implements IChunkLoader, legacyconnector.v1_7_10.n
         try {
             var root = level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
             File own = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(), root).toFile();
-            return own.getCanonicalFile().equals(chunkSaveLocation.getCanonicalFile()) ? level : null;
+            return own.getCanonicalFile().equals(org.kylebeep.legacyconnector.core.SaveFolders.storageOf(chunkSaveLocation).getCanonicalFile()) ? level : null;
         } catch (IOException | RuntimeException e) {
             return null;
         }

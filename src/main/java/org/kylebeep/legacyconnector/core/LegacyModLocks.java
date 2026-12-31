@@ -58,6 +58,9 @@ public final class LegacyModLocks {
     }
 
     private static final class OwnedLock extends ReentrantLock {
+        private static final java.util.concurrent.atomic.AtomicLong MADE = new java.util.concurrent.atomic.AtomicLong();
+        /** The order in which a call that needs the turns of several mods takes them. */
+        final long number = MADE.incrementAndGet();
         /** A generator found the server thread waiting with the lock in hand: until that thread lets go, the others need not find it out again. */
         volatile boolean keptByServer;
         /** The worker the holder waited its full time for: until the holder lets go it does not wait for the same one again. */
@@ -169,6 +172,33 @@ public final class LegacyModLocks {
     /** The lock of the mod that {@code type} belongs to: its module (each legacy mod jar is a module of its own). */
     public static ReentrantLock of(Class<?> type) {
         return LOCKS.computeIfAbsent(key(type), k -> new OwnedLock());
+    }
+
+    /**
+     * The lock of the old mod that has the class {@code name} ({@code a/B}), or null when no module beside {@code near}'s has its package. The class is not
+     * loaded: it may be one for the client only, which a server refuses.
+     */
+    public static ReentrantLock ofNamed(String name, Class<?> near) {
+        ModuleLayer layer = near.getModule().getLayer();
+        int end = name.lastIndexOf('/');
+        if (layer == null || end < 0) return null;
+        String in = name.substring(0, end).replace('/', '.');
+        Module module = having(in, layer);
+        return module == null ? null : LOCKS.computeIfAbsent(module, k -> new OwnedLock());
+    }
+
+    private static Module having(String name, ModuleLayer layer) {
+        for (Module module : layer.modules()) if (module.getPackages().contains(name)) return module;
+        for (ModuleLayer up : layer.parents()) {
+            Module module = having(name, up);
+            if (module != null) return module;
+        }
+        return null;
+    }
+
+    /** The locks of all old mods: each has one from the start on ({@link org.kylebeep.legacyconnector.core.worldgen.GenerationReader}), not from its first call. */
+    public static java.util.Collection<ReentrantLock> all() {
+        return List.copyOf(LOCKS.values());
     }
 
     private static Object key(Class<?> type) {
@@ -297,6 +327,21 @@ public final class LegacyModLocks {
         try (var turn = org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.turn(lock, level, cx, cz)) {
             generation(lock, body);
         }
+    }
+
+    /**
+     * {@link #generation(ReentrantLock, net.minecraft.server.level.ServerLevel, int, int, Runnable)} with the turns of several mods, for code that shares a field
+     * with another mod's. Everybody takes them in the same order, whichever mod the generator is of: two such calls never wait for each other. Only a call within
+     * a call may have a later one in its hands already; that ring is seen like the others, and one of its threads goes on without the turn it waits for.
+     */
+    public static void generation(java.util.Collection<ReentrantLock> locks, net.minecraft.server.level.ServerLevel level, int cx, int cz, Runnable body) {
+        Runnable all = body;
+        List<ReentrantLock> order = locks.stream().distinct().sorted(java.util.Comparator.comparingLong(l -> -((OwnedLock) l).number)).toList();
+        for (ReentrantLock lock : order) { // from the last one inwards out
+            Runnable inside = all;
+            all = () -> generation(lock, level, cx, cz, inside);
+        }
+        all.run();
     }
 
     /**

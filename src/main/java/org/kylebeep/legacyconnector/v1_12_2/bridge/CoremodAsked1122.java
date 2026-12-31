@@ -1,8 +1,10 @@
 package org.kylebeep.legacyconnector.v1_12_2.bridge;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -220,8 +222,14 @@ public final class CoremodAsked1122 {
             if (!ANY_TEXTURE || own == null) return own;
             Object legacy = EntityBridge1122.wrap(entity);
             if (!(legacy instanceof legacyconnector.v1_12_2.net.minecraft.entity.Entity view)) return own;
-            var renderer = legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager.mcc$instance().getEntityClassRenderObject(view.getClass());
-            Method hooked = renderer == null ? null : TEXTURE.get(renderer.getClass());
+            return texture(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager.mcc$instance(), view, own, TEXTURE::get);
+        }
+
+        /** {@link #texture} with the hooks of a renderer's class. */
+        static ResourceLocation texture(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager manager,
+                legacyconnector.v1_12_2.net.minecraft.entity.Entity view, ResourceLocation own, java.util.function.Function<Class<?>, Method> hooks) {
+            var renderer = manager.mcc$rendererOf(view);
+            Method hooked = renderer == null ? null : hooks.apply(renderer.getClass());
             if (hooked == null) return own;
             var before = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(own.getNamespace(), own.getPath());
             Object answer = hooked.answer(before, renderer, view);
@@ -240,20 +248,42 @@ public final class CoremodAsked1122 {
             return !SCREENS.isEmpty();
         }
 
-        /** The hooks in initGui of a screen of the game, by its 1.12.2 view, or null. */
-        public static Method screen(Object view) {
-            return SCREENS.isEmpty() || view == null ? null : screen(view.getClass(), SCREENS);
+        /** The hooks in initGui of a screen of the game, by its 1.12.2 view: the screen's own class first, then the ones its initGui calls. */
+        public static List<Method> screen(Object view) {
+            return SCREENS.isEmpty() || view == null ? List.of() : screen(view.getClass(), SCREENS);
         }
 
-        /** The nearest class of the game's own with a hook; the empty initGui of GuiScreen only runs for a screen without one of its own. */
-        static Method screen(Class<?> type, Map<String, Method> screens) {
+        private static final String GUI = MC + "client/gui/", SCREEN = GUI + "GuiScreen";
+
+        /** The game's screens that reach GuiScreen's empty initGui: the first three call it, the last has none of its own. */
+        private static final Set<String> CALL_SCREEN = Set.of(GUI + "inventory/GuiContainer", GUI + "GuiErrorScreen", GUI + "GuiScreenRealmsProxy", GUI + "GuiScreenWorking");
+
+        /**
+         * The hooked classes whose initGui runs for a screen. In 1.12.2 each initGui of a class further down than GuiScreen's own subclasses calls the one above
+         * it; of those, only {@link #CALL_SCREEN} come to GuiScreen's.
+         */
+        static List<Method> screen(Class<?> type, Map<String, Method> screens) {
+            List<Method> out = new ArrayList<>();
+            boolean callsScreen = SCREEN.equals(gameClass(type));
             for (Class<?> c = type; c != null; c = c.getSuperclass()) {
-                String name = c.getName().startsWith(SHIM) ? gameClass(c) : null;
-                if (name == null || name.equals(MC + "client/gui/GuiScreen") && !name.equals(gameClass(type))) continue;
+                if (!c.getName().startsWith(SHIM)) continue;
+                String name = gameClass(c);
+                if (name.equals(SCREEN) && !callsScreen) break;
+                callsScreen |= CALL_SCREEN.contains(name);
                 Method found = screens.get(name);
-                if (found != null) return found;
+                if (found != null) out.add(found);
             }
-            return null;
+            return out;
+        }
+
+        /** The starts: a method runs what stands before its call of the one above it first. */
+        public static void start(List<Method> hooked, Object view) {
+            for (Method m : hooked) m.start(view);
+        }
+
+        /** The ends, the other way round. */
+        public static void end(List<Method> hooked, Object view) {
+            for (int i = hooked.size() - 1; i >= 0; i--) hooked.get(i).end(view);
         }
     }
 }

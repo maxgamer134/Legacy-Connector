@@ -73,6 +73,7 @@ public class BiomeManager {
     }
 
     public static void addSpawnBiome(BiomeGenBase biome) {
+        // the list the chunk managers copy when they are made; the first spawn point is looked for in those biomes
         var allowed = legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager.allowedBiomes;
         if (biome != null && !allowed.contains(biome)) allowed.add(biome);
     }

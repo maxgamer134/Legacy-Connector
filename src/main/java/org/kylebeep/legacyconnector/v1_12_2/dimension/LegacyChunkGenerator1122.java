@@ -37,7 +37,7 @@ import org.slf4j.LoggerFactory;
  * object writes into the region on that thread, see {@code World.mcc$enterRegion}).
  */
 public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kylebeep.legacyconnector.core.worldgen.LevelBoundGenerator, org.kylebeep.legacyconnector.core.worldgen.LegacyPopulation,
-        org.kylebeep.legacyconnector.core.worldgen.OldStructures {
+        org.kylebeep.legacyconnector.core.worldgen.OldStructures, org.kylebeep.legacyconnector.core.worldgen.NetherAdditions.Host {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
     public static final MapCodec<LegacyChunkGenerator1122> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.INT.fieldOf("dimension").forGetter(g -> g.dimension),
@@ -61,6 +61,46 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         super(biomeSource);
         this.dimension = dimension;
         this.worldType = worldType;
+    }
+
+    /** What the land of a replaced Nether gets of the modern game (set as the level is built), or null. */
+    private volatile org.kylebeep.legacyconnector.core.worldgen.NetherAdditions additions;
+
+    public LegacyChunkGenerator1122 mcc$adding(org.kylebeep.legacyconnector.core.worldgen.NetherAdditions additions) {
+        this.additions = additions;
+        return this;
+    }
+
+    @Override
+    public org.kylebeep.legacyconnector.core.worldgen.NetherAdditions mcc$netherAdditions() {
+        return additions;
+    }
+
+    /** The world generators of old mods of other versions, around this version's own ({@code LegacyGenerators.ofOtherVersions}). */
+    public void mcc$otherGenerators(WorldGenLevel level, int chunkX, int chunkZ, boolean before) {
+        org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.ofOtherVersions(level, dimension, chunkX, chunkZ,
+                legacyconnector.v1_12_2.net.minecraftforge.fml.common.IWorldGenerator.class, before);
+    }
+
+    /** All land of a replaced Nether counts as the game's plain Nether for the modern features and structures. */
+    @Override
+    public net.minecraft.world.level.biome.BiomeGenerationSettings getBiomeGenerationSettings(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome) {
+        return additions != null ? additions.settings() : super.getBiomeGenerationSettings(biome);
+    }
+
+    @Override
+    public void createStructures(net.minecraft.core.RegistryAccess registries, net.minecraft.world.level.chunk.ChunkGeneratorStructureState state, StructureManager structures,
+            ChunkAccess chunk, net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager templates) {
+        super.createStructures(registries, state, structures, chunk, templates);
+        if (additions != null) org.kylebeep.legacyconnector.core.worldgen.NetherAdditions.withoutFortress(chunk);
+    }
+
+    /** What the game itself finds; the fortresses of a replaced Nether are the mod's. */
+    private com.mojang.datafixers.util.Pair<BlockPos, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> modernStructure(
+            net.minecraft.server.level.ServerLevel level, net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures, BlockPos pos,
+            int radius, boolean skipKnown) {
+        var asked = additions == null ? structures : org.kylebeep.legacyconnector.core.worldgen.NetherAdditions.locatable(structures);
+        return asked.size() == 0 ? null : super.findNearestMapStructure(level, asked, pos, radius, skipKnown);
     }
 
     /** The legacy world type of a world preset whose overworld this generates ("" for a mod dimension). */
@@ -440,7 +480,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
     public com.mojang.datafixers.util.Pair<BlockPos, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> findNearestMapStructure(
             net.minecraft.server.level.ServerLevel level, net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures, BlockPos pos,
             int radius, boolean skipKnown) {
-        if (LOCATING.get()) return super.findNearestMapStructure(level, structures, pos, radius, skipKnown);
+        if (LOCATING.get()) return modernStructure(level, structures, pos, radius, skipKnown);
         java.util.Map<String, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> byName = new java.util.LinkedHashMap<>();
         for (var holder : structures) {
             String name = holder.unwrapKey().map(k -> org.kylebeep.legacyconnector.v1_12_2.bridge.Structures1122.nameOf(k.location())).orElse(null);
@@ -457,10 +497,10 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                 }
             }
         }
-        if (best == null) return super.findNearestMapStructure(level, structures, pos, radius, skipKnown);
+        if (best == null) return modernStructure(level, structures, pos, radius, skipKnown);
         var others = structures.stream().filter(h -> h.unwrapKey().map(k -> org.kylebeep.legacyconnector.v1_12_2.bridge.Structures1122.nameOf(k.location())).isEmpty()).toList();
         if (!others.isEmpty()) {
-            var other = super.findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(others), pos, radius, skipKnown);
+            var other = modernStructure(level, net.minecraft.core.HolderSet.direct(others), pos, radius, skipKnown);
             if (other != null && other.getFirst().distSqr(pos) < best.getFirst().distSqr(pos)) best = other;
         }
         return best;
@@ -497,6 +537,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
 
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
+        org.kylebeep.legacyconnector.core.worldgen.OwnLand.made(chunk, dimension);
         wanted.incrementAndGet();
         try {
             return CompletableFuture.supplyAsync(() -> {
@@ -695,6 +736,8 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                 }
             }
         }
+        org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.intoChunk(chunk, generated);
+        if (chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto) org.kylebeep.legacyconnector.v1_12_2.bridge.GeneratedEntities1122.intoChunk(proto, generated);
         // the overworld of a world type reaches down to -64 in 1.21.1, legacy terrain starts at y=0: deepslate and a bedrock floor under a solid column
         int min = chunk.getMinBuildHeight();
         if (!worldType.isEmpty() && min < 0) {
@@ -778,12 +821,14 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                         } finally {
                             World.mcc$leaveRegion(previous);
                         }
+                    }, populated -> {
+                        if (additions != null) additions.step(region, this, structures, chunk, populated);
                     });
         }
     }
 
     /** What 1.12 did with one new chunk: its load events, the generator's {@code populate}, the mods' world generators. */
-    private void decorate(WorldGenLevel level, ChunkAccess chunk) {
+    void decorate(WorldGenLevel level, ChunkAccess chunk) {
         IChunkGenerator generator = legacy();
         int cx = chunk.getPos().x, cz = chunk.getPos().z;
         WorldGenLevel previous = World.mcc$enterRegion(level);
@@ -812,12 +857,14 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
                     org.kylebeep.legacyconnector.core.worldgen.LegacyDimensionStructures.end(buildings);
                 }
             }
+            mcc$otherGenerators(level, cx, cz, true);
             // GameRegistry.generateWorld ran the mods' IWorldGenerators right after the provider's populate, in every dimension
             try {
                 org.kylebeep.legacyconnector.v1_12_2.bridge.WorldGenBridge1122.decorateModDimension(level, cx, cz);
             } catch (RuntimeException | LinkageError e) {
                 org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "world generators in 1.12.2 dimension " + dimension, null, "chunk " + chunk.getPos(), e);
             }
+            mcc$otherGenerators(level, cx, cz, false);
         } finally {
             World.mcc$leaveRegion(previous);
             chunkDone();
@@ -835,6 +882,9 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
     public net.minecraft.world.level.chunk.ChunkGeneratorStructureState createState(net.minecraft.core.HolderLookup<net.minecraft.world.level.levelgen.structure.StructureSet> lookup,
             RandomState random, long seed) {
         if (!worldType.isEmpty() || dimension == 0) return super.createState(lookup, random, seed);
+        // the Nether of a mod's provider: its generator builds the fortresses, the game's other structures come on top (NetherAdditions)
+        if (additions != null) return additions.structures(lookup, random, seed);
+        if (dimension == -1) return net.minecraft.world.level.chunk.ChunkGeneratorStructureState.createForFlat(random, seed, biomeSource, java.util.stream.Stream.empty());
         return net.minecraft.world.level.chunk.ChunkGeneratorStructureState.createForFlat(random, seed, biomeSource, lookup.listElements()
                 .filter(set -> !(set.value().placement() instanceof net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement))
                 .map(set -> (net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.StructureSet>) set));
@@ -855,12 +905,12 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
 
     @Override
     public int getGenDepth() {
-        return 256;
+        return additions != null ? 128 : 256; // the game's Nether: its features count their heights from the top of 128
     }
 
     @Override
     public int getSeaLevel() {
-        return 63;
+        return additions != null ? 32 : 63;
     }
 
     @Override

@@ -49,6 +49,7 @@ public final class DimensionTime1122 {
     }
 
     private static boolean legacyDimension(Level level) {
+        if (level.dimension() == Level.NETHER) return Dimensions1122.replacedNether() != null; // not remembered: the next world of the session may have the game's
         return LEGACY.computeIfAbsent(level.dimension(), key -> Dimensions1122.idOf(key.location()) != null);
     }
 
@@ -90,6 +91,16 @@ public final class DimensionTime1122 {
         } finally {
             ACTIVE.set(Boolean.FALSE);
         }
+    }
+
+    /**
+     * {@code getMoonBrightness} (slimes, the difficulty of a place, cats): the modern game works the phase out from the time once more, 1.12.2's
+     * {@code World.getCurrentMoonPhaseFactor} asked the provider. Only with a changed getter.
+     */
+    public static float moonBrightness(LevelTimeAccess access, float own) {
+        if (!org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodGetters1122.MOON.any()) return own;
+        int phase = moonPhase(access, -1);
+        return phase < 0 ? own : net.minecraft.world.level.dimension.DimensionType.MOON_BRIGHTNESS_PER_PHASE[phase];
     }
 
     /**

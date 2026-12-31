@@ -148,8 +148,16 @@ public class ChunkProviderServer implements IChunkProvider {
         STEP_STAND_INS.remove();
     }
 
+    /**
+     * The chunk, loaded from its save if need be; null for one that was never made, as in 1.12.2 (only {@link #provideChunk} generated). A saved one that cannot be
+     * loaded at once is asked for and there a little later ({@link org.kylebeep.legacyconnector.core.ExplicitLoads}).
+     */
     public Chunk loadChunk(int x, int z) {
-        if (access() instanceof net.minecraft.server.level.ServerLevel sl) World.mcc$loadForAction(sl, x, z);
+        if (access() instanceof net.minecraft.server.level.ServerLevel sl) {
+            World.mcc$loadForAction(sl, x, z);
+            if (World.mcc$notGenerating() && !org.kylebeep.legacyconnector.core.ExplicitLoads.now(sl, x, z, World.mcc$inChunkLoad.get() != null)
+                    && org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z)) org.kylebeep.legacyconnector.core.ExplicitLoads.ask(sl, x, z);
+        }
         return mcc$chunkInView(x, z);
     }
 

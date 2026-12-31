@@ -18,7 +18,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * How the calls of one generator of an old mod may run, from what is known of its code ({@link GenerationReader}): beside each other, each call with a copy of the fields the code fills before it reads them, or in the mod's
- * turn, as the old game made one chunk at a time. What is not known, or not yet, takes the turn.
+ * turn: no two calls of the same mod at once. What one generator leaves for the next one may still be of another chunk. What is not known, or not yet, takes
+ * the turn.
  */
 public final class GenerationPlan {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
@@ -26,6 +27,10 @@ public final class GenerationPlan {
 
     /** Why the calls take the mod's turn; null when they need not. */
     private volatile String turn;
+    /** The other mods whose turns a call takes too: it shares a field with their code. */
+    private List<ReentrantLock> others = List.of();
+    /** One of those mods cannot be found: a call takes the turns of all mods. */
+    private boolean everybody;
     /** Set by the first call, which has the turn. */
     private final List<Place> once;
     private final List<Place> copies;
@@ -85,7 +90,22 @@ public final class GenerationPlan {
     }
 
     static GenerationPlan read(String[] row, Class<?> type) {
-        if (!row[2].equals("free")) return new GenerationPlan("shared: " + row[7], List.of(), List.of(), List.of());
+        if (!row[2].equals("free")) {
+            GenerationPlan plan = new GenerationPlan("shared: " + row[7], List.of(), List.of(), List.of());
+            if (row.length > 8 && !row[8].isEmpty()) {
+                List<ReentrantLock> others = new ArrayList<>();
+                for (String name : row[8].split(";")) {
+                    ReentrantLock other = LegacyModLocks.ofNamed(name, type);
+                    if (other != null) others.add(other);
+                    else {
+                        plan.everybody = true;
+                        LOG.warn("Old generator {} shares a field with the mod of {}, which cannot be found: it takes the turns of all mods", type.getName(), name);
+                    }
+                }
+                plan.others = others;
+            }
+            return plan;
+        }
         if (!row[5].isEmpty()) return new GenerationPlan("static scratch: " + row[5], List.of(), List.of(), List.of());
         try {
             List<Place> once = new ArrayList<>(), copies = new ArrayList<>();
@@ -359,6 +379,12 @@ public final class GenerationPlan {
             if (ran[0]) return;
             setUp.remove(generator);
             java.lang.invoke.VarHandle.fullFence();
+        }
+        if ((everybody || !others.isEmpty()) && lock != null) {
+            List<ReentrantLock> all = new ArrayList<>(everybody ? LegacyModLocks.all() : others);
+            all.add(lock);
+            LegacyModLocks.generation(all, level, cx, cz, () -> counted(generator, () -> body.accept(generator)));
+            return;
         }
         LegacyModLocks.generation(lock, level, cx, cz, () -> {
             counted(generator, () -> body.accept(generator));

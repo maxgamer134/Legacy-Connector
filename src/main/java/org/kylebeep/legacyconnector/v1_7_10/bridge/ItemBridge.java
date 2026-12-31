@@ -1890,7 +1890,7 @@ public final class ItemBridge {
         ResourceLocation rl = BuiltInRegistries.ITEM.getKey(modern);
         String name = rl.toString();
         Item existing = BY_NAME.get(name);
-        if (existing != null) return existing;
+        if (existing != null && !onlyTheBlocks(existing)) return existing;
         Item wrapper;
         if (modern instanceof net.minecraft.world.item.BlockItem bi) {
             Block block = BlockBridge.legacyBlock(bi.getBlock().defaultBlockState());
@@ -2231,7 +2231,7 @@ public final class ItemBridge {
         String full = name.indexOf(':') < 0 ? "minecraft:" + name : name;
         if (vanillaReady && AbsentNames.closed()) {
             Item known = BY_NAME.published(full);
-            if (known != null) return known;
+            if (known != null && !onlyTheBlocks(known)) return known;
             if (ABSENT.has(full)) return null;
         }
         synchronized (ItemBridge.class) {
@@ -2243,17 +2243,36 @@ public final class ItemBridge {
         }
     }
 
+    /**
+     * The item 1.7.10 had for a block that has none today (or another block's): named as the block, and so also as an item of its own the block's mod may
+     * have under that name. It never stands for that one: which of the two was asked for first would decide what the item is.
+     */
+    private static boolean onlyTheBlocks(Item item) {
+        if (!(item instanceof ItemBlock) || item.mcc$vanilla == null || item.mcc$vanilla.legacyId() >= 0) return false;
+        Object modern = item.mcc$vanilla.modern();
+        return modern == null || modern instanceof net.minecraft.world.item.Item m && !BuiltInRegistries.ITEM.getKey(m).toString().equals(item.mcc$vanilla.legacyName());
+    }
+
+    /** What the name finds: the item that has it today, before a block's that only shares it. */
+    private static Item itsOwn(String full, Item found) {
+        if (found == null || !onlyTheBlocks(found)) return found;
+        ResourceLocation rl = ResourceLocation.tryParse(full.toLowerCase(java.util.Locale.ROOT));
+        if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) return found;
+        Item own = legacyOfModern(org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, rl));
+        return own != null ? own : found;
+    }
+
     private static Item search(String full) {
         Item i = BY_NAME.get(full);
-        if (i != null) return i;
+        if (i != null) return itsOwn(full, i);
         Item ci = BY_NAME.getIgnoreCase(full);
-        if (ci != null) return ci;
+        if (ci != null) return itsOwn(full, ci);
         Item copy = org.kylebeep.legacyconnector.compat.backport.BackportStandIns1710.item(full); // a copy of the game's item its mod no longer registers
         if (copy != null) return copy;
         String content = org.kylebeep.legacyconnector.core.LegacyMods.contentName(full);
         if (content != null) return byName(content);
         Block b = BlockBridge.byName(full);
-        if (b != null) return fromBlock(b);
+        if (b != null) return itsOwn(full, fromBlock(b));
         ResourceLocation rl = ResourceLocation.tryParse(full.toLowerCase(java.util.Locale.ROOT));
         if (rl != null && BuiltInRegistries.ITEM.containsKey(rl)) return legacyOfModern(org.kylebeep.legacyconnector.core.host.HostRegistries.get(BuiltInRegistries.ITEM, rl));
         return null;

@@ -121,6 +121,7 @@ public final class WorldGenBridge {
     /** Whether the generator's deep layer runs here, so its ores in legacy y 0-63 are shared with it (World.mcc$splitDrops). */
     /** 0: the generator has no deep layer here (or it does not run, or is not known to keep ores), 1: split by cell, 2: shifted (its ores come from the shifted pass, the normal pass refuses them). */
     private static int oreMode(WorldGenLevel level, Entry e) {
+        if (org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.noDeepPass()) return 0;
         return switch (DeepLayer1710.shared(e.generator, level.getMinBuildHeight())) {
             case OFF -> 0;
             case SPLIT -> 1;

@@ -11,7 +11,7 @@ import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 
 /** A mod's mob with the host it has in the game, for tests. */
-final class HostedMob1710 extends LegacyMobHost implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
+public final class HostedMob1710 extends LegacyMobHost implements org.kylebeep.legacyconnector.core.perf.LegacySlot {
     /** The mixin that gives entities their view slot is not applied in a unit test. */
     private Object view;
     float width;
@@ -22,7 +22,7 @@ final class HostedMob1710 extends LegacyMobHost implements org.kylebeep.legacyco
         super((EntityType) EntityType.ZOMBIE, level, null);
     }
 
-    static <T extends Entity> T of(Class<T> type) throws ReflectiveOperationException {
+    public static <T extends Entity> T of(Class<T> type) throws ReflectiveOperationException {
         return in(type, BlocksLevel.of(Map.of()));
     }
 

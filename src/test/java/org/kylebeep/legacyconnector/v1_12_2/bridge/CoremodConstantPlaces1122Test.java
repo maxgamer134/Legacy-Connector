@@ -35,6 +35,9 @@ class CoremodConstantPlaces1122Test {
     void theSpawnerTestIsAPlace() {
         assertTrue(Arrays.asList(CoremodSiteView.keys(CoremodSitesMore1122.SPAWNER_ACTIVE))
                 .contains("net/minecraft/tileentity/MobSpawnerBaseLogic.func_98279_f()Z#tail"));
+        // the method begins with aload_0, and so does a hook that gets the spawner: that is the key of one at its head
+        assertTrue(Arrays.asList(CoremodSiteView.keys(CoremodSitesMore1122.SPAWNER_ASKED))
+                .contains("net/minecraft/tileentity/MobSpawnerBaseLogic.func_98279_f()Z#after:aload 0"));
     }
 
     /** What a place was made with. */
