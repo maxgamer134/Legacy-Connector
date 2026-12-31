@@ -1,4 +1,4 @@
-{"suite": "player-data-forge1201",
+{"suite": "original-player-forge1201",
  "jars": [
   {"line": ["1.20.1", "ImmersiveEngineering-1.20.1-10.2.0-183"], "file": "ImmersiveEngineering-1.20.1-10.2.0-183.jar", "project": "tIm2nV03", "version": "WUzj4tgJ", "size": 12129396, "sha1": "b6e403e0e5be1802268be366ad1a7791f07fb793", "sha512": "fdb52fb1faf5522c97820480e436216114c931672d3b0ff1c26c64a5bfd350d3599df31dcb14a5dba49236d8fac3d99b4bb96b0a84d55443e282754d687536f7", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/WUzj4tgJ/ImmersiveEngineering-1.20.1-10.2.0-183.jar"},
   {"line": ["1.20.1", "Cyclic-1.20.1-1.13.7"], "file": "Cyclic-1.20.1-1.13.7.jar", "project": "UcVTWyCI", "version": "wLo8i0R4", "size": 4275426, "sha1": "f5e2a09fea3345f0bd891b613452d6ccb64b9865", "sha512": "a08f1e7ec6238a6bb7c28eb79577bbf6d02860b2dc0019449522ea6e11bb2d0d27572605e73557e6e64546f2a1fa6254e2aec8c602410301cafebda0fec00bbe", "url": "https://cdn.modrinth.com/data/UcVTWyCI/versions/wLo8i0R4/Cyclic-1.20.1-1.13.7.jar"},

@@ -3,6 +3,7 @@
 # In both: a stack with a number and a tag (the number behind #), an item with contents in its own capabilities (a toolbox) and an item renamed since.
 # Both files are assembled as the mods' code writes them around the stacks the original server saved in a chest (original_player_file.py): that server
 # has no player.
+# This version of the backpack writes every slot, the empty ones as air.
 # Second load: the same is there, read from the files again. Then things are taken out by the mods' own ways; third load: they do not come back. Then the
 # backpack is taken off; fourth load: it stays off.
 mods: 1.20.1 ImmersiveEngineering-1.20.1-10.2.0-183
@@ -31,7 +32,7 @@ js lcT=Java.type; lcCU=lcT('com.tiviacz.travelersbackpack.capability.CapabilityU
 expect ^64\x20cobblestone#4$ :: lcOn(function(){return lcItem(lcP().getInventory().getItem(18));})
 expect ^1\x20standard#20\x200=5\x20cobblestone#7,3=12\x20short_grass#12,4=2\x20diamond#8,9=1\x20toolbox\[0=3\x20cobblestone#13\]$ :: lcOn(lcWorn)
 expect ^0=64\x20cobblestone#4,30=1\x20toolbox\[0=3\x20cobblestone#13\],44=12\x20short_grass#12\x20true\x20\[remember\x20the\x20farm\]$ :: lcOn(lcBeside)
-js lcOn(function(){var b=lcStore(),t;b.extractItem(0,64,false);b.extractItem(4,1,false);t=b.extractItem(9,1,false);t.getCapability(lcCap).extractItem(0,64,false);b.insertItem(9,t,false);var f=lcFile();f.inventory.extractItem(0,4,false);t=f.inventory.extractItem(30,1,false);t.getCapability(lcCap).extractItem(0,64,false);f.inventory.insertItem(30,t,false);f.todoVisible=true;return 'taken';})
+js lcOn(function(){var b=lcStore(),t;b.extractItem(0,64,false);b.extractItem(4,1,false);t=b.extractItem(9,1,false);t.getCapability(lcCap).extractItem(0,64,false);b.setStackInSlot(9,t);var f=lcFile();f.inventory.extractItem(0,4,false);t=f.inventory.extractItem(30,1,false);t.getCapability(lcCap).extractItem(0,64,false);f.inventory.setStackInSlot(30,t);f.todoVisible=true;return 'taken';})
 expect ^1\x20standard#20\x203=12\x20short_grass#12,4=1\x20diamond#8,9=1\x20toolbox\[empty\]$ :: lcOn(lcWorn)
 expect ^0=60\x20cobblestone#4,30=1\x20toolbox\[empty\],44=12\x20short_grass#12\x20true\x20\[remember\x20the\x20farm\]\x20NOT\x20READ\x20AGAIN$ :: lcOn(lcBeside)
 reload
@@ -43,7 +44,7 @@ expect ^1\x20standard#20\x203=12\x20short_grass#12,4=1\x20diamond#8,9=1\x20toolb
 expect ^0=60\x20cobblestone#4,30=1\x20toolbox\[empty\],44=12\x20short_grass#12\x20true\x20\[remember\x20the\x20farm\]$ :: lcOn(lcBeside)
 expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);return 'cam';})()
 wait 40
-shot player-data-forge1201-worn
+shot original-player-forge1201-worn
 js lcOn(function(){lcCU.getCapability(lcP()).ifPresent(function(c){c.remove();});lcFile().todoVisible=true;return 'off';})
 expect ^nothing$ :: lcOn(lcWorn)
 reload
@@ -57,4 +58,4 @@ expect ^64\x20cobblestone#4$ :: lcOn(function(){return lcItem(lcP().getInventory
 logabsent InvalidInjectionException|MixinApplyError
 expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);return 'cam';})()
 wait 40
-shot player-data-forge1201-off
+shot original-player-forge1201-off

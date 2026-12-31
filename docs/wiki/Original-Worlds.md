@@ -168,7 +168,7 @@ chest, a shulker box, a mob's hands and a mod's machine, and the fluid in a plac
 taken out. The player in them has a file that is **assembled, not written by the original server**: the stacks are the bytes that server saved in the
 chest, the other keys are written as its game's code writes them (`tools/dev/verify/original_player_file.py`).
 
-`player-data-forge1165` and `-forge1201` check in the same way what mods keep about a player: in the player's capabilities (`ForgeCaps`; the backpack worn
+`original-player-forge1165` and `-forge1201` check in the same way what mods keep about a player: in the player's capabilities (`ForgeCaps`; the backpack worn
 with Traveler's Backpack) and in a file of the mod's own beside the player's (Cyclic's storage and notes, `<uuid>_cyclic.dat`), each with an item that
 has contents in its own capabilities and one whose name has changed since. These two files are assembled too; in the 1.16.5 world a zombie wears a
 backpack that the original server saved itself.
