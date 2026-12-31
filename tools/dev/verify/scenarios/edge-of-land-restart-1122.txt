@@ -1,0 +1,29 @@
+# How often a 1.12.2 generator is called for a chunk, and whether land whose edge was closed and opened in between comes out as land made in one go does.
+# A counter is registered as a mod's own generator is (it needs the world opened again to have its place in the data pack). The layer calls a generator once for all but its
+# ores and once for each height the ores go to; what a mod counts or notes for itself during a call is seen in every one of them.
+# Here the world is closed and opened while the edge waits; edge-of-land-at-once-1122 is the same way without that. The EDGELAND lines of both are compared.
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(5));mc.options.broadcastOptions();'view'
+js eS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(server.overworld(),p));}catch(e){o='error '+e;}});log.info('EDGE '+o);return o;}; 'ready'
+js eN=new (Java.type('java.util.concurrent.ConcurrentHashMap'))();eW=Java.type('legacyconnector.v1_12_2.net.minecraft.world.World');eG=new (Java.extend(Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.IWorldGenerator')))({generate:function(r,x,z,w,g,p){eN.merge((eW.mcc$inShiftedPass()?'deep ':'own ')+x+' '+z,Java.type('java.lang.Integer').valueOf(1),function(a,b){return Java.type('java.lang.Integer').valueOf(a+b);});}});Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.GameRegistry').registerWorldGenerator(eG,1000);'registered'
+js eGo=function(dx){return eS(function(l,p){p.teleportTo(l,(162+dx)*16+8,200,8,0,60);return 'WENT '+dx;});}; 'ready'
+js eFull=function(dx){return eS(function(l,p){var n=0,a=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){a++;if(l.getChunkSource().getChunkNow(162+dx+x,z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
+js eCalls=function(){return eS(function(l,p){var own={},deep={},n=0;for(var x=158;x<=180;x++)for(var z=-4;z<=4;z++){if(l.getChunkSource().getChunkNow(x,z)==null)continue;n++;var a=eN.get('own '+x+' '+z)||0,b=eN.get('deep '+x+' '+z)||0;own[a]=(own[a]||0)+1;deep[b]=(deep[b]||0)+1;}return 'CALLS chunks '+n+' own '+JSON.stringify(own)+' deep '+JSON.stringify(deep);});}; 'ready'
+js eLand=function(from,to){return eS(function(l,p){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,all=0;for(var x=from;x<=to;x++)for(var z=-4;z<=4;z++){var c=l.getChunkSource().getChunkNow(x,z);if(c==null){log.info('EDGELAND '+x+' '+z+' not there');continue;}var by={},s=c.getSections();for(var i=0;i<s.length;i++)s[i].getStates().count(function(st,k){var id=String(B.getKey(st.getBlock()));if(id.indexOf('thaumcraft:')==0||id=='minecraft:spawner'||id=='minecraft:chest')by[id]=(by[id]||0)+k;});all++;log.info('EDGELAND '+x+' '+z+' tiles '+c.getBlockEntities().size()+' '+Object.keys(by).sort().map(function(k){return k+'='+by[k];}).join(' '));}return 'LAND '+all;});}; 'ready'
+reload
+wait 40
+expect ^WENT :: eGo(0)
+expect within 400 ^FULL :: eFull(0)
+wait 100
+reload
+wait 60
+expect ^WENT :: eGo(9)
+expect within 400 ^FULL :: eFull(9)
+wait 100
+expect ^CALLS chunks [1-9]\d* own \{"1":\d+\} deep \{"\d+":\d+\}$ :: eCalls()
+expect ^LAND [1-9] :: eLand(166,175)
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError
