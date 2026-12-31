@@ -302,8 +302,8 @@ public final class DeepLayer1710 {
         STOPPABLE.set(g);
         try {
             // in the line of the normal pass: the chunk nearest a player first, a picture of far land last
-            LegacyModLocks.generation(g.lock, level.getLevel(), chunkX, chunkZ, () -> org.kylebeep.legacyconnector.core.worldgen.StoppedRun.generating(g.generator,
-                    () -> world.mcc$reading(() -> world.mcc$building(g.className(), () -> g.generator.generate(random, chunkX, chunkZ, world, WorldGenBridge.providerFor(world), world.getChunkProvider())))));
+            org.kylebeep.legacyconnector.core.worldgen.GenerationPlan.run(g.lock, g.generator, "generate", level.getLevel(), chunkX, chunkZ, mine -> org.kylebeep.legacyconnector.core.worldgen.StoppedRun.generating(g.generator,
+                    () -> world.mcc$reading(() -> world.mcc$building(g.className(), () -> mine.generate(random, chunkX, chunkZ, world, WorldGenBridge.providerFor(world), world.getChunkProvider())))));
         } catch (org.kylebeep.legacyconnector.core.worldgen.StoppedRun stop) {
             if (!stop.ends(g)) throw stop;
             stopped = true;

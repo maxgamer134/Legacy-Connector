@@ -65,6 +65,45 @@ public final class LegacyModLocks {
         /** The workers' turns while the holder waits for a chunk: without it they would all run the mod's code at once. */
         final LentLock lent = new LentLock();
 
+        /** The threads in the middle of a call that keeps nothing of the mod's ({@link LegacyModLocks#beside}), and how many each is in. */
+        final Map<Thread, Integer> beside = new ConcurrentHashMap<>();
+        /** The holder runs the mod's tick, packet, command or event code: no generator beside it, with a turn or without. */
+        volatile boolean alone;
+
+        /** Whether another thread is in the middle of such a call, and does not stand still until this one is through. */
+        boolean othersBeside() {
+            if (beside.isEmpty()) return false;
+            Thread self = Thread.currentThread();
+            for (Thread t : beside.keySet()) if (t != self && !standsFor(t, self)) return true;
+            return false;
+        }
+
+        /** For the mod's code that is no generator, which has the lock now: from here on nothing runs beside it (a few seconds are waited, as for a turn). */
+        void standAlone() {
+            if (getHoldCount() != 1) return; // in the middle of something of its own
+            alone = true;
+            if (!othersBeside()) return;
+            Thread self = Thread.currentThread(), before = pausing;
+            boolean server = isServerThread(self);
+            if (server) pausing = self;
+            try {
+                for (long start = System.nanoTime(); othersBeside() && System.nanoTime() - start < lentNanos;) LockSupport.parkNanos(100_000L);
+            } finally {
+                if (server) pausing = before;
+            }
+        }
+
+        /** Only the mod's code that is no generator asks this way ({@link TickLock}). */
+        @Override
+        public boolean tryLock() {
+            if (!super.tryLock()) return false;
+            if (getHoldCount() > 1) return true;
+            alone = true;
+            if (!othersBeside()) return true;
+            unlock();
+            return false;
+        }
+
         /** Fair: one generator after the other would keep the server thread waiting for a tick or chunk event. */
         OwnedLock() {
             super(true);
@@ -91,6 +130,7 @@ public final class LegacyModLocks {
         public void lock() {
             if (isHeldByCurrentThread() || !isServerThread(Thread.currentThread())) {
                 super.lock();
+                standAlone();
                 return;
             }
             OwnedLock before = serverWants;
@@ -100,6 +140,7 @@ public final class LegacyModLocks {
             } finally {
                 serverWants = before;
             }
+            standAlone();
         }
 
         @Override
@@ -118,6 +159,7 @@ public final class LegacyModLocks {
         public void unlock() {
             if (getHoldCount() == 1) {
                 if (keptByServer) keptByServer = false;
+                if (alone) alone = false;
                 if (spent != null) spent = null;
             }
             super.unlock();
@@ -170,7 +212,10 @@ public final class LegacyModLocks {
         public boolean lockPatiently() {
             try {
                 if (!population.tryLock(5, TimeUnit.SECONDS)) return false;
-                if (generators.tryLock(5, TimeUnit.SECONDS)) return true;
+                if (generators.tryLock(5, TimeUnit.SECONDS)) {
+                    ((OwnedLock) generators).standAlone();
+                    return true;
+                }
                 population.unlock();
             } catch (InterruptedException e) {
                 if (population.isHeldByCurrentThread()) population.unlock();
@@ -254,6 +299,38 @@ public final class LegacyModLocks {
         }
     }
 
+    /**
+     * Runs a call of a mod's generator that shares nothing with the mod's other calls ({@link org.kylebeep.legacyconnector.core.worldgen.GenerationPlan}): beside
+     * them, and beside those that take turns. Only the mod's tick, packet, command and event code is kept apart from it, as from every generator: the call waits
+     * in the mod's line while such code runs, and that code waits until the calls are through. While the server thread waits for a chunk in the middle of such
+     * code, the calls go on, like the turns it lends.
+     */
+    public static void beside(ReentrantLock lock, Runnable body) {
+        OwnedLock own = (OwnedLock) lock;
+        Thread self = Thread.currentThread();
+        if (own.isHeldByCurrentThread() || own.lent.isHeldByCurrentThread()) {
+            generation(lock, body);
+            return;
+        }
+        boolean first = own.beside.merge(self, 1, Integer::sum) == 1; // written before alone is read: one of the two sees the other
+        try {
+            if (first && own.alone && !lentToMe(own, inLentTurn())) {
+                own.beside.remove(self);
+                Turn turn = turn(own, Long.MAX_VALUE);
+                own.beside.put(self, 1);
+                if (turn != null) turn.unlock();
+            }
+            org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.beginRun();
+            try {
+                org.kylebeep.legacyconnector.core.worldgen.GenerationCall.run(org.kylebeep.legacyconnector.core.worldgen.GenerationCall.Kind.DECORATION, body);
+            } finally {
+                org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.endRun();
+            }
+        } finally {
+            own.beside.computeIfPresent(self, (t, n) -> n == 1 ? null : n - 1);
+        }
+    }
+
     /** Runs a mod's world generator (on a generation worker) under its lock, unless the server thread keeps it. */
     public static void generation(ReentrantLock lock, Runnable body) {
         generating(lock, () -> {
@@ -317,7 +394,7 @@ public final class LegacyModLocks {
                     closing = self;
                     lender = null;
                 }
-                if (!anyLentBy(self) && !RingLock.lentOut()) return true;
+                if (!anyLentBy(self) && !anyBeside(self) && !RingLock.lentOut()) return true;
                 if (System.nanoTime() - until[0] < 0) return false;
                 for (OwnedLock lock : ALL) if (lock.isHeldByCurrentThread() && lock.lent.isLocked()) lock.spent = lock.lent.holder();
                 return true;
@@ -368,6 +445,12 @@ public final class LegacyModLocks {
                 || org.kylebeep.legacyconnector.core.worldgen.GenerationChunkWait.waits(thread));
     }
 
+    /** Whether a generator that needs no turn still runs, of a mod whose own code {@code owner} is in the middle of. */
+    private static boolean anyBeside(Thread owner) {
+        for (OwnedLock lock : ALL) if (lock.alone && lock.holder() == owner && lock.othersBeside()) return true;
+        return false;
+    }
+
     private static boolean anyLentBy(Thread owner) {
         for (OwnedLock lock : ALL) if (lock.lentOut() && lock.holder() == owner) return true;
         return false;
@@ -384,14 +467,14 @@ public final class LegacyModLocks {
         long start = System.nanoTime(), parkedSince = 0;
         pausing = Thread.currentThread();
         try {
-            while (lock.lentOut()) {
+            while (lock.lentOut() || lock.alone && lock.othersBeside()) {
                 if (System.nanoTime() - start >= lentNanos) {
                     lock.spent = lock.lent.holder();
                     break;
                 }
                 // a worker that stands still may be waiting for this thread
                 Thread worker = lock.lent.holder();
-                if (worker == null || worker.getState() == Thread.State.RUNNABLE) parkedSince = 0;
+                if (worker == null || worker == lock.spent || worker.getState() == Thread.State.RUNNABLE) parkedSince = 0;
                 else if (parkedSince == 0) parkedSince = System.nanoTime();
                 else if (System.nanoTime() - parkedSince > TimeUnit.MILLISECONDS.toNanos(200)) break;
                 LockSupport.parkNanos(100_000L);
@@ -417,13 +500,17 @@ public final class LegacyModLocks {
         if (own.isHeldByCurrentThread() && (lender == self || closing == self)) return pause(own);
         if (isServerThread(self) && !GeneratorLock.heldHere()) {
             try {
-                return own.tryLock(5, TimeUnit.SECONDS) ? own::unlock : null; // keeps its place in the line
+                if (!own.tryLock(5, TimeUnit.SECONDS)) return null; // keeps its place in the line
+                own.standAlone();
+                return own::unlock;
             } catch (InterruptedException e) {
                 self.interrupt();
                 return null;
             }
         }
-        return turn(own, TimeUnit.SECONDS.toNanos(5));
+        Turn turn = turn(own, TimeUnit.SECONDS.toNanos(5));
+        if (turn != null && own.isHeldByCurrentThread()) own.standAlone();
+        return turn;
     }
 
     private static void generating(ReentrantLock lock, Runnable body) {

@@ -184,10 +184,10 @@ public final class WorldGenBridge1122 {
         try {
             // 1.12 decorated one chunk at a time on the server thread; a mod's generators keep state in plain fields
             long g0 = TIMING ? System.nanoTime() : 0;
-            org.kylebeep.legacyconnector.core.LegacyModLocks.generation(lock, () -> {
+            org.kylebeep.legacyconnector.core.worldgen.GenerationPlan.run(lock, g, "generate", null, chunkX, chunkZ, mine -> {
                 boolean previousScope = org.kylebeep.legacyconnector.compat.WorldGenerationScope.enter(g);
                 try {
-                    org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.generating(g, () -> world.mcc$building(g.getClass().getName(), () -> g.generate(fmlRandom, chunkX, chunkZ, world, GeneratorProviders1122.forWorld(world, DUMMY), provider)));
+                    org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.generating(g, () -> world.mcc$building(g.getClass().getName(), () -> mine.generate(fmlRandom, chunkX, chunkZ, world, GeneratorProviders1122.forWorld(world, DUMMY), provider)));
                 } finally {
                     org.kylebeep.legacyconnector.compat.WorldGenerationScope.leave(previousScope);
                 }

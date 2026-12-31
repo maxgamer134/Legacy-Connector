@@ -82,6 +82,10 @@ public final class LegacyConfig {
             # ask for the height of the ground early. false: they are told the height of the game's own land there. The land itself is the same.
             worldgen.oldLandAhead = true
 
+            # Generators of old mods run beside each other where their code allows it (nothing kept between two chunks that another one would change); the others
+            # take turns, one chunk at a time for each mod, as before. false: all of them take turns.
+            worldgen.parallelLegacyGeneration = true
+
             # The ground under a legacy biome has the height and the relief the biome had in its own version (a swamp half under water, high hills), passes
             # into the game's land at the border, and the biomes get back the share of the land that modern rivers, shores and slopes take from them.
             # new: in worlds created with this only; a world from before keeps its ground and its biome map. all: in every world; in one from before, new chunks
@@ -740,6 +744,11 @@ public final class LegacyConfig {
     /** {@code worldgen.oldLandAhead} (on): structures and maps are told the height of the land old mods shape, before its chunks exist (OldLand). */
     public static boolean oldLandAhead() {
         return bool("worldgen.oldLandAhead", true);
+    }
+
+    /** {@code worldgen.parallelLegacyGeneration} (on): generators of old mods whose code keeps nothing between chunks run beside each other (GenerationPlan). */
+    public static boolean parallelLegacyGeneration() {
+        return bool("worldgen.parallelLegacyGeneration", true);
     }
 
     /** {@code worldgen.latePopulation} (on): a chunk's legacy generators wait for the features of the chunks they build in (LatePopulation). */
