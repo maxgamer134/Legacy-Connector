@@ -154,7 +154,7 @@ public final class GenerationState {
 
     /** So many places one method may touch, and so many steps the code of one jar may take (counted, not timed: the same jar has the same answer everywhere; a step stands for about the same work wherever it is counted). */
     private static final int PLACES = 1500;
-    static long most = 12_000_000L, mostPlaced = 2_500_000L; // the survey tries others
+    static long most = 20_000_000L, mostPlaced = 2_500_000L; // about five seconds for the largest jar
     /** A call that more methods may answer than this is one place where all their summaries meet, instead of all of them at every call. */
     private static final int FEW = 4;
     private static final String ANY = "any ";
