@@ -1,6 +1,7 @@
 # Ore Stages (1.12.2) puts its own model into the game's list of block models: a player without the stage sees stone where coal ore stands, one with it sees the ore.
-# In the same client: BuildCraft's own resource folders are no broken packs, and Streams' river blocks have a look.
-# judge: -hidden: two stone blocks and no ore in front of the player; -seen: coal ore at the left; -river: a channel of water, no magenta.
+# In the same client: BuildCraft's own resource folders are no broken packs, and Streams' river blocks, which
+# no Forge fluid names, are water with a current of their own.
+# judge: -hidden: two stone blocks and no ore in front of the player; -seen: coal ore at the left; -river and -river-close: holes in the floor full of water, no magenta and no dark empty hole.
 mods: 1.12.2 Bookshelf-1.12.2-2.3.581
 mods: 1.12.2 GameStages-1.12.2-2.0.123
 mods: 1.12.2 OreStages-1.12.2-2.0.37
@@ -33,9 +34,14 @@ wait 60
 expect within 20 ^WITH minecraft:block/coal_ore$ :: 'WITH '+face()
 shot stages1122-ores-seen
 expect ^RIVERS [1-9]\d* placed$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=0;server.executeBlocking(function(){var x=-10;R.BLOCK.keySet().forEach(function(k){if(k.getNamespace()=='streams'){if(x<=10){server.overworld().setBlock(new P(x,148,7),R.BLOCK.get(k).defaultBlockState(),18);x+=2}n++}})});return 'RIVERS '+n+' placed'})()
+wait 20
+expect ^WATER 11 of 11 own currents [1-9]\d*$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),T=Java.type('net.minecraft.tags.FluidTags').WATER,w=0,f=0;mc.executeBlocking(function(){for(var x=-10;x<=10;x+=2){var p=new P(x,148,7),s=mc.level.getFluidState(p);if(s.is(T)&&(''+mc.level.getBlockState(p)).indexOf('streams')>=0){w++;if(s.getFlow(mc.level,p).length()>0.01)f++}}});return 'WATER '+w+' of 11 own currents '+f})()
 cmd /tp @s 0.5 150 4.5 0 45
 wait 60
 shot stages1122-river
+cmd /tp @s 0.5 149 5.6 0 60
+wait 20
+shot stages1122-river-close
 logabsent as a separate file system
 logabsent bakedModelStore
 logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError

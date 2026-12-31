@@ -1,6 +1,6 @@
 # Integrated Dynamics 1.1.11 (1.12.2): its cables tell their model their connections by Forge properties that are no properties of the block's states. Three cables in a
 # row join each other: the middle one's model has more faces than a cable that stands alone.
-# judge: -row: at the left one cable that runs through three blocks, at the right a single cable knot.
+# judge: -row: at the right one cable that runs through three blocks, at the left a single cable knot.
 mods: 1.12.2 IntegratedDynamics-1.12.2-1.1.11
 mods: 1.12.2 CyclopsCore-1.12.2-1.6.7
 mods: 1.12.2 CommonCapabilities-1.12.2-2.4.8
@@ -19,8 +19,9 @@ cmd /setblock -2 149 3 integrateddynamics:cable
 cmd /setblock -1 149 3 integrateddynamics:cable
 cmd /setblock 2 149 3 integrateddynamics:cable
 wait 60
-js faces=function(x){var r=-1;mc.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),p=new P(x,149,3),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),M=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,be=mc.level.getBlockEntity(p);var d=m.getModelData(mc.level,p,s,be==null?M:be.getModelData()),R=Java.type('net.minecraft.util.RandomSource').create(0);r=0;[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())).forEach(function(f){r+=m.getQuads(s,f,R,d,null).size()})});return r}; 'ready'
+js faces=function(x){var r=-1;mc.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),p=new P(x,149,3),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),M=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,be=mc.level.getBlockEntity(p);var d=m.getModelData(mc.level,p,s,be==null?M:be.getModelData()),R=Java.type('net.minecraft.util.RandomSource').create(0);r=0;[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())).forEach(function(f){var it=m.getRenderTypes(s,R,d).iterator();while(it.hasNext())r+=m.getQuads(s,f,R,d,it.next()).size()})});return r}; 'ready'
 expect ^FACES alone [1-9]\d* middle more true$ :: (function(){var a=faces(2),b=faces(-2);log.info('cable faces '+a+' '+b);return 'FACES alone '+a+' middle more '+(b>a)})()
 shot integrateddynamics1122-row
 logabsent Cannot set unlisted property
+logabsent observedNeighborChange of
 logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError

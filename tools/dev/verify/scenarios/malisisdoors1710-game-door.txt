@@ -1,6 +1,6 @@
 # Malisis' Doors 1.13.2 (1.7.10) registers doors with a tile entity and a renderer of their own over the game's wooden door. The world's oak door holds that tile
 # (a door set there by a command as well), opens with the mod's movement, and is drawn by the mod's renderer. The spruce door of today stays the game's.
-# judge: -closed: a wooden door, not magenta and not missing; -moving and -open: the same door turned; the spruce door beside it always there.
+# judge: -closed: a wooden door, not magenta and not missing; -moving and -open: the same door turned, its narrow edge of wood and not magenta (-edge: close up); the spruce door beside it always there.
 mods: 1.7.10 malisisdoors-1.7.10-1.13.2
 mods: 1.7.10 malisiscore-1.7.10-0.14.3
 world: minecraft:flat
@@ -31,6 +31,11 @@ shot malisisdoors1710-moving
 wait 30
 expect ^DOOR true$ :: 'DOOR '+open()
 shot malisisdoors1710-open
+cmd /tp @s 0.2 149 1.2 0 10
+wait 20
+shot malisisdoors1710-edge
+cmd /tp @s 0.5 149 0.5 0 5
+wait 10
 useat 0 149 3
 wait 40
 expect ^DOOR false$ :: 'DOOR '+open()
