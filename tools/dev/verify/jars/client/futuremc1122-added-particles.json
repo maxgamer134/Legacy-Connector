@@ -1,0 +1,6 @@
+{"suite": "futuremc1122-added-particles",
+ "jars": [
+  {"line": ["1.12.2", "Future-MC-0.2.21"], "file": "Future-MC-0.2.21.jar", "project": "dKv1FGT7", "version": "v3ZmWrP5", "size": 19985643, "sha1": "641c6b63f40d6c5846b93f61ab661a99a59d03c3", "sha512": "55795c49b057eb1ffd6d37045a11de31bf3cf23d5190728d8662a0a7b42fcef514aaa254270a30e9df3c524a7c9c0fe8c2ffc6c561b2a6587ede9f3c6dac64ab", "url": "https://cdn.modrinth.com/data/dKv1FGT7/versions/v3ZmWrP5/Future-MC-0.2.21.jar"},
+  {"line": ["1.12.2", "Forgelin-Continuous-2.5.0.0"], "file": "Forgelin-Continuous-2.5.0.0.jar", "project": "1mPcAmuy", "version": "WjfAyjBl", "size": 8330877, "sha1": "dea658c660ecc87a88fcc33ddac0061932ff3e09", "sha512": "371816e440d457cbe2686720001297bf4ccc629398777ce3cd7742f64718558118b1c35c8b32b3e734e2145dcd608b4776b5949521487e10ac543571c7379446", "url": "https://cdn.modrinth.com/data/1mPcAmuy/versions/WjfAyjBl/Forgelin-Continuous-2.5.0.0.jar"}
+ ],
+ "missing": []}
