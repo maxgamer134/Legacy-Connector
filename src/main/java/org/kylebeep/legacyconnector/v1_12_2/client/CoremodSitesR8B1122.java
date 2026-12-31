@@ -436,7 +436,8 @@ public final class CoremodSitesR8B1122 {
         if (format == null || n < 4 || legacy.getDrawMode() != 7) return;
         int stride = format.getSize();
         if (stride <= 0) return;
-        ByteBuffer bytes = legacy.getByteBuffer();
+        // finishDrawing set the limit to the quads it had; what a hook added at the upload lies behind it, and the vertex count says how much there is
+        ByteBuffer bytes = legacy.getByteBuffer().duplicate().order(java.nio.ByteOrder.nativeOrder()).clear();
         n = Math.min(n, bytes.capacity() / stride);
         n -= n % 4;
         int pos = format.mcc$offsetOf(VertexFormatElement.EnumUsage.POSITION, 0);
