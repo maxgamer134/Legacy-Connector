@@ -32,7 +32,7 @@ public final class OriginalWorld {
     /** The data version of 1.12.2, the newest game that wrote FML's table. */
     private static final int LAST_WITH_TABLE = 1343;
     /** The data version of 1.20.5: below it, items carried their data in the old form, and Minecraft asks nothing before it upgrades a world. */
-    private static final int FIRST_WITH_COMPONENTS = 3837;
+    static final int FIRST_WITH_COMPONENTS = 3837;
     private static final Set<String> NOT_MODS = Set.of("minecraft", "forge", "neoforge", "fml", "mcp", "legacyconnector");
 
     private OriginalWorld() {}

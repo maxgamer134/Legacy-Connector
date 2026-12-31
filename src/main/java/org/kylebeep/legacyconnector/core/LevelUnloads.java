@@ -72,20 +72,33 @@ public final class LevelUnloads {
     private static final List<Consumer<ServerLevel>> REOPENED = new CopyOnWriteArrayList<>();
     private static final List<Runnable> FORGET = new CopyOnWriteArrayList<>();
 
+    /** Levels a mod dropped that could not be closed yet, with the players who were inside then. */
+    private static final Map<ResourceKey<Level>, Set<java.util.UUID>> DROPPED = new ConcurrentHashMap<>();
+    /** Whether the server is within a tick: it walks its levels then, and none may be closed. */
+    private static volatile boolean ticking;
+
     private LevelUnloads() {}
 
     public static void register(IEventBus game) {
+        game.addListener(EventPriority.HIGHEST, net.neoforged.neoforge.event.tick.ServerTickEvent.Pre.class, e -> ticking = true);
         game.addListener(EventPriority.LOWEST, net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> {
+            ticking = false;
+            dropWaiting(e.getServer());
             for (var a : TICK_END) a.accept(e.getServer());
         });
         // before the levels unload: a request nobody could fulfil must not be fulfilled by, or outlive, the server's own stop
-        game.addListener(EventPriority.HIGHEST, net.neoforged.neoforge.event.server.ServerStoppingEvent.class, e -> FORGET.forEach(Runnable::run));
+        game.addListener(EventPriority.HIGHEST, net.neoforged.neoforge.event.server.ServerStoppingEvent.class, e -> {
+            FORGET.forEach(Runnable::run);
+            DROPPED.clear();
+        });
         game.addListener(net.neoforged.neoforge.event.server.ServerAboutToStartEvent.class, e -> DimensionFolders.sweep(e.getServer()));
         WorldStateReset.onServerStopped(LevelUnloads::clear);
         org.kylebeep.legacyconnector.core.worldgen.LevelBoundGenerator.register(game);
     }
 
     static void clear() {
+        DROPPED.clear();
+        ticking = false;
         FORGET.forEach(Runnable::run);
         RUNTIME.clear();
         CLOSED.clear();
@@ -209,22 +222,54 @@ public final class LevelUnloads {
         return Result.UNLOADED;
     }
 
+    /**
+     * {@code DimensionManager.setWorld(id, null)}: the dimension has no world any more, at once, so the mod can delete its folder in its next line. Within a
+     * server tick, from another thread or with somebody inside it is closed at the end of a tick; not if somebody enters before.
+     */
+    public static void drop(ServerLevel level) {
+        if (!unloadable(level)) return;
+        if (!level.getServer().isSameThread()) {
+            level.getServer().execute(() -> drop(level));
+            return;
+        }
+        if (ticking || unload(level, true) == Result.IN_USE) DROPPED.put(level.dimension(), inside(level));
+    }
+
+    static void dropWaiting(MinecraftServer server) {
+        if (DROPPED.isEmpty()) return;
+        for (var e : List.copyOf(DROPPED.entrySet())) {
+            ServerLevel level = server.forgeGetWorldMap().get(e.getKey());
+            if (level == null || !e.getValue().containsAll(inside(level)) || unload(level, true) != Result.IN_USE) DROPPED.remove(e.getKey());
+        }
+    }
+
     /** As the server does before it closes its levels: every chunk is let go and written, so nothing is at work in the level any more. */
     private static boolean settle(ServerLevel level) {
         var chunks = level.getChunkSource();
-        long end = System.nanoTime() + SETTLE_LIMIT_NANOS;
         settling = level;
         try {
-            while (chunks.chunkMap.hasWork()) {
-                if (System.nanoTime() > end) return false;
+            return settle(chunks.chunkMap::hasWork, () -> {
                 chunks.removeTicketsOnClosing();
                 chunks.tick(slice(), false);
                 if (!chunks.pollTask()) LockSupport.parkNanos(100_000L);
-            }
-            return true;
+            }, SETTLE_LIMIT_NANOS);
         } finally {
             settling = null;
         }
+    }
+
+    /** What this thread holds is lent to the workers it waits for, as while it waits for a chunk. */
+    static boolean settle(java.util.function.BooleanSupplier hasWork, Runnable round, long limitNanos) {
+        long end = System.nanoTime() + limitNanos;
+        boolean[] gaveUp = {false};
+        // given up or not, lending ends only when the lent turns are back (or its own limit has passed)
+        LegacyModLocks.lending(() -> gaveUp[0] || !hasWork.getAsBoolean(), done -> {
+            while (!done.getAsBoolean()) {
+                if (System.nanoTime() > end) gaveUp[0] = true;
+                round.run();
+            }
+        });
+        return !gaveUp[0];
     }
 
     /** Whether {@code level} is being emptied to be closed: {@code ChunkMapStaleUnloadMixin} then drops orders with nothing to do, as when the server stops. */

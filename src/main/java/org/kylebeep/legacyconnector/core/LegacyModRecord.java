@@ -100,13 +100,32 @@ public final class LegacyModRecord {
         return metadata != null && metadata.has(key) && metadata.get(key).getAsBoolean();
     }
 
-    /** The mod's jar as the user installed it (mods read their own jar through the container's source). */
+    /** The mod's jar as the user installed it (mods read their own jar through the container's source); the translated one when that is gone. */
     public Path originalFile() {
-        if (metadata != null && metadata.has("sourcePath")) {
-            Path p = Path.of(metadata.get("sourcePath").getAsString());
-            if (java.nio.file.Files.isRegularFile(p) || java.nio.file.Files.isDirectory(p)) return p; // a mod folder in mods/ is its own source
+        Path installed = installedFile();
+        return installed != null ? installed : sourceFile();
+    }
+
+    /** The mod's jar or folder as the user installed it, or null when it is not there: where this launch found it, else where it lay when it was translated. */
+    public Path installedFile() {
+        if (container != null) {
+            for (String line : org.kylebeep.legacyconnector.core.flags.Flags.INSTALLED_FILES.get("").split("\n")) {
+                int tab = line.indexOf('\t');
+                if (tab < 0 || !line.substring(0, tab).equals(container.getModId())) continue;
+                Path found = present(line.substring(tab + 1));
+                if (found != null) return found;
+            }
         }
-        return sourceFile();
+        return metadata != null && metadata.has("sourcePath") ? present(metadata.get("sourcePath").getAsString()) : null;
+    }
+
+    private static Path present(String path) {
+        try {
+            Path p = Path.of(path);
+            return java.nio.file.Files.isRegularFile(p) || java.nio.file.Files.isDirectory(p) ? p : null; // a mod folder in mods/ is its own source
+        } catch (java.nio.file.InvalidPathException e) {
+            return null;
+        }
     }
 
     public Path sourceFile() {

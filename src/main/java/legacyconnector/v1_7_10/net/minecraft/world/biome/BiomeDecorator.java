@@ -48,6 +48,9 @@ public class BiomeDecorator {
     // the plant generators 1.7.10's constructor made; mods' decorators call them (Mystcraft's ages: they were null)
     protected legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenFlowers yellowFlowerGen =
             new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenFlowers(legacyconnector.v1_7_10.net.minecraft.init.Blocks.yellow_flower);
+    /** The poppies of the versions before 1.7, see {@link #oldFlowers}. */
+    private legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenFlowers mcc$redFlowerGen =
+            new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenFlowers(legacyconnector.v1_7_10.net.minecraft.init.Blocks.red_flower);
     protected legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenerator mushroomBrownGen =
             new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenFlowers(legacyconnector.v1_7_10.net.minecraft.init.Blocks.brown_mushroom);
     protected legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenerator mushroomRedGen =
@@ -252,7 +255,7 @@ public class BiomeDecorator {
             ores.post(new legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.OreGenEvent.Post(world, rand, cx, cz));
         }
         // the modern biome makes these; mods generate theirs from the events (Botania's flowers on FLOWERS)
-        if (plants) sandAndClay(world, rand, cx, cz);
+        if (plants) sandAndClay(world, rand, cx, cz, biome);
         else decorations(world, rand, cx, cz, "SAND", "CLAY", "SAND_PASS2");
         if (modern) decorations(world, rand, cx, cz, "TREE");
         int trees = modern ? 0 : treesPerChunk;
@@ -329,7 +332,8 @@ public class BiomeDecorator {
     }
 
     /** Vanilla's sand, clay and gravel discs, before the trees. */
-    private void sandAndClay(World w, Random r, int cx, int cz) {
+    /** Up to 1.6.4 the third round was sand like the first: the gravel generator was made and never asked. 1.7 asks it. */
+    private void sandAndClay(World w, Random r, int cx, int cz, BiomeGenBase biome) {
         var t = legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Decorate.EventType.SAND;
         if (decorates(w, r, cx, cz, t)) {
             for (int i = 0; i < sandPerChunk2; i++) {
@@ -346,7 +350,7 @@ public class BiomeDecorator {
         if (decorates(w, r, cx, cz, legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Decorate.EventType.SAND_PASS2)) {
             for (int i = 0; i < sandPerChunk; i++) {
                 int x = cx + r.nextInt(16) + 8, z = cz + r.nextInt(16) + 8;
-                gravelAsSandGen.generate(w, r, x, w.getTopSolidOrLiquidBlock(x, z), z);
+                (mcc$before17(biome) ? sandGen : gravelAsSandGen).generate(w, r, x, w.getTopSolidOrLiquidBlock(x, z), z);
             }
         }
     }
@@ -361,7 +365,12 @@ public class BiomeDecorator {
         }
         var ev = legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.DecorateBiomeEvent.Decorate.EventType.values();
         if (decorates(w, r, cx, cz, ev[5])) { // FLOWERS
+            boolean old = mcc$before17(biome);
             for (int i = 0; i < flowersPerChunk; i++) {
+                if (old) {
+                    oldFlowers(w, r, cx, cz);
+                    continue;
+                }
                 int x = cx + r.nextInt(16) + 8, z = cz + r.nextInt(16) + 8;
                 int y = r.nextInt(w.getHeightValue(x, z) + 32);
                 // the biome's flower (dandelion or poppy by default; modded biomes name their own)
@@ -376,6 +385,21 @@ public class BiomeDecorator {
                 }
             }
         }
+    }
+
+    /** Whether the biome is a mod's from before 1.7, whose decorator counted differently. */
+    private static boolean mcc$before17(BiomeGenBase biome) {
+        return legacyconnector.v1_6_4.net.minecraft.util.Ids.idEraClass(biome.getClass());
+    }
+
+    /** One round up to 1.6.4: a patch of dandelions, and with one chance in four one of poppies beside it. Heights went up to 128, here also to where the land is higher. */
+    private void oldFlowers(World w, Random r, int cx, int cz) {
+        int x = cx + r.nextInt(16) + 8, z = cz + r.nextInt(16) + 8;
+        yellowFlowerGen.generate(w, r, x, r.nextInt(Math.max(128, w.getHeightValue(x, z) + 32)), z);
+        if (r.nextInt(4) != 0) return;
+        x = cx + r.nextInt(16) + 8;
+        z = cz + r.nextInt(16) + 8;
+        mcc$redFlowerGen.generate(w, r, x, r.nextInt(Math.max(128, w.getHeightValue(x, z) + 32)), z);
     }
 
     /** Vanilla's dead bushes, lily pads, mushrooms, reeds, pumpkins, cacti and (where the modern biome makes none) springs, after the grass. */

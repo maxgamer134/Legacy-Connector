@@ -1,13 +1,15 @@
 package legacyconnector.v1_12_2.net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import legacyconnector.v1_12_2.net.minecraft.init.Blocks;
+import org.kylebeep.legacyconnector.core.worldgen.OldSmallTree;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 
 /**
  * 1.12.2's small tree (the same shape from the same random numbers), with the mod's own wood and leaves when given; the default
- * is an oak. Vines and cocoa of jungle trees are not grown.
+ * is an oak. Trees made with vines also get the vines and cocoa of 1.12.2.
  */
 public class WorldGenTrees extends WorldGenAbstractTree {
     private final int minTreeHeight;
@@ -27,19 +29,6 @@ public class WorldGenTrees extends WorldGenAbstractTree {
         this.vinesGrow = growVines;
     }
 
-    private void placeWood(World world, BlockPos pos) {
-        if (metaWood == null) mcc$setModern(world, pos, net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState());
-        else setBlockAndNotifyAdequately(world, pos, metaWood);
-    }
-
-    private void placeLeaves(World world, BlockPos pos) {
-        if (metaLeaves == null) {
-            mcc$setModern(world, pos, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, 1));
-        } else {
-            setBlockAndNotifyAdequately(world, pos, metaLeaves);
-        }
-    }
-
     private boolean openForLeaves(World world, BlockPos pos) {
         if (mcc$airOrLeaves(world, pos)) return true;
         var b = mcc$modernAt(world, pos).getBlock();
@@ -53,47 +42,19 @@ public class WorldGenTrees extends WorldGenAbstractTree {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
-        int i = rand.nextInt(3) + minTreeHeight;
-        boolean flag = true;
-        int top = worldIn.getHeight();
-        if (position.getY() < 1 || position.getY() + i + 1 > top) return false;
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int j = position.getY(); j <= position.getY() + 1 + i; ++j) {
-            int k = 1;
-            if (j == position.getY()) k = 0;
-            if (j >= position.getY() + 1 + i - 2) k = 2;
-            for (int l = position.getX() - k; l <= position.getX() + k && flag; ++l) {
-                for (int i1 = position.getZ() - k; i1 <= position.getZ() + k && flag; ++i1) {
-                    if (j >= 0 && j < top) {
-                        if (!isReplaceable(worldIn, m.setPos(l, j, i1))) flag = false;
-                    } else {
-                        flag = false;
-                    }
-                }
+        int height = rand.nextInt(3) + minTreeHeight;
+        IBlockState wood = metaWood != null ? metaWood : Blocks.LOG.getStateFromMeta(0), leaf = metaLeaves != null ? metaLeaves : Blocks.LEAVES.getStateFromMeta(0);
+        TreeSite site = new TreeSite(this, worldIn, wood, leaf) {
+            @Override
+            public boolean takesLeaves(int x, int y, int z) {
+                return openForLeaves(worldIn, new BlockPos(x, y, z));
             }
-        }
-        if (!flag) return false;
-        BlockPos down = position.down();
-        if (!mcc$canSustain(worldIn, down) || position.getY() >= top - i - 1) return false;
-        mcc$plantGrows(worldIn, down, position);
-        for (int i3 = position.getY() - 3 + i; i3 <= position.getY() + i; ++i3) {
-            int i4 = i3 - (position.getY() + i);
-            int j1 = 1 - i4 / 2;
-            for (int k1 = position.getX() - j1; k1 <= position.getX() + j1; ++k1) {
-                int l1 = k1 - position.getX();
-                for (int i2 = position.getZ() - j1; i2 <= position.getZ() + j1; ++i2) {
-                    int j2 = i2 - position.getZ();
-                    if (Math.abs(l1) != j1 || Math.abs(j2) != j1 || rand.nextInt(2) != 0 && i4 != 0) {
-                        BlockPos leaf = new BlockPos(k1, i3, i2);
-                        if (openForLeaves(worldIn, leaf)) placeLeaves(worldIn, leaf);
-                    }
-                }
+
+            @Override
+            public boolean takesWood(int x, int y, int z) {
+                return openForLeaves(worldIn, new BlockPos(x, y, z));
             }
-        }
-        for (int j3 = 0; j3 < i; ++j3) {
-            BlockPos up = position.up(j3);
-            if (openForLeaves(worldIn, up)) placeWood(worldIn, up);
-        }
-        return true;
+        };
+        return OldSmallTree.generate(site, vinesGrow ? site : null, rand, position.getX(), position.getY(), position.getZ(), height, worldIn.getHeight());
     }
 }

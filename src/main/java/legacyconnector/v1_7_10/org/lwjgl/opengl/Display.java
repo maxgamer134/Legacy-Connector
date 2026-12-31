@@ -181,13 +181,16 @@ public class Display {
         });
     }
 
+    /** The title set last; before that the one the old game gave its window. */
     public static String getTitle() {
-        return "Minecraft 1.7.10";
+        String set = org.kylebeep.legacyconnector.core.client.OldWindow.title();
+        return set == null ? "Minecraft 1.7.10" : set;
     }
 
     public static void setTitle(String title) {
+        String set = org.kylebeep.legacyconnector.core.client.OldWindow.title(title);
         Window w = window();
-        if (w != null && title != null) onMainThread(() -> GLFW.glfwSetWindowTitle(w.getWindow(), title));
+        if (w != null) onMainThread(() -> w.setTitle(set));
     }
 
     public static void setVSyncEnabled(boolean enabled) {
@@ -196,26 +199,34 @@ public class Display {
     }
 
     public static boolean isResizable() {
-        return true;
+        return org.kylebeep.legacyconnector.core.client.OldWindow.resizable();
     }
 
     public static void setResizable(boolean resizable) {
+        org.kylebeep.legacyconnector.core.client.OldWindow.resizable(resizable);
+        Window w = window();
+        if (w != null) onMainThread(() -> GLFW.glfwSetWindowAttrib(w.getWindow(), GLFW.GLFW_RESIZABLE, resizable ? 1 : 0));
     }
 
     public static boolean wasResized() {
-        return false;
+        Window w = window();
+        return w != null && org.kylebeep.legacyconnector.core.client.OldWindow.wasResized(org.kylebeep.legacyconnector.v1_7_10.client.KeptDraw.frame(), w.getScreenWidth(), w.getScreenHeight());
     }
 
     public static void setLocation(int x, int y) {
         Window w = window();
-        if (w != null) onMainThread(() -> GLFW.glfwSetWindowPos(w.getWindow(), x, y));
+        if (w != null && !w.isFullscreen()) onMainThread(() -> GLFW.glfwSetWindowPos(w.getWindow(), x, y));
     }
 
     public static DisplayMode getDisplayMode() {
         return new DisplayMode(getWidth(), getHeight(), 32, 60);
     }
 
+    /** The window takes the size of the mode. */
     public static void setDisplayMode(DisplayMode mode) {
+        if (mode == null) throw new NullPointerException("mode must be non-null");
+        Window w = window();
+        if (w != null) onMainThread(() -> org.kylebeep.legacyconnector.core.client.OldWindow.resize(w, mode.getWidth(), mode.getHeight()));
     }
 
     public static DisplayMode getDesktopDisplayMode() {
@@ -229,6 +240,12 @@ public class Display {
     }
 
     public static DisplayMode[] getAvailableDisplayModes() {
+        try {
+            var modes = org.kylebeep.legacyconnector.core.client.OldWindow.modes();
+            if (!modes.isEmpty()) return modes.stream().map(m -> new DisplayMode(m[0], m[1], m[2], m[3])).toArray(DisplayMode[]::new);
+        } catch (RuntimeException | LinkageError e) {
+            // fall through to the desktop's
+        }
         return new DisplayMode[] {getDesktopDisplayMode()};
     }
 

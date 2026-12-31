@@ -18,6 +18,7 @@ public final class OriginalPlayers {
     public static CompoundTag read(CompoundTag player) {
         OriginalIds ids = OriginalIds.current();
         if (ids != null && old(player)) {
+            player = OriginalChunks.fixed(OriginalChunks.lanes(ids), player, OriginalLane::fixPlayer, out -> true, "player");
             CompoundTag saved = player.copy();
             OriginalDimensions.mark(player);
             OriginalRepairs.apply(player, ids);
@@ -32,6 +33,13 @@ public final class OriginalPlayers {
         try {
             OriginalIds ids = OriginalIds.read(root);
             CompoundTag data = root.getCompound("Data");
+            if (ids != null && old(data)) {
+                CompoundTag fixed = OriginalChunks.fixed(OriginalChunks.lanes(ids), data, OriginalLane::fixLevel, out -> true, "level.dat");
+                if (fixed != data) {
+                    data = fixed;
+                    root.put("Data", data);
+                }
+            }
             if (ids != null && old(data) && data.contains("Player", Tag.TAG_COMPOUND)) {
                 CompoundTag player = data.getCompound("Player"), saved = player.copy();
                 OriginalDimensions.mark(player);

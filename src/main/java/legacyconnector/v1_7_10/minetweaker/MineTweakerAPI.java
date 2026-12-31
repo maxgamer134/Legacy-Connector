@@ -3,6 +3,8 @@ package legacyconnector.v1_7_10.minetweaker;
 import legacyconnector.v1_7_10.minetweaker.api.oredict.IOreDict;
 import legacyconnector.v1_7_10.minetweaker.api.oredict.IOreDictEntry;
 import legacyconnector.v1_7_10.minetweaker.api.server.IServer;
+import legacyconnector.v1_7_10.minetweaker.mc1710.oredict.MCOreDictEntry;
+import legacyconnector.v1_7_10.minetweaker.runtime.ILogger;
 import legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary;
 import org.kylebeep.legacyconnector.compat.minetweaker.MineTweakerHost1710;
 import org.slf4j.Logger;
@@ -17,10 +19,10 @@ public class MineTweakerAPI {
 
     public static IServer server = MineTweakerHost1710.server();
     public static IOreDict oreDict = new IOreDict() {
-        @Override public IOreDictEntry get(String name) { return () -> name; }
+        @Override public IOreDictEntry get(String name) { return new MCOreDictEntry(name); }
         @Override public java.util.List<IOreDictEntry> getEntries() {
             java.util.List<IOreDictEntry> out = new java.util.ArrayList<>();
-            for (String name : OreDictionary.getOreNames()) out.add(() -> name);
+            for (String name : OreDictionary.getOreNames()) out.add(new MCOreDictEntry(name));
             return out;
         }
     };
@@ -28,6 +30,16 @@ public class MineTweakerAPI {
     private static final java.util.Set<String> REPORTED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public static void apply(IUndoableAction action) { MineTweakerHost1710.apply(action); }
+
+    private static final ILogger LOGGER = new ILogger() {
+        @Override public void logCommand(String message) { MineTweakerAPI.logCommand(message); }
+        @Override public void logInfo(String message) { MineTweakerAPI.logInfo(message); }
+        @Override public void logWarning(String message) { MineTweakerAPI.logWarning(message); }
+        @Override public void logError(String message) { MineTweakerAPI.logError(message); }
+        @Override public void logError(String message, Throwable error) { MineTweakerAPI.logError(message, error); }
+    };
+
+    public static ILogger getLogger() { return LOGGER; }
 
     public static void logCommand(String message) { LOG.info(message); }
     public static void logInfo(String message) { LOG.info(message); }

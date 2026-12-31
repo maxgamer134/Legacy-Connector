@@ -125,16 +125,7 @@ final class CustomRenderTypeModels1122 {
             try {
                 IBlockState legacyState = StatesBridge1122.toLegacy(state);
                 if (legacyState != null) {
-                    List<RenderType> types = new ArrayList<>(4);
-                    for (var layer : legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.values()) {
-                        if (!legacy.canRenderInLayer(legacyState, layer)) continue;
-                        types.add(switch (layer) {
-                            case SOLID -> RenderType.solid();
-                            case CUTOUT_MIPPED -> RenderType.cutoutMipped();
-                            case CUTOUT -> RenderType.cutout();
-                            case TRANSLUCENT -> RenderType.translucent();
-                        });
-                    }
+                    List<RenderType> types = legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$types(layer -> legacy.canRenderInLayer(legacyState, layer));
                     if (!types.isEmpty()) return ChunkRenderTypeSet.of(types.toArray(new RenderType[0]));
                 }
             } catch (RuntimeException | LinkageError e) {
@@ -162,7 +153,8 @@ final class CustomRenderTypeModels1122 {
         }
     }
 
-    private static List<net.minecraft.client.renderer.block.model.BakedQuad> quads(BufferBuilder buffer) {
+    /** The quads written into a buffer in the block format, as modern ones. */
+    static List<net.minecraft.client.renderer.block.model.BakedQuad> quads(BufferBuilder buffer) {
         VertexFormat format = buffer.getVertexFormat();
         int vertices = buffer.getVertexCount();
         if (format == null || vertices < 4) return List.of();

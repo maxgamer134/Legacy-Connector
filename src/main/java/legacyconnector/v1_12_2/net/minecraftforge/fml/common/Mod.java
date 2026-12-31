@@ -28,6 +28,9 @@ public @interface Mod {
 
     String modLanguage() default "java";
 
+    /** The class name of the {@link ILanguageAdapter} that constructs the mod; empty for the one of {@link #modLanguage}. */
+    String modLanguageAdapter() default "";
+
     String guiFactory() default "";
 
     CustomProperty[] customProperties() default {};

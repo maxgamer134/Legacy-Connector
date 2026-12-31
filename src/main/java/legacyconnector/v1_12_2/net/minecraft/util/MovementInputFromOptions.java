@@ -10,8 +10,18 @@ public class MovementInputFromOptions extends MovementInput {
         this.gameSettings = gameSettings;
     }
 
+    /** The view of the game's own input. */
+    MovementInputFromOptions(net.minecraft.client.player.Input modern) {
+        super(modern);
+        this.gameSettings = null;
+    }
+
     @Override
     public void updatePlayerMoveState() {
+        if (mcc$isView()) {
+            super.updatePlayerMoveState();
+            return;
+        }
         var options = net.minecraft.client.Minecraft.getInstance().options;
         boolean forward = options.keyUp.isDown(), back = options.keyDown.isDown(), left = options.keyLeft.isDown(), right = options.keyRight.isDown();
         boolean sneak = options.keyShift.isDown();

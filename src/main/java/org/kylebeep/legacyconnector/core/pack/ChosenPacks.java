@@ -3,9 +3,12 @@ package org.kylebeep.legacyconnector.core.pack;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 
 /**
  * The resource packs the player chose (not the game's own, a mod's or the generated ones), for old mods that read files through their version's
@@ -72,6 +75,34 @@ public final class ChosenPacks {
             if (found != null) out.add(0, found);
         }
         return out;
+    }
+
+    /**
+     * A file as the packs of the reload now running hold it. While the generated pack is built the game's manager still answers with the packs chosen
+     * before: the newly chosen ones are asked first then, and the old ones are passed over.
+     */
+    public static Optional<byte[]> current(ResourceManager game, ResourceLocation id) throws IOException {
+        return current(game, id, GeneratedPack.building());
+    }
+
+    static Optional<byte[]> current(ResourceManager game, ResourceLocation id, boolean building) throws IOException {
+        Resource answer = null;
+        if (!building) {
+            answer = game.getResource(id).orElse(null);
+        } else {
+            Found found = find(id);
+            if (found != null) return Optional.of(found.bytes());
+            List<Resource> stack = game.getResourceStack(id); // lowest pack first
+            for (int i = stack.size() - 1; i >= 0; i--) {
+                if (chosen(stack.get(i).sourcePackId())) continue;
+                answer = stack.get(i);
+                break;
+            }
+        }
+        if (answer == null) return Optional.empty();
+        try (var in = answer.open()) {
+            return Optional.of(in.readAllBytes());
+        }
     }
 
     private static Found read(PackResources pack, ResourceLocation id) {

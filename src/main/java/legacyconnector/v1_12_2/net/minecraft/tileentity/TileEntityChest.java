@@ -35,7 +35,7 @@ public class TileEntityChest extends TileEntityLockableLoot implements ITickable
     private int ticksSinceSync;
     public VanillaDoubleChestItemHandler doubleChestHandler;
     /** For a view: the modern chest. */
-    private final net.minecraft.world.level.block.entity.ChestBlockEntity mcc$chest;
+    private net.minecraft.world.level.block.entity.ChestBlockEntity mcc$chest;
 
     public TileEntityChest() {
         this.mcc$chest = null;
@@ -67,6 +67,16 @@ public class TileEntityChest extends TileEntityLockableLoot implements ITickable
     public TileEntityChest(net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
         this.mcc$chest = chest;
         this.chestContents = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(chest);
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest)) return;
+        mcc$chest = chest;
+        chestContents = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(chest);
+        cachedChestType = null;
+        mcc$refresh();
     }
 
     /** Refreshes a view's open count and lid from the modern chest. */
@@ -170,7 +180,7 @@ public class TileEntityChest extends TileEntityLockableLoot implements ITickable
             if (level == null) return false;
             var here = mcc$chest.getBlockState();
             var there = level.getBlockState(new net.minecraft.core.BlockPos(posIn.getX(), posIn.getY(), posIn.getZ()));
-            return there.getBlock() == here.getBlock();
+            return there.getBlock() == here.getBlock() && legacyconnector.v1_12_2.net.minecraft.block.BlockChest.mcc$joined(level, pos, posIn);
         }
         var block = world.getBlockState(posIn).getBlock();
         return block != null && block == getBlockType();

@@ -106,8 +106,9 @@ public final class Gui1192Widgets {
         if (callback != LegacyButtonOnTooltip.NO_TOOLTIP) callback.onTooltip(b, pose, mouseX, mouseY);
     }
 
-    /** {@code super.renderToolTip(...)}: AbstractWidget's method was empty, and a translated button's super call never reached an OnTooltip. */
+    /** {@code super.renderToolTip(...)} with no mod's method above it: Button's ran its OnTooltip (1.16.5 and 1.19.2 alike), AbstractWidget's was empty. */
     public static void widgetToolTip(AbstractWidget widget, PoseStack pose, int mouseX, int mouseY) {
+        buttonToolTip(widget, pose, mouseX, mouseY);
     }
 
     /**

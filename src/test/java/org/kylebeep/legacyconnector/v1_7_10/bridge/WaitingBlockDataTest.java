@@ -206,6 +206,29 @@ class WaitingBlockDataTest {
         assertEquals(LOOT, loot(level, POS));
     }
 
+    private String mob() {
+        var next = ((net.minecraft.world.level.block.entity.SpawnerBlockEntity) level.getBlockEntity(POS)).getSpawner().nextSpawnData;
+        return next == null ? null : next.entityToSpawn().getString("id");
+    }
+
+    /** A monster spawner of an old generator starts with a pig, also when it is written later. */
+    @Test
+    void aSpawnerPlacedLaterHoldsAPig() throws Exception {
+        DeferredGenWrites.block(level, POS, Blocks.SPAWNER.defaultBlockState());
+        tick(level);
+        assertSame(Blocks.SPAWNER, level.getBlockState(POS).getBlock());
+        assertEquals("minecraft:pig", mob());
+    }
+
+    @Test
+    void soDoesOneThatIsPlacedByItself() throws Exception {
+        waitingOneByOne();
+        DeferredGenWrites.block(level, POS, Blocks.SPAWNER.defaultBlockState());
+        tick(level);
+        assertSame(Blocks.SPAWNER, level.getBlockState(POS).getBlock());
+        assertEquals("minecraft:pig", mob());
+    }
+
     /** Beta's writes keep a saved record each, which goes when they are placed. */
     private static org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData records(ServerLevel level, org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData data) throws Exception {
         var f = org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData.class.getDeclaredField("LIVE");
@@ -366,6 +389,227 @@ class WaitingBlockDataTest {
             everythingArrives(after);
             assertSame(Blocks.CHEST, after.level.getBlockState(POS).getBlock());
             assertEquals(LOOT, loot(after.level, POS));
+        }
+    }
+
+    /** An old world does not hold the region it is made for. */
+    private static final java.util.List<Object> REGIONS = new java.util.ArrayList<>();
+
+    /** What is generated in chunk 0, 0 and reaches chunk 4, 5: that one is past its land. */
+    private static org.kylebeep.legacyconnector.GenRegionForTests region(ServerLevel level) throws Exception {
+        var region = org.kylebeep.legacyconnector.GenRegionForTests.empty();
+        Allocated.set(region, org.kylebeep.legacyconnector.GenRegionForTests.class, "level", level);
+        REGIONS.add(region);
+        return region;
+    }
+
+    private interface Generator {
+        void run() throws Exception;
+    }
+
+    /** As in the game on a thread of its own: on the server's a region that nobody works in is over, and its view shows the level. */
+    private static void generating(Generator generator) throws Exception {
+        var task = new java.util.concurrent.FutureTask<Void>(() -> {
+            generator.run();
+            return null;
+        });
+        var thread = new Thread(task, "generation");
+        thread.start();
+        thread.join();
+        task.get();
+    }
+
+    private static final BlockPos HEAD = POS, POT = POS.above(2), NOTE = POS.above(4), SIGN = POS.above(6), BED = POS.above(8);
+
+    /** The heads, pots, note blocks and signs of a 1.7.10 building: written as blocks first, then told by their tile entities. */
+    private static void building1710(ServerLevel level) throws Exception {
+        var world = World.mcc$wrap(region(level));
+        DeferredGenWrites.block(level, HEAD, Blocks.SKELETON_SKULL.defaultBlockState());
+        DeferredGenWrites.block(level, POT, Blocks.FLOWER_POT.defaultBlockState());
+        DeferredGenWrites.block(level, NOTE, Blocks.NOTE_BLOCK.defaultBlockState());
+        DeferredGenWrites.block(level, SIGN, Blocks.OAK_SIGN.defaultBlockState());
+        var head = (legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySkull) world.getTileEntity(HEAD.getX(), HEAD.getY(), HEAD.getZ());
+        head.func_152106_a(new com.mojang.authlib.GameProfile(new java.util.UUID(1, 2), "Somebody"));
+        head.func_145903_a(5);
+        var pot = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
+        pot.setString("id", "FlowerPot");
+        pot.setInteger("Item", 38);
+        pot.setInteger("Data", 1);
+        world.setTileEntity(POT.getX(), POT.getY(), POT.getZ(), legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity.createAndLoadEntity(pot));
+        legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote.mcc$set$note((legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityNote) world.getTileEntity(NOTE.getX(), NOTE.getY(), NOTE.getZ()), (byte) 17);
+        ((legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySign) world.getTileEntity(SIGN.getX(), SIGN.getY(), SIGN.getZ())).signText[1] = "Crypt";
+    }
+
+    private static void stands1710(net.minecraft.world.level.LevelReader level) {
+        assertEquals(Blocks.PLAYER_HEAD.defaultBlockState().setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, 5), level.getBlockState(HEAD));
+        var owner = ((net.minecraft.world.level.block.entity.SkullBlockEntity) level.getBlockEntity(HEAD)).getOwnerProfile();
+        assertEquals("Somebody", owner == null ? null : owner.gameProfile().getName());
+        assertEquals(Blocks.POTTED_BLUE_ORCHID.defaultBlockState(), level.getBlockState(POT));
+        assertEquals(17, level.getBlockState(NOTE).getValue(net.minecraft.world.level.block.NoteBlock.NOTE));
+        assertEquals("Crypt", ((net.minecraft.world.level.block.entity.SignBlockEntity) level.getBlockEntity(SIGN)).getFrontText().getMessage(1, false).getString());
+    }
+
+    /** The same of a 1.12.2 one, with a coloured bed. */
+    private static void building1122(ServerLevel level) throws Exception {
+        var world = new legacyconnector.v1_12_2.net.minecraft.world.World(region(level)) {};
+        DeferredGenWrites.block(level, HEAD, Blocks.SKELETON_WALL_SKULL.defaultBlockState());
+        DeferredGenWrites.block(level, POT, Blocks.FLOWER_POT.defaultBlockState());
+        DeferredGenWrites.block(level, NOTE, Blocks.NOTE_BLOCK.defaultBlockState());
+        DeferredGenWrites.block(level, BED, Blocks.RED_BED.defaultBlockState());
+        ((legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntitySkull) world.getTileEntity(at1122(HEAD))).setType(1);
+        world.setTileEntity(at1122(POT), new legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityFlowerPot(
+                legacyconnector.v1_12_2.net.minecraft.item.Item.getByNameOrId("minecraft:red_flower"), 1));
+        legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote.mcc$set$note((legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote) world.getTileEntity(at1122(NOTE)), (byte) 17);
+        ((legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityBed) world.getTileEntity(at1122(BED))).setColor(legacyconnector.v1_12_2.net.minecraft.item.EnumDyeColor.BLUE);
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos at1122(BlockPos p) {
+        return new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(p.getX(), p.getY(), p.getZ());
+    }
+
+    private static void stands1122(net.minecraft.world.level.LevelReader level) {
+        assertEquals(Blocks.WITHER_SKELETON_WALL_SKULL.defaultBlockState(), level.getBlockState(HEAD));
+        assertEquals(Blocks.POTTED_BLUE_ORCHID.defaultBlockState(), level.getBlockState(POT));
+        assertEquals(17, level.getBlockState(NOTE).getValue(net.minecraft.world.level.block.NoteBlock.NOTE));
+        assertEquals(Blocks.BLUE_BED.defaultBlockState(), level.getBlockState(BED));
+    }
+
+    @Test
+    void whatTilesOf1710SayPastTheGeneratedLandIsPlaced() throws Exception {
+        generating(() -> building1710(level));
+        everythingArrives(chunks);
+        stands1710(level);
+    }
+
+    @Test
+    void whatTilesOf1122SayPastTheGeneratedLandIsPlaced() throws Exception {
+        generating(() -> building1122(level));
+        everythingArrives(chunks);
+        stands1122(level);
+    }
+
+    /** The chunk they wait for is generated: its block entities know no level yet, and the level does not have the chunk. */
+    private org.kylebeep.legacyconnector.GenRegionForTests generated(int x, int z) throws Exception {
+        var region = region(level).withTiles(x, z);
+        generating(() -> DeferredGenWrites.applyDuringGeneration(region, x, z));
+        assertEquals(0, DeferredGenWrites.pendingChunks(level).length);
+        for (BlockPos at : new BlockPos[] {HEAD, POT, NOTE, SIGN, BED}) assertSame(Blocks.AIR, level.getBlockState(at).getBlock(), "the level is asked for nothing");
+        return region;
+    }
+
+    @Test
+    void whatTilesOf1710SayIsThereInAChunkThatIsGenerated() throws Exception {
+        generating(() -> building1710(level));
+        stands1710(generated(4, 5));
+    }
+
+    @Test
+    void whatTilesOf1122SayIsThereInAChunkThatIsGenerated() throws Exception {
+        generating(() -> building1122(level));
+        stands1122(generated(4, 5));
+    }
+
+    /** A mod's own pot or head is not one of the game's blocks: what it was made with stays. */
+    @Test
+    void aBlockThatIsNoneOfTheGamesSaysNothing() {
+        var flower = legacyconnector.v1_12_2.net.minecraft.item.Item.getByNameOrId("minecraft:red_flower");
+        var pot = new legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityFlowerPot(flower, 1);
+        pot.mcc$from(Blocks.STONE.defaultBlockState());
+        assertSame(flower, pot.getFlowerPotItem());
+        var old = (legacyconnector.v1_7_10.net.minecraft.item.Item) legacyconnector.v1_7_10.net.minecraft.item.Item.itemRegistry.getObject("red_flower");
+        var pot1710 = new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFlowerPot(old, 1);
+        pot1710.mcc$from(Blocks.STONE.defaultBlockState());
+        assertSame(old, pot1710.getFlowerPotItem());
+        var head = new legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntitySkull();
+        head.setType(2);
+        head.mcc$from(Blocks.STONE.defaultBlockState());
+        assertEquals(2, head.getSkullType());
+        var head1710 = new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySkull();
+        head1710.func_152107_a(2);
+        head1710.mcc$from(Blocks.STONE.defaultBlockState());
+        assertEquals(2, head1710.getSkullType());
+    }
+
+    @Test
+    void whatTilesOf1710SayIsInTheSave(@TempDir Path saves) throws Exception {
+        for (Block block : new Block[] {Blocks.SKELETON_SKULL, Blocks.PLAYER_HEAD, Blocks.FLOWER_POT, Blocks.POTTED_BLUE_ORCHID, Blocks.NOTE_BLOCK, Blocks.OAK_SIGN}) looksFar(block);
+        generating(() -> building1710(level));
+        stands1710(restarted(saves));
+    }
+
+    @Test
+    void whatTilesOf1122SayIsInTheSave(@TempDir Path saves) throws Exception {
+        for (Block block : new Block[] {Blocks.SKELETON_WALL_SKULL, Blocks.FLOWER_POT, Blocks.NOTE_BLOCK, Blocks.RED_BED}) looksFar(block);
+        generating(() -> building1122(level));
+        stands1122(restarted(saves));
+    }
+
+    /** The world after a stop while all of it still waited, with its land there. */
+    private BlocksLevel restarted(Path saves) throws Exception {
+        tick(level);
+        assertSame(Blocks.AIR, level.getBlockState(HEAD).getBlock(), "it waits");
+        try (var access = LevelStorageSource.createDefault(saves).createAccess("world")) {
+            Allocated.set(level.getServer(), MinecraftServer.class, "storageSource", access);
+            DeferredGenWrites.save(level);
+            var after = land(4, 5);
+            Allocated.set(after.level.getServer(), MinecraftServer.class, "storageSource", access);
+            call("restore", new Class<?>[] {ServerLevel.class}, after.level);
+            everythingArrives(after);
+            return after.level;
+        }
+    }
+
+    /** Only looking at the tile of a block that says more than its old number did leaves the block as it is. */
+    @Test
+    void askingForATileChangesNoBlock() throws Exception {
+        BlockState[] states = {Blocks.ZOMBIE_HEAD.defaultBlockState().setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, 3), Blocks.POTTED_BLUE_ORCHID.defaultBlockState(),
+                Blocks.NOTE_BLOCK.defaultBlockState().setValue(net.minecraft.world.level.block.NoteBlock.NOTE, 9), Blocks.GREEN_BED.defaultBlockState()};
+        for (int i = 0; i < states.length; i++) {
+            DeferredGenWrites.block(level, POS.above(2 * i), states[i]);
+            DeferredGenWrites.block(level, POS.offset(3, 2 * i, 0), states[i]);
+        }
+        var old = World.mcc$wrap(region(level));
+        var newer = new legacyconnector.v1_12_2.net.minecraft.world.World(region(level)) {};
+        generating(() -> {
+            for (int i = 0; i < states.length; i++) {
+                var tile = old.getTileEntity(POS.getX(), POS.getY() + 2 * i, POS.getZ());
+                assertEquals(states[i].getBlock() instanceof net.minecraft.world.level.block.BedBlock, tile == null, "1.7.10's bed had none: " + states[i]);
+                org.junit.jupiter.api.Assertions.assertNotNull(newer.getTileEntity(at1122(POS.offset(3, 2 * i, 0))), states[i].toString());
+            }
+        });
+        assertEquals(0, DeferredGenWrites.blocksOfTiles(level).size());
+        everythingArrives(chunks);
+        for (int i = 0; i < states.length; i++) {
+            assertEquals(states[i], level.getBlockState(POS.above(2 * i)), "1.7.10");
+            assertEquals(states[i], level.getBlockState(POS.offset(3, 2 * i, 0)), "1.12.2");
+        }
+    }
+
+    /** The file was cut short: what was in it is kept beside it, and what waits now is saved again. */
+    @Test
+    void aDamagedSaveIsCopiedBeforeTheNextOne(@TempDir Path saves) throws Exception {
+        looksFar(Blocks.CHEST);
+        chest(level, POS);
+        tick(level);
+        try (var access = LevelStorageSource.createDefault(saves).createAccess("world")) {
+            Allocated.set(level.getServer(), MinecraftServer.class, "storageSource", access);
+            DeferredGenWrites.save(level);
+            Path file;
+            try (var all = java.nio.file.Files.walk(saves)) {
+                file = all.filter(f -> f.getFileName().toString().equals("legacyconnector_deferred.nbt")).findFirst().orElseThrow();
+            }
+            byte[] cut = java.util.Arrays.copyOf(java.nio.file.Files.readAllBytes(file), 40);
+            java.nio.file.Files.write(file, cut);
+            var after = land(4, 5);
+            Allocated.set(after.level.getServer(), MinecraftServer.class, "storageSource", access);
+            call("restore", new Class<?>[] {ServerLevel.class}, after.level);
+            Path copy = file.resolveSibling("legacyconnector_deferred.nbt.damaged-1");
+            org.junit.jupiter.api.Assertions.assertArrayEquals(cut, java.nio.file.Files.readAllBytes(copy));
+            chest(after.level, POS);
+            tick(after.level);
+            DeferredGenWrites.save(after.level);
+            org.junit.jupiter.api.Assertions.assertArrayEquals(cut, java.nio.file.Files.readAllBytes(copy));
+            assertEquals(false, net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).isEmpty());
         }
     }
 }

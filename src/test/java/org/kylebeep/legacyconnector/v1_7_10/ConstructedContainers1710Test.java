@@ -58,6 +58,7 @@ class ConstructedContainers1710Test {
         mods.addAll(modsBefore);
         byId.clear();
         byId.putAll(byIdBefore);
+        org.kylebeep.legacyconnector.core.ModOrderForTests.forget();
     }
 
     @SuppressWarnings("unchecked")

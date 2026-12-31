@@ -4,7 +4,8 @@ import legacyconnector.v1_7_10.net.minecraft.world.WorldType;
 
 /**
  * The world info of a secondary dimension: every value is read from the overworld's info, and the setters change nothing (the
- * overworld owns the time, weather and spawn). Mods extend it to give their dimensions their own values.
+ * overworld owns the time, weather and spawn). Mods extend it to give their dimensions their own values. As in 1.7.10 the generator
+ * options and Forge's additional properties are not passed on.
  */
 public class DerivedWorldInfo extends WorldInfo {
     public final WorldInfo theWorldInfo;
@@ -120,11 +121,6 @@ public class DerivedWorldInfo extends WorldInfo {
     }
 
     @Override
-    public String getGeneratorOptions() {
-        return theWorldInfo.getGeneratorOptions();
-    }
-
-    @Override
     public boolean areCommandsAllowed() {
         return theWorldInfo.areCommandsAllowed();
     }
@@ -142,16 +138,6 @@ public class DerivedWorldInfo extends WorldInfo {
     @Override
     public int getVanillaDimension() {
         return theWorldInfo.getVanillaDimension();
-    }
-
-    @Override
-    public legacyconnector.v1_7_10.net.minecraft.nbt.NBTBase getAdditionalProperty(String name) {
-        return theWorldInfo.getAdditionalProperty(name);
-    }
-
-    @Override
-    public void setAdditionalProperties(java.util.Map<String, legacyconnector.v1_7_10.net.minecraft.nbt.NBTBase> properties) {
-        theWorldInfo.setAdditionalProperties(properties);
     }
 
     // the overworld owns these: a derived info ignores them

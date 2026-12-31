@@ -236,4 +236,33 @@ class BlockItem1165RowsTest {
         assertEquals(null, barColor(child));
         assertEquals(null, barColor(plain));
     }
+
+    /** 1.16.5 had no category MOUNTAIN: its mods' three ways to ask reach their own answer, a 1.18.2 mod's stay. */
+    @Test
+    void theBiomesCategoryIsAskedForTheModsVersion() {
+        String biome = "net/minecraft/world/level/biome/Biome", world = "org/kylebeep/legacyconnector/v1_18_2/world/", desc = "()L" + world + "BiomeCategory1182;";
+        String own = "org/kylebeep/legacyconnector/v1_16_5/world/BiomeMembers1165.";
+        for (String source : List.of("1.16.5", "1.15.2", "1.18.2")) {
+            ClassNode node = modClass("mod/Asks", "java/lang/Object");
+            MethodNode m = new MethodNode(Opcodes.ACC_STATIC, "ask", "(L" + biome + ";L" + world + "BiomeLoading1182;)V", null, null);
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, biome, "getBiomeCategory", desc, false));
+            m.instructions.add(new InsnNode(Opcodes.POP));
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            m.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, biome, "biomeCategory", desc.substring(2)));
+            m.instructions.add(new InsnNode(Opcodes.POP));
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, world + "BiomeLoading1182", "getCategory", desc, false));
+            m.instructions.add(new InsnNode(Opcodes.POP));
+            m.instructions.add(new InsnNode(Opcodes.RETURN));
+            m.maxStack = 1;
+            m.maxLocals = 2;
+            node.methods.add(m);
+            Mc1201Hierarchy h = new Mc1201Hierarchy();
+            h.add(node);
+            Mc1201Migration.apply(node, h, Mc1201Tables.forSource(source));
+            assertEquals(source.equals("1.18.2") ? List.of(world + "BiomeCategory1182.of", world + "BiomeCategory1182.of", world + "BiomeLoading1182.getCategory")
+                    : List.of(own + "categoryOf1165", own + "categoryOf1165", own + "loadingCategory1165"), calls(m).stream().map(c -> c.owner + "." + c.name).toList(), source);
+        }
+    }
 }

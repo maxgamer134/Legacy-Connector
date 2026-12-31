@@ -204,7 +204,27 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
         }
     }
 
+    /**
+     * The game's own sound {@code told} was told of as {@code heard}, and a handler answered {@code sound}: today's sound when it still goes by the name
+     * it was told by (several of today's share one), else null.
+     */
+    static net.minecraft.resources.ResourceLocation mcc$meant(ISound sound, ISound heard, SoundInstance told) {
+        if (sound == null || heard == null || sound.getPositionedSoundLocation() == null) return null;
+        var now = told.getLocation();
+        var name = new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(now.getNamespace(), org.kylebeep.legacyconnector.v1_7_10.bridge.SoundNames1710.of(now));
+        return name.equals(heard.getPositionedSoundLocation()) && name.equals(sound.getPositionedSoundLocation()) ? now : null;
+    }
+
+    /** The modern instance for what a handler wants played instead of {@code told}. */
+    public SoundInstance mcc$instead(ISound sound, ISound heard, SoundInstance told) {
+        return mcc$instance(sound, mcc$meant(sound, heard, told));
+    }
+
     public SoundInstance mcc$instance(ISound sound) {
+        return mcc$instance(sound, null);
+    }
+
+    private SoundInstance mcc$instance(ISound sound, net.minecraft.resources.ResourceLocation meant) {
         if (sound != null && sound == mcc$boundSound && mcc$boundInstance != null) {
             SoundInstance bound = mcc$boundInstance;
             mcc$boundSound = null;
@@ -213,10 +233,10 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
         }
         if (sound == null || sound.getPositionedSoundLocation() == null) return null;
         var location = sound.getPositionedSoundLocation();
-        LegacySoundFiles.LegacyFile file = LegacySoundFiles.find(sound, location);
+        LegacySoundFiles.LegacyFile file = meant != null ? null : LegacySoundFiles.find(sound, location);
         SoundEvent event;
         String name = null;
-        SoundEventAccessorComposite own = file == null && sndRegistry != null && sndRegistry.getObject((Object) location) instanceof SoundEventAccessorComposite c ? c : null;
+        SoundEventAccessorComposite own = file == null && meant == null && sndRegistry != null && sndRegistry.getObject((Object) location) instanceof SoundEventAccessorComposite c ? c : null;
         SoundPoolEntry picked = own == null ? null : own.func_148720_g();
         if (picked == missing_sound) return null;
         if (picked != null) file = LegacySoundFiles.find(sound, picked.getSoundPoolEntryLocation());
@@ -225,7 +245,7 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
             event = SoundEvent.createVariableRangeEvent(file.id());
         } else {
             name = location.getResourceDomain().equals("minecraft") ? location.getResourcePath() : location.getResourceDomain() + ":" + location.getResourcePath();
-            event = SoundBridge.sound(MUSIC_RENAMES.getOrDefault(name, name));
+            event = meant != null ? SoundEvent.createVariableRangeEvent(meant) : SoundBridge.sound(MUSIC_RENAMES.getOrDefault(name, name));
         }
         if (event == null) {
             if (mcc$DEBUG) mcc$debug("unknown sound", sound, String.valueOf(location));
@@ -271,11 +291,11 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
             for (var e : playing.entrySet()) if (e.getValue() == instance) return e.getKey();
         }
         var location = instance.getLocation();
-        PositionedSoundRecord record = new PositionedSoundRecord(new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(), location.getPath()),
-                instance.getSound() == null ? 1.0F : instance.getVolume(), instance.getSound() == null ? 1.0F : instance.getPitch(),
-                (float) instance.getX(), (float) instance.getY(), (float) instance.getZ());
-        record.mcc$category = SoundCategory.mcc$of(instance.getSource());
-        return record;
+        return PositionedSoundRecord.mcc$view(new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(),
+                org.kylebeep.legacyconnector.v1_7_10.bridge.SoundNames1710.of(location)),
+                instance.getSound() == null ? 1.0F : instance.getVolume(), instance.getSound() == null ? 1.0F : instance.getPitch(), instance.isLooping(), instance.getDelay(),
+                instance.getAttenuation() == SoundInstance.Attenuation.NONE ? ISound.AttenuationType.NONE : ISound.AttenuationType.LINEAR,
+                (float) instance.getX(), (float) instance.getY(), (float) instance.getZ(), SoundCategory.mcc$of(instance.getSource()));
     }
 
     public void stopSound(ISound sound) {
@@ -286,14 +306,27 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
         if (instance != null) net.minecraft.client.Minecraft.getInstance().getSoundManager().stop(instance);
     }
 
-    /** The legacy sounds still playing, for the sound manager's {@code playingSounds} view (keyed by an id of the sound, as 1.7.10 keyed them by a UUID string). */
+    /** The sounds still playing, the game's own too, for the sound manager's {@code playingSounds} view (keyed by an id of the sound, as 1.7.10 keyed them by a UUID string). */
     java.util.Map<String, ISound> mcc$playingSounds() {
-        java.util.List<ISound> sounds;
+        return mcc$playingSounds(org.kylebeep.legacyconnector.core.client.EngineSounds.now(), this::isSoundPlaying);
+    }
+
+    java.util.Map<String, ISound> mcc$playingSounds(java.util.Collection<SoundInstance> engine, java.util.function.Predicate<ISound> plays) {
+        java.util.List<ISound> sounds, games = new java.util.ArrayList<>();
         synchronized (playing) {
             sounds = new java.util.ArrayList<>(playing.keySet());
+            var known = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<SoundInstance, Boolean>());
+            for (SoundInstance one : playing.values()) known.add(org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.playing(one));
+            for (SoundInstance one : engine) {
+                if (known.contains(one)) continue;
+                ISound view = mcc$legacy(one);
+                playing.put(view, one); // so that a mod can ask for it and stop it
+                games.add(view);
+            }
         }
         java.util.Map<String, ISound> out = new java.util.LinkedHashMap<>();
-        for (ISound s : sounds) if (s != null && isSoundPlaying(s)) out.put(Integer.toHexString(System.identityHashCode(s)), s);
+        for (ISound s : sounds) if (s != null && plays.test(s)) out.put(Integer.toHexString(System.identityHashCode(s)), s);
+        for (ISound s : games) out.put(Integer.toHexString(System.identityHashCode(s)), s);
         return out;
     }
 

@@ -31,13 +31,39 @@ public final class Registries1122R {
         legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.VillagerRegistry.mcc$registerVanilla();
     }
 
+    /**
+     * A registry typed by a class only the synthesizer has: its event goes out once the type is known. Before it, {@code holders} fills the mods' object
+     * holders: a handler reads the game's own potion types through them, and no field finds its registry before the type is known.
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static void postSynthesized(Consumer<Event> post) {
+    public static void postSynthesized(Registries1122.Reg reg, Runnable holders, Consumer<Event> post) {
         registerVanilla();
-        for (Registries1122.Reg reg : new Registries1122.Reg[] {Registries1122.POTION_TYPES, Registries1122.VILLAGER_PROFESSIONS}) {
-            if (reg.getRegistrySuperType() == null) continue;
-            post.accept(new RegistryEvent.Register(reg));
+        holders.run();
+        if (reg.getRegistrySuperType() != null) post.accept(new RegistryEvent.Register(reg));
+    }
+
+    /**
+     * The registries whose events follow those of blocks and items, in Forge's order: all of them, the mods' own among them, by name without regard to
+     * case ({@code GameData.fireRegistryEvents}). The recipes come later, with the recipe files.
+     */
+    public static java.util.List<Registries1122.Reg<?>> afterItems() {
+        java.util.List<java.util.Map.Entry<String, Registries1122.Reg<?>>> named = new java.util.ArrayList<>();
+        named.add(java.util.Map.entry("minecraft:biomes", Registries1122.BIOMES));
+        named.add(java.util.Map.entry("minecraft:dataserializers", Registries1122.DATA_SERIALIZERS));
+        named.add(java.util.Map.entry("minecraft:enchantments", Registries1122.ENCHANTMENTS));
+        named.add(java.util.Map.entry("minecraft:entities", Registries1122.ENTITIES));
+        named.add(java.util.Map.entry("minecraft:potions", Registries1122.POTIONS));
+        named.add(java.util.Map.entry("minecraft:potiontypes", Registries1122.POTION_TYPES));
+        named.add(java.util.Map.entry("minecraft:soundevents", Registries1122.SOUND_EVENTS));
+        named.add(java.util.Map.entry("minecraft:villagerprofessions", Registries1122.VILLAGER_PROFESSIONS));
+        for (var custom : Registries1122.customRegistries()) {
+            var name = Registries1122.customName(custom);
+            named.add(java.util.Map.entry(name == null ? "~" : name.toString(), custom));
         }
+        named.sort(java.util.Map.Entry.comparingByKey(String.CASE_INSENSITIVE_ORDER));
+        java.util.List<Registries1122.Reg<?>> out = new java.util.ArrayList<>(named.size());
+        for (var e : named) out.add(e.getValue());
+        return out;
     }
 
     /** Populate the 1.12 sound registry in its original order before taking the VANILLA stage. */

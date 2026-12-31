@@ -16,6 +16,11 @@ public final class CoreData implements GeneratedPack.Contributor {
         put(out, "data/legacyconnector/worldgen/placed_feature/legacy_biome.json", "{\"feature\":\"legacyconnector:legacy_biome\",\"placement\":[]}");
         put(out, "data/legacyconnector/worldgen/configured_feature/legacy_vanilla_biome.json", "{\"type\":\"legacyconnector:legacy_vanilla_biome\",\"config\":{}}");
         put(out, "data/legacyconnector/worldgen/placed_feature/legacy_vanilla_biome.json", "{\"feature\":\"legacyconnector:legacy_vanilla_biome\",\"placement\":[]}");
+        // a mod biome's flowers for bone meal; count 0: the land's flowers are its decorator's
+        put(out, "data/legacyconnector/worldgen/configured_feature/legacy_flowers.json", "{\"type\":\"minecraft:flower\",\"config\":{\"tries\":1,\"xz_spread\":0,\"y_spread\":0,"
+                + "\"feature\":{\"feature\":{\"type\":\"legacyconnector:legacy_flower\",\"config\":{}},\"placement\":[]}}}");
+        put(out, "data/legacyconnector/worldgen/placed_feature/legacy_flowers.json",
+                "{\"feature\":\"legacyconnector:legacy_flowers\",\"placement\":[{\"type\":\"minecraft:count\",\"count\":0}]}");
         // what 1.7.10 mods added to fishing (FishingHooks)
         put(out, "data/legacyconnector/loot_modifiers/legacy_fishing.json", org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyFishingLoot.MODIFIER_JSON);
         // legacy emulation mode (ores dropping themselves, no vanilla copper in loot); does nothing while the mode is off

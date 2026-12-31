@@ -55,7 +55,7 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
         if (be.getLevel() != null && (dispatcher.worldObj == null || dispatcher.worldObj.mcc$level() != be.getLevel())) {
             dispatcher.func_147543_a(World.mcc$wrap(be.getLevel()));
         }
-        refreshEnvironment(dispatcher, Minecraft.getInstance());
+        refreshEnvironment(dispatcher, Minecraft.getInstance(), partialTick);
         double x = be.getBlockPos().getX() - origin.x, y = be.getBlockPos().getY() - origin.y, z = be.getBlockPos().getZ() - origin.z;
         if (Math.abs(x) > FAR || Math.abs(y) > FAR || Math.abs(z) > FAR || org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(be.getLevel())) {
             // The block is not where the camera sees it: a moving Create contraption (contraption-local position in its render world)
@@ -152,9 +152,9 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
                 if (!org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesRender.TILE_RENDER.listed()
                         || !org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesRender.legacyTile(renderer, te, x, y, z, partialTick)) {
                     boolean audit = org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampling(renderer.getClass());
-                    long quads0 = audit ? RenderContext.quadCount() : 0;
+                    long quads0 = audit ? RenderContext.quadCount() : 0, draws0 = audit ? RenderContext.drawCount() : 0;
                     renderer.renderTileEntityAt(te, x, y, z, partialTick);
-                    if (audit) org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampled("tile entity", renderer.getClass(), RenderContext.quadCount() - quads0, RenderContext.texture());
+                    if (audit) org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampled("tile entity", renderer.getClass(), RenderContext.quadCount() - quads0, RenderContext.drawCount() - draws0, RenderContext.texture());
                 }
             }
         }
@@ -176,23 +176,33 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
     }
 
     /** The viewer and settings legacy renderers read from the dispatchers (rotationYaw of the camera entity, fancyGraphics). */
-    private static void refreshEnvironment(TileEntityRendererDispatcher dispatcher, Minecraft mc) {
+    private static void refreshEnvironment(TileEntityRendererDispatcher dispatcher, Minecraft mc, float partialTick) {
         var camera = mc.getCameraEntity();
         if (camera instanceof net.minecraft.world.entity.LivingEntity living) {
             var view = (legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(living);
             dispatcher.field_147551_g = view;
-            dispatcher.field_147562_h = camera.getYRot();
-            dispatcher.field_147563_i = camera.getXRot();
             var manager = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager.instance;
             manager.livingPlayer = view;
-            manager.playerViewY = camera.getYRot();
-            manager.playerViewX = camera.getXRot();
+            view(dispatcher, manager, camera, partialTick, mc.options.getCameraType() == net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
             manager.viewerPosX = dispatcher.field_147560_j;
             manager.viewerPosY = dispatcher.field_147561_k;
             manager.viewerPosZ = dispatcher.field_147558_l;
         }
         var manager = legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager.instance;
         if (manager.options == null) manager.options = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$gameSettings(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft());
+    }
+
+    /**
+     * Where the viewer looks, as both dispatchers' {@code cacheActiveRenderInfo} worked it out: between the ticks, and in the front view turned around for
+     * the entities' dispatcher only. Tile entity renderers turn labels and flat pictures to the camera by that one.
+     */
+    static void view(TileEntityRendererDispatcher tiles, legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager entities,
+            net.minecraft.world.entity.Entity viewer, float partialTick, boolean fromTheFront) {
+        float yaw = viewer.yRotO + (viewer.getYRot() - viewer.yRotO) * partialTick, pitch = viewer.xRotO + (viewer.getXRot() - viewer.xRotO) * partialTick;
+        tiles.field_147562_h = yaw;
+        tiles.field_147563_i = pitch;
+        entities.playerViewY = fromTheFront ? yaw + 180.0F : yaw;
+        entities.playerViewX = pitch;
     }
 
     @Override
@@ -230,8 +240,9 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
     @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox(LegacyBlockEntity be) {
         TileEntity te = be.legacy();
+        if (!TileEntityRendererDispatcher.instance.hasSpecialRenderer(te)) return BlockEntityRenderer.super.getRenderBoundingBox(be); // RenderGlobal asked only these
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        if (te == null || !placed(be, camera)) return BlockEntityRenderer.super.getRenderBoundingBox(be);
+        if (!placed(be, camera)) return BlockEntityRenderer.super.getRenderBoundingBox(be);
         try {
             var box = te.getRenderBoundingBox();
             if (box == null) return BlockEntityRenderer.super.getRenderBoundingBox(be);

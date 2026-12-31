@@ -412,6 +412,7 @@ public final class LegacyEntitySpawns {
                     if (entries == null) continue; // a type a mod added: only the biomes that know it have a list
                     for (var e : List.copyOf(entries)) {
                         if (e == null || e.itemWeight <= 0 || LegacyHosts.info(e.entityClass) == null) continue;
+                        if (e.mcc$registered == biome) continue; // an addSpawn one: it has its own modifier
                         found.putIfAbsent(new Key(e.entityClass, modern), new Found(type, biome, e.itemWeight, e.minGroupCount, e.maxGroupCount));
                     }
                 } catch (RuntimeException | LinkageError e) {

@@ -170,6 +170,21 @@ public class EntityList {
         }
     }
 
+    /**
+     * Whether {@link #ENTITY_EGGS} has an egg of the name, under the name 1.12.2 had for the mob when it is today's ({@code zombified_piglin}, {@code evoker}).
+     * A mob without an egg in 1.12.2 has one when today's game does; an egg a mod took out of the map is gone.
+     */
+    public static boolean mcc$hasEgg(ResourceLocation name) {
+        if (ENTITY_EGGS.containsKey(name)) return true;
+        var id = net.minecraft.resources.ResourceLocation.tryBuild(name.getNamespace(), name.getPath());
+        var type = id == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
+        if (type == null) return false;
+        ResourceLocation old = org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.legacyEntityKey(type);
+        if (!old.equals(name) && ENTITY_EGGS.containsKey(old)) return true;
+        boolean had = "minecraft".equals(old.getNamespace()) && ("," + EggMap.GAME).contains("," + old.getPath() + " ");
+        return !had && net.minecraft.world.item.SpawnEggItem.byId(type) != null;
+    }
+
     /** Registration of an entity: 1.8 eggs keyed by its global id move under its name now (see {@link EggMap}). */
     public static void mcc$entityRegistered() {
         ((EggMap) (Object) ENTITY_EGGS).resolvePending();
@@ -398,10 +413,13 @@ public class EntityList {
         }
     }
 
-    /** The modern type of a vanilla 1.12 entity name (renamed ids included), or null. */
+    /** The modern type of a 1.12 entity name, or null: a hosted mob's own, whatever id it got; the game's renamed ones included. */
     public static net.minecraft.world.entity.EntityType<?> mcc$modernType(ResourceLocation name) {
         if (name == null) return null;
-        String path = RENAMES.getOrDefault(name.getPath(), name.getPath());
+        EntityEntry entry = ForgeRegistries.ENTITIES.getValue(name);
+        var hosted = entry == null ? null : org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(entry.getEntityClass());
+        if (hosted != null) return hosted.type();
+        String path = "minecraft".equals(name.getNamespace()) ? modernVanillaPath(name.getPath()) : name.getPath();
         var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(name.getNamespace()), path);
         return id == null ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
     }
@@ -447,7 +465,12 @@ public class EntityList {
 
     /** Forge: whether the entity is registered under that name. */
     public static boolean isMatchingName(Entity entity, ResourceLocation name) {
-        return entity != null && name != null && name.equals(getKey(entity));
+        if (entity == null || name == null) return false;
+        // 1.12.2 registered no player, and answered for one by this name
+        if (entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) {
+            return "minecraft".equals(name.getNamespace()) && "player".equals(name.getPath());
+        }
+        return name.equals(getKey(entity));
     }
 
     /** 1.8: the name of a numeric entity id. */

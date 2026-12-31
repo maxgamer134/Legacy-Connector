@@ -28,6 +28,21 @@ public final class Jukebox1201 {
         return !jukebox.item.isEmpty() && jukebox.getSongPlayer().isPlaying();
     }
 
+    /** The field {@code tickCount}, counted from the start of the song: only its distance from {@link #recordStartedTick} said anything. */
+    public static long tickCount(JukeboxBlockEntity jukebox) {
+        return jukebox.getSongPlayer().getTicksSinceSongStarted();
+    }
+
+    /** The field {@code recordStartedTick} on the count of {@link #tickCount}. */
+    public static long recordStartedTick(JukeboxBlockEntity jukebox) {
+        return 0;
+    }
+
+    /** The field {@code ticksSinceLastEvent}: every 20 ticks the jukebox tells the game that it plays. */
+    public static int ticksSinceLastEvent(JukeboxBlockEntity jukebox) {
+        return (int) (jukebox.getSongPlayer().getTicksSinceSongStarted() % net.minecraft.world.item.JukeboxSongPlayer.PLAY_EVENT_INTERVAL_TICKS);
+    }
+
     private static final class Disc extends NonNullList<ItemStack> {
         Disc(JukeboxBlockEntity jukebox) {
             super(new AbstractList<>() {

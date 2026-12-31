@@ -158,6 +158,9 @@ Batch 21b (2026-12-22, n1152; unit tests only, nothing run in a game): fields of
 matches (`BlockPattern.PortalInfo`, `PortalForcer.findAndMoveToPortal`, `Portals1152`), a chunk's structures by name, `LevelData.getDimensionData` (saved with the overworld,
 `DimensionData1152`), sea pickle counts, `ZOMBIE_PIGMAN_*` sounds. For 1.14.4 to 1.20.1: teleporters that place the traveller themselves (`DimensionTravel1201`) and the meat
 flag of foods (`FoodMeat1201`). Details and open points: `docs/agent-notes/worker-n1152-2026-12-22-b21b.md`.
+- Block ticks (1.13.2 to 1.15.2, `Ticks1152`): until 1.15.2 a random tick was the block's `tick`, where the game's ice melted, grass spread and crops grew; 1.16 moved
+  that into `randomTick`. `super.tick`, `block.tick` and `state.tick` do both again, a mod's class below such a block gets its own `tick` at random, and stairs made
+  of ice or grass melt, spread and die. Not seen in a game.
 
 ## Limits
 

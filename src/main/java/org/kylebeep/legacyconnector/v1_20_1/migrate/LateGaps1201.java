@@ -143,8 +143,9 @@ public final class LateGaps1201 {
         return GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dimension), new BlockPos(pos.getInt("X"), pos.getInt("Y"), pos.getInt("Z")));
     }
 
-    /** {@code MobEffect.setFactorDataFactory(factory)}: the data's padding is the length of 1.21.1's fade in and out. */
+    /** {@code MobEffect.setFactorDataFactory(factory)}: every instance gets its data; the padding is also the length of 1.21.1's fade in and out. */
     public static MobEffect setFactorDataFactory(MobEffect effect, Supplier<?> factory) {
+        FactorData1201.factory(effect, factory);
         return factory.get() instanceof LegacyFactorData data ? effect.setBlendDuration(data.paddingDuration) : effect;
     }
 

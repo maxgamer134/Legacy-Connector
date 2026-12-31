@@ -87,6 +87,25 @@ public final class StatesBridge1122 {
     /** Counts {@link #forgetLegacy} calls. */
     private static final java.util.concurrent.atomic.AtomicInteger LEGACY_CHANGES = new java.util.concurrent.atomic.AtomicInteger();
 
+    /**
+     * What stops {@code World.getTopSolidOrLiquidBlock}: a material that blocks movement, of a block that says it is neither leaves nor foliage there. A
+     * block no 1.12.2 mod made answers by its modern kind.
+     */
+    public static boolean isGround(legacyconnector.v1_12_2.net.minecraft.world.World world, BlockState state, net.minecraft.core.BlockPos p, int shift) {
+        if (state.getBlock() instanceof Legacy1122Block) {
+            IBlockState legacy = toLegacy(state);
+            try {
+                if (!legacy.getMaterial().blocksMovement()) return false;
+                var pos = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(p.getX(), p.getY() - shift, p.getZ());
+                return !legacy.getBlock().isLeaves(legacy, world, pos) && !legacy.getBlock().isFoliage(world, pos);
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("getTopSolidOrLiquidBlock", legacy.getBlock(), e, null);
+            }
+        }
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.SurfaceBlocks.blocksMovement(state)
+                && !org.kylebeep.legacyconnector.v1_7_10.bridge.SurfaceBlocks.leaves(state);
+    }
+
     public static IBlockState toLegacy(BlockState state) {
         state = org.kylebeep.legacyconnector.api.internal.BlockReadAs.as1122(state); // an addon's read-as pairing (LegacyBlocks.readAs)
         // a vanilla block a mod replaced in the registry (VanillaSwap1122): the mod's block's state of the same metadata
@@ -252,15 +271,22 @@ public final class StatesBridge1122 {
         }
     }
 
+    /** Whether a block's states can carry an animation (Forge's {@code forge_animation}), so that its renderer draws the parts that move. */
+    public static boolean animated(legacyconnector.v1_12_2.net.minecraft.block.Block block) {
+        return block.getBlockState() instanceof legacyconnector.v1_12_2.net.minecraftforge.common.property.ExtendedBlockState container
+                && container.getUnlistedProperties().contains(legacyconnector.v1_12_2.net.minecraftforge.common.property.Properties.AnimationProperty);
+    }
+
     /**
      * The block's own state instance with the properties of a state some mod wrapped or copied (EnderIO's BlockStateWrapperBase delegates the
      * properties to the state it wraps but is not equal to it): lookups by state identity and equals need the container's instance.
      */
     public static IBlockState canonical(IBlockState state) {
-        if (state == null || state instanceof legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.StateImplementation) return state;
+        if (state == null || state.getClass() == legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.StateImplementation.class) return state;
         // the unlisted properties of an extended state are render data, not part of the state's identity
         if (state instanceof legacyconnector.v1_12_2.net.minecraftforge.common.property.IExtendedBlockState extended && extended.getClean() != null
                 && extended.getClean() != state) return canonical(extended.getClean());
+        if (state instanceof legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.StateImplementation) return state;
         try {
             IBlockState out = state.getBlock().getDefaultState();
             for (var e : state.getProperties().entrySet()) out = withValue(out, e.getKey(), e.getValue());
@@ -327,7 +353,8 @@ public final class StatesBridge1122 {
                 if (id < 0 && state.getPropertyKeys().isEmpty()) return out;
                 if (id >= 0) {
                     BlockState flat = VanillaFlattening.state(id, legacy.getMetaFromState(state) & 15);
-                    if (flat != null && !flat.isAir()) out = flat;
+                    // today's stone slab and stone stairs have names 1.12.2 used for other blocks: they stay themselves
+                    if (flat != null && !flat.isAir() && (legacy.mcc$vanilla != null || flat.is(vanilla))) out = flat;
                 } else {
                     BlockState foreign = org.kylebeep.legacyconnector.core.crossversion.CrossVersion.foreignState("1.12.2", vanilla, legacy.getMetaFromState(state) & 15);
                     if (foreign != null && !foreign.isAir()) out = foreign;

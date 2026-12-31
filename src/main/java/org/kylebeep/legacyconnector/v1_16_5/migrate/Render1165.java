@@ -635,10 +635,6 @@ public final class Render1165 {
         }
     }
 
-    /** {@code super.renderToolTip(...)}: 1.16's base widget drew nothing. */
-    public static void noToolTip(Object widget, Object pose, int mouseX, int mouseY) {
-    }
-
     // ---- batch 9 ------------------------------------------------------------------------------------------------------------------------------
 
     /** The random a sound takes since 1.19 ({@code new SimpleSoundInstance(...)} built one itself). */

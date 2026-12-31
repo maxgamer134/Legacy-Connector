@@ -115,6 +115,58 @@ class OwnSpriteTicks1710Test {
         assertFalse(OwnSpriteTicks1710.ownsTicks(TextureAtlas.LOCATION_PARTICLES, net.minecraft.resources.ResourceLocation.parse(own.mcc$modernName())));
     }
 
+    /** The block atlas, without GL. */
+    private static class Blocks extends TextureAtlas {
+        Blocks() {
+            super(LOCATION_BLOCKS);
+        }
+
+        @Override
+        public void bind() {}
+
+        @Override
+        public int getId() {
+            return 77;
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceLocation location() {
+            return LOCATION_BLOCKS;
+        }
+    }
+
+    /** A class that uploads through GL11 itself: its GL calls bind the texture noted last, which has to be the atlas whatever was bound before the tick. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theAtlasIsTheBoundTextureForItsOwnGlCalls() throws ReflectiveOperationException {
+        List<Integer> bound = new ArrayList<>();
+        class Own extends OwnAnswers1710.Turning {
+            Own(String name) {
+                super(name);
+            }
+
+            @Override
+            public void updateAnimation() {
+                bound.add(RenderContext.mcc$boundById());
+                RenderContext.mcc$boundById(5); // it binds something else
+            }
+        }
+        var field = OwnSpriteTicks1710.class.getDeclaredField("TICKED");
+        field.setAccessible(true);
+        var ticked = (List<legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureAtlasSprite>) field.get(null);
+        var own = List.of(new Own("lctest:first"), new Own("lctest:second"));
+        int before = RenderContext.mcc$boundById();
+        ticked.addAll(own);
+        try {
+            RenderContext.mcc$boundById(-1); // the last texture was bound by its name
+            OwnSpriteTicks1710.tick(org.kylebeep.legacyconnector.Allocated.of(Blocks.class), 0);
+            assertEquals(List.of(77, 77), bound);
+        } finally {
+            ticked.removeAll(own);
+            RenderContext.mcc$boundById(before);
+        }
+    }
+
     /** A pack held in memory. */
     public static class Pack extends AbstractResourcePack {
         public Pack() {

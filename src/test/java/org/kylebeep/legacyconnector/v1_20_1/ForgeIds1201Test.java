@@ -58,8 +58,27 @@ class ForgeIds1201Test {
     @Test
     void aForgePartialNbtIngredientDecodes() {
         var json = JsonParser.parseString("{\"item\": \"minecraft:diamond_sword\", \"nbt\": \"{Damage: 0}\"}");
-        var decoded = ForgeIds1201.nbtCodec("forge:partial_nbt").codec().parse(JsonOps.INSTANCE, json).getOrThrow();
+        var decoded = org.kylebeep.legacyconnector.v1_20_1.migrate.PartialNbtIngredient1201.TYPE.codec().codec().parse(JsonOps.INSTANCE, json).getOrThrow();
         assertTrue(decoded.test(new ItemStack(Items.DIAMOND_SWORD)));
         assertTrue(!decoded.test(new ItemStack(Items.IRON_SWORD)));
+    }
+
+    /** Written and read again as itself (the recipe sync does both), with the number types of its tag. */
+    @Test
+    void aForgeStrictNbtIngredientGoesBothWays() {
+        org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.remember(net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(
+                BuiltInRegistries.ITEM.asLookup(), BuiltInRegistries.DATA_COMPONENT_TYPE.asLookup())));
+        var codec = ForgeIds1201.STRICT_TYPE.codec().codec();
+        var read = codec.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"item\":\"minecraft:stick\",\"count\":2,\"nbt\":\"{a:1b,b:[I;1,2],c:{d:2.5f}}\"}")).getOrThrow();
+        assertEquals(ForgeIds1201.STRICT_TYPE, read.getType());
+        assertEquals(2, read.getItems().findFirst().orElseThrow().getCount());
+        write(codec, JsonOps.INSTANCE, read);
+        write(codec, net.minecraft.nbt.NbtOps.INSTANCE, read);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <T> void write(com.mojang.serialization.Codec codec, com.mojang.serialization.DynamicOps<T> ops, Object ingredient) {
+        T written = ((com.mojang.serialization.Codec<Object>) codec).encodeStart(ops, ingredient).getOrThrow();
+        assertEquals(ingredient, codec.parse(ops, written).getOrThrow());
     }
 }

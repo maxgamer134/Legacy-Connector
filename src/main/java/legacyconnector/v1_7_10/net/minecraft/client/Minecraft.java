@@ -80,11 +80,12 @@ public class Minecraft {
     /** The achievement popup (mods announce achievements they award themselves). */
     public final legacyconnector.v1_7_10.net.minecraft.client.gui.achievement.GuiAchievement guiAchievement =
             new legacyconnector.v1_7_10.net.minecraft.client.gui.achievement.GuiAchievement();
-    public final legacyconnector.v1_7_10.net.minecraft.client.gui.GuiIngame ingameGUI = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiIngame();
+    public legacyconnector.v1_7_10.net.minecraft.client.gui.GuiIngame ingameGUI = new legacyconnector.v1_7_10.net.minecraftforge.client.GuiIngameForge();
     /** Mods replace it with their own subclass (by reflection, as it was a plain field). */
     public legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP playerController = new legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP();
     public legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal renderGlobal = new legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderGlobal();
     public FontRenderer fontRenderer = FontRenderer.INSTANCE;
+    /** The enchanting table's alphabet; the game's own font until {@link FontRenderer#mcc$registerGameFont} (after preInit, as in startGame). */
     public FontRenderer standardGalacticFontRenderer = FontRenderer.INSTANCE;
     public final legacyconnector.v1_7_10.net.minecraft.profiler.Profiler mcProfiler = legacyconnector.v1_7_10.net.minecraft.profiler.Profiler.INSTANCE;
     public final legacyconnector.v1_7_10.net.minecraft.client.particle.EffectRenderer effectRenderer =
@@ -293,6 +294,11 @@ public class Minecraft {
         return page != null ? page : ClientGui.currentLegacyScreen();
     }
 
+    /** Mods assign the field to show or close a screen without the open/close callbacks; showing it properly is the closest. */
+    public static void mcc$set$currentScreen(Minecraft m, GuiScreen screen) {
+        if (screen != mcc$get$currentScreen(m)) ClientGui.assigned(screen);
+    }
+
     /** The entity the camera follows (the local player unless a mod/spectating changed it). */
     public static legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase mcc$get$renderViewEntity(Minecraft m) {
         var camera = mc().getCameraEntity();
@@ -306,6 +312,8 @@ public class Minecraft {
     public static void mcc$set$renderViewEntity(Minecraft m, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity) {
         net.minecraft.world.entity.Entity modern = entity == null ? null : entity.mcc$entity;
         if (modern == null && entity != null) modern = org.kylebeep.legacyconnector.v1_7_10.client.LegacyViewEntities.view(entity);
+        // a stand-in is at the eyes itself
+        org.kylebeep.legacyconnector.client.OldMobView.from1710(modern, entity != null && entity.mcc$entity == null ? 0.0F : org.kylebeep.legacyconnector.client.OldMobView.EYES_1710);
         mc().setCameraEntity(modern != null ? modern : org.kylebeep.legacyconnector.v1_7_10.client.ClientPlayers.local());
     }
 

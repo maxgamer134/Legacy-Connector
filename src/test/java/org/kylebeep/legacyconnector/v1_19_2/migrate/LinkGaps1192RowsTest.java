@@ -54,6 +54,7 @@ class LinkGaps1192RowsTest {
         // 152: and the super call of a screen's own renderTooltipInternal
         // 154: and the reads of FolderRepositorySource.folder and ChunkGenerator.placementsForStructure
         // 155: and Forge's getTooltipFont
-        assertEquals(155, checked);
+        // 154: PlaceRecipe.placeRecipe goes by the row of 1.20.1, which keeps the super call (BridgedSuperCallTest)
+        assertEquals(154, checked);
     }
 }

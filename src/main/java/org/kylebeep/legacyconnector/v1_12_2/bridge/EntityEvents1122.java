@@ -23,6 +23,21 @@ public final class EntityEvents1122 {
     private static final ThreadLocal<Boolean> IN_TARGET = ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static boolean registered;
 
+    /** Runs what fires the modern target event for a change the legacy handlers were already told of. */
+    public static void mcc$targetTold(Runnable modern) {
+        boolean before = IN_TARGET.get();
+        IN_TARGET.set(Boolean.TRUE);
+        try {
+            modern.run();
+        } finally {
+            IN_TARGET.set(before);
+        }
+    }
+
+    static boolean mcc$targetWasTold() {
+        return IN_TARGET.get();
+    }
+
     private EntityEvents1122() {}
 
     private static boolean wants(Class<? extends Event> type) {

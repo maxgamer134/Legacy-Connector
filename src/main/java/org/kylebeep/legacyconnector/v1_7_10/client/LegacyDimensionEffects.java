@@ -34,7 +34,7 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
     }
 
     /** The provider of the level the player is in, when it is a mod dimension; null otherwise. */
-    private static WorldProvider provider() {
+    static WorldProvider provider() {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || !(level.effects() instanceof LegacyDimensionEffects) || LegacyDimensions.idOf(level.dimension().location()) == null) return null;
         try {
@@ -130,6 +130,18 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
             return;
         }
         org.kylebeep.legacyconnector.client.LowerSky.draw(e);
+    }
+
+    /** {@link #provider} if the bottom of its dimension has the old dark particles and close fog; null otherwise. */
+    static WorldProvider withVoidFog() {
+        WorldProvider p = provider();
+        if (p == null || FAILED.contains(p.getClass().getName() + ":voidParticles")) return null;
+        try {
+            return p.getWorldHasVoidParticles() ? p : null;
+        } catch (RuntimeException | LinkageError e) {
+            fail(p, "voidParticles", e);
+            return null;
+        }
     }
 
     /** How fast the fog darkens towards the bottom of the world, for a provider that overrides {@code getVoidFogYFactor} (1: no dark below floating land). */

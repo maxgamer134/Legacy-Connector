@@ -181,6 +181,26 @@ class ScreenButtons1122Test {
         assertTrue(difficulty.visible);
     }
 
+    /** A screen of the game a mod made itself and opened: the mod's object has the buttons of the screen that is shown for it, and its size. */
+    @Test
+    void theObjectTheModMadeHasTheButtonsShown() throws ReflectiveOperationException {
+        var made = new legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen() {};
+        var twin = ScreenEvents1122.class.getDeclaredMethod("twin", Screen.class, legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen.class);
+        twin.setAccessible(true);
+        Shown options = new Shown("Done");
+        twin.invoke(null, options, made);
+        options.initEvents();
+        assertEquals(List.of("Done"), made.mcc$buttons().stream().map(b -> b.displayString).toList(), "without a listener of the init events");
+        assertEquals(400, made.width);
+        assertEquals(300, made.height);
+        mod.init = e -> e.getButtonList().add(new GuiButton(77, 0, 0, 50, 20, "Mod"));
+        options.initEvents();
+        assertEquals(List.of("Done", "Mod"), made.mcc$buttons().stream().map(b -> b.displayString).toList());
+        made.mcc$buttons().removeIf(b -> b.id == 77);
+        options.frame();
+        assertEquals(List.of(), options.modButtons(), "it is the one list");
+    }
+
     /** World creation takes the widgets of a tab off the screen and puts the next tab's on, without an init. */
     @Test
     void theButtonsOfAnotherTabAreNotPressed() {

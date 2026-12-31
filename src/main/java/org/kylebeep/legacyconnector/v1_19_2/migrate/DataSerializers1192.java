@@ -10,6 +10,12 @@ import net.minecraft.network.syncher.EntityDataSerializer;
 public final class DataSerializers1192 {
     private DataSerializers1192() {}
 
+    /** {@code ForgeRegistries.DATA_SERIALIZERS} up to Forge 39, where the field is the registry itself and not a supplier of it. */
+    @SuppressWarnings("rawtypes")
+    public static legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry registry() {
+        return legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistries.ENTITY_DATA_SERIALIZERS.get();
+    }
+
     public static EntityDataSerializer<?> entry(EntityDataSerializer<?> serializer) {
         return serializer;
     }

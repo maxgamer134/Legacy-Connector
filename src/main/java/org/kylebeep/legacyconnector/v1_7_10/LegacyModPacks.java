@@ -288,6 +288,10 @@ public final class LegacyModPacks extends AbstractPackResources {
         if (type != PackType.CLIENT_RESOURCES) return null;
         var legacy = new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(), location.getPath());
         List<IResourcePack> added = kind.added();
+        if (!added.isEmpty()) {
+            IoSupplier<InputStream> words = words(added, location);
+            if (words != null) return words;
+        }
         for (int i = added.size() - 1; i >= 0; i--) { // the newest wins
             try {
                 if (added.get(i).resourceExists(legacy)) return serve(added.get(i), legacy, location);
@@ -307,6 +311,30 @@ public final class LegacyModPacks extends AbstractPackResources {
             return serve(pair[0], legacy, location);
         }
         return null;
+    }
+
+    /**
+     * A language file of the packs mods added: 1.7.10 read {@code lang/en_US.lang} of every pack, the newer ones over the older; the game asks for one
+     * file, {@code lang/en_us.json}, and all these packs are one to it. Null for any other file.
+     */
+    static IoSupplier<InputStream> words(List<IResourcePack> packs, ResourceLocation location) {
+        String old = org.kylebeep.legacyconnector.core.pack.AddedLanguage.oldName(location.getPath());
+        if (old == null) return null;
+        int region = old.lastIndexOf('_');
+        String named = region < 0 ? old : old.substring(0, region) + old.substring(region, old.length() - ".lang".length()).toUpperCase(java.util.Locale.ROOT) + ".lang";
+        List<IoSupplier<InputStream>> jsons = new ArrayList<>(), langs = new ArrayList<>();
+        for (IResourcePack pack : packs) {
+            for (String path : new String[] {location.getPath(), old, named}) {
+                if (path == named && named.equals(old)) continue;
+                var legacy = new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(), path);
+                try {
+                    if (pack.resourceExists(legacy)) (path.endsWith(".json") ? jsons : langs).add(() -> pack.getInputStream(legacy));
+                } catch (RuntimeException | LinkageError ignored) {
+                    // a broken pack serves nothing
+                }
+            }
+        }
+        return org.kylebeep.legacyconnector.core.pack.AddedLanguage.of(jsons, langs);
     }
 
     private static IoSupplier<InputStream> serve(IResourcePack pack, legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation legacy, ResourceLocation location) {

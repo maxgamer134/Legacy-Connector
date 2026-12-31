@@ -194,7 +194,8 @@ public class EntityList {
     }
 
     private static Entity mcc$createModern(NBTTagCompound tag, World world) {
-        try {
+        try (var reading = new org.kylebeep.legacyconnector.core.EntityLegacyData.Reading(null,
+                org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.EXTENDED_KEY, tag.mcc$modern())) {
             net.minecraft.world.level.Level level = world == null ? null : world.mcc$fullLevel();
             if (level == null) return null;
             Entity made = net.minecraft.world.entity.EntityType.create(org.kylebeep.legacyconnector.core.SavedName.present(Entity.mcc$present(tag.mcc$modern(), null), level.registryAccess()), level)

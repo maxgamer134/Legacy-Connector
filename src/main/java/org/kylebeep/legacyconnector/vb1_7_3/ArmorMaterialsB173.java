@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
+import org.kylebeep.legacyconnector.core.registry.ArmorMaterialEntries;
 
 /** ModLoader armor texture prefixes become native armor-material layers using the original PNG bytes. */
 public final class ArmorMaterialsB173 {
@@ -92,8 +93,11 @@ public final class ArmorMaterialsB173 {
                     &&Files.isRegularFile(mod.container.getModInfo().getOwningFile().getFile().findResource("armor",prefix+"_1.png"))){replacement=true;break;}
             if(!replacement)asset=ResourceLocation.withDefaultNamespace(vanilla);
         }
-        return Holder.direct(new ArmorMaterial(Map.of(type(armor.equipmentSlot),armor.maxProtection),0,
-                net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC,()->net.minecraft.world.item.crafting.Ingredient.EMPTY,
-                List.of(new ArmorMaterial.Layer(asset)),0,0));
+        // The entry is named by the slot alone: a mod may add its armor names on the client only, and both sides must register the same id.
+        var type=type(armor.equipmentSlot);
+        return ArmorMaterialEntries.register(ResourceLocation.fromNamespaceAndPath(namespace,"beta/armor_"+type.getName()),
+                new ArmorMaterial(Map.of(type,armor.maxProtection),0,
+                        net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC,()->net.minecraft.world.item.crafting.Ingredient.EMPTY,
+                        List.of(new ArmorMaterial.Layer(asset)),0,0));
     }
 }

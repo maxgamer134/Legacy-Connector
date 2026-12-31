@@ -37,17 +37,29 @@ public final class OldCommands1710 {
     /** The same with at least the permission of a level: a mod that called a command's {@code processCommand} itself was not asked for any. Without a sender it is the server's. */
     public static int run(net.minecraft.server.MinecraftServer server, ICommandSender sender, String line, int atLeast) {
         if (server == null) return 0;
-        if (sender == null) return atLeast == 0 ? 0 : NativeCommands.run(server.createCommandSourceStack(), translate("/" + line));
+        boolean raining = server.overworld().getLevelData().isRaining();
+        if (sender == null) return atLeast == 0 ? 0 : NativeCommands.run(server.createCommandSourceStack(), NativeCommands.downfall(translate("/" + line), raining));
         var world = sender.getEntityWorld();
         var level = world != null && world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel l ? l : server.overworld();
         var entity = sender instanceof legacyconnector.v1_7_10.net.minecraft.entity.Entity e ? e.mcc$entity() : null;
         var block = sender.getPlayerCoordinates();
         Vec3 at = entity != null ? entity.position() : block == null ? Vec3.ZERO : new Vec3(block.posX + 0.5D, block.posY, block.posZ + 0.5D);
         // a player typed what a command block holds
-        String now = atLeast == 0 && sender instanceof CommandBlockLogic ? line : translate("/" + line), name = now.split(" ", 2)[0];
+        String now = NativeCommands.downfall(atLeast == 0 && sender instanceof CommandBlockLogic ? line : translate("/" + line), raining), name = now.split(" ", 2)[0];
         boolean feedback = !(entity instanceof net.minecraft.world.entity.player.Player) || level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_SENDCOMMANDFEEDBACK);
-        return NativeCommands.run(NativeCommands.source(server, level, at, entity, NativeCommands.permission(p -> p <= atLeast || sender.canCommandSenderUseCommand(p, name)),
-                sender.getCommandSenderName(), feedback, message -> sender.addChatMessage(IChatComponent.mcc$fromModern(message))), now);
+        var answers = new OldAnswers1710(line);
+        boolean read = OldAnswers1710.read(sender);
+        var source = NativeCommands.source(server, level, at, entity, NativeCommands.permission(p -> p <= atLeast || sender.canCommandSenderUseCommand(p, name)),
+                sender.getCommandSenderName(), feedback, message -> {
+                    var old = read ? IChatComponent.mcc$fromModern(message) : answers.old(message);
+                    if (old != null) sender.addChatMessage(old);
+                });
+        answers.runs(server.getCommands().getDispatcher(), source, now);
+        var command = server.getCommands().getDispatcher().getRoot().getChild(name);
+        String refused = read ? null : command == null ? "commands.generic.notFound" : command.canUse(source) ? null : "commands.generic.permission";
+        if (refused == null) return NativeCommands.run(source, now);
+        sender.addChatMessage(answers.text(refused, true));
+        return 0;
     }
 
     public static String translate(String line) {

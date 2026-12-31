@@ -191,6 +191,12 @@ public final class LegacyFieldOrder {
     }
 
     /** The legacy version and internal game class name of a shim class, or null for any other class. */
+    /** The names of the fields the original of this shim class declared, or null when it is no game class or the version's table does not have it. */
+    public static String[] fieldNames(Class<?> type) {
+        String[] legacy = legacyName(type);
+        return legacy == null ? null : table(legacy[0]).get(legacy[1]);
+    }
+
     static String[] legacyName(Class<?> type) {
         String name = type.getName();
         for (String[] shim : SHIMS) {

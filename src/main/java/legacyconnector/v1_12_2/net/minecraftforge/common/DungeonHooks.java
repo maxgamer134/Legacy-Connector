@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 
 /**
  * The weighted list of mobs dungeon spawners get (vanilla's skeleton, zombie, zombie, spider by default). Mods add and remove
- * their mobs; the list is what {@link #getRandomDungeonMob} picks from. The modern dungeon feature picks its own mob.
+ * their mobs; the list is what {@link #getRandomDungeonMob} picks from, and what the mods changed goes to the game's own monster rooms too.
  */
 public class DungeonHooks {
     private static final List<DungeonMob> dungeonMobs = new ArrayList<>();
@@ -40,6 +40,18 @@ public class DungeonHooks {
             }
         }
         return 0;
+    }
+
+    /** What the mods changed in the list, for the game's own monster rooms. */
+    public static void mcc$changes(java.util.Map<net.minecraft.resources.ResourceLocation, Integer> out) {
+        java.util.Map<net.minecraft.resources.ResourceLocation, Integer> list = new java.util.HashMap<>();
+        synchronized (dungeonMobs) {
+            for (DungeonMob mob : dungeonMobs) {
+                var type = legacyconnector.v1_12_2.net.minecraft.entity.EntityList.mcc$modernType(mob.type);
+                if (type != null) list.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), mob.itemWeight, Integer::sum);
+            }
+        }
+        org.kylebeep.legacyconnector.core.worldgen.DungeonMobWeights.changes(list, out);
     }
 
     public static ResourceLocation getRandomDungeonMob(Random rand) {

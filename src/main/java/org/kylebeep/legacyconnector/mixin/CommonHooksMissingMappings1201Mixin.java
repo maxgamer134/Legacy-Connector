@@ -29,10 +29,12 @@ public abstract class CommonHooksMissingMappings1201Mixin {
         org.kylebeep.legacyconnector.core.MissingContent.onLevelRead(rootTag);
         org.kylebeep.legacyconnector.core.WorldNotes.onLevelRead(rootTag, levelDirectory.path());
         org.kylebeep.legacyconnector.core.numbers.SavedNumbers.onLevelRead(rootTag, levelDirectory.dataFile());
+        org.kylebeep.legacyconnector.core.UnreadWorld.onLevelRead(levelDirectory.path());
     }
 
     @Inject(method = "writeAdditionalLevelSaveData", at = @At("TAIL"))
     private static void legacyconnector$registrySnapshot(WorldData worldData, CompoundTag levelTag, CallbackInfo ci) {
+        if (org.kylebeep.legacyconnector.core.UnreadWorld.keep(levelTag)) return;
         MissingMappings1201.onLevelWrite(levelTag);
         org.kylebeep.legacyconnector.core.MissingContent.onLevelWrite(levelTag);
         org.kylebeep.legacyconnector.core.UnitWorlds.onLevelWrite(levelTag);

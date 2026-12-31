@@ -6,6 +6,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.EffectNbt1201;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.FactorData1201;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -36,6 +37,7 @@ public abstract class EffectNbtLegacy1201Mixin implements EffectNbt1201.Details 
         if (hiddenEffect != null && tag.contains("hidden_effect", Tag.TAG_COMPOUND)) {
             ((EffectNbt1201.Details) hiddenEffect).legacyconnector$written(tag.getCompound("hidden_effect"));
         }
+        FactorData1201.write((MobEffectInstance) (Object) this, tag);
         this.writeDetailsTo(tag);
     }
 
@@ -44,6 +46,7 @@ public abstract class EffectNbtLegacy1201Mixin implements EffectNbt1201.Details 
         if (hiddenEffect != null && tag.contains("hidden_effect", Tag.TAG_COMPOUND)) {
             hiddenEffect = ((EffectNbt1201.Details) hiddenEffect).legacyconnector$read(tag.getCompound("hidden_effect"));
         }
+        FactorData1201.read((MobEffectInstance) (Object) this, tag);
         EffectNbt1201.read((MobEffectInstance) (Object) this);
         return loadSpecifiedEffect(this.getEffect().value(), tag);
     }

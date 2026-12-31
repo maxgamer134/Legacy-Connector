@@ -63,6 +63,15 @@ public final class ModernAccess {
         if (Wolves.SET_COLLAR_COLOR != null) call(Wolves.SET_COLLAR_COLOR, wolf, null, color);
     }
 
+    private static final class Blazes {
+        static final Method SET_CHARGED = find(net.minecraft.world.entity.monster.Blaze.class, "setCharged", boolean.class);
+    }
+
+    /** Sets a blaze alight, as before it shoots. */
+    public static void setCharged(net.minecraft.world.entity.monster.Blaze blaze, boolean charged) {
+        call(Blazes.SET_CHARGED, blaze, null, charged);
+    }
+
     private static final class Pigs {
         static final java.lang.reflect.Field STEERING = findField(net.minecraft.world.entity.animal.Pig.class, "steering");
     }

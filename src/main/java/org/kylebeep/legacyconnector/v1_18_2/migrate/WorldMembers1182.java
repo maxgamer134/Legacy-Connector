@@ -20,6 +20,7 @@ import net.minecraft.world.level.biome.FeatureSorter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import org.kylebeep.legacyconnector.mixin.BiomeSourcePossibleBiomesAccessor;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.AskedOverrides1201;
 
 /**
  * 1.18.2 game members that 1.19 or later moved or removed (forward stage B, mc-calls.tsv). Each answers what 1.18.2's own code answered.
@@ -46,6 +47,8 @@ public final class WorldMembers1182 {
 
     /** 1.17-1.18 {@code Mob.getMeleeAttackRangeSqr(target)}: twice the mob's width, squared, plus the target's width (1.20 checks boxes instead). */
     public static double meleeAttackRangeSqr(Mob mob, LivingEntity target) {
+        var own = AskedOverrides1201.own(mob, AskedOverrides1201.MeleeRange.class, "getMeleeAttackRangeSqr(Lnet/minecraft/world/entity/LivingEntity;)D");
+        if (own != null) return own.getMeleeAttackRangeSqr(target);
         float reach = mob.getBbWidth() * 2.0F;
         return reach * reach + target.getBbWidth();
     }

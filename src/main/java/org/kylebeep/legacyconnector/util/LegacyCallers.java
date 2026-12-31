@@ -139,6 +139,50 @@ public final class LegacyCallers {
         });
     }
 
+    private static final java.util.Map<Object, String> FORGE_VERSION = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The Minecraft version of the Forge a translated mod was written with (1.13.2 to 1.20.1), for what Forge itself changed in the game: {@code owner} is a
+     * class of the mod's jar. The empty string for a class of no translated jar and for a Fabric mod's, which knew the plain game.
+     */
+    public static String forgeOf(Class<?> owner) {
+        if (!owner.getModule().isNamed()) return "";
+        return FORGE_VERSION.computeIfAbsent(owner.getModule(), m -> {
+            if (!fromTranslatedJar(owner)) return "";
+            try (java.io.InputStream in = owner.getModule().getResourceAsStream(PROVENANCE)) {
+                return in == null ? "" : forgeOf(com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject());
+            } catch (java.io.IOException | RuntimeException e) {
+                return "";
+            }
+        });
+    }
+
+    /** {@link #forgeOf(Class)} of the mod that owns a registry namespace: for a plain game object whose class tells nothing. Kept only once the mods are loaded. */
+    public static String forgeOf(String namespace) {
+        String known = FORGE_VERSION.get(namespace);
+        if (known != null) return known;
+        var mods = net.neoforged.fml.ModList.get();
+        if (mods == null) return "";
+        String version = "";
+        var file = mods.getModFileById(namespace);
+        var path = file == null ? null : file.getFile().findResource(PROVENANCE);
+        if (path != null && java.nio.file.Files.isRegularFile(path)) {
+            try (var in = java.nio.file.Files.newBufferedReader(path)) {
+                version = forgeOf(com.google.gson.JsonParser.parseReader(in).getAsJsonObject());
+            } catch (java.io.IOException | RuntimeException e) {
+                version = "";
+            }
+        }
+        FORGE_VERSION.put(namespace, version);
+        return version;
+    }
+
+    static String forgeOf(com.google.gson.JsonObject provenance) {
+        if (provenance.has("modLoader") && provenance.get("modLoader").getAsString().equals("fabric")) return "";
+        String source = exactSource(provenance);
+        return !source.isEmpty() ? source : provenance.has("legacyVersion") ? provenance.get("legacyVersion").getAsString() : "";
+    }
+
     private static final java.util.Map<String, Boolean> IN_PLACE = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**

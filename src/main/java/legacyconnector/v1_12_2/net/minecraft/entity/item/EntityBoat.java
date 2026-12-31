@@ -383,9 +383,17 @@ public class EntityBoat extends Entity {
                 return inside ? at.getY() + own.legacy().getBlockLiquidHeight(world, pos, org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(state), water) : Double.NaN;
             }
         }
-        var fluid = state.getFluidState();
+        var fluid = mcc$water(level, at);
         if (!fluid.is(net.minecraft.tags.FluidTags.WATER) && !org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.carriesBoats(fluid)) return Double.NaN;
+        // a 1.7.10 mod's liquid holds no fluid of the game, so the game does not know that one lies on another (getBlockLiquidHeight: then it is full)
+        if (state.getFluidState().isEmpty()) return at.getY() + (mcc$water(level, at.above()).isEmpty() ? fluid.getOwnHeight() : 1.0F);
         return at.getY() + fluid.getHeight(level, at);
+    }
+
+    /** What a boat finds in a block: 1.12.2 went by the material, so a 1.7.10 mod's liquid of the water material is water as well. */
+    private static net.minecraft.world.level.material.FluidState mcc$water(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos at) {
+        var state = level.getBlockState(at);
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.BoatWater1710.seen(state, state.getFluidState());
     }
 
     /** The surface above the hull, up to where it fell from in this tick: the first layer that is not full. */
@@ -444,7 +452,7 @@ public class EntityBoat extends Entity {
                     // a mod's block that says the hull is in its water counts with any height, and as flowing water
                     if (mcc$ownWater(level, at, box) && surface - y > 0.0D) return Status.UNDER_FLOWING_WATER;
                     if (!(top < (float) surface)) continue;
-                    if (!level.getFluidState(at).isSource()) return Status.UNDER_FLOWING_WATER;
+                    if (!mcc$water(level, at).isSource()) return Status.UNDER_FLOWING_WATER;
                     under = true;
                 }
             }

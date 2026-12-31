@@ -68,7 +68,8 @@ public class LegacyChestItemRenderer extends BlockEntityWithoutLevelRenderer {
             case THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND, HEAD -> legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer.ItemRenderType.EQUIPPED;
             default -> legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer.ItemRenderType.ENTITY;
         };
-        if (legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.getItemRenderer(view, type) != null) return true;
+        if (legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.getItemRenderer(view,
+                legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.mcc$form(view, type)) != null) return true;
         return context != ItemDisplayContext.GUI && legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.getItemRenderer(view,
                 legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer.ItemRenderType.ENTITY) != null;
     }

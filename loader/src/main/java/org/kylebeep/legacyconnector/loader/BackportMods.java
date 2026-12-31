@@ -146,7 +146,7 @@ public final class BackportMods {
             for (LegacyModDecl mod : jar.mods) {
                 for (LegacyDependencies.Dep dep : LegacyDependencies.parse(mod.dependencies)) {
                     LegacyJar left = out.get(lower(LibraryBridges.alias(dep.id())));
-                    if (left == null || !dep.required() || dep.kind().endsWith("client") && !client || dep.kind().endsWith("server") && client) continue;
+                    if (left == null || !dep.required() || dep.otherSide(client)) continue;
                     if (!uses(jar.existing(), left.existing())) continue;
                     problems.add(new LegacyDependencies.Problem(mod, dep, (mod.name != null && !mod.name.isBlank() ? mod.name : mod.legacyId) + " requires "
                             + dep.id() + " and uses its code, but that mod is not loaded because Minecraft 1.21.1 has its features; " + KEY + " = "

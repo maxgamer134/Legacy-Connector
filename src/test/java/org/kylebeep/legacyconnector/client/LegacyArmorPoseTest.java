@@ -27,6 +27,28 @@ class LegacyArmorPoseTest {
         assertEquals(3.5F, LegacyArmorPose.sideways(1, 3.5F, 3.5F), 1e-6F, "an animation moved the body and the armor model copied it");
     }
 
+    /** 1.12.2's armour model moves a sneaking wearer 0.2 down itself; today's crouching head stands 4.2 pixels lower, 3.2 of them that. */
+    @Test
+    void aCrouchingWearerIsNotLoweredTwice() {
+        var modern = new net.minecraft.client.model.HumanoidModel<net.minecraft.world.entity.LivingEntity>(net.minecraft.client.model.geom.builders.LayerDefinition
+                .create(net.minecraft.client.model.HumanoidModel.createMesh(net.minecraft.client.model.geom.builders.CubeDeformation.NONE, 0.0F), 64, 64).bakeRoot());
+        modern.head.y = 4.2F;
+        Object head = new Object();
+        try {
+            LegacyArmorPose.begin(null, modern, head, null, null, null, null, null);
+            LegacyArmorPose.lowered(3.2F);
+            var pose = new com.mojang.blaze3d.vertex.PoseStack();
+            assertTrue(LegacyArmorPose.transform(head, pose, PIXEL, 0.0F, true));
+            assertEquals(PIXEL, pose.last().pose().m31(), 1e-6F);
+            LegacyArmorPose.begin(null, modern, head, null, null, null, null, null);
+            pose = new com.mojang.blaze3d.vertex.PoseStack();
+            LegacyArmorPose.transform(head, pose, PIXEL, 0.0F, true);
+            assertEquals(4.2F * PIXEL, pose.last().pose().m31(), 1e-6F, "the next piece starts anew");
+        } finally {
+            LegacyArmorPose.end();
+        }
+    }
+
     @Test
     void armsAreAlwaysPlacedByThePose() {
         assertEquals(-5.0F, LegacyArmorPose.sideways(2, -5.0F, 5.0F), 1e-6F, "the legacy pose overwrote the arms' place, too");

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemAdapter;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -23,7 +24,9 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static ModelBiped outer;
     private static ModelBiped inner;
+    private static ModelBiped posed;
     private static int failures;
+    private static int passFailures;
 
     public LegacyArmorLayer(RenderLayerParent<T, M> parent) {
         super(parent);
@@ -64,10 +67,13 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
             float netHeadYaw, float headPitch) {
         if (failures > 20) return;
+        var handled = entity instanceof net.minecraft.world.entity.player.Player && passFailures <= 20 && ClientEvents1710.wantsArmorPasses()
+                && EntityBridge.wrap(entity) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer p ? p : null;
         for (int slot = 0; slot < 4; slot++) {
             var stack = entity.getItemBySlot(SLOTS[slot]);
-            if (stack.isEmpty() || !(stack.getItem() instanceof LegacyItemAdapter adapter) || !(adapter.legacyItem() instanceof ItemArmor armor) || armor.armorType != slot) continue;
-            if (!ClientEvents1710.armorPiece(entity, slot, stack, partialTick)) continue;
+            if (handled != null && passAnswered(handled, slot, stack, entity, pose, buffers, light,
+                    new ArmorPasses1710.Walk(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, partialTick))) continue;
+            if (stack.isEmpty() || !(stack.getItem() instanceof LegacyItemAdapter adapter) || !(adapter.legacyItem() instanceof ItemArmor armor)) continue; // 1.7.10 drew it as the slot it is in, whatever slot it is made for
             RenderContext.beginWorld(pose, buffers, light, LivingEntityRenderer.getOverlayCoords(entity, 0.0F));
             try {
                 var legacyEntity = EntityBridge.wrap(entity);
@@ -149,6 +155,23 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         }
     }
 
+    private boolean passAnswered(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, int slot, net.minecraft.world.item.ItemStack stack, T entity,
+            PoseStack pose, MultiBufferSource buffers, int light, ArmorPasses1710.Walk walk) {
+        try {
+            if (posed == null) posed = new ModelBiped(0.0F);
+            posed.isSneak = entity.isCrouching();
+            posed.isRiding = entity.isPassenger() && (entity.getVehicle() == null || entity.getVehicle().shouldRiderSit());
+            posed.onGround = entity.getAttackAnim(walk.partial());
+            HeldPose1710.apply(posed, entity);
+            return ArmorPasses1710.answered(player, EventBridge1710.playerRenderer(), slot,
+                    stack.isEmpty() ? null : legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack), getParentModel(), posed, walk,
+                    pose, buffers, light, LivingEntityRenderer.getOverlayCoords(entity, 0.0F));
+        } catch (RuntimeException | LinkageError e) {
+            if (passFailures++ < 3) LoggerFactory.getLogger("LegacyConnector/Render").error("A legacy armor pass failed to render", e);
+            return false;
+        }
+    }
+
     /**
      * 1.7.10's RenderPlayer and RenderBiped asked {@code isItemEnchanted} for worn armor, not {@code hasEffect}: an item that only shines in the
      * inventory does not shine when worn. The modern component that switches the glint off is heeded.
@@ -169,6 +192,12 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         return item instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Item l
                 && l.legacy() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemArmor armor
                 && armor.armorType == legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.HEAD;
+    }
+
+    /** A 1.7.10 item that is no block: on a head that game drew only blocks, skulls and armor. */
+    public static boolean notOnHeads(net.minecraft.world.item.Item item) {
+        return item instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder holder && holder.legacyItem() != null
+                && !(holder.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock);
     }
 
     private static ResourceLocation defaultTexture(ItemArmor armor, int slot, String suffix) {

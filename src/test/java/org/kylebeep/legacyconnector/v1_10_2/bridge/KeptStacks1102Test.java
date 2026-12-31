@@ -118,4 +118,21 @@ class KeptStacks1102Test {
         assertTrue(Redirects1102.areItemsEqualIgnoreDurability(null, null));
         assertFalse(Redirects1102.areItemsEqualIgnoreDurability(kept, null));
     }
+
+    /** Up to 1.10.2 the item alone says whether a stack wears; 1.12.2 asks for the size first. */
+    @Test
+    void aUsedUpStackStillWearsOnlyUpTo1102() {
+        Item sword = Item.getByNameOrId("minecraft:iron_sword");
+        ItemStack used = new ItemStack(sword, 0, 7);
+        assertFalse(used.isItemStackDamageable());
+        assertTrue(Redirects1102.isItemStackDamageable(used));
+        assertTrue(Redirects1102.isItemDamaged(used));
+        assertFalse(Redirects1102.isItemDamaged(new ItemStack(sword, 0, 0)));
+        assertTrue(Redirects1102.isItemDamaged(new ItemStack(sword, 1, 7)));
+        assertFalse(Redirects1102.isItemStackDamageable(stick(0)));
+        assertFalse(Redirects1102.isItemStackDamageable(ItemStack.EMPTY));
+        used.setTagCompound(new NBTTagCompound());
+        used.getTagCompound().setBoolean("Unbreakable", true);
+        assertFalse(Redirects1102.isItemStackDamageable(used));
+    }
 }

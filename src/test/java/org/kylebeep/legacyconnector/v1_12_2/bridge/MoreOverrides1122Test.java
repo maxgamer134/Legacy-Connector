@@ -136,7 +136,7 @@ class MoreOverrides1122Test {
             assertEquals(shut, ((SolidFaces) modern).mcc$shutsChest(modern.defaultBlockState(), level, AT));
         }
         var plain = host(new Block(Material.ROCK));
-        assertNull(((SolidFaces) plain).mcc$shutsChest(plain.defaultBlockState(), BlocksLevel.of(Map.of()), AT), "the game decides");
+        assertEquals(true, ((SolidFaces) plain).mcc$shutsChest(plain.defaultBlockState(), BlocksLevel.of(Map.of()), AT), "its solid bottom");
     }
 
     @Test

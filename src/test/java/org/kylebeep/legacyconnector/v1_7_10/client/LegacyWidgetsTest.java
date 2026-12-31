@@ -14,7 +14,7 @@ class LegacyWidgetsTest {
         try (NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, 256, 256, true); NativeImage icon = new NativeImage(NativeImage.Format.RGBA, 15, 15, true)) {
             for (int y = 0; y < 20; y++) for (int x = 0; x < 200; x++) sheet.setPixelRGBA(x, 66 + y, x < 100 ? LEFT : RIGHT);
             for (int y = 0; y < 15; y++) for (int x = 1; x < 15; x++) icon.setPixelRGBA(x, y, ICON);
-            LegacyWidgets.iconButton(sheet, 66, icon, 0, 106);
+            LegacyWidgets.iconButton(sheet, 1, 66, icon, 0, 106);
             assertEquals(LEFT, sheet.getPixelRGBA(0, 106));
             assertEquals(RIGHT, sheet.getPixelRGBA(19, 125));
             assertEquals(LEFT, sheet.getPixelRGBA(3, 110), "a clear pixel of the icon shows the button");

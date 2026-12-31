@@ -182,6 +182,10 @@ public final class Client1122 {
                     net.minecraft.client.Minecraft.getInstance().getResourceManager())) {
                 e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
             }
+            // model files a library's own mixin put into the model loader
+            var named = org.kylebeep.legacyconnector.v1_12_2.compat.corelib.client.CoreLibModels1122.files();
+            Models1122.setNamedFiles(named);
+            for (var model : named) e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
             // the models of block states beyond their metadata (their variants have no place in the modern blockstate file)
             for (var model : org.kylebeep.legacyconnector.v1_12_2.Assets1122.stateModelIds()) {
                 e.register(net.minecraft.client.resources.model.ModelResourceLocation.standalone(model));
@@ -299,7 +303,17 @@ public final class Client1122 {
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("installing the held models of items", e);
         }
+        try {
+            AnimatedItems1122.wrap(event.getModels(), net.minecraft.client.Minecraft.getInstance().getResourceManager(), registry.putByName);
+        } catch (RuntimeException | LinkageError e) {
+            RenderErrors1122.report("installing the animated item models", e);
+        }
         if (twinOres != null) twinOres.shareItems();
+        try {
+            AskedPerMesh1122.wrap(event.getModels());
+        } catch (RuntimeException | LinkageError e) {
+            RenderErrors1122.report("asking the blocks at every mesh", e);
+        }
         // not before: the steps above ask the mods' models for quads, which may be built only then, and keep them; the atlas shows these sprites later
         Sprites1122.setBaking(null);
         if (registry.replaced > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Models").info("1.12.2 mods replaced {} baked model(s)", registry.replaced);

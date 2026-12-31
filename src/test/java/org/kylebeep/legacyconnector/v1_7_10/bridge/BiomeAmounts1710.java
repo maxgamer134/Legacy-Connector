@@ -87,6 +87,10 @@ public final class BiomeAmounts1710 implements BiomeAmounts.Side {
 
     /** Lists a hook as the loader does for a coremod, and has it called without the mod's loading; the answer takes it away again. */
     static AutoCloseable hook(CoremodSites.Site site, Method m, String descriptor) throws Exception {
+        return hook(site, m, descriptor, "");
+    }
+
+    static AutoCloseable hook(CoremodSites.Site site, Method m, String descriptor, String op) throws Exception {
         Class<?> bound = Class.forName(CoremodSites.class.getName() + "$Bound");
         var make = bound.getDeclaredConstructors()[0];
         make.setAccessible(true);
@@ -95,7 +99,7 @@ public final class BiomeAmounts1710 implements BiomeAmounts.Side {
         for (int i = 0; i < count; i++) order[i] = i;
         var handle = java.lang.invoke.MethodHandles.lookup().unreflect(m).asSpreader(Object[].class, count).asType(java.lang.invoke.MethodType.methodType(Object.class, Object[].class));
         Object all = java.lang.reflect.Array.newInstance(bound, 1);
-        java.lang.reflect.Array.set(all, 0, make.newInstance(m.getName(), handle, order, new Class<?>[count], new Object[count], false, null, null, ""));
+        java.lang.reflect.Array.set(all, 0, make.newInstance(m.getName(), handle, order, new Class<?>[count], new Object[count], false, null, null, op));
         var listed = new CoremodSites.Listed("sim", "sim", m.getName(), descriptor, "");
         var ready = CoremodSites.class.getDeclaredField("ready");
         var any = CoremodSites.Site.class.getDeclaredField("any");

@@ -106,14 +106,18 @@ class OldChestOddsTest {
         asOften(oldGame(3, 7, 80, 15, 27), pool1710("mineshaftCorridor", 15), "1.7.10 mineshaft");
         asOften(oldGame(2, 2, 30, 10, 9), pool1710("pyramidJungleDispenser", 10), "1.7.10 dispenser");
         asOften(oldGame(8, 8, 108, 2, 27), pool189("dungeonChest", 2), "1.8.9 dungeon, rare");
-        asOften(oldGame(2, 6, 73, 5, 27), pool189("netherFortress", 5), "1.8.9 fortress");
+        asOften(oldGame(2, 5, 73, 5, 27), pool189("netherFortress", 5), "1.8.9 fortress");
+        asOften(oldGame(8, 8, 80, 15, 27), pool189("mineshaftCorridor", 15), "1.8.9 mineshaft");
     }
 
     @Test
     void theDrawsAreTheOldGames() throws Exception {
         org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {8, 8}, draws(pool1710("dungeonChest", 2)));
         org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {1, 4}, draws(pool1710("strongholdLibrary", 2)));
-        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {3, 8}, draws(pool189("villageBlacksmith", 2)));
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {3, 7}, draws(pool189("villageBlacksmith", 2)));
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {3, 8}, draws(pool1710("villageBlacksmith", 2)));
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {8, 8}, draws(pool189("mineshaftCorridor", 2)));
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {2, 4}, draws(pool189("netherFortress", 2)));
     }
 
     /** A mod may ask for the draws and change them. */

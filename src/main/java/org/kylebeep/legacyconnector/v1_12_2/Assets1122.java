@@ -93,6 +93,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
         if (type != PackType.CLIENT_RESOURCES) return;
         translateAll(out, true);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.Pictures1122.assets(out);
         org.kylebeep.legacyconnector.v1_7_10.client.LegacyGuiTextures.toasts(out);
     }
 
@@ -197,6 +198,19 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     /** Whether a state location has only a stand-in model (see {@link #FALLBACK_STATES}). */
     public static boolean isStandIn(net.minecraft.client.resources.model.ModelResourceLocation location) {
         return publishedFallbackStates.contains(location.id() + "#" + location.variant());
+    }
+
+    /**
+     * The item locations ("ns:name#variant") drawn from a {@code forge:forgebucket} variant. The json written for them is a flat stand-in; on the client
+     * CustomModels1122 puts Forge's dynamic bucket in its place, also when no mod has a model loader.
+     */
+    private static final java.util.Set<String> DYNAMIC_BUCKETS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Whether any item is drawn by Forge's dynamic bucket (waits for a translation still running, as {@link #loaderSubs}). */
+    public static boolean hasDynamicBuckets() {
+        synchronized (Assets1122.class) {
+            return !DYNAMIC_BUCKETS.isEmpty();
+        }
     }
 
     /** The block variants whose models come from the mods' custom model loaders. */
@@ -375,6 +389,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         if (clientPack) org.kylebeep.legacyconnector.core.pack.GameResourcesFolderPack.setTranslatedBlockstates(java.util.Map.of());
         LOADER_VARIANTS.clear();
         LOADER_SUBS.clear();
+        DYNAMIC_BUCKETS.clear();
         FALLBACK_STATES.clear();
         MOD_MODEL_COPIES.clear();
         GENERATED_MODELS.clear();
@@ -456,6 +471,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             }
         }
         itemFallbackModels(out);
+        if (clientPack) VanillaLooks1122.write(out);
         LOG.info("[LegacyConnector/Perf] 1.12.2 assets: item models {} ms, blockstates {} ms", itemsMs, (System.nanoTime() - t0) / 1_000_000 - itemsMs);
         grantStateModels();
         stateModels = Map.copyOf(STATE_MODELS_BUILDING);
@@ -1222,7 +1238,10 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             }
             // the other blockstate variants the item registered (ModelBakery.registerItemVariants), which no mesh definition of it names: a mod's
             // baked model asks for them by name
-            for (var registered : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$itemVariants(item)) {
+            var others = new ArrayList<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation>(
+                    legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$itemVariants(item));
+            others.addAll(legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$modelsBeside(item));
+            for (var registered : others) {
                 if (registered instanceof legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation variant
                         && variantModel(variant.toString()) == null) registeredVariantModel(variant, out);
             }
@@ -1251,7 +1270,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         String ns = UnitIds1122.namespace(mrl.getNamespace()), name = Ids.normalizePath(mrl.getPath());
         if (ObjAssets1122.isObj(mrl.getPath()) || !modelExists(ns, "item/" + name)) return false;
         JsonObject named = namedVariantModel(mrl, out, readOriginal(ResourceLocation.fromNamespaceAndPath(ns, name)));
-        if (named == null) return false;
+        // a dynamic bucket is put in place after the baking; a binding to the stand-in would take its place again
+        if (named == null || DYNAMIC_BUCKETS.contains(mrl.toString())) return false;
         if (named.has("parent") && shadowed.contains(named.get("parent").getAsString())) {
             named.addProperty("parent", named.get("parent").getAsString() + SHADOW);
         }
@@ -1416,6 +1436,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             return item;
         }
         if (m.equals("forge:forgebucket") || m.equals("forge:bucket")) {
+            if (m.equals("forge:forgebucket")) DYNAMIC_BUCKETS.add(mrl.toString());
             // Forge's dynamic bucket (a mod's own bucket: its "base", the stack's fluid and its "cover" on top): drawn as the empty bucket, the
             // base with the cover over it; Forge's default base is the vanilla bucket
             JsonObject t = alt.has("textures") && alt.get("textures").isJsonObject() ? alt.getAsJsonObject("textures") : new JsonObject();
@@ -1937,6 +1958,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         boolean translucentMeta = false;
         boolean cutoutMeta = false;
         List<String> reasons = new ArrayList<>();
+        // an animated block's renderer draws the part that moves: when the part that stands still is an empty model, the chunk draws nothing
+        boolean animated = StatesBridge1122.animated(block);
         for (var entry : byMeta.entrySet()) {
             int meta = entry.getKey();
             List<IBlockState> candidates = new ArrayList<>(entry.getValue());
@@ -1960,7 +1983,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     best = r;
                     bestState = state;
                 }
-                if (!r.empty) {
+                if (!r.empty || animated) {
                     best = r;
                     bestState = state;
                     break;
@@ -3312,16 +3335,17 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         boolean cutout = false;
         boolean mipped = false;
         boolean translucent = false;
+        boolean added = false;
         try {
             var layers = legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.values();
             for (var layer : layers) {
                 if (!block.canRenderInLayer(state, layer)) continue;
-                switch (layer) {
-                    case SOLID -> solid = true;
-                    case CUTOUT -> cutout = true;
-                    case CUTOUT_MIPPED -> mipped = true;
-                    case TRANSLUCENT -> translucent = true;
-                }
+                // compared, not a switch: a layer a mod adds later is outside the table a switch keeps, which ended the loop and made the block solid
+                solid |= layer == legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.SOLID;
+                cutout |= layer == legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT;
+                mipped |= layer == legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.CUTOUT_MIPPED;
+                translucent |= layer == legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.TRANSLUCENT;
+                added |= layer.ordinal() > legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.TRANSLUCENT.ordinal();
             }
         } catch (RuntimeException | LinkageError e) {
             solid = true; // a layer check that needs a world: the solid default
@@ -3330,6 +3354,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         if (cutout) return "minecraft:cutout";
         if (mipped) return "minecraft:cutout_mipped";
         if (translucent) return "minecraft:cutout";
+        if (added && !solid) return "minecraft:cutout"; // only a mod's own layer: CompiledChunk.mcc$types
         // the solid layer: a texel that is not opaque would draw black, so the model is cut out
         List<JsonElement> all = new ArrayList<>();
         if (res.model != null) all.add(res.model);
@@ -3609,6 +3634,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
      * {@code block/} and {@code item/} so the atlas gets a source for each.
      */
     public static void registerModelTextures(Map<String, Supplier<byte[]>> out) {
+        java.util.Set<String> added = addedDomains();
         java.util.ArrayDeque<String> queue = new java.util.ArrayDeque<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (var e : out.entrySet()) {
@@ -3633,7 +3659,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             ResourceLocation name = item.getRegistryName() == null ? null : ResourceLocation.parse(UnitIds1122.namespace(item.getRegistryName().getNamespace()) + ":" + Ids.normalizePath(item.getRegistryName().getPath()));
             if (name != null && !name.getNamespace().equals("minecraft")) queue.add(name.getNamespace() + ":item/" + name.getPath());
         }
-        int added = 0;
+        int more = 0;
         while (!queue.isEmpty()) {
             String model = queue.poll();
             int colon = model.indexOf(':');
@@ -3641,6 +3667,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             if (ns.equals("minecraft") || !seen.add(model)) continue;
             JsonObject json = modelJson(ns + ":" + Ids.normalizePath(colon < 0 ? model : model.substring(colon + 1)), out);
             if (json == null) continue;
+            if (added.contains(ns)) json = addedModel(ns, Ids.normalizePath(model.substring(colon + 1)), json, out);
             if (json.has("textures") && json.get("textures").isJsonObject()) {
                 for (var t : json.getAsJsonObject("textures").entrySet()) {
                     if (!t.getValue().isJsonPrimitive()) continue;
@@ -3652,7 +3679,11 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     if (tns.equals("minecraft") && !path.startsWith("block") && !path.startsWith("item") && path.indexOf('/') > 0) {
                         // the game's own picture of a bed or a shulker on a mod's block ("entity/bed/red")
                         org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.register("minecraft:" + path);
-                        added++;
+                        more++;
+                        continue;
+                    }
+                    if (added.contains(tns) && org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.servedAtRunTime(ResourceLocation.fromNamespaceAndPath(tns, path))) {
+                        org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.register(tns + ":" + path);
                         continue;
                     }
                     if (tns.equals("minecraft") || path.startsWith("blocks/") || path.startsWith("items/") || path.startsWith("block/") || path.startsWith("item/")) continue;
@@ -3660,7 +3691,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     String file = "assets/" + tns + "/textures/" + path + ".png";
                     if (!resourceExists(file) && !out.containsKey(file)) continue;
                     org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.register(tns + ":" + path);
-                    added++;
+                    more++;
                 }
             }
             if (json.has("parent") && json.get("parent").isJsonPrimitive()) {
@@ -3686,7 +3717,38 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 }
             }
         }
-        if (added > 0) LOG.info("1.12.2 model textures outside blocks/ and items/: {} added to the atlas", added);
+        if (more > 0) LOG.info("1.12.2 model textures outside blocks/ and items/: {} added to the atlas", more);
+    }
+
+    /** The domains of the resource packs mods added while the game runs. */
+    private static java.util.Set<String> addedDomains() {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        try {
+            var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+            for (boolean forced : new boolean[] {false, true}) for (String domain : mc.mcc$runtimeExtraPackDomains(forced)) out.add(UnitIds1122.own(domain));
+        } catch (RuntimeException | LinkageError e) {
+            // no client
+        }
+        return out;
+    }
+
+    /**
+     * A model that only a pack added while the game runs has: the game takes its models from a list of the packs' files, and an old pack can only be asked
+     * for a name, so the generated pack has the model (its names those of the game), and the list with it.
+     */
+    static JsonObject addedModel(String ns, String path, JsonObject json, Map<String, Supplier<byte[]>> out) {
+        String file = "assets/" + ns + "/models/" + path + ".json";
+        if (out.containsKey(file) || resourceExists(file)) return json;
+        String text = json.toString();
+        try {
+            text = (String) Class.forName("org.kylebeep.legacyconnector.loader.resource.LegacyResourceConverter", true, Assets1122.class.getClassLoader())
+                    .getMethod("addedModel", String.class).invoke(null, text);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            // no loader: the model as it is
+        }
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        out.put(file, () -> bytes);
+        return JsonParser.parseString(text).getAsJsonObject();
     }
 
     /** Every model id a blockstate file names (variants, multipart), as "namespace:path". */
@@ -4211,6 +4273,15 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             // a vanilla model of 1.12 that 1.13 renamed (the loader renames the same ones in the mod's own model files)
             modelPath = VANILLA_MODEL_RENAMES.get(modelPath);
             model = "minecraft:" + modelPath;
+        }
+        // a variant with a "type" of the mod's own: its reader of that type could name a model at the root of models/, where the game's own
+        // variants only ever mean block/. Taken only when there is no file under block/ and there is one at the root
+        if (source.has("type") && !modelNs.equals("minecraft") && modelPath.startsWith("block/")) {
+            String bare = modelPath.substring(6);
+            if (!modelExists(modelNs, modelPath) && modelExists(modelNs, bare)) {
+                modelPath = bare;
+                model = modelNs + ":" + bare;
+            }
         }
         if (ObjAssets1122.isObj(model)) {
             // a Forge OBJ model: NeoForge's OBJ loader draws it (with the variant's texture overrides and flip-v)

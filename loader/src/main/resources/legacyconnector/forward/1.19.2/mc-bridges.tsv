@@ -126,8 +126,8 @@ net/minecraft/world/level/gameevent/GameEventListener	handleGameEvent	(Lnet/mine
 # a 1.19.2 tree grower answers a holder of the configured feature; 1.19.3 a resource key (LegacyTreeGrower stands in for both)
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyTreeGrower	getConfiguredFeature	(Lnet/minecraft/util/RandomSource;Z)Lnet/minecraft/core/Holder;	getConfiguredFeature	(Lnet/minecraft/util/RandomSource;Z)Lnet/minecraft/resources/ResourceKey;	-	org/kylebeep/legacyconnector/v1_19_2/migrate/AbstractGaps1192.featureKey	-
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMegaTreeGrower	getConfiguredMegaFeature	(Lnet/minecraft/util/RandomSource;)Lnet/minecraft/core/Holder;	getConfiguredMegaFeature	(Lnet/minecraft/util/RandomSource;)Lnet/minecraft/resources/ResourceKey;	-	org/kylebeep/legacyconnector/v1_19_2/migrate/AbstractGaps1192.featureKey	-
-# Forge 43 items override onUsingTick (bows, channelled items): 1.21.1 ticks the item through onUseTick only
-net/minecraft/world/item/Item	onUsingTick	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;I)V	onUseTick	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;I)V	2,1,3	-	-
+# Forge up to 43 ticked a used item through onUsingTick beside the game's own onUseTick (an item may have both)
+net/minecraft/world/item/Item	onUsingTick	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;I)V	onUsingTick	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;I)V	-	mark:org/kylebeep/legacyconnector/v1_19_2/migrate/UsingTick1192	-
 # a spawner subclass's own display entity (1.21.1 adds the position)
 net/minecraft/world/level/BaseSpawner	getOrCreateDisplayEntity	(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;	getOrCreateDisplayEntity	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/entity/Entity;	0	-	-
 # ATM8 audit group 3: recipe book components and selection lists of mods that override the 1.19.2 PoseStack forms, which 1.21.1 calls with a GuiGraphics

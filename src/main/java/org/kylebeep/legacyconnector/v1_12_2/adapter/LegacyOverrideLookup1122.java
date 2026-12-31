@@ -38,7 +38,7 @@ public final class LegacyOverrideLookup1122 {
     private static final java.util.concurrent.atomic.AtomicInteger FALLBACKS = new java.util.concurrent.atomic.AtomicInteger();
     private LegacyOverrideLookup1122() {}
 
-    static boolean overrides(Class<?> type, String name, Class<?>... params) {
+    public static boolean overrides(Class<?> type, String name, Class<?>... params) {
         Signature signature = signature(name, params);
         return CACHE.get(type).computeIfAbsent(signature, key -> resolve(type, key, LOOKUP, false));
     }

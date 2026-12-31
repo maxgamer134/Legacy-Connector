@@ -40,13 +40,51 @@ public class CommandHandler implements ICommandManager {
         }
         if (command == null) {
             sender.sendMessage(error("commands.generic.notFound"));
+            sender.setCommandStat(CommandResultStats.Type.SUCCESS_COUNT, 0);
             return 0;
         }
         if (!command.checkPermission(getServer(), sender)) {
             sender.sendMessage(error("commands.generic.permission"));
+            sender.setCommandStat(CommandResultStats.Type.SUCCESS_COUNT, 0);
             return 0;
         }
-        return tryExecute(sender, args, command, raw) ? 1 : 0;
+        int target = org.kylebeep.legacyconnector.v1_12_2.bridge.CommandBridge1122.usernameIndex(command, args);
+        // Forge's CommandEvent: mods may cancel the command, change its arguments or report an exception instead
+        var event = new legacyconnector.v1_12_2.net.minecraftforge.event.CommandEvent(command, sender, args);
+        if (legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event)) {
+            if (event.getException() != null) com.google.common.base.Throwables.throwIfUnchecked(event.getException());
+            return 1;
+        }
+        if (event.getParameters() != null) args = event.getParameters();
+        int done = 0;
+        if (target < 0) {
+            sender.setCommandStat(CommandResultStats.Type.AFFECTED_ENTITIES, 1);
+            if (tryExecute(sender, args, command, raw)) done++;
+        } else {
+            // a selector for several entities where the command takes a name: the command runs once per entity
+            try {
+                String selector = args[target];
+                List<String> ids = mcc$selected(sender, selector);
+                sender.setCommandStat(CommandResultStats.Type.AFFECTED_ENTITIES, ids.size());
+                if (ids.isEmpty()) throw new PlayerNotFoundException("commands.generic.selector.notFound", selector);
+                for (String id : ids) {
+                    args[target] = id;
+                    if (tryExecute(sender, args, command, raw)) done++;
+                }
+                args[target] = selector;
+            } catch (CommandException e) {
+                sender.sendMessage(org.kylebeep.legacyconnector.v1_12_2.bridge.CommandBridge1122.errorText(e));
+            }
+        }
+        sender.setCommandStat(CommandResultStats.Type.SUCCESS_COUNT, done);
+        return done;
+    }
+
+    /** The ids of the entities a selector names. */
+    protected List<String> mcc$selected(ICommandSender sender, String selector) throws CommandException {
+        List<String> ids = new ArrayList<>();
+        for (var entity : EntitySelector.matchEntities(sender, selector, legacyconnector.v1_12_2.net.minecraft.entity.Entity.class)) ids.add(entity.getCachedUniqueIdString());
+        return ids;
     }
 
     private static boolean mcc$running() {
@@ -57,7 +95,8 @@ public class CommandHandler implements ICommandManager {
         try {
             command.execute(getServer(), sender, args);
             return true;
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            if (!(e instanceof CommandException)) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Commands").warn("Couldn't process command: {}", input, e);
             sender.sendMessage(org.kylebeep.legacyconnector.v1_12_2.bridge.CommandBridge1122.errorText(e));
             return false;
         }

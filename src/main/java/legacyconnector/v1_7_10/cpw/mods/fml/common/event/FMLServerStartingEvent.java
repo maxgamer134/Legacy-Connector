@@ -10,16 +10,16 @@ public class FMLServerStartingEvent extends FMLStateEvent {
 
     public FMLServerStartingEvent(MinecraftServer server) {
         this.server = server;
-        legacyconnector.v1_7_10.net.minecraft.command.CommandHandler.mcc$flushPending(server.mcc$modern());
+        legacyconnector.v1_7_10.net.minecraft.command.CommandHandler.mcc$flushPending(server);
     }
 
     public MinecraftServer getServer() {
         return server;
     }
 
-    /** Legacy ICommand -> Brigadier literal with a greedy string argument, see {@link CommandBridge1710}. */
+    /** Into the server's own handler, where mods look commands up; that gives it to the game ({@link CommandBridge1710}). */
     public void registerServerCommand(ICommand command) {
-        CommandBridge1710.register(server.mcc$modern(), command);
+        legacyconnector.v1_7_10.net.minecraft.command.CommandHandler.mcc$register(server, command);
     }
 
     @Override

@@ -118,7 +118,7 @@ class IngredientMixins1201Test {
         Mc1201Hierarchy h = new Mc1201Hierarchy().add(trivial).add(ext);
         Mixin1201.Stats st = new Mixin1201.Stats();
         Mixin1201.apply(trivial, Map.of(), h, Mc1201Tables.get(), st);
-        assertEquals(List.of(IngredientMixins1201.NBT_CARRIER), targets(trivial), String.valueOf(st.repair.notes));
+        assertEquals(List.of(IngredientMixins1201.NBT_CARRIER, IngredientMixins1201.PARTIAL_CARRIER, IngredientMixins1201.STRICT_CARRIER), targets(trivial), String.valueOf(st.repair.notes));
         assertEquals("java/lang/Object", trivial.superName);
         assertTrue(trivial.interfaces.contains(ITF));
     }

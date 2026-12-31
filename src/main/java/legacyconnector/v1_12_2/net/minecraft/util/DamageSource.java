@@ -269,6 +269,28 @@ public class DamageSource {
     private static final java.util.Map<net.minecraft.world.damagesource.DamageSource, DamageSource> MCC$MADE =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
+    private static final ClassValue<Boolean> MCC$OWN_LOCATION = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
+                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "getDamageLocation")) return true;
+            }
+            return false; // the game's own classes: the modern source has their place
+        }
+    };
+
+    /** Where a shield's bearer is hit from: what a mod's own {@link #getDamageLocation} says (null: no shield helps), else {@code position}. */
+    public static net.minecraft.world.phys.Vec3 mcc$shieldLocation(net.minecraft.world.damagesource.DamageSource modern, net.minecraft.world.phys.Vec3 position) {
+        DamageSource legacy = MCC$MADE.get(modern);
+        if (legacy == null || !MCC$OWN_LOCATION.get(legacy.getClass())) return position;
+        try {
+            var at = legacy.getDamageLocation();
+            return at == null ? null : new net.minecraft.world.phys.Vec3(at.x, at.y, at.z);
+        } catch (RuntimeException | LinkageError e) {
+            return org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("getDamageLocation", legacy, e, position);
+        }
+    }
+
     public net.minecraft.world.damagesource.DamageSource mcc$modern(net.minecraft.world.level.Level level) {
         if (mcc$wrapped != null) return mcc$wrapped;
         var kind = mcc$modernKind(level);
@@ -296,6 +318,12 @@ public class DamageSource {
         // the flags through their methods: a mod's source may override them instead of calling the setters
         boolean projectile = isProjectile(), magicDamage = isMagicDamage(), explosion = isExplosion(), fireDamage = isFireDamage();
         boolean unblockable = isUnblockable();
+        if (projectile && directModern != null && !magicDamage && !explosion && !unblockable) {
+            // a fireball's hit, by its thrower or (type "onFire") by nobody; and the hit of a mob's shot (llama spit, shulker bullet), whose message is the mob's
+            if (fireDamage) return sources.source("onFire".equals(damageType) ? net.minecraft.world.damagesource.DamageTypes.UNATTRIBUTED_FIREBALL
+                    : net.minecraft.world.damagesource.DamageTypes.FIREBALL, directModern, attacker);
+            if ("mob".equals(damageType)) return sources.source(net.minecraft.world.damagesource.DamageTypes.MOB_PROJECTILE, directModern, attacker);
+        }
         switch (damageType) {
             case "inFire": return sources.inFire();
             case "lightningBolt": return sources.lightningBolt();
@@ -323,7 +351,9 @@ public class DamageSource {
         if (magicDamage) return directModern != null ? sources.indirectMagic(directModern, attacker) : sources.magic();
         if (explosion) return sources.explosion(directModern, attacker);
         if (fireDamage) return unblockable ? sources.onFire() : sources.inFire();
-        if (projectile && directModern != null) return sources.thrown(directModern, attacker);
+        if (projectile && directModern != null) {
+            return "arrow".equals(damageType) ? sources.source(net.minecraft.world.damagesource.DamageTypes.ARROW, directModern, attacker) : sources.thrown(directModern, attacker);
+        }
         // modern generic() bypasses armor; a mod's own type that never asked to bypass it must be reduced by armor and wear it
         return unblockable || isDamageAbsolute() ? sources.generic() : sources.cactus();
     }

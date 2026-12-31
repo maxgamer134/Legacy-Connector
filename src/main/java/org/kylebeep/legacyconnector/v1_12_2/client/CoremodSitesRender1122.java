@@ -61,9 +61,13 @@ public final class CoremodSitesRender1122 {
     /** ModelBiped.setRotationAngles, before the pose is computed: the hook resets the model's rotation points. Values: model. */
     public static final Site BIPED_POINTS = CoremodSites.site("biped model pose (rotation points, 1.12.2)", new Class<?>[] {MODEL_BIPED, ENTITY},
             ANGLES + "#after:fmul");
-    /** ModelBiped.setRotationAngles, end: the hooks change the pose. Values: model, entity, limb swing, amount, age, head yaw, head pitch, scale. */
+    /**
+     * ModelBiped.setRotationAngles, end: the hooks change the pose; also right before and inside its last statement, which copies the head's pose to the
+     * headwear (after the last {@code rotateAngleX} it sets, and with the headwear loaded). Values: model, entity, limb swing, amount, age, head yaw, head pitch, scale. */
     public static final Site BIPED_ANGLES = CoremodSites.site("biped model pose (end, 1.12.2)",
-            new Class<?>[] {MODEL_BIPED, ENTITY, float.class, float.class, float.class, float.class, float.class, float.class}, ANGLES + "#tail");
+            new Class<?>[] {MODEL_BIPED, ENTITY, float.class, float.class, float.class, float.class, float.class, float.class}, ANGLES + "#tail",
+            ANGLES + "#after:putfield net/minecraft/client/model/ModelRenderer.field_78795_f F",
+            ANGLES + "#after:getfield net/minecraft/client/model/ModelBiped.field_178720_f Lnet/minecraft/client/model/ModelRenderer;");
     /** ModelBiped.render, end. Values as {@link #BIPED_ANGLES}. */
     public static final Site BIPED_RENDER = CoremodSites.site("biped model render (end, 1.12.2)",
             new Class<?>[] {MODEL_BIPED, ENTITY, float.class, float.class, float.class, float.class, float.class, float.class},
@@ -98,6 +102,10 @@ public final class CoremodSitesRender1122 {
     /** RenderItem.renderItem(stack, model), start (before the half block shift). Values: stack, model. */
     public static final Site ITEM_MODEL_DRAWN = CoremodSites.site("item model drawn (1.12.2)", new Class<?>[] {ITEM_STACK, BAKED},
             RI + "func_180454_a(Lnet/minecraft/item/ItemStack;" + MODEL_DESC + ")V#after:aload 1");
+    /** RenderItem.renderItem(stack, model), right after the model's quads, in their matrix. Values: stack, model. */
+    public static final Site ITEM_QUADS_DRAWN = CoremodSites.site("item quads drawn (1.12.2)", new Class<?>[] {ITEM_STACK, BAKED},
+            RI + "func_180454_a(Lnet/minecraft/item/ItemStack;" + MODEL_DESC + ")V#after:invokespecial " + RI + "func_191961_a(" + MODEL_DESC
+                    + "Lnet/minecraft/item/ItemStack;)V").returns(void.class);
     /** RenderItem.renderItem(stack, transform): true from a hook draws the item instead. Values: stack, holder (null), transform, left hand. */
     public static final Site ITEM_TAKEN_PLAIN = CoremodSites.site("item drawn by a hook (1.12.2)", new Class<?>[] {ITEM_STACK, LIVING, TRANSFORM, boolean.class},
             RI + "func_181564_a(Lnet/minecraft/item/ItemStack;" + TRANSFORM_DESC + ")V#const:0").returns(boolean.class);
@@ -709,6 +717,20 @@ public final class CoremodSitesRender1122 {
             RenderContext.endItem();
         }
         return false;
+    }
+
+    /** ItemRenderer.render, after the quads of a model without a renderer of its own: {@link #ITEM_QUADS_DRAWN}. */
+    public static void itemQuadsDrawn(net.minecraft.world.item.ItemStack stack, net.minecraft.client.resources.model.BakedModel model, PoseStack pose,
+            MultiBufferSource buffers, int light, int overlay) {
+        if (!ITEM_QUADS_DRAWN.active() || model == null || model.isCustomRenderer()) return;
+        RenderContext.beginItem(pose, buffers, light, overlay);
+        try {
+            ITEM_QUADS_DRAWN.fire(Stacks1122.view(stack), legacyModel(model));
+        } catch (RuntimeException | LinkageError e) {
+            failed("item quads drawn", e);
+        } finally {
+            RenderContext.endItem();
+        }
     }
 
     /** GuiGraphics.renderItem, start: the GUI item hooks (effect hooks only for 1.12.2's renderItemAndEffectIntoGUI). */

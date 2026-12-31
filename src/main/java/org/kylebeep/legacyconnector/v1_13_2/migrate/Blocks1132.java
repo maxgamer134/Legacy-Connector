@@ -66,10 +66,13 @@ public final class Blocks1132 {
         return (float) (hit.getLocation().z - pos.getZ());
     }
 
-    /** {@code super.onBlockActivated(...)}: {@code Block}'s own did nothing. */
+    /** {@code super.onBlockActivated(...)}: what the parent does with a click; side and place in the block become the hit result again. */
     public static boolean superActivated(Object block, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, Direction side,
             float x, float y, float z) {
-        return false;
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.BridgeHelpers.superUse(block, "func_196250_a(Lnet/minecraft/world/level/block/state/BlockState;"
+                + "Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;"
+                + "Lnet/minecraft/core/Direction;FFF)Z", state, level, pos, player, hand,
+                new BlockHitResult(new net.minecraft.world.phys.Vec3(pos.getX() + x, pos.getY() + y, pos.getZ() + z), side, pos, false)).consumesAction();
     }
 
     // ------------------------------------------------------------------ full cubes and face shapes

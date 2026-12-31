@@ -30,13 +30,14 @@ public final class NativeClasses1201 {
     private NativeClasses1201() {}
 
     /** What a native jar says about one of its classes: direct supertypes (super class first) and declared {@code name + descriptor}, in the class file's order. */
-    public record Info(List<String> supers, Set<String> methods, boolean isInterface, Set<String> fields, Set<String> statics, Set<String> hidden) {
+    public record Info(List<String> supers, Set<String> methods, boolean isInterface, Set<String> fields, Set<String> statics, Set<String> hidden,
+            boolean isPublic) {
         public Info(List<String> supers, Set<String> methods) {
             this(supers, methods, false);
         }
 
         public Info(List<String> supers, Set<String> methods, boolean isInterface) {
-            this(supers, methods, isInterface, null, Set.of(), Set.of());
+            this(supers, methods, isInterface, null, Set.of(), Set.of(), false);
         }
 
         /** True when the class declares {@code name + desc} as a method another class may call (not private, package-private, synthetic or a bridge). */
@@ -170,7 +171,7 @@ public final class NativeClasses1201 {
         for (String k : i.statics()) extra.add("!" + k);
         for (String k : i.hidden()) extra.add("-" + k);
         Collections.sort(extra);
-        return TranslationDeps.digest(String.join(",", i.supers()) + "|" + String.join(",", m) + (i.isInterface() ? "|I" : "") + "|" + String.join(",", extra)) + ":" + i.supers().size() + ":" + m.size();
+        return TranslationDeps.digest(String.join(",", i.supers()) + "|" + String.join(",", m) + (i.isInterface() ? "|I" : "") + (i.isPublic() ? "|P" : "") + "|" + String.join(",", extra)) + ":" + i.supers().size() + ":" + m.size();
     }
 
     /** The current answer to a recorded question of kind {@code native-info}, {@code native-presence} or {@code native-libpkg}; null for another kind. */
@@ -309,11 +310,12 @@ public final class NativeClasses1201 {
     private static Info read(InputStream in) throws IOException {
         List<String> supers = new ArrayList<>(3);
         Set<String> methods = new java.util.LinkedHashSet<>(), fields = new HashSet<>(), statics = new HashSet<>(), hidden = new HashSet<>();
-        boolean[] iface = {false};
+        boolean[] iface = {false}, open = {false};
         new ClassReader(named(in.readAllBytes())).accept(new ClassVisitor(Opcodes.ASM9) {
             @Override
             public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
                 iface[0] = (access & Opcodes.ACC_INTERFACE) != 0;
+                open[0] = (access & Opcodes.ACC_PUBLIC) != 0;
                 if (superName != null) supers.add(superName);
                 if (interfaces != null) Collections.addAll(supers, interfaces);
             }
@@ -337,7 +339,7 @@ public final class NativeClasses1201 {
                 if ((access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) == 0 || (access & (Opcodes.ACC_SYNTHETIC | Opcodes.ACC_BRIDGE)) != 0) hidden.add(key);
             }
         }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-        return new Info(List.copyOf(supers), Collections.unmodifiableSet(methods), iface[0], Set.copyOf(fields), Set.copyOf(statics), Set.copyOf(hidden));
+        return new Info(List.copyOf(supers), Collections.unmodifiableSet(methods), iface[0], Set.copyOf(fields), Set.copyOf(statics), Set.copyOf(hidden), open[0]);
     }
 
     /** {@code name + descriptor} of the methods the class declares, or null when no native jar of the set holds it. */

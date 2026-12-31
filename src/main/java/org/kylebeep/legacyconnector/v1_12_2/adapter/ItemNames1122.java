@@ -18,7 +18,8 @@ final class ItemNames1122 {
     static Component name(Item legacy, ItemStack stack, int fallbackMeta) {
         Component name = plainName(legacy, stack, fallbackMeta);
         if (name == null || !Hosts1122.overrides(legacy.getClass(), "getForgeRarity", legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class)
-                && !Hosts1122.overrides(legacy.getClass(), "getRarity", legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class)) return name;
+                // the game's item classes below Item count: a mod's golden apple or enchanted book keeps their colour
+                && !LegacyOverrideLookup1122.overrides(legacy.getClass(), "getRarity", legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class)) return name;
         try {
             // 1.12 drew the name in the colour of Forge's rarity, which is the vanilla one unless the mod has a rarity of its own
             var rarity = legacy.getForgeRarity(Stacks1122.fromModern(stack));

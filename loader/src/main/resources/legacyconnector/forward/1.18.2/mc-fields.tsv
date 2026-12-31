@@ -4,6 +4,8 @@ legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries$Keys	STRUC
 # Forge 36 to 40's ForgeRegistries.LOOT_MODIFIER_SERIALIZERS as a field (1.20.1: a supplier named GLOBAL_LOOT_MODIFIER_SERIALIZERS; found by a 1.16.5 server run)
 legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries	GLOBAL_LOOT_MODIFIER_SERIALIZERS	Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;	-	none	org/kylebeep/legacyconnector/v1_18_2/loot/Loot1182.lootModifierSerializers
 legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries	LOOT_MODIFIER_SERIALIZERS	Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;	-	none	org/kylebeep/legacyconnector/v1_18_2/loot/Loot1182.lootModifierSerializers
+# up to Forge 39 (1.18.1) ForgeRegistries.DATA_SERIALIZERS is the registry itself, from 40 on a supplier of it
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries	ENTITY_DATA_SERIALIZERS	Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;	-	none	org/kylebeep/legacyconnector/v1_19_2/migrate/DataSerializers1192.registry
 # Forge 36/37 decorators registry (the layer's registry of FeatureDecorator1171)
 legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries	DECORATORS	Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;	-	none	org/kylebeep/legacyconnector/v1_17_1/world/Features1171.decorators
 # Forge 36/37 block placer type registry (the layer's registry of BlockPlacerType1171)

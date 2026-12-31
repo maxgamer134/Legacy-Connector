@@ -4,9 +4,8 @@ import java.io.File;
 import java.util.Set;
 
 /**
- * Posted by FML 1.12 when a mod jar's signature did not match its {@code certificateFingerprint}. It is never posted here: every
- * legacy jar is rewritten at load time, so its original signature cannot be checked, and mods react to the event by warning or
- * refusing to run. Mods' handlers link and stay unused.
+ * Posted to a mod whose jar is not signed with the certificate its {@code certificateFingerprint} names, or that names none. The jar is
+ * the one the user installed, not its translation, which nobody signed.
  */
 public class FMLFingerprintViolationEvent extends FMLEvent {
     private final boolean isDirectory;

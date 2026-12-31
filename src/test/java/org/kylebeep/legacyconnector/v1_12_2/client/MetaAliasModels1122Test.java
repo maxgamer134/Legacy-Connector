@@ -116,6 +116,56 @@ class MetaAliasModels1122Test {
         }
     }
 
+    @Test
+    void aNameOfStatesBeyondTheMetadataWritesThemOncePerModel() throws Exception {
+        // connections no metadata value holds, under a name of their own
+        var links = PropertyInteger.create("links", 0, 63);
+        var block = new Block(Material.IRON) {
+            @Override
+            public BlockStateContainer createBlockState() {
+                return new BlockStateContainer(this, FACING, links);
+            }
+
+            @Override
+            public int getMetaFromState(IBlockState state) {
+                return state.getValue(FACING).getIndex() - 2;
+            }
+
+            @Override
+            public IBlockState getStateFromMeta(int meta) {
+                return getDefaultState().withProperty(FACING, EnumFacing.byIndex(2 + (meta & 3))).withProperty(links, 0);
+            }
+        };
+        var linked = new ModelResourceLocation("aliasfixture:wire", "linked");
+        ModelLoader.setCustomStateMapper(block, b -> {
+            Map<IBlockState, ModelResourceLocation> names = new HashMap<>();
+            for (IBlockState state : b.getBlockState().getValidStates()) {
+                names.put(state, state.getValue(links) == 0 ? new ModelResourceLocation("aliasfixture:wire", "normal") : linked);
+            }
+            return names;
+        });
+        register(block, "wire");
+        try {
+            var registry = new BakedRegistry1122(new HashMap<>());
+            var first = model();
+            var second = model();
+            registry.putObject(linked, first);
+            assertEquals(4 * 63, registry.stateModels.size());
+            var one = registry.stateModels.keySet().iterator().next();
+            // a mark that shows whether the states are written again
+            var mark = Models1122.modern(model());
+            registry.stateModels.put(one, mark);
+            registry.putObject(linked, first);
+            assertSame(mark, registry.stateModels.get(one), "the same model again writes no state");
+            registry.putObject(linked, second);
+            assertEquals(java.util.Set.of(Models1122.modern(second)), new HashSet<>(registry.stateModels.values()));
+            registry.putObject(linked, first);
+            assertEquals(java.util.Set.of(Models1122.modern(first)), new HashSet<>(registry.stateModels.values()));
+        } finally {
+            Models1122.invalidate();
+        }
+    }
+
     /** As Ender IO's machines: the mod's smart model takes the place of the stored state only, its item draws the plain model of a render part. */
     @Test
     void aStateThatLooksLikeTheStoredOneKeepsItsLookWhenTheStoredOnesModelIsReplaced() throws Exception {

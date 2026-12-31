@@ -276,7 +276,7 @@ public final class BlockEntity1165 {
 
     /** {@code be.load(state, tag)} called from outside: 1.21.1's public load (the state is the block entity's own since 1.17). */
     public static void load(BlockEntity be, BlockState state, CompoundTag tag) {
-        be.loadWithComponents(tag, provider(be));
+        be.loadWithComponents(org.kylebeep.legacyconnector.v1_20_1.migrate.OldItemKeys1201.present(tag), provider(be));
     }
 
     /** The ticker of a legacy ticking block entity whose block supplies none. */
@@ -340,7 +340,7 @@ public final class BlockEntity1165 {
 
     /** {@code BlockEntity.loadStatic(state, tag)}: the place comes from the tag since 1.17. */
     public static BlockEntity loadStatic(BlockState state, CompoundTag tag) {
-        return BlockEntity.loadStatic(BlockEntity.getPosFromTag(tag), state, tag, MigrateContext.provider());
+        return BlockEntity.loadStatic(BlockEntity.getPosFromTag(tag), state, org.kylebeep.legacyconnector.v1_20_1.migrate.OldItemKeys1201.present(tag), MigrateContext.provider());
     }
 
     /** {@code be.getUpdatePacket()} called from outside: 1.21.1 types it as any packet; a 1.16 caller expects the block entity data packet. */
@@ -348,9 +348,38 @@ public final class BlockEntity1165 {
         return be.getUpdatePacket() instanceof net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket p ? p : null;
     }
 
-    /** {@code super.getUpdatePacket()} of a 1.16 block entity: 1.16's own answered none. */
-    public static net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket noUpdatePacket(Object be) {
+    /**
+     * {@code super.getUpdatePacket()} of a 1.16 block entity: the parent's own ({@code BlockEntity} has none; a skull, a sign, a campfire do). Most of
+     * those still declare the method with the data packet as its type, which is the descriptor of the mod's override; their method typed {@code Packet} is
+     * then the compiler's bridge, a virtual call that would come back to the mod's class for ever, so the typed one is asked first.
+     */
+    public static net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket superUpdatePacket(net.minecraft.world.level.block.entity.BlockEntity be) {
+        String caller = org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.superCaller(be,
+                "getUpdatePacket()Lnet/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket;");
+        for (Class<?> type : new Class<?>[] {net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.class, net.minecraft.network.protocol.Packet.class}) {
+            java.lang.invoke.MethodHandle parents = org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.superMethod(be, caller, "getUpdatePacket",
+                    java.lang.invoke.MethodType.methodType(type));
+            if (parents == null) continue;
+            try {
+                return parents.invoke() instanceof net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket p ? p : null;
+            } catch (RuntimeException | Error e) {
+                throw e;
+            } catch (Throwable t) {
+                throw new IllegalStateException(t);
+            }
+        }
         return null;
+    }
+
+    /** {@code super.getUpdateTag()}: up to 1.16.5 the tag also names the kind and the place (1.18 answers an empty one). */
+    public static CompoundTag updateTagSuper(BlockEntity be) {
+        CompoundTag tag = org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat.getUpdateTagSuper(be);
+        net.minecraft.resources.ResourceLocation id = BlockEntityType.getKey(be.getType());
+        if (id != null) tag.putString("id", id.toString());
+        tag.putInt("x", be.getBlockPos().getX());
+        tag.putInt("y", be.getBlockPos().getY());
+        tag.putInt("z", be.getBlockPos().getZ());
+        return tag;
     }
 
     /** 1.16 {@code PistonMovingBlockEntity.moveByPositionAndProgress(box)}: the box at the moving block's place (1.17 made it a private static method). */

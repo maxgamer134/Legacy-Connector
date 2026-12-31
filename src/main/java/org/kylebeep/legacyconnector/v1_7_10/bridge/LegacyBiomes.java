@@ -98,6 +98,7 @@ public final class LegacyBiomes {
             hooked = true;
             LegacyBiomeFeature.addHook(LegacyBiomes::decorate);
             LegacyBiomeFeature.addVanillaHook(LegacyBiomes::decorateReplaced);
+            org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.addSource(FLOWERS);
             WorldGenBridge.hook();
         }
         return out;
@@ -275,9 +276,18 @@ public final class LegacyBiomes {
             if (inBiomeManagerList(b) || LegacyBiomeClimate.placedOtherwise(b)) templates.put(b.mcc$modernId().toString(), "minecraft:" + templateFor(b));
         }
         contributeTags(out, templates);
+        java.util.Set<String> villages = new java.util.TreeSet<>();
+        for (BiomeGenBase b : legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenVillage.villageSpawnBiomes) {
+            var id = LegacyEntitySpawns.modernBiome(b);
+            if (id != null) villages.add(id.toString());
+        }
+        org.kylebeep.legacyconnector.core.worldgen.VillageBiomes.contribute(out, templates, villages, List.of("minecraft:plains", "minecraft:desert", "minecraft:savanna"));
     }
 
-    /** Biome tags for legacy biomes of any version: each modern biome id joins the tags of its vanilla template ({@code minecraft:plains}). */
+    /**
+     * Biome tags for legacy biomes of any version: each modern biome id joins the tags of its vanilla template ({@code minecraft:plains}), except the ones
+     * that say where villages are ({@code VillageBiomes}).
+     */
     public static void contributeTags(Map<String, Supplier<byte[]>> out, Map<String, String> templateOf) {
         boolean cache = org.kylebeep.legacyconnector.core.LegacyConfig.perfBiomeJarCache();
         List<net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome>> keys = cache ? TAG_KEYS : null;
@@ -289,6 +299,7 @@ public final class LegacyBiomes {
         for (var biome : templateOf.entrySet()) {
             String template = biome.getValue();
             for (var key : keys) {
+                if (org.kylebeep.legacyconnector.core.worldgen.VillageBiomes.decides(key.location().getPath())) continue;
                 java.util.Set<String> members;
                 synchronized (memberCache) {
                     members = resolveTag(key.location(), memberCache, new java.util.HashSet<>());
@@ -410,6 +421,8 @@ public final class LegacyBiomes {
         }
         vegetation.add("legacyconnector:legacy_biome");
         steps.set(VEGETAL_DECORATION, vegetation);
+        while (steps.size() <= org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.STEP) steps.add(new JsonArray());
+        steps.get(org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.STEP).getAsJsonArray().add(org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.ID);
         JsonArray ores = new JsonArray();
         for (JsonElement f : steps.get(6).getAsJsonArray()) {
             if (!(f.isJsonPrimitive() && f.getAsString().startsWith("minecraft:disk_"))) ores.add(f);
@@ -440,6 +453,7 @@ public final class LegacyBiomes {
                 var entries = b.getSpawnableList(types[i]);
                 if (entries == null) continue;
                 for (var entry : entries) {
+                    if (entry.mcc$registered == b) continue; // added with addSpawn: a biome modifier brings it
                     ResourceLocation typeId = SpawnClasses.modernId(entry.entityClass);
                     if (typeId == null || entry.itemWeight <= 0) continue;
                     // a type has one modern category and the modifiers' lists must match it ("added under AMBIENT but registered as CREATURE"
@@ -560,6 +574,29 @@ public final class LegacyBiomes {
     private static boolean decorate(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
         return decorate(ctx, byId);
     }
+
+    /** The flowers bone meal finds: BlockGrass asked the world for its biome, and the biome for a flower. */
+    static final org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.Source FLOWERS = new org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.Source() {
+        @Override
+        public boolean plant(WorldGenLevel level, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, BlockPos pos) {
+            World world = World.mcc$wrap(level);
+            return world.getBiomeGenForCoords(pos.getX(), pos.getZ()).mcc$boneMealFlower(world, world.rand, pos.getX(), pos.getY(), pos.getZ());
+        }
+
+        @Override
+        public boolean changed() {
+            return !replaced.isEmpty() || legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$grassPlants() || BiomeGenBase.mcc$flowersChanged();
+        }
+
+        @Override
+        public boolean plantAdded(WorldGenLevel level, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, BlockPos pos) {
+            boolean own = org.kylebeep.legacyconnector.core.worldgen.LegacyFlowerFeature.gamesOwn(biome);
+            if (!own && !legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$grassPlants()) return false;
+            World world = World.mcc$wrap(level);
+            return legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$plantAdded(world, pos.getX(), pos.getY(), pos.getZ())
+                    || own && world.getBiomeGenForCoords(pos.getX(), pos.getZ()).mcc$plantAdded(world, world.rand, pos.getX(), pos.getY(), pos.getZ());
+        }
+    };
 
     private static boolean decorateReplaced(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
         return decorate(ctx, replaced);

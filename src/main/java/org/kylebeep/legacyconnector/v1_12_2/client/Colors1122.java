@@ -252,14 +252,28 @@ public final class Colors1122 {
         }
     }
 
+    /** A block without a handler answered -1, as it does today; 1.12's own handlers gave colours without alpha. */
+    static int ofModern(int color) {
+        return color == -1 ? -1 : color & 0xFFFFFF;
+    }
+
     /** The game's colour of a state with no legacy handler (vanilla grass, leaves, water). */
     public static int modernBlockColor(IBlockState state, BlockPos pos, int tint) {
         try {
             var level = Minecraft.getInstance().level;
             var modernPos = pos == null ? null : new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ());
-            return Minecraft.getInstance().getBlockColors().getColor(StatesBridge1122.toModern(state), modernPos == null ? null : level, modernPos, tint) & 0xFFFFFF;
+            return ofModern(Minecraft.getInstance().getBlockColors().getColor(StatesBridge1122.toModern(state), modernPos == null ? null : level, modernPos, tint));
         } catch (RuntimeException | LinkageError e) {
-            return 0xFFFFFF;
+            return -1;
+        }
+    }
+
+    /** {@code getColor(state, world, pos)}: the handler's colour without a place, for a block without one its colour on maps. */
+    public static int modernBlockColor(IBlockState state, BlockPos pos) {
+        try {
+            return ofModern(Minecraft.getInstance().getBlockColors().getColor(StatesBridge1122.toModern(state), Minecraft.getInstance().level, pos == null ? null : pos.mcc$modern()));
+        } catch (RuntimeException | LinkageError e) {
+            return -1;
         }
     }
 

@@ -79,6 +79,16 @@ public class ItemTool extends Item {
         this.toolClass = mcc$classOf(this);
     }
 
+    /** 1.6.4: the blocks it mines at full speed as an array (the id is claimed by the version's facade). */
+    protected ItemTool(float damage, Item.ToolMaterial material, Block[] effectiveBlocks) {
+        this(damage, material, effectiveBlocks == null ? null : new java.util.HashSet<>(java.util.Arrays.asList(effectiveBlocks)));
+    }
+
+    /** Up to 1.5.2: as above, with the damage as a whole number. */
+    protected ItemTool(int damage, Item.ToolMaterial material, Block[] effectiveBlocks) {
+        this((float) damage, material, effectiveBlocks);
+    }
+
     static TagKey<net.minecraft.world.level.block.Block> mineable(String toolClass) {
         return switch (toolClass == null ? "" : toolClass) {
             case "pickaxe" -> BlockTags.MINEABLE_WITH_PICKAXE;
@@ -158,6 +168,17 @@ public class ItemTool extends Item {
         return effectiveBlocksTool.contains(block) ? efficiencyOnProperMaterial : super.getDigSpeed(stack, block, meta);
     }
 
+    /** The tool classes of mods with a func_150897_b ({@code canHarvestBlock(Block)}) of their own. */
+    private static final ClassValue<Boolean> OWN_HARVEST = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && !c.getName().startsWith("legacyconnector."); c = c.getSuperclass()) {
+                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "canItemHarvestBlock", Block.class)) return true;
+            }
+            return false;
+        }
+    };
+
     @Override
     public boolean canHarvestBlock(Block block, ItemStack stack) {
         if (mcc$vanillaShell()) return super.canHarvestBlock(block, stack);
@@ -165,6 +186,8 @@ public class ItemTool extends Item {
         String named = block.getHarvestTool(0);
         int own = named == null ? -1 : getHarvestLevel(stack, named);
         if (own >= 0) return own >= block.getHarvestLevel(0);
+        // from here on Forge asked the player, who asks the tool's func_150897_b: a mod's own answer. For a block 1.7.10 did not have, its no is none yet
+        if (OWN_HARVEST.get(getClass()) && (canItemHarvestBlock(block) || !block.mcc$modernOnly())) return super.canHarvestBlock(block, stack);
         for (String type : getToolClasses(stack)) {
             if (!effectiveFor(type, block, 0)) continue;
             return getHarvestLevel(stack, type) >= (block.getHarvestTool(0) != null ? block.getHarvestLevel(0) : requiredLevel(block));

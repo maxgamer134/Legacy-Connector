@@ -137,6 +137,9 @@ public final class BugReport {
         b.append("Memory: max ").append(rt.maxMemory() >> 20).append(" MB, committed ").append(rt.totalMemory() >> 20)
                 .append(" MB, free in committed ").append(rt.freeMemory() >> 20).append(" MB").append(nl);
         b.append("JVM arguments: ").append(BugReportBundle.jvmArguments(ManagementFactory.getRuntimeMXBean().getInputArguments())).append(nl);
+        org.kylebeep.legacyconnector.core.degraded.Degraded.flushForReport();
+        b.append(nl);
+        for (String line : org.kylebeep.legacyconnector.core.degraded.UnfinishedCalls.summaryLines()) b.append(line).append(nl);
         b.append(nl).append("Settings (config/legacyconnector.properties: versions.*, experimental.*, legacy.*, mods.*)").append(nl);
         TreeMap<String, String> toggles = new TreeMap<>();
         Path cfg = FMLPaths.CONFIGDIR.get().resolve("legacyconnector.properties");

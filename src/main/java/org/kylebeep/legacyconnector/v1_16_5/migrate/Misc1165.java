@@ -183,15 +183,13 @@ public final class Misc1165 {
 
     // ------------------------------------------------------------------ menus
 
-    /** 1.16 {@code clicked} answered the clicked slot's stack as it was before the click; 1.17's is void. */
+    /** 1.16's {@code clicked} answered a stack ({@link ClickResult1165}); 1.17's is void. */
     public static ItemStack clicked(net.minecraft.world.inventory.AbstractContainerMenu menu, int slotId, int button,
             net.minecraft.world.inventory.ClickType type, Player player) {
-        ItemStack before = slotId >= 0 && slotId < menu.slots.size() ? menu.slots.get(slotId).getItem().copy() : ItemStack.EMPTY;
-        menu.clicked(slotId, button, type, player);
-        return before;
+        return ClickResult1165.around(menu, slotId, button, type, () -> menu.clicked(slotId, button, type, player));
     }
 
-    /** The value a {@code super.clicked(...)} answers in a legacy override (the caller rarely uses it). */
+    /** The stack of a new item entity that is given its stack later. */
     public static ItemStack emptyStack() {
         return ItemStack.EMPTY;
     }
@@ -228,6 +226,11 @@ public final class Misc1165 {
     /** The strength a 1.16 {@code knockback} override gets. */
     public static float strength(double strength) {
         return (float) strength;
+    }
+
+    /** The strength a hook of {@code knockback(float, ...)} answered: the game's own double where the hook left it alone. */
+    public static double withStrength(double now, float replaced) {
+        return replaced == (float) now ? now : replaced;
     }
 
     /** {@code ForgeHooks.getBurnTime(stack)}: Forge 37 added the recipe type; null is "any furnace". */

@@ -11,13 +11,13 @@ import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 
 /** A 1.12.2 mod's mob with the host it has in the game, for tests. */
-final class HostedMob1122 extends MobHost1122 {
+public final class HostedMob1122 extends MobHost1122 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private HostedMob1122(Level level) {
         super((EntityType) EntityType.ZOMBIE, level, null);
     }
 
-    static <T extends Entity> T of(Class<T> type) throws ReflectiveOperationException {
+    public static <T extends Entity> T of(Class<T> type) throws ReflectiveOperationException {
         return in(type, BlocksLevel.of(Map.of()).withWorldData());
     }
 
@@ -56,6 +56,14 @@ final class HostedMob1122 extends MobHost1122 {
         assertTrue(legacy.mcc$hosted());
         level.entities.add(host);
         return type.cast(legacy);
+    }
+
+    /** Leaves out the modern game's own part of the living update, which wants a whole world. */
+    boolean still;
+
+    @Override
+    public void mcc$superAiStep() {
+        if (!still) super.mcc$superAiStep();
     }
 
     static HostedMob1122 host(Entity mob) {

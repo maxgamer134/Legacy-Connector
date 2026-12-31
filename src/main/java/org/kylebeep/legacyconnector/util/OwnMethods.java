@@ -161,6 +161,31 @@ public final class OwnMethods {
         return found[0];
     }
 
+    /** Whether all that the instance method of {@code owner} does is to return (a constant, an enum's constant, or nothing); false when the class file cannot tell. */
+    public static boolean onlyReturns(Class<?> owner, String method, String descriptor) {
+        String resource = owner.getName().replace('.', '/') + ".class";
+        ClassLoader loader = owner.getClassLoader();
+        int[] seen = {0, 0}; // the method was there, instructions that do something
+        try (InputStream in = loader != null ? loader.getResourceAsStream(resource) : ClassLoader.getSystemResourceAsStream(resource)) {
+            if (in == null) return false;
+            var node = new org.objectweb.asm.tree.ClassNode();
+            new ClassReader(in).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            for (var m : node.methods) {
+                if (!m.name.equals(method) || !m.desc.equals(descriptor)) continue;
+                seen[0]++;
+                for (var insn : m.instructions) {
+                    int op = insn.getOpcode();
+                    boolean idle = op < 0 || op >= Opcodes.ACONST_NULL && op <= Opcodes.LDC || op >= Opcodes.IRETURN && op <= Opcodes.RETURN
+                            || op == Opcodes.GETSTATIC && insn instanceof org.objectweb.asm.tree.FieldInsnNode f && f.desc.equals("L" + f.owner + ";");
+                    if (!idle) seen[1]++;
+                }
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            return false;
+        }
+        return seen[0] > 0 && seen[1] == 0;
+    }
+
     /** Whether {@code owner} itself declares a method of that name with exactly these parameters. */
     public static boolean declares(Class<?> owner, String name, Class<?>... params) {
         try {
@@ -177,31 +202,37 @@ public final class OwnMethods {
         }
     }
 
-    /** Who has the public method {@code name} of {@code type}, its own or inherited, super classes before interfaces; null when nobody has. */
+    /**
+     * Who has the public method {@code name} of {@code type}, its own or inherited, as {@link Class#getMethod} picks: a class before any interface; of the
+     * interfaces the most specific, and of unrelated ones the super class's before the class's own. Null when nobody has.
+     */
     static Class<?> publicOwner(Class<?> type, String name, Class<?>... params) {
-        for (Class<?> c = type; c != null; c = c.getSuperclass()) if (declaresPublic(c, name, params)) return c;
-        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
-            Class<?> in = publicInterface(c, name, params);
-            if (in != null) return in;
-        }
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) if (declaresPublic(c, false, name, params)) return c;
+        List<Class<?>> found = new ArrayList<>();
+        interfaces(found, type, name, params);
+        for (Class<?> in : found) if (found.stream().noneMatch(other -> other != in && in.isAssignableFrom(other))) return in;
         return null;
     }
 
-    private static Class<?> publicInterface(Class<?> c, String name, Class<?>... params) {
+    /** The interfaces that declare the method for {@code c}: an interface does not inherit a static one. */
+    private static void interfaces(List<Class<?>> found, Class<?> c, String name, Class<?>... params) {
+        if (c.getSuperclass() != null) interfaces(found, c.getSuperclass(), name, params);
         for (Class<?> i : c.getInterfaces()) {
-            if (declaresPublic(i, name, params)) return i;
-            Class<?> above = publicInterface(i, name, params);
-            if (above != null) return above;
+            if (declaresPublic(i, true, name, params)) found.add(i);
+            else interfaces(found, i, name, params);
         }
-        return null;
     }
 
-    private static boolean declaresPublic(Class<?> owner, String name, Class<?>... params) {
-        return declaresAny(owner, s -> {
-            if (!Modifier.isPublic(s.access) || !s.name.equals(name) || s.count() != params.length) return false;
+    private static boolean declaresPublic(Class<?> owner, boolean instanceOnly, String name, Class<?>... params) {
+        Predicate<Sig> wanted = s -> {
+            if (!Modifier.isPublic(s.access) || instanceOnly && s.isStatic() || !s.name.equals(name) || s.count() != params.length) return false;
             for (int i = 0; i < params.length; i++) if (!s.takes(i, params[i])) return false;
             return true;
-        });
+        };
+        // the class file first: reflection would ask the loader for the type that failed again (a second line of the loader's in the log). Reflection
+        // then finds what a mixin added
+        for (Sig s : ofFile(owner)) if (wanted.test(s)) return true;
+        return declaresAny(owner, wanted);
     }
 
     /** Whether {@code owner} itself declares a method {@code wanted} accepts. */

@@ -4,8 +4,8 @@ import java.io.File;
 import java.util.Set;
 
 /**
- * A mod's jar is not signed with the certificate its {@code @Mod(certificateFingerprint)} names. Translated jars are
- * no longer signed by their authors, so the layer does not check signatures and never fires this event.
+ * A mod's jar is not signed with the certificate its {@code @Mod(certificateFingerprint)} names, or it names none. The jar is the one the
+ * user installed, not its translation, which nobody signed.
  */
 public class FMLFingerprintViolationEvent extends FMLEvent {
     public final boolean isDirectory;

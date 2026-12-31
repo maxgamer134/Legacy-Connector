@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.v1_12_2.adapter;
 
 import org.kylebeep.legacyconnector.core.degraded.LegacyCall;
+import org.kylebeep.legacyconnector.util.MergedHandlers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;

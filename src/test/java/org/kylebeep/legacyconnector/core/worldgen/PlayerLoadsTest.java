@@ -78,6 +78,35 @@ class PlayerLoadsTest {
         assertEquals(Action.ARRIVAL.chunks, LegacySearches.<Integer>action(Action.ARRIVAL, PlayerLoadsTest::takeAll));
     }
 
+    private int search(Object generator, int x) {
+        return LegacySearches.<Integer>action(Action.CLICK, player, () -> LegacySearches.<Integer>run(generator, "Stronghold", x, 0, true, PlayerLoadsTest::takeAll));
+    }
+
+    /** A client that throws eye after eye from new places: some whole searches, then none that loads until the minute is over; never one cut short by it. */
+    @Test
+    void searchesInARowHaveAWindowOfTheirOwn() {
+        Object generator = new Object();
+        greedy(Action.REQUEST);
+        assertEquals(0, greedy(Action.CLICK), "the packets' window is used up");
+        int all = 0;
+        for (int i = 0; i < 20; i++, now += 500) {
+            int got = search(generator, i * 10_000);
+            assertTrue(got == LegacySearches.MAX_CHUNKS || got == 0, i + ": " + got);
+            assertEquals(i < 4, got > 0, "search " + i);
+            all += got;
+        }
+        assertEquals(PlayerLoads.SEARCH_CHUNKS, all);
+        now += PlayerLoads.SEARCH_MILLIS;
+        assertEquals(LegacySearches.MAX_CHUNKS, search(generator, 1_000_000));
+    }
+
+    @Test
+    void aSearchThatHasBegunIsNotEndedByTheWindow() {
+        player.searched(PlayerLoads.SEARCH_CHUNKS - 1);
+        assertEquals(LegacySearches.MAX_CHUNKS, search(new Object(), 0));
+        assertEquals(0, search(new Object(), 0));
+    }
+
     @Test
     void aCommandAPacketRunsCountsAsThePlayers() {
         LegacySearches.<Integer>action(Action.REQUEST, player, () -> LegacySearches.<Integer>action(Action.REQUEST, PlayerLoadsTest::takeAll));

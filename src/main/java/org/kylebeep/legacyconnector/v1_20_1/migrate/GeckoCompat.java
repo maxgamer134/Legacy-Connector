@@ -6,6 +6,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * GeckoLib 4.8 (1.20.1) code against GeckoLib 4.9 (1.21.1), rows of {@code forward/1.20.1/lib-*.tsv}: the render methods take the colour as one packed
@@ -15,15 +16,72 @@ public final class GeckoCompat {
     private GeckoCompat() {
     }
 
-    /** {@code MolangParser.getVariable(name)} of 4.8: GeckoLib 4.9 keeps the variables in {@code MathParser} (reflection: no compile dependency on GeckoLib). */
-    public static Object molangVariable(Object parser, String name) {
+    /**
+     * The molang variables on a dedicated server. 4.8's parser used no class of the game and mods fill it from their constructors; 4.9's table names
+     * client classes and cannot load there. Nothing animates on a server, so the variables only have to be found again.
+     */
+    private static final java.util.Map<String, Object> SERVER_VARIABLES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static boolean onServer() {
+        return net.neoforged.fml.loading.FMLLoader.getDist() == net.neoforged.api.distmarker.Dist.DEDICATED_SERVER;
+    }
+
+    private interface LibraryCall {
+        Object run() throws ReflectiveOperationException;
+    }
+
+    /** A call into GeckoLib by name (no compile dependency on it): what the library throws comes out as it is. */
+    private static Object library(String member, LibraryCall call) {
         try {
-            return Class.forName("software.bernie.geckolib.loading.math.MathParser").getMethod("getVariableFor", String.class).invoke(null, name);
+            return call.run();
         } catch (java.lang.reflect.InvocationTargetException e) {
+            if (e.getCause() instanceof Error error) throw error;
             throw e.getCause() instanceof RuntimeException r ? r : new IllegalStateException(e.getCause());
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("GeckoLib without MathParser.getVariableFor", e);
+            throw new IllegalStateException("GeckoLib without " + member, e);
         }
+    }
+
+    private static Class<?> mathParser() throws ClassNotFoundException {
+        return Class.forName("software.bernie.geckolib.loading.math.MathParser");
+    }
+
+    private static Object newMolangVariable(String name, double value) {
+        return library("Variable(name, value)", () -> Class.forName("software.bernie.geckolib.loading.math.value.Variable")
+                .getConstructor(String.class, double.class).newInstance(name, value));
+    }
+
+    private static String molangName(Object variable) {
+        return (String) library("Variable.name", () -> Declared.publicMethod(variable.getClass(), "name").invoke(variable));
+    }
+
+    /** {@code MolangParser.getVariable(name)} of 4.8: GeckoLib 4.9 keeps the variables in {@code MathParser}. */
+    public static Object molangVariable(Object parser, String name) {
+        if (onServer()) return SERVER_VARIABLES.computeIfAbsent(name, key -> newMolangVariable(key, 0));
+        return library("MathParser.getVariableFor", () -> mathParser().getMethod("getVariableFor", String.class).invoke(null, name));
+    }
+
+    /**
+     * {@code MolangParser.register(variable)} of 4.8: the mod's object itself becomes the variable of its name, so what the mod sets on it later is what
+     * animations read. 4.8 stored a copy of a plain mclib {@code Variable} and the object itself of a {@code LazyVariable}; both are one class here, and
+     * the object itself is stored.
+     */
+    public static void registerMolangVariable(Object parser, Object variable) {
+        if (onServer()) SERVER_VARIABLES.put(molangName(variable), variable);
+        else library("MathParser.registerVariable", () -> mathParser().getMethod("registerVariable", variable.getClass()).invoke(null, variable));
+    }
+
+    /** {@code LazyVariable.from(variable)} of 4.8: a new variable with the name and the present value of the given one. */
+    public static Object copyMolangVariable(Object variable) {
+        return newMolangVariable(molangName(variable), ((java.util.function.DoubleSupplier) variable).getAsDouble());
+    }
+
+    /** {@code MolangParser.setValue} on a dedicated server ({@link GeckoMolangParser#setValue} elsewhere); false: this is none. */
+    static boolean setServerMolangValue(String name, java.util.function.DoubleSupplier value) {
+        if (!onServer()) return false;
+        Object variable = molangVariable(null, name);
+        library("Variable.set", () -> Declared.publicMethod(variable.getClass(), "set", java.util.function.DoubleSupplier.class).invoke(variable, value));
+        return true;
     }
 
     /** {@code (r, g, b, a)} floats of 0 to 1 as an ARGB int. */

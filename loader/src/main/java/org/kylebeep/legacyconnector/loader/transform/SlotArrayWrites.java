@@ -21,8 +21,9 @@ import org.objectweb.asm.tree.analysis.SourceValue;
  *
  * <p>Rule. An {@code aastore} into an array that comes (by data flow within the method, through locals too) from one of these reads becomes a call of
  * {@code mcc$storeSlot} on the class of the read, which writes the array and the inventory's slot; the read itself becomes its {@code mcc$live$} twin,
- * which remembers the inventory. Reads whose array is only looked at stay as they are. An array kept in a field or passed to another method is not
- * followed. Runs after {@link ShimLinker} and {@link ForwardMembers}, which turn the field reads into calls.</p>
+ * which remembers the inventory. Reads whose array is only looked at stay as they are. In the same way a 1.7.10 slot array that
+ * {@code System.arraycopy} copies into or {@code Arrays.fill} fills becomes a call of {@code mcc$arraycopy} or {@code mcc$fill}. An array kept in a
+ * field or passed to another method of the mod is not followed. Runs after {@link ShimLinker} and {@link ForwardMembers}, which turn the field reads into calls.</p>
  */
 public final class SlotArrayWrites {
     private SlotArrayWrites() {}
@@ -31,9 +32,11 @@ public final class SlotArrayWrites {
     static final String REDIRECTS_1102 = "org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102";
     static final String STORE = "mcc$storeSlot";
     static final String LIVE = "mcc$live$";
+    static final String COPY = "mcc$arraycopy";
+    static final String FILL = "mcc$fill";
     private static final String GETTER = "mcc$get$";
 
-    /** Number of element assignments rewritten in the class. */
+    /** Number of writes into slot arrays rewritten in the class. */
     public static int apply(ClassNode node) {
         int changed = 0;
         for (MethodNode m : node.methods) {
@@ -48,8 +51,10 @@ public final class SlotArrayWrites {
             Set<MethodInsnNode> reads = new HashSet<>();
             for (int i = 0; i < insns.length; i++) {
                 Frame<SourceValue> f = frames[i];
-                if (f == null || insns[i].getOpcode() != Opcodes.AASTORE) continue;
-                Set<AbstractInsnNode> sources = f.getStack(f.getStackSize() - 3).insns;
+                if (f == null) continue;
+                int below = arrayDepth(insns[i]);
+                if (below == 0) continue;
+                Set<AbstractInsnNode> sources = f.getStack(f.getStackSize() - below).insns;
                 MethodInsnNode read = null;
                 boolean only = !sources.isEmpty();
                 for (AbstractInsnNode s : sources) {
@@ -59,8 +64,14 @@ public final class SlotArrayWrites {
                 }
                 if (!only) continue;
                 String array = Type.getReturnType(read.desc).getDescriptor();
+                if (insns[i] instanceof MethodInsnNode call) {
+                    // only the 1.7.10 inventory has the bulk twins
+                    if (!INVENTORY_1710.equals(read.owner)) continue;
+                    m.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, read.owner, call.name.equals("fill") ? FILL : COPY, call.desc, false));
+                } else {
+                    m.instructions.set(insns[i], new MethodInsnNode(Opcodes.INVOKESTATIC, read.owner, STORE, "(" + array + "I" + array.substring(1) + ")V", false));
+                }
                 for (AbstractInsnNode s : sources) reads.add((MethodInsnNode) s);
-                m.instructions.set(insns[i], new MethodInsnNode(Opcodes.INVOKESTATIC, read.owner, STORE, "(" + array + "I" + array.substring(1) + ")V", false));
                 changed++;
             }
             for (MethodInsnNode read : reads) read.name = LIVE + (read.name.startsWith(GETTER) ? read.name.substring(GETTER.length()) : read.name);
@@ -72,9 +83,22 @@ public final class SlotArrayWrites {
         boolean read = false, store = false;
         for (AbstractInsnNode i = m.instructions.getFirst(); i != null; i = i.getNext()) {
             read |= slotRead(i);
-            store |= i.getOpcode() == Opcodes.AASTORE;
+            store |= arrayDepth(i) != 0;
         }
         return read && store;
+    }
+
+    /** How far below the top of the stack the array lies that {@code i} writes into, 0 when it writes into none. */
+    private static int arrayDepth(AbstractInsnNode i) {
+        if (i.getOpcode() == Opcodes.AASTORE) return 3;
+        if (!(i instanceof MethodInsnNode c) || c.getOpcode() != Opcodes.INVOKESTATIC) return 0;
+        if (c.owner.equals("java/lang/System") && c.name.equals("arraycopy")) return 3; // the destination
+        if (!c.owner.equals("java/util/Arrays") || !c.name.equals("fill")) return 0;
+        return switch (c.desc) {
+            case "([Ljava/lang/Object;Ljava/lang/Object;)V" -> 2;
+            case "([Ljava/lang/Object;IILjava/lang/Object;)V" -> 4;
+            default -> 0;
+        };
     }
 
     private static boolean slotRead(AbstractInsnNode i) {

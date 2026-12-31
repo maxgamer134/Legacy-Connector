@@ -56,6 +56,21 @@ public final class IdConstructors {
         return adapt(m, call, args, h, new LinkReport(), sup) == null ? null : m.instructions;
     }
 
+    /**
+     * Whether this is a constructor of a Block or Item class whose first number is the id although the shim has one of the same shape. Up to 1.6.4 every
+     * one of them took the id first; 1.7.10's {@code BlockChest(int)}, {@code BlockFlower(int)} and {@code BlockTorch(int)} mean the chest type, the kind
+     * of flower and the tile, so the block got its id as that and stayed without a number.
+     */
+    public static boolean takesId(String owner, String desc, Hierarchy h) {
+        if (h.version() == null || !h.version().numericIds()) return false;
+        Type[] args = Type.getArgumentTypes(desc);
+        if (args.length == 0 || args[0].getSort() != Type.INT) return false;
+        ClassInfo info = h.find(owner);
+        String link = h.version().linkPrefix();
+        return info != null && h.isShim(owner) && info.hasMethod("<init>", desc)
+                && (h.isSubclassOf(owner, link + "net/minecraft/block/Block") || h.isSubclassOf(owner, link + "net/minecraft/item/Item"));
+    }
+
     /** One target parameter: the argument it takes (-1 = default value) and the facade call that converts it. */
     private record Param(int arg, MethodInsnNode convert, String cast) {
         Param(int arg, MethodInsnNode convert) {
@@ -80,7 +95,11 @@ public final class IdConstructors {
         List<Param> plan = new ArrayList<>();
         boolean leadingId = args[0].getSort() == Type.INT;
 
-        if (leadingId) {
+        if (leadingId && (isBlock || isItem) && m.owner.startsWith(link + "net/minecraftforge/") && owner.hasMethod("<init>", m.desc)) {
+            // Forge's ItemFluidContainer(int itemID, int capacity) kept the id parameter in 1.7.10 and ignores it: called as it is, and the id is claimed
+            targetDesc = m.desc;
+            for (int i = 0; i < args.length; i++) plan.add(new Param(i, null));
+        } else if (leadingId) {
             Type[] rest = java.util.Arrays.copyOfRange(args, 1, args.length);
             StringBuilder restDesc = new StringBuilder("(");
             for (Type t : rest) restDesc.append(t.getDescriptor());
@@ -180,10 +199,11 @@ public final class IdConstructors {
         // 1.4.7: Block(int id, int textureIndex, Material, ...) -> the shim's Block(Material) and the index handed to the facade afterwards
         String textureOwner = null;
         // (BlockLeaves(int id, int index), BlockSand(id, index), BlockFlower(id, index): a vanilla block class whose shim constructor has no index parameter;
-        // every 1.4.7 block constructor (id, int, ...) took the tile index second, so it is claimed also when a shim constructor took the int for something
+        // every 1.4.7 block constructor (id, int, ...) took the tile index second (before a flag too: rails, pistons, buttons),
+        // so it is claimed also when a shim constructor took the int for something
         // else: BlockFlower(int type) of 1.7.10 swallowed the index of ExtrabiomesXL's saplings (super(id, 16)), which then drew tiles 0 to 6, #357)
         if (claimOwner != null && isBlock && h.version().flatNames() && args.length >= 2 && args[1].getSort() == Type.INT
-                && (args.length == 2 || args[2].getSort() == Type.OBJECT)) {
+                && (args.length == 2 || args[2].getSort() == Type.OBJECT || args[2].getSort() == Type.BOOLEAN)) {
             String facade = h.facadeOf(blockCls);
             if (facade != null && h.find(facade).hasMethod("mcc$claimTexture", "(L" + blockCls + ";I)V")) textureOwner = facade;
         }

@@ -10,8 +10,8 @@ import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 
 /**
  * 1.12's search tree: things found by their names, and by their ids too once the search text has a colon. What was {@link #add added} is found after
- * {@link #recalculate}. The modern game keeps its own trees for the creative search and the recipe book, so those of {@link SearchTreeManager} are
- * empty until a mod fills them.
+ * {@link #recalculate}. The modern game keeps its own trees for the creative search and the recipe book, those of {@link SearchTreeManager} are
+ * made for mods that search with them.
  */
 public class SearchTree<T> implements ISearchTree<T> {
     protected SuffixArray<T> byName = new SuffixArray<>();

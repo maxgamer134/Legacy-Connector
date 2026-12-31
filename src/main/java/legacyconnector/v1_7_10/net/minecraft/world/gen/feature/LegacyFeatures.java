@@ -34,10 +34,17 @@ public final class LegacyFeatures {
         return Blocks.sapling instanceof IPlantable p ? p : SAPLING;
     }
 
-    /** Whether a tree may grow from the block (Forge: {@code canSustainPlant} for a sapling). */
+    /**
+     * Whether a tree may grow from the block (Forge: {@code canSustainPlant} for a sapling). The dirts that came after 1.7.10 (mud, moss, rooted dirt, another
+     * mod's) are no block it knew: they count as its dirt. Mycelium was there and held no tree.
+     */
     static boolean sustainsTree(World world, int x, int y, int z) {
         Block soil = world.getBlock(x, y, z);
-        return soil != null && soil.canSustainPlant(world, x, y, z, ForgeDirection.UP, sapling());
+        if (soil == null) return false;
+        if (soil.canSustainPlant(world, x, y, z, ForgeDirection.UP, sapling())) return true;
+        if (soil.mcc$vanilla == null || soil == Blocks.air) return false;
+        var now = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(soil, world.getBlockMetadata(x, y, z));
+        return now.is(net.minecraft.tags.BlockTags.DIRT) && !now.is(net.minecraft.world.level.block.Blocks.MYCELIUM);
     }
 
     /** A tree grew on the block: its {@code onPlantGrow}. */
@@ -64,13 +71,13 @@ public final class LegacyFeatures {
             if (!fluid.isEmpty()) level.scheduleTick(pos, fluid.getType(), 0);
             return;
         }
-        world.scheduledUpdatesAreImmediate = true;
+        World.mcc$set$scheduledUpdatesAreImmediate(world, true);
         try {
             liquid.updateTick(world, x, y, z, random);
         } catch (RuntimeException e) {
             // a liquid that cannot update during generation just sits there
         } finally {
-            world.scheduledUpdatesAreImmediate = false;
+            World.mcc$set$scheduledUpdatesAreImmediate(world, false);
         }
     }
 }

@@ -271,6 +271,13 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
         return true;
     }
 
+    /** Every movement, with a button held or without: the game calls this once for each, and {@link #mouseDragged} after it for the same one. */
+    @Override
+    public void mouseMoved(double x, double y) {
+        if (!failed) failed = !ScreenGuard.run(this, () -> legacy.mcc$mouseMoved((int) x, (int) y));
+        super.mouseMoved(x, y);
+    }
+
     @Override
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         if (held != null && held.button() == button) {
@@ -278,7 +285,6 @@ public class LegacyHostedScreen extends AbstractContainerScreen<LegacyMenu> impl
             if (slot != null) addDragged(slot);
         }
         if (failed) return super.mouseDragged(x, y, button, dx, dy);
-        failed = !ScreenGuard.run(this, () -> legacy.mcc$mouseDragged((int) x, (int) y, button));
         return true;
     }
 

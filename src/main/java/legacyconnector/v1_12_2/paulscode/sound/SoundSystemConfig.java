@@ -17,6 +17,26 @@ public class SoundSystemConfig extends legacyconnector.v1_7_10.paulscode.sound.S
         return logger1122;
     }
 
+    /** Registers the codec class for files with this extension; what is no codec class is refused with a {@link SoundSystemException}. */
+    public static synchronized void setCodec(String extension, Class iCodecClass) {
+        if (extension == null) mcc$refuse("Parameter 'extension' null in method 'setCodec'.", SoundSystemException.NULL_PARAMETER);
+        if (iCodecClass == null) mcc$refuse("Parameter 'iCodecClass' null in method 'setCodec'.", SoundSystemException.NULL_PARAMETER);
+        if (!legacyconnector.v1_7_10.paulscode.sound.ICodec.class.isAssignableFrom(iCodecClass)) {
+            mcc$refuse("The specified class does not implement interface 'ICodec' in method 'setCodec'", SoundSystemException.CLASS_TYPE_MISMATCH);
+        }
+        legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.setCodec(extension, iCodecClass);
+    }
+
+    private static void mcc$refuse(String message, int type) {
+        SoundSystemConfig.<RuntimeException>mcc$raise(new SoundSystemException(message, type));
+    }
+
+    /** The original declares the checked exception; the method hidden here does not, so it is thrown undeclared. */
+    @SuppressWarnings("unchecked")
+    private static <T extends Throwable> void mcc$raise(Throwable t) throws T {
+        throw (T) t;
+    }
+
     /** A new codec for the file (1.12 type); a codec class written against another paulscode build is adapted. */
     public static synchronized ICodec getCodec(String filename) {
         legacyconnector.v1_7_10.paulscode.sound.ICodec codec = legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getCodec(filename);

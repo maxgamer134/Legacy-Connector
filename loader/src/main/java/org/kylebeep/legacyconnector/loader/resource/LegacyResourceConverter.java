@@ -110,6 +110,7 @@ public final class LegacyResourceConverter {
 
     private boolean accept(String path, byte[] data, boolean modernCopy) {
         if (path.equals("pack.mcmeta") || path.equals("pack.png")) {
+            output.putIfAbsent(RAW_ROOT + path, data); // for the mod's own reads
             return true; // NeoForge synthesizes mod pack metadata; a pack_format 1 file only confuses it.
         }
         if (!path.startsWith("assets/")) return false;
@@ -157,6 +158,7 @@ public final class LegacyResourceConverter {
         }
         if (modern.matches("assets/[^/]+/recipes/.+\\.json")) {
             output.putIfAbsent("legacyconnector_legacy/" + modern, data);
+            output.putIfAbsent(modern, data); // also where the mod put it: its own code reads it there, and the game reads no recipes from assets/
             return true;
         }
         if (modern.matches("assets/[^/]+/patchouli_books/.+")) {
@@ -174,6 +176,7 @@ public final class LegacyResourceConverter {
             String rel = oldSound.group(2);
             recordSound(oldSounds, ns, rel);
             output.putIfAbsent("assets/" + ns + "/sounds/" + rel + ".ogg", data);
+            output.putIfAbsent(modern, data); // and where the mod put it, for its own code
             return true;
         }
         java.util.regex.Matcher modernSound = MODERN_SOUND.matcher(modern);
@@ -198,7 +201,9 @@ public final class LegacyResourceConverter {
             output.putIfAbsent(RAW_ROOT + modern, data);
             return true;
         } else if (modern.endsWith(".json") && modern.contains("/blockstates/") && new String(data, java.nio.charset.StandardCharsets.UTF_8).isBlank()) {
-            // an empty placeholder file (an unused blockstate a mod left empty): the modern model manager logs a JsonNull error per file
+            // an empty placeholder file (an unused blockstate a mod left empty): the modern model manager logs a JsonNull error per file; the mod's own
+            // code still finds it
+            output.putIfAbsent(RAW_ROOT + modern, data);
             return true;
         } else if (modern.endsWith(".json") && (modern.contains("/models/") || modern.contains("/blockstates/"))) {
             if (isTemplate(data)) {
@@ -222,6 +227,12 @@ public final class LegacyResourceConverter {
                     data = readable;
                 }
                 addVineModels(data);
+            }
+            // The mod's own code read the file as it stands in its archive, names of its game and layout included. Kept apart from RAW_ROOT: what stands in for
+            // the game's own model loader reads those originals too, but needs today's names in every other file.
+            if (!java.util.Arrays.equals(written, data)) {
+                if (strictJson(written) && sameJson(written, data)) data = written; // only laid out anew: one file serves both
+                else if (!output.containsKey(RAW_ROOT + modern)) output.putIfAbsent(WRITTEN_ROOT + modern, written);
             }
             VanillaModelShims.collect(data, modelRefs);
         }
@@ -292,6 +303,19 @@ public final class LegacyResourceConverter {
      * the path below it is the original one.
      */
     public static final String RAW_ROOT = "legacyconnector_raw/";
+
+    /** Folder (in the translated jar) holding every other model and block state as the mod wrote it, where the game's copy says something else. */
+    public static final String WRITTEN_ROOT = "legacyconnector_written/";
+
+    /** Whether the game's readers take the text as it is: no comment, single quote or byte order mark that only a lenient reader passes over. */
+    static boolean strictJson(byte[] data) {
+        try (var reader = new com.google.gson.stream.JsonReader(new java.io.StringReader(new String(data, StandardCharsets.UTF_8)))) {
+            GSON.getAdapter(JsonElement.class).read(reader);
+            return reader.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT;
+        } catch (java.io.IOException | RuntimeException e) {
+            return false;
+        }
+    }
 
     /** False for JSON whose top level is not an object: no model loader can read it (a model is always an object). */
     static boolean isVanillaShapedModel(byte[] data) {
@@ -832,6 +856,11 @@ public final class LegacyResourceConverter {
     /** A model or blockstate file as the old game read it: its first JSON value; what stands after it (a stray letter, a second object) never mattered. */
     private static JsonElement firstValue(String text) {
         return JsonParser.parseReader(new com.google.gson.stream.JsonReader(new java.io.StringReader(text)));
+    }
+
+    /** A model of a pack that a mod adds while the game runs, as the models of the mods' files are written for the game (the runtime calls this by its name). */
+    public static String addedModel(String json) {
+        return new String(dropForgeModelLoader(lowercaseResourceRefs(json.getBytes(StandardCharsets.UTF_8))), StandardCharsets.UTF_8);
     }
 
     /** Model/blockstate JSON written for 1.7.10-1.12 may reference textures and parents with upper case. */

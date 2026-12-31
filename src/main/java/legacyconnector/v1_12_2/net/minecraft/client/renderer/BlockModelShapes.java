@@ -26,6 +26,10 @@ public class BlockModelShapes {
     }
 
     public IBakedModel getModelForState(IBlockState state) {
+        return org.kylebeep.legacyconnector.v1_12_2.client.AnimatedVariants1122.of(state, stillModel(state));
+    }
+
+    private static IBakedModel stillModel(IBlockState state) {
         boolean metaHolds = StatesBridge1122.metaHolds(state);
         if (!metaHolds) {
             // a state beyond the metadata (a render part a smart model collects): the model of its own variant, as 1.12 baked it

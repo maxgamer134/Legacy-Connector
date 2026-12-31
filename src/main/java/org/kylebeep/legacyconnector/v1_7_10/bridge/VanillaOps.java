@@ -43,12 +43,12 @@ public final class VanillaOps {
 
     /** The icon of a vanilla item texture under its 1.7.10 name ("empty_armor_slot_helmet"). */
     public static IIcon itemIcon(String name) {
-        return name == null ? null : Icons.ITEMS.registerIcon("minecraft:" + name);
+        return name == null ? null : Icons.ITEMS.mcc$vanillaIcon(name);
     }
 
     /** The icon of a vanilla block texture under its 1.7.10 name ("grass_side_overlay"). */
     public static IIcon blockIcon(String name) {
-        return name == null ? null : Icons.BLOCKS.registerIcon("minecraft:" + name);
+        return name == null ? null : Icons.BLOCKS.mcc$vanillaIcon(name);
     }
 
     /** Per class, its fields by name (no key string is built per read: furnace and chest views read several fields per lookup). */

@@ -346,9 +346,9 @@ public class RenderChunk {
         return true;
     }
 
-    /** 1.21 owns the section's vertex buffers (and their format): legacy code gets none, except for a chunk it compiles itself. Render thread. */
+    /** 1.21 owns the section's vertex buffers (and their format): legacy code gets none, except for a chunk a mod made. Render thread. */
     public VertexBuffer getVertexBufferByLayer(int layer) {
-        if (!mcc$compilesItself()) return null;
+        if (mcc$section != null) return null;
         if (mcc$vertexBuffers == null) {
             mcc$vertexBuffers = new VertexBuffer[BlockRenderLayer.values().length];
             for (int i = 0; i < mcc$vertexBuffers.length; i++) mcc$vertexBuffers[i] = new VertexBuffer(DefaultVertexFormats.BLOCK);

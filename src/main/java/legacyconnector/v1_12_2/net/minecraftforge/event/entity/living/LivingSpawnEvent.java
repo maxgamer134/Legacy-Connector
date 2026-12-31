@@ -62,7 +62,7 @@ public class LivingSpawnEvent extends LivingEvent {
             this.spawner = spawner;
         }
 
-        /** The legacy spawner logic that spawns the mob (a mod's spawner); null for natural spawns and the game's own spawners. */
+        /** The spawner that spawns the mob, the game's own or a mod's; null for natural spawns. */
         public legacyconnector.v1_12_2.net.minecraft.tileentity.MobSpawnerBaseLogic getSpawner() {
             return spawner;
         }

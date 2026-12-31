@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
+import legacyconnector.v1_12_2.net.minecraft.util.datafix.FixTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,6 +23,36 @@ public final class OriginalBlocks1122 implements OriginalLane {
     @Override
     public boolean reads(boolean on1122) {
         return on1122;
+    }
+
+    @Override
+    public CompoundTag fixChunk(CompoundTag chunk) {
+        return DataFix1122.original(FixTypes.CHUNK, chunk);
+    }
+
+    @Override
+    public CompoundTag fixPlayer(CompoundTag player) {
+        return DataFix1122.original(FixTypes.PLAYER, player);
+    }
+
+    @Override
+    public CompoundTag fixLevel(CompoundTag data) {
+        return DataFix1122.original(FixTypes.LEVEL, data);
+    }
+
+    @Override
+    public void fixed(CompoundTag hosted) {
+        DataFix1122.fixed(hosted);
+    }
+
+    @Override
+    public void setAside(CompoundTag kept, CompoundTag chunk) {
+        DataFix1122.setAside(kept, chunk);
+    }
+
+    @Override
+    public void restored(CompoundTag hosted, CompoundTag kept) {
+        DataFix1122.asOf(hosted, kept);
     }
 
     @Override
@@ -79,7 +110,7 @@ public final class OriginalBlocks1122 implements OriginalLane {
 
     @Override
     public String dimensionKey(int id) {
-        if (!legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.isDimensionRegistered(id)) return null;
+        if (!legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$ownRegistered(id)) return null;
         return Dimensions1122.levelKey(id).location().toString();
     }
 

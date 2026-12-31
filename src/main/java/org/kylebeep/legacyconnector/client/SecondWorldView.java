@@ -52,7 +52,8 @@ public final class SecondWorldView {
         double z = Mth.lerp(partialTicks, camera.zOld, camera.getZ());
         drawing = true;
         try {
-            mc.levelRenderer.renderSectionLayer(type, x, y, z, modelView, projection);
+            // the chunks have the fog the legacy code set up for its view, as GL gave it to every draw
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.under(() -> mc.levelRenderer.renderSectionLayer(type, x, y, z, modelView, projection));
             return 1;
         } catch (RuntimeException e) {
             if (!failureLogged) {
@@ -62,6 +63,68 @@ public final class SecondWorldView {
             return 0;
         } finally {
             drawing = false;
+        }
+    }
+
+    private static java.lang.reflect.Method weather;
+
+    /**
+     * The game's rain and snow around {@code camera} under the legacy matrices and fog, for a view the legacy code draws itself (1.12.2's
+     * {@code EntityRenderer.renderRainSnow}). A dimension's own weather renderer draws in its place, as Forge asked it first.
+     */
+    public static void drawWeather(Entity camera, float partialTicks) {
+        if (!RenderSystem.isOnRenderThread() || drawing || camera == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.levelRenderer == null || camera.level() != mc.level) return;
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.flushPending();
+        for (int state : new int[] {0x0B72, 3042, 0x0BE1, 2884, 2929}) { // what the weather changes: depth mask, blend, its factors, cull, depth test
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeGlChange(state);
+        }
+        Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewMatrix()), projection = new Matrix4f(RenderSystem.getProjectionMatrix());
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.legacyViewMatrices(modelView, projection);
+        double x = Mth.lerp(partialTicks, camera.xOld, camera.getX());
+        double y = Mth.lerp(partialTicks, camera.yOld, camera.getY());
+        double z = Mth.lerp(partialTicks, camera.zOld, camera.getZ());
+        Matrix4f savedProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
+        var savedSorting = RenderSystem.getVertexSorting();
+        float[] colour = RenderSystem.getShaderColor().clone();
+        boolean depthWrites = com.mojang.blaze3d.platform.GlStateManager.DEPTH.mask;
+        var savedCamera = viewCamera;
+        var stack = RenderSystem.getModelViewStack();
+        stack.pushMatrix().set(modelView);
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.setProjectionMatrix(projection, savedSorting);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        drawing = true;
+        // the legacy matrices look at the world from the entity's feet: a weather renderer of the dimension measures from there too
+        viewCamera = new LegacyViewCamera(camera, partialTicks, x, y, z);
+        try {
+            if (weather == null) {
+                var m = net.minecraft.client.renderer.LevelRenderer.class.getDeclaredMethod("renderSnowAndRain", net.minecraft.client.renderer.LightTexture.class,
+                        float.class, double.class, double.class, double.class);
+                m.setAccessible(true);
+                weather = m;
+            }
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.under(() -> {
+                try {
+                    weather.invoke(mc.levelRenderer, mc.gameRenderer.lightTexture(), partialTicks, x, y, z);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            if (!failureLogged) {
+                failureLogged = true;
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/SecondView").warn("A legacy second world view could not draw its weather", e);
+            }
+        } finally {
+            drawing = false;
+            viewCamera = savedCamera;
+            stack.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.setProjectionMatrix(savedProjection, savedSorting);
+            RenderSystem.depthMask(depthWrites); // the game's weather leaves it off, 1.12.2's did not touch it
+            RenderSystem.setShaderColor(colour[0], colour[1], colour[2], colour[3]);
         }
     }
 

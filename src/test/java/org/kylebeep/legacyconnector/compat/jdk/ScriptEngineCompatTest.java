@@ -44,5 +44,21 @@ class ScriptEngineCompatTest {
         assertEquals(42, ((Number) engine.eval("seen")).intValue());
     }
 
+    /** A released mod's script calls the game by SRG ids, alone or inside a longer expression; other words that look alike stay. */
+    @Test void srgIdsInAScriptBecomeTheReadableNames() {
+        var names = java.util.Map.of("func_82737_E", "getTotalWorldTime", "field_70170_p", "world", "func_70071_h_", "onUpdate");
+        assertEquals("var t = e.world.getTotalWorldTime(); e.onUpdate();", SrgNames.rename("var t = e.field_70170_p.func_82737_E(); e.func_70071_h_();", names::get));
+        assertEquals("my_func_82737_E(func_1_a, func_x)", SrgNames.rename("my_func_82737_E(func_1_a, func_x)", names::get));
+    }
+
+    @Test void theScriptCallsRunTheirText() throws Exception {
+        ScriptEngine engine = ScriptEngineCompat.getEngineByName(new ScriptEngineManager(null), "Nashorn");
+        var bindings = engine.createBindings();
+        bindings.put("n", 4);
+        assertEquals(3, ((Number) ScriptEngineCompat.eval(engine, "1 + 2")).intValue());
+        assertEquals(5, ((Number) ScriptEngineCompat.eval(engine, new java.io.StringReader("n + 1"), bindings)).intValue());
+        assertEquals(8, ((Number) ScriptEngineCompat.compile((javax.script.Compilable) engine, new java.io.StringReader("n * 2")).eval(bindings)).intValue());
+    }
+
     public static class Probe { public static int value() { return 42; } }
 }

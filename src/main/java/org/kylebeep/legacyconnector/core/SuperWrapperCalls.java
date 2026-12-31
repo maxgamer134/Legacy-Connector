@@ -28,7 +28,7 @@ public final class SuperWrapperCalls {
         MethodHandle handle;
         try {
             handle = special(target, name, methodType);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | NoClassDefFoundError e) {
             LOG.warn("Legacy Connector: SuperWrapper {}.{} of {} has no target method ({}); the call does nothing", target.getName(), name,
                     caller.lookupClass().getName(), e.toString());
             handle = MethodHandles.empty(type.changeParameterType(0, target));

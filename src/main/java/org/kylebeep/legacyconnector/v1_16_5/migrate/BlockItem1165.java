@@ -494,7 +494,7 @@ public final class BlockItem1165 {
         if (!box.trySaveLootTable(tag)) {
             NonNullList<ItemStack> items = NonNullList.withSize(box.getContainerSize(), ItemStack.EMPTY);
             for (int i = 0; i < items.size(); i++) items.set(i, box.getItem(i));
-            net.minecraft.world.ContainerHelper.saveAllItems(tag, items, false, BlockEntity1165.provider(box));
+            org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat.saveAllItems(tag, items, false);
         }
         return tag;
     }

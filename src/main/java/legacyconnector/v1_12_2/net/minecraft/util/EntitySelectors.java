@@ -21,7 +21,8 @@ public final class EntitySelectors {
     };
     public static final Predicate<Entity> HAS_INVENTORY = e -> {
         var m = modern(e);
-        return m instanceof net.minecraft.world.Container && m.isAlive();
+        // the host of a mod's own cart is no container, the cart is
+        return m != null && m.isAlive() && (e instanceof legacyconnector.v1_12_2.net.minecraft.inventory.IInventory || m instanceof net.minecraft.world.Container);
     };
     public static final Predicate<Entity> CAN_AI_TARGET = e -> {
         var m = modern(e);

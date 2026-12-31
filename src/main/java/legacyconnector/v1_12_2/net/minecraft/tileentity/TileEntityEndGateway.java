@@ -10,7 +10,7 @@ public class TileEntityEndGateway extends TileEntityEndPortal implements legacyc
     private boolean exactTeleport;
     private long age;
     private int teleportCooldown;
-    private final net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity mcc$gateway;
+    private net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity mcc$gateway;
 
     public TileEntityEndGateway() {
         this.mcc$gateway = null;
@@ -19,6 +19,17 @@ public class TileEntityEndGateway extends TileEntityEndPortal implements legacyc
     /** A view of a game end gateway. */
     public TileEntityEndGateway(net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity gateway) {
         this.mcc$gateway = gateway;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity gateway)) return;
+        mcc$gateway = gateway;
+    }
+
+    private net.minecraft.core.HolderLookup.Provider mcc$lookup() {
+        return mcc$gateway.getLevel() == null ? net.minecraft.core.RegistryAccess.EMPTY : mcc$gateway.getLevel().registryAccess();
     }
 
     /** The faces no solid block covers. */
@@ -197,7 +208,14 @@ public class TileEntityEndGateway extends TileEntityEndPortal implements legacyc
     @Override
     public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound writeToNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
         super.writeToNBT(compound);
-        if (mcc$gateway != null) return compound;
+        if (mcc$gateway != null) {
+            var saved = mcc$gateway.saveCustomOnly(mcc$lookup());
+            compound.setLong("Age", saved.getLong("Age"));
+            net.minecraft.nbt.NbtUtils.readBlockPos(saved, "exit_portal").ifPresent(exit -> compound.setTag("ExitPortal",
+                    legacyconnector.v1_12_2.net.minecraft.nbt.NBTUtil.createPosTag(new BlockPos(exit.getX(), exit.getY(), exit.getZ()))));
+            if (saved.getBoolean("ExactTeleport")) compound.setBoolean("ExactTeleport", true);
+            return compound;
+        }
         compound.setLong("Age", age);
         if (exitPortal != null) compound.setTag("ExitPortal", legacyconnector.v1_12_2.net.minecraft.nbt.NBTUtil.createPosTag(exitPortal));
         if (exactTeleport) compound.setBoolean("ExactTeleport", true);
@@ -207,7 +225,17 @@ public class TileEntityEndGateway extends TileEntityEndPortal implements legacyc
     @Override
     public void readFromNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
         super.readFromNBT(compound);
-        if (mcc$gateway != null) return;
+        if (mcc$gateway != null) {
+            if (!compound.hasKey("Age")) return;
+            var saved = mcc$gateway.saveCustomOnly(mcc$lookup());
+            saved.putLong("Age", compound.getLong("Age"));
+            saved.putBoolean("ExactTeleport", compound.getBoolean("ExactTeleport"));
+            mcc$gateway.loadCustomOnly(saved, mcc$lookup());
+            if (!compound.hasKey("ExitPortal", 10)) return;
+            BlockPos exit = legacyconnector.v1_12_2.net.minecraft.nbt.NBTUtil.getPosFromTag(compound.getCompoundTag("ExitPortal"));
+            mcc$gateway.setExitPosition(new net.minecraft.core.BlockPos(exit.getX(), exit.getY(), exit.getZ()), compound.getBoolean("ExactTeleport"));
+            return;
+        }
         age = compound.getLong("Age");
         if (compound.hasKey("ExitPortal", 10)) exitPortal = legacyconnector.v1_12_2.net.minecraft.nbt.NBTUtil.getPosFromTag(compound.getCompoundTag("ExitPortal"));
         exactTeleport = compound.getBoolean("ExactTeleport");

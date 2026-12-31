@@ -91,6 +91,8 @@ The former id, and the other ids an enchantment could have had, lead to it: save
 when a world's registries have been loaded, on the client also after a server has sent its own; autocomplete shows only the id itself. `enchantments.names = none` keeps the former
 ids. The names players see do not change. Two limits: a data pack file that a registry reads while it is being loaded itself (an enchantment provider) needs the new id, and a data
 pack that replaces a generated file must use the new file name (`data/<mod>/enchantment/<name>.json`, `data/<mod>/tags/item/enchantable/<name>.json`).
+An enchantment belongs to the mod whose main class is nearest by package; of several, to the one in its own jar. Earlier builds took the first that the
+game listed, another one in the next start (`thermalexpansion:cofh_holding` or `cofhcore:holding`): those ids lead to it too.
 
 ## Old names stay valid
 

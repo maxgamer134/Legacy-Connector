@@ -129,4 +129,17 @@ class FailureAttribution1201Test {
         // frames of this test run on the app class loader, not FML's TRANSFORMER: no mod is named (a native mod is not either, see ModOwners1201)
         assertNull(ModOwners1201.of(new NullPointerException()));
     }
+
+    /** FML wraps what a mod's listener threw in a ModLoadingException, as the cause of its issue: the missing API behind it is still a missing API. */
+    @Test
+    void aMissingApiInsideFmlsWrapperIsALinkFailure() {
+        NoClassDefFoundError gone = new NoClassDefFoundError("a/B");
+        var wrapped = new net.neoforged.fml.ModLoadingException(
+                net.neoforged.fml.ModLoadingIssue.error("fml.modloadingissue.errorduringevent", "RegisterEvent").withCause(gone));
+        assertTrue(FailureAttribution1201.isLinkFailure(wrapped));
+        assertTrue(FailureAttribution1201.isLinkFailure(new RuntimeException("outer", wrapped)));
+        var other = new net.neoforged.fml.ModLoadingException(
+                net.neoforged.fml.ModLoadingIssue.error("fml.modloadingissue.errorduringevent", "RegisterEvent").withCause(new NullPointerException()));
+        assertFalse(FailureAttribution1201.isLinkFailure(other));
+    }
 }

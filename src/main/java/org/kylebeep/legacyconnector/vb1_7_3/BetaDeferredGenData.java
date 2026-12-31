@@ -83,7 +83,7 @@ public final class BetaDeferredGenData extends SavedData {
         bus.addListener((net.neoforged.neoforge.event.level.LevelEvent.Load event)->{
             if(event.getLevel() instanceof ServerLevel level){
                 if(!level.getServer().isSameThread())throw new IllegalStateException("Beta pending generation must load on the native server thread");
-                var data=level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(BetaDeferredGenData::new,BetaDeferredGenData::load,null),NAME);
+                var data=org.kylebeep.legacyconnector.core.SavedDataFiles.open(level.getDataStorage(),new SavedData.Factory<>(BetaDeferredGenData::new,BetaDeferredGenData::load,null),NAME);
                 LIVE.put(level,data);
                 for(var entry:data.entries())DeferredGenWrites.restoreIntercepted(level,entry.sequence(),entry.position(),entry.state(),entry.attachment(),data.tile(entry.position()));
             }

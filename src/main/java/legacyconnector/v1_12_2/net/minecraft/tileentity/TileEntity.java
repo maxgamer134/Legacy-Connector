@@ -22,6 +22,9 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
      */
     public volatile boolean mcc$untickable;
 
+    /** Marked for removal by a mod ({@code World.markTileEntityForRemoval}): in no list of the world any more, though its chunk keeps it. */
+    public boolean mcc$unlisted;
+
     public TileEntity() {
     }
 
@@ -56,7 +59,15 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
 
     /** Writes the registered id, the position and Forge's custom data, as 1.12 did. */
     public NBTTagCompound writeToNBT(NBTTagCompound compound) {
+        return writeInternal(compound);
+    }
+
+    /** 1.12's own name and shape: mixins redirect the registry's name lookup in here. */
+    @SuppressWarnings("unchecked")
+    private NBTTagCompound writeInternal(NBTTagCompound compound) {
+        var registered = REGISTRY.getNameForObject((Class<? extends TileEntity>) getClass());
         String id = org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.idOf(this, mcc$host);
+        if (id == null && registered != null) id = registered.toString();
         if (id != null) compound.setString("id", id);
         compound.setInteger("x", pos.getX());
         compound.setInteger("y", pos.getY());
@@ -106,9 +117,23 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
         return 4096.0D;
     }
 
-    /** The box the renderer culls with: the block itself. */
+    /**
+     * Forge's default: the block's collision box. As in the original a block without one ends in the box from one block before to one after, one
+     * high (its missing box was moved and that failure caught); beacon, structure block and no block at all are never culled.
+     */
     public legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB getRenderBoundingBox() {
-        return new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(pos, pos.add(1, 1, 1));
+        Block type = getBlockType();
+        BlockPos at = getPos();
+        if (type == legacyconnector.v1_12_2.net.minecraft.init.Blocks.ENCHANTING_TABLE) return new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(at, at.add(1, 1, 1));
+        if (type == legacyconnector.v1_12_2.net.minecraft.init.Blocks.CHEST || type == legacyconnector.v1_12_2.net.minecraft.init.Blocks.TRAPPED_CHEST) {
+            return new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(at.add(-1, 0, -1), at.add(2, 2, 2));
+        }
+        if (type == null || type == legacyconnector.v1_12_2.net.minecraft.init.Blocks.STRUCTURE_BLOCK || type == legacyconnector.v1_12_2.net.minecraft.init.Blocks.BEACON) return INFINITE_EXTENT_AABB;
+        try {
+            return world.getBlockState(at).getCollisionBoundingBox(world, at).offset(at);
+        } catch (Exception e) {
+            return new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(at.add(-1, 0, -1), at.add(1, 1, 1));
+        }
     }
 
     public boolean shouldRenderInPass(int pass) {
@@ -156,20 +181,33 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
 
     /** A tile entity made from saved data by its "id" (null when the id is unknown). */
     public static TileEntity create(World world, NBTTagCompound compound) {
-        var cls = org.kylebeep.legacyconnector.v1_12_2.bridge.TileEntityBridge1122.classOf(compound.getString("id"));
-        if (cls == null) return null;
+        // one local of this type, stored null first: mixins change it (1.12's create had the same)
+        TileEntity te = null;
         try {
-            var ctor = Declared.constructor(cls);
-            ctor.setAccessible(true);
-            TileEntity te = ctor.newInstance();
-            te.setWorld(world);
-            te.mcc$worldCreate(world);
-            te.readFromNBT(compound);
-            return te;
+            var cls = org.kylebeep.legacyconnector.v1_12_2.bridge.TileEntityBridge1122.classOf(compound.getString("id"));
+            if (cls != null) {
+                var ctor = Declared.constructor(cls);
+                ctor.setAccessible(true);
+                te = ctor.newInstance();
+            }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            org.slf4j.LoggerFactory.getLogger("LegacyConnector/TileEntities").warn("Could not create the tile entity {}: {}", compound.getString("id"), e.toString());
-            return null;
+            mcc$createFailed(compound, e);
         }
+        if (te != null) {
+            try {
+                te.setWorld(world);
+                te.mcc$worldCreate(world);
+                te.readFromNBT(compound);
+            } catch (RuntimeException | LinkageError e) {
+                mcc$createFailed(compound, e);
+                return null;
+            }
+        }
+        return te;
+    }
+
+    private static void mcc$createFailed(NBTTagCompound compound, Throwable e) {
+        org.slf4j.LoggerFactory.getLogger("LegacyConnector/TileEntities").warn("Could not create the tile entity {}: {}", compound.getString("id"), e.toString());
     }
 
     public NBTTagCompound getUpdateTag() {
@@ -303,33 +341,38 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
                 }
             };
 
-    // the game's own
+    // the game's own. Not through register(): 1.12 ran this before any mod, when a mod's injection there had nothing to look at yet, and here the
+    // class can be initialised in the middle of mod loading
+    private static void mcc$own(String id, Class<? extends TileEntity> clazz) {
+        REGISTRY.putObject(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id), clazz);
+    }
+
     static {
-        register("furnace", TileEntityFurnace.class);
-        register("chest", TileEntityChest.class);
-        register("ender_chest", TileEntityEnderChest.class);
-        register("jukebox", legacyconnector.v1_12_2.net.minecraft.block.BlockJukebox.TileEntityJukebox.class);
-        register("dispenser", TileEntityDispenser.class);
-        register("dropper", TileEntityDropper.class);
-        register("sign", TileEntitySign.class);
-        register("mob_spawner", TileEntityMobSpawner.class);
-        register("noteblock", TileEntityNote.class);
-        register("piston", TileEntityPiston.class);
-        register("enchanting_table", TileEntityEnchantmentTable.class);
-        register("end_portal", TileEntityEndPortal.class);
-        register("beacon", TileEntityBeacon.class);
-        register("skull", TileEntitySkull.class);
-        register("daylight_detector", TileEntityDaylightDetector.class);
-        register("hopper", TileEntityHopper.class);
-        register("comparator", TileEntityComparator.class);
-        register("flower_pot", TileEntityFlowerPot.class);
-        register("banner", TileEntityBanner.class);
-        register("structure_block", TileEntityStructure.class);
-        register("end_gateway", TileEntityEndGateway.class);
-        register("command_block", TileEntityCommandBlock.class);
-        register("shulker_box", TileEntityShulkerBox.class);
-        register("bed", TileEntityBed.class);
-        register("brewing_stand", TileEntityBrewingStand.class);
+        mcc$own("furnace", TileEntityFurnace.class);
+        mcc$own("chest", TileEntityChest.class);
+        mcc$own("ender_chest", TileEntityEnderChest.class);
+        mcc$own("jukebox", legacyconnector.v1_12_2.net.minecraft.block.BlockJukebox.TileEntityJukebox.class);
+        mcc$own("dispenser", TileEntityDispenser.class);
+        mcc$own("dropper", TileEntityDropper.class);
+        mcc$own("sign", TileEntitySign.class);
+        mcc$own("mob_spawner", TileEntityMobSpawner.class);
+        mcc$own("noteblock", TileEntityNote.class);
+        mcc$own("piston", TileEntityPiston.class);
+        mcc$own("enchanting_table", TileEntityEnchantmentTable.class);
+        mcc$own("end_portal", TileEntityEndPortal.class);
+        mcc$own("beacon", TileEntityBeacon.class);
+        mcc$own("skull", TileEntitySkull.class);
+        mcc$own("daylight_detector", TileEntityDaylightDetector.class);
+        mcc$own("hopper", TileEntityHopper.class);
+        mcc$own("comparator", TileEntityComparator.class);
+        mcc$own("flower_pot", TileEntityFlowerPot.class);
+        mcc$own("banner", TileEntityBanner.class);
+        mcc$own("structure_block", TileEntityStructure.class);
+        mcc$own("end_gateway", TileEntityEndGateway.class);
+        mcc$own("command_block", TileEntityCommandBlock.class);
+        mcc$own("shulker_box", TileEntityShulkerBox.class);
+        mcc$own("bed", TileEntityBed.class);
+        mcc$own("brewing_stand", TileEntityBrewingStand.class);
     }
 
     /** Places a legacy view of a game block entity at its world and position (see {@code TileViews1122}). */
@@ -337,6 +380,14 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
         this.world = worldIn;
         this.pos = posIn;
         this.mcc$host = host;
+    }
+
+    /**
+     * A mod set this tile entity on a block of the game: from here on it shows that one's block entity, which has taken over what it held, and no longer
+     * the one it was read from. A class that keeps its block entity, or something of it, in fields of its own changes them here.
+     */
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        mcc$host = be;
     }
 
     // ------------------------------------------------------------------ capabilities

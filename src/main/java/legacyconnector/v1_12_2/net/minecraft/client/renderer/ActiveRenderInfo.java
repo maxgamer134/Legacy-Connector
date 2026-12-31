@@ -14,7 +14,7 @@ public class ActiveRenderInfo {
     /** Phantom-like: kept in step by {@link #getCameraPosition()}. */
     public static Vec3d position = new Vec3d(0.0D, 0.0D, 0.0D);
 
-    /** The model-view and projection matrices of the last frame (column-major; identity until a mod fills them from the GL state). */
+    /** The model-view and projection matrices of the last frame (column-major; identity before the first one), what {@code GLU.gluProject} wants. */
     public static final java.nio.FloatBuffer MODELVIEW = identity();
     public static final java.nio.FloatBuffer PROJECTION = identity();
 
@@ -77,15 +77,23 @@ public class ActiveRenderInfo {
 
     /**
      * 1.12 recomputed the camera facts from the player here each frame. The rotation values above are read from the modern camera when
-     * asked, so this only refreshes {@link #position}.
+     * asked, so this refreshes {@link #position} and {@link #VIEWPORT}; the matrices come with each frame ({@link #mcc$matrices}).
      */
     public static void updateRenderInfo(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer entityplayerIn, boolean p_74583_1_) {
-        if (net.minecraft.client.Minecraft.getInstance().gameRenderer != null) getCameraPosition();
+        updateRenderInfo((Entity) entityplayerIn, p_74583_1_);
     }
 
     /** The same for any viewing entity (Forge's form). */
     public static void updateRenderInfo(Entity entityIn, boolean frontView) {
+        viewport();
         if (net.minecraft.client.Minecraft.getInstance().gameRenderer != null) getCameraPosition();
+    }
+
+    /** The matrices of the frame that starts; the model view begins at the viewing entity's feet, as 1.12.2's did after {@code orientCamera}. */
+    public static void mcc$matrices(org.joml.Matrix4fc modelView, org.joml.Matrix4fc projection) {
+        modelView.get(0, MODELVIEW);
+        projection.get(0, PROJECTION);
+        viewport();
     }
 
     // ---- gap batch (kept together at the end)

@@ -14,4 +14,17 @@ class SpawnAskTest {
         for (MobSpawnType type : MobSpawnType.values()) if (SpawnAsk.due(type)) asked.add(type);
         assertEquals(EnumSet.of(MobSpawnType.NATURAL, MobSpawnType.CHUNK_GENERATION, MobSpawnType.SPAWNER, MobSpawnType.TRIAL_SPAWNER), asked);
     }
+
+    /** doSpecialSpawn's callers: 1.7.10 SpawnerAnimals.findChunksForSpawning; 1.12.2 WorldEntitySpawner, MobSpawnerBaseLogic and ItemMonsterPlacer. */
+    @Test
+    void aMobsSetUpIsAnnouncedWhereTheOldGameDid() {
+        var old = EnumSet.noneOf(MobSpawnType.class);
+        var later = EnumSet.noneOf(MobSpawnType.class);
+        for (MobSpawnType type : MobSpawnType.values()) {
+            if (SpawnAsk.special1710(type)) old.add(type);
+            if (SpawnAsk.special1122(type)) later.add(type);
+        }
+        assertEquals(EnumSet.of(MobSpawnType.NATURAL), old);
+        assertEquals(EnumSet.of(MobSpawnType.NATURAL, MobSpawnType.SPAWNER, MobSpawnType.TRIAL_SPAWNER, MobSpawnType.SPAWN_EGG, MobSpawnType.DISPENSER), later);
+    }
 }

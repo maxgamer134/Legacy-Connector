@@ -153,7 +153,9 @@ public class LanguageMap {
             Early.table = built;
             Early.mods = mods.size();
         }
-        return table.get(key);
+        String text = table.get(key);
+        // words given in code: the game's own table has them only after its next resource load, a dedicated server's never
+        return text != null ? text : org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.get("en_us", key);
     }
 
     public synchronized String translateKeyFormat(String key, Object... format) {

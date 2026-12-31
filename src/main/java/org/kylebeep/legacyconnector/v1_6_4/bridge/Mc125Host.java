@@ -36,6 +36,17 @@ public final class Mc125Host {
         return singleWorldClass(cls);
     }
 
+    /** Whether a mod of Minecraft 1.2.5 or older has begun to load. */
+    public static boolean hasMods() {
+        return !SINGLE_WORLD.isEmpty();
+    }
+
+    /** Whether the class is from a jar for Minecraft 1.2.5 or older: a mod's, or a library's beside it, which has no main class of its own. */
+    public static boolean isModClass(Class<?> cls) {
+        return !isOwn(cls.getName())
+                && (singleWorldClass(cls) || org.kylebeep.legacyconnector.core.LegacyMods.isPre13(org.kylebeep.legacyconnector.util.LegacyCallers.writtenFor(cls)));
+    }
+
     /** Whether the mod code that called the layer is a 1.2.5 mod's: the nearest class on the stack that is neither the layer's nor the JDK's. */
     public static boolean singleWorldCaller() {
         if (SINGLE_WORLD.isEmpty() || Flags.MC125_CLIENT_CALLBACKS.on()) return false;

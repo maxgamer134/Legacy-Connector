@@ -18,7 +18,7 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     private final legacyconnector.v1_12_2.net.minecraft.server.management.PlayerList mcc$defaultPlayerList =
             new legacyconnector.v1_12_2.net.minecraft.server.management.PlayerList(this);
     private volatile legacyconnector.v1_12_2.net.minecraft.server.management.PlayerList playerList = mcc$defaultPlayerList;
-    private final legacyconnector.v1_12_2.net.minecraft.server.management.PlayerProfileCache profileCache =
+    private legacyconnector.v1_12_2.net.minecraft.server.management.PlayerProfileCache profileCache =
             new legacyconnector.v1_12_2.net.minecraft.server.management.PlayerProfileCache();
     /** The section profiler mods report to (it records nothing until enabled). */
     public final legacyconnector.v1_12_2.net.minecraft.profiler.Profiler profiler = new legacyconnector.v1_12_2.net.minecraft.profiler.Profiler();
@@ -51,11 +51,12 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
 
     /**
      * 1.12's constructor (world folder, proxy, data fixer, authentication services, profile cache): a mod's own server class extends this one;
-     * the game runs the real server, so the arguments are not used.
+     * the game runs the real server, so of the arguments only the profile cache is kept.
      */
     public MinecraftServer(java.io.File anvilFileIn, java.net.Proxy proxyIn, legacyconnector.v1_12_2.net.minecraft.util.datafix.DataFixer dataFixerIn,
             com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService authServiceIn, com.mojang.authlib.minecraft.MinecraftSessionService sessionServiceIn,
             com.mojang.authlib.GameProfileRepository profileRepoIn, legacyconnector.v1_12_2.net.minecraft.server.management.PlayerProfileCache profileCacheIn) {
+        if (profileCacheIn != null) profileCache = profileCacheIn;
     }
 
     public static MinecraftServer mcc$instance() {
@@ -104,6 +105,30 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
 
     public ICommandManager getCommandManager() {
         return commandManager;
+    }
+
+    /**
+     * What completes a typed line: the commands and their arguments after a slash or for a command block ({@code hasTargetBlock}), the players' names in any
+     * other line.
+     */
+    public java.util.List<String> getTabCompletions(legacyconnector.v1_12_2.net.minecraft.command.ICommandSender sender, String input,
+            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, boolean hasTargetBlock) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        boolean slash = input.startsWith("/");
+        String line = slash ? input.substring(1) : input;
+        if (!slash && !hasTargetBlock) {
+            String last = line.substring(line.lastIndexOf(' ') + 1);
+            var players = getPlayerList();
+            if (players != null) {
+                for (String name : players.getOnlinePlayerNames()) {
+                    if (legacyconnector.v1_12_2.net.minecraft.command.CommandBase.doesStringStartWith(last, name)) out.add(name);
+                }
+            }
+            return out;
+        }
+        boolean names = !line.contains(" ");
+        for (String option : getCommandManager().getTabCompletions(sender, line, pos)) out.add(names && !hasTargetBlock ? "/" + option : option);
+        return out;
     }
 
     /**
@@ -419,7 +444,8 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
     // ---- area F: advancements and the worlds array
 
     public legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager getAdvancementManager() {
-        return legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager.INSTANCE;
+        var first = mcc$get$worlds(this);
+        return first.length > 0 && first[0] != null ? first[0].getAdvancementManager() : legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager.INSTANCE;
     }
 
     // ------------------------------------------------------------------ the start of the server
@@ -687,7 +713,9 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
 
     public void saveAllWorlds(boolean isSilent) {
         var server = mcc$modern();
-        if (server != null) server.saveAllChunks(isSilent, false, false);
+        if (server == null) return;
+        for (var level : server.getAllLevels()) org.kylebeep.legacyconnector.core.UnchangedChunkSaves.beforeFullSave(level);
+        server.saveAllChunks(isSilent, false, false);
     }
 
     public void setAllowFlight(boolean allow) {
@@ -758,18 +786,19 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
         if (server != null && motd != null) server.setMotd(motd);
     }
 
-    /** The build height limit (the overworld's maximum build height). */
+    /** The build height limit: what a mod set, else the overworld's maximum build height. */
     public int getBuildLimit() {
+        if (mcc$buildLimit != null) return mcc$buildLimit;
         var server = mcc$modern();
         return server == null ? 256 : server.overworld().getMaxBuildHeight();
     }
 
     /** 1.12 stored a server-wide build limit; the modern game's is the dimension's height, so only mods' own reads of it are kept. */
     public void setBuildLimit(int maxBuildHeight) {
-        mcc$buildLimit = Math.max(64, Math.min(256, maxBuildHeight));
+        mcc$buildLimit = maxBuildHeight;
     }
 
-    private int mcc$buildLimit = 256;
+    private Integer mcc$buildLimit;
 
     /** Whether animals may live in the server's levels. */
     public void setCanSpawnAnimals(boolean spawnAnimals) {

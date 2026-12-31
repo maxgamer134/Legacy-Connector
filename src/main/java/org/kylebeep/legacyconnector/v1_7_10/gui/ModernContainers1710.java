@@ -45,6 +45,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.trading.Merchant;
 import org.kylebeep.legacyconnector.core.MenuViews;
+import org.kylebeep.legacyconnector.core.OldTradingWindow;
 import org.kylebeep.legacyconnector.mixin.BeaconMenuAccess1122;
 import org.kylebeep.legacyconnector.mixin.CraftingMenuAccess1122;
 import org.kylebeep.legacyconnector.mixin.EnchantmentMenuAccess1122;
@@ -1011,6 +1012,15 @@ public final class ModernContainers1710 {
         @Override
         public void setCurrentRecipeIndex(int index) {
             getMerchantInventory().setCurrentRecipeIndex(index);
+        }
+
+        @Override
+        public void mcc$oldScreen(boolean open) {
+            for (int i = 0; i < Math.min(OldTradingWindow.SLOTS, inventorySlots.size()); i++) {
+                if (!(inventorySlots.get(i) instanceof MenuParts1710.ViewSlot slot)) continue;
+                slot.xDisplayPosition = open ? OldTradingWindow.x(i) : slot.mcc$modern().x;
+                slot.yDisplayPosition = open ? OldTradingWindow.y(i) : slot.mcc$modern().y;
+            }
         }
     }
 

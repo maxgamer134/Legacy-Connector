@@ -27,9 +27,7 @@ public class CapabilityAnimation {
             @Override
             public void readNBT(Capability<IAnimationStateMachine> capability, IAnimationStateMachine instance, EnumFacing side, NBTBase nbt) {
             }
-        }, () -> {
-            throw new UnsupportedOperationException("An animation state machine is loaded from its model's json");
-        });
+        }, AnimationStateMachine::getMissing);
         ANIMATION_CAPABILITY = CapabilityManager.INSTANCE.mcc$capability(IAnimationStateMachine.class);
     }
 

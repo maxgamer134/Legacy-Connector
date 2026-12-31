@@ -53,6 +53,9 @@ public class LaunchClassLoader extends URLClassLoader {
 
     @Override
     public Class<?> findClass(String name) throws ClassNotFoundException {
+        // the old name of a game class first: the running game may have another class of that name
+        Class<?> old = org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat.gameClass1122(name);
+        if (old != null) return old;
         try {
             return Class.forName(name, false, game);
         } catch (ClassNotFoundException e) {
@@ -151,7 +154,7 @@ public class LaunchClassLoader extends URLClassLoader {
         // LaunchWrapper searched its own URLs, which exclude the JDK. Bytecode tools fall back to reflection for
         // those classes (java.lang.Object has no superclass in its class file).
         if (ClassLoader.getPlatformClassLoader().getResource(name.replace('.', '/') + ".class") != null) return null;
-        for (String n : new String[] {name, relocate(name)}) {
+        for (String n : new String[] {relocate(name), name}) {
             if (n == null) continue;
             try (InputStream in = game.getResourceAsStream(n.replace('.', '/') + ".class")) {
                 if (in != null) {

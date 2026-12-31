@@ -120,7 +120,13 @@ public abstract class CreativeTabs {
         return iconItemStack;
     }
 
-    public abstract Item getTabIconItem();
+    /**
+     * Abstract in 1.7.10. Up to 1.6.4 a tab named its item by number ({@code getTabIconItemIndex}, which the loader answers through this method) and one
+     * that named none had number 1, stone.
+     */
+    public Item getTabIconItem() {
+        return Item.getItemById(1);
+    }
 
     public int getIconItemDamage() {
         return 0;

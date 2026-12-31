@@ -353,7 +353,7 @@ public final class RecipesB173 {
 
     /**
      * {@code FurnaceRecipes.getSmeltingResult(id)} for an id no mod added a recipe for: the modern smelting recipe of the legacy item, as a
-     * legacy stack (cached per id while the recipe manager stays the same). Null without a server (a remote client) or recipe.
+     * legacy stack (cached per id while the recipe table stays the same). Null without a server (a remote client) or recipe.
      */
     public static ItemStack smeltResult(int id, ItemStack withoutServer) {
         return server() == null ? withoutServer : smeltResult(id);
@@ -363,9 +363,9 @@ public final class RecipesB173 {
         net.minecraft.server.MinecraftServer server = server();
         if (server == null) return null;
         var manager = server.getRecipeManager();
-        if (smeltedFor != manager) {
+        if (smeltedFor != manager.byName) {
             SMELTED.clear();
-            smeltedFor = manager;
+            smeltedFor = manager.byName;
         }
         Object hit = SMELTED.computeIfAbsent(id, i -> {
             net.minecraft.world.item.ItemStack in = StacksB173.toModern(i, 1, 0);

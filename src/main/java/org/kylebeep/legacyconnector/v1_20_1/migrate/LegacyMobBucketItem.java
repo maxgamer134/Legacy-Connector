@@ -56,9 +56,14 @@ public class LegacyMobBucketItem extends MobBucketItem {
         return entityType.get();
     }
 
+    /** Forge's protected {@code MobBucketItem.getEmptySound()}. */
+    public SoundEvent getEmptySound() {
+        return emptySound.get();
+    }
+
     @Override
     protected void playEmptySound(Player player, LevelAccessor level, BlockPos pos) {
-        SoundEvent sound = emptySound.get();
+        SoundEvent sound = getEmptySound();
         level.playSound(player, pos, sound, SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 

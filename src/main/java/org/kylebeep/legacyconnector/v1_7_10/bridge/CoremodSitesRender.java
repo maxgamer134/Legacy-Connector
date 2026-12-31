@@ -370,7 +370,7 @@ public final class CoremodSitesRender {
      * (1.7.10 fired once per section renderer that was not dirty yet; the modern renderer keeps no such state outside its section objects).
      */
     public static void sectionsDirty(int x1, int y1, int z1, int x2, int y2, int z2) {
-        if (!SECTIONS_DIRTY.active()) return;
+        if (!SECTIONS_DIRTY.active() || org.kylebeep.legacyconnector.core.client.DirtySections.heard()) return;
         SECTIONS_DIRTY.fire(x1, y1, z1, x2, y2, z2, null);
     }
 }

@@ -8,6 +8,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.World;
 import net.minecraftforge.oredict.OreDictionary;
 import org.apache.logging.log4j.Logger;
@@ -26,6 +27,49 @@ public class SelfTest {
 
     static String summary() {
         return passed + " passed, " + failed + " failed";
+    }
+
+    /**
+     * Old generators run for new chunks only. A world that was saved before may have every chunk around the spawn already, so this goes on to
+     * chunks no start has made yet. It runs as a command ({@code /legacytest chunks}): the layer loads chunks for an old mod's read inside one,
+     * as in the server's start events and in no other. 1.7.10 decorates a chunk once its neighbours to the east and south are there. The places lie far apart:
+     * chunks beside a new one may be there half made.
+     */
+    static void makeNewChunks(World world) {
+        boolean flat = isFlat(world);
+        for (int i = 0; i < 64 && !generated(flat); i++) {
+            int x = 64 + 32 * i, z = 64;
+            for (int n = 0; n < 4; n++) world.getChunkFromChunkCoords(x + n / 2, z + n % 2);
+        }
+    }
+
+    /**
+     * Land that nobody has loaded, read and written in one of the server's start events, where 1.7.10 loaded every chunk it was asked for. The block written there
+     * stays in the world: the next start finds it, and goes on to the chunk after it. The places lie far from the spawn and apart from each other.
+     */
+    static void farLand(World world, String event, int z) {
+        try {
+            int x = 4096, written = 0;
+            boolean loadedBefore = false;
+            for (; written < 64; written++, x += 64) {
+                loadedBefore |= world.getChunkProvider().chunkExists(x >> 4, z >> 4);
+                if (world.getBlock(x, 200, z) != Blocks.wool) break;
+            }
+            boolean real = !world.getChunkFromBlockCoords(x, z).isEmpty();
+            world.setBlock(x, 200, z, Blocks.wool, 3, 3);
+            check("far land in the " + event + " event", real && !loadedBefore && world.getBlock(x, 200, z) == Blocks.wool, written + " written by earlier starts");
+        } catch (Throwable t) {
+            check("far land in the " + event + " event", false, t);
+        }
+    }
+
+    static boolean isFlat(World world) {
+        return world.getWorldInfo().getTerrainType() == net.minecraft.world.WorldType.FLAT;
+    }
+
+    /** A flat world has no stone to replace: there the call counts. */
+    static boolean generated(boolean flat) {
+        return OreGenerator.chunks > 0 && (flat || OreGenerator.placed > 0);
     }
 
     /** Optional cross-mod check: exercises Iron Chest through the legacy API when it is installed. */
@@ -85,9 +129,12 @@ public class SelfTest {
             check("tile entity created", te instanceof TileEntityCounter, te);
             world.setBlockToAir(x, y, z);
             check("set air", world.isAirBlock(x, y, z), world.getBlock(x, y, z));
+            farLand(world, "started", 8192);
             check("ticks reach legacy handlers", TickHandler.serverTicks >= 0, TickHandler.serverTicks);
-            boolean flat = world.getWorldInfo().getTerrainType() == net.minecraft.world.WorldType.FLAT;
-            check("world generator ran", OreGenerator.chunks > 0 && (flat || OreGenerator.placed > 0), OreGenerator.placed + " ores in " + OreGenerator.chunks + " chunks");
+            boolean flat = isFlat(world);
+            MinecraftServer server = MinecraftServer.getServer();
+            if (!generated(flat)) server.getCommandManager().executeCommand(server, "legacytest chunks");
+            check("world generator ran", generated(flat), OreGenerator.placed + " ores in " + OreGenerator.chunks + " chunks");
             ironChest(world);
             check("JDK 8 APIs", LegacyTestMod.jdkChecks().equals("0102AB/patched"), LegacyTestMod.jdkChecks());
         } catch (Throwable t) {

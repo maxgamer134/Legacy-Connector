@@ -43,4 +43,17 @@ public class EntityEvent$EyeHeight extends EntityEvent {
     public void setNewHeight(float newHeight) {
         this.newHeight = newHeight;
     }
+
+    // the names of Forge's last 47.x builds
+    public float getOriginalEyeHeight() {
+        return oldHeight;
+    }
+
+    public float getNewEyeHeight() {
+        return newHeight;
+    }
+
+    public void setNewEyeHeight(float newHeight) {
+        this.newHeight = newHeight;
+    }
 }

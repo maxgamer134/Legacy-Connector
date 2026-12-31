@@ -116,6 +116,23 @@ class ForwardCallsTest {
         assertEquals("183 " + rail + ".<init>(L" + P + "net/minecraft/block/BlockRailBase;L" + P + "net/minecraft/world/World;III)V", out.get(out.size() - 1));
     }
 
+    /** new WorldGenSand(7, 12) of 1.6.4 and older (radius, id): the two change places once, and the descriptor the id pass reads is the same. */
+    @Test
+    void theNumbersOfASandDiscChangePlacesOnce() {
+        for (LegacyVersion v : List.of(LegacyVersion.V1_6_4, LegacyVersion.V1_5_2, LegacyVersion.V1_4_7)) {
+            ClassNode node = with(new MethodInsnNode(Opcodes.INVOKESPECIAL, P + "net/minecraft/world/gen/feature/WorldGenSand", "<init>", "(II)V"));
+            assertEquals(1, ForwardCalls.apply(node, new Hierarchy(ShimIndex.empty(), null, Map.of(), v), v), v.toString());
+            List<Integer> slots = new ArrayList<>();
+            for (AbstractInsnNode i = node.methods.get(0).instructions.getFirst(); i != null; i = i.getNext()) {
+                if (i instanceof org.objectweb.asm.tree.VarInsnNode var) slots.add(var.var);
+            }
+            assertEquals(4, slots.size(), v.toString());
+            assertEquals(slots.get(0), slots.get(2), v + ": the last argument, stored first, is loaded first");
+            assertEquals(slots.get(1), slots.get(3), v.toString());
+            assertEquals("183 " + P + "net/minecraft/world/gen/feature/WorldGenSand.<init>(II)V", body(node).get(4));
+        }
+    }
+
     @Test
     void unnamedTagConstructorsDropTheName() {
         // new NBTTagString("n", "v"): [name, value] -> [value]

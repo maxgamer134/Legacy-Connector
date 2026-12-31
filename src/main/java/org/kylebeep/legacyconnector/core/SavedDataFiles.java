@@ -24,6 +24,17 @@ public final class SavedDataFiles {
         return reserved(clean) || !clean.equals(name) || sharedWithModernMod(clean) ? "legacy_" + clean : clean;
     }
 
+    /** First parts of names a modern mod uses that are not its id ({@link #usedByModernMod}). */
+    private static final Set<String> TAKEN = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Files named {@code <first part>.dat}, {@code <first part>.<anything>.dat}, {@code <first part>_...} or {@code <first part>-...} are a modern mod's, though the
+     * name does not say whose: legacy data of such a name is kept apart as that of a mod with the same id is. To be told before a world is opened.
+     */
+    public static void usedByModernMod(String firstPart) {
+        TAKEN.add(firstPart);
+    }
+
     static final java.util.Map<String, Boolean> MODERN_PREFIX = new ConcurrentHashMap<>();
     private static final java.util.function.Predicate<String> MODS = LegacyMods::sharedWithModernMod;
     /** Whether a mod id is a modern mod's (replaced by tests). */
@@ -39,6 +50,7 @@ public final class SavedDataFiles {
         while (end < clean.length() && clean.charAt(end) != '_' && clean.charAt(end) != '.' && clean.charAt(end) != '-') end++;
         if (end < 2) return false;
         String token = clean.substring(0, end);
+        if (TAKEN.contains(token)) return true;
         Boolean known = MODERN_PREFIX.get(token);
         if (known != null) return known;
         if (modern == MODS && net.neoforged.fml.ModList.get() == null) return false;
@@ -159,32 +171,80 @@ public final class SavedDataFiles {
         return null;
     }
 
-    /** Copies of one file: the first ones stay, the last is replaced. */
+    /** Copies of one file of a mod's data: the first ones stay, the last is replaced. */
     static final int COPIES = 5;
 
     /**
-     * Puts a copy of {@code <name>.dat} beside it ({@code <name>.dat.damaged-<n>}) before something else is written there: the game takes a file it cannot
-     * read for a missing one. A file that fails at every start is copied once as long as it stays the same, and has {@link #COPIES} copies at most; the
-     * oldest are kept, since the data was whole before the first failure. True when there is no such file or a copy of it exists; after false the file must
-     * not be written.
+     * {@link #keepCopy(Path)} for {@code <name>.dat} of a storage: the game takes a file it cannot read for a missing one. A mod that never reads its own data
+     * gives another file at every start, so there are {@link #COPIES} copies at most; the oldest are kept, since the data was whole before the first failure.
+     * After false the file must not be written.
      */
     public static boolean keepCopy(DimensionDataStorage storage, String name) {
         try {
             Path folder = folder(storage);
-            Path file = folder == null ? null : folder.resolve(name + ".dat");
-            if (file == null || !Files.exists(file)) return true;
+            return folder == null || keepCopy(folder.resolve(name + ".dat"), COPIES);
+        } catch (Exception e) {
+            LOG.error("Saved data {} could not be read, and its folder is not known: it is left as it is, and nothing new is saved there", name, e);
+            return false;
+        }
+    }
+
+    /**
+     * Puts a copy of a file of the layer's own, which could not be read, beside it ({@code <name>.damaged-<n>}) before something else is written there. A file
+     * that fails at every start is copied once as long as it stays the same; no copy is ever replaced. True when there is no such file or a copy of it exists;
+     * after false the file must not be written.
+     */
+    public static boolean keepCopy(Path file) {
+        return keepCopy(file, Integer.MAX_VALUE);
+    }
+
+    private static boolean keepCopy(Path file, int most) {
+        Path part = null;
+        try {
+            if (!Files.exists(file)) return true;
+            String name = file.getFileName() + ".damaged-";
             int n = 1;
-            while (n <= COPIES && Files.exists(folder.resolve(name + ".dat.damaged-" + n))) {
-                if (Files.mismatch(file, folder.resolve(name + ".dat.damaged-" + n)) == -1) return true;
+            while (n <= most && Files.exists(file.resolveSibling(name + n))) {
+                if (Files.mismatch(file, file.resolveSibling(name + n)) == -1) return true;
                 n++;
             }
-            Path copy = folder.resolve(name + ".dat.damaged-" + Math.min(n, COPIES));
-            Files.copy(file, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Path copy = file.resolveSibling(name + Math.min(n, most));
+            part = file.resolveSibling(copy.getFileName() + ".part"); // half a copy must not stand for the file
+            Files.copy(file, part, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Files.move(part, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             LOG.error("Saved data in {} could not be read. The old file is kept as {}", file, copy.getFileName());
             return true;
-        } catch (Exception e) {
-            LOG.error("Saved data {} could not be read and no copy of it could be made: it is left as it is, and nothing new is saved there", name, e);
+        } catch (java.io.IOException | RuntimeException e) {
+            LOG.error("Saved data {} could not be read and no copy of it could be made: it is left as it is, and nothing new is saved there", file, e);
+            try {
+                if (part != null) Files.deleteIfExists(part);
+            } catch (java.io.IOException again) {
+                LOG.debug("{} stays", part, again);
+            }
             return false;
+        }
+    }
+
+    /** By storage: data that has no place in a file, because the one that is there could neither be read nor copied. */
+    private static final java.util.Map<DimensionDataStorage, java.util.Map<String, net.minecraft.world.level.saveddata.SavedData>> UNSAVED = new java.util.WeakHashMap<>();
+
+    /** New data where {@link DimensionDataStorage#get} found none, for a caller that holds it itself: without a copy of a file that could not be read it is not saved. */
+    public static void put(DimensionDataStorage storage, String name, net.minecraft.world.level.saveddata.SavedData fresh) {
+        if (keepCopy(storage, name)) storage.set(name, fresh);
+    }
+
+    /** {@link DimensionDataStorage#computeIfAbsent} for a file of the layer's own: one that cannot be read is copied before anything is saved there, or stays. */
+    @SuppressWarnings("unchecked")
+    public static <T extends net.minecraft.world.level.saveddata.SavedData> T open(DimensionDataStorage storage, net.minecraft.world.level.saveddata.SavedData.Factory<T> factory, String name) {
+        T found = storage.get(factory, name);
+        if (found != null) return found;
+        synchronized (UNSAVED) {
+            var unsaved = UNSAVED.get(storage);
+            if (unsaved != null && unsaved.get(name) != null) return (T) unsaved.get(name);
+            T fresh = factory.constructor().get();
+            if (keepCopy(storage, name)) storage.set(name, fresh);
+            else UNSAVED.computeIfAbsent(storage, s -> new java.util.HashMap<>()).put(name, fresh);
+            return fresh;
         }
     }
 

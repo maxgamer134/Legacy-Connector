@@ -6,6 +6,17 @@ public class EmptyChunk extends Chunk {
         super(worldIn, x, z);
     }
 
+    /** 1.12's constructor left both unset. */
+    @Override
+    public boolean isTerrainPopulated() {
+        return false;
+    }
+
+    @Override
+    public boolean isLightPopulated() {
+        return false;
+    }
+
     @Override
     public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState setBlockState(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
         return null;

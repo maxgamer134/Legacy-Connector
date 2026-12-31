@@ -15,4 +15,14 @@ public interface IFMLSidedHandler {
 
     default void queryUser(Object query) {
     }
+
+    /** What is left of a text for this side: a client's font has only some characters, a server keeps everything. */
+    default String stripSpecialChars(String message) {
+        return message;
+    }
+
+    /** Lines FML's side adds to the title screen's branding: OptiFine's version, which is not there; a server has none. */
+    default java.util.List<String> getAdditionalBrandingInformation() {
+        return java.util.List.of();
+    }
 }

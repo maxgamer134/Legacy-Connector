@@ -19,7 +19,7 @@ import org.kylebeep.legacyconnector.loader.LoaderFlags;
  * game itself reads follow. Files only the mods' code reads keep their text: the runtime (UnitIds1122) changes the namespace where they ask for a name.
  */
 public final class UnitNamespaces1122 {
-    private static final Pattern FOLDER = Pattern.compile("((?:legacyconnector_legacy/|legacyconnector_raw/)?(?:assets|data)/)([^/]+)(/.*)");
+    private static final Pattern FOLDER = Pattern.compile("((?:legacyconnector_legacy/|legacyconnector_raw/|legacyconnector_written/)?(?:assets|data)/)([^/]+)(/.*)");
     /** What the game reads, by its place in the pack: names in it are ids of the modern game. */
     private static final Pattern GAME_JSON = Pattern.compile("assets/[^/]+/(?:(?:blockstates|models|shaders|atlases|particles|font)/.+\\.(?:json|mcmeta)|sounds\\.json|textures/.+\\.mcmeta)|data/.+\\.json");
     private static final Pattern GAME_TEXT = Pattern.compile("assets/[^/]+/(?:models/.+\\.(?:obj|mtl)|optifine/.+\\.properties)");

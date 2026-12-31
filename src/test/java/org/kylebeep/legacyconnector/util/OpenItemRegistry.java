@@ -40,6 +40,29 @@ public final class OpenItemRegistry {
         return new OpenItemRegistry();
     }
 
+    /**
+     * Takes the item registered last out again: a test that lists every item of the game in the same JVM finds it otherwise, without what the test that made
+     * it had set up for it.
+     */
+    public static void forget(net.minecraft.world.item.Item item) throws ReflectiveOperationException {
+        var key = BuiltInRegistries.ITEM.getResourceKey(item).orElseThrow();
+        var byId = (java.util.List<?>) table("byId");
+        var last = (net.minecraft.core.Holder<?>) byId.get(byId.size() - 1);
+        if (last.value() != item) throw new IllegalStateException(key + " is not the item registered last");
+        byId.remove(byId.size() - 1);
+        ((java.util.Map<?, ?>) table("toId")).remove(item);
+        ((java.util.Map<?, ?>) table("byLocation")).remove(key.location());
+        ((java.util.Map<?, ?>) table("byKey")).remove(key);
+        ((java.util.Map<?, ?>) table("byValue")).remove(item);
+        ((java.util.Map<?, ?>) table("registrationInfos")).remove(key);
+    }
+
+    private static Object table(String name) throws ReflectiveOperationException {
+        Field field = MappedRegistry.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(BuiltInRegistries.ITEM);
+    }
+
     public void restore() throws ReflectiveOperationException {
         INTRUSIVE.set(BuiltInRegistries.ITEM, intrusive);
         FROZEN.setBoolean(BuiltInRegistries.ITEM, wasFrozen);

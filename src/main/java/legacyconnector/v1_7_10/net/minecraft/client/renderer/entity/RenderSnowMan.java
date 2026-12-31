@@ -6,7 +6,7 @@ import legacyconnector.v1_7_10.org.lwjgl.opengl.GL11;
 
 /** 1.7.10's snow golem renderer (also the base of mod snowmen): the snowman model and texture, and the pumpkin it has for a head. */
 public class RenderSnowMan extends RenderLiving {
-    private static final ResourceLocation TEXTURE = new ResourceLocation("textures/entity/snow_golem.png");
+    private static final ResourceLocation snowManTextures = new ResourceLocation("textures/entity/snowman.png");
 
     private legacyconnector.v1_7_10.net.minecraft.client.model.ModelSnowMan snowmanModel;
 
@@ -18,12 +18,12 @@ public class RenderSnowMan extends RenderLiving {
 
     /** 1.7.10's typed overload, the one a mod's subclass overrides to give its mob its own skin. */
     protected ResourceLocation getEntityTexture(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntitySnowman snowman) {
-        return TEXTURE;
+        return snowManTextures;
     }
 
     @Override
     protected ResourceLocation getEntityTexture(Entity entity) {
-        return entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.monster.EntitySnowman snowman ? getEntityTexture(snowman) : TEXTURE;
+        return entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.monster.EntitySnowman snowman ? getEntityTexture(snowman) : snowManTextures;
     }
 
     protected void renderEquippedItems(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntitySnowman snowman, float partialTicks) {

@@ -147,6 +147,27 @@ class LegacyHookTargetsTest {
         }
     }
 
+    /** A mod's hand in a hit: a hook on actuallyHurt, its own version of the method, or a change of the amount hurt passes on; a hook that only looks at hurt is none. */
+    @Test
+    void aHandInTheHitsOfAClass() {
+        String inject = "Lorg/spongepowered/asm/mixin/injection/Inject;", change = "Lorg/spongepowered/asm/mixin/injection/ModifyVariable;";
+        String desc = "(Lnet/minecraft/world/damagesource/DamageSource;F)V";
+        LegacyHookTargets.recordHit("test/Hooked", mixin(change, "h", "(F)F", "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt" + desc));
+        LegacyHookTargets.recordHit("test/Bare", mixin(inject, "h", "()V", "tick", "actuallyHurt*"));
+        LegacyHookTargets.recordHit("test/Own", mixin("Lorg/spongepowered/asm/mixin/Unique;", "actuallyHurt", desc));
+        LegacyHookTargets.recordHit("test/Amount", mixin(change, "h", "(F)F", "hurt"));
+        ClassNode call = mixin("Lorg/spongepowered/asm/mixin/injection/ModifyArg;", "h", "(F)F", "hurt");
+        AnnotationNode at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+        at.values = new ArrayList<>(List.of("value", "INVOKE", "target", "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt" + desc));
+        call.methods.get(0).visibleAnnotations.get(0).values.addAll(List.of("at", at));
+        LegacyHookTargets.recordHit("test/Call", call);
+        for (String c : List.of("Hooked", "Bare", "Own", "Amount", "Call")) assertTrue(LegacyHookTargets.changesHits("test/" + c), c);
+        LegacyHookTargets.recordHit("test/Looks", mixin(inject, "h", "()V", "hurt"));
+        LegacyHookTargets.recordHit("test/Shadows", mixin("Lorg/spongepowered/asm/mixin/Shadow;", "actuallyHurt", desc));
+        LegacyHookTargets.recordHit("test/Helmet", mixin(change, "h", "(F)F", "hurtHelmet"));
+        for (String c : List.of("Looks", "Shadows", "Helmet", "Never")) assertFalse(LegacyHookTargets.changesHits("test/" + c), c);
+    }
+
     @Test
     void onlyThePutBackClassesAreRead() {
         assertTrue(LegacyHookTargets.watched("net/minecraft/world/entity/animal/Sheep"));

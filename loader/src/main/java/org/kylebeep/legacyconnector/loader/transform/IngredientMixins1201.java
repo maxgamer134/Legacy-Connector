@@ -43,6 +43,10 @@ final class IngredientMixins1201 {
     static final String CUSTOM = "net/neoforged/neoforge/common/crafting/ICustomIngredient";
     /** What Forge's NBT ingredients are at runtime (their class rows point at Ingredient, the factories at the data-component ingredient). */
     static final String NBT_CARRIER = "net/neoforged/neoforge/common/crafting/DataComponentIngredient";
+    /** Forge's partial NBT ingredient made by the layer; its class row points at Ingredient too, so a mixin of either NBT ingredient goes onto every carrier. */
+    static final String PARTIAL_CARRIER = "org/kylebeep/legacyconnector/v1_20_1/migrate/PartialNbtIngredient1201";
+    /** Forge's strict NBT ingredient made by the layer, the third carrier. */
+    static final String STRICT_CARRIER = "org/kylebeep/legacyconnector/v1_20_1/migrate/StrictNbtIngredient1201";
     private static final Set<String> BASES = Set.of("legacyconnector/v1_20_1/net/minecraftforge/common/crafting/AbstractIngredient",
             "net/minecraftforge/common/crafting/AbstractIngredient");
     private static final String SHADOW = "Lorg/spongepowered/asm/mixin/Shadow;";
@@ -69,8 +73,11 @@ final class IngredientMixins1201 {
             if (c == null) return "target " + t + " carries no custom ingredient in 1.21.1";
             carriers.add(c);
         }
+        if (carriers.contains(NBT_CARRIER)) carriers.addAll(List.of(PARTIAL_CARRIER, STRICT_CARRIER));
         String sup = null;
         for (String c : carriers) {
+            // a class of the layer: its super class is Object, as the data component ingredient's is
+            if (c.equals(PARTIAL_CARRIER) || c.equals(STRICT_CARRIER)) continue;
             List<String> s = h.supers(c);
             String cs = s.isEmpty() ? null : s.get(0);
             if (cs == null || (sup != null && !sup.equals(cs))) return "carriers " + carriers + " have different super classes";

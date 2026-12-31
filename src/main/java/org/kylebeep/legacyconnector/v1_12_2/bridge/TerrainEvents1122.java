@@ -28,7 +28,8 @@ import org.kylebeep.legacyconnector.core.worldgen.DeniedKinds;
  * The terrain events 1.12.2 posted while it populated a chunk, before the mods' world generators ran: populate Pre, the biome
  * decorator's decorate Pre, ore Pre and Post (around vanilla's ores), one Decorate per kind of decoration (terrain bus), decorate Post,
  * populate Post. The modern generator makes the vanilla features, so only the events go out; mods generate from them (ores on ore Post,
- * flowers on Decorate FLOWERS, structures on populate Post). A DENY result takes the modern feature away for dungeons and ice only ({@link #KINDS}). Nothing is built when no
+ * flowers on Decorate FLOWERS, structures on populate Post). A DENY result takes the modern feature of that kind away ({@link DeniedKinds}), and a chunk's animals
+ * ({@link org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals}). Nothing is built when no
  * handler listens.
  */
 public final class TerrainEvents1122 {
@@ -204,7 +205,8 @@ public final class TerrainEvents1122 {
         if (rand.nextInt(8) == 0 && !asked.test(PopulateChunkEvent.Populate.EventType.LAVA)) TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.LAVA);
         if (!asked.test(PopulateChunkEvent.Populate.EventType.DUNGEON)) TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.DUNGEON);
         if (decorate) decoration(world, rand, chunkX, chunkZ, biome, asked);
-        TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.ANIMALS);
+        if (!TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.ANIMALS))
+            org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.refuse(world.mcc$access(), chunkX, chunkZ);
         if (!asked.test(PopulateChunkEvent.Populate.EventType.ICE)) TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.ICE);
         MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(generator, world, rand, chunkX, chunkZ, false));
     }

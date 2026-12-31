@@ -203,7 +203,7 @@ final class NoiseSettings1165 {
         JsonArray rules = new JsonArray();
         int floor = intOf(old, "bedrock_floor_position", 0);
         int roof = intOf(old, "bedrock_roof_position", -10);
-        if (ctx != null) builderRules(old, defaultBlock, ctx, floor, roof, rules);
+        builderRules(old, defaultBlock, ctx, floor, roof, rules);
         if (roof >= 0) {
             JsonObject gradient = verticalGradient("minecraft:bedrock_roof", anchor("below_top", roof + 5), anchor("below_top", roof));
             JsonObject not = new JsonObject();
@@ -254,8 +254,9 @@ final class NoiseSettings1165 {
 
     /**
      * The biomes whose 1.16 surface builder runs at run time: with a mod's builder in their file, or built in code (the builder their code gave
-     * them). These come before the bedrock rules, since such a rule lays a whole column with its bedrock; a column no builder laid falls through to
-     * bedrock and the patterns.
+     * them, or the configured one their file names and their code registered). These come before the bedrock rules, since such a rule lays a whole
+     * column with its bedrock; a column no builder laid falls through to bedrock and the patterns. Where the file does not tell the dimension's biomes
+     * (a mod's own biome source, settings no dimension file names), the rule stands for every biome: 1.16 asked the biome of each column.
      */
     private static void builderRules(JsonObject old, JsonObject defaultBlock, Context ctx, int floor, int roof, JsonArray rules) {
         JsonObject bedrock = new JsonObject();
@@ -265,10 +266,10 @@ final class NoiseSettings1165 {
         if (roof >= 0) bedrock.addProperty("roof", minY + Math.max(16, floor16(intOf(noise, "height", 256))) - 1 - roof);
         int seaLevel = intOf(old, "sea_level", 63);
         JsonArray code = new JsonArray();
-        for (Biome b : ctx.biomes()) {
+        for (Biome b : ctx == null ? List.<Biome>of() : ctx.biomes()) {
             JsonArray id = new JsonArray();
             id.add(b.id());
-            if (!b.known()) {
+            if (!b.known() || b.top() == null && !b.id().startsWith("minecraft:")) {
                 if (!code.contains(id.get(0))) code.add(b.id());
             } else if (b.top() != null && b.builder() != null && !b.builder().startsWith("minecraft:")) {
                 JsonObject own = legacyRule(old, defaultBlock, seaLevel, ctx.seed());
@@ -280,10 +281,11 @@ final class NoiseSettings1165 {
                 rules.add(condition(biomeIs(id), own));
             }
         }
-        if (!code.isEmpty()) {
-            JsonObject own = legacyRule(old, defaultBlock, seaLevel, ctx.seed());
+        boolean any = ctx == null || ctx.source().equals("average");
+        if (any || !code.isEmpty()) {
+            JsonObject own = legacyRule(old, defaultBlock, seaLevel, ctx == null ? null : ctx.seed());
             if (!bedrock.isEmpty()) own.add("bedrock", bedrock);
-            rules.add(condition(biomeIs(code), own));
+            rules.add(any ? own : condition(biomeIs(code), own));
         }
     }
 

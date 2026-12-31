@@ -9,6 +9,8 @@ import net.minecraft.tags.TagLoader;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.OptionalTagDefaults1165;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.TagFolders1165;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.TagBuilder1182;
+import org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.TierTags1201;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,11 +19,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Forge 36's tag rules for a registry's tag files, after the game's loader read them:
+ * Old Forge's tag rules for a registry's tag files, after the game's loader read them:
  * <ul>
  * <li>a registry a legacy mod gave its own tag folder ({@link TagFolders1165}, {@code RegistryBuilder.tagFolder}) also reads that folder. The old
  * folder's files come first in each tag's list, NeoForge's folder after; a {@code replace} file clears the entries of its own folder only (each
  * folder is read by the game's loader code on its own);</li>
+ * <li>the block tags get the tags of legacy tool tiers ({@link TierTags1201});</li>
  * <li>an optional tag no data pack defines takes the defaults its mod gave ({@link OptionalTagDefaults1165}, {@code ForgeTagHandler.createOptionalTag}).</li>
  * </ul>
  */
@@ -45,5 +48,6 @@ public abstract class TagLoaderLegacyTags1165Mixin {
             }
         }
         OptionalTagDefaults1165.addMissing(directory, now, TagBuilder1182::newList);
+        if (Forge1201Runtime.active()) TierTags1201.onLoad(directory, now, resources, TagBuilder1182::newList);
     }
 }

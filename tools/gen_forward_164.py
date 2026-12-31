@@ -257,7 +257,9 @@ def plausible(old, new, desc):
 
 
 # 1.4.7: a rename onto a func_ name is a 1.7.10 method the shim has no readable name for; Item.setIconIndex, BlockLeaves.breakBlock and the sprite sheet getters are handled by the texture layer
-DENY |= {("net/minecraft/item/Item", "setIconIndex"), ("net/minecraft/block/BlockLeaves", "breakBlock"), ("net/minecraft/block/BlockRedstoneRepeater", "getBlockTextureFromSide")}
+DENY |= {("net/minecraft/item/Item", "setIconIndex"), ("net/minecraft/block/BlockLeaves", "breakBlock"), ("net/minecraft/block/BlockRedstoneRepeater", "getBlockTextureFromSide"),
+         # an item number, not the damage of the icon: bridge-methods.tsv
+         ("net/minecraft/creativetab/CreativeTabs", "getTabIconItemIndex")}
 accepted = [p for p in pairs if plausible(p[1], p[3], p[2]) and (p[0], p[1]) not in DENY and not p[3].startswith("func_")]
 
 # fields: unique same-descriptor, same-owner pair of fields only one version has

@@ -125,7 +125,7 @@ public class PotionEffect implements Comparable<PotionEffect> {
         return effect;
     }
 
-    /** The modern effect, or null when the potion has no modern counterpart (mod potions are not bridged yet). */
+    /** The modern effect, or null when the potion has no modern counterpart (one never registered). */
     public net.minecraft.world.effect.MobEffectInstance mcc$toModern() {
         var modern = potion == null ? null : potion.mcc$modern();
         if (modern == null) return null;

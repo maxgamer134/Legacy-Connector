@@ -101,6 +101,7 @@ public final class OwnSpriteTicks1710 {
         needsMipmaps = false;
         for (TextureAtlasSprite sprite : TICKED) {
             atlas.bind(); // anew for each: a sprite may have bound something else
+            RenderContext.mcc$boundById(atlas.getId()); // for a class that uploads through GL11 itself
             var sight = OwnSpriteUploads.sight(sprite, atlas, () -> net.minecraft.resources.ResourceLocation.tryParse(sprite.mcc$modernName()));
             OwnSpriteUploads.tick(sprite, sight, sprite.getIconWidth0(), sprite.getIconHeight0(), sprite.getOriginX(), sprite.getOriginY(),
                     () -> tick(sprite, first ? mipLevel : -1),

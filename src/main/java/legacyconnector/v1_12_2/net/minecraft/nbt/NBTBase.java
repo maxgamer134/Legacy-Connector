@@ -15,20 +15,30 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 
 /**
- * Legacy NBT objects are views over modern {@link Tag}s. Compound and list views know their parent so that a
+ * Legacy NBT objects are views over modern {@link Tag}s. Compound and list views know the {@code Link} of the one they are in, so that a
  * mutation anywhere in a tree marks the root dirty; owners (item stacks) use that to write changes back into
  * immutable modern data components.
  */
 public abstract class NBTBase {
     public static final String[] NBTTypes = {"END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]", "LONG[]"};
 
-    transient NBTBase mcc$parent;
-    transient Runnable mcc$onChange;
     /**
-     * The live item stack view this is the tag of. In 1.12.2 the tag was the stack's own, so a mod may keep the tag alone and change it later:
-     * as long as it is held, so is the view the change is read from (view and stack are collected together, {@code LegacyViewHolder}).
+     * The {@link Link} of the compound or list this one is in. A tag does not reference the tag it is in: a mod that keeps a part of a tag would keep
+     * all of it, which 1.12's tags, knowing no parent, did not.
      */
-    public transient Object mcc$owner;
+    private transient volatile Link mcc$up;
+    private transient volatile Link mcc$own;
+    private static final java.util.concurrent.atomic.AtomicReferenceFieldUpdater<NBTBase, Link> MCC$OWN =
+            java.util.concurrent.atomic.AtomicReferenceFieldUpdater.newUpdater(NBTBase.class, Link.class, "mcc$own");
+
+    /** What the tags in a compound or list reach it by: the write count and what hangs on it, not the tag. */
+    private static final class Link {
+        volatile Link up;
+        /** Writes to the tags below; the tag's own are in {@link NBTBase#mcc$writes}. */
+        int writes;
+        Runnable onChange;
+        Object owner;
+    }
 
     public abstract byte getId();
 
@@ -150,21 +160,54 @@ public abstract class NBTBase {
 
     /** How often something was written to this tag or a tag in it, so a reader can tell that nothing was without comparing the tags. */
     public final int mcc$writes() {
-        return mcc$writes;
+        Link own = mcc$own;
+        return own == null ? mcc$writes : mcc$writes + own.writes;
     }
 
     /** Called by mutators; walks to the root and fires its change listener. */
     protected void mcc$markDirty() {
-        NBTBase n = this;
-        while (n != null) {
-            n.mcc$writes++;
-            if (n.mcc$onChange != null) n.mcc$onChange.run();
-            n = n.mcc$parent;
+        mcc$writes++;
+        Link own = mcc$own;
+        if (own != null && own.onChange != null) own.onChange.run();
+        for (Link l = mcc$up; l != null; l = l.up) {
+            l.writes++;
+            if (l.onChange != null) l.onChange.run();
         }
     }
 
     public void mcc$setChangeListener(Runnable listener) {
-        this.mcc$onChange = listener;
+        mcc$own().onChange = listener;
+    }
+
+    /**
+     * The live item stack view this is the tag of. In 1.12.2 the tag was the stack's own, so a mod may keep the tag, or a part of it, and change it
+     * later: as long as it is held, so is the view the change is read from (view and stack are collected together, {@code LegacyViewHolder}).
+     */
+    public final void mcc$ownedBy(Object view) {
+        mcc$own().owner = view;
+    }
+
+    /** Made on the first tag put into this one, or for a listener or an owner; two threads may ask at once. */
+    private Link mcc$own() {
+        Link own = mcc$own;
+        if (own == null) {
+            Link made = new Link();
+            own = MCC$OWN.compareAndSet(this, null, made) ? made : mcc$own;
+            // read again after publishing: the tag may have been put somewhere by another thread meanwhile
+            Link up;
+            do {
+                own.up = up = mcc$up;
+            } while (up != mcc$up);
+        }
+        return own;
+    }
+
+    /** This compound or list is in {@code parent} from now on: what is written here is told there too. */
+    void mcc$attach(NBTBase parent) {
+        Link up = parent.mcc$own();
+        mcc$up = up;
+        Link own = mcc$own;
+        if (own != null) own.up = up;
     }
 
     /** Wraps a modern tag. Compounds and lists become live views; primitives are copied (they are immutable). */
@@ -183,7 +226,7 @@ public abstract class NBTBase {
         else if (tag instanceof IntArrayTag i) out = new NBTTagIntArray(i.getAsIntArray());
         else if (tag instanceof LongArrayTag l) out = new NBTTagLongArray(l.getAsLongArray());
         else return null;
-        out.mcc$parent = parent;
+        if (parent != null && (out instanceof NBTTagCompound || out instanceof NBTTagList)) out.mcc$attach(parent);
         return out;
     }
 

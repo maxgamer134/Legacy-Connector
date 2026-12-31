@@ -18,6 +18,7 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 /* Forge 36's EntityViewRenderEvent.RenderFogEvent extended EntityViewRenderEvent, a 1.16 jar's NeoForge ViewportEvent: so does this (abstract,
  * native mods cannot listen to it). Forge's result methods are declared here, as LegacyForgeEvent declared them. */
+@legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$HasResult
 public class RenderFogEvent1165 extends net.neoforged.neoforge.client.event.ViewportEvent {
     public void setResult(legacyconnector.v1_20_1.net.minecraftforge.eventbus.api.Event$Result result) {
         legacyconnector.v1_20_1.ForgeApi1201.eventSetResult(this, result);

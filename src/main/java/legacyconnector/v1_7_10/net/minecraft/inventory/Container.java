@@ -87,11 +87,204 @@ public abstract class Container {
     /**
      * A click in the container (mode: 0 pickup, 1 quick move, 2 swap, 3 clone, 4 throw, 5 quick craft, 6 pickup all).
      * The behaviour is the modern menu's; containers that override this (ghost slots, filters, sort buttons) are called by the
-     * hosting menu for every click and reach it through {@code super.slotClick}.
+     * hosting menu for every click and reach it through {@code super.slotClick}. One that no window shows (a mod's machine clicks in a container of
+     * its own) does what 1.7.10 did.
      */
     public ItemStack slotClick(int slotId, int mouseButton, int mode, EntityPlayer player) {
         if (mcc$menu instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu menu) menu.mcc$modernClick(slotId, mouseButton, mode, player);
+        else return mcc$click(slotId, mouseButton, mode, player);
         return null;
+    }
+
+    private static boolean mcc$mayTake(Slot slot, EntityPlayer player) {
+        var modern = player.mcc$player();
+        Boolean hooks = modern == null ? null : org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.slotTake(slot, modern);
+        return hooks != null ? hooks : slot.canTakeStack(player);
+    }
+
+    /** 1.7.10's slotClick, for a container without a menu. */
+    private ItemStack mcc$click(int slotId, int button, int mode, EntityPlayer player) {
+        if (player.mcc$player() != null
+                && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.slotClickCanceled(this, slotId, button, mode, player.mcc$player())) return null;
+        InventoryPlayer inv = player.inventory;
+        if (mode == 5) {
+            mcc$drag(slotId, button, inv);
+            return null;
+        }
+        if (dragEvent != 0) {
+            resetDrag();
+            return null;
+        }
+        if ((mode == 0 || mode == 1) && (button == 0 || button == 1)) {
+            if (slotId == -999) {
+                ItemStack held = inv.getItemStack();
+                if (held == null) return null;
+                if (button == 0) {
+                    player.dropPlayerItemWithRandomChoice(held, true);
+                    inv.setItemStack(null);
+                } else {
+                    player.dropPlayerItemWithRandomChoice(held.splitStack(1), true);
+                    if (held.mcc$count() == 0) inv.setItemStack(null);
+                }
+                return null;
+            }
+            if (slotId < 0) return null;
+            Slot slot = (Slot) inventorySlots.get(slotId);
+            if (slot == null) return null;
+            return mode == 1 ? mcc$quickMove(slot, slotId, button, player) : mcc$pickup(slot, button, player);
+        }
+        if (mode == 2 && button >= 0 && button < 9) {
+            mcc$swap((Slot) inventorySlots.get(slotId), button, player);
+        } else if (mode == 3 && PlayerCapabilities.mcc$get$isCreativeMode(player.capabilities) && inv.getItemStack() == null && slotId >= 0) {
+            Slot slot = (Slot) inventorySlots.get(slotId);
+            if (slot != null && slot.getHasStack()) {
+                ItemStack copy = slot.getStack().copy();
+                copy.mcc$setCount(copy.getMaxStackSize());
+                inv.setItemStack(copy);
+            }
+        } else if (mode == 4 && inv.getItemStack() == null && slotId >= 0) {
+            Slot slot = (Slot) inventorySlots.get(slotId);
+            if (slot != null && slot.getHasStack() && mcc$mayTake(slot, player)) {
+                ItemStack taken = slot.decrStackSize(button == 0 ? 1 : slot.getStack().mcc$count());
+                slot.onPickupFromSlot(player, taken);
+                player.dropPlayerItemWithRandomChoice(taken, true);
+            }
+        } else if (mode == 6 && slotId >= 0) {
+            mcc$pickupAll((Slot) inventorySlots.get(slotId), button, player);
+        }
+        return null;
+    }
+
+    private void mcc$drag(int slotId, int button, InventoryPlayer inv) {
+        int before = dragEvent;
+        dragEvent = getDragEvent(button);
+        ItemStack held = inv.getItemStack();
+        if ((before != 1 || dragEvent != 2) && before != dragEvent || held == null) {
+            resetDrag();
+        } else if (dragEvent == 0) {
+            dragMode = extractDragMode(button);
+            if (func_94528_d(dragMode)) {
+                dragEvent = 1;
+                dragSlots.clear();
+            } else {
+                resetDrag();
+            }
+        } else if (dragEvent == 1) {
+            Slot slot = (Slot) inventorySlots.get(slotId);
+            if (slot != null && func_94527_a(slot, held, true) && slot.isItemValid(held) && held.mcc$count() > dragSlots.size() && canDragIntoSlot(slot)) {
+                dragSlots.add(slot);
+            }
+        } else {
+            if (dragEvent == 2 && !dragSlots.isEmpty()) {
+                ItemStack rest = held.copy();
+                int left = held.mcc$count();
+                for (Object o : dragSlots) {
+                    Slot slot = (Slot) o;
+                    if (slot == null || !func_94527_a(slot, held, true) || !slot.isItemValid(held) || held.mcc$count() < dragSlots.size() || !canDragIntoSlot(slot)) continue;
+                    ItemStack put = rest.copy();
+                    int there = slot.getHasStack() ? slot.getStack().mcc$count() : 0;
+                    func_94525_a(dragSlots, dragMode, put, there);
+                    put.mcc$setCount(Math.min(put.mcc$count(), Math.min(put.getMaxStackSize(), slot.getSlotStackLimit())));
+                    left -= put.mcc$count() - there;
+                    slot.putStack(put);
+                }
+                rest.mcc$setCount(left);
+                inv.setItemStack(left <= 0 ? null : rest);
+            }
+            resetDrag();
+        }
+    }
+
+    private ItemStack mcc$quickMove(Slot slot, int slotId, int button, EntityPlayer player) {
+        if (!mcc$mayTake(slot, player)) return null;
+        ItemStack moved = transferStackInSlot(player, slotId);
+        if (moved == null) return null;
+        var item = moved.getItem();
+        ItemStack out = moved.copy();
+        if (slot.getStack() != null && slot.getStack().getItem() == item) retrySlotClick(slotId, button, true, player);
+        return out;
+    }
+
+    private ItemStack mcc$pickup(Slot slot, int button, EntityPlayer player) {
+        InventoryPlayer inv = player.inventory;
+        ItemStack there = slot.getStack();
+        ItemStack held = inv.getItemStack();
+        ItemStack out = there == null ? null : there.copy();
+        if (there == null) {
+            if (held != null && slot.isItemValid(held)) {
+                int count = Math.min(button == 0 ? held.mcc$count() : 1, slot.getSlotStackLimit());
+                if (held.mcc$count() >= count) slot.putStack(held.splitStack(count));
+                if (held.mcc$count() == 0) inv.setItemStack(null);
+            }
+        } else if (mcc$mayTake(slot, player)) {
+            if (held == null) {
+                ItemStack taken = slot.decrStackSize(button == 0 ? there.mcc$count() : (there.mcc$count() + 1) / 2);
+                inv.setItemStack(taken);
+                if (there.mcc$count() == 0) slot.putStack(null);
+                slot.onPickupFromSlot(player, inv.getItemStack());
+            } else if (slot.isItemValid(held)) {
+                if (there.getItem() == held.getItem() && there.getItemDamage() == held.getItemDamage() && ItemStack.areItemStackTagsEqual(there, held)) {
+                    int count = Math.min(button == 0 ? held.mcc$count() : 1, slot.getSlotStackLimit() - there.mcc$count());
+                    count = Math.min(count, held.getMaxStackSize() - there.mcc$count());
+                    held.splitStack(count);
+                    if (held.mcc$count() == 0) inv.setItemStack(null);
+                    there.mcc$setCount(there.mcc$count() + count);
+                } else if (held.mcc$count() <= slot.getSlotStackLimit()) {
+                    slot.putStack(held);
+                    inv.setItemStack(there);
+                }
+            } else if (there.getItem() == held.getItem() && held.getMaxStackSize() > 1
+                    && (!there.getHasSubtypes() || there.getItemDamage() == held.getItemDamage()) && ItemStack.areItemStackTagsEqual(there, held)) {
+                int count = there.mcc$count();
+                if (count > 0 && count + held.mcc$count() <= held.getMaxStackSize()) {
+                    held.mcc$setCount(held.mcc$count() + count);
+                    ItemStack taken = slot.decrStackSize(count);
+                    if (taken.mcc$count() == 0) slot.putStack(null);
+                    slot.onPickupFromSlot(player, inv.getItemStack());
+                }
+            }
+        }
+        slot.onSlotChanged();
+        return out;
+    }
+
+    private void mcc$swap(Slot slot, int hotbar, EntityPlayer player) {
+        if (!mcc$mayTake(slot, player)) return;
+        InventoryPlayer inv = player.inventory;
+        ItemStack other = inv.getStackInSlot(hotbar);
+        boolean direct = other == null || slot.inventory == inv && slot.isItemValid(other);
+        int empty = direct ? -1 : inv.getFirstEmptyStack();
+        if (slot.getHasStack() && (direct || empty > -1)) {
+            ItemStack there = slot.getStack();
+            int count = there.mcc$count();
+            inv.setInventorySlotContents(hotbar, there.copy());
+            if (!direct) inv.addItemStackToInventory(other);
+            slot.decrStackSize(count);
+            slot.putStack(direct ? other : null);
+            slot.onPickupFromSlot(player, there);
+        } else if (!slot.getHasStack() && other != null && slot.isItemValid(other)) {
+            inv.setInventorySlotContents(hotbar, null);
+            slot.putStack(other);
+        }
+    }
+
+    private void mcc$pickupAll(Slot clicked, int button, EntityPlayer player) {
+        ItemStack held = player.inventory.getItemStack();
+        if (held != null && (clicked == null || !clicked.getHasStack() || !mcc$mayTake(clicked, player))) {
+            int step = button == 0 ? 1 : -1;
+            for (int round = 0; round < 2; ++round) { // full stacks only when the others are not enough
+                for (int i = button == 0 ? 0 : inventorySlots.size() - 1; i >= 0 && i < inventorySlots.size() && held.mcc$count() < held.getMaxStackSize(); i += step) {
+                    Slot slot = (Slot) inventorySlots.get(i);
+                    if (!slot.getHasStack() || !func_94527_a(slot, held, true) || !mcc$mayTake(slot, player) || !func_94530_a(held, slot)) continue;
+                    if (round == 0 && slot.getStack().mcc$count() == slot.getStack().getMaxStackSize()) continue;
+                    ItemStack taken = slot.decrStackSize(Math.min(held.getMaxStackSize() - held.mcc$count(), slot.getStack().mcc$count()));
+                    held.mcc$setCount(held.mcc$count() + taken.mcc$count());
+                    if (taken.mcc$count() <= 0) slot.putStack(null);
+                    slot.onPickupFromSlot(player, taken);
+                }
+            }
+        }
+        detectAndSendChanges();
     }
 
     public void retrySlotClick(int slotId, int mouseButton, boolean mode, EntityPlayer player) {
@@ -148,14 +341,14 @@ public abstract class Container {
         dragSlots.clear();
     }
 
-    /** 1.6.4 names of the drag helpers: the stage in a drag mask (low bits). */
+    /** 1.6.4 names of the drag helpers: the drag mode in a drag mask (high bits). */
     public static int func_94529_b(int mask) {
-        return getDragEvent(mask);
+        return extractDragMode(mask);
     }
 
-    /** 1.6.4: the drag mode in a drag mask (high bits). */
+    /** 1.6.4: the stage in a drag mask (low bits). */
     public static int func_94532_c(int mask) {
-        return extractDragMode(mask);
+        return getDragEvent(mask);
     }
 
     /** 1.6.4: whether the drag mode is one a survival player may use (split evenly or one each). */
@@ -206,7 +399,7 @@ public abstract class Container {
     }
 
     public void putStacksInSlots(ItemStack[] stacks) {
-        for (int i = 0; i < stacks.length; ++i) putStackInSlot(i, stacks[i]);
+        for (int i = 0; i < stacks.length; ++i) getSlot(i).putStack(stacks[i]);
     }
 
     /** Client side: receives values sent through {@link ICrafting#sendProgressBarUpdate}. */
@@ -319,6 +512,6 @@ public abstract class Container {
     public Object mcc$menu;
 
     public static boolean isValidDragMode(int mode) {
-        return mode == 0 || mode == 1 || mode == 2;
+        return mode == 0 || mode == 1;
     }
 }

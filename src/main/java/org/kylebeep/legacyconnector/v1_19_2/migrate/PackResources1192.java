@@ -64,6 +64,10 @@ public final class PackResources1192 {
      * supplier that opens the file through its own {@code getResource}.
      */
     public static IoSupplier<InputStream> supplier(Object self, PackType type, ResourceLocation id) {
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.get((t, asked) -> plainSupplier(self, t, asked), type, id);
+    }
+
+    private static IoSupplier<InputStream> plainSupplier(Object self, PackType type, ResourceLocation id) {
         Open open = (Open) self;
         if (self instanceof Has has) {
             if (!has.hasResource(type, id)) return null;
@@ -87,25 +91,38 @@ public final class PackResources1192 {
      * 1.21.1 one ({@link #listed}).
      */
     public static void list(Object self, PackType type, String namespace, String path, PackResources.ResourceOutput out) {
-        Collection<ResourceLocation> ids = ((Listing) self).getResources(type, namespace, org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.path(type, path),
-                id -> true);
-        if (ids == null) return;
         PackResources pack = (PackResources) self;
-        for (ResourceLocation id : ids) {
-            IoSupplier<InputStream> supplier = pack.getResource(type, id);
-            if (supplier != null) listed(type, path, id, supplier, out);
-        }
+        listBoth(type, path, folder -> ((Listing) self).getResources(type, namespace, folder, id -> true), id -> pack.getResource(type, id), out);
     }
 
     /** The 1.21.1 {@code listResources} of a 1.18.2 pack: every id its {@code getResources} lists at any depth, each opened through the pack. */
     public static void list1182(Object self, PackType type, String namespace, String path, PackResources.ResourceOutput out) {
-        Collection<ResourceLocation> ids = ((Listing1182) self).getResources(type, namespace,
-                org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.path(type, path), Integer.MAX_VALUE, name -> true);
-        if (ids == null) return;
-        for (ResourceLocation id : ids) {
-            // a pack on the game's base class has no getResource(type, id) of its own (LegacyAbstractPackResources1192 answers the 1.21.1 one)
-            IoSupplier<InputStream> in = self instanceof Open open ? () -> open.getResource(type, id) : ((PackResources) self).getResource(type, id);
-            if (in != null) listed(type, path, id, in, out);
+        // a pack on the game's base class has no getResource(type, id) of its own (LegacyAbstractPackResources1192 answers the 1.21.1 one)
+        listBoth(type, path, folder -> ((Listing1182) self).getResources(type, namespace, folder, Integer.MAX_VALUE, name -> true),
+                id -> self instanceof Open open ? () -> open.getResource(type, id) : ((PackResources) self).getResource(type, id), out);
+    }
+
+    /**
+     * The files under the old folder name, then those under today's that were not among them: a pack over the mod's own jar finds its files there, the
+     * loader has moved and converted them.
+     */
+    private static void listBoth(PackType type, String path, java.util.function.Function<String, Collection<ResourceLocation>> ids,
+            java.util.function.Function<ResourceLocation, IoSupplier<InputStream>> open, PackResources.ResourceOutput out) {
+        String old = org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.path(type, path);
+        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
+        Collection<ResourceLocation> found = ids.apply(old);
+        if (found != null) for (ResourceLocation id : found) {
+            IoSupplier<InputStream> in = open.apply(id);
+            if (in == null) continue;
+            seen.add(org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.modernLocation(type, id));
+            listed(type, path, id, in, out);
+        }
+        if (old.equals(path)) return;
+        found = ids.apply(path);
+        if (found != null) for (ResourceLocation id : found) {
+            if (!id.getPath().startsWith(path + "/") || seen.contains(id)) continue;
+            IoSupplier<InputStream> in = open.apply(id);
+            if (in != null) out.accept(id, in);
         }
     }
 

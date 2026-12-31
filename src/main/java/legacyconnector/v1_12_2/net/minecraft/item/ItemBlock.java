@@ -72,8 +72,16 @@ public class ItemBlock extends Item {
         var placer = player;
         var state = block.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer, hand);
         if (placeBlockAt(stack, player, world, pos, facing, hitX, hitY, hitZ, state)) {
-            // the modern block carries the legacy block's sound type (BlockBridge1122)
-            var sound = level.getBlockState(target).getSoundType();
+            var now = level.getBlockState(target);
+            if (now.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) {
+                // a mod's block is asked for its sound there and for this player
+                var there = world.getBlockState(pos);
+                var own = there.getBlock().getSoundType(there, world, pos, player);
+                world.playSound(player, pos, own.getPlaceSound(), legacyconnector.v1_12_2.net.minecraft.util.SoundCategory.BLOCKS, (own.getVolume() + 1.0F) / 2.0F, own.getPitch() * 0.8F);
+                if (!(player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p && p.getAbilities().instabuild)) stack.shrink(1);
+                return legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult.SUCCESS;
+            }
+            var sound = now.getSoundType();
             level.playSound(player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p ? p : null, target, sound.getPlaceSound(),
                     net.minecraft.sounds.SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
             if (!(player != null && player.mcc$entity instanceof net.minecraft.world.entity.player.Player p && p.getAbilities().instabuild)) stack.shrink(1);

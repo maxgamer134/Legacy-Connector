@@ -237,6 +237,8 @@ class FabricTranslatorTest {
         assertFalse(meta.getAsJsonObject("depends").has("fabric-rendering-v0"));
         assertEquals("my.mod.Main", meta.getAsJsonObject("entrypoints").getAsJsonArray("main").get(0).getAsString());
         assertNull(out.get("META-INF/neoforge.mods.toml")); // Connector skips a jar that has one
+        JsonObject provenance = JsonParser.parseString(new String(out.get(org.kylebeep.legacyconnector.loader.Provenance.RESOURCE), StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("fabric", provenance.get("modLoader").getAsString(), "written for the plain game, not for Forge's");
 
         Map<String, byte[]> nested = FabricTranslator.read(out.get("META-INF/jars/mylib.jar"));
         assertEquals("kept", new String(nested.get("lib/data.txt"), StandardCharsets.UTF_8));

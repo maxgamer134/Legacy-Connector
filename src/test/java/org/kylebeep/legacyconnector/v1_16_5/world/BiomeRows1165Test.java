@@ -136,6 +136,21 @@ class BiomeRows1165Test {
     }
 
     @Test
+    void mountainsAreExtremeHillsFor1165() {
+        Biome biome = org.kylebeep.legacyconnector.v1_17_1.world.Features1171.theVoidBiome();
+        for (BiomeCategory1182 category : BiomeCategory1182.values()) {
+            BiomeCategory1182 told = category == BiomeCategory1182.MOUNTAIN ? BiomeCategory1182.EXTREME_HILLS : category;
+            BiomeCategory1182.set(biome, category);
+            assertSame(told, BiomeMembers1165.categoryOf1165(biome));
+            var event = new org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182(net.minecraft.resources.ResourceLocation.withDefaultNamespace("meadow"), category,
+                    net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.Builder.copyOf(biome.modifiableBiomeInfo().getOriginalBiomeInfo()));
+            assertSame(told, BiomeMembers1165.loadingCategory1165(event));
+            assertSame(category, event.getCategory(), "a 1.18.2 mod at the same event");
+        }
+        BiomeCategory1182.set(biome, null);
+    }
+
+    @Test
     void biomeCategoryCanBeSetOnABiome() {
         Biome biome = org.kylebeep.legacyconnector.v1_17_1.world.Features1171.theVoidBiome();
         BiomeMembers1165.setBiomeCategory(biome, BiomeCategory1182.DESERT);

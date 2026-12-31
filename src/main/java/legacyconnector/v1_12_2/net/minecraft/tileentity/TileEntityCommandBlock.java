@@ -10,7 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 /** 1.12.2's command block tile entity: its {@link CommandBlockBaseLogic}. A command block of the game is seen through a view of it. */
 public class TileEntityCommandBlock extends TileEntity {
     private final CommandBlockBaseLogic commandBlockLogic;
-    private final net.minecraft.world.level.block.entity.CommandBlockEntity mcc$command;
+    private net.minecraft.world.level.block.entity.CommandBlockEntity mcc$command;
     private boolean powered;
     private boolean auto;
     private boolean conditionMet;
@@ -25,6 +25,14 @@ public class TileEntityCommandBlock extends TileEntity {
     public TileEntityCommandBlock(net.minecraft.world.level.block.entity.CommandBlockEntity command) {
         this.commandBlockLogic = new Logic(command.getCommandBlock());
         this.mcc$command = command;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.CommandBlockEntity command)) return;
+        mcc$command = command;
+        commandBlockLogic.mcc$show(command.getCommandBlock());
     }
 
     /** The game's command block this views, or null for a mod's own tile entity. */
@@ -141,7 +149,7 @@ public class TileEntityCommandBlock extends TileEntity {
 
     /** Asks the condition again: a conditional block needs the command block behind it to have succeeded. */
     public boolean setConditionMet() {
-        if (mcc$command != null) return mcc$command.markConditionMet();
+        if (mcc$command != null) return mcc$command.hasLevel() ? mcc$command.markConditionMet() : mcc$conditionInGeneration();
         conditionMet = true;
         if (isConditional()) {
             BlockPos behind = pos.offset(world.getBlockState(pos).getValue(BlockCommandBlock.FACING).getOpposite());
@@ -149,6 +157,22 @@ public class TileEntityCommandBlock extends TileEntity {
             conditionMet = world.getTileEntity(behind) instanceof TileEntityCommandBlock other && other.getCommandBlockLogic().getSuccessCount() > 0;
         }
         return conditionMet;
+    }
+
+    /** The same while the game's block has no level: the block behind is asked through this tile's world. */
+    private boolean mcc$conditionInGeneration() {
+        boolean met = true;
+        if (isConditional()) {
+            var facing = mcc$command.getBlockState().getValue(net.minecraft.world.level.block.CommandBlock.FACING);
+            met = world != null && world.getTileEntity(pos.add(-facing.getStepX(), -facing.getStepY(), -facing.getStepZ())) instanceof TileEntityCommandBlock other
+                    && other.getCommandBlockLogic().getSuccessCount() > 0;
+        }
+        if (world == null || world.mcc$access() == null) return met;
+        var registries = world.mcc$access().registryAccess();
+        var saved = mcc$command.saveCustomOnly(registries);
+        saved.putBoolean("conditionMet", met);
+        mcc$command.loadCustomOnly(saved, registries);
+        return met;
     }
 
     public Mode getMode() {
@@ -159,7 +183,11 @@ public class TileEntityCommandBlock extends TileEntity {
     }
 
     public boolean isConditional() {
-        if (mcc$command != null) return mcc$command.isConditional();
+        if (mcc$command != null) {
+            if (mcc$command.hasLevel()) return mcc$command.isConditional();
+            var modern = mcc$command.getBlockState(); // in a chunk that is generated the game's block has no level to ask
+            return modern.hasProperty(net.minecraft.world.level.block.CommandBlock.CONDITIONAL) && modern.getValue(net.minecraft.world.level.block.CommandBlock.CONDITIONAL);
+        }
         var state = world.getBlockState(getPos());
         return state.getBlock() instanceof BlockCommandBlock && state.getValue(BlockCommandBlock.CONDITIONAL);
     }

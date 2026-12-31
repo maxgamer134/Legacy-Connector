@@ -28,13 +28,17 @@ public class BiomeDictionary {
         }
     }
 
+    /** The one view of each biome's types that {@link #getTypes} hands out (Forge: {@code BiomeInfo.typesUn}). */
+    private static final Map<Biome, Set<Type>> VIEWS = new HashMap<>();
+
     private static Set<Type> typesOf(Biome biome) {
-        return TYPES.computeIfAbsent(biome, k -> {
-            Set<Type> set = new LinkedHashSet<>();
-            var rn = k.getRegistryName();
-            if (rn != null) biomeInfoMap.put(rn, new BiomeInfo(set));
-            return set;
-        });
+        Set<Type> set = TYPES.computeIfAbsent(biome, k -> new LinkedHashSet<>());
+        var rn = biome.getRegistryName();
+        if (rn != null) { // a biome may be asked before it has its name
+            BiomeInfo info = biomeInfoMap.get(rn);
+            if (info == null || info.types != set) biomeInfoMap.put(rn, new BiomeInfo(set));
+        }
+        return set;
     }
 
     /** A biome type (HOT, FOREST, ...); mods can create their own. A class in Forge 1.12.2, an enum until 1.10.2: an enum here, which serves both. */
@@ -94,7 +98,9 @@ public class BiomeDictionary {
 
     public static synchronized Set<Type> getTypes(Biome biome) {
         ensureTypes(biome);
-        return Collections.unmodifiableSet(TYPES.getOrDefault(biome, Collections.emptySet()));
+        if (biome == null) return Collections.emptySet();
+        // live, also for a biome without a type yet: a mod keeps it and sees what is added later
+        return VIEWS.computeIfAbsent(biome, k -> Collections.unmodifiableSet(typesOf(k)));
     }
 
     public static synchronized Set<Biome> getBiomes(Type type) {
@@ -130,7 +136,7 @@ public class BiomeDictionary {
 
     public static synchronized boolean hasType(Biome biome) {
         ensureTypes(biome);
-        return TYPES.containsKey(biome);
+        return !TYPES.getOrDefault(biome, Collections.emptySet()).isEmpty();
     }
 
     /** The biomes whose types were settled (vanilla table or best guess), so each is typed once. */
@@ -143,13 +149,14 @@ public class BiomeDictionary {
      * use: a mod that adds its spawns "to every biome with the type X" (iterating {@code Biome.REGISTRY}) finds them.
      */
     private static void ensureTypes(Biome biome) {
-        if (biome == null || settling || !SETTLED.add(biome)) return;
+        // asked before it has its name: neither vanilla's table nor the guess can be used yet, the next question settles it
+        if (biome == null || settling || biome.getRegistryName() == null || !SETTLED.add(biome)) return;
         settling = true;
         try {
             var name = biome.getRegistryName();
             Type[] vanilla = name != null && "minecraft".equals(name.getNamespace()) ? VANILLA.get(name.getPath()) : null;
             if (vanilla != null) mcc$add(typesOf(biome), vanilla);
-            else if (!TYPES.containsKey(biome) && name != null && !"minecraft".equals(name.getNamespace())) {
+            else if (TYPES.getOrDefault(biome, Collections.emptySet()).isEmpty() && name != null && !"minecraft".equals(name.getNamespace())) {
                 try {
                     makeBestGuess(biome);
                 } catch (RuntimeException | LinkageError e) {

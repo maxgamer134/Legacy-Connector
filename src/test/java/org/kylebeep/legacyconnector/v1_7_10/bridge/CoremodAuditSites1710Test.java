@@ -73,9 +73,7 @@ class CoremodAuditSites1710Test {
         Object bound = boundCtor.newInstance(method, handle, from, new Class<?>[n], new Object[n], false, getClass().getClassLoader(), null, "");
         Object hooks = Array.newInstance(boundType, 1);
         Array.set(hooks, 0, bound);
-        var listedCtor = Class.forName(CoremodSites.class.getName() + "$Listed").getDeclaredConstructors()[0];
-        listedCtor.setAccessible(true);
-        ((List<Object>) field("listed").get(site)).add(listedCtor.newInstance("test", "test", method, type.toMethodDescriptorString(), ""));
+        ((List<Object>) field("listed").get(site)).add(new CoremodSites.Listed("test", "test", method, type.toMethodDescriptorString(), ""));
         field("any").set(site, true);
         field("hooks").set(site, hooks);
         installed.add(site);

@@ -15,6 +15,13 @@ public class BlockFence extends Block {
 
     protected BlockFence(Material material) {
         super(material);
+        setCreativeTab(legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs.tabDecorations);
+    }
+
+    /** Up to 1.4.7: a wooden fence drawn with a tile of the block sheet (the version's facade claims id and tile). */
+    protected BlockFence(int textureIndex) {
+        this(Material.wood);
+        this.blockIndexInTexture = textureIndex;
     }
 
     /** The texture the constructor named (1.7.10's {@code field_149827_a}), registered as the fence's icon. */
@@ -24,7 +31,6 @@ public class BlockFence extends Block {
     public BlockFence(String texture, Material material) {
         this(material);
         this.field_149827_a = texture;
-        setCreativeTab(legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs.tabDecorations);
     }
 
     /**

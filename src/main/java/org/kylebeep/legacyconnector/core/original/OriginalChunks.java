@@ -63,9 +63,31 @@ public final class OriginalChunks {
 
     /** The platforms to ask about the open world: those of its version. */
     static List<OriginalLane> lanes() {
-        OriginalIds ids = OriginalIds.current();
+        return lanes(OriginalIds.current());
+    }
+
+    /** The platforms to ask about a world with that table. */
+    static List<OriginalLane> lanes(OriginalIds ids) {
         List<OriginalLane> all = lanes.get();
         return ids == null ? all : all.stream().filter(lane -> lane.reads(ids.on1122())).toList();
+    }
+
+    /**
+     * {@code data} through each platform's data fixes. A platform whose fixing fails, or answers with something that is not {@code what} any more,
+     * leaves the data as it was before it.
+     */
+    static CompoundTag fixed(List<OriginalLane> lanes, CompoundTag data, java.util.function.BiFunction<OriginalLane, CompoundTag, CompoundTag> fix,
+            java.util.function.Predicate<CompoundTag> still, String what) {
+        for (OriginalLane lane : lanes) {
+            try {
+                CompoundTag out = fix.apply(lane, data);
+                if (out != null && still.test(out)) data = out;
+                else LOG.error("Mods' data fixes made something of a {} of the original world that is none; it is read as it was", what);
+            } catch (RuntimeException | LinkageError | StackOverflowError e) {
+                LOG.error("Mods' data fixes failed on a {} of the original world; it is read as it was", what, e);
+            }
+        }
+        return data;
     }
 
     public static Path keptDir(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
@@ -102,17 +124,19 @@ public final class OriginalChunks {
             return read;
         }
         OriginalIds.converted();
+        // what the mods' data fixes make of the chunk, as the original ran them before reading it; the chunk itself stays as it was read
+        CompoundTag source = fixed(lanes(), chunk, OriginalLane::fixChunk, out -> out.contains("Level", Tag.TAG_COMPOUND), "chunk");
         CompoundTag stripped;
         Parts parts = new Parts();
         try {
-            stripped = chunk.copy();
+            stripped = source.copy();
             take(stripped.getCompound("Level"), ids, parts);
         } catch (RuntimeException e) {
             return leftToTheGame(chunk, game, keptDir, "read", e);
         }
-        String[] biomes = OriginalBiomes.read(chunk.getCompound("Level"), ids, registries);
+        String[] biomes = OriginalBiomes.read(source.getCompound("Level"), ids, registries);
         if (parts.blocks.isEmpty() && parts.blockEntities.isEmpty() && parts.entities.isEmpty() && parts.stacks == 0 && parts.repairs == 0 && biomes == null) {
-            return game.apply(chunk);
+            return game.apply(source);
         }
         try {
             CompoundTag result = game.apply(stripped).copy();
@@ -289,8 +313,10 @@ public final class OriginalChunks {
         for (CompoundTag tile : parts.blockEntities) {
             BlockState state = placed.get(pos(tile));
             CompoundTag hosted = state == null ? null : blockEntity(state, pos(tile), tile);
-            if (hosted != null) blockEntities.add(hosted);
-            else unplacedTiles.add(tile.copy());
+            if (hosted != null) {
+                for (OriginalLane lane : lanes()) lane.fixed(hosted);
+                blockEntities.add(hosted);
+            } else unplacedTiles.add(setAside(tile, chunk));
         }
         upgraded.put("block_entities", blockEntities);
         if (parts.stacks > 0) {
@@ -300,12 +326,13 @@ public final class OriginalChunks {
         for (CompoundTag entity : parts.entities) {
             CompoundTag hosted = hostedEntity(entity);
             if (hosted != null) {
+                for (OriginalLane lane : lanes()) lane.fixed(hosted);
                 placedEntities.add(hosted);
                 continue;
             }
             LOG.warn("The entity {} at {} of the original world has no host here; its data is kept", entity.getString("id"),
                     entity.getList("Pos", Tag.TAG_DOUBLE));
-            entities.add(entity.copy());
+            entities.add(setAside(entity, chunk));
         }
         if (!placedEntities.isEmpty()) upgraded.put("entities", placedEntities);
         CompoundTag kept = new CompoundTag();
@@ -319,6 +346,13 @@ public final class OriginalChunks {
 
     private static void add(CompoundTag to, String key, ListTag list) {
         if (!list.isEmpty()) to.put(key, list);
+    }
+
+    /** What is kept of a tile entity or entity without a host, with the data versions it was fixed to, or saved with. */
+    private static CompoundTag setAside(CompoundTag data, CompoundTag chunk) {
+        CompoundTag out = data.copy();
+        for (OriginalLane lane : lanes()) lane.setAside(out, chunk);
+        return out;
     }
 
     static CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tile) {

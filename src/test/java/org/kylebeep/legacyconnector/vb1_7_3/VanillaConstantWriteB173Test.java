@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import legacyconnector.vb1_7_3.net.minecraft.block.Block;
 import legacyconnector.vb1_7_3.net.minecraft.block.material.Material;
 import legacyconnector.vb1_7_3.net.minecraft.src.ModLoader;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat;
 
@@ -22,6 +24,27 @@ class VanillaConstantWriteB173Test {
         net.neoforged.fml.loading.LoadingModList.of(java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.Map.of());
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
+    }
+
+    /** What Block's constructor writes for its id beside the block itself: the game's own rows are put back after each test. */
+    private static Object[] rows() {
+        return new Object[] {Block.BLOCKS_OPAQUE, Block.BLOCKS_WITH_ENTITY, Block.BLOCKS_LIGHT_OPACITY, Block.BLOCKS_ALLOW_VISION, Block.BLOCKS_LIGHT_LUMINANCE,
+                Block.BLOCKS_IGNORE_META_UPDATE};
+    }
+
+    private Object[] before;
+
+    @BeforeEach
+    void keepRows() {
+        VanillaB173.init();
+        before = rows();
+        for (int i = 0; i < before.length; i++) before[i] = before[i] instanceof int[] n ? n.clone() : ((boolean[]) before[i]).clone();
+    }
+
+    @AfterEach
+    void putRowsBack() {
+        Object[] now = rows();
+        for (int i = 0; i < now.length; i++) System.arraycopy(before[i], 0, now[i], 0, java.lang.reflect.Array.getLength(now[i]));
     }
 
     static final class Replacement extends Block {

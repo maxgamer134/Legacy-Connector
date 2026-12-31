@@ -17,6 +17,10 @@ import org.kylebeep.legacyconnector.loader.LegacyVersion;
  * <p>Packages a modern mod of the pack also defines are relocated in every legacy version's jars: two modules exporting
  * one package stop the launch (DragonAPI ships the 1.7.10 AE2 API, {@code appeng.api.*}, which modern AE2 also has). A
  * class only the modern mod has keeps its name, so such references still link to the modern mod.
+ *
+ * <p>A library that Minecraft itself brings since 1.13 ({@link #SINCE_113}) was a mod's own file before: the copy in a jar for an older version is
+ * relocated too, and only that version's mods link to it. Today's library has the same names and other shapes ({@code DataResult} was a class and is an
+ * interface), and with the jar's copy left out the mod's calls failed on it.
  */
 public final class CrossVersionPackages {
     public static final CrossVersionPackages NONE = new CrossVersionPackages();
@@ -24,6 +28,10 @@ public final class CrossVersionPackages {
     private final Map<String, EnumSet<LegacyVersion>> packages = new HashMap<>();
     private final Map<String, EnumSet<LegacyVersion>> classes = new HashMap<>();
     private final Set<String> modern = new TreeSet<>();
+    private final Set<String> ownCopies = new TreeSet<>();
+
+    /** Mojang's libraries the game has since 1.13. */
+    private static final java.util.List<String> SINCE_113 = java.util.List.of("com/mojang/serialization", "com/mojang/datafixers");
 
     /** Records that a jar of {@code version} defines {@code className} (internal name). */
     public void add(LegacyVersion version, String className) {
@@ -31,7 +39,12 @@ public final class CrossVersionPackages {
         if (LegacyJarTransformer.isPlatformLibrary(className)) return;
         int slash = className.lastIndexOf('/');
         if (slash <= 0) return;
-        packages.computeIfAbsent(className.substring(0, slash), k -> EnumSet.noneOf(LegacyVersion.class)).add(version);
+        String pkg = className.substring(0, slash);
+        if (SINCE_113.stream().anyMatch(l -> pkg.equals(l) || pkg.startsWith(l + "/"))) {
+            if (version.family() == LegacyVersion.V1_20_1) return; // the game's own there
+            ownCopies.add(pkg);
+        }
+        packages.computeIfAbsent(pkg, k -> EnumSet.noneOf(LegacyVersion.class)).add(version);
         classes.computeIfAbsent(className, k -> EnumSet.noneOf(LegacyVersion.class)).add(version);
     }
 
@@ -60,7 +73,7 @@ public final class CrossVersionPackages {
 
     /** Drops everything but the packages defined by several versions or by a modern jar; call once all jars are added. */
     public CrossVersionPackages done() {
-        packages.entrySet().removeIf(e -> e.getValue().size() < 2 && !modern.contains(e.getKey()));
+        packages.entrySet().removeIf(e -> e.getValue().size() < 2 && !modern.contains(e.getKey()) && !ownCopies.contains(e.getKey()));
         classes.keySet().removeIf(c -> !packages.containsKey(c.substring(0, c.lastIndexOf('/'))));
         return this;
     }
@@ -73,7 +86,7 @@ public final class CrossVersionPackages {
     public Set<String> relocated(LegacyVersion version) {
         Set<String> out = new TreeSet<>();
         packages.forEach((pkg, versions) -> {
-            if (versions.contains(version) && (versions.iterator().next() != version || modern.contains(pkg))) out.add(pkg);
+            if (versions.contains(version) && (versions.iterator().next() != version || modern.contains(pkg) || ownCopies.contains(pkg))) out.add(pkg);
         });
         return out;
     }
@@ -83,6 +96,7 @@ public final class CrossVersionPackages {
         StringBuilder sb = new StringBuilder();
         new java.util.TreeMap<>(classes).forEach((c, v) -> sb.append(c).append('=').append(v).append(';'));
         modern.forEach(p -> sb.append("modern:").append(p).append(';'));
+        ownCopies.forEach(p -> sb.append("own:").append(p).append(';'));
         return sb.toString();
     }
 
@@ -103,6 +117,9 @@ public final class CrossVersionPackages {
         EnumSet<LegacyVersion> pkgVersions = packages.get(internalName.substring(0, slash));
         if (pkgVersions == null) return null;
         EnumSet<LegacyVersion> owners = classes.get(internalName);
+        if (ownCopies.contains(internalName.substring(0, slash))) {
+            return owners != null && owners.contains(version) ? prefix(version) + internalName : null; // without a copy: the game's
+        }
         if (modern.contains(internalName.substring(0, slash))) {
             if (owners == null) return internalName; // only the modern mod has it
             return prefix(owners.contains(version) ? version : owners.iterator().next()) + internalName;

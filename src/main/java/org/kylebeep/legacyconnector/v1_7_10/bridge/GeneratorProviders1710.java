@@ -226,6 +226,11 @@ final class GeneratorProviders1710 {
         public boolean chunkExists(int x, int z) {
             return true;
         }
+
+        @Override
+        public List getPossibleCreatures(EnumCreatureType type, int x, int y, int z) {
+            return null;
+        }
     }
 
     static final class Flat extends ChunkProviderFlat {
@@ -254,6 +259,11 @@ final class GeneratorProviders1710 {
         @Override
         public boolean chunkExists(int x, int z) {
             return true;
+        }
+
+        @Override
+        public List getPossibleCreatures(EnumCreatureType type, int x, int y, int z) {
+            return null;
         }
 
         @Override

@@ -81,7 +81,7 @@ public class SimpleBakedModel implements IBakedModel {
 
         /** Every quad of {@code model} (at the position's random) with its texture swapped for {@code texture}. */
         public Builder(IBlockState state, IBakedModel model, TextureAtlasSprite texture, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
-            this(model.isAmbientOcclusion(), model.isGui3d(), model.getItemCameraTransforms(), model.getOverrides());
+            this(model.isAmbientOcclusion(state), model.isGui3d(), model.getItemCameraTransforms(), model.getOverrides());
             builderTexture = model.getParticleTexture();
             long rand = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.getPositionRandom(pos);
             for (EnumFacing facing : EnumFacing.values()) {

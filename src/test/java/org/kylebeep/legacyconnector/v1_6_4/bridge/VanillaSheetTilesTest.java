@@ -31,7 +31,7 @@ class VanillaSheetTilesTest {
         for (var e : Textures152.VANILLA.entrySet()) {
             if (!e.getKey().startsWith("mob/") || java.util.Set.of("textures/entity/steve.png", "textures/entity/zombie_pigman.png", "textures/entity/bat.png").contains(e.getValue())) continue; // composed at run time
             var now = org.kylebeep.legacyconnector.v1_7_10.client.TextureLocations.modern("minecraft", e.getValue());
-            if (!now.getNamespace().equals("minecraft")) continue;
+            if (!now.getNamespace().equals("minecraft") || org.kylebeep.legacyconnector.core.client.ComposedSheetsForTests.composes(now.getPath())) continue;
             assertTrue(net.minecraft.client.Minecraft.class.getResource("/assets/minecraft/" + now.getPath()) != null, e.getKey() + " -> " + now);
         }
     }

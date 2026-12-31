@@ -47,7 +47,8 @@ public final class Mc1201Tables {
      */
     /** {@code also}: a second type the class must extend, whose own chain must not implement the method either (null: none); see mc-defaults.tsv. */
     /** {@code superHelper}: the helper of a super call, when {@code helper} first looks for the class's own old form, which made that call (null: the same; {@code none}: such a call stays). */
-    record Default(String owner, String name, String desc, String helper, String requires, String also, String superHelper) {}
+    /** {@code except}: a game class whose old body of the method the layer's mixin brings back (null: none): the classes below it inherit that, and their super calls reach it. */
+    record Default(String owner, String name, String desc, String helper, String requires, String also, String superHelper, String except) {}
 
     final Map<String, String> classes = new HashMap<>();
     /** key: owner.name+desc (desc "*" for any) to the new name. */
@@ -85,24 +86,52 @@ public final class Mc1201Tables {
         return standInHosts = Map.copyOf(hosts);
     }
 
-    private Map<String, Call> specialByDesc;
+    private Map<String, Call> specialByDesc, specialInPlace;
 
-    /** The {@code @special} (super call) rule for a method name and descriptor whatever its owner, if exactly one owner has one; else null. */
+    /** The {@code @special} (super call) rule for a method name and descriptor whatever its owner, if exactly one owner has one with a helper; else null. */
     synchronized Call specialRuleFor(String name, String desc) {
-        if (specialByDesc == null) {
-            Map<String, Call> m = new HashMap<>();
-            Set<String> ambiguous = new HashSet<>();
-            for (Map.Entry<String, Call> e : calls.entrySet()) {
-                String k = e.getKey();
-                if (!k.endsWith("@special") || e.getValue().helper().startsWith("=")) continue;
-                String key = k.substring(k.indexOf('.') + 1, k.length() - "@special".length());
-                if (m.putIfAbsent(key, e.getValue()) != null) ambiguous.add(key);
-            }
-            for (String a : ambiguous) m.remove(a);
-            specialByDesc = m;
-        }
+        if (specialByDesc == null) specialByDesc = specials(false);
         return specialByDesc.get(name + desc);
     }
+
+    /** The same of the rows that rewrite the call in place ({@code =args}), which name no helper. */
+    private synchronized Call inPlaceRuleFor(String name, String desc) {
+        if (specialInPlace == null) specialInPlace = specials(true);
+        return specialInPlace.get(name + desc);
+    }
+
+    private Map<String, Call> specials(boolean inPlace) {
+        Map<String, Call> m = new HashMap<>();
+        Set<String> ambiguous = new HashSet<>();
+        for (Map.Entry<String, Call> e : calls.entrySet()) {
+            String k = e.getKey();
+            if (!k.endsWith("@special") || e.getValue().helper().startsWith("=") != inPlace) continue;
+            String key = k.substring(k.indexOf('.') + 1, k.length() - "@special".length());
+            if (m.putIfAbsent(key, e.getValue()) != null) ambiguous.add(key);
+        }
+        for (String a : ambiguous) m.remove(a);
+        return m;
+    }
+
+    /**
+     * Methods with a type of the game in their descriptor that any class may have all the same: a machine's {@code getBlock()}, what is saved with
+     * {@code load(CompoundTag)}. Their helpers are for the one class of the row (map data, {@code Block} itself), and answered {@code this} or did not take
+     * the receiver.
+     */
+    private static final Set<String> OF_ANY_CLASS = Set.of("load(Lnet/minecraft/nbt/CompoundTag;)V", "getBlock()Lnet/minecraft/world/level/block/Block;",
+            "getStack()Lnet/minecraft/world/item/ItemStack;", "isValid(Lnet/minecraft/world/level/block/Block;)Z",
+            "tick(Lnet/minecraft/world/entity/LivingEntity;)Z");
+
+    /**
+     * In-place rows a super call into an unknown class takes as well: methods only the game's own kinds have (a block's or an item's tooltip, a block
+     * entity's update tag, a living entity's table and walk on fluids), so the parent has them in 1.21.1's shape. The others stay out: {@code load(CompoundTag)},
+     * {@code save(CompoundTag)} or {@code getItem()} may be the unknown class's own, and the renamed call would find nothing.
+     */
+    private static final Set<String> IN_PLACE_FOR_UNKNOWN = Set.of(
+            "appendHoverText(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V",
+            "appendHoverText(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/BlockGetter;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V",
+            "getUpdateTag()Lnet/minecraft/nbt/CompoundTag;", "getLootTable()Lnet/minecraft/resources/ResourceLocation;",
+            "canStandOnFluid(Lnet/minecraft/world/level/material/Fluid;)Z");
 
     /**
      * Methods without a type of the game in their descriptor whose names no library gives a method of its own, or whose helper takes any receiver
@@ -120,7 +149,9 @@ public final class Mc1201Tables {
     Call specialRuleForUnknown(String name, String desc) {
         boolean games = desc.contains("net/minecraft/") || desc.contains("net/minecraftforge/") || desc.contains("net/neoforged/") || desc.contains("com/mojang/blaze3d/")
                 || desc.contains("legacyconnector/") || ONLY_THE_GAMES.contains(name + desc);
-        return games ? specialRuleFor(name, desc) : null;
+        if (!games || OF_ANY_CLASS.contains(name + desc)) return null;
+        Call rule = specialRuleFor(name, desc);
+        return rule == null && IN_PLACE_FOR_UNKNOWN.contains(name + desc) ? inPlaceRuleFor(name, desc) : rule;
     }
 
     private Set<String> watched;
@@ -325,7 +356,7 @@ public final class Mc1201Tables {
         }
         for (String[] f : rows(stage, "mc-defaults.tsv", 4)) {
             t.defaults.add(new Default(f[0], f[1], f[2], f[3], f.length > 4 && !f[4].equals("-") ? f[4] : null, f.length > 5 && !f[5].equals("-") ? f[5] : null,
-                    f.length > 6 && !f[6].equals("-") ? f[6] : null));
+                    f.length > 6 && !f[6].equals("-") ? f[6] : null, f.length > 7 && !f[7].equals("-") ? f[7] : null));
         }
         return t;
     }
@@ -357,7 +388,7 @@ public final class Mc1201Tables {
             java.util.Map<String, java.util.Set<String>> out = new java.util.HashMap<>();
             for (var e : calls.entrySet()) {
                 Call r = e.getValue();
-                if (e.getKey().endsWith("@special") || r.helper().startsWith("=")) continue;
+                if (e.getKey().endsWith("@special") || e.getKey().endsWith("@own") || r.helper().startsWith("=")) continue;
                 String key = r.name() + r.desc().replace("@virtual", "").replace("@native", "");
                 if (bridged.contains(key) && !inPlaceSuper.contains(r.owner() + "." + key)) out.computeIfAbsent(key, k -> new java.util.HashSet<>()).add(r.owner());
             }

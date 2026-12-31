@@ -5,7 +5,7 @@ public class DerivedWorldInfo extends WorldInfo {
     private final WorldInfo delegate;
 
     public DerivedWorldInfo(WorldInfo worldInfoIn) {
-        super(worldInfoIn, true);
+        super(); // empty, as 1.12.2: what is not overridden here (border, clear weather, generator options) is this object's own
         this.delegate = worldInfoIn;
     }
 
@@ -27,11 +27,7 @@ public class DerivedWorldInfo extends WorldInfo {
     public void setServerInitialized(boolean initializedIn) {
     }
 
-    /*
-     * 1.12's DerivedWorldInfo ignored every write: the overworld owns time, weather and spawn. The copy constructor keeps the wrapped
-     * info's level, so the inherited setters would write the overworld's real data from a mod dimension's subclass (its own weather
-     * starting the overworld's rain).
-     */
+    // 1.12's DerivedWorldInfo ignored these writes: the overworld owns time, weather and spawn
 
     @Override
     public void setSpawnX(int x) {
@@ -59,10 +55,6 @@ public class DerivedWorldInfo extends WorldInfo {
 
     @Override
     public void setSaveVersion(int version) {
-    }
-
-    @Override
-    public void setCleanWeatherTime(int time) {
     }
 
     @Override

@@ -102,8 +102,6 @@ public class Mouse {
         }
     }
 
-    private static double lastX = Double.NaN;
-    private static double lastY = Double.NaN;
     private static volatile int wheel;
 
     /** Scroll steps (one notch is 120, as in LWJGL 2) the game has seen since the last {@link #getDWheel()}. */
@@ -117,17 +115,25 @@ public class Mouse {
      */
     public static void mcc$resetMotion() {
         wheel = 0;
-        lastX = Double.NaN;
-        lastY = Double.NaN;
+        org.kylebeep.legacyconnector.core.client.MouseMotion.LIBRARY.forget();
+        MOTION.reset();
+    }
+
+    /** The movement of the event a screen handles, which getEventDX and getEventDY answer as often as they are asked. */
+    private static final org.kylebeep.legacyconnector.core.input.EventMotion MOTION = new org.kylebeep.legacyconnector.core.input.EventMotion();
+
+    public static void mcc$beginMotion() {
+        MOTION.begin(getX(), getY());
+    }
+
+    public static void mcc$endMotion() {
+        MOTION.end();
     }
 
     /** Movement since the last call, in window pixels (up is positive in LWJGL 2's y axis). */
     public static int getDX() {
         try {
-            double x = net.minecraft.client.Minecraft.getInstance().mouseHandler.xpos();
-            int d = Double.isNaN(lastX) ? 0 : (int) (x - lastX);
-            lastX = x;
-            return d;
+            return org.kylebeep.legacyconnector.core.client.MouseMotion.LIBRARY.askX(net.minecraft.client.Minecraft.getInstance().mouseHandler.xpos());
         } catch (RuntimeException | LinkageError e) {
             return 0;
         }
@@ -135,10 +141,7 @@ public class Mouse {
 
     public static int getDY() {
         try {
-            double y = net.minecraft.client.Minecraft.getInstance().mouseHandler.ypos();
-            int d = Double.isNaN(lastY) ? 0 : (int) (lastY - y);
-            lastY = y;
-            return d;
+            return org.kylebeep.legacyconnector.core.client.MouseMotion.LIBRARY.askY(net.minecraft.client.Minecraft.getInstance().mouseHandler.ypos());
         } catch (RuntimeException | LinkageError e) {
             return 0;
         }
@@ -161,11 +164,11 @@ public class Mouse {
 
     /** (a click or a wheel step has no movement; movements are not in the queue) */
     public static int getEventDX() {
-        return taken() != null ? 0 : getDX();
+        return MOTION.active() ? MOTION.dx() : taken() != null ? 0 : getDX();
     }
 
     public static int getEventDY() {
-        return taken() != null ? 0 : getDY();
+        return MOTION.active() ? MOTION.dy() : taken() != null ? 0 : getDY();
     }
 
     public static int getDWheel() {
@@ -289,6 +292,11 @@ public class Mouse {
     }
 
     private static volatile Cursor nativeCursor;
+
+    /** The cursor shown over the window, null for the arrow. */
+    public static Cursor getNativeCursor() {
+        return nativeCursor;
+    }
 
     static Cursor mcc$currentCursor() {
         return nativeCursor;

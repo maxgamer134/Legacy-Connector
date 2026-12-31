@@ -72,7 +72,12 @@ public class BlockFlowerPot extends BlockContainer {
 
     @Override
     public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createNewTileEntity(legacyconnector.v1_7_10.net.minecraft.world.World world, int meta) {
-        return new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFlowerPot(null, 0);
+        // a mod's pot too: the metadata it is written with names the plant
+        var full = org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.state(140, meta & 15);
+        var plant = full.getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock pot ? pot.getPotted().defaultBlockState() : null;
+        if (plant == null || plant.isAir()) return new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFlowerPot(null, 0);
+        return new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityFlowerPot(legacyconnector.v1_7_10.net.minecraft.item.Item.getItemFromBlock(
+                org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyBlock(plant)), org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.legacyMeta(plant));
     }
 
     /** In creative the pot is emptied first, so nothing of the plant is left to drop. */

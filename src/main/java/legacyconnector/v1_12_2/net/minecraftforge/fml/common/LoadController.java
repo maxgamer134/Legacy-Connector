@@ -57,7 +57,43 @@ public class LoadController {
         }
     };
 
-    private final com.google.common.eventbus.EventBus masterChannel = new com.google.common.eventbus.EventBus();
+    private final com.google.common.eventbus.EventBus masterChannel =
+            new org.kylebeep.legacyconnector.core.event.MasterBus(legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLEvent.class);
+    /** The state event posted last; {@link #mcc$afterMods} hands it to the listeners that come after the mods. */
+    private volatile Object mcc$late;
+
+    /**
+     * The mods in the order FML hands them each loading step. A mod moves itself in it by writing the field, and the steps after that follow it: see
+     * {@link #mcc$steps}.
+     */
+    private java.util.List<ModContainer> activeModList = java.util.List.of();
+
+    public java.util.List<ModContainer> getActiveModList() {
+        return activeModList;
+    }
+
+    /** The mods are about to be constructed. */
+    void mcc$activate(java.util.Collection<ModContainer> mods) {
+        activeModList = new java.util.ArrayList<>(mods);
+    }
+
+    /**
+     * The entries in the order of {@link #activeModList}. An entry the list does not name (another version's mod) keeps its place, and so does every
+     * entry as long as no mod changed the list.
+     *
+     * @param container an entry's container, or null
+     */
+    <T> java.util.List<T> mcc$steps(java.util.List<T> entries, java.util.function.Function<T, ModContainer> container) {
+        java.util.Map<ModContainer, Integer> places = new java.util.IdentityHashMap<>();
+        for (ModContainer mod : java.util.List.copyOf(activeModList)) places.putIfAbsent(mod, places.size());
+        java.util.List<T> moved = new java.util.ArrayList<>();
+        for (T entry : entries) if (places.containsKey(container.apply(entry))) moved.add(entry);
+        moved.sort(java.util.Comparator.comparing(entry -> places.get(container.apply(entry))));
+        java.util.Iterator<T> next = moved.iterator();
+        java.util.List<T> out = new java.util.ArrayList<>(entries.size());
+        for (T entry : entries) out.add(places.containsKey(container.apply(entry)) ? next.next() : entry);
+        return out;
+    }
     /**
      * FML's field for the mod whose code runs (registrations are attributed to it). One for the game, so it is static here; mods that read it and
      * put another mod's container into it by reflection (to register an entry under that mod) find it as in FML.
@@ -74,7 +110,21 @@ public class LoadController {
 
     /** Forge's global phase entry point. The platform separately dispatches per-mod events with each mod's metadata. */
     public void distributeStateMessage(LoaderState state, Object... eventData) {
-        if (state.hasEvent()) masterChannel.post(state.getEvent(eventData));
+        if (!state.hasEvent()) return;
+        mcc$post(state.getEvent(eventData));
+    }
+
+    /** An event of the loading sequence, to what hears it before the mods; {@link #mcc$afterMods} follows. */
+    void mcc$post(Object event) {
+        mcc$late = event;
+        ((org.kylebeep.legacyconnector.core.event.MasterBus) masterChannel).beforeMods(event);
+    }
+
+    /** The last mod has heard the state's event. */
+    void mcc$afterMods() {
+        Object event = mcc$late;
+        mcc$late = null;
+        if (event != null) ((org.kylebeep.legacyconnector.core.event.MasterBus) masterChannel).afterMods(event);
     }
 
     /** The container whose event is being delivered. */

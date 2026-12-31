@@ -34,6 +34,12 @@ final class ModConfigSubclass1201 {
     /** Forge's {@code IConfigEvent} facade: its factories take the config as {@code Object}, since a mod's own config object is no {@code ModConfig} here. */
     private static final String CONFIG_EVENT = "legacyconnector/v1_20_1/net/minecraftforge/fml/config/IConfigEvent";
 
+    /** Whether that is a super call of a config method {@code LegacyModConfig} has itself: {@link #apply} moves it there with the class. */
+    static boolean standInHas(MethodInsnNode call) {
+        return call.getOpcode() == Opcodes.INVOKESPECIAL && call.owner.equals(MOD_CONFIG)
+                && (call.name.equals("save") && call.desc.equals("()V") || call.name.equals("getConfigData") && call.desc.startsWith("()"));
+    }
+
     /** Returns the number of classes moved. */
     static int apply(List<ClassNode> nodes) {
         Set<String> subclasses = new HashSet<>();

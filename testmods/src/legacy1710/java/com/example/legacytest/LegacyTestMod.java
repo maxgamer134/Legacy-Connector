@@ -105,6 +105,7 @@ public class LegacyTestMod {
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new CommandLegacyTest());
+        SelfTest.farLand(overworld(), "starting", 12288);
     }
 
     @Mod.EventHandler

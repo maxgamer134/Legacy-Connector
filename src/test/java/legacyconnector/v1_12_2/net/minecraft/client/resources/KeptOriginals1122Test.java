@@ -19,7 +19,11 @@ class KeptOriginals1122Test {
     }
 
     private String read(String path) throws Exception {
-        Path p = SimpleReloadableResourceManager.findModResource(parts -> root.resolve(String.join("/", parts)), "m", path, path);
+        return read(path, false);
+    }
+
+    private String read(String path, boolean converted) throws Exception {
+        Path p = SimpleReloadableResourceManager.findModResource(parts -> root.resolve(String.join("/", parts)), "m", path, path, converted);
         return p == null ? null : Files.readString(p);
     }
 
@@ -32,5 +36,18 @@ class KeptOriginals1122Test {
             assertEquals("original", read(path));
         }
         assertEquals(null, read("blockstates/none.json"));
+    }
+
+    /** A file the loader rewrote for the game is the mod's own text to the mod; the layer's own reading of models wants the game's. */
+    @Test
+    void theModReadsWhatItWroteAndTheLayerWhatTheGameReads() throws Exception {
+        for (String path : new String[] {"blockstates/log.json", "models/item/rod.json"}) {
+            file("assets/m/" + path, "converted");
+            file("legacyconnector_written/assets/m/" + path, "written");
+            assertEquals("written", read(path));
+            assertEquals("converted", read(path, true));
+            file("legacyconnector_raw/assets/m/" + path, "original");
+            assertEquals("original", read(path));
+        }
     }
 }

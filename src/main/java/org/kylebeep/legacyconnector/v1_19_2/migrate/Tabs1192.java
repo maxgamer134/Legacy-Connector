@@ -142,7 +142,10 @@ public final class Tabs1192 {
         return category != null && (tab == LegacyCreativeModeTab1192.TAB_SEARCH || tab == category);
     }
 
-    /** {@code super.fillItemCategory(tab, items)} from a mod's {@code Item} (the 1.19.2 bodies of {@code Item} and {@code BlockItem}). */
+    /**
+     * {@code super.fillItemCategory(tab, items)} from a mod's {@code Item} (the 1.19.2 bodies of {@code Item}, {@code BlockItem}, {@code PotionItem},
+     * {@code TippedArrowItem} and {@code InstrumentItem}; an enchanted book's list of books is not rebuilt: it gives the plain stack).
+     */
     public static void fillItemCategory(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
         if (!dispatchAllowedIn(item, tab)) return;
         if (item instanceof BlockItem blockItem) {
@@ -150,8 +153,37 @@ public final class Tabs1192 {
             // 1.19.2 called the block's fill and would have failed the same way, but there such an item could not exist
             if (blockItem.getBlock() == null) return;
             dispatchBlockFill(blockItem.getBlock(), tab, items);
+        } else if (item instanceof net.minecraft.world.item.PotionItem || item instanceof net.minecraft.world.item.TippedArrowItem) {
+            // one stack per potion; arrows only of those that do something
+            boolean arrow = item instanceof net.minecraft.world.item.TippedArrowItem;
+            BuiltInRegistries.POTION.holders().forEach(potion -> {
+                if (!arrow || !potion.value().getEffects().isEmpty()) items.add(net.minecraft.world.item.alchemy.PotionContents.createItemStack(item, potion));
+            });
+        } else if (item instanceof net.minecraft.world.item.InstrumentItem) {
+            // a goat horn per instrument of the item's tag, whatever the item is, as 1.19.2 had it
+            BuiltInRegistries.INSTRUMENT.getTagOrEmpty(Instruments.of(item))
+                    .forEach(instrument -> items.add(net.minecraft.world.item.InstrumentItem.create(net.minecraft.world.item.Items.GOAT_HORN, instrument)));
         } else {
             items.add(new ItemStack(item));
+        }
+    }
+
+    /** {@code InstrumentItem}'s private tag; looked up when the first such item is listed. */
+    private static final class Instruments {
+        private static final java.lang.invoke.VarHandle TAG;
+
+        static {
+            try {
+                TAG = java.lang.invoke.MethodHandles.privateLookupIn(net.minecraft.world.item.InstrumentItem.class, java.lang.invoke.MethodHandles.lookup())
+                        .findVarHandle(net.minecraft.world.item.InstrumentItem.class, "instruments", net.minecraft.tags.TagKey.class);
+            } catch (ReflectiveOperationException e) {
+                throw new ExceptionInInitializerError(e);
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        private static net.minecraft.tags.TagKey<net.minecraft.world.item.Instrument> of(Item item) {
+            return (net.minecraft.tags.TagKey<net.minecraft.world.item.Instrument>) TAG.get((net.minecraft.world.item.InstrumentItem) item);
         }
     }
 

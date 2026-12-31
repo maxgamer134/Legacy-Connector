@@ -121,6 +121,18 @@ public final class BlockAnswers1182 {
         else block.handlePrecipitation(level.getBlockState(pos), level, pos, Biome.Precipitation.RAIN);
     }
 
-    /** {@code super.handleRain(level, pos)}: nothing, as in 1.16's {@code Block}. */
-    public static void superHandleRain(Object block, Level level, BlockPos pos) {}
+    /**
+     * {@code super.handleRain(level, pos)}: nothing in 1.16's {@code Block}. Its cauldron, once in twenty times and where rain is not snow, raised its own
+     * water level up to 3; 1.21.1's puts the game's water cauldron there, so 1.16's own steps run for a block that still has the level.
+     */
+    public static void superHandleRain(Object block, Level level, BlockPos pos) {
+        if (!(block instanceof net.minecraft.world.level.block.AbstractCauldronBlock) || level.random.nextInt(20) != 1) return;
+        if (level.getBiome(pos).value().coldEnoughToSnow(pos)) return;
+        BlockState state = level.getBlockState(pos);
+        for (var property : state.getProperties()) {
+            if (!property.getName().equals("level") || !(property instanceof net.minecraft.world.level.block.state.properties.IntegerProperty water)) continue;
+            if (state.getValue(water) < 3 && water.getPossibleValues().contains(state.getValue(water) + 1)) level.setBlock(pos, state.setValue(water, state.getValue(water) + 1), 2);
+            return;
+        }
+    }
 }

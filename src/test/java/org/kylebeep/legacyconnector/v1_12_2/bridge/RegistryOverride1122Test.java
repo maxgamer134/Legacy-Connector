@@ -150,7 +150,7 @@ class RegistryOverride1122Test {
         assertSame(second, Registries1122.BLOCKS.getValue(name));
         assertEquals(id, Registries1122.BLOCKS.getID(second));
         assertSame(second, Registries1122.BLOCKS.getValue(id));
-        assertNull(Registries1122.BLOCKS.getKey(first));
+        assertNull(Registries1122.BLOCKS.mcc$name(first)); // getKey answers the default, "air", as Forge's registry did
         assertSame(second, legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.GameRegistry.findRegistry(Block.class).getValue(name));
         // the first one's delegate follows (Forge's changeReference)
         assertSame(second, first.delegate.get());

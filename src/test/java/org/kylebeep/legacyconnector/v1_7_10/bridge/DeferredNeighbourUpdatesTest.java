@@ -3,7 +3,6 @@ package org.kylebeep.legacyconnector.v1_7_10.bridge;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -26,11 +25,11 @@ class DeferredNeighbourUpdatesTest {
 
     @Test
     void theSourceIsSaved() {
-        var told = new Long2ObjectLinkedOpenHashMap<BlockState>();
+        var told = new LinkedHashMap<DeferredGenWrites.Telling, BlockState>();
         var low = new BlockPos(-30_000_000 + 5, -64, 29_999_999);
         var high = new BlockPos(-1, 319, -16);
-        told.put(low.asLong(), Blocks.REDSTONE_BLOCK.defaultBlockState());
-        told.put(high.asLong(), Blocks.OAK_FENCE.defaultBlockState());
+        told.put(new DeferredGenWrites.Telling(low.asLong(), false), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        told.put(new DeferredGenWrites.Telling(high.asLong(), false), Blocks.OAK_FENCE.defaultBlockState());
         // the palette is shared with the waiting blocks
         var palette = new LinkedHashMap<BlockState, Integer>();
         palette.put(Blocks.STONE.defaultBlockState(), 0);

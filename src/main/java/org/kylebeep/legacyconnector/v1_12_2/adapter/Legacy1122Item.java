@@ -5,7 +5,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /** The modern item for one metadata variant of a 1.12.2 item. */
-public class Legacy1122Item extends net.minecraft.world.item.Item implements CustomUseAction1122, org.kylebeep.legacyconnector.util.HeldStackSwap.Hosted, org.kylebeep.legacyconnector.core.CodeNames.Named {
+public class Legacy1122Item extends net.minecraft.world.item.Item implements org.kylebeep.legacyconnector.core.MinedOnClient, CustomUseAction1122, OwnWear1122, org.kylebeep.legacyconnector.util.HeldStackSwap.Hosted, org.kylebeep.legacyconnector.core.CodeNames.Named, org.kylebeep.legacyconnector.core.MobGear.Weighed {
+    @Override
+    public org.kylebeep.legacyconnector.core.MobGear mcc$gear() {
+        return switch (legacy) {
+            case legacyconnector.v1_12_2.net.minecraft.item.ItemSword sword -> org.kylebeep.legacyconnector.core.MobGear.sword(sword.getAttackDamage());
+            case legacyconnector.v1_12_2.net.minecraft.item.ItemArmor armor -> org.kylebeep.legacyconnector.core.MobGear.armor(armor.damageReduceAmount);
+            case legacyconnector.v1_12_2.net.minecraft.item.ItemBow bow -> org.kylebeep.legacyconnector.core.MobGear.BOW;
+            case null, default -> org.kylebeep.legacyconnector.core.MobGear.OTHER;
+        };
+    }
+
     /** Volatile: a registry override rebinds it ({@link #mcc$rebind}). */
     private volatile Item legacy;
     private final int meta;
@@ -375,6 +385,16 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
     }
 
     @Override
+    public When mcc$minedOnClient() {
+        return cb().destroyed ? When.BEFORE_REMOVAL : When.NEVER;
+    }
+
+    /** The legacy item has a doesSneakBypassUse of its own. */
+    public boolean mcc$ownSneakBypass() {
+        return cb().sneakBypass;
+    }
+
+    @Override
     public boolean mineBlock(ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.world.level.block.state.BlockState state,
             net.minecraft.core.BlockPos pos, net.minecraft.world.entity.LivingEntity entity) {
         return cb().destroyed ? cb().destroyed(stack, level, state, pos, entity) : super.mineBlock(stack, level, state, pos, entity);
@@ -451,30 +471,71 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
     /** A stack-dependent maximum ({@code Item.getMaxDamage(ItemStack)} of the legacy item): Tinkers' tools read theirs from their stats. */
     @Override
     public int getMaxDamage(ItemStack stack) {
-        if (readingMaximum()) return super.getMaxDamage(stack);
-        if (!stackDurability()) return maximumOf(legacy, stack, super.getMaxDamage(stack));
-        READING_MAX.set(Boolean.TRUE);
-        try {
-            int own = legacy.getMaxDamage(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(stack));
-            return own > 0 ? own : unbreaking(stack);
-        } catch (RuntimeException | LinkageError e) {
-            return super.getMaxDamage(stack);
-        } finally {
-            READING_MAX.remove();
-        }
+        return maximumOf(legacy, stack, super.getMaxDamage(stack));
+    }
+
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        int modern = super.getMaxStackSize(stack);
+        return cb().stackLimit ? cb().stackLimit(stack, modern) : modern;
+    }
+
+    @Override
+    public int getEntityLifespan(ItemStack stack, net.minecraft.world.level.Level level) {
+        int modern = super.getEntityLifespan(stack, level);
+        return cb().lifespan ? cb().lifespan(stack, level, modern) : modern;
+    }
+
+    /** Whether the damage asked for is wear, not the value the legacy item's own answer is made from. */
+    static boolean wears(Item legacy, ItemStack stack) {
+        return !org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storedDamageAsked()
+                && (stack.has(net.minecraft.core.component.DataComponents.MAX_DAMAGE) || org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.stackDurability(legacy));
+    }
+
+    /** 1.12.2's {@code isItemStackDamageable} for a stack whose maximum only its legacy item knows: the modern item has no durability of its own. */
+    static boolean damageable(Item legacy, ItemStack stack) {
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.stackDurability(legacy) && !stack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE) && stack.getMaxDamage() > 0;
+    }
+
+    static Boolean wornOut(Item legacy, ItemCallbacks1122 cb, ItemStack stack) {
+        boolean perStack = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.stackDurability(legacy);
+        if (!perStack && !cb.readDamage && !cb.writeDamage || !wears(legacy, stack)) return null;
+        int damage = stack.getDamageValue(), max = stack.getMaxDamage();
+        // a stack-dependent maximum is the legacy number itself, any other one is one higher (LegacyDurability)
+        return perStack ? max > 0 && damage > max : damage >= max;
+    }
+
+    @Override
+    public boolean mcc$damageable(ItemStack stack) {
+        return damageable(legacy, stack);
+    }
+
+    @Override
+    public boolean mcc$oneMore() {
+        return !org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.stackDurability(legacy);
+    }
+
+    @Override
+    public Boolean mcc$wornOut(ItemStack stack) {
+        return wornOut(legacy, cb(), stack);
     }
 
     static boolean readingMaximum() {
         return READING_MAX.get() != null;
     }
 
-    /** The maximum of an item with a durability of its own ({@code fixed}) whose stacks may answer another one (an upgraded tool): it wears out at theirs. */
+    /**
+     * The maximum of a stack: the legacy number itself when only the stack has one, else that of an item with a durability of its own ({@code fixed}) whose
+     * stacks may answer another one (an upgraded tool): it wears out at theirs.
+     */
     static int maximumOf(Item legacy, ItemStack stack, int fixed) {
-        if (fixed <= 0 || readingMaximum() || !org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.ownMaxDamage(legacy)) return fixed;
+        if (readingMaximum()) return fixed;
+        boolean perStack = org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.stackDurability(legacy);
+        if (!perStack && (fixed <= 0 || !org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.ownMaxDamage(legacy))) return fixed;
         READING_MAX.set(Boolean.TRUE);
         try {
             int own = legacy.getMaxDamage(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(stack));
-            return own > 0 ? org.kylebeep.legacyconnector.core.LegacyDurability.modern(own) : unbreaking(stack);
+            return own <= 0 ? unbreaking(stack) : perStack ? own : org.kylebeep.legacyconnector.core.LegacyDurability.modern(own);
         } catch (RuntimeException | LinkageError e) {
             return fixed;
         } finally {
@@ -496,19 +557,30 @@ public class Legacy1122Item extends net.minecraft.world.item.Item implements Cus
     /** With a stack-dependent maximum the damage is kept as the legacy item set it: 1.12 stored it as it was, the legacy item clamps it itself. */
     @Override
     public int getDamage(ItemStack stack) {
+        if (cb().readDamage && !readingMaximum() && wears(legacy, stack)) {
+            Integer own = cb().damage(stack);
+            if (own != null) return own;
+        }
         // while the maximum is read the damage is not cut at it
         if (!stackDurability() && !readingMaximum()) return super.getDamage(stack);
+        return storedDamage(stack);
+    }
+
+    /** The damage a stack holds, not cut at a maximum. */
+    static int storedDamage(ItemStack stack) {
         return Math.max(0, stack.getOrDefault(net.minecraft.core.component.DataComponents.DAMAGE, 0));
+    }
+
+    static void storeDamage(ItemStack stack, int damage) {
+        if (damage > 0) stack.set(net.minecraft.core.component.DataComponents.DAMAGE, damage);
+        else stack.remove(net.minecraft.core.component.DataComponents.DAMAGE);
     }
 
     @Override
     public void setDamage(ItemStack stack, int damage) {
-        if (!stackDurability()) {
-            super.setDamage(stack, damage);
-            return;
-        }
-        if (damage > 0) stack.set(net.minecraft.core.component.DataComponents.DAMAGE, damage);
-        else stack.remove(net.minecraft.core.component.DataComponents.DAMAGE);
+        if (cb().writeDamage && wears(legacy, stack) && cb().setDamage(stack, damage)) return;
+        if (stackDurability()) storeDamage(stack, damage);
+        else super.setDamage(stack, damage);
     }
 
     @Override

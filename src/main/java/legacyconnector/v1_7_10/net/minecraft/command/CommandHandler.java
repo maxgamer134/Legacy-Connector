@@ -39,7 +39,11 @@ public class CommandHandler implements ICommandManager {
         commands.put(command.getCommandName(), command);
         commandSet.add(command);
         List<?> aliases = command.getCommandAliases();
-        if (aliases != null) for (Object alias : aliases) commands.put(String.valueOf(alias), command);
+        if (aliases != null) for (Object a : aliases) {
+            String alias = String.valueOf(a);
+            ICommand there = commands.get(alias);
+            if (there == null || !there.getCommandName().equals(alias)) commands.put(alias, command); // a command's own name goes before another's alias
+        }
     }
 
     protected final void mcc$addView(ICommand command) {
@@ -47,35 +51,59 @@ public class CommandHandler implements ICommandManager {
         mcc$add(command);
     }
 
-    public static void mcc$flushPending(net.minecraft.server.MinecraftServer server) {
+    /** Registers a command with the server's handler, which gives it to the game too. */
+    public static void mcc$register(legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer server, ICommand command) {
+        if (server.getCommandManager() instanceof CommandHandler handler) handler.registerCommand(command);
+        else CommandBridge1710.register(server.mcc$modern(), command);
+    }
+
+    public static void mcc$flushPending(legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer server) {
         List<ICommand> todo;
         synchronized (PENDING) {
             todo = new ArrayList<>(PENDING);
             PENDING.clear();
         }
-        for (ICommand c : todo) CommandBridge1710.register(server, c);
+        for (ICommand c : todo) mcc$register(server, c);
     }
 
     @Override
     public int executeCommand(ICommandSender sender, String command) {
-        String line = command.startsWith("/") ? command.substring(1) : command;
-        String[] parts = line.trim().split(" +");
+        String line = command.trim();
+        if (line.startsWith("/")) line = line.substring(1);
+        String[] parts = line.split(" ");
         ICommand c = commands.get(parts[0]);
         if (mcc$server != null && (c == null || mcc$views.contains(c))) { // the game's or another mod's
             return org.kylebeep.legacyconnector.v1_7_10.bridge.OldCommands1710.run(mcc$server, sender,
                     c instanceof CommandToggleDownfall t ? t.mcc$line(new String[0]) : line.trim());
         }
-        if (c == null || !c.canCommandSenderUseCommand(sender)) return 0;
-        String[] args = new String[parts.length - 1];
-        System.arraycopy(parts, 1, args, 0, args.length);
-        c.processCommand(sender, args);
-        return 1;
+        boolean allowed;
+        try {
+            allowed = c != null && c.canCommandSenderUseCommand(sender);
+        } catch (Throwable e) { // told like an error of the command, as in 1.7.10
+            mcc$tell(sender, CommandBridge1710.failure(c, e));
+            return 0;
+        }
+        if (!allowed) {
+            mcc$tell(sender, net.minecraft.network.chat.Component.translatable(c == null ? "commands.generic.notFound" : "commands.generic.permission"));
+            return 0;
+        }
+        return CommandBridge1710.execute(mcc$server, sender, c, java.util.Arrays.copyOfRange(parts, 1, parts.length), text -> mcc$tell(sender, text));
     }
 
+    private static void mcc$tell(ICommandSender sender, net.minecraft.network.chat.Component text) {
+        if (sender != null) sender.addChatMessage(legacyconnector.v1_7_10.net.minecraft.util.IChatComponent.mcc$fromModern(text.copy().withStyle(net.minecraft.ChatFormatting.RED)));
+    }
+
+    /** The names a word begins, or what the command offers for the last word of a longer line; null for a command that is not there. */
     @Override
-    public List getPossibleCommands(ICommandSender sender, String prefix) {
+    public List getPossibleCommands(ICommandSender sender, String line) {
+        String[] words = line.split(" ", -1);
+        if (words.length > 1) {
+            ICommand command = commands.get(words[0]);
+            return command == null ? null : command.addTabCompletionOptions(sender, java.util.Arrays.copyOfRange(words, 1, words.length));
+        }
         List<String> out = new ArrayList<>();
-        for (var e : commands.entrySet()) if (e.getKey().startsWith(prefix) && (sender == null || e.getValue().canCommandSenderUseCommand(sender))) out.add(e.getKey());
+        for (var e : commands.entrySet()) if (CommandBase.doesStringStartWith(words[0], e.getKey()) && (sender == null || e.getValue().canCommandSenderUseCommand(sender))) out.add(e.getKey());
         return out;
     }
 

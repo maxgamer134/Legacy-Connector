@@ -43,7 +43,8 @@ class ChestBooks1710Test {
             var functions = (List<?>) read(last.getClass().getSuperclass(), "functions", last);
             assertTrue(functions.stream().anyMatch(EnchantWithLevelsFunction.class::isInstance));
         } finally {
-            ChestGenHooks.getInfo(ChestGenHooks.MINESHAFT_CORRIDOR).removeItem(new ItemStack(Items.enchanted_book));
+            // this entry only: the game's list has a book of its own
+            ((List<?>) read(ChestGenHooks.class, "contents", ChestGenHooks.getInfo(ChestGenHooks.MINESHAFT_CORRIDOR))).remove(entry);
         }
     }
 

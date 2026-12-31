@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
@@ -16,6 +17,12 @@ class ChunkLevelTagTest {
     @BeforeAll
     static void boot() {
         GameForTests.boot();
+    }
+
+    /** Data handed to a mod for up to 1.16.5 turns the saving of unchanged chunks on, for every test after this one too. */
+    @AfterEach
+    void forget() {
+        UnchangedChunkSaves.forget();
     }
 
     private static CompoundTag chunk() {

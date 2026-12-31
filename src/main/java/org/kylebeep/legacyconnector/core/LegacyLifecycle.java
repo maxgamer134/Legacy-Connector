@@ -288,22 +288,24 @@ public final class LegacyLifecycle {
         phase(mods, "construction", m -> LegacyMods.platform(m.version).construct(m));
         eachPlatform("the preparation of preInit", LegacyPlatform::beforePreInit);
         eachPlatform("the coremods' preInit", p -> p.coreModPhase("preInit"));
-        phase(mods, "preInit", m -> LegacyMods.platform(m.version).preInit(m));
+        phase(steps(mods), "preInit", m -> LegacyMods.platform(m.version).preInit(m));
         eachPlatform("the coremods' preInit after the mods", p -> p.coreModPhase("preInitDone"));
         LoadSteps.step("1.7.10", "reading the blocks' properties again", org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter::refreshAll);
         registryEvents(LegacyMods.platforms());
         eachPlatform("the coremods' init", p -> p.coreModPhase("init"));
-        phase(mods, "init", m -> LegacyMods.platform(m.version).init(m));
+        phase(steps(mods), "init", m -> LegacyMods.platform(m.version).init(m));
         eachPlatform("the coremods' init after the mods", p -> p.coreModPhase("initDone"));
         org.kylebeep.legacyconnector.api.internal.AddonHost.enter(org.kylebeep.legacyconnector.api.LegacyPhase.INTER_MOD); // addons send their messages before delivery
-        phase(mods, "imc", m -> LegacyMods.platform(m.version).interMod(m));
+        eachPlatform("the coremods' messages", p -> p.coreModPhase("imc"));
+        phase(steps(mods), "imc", m -> LegacyMods.platform(m.version).interMod(m));
+        eachPlatform("the coremods' messages after the mods", p -> p.coreModPhase("imcDone"));
         eachPlatform("the coremods' postInit", p -> p.coreModPhase("postInit"));
         DEFERRED.clear();
         Set<String> called = nativeCalled();
         List<LegacyModRecord> now = new ArrayList<>();
         for (LegacyModRecord m : mods) (m.legacyId != null && called.contains(m.legacyId.toLowerCase(java.util.Locale.ROOT)) ? DEFERRED : now).add(m);
         if (!DEFERRED.isEmpty()) LOG.info("postInit of {} waits for the native mods' common setup (native mods call them)", DEFERRED);
-        phase(now, "postInit", m -> LegacyMods.platform(m.version).postInit(m));
+        phase(steps(now), "postInit", m -> LegacyMods.platform(m.version).postInit(m));
         eachPlatform("the coremods' postInit after the mods", p -> p.coreModPhase("postInitDone"));
         eachPlatform("the work after postInit", LegacyPlatform::afterPostInit);
         LoadSteps.step("1.7.10", "reading the blocks' properties again", org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter::refreshAll);
@@ -320,6 +322,11 @@ public final class LegacyLifecycle {
             PlainNames.addAliases(); // two versions of one mod: the names only the older one has
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("The plain names of a mod's older version are not known", e);
+        }
+        try {
+            TwinNames.aliasFormer();
+        } catch (RuntimeException | LinkageError e) {
+            LOG.warn("The former names of the deepslate ores are not known", e);
         }
         loading = false;
         LOG.info("Legacy mods loaded in {} ms ({} failed)", System.currentTimeMillis() - start, FAILED.size() - CLIENT_ONLY.size());
@@ -355,7 +362,9 @@ public final class LegacyLifecycle {
         if (!LOAD_COMPLETE_STARTED.compareAndSet(false, true)) return;
         List<LegacyModRecord> now = new ArrayList<>(LegacyMods.ordered());
         now.removeAll(DEFERRED);
-        phase(now, "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
+        eachPlatform("the coremods' loadComplete", p -> p.coreModPhase("loadComplete"));
+        phase(steps(now), "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
+        eachPlatform("the coremods' loadComplete after the mods", p -> p.coreModPhase("loadCompleteDone"));
         if (!LegacyMods.isEmpty() || !org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds().isEmpty()) org.kylebeep.legacyconnector.api.internal.AddonHost.enter(org.kylebeep.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
     }
 
@@ -385,8 +394,8 @@ public final class LegacyLifecycle {
         deferredRunning = true;
         org.kylebeep.legacyconnector.core.SafeLog.repairAfter("registry handlers before legacy mod loading");
         try {
-            phase(mods, "postInit", m -> LegacyMods.platform(m.version).postInit(m));
-            phase(mods, "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
+            phase(steps(mods), "postInit", m -> LegacyMods.platform(m.version).postInit(m));
+            phase(steps(mods), "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
         } finally {
             deferredRunning = false;
             org.kylebeep.legacyconnector.core.SafeLog.repairAfter("registry handlers before leaving registration");
@@ -483,6 +492,14 @@ public final class LegacyLifecycle {
         return null;
     }
 
+    /** The order of the next step, with what the mods changed in their loader's list since the last one. */
+    static List<LegacyModRecord> steps(List<LegacyModRecord> mods) {
+        List<LegacyModRecord> out = mods;
+        for (LegacyPlatform p : LegacyMods.platforms()) out = p.steps(out);
+        if (!out.equals(mods)) LOG.info("A mod changed which mods load and in what order, which is now: {}", out);
+        return out;
+    }
+
     static void phase(List<LegacyModRecord> mods, String name, Phase phase) {
         long phaseStart = System.nanoTime();
         StringBuilder perMod = new StringBuilder();
@@ -497,6 +514,9 @@ public final class LegacyLifecycle {
                 legacyconnector.v1_6_4.net.minecraft.util.Ids.markSource("1.2.5", mod.mainClass.getClassLoader(), mod.mainClass);
             }
             boolean numericIds = mod.version.equals("1.6.4") || mod.version.equals("1.5.2") || mod.version.equals("1.4.7");
+            if (numericIds && mod.mainClass != null) {
+                legacyconnector.v1_6_4.net.minecraft.util.Ids.markRelease(mod.minecraftVersion(), mod.mainClass.getClassLoader(), mod.mainClass);
+            }
             String previousIds = numericIds ? legacyconnector.v1_6_4.net.minecraft.util.Ids.enter(mod.version, mod.mainClass == null ? null : mod.mainClass.getClassLoader(), mod.mainClass) : null;
             org.kylebeep.legacyconnector.core.SafeLog.repairAfter("the code before " + mod.legacyId + "'s " + name);
             try {

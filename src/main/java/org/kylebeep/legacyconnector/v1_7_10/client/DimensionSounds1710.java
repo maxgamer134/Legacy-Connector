@@ -19,23 +19,22 @@ public final class DimensionSounds1710 {
     private DimensionSounds1710() {}
 
     public static void register(IEventBus gameBus) {
-        // 1.7.10's PlaySoundEvent17: handlers may silence a sound
+        // 1.7.10's PlaySoundEvent17: handlers may silence a sound or play another in its place
         gameBus.addListener((PlaySoundEvent e) -> {
             SoundInstance sound = e.getSound();
             var forge = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
             if (sound == null || !forge.mcc$hasListeners(legacyconnector.v1_7_10.net.minecraftforge.client.event.sound.PlaySoundEvent17.class)) return;
-            var location = sound.getLocation();
             // The event fires before the engine resolved the instance; an unresolved one has no volume yet.
             sound.resolve(Minecraft.getInstance().getSoundManager());
             if (sound.getSound() == null) return;
-            var legacy = new legacyconnector.v1_7_10.net.minecraft.client.audio.PositionedSoundRecord(
-                    new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(), location.getPath()),
-                    sound.getVolume(), sound.getPitch(), (float) sound.getX(), (float) sound.getY(), (float) sound.getZ());
             try {
-                var event = new legacyconnector.v1_7_10.net.minecraftforge.client.event.sound.PlaySoundEvent17(location.getPath(), legacy,
+                var legacy = legacy(sound);
+                var event = new legacyconnector.v1_7_10.net.minecraftforge.client.event.sound.PlaySoundEvent17(
+                        legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE, legacy,
                         legacyconnector.v1_7_10.net.minecraft.client.audio.SoundCategory.mcc$of(sound.getSource()));
                 forge.post(event);
                 if (event.result == null) e.setSound(null);
+                else if (event.result != legacy) e.setSound(legacyconnector.v1_7_10.net.minecraft.client.audio.SoundHandler.INSTANCE.mcc$instead(event.result, legacy, sound));
             } catch (RuntimeException | LinkageError ex) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Sound").warn("A PlaySoundEvent17 handler failed: {}", ex.toString());
             }
@@ -49,7 +48,8 @@ public final class DimensionSounds1710 {
             if (sound.getSound() == null) return;
             try {
                 var event = new legacyconnector.v1_6_4.net.minecraftforge.client.event.sound.PlaySoundEvent(
-                        legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE, sound.getLocation().getPath(),
+                        legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE,
+                        org.kylebeep.legacyconnector.v1_7_10.bridge.SoundNames1710.before17(sound.getLocation()),
                         (float) sound.getX(), (float) sound.getY(), (float) sound.getZ(), sound.getVolume(), sound.getPitch());
                 forge.post(event);
                 if (event.result == null) e.setSound(null);

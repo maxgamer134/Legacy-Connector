@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.commands.CommandSource;
@@ -64,10 +65,30 @@ class OldCommandHelpTest {
         isUsage(told.get(0), "/lamp <on|off>");
     }
 
+    /** The line as the game runs it: how often it succeeded, and an error goes to the source ({@code ExecuteCommand}). */
+    private int run(String line) {
+        var source = player();
+        try {
+            return dispatcher.execute(line, source);
+        } catch (CommandSyntaxException e) {
+            source.handleError(e, false, null);
+            return 0;
+        }
+    }
+
     @Test
     void aWrongUsageIsIntroducedAsOne() throws Exception {
         testmod1710.HelpfulCommand1710.addTo(dispatcher);
-        dispatcher.execute("lamp", player());
+        assertEquals(0, run("lamp"));
+        assertEquals(1, told.size());
+        isUsage(told.get(0), "/lamp <on|off>");
+    }
+
+    @Test
+    void aWrongUsageIsIntroducedAsOne1122() throws Exception {
+        testmod1122.HelpfulCommand1122.addTo(dispatcher);
+        assertEquals(0, run("lamp"));
+        assertEquals(1, told.size());
         isUsage(told.get(0), "/lamp <on|off>");
     }
 }

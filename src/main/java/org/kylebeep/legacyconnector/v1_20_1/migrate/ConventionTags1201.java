@@ -38,7 +38,7 @@ public final class ConventionTags1201 {
     private static volatile MethodHandle mapTag;
     private static volatile boolean mapTagLooked;
 
-    /** The {@code c:} location of a {@code forge:} tag location; any other location as it is. */
+    /** The {@code c:} location of a {@code forge:} tag location ({@code neoforge:} for the few tags NeoForge kept); any other location as it is. */
     public static ResourceLocation map(ResourceLocation location) {
         if (location == null || !"forge".equals(location.getNamespace())) return location;
         return MAPPED.computeIfAbsent(location, ConventionTags1201::convert);
@@ -54,7 +54,7 @@ public final class ConventionTags1201 {
                 mapped = null;
             }
         }
-        if (mapped == null || !mapped.startsWith("c:")) mapped = "c:" + location.getPath();
+        if (mapped == null || !mapped.startsWith("c:") && !mapped.startsWith("neoforge:")) mapped = "c:" + location.getPath();
         ResourceLocation r = ResourceLocation.tryParse(mapped);
         return r != null ? r : location;
     }

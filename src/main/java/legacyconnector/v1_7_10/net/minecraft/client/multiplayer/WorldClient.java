@@ -17,6 +17,7 @@ public class WorldClient extends World {
             legacyconnector.v1_7_10.net.minecraft.world.WorldSettings settings, int dimension,
             legacyconnector.v1_7_10.net.minecraft.world.EnumDifficulty difficulty, legacyconnector.v1_7_10.net.minecraft.profiler.Profiler profiler) {
         super((LevelAccessor) null);
+        finishSetup();
     }
 
     /**

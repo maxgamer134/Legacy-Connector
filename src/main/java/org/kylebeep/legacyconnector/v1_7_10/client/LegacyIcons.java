@@ -1,12 +1,9 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
-import java.io.InputStream;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
-import org.slf4j.LoggerFactory;
+import org.kylebeep.legacyconnector.core.client.ComposedSheets;
+import org.kylebeep.legacyconnector.core.client.SheetArt;
 
 /**
  * 1.7.10's {@code textures/gui/icons.png} (crosshair, hearts, armor, air, food, experience bar, jump bar). Vanilla replaced the
@@ -15,32 +12,24 @@ import org.slf4j.LoggerFactory;
  */
 public final class LegacyIcons {
     public static final ResourceLocation LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/icons.png");
-    private static boolean done;
-    /** Sprites found by the build under way. */
-    private static int found;
 
     private LegacyIcons() {}
 
     /** Registers the sheet the first time anything binds it (render thread). */
     public static void ensure() {
-        if (!RenderSystem.isOnRenderThread()) return;
-        if (done) return;
-        try {
-            NativeImage sheet = compose();
-            if (sheet == null) return;
-            Minecraft.getInstance().getTextureManager().register(LOCATION, new DynamicTexture(sheet));
-            done = true;
-        } catch (RuntimeException e) {
-            LoggerFactory.getLogger("LegacyConnector/Hud").warn("Could not compose the legacy icons sheet: {}", e.toString());
-        }
+        ComposedSheets.ensure(LOCATION, LegacyIcons::compose);
     }
 
-    /** The sheet (256x256, the caller's to close or keep), or null while the game's sprites are not loaded yet. */
+    /** The sheet (256x256 times the packs' scale, the caller's to close or keep), or null while the game's sprites are not loaded yet. */
     public static NativeImage compose() {
-        found = 0;
-        NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, 256, 256, true);
+        // Bound before the game's resources had loaded (a mod binding it while it starts), no sprite is found: an empty sheet kept for
+        // good drew Tinkers' Construct's hearts invisible. Nothing is registered then, and the next bind tries again.
+        return SheetArt.compose(256, 256, 8, LegacyIcons::places);
+    }
+
+    private static void places(SheetArt sheet) {
         // every cell of the sheet up to 1.20.1 (absorption, frozen and mount hearts, ping bars, ...)
-        for (var cell : org.kylebeep.legacyconnector.core.client.LegacyGuiIcons.layout()) putSprite(sheet, cell.sprite(), cell.x(), cell.y());
+        for (var cell : org.kylebeep.legacyconnector.core.client.LegacyGuiIcons.layout()) sheet.put(cell.sprite(), cell.x(), cell.y());
         // crosshair, health containers and hearts (normal, blinking, poisoned, withered), hardcore row
         put(sheet, "crosshair", 0, 0);
         put(sheet, "heart/container", 16, 0);
@@ -84,28 +73,9 @@ public final class LegacyIcons {
         put(sheet, "crosshair_attack_indicator_background", 36, 94);
         put(sheet, "crosshair_attack_indicator_progress", 52, 94);
         put(sheet, "crosshair_attack_indicator_full", 68, 94);
-        // Bound before the game's resources had loaded (a mod binding it while it starts), no sprite is found: an empty sheet kept for
-        // good drew Tinkers' Construct's hearts invisible. Nothing is registered then, and the next bind tries again.
-        if (found < 8) {
-            sheet.close();
-            return null;
-        }
-        return sheet;
     }
 
-    private static void put(NativeImage sheet, String hudSprite, int x, int y) {
-        putSprite(sheet, "hud/" + hudSprite, x, y);
-    }
-
-    private static void putSprite(NativeImage sheet, String name, int x, int y) {
-        ResourceLocation file = ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + name + ".png");
-        var resource = Minecraft.getInstance().getResourceManager().getResource(file);
-        if (resource.isEmpty()) return;
-        try (InputStream in = resource.get().open(); NativeImage sprite = NativeImage.read(in)) {
-            sprite.copyRect(sheet, 0, 0, x, y, Math.min(sprite.getWidth(), 256 - x), Math.min(sprite.getHeight(), 256 - y), false, false);
-            found++;
-        } catch (java.io.IOException | RuntimeException e) {
-            // a sprite this version of the game does not have leaves its place empty
-        }
+    private static void put(SheetArt sheet, String hudSprite, int x, int y) {
+        sheet.put("hud/" + hudSprite, x, y);
     }
 }

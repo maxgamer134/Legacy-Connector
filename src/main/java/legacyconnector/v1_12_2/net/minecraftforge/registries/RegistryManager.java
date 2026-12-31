@@ -62,7 +62,7 @@ public class RegistryManager {
     /** The registries' contents by name (what Forge saved into the world); ids are the modern game's business here. */
     public Map<ResourceLocation, Object> takeSnapshot(boolean savingToDisc) {
         Map<ResourceLocation, Object> out = new LinkedHashMap<>();
-        for (var e : vanilla().entrySet()) out.put(e.getKey(), e.getValue().getKeys());
+        for (var e : vanilla().entrySet()) out.put(e.getKey(), new java.util.LinkedHashSet<>(e.getValue().getKeys()));
         return out;
     }
 }

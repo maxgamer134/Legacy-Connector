@@ -52,7 +52,7 @@ public final class DimensionData1152 extends SavedData {
         MinecraftServer server = data instanceof ServerLevelData ? ServerLifecycleHooks.getCurrentServer() : null;
         ServerLevel overworld = server == null ? null : server.overworld();
         if (overworld == null) return null;
-        return overworld.getDataStorage().computeIfAbsent(
+        return org.kylebeep.legacyconnector.core.SavedDataFiles.open(overworld.getDataStorage(),
                 new SavedData.Factory<>(() -> new DimensionData1152(new CompoundTag()), (tag, registries) -> new DimensionData1152(tag), null), NAME);
     }
 

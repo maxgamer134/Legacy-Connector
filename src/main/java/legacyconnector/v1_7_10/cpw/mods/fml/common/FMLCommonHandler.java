@@ -192,6 +192,10 @@ public class FMLCommonHandler {
     }
 
     // Mods fire these themselves when they craft, smelt, pick up or teleport outside the vanilla paths.
+    public void firePlayerRespawnEvent(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
+        bus().post(new legacyconnector.v1_7_10.cpw.mods.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent(player));
+    }
+
     public void firePlayerCraftingEvent(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player,
             legacyconnector.v1_7_10.net.minecraft.item.ItemStack crafted, legacyconnector.v1_7_10.net.minecraft.inventory.IInventory matrix) {
         bus().post(new legacyconnector.v1_7_10.cpw.mods.fml.common.gameevent.PlayerEvent.ItemCraftedEvent(player, crafted, matrix));
@@ -222,9 +226,10 @@ public class FMLCommonHandler {
         brandingsNoMC = java.util.List.copyOf(getBrandings(false));
     }
 
-    /** Strips the section-sign colour codes from a string (FML used it for the server's message of the day). */
+    /** A chat or log line for this side: a client drops the formatting codes and the characters its font does not have, a server keeps the text. */
     public String stripSpecialChars(String message) {
-        return message == null ? null : message.replaceAll("\u00a7.", "");
+        IFMLSidedHandler side = getSidedDelegate();
+        return side == null ? message : side.stripSpecialChars(message);
     }
 
     /** The client tick edges FML fired itself: ticks reach mods through the modern tick events. */

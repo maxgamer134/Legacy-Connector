@@ -79,8 +79,8 @@ public class GuiEditSign extends GuiScreen {
         drawCenteredString(fontRenderer, I18n.format("sign.edit"), width / 2, 40, 16777215);
         int left = width / 2 - 50;
         int top = 70;
-        drawRect(left - 2, top - 2, left + 102, top + 4 * 10 + 2, 0xFF9C7B4A);
-        drawRect(left, top, left + 100, top + 4 * 10, 0xFFB8945F);
+        mcc$box(left - 2, top - 2, left + 102, top + 4 * 10 + 2, 0xFF9C7B4A);
+        mcc$box(left, top, left + 100, top + 4 * 10, 0xFFB8945F);
         if (tileSign != null) {
             for (int i = 0; i < 4; i++) {
                 String s = tileSign.signText[i] == null ? "" : tileSign.signText[i].getFormattedText();

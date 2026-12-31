@@ -44,6 +44,6 @@ public final class LootRegistryRefs {
         if (name == null || !name.isJsonPrimitive()) return false;
         Registry<?> entries = BuiltInRegistries.REGISTRY.get(registry); // null without the mod: its functions are unknown then too
         ResourceLocation id = ResourceLocation.tryParse(name.getAsString());
-        return entries != null && id != null && !entries.containsKey(id);
+        return entries != null && id != null && !org.kylebeep.legacyconnector.core.host.HostRegistries.has(entries, id);
     }
 }

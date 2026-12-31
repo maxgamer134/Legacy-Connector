@@ -197,7 +197,9 @@ public final class Registries1122 {
         }
     });
     @SuppressWarnings({"rawtypes", "unchecked"})
-    public static final Reg POTION_TYPES = new Reg(null, o -> {});
+    public static final Reg POTION_TYPES = new Reg(null, o -> {
+        if (o instanceof legacyconnector.v1_12_2.net.minecraft.potion.PotionType t) org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.register(t);
+    });
 
     static {
         // the one registry GameData.init built with disableOverrides()
@@ -266,6 +268,19 @@ public final class Registries1122 {
         return new java.util.ArrayList<>(CUSTOM);
     }
 
+    /** The mods' own registries are complete: their validate callbacks look at every entry (Forge did so before the worlds could open). */
+    public static void validateCustom() {
+        for (Reg<?> reg : customRegistries()) {
+            try {
+                reg.mcc$validate();
+            } catch (RuntimeException | LinkageError e) {
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.12.2").error("The registry {} of a mod says one of its entries is not valid", customName(reg), e);
+            }
+        }
+    }
+
+    private static final ResourceLocation AIR = new ResourceLocation("air"), EMPTY = new ResourceLocation("empty");
+
     /**
      * A legacy-style numbered view of a Forge registry (Item.REGISTRY, Block.REGISTRY, ...), live over the registered objects. A null
      * {@code defaultKey} is a registry without a default (Forge's NamespacedWrapper): an unknown name answers null.
@@ -278,7 +293,8 @@ public final class Registries1122 {
             public V getObject(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name) {
                 V v = reg.find(name);
                 if (v != null) return v;
-                V fallback = super.getObject(name);
+                // super reads the view's own map under the view's lock; only a mod's own put gives it entries
+                V fallback = registryObjects.isEmpty() ? null : super.getObject(name);
                 if (fallback != null) return fallback;
                 v = reg.getValue(name); // Forge's wrappers ask the registry itself: a renamed entry is found by its old name
                 return v != null || defaultKey == null ? v : reg.getValue(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(defaultKey));
@@ -560,6 +576,7 @@ public final class Registries1122 {
 
         /** {@link #find} for such an answer. */
         V mcc$unasked(ResourceLocation name) {
+            Vanilla1122.ensureLoaded(); // before the locks, see there
             synchronized (makersLock()) {
                 synchronized (this) {
                     V known = byName.get(name);
@@ -851,7 +868,12 @@ public final class Registries1122 {
             // a stand-in joins the registry when it is first asked for: builds from before the tables numbered in that order (mcc$earlier). Not under this
             // registry's lock, adopting takes Vanilla1122's, which registering holds before this one
             if (type == Item.class && value instanceof Item item && !containsValue(value)) Vanilla1122.adoptStandIn(item);
-            return game == null ? numberOf(value) : gameNumberOf(value);
+            int id = game == null ? numberOf(value) : gameNumberOf(value);
+            if (id < 0 && mcc$defaultKey != null) {
+                V fallback = defaultValue();
+                if (fallback != null && fallback != value) return game == null ? numberOf(fallback) : gameNumberOf(fallback);
+            }
+            return id;
         }
 
         private synchronized int numberOf(V value) {
@@ -947,13 +969,20 @@ public final class Registries1122 {
                 ensureVanilla();
                 v = named(name);
             }
+            if (v == null) v = defaultValue();
             return v == null ? -1 : getID(v);
         }
 
         @Override
         public V getValue(int id) {
             if (mcc$numberStore()) return biomeOf(id);
-            return game != null ? gameValue(id) : numberedValue(id);
+            V v = game != null ? gameValue(id) : numberedValue(id);
+            return v != null ? v : defaultValue();
+        }
+
+        /** The entry of the builder's default key (Forge's setDefaultKey): the answer for what is unknown; null without one. */
+        private V defaultValue() {
+            return mcc$defaultKey == null ? null : find(mcc$defaultKey);
         }
 
         @SuppressWarnings("unchecked")
@@ -1189,6 +1218,7 @@ public final class Registries1122 {
                 ResourceLocation aliased = mcc$dealias(key);
                 if (aliased != null && !aliased.equals(key)) v = find(aliased);
             }
+            if (v == null && mcc$defaultKey != null) return defaultValue();
             return v == null && key != null && type == Block.class ? find(new ResourceLocation("minecraft", "air")) : v;
         }
 
@@ -1226,6 +1256,7 @@ public final class Registries1122 {
             }
             // Making a vanilla wrapper takes Vanilla1122's lock, whose own methods hold it while they take this registry's: taken in the other
             // order here, the render thread (tooltips for the search tree) and the server thread froze each other for good.
+            Vanilla1122.ensureLoaded(); // the same for the constants' initializers, which make waits for
             synchronized (makersLock()) {
                 V made = make(key);
                 // an item of a bridged mod may get another name while a world loads (the game's aliases)
@@ -1272,6 +1303,19 @@ public final class Registries1122 {
                 var modern = id == null ? java.util.Optional.<net.minecraft.world.item.Item>empty() : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id);
                 if (modern.isPresent()) v = (V) Vanilla1122.itemForModern(modern.get());
             }
+            if (v == null && key != null && type == Item.class && !"minecraft".equals(key.getNamespace())) {
+                // an item of any other mod of today, as its blocks above: the object a stack of it has
+                var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(key.getNamespace()), key.getPath());
+                var host = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+                var modern = id == null || !host.containsKey(id) ? null : org.kylebeep.legacyconnector.core.host.HostRegistries.get(host, id);
+                if (modern != null && !Numbers1122.hosts(modern) && org.kylebeep.legacyconnector.core.crossversion.CrossVersion.foreignBase("1.12.2", modern) == modern) {
+                    Object[] variant = Vanilla1122.legacyVariant(modern);
+                    // not registered: who walks the registry sees what it saw before
+                    if (variant == null) v = (V) Vanilla1122.standIn(modern);
+                    else if (Integer.valueOf(0).equals(variant[1])) v = (V) variant[0];
+                    if (v != null && hidden == null && remembers(key)) asked.put(key, v);
+                }
+            }
             if (v == null && key != null && type == legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe.class) {
                 // a recipe of the game (vanilla's were in 1.12's registry): its view, not registered (the recipes change with every reload)
                 v = (V) GameRecipe1122.byName(key);
@@ -1291,8 +1335,15 @@ public final class Registries1122 {
             return v;
         }
 
+        /** Forge's registries with a default name it for an object they do not have (and for null): "air" for blocks, "empty" for potion types. */
         @Override
         public ResourceLocation getKey(V value) {
+            ResourceLocation key = mcc$name(value);
+            return key != null ? key : mcc$defaultKey != null ? mcc$defaultKey : this == BLOCKS ? AIR : this == POTION_TYPES ? EMPTY : null;
+        }
+
+        /** The name the object is registered under, null when it is not. */
+        public ResourceLocation mcc$name(V value) {
             ResourceLocation known = AbsentNames.closed() ? byValue.published(value) : null;
             return known != null ? known : keyOf(value);
         }
@@ -1341,28 +1392,103 @@ public final class Registries1122 {
             if (this == BLOCKS || this == ITEMS) org.kylebeep.legacyconnector.core.RegistryWalk.starts();
         }
 
-        @Override
-        public synchronized Set<ResourceLocation> getKeys() {
-            walked();
-            ensureVanilla();
-            java.util.Set<ResourceLocation> out = new java.util.LinkedHashSet<>();
-            for (var e : inGameOrder()) out.add(e.getKey());
-            return Collections.unmodifiableSet(out);
-        }
+        /** The entries in {@code getKeys}' order: built with {@link #valuesSnapshot} and as old as it. */
+        private java.util.List<Map.Entry<ResourceLocation, V>> entriesSnapshot;
+        /** The values of {@link #valuesSnapshot} without the second name of one that has two, and the snapshot they are of. */
+        private java.util.List<V> distinct, distinctOf;
 
-        @Override
-        public synchronized java.util.List<V> getValues() {
-            walked();
+        /** The entries as they are now, never changed afterwards: every change of the registry clears {@link #valuesSnapshot}. */
+        private synchronized java.util.List<Map.Entry<ResourceLocation, V>> entriesNow() {
             ensureVanilla();
             // one immutable snapshot per change of the registry: mods scan it per call (EntityList.getKey per entity per tick), and a copy per call
             // was a fifth of the server thread of a 1.12.2 pack
-            var s = valuesSnapshot;
-            if (s == null) {
+            if (valuesSnapshot == null) {
+                java.util.List<Map.Entry<ResourceLocation, V>> entries = new ArrayList<>(byName.size());
                 java.util.List<V> values = new ArrayList<>(byName.size());
-                for (var e : inGameOrder()) values.add(e.getValue());
-                valuesSnapshot = s = Collections.unmodifiableList(values);
+                for (var e : inGameOrder()) {
+                    entries.add(new java.util.AbstractMap.SimpleImmutableEntry<>(e.getKey(), e.getValue()));
+                    values.add(e.getValue());
+                }
+                entriesSnapshot = entries;
+                valuesSnapshot = Collections.unmodifiableList(values);
             }
-            return s;
+            return entriesSnapshot;
+        }
+
+        private synchronized java.util.List<V> distinctValues() {
+            entriesNow();
+            if (distinctOf != valuesSnapshot) {
+                distinct = new ArrayList<>(new java.util.LinkedHashSet<>(valuesSnapshot));
+                distinctOf = valuesSnapshot;
+            }
+            return distinct;
+        }
+
+        private synchronized int names() {
+            ensureVanilla();
+            return byName.size();
+        }
+
+        private synchronized boolean hasName(Object name) {
+            ensureVanilla();
+            return byName.containsKey(name);
+        }
+
+        private synchronized boolean hasEntry(Object o) {
+            ensureVanilla();
+            return o instanceof Map.Entry<?, ?> e && e.getValue() != null && e.getValue().equals(byName.get(e.getKey()));
+        }
+
+        private synchronized boolean hasValue(Object value) {
+            ensureVanilla();
+            ResourceLocation name = byValue.get(value);
+            // a value under two names may be held by the other one
+            return name != null && (byName.get(name) == value || byName.containsValue(value));
+        }
+
+        /**
+         * Forge 1.12.2's {@code getKeys}, {@code getValuesCollection} and {@code getEntries} were read-only views of its table: one a mod keeps shows what
+         * is registered later. A walk goes over the entries as they were when it began (a lookup in it may add one); size and lookup ask the table.
+         */
+        private <T> Set<T> view(java.util.function.Supplier<java.util.Iterator<T>> walk, java.util.function.IntSupplier size,
+                java.util.function.Predicate<Object> holds) {
+            return Collections.unmodifiableSet(new java.util.AbstractSet<T>() {
+                @Override
+                public java.util.Iterator<T> iterator() {
+                    walked();
+                    return walk.get();
+                }
+
+                @Override
+                public int size() {
+                    return size.getAsInt();
+                }
+
+                @Override
+                public boolean contains(Object o) {
+                    return holds.test(o);
+                }
+            });
+        }
+
+        @Override
+        public synchronized Set<ResourceLocation> getKeys() {
+            ensureVanilla();
+            return view(() -> entriesNow().stream().map(Map.Entry::getKey).iterator(), this::names, this::hasName);
+        }
+
+        /** A copy, as Forge's ({@code ImmutableList.copyOf}). */
+        @Override
+        public synchronized java.util.List<V> getValues() {
+            walked();
+            entriesNow();
+            return valuesSnapshot;
+        }
+
+        @Override
+        public synchronized java.util.Collection<V> getValuesCollection() {
+            ensureVanilla();
+            return view(() -> distinctValues().iterator(), () -> distinctValues().size(), this::hasValue);
         }
 
         @Override
@@ -1373,9 +1499,8 @@ public final class Registries1122 {
 
         @Override
         public synchronized Set<Map.Entry<ResourceLocation, V>> getEntries() {
-            walked();
             ensureVanilla();
-            return Collections.unmodifiableSet(new java.util.LinkedHashSet<>(byName.entrySet()));
+            return view(() -> entriesNow().iterator(), this::names, this::hasEntry);
         }
     }
 }

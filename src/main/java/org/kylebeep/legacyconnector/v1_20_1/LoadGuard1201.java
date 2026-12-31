@@ -148,7 +148,7 @@ public final class LoadGuard1201 {
             // a thread Forge never fired game events on (the creative search tree's tooltip workers): main-thread state answers it with copies
             boolean offThread = LegacyThreads.enter();
             // a render event's pose stack: what the listener leaves pushed is popped after it (client only; the class touches client rendering)
-            Object[] pose = CLIENT ? org.kylebeep.legacyconnector.core.client.EventPoseGuard.before(event) : null;
+            Object[] pose = enterPose(event);
             try {
                 listener.accept(event);
             } catch (VirtualMachineError e) {
@@ -167,7 +167,17 @@ public final class LoadGuard1201 {
         };
     }
 
-    private static final boolean CLIENT = clientDist();
+    /** Whether this is a client, which alone has render events (replaced in unit tests, which are neither side). */
+    static boolean client = clientDist();
+
+    /**
+     * What a listener of a render event needs around it ({@link org.kylebeep.legacyconnector.core.client.EventPoseGuard}), however it was registered:
+     * {@link #gameListener} for annotated handlers, {@link #legacyListener} for {@code addListener}. Null for any other event, on a server, and for the mod
+     * bus, whose events come while the game starts and must not load its render classes. The caller gives it back to {@code EventPoseGuard.after}.
+     */
+    private static Object[] enterPose(Event event) {
+        return client && !(event instanceof IModBusEvent) ? org.kylebeep.legacyconnector.core.client.EventPoseGuard.before(event) : null;
+    }
 
     private static boolean clientDist() {
         try {
@@ -341,6 +351,7 @@ public final class LoadGuard1201 {
                     && org.kylebeep.legacyconnector.core.event.SpawnSet.changesNothing(set)) return;
             if (event instanceof net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent spawn
                     && !specialSpawnPosted(Forge1201Runtime.sourceVersion(modId), spawn.getSpawnType())) return;
+            Object[] pose = enterPose(event);
             try {
                 if (event instanceof net.neoforged.neoforge.event.LootTableLoadEvent loot) {
                     // which mod's handler leaves a null pool entry (dropped later by LootNullEntries1201, the loss goes to this mod)
@@ -391,6 +402,8 @@ public final class LoadGuard1201 {
                 // the player out of the world for a failure the game had started with
                 else if (additive.test(event.getClass()) || failedLoading.contains(event.getClass())) failGame(modId, event.getClass().getSimpleName(), t, true);
                 else sneaky(t);
+            } finally {
+                if (pose != null) org.kylebeep.legacyconnector.core.client.EventPoseGuard.after(pose, modId, event);
             }
         };
     }
@@ -841,6 +854,7 @@ public final class LoadGuard1201 {
     }
 
     static void fail(String modId, String eventName, Throwable t) {
+        t = org.kylebeep.legacyconnector.v1_20_1.migrate.FailureAttribution1201.unwrapLoading(t);
         Throwable root = t;
         while (root.getCause() != null && root.getCause() != root) root = root.getCause();
         String reason = (eventName + ": " + root.getClass().getSimpleName() + (root.getMessage() == null ? "" : ": " + root.getMessage())).replaceAll("\\s+", " ").trim();

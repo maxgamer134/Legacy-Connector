@@ -204,6 +204,7 @@ public class TextureManager implements ITickable, legacyconnector.v1_7_10.net.mi
         int w = image.getWidth(), h = image.getHeight();
         int[] argb = image.getRGB(0, 0, w, h, null, 0, w);
         com.mojang.blaze3d.platform.GlStateManager._bindTexture(id);
+        RenderContext.mcc$boundById(id);
         com.mojang.blaze3d.platform.TextureUtil.prepareImage(id, 0, w, h);
         try (var nat = new com.mojang.blaze3d.platform.NativeImage(w, h, false)) {
             for (int y = 0; y < h; y++) {

@@ -252,7 +252,7 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
 
     @Override
     public void mcc$superPush(net.minecraft.world.entity.Entity other) {
-        super.push(other);
+        org.kylebeep.legacyconnector.core.LegacyMobRules.collide(this, other, legacy == null ? 0.0F : legacy.entityCollisionReduction, false);
     }
 
     @Override
@@ -488,7 +488,7 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
     /** 1.7.10 {@code canTriggerWalking}: false means no step sounds, no trampling and no step events. */
     @Override
     protected net.minecraft.world.entity.Entity.MovementEmission getMovementEmission() {
-        if (legacy != null && LegacyHookState.customWalking(legacy) && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
+        if (legacy != null && !legacy.mcc$canTriggerWalking()) return net.minecraft.world.entity.Entity.MovementEmission.NONE;
         return super.getMovementEmission();
     }
 
@@ -601,6 +601,17 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
 
     /** Set while the game looks at the fluids around an entity whose {@code handleWaterMovement} the mod has: water's push and splash are then the mod's. */
     private boolean waterAnswered;
+    /** Set while the old method runs: only water carries the entity along then, the other fluids do when the game looks at them. */
+    private boolean waterAsked;
+
+    private Boolean askWater() {
+        waterAsked = true;
+        try {
+            return HostForwards1710.inWater(legacy, this::splash);
+        } finally {
+            waterAsked = false;
+        }
+    }
 
     private void splash() {
         if (!firstTick) doWaterSplashEffect();
@@ -616,7 +627,7 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
     /** A mod's {@code handleWaterMovement}: whether the entity is in water (a fish or ghost that never is, a boat that floats); it does its own pushing. */
     @Override
     protected boolean updateInWaterStateAndDoFluidPushing() {
-        Boolean water = HostForwards1710.inWater(legacy, this::splash);
+        Boolean water = askWater();
         if (water == null) return super.updateInWaterStateAndDoFluidPushing();
         float fall = fallDistance;
         int fire = getRemainingFireTicks();
@@ -637,7 +648,8 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
 
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
-        return (!waterAnswered || type != net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value()) && super.isPushedByFluid(type);
+        boolean water = type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
+        return !(water ? waterAnswered : waterAsked) && super.isPushedByFluid(type);
     }
 
     @Override

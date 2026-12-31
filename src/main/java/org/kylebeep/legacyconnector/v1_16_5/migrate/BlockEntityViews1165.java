@@ -29,22 +29,26 @@ public final class BlockEntityViews1165 {
         return Vec3.atCenterOf(blockEntity.getBlockPos()).distanceToSqr(camera) < squared;
     }
 
-    /** 1.16's {@code blockEntity.getViewDistance()}: the mod's own, else 64. */
+    /** 1.16's {@code blockEntity.getViewDistance()}: the mod's own, else the game's. */
     public static double distance(BlockEntity blockEntity) {
         if (blockEntity instanceof Squared s) return Math.sqrt(s.getViewDistance());
-        return blockEntity instanceof Distance d ? d.getViewDistance() : 64.0;
+        return blockEntity instanceof Distance d ? d.getViewDistance() : superDistance(blockEntity);
     }
 
+    /** 1.16.5's own answers: 64 blocks; a beacon and an end gateway 256, a structure block 96, a moving piston 68. */
     public static double superDistance(Object blockEntity) {
-        return 64.0;
+        if (blockEntity instanceof net.minecraft.world.level.block.entity.BeaconBlockEntity
+                || blockEntity instanceof net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity) return 256.0;
+        if (blockEntity instanceof net.minecraft.world.level.block.entity.StructureBlockEntity) return 96.0;
+        return blockEntity instanceof net.minecraft.world.level.block.piston.PistonMovingBlockEntity ? 68.0 : 64.0;
     }
 
-    /** 1.15's {@code blockEntity.getViewDistance()}: the mod's own, else 4096. */
+    /** 1.15's {@code blockEntity.getViewDistance()}: the mod's own, else the game's. */
     public static double squared(BlockEntity blockEntity) {
-        return blockEntity instanceof Squared s ? s.getViewDistance() : 4096.0;
+        return blockEntity instanceof Squared s ? s.getViewDistance() : superSquared(blockEntity);
     }
 
     public static double superSquared(Object blockEntity) {
-        return 4096.0;
+        return superDistance(blockEntity) * superDistance(blockEntity);
     }
 }

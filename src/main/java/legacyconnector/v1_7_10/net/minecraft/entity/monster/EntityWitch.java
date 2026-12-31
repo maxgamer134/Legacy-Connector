@@ -142,6 +142,10 @@ public class EntityWitch extends EntityMob implements IRangedAttackMob {
     }
 
     public void setAggressive(boolean aggressive) {
+        if (mcc$entity instanceof net.minecraft.world.entity.monster.Witch witch && !mcc$hosted()) {
+            witch.setUsingItem(aggressive);
+            return;
+        }
         getDataWatcher().updateObject(21, (byte) (aggressive ? 1 : 0));
     }
 

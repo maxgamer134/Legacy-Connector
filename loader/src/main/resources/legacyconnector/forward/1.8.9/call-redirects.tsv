@@ -9,6 +9,7 @@ virtual	*	playSoundEffect	(DDDLjava/lang/String;FF)V	org/kylebeep/legacyconnecto
 virtual	*	playSound	(Ljava/lang/String;FF)V	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	playSound
 virtual	*	markBlockForUpdate	(L{S}net/minecraft/util/math/BlockPos;)V	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	markBlockForUpdate
 virtual	*	swingItem	()V	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	swingItem
+virtual	*	attackTargetEntityWithCurrentItem	(L{S}net/minecraft/entity/Entity;)V	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	attackTargetEntityWithCurrentItem
 virtual	*	getEquipmentInSlot	(I)L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	getEquipmentInSlot
 virtual	*	getCurrentArmor	(I)L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	getCurrentArmor
 virtual	*	setCurrentItemOrArmor	(IL{S}net/minecraft/item/ItemStack;)V	org/kylebeep/legacyconnector/v1_8_9/bridge/Redirects189	setCurrentItemOrArmor

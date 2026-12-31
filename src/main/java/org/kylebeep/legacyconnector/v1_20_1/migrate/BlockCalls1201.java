@@ -42,7 +42,33 @@ public final class BlockCalls1201 {
                 net.minecraft.world.item.ItemStack.class, boolean.class);
     }
 
+    private static final class UseHandles {
+        static final MethodHandle ITEM = handle("useItemOn", net.minecraft.world.ItemInteractionResult.class, net.minecraft.world.item.ItemStack.class, BlockState.class,
+                Level.class, BlockPos.class, net.minecraft.world.entity.player.Player.class, net.minecraft.world.InteractionHand.class,
+                net.minecraft.world.phys.BlockHitResult.class);
+        static final MethodHandle BARE = handle("useWithoutItem", net.minecraft.world.InteractionResult.class, BlockState.class, Level.class, BlockPos.class,
+                net.minecraft.world.entity.player.Player.class, net.minecraft.world.phys.BlockHitResult.class);
+    }
+
     private BlockCalls1201() {}
+
+    static net.minecraft.world.ItemInteractionResult useItemOn(BlockBehaviour self, net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        try {
+            return (net.minecraft.world.ItemInteractionResult) UseHandles.ITEM.invokeExact(self, stack, state, level, pos, player, hand, hit);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    static net.minecraft.world.InteractionResult useWithoutItem(BlockBehaviour self, BlockState state, Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        try {
+            return (net.minecraft.world.InteractionResult) UseHandles.BARE.invokeExact(self, state, level, pos, player, hit);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
 
     /** The drops by {@code self}, which need not be the state's block (a mod's ore answers with its base ore's drops for its own state). */
     @SuppressWarnings("unchecked")

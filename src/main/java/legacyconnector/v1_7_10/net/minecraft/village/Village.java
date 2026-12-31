@@ -93,6 +93,25 @@ public class Village {
                 center.posX + villageRadius, center.posY + 4, center.posZ + villageRadius);
     }
 
+    /**
+     * Forgets the doors that stand for points of interest and are {@code gone}; wooden doors have their own rule. Whether any was forgotten.
+     */
+    boolean mcc$removeModernHomes(java.util.function.Predicate<VillageDoorInfo> gone) {
+        boolean changed = false;
+        for (var it = villageDoorInfoList.iterator(); it.hasNext();) {
+            VillageDoorInfo door = it.next();
+            if (!mcc$modernHome(door) || !gone.test(door)) continue;
+            centerHelper.posX -= door.posX;
+            centerHelper.posY -= door.posY;
+            centerHelper.posZ -= door.posZ;
+            changed = true;
+            door.isDetachedFromVillageFlag = true;
+            it.remove();
+        }
+        if (changed) updateVillageRadiusAndCenter();
+        return changed;
+    }
+
     private void removeDeadAndOutOfRangeDoors() {
         boolean reset = worldObj.rand.nextInt(50) == 0;
         boolean changed = false;

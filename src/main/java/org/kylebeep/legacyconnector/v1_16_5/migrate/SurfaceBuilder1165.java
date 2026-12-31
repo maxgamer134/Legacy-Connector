@@ -56,9 +56,17 @@ public class SurfaceBuilder1165 {
 
     private final String name;
 
+    private com.mojang.serialization.Codec<?> configCodec = SurfaceBuilderConfig1165.CODEC;
+
+    /** The codec of this builder's configuration in a data file: the one its constructor was given, else the usual three blocks. */
+    public com.mojang.serialization.Codec<?> configCodec() {
+        return configCodec;
+    }
+
     /** 1.16's constructor took the config codec; a mod's subclass passes one. */
     public SurfaceBuilder1165(Object codec) {
         this.name = codec instanceof String s ? s : getClass().getName();
+        if (codec instanceof com.mojang.serialization.Codec<?> c) configCodec = c;
     }
 
     /** 1.16 {@code new SurfaceBuilder(codec)} as a mod's subclass calls it. */
@@ -79,6 +87,22 @@ public class SurfaceBuilder1165 {
     /** The 1.16 id of a vanilla builder ({@code minecraft:mountain}), or null for a mod's. */
     public static net.minecraft.resources.ResourceLocation vanillaId(SurfaceBuilder1165 builder) {
         return vanilla(builder.name) == builder ? net.minecraft.resources.ResourceLocation.withDefaultNamespace(builder.name) : null;
+    }
+
+    private volatile Long lc$seeded;
+
+    /**
+     * {@link #initNoise} once for each seed, by one thread at a time. 1.16 called it for every column, on the one thread that laid surfaces; builders make
+     * their noises anew when the seed is another and keep them in fields. Several threads lay surfaces here, and none may read half made noises.
+     */
+    final void lc$seed(long seed) {
+        Long seeded = lc$seeded;
+        if (seeded != null && seeded == seed) return;
+        synchronized (this) {
+            if (lc$seeded != null && lc$seeded == seed) return;
+            initNoise(seed);
+            lc$seeded = seed;
+        }
     }
 
     /** 1.16 {@code initNoise(seed)}: called before every {@link #apply}; builders with their own noise (badlands bands) seed it here. */

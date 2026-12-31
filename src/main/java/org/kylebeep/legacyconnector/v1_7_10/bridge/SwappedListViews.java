@@ -34,6 +34,21 @@ public final class SwappedListViews {
         current = views;
     }
 
+    /**
+     * Takes over a list a mod filled itself: the {@code views} in it are what {@link #sync} would have put in for {@code source}. Answers whether it holds
+     * any.
+     */
+    public boolean adopt(List<?> list, List<?> views, List<?> source) {
+        Set<Object> known = Collections.newSetFromMap(new IdentityHashMap<>());
+        known.addAll(views);
+        Set<Object> held = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (Object o : list) if (known.contains(o)) held.add(o);
+        if (held.isEmpty()) return false;
+        members = held;
+        current = source;
+        return true;
+    }
+
     /** True for one of the entries {@link #sync} put in (by identity). */
     public boolean contains(Object o) {
         return !members.isEmpty() && members.contains(o);

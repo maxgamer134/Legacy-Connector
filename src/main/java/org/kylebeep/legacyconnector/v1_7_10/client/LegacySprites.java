@@ -317,6 +317,8 @@ public final class LegacySprites {
 
         /** Assets of the running game (vanilla textures and the like); 1.7.10's glyph widths, which 1.21 no longer ships. */
         private static byte[] modernResource(String ns, String path) {
+            // before the direct read: 1.20.1's marker sheet (MapIcons1201) has the old name and another layout
+            if (ns.equals("minecraft") && path.equals("textures/map/map_icons.png")) return readModern(ns, LegacyMapIconSheet.PATH);
             byte[] direct = readModern(ns, path);
             if (direct != null) return direct;
             if (ns.equals("minecraft")) {
@@ -485,6 +487,74 @@ public final class LegacySprites {
         return DECLARES_CHECK.get(type);
     }
 
+    /** Whether the sprite class has a {@code loadSprite} of its own: it is handed the picture 1.7.10 read for the icon and may change it. */
+    private static final ClassValue<Boolean> OWN_PICTURE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> k = type; k != null && k != TextureAtlasSprite.class && !k.getName().startsWith("legacyconnector."); k = k.getSuperclass()) {
+                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(k, "loadSprite", BufferedImage[].class,
+                        legacyconnector.v1_7_10.net.minecraft.client.resources.data.AnimationMetadataSection.class, boolean.class)) return true;
+            }
+            return false;
+        }
+    };
+
+    /** Hands the class its picture as {@code TextureMap.loadTextureAtlas} did; what it made of it is the icon, when it is another than the file. */
+    static void ownPicture(TextureAtlasSprite sprite, String domain, String path, String basePath,
+            legacyconnector.v1_7_10.net.minecraft.client.resources.IResourceManager resources, Map<String, Supplier<byte[]>> out) throws IOException {
+        BufferedImage file;
+        try (InputStream in = resources.getResource(new ResourceLocation(domain, basePath + "/" + path + ".png")).getInputStream()) {
+            file = javax.imageio.ImageIO.read(in);
+        } catch (java.io.FileNotFoundException e) {
+            return; // the missing texture, as without a class of its own
+        }
+        if (file == null) return;
+        OwnSpriteTicks1710.load(sprite, domain + ":" + path, basePath, resources);
+        if (sprite.getFrameCount() == 0) return;
+        BufferedImage made = strip(sprite);
+        var animation = sprite.mcc$animation();
+        if (!same(file, made)) {
+            String id = sprite.mcc$modernName();
+            int colon = id.indexOf(':');
+            String to = "assets/" + id.substring(0, colon) + "/textures/" + id.substring(colon + 1) + ".png";
+            byte[] png = png(made);
+            out.putIfAbsent(to, () -> png);
+            if (animation != null && animation.getFrameCount() > 0) {
+                StringBuilder frames = new StringBuilder();
+                for (int i = 0; i < animation.getFrameCount(); i++) {
+                    frames.append(i == 0 ? "" : ",").append("{\"index\":").append(animation.getFrameIndex(i)).append(",\"time\":").append(animation.getFrameTimeSingle(i)).append('}');
+                }
+                byte[] meta = ("{\"animation\":{\"frames\":[" + frames + "]}}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                out.putIfAbsent(to + ".mcmeta", () -> meta);
+            }
+        }
+        if (animation == null) sprite.clearFramesTextureData(); // 1.7.10 kept the pixels of moving icons only
+    }
+
+    private static boolean same(BufferedImage a, BufferedImage b) {
+        int w = a.getWidth(), h = a.getHeight();
+        return w == b.getWidth() && h == b.getHeight() && java.util.Arrays.equals(a.getRGB(0, 0, w, h, null, 0, w), b.getRGB(0, 0, w, h, null, 0, w));
+    }
+
+    /** The frames of a loaded sprite, one below the other. */
+    private static BufferedImage strip(TextureAtlasSprite sprite) {
+        int w = Math.max(1, sprite.getIconWidth0()), h = Math.max(1, sprite.getIconHeight0());
+        int frames = sprite.getFrameCount();
+        BufferedImage image = new BufferedImage(w, h * frames, BufferedImage.TYPE_INT_ARGB);
+        for (int f = 0; f < frames; f++) {
+            int[][] frame = sprite.getFrameTextureData(f); // null: a frame of the file its animation leaves out
+            int[] pixels = frame == null ? null : frame[0];
+            if (pixels != null && pixels.length >= w * h) image.setRGB(0, f * h, w, h, pixels, 0, w);
+        }
+        return image;
+    }
+
+    private static byte[] png(BufferedImage image) throws IOException {
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image, "png", png);
+        return png.toByteArray();
+    }
+
     public static void bake(TextureMap map, boolean block, Map<String, Supplier<byte[]>> out) {
         ModResources resources = new ModResources();
         String folder = block ? "blocks" : "items";
@@ -499,7 +569,10 @@ public final class LegacySprites {
                 String path = colon < 0 ? name : name.substring(colon + 1);
                 // Forge hands custom loaders the plain name; they build the texture path themselves.
                 ResourceLocation location = new ResourceLocation(domain, path);
-                if (!sprite.hasCustomLoader(resources, location)) continue;
+                if (!sprite.hasCustomLoader(resources, location)) {
+                    if (OWN_PICTURE.get(sprite.getClass())) ownPicture(sprite, domain, path, "textures/" + folder, resources, out);
+                    continue;
+                }
                 built[1]++;
                 // Forge: load() returning false means "loaded, stitch it"; true means the loader skipped the sprite.
                 // 1.7.10's Forge reads true as "the loader handled it", 1.6.4's IC2 returns true for a sprite it loaded and false for one it
@@ -531,17 +604,8 @@ public final class LegacySprites {
                     LOG.warn("Custom loader of sprite {} produced no frames", name);
                     continue;
                 }
-                int[][] first = sprite.getFrameTextureData(0);
-                int w = Math.max(1, sprite.getIconWidth0()), h = Math.max(1, sprite.getIconHeight0());
                 int frames = sprite.getFrameCount();
-                BufferedImage image = new BufferedImage(w, h * frames, BufferedImage.TYPE_INT_ARGB);
-                for (int f = 0; f < frames; f++) {
-                    int[] pixels = sprite.getFrameTextureData(f)[0];
-                    if (pixels.length >= w * h) image.setRGB(0, f * h, w, h, pixels, 0, w);
-                }
-                ByteArrayOutputStream png = new ByteArrayOutputStream();
-                javax.imageio.ImageIO.write(image, "png", png);
-                byte[] bytes = png.toByteArray();
+                byte[] bytes = png(strip(sprite));
                 String id = sprite.mcc$modernName(); // modern id "ns:blocks/name"
                 int idColon = id.indexOf(':');
                 String file = "assets/" + id.substring(0, idColon) + "/textures/" + id.substring(idColon + 1) + ".png";

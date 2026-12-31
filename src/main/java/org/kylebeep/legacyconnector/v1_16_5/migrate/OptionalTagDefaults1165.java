@@ -30,7 +30,12 @@ public final class OptionalTagDefaults1165 {
 
     /** Records the defaults of an optional tag ({@code Set<Supplier<T>>}); an empty or absent set records nothing. */
     public static void add(ResourceKey<? extends Registry<?>> registry, ResourceLocation tag, Set<?> defaults) {
-        if (registry == null || tag == null || defaults == null || defaults.isEmpty()) return;
+        if (defaults != null && !defaults.isEmpty()) addKnown(registry, tag, defaults);
+    }
+
+    /** Forge 1.18.2 to 1.20.1 ({@code ITagManager.addOptionalTagDefaults}): the same, and a tag without defaults is known to the registry, empty. */
+    public static void addKnown(ResourceKey<? extends Registry<?>> registry, ResourceLocation tag, Set<?> defaults) {
+        if (registry == null || tag == null) return;
         Defaults d = BY_DIRECTORY.computeIfAbsent(Registries.tagsDirPath(registry), k -> new Defaults(registry, new ConcurrentHashMap<>()));
         d.tags().merge(tag, Set.copyOf(defaults), (a, b) -> {
             java.util.LinkedHashSet<Object> union = new java.util.LinkedHashSet<>(a);
@@ -56,13 +61,18 @@ public final class OptionalTagDefaults1165 {
         }
     }
 
-    /** The id of a default: a supplier of a registry value (Forge 36's form), or the value itself. */
+    /**
+     * The id of a default: a supplier of a registry value (Forge 36's form), the value itself, or its id (a registry a legacy mod sees through
+     * stand-ins names the value itself). A value that is not registered has none.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static ResourceLocation idOf(Registry registry, Object value) {
         try {
             Object v = value instanceof Supplier<?> s ? s.get() : value;
+            if (v instanceof ResourceLocation id) return id;
             if (v == null || registry == null) return null;
-            return registry.getKey(v);
+            // getResourceKey, not getKey: a defaulted registry answers getKey of a stranger with its default id
+            return (ResourceLocation) registry.getResourceKey(v).map(k -> ((ResourceKey<?>) k).location()).orElse(null);
         } catch (RuntimeException e) {
             return null; // a supplier that cannot answer: no entry, as an unresolved default added nothing
         }

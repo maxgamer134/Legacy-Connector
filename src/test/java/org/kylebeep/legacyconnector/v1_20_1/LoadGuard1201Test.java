@@ -307,6 +307,24 @@ class LoadGuard1201Test {
         org.junit.jupiter.api.Assertions.assertTrue(LoadGuard1201.nextLaunch(true).contains("left out on the next launch"));
     }
 
+    /**
+     * FML wraps what a mod's listener threw in a ModLoadingException, as the cause of its issue: the guard reports what is inside, so the player reads which
+     * class is missing and not the name of FML's wrapper.
+     */
+    @Test
+    void aFailureInsideFmlsWrapperIsReportedWithItsRealCause() {
+        var wrapped = new net.neoforged.fml.ModLoadingException(net.neoforged.fml.ModLoadingIssue
+                .error("fml.modloadingissue.errorduringevent", "RegisterEvent").withCause(new NoClassDefFoundError("a/Gone")));
+        try {
+            LoadGuard1201.fail("wrappedmod", "RegisterEvent", wrapped);
+            assertEquals("RegisterEvent: NoClassDefFoundError: a/Gone", LoadGuard1201.leftOut().get("wrappedmod"));
+            assertTrue(org.kylebeep.legacyconnector.core.problems.LegacyProblems.reportLines().stream()
+                    .anyMatch(l -> l.contains("java.lang.NoClassDefFoundError: a/Gone")), "the problems report names the missing class");
+        } finally {
+            LoadGuard1201.LEFT_OUT.remove("wrappedmod");
+        }
+    }
+
     @Test
     void aClientClassOnADedicatedServerIsNamed() {
         org.junit.jupiter.api.Assertions.assertEquals("net.minecraft.client.renderer.entity.EntityRenderer", LoadGuard1201.clientClassOnServer(

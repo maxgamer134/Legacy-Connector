@@ -103,10 +103,16 @@ public final class ModernEnergy1122 {
 
     /** A modern energy block entity as a 1.12.2 tile entity: Forge Energy capability plus the RF interfaces. */
     public static final class EnergyTile extends TileEntity implements IEnergyReceiver, IEnergyProvider {
-        private final BlockEntity host;
+        private BlockEntity host;
 
         public EnergyTile(BlockEntity host) {
             this.host = host;
+        }
+
+        @Override
+        public void mcc$show(BlockEntity be) {
+            super.mcc$show(be);
+            host = be;
         }
 
         @Override

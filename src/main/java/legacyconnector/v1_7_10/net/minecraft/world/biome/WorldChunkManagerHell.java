@@ -1,6 +1,5 @@
 package legacyconnector.v1_7_10.net.minecraft.world.biome;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -52,13 +51,6 @@ public class WorldChunkManagerHell extends WorldChunkManager {
     @Override
     public boolean areBiomesViable(int x, int z, int radius, List<?> allowed) {
         return allowed.contains(biome);
-    }
-
-    @Override
-    public List<BiomeGenBase> getBiomesToSpawnIn() {
-        List<BiomeGenBase> list = new ArrayList<>();
-        list.add(biome);
-        return list;
     }
 
     @Override

@@ -159,7 +159,11 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         return legacyconnector.v1_12_2.net.minecraft.profiler.PlayerUsageSnooper.mcc$CLIENT;
     }
 
-    private final IReloadableResourceManager resourceManager = new legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager();
+    /** The sections of .mcmeta files mods register; the resource manager reads the files with this very one, so it is made first. */
+    public final legacyconnector.v1_12_2.net.minecraft.client.resources.data.MetadataSerializer metadataSerializer =
+            new legacyconnector.v1_12_2.net.minecraft.client.resources.data.MetadataSerializer();
+
+    private final IReloadableResourceManager resourceManager = new legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager(metadataSerializer);
 
     public static Minecraft getMinecraft() {
         // 1.12 had the session from the start: mods read the field by reflection and never call getSession (MDXLib's item renderers)
@@ -301,7 +305,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
     }
 
     public java.net.Proxy getProxy() {
-        return java.net.Proxy.NO_PROXY;
+        return mc().getProxy();
     }
 
     public com.mojang.authlib.minecraft.MinecraftSessionService getSessionService() {
@@ -339,6 +343,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
 
     public void setRenderViewEntity(legacyconnector.v1_12_2.net.minecraft.entity.Entity entity) {
         var modern = entity == null ? null : entity.mcc$entity;
+        org.kylebeep.legacyconnector.client.OldMobView.from1122(modern);
         mc().setCameraEntity(modern != null ? modern : ClientAccess.player());
     }
 
@@ -351,6 +356,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
     }
 
     public static void mcc$set$renderViewEntity(Minecraft m, legacyconnector.v1_12_2.net.minecraft.entity.Entity value) {
+        org.kylebeep.legacyconnector.client.OldMobView.from1122(value == null ? null : value.mcc$entity);
         mc().cameraEntity = value == null ? null : value.mcc$entity;
     }
 
@@ -386,7 +392,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
 
     /** Mods assign the field to show a screen without the open/close callbacks; showing it properly is the closest. */
     public static void mcc$set$currentScreen(Minecraft m, GuiScreen screen) {
-        org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.display(screen);
+        org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.assigned(screen);
     }
 
     public static int mcc$get$displayWidth(Minecraft m) {
@@ -535,6 +541,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
 
     public static synchronized void mcc$set$entityRenderer(Minecraft m, legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer value) {
         m.entityRendererObject = value;
+        org.kylebeep.legacyconnector.v1_12_2.client.RendererOverrides1122.replaced(value);
     }
 
     /** Phantom: the world renderer; made on first use, mods may replace it. */
@@ -574,17 +581,63 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
     }
 
     public static void mcc$set$objectMouseOver(Minecraft m, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult value) {
-        if (client()) org.kylebeep.legacyconnector.v1_12_2.client.Minecraft1122.setObjectMouseOver(value);
+        if (!client()) return;
+        org.kylebeep.legacyconnector.v1_12_2.client.RendererOverrides1122.targeted();
+        org.kylebeep.legacyconnector.v1_12_2.client.Minecraft1122.setObjectMouseOver(value);
     }
 
     private final legacyconnector.v1_12_2.net.minecraft.client.util.SearchTreeManager searchTreeManager = new legacyconnector.v1_12_2.net.minecraft.client.util.SearchTreeManager();
 
     public legacyconnector.v1_12_2.net.minecraft.client.util.SearchTreeManager getSearchTreeManager() {
+        if (!mcc$searchTreesFilled && client()) {
+            populateSearchTreeManager();
+            if (getResourceManager() instanceof legacyconnector.v1_12_2.net.minecraft.client.resources.IReloadableResourceManager manager) {
+                manager.registerReloadListener(searchTreeManager);
+            }
+        }
         return searchTreeManager;
     }
 
-    /** 1.12 rebuilt the search trees from the item registry; the modern game keeps its own. */
+    private boolean mcc$searchTreesFilled;
+
+    /**
+     * Fills the trees of all items, by the lines of their tooltips and their ids, and of all recipe book entries. The game's own searches have trees of their
+     * own, so this is done when a mod first asks for these.
+     */
     public void populateSearchTreeManager() {
+        mcc$searchTreesFilled = true;
+        var items = new legacyconnector.v1_12_2.net.minecraft.client.util.SearchTree<legacyconnector.v1_12_2.net.minecraft.item.ItemStack>(Minecraft::mcc$searchLines,
+                stack -> java.util.Collections.singleton(mcc$itemName(stack)));
+        legacyconnector.v1_12_2.net.minecraft.util.NonNullList<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> all = legacyconnector.v1_12_2.net.minecraft.util.NonNullList.create();
+        for (legacyconnector.v1_12_2.net.minecraft.item.Item item : legacyconnector.v1_12_2.net.minecraft.item.Item.REGISTRY) {
+            item.getSubItems(legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs.SEARCH, all);
+        }
+        all.forEach(items::add);
+        var recipes = new legacyconnector.v1_12_2.net.minecraft.client.util.SearchTree<legacyconnector.v1_12_2.net.minecraft.client.gui.recipebook.RecipeList>(
+                list -> list.getRecipes().stream().flatMap(recipe -> mcc$searchLines(recipe.getRecipeOutput()).stream()).toList(),
+                list -> list.getRecipes().stream().map(recipe -> mcc$itemName(recipe.getRecipeOutput())).toList());
+        legacyconnector.v1_12_2.net.minecraft.client.util.RecipeBookClient.ALL_RECIPES.forEach(recipes::add);
+        items.recalculate();
+        recipes.recalculate();
+        searchTreeManager.register(legacyconnector.v1_12_2.net.minecraft.client.util.SearchTreeManager.ITEMS, items);
+        searchTreeManager.register(legacyconnector.v1_12_2.net.minecraft.client.util.SearchTreeManager.RECIPES, recipes);
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation mcc$itemName(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        return legacyconnector.v1_12_2.net.minecraft.item.Item.REGISTRY.getNameForObject(stack.getItem());
+    }
+
+    /** The tooltip's lines without formatting; the name alone when a mod's tooltip fails without a player. */
+    private static java.util.List<String> mcc$searchLines(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
+        java.util.List<String> lines;
+        try {
+            lines = stack.getTooltip(null, legacyconnector.v1_12_2.net.minecraft.client.util.ITooltipFlag.TooltipFlags.NORMAL);
+        } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.12.2 search tree tooltip", null, e);
+            lines = java.util.List.of(stack.getDisplayName());
+        }
+        return lines.stream().map(legacyconnector.v1_12_2.net.minecraft.util.text.TextFormatting::getTextWithoutFormattingCodes).map(String::trim)
+                .filter(line -> !line.isEmpty()).toList();
     }
 
     /** The connection to the server (null when not in a world). */
@@ -658,8 +711,6 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         this.connectedToRealms = value;
     }
 
-    public final legacyconnector.v1_12_2.net.minecraft.client.resources.data.MetadataSerializer metadataSerializer =
-            new legacyconnector.v1_12_2.net.minecraft.client.resources.data.MetadataSerializer();
     public final java.io.File mcDataDir = gameDir;
     public final java.io.File fileResourcepacks = new java.io.File(gameDir, "resourcepacks");
     public final legacyconnector.v1_12_2.net.minecraft.client.resources.LanguageManager languageManager = !CLIENT ? null :
@@ -731,6 +782,21 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         return null;
     }
 
+    /** This file of every pack added at run time that has it, oldest first (a language file adds to those of the other packs). */
+    public java.util.List<net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream>> mcc$runtimeExtraPackFiles(
+            legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location, boolean forced) {
+        var out = new java.util.ArrayList<net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream>>();
+        for (var pack : mcc$runtimeExtraPacks(location.getResourceDomain(), forced)) {
+            try {
+                if (legacyconnector.v1_12_2.net.minecraft.client.resources.RuntimePackGuard.exists(pack, location))
+                    out.add(() -> legacyconnector.v1_12_2.net.minecraft.client.resources.RuntimePackGuard.open(pack, location));
+            } catch (RuntimeException | LinkageError ignored) {
+                // Continue to the next registered pack.
+            }
+        }
+        return out;
+    }
+
     /** The packs added at run time (oldest first): those below the player's, or those hooks put behind them ({@code forced}). */
     private java.util.List<legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack> mcc$runtimeExtraPacks(String domain, boolean forced) {
         var packs = new java.util.ArrayList<legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack>();
@@ -765,7 +831,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
 
     private static void mcc$addExtraPack(java.util.List<legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack> packs,
                                          legacyconnector.v1_12_2.net.minecraft.client.resources.IResourcePack pack) {
-        if (pack != null && (!(pack instanceof legacyconnector.v1_12_2.net.minecraftforge.fml.client.FMLContainerHolder)
+        if (pack != null && (!(pack instanceof legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLContainerHolder)
                     || legacyconnector.v1_12_2.net.minecraftforge.fml.client.FMLClientHandler.mcc$isAddedPack(pack))
                 && !(pack instanceof legacyconnector.v1_12_2.net.minecraft.client.resources.DefaultResourcePack)
                 && !(pack instanceof legacyconnector.v1_12_2.net.minecraft.client.resources.ResourcePackRepository.ModernPack) && !packs.contains(pack)) packs.add(pack);
@@ -869,16 +935,16 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         return report;
     }
 
-    private legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker mcMusicTicker;
+    private legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker musicTicker;
 
     public synchronized legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker getMusicTicker() {
-        if (mcMusicTicker == null) mcMusicTicker = new legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker(this);
-        return mcMusicTicker;
+        if (musicTicker == null) musicTicker = new legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker(this);
+        return musicTicker;
     }
 
     /** The music ticker if a mod replaced it with its own (by reflection), else null (not a 1.12 method). */
     public synchronized legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker mcc$replacedMusicTicker() {
-        var t = mcMusicTicker;
+        var t = musicTicker;
         return t == null || t.getClass() == legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker.class ? null : t;
     }
 

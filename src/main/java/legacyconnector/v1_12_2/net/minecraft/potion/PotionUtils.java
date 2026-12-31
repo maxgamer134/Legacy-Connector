@@ -130,7 +130,7 @@ public class PotionUtils {
     public static ItemStack appendEffects(ItemStack stack, Collection<PotionEffect> effects) {
         if (effects.isEmpty()) return stack;
         NBTTagCompound tag = stack.hasTagCompound() ? stack.getTagCompound() : new NBTTagCompound();
-        NBTTagList list = tag.getTagList("CustomPotionEffects", 10);
+        NBTTagList list = tag.getTagList("CustomPotionEffects", 9); // 1.12.2 asks for a list of lists: the effects the stack had are replaced
         for (PotionEffect e : effects) list.appendTag(e.writeCustomPotionEffectToNBT(new NBTTagCompound()));
         tag.setTag("CustomPotionEffects", list);
         stack.setTagCompound(tag);

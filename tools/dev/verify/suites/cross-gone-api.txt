@@ -1,0 +1,5 @@
+# A 1.12.2 mod with an integration for Thaumcraft 6, beside the 1.7.10 Thaumcraft 4: isModLoaded must answer false, since the API of 4 has no AspectEventProxy.
+# Before, the mod's preInit failed on that class and the whole mod was gone.
+1.12.2 EmbersRekindled-1.19
+1.7.10 Thaumcraft-1.7.10-4.2.3.5
+1.7.10 Baubles-1.7.10-1.0.1.10

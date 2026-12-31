@@ -91,8 +91,8 @@ public class ItemMonsterPlacer extends Item {
     public legacyconnector.v1_7_10.net.minecraft.util.IIcon getIconFromDamageForRenderPass(int damage, int pass) {
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             if (pass > 0 && mcc$vanilla == null && iconIndex < 0 && mcc$spots != null) return mcc$spots;
-            if (pass > 0) return EGG_ICONS.registerIcon("minecraft:spawn_egg_overlay");
-            if (mcc$vanilla != null) return EGG_ICONS.registerIcon("minecraft:spawn_egg");
+            if (pass > 0) return EGG_ICONS.mcc$vanillaIcon("spawn_egg_overlay");
+            if (mcc$vanilla != null) return EGG_ICONS.mcc$vanillaIcon("spawn_egg");
         }
         return super.getIconFromDamageForRenderPass(damage, pass);
     }

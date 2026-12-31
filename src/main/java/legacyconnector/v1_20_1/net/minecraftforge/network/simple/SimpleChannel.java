@@ -70,8 +70,12 @@ public class SimpleChannel {
         });
         synchronized (CHANNELS) {
             CHANNELS.add(this);
+            for (SimpleChannel c : CHANNELS) if (c.name.equals(name)) c.siblings = null;
         }
     }
+
+    /** What {@link #siblings()} found; null after a channel of this name was created. Every packet asks. */
+    private volatile List<SimpleChannel> siblings;
 
     /**
      * The channels of one name, in creation order. Forge kept one {@code NetworkInstance} per name and a second {@code SimpleChannel} built on it (a library
@@ -80,11 +84,20 @@ public class SimpleChannel {
      * the first channel registers it and a packet goes to all of them ({@link #handle}).
      */
     private List<SimpleChannel> siblings() {
+        List<SimpleChannel> known = siblings;
+        if (known != null) return known;
         List<SimpleChannel> out = new ArrayList<>();
         synchronized (CHANNELS) {
             for (SimpleChannel c : CHANNELS) if (c.name.equals(name)) out.add(c);
+            return siblings = List.copyOf(out);
         }
-        return out;
+    }
+
+    /** Adds every channel's name and version to {@code out}. */
+    public static void versions(java.util.Map<ResourceLocation, String> out) {
+        synchronized (CHANNELS) {
+            for (SimpleChannel c : CHANNELS) out.putIfAbsent(c.name, c.version == null ? "" : c.version);
+        }
     }
 
     /** The first channel created under this name, or null: {@code NetworkRegistry.findTarget}. */
@@ -516,10 +529,7 @@ public class SimpleChannel {
     public <MSG> void sendTo(MSG message, net.minecraft.network.Connection manager, NetworkDirection direction) {
         logFlightTrace("sendTo", message, direction.name());
         if (ChannelIds.refused(name)) return;
-        Payload payload = wrap(message);
-        manager.send(direction == NetworkDirection.PLAY_TO_SERVER || direction == NetworkDirection.LOGIN_TO_SERVER
-                ? new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(payload)
-                : new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(payload));
+        manager.send(toVanillaPacket(message, direction));
     }
 
     public <MSG> void reply(MSG message, NetworkEvent.Context context) {
@@ -530,7 +540,10 @@ public class SimpleChannel {
     }
 
     public net.minecraft.network.protocol.Packet<?> toVanillaPacket(Object message, NetworkDirection direction) {
-        return new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(wrap(message));
+        Payload payload = wrap(message);
+        return direction == NetworkDirection.PLAY_TO_SERVER || direction == NetworkDirection.LOGIN_TO_SERVER
+                ? new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(payload)
+                : new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(payload);
     }
 
     /** Forge 1.20.1's answer from the connection's channel list: whether the other side has this channel (NeoForge negotiates the payload types the same way). */

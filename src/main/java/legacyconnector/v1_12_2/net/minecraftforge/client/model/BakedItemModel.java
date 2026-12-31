@@ -25,6 +25,10 @@ public class BakedItemModel implements IBakedModel {
     protected final ItemOverrideList overrides;
     protected final IBakedModel guiModel;
 
+    public BakedItemModel(ImmutableList<BakedQuad> quads, TextureAtlasSprite particle, ImmutableMap<TransformType, TRSRTransformation> transforms, ItemOverrideList overrides) {
+        this(quads, particle, transforms, overrides, true);
+    }
+
     public BakedItemModel(ImmutableList<BakedQuad> quads, TextureAtlasSprite particle, ImmutableMap<TransformType, TRSRTransformation> transforms, ItemOverrideList overrides,
             boolean untransformed) {
         this.quads = quads;

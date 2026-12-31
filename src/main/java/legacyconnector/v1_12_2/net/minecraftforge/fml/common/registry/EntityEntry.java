@@ -3,6 +3,7 @@ package legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry;
 import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry;
+import org.kylebeep.legacyconnector.util.Declared;
 
 /** A registered entity type: its class and name (spawning legacy entities needs the entity bridge). */
 public class EntityEntry extends IForgeRegistryEntry.Impl<EntityEntry> {
@@ -77,9 +78,10 @@ public class EntityEntry extends IForgeRegistryEntry.Impl<EntityEntry> {
     public Entity newInstance(World world) {
         if (mcc$factory != null) return mcc$factory.apply(world);
         try {
-            var ctor = cls.getConstructor(World.class);
+            var ctor = Declared.publicConstructor(cls, World.class);
             return ctor.newInstance(world);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.core.degraded.FailedCalls.report(cls, "the entity could not be made", e);
             return null;
         }
     }

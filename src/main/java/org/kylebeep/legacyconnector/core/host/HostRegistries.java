@@ -16,6 +16,11 @@ public final class HostRegistries {
         return registry.get(id);
     }
 
+    /** {@link #get(Registry, ResourceLocation)} finds an entry of that name, also under one it had before (an alias), which {@code containsKey} does not know. */
+    public static boolean has(Registry<?> registry, ResourceLocation id) {
+        return id != null && registry.containsKey(registry.resolve(id));
+    }
+
     public static <T> T get(Registry<T> registry, ResourceKey<T> key) {
         return registry.get(key);
     }

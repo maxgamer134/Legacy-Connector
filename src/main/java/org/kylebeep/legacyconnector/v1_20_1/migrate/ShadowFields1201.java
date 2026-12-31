@@ -29,6 +29,14 @@ public final class ShadowFields1201 {
         }
     }
 
+    private static final VarHandle SYNCED_HOLDER = handle(net.minecraft.network.syncher.SynchedEntityData.class, "entity",
+            net.minecraft.network.syncher.SyncedDataHolder.class);
+
+    /** 1.20.1 {@code SynchedEntityData.entity}: the holder of the data, which 1.21.1 types as an interface; null when that is no entity. */
+    public static net.minecraft.world.entity.Entity syncedEntity(net.minecraft.network.syncher.SynchedEntityData data) {
+        return SYNCED_HOLDER != null && SYNCED_HOLDER.get(data) instanceof net.minecraft.world.entity.Entity entity ? entity : null;
+    }
+
     /** 1.20.1 {@code ApplyBonusCount.enchantment}. */
     @SuppressWarnings("unchecked")
     public static LegacyEnchantment bonusEnchantment(ApplyBonusCount function) {

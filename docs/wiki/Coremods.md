@@ -21,6 +21,8 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
    every method before and after and records each static hook call the transformer inserted, with a **site key**
    (`<class>.<method><desc>#head-cancel | tail | const:<v> | replace:<call> | after:<insn> | cancel-after:<insn>`), in
    `.legacyconnector/cache/coremod-hooks-<mc>.txt`. Classes, fields and methods a transformer *adds* are recorded in `coremod-structure-<mc>.txt`.
+   A constant the transformer passes to its own hook (an id that tells one method which place called it) names no place: the hook is keyed by where it sits and
+   the constant is listed with it (ninth column) and passed again; `const:` is a number of the game's method that the hook receives or replaces.
 2. **Replay (runtime).** A **place** is a generic mixin or event at the equivalent spot of 1.21.1 that is a no-op unless a hook is listed for its site key.
    When one is, the hook method of the translated mod is bound (parameters by type, to the values the place offers) and applied as cancel, notify, modify or
    replace. A helper of the mod's own at the site (`(ZZ)Z`, `(FF)F`...) combines the hook's answer with the vanilla value.
@@ -34,6 +36,13 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      is the patched 1.7.10 tick's, per plant (light and chance of crops, stems and saplings; the chance of cocoa, nether wart and mushrooms; none for sugar
      cane and cactus); vanilla plants go through `PlantGrowthHookMixin` (NeoForge's `canCropGrow`), `PlantLightHookMixin` (the light read of crops and stems), `SaplingGrowthHookMixin` and
      `MushroomGrowthHookMixin`, a legacy mod's own plant through the shim's `updateTick` (client scenario `applecore1710-growth`).
+   - Heads of short methods (`CoremodSitesHeads`, for 1.7.10 and 1.12.2): `World.setBlock` (1.7.10),
+     `FoodStats.addStats(food, modifier)` (its end too), `EntityLivingBase.heal` with the amount, `BlockCactus.canBlockStay`, `TileEntityFurnace.isItemFuel` and
+     `addEffect` of the particle engine (particles of the mods only: the game's own have no legacy view). In a method that answers true or false the hook list
+     says what the transformer returned on the hook's answer (`answers:itself`, `answers:true:0`...), and the place answers that. `World.setBlock` is asked for
+     changes in a level, not for what generators write into chunks that are being made.
+     There is no place at the head of `World.computeLightValue`: 1.7.10 asked it for every position the light spread to, one block at a time, while 1.21.1's
+     engine (and those of performance mods) spreads light in queues without asking a block again; a hook there would have to be asked for every step of all lighting.
    - 1.7.10 hunger places (`CoremodSitesFood`): a coremod that reworks hunger (AppleCore) rewrites `FoodStats.onUpdate` around its hooks: ALLOW/DEFAULT/DENY
      in front of the exhaustion, heal and starvation conditions, the deltas read off the objects its hooks answer with, an exhaustion limit from a hook
      (compared with "at least"), and a starvation timer of its own (the field it added, which its API reaches by reflection: `CoremodState`). While such
@@ -48,6 +57,8 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      list's op column names the getter (`instance:<owner>.<name><desc>`, loader `CoremodHookDiscovery.INSTANCE`), and the place calls the getter for
      the receiver at every call (a handler made late is found). The diff can split such an edit where it kept an instruction of the method between
      the getter and the call; the search goes on into the method's next edits.
+   - The fuel hook (`TileEntityFurnace.isItemFuel`) is asked by the shims' furnace and fuel slot and by the modern furnace's `canPlaceItem` / `isFuel` and
+     its window. As in the old games the burn time is not part of it: an item only the hook calls fuel goes into the slot and does not burn. Unit tests only.
    - 1.7.10 collision places (`CoremodSitesCollision`), for coremods that let a block's box reach into other blocks' space (MalisisCore's chunk
      collision): `World.rayTraceBlocks` (start and returns) -> the end of `BlockGetter.clip` on a level, asked once for the game's hit (a miss
      offered as none); the boxes added after the blocks' own in `getCollidingBoundingBoxes` -> appended to `getBlockCollisions` during an
@@ -139,6 +150,20 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
    - `GuiInventory.drawEntityOnScreen`, right after the scale: a hook's model lift (Fisk's Superheroes answers `yOffset - 1.62`; only the local client
      player had yOffset 1.62 in 1.7.10, and its legacy view keeps it) -> `INVENTORY_ENTITY_LIFT`, added to the post-scale model translation of
      `renderEntityInInventoryFollowsAngle` (`InventoryScreenEntityHookMixin`). Client scenario `fisk1710-inventory-lift`.
+   - Code a coremod put at the start of a method or before its returns, in a method only legacy mods call (`NBTTagCompound.hasNoTags`,
+     `TileEntityBanner.getPatterns`): no place is written for it. The loader copies it into the shim's method (`CoremodMethodEnds`, a generated mixin
+     `<Class>Ends` in the coremod's jar, for 1.7.10 and 1.12.2). It asks `CoremodShimPlaces` first and does nothing when a place of the modern game, or the modern
+     game itself, has the hook. A method no coremod changes has no extra code. Left to the places: changes inside a method, code that writes a parameter,
+     has a switch or a lambda, throws, or reads the method's own variables; the loader's debug log names them. Where the modern game does the work of such a
+     method there are places too (`CoremodEnds1122`: `FunctionManager.update`, `KeyBinding.isKeyDown`, `Biome.canRain`; the ends of the profiler's section
+     switch and the start of `EnchantmentHelper.getEnchantmentLevel`), with mixins applied only for such a hook. Of Forge's own classes only the ones
+     in `CoremodHookScan.FORGE_CLASSES` are shown to the coremods, under the names their jar has for Minecraft's, as Minecraft's own are: `TerrainGen` (code
+     at the start and the returns runs in the shim's method, and a sapling of the game asks `saplingGrowTree` when a coremod hooks it or a mod listens to its event)
+     and the loading screen's colours.
+   - What a transformer noted in static fields while it patched Minecraft (`coremod-state-<mc>.txt`, `CoremodStatics`): the original had one copy of a
+     coremod's classes, here the game loads a second one, which gets the changed fields once the coremod plugins are set up (`CoremodStaticState`). Values:
+     primitives, strings, enum constants, arrays, atomics and the JDK's collections of these; a class that changed a field of another kind keeps its own. What it
+     notes about other mods' classes is not carried.
    - Places that 1.21's chunk meshing threads reach (`SKY_LIGHT`, `SIDE_RENDERED`; 1.7.10 meshed on the client thread) run their hooks one call at
      a time, and a hook that fails off the client thread makes the place answer its own value there for 10 s (`CoremodSites.Client.meshing`; logged
      at most once a minute). Client scenario `fisk1710-meshing-guard`.
@@ -148,6 +173,29 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      (`ServerConfigurationManager.updateTimeAndWeatherForPlayer`, `PlayerList.sendLevelInfo`) and the start of `ModelRenderer.render` (the shim's).
      The connection offered is the shim's one `NetHandlerPlayClient`, which carries what the coremods added to it (generated mixins). Client
      scenario `xaero1710-net`.
+  - 1.12.2 getters of the game's own classes that a coremod changed in place on the shim class (`CoremodGetters1122`): the modern game asks the jump power
+    (`getJumpUpwardsMotion`), the enchantability of its items, how many items its blocks drop (`BlockDropsEvent`; explosions and a changed `getItemDropped`
+    or `damageDropped` still follow the loot table; a changed plain number also counts without Fortune, where the table of 1.12.2's drops answers for the
+    other blocks) and the moon phase with the brightness that follows from it, only for classes in the loader's swap list, read once at start.
+  - 1.12.2 gravity places take a hook that stands in for the number and one put right after its load, which gets the number (`#after:ldc`, as 1.7.10's
+    `GRAVITY`). `MobSpawnerBaseLogic.isActivated`: `SPAWNER_ASKED` (its head) and `SPAWNER_ACTIVE` (its end), on
+    `BaseSpawner.isNearPlayer`, for spawner blocks and minecarts.
+  - A hook at the head of a method that answers true or false is a condition (`if (Hooks.disabled(this)) return false;`), not the method's answer. The
+    list's op column says what the method returned on it (`answers:true:0`, `answers:itself`; loader `CoremodHookDiscovery.ANSWERS`), and
+    `Site.answers(...)` gives that, or null when the method went on.
+  - 1.12.2 methods every class of a family has, hooked at their start or end (`CoremodAsked1122`): the places are made from the hook list, one per class it
+    names, and asked where the modern game asks its own object: `Container.canInteractWith` (where a player's tick or a click asks the menu),
+    `Render.getEntityTexture` (`LivingEntityRenderer.getRenderType`, so the layers drawn over a mob keep their textures; a player's renderer is found by its skin model) and
+    `initGui` of the game's screens (around the building of their button list, before `InitGuiEvent.Post`; the hooks of the classes above run where the
+    screen's own `initGui` called theirs). `Biome.getTemperature(pos)` (`TEMPERATURE`, outside the game's cache) and
+    `NetHandlerPlayServer.processChatMessage` (`CHAT`: chat and commands, on the server thread before and after the message; it cannot stop one). The
+    temperature and texture mixins are applied only with such a hook.
+  - 1.12.2 starts and ends of methods many coremods patch (`CoremodSitesMore1122`): `World.setBlockState` (`BLOCK_CHANGING`, on `Level.setBlock`; blocks
+    placed by world generation go through the generation region and do not ask it), `EntityPlayer.onUpdate` and `updateSize` (`PLAYER_TICK_START`,
+    `PLAYER_SIZE_UPDATED`, `PLAYER_TICK_END`, on NeoForge's player tick events), `EntityPlayer.getEyeHeight` (`PLAYER_EYE_HEIGHT` for a hook that gives the
+    height or null, `PLAYER_EYE_HEIGHT_CHANGED` for one that changes it; the mixin on `Entity.getEyeHeight` and `getEyeY` is applied only with such a hook),
+    `EntityItem.attackEntityFrom` (`ITEM_ENTITY_HURT`, wherever at its start; the damage ends only when the method returned). `ModelBiped.setRotationAngles`: `BIPED_ANGLES` also takes hooks put before or
+    inside the last statement; `RenderItem.renderItem` right after the quads: `ITEM_QUADS_DRAWN`.
    - 1.12.2 places: `CoremodSites1122` and `CoremodSitesMore1122` (declared with 1.12.2 types on the same lists and binding); 1.12.2 places that 1.21
      handles itself (performance replacements, fixes of 1.12.2 bugs) are in `CoremodNative1122`, the 1.12.2 half of the `NATIVE` map.
      Client places for Galacticraft's fog colour (`ViewportEvent.ComputeFogColor`, `ClientEvents1122`), sky colour (`ClientLevel.getSkyColor`), lightmap sun brightness (`LightTexture` redirect of `getSkyDarken`) and third-person distance (`Camera.getMaxZoom` argument); gated only, not seen in a client.
@@ -302,8 +350,7 @@ Each class below is a reason for "no equivalent"; examples are real sites.
 - **Engine fixes the modern game does natively.** CoFH Core's stacking, collision-box and texture-tick patches; the 1.7.10 engine problem no longer exists.
   The 1.7.10 places whose hooks were only performance replacements or fixes of 1.7.10's bugs and limits are listed in `CoremodSitesWorld.NATIVE`
   with what handles them (1.21 itself, or the shim where it stands in for the 1.7.10 class); the start-up line counts them as handled, not missing,
-  and the full report lists each one. So is a switch for something 1.21 no longer has: the void fog particles near bedrock
-  (`WorldType.hasVoidParticles`, removed in 1.8), where the switched-off result already holds.
+  and the full report lists each one.
 - **Pre-1.7 only methods** with no single 1.7.10 counterpart (`World.getBlockId`, a 1.6.4 method whose 1.7.10 version takes other arguments). The numeric-id
   clash reporter in `Block.<init>(int, Material)` is in `NATIVE`: the id facade has no clashes to report.
 - **Data model differences** where the hook edits legacy data (the enchantment list above, the peaceful regeneration constants as event objects).

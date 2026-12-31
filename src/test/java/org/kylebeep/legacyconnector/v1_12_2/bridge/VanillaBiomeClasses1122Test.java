@@ -226,4 +226,61 @@ class VanillaBiomeClasses1122Test {
         assertEquals(5, new BiomeMesa(-1, false, true).decorator.treesPerChunk);
         for (Biome b : new Biome[] {new BiomeBeach(-1), new BiomeStoneBeach(-1), new BiomeRiver(-1), new BiomeMushroomIsland(-1)}) assertNotNull(b.decorator);
     }
+
+    /** Without its poppy the plains may not leave the choice to the game, which could plant one. */
+    @Test
+    void aFlowerAModTookAway() throws Exception {
+        var plains = Biomes.PLAINS;
+        var field = Biome.class.getDeclaredField("flowers");
+        field.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var flowers = (List<Object>) field.get(plains);
+        var before = List.copyOf(flowers);
+        var poppy = Blocks.RED_FLOWER.getDefaultState();
+        var seen = new ArrayList<IBlockState>();
+        var world = new testmod1122.HostHooks1122.OneBiomeWorld() {
+            @Override
+            public boolean setBlockState(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, IBlockState state, int flags) {
+                return seen.add(state);
+            }
+        };
+        try {
+            assertTrue(flowers.removeIf(f -> f instanceof Biome.FlowerEntry e && e.state == poppy));
+            assertEquals(before.size() - 1, flowers.size());
+            for (int i = 0; i < 64; i++) {
+                assertTrue(plains.mcc$plantAdded(world, new Random(i), new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(0, 64, 0)), "draw " + i);
+            }
+            assertEquals(false, seen.contains(poppy));
+        } finally {
+            flowers.clear();
+            flowers.addAll(before);
+        }
+    }
+
+    /** Bone meal: a flower a mod added to one of the game's biomes comes by its weight, the others are left to the game. */
+    @Test
+    void flowersAModAdds() throws Exception {
+        var plains = Biomes.PLAINS;
+        assertEquals(false, plains.mcc$flowersChanged());
+        var seen = new ArrayList<IBlockState>();
+        var world = new testmod1122.HostHooks1122.OneBiomeWorld() {
+            @Override
+            public boolean setBlockState(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, IBlockState state, int flags) {
+                return seen.add(state);
+            }
+        };
+        var pos = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(0, 64, 0);
+        var field = Biome.class.getDeclaredField("flowers");
+        field.setAccessible(true);
+        var flowers = (List<?>) field.get(plains);
+        plains.addFlower(Blocks.STONE.getDefaultState(), 1000000);
+        try {
+            assertTrue(Vanilla1122.flowersChanged());
+            assertTrue(plains.mcc$plantAdded(world, new Random(3), pos));
+            assertEquals(List.of(Blocks.STONE.getDefaultState()), seen);
+        } finally {
+            flowers.remove(flowers.size() - 1);
+        }
+        assertEquals(false, plains.mcc$flowersChanged());
+    }
 }

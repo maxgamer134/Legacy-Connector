@@ -18,7 +18,7 @@ public class TileEntityPiston extends TileEntity {
     private boolean shouldHeadBeRendered;
     private float progress;
     private float lastProgress;
-    private final PistonMovingBlockEntity mcc$moving;
+    private PistonMovingBlockEntity mcc$moving;
 
     public TileEntityPiston() {
         this.mcc$moving = null;
@@ -36,6 +36,13 @@ public class TileEntityPiston extends TileEntity {
     /** View of a modern moving piston. */
     public TileEntityPiston(PistonMovingBlockEntity moving) {
         this.mcc$moving = moving;
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof PistonMovingBlockEntity moving)) return;
+        mcc$moving = moving;
     }
 
     public Block getStoredBlockID() {
@@ -108,12 +115,29 @@ public class TileEntityPiston extends TileEntity {
         }
         if (lastProgress < 1.0F && worldObj != null) {
             lastProgress = progress = 1.0F;
-            worldObj.removeTileEntity(xCoord, yCoord, zCoord);
-            invalidate();
-            if (worldObj.getBlock(xCoord, yCoord, zCoord) == legacyconnector.v1_7_10.net.minecraft.init.Blocks.piston_extension && storedBlock != null) {
-                worldObj.setBlock(xCoord, yCoord, zCoord, storedBlock, storedMetadata, 3);
-                worldObj.notifyBlockOfNeighborChange(xCoord, yCoord, zCoord, storedBlock);
-            }
+            mcc$setDown();
+        }
+    }
+
+    private void mcc$setDown() {
+        worldObj.removeTileEntity(xCoord, yCoord, zCoord);
+        invalidate();
+        if (worldObj.getBlock(xCoord, yCoord, zCoord) == legacyconnector.v1_7_10.net.minecraft.init.Blocks.piston_extension && storedBlock != null) {
+            worldObj.setBlock(xCoord, yCoord, zCoord, storedBlock, storedMetadata, 3);
+            worldObj.notifyBlockOfNeighborChange(xCoord, yCoord, zCoord, storedBlock);
+        }
+    }
+
+    /** {@code func_145863_a}: takes along what stands where the block is now. */
+    private void mcc$push(float progress, float by) {
+        if (!(legacyconnector.v1_7_10.net.minecraft.init.Blocks.piston_extension instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockPistonMoving moving)) return;
+        var box = moving.func_149964_a(worldObj, xCoord, yCoord, zCoord, storedBlock, extending ? 1.0F - progress : progress - 1.0F, storedOrientation);
+        if (box == null) return;
+        for (Object o : new java.util.ArrayList<>(worldObj.getEntitiesWithinAABBExcludingEntity(null, box))) {
+            ((legacyconnector.v1_7_10.net.minecraft.entity.Entity) o).moveEntity(
+                    by * legacyconnector.v1_7_10.net.minecraft.util.Facing.offsetsXForSide[storedOrientation],
+                    by * legacyconnector.v1_7_10.net.minecraft.util.Facing.offsetsYForSide[storedOrientation],
+                    by * legacyconnector.v1_7_10.net.minecraft.util.Facing.offsetsZForSide[storedOrientation]);
         }
     }
 
@@ -122,10 +146,13 @@ public class TileEntityPiston extends TileEntity {
         if (mcc$moving != null) return;
         lastProgress = progress;
         if (lastProgress >= 1.0F) {
-            clearPistonTileEntity();
+            if (worldObj == null) return;
+            mcc$push(1.0F, 0.25F);
+            mcc$setDown();
         } else {
             progress += 0.5F;
             if (progress >= 1.0F) progress = 1.0F;
+            if (extending && worldObj != null) mcc$push(progress, progress - lastProgress + 0.0625F);
         }
     }
 
@@ -145,16 +172,24 @@ public class TileEntityPiston extends TileEntity {
         tag.setInteger("blockId", Block.getIdFromBlock(getStoredBlockID()));
         tag.setInteger("blockData", getBlockMetadata());
         tag.setInteger("facing", getPistonOrientation());
-        tag.setFloat("progress", lastProgress);
+        tag.setFloat("progress", func_145860_a(0.0F)); // the last tick's
         tag.setBoolean("extending", isExtending());
     }
 
     /** The modern moving piston this legacy one becomes when legacy code puts it at a moving-piston block. */
-    public net.minecraft.world.level.block.entity.BlockEntity mcc$toModern(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
-        if (mcc$moving != null) return mcc$moving;
-        if (storedBlock == null) return null;
-        var moved = BlockBridge.toModern(storedBlock, storedMetadata);
-        var direction = net.minecraft.core.Direction.from3DDataValue(storedOrientation);
-        return net.minecraft.world.level.block.piston.MovingPistonBlock.newMovingBlockEntity(pos, state, moved, direction, extending, shouldHeadBeRendered);
+    public net.minecraft.world.level.block.entity.BlockEntity mcc$toModern(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.core.HolderLookup.Provider registries) {
+        if (mcc$moving != null && mcc$moving.getBlockPos().equals(pos) && !mcc$moving.isRemoved()) return mcc$moving;
+        if (mcc$moving == null && storedBlock == null) return null;
+        var moved = mcc$moving != null ? mcc$moving.getMovedState() : BlockBridge.toModern(storedBlock, storedMetadata);
+        var direction = net.minecraft.core.Direction.from3DDataValue(getPistonOrientation());
+        var made = net.minecraft.world.level.block.piston.MovingPistonBlock.newMovingBlockEntity(pos, state, moved, direction, isExtending(), shouldPistonHeadBeRendered());
+        float under = func_145860_a(0.0F);
+        if (under > 0.0F && registries != null) {
+            var tag = made.saveCustomOnly(registries);
+            tag.putFloat("progress", under);
+            made.loadCustomOnly(tag, registries);
+        }
+        return made;
     }
 }

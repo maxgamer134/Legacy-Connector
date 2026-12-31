@@ -80,6 +80,11 @@ public final class MiddleClientCompat {
         return player.getSkin().capeTexture();
     }
 
+    /** 1.20.1's body: {@code getCapeLocation() != null}. */
+    public static boolean isCapeLoaded(PlayerInfo info) {
+        return getCapeLocation(info) != null;
+    }
+
     /** To 1.20.1 whether the player has a list entry, not whether there is a cape; a mod's own player class may answer itself. */
     public static boolean isCapeLoaded(AbstractClientPlayer player) {
         return player instanceof LegacyCapeLoaded1201 own ? own.isCapeLoaded() : LegacyPlayerSkin1201.gameCapeLoaded(player);
@@ -408,5 +413,22 @@ public final class MiddleClientCompat {
         String name = context == null ? null : context.getModelName();
         net.minecraft.resources.ResourceLocation id = name == null ? null : net.minecraft.resources.ResourceLocation.tryParse(name.replace('#', '_'));
         return id != null ? id : net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "unnamed_geometry");
+    }
+
+    // ---- glyph bounds: 1.20.1 measured a glyph's upper edge 3 below the line's (BakedGlyph drew at up - 3), 1.21.1 measures it from the line
+
+    /** {@code SheetGlyphInfo.getUp()}. */
+    public static float glyphUp(com.mojang.blaze3d.font.SheetGlyphInfo glyph) {
+        return glyph.getTop() + 3.0F;
+    }
+
+    /** {@code SheetGlyphInfo.getDown()}. */
+    public static float glyphDown(com.mojang.blaze3d.font.SheetGlyphInfo glyph) {
+        return glyph.getBottom() + 3.0F;
+    }
+
+    /** {@code SheetGlyphInfo.getBearingY()}, the same edge. */
+    public static float glyphBearingY(com.mojang.blaze3d.font.SheetGlyphInfo glyph) {
+        return 10.0F - glyph.getBearingTop();
     }
 }

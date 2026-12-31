@@ -99,9 +99,15 @@ public final class LegacyBlockEntityRenderer1122 implements BlockEntityRenderer<
                 }
                 if (LatePasses.running()) LatePasses.state(true);
                 boolean audit = org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampling(renderer.getClass());
-                long quads0 = audit ? RenderContext.quadCount() : 0;
-                dispatcher.render(te, x, y, z, partialTick, -1, 1.0F);
-                if (audit) org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampled("tile entity", renderer.getClass(), RenderContext.quadCount() - quads0, RenderContext.texture());
+                long quads0 = audit ? RenderContext.quadCount() : 0, draws0 = audit ? RenderContext.drawCount() : 0;
+                // the frame's batch, open around the tile entities of a pass: a tile that says it has a fast renderer is drawn as one
+                dispatcher.preDrawBatch();
+                try {
+                    dispatcher.render(te, x, y, z, partialTick, -1, 1.0F);
+                } finally {
+                    dispatcher.drawBatch(pass);
+                }
+                if (audit) org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampled("tile entity", renderer.getClass(), RenderContext.quadCount() - quads0, RenderContext.drawCount() - draws0, RenderContext.texture());
             }
             if (stage >= 0 && !LatePasses.running() && BreakingCracks1122.drawnByRenderer(te)) {
                 double cx = x, cy = y, cz = z;
@@ -160,6 +166,7 @@ public final class LegacyBlockEntityRenderer1122 implements BlockEntityRenderer<
         AABB around = new AABB(p.getX() - 1, p.getY() - 1, p.getZ() - 1, p.getX() + 2, p.getY() + 2, p.getZ() + 2);
         TileEntity te = be.legacy();
         if (te == null || org.kylebeep.legacyconnector.core.VirtualLevels.isVirtual(be.getLevel())) return around;
+        if (TileEntityRendererDispatcher.instance.getRenderer(te) == null) return around; // 1.12.2 listed only tiles with a renderer: pipes and machines were not asked
         try {
             var box = te.getRenderBoundingBox();
             if (box == null) return around;

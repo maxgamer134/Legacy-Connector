@@ -127,6 +127,16 @@ public final class DroppedItemLook {
         if (!custom.shouldUseRenderHelper(ItemRenderType.ENTITY, stack, ItemRendererHelper.ENTITY_BOBBING)) GL11.glTranslatef(0.0F, -bob, 0.0F);
         boolean cube = custom.shouldUseRenderHelper(ItemRenderType.ENTITY, stack, ItemRendererHelper.BLOCK_3D);
         if (textures != null) textures.bindTexture(stack.getItemSpriteNumber() == 0 ? TextureMap.locationBlocksTexture : TextureMap.locationItemsTexture);
+        RenderContext.setSheet(LegacyItemRenderer.ownSheet(stack)); // after the bind, which forgets it: 1.4.7/1.5.2 renderers draw tile numbers of it
+        try {
+            drawn(custom, entity, stack, random, blocks, count, cube);
+        } finally {
+            RenderContext.setSheet(null);
+        }
+        return true;
+    }
+
+    private static void drawn(IItemRenderer custom, EntityItem entity, ItemStack stack, Random random, RenderBlocks blocks, int count, boolean cube) {
         Block block = stack.getItem() instanceof ItemBlock ? Block.getBlockFromItem(stack.getItem()) : null;
         if (cube || block != null && RenderBlocks.renderItemIn3d(block.getRenderType())) {
             float scale = block == null ? 0.5F : blockScale(block);
@@ -149,7 +159,6 @@ public final class DroppedItemLook {
             GL11.glScalef(0.5F, 0.5F, 0.5F);
             run(custom, stack, blocks, entity);
         }
-        return true;
     }
 
     /** The locks in the order every legacy item draw takes them (see LegacyItemRenderer), then the mod's renderer. */
@@ -166,7 +175,7 @@ public final class DroppedItemLook {
     }
 
     /** Flat block shapes (crossed squares, stems, levers, torches) are drawn at half size, everything else at a quarter. */
-    private static float blockScale(Block block) {
+    static float blockScale(Block block) {
         int type = block.getRenderType();
         return type == 1 || type == 19 || type == 12 || type == 2 ? 0.5F : 0.25F;
     }

@@ -80,12 +80,61 @@ class SpawnRegistry1710Test {
     }
 
     @Test
-    void anEntryInTheBiomesOwnListIsTheFirst() {
+    void addSpawnPutsItsEntriesIntoTheBiomesList() {
         EntityRegistry.addSpawn(ModMob.class, 7, 1, 2, MONSTER, BiomeGenBase.plains);
         BiomeGenBase.plains.getSpawnableList(MONSTER).add(new BiomeGenBase.SpawnListEntry(ModMob.class, 5, 1, 1));
         EntityRegistry.addSpawn(ModMob.class, 9, 3, 4, MONSTER, BiomeGenBase.plains);
-        assertEquals("9/3/4", entries(BiomeGenBase.plains, ModMob.class));
-        assertEquals(List.of(7, 9), weights(BiomeGenBase.plains), "only one entry changes");
+        assertEquals("9/3/4 5/1/1 9/3/4", entries(BiomeGenBase.plains, ModMob.class), "only the first one changes");
+        assertEquals(List.of(9, 9), weights(BiomeGenBase.plains), "the mod's own entry is not one of addSpawn's");
+    }
+
+    @Test
+    void aMobTakenOffTheListByHandSpawnsNoMore() {
+        EntityRegistry.addSpawn(ModMob.class, 7, 1, 2, MONSTER, BiomeGenBase.plains, BiomeGenBase.desert);
+        assertEquals("7/1/2", entries(BiomeGenBase.desert, ModMob.class));
+        BiomeGenBase.desert.getSpawnableList(MONSTER).removeIf(e -> e.entityClass == ModMob.class);
+        assertEquals(List.of(), weights(BiomeGenBase.desert));
+        for (var e : BiomeGenBase.plains.getSpawnableList(MONSTER)) if (e.entityClass == ModMob.class) e.itemWeight = 3;
+        assertEquals(List.of(3), weights(BiomeGenBase.plains));
+    }
+
+    /** A world of a mod's own dimension: its provider names the mobs. */
+    static final class Provided extends legacyconnector.v1_7_10.net.minecraft.world.WorldServer {
+        legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider asked;
+
+        private Provided() {
+            super((net.minecraft.server.level.ServerLevel) null);
+        }
+
+        @Override
+        public legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider getChunkProvider() {
+            return asked;
+        }
+
+        @Override
+        public BiomeGenBase getBiomeGenForCoords(int x, int z) {
+            return BiomeGenBase.desert;
+        }
+    }
+
+    @Test
+    void aRandomCreatureComesFromTheChunkProvider() throws Exception {
+        var world = org.kylebeep.legacyconnector.Allocated.of(Provided.class);
+        world.rand = new java.util.Random(1);
+        var provider = new testmod1710.OwnMobs1710();
+        var entry = new BiomeGenBase.SpawnListEntry(ModMob.class, 1, 1, 1);
+        provider.mobs = List.of(entry);
+        world.asked = provider;
+        for (int i = 0; i < 20; i++) org.junit.jupiter.api.Assertions.assertSame(entry, world.spawnRandomCreature(MONSTER, 0, 64, 0));
+        provider.mobs = null;
+        org.junit.jupiter.api.Assertions.assertNull(world.spawnRandomCreature(MONSTER, 0, 64, 0));
+
+        var server = new legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer(world);
+        legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer.mcc$set$currentChunkProvider(server, provider);
+        org.junit.jupiter.api.Assertions.assertNull(server.getPossibleCreatures(MONSTER, 0, 64, 0), "the mod's generator names none");
+        var plain = org.kylebeep.legacyconnector.Allocated.of(GeneratorProviders1710.Overworld.class);
+        legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer.mcc$set$currentChunkProvider(server, plain);
+        org.junit.jupiter.api.Assertions.assertSame(BiomeGenBase.desert.getSpawnableList(MONSTER), server.getPossibleCreatures(MONSTER, 0, 64, 0));
     }
 
     @Test

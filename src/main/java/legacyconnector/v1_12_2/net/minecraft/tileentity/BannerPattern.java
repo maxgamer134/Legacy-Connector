@@ -54,6 +54,7 @@ public enum BannerPattern {
     private final String[] patterns = new String[3];
     private ItemStack patternItem;
     private final Supplier<ItemStack> mcc$item;
+    private net.minecraft.resources.ResourceLocation mcc$id;
 
     BannerPattern(String name, String id) {
         this.fileName = name;
@@ -107,6 +108,26 @@ public enum BannerPattern {
     public ItemStack getPatternItem() {
         if (patternItem == null && mcc$item != null) patternItem = mcc$item.get();
         return patternItem == null ? ItemStack.EMPTY : patternItem;
+    }
+
+    /** Whether a mod added it (Forge's {@code EnumHelper.addEnum}). */
+    public boolean mcc$added() {
+        return ordinal() > MOJANG.ordinal();
+    }
+
+    /** The game's pattern of this one: the names are the same since; one a mod added has an entry of its own. */
+    public net.minecraft.resources.ResourceLocation mcc$id() {
+        var id = mcc$id;
+        if (id == null) mcc$id = id = mcc$added() ? org.kylebeep.legacyconnector.core.pack.AddedPictures.id("1122", fileName)
+                : net.minecraft.resources.ResourceLocation.withDefaultNamespace(fileName);
+        return id;
+    }
+
+    /** The pattern behind the game's one, or null for one 1.12.2 did not know. */
+    public static BannerPattern mcc$of(net.minecraft.core.Holder<net.minecraft.world.level.block.entity.BannerPattern> modern) {
+        var id = modern.unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
+        for (BannerPattern p : values()) if (p.mcc$id().equals(id)) return p;
+        return null;
     }
 
     public static BannerPattern byHash(String hash) {

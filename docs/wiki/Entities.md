@@ -159,6 +159,18 @@ to do in. The game's own slimes, seen through these classes, keep the game's beh
 - **Melee damage.** 1.0 to 1.2.5 had the field `EntityMob.attackStrength`, 1.3.2 to 1.5.2 the method `getAttackStrength(Entity)`. The shim's `EntityMob` asks both before a hit
   and puts the answer into the attack damage attribute; a mob that states neither keeps its attribute.
 
+## Fake players of old mods
+
+NeoForge's `FakePlayer` refuses `startRiding`, `openMenu` and `openHorseInventory`. Forge's of 1.20.1 had none of these methods, so it did what a player does.
+The fake players an old mod asks the factory for or makes, and those of its own classes, do so again (`FakePlayers1201`, `FakePlayers1201Mixin`); fake players
+of new mods keep NeoForge's answers. The factory hands one player to all who ask with the same level and profile: one an old mod asked for sits and opens
+menus for a new mod too.
+
+- A menu opened so is closed when the server's tick is over, and the player has its own inventory menu again. Forge left it open until the player's next
+  menu; a mod that uses the menu over several ticks therefore finds it closed.
+- The fake players of 1.7.10 and 1.12.2 mods sit, but open no menus: Forge's `openGui` did nothing for them, and they had no connection, without which the
+  game's own `displayGui` failed.
+
 ## Size of players and mobs
 
 A size or eye height a legacy mod writes on a player or a mob of the game (`setSize`, `width`, `height`, `eyeHeight`) is applied through NeoForge's

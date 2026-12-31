@@ -28,8 +28,39 @@ public class ViewFrustum {
         this.createRenderChunks(renderChunkFactory);
     }
 
-    /** The game places its own sections; none are made here. */
+    /** Whether the factory is none or one of 1.12.2's two: the game's sections stand for their chunks. */
+    static boolean mcc$gamesOwn(IRenderChunkFactory factory) {
+        return factory == null || factory.getClass() == legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.VboChunkFactory.class
+                || factory.getClass() == legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.ListChunkFactory.class;
+    }
+
+    /** The game places its own sections, none are made here for it; a mod's factory makes the whole grid, in 1.12.2's order. */
     protected void createRenderChunks(IRenderChunkFactory renderChunkFactory) {
+        if (mcc$gamesOwn(renderChunkFactory)) return;
+        mcc$own = new RenderChunk[countChunksX * countChunksY * countChunksZ];
+        mcc$ofFactory = true;
+        int made = 0;
+        for (int x = 0; x < countChunksX; x++) {
+            for (int y = 0; y < countChunksY; y++) {
+                for (int z = 0; z < countChunksZ; z++) {
+                    RenderChunk chunk = renderChunkFactory.create(world, renderGlobal, made++);
+                    mcc$own[(z * countChunksY + y) * countChunksX + x] = chunk;
+                    if (chunk != null) chunk.setPosition(x * 16, y * 16, z * 16);
+                }
+            }
+        }
+    }
+
+    /** The grid was made by a mod's factory: a change marks its chunks too. */
+    private boolean mcc$ofFactory;
+
+    private void mcc$markOwn(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, boolean immediate) {
+        for (int x = Math.floorDiv(minX, 16); x <= Math.floorDiv(maxX, 16); x++)
+            for (int y = Math.max(0, Math.floorDiv(minY, 16)); y <= Math.min(countChunksY - 1, Math.floorDiv(maxY, 16)); y++)
+                for (int z = Math.floorDiv(minZ, 16); z <= Math.floorDiv(maxZ, 16); z++) {
+                    RenderChunk chunk = mcc$own[(Math.floorMod(z, countChunksZ) * countChunksY + y) * countChunksX + Math.floorMod(x, countChunksX)];
+                    if (chunk != null) chunk.setNeedsUpdate(immediate);
+                }
     }
 
     /** Frees the buffers of the chunks a mod put in the grid itself; the game's sections are the game's to free. */
@@ -51,7 +82,7 @@ public class ViewFrustum {
     @Deprecated
     public RenderChunk[] renderChunks;
 
-    private RenderChunk[] mcc$own;
+    private RenderChunk[] mcc$own; // no initialiser: the constructor fills it through createRenderChunks
 
     public static RenderChunk[] mcc$get$renderChunks(ViewFrustum f) {
         if (f.mcc$own != null) return f.mcc$own;
@@ -93,6 +124,7 @@ public class ViewFrustum {
 
     /** Marks the render chunks of a block range for an update: the game's sections in it. */
     public void markBlocksForUpdate(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, boolean updateImmediately) {
+        if (mcc$ofFactory) mcc$markOwn(minX, minY, minZ, maxX, maxY, maxZ, updateImmediately);
         if (mcc$fromGame) return;
         var lr = net.minecraft.client.Minecraft.getInstance().levelRenderer;
         if (lr == null) return;
@@ -119,8 +151,17 @@ public class ViewFrustum {
         }
     }
 
+    /** The chunk of the grid that stands for the position: null only above and below it, a position beside the grid wraps around. */
     protected RenderChunk getRenderChunk(BlockPos pos) {
-        var section = org.kylebeep.legacyconnector.client.SecondWorldView.gameSectionAt(pos.getX() & ~15, pos.getY() & ~15, pos.getZ() & ~15);
+        if (mcc$own != null) {
+            int y = Math.floorDiv(pos.getY(), 16);
+            if (y < 0 || y >= countChunksY) return null;
+            int at = (Math.floorMod(Math.floorDiv(pos.getZ(), 16), countChunksZ) * countChunksY + y) * countChunksX
+                    + Math.floorMod(Math.floorDiv(pos.getX(), 16), countChunksX);
+            return at < mcc$own.length ? mcc$own[at] : null;
+        }
+        var lr = net.minecraft.client.Minecraft.getInstance().levelRenderer;
+        var section = lr == null || lr.viewArea == null ? null : lr.viewArea.getRenderSectionAt(new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()));
         return section == null ? null : RenderChunk.mcc$view(section);
     }
 }

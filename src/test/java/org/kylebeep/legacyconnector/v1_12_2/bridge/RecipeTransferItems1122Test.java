@@ -116,9 +116,13 @@ class RecipeTransferItems1122Test {
         return IntStream.range(from, to).boxed().toList();
     }
 
+    /** {@code map} names the slots of the container; the packet has the number of the input instead, its place among the crafting slots. */
     private static int run(TestPlayer player, AbstractContainerMenu menu, Map<Integer, Integer> map, List<Integer> grid, List<Integer> inventory, boolean max) {
         var before = count(player, menu);
-        int sets = RecipeTransfer1122.transfer(player, menu, new RecipeTransfer1122.Request(map, grid, inventory, max, true));
+        Map<Integer, Integer> inputs = new LinkedHashMap<>();
+        map.forEach((slot, source) -> inputs.put(grid.indexOf(slot), source));
+        assertFalse(inputs.containsKey(-1), "a slot that is not in the grid");
+        int sets = RecipeTransfer1122.transfer(player, menu, new RecipeTransfer1122.Request(inputs, grid, inventory, max, true));
         assertEquals(before, count(player, menu), "the same items before and after");
         return sets;
     }
@@ -208,12 +212,14 @@ class RecipeTransferItems1122Test {
     // ------------------------------------------------------------------ refused requests
 
     @Test
-    void onlyMenusOfLegacyContainersTakeATransfer() {
+    void onlyLegacyContainersAndTheMenusJei4FilledTakeATransfer() {
         var player = player();
         assertFalse(RecipeTransfer1122.accepts(null));
-        assertFalse(RecipeTransfer1122.accepts(new InventoryMenu(player.getInventory(), true, player)));
-        assertFalse(RecipeTransfer1122.accepts(new CraftingMenu(1, player.getInventory())));
-        assertFalse(RecipeTransfer1122.accepts(new FurnaceMenu(1, player.getInventory())));
+        assertFalse(RecipeTransfer1122.accepts(net.minecraft.world.inventory.ChestMenu.threeRows(1, player.getInventory())));
+        assertFalse(RecipeTransfer1122.accepts(clickedByTheMod(new SimpleContainer(3), new SimpleContainer(9))));
+        assertTrue(RecipeTransfer1122.accepts(new InventoryMenu(player.getInventory(), true, player)));
+        assertTrue(RecipeTransfer1122.accepts(new CraftingMenu(1, player.getInventory())));
+        assertTrue(RecipeTransfer1122.accepts(new FurnaceMenu(1, player.getInventory())));
     }
 
     @Test
@@ -376,7 +382,7 @@ class RecipeTransferItems1122Test {
             filled.addAll(inventory);
             filled.removeIf(i -> menu.getSlot(i).getItem().isEmpty());
             if (!grid.isEmpty() && !filled.isEmpty()) {
-                for (int i = random.nextInt(4); i >= 0; i--) map.put(grid.get(random.nextInt(grid.size())), filled.get(random.nextInt(filled.size())));
+                for (int i = random.nextInt(4); i >= 0; i--) map.put(random.nextInt(grid.size()), filled.get(random.nextInt(filled.size())));
             }
             var before = count(player, menu);
             var request = new RecipeTransfer1122.Request(map, grid, inventory, random.nextBoolean(), random.nextBoolean());

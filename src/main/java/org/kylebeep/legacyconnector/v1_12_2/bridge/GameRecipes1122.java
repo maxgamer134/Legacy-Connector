@@ -98,6 +98,7 @@ public final class GameRecipes1122 {
             }
         }
         if (failed > 0) LOG.warn("{} of the game's recipes are missing in the 1.12.2 recipe registry", failed);
+        byId = null;
         byName = made;
         made.values().forEach(registry::registerVanilla);
     }
@@ -242,6 +243,13 @@ public final class GameRecipes1122 {
         return GAME.containsKey(recipe);
     }
 
+    /** The present ids of the game's recipe that this is, or in whose place a mod registered it; empty for others. */
+    static List<net.minecraft.resources.ResourceLocation> idsOf(IRecipe recipe) {
+        if (recipe.getRegistryName() == null) return List.of();
+        var game = GAME.get(isGame(recipe) ? recipe : replaces(recipe) ? byName.get(recipe.getRegistryName()) : null);
+        return game == null ? List.of() : game.ids();
+    }
+
     /** The recipes in the registry that mods registered. */
     public static int registeredByMods() {
         int n = 0;
@@ -252,6 +260,22 @@ public final class GameRecipes1122 {
     /** Whether a mod's recipe is registered in the place of one of the game's. */
     static boolean replaces(IRecipe recipe) {
         return !isGame(recipe) && byName.containsKey(recipe.getRegistryName()) && Registries1122.RECIPES.containsValue(recipe);
+    }
+
+    /** The entry that stands for a recipe of the game, by the recipe's present id. */
+    private static volatile Map<net.minecraft.resources.ResourceLocation, IRecipe> byId;
+
+    /** Whether the registry still holds the entry of this recipe of the game; true for one 1.12.2 had no entry for. */
+    static boolean answers(net.minecraft.resources.ResourceLocation id) {
+        if (byName.isEmpty()) return true; // never read: nobody removed any
+        var entries = byId;
+        if (entries == null) {
+            entries = new HashMap<>();
+            for (IRecipe entry : byName.values()) for (var each : GAME.get(entry).ids()) entries.put(each, entry);
+            byId = entries;
+        }
+        IRecipe entry = entries.get(id);
+        return entry == null || Registries1122.RECIPES.containsValue(entry);
     }
 
     /** How many of the game's recipes mods took out of the registry without another in their place. */
@@ -274,6 +298,13 @@ public final class GameRecipes1122 {
             for (var id : ids) out.put("data/" + id.getNamespace() + "/recipe/" + id.getPath() + ".json", () -> disabled);
             String at = ids.isEmpty() ? e.getKey().getPath() : ids.get(0).getPath();
             if (written != null) out.put("data/minecraft/recipe/" + at + ".json", () -> written);
+        }
+        // the loom does not make the patterns that mods added; a mod that took the recipe out took it from them too
+        var name = new ResourceLocation("minecraft", "banneraddpattern");
+        if (!Pictures1122.patterns().isEmpty() && byName.get(name) != null && Registries1122.RECIPES.registered(name) == byName.get(name)) {
+            byte[] made = ("{\"type\":\"" + org.kylebeep.legacyconnector.v1_12_2.adapter.LegacyRecipes1122.customType() + "\",\"legacy\":\"" + RecipesBanners.mcc$Added.NAME
+                    + "\"}").getBytes(StandardCharsets.UTF_8);
+            out.put("data/legacyconnector/recipe/banner_add_pattern.json", () -> made);
         }
         if (!removed.isEmpty()) LOG.info("1.12.2 mods removed {} recipe(s) of the game: {}", removed.size(), removed);
         if (!replaced.isEmpty()) LOG.info("1.12.2 mods put their own in the place of {} recipe(s) of the game: {}", replaced.size(), replaced);
@@ -310,7 +341,8 @@ public final class GameRecipes1122 {
 
     private static boolean holds(RecipeManager manager, Game game) {
         var was = game.recipe();
-        if (was == null) return game.ids().stream().anyMatch(id -> manager.byKey(id).filter(h -> h.value().isSpecial()).isPresent());
+        // one the game has no recipe for any more (banner patterns are the loom's) cannot have been taken out of the data packs
+        if (was == null) return game.ids().isEmpty() || game.ids().stream().anyMatch(id -> manager.byKey(id).filter(h -> h.value().isSpecial()).isPresent());
         var holder = manager.byKey(game.ids().get(0)).orElse(null);
         if (holder == null) return false;
         List<net.minecraft.world.item.crafting.Ingredient> cells;

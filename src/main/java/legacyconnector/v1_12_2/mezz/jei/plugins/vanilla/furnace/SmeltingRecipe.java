@@ -19,6 +19,15 @@ public class SmeltingRecipe implements legacyconnector.v1_12_2.mezz.jei.api.reci
         ingredients.setOutput(ItemStack.class, output);
     }
 
+    /** The experience of the result, at the right edge. */
+    @Override
+    public void drawInfo(legacyconnector.v1_12_2.net.minecraft.client.Minecraft minecraft, int recipeWidth, int recipeHeight, int mouseX, int mouseY) {
+        float experience = legacyconnector.v1_12_2.net.minecraft.item.crafting.FurnaceRecipes.instance().getSmeltingExperience(output);
+        if (experience <= 0.0F) return;
+        String text = legacyconnector.v1_12_2.mezz.jei.util.Translator.translateToLocalFormatted("gui.jei.category.smelting.experience", experience);
+        minecraft.fontRenderer.drawString(text, recipeWidth - minecraft.fontRenderer.getStringWidth(text), 0, java.awt.Color.gray.getRGB());
+    }
+
     public List<List<ItemStack>> getInputs() {
         return inputs;
     }

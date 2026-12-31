@@ -70,7 +70,16 @@ class MixinTargetHelpers1201Test {
             String[] f = line.split("\t", -1);
             if (f.length < (call ? 8 : 6)) continue;
             Type[] oldArgs = f[3].trim().startsWith("(") ? Type.getArgumentTypes(f[3].trim()) : new Type[0]; // ":I" is a read of a field
-            Type[] newArgs = Type.getArgumentTypes(f[call ? 6 : 4].trim());
+            String newForm = f[call ? 6 : 4].trim();
+            Type[] newArgs;
+            if (call && FIELD.matcher(newForm).matches()) {
+                newArgs = new Type[0]; // ":I" is a read of a field
+                String was = f[3].trim();
+                if (!FIELD.matcher(was).matches()) problems.add(f[1] + "." + f[2] + ": a field now, and before " + was);
+                checked += fieldHelpers(f, was, newForm, problems);
+            } else {
+                newArgs = Type.getArgumentTypes(newForm);
+            }
             String[] map = f[call ? 7 : 5].split(",", -1);
             if (call) {
                 // a call's values begin with its receiver, unless the row says the method is static
@@ -113,6 +122,26 @@ class MixinTargetHelpers1201Test {
         }
         assertTrue(checked > 50, "helpers checked: " + checked);
         assertTrue(problems.isEmpty(), "M rows whose helper the wrapper cannot call:\n" + String.join("\n", problems));
+    }
+
+    /** The read of a field: a colon and one type. */
+    private static final java.util.regex.Pattern FIELD = java.util.regex.Pattern.compile(":\\[*([ZBCSIJFD]|L[\\w/$]+;)");
+
+    /** {@code val=} makes the old value of the new one, {@code back=} the new one of the old value the handler left and the new one it came from. */
+    private static int fieldHelpers(String[] f, String was, String now, List<String> problems) {
+        int n = 0;
+        for (String flag : (f.length > 9 ? f[9] : "").split(",")) {
+            boolean back = flag.startsWith("back=");
+            if (!back && !flag.startsWith("val=")) continue;
+            String helper = flag.substring(flag.indexOf('=') + 1);
+            int dot = helper.lastIndexOf('.');
+            String cls = helper.substring(0, dot);
+            if (!cls.contains("/")) cls = HELPER_PACKAGE + cls;
+            String o = was.substring(1), w = now.substring(1), want = back ? "(" + o + w + ")" + w : "(" + w + ")" + o;
+            if (!hasStatic(cls, helper.substring(dot + 1), want)) problems.add(f[1] + "." + f[2] + ": no static " + helper + want);
+            n++;
+        }
+        return n;
     }
 
     private static Type[] withReceiver(String owner, Type[] args) {

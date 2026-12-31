@@ -185,6 +185,7 @@ public class Framebuffer {
         if (!renderThread()) return;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeTargetChange();
         if (mcc$target != null) mcc$target.bindWrite(setViewport);
+        if (mcc$target != null && !mcc$isMain) org.kylebeep.legacyconnector.v1_7_10.client.TickDrawing.ownTarget();
         mcc$bound = this;
     }
 

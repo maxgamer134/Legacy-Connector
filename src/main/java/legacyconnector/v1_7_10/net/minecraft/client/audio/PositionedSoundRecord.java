@@ -24,6 +24,14 @@ public class PositionedSoundRecord extends PositionedSound {
         this.zPosF = z;
     }
 
+    /** A sound of the game's own as a mod sees it. */
+    static PositionedSoundRecord mcc$view(ResourceLocation location, float volume, float pitch, boolean repeat, int repeatDelay, ISound.AttenuationType attenuation,
+            float x, float y, float z, SoundCategory category) {
+        PositionedSoundRecord r = new PositionedSoundRecord(location, volume, pitch, repeat, repeatDelay, attenuation, x, y, z);
+        r.mcc$category = category;
+        return r;
+    }
+
     /** A UI sound (button clicks): full volume at the listener, no attenuation. */
     public static PositionedSoundRecord createPositionedSoundRecord(ResourceLocation location, float pitch) {
         return new PositionedSoundRecord(location, 0.25F, pitch, false, 0, ISound.AttenuationType.NONE, 0.0F, 0.0F, 0.0F);

@@ -101,15 +101,18 @@ public class RegistryEvent<T extends IForgeRegistryEntry<T>> extends GenericEven
 
     public static class Register<T extends IForgeRegistryEntry<T>> extends RegistryEvent<T> {
         private final IForgeRegistry<T> registry;
+        /** The name the event was made with; null in the older form without one. */
+        private legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name;
 
         public Register(IForgeRegistry<T> registry) {
             super(registry.getRegistrySuperType());
             this.registry = registry;
         }
 
-        /** The 1.12.0 form: the registry's name is given (the name is derived from the registry type, as in {@link #getName()}). */
+        /** With the registry's name, which {@link #getName()} answers. */
         public Register(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name, IForgeRegistry<T> registry) {
             this(registry);
+            this.name = name;
         }
 
         public IForgeRegistry<T> getRegistry() {
@@ -118,6 +121,7 @@ public class RegistryEvent<T extends IForgeRegistryEntry<T>> extends GenericEven
 
         /** The name of the registry being filled (Forge: {@code minecraft:blocks}, {@code minecraft:entities}, ...); mods switch on it. */
         public legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation getName() {
+            if (name != null) return name;
             Class<T> type = registry.getRegistrySuperType();
             String simple = type == null ? "" : type.getSimpleName();
             String path = switch (simple) {

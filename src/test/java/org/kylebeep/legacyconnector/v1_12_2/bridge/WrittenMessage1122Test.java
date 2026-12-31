@@ -91,4 +91,18 @@ class WrittenMessage1122Test {
         wrapper.registerMessage(new Handler(), Dimensions.class, 0, Side.CLIENT);
         assertNotNull(pipelines(wrapper).get(Side.SERVER).generatePacketFrom(new Dimensions()));
     }
+
+    /** The channel FML's list says is there can be had from it, and it is the wrapper's own. */
+    @Test
+    void aMessageChannelIsInTheList() throws ReflectiveOperationException {
+        var registry = legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE;
+        var wrapper = new SimpleNetworkWrapper("written1122c");
+        for (Side side : Side.values()) {
+            org.junit.jupiter.api.Assertions.assertTrue(registry.hasChannel("written1122c", side));
+            var listed = registry.getChannel("written1122c", side);
+            assertNotNull(listed);
+            org.junit.jupiter.api.Assertions.assertSame(pipelines(wrapper).get(side), listed);
+            org.junit.jupiter.api.Assertions.assertNull(registry.getChannel("written1122-none", side));
+        }
+    }
 }

@@ -6,23 +6,23 @@ import legacyconnector.v1_12_2.mcjty.theoneprobe.api.IProbeConfig;
 public class ProbeConfig implements IProbeConfig {
     private int rfMode = 1;
     private int tankMode = 1;
-    private ConfigMode leverSetting = ConfigMode.EXTENDED;
+    private ConfigMode leverSetting = ConfigMode.NORMAL;
     private ConfigMode horseStatSetting = ConfigMode.EXTENDED;
     private ConfigMode animalOwnerSetting = ConfigMode.EXTENDED;
-    private ConfigMode brewStandSetting = ConfigMode.EXTENDED;
-    private ConfigMode mobSpawnerSetting = ConfigMode.EXTENDED;
+    private ConfigMode brewStandSetting = ConfigMode.NORMAL;
+    private ConfigMode mobSpawnerSetting = ConfigMode.NORMAL;
     private ConfigMode tankSetting = ConfigMode.EXTENDED;
-    private ConfigMode modName = ConfigMode.EXTENDED;
-    private ConfigMode harvestLevel = ConfigMode.EXTENDED;
-    private ConfigMode canBeHarvested = ConfigMode.EXTENDED;
-    private ConfigMode cropPercentage = ConfigMode.EXTENDED;
+    private ConfigMode modName = ConfigMode.NORMAL;
+    private ConfigMode harvestLevel = ConfigMode.NORMAL;
+    private ConfigMode canBeHarvested = ConfigMode.NORMAL;
+    private ConfigMode cropPercentage = ConfigMode.NORMAL;
     private ConfigMode chestContents = ConfigMode.EXTENDED;
     private ConfigMode chestContentsDetailed = ConfigMode.EXTENDED;
-    private ConfigMode redstone = ConfigMode.EXTENDED;
-    private ConfigMode mobHealth = ConfigMode.EXTENDED;
-    private ConfigMode mobGrowth = ConfigMode.EXTENDED;
+    private ConfigMode redstone = ConfigMode.NORMAL;
+    private ConfigMode mobHealth = ConfigMode.NORMAL;
+    private ConfigMode mobGrowth = ConfigMode.NORMAL;
     private ConfigMode mobPotionEffects = ConfigMode.EXTENDED;
-    private ConfigMode silverfish = ConfigMode.EXTENDED;
+    private ConfigMode silverfish = ConfigMode.NOT;
 
     @Override
     public ProbeConfig setRFMode(int mode) {

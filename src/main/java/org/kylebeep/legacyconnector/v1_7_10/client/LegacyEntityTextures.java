@@ -1,11 +1,10 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.InputStream;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
+import org.kylebeep.legacyconnector.core.client.ComposedSheets;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -19,8 +18,6 @@ public final class LegacyEntityTextures {
     /** The composed sheets (in the vanilla namespace, so the location is never cached as a plain mod texture). */
     public static final ResourceLocation PIGMAN_64 = ResourceLocation.withDefaultNamespace("textures/entity/legacy/zombie_pigman_64.png");
     public static final ResourceLocation PIGMAN_32 = ResourceLocation.withDefaultNamespace("textures/entity/legacy/zombie_pigman_32.png");
-    private static boolean done64;
-    private static boolean done32;
 
     private LegacyEntityTextures() {}
 
@@ -28,11 +25,13 @@ public final class LegacyEntityTextures {
     public static ResourceLocation pigman(int height) {
         boolean tall = height >= 64;
         ResourceLocation location = tall ? PIGMAN_64 : PIGMAN_32;
-        if ((tall ? done64 : done32) || !RenderSystem.isOnRenderThread()) return location;
-        if (tall) done64 = true;
-        else done32 = true;
+        ComposedSheets.ensure(location, () -> pigmanSheet(tall));
+        return location;
+    }
+
+    private static NativeImage pigmanSheet(boolean tall) throws java.io.IOException {
         var resource = Minecraft.getInstance().getResourceManager().getResource(PIGLIN);
-        if (resource.isEmpty()) return location;
+        if (resource.isEmpty()) return null;
         try (InputStream in = resource.get().open(); NativeImage piglin = NativeImage.read(in)) {
             int s = piglin.getWidth() / 64; // a resource pack's larger texture keeps its scale
             NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, 64 * s, (tall ? 64 : 32) * s, true);
@@ -47,16 +46,12 @@ public final class LegacyEntityTextures {
             copy(piglin, sheet, 27, 8, 24, 8, 8, 8, s); // back
             // the snout's front face (box 4x4x1 at (31, 1)) on the lower middle of the face
             copy(piglin, sheet, 32, 2, 10, 12, 4, 4, s);
-            Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(sheet));
-        } catch (java.io.IOException | RuntimeException e) {
-            LoggerFactory.getLogger("LegacyConnector/Textures").warn("Could not compose the legacy zombie pigman texture: {}", e.toString());
+            return sheet;
         }
-        return location;
     }
 
     /** The composed 1.7.10 painting sheet (256x256 at 16 px per block; 1.14 split it into one file per painting). */
     public static final ResourceLocation PAINTINGS_LEGACY = ResourceLocation.withDefaultNamespace("textures/painting/legacy/paintings_kristoffer_zetterstrand.png");
-    private static boolean donePaintings;
 
     /**
      * 1.7.10's {@code textures/painting/paintings_kristoffer_zetterstrand.png}: every painting at the offset of its {@code EnumArt} and the
@@ -64,19 +59,20 @@ public final class LegacyEntityTextures {
      * {@code offsetX/256}...); the modern game has only {@code textures/painting/<name>.png}, so the sheet is composed once from those.
      */
     public static ResourceLocation paintings() {
-        if (donePaintings || !RenderSystem.isOnRenderThread()) return PAINTINGS_LEGACY;
-        donePaintings = true;
-        try {
-            Minecraft.getInstance().getTextureManager().register(PAINTINGS_LEGACY, new DynamicTexture(paintingSheet(Minecraft.getInstance().getResourceManager())));
-        } catch (java.io.IOException | RuntimeException | LinkageError e) {
-            LoggerFactory.getLogger("LegacyConnector/Textures").warn("Could not compose the legacy painting sheet: {}", e.toString());
-        }
+        ComposedSheets.ensure(PAINTINGS_LEGACY, () -> {
+            var rm = Minecraft.getInstance().getResourceManager();
+            return paintingSheet(rm, broughtSheet(rm, null));
+        });
         return PAINTINGS_LEGACY;
     }
 
     /** The painting sheet as a PNG file, for legacy code that reads the file; null when it cannot be composed. */
     public static byte[] paintingsPng(net.minecraft.server.packs.resources.ResourceManager rm) {
-        try (NativeImage sheet = paintingSheet(rm)) {
+        return paintingsPng(rm, broughtSheet(rm, null));
+    }
+
+    private static byte[] paintingsPng(net.minecraft.server.packs.resources.ResourceManager rm, net.minecraft.server.packs.resources.Resource own) {
+        try (NativeImage sheet = paintingSheet(rm, own)) {
             return sheet.asByteArray();
         } catch (java.io.IOException | RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/Textures").warn("Could not compose the legacy painting sheet: {}", e.toString());
@@ -84,7 +80,26 @@ public final class LegacyEntityTextures {
         }
     }
 
-    private static NativeImage paintingSheet(net.minecraft.server.packs.resources.ResourceManager rm) throws java.io.IOException {
+    /** The sheet mods of {@code version} drew their added paintings on: the one a mod brought in the place of the game's, else the game's. */
+    public static byte[] paintingsFor(String version) {
+        var rm = Minecraft.getInstance().getResourceManager();
+        return paintingsPng(rm, broughtSheet(rm, version));
+    }
+
+    /** The topmost sheet that a mod or a resource pack brought, not counting mods of another version than {@code version} (null: any); null when there is none. */
+    static net.minecraft.server.packs.resources.Resource broughtSheet(net.minecraft.server.packs.resources.ResourceManager rm, String version) {
+        var all = rm.getResourceStack(ResourceLocation.withDefaultNamespace("textures/painting/paintings_kristoffer_zetterstrand.png"));
+        java.util.Set<String> others = new java.util.HashSet<>();
+        if (version != null) for (var mod : org.kylebeep.legacyconnector.core.LegacyMods.all()) if (!mod.version.equals(version)) others.add("mod/" + mod.modernId);
+        for (int i = all.size() - 1; i >= 0; i--) if (!others.contains(all.get(i).sourcePackId())) return all.get(i);
+        return null;
+    }
+
+    /** {@code own}: the sheet a mod brought, which took the place of the game's with the paintings the mod added on it; null for the game's. */
+    private static NativeImage paintingSheet(net.minecraft.server.packs.resources.ResourceManager rm, net.minecraft.server.packs.resources.Resource own) throws java.io.IOException {
+        if (own != null) try (InputStream in = own.open()) {
+            return NativeImage.read(in);
+        }
         int s = 1;
         {
             var back = rm.getResource(ResourceLocation.withDefaultNamespace("textures/painting/back.png"));
@@ -94,6 +109,7 @@ public final class LegacyEntityTextures {
             NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, 256 * s, 256 * s, true);
             place(rm, "back", sheet, 192, 0, 16, 16, s);
             for (var art : legacyconnector.v1_7_10.net.minecraft.entity.item.EntityPainting.EnumArt.values()) {
+                if (art.mcc$added()) continue; // cut out of this sheet itself
                 place(rm, art.mcc$id().getPath(), sheet, art.offsetX, art.offsetY, art.sizeX, art.sizeY, s);
             }
             return sheet;
@@ -118,7 +134,6 @@ public final class LegacyEntityTextures {
     private static final ResourceLocation BAT = ResourceLocation.withDefaultNamespace("textures/entity/bat.png");
     /** The composed legacy bat sheet (64x64, the layout of 1.7.10's and 1.12's ModelBat). */
     public static final ResourceLocation BAT_LEGACY = ResourceLocation.withDefaultNamespace("textures/entity/legacy/bat_64.png");
-    private static boolean doneBat;
 
     /**
      * The legacy bat sheet. 1.20.5 replaced the bat's model (6x6x6 head, 6x12x6 body, 10x16 and 8x12 wings on a 64x64 sheet) by a small one on a
@@ -127,10 +142,13 @@ public final class LegacyEntityTextures {
      * (head, ears, body; wings and the tail membrane from the wing tip membrane). Thin edges of the planes stay transparent.
      */
     public static ResourceLocation bat() {
-        if (doneBat || !RenderSystem.isOnRenderThread()) return BAT_LEGACY;
-        doneBat = true;
+        ComposedSheets.ensure(BAT_LEGACY, LegacyEntityTextures::batSheet);
+        return BAT_LEGACY;
+    }
+
+    private static NativeImage batSheet() throws java.io.IOException {
         var resource = Minecraft.getInstance().getResourceManager().getResource(BAT);
-        if (resource.isEmpty()) return BAT_LEGACY;
+        if (resource.isEmpty()) return null;
         try (InputStream in = resource.get().open(); NativeImage bat = NativeImage.read(in)) {
             int s = Math.max(1, bat.getWidth() / 32);
             NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, 64 * s, 64 * s, true);
@@ -150,31 +168,25 @@ public final class LegacyEntityTextures {
             // tail membrane between the feet: legacy 10x6x1 at (0, 34): front (1, 35), back (12, 35); the wing tip's lower half
             scale(bat, 16, 4, 6, 4, sheet, 1, 35, 10, 6, s);
             scale(bat, 22, 4, 6, 4, sheet, 12, 35, 10, 6, s);
-            Minecraft.getInstance().getTextureManager().register(BAT_LEGACY, new DynamicTexture(sheet));
-        } catch (java.io.IOException | RuntimeException e) {
-            LoggerFactory.getLogger("LegacyConnector/Textures").warn("Could not compose the legacy bat texture: {}", e.toString());
+            return sheet;
         }
-        return BAT_LEGACY;
     }
 
     /** The composed legacy vex sheets (64x64, the layout of 1.12's ModelVex). */
     private static final ResourceLocation[] VEX_LEGACY = {ResourceLocation.withDefaultNamespace("textures/entity/legacy/vex_64.png"),
             ResourceLocation.withDefaultNamespace("textures/entity/legacy/vex_charging_64.png")};
-    private static final boolean[] DONE_VEX = new boolean[2];
 
     /** The legacy sheet of the vex, or of the charging one ({@link #vexSheet}). */
     public static ResourceLocation vex(boolean charging) {
         int i = charging ? 1 : 0;
-        if (DONE_VEX[i] || !RenderSystem.isOnRenderThread()) return VEX_LEGACY[i];
-        DONE_VEX[i] = true;
-        var resource = Minecraft.getInstance().getResourceManager()
-                .getResource(ResourceLocation.withDefaultNamespace(charging ? "textures/entity/illager/vex_charging.png" : "textures/entity/illager/vex.png"));
-        if (resource.isEmpty()) return VEX_LEGACY[i];
-        try (InputStream in = resource.get().open(); NativeImage vex = NativeImage.read(in)) {
-            Minecraft.getInstance().getTextureManager().register(VEX_LEGACY[i], new DynamicTexture(vexSheet(vex)));
-        } catch (java.io.IOException | RuntimeException e) {
-            LoggerFactory.getLogger("LegacyConnector/Textures").warn("Could not compose the legacy vex texture: {}", e.toString());
-        }
+        ComposedSheets.ensure(VEX_LEGACY[i], () -> {
+            var resource = Minecraft.getInstance().getResourceManager()
+                    .getResource(ResourceLocation.withDefaultNamespace(charging ? "textures/entity/illager/vex_charging.png" : "textures/entity/illager/vex.png"));
+            if (resource.isEmpty()) return null;
+            try (InputStream in = resource.get().open(); NativeImage vex = NativeImage.read(in)) {
+                return vexSheet(vex);
+            }
+        });
         return VEX_LEGACY[i];
     }
 
@@ -241,38 +253,28 @@ public final class LegacyEntityTextures {
     private static final ResourceLocation ALEX_SLIM = ResourceLocation.withDefaultNamespace("textures/entity/player/slim/alex.png");
     public static final ResourceLocation STEVE_32 = ResourceLocation.withDefaultNamespace("textures/entity/legacy/steve_32.png");
     public static final ResourceLocation ALEX_32 = ResourceLocation.withDefaultNamespace("textures/entity/legacy/alex_32.png");
-    private static boolean doneSteve;
-    private static boolean doneAlex;
 
     /** Legacy 64x32 Steve skin cropped from the modern 64x64 wide skin so 1.7.10 {@code ModelBiped} UVs align. */
     public static ResourceLocation steve() {
-        if (!doneSteve && RenderSystem.isOnRenderThread()) {
-            doneSteve = true;
-            cropTopHalf(STEVE_WIDE, STEVE_32, "steve");
-        }
+        ComposedSheets.ensure(STEVE_32, () -> cropTopHalf(STEVE_WIDE));
         return STEVE_32;
     }
 
     /** Legacy 64x32 Alex skin cropped from the modern 64x64 slim skin so 1.7.10 {@code ModelBiped} UVs align. */
     public static ResourceLocation alex() {
-        if (!doneAlex && RenderSystem.isOnRenderThread()) {
-            doneAlex = true;
-            cropTopHalf(ALEX_SLIM, ALEX_32, "alex");
-        }
+        ComposedSheets.ensure(ALEX_32, () -> cropTopHalf(ALEX_SLIM));
         return ALEX_32;
     }
 
-    private static void cropTopHalf(ResourceLocation source, ResourceLocation target, String label) {
+    private static NativeImage cropTopHalf(ResourceLocation source) throws java.io.IOException {
         var resource = Minecraft.getInstance().getResourceManager().getResource(source);
-        if (resource.isEmpty()) return;
+        if (resource.isEmpty()) return null;
         try (InputStream in = resource.get().open(); NativeImage src = NativeImage.read(in)) {
             int s = Math.max(1, src.getWidth() / 64);
             int targetHeight = Math.min(32 * s, src.getHeight());
             NativeImage sheet = new NativeImage(NativeImage.Format.RGBA, 64 * s, 32 * s, true);
             copy(src, sheet, 0, 0, 0, 0, 64, targetHeight / s, s);
-            Minecraft.getInstance().getTextureManager().register(target, new DynamicTexture(sheet));
-        } catch (java.io.IOException | RuntimeException e) {
-            LoggerFactory.getLogger("LegacyConnector/Textures").warn("Could not compose the legacy {} texture: {}", label, e.toString());
+            return sheet;
         }
     }
 

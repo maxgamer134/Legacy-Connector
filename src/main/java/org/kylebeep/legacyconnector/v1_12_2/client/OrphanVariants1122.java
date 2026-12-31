@@ -157,6 +157,29 @@ public final class OrphanVariants1122 {
         }
     }
 
+    /** The json model a variant names with the variant's textures, and the variant's own state (null: none); null when it names no json model. */
+    public static org.apache.commons.lang3.tuple.Pair<legacyconnector.v1_12_2.net.minecraftforge.client.model.IModel,
+            legacyconnector.v1_12_2.net.minecraftforge.common.model.IModelState> jsonModel(ModelResourceLocation location) {
+        try {
+            String ns = org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(location.getNamespace());
+            JsonObject variant = LegacyVariants1122.resolve(read("assets/" + ns + "/blockstates/" + location.getPath() + ".json"), location.getVariant());
+            String model = variant == null ? null : string(variant, "model");
+            if (model == null || model.contains("builtin/")) return null;
+            var file = blockModel(model);
+            if (legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.mcc$loaderFor(file) != null) return null;
+            var loaded = apply(legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.getModel(
+                    new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(file.getNamespace(), file.getPath().substring("models/".length()))), variant);
+            int x = angle(variant, "x"), y = angle(variant, "y");
+            legacyconnector.v1_12_2.net.minecraftforge.common.model.IModelState turn = x == 0 && y == 0 ? null
+                    : legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelRotation.getModelRotation(x, y);
+            var own = legacyconnector.v1_12_2.net.minecraftforge.client.model.ForgeBlockStateV1.mcc$variantState(variant.get("transform"));
+            return org.apache.commons.lang3.tuple.Pair.of(loaded, own.isPresent() ? own.get() : turn);
+        } catch (Exception | LinkageError e) {
+            RenderErrors1122.report("loading the json model of the blockstate variant " + location, e);
+            return null;
+        }
+    }
+
     /** The model a variant names: the variant loader's folder is models/block/ (an unqualified name is vanilla's, as in 1.12). */
     private static legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation blockModel(String name) {
         int colon = name.indexOf(':');

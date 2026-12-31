@@ -64,33 +64,54 @@ public class EventBus implements IEventExceptionHandler {
             case "1.7.10-oregen" -> 3;
             default -> NEXT_ID.getAndIncrement();
         };
+        mcc$registered = new org.kylebeep.legacyconnector.core.event.ForgeListenersMap<>(delegate, this::mcc$entry);
         BY_ID.put(busID, this);
     }
 
     /**
      * Phantom: Forge's private {@code listeners} (registered object -> its handlers). Mods read it by reflection to find another mod's
-     * handler object and unregister it (HBM drops Railcraft's TrailTicker so); a snapshot, see {@link #mcc$get$listeners}.
+     * handler object and unregister it (HBM drops Railcraft's TrailTicker so); see {@link #mcc$get$listeners}.
      */
     @Deprecated
     private java.util.concurrent.ConcurrentHashMap<Object, java.util.ArrayList<IEventListener>> listeners;
+    private final org.kylebeep.legacyconnector.core.event.ForgeListenersMap<IEventListener> mcc$registered;
 
     public static java.util.concurrent.ConcurrentHashMap<Object, java.util.ArrayList<IEventListener>> mcc$get$listeners(EventBus bus) {
-        var out = new java.util.concurrent.ConcurrentHashMap<Object, java.util.ArrayList<IEventListener>>();
-        bus.delegate.listenersByOwner().forEach((owner, views) -> {
-            var handlers = new java.util.ArrayList<IEventListener>();
-            for (var view : views) handlers.add(new ASMEventHandler(view, EventPriority.values()[Math.max(0, Math.min(4, 4 - view.priority()))]));
-            out.put(owner, handlers);
-        });
-        return out;
+        return bus.mcc$registered;
+    }
+
+    /** A handler's entry in {@link #mcc$get$listeners}. */
+    private IEventListener mcc$entry(ReflectiveEventBus.Handled handled) {
+        var view = handled.view();
+        return new ASMEventHandler(view, EventPriority.values()[Math.max(0, Math.min(4, 4 - view.priority()))], mcc$owner(view.owner()));
+    }
+
+    /** The mod a registered object's handlers belong to; null only outside the game. */
+    legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer mcc$owner(Object target) {
+        var owner = listenerOwners.get(target);
+        return owner != null ? owner : mcc$minecraft();
+    }
+
+    private static legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer mcc$minecraft() {
+        // the loader's class needs the game folder
+        return net.neoforged.fml.loading.FMLPaths.GAMEDIR.get() == null ? null
+                : legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.instance().getMinecraftModContainer();
     }
 
     public void register(Object target) {
-        var owner = org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active();
-        if (owner != null) listenerOwners.putIfAbsent(target, owner);
+        // as in Forge: the mod whose code registers, "minecraft" without one; an object with handlers keeps its first
+        if (!delegate.isRegistered(target)) {
+            legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer owner = org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active();
+            if (owner == null) owner = mcc$minecraft();
+            if (owner != null) listenerOwners.put(target, owner);
+        }
         delegate.register(target);
     }
 
     public void unregister(Object target) {
+        if (mcc$registered.isTakenOut(target)) return;
+        var direct = mcc$registered.take(target);
+        if (direct != null) direct.forEach(delegate::unregister);
         delegate.unregister(target);
     }
 
@@ -140,5 +161,10 @@ public class EventBus implements IEventExceptionHandler {
 
     void mcc$unregisterDirect(Object owner, Class<?> eventType) {
         delegate.unregisterDirect(owner, eventType);
+    }
+
+    /** Takes off the one handler {@code entry} stands for, from the list of {@code eventType} or, for null, from all. */
+    void mcc$unregisterHandler(ASMEventHandler entry, Class<?> eventType) {
+        delegate.unregisterHandler(entry.mcc$handler, eventType);
     }
 }

@@ -1,39 +1,30 @@
 package org.kylebeep.legacyconnector.v1_7_10.adapter;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition;
+import legacyconnector.v1_7_10.net.minecraft.world.World;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.kylebeep.legacyconnector.core.TraceContext;
+import org.kylebeep.legacyconnector.core.WorldPositions;
 
 /**
- * The collision context of a legacy {@code World.rayTraceBlocks}. It behaves like {@link CollisionContext#empty()}, but
- * lets a legacy block tell its ray trace apart from the outline the client draws: in 1.7.10 the trace used the block's
- * bounds while the selection box (what is drawn) could be empty (Thaumcraft's aura nodes answer a zero-size selection
- * box, yet the wand finds them through their 0.3-0.7 bounds).
+ * The context of one legacy {@code World.rayTraceBlocks} (see {@link TraceContext}). It lets a legacy block tell its ray trace apart from the outline the
+ * client draws: in 1.7.10 the trace used the block's bounds while the selection box (what is drawn) could be empty (Thaumcraft's aura nodes answer a
+ * zero-size selection box, yet the wand finds them through their 0.3-0.7 bounds).
  */
-public final class LegacyRayContext implements CollisionContext {
-    public static final LegacyRayContext INSTANCE = new LegacyRayContext();
+public final class LegacyRayContext extends TraceContext<MovingObjectPosition> {
+    /** The world that traces: blocks set their bounds and answer from it. */
+    final World world;
 
-    private LegacyRayContext() {}
-
-    @Override
-    public boolean isDescending() {
-        return CollisionContext.empty().isDescending();
+    public LegacyRayContext(World world, Level level, Vec3 from, Vec3 to) {
+        super(level, from, to);
+        this.world = world;
     }
 
     @Override
-    public boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend) {
-        return CollisionContext.empty().isAbove(shape, pos, canAscend);
-    }
-
-    @Override
-    public boolean isHoldingItem(Item item) {
-        return false;
-    }
-
-    @Override
-    public boolean canStandOnFluid(FluidState above, FluidState below) {
-        return false;
+    protected void moved(MovingObjectPosition hit, Level level) {
+        if (hit.hitVec == null) return;
+        Vec3 at = WorldPositions.project(level, hit.hitVec.mcc$modern());
+        hit.hitVec = legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(at.x, at.y, at.z);
     }
 }

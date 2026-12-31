@@ -46,6 +46,12 @@ class Forward152GapsTest {
         }
     }
 
+    /** A mod's block that says its updates may wait is asked under the name 1.7.10 has for the question. */
+    @Test
+    void whetherABlockNeedsItsUpdatesAtOnce() {
+        for (LegacyVersion v : List.of(LegacyVersion.V1_6_4, LegacyVersion.V1_5_2, LegacyVersion.V1_4_7)) renamesMethod(v, "net/minecraft/block/Block", "func_82506_l", "()Z", "requiresUpdates");
+    }
+
     @Test
     void hangingFieldsAreRenamed() {
         for (LegacyVersion v : List.of(LegacyVersion.V1_5_2, LegacyVersion.V1_4_7)) {
@@ -119,12 +125,21 @@ class Forward152GapsTest {
         }
     }
 
+    /** The two old constructors stay two: with settings first the world asks for its chunk provider, with the provider first (Forge) it does not. */
     @Test
-    void worldConstructorSwapsSettingsAndProvider() {
-        String[] rule = ForwardMembers.forVersion(LegacyVersion.V1_5_2).constructorRules().get(
-                "net/minecraft/world/World.<init>(Lnet/minecraft/world/storage/ISaveHandler;Ljava/lang/String;Lnet/minecraft/world/WorldSettings;Lnet/minecraft/world/WorldProvider;Lnet/minecraft/profiler/Profiler;Lnet/minecraft/logging/ILogAgent;)V");
-        assertNotNull(rule);
-        assertEquals(List.of("0", "1", "3", "2", "4"), List.of(rule).subList(5, rule.length));
+    void worldConstructorsOnlyLoseTheLogAgent() {
+        String start = "(Lnet/minecraft/world/storage/ISaveHandler;Ljava/lang/String;", profiler = "Lnet/minecraft/profiler/Profiler;";
+        String settingsFirst = "Lnet/minecraft/world/WorldSettings;Lnet/minecraft/world/WorldProvider;";
+        String providerFirst = "Lnet/minecraft/world/WorldProvider;Lnet/minecraft/world/WorldSettings;";
+        for (LegacyVersion v : List.of(LegacyVersion.V1_6_4, LegacyVersion.V1_5_2)) {
+            for (String middle : List.of(settingsFirst, providerFirst)) {
+                String[] rule = ForwardMembers.forVersion(v).constructorRules()
+                        .get("net/minecraft/world/World.<init>" + start + middle + profiler + "Lnet/minecraft/logging/ILogAgent;)V");
+                assertNotNull(rule, v + " " + middle);
+                assertEquals(start + middle + profiler + ")V", rule[3], v.toString());
+                assertEquals(List.of("0", "1", "2", "3", "4"), List.of(rule).subList(5, rule.length), v.toString());
+            }
+        }
         assertNotNull(H17.get("net/minecraft/world/World"));
     }
 
@@ -137,6 +152,40 @@ class Forward152GapsTest {
         assertEquals("(IIII)V", rule[3]);
         assertEquals(List.of("0", "1", "2", "-1:legacyconnector/v1_6_4/forward/Forward152#stoneId#()I"), List.of(rule).subList(5, rule.length));
         assertEquals(null, ForwardMembers.forVersion(LegacyVersion.V1_5_2).constructorRules().get(key));
+    }
+
+    private static List<String> constructorArgs(LegacyVersion v, String owner, String desc) {
+        String[] rule = ForwardMembers.forVersion(v).constructorRules().get(owner + ".<init>" + desc);
+        return rule == null ? null : List.of(rule).subList(3, rule.length);
+    }
+
+    /** Vanilla 1.2.5 to 1.6.4: WorldGenSand(radius, id). The rule only swaps the two, so the descriptor stays. */
+    @Test
+    void theRadiusOfASandDiscCameBeforeItsBlock() {
+        for (LegacyVersion v : List.of(LegacyVersion.V1_6_4, LegacyVersion.V1_5_2, LegacyVersion.V1_4_7)) {
+            assertEquals(List.of("(II)V", "args", "1", "0"), constructorArgs(v, "net/minecraft/world/gen/feature/WorldGenSand", "(II)V"), v.toString());
+        }
+    }
+
+    /** Vanilla 1.4.7 and 1.5.2: the last number is the metadata, the one before a side the particle did not use (its icon was that of side 0). */
+    @Test
+    void aDiggingParticleGetsTheMetadataAsMetadata() {
+        String owner = "net/minecraft/client/particle/EntityDiggingFX", to = "(Lnet/minecraft/world/World;DDDDDDLnet/minecraft/block/Block;II";
+        List<String> want = List.of(to + ")V", "args", "0", "1", "2", "3", "4", "5", "6", "7", "9", "-1:legacyconnector/v1_6_4/forward/Forward152#zero#()I");
+        assertEquals(want, constructorArgs(LegacyVersion.V1_4_7, owner, to + ")V"));
+        assertEquals(want, constructorArgs(LegacyVersion.V1_5_2, owner, to + "Lnet/minecraft/client/renderer/texture/TextureManager;)V"));
+        assertEquals(null, constructorArgs(LegacyVersion.V1_6_4, owner, to + ")V"), "up to 1.5.2 only");
+    }
+
+    /** Vanilla 1.4.7: RenderSnowball(icon index) and WorldGenHellLava(id); 1.5 changed both. */
+    @Test
+    void theSnowballRendererAndTheLavaSpringOf147() {
+        assertEquals(List.of("(Lnet/minecraft/util/IIcon;)V", "args",
+                "0:org/kylebeep/legacyconnector/v1_6_4/bridge/Redirects147#itemsIcon#(I)Lnet/minecraft/util/IIcon;"),
+                constructorArgs(LegacyVersion.V1_4_7, "net/minecraft/client/renderer/entity/RenderSnowball", "(I)V"));
+        assertEquals(List.of("(IZ)V", "args", "0", "-1:legacyconnector/v1_6_4/forward/Forward152#no#()Z"),
+                constructorArgs(LegacyVersion.V1_4_7, "net/minecraft/world/gen/feature/WorldGenHellLava", "(I)V"));
+        assertEquals(null, constructorArgs(LegacyVersion.V1_5_2, "net/minecraft/client/renderer/entity/RenderSnowball", "(I)V"));
     }
 
     @Test

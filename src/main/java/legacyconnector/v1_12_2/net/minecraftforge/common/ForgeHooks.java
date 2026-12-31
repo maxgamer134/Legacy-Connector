@@ -72,8 +72,10 @@ public class ForgeHooks {
     }
 
     /** What is left in the crafting grid of an item used up in a recipe (a bucket of a milk bucket, nothing for most). */
-    /** Forge's advancement loader of the mod-jar advancements; true means an error. The game's advancements are data-driven: nothing to load. */
-    public static boolean loadAdvancements(java.util.Map<?, ?> map) {
+    /** Forge's loader of the advancements in the mods' jars, without those in the map already; true means an error (the game logged its own). */
+    public static boolean loadAdvancements(java.util.Map<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation,
+            legacyconnector.v1_12_2.net.minecraft.advancements.Advancement.Builder> map) {
+        legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager.mcc$readMods(map);
         return false;
     }
 
@@ -300,12 +302,32 @@ public class ForgeHooks {
         return e;
     }
 
+    /**
+     * Forge 1.12.2's rule by the tool and level the block names now: true or false where these decide, null where it left the answer to
+     * {@code EntityPlayer.canHarvestBlock} (an empty hand, a block without a tool, a stack that is no such tool).
+     */
+    public static Boolean mcc$toolHarvests(legacyconnector.v1_12_2.net.minecraft.block.Block block, EntityPlayer player,
+            legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, BlockPos pos) {
+        IBlockState state = world.getBlockState(pos);
+        state = state.getBlock().getActualState(state, world, pos);
+        if (state.getMaterial().isToolNotRequired()) return true;
+        ItemStack stack = player.getHeldItemMainhand();
+        String tool = block.getHarvestTool(state);
+        if (stack.isEmpty() || tool == null) return null;
+        int level = stack.getItem().getHarvestLevel(stack, tool, player, state);
+        return level < 0 ? null : (Boolean) (level >= block.getHarvestLevel(state));
+    }
+
     /** Whether the player can harvest the block at {@code pos} (right tool, or no tool needed; mods' harvest check events decide too). */
     public static boolean canHarvestBlock(legacyconnector.v1_12_2.net.minecraft.block.Block block, EntityPlayer player,
             legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, BlockPos pos) {
         var level = mcc$level(world);
         var p = player == null ? null : player.mcc$player();
         if (level == null || p == null || pos == null) return true;
+        if (org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore.asksTool(block)) {
+            Boolean own = mcc$toolHarvests(block, player, world, pos);
+            if (own != null) return own;
+        }
         var mp = pos(pos);
         var state = level.getBlockState(mp);
         return net.neoforged.neoforge.event.EventHooks.doPlayerHarvestCheck(p, state, level, mp);
@@ -448,8 +470,9 @@ public class ForgeHooks {
         mcc$bus().post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent(entity, target));
         var living = mcc$living(entity);
         if (living != null) {
-            CommonHooks.onLivingChangeTarget(living, mcc$living(target),
-                    net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET);
+            // modern mods hear of it here; the legacy handlers have, just above
+            org.kylebeep.legacyconnector.v1_12_2.bridge.EntityEvents1122.mcc$targetTold(() -> CommonHooks.onLivingChangeTarget(living, mcc$living(target),
+                    net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET));
         }
     }
 
@@ -472,12 +495,12 @@ public class ForgeHooks {
         var pos = te.getPos();
         if (level == null || pos == null) return true;
         var p = pos(pos);
-        int result = CommonHooks.onNoteChange(level, p, level.getBlockState(p), old, te.note);
+        int result = CommonHooks.onNoteChange(level, p, level.getBlockState(p), old, legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote.mcc$get$note(te));
         if (result == -1) {
-            te.note = old;
+            legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote.mcc$set$note(te, old);
             return false;
         }
-        te.note = (byte) result;
+        legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityNote.mcc$set$note(te, (byte) result);
         return true;
     }
 

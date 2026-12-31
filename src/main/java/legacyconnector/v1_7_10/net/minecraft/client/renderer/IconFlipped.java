@@ -42,7 +42,7 @@ public class IconFlipped implements IIcon {
 
     @Override
     public float getMinV() {
-        return flipV ? baseIcon.getMaxV() : baseIcon.getMinV();
+        return baseIcon.getMinV(); // flipped or not, in 1.7.10: an icon turned over in V is one row stretched
     }
 
     @Override
@@ -64,5 +64,10 @@ public class IconFlipped implements IIcon {
     @Override
     public String mcc$modernName() {
         return baseIcon.mcc$modernName();
+    }
+
+    @Override
+    public String mcc$modernName(boolean block) {
+        return baseIcon.mcc$modernName(block);
     }
 }

@@ -564,6 +564,8 @@ public final class Round11Compat {
 
     /** {@code MinMaxBounds.Doubles.serializeToJson()}: the codec writes the same JSON ({@code null} for an unbounded range, as 1.20.1's JsonNull). */
     public static com.google.gson.JsonElement doublesToJson(net.minecraft.advancements.critereon.MinMaxBounds.Doubles bounds) {
+        // 1.20.1 wrote an unbounded range as JSON null
+        if (bounds == null || bounds.isAny()) return com.google.gson.JsonNull.INSTANCE;
         return net.minecraft.advancements.critereon.MinMaxBounds.Doubles.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, bounds).result()
                 .orElse(com.google.gson.JsonNull.INSTANCE);
     }

@@ -89,6 +89,7 @@ public final class CoreModPlugins1122 {
         }
         containers.forEach(CoreModPlugins1122::registerContainer);
         runQueuedTweakers(loader, gameDir);
+        org.kylebeep.legacyconnector.core.CoremodStaticState.apply("1.12.2"::equals, name -> load(name, loader, null));
     }
 
     /**
@@ -148,21 +149,9 @@ public final class CoreModPlugins1122 {
     }
 
     private static String setUp(String name, Object plugin, ClassLoader loader, File gameDir) {
-        Map<String, Object> data = new HashMap<>();
-        data.put("mcLocation", gameDir);
-        data.put("coremodList", new ArrayList<>());
-        // FML's data map also carries the LaunchClassLoader: library plugins load their own classes through it (Forgelin's language adapter)
         var launchLoader = legacyconnector.v1_12_2.net.minecraft.launchwrapper.Launch.classLoader;
-        data.put("classLoader", launchLoader);
-        // Production stance, as the loader's build-time coremod stage (LegacyCoreModTransformers) and Launch.blackboard["fml.deobfuscatedEnvironment"]
-        // = false already say. A plugin told "development environment" reads ForgeGradle's fields.csv/methods.csv (GradleStartCommon.CSV_DIR),
-        // which do not exist here; told "production" it uses SRG names, and reflection resolves both kinds (ReflectionCompat + SrgNames, the
-        // shim ReflectionHelper's name lists).
-        data.put("runtimeDeobfuscationEnabled", Boolean.TRUE);
-        data.put("mcVersion", "1.12.2");
         try {
             File source = sourceOf(plugin.getClass());
-            data.put("coremodLocation", source);
             List<String> transformers = new ArrayList<>();
             Method declared = find(plugin.getClass(), "getASMTransformerClass");
             if (declared != null && declared.invoke(plugin) instanceof String[] names) {
@@ -174,13 +163,13 @@ public final class CoreModPlugins1122 {
             legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.CoreModManager.getTransformers()
                     .put(shownName(plugin.getClass()) + " (" + (source == null ? "unknown" : source.getName()) + ")", transformers);
             Method inject = find(plugin.getClass(), "injectData", Map.class);
-            if (inject != null) inject.invoke(plugin, data);
+            if (inject != null) inject.invoke(plugin, pluginData(gameDir, source));
             Method setupClass = find(plugin.getClass(), "getSetupClass");
             String setup = setupClass == null ? null : (String) setupClass.invoke(plugin);
             if (setup != null && !setup.isBlank()) {
                 Object hook = Class.forName(setup, true, loader).getDeclaredConstructor().newInstance();
                 Method hookInject = find(hook.getClass(), "injectData", Map.class);
-                if (hookInject != null) hookInject.invoke(hook, data);
+                if (hookInject != null) hookInject.invoke(hook, hookData(gameDir, source, launchLoader));
                 Method call = find(hook.getClass(), "call");
                 if (call != null) call.invoke(hook);
             }
@@ -191,6 +180,37 @@ public final class CoreModPlugins1122 {
             LOG.warn("Legacy coremod {} failed during setup: {}", name, why(e));
             return null;
         }
+    }
+
+    /**
+     * What FML hands a coremod plugin ({@code CoreModManager.FMLPluginWrapper.injectIntoClassLoader}): these four keys and no others.
+     *
+     * <p>Production stance, as the loader's build-time coremod stage (LegacyCoreModTransformers) and Launch.blackboard["fml.deobfuscatedEnvironment"]
+     * = false already say. A plugin told "development environment" reads ForgeGradle's fields.csv/methods.csv (GradleStartCommon.CSV_DIR),
+     * which do not exist here; told "production" it uses SRG names, and reflection resolves both kinds (ReflectionCompat + SrgNames, the
+     * shim ReflectionHelper's name lists).
+     */
+    static Map<String, Object> pluginData(File gameDir, File source) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("mcLocation", gameDir);
+        data.put("coremodList", new ArrayList<>());
+        data.put("runtimeDeobfuscationEnabled", Boolean.TRUE);
+        data.put("coremodLocation", source);
+        return data;
+    }
+
+    /**
+     * What FML hands a coremod's setup class ({@code IFMLCallHook}), a map of its own: these five keys. Library plugins load their own classes through the
+     * class loader in it (language adapters).
+     */
+    static Map<String, Object> hookData(File gameDir, File source, Object launchLoader) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("runtimeDeobfuscationEnabled", Boolean.TRUE);
+        data.put("mcLocation", gameDir);
+        data.put("classLoader", launchLoader);
+        data.put("coremodLocation", source);
+        data.put("deobfuscationFileName", legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.FMLInjectionData.debfuscationDataName());
+        return data;
     }
 
     /** The coremod's name: its {@code @Name}, else the plugin's simple class name. */

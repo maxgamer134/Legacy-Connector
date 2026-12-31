@@ -337,7 +337,7 @@ public final class VanillaSwap1710 {
     /** 1.7.10 called it once per step, not on every move. */
     public static boolean stepOn(BlockSwap s, Level level, BlockPos pos, Entity entity, Runnable vanilla) {
         if (!s.walk) return false;
-        if (!LegacyBlockCore.mcc$stepped(entity)) return true;
+        if (!org.kylebeep.legacyconnector.core.entity.Footsteps.stepped(entity)) return true;
         forward("onEntityWalking", s, action(vanilla), () -> {
             s.replacement.onEntityWalking(world(level), pos.getX(), pos.getY(), pos.getZ(), entity(entity));
             return null;

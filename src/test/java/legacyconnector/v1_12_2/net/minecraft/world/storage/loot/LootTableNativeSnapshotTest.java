@@ -109,6 +109,41 @@ class LootTableNativeSnapshotTest {
         assertTrue(LootMetadata1122.pools(table).isEmpty());
     }
 
+    /** What the loot table manager hands out after NeoForge named the pools of a table with several of them. */
+    private static net.minecraft.world.level.storage.loot.LootTable tableOfTheGame() {
+        var table = net.minecraft.world.level.storage.loot.LootTable.lootTable().build();
+        table.addPool(net.minecraft.world.level.storage.loot.LootPool.lootPool().name("pool0").setRolls(ConstantValue.exactly(1)).add(LootItem.lootTableItem(Items.DIAMOND)).build());
+        table.addPool(net.minecraft.world.level.storage.loot.LootPool.lootPool().name("pool1").setRolls(ConstantValue.exactly(2)).add(LootItem.lootTableItem(Items.STONE)).build());
+        return table;
+    }
+
+    /** Forge 1.12.2 named them "main" and "pool1". */
+    @Test void theFirstPoolOfAGameTableIsMain() throws Exception {
+        var table = tableOfTheGame();
+        var original = LootMetadata1122.pools(table);
+        var view = LootTable.mcc$view(table);
+        assertEquals(List.of("main", "pool1"), exposedPools(view).stream().map(LootPool::getName).toList());
+        assertSame(original.get(0), view.getPool("main").mcc$sourcePool());
+        assertEquals("minecraft:diamond", view.getPool("main").mcc$entries().get(0).getEntryName());
+        assertSame(original.get(1), view.getPool("pool1").mcc$sourcePool());
+        assertEquals("main", view.removePool("main").getName());
+        assertEquals(List.of(original.get(1)), LootMetadata1122.pools(table));
+    }
+
+    /** The game's own pool keeps the name the other mods know, also when an old mod's listener has the table built again. */
+    @Test void theNameAnOldModSeesIsNotGivenToTheGamesPool() {
+        var staged = LootTable.mcc$stagedView(tableOfTheGame(), true);
+        assertEquals("main", staged.getPool("main").getName());
+        assertEquals(List.of("pool0", "pool1"), LootMetadata1122.pools(staged.mcc$modern()).stream()
+                .map(net.minecraft.world.level.storage.loot.LootPool::getName).toList());
+    }
+
+    @Test void aPoolThatIsNamedMainKeepsTheName() throws Exception {
+        var table = tableOfTheGame();
+        table.addPool(net.minecraft.world.level.storage.loot.LootPool.lootPool().name("main").setRolls(ConstantValue.exactly(1)).build());
+        assertEquals(List.of("pool0", "pool1", "main"), exposedPools(LootTable.mcc$view(table)).stream().map(LootPool::getName).toList());
+    }
+
     @Test void failedDispatchCannotChangeNativePoolAndSuccessfulDispatchCommitsRemoval() {
         var table = twoUnnamedPools();
         var original = LootMetadata1122.pools(table);

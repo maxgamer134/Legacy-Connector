@@ -190,7 +190,10 @@ public final class CallGaps1201 {
         if (mob instanceof LegacyLeashDistance legacy) legacy.onLeashDistance(distance);
     }
 
-    /** {@code super.onLeashDistance(f)} reaching Minecraft's empty 1.20.1 method. */
+    /**
+     * {@code super.onLeashDistance(f)}: the pathfinder mob's was empty; what a horse's (stops eating) and a camel's (stands up) did, 1.21.1's
+     * {@code handleLeashAtDistance} of those classes has done before the mod's method is called.
+     */
     public static void superOnLeashDistance(net.minecraft.world.entity.Mob mob, float distance) {
     }
 

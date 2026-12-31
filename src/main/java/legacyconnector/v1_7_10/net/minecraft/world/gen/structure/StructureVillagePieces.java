@@ -13,6 +13,27 @@ import legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager;
  * layout itself is the modern jigsaw one; see {@code LegacyVillages} for how legacy components are placed in it.
  */
 public class StructureVillagePieces {
+    /** The names the pieces are saved by. */
+    public static void registerVillagePieces() {
+        MapGenStructureIO.registerStructureComponent(House1.class, "ViBH");
+        MapGenStructureIO.registerStructureComponent(Field1.class, "ViDF");
+        MapGenStructureIO.registerStructureComponent(Field2.class, "ViF");
+        MapGenStructureIO.registerStructureComponent(Hall.class, "ViPH");
+        MapGenStructureIO.registerStructureComponent(House4Garden.class, "ViSH");
+        MapGenStructureIO.registerStructureComponent(WoodHut.class, "ViSmH");
+        MapGenStructureIO.registerStructureComponent(Church.class, "ViST");
+        MapGenStructureIO.registerStructureComponent(House2.class, "ViS");
+        MapGenStructureIO.registerStructureComponent(Start.class, "ViStart");
+        MapGenStructureIO.registerStructureComponent(Path.class, "ViSR");
+        MapGenStructureIO.registerStructureComponent(House3.class, "ViTRH");
+        MapGenStructureIO.registerStructureComponent(Well.class, "ViW");
+    }
+
+    /** The obfuscated name of {@link #registerVillagePieces}. */
+    public static void func_143016_a() {
+        registerVillagePieces();
+    }
+
     public static class PieceWeight {
         public Class villagePieceClass;
         public final int villagePieceWeight;
@@ -76,6 +97,7 @@ public class StructureVillagePieces {
             tag.setInteger("HPos", this.field_143015_k);
             tag.setInteger("VCount", this.villagersSpawned);
             tag.setByte("Desert", (byte) (this.field_143014_b ? 1 : 0));
+            if (this.mcc$legacyLayout()) tag.setBoolean("mcc:layout", true);
         }
 
         @Override
@@ -83,17 +105,26 @@ public class StructureVillagePieces {
             this.field_143015_k = tag.getInteger("HPos");
             this.villagersSpawned = tag.getInteger("VCount");
             this.field_143014_b = tag.getByte("Desert") == 1;
+            this.mcc$layout = tag.getBoolean("mcc:layout");
         }
+
+        /** Saved with a piece of such a village: the layer keeps every piece by itself, so one read back has no start. */
+        private boolean mcc$layout;
 
         /** Whether this piece belongs to a village legacy code lays out itself: its start has the world's chunk manager (the stand-ins for a modern village have none). */
         boolean mcc$legacyLayout() {
-            return this.mcc$startPiece != null && this.mcc$startPiece.worldChunkMngr != null;
+            return this.mcc$layout || this.mcc$startPiece != null && this.mcc$startPiece.worldChunkMngr != null;
         }
 
         /** The biome look of a start piece, which is made before its village has one. */
         void mcc$own(Start start) {
             this.mcc$startPiece = start;
             this.field_143014_b = start.inDesert;
+        }
+
+        /** Gives a piece read from the save its village's start again; how it looks was saved with it. */
+        final void mcc$rejoin(Start start) {
+            this.mcc$startPiece = start;
         }
 
         protected StructureComponent getNextComponentNN(Start start, List list, Random rand, int y, int offset) {
@@ -371,6 +402,18 @@ public class StructureVillagePieces {
 
         private int length;
 
+        @Override
+        protected void writeStructureToNBT(NBTTagCompound tag) {
+            super.writeStructureToNBT(tag);
+            tag.setInteger("Length", this.length);
+        }
+
+        @Override
+        protected void readStructureFromNBT(NBTTagCompound tag) {
+            super.readStructureFromNBT(tag);
+            this.length = tag.getInteger("Length");
+        }
+
         public Path(Start start, int type, Random rand, StructureBoundingBox box, int facing) {
             super(start, type);
             this.coordBaseMode = facing;
@@ -474,6 +517,14 @@ public class StructureVillagePieces {
 
         public WorldChunkManager getWorldChunkManager() {
             return this.worldChunkMngr;
+        }
+
+        /** What a start read from the save lacks: its world's chunk manager, by which its pieces know that old code laid them out, and the biome. */
+        void mcc$resume(WorldChunkManager manager) {
+            if (manager == null) return;
+            this.worldChunkMngr = manager;
+            this.biome = manager.getBiomeGenAt(this.boundingBox.minX, this.boundingBox.minZ);
+            this.inDesert = ((Village) this).field_143014_b;
         }
     }
 

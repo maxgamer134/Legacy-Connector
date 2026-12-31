@@ -104,9 +104,31 @@ public class ComponentScatteredFeaturePieces {
             ModernPieces1122.offset(mcc$modern, x, y, z);
         }
 
-        /** Builds the modern pieces (which settle on the ground themselves). */
+        /** Jungle temple and hut stand on the average height of the ground, not below the world's own ground level; false while none of the piece is in the box. */
+        boolean mcc$settled(World worldIn, StructureBoundingBox box) {
+            return offsetToAverageGroundLevel(worldIn, box, 0);
+        }
+
+        /** Puts the modern temple at the height of this one, and marks it as settled: it looks for the ground by another rule otherwise. */
+        private void mcc$place(net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece piece) {
+            piece.move(0, this.boundingBox.minY - piece.getBoundingBox().minY(), 0);
+            var tag = piece.createTag(null); // these pieces save without asking the context
+            tag.putInt("HPos", Math.max(0, this.horizontalPos));
+            mcc$modern.set(0, piece.getType().load(null, tag));
+        }
+
+        /** Builds the modern pieces (the igloo's settle on the ground themselves). */
         @Override
         public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn) {
+            if (!mcc$modern.isEmpty() && mcc$modern.get(0) instanceof net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece piece) {
+                int stands = piece.createTag(null).getInt("HPos");
+                if (stands >= 0 && this.horizontalPos < 0) { // begun by an earlier build, where the modern piece chose the height: the rest of it goes there too
+                    this.horizontalPos = stands;
+                    this.boundingBox = ModernPieces1122.box(mcc$modern);
+                }
+                if (!mcc$settled(worldIn, structureBoundingBoxIn)) return false;
+                if (stands < 0) mcc$place(piece);
+            }
             return ModernPieces1122.place(mcc$modern, worldIn, randomIn, structureBoundingBoxIn);
         }
     }
@@ -118,6 +140,12 @@ public class ComponentScatteredFeaturePieces {
         public DesertPyramid(Random rand, int x, int z) {
             super(rand, x, 64, z, 21, 15, 21);
             mcc$adopt(new java.util.ArrayList<>(List.of(new net.minecraft.world.level.levelgen.structure.structures.DesertPyramidPiece(ModernPieces1122.random(rand), x, z))));
+        }
+
+        /** 1.12.2's desert temple never looked for the ground: it stays at 64. */
+        @Override
+        boolean mcc$settled(World worldIn, StructureBoundingBox box) {
+            return true;
         }
     }
 

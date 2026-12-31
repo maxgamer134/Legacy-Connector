@@ -146,7 +146,7 @@ public final class LegacyGuiIcons {
     }
 
     /** The PNG of a vanilla texture ({@code path} under {@code textures/}, without {@code .png}), read like {@link #sprite}. */
-    static byte[] texture(String path) {
+    public static byte[] texture(String path) {
         ResourceLocation id = ResourceLocation.withDefaultNamespace("textures/" + path + ".png");
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         try {

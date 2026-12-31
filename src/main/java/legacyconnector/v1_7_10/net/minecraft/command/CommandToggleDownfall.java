@@ -16,10 +16,9 @@ public class CommandToggleDownfall extends ServerCommandDelegate {
         data.setRaining(!data.isRaining());
     }
 
-    /** The game has no such command any more: its {@code /weather} with the other weather. */
+    /** The game has no such command any more: {@code NativeCommands.downfall} makes its {@code /weather} of it. */
     @Override
     public String mcc$line(String[] args) {
-        var m = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return m != null && m.getWorldData().overworldData().isRaining() ? "weather clear" : "weather rain";
+        return "toggledownfall";
     }
 }

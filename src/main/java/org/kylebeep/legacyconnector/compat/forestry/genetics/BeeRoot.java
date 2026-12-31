@@ -8,7 +8,6 @@ import forestry.api.core.genetics.capability.IIndividualHandlerItem;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,9 +47,9 @@ public final class BeeRoot extends IBeeRootBase {
     private final Map<String, IAllele[]> templates = new LinkedHashMap<>();
     private final List<IMutation> mutations = new ArrayList<>();
     private final Map<ItemStack, Float> catalysts = new LinkedHashMap<>();
-    private final Map<GameProfile, IApiaristTracker> trackers = new HashMap<>();
+    private final BeeTrackers trackers = new BeeTrackers(this::resetBeekeepingMode);
     private final List<IBeekeepingMode> modes = new ArrayList<>();
-    private IBeekeepingMode mode;
+    private volatile IBeekeepingMode mode;
     private IAllele[] defaultTemplate;
 
     public BeeRoot() {
@@ -61,7 +60,6 @@ public final class BeeRoot extends IBeeRootBase {
         IClassification family = reg.createAndRegisterClassification(IClassification.EnumClassLevel.FAMILY, "apidae", "Apidae");
         order.addMemberGroup(family);
         for (String[] m : Mutations.Mode.FORESTRY_MODES) registerBeekeepingMode(new Mutations.Mode(m[0]));
-        mode = getBeekeepingMode("NORMAL");
     }
 
     // ---- identity ----
@@ -303,17 +301,26 @@ public final class BeeRoot extends IBeeRootBase {
     // ---- breeding trackers ----
 
     @Override
-    public synchronized IApiaristTracker getBreedingTracker(World world, GameProfile player) {
-        return trackers.computeIfAbsent(player == null ? Mutations.Tracker.COMMON : player, p -> new Mutations.Tracker());
+    public IApiaristTracker getBreedingTracker(World world, GameProfile player) {
+        return trackers.of(player);
     }
 
     @Override public void syncBreedingTrackerToPlayer(EntityPlayer player) { }
 
     // ---- beekeeping modes ----
 
-    @Override public void resetBeekeepingMode() { mode = getBeekeepingMode("NORMAL"); }
+    /** The next world is asked for its own. */
+    @Override public void resetBeekeepingMode() { mode = null; }
     @Override public ArrayList getBeekeepingModes() { return new ArrayList(modes); }
-    @Override public IBeekeepingMode getBeekeepingMode(World world) { return mode; }
+
+    /** The one saved with the world; Forestry's default for a world without one. */
+    @Override
+    public IBeekeepingMode getBeekeepingMode(World world) {
+        IBeekeepingMode known = mode;
+        if (known != null) return known;
+        String name = getBreedingTracker(world, null).getModeName();
+        return changeMode(world, name == null || name.isEmpty() ? "NORMAL" : name);
+    }
 
     @Override
     public IBeekeepingMode getBeekeepingMode(String name) {
@@ -322,7 +329,19 @@ public final class BeeRoot extends IBeeRootBase {
     }
 
     @Override public void registerBeekeepingMode(IBeekeepingMode m) { if (m != null) modes.add(m); }
-    @Override public void setBeekeepingMode(World world, String name) { mode = getBeekeepingMode(name); }
+
+    @Override
+    public void setBeekeepingMode(World world, String name) {
+        changeMode(world, name);
+    }
+
+    /** The mode itself: another thread may leave the world, which forgets it, at any moment. */
+    private IBeekeepingMode changeMode(World world, String name) {
+        IBeekeepingMode chosen = getBeekeepingMode(name);
+        mode = chosen;
+        getBreedingTracker(world, null).setModeName(name);
+        return chosen;
+    }
 
     // ---- housing logic: modern Forestry's ----
 

@@ -113,7 +113,7 @@ public final class NumberTablesReset implements BeforeAllCallback, AfterAllCallb
         new org.kylebeep.legacyconnector.v1_7_10.bridge.Numbers1710(e -> {}).use(null, false); // with the remembered numbers and the ore dictionary's map
         Class<?> ids = legacyconnector.v1_6_4.net.minecraft.util.Ids.class;
         call(ids, "forgetForTest");
-        for (String versions : new String[] {"LOADER_VERSION", "SOURCE_VERSION"}) ((Map<?, ?>) field(ids.getName(), versions).get(null)).clear();
+        for (String versions : new String[] {"LOADER_VERSION", "SOURCE_VERSION", "RELEASE"}) ((Map<?, ?>) field(ids.getName(), versions).get(null)).clear();
         GameForTests.states();
     }
 }

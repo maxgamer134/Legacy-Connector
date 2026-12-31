@@ -91,7 +91,7 @@ class ShimGaps1122Test {
         WorldInfo info = new WorldInfo(new NBTTagCompound());
         assertEquals(6.0E7D, info.getBorderSize());
         info.setBorderSize(500);
-        assertEquals(500, info.getBorderLerpTarget(), "no move: the target is the size");
+        assertEquals(0, info.getBorderLerpTarget(), "1.12.2: a field of its own, 0 until a move is set");
         info.getBorderCenterX(12.0D);
         info.getBorderCenterZ(-8.0D);
         info.setBorderLerpTarget(80);
@@ -127,7 +127,7 @@ class ShimGaps1122Test {
         assertTrue(copy.areCommandsAllowed());
         assertTrue(copy.isInitialized());
         assertEquals(7, copy.getSaveVersion());
-        assertEquals(40, copy.getCleanWeatherTime());
+        assertEquals(0, copy.getCleanWeatherTime(), "1.12.2's copy constructor leaves it out");
         assertTrue(copy.isDifficultyLocked());
         assertSame(info.getGameRulesInstance(), copy.getGameRulesInstance());
         copy.setWorldTime(500L);

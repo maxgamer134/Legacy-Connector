@@ -5,7 +5,7 @@ package legacyconnector.v1_12_2.net.minecraft.tileentity;
  * the fields). A table of the game is seen through a view; the game animates its own book.
  */
 public class TileEntityEnchantmentTable extends TileEntity implements legacyconnector.v1_12_2.net.minecraft.util.ITickable,
-        legacyconnector.v1_12_2.net.minecraft.world.IInteractionObject {
+        legacyconnector.v1_12_2.net.minecraft.world.IInteractionObject, org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.Refreshable {
     public int tickCount;
     public float pageFlip;
     public float pageFlipPrev;
@@ -62,6 +62,19 @@ public class TileEntityEnchantmentTable extends TileEntity implements legacyconn
     }
 
     @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (hasCustomName()) setCustomName(customName);
+        else mcc$refresh();
+    }
+
+    /** The game's table has the name: its screen shows it. */
+    @Override
+    public void mcc$refresh() {
+        if (mcc$host instanceof net.minecraft.world.level.block.entity.EnchantingTableBlockEntity table) customName = table.getCustomName() == null ? null : table.getCustomName().getString();
+    }
+
+    @Override
     public String getName() {
         return hasCustomName() ? customName : "container.enchant";
     }
@@ -73,6 +86,9 @@ public class TileEntityEnchantmentTable extends TileEntity implements legacyconn
 
     public void setCustomName(String customNameIn) {
         customName = customNameIn;
+        if (!(mcc$host instanceof net.minecraft.world.level.block.entity.EnchantingTableBlockEntity table)) return;
+        table.setCustomName(hasCustomName() ? net.minecraft.network.chat.Component.literal(customName) : null);
+        table.setChanged();
     }
 
     @Override
@@ -85,7 +101,7 @@ public class TileEntityEnchantmentTable extends TileEntity implements legacyconn
     @Override
     public void readFromNBT(legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound compound) {
         super.readFromNBT(compound);
-        if (compound.hasKey("CustomName", 8)) customName = compound.getString("CustomName");
+        if (compound.hasKey("CustomName", 8)) setCustomName(compound.getString("CustomName"));
     }
 
     @Override

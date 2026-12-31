@@ -194,6 +194,21 @@ public class GameRegistry {
         return value;
     }
 
+    /** The handlers' burn time for a furnace whose own table names the stack or not: those that were asked last have no say then. */
+    public static int mcc$fuelValue(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack, boolean named, boolean gamesOwn) {
+        int value = 0;
+        for (var h : FUEL_HANDLERS) {
+            if (named && mcc$askedLast(org.kylebeep.legacyconnector.util.LegacyCallers.writtenFor(h.getClass()), gamesOwn)) continue;
+            value = Math.max(value, h.getBurnTime(stack));
+        }
+        return value;
+    }
+
+    /** Whether the furnace of that version asked the handlers after its own table (Forge's patches of TileEntityFurnace). */
+    public static boolean mcc$askedLast(String version, boolean gamesOwn) {
+        return version.startsWith("1.8") || version.startsWith("1.9") || version.startsWith("1.10") || version.startsWith("1.11") && gamesOwn;
+    }
+
     public static boolean mcc$hasFuelHandlers() {
         return !FUEL_HANDLERS.isEmpty();
     }

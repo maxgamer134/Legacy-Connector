@@ -14,8 +14,8 @@ import net.minecraft.network.chat.Style;
 /**
  * {@code new Component.Serializer()} of 1.20.1: a Gson type adapter for text components ({@code JsonDeserializer<MutableComponent>},
  * {@code JsonSerializer<Component>}), which mods register on their own {@code GsonBuilder} (Dark Mode Everywhere's shader config). In 1.21.1 the class only
- * holds static methods, and Gson refused the object it made ({@code registerTypeAdapter}: IllegalArgumentException). This one reads and writes through the
- * 1.21.1 component codec, as the static {@code Component.Serializer.fromJson}/{@code toJsonTree} rows do. A mod class that extended either serializer
+ * holds static methods, and Gson refused the object it made ({@code registerTypeAdapter}: IllegalArgumentException). This one reads through the 1.21.1
+ * component codec and writes 1.20.1's form ({@link TextJson1201}), as the static {@code Component.Serializer.fromJson}/{@code toJsonTree} rows do. A mod class that extended either serializer
  * extends this class or {@link StyleAdapter} after translation (loader {@code Mc1201Migration}), so both stay open with public constructors.
  */
 public class LegacyComponentSerializer implements JsonDeserializer<MutableComponent>, JsonSerializer<Component> {
@@ -50,9 +50,7 @@ public class LegacyComponentSerializer implements JsonDeserializer<MutableCompon
 
         @Override
         public JsonElement serialize(Style style, Type type, JsonSerializationContext context) {
-            if (style == null || style.isEmpty()) return null;
-            return Style.Serializer.CODEC.encodeStart(MigrateContext.provider().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE), style)
-                    .getOrThrow(JsonParseException::new);
+            return TextJson1201.styleTree(style, MigrateContext.provider());
         }
     }
 }

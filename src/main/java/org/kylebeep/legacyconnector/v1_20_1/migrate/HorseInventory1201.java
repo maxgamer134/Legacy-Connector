@@ -9,6 +9,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.ContainerListener;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -25,7 +26,29 @@ import org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201;
  * saves its chest from slot 2 loses an item. Mods read and write the field through this class and get a view with the old slots.
  */
 public final class HorseInventory1201 {
+    /** The number of the armour's slot in {@code getSlot}, up to 1.20.1. */
+    public static final int ARMOUR_SLOT = 401;
+
     private HorseInventory1201() {}
+
+    /** 1.20.1's {@code AbstractHorse.getSlot(401)}: takes nothing or what the horse calls armour; none for a horse that wears none. */
+    public static SlotAccess armourSlot(AbstractHorse horse) {
+        if (!horse.canUseSlot(EquipmentSlot.BODY)) return SlotAccess.NULL;
+        return new SlotAccess() {
+            @Override
+            public ItemStack get() {
+                return inventory(horse).getItem(1);
+            }
+
+            @Override
+            public boolean set(ItemStack stack) {
+                if (!stack.isEmpty() && !horse.isBodyArmorItem(stack)) return false;
+                inventory(horse).setItem(1, stack);
+                ((LegacyHorseSlots1201) horse).lc$updateContainerEquipment();
+                return true;
+            }
+        };
+    }
 
     public static SimpleContainer inventory(AbstractHorse horse) {
         return ((LegacyHorseSlots1201) horse).lc$legacyInventory();

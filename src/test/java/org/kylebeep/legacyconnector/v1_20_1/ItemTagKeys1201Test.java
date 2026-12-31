@@ -128,8 +128,8 @@ class ItemTagKeys1201Test {
                 new Case("map", Items.FILLED_MAP, "{map:7}", DataComponents.MAP_ID),
                 new Case("Enchantments", Items.STICK, "{Enchantments:[{id:\"minecraft:sharpness\",lvl:3s}]}", DataComponents.ENCHANTMENTS),
                 new Case("StoredEnchantments", Items.ENCHANTED_BOOK, "{StoredEnchantments:[{id:\"minecraft:mending\",lvl:1s}]}", DataComponents.STORED_ENCHANTMENTS),
-                new Case("display.Name", Items.STICK, "{display:{Name:'\"Rod\"'}}", DataComponents.CUSTOM_NAME),
-                new Case("display.Lore", Items.STICK, "{display:{Lore:['\"One\"','\"Two\"']}}", DataComponents.LORE),
+                new Case("display.Name", Items.STICK, "{display:{Name:'{\"text\":\"Rod\"}'}}", DataComponents.CUSTOM_NAME),
+                new Case("display.Lore", Items.STICK, "{display:{Lore:['{\"text\":\"One\"}','{\"text\":\"Two\"}']}}", DataComponents.LORE),
                 new Case("display.color", Items.LEATHER_BOOTS, "{Damage:0,display:{color:1122867}}", DataComponents.DYED_COLOR),
                 new Case("display.LocName", Items.STICK, "{display:{LocName:\"item.example\"}}", DataComponents.ITEM_NAME),
                 new Case("display.MapColor", Items.FILLED_MAP, "{display:{MapColor:3830373}}", DataComponents.MAP_COLOR),
@@ -151,10 +151,12 @@ class ItemTagKeys1201Test {
                 new Case("BlockEntityTag.Bees", Items.BEEHIVE,
                         "{BlockEntityTag:{Bees:[{EntityData:{id:\"minecraft:bee\"},TicksInHive:5,MinOccupationTicks:600}]}}", DataComponents.BEES),
                 new Case("EntityTag", Items.PAINTING, "{EntityTag:{id:\"minecraft:painting\",variant:\"minecraft:kebab\"}}", DataComponents.ENTITY_DATA),
+                new Case("mob bucket", Items.AXOLOTL_BUCKET, "{Variant:3,Age:0,Health:14.0f,NoAI:1b}", DataComponents.BUCKET_ENTITY_DATA),
+                new Case("fish bucket", Items.TROPICAL_FISH_BUCKET, "{BucketVariantTag:65536}", DataComponents.BUCKET_ENTITY_DATA),
                 new Case("Potion", Items.POTION, "{Potion:\"minecraft:long_swiftness\"}", DataComponents.POTION_CONTENTS),
                 new Case("CustomPotion", Items.SPLASH_POTION, "{CustomPotionColor:255,CustomPotionEffects:[{Id:24,\"forge:id\":\"minecraft:glowing\",Amplifier:1b,Duration:200,"
                         + "Ambient:0b,ShowParticles:1b,ShowIcon:1b}]}", DataComponents.POTION_CONTENTS),
-                new Case("written book", Items.WRITTEN_BOOK, "{title:\"T\",author:\"A\",generation:2,resolved:1b,pages:['\"One\"','\"Two\"']}", DataComponents.WRITTEN_BOOK_CONTENT),
+                new Case("written book", Items.WRITTEN_BOOK, "{title:\"T\",author:\"A\",generation:2,resolved:1b,pages:['{\"text\":\"One\"}','{\"text\":\"Two\"}']}", DataComponents.WRITTEN_BOOK_CONTENT),
                 new Case("book and quill", Items.WRITABLE_BOOK, "{pages:[\"One\",\"Two\"]}", DataComponents.WRITABLE_BOOK_CONTENT),
                 new Case("Fireworks", Items.FIREWORK_ROCKET, "{Fireworks:{Flight:3b,Explosions:[{Type:4b,Colors:[I;255,7],FadeColors:[I;9],Trail:1b,Flicker:1b}]}}",
                         DataComponents.FIREWORKS),
@@ -171,6 +173,20 @@ class ItemTagKeys1201Test {
                 new Case("instrument", Items.GOAT_HORN, "{instrument:\"minecraft:ponder_goat_horn\"}", DataComponents.INSTRUMENT),
                 new Case("Recipes", Items.KNOWLEDGE_BOOK, "{Recipes:[\"minecraft:stick\"]}", DataComponents.RECIPES),
                 new Case("DebugProperty", Items.DEBUG_STICK, "{DebugProperty:{\"minecraft:furnace\":\"lit\"}}", DataComponents.DEBUG_STICK_STATE));
+    }
+
+    /** A bucket the game filled: a mod reads the variant in its tag, and changes one value without losing the others. */
+    @Test
+    void aFilledBucketShowsItsMob() {
+        var stack = new ItemStack(Items.AXOLOTL_BUCKET);
+        stack.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(nbt("{Variant:3,Health:14.0f}")));
+        assertEquals(nbt("{Variant:3,Health:14.0f}"), tagOf(stack));
+        ItemStackNbt.getOrCreateTag(stack).putInt("Variant", 1);
+        assertEquals(1, tagOf(stack).getInt("Variant"));
+        assertEquals(nbt("{Variant:1,Health:14.0f}"), stack.get(DataComponents.BUCKET_ENTITY_DATA).copyTag());
+        var stick = new ItemStack(Items.STICK);
+        ItemStackNbt.setTag(stick, nbt("{Variant:3}"));
+        assertEquals(nbt("{Variant:3}"), custom(stick), "a mod's own key on any other item");
     }
 
     @TestFactory
@@ -414,7 +430,7 @@ class ItemTagKeys1201Test {
         assertEquals("Line", stack.get(DataComponents.LORE).lines().get(0).getString());
         // the tag stays live when the game changes the stack meanwhile, and a later write does not undo that change
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("Named"));
-        assertEquals("\"Named\"", display.getString("Name"));
+        assertEquals("{\"text\":\"Named\"}", display.getString("Name"));
         display.putInt("color", 5);
         assertEquals("Named", stack.get(DataComponents.CUSTOM_NAME).getString());
         assertEquals(5, stack.get(DataComponents.DYED_COLOR).rgb());

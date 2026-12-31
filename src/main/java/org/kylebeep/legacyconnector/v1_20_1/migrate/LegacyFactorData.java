@@ -6,8 +6,8 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * 1.20.1's {@code MobEffectInstance.FactorData} (the loader maps the class name to this one): the blend state of a fading effect (the darkness effect).
- * 1.21.1 computes the same blend in {@code MobEffectInstance.getBlendFactor}; mods that construct or read this object get a working copy of the old maths,
- * nothing in 1.21.1's own effects reads it.
+ * 1.21.1 computes its own blend in {@code MobEffectInstance.getBlendFactor}; this object runs beside it on every instance that has one
+ * ({@link FactorData1201}), for the mods that make, read or save it.
  */
 public class LegacyFactorData {
     public int paddingDuration;
@@ -17,6 +17,8 @@ public class LegacyFactorData {
     public int ticksActive;
     public float factorPreviousFrame;
     public boolean hadEffectLastTick;
+    /** Client: the layer took the effect for faded in, since the packet did not say ({@link FactorData1201#settle}). */
+    boolean guessed;
 
     /** 1.20.1's {@code FactorData.CODEC} (same field names as the old effect NBT). */
     public static final com.mojang.serialization.Codec<LegacyFactorData> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
@@ -49,20 +51,22 @@ public class LegacyFactorData {
         this(0, 0.0F, 1.0F, 0.0F, 0, 0.0F, false);
     }
 
-    public void update(MobEffectInstance instance) {
+    public void tick(MobEffectInstance instance) {
         this.factorPreviousFrame = this.factorCurrent;
-        boolean has = instance.getDuration() > this.paddingDuration;
+        boolean has = !instance.endsWithin(this.paddingDuration);
+        this.ticksActive++;
         if (this.hadEffectLastTick != has) {
             this.hadEffectLastTick = has;
             this.ticksActive = 0;
+            this.factorStart = this.factorCurrent;
+            this.factorTarget = has ? 1.0F : 0.0F;
         }
-        this.ticksActive++;
         float f = Mth.clamp((float) this.ticksActive / (float) this.paddingDuration, 0.0F, 1.0F);
         this.factorCurrent = Mth.lerp(f, this.factorStart, this.factorTarget);
-        if (!has) this.factorTarget = 0.0F;
     }
 
     public float getFactor(LivingEntity entity, float partialTick) {
+        if (entity.isRemoved()) this.factorPreviousFrame = this.factorCurrent;
         return Mth.lerp(partialTick, this.factorPreviousFrame, this.factorCurrent);
     }
 }

@@ -143,10 +143,6 @@ final class LegacyHookState {
         return legacy instanceof legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityFishHook h && legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityFishHook.mcc$get$angler(h) == null;
     }
 
-    static boolean customWalking(Entity legacy) {
-        return LegacyHosts.overrides(legacy.getClass(), "canTriggerWalking");
-    }
-
     static boolean customFallState(Entity legacy) {
         return LegacyHosts.overrides(legacy.getClass(), "updateFallState", double.class, boolean.class) || legacy.mcc$answers("updateFallState");
     }

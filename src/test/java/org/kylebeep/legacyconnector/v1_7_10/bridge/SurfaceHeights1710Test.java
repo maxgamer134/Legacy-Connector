@@ -55,6 +55,21 @@ class SurfaceHeights1710Test {
         }
     }
 
+    /** Foliage at one height only. */
+    static class Crown extends Block {
+        private final int foliageAt;
+
+        Crown(Material material, int foliageAt) {
+            super(material);
+            this.foliageAt = foliageAt;
+        }
+
+        @Override
+        public boolean isFoliage(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
+            return x == 3 && y == foliageAt && z == 5;
+        }
+    }
+
     private static <T extends Block> T hosted(T block) {
         block.mcc$modern = LegacyBlockAdapter.create(block).block();
         return block;
@@ -92,6 +107,20 @@ class SurfaceHeights1710Test {
         world.setBlock(3, 90, 5, hosted(new Rock()), 0, 2);
         assertHeights(91, 91, 91);
         assertFalse(world.canBlockSeeTheSky(3, 64, 5));
+    }
+
+    /** World.getTopSolidOrLiquidBlock: material.blocksMovement() && material != Material.leaves && !block.isFoliage(world, x, y, z). */
+    @Test
+    void theGroundIsBelowLeavesAndFoliage() {
+        world.setBlock(3, 63, 5, Blocks.stone, 0, 2);
+        world.setBlock(3, 90, 5, hosted(new Crown(Material.leaves, -1)), 0, 2);
+        assertEquals(64, world.getTopSolidOrLiquidBlock(3, 5), "a material of leaves");
+        assertEquals(91, world.getPrecipitationHeight(3, 5));
+        world.setBlock(3, 90, 5, hosted(new Crown(Material.wood, 90)), 0, 2);
+        assertEquals(64, world.getTopSolidOrLiquidBlock(3, 5), "foliage, asked at its place");
+        assertEquals(91, world.getPrecipitationHeight(3, 5));
+        world.setBlock(3, 90, 5, hosted(new Crown(Material.wood, 91)), 0, 2);
+        assertEquals(91, world.getTopSolidOrLiquidBlock(3, 5), "no foliage at this height");
     }
 
     /** Values of 1.7.10: glass lets all light through but blocks movement; a cobweb is the other way round; water dims light and holds rain. */

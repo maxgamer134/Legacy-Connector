@@ -23,7 +23,7 @@ public class TileEntityShulkerBox extends TileEntityLockableLoot implements org.
     private float progress;
     private float progressOld;
     private boolean destroyedByCreativePlayer;
-    private final net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity mcc$box;
+    private net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity mcc$box;
 
     public TileEntityShulkerBox() {
         this.mcc$box = null;
@@ -41,6 +41,15 @@ public class TileEntityShulkerBox extends TileEntityLockableLoot implements org.
     public TileEntityShulkerBox(net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity box) {
         this.mcc$box = box;
         this.items = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(box);
+        mcc$refresh();
+    }
+
+    @Override
+    public void mcc$show(net.minecraft.world.level.block.entity.BlockEntity be) {
+        super.mcc$show(be);
+        if (!(be instanceof net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity box)) return;
+        mcc$box = box;
+        items = new org.kylebeep.legacyconnector.v1_12_2.bridge.ModernStackList1122(box);
         mcc$refresh();
     }
 

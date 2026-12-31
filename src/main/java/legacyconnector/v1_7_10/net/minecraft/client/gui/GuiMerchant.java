@@ -124,6 +124,7 @@ public class GuiMerchant extends GuiContainer {
             itemRender.renderItemOverlayIntoGUI(fontRendererObj, mc.getTextureManager(), stacks[i], left + at[i], top + 24);
         }
         itemRender.zLevel = 0.0F;
+        RenderContext.setLighting(false);
         for (int i = 0; i < 3; i++) {
             if (stacks[i] != null && isPointInRegion(at[i], 24, 16, 16, mouseX, mouseY)) {
                 renderToolTip(stacks[i], mouseX, mouseY);
