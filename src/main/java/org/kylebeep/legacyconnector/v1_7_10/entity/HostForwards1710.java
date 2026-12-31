@@ -79,15 +79,17 @@ public final class HostForwards1710 {
 
     /**
      * {@code handleWaterMovement}: whether the entity is in water after it; the splash runs when the game's own method finds the entity falling in. Also asked
-     * without a method of the mod's while the entity touches a mod's water, which the modern game does not see ({@link ModWater1710}).
+     * without a method of the mod's while the entity touches a mod's water, which the modern game does not see ({@link ModWater1710}), and for items and
+     * orbs, whose own method only pushed them, in the game's water too.
      */
     public static Boolean inWater(Entity legacy, Runnable splash) {
-        return declares(legacy, "handleWaterMovement") || ModWater1710.touches(legacy) ? guarded(legacy, "handleWaterMovement", () -> legacy.mcc$handleWater(splash)) : null;
+        return declares(legacy, "handleWaterMovement") || ModWater1710.onlyPushed(legacy) || ModWater1710.touches(legacy)
+                ? guarded(legacy, "handleWaterMovement", () -> legacy.mcc$handleWater(splash)) : null;
     }
 
-    /** {@code handleLavaMovement}: whether the entity is in lava. */
+    /** {@code handleLavaMovement}: whether the entity is in lava; also asked while it is in a mod's lava, which the modern game does not see. */
     public static Boolean inLava(Entity legacy) {
-        return declares(legacy, "handleLavaMovement") || legacy != null && legacy.mcc$answers("handleLavaMovement")
+        return declares(legacy, "handleLavaMovement") || legacy != null && legacy.mcc$answers("handleLavaMovement") || ModLava1710.touches(legacy)
                 ? guarded(legacy, "handleLavaMovement", legacy::handleLavaMovement) : null;
     }
 

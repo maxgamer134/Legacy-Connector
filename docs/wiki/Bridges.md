@@ -785,11 +785,18 @@ with the property stay the game's. Checked by unit tests; a night in such a bed 
 A 1.7.10 fluid block stays a legacy block in the world (its modern fluid exists for tanks, stacks and buckets), so the engine's fluid physics
 do not see it. `LegacyBlockCore.entityInside` gives entities in it the motion 1.7.10 gave every block of the water or lava material,
 whatever mod made it: drag 0.8 in water and 0.5 in lava, a fall of 0.02 per tick instead of the normal one, a lift of 0.04 while jumping,
-the block's own flow (`velocityToAddToEntity`, scaled 0.014 as `handleMaterialAcceleration` did), no fall damage, fire put out in water,
-fire and damage in lava. It runs once per entity per tick, skips flying players and water-material plants (those hold vanilla water already),
-and other liquid materials get no motion, as in 1.7.10. Of what is not alive, the game's arrows, thrown things and fireballs keep 0.8 of their motion in
-water, and items and experience orbs are thrown up by lava. A mod's own entity that is not alive looks for a mod's water itself at the start of its tick
-(`ModWater1710`, 1.7.10's `handleWaterMovement`), so `isInWater`, the splash, the fire and the drag of its own update are the old ones. Swimming poses, the underwater fog and drowning are not emulated.
+the flow of all the liquid cells the entity touches together (`velocityToAddToEntity`, 0.014 of the direction of their sum as `handleMaterialAcceleration` did),
+the climb out at a wall, no fall damage, fire put out in water, fire and damage in lava; where water and lava meet, water's motion and lava's fire. It runs once per
+entity per tick, skips flying players and water-material plants (those hold vanilla water already), and other liquid materials get no motion, as in 1.7.10. Of what is
+not alive, the game's arrows, thrown things and fireballs keep 0.8 of their motion in water, and experience orbs are thrown up by lava. The game's dropped items are
+looked after once in each of their ticks (`ModLava1710.itemTick`): water only pushes them, lava burns them and throws them up when they come into another cell and at
+every 25th tick, at rest too (`core/LavaHop`).
+
+A mod's own entity, mobs included, looks for a mod's water and lava itself at the start of its tick (`ModWater1710`, `ModLava1710`: 1.7.10's `handleWaterMovement` and
+`handleLavaMovement`), so `isInWater`, the splash, the fire and the drag of its own update are the old ones. A mob also gets the depth it stands in, by which the
+modern mob swims, floats up and sinks as in the game's liquids; the block then does nothing to it. A mod's own item is only pushed by water, the game's too. Living
+things whose eyes are in a mod's water lose air and leave a mount that does not go under water (NeoForge's `LivingBreatheEvent`). Without a liquid block of a mod nothing
+is looked for, and the game's entities in the game's own liquids are left to the game. Swimming poses and the underwater fog are not emulated.
 
 ## Waterlogging of legacy blocks
 
@@ -821,6 +828,10 @@ format), so `FluidUtil.getFilledBucket`, `UniversalBucket.getFilledBucket(ForgeM
 have NeoForge's fluid item capability (tanks and pipes fill and empty them). Not mapped: a fluid block that is neither `BlockFluidBase` nor
 `BlockLiquid` (a bare `IFluidBlock`) and a `BlockLiquid` of no registered Forge fluid stay plain legacy blocks; gases render like liquids
 (the modern fluid renderer has no upward fluids).
+
+A fluid whose block is of the water or lava material acts on the game's own entities as the game's water and lava did in 1.12.2: arrows, thrown things and fireballs are
+slowed in it (`ShotInOldWaterMixin`; how much is each class's own number), and dropped items fall in such lava and are thrown up from it (`core/LavaHop`) instead of
+floating. In a mod's water dropped items keep the modern floating; in 1.12.2 they sank.
 
 ## 1.12.2 advancements
 

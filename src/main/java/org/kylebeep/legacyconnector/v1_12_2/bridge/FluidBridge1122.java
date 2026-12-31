@@ -326,6 +326,7 @@ public final class FluidBridge1122 {
     private static void onEntityTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
         if (WATER_LIKE.isEmpty() && LAVA_LIKE.isEmpty()) return;
         var entity = event.getEntity();
+        if (entity instanceof net.minecraft.world.entity.item.ItemEntity item) itemInLava(item);
         if (entity.level().isClientSide()) return;
         // the modern game burns only in vanilla lava (isInLava is the lava fluid type): 1.12 burned in every fluid whose block had the lava material
         for (FluidType type : LAVA_LIKE) {
@@ -361,6 +362,13 @@ public final class FluidBridge1122 {
             entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), net.minecraft.sounds.SoundEvents.GENERIC_SWIM,
                     entity.getSoundSource(), 0.4F, 1.0F + (random.nextFloat() - random.nextFloat()) * 0.4F);
         }
+    }
+
+    /** {@code EntityItem.onUpdate}: a dropped item of the game hops on a mod's lava ({@link org.kylebeep.legacyconnector.core.LavaHop}); a mod's own does it itself. */
+    static void itemInLava(net.minecraft.world.entity.item.ItemEntity item) {
+        if (LAVA_LIKE.isEmpty() || item.isRemoved() || item instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122
+                || item instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost || !org.kylebeep.legacyconnector.core.LavaHop.looks(item, 0)) return;
+        if (LAVA_LIKE.contains(item.level().getFluidState(item.blockPosition()).getFluidType())) org.kylebeep.legacyconnector.core.LavaHop.hop(item);
     }
 
     /**
@@ -858,6 +866,13 @@ public final class FluidBridge1122 {
 
         private legacyconnector.v1_12_2.net.minecraftforge.fluids.Fluid legacy() {
             return FluidRegistry.getFluid(name);
+        }
+
+        /** Lava did not carry an item: it fell as in the air between its hops ({@link #itemInLava}). */
+        @Override
+        public void setItemMovement(net.minecraft.world.entity.item.ItemEntity item) {
+            if (!LAVA_LIKE.contains(this)) super.setItemMovement(item);
+            else if (!item.isNoGravity()) item.setDeltaMovement(item.getDeltaMovement().add(0.0D, -item.getGravity(), 0.0D));
         }
 
         /** The block is mostly made after the fluid was registered, so it is asked each time. */

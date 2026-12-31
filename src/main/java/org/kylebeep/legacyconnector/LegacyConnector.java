@@ -501,6 +501,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.v1_7_10.compat.chromaticraft.ChromaDimensionBarriers.register(game);
         org.kylebeep.legacyconnector.v1_12_2.entity.Entities1122.register(game);
         org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.register(game);
+        org.kylebeep.legacyconnector.v1_7_10.entity.ModWater1710.register(game);
         org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173.register(game);
         org.kylebeep.legacyconnector.vb1_7_3.MobsB173.registerEvents(modBus,game);
         org.kylebeep.legacyconnector.vb1_7_3.AnimalsB173.registerEvents(modBus);

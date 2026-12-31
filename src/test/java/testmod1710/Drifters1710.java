@@ -8,7 +8,7 @@ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 
-/** A mod's entities that are not alive and leave water to the game. */
+/** A mod's entities that leave water to the game. */
 public final class Drifters1710 {
     private Drifters1710() {}
 
@@ -29,6 +29,12 @@ public final class Drifters1710 {
 
     public static class Loot extends EntityItem {
         public Loot(World world) {
+            super(world);
+        }
+    }
+
+    public static class Beast extends legacyconnector.v1_7_10.net.minecraft.entity.EntityCreature {
+        public Beast(World world) {
             super(world);
         }
     }

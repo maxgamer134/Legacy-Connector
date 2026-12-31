@@ -49,15 +49,19 @@ class ModWater1710Test {
 
     private static Pool pool;
     private static BlockState mods;
+    private static BlockState lava;
 
     @BeforeAll
     static void boot() {
-        GameForTests.entities();
+        GameForTests.living();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         if (net.minecraft.core.registries.BuiltInRegistries.BLOCK instanceof net.minecraft.core.MappedRegistry<?> r) r.unfreeze();
         pool = new Pool();
         pool.mcc$modern = LegacyBlockAdapter.create(pool).block();
         mods = ((Block) pool.mcc$modern).defaultBlockState();
+        var melt = new BlockFluidClassic(new Fluid("modlavapool"), Material.lava);
+        melt.mcc$modern = LegacyBlockAdapter.create(melt).block();
+        lava = ((Block) melt.mcc$modern).defaultBlockState();
     }
 
     // The mixin that gives entities their view slot is not applied in a unit test.
@@ -242,5 +246,88 @@ class ModWater1710Test {
         var level = dart.mcc$entity.level();
         level.getBlockState(AT).entityInside(level, AT, dart.mcc$entity);
         moves(0.1, -0.2, 0.3, dart);
+    }
+
+    /** The same method in the game's water, which the modern game would let it splash in and put its fire out. */
+    @Test
+    void anItemIsOnlyPushedByTheGamesWater() throws ReflectiveOperationException {
+        var loot = hosted(Drifters1710.Loot.class, LegacyItemHost.class, new ItemHost(level(Blocks.WATER.defaultBlockState())));
+        loot.mcc$entity.baseTick();
+        assertFalse(loot.isInWater());
+        assertEquals(6, loot.mcc$entity.fallDistance);
+        assertTrue(loot.mcc$entity.getRemainingFireTicks() > 0);
+    }
+
+    @Test
+    void anythingOfAModFindsAModsLava() throws ReflectiveOperationException {
+        assertTrue(dart(lava).handleLavaMovement());
+        assertFalse(dart(mods).handleLavaMovement());
+        assertFalse(dart(null).handleLavaMovement());
+        var dart = dart(lava);
+        assertTrue(dart.handleLavaMovement());
+        dart.mcc$entity.setPos(3.3, 75, 5.3);
+        assertFalse(dart.handleLavaMovement(), "it moved within the tick");
+    }
+
+    /** A mob in a pool two cells deep, or in the air for null. */
+    private static HostedMob1710 mob(BlockState filled, double y) throws ReflectiveOperationException {
+        var level = BlocksLevel.of(filled == null ? Map.of() : Map.of(AT, filled, AT.above(), filled)).withWorldData().withDamage().withServer();
+        var host = HostedMob1710.host(HostedMob1710.in(Drifters1710.Beast.class, level));
+        host.setPos(3.5, y, 5.5);
+        host.setDeltaMovement(MOVES);
+        host.fallDistance = 6;
+        return host;
+    }
+
+    /** By the heights the modern mob swims, floats up and sinks: the game's own code then does it, once. */
+    @Test
+    void aMobStandsInAModsLiquid() throws ReflectiveOperationException {
+        var type = net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
+        var melt = net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE.value();
+        var swimmer = mob(mods, 70.25);
+        assertTrue(((LegacyMobHost) swimmer).updateInWaterStateAndDoFluidPushing());
+        assertEquals(1.75, swimmer.getFluidTypeHeight(type), 1e-6);
+        assertEquals(0, swimmer.getFluidTypeHeight(melt));
+        assertTrue(swimmer.isInWater());
+        assertTrue(EntityBridge.wrap(swimmer).isInWater());
+        assertEquals(0, swimmer.fallDistance);
+        assertEquals(MOVES, swimmer.getDeltaMovement(), "still water");
+        var level = swimmer.level();
+        level.getBlockState(AT).entityInside(level, AT, swimmer);
+        assertEquals(MOVES, swimmer.getDeltaMovement(), "slowed by its own move, not by the block as well");
+        var burning = mob(lava, 70.25);
+        ((LegacyMobHost) burning).updateInWaterStateAndDoFluidPushing();
+        assertEquals(1.75, burning.getFluidTypeHeight(melt), 1e-6);
+        assertFalse(burning.isInWater());
+        assertTrue(EntityBridge.wrap(burning).handleLavaMovement());
+        var dry = mob(null, 70.25);
+        assertFalse(((LegacyMobHost) dry).updateInWaterStateAndDoFluidPushing());
+        assertFalse(dry.isInFluidType());
+        assertEquals(6, dry.fallDistance);
+    }
+
+    /** isOffsetPositionInLiquid: nobody climbs up a wall while there is still liquid above. */
+    @Test
+    void aMobDoesNotClimbWithinTheLiquid() throws ReflectiveOperationException {
+        assertFalse(mob(mods, 70.25).isFree(0, 0.6, 0));
+        assertFalse(mob(lava, 70.25).isFree(0, 0.6, 0));
+        assertTrue(mob(mods, 71.5).isFree(0, 0.6, 0));
+        assertTrue(mob(null, 70.25).isFree(0, 0.6, 0));
+    }
+
+    private static net.neoforged.neoforge.event.entity.living.LivingBreatheEvent breath(net.minecraft.world.entity.LivingEntity living) {
+        var event = new net.neoforged.neoforge.event.entity.living.LivingBreatheEvent(living, true, 1, 4);
+        ModWater1710.breathes(event);
+        return event;
+    }
+
+    /** By the material at the eyes; in the game's own water the game has said so already. */
+    @Test
+    void breathIsHeldInAModsWater() throws ReflectiveOperationException {
+        assertFalse(breath(mob(mods, 70)).canBreathe());
+        for (var fine : java.util.List.of(mob(mods, 71.5), mob(lava, 70), mob(null, 70), mob(Blocks.WATER.defaultBlockState(), 70))) {
+            assertTrue(breath(fine).canBreathe());
+            assertEquals(4, breath(fine).getRefillAirAmount());
+        }
     }
 }

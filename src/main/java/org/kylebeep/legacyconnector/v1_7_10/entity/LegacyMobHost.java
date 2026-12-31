@@ -1452,7 +1452,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     /** The old {@code updateFallState} asked {@code handleWaterMovement} of a mob that is not in water; the modern one looks for water itself, past the mod's method. */
     private void superCheckFallDamage(double y, boolean onGround, net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos) {
         if (!super.isInWater()) {
-            Boolean water = HostForwards1710.inWater(legacy, this::splash);
+            Boolean water = askWater();
             if (water != null) {
                 wasTouchingWater = water;
                 waterLooked = true;
@@ -1637,6 +1637,17 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     /** Set while the game looks at the fluids around an entity whose {@code handleWaterMovement} the mod has: water's push and splash are then the mod's. */
     private boolean waterAnswered;
+    /** Set while the old method runs: only water carries the entity along then, the other fluids do when the game looks at them. */
+    private boolean waterAsked;
+
+    private Boolean askWater() {
+        waterAsked = true;
+        try {
+            return HostForwards1710.inWater(legacy, this::splash);
+        } finally {
+            waterAsked = false;
+        }
+    }
 
     private void splash() {
         if (!firstTick) doWaterSplashEffect();
@@ -1653,14 +1664,18 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     protected boolean updateInWaterStateAndDoFluidPushing() {
         boolean fluid = mcc$updateWater();
-        if (!Boolean.FALSE.equals(HostForwards1710.inLava(legacy))) return fluid;
+        Boolean lava = HostForwards1710.inLava(legacy);
+        if (!Boolean.FALSE.equals(lava)) {
+            if (lava != null) stands(net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE.value(), ModLava1710.deep(legacy));
+            return fluid || isInFluidType();
+        }
         // jumping looks at the height of the fluid, not at isInLava: one that is not in lava hops off its ground instead of swimming up
         forgeFluidTypeHeight.removeDouble(net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE.value());
         return wasTouchingWater || isInFluidType();
     }
 
     private boolean mcc$updateWater() {
-        Boolean water = HostForwards1710.inWater(legacy, this::splash);
+        Boolean water = askWater();
         if (water == null) return super.updateInWaterStateAndDoFluidPushing();
         float fall = fallDistance;
         int fire = getRemainingFireTicks();
@@ -1676,14 +1691,27 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             if (!water) forgeFluidTypeHeight.removeDouble(net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value());
         }
         wasTouchingWater = water;
+        if (water) stands(net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value(), ModWater1710.deep(legacy));
         return water || isInFluidType();
+    }
+
+    /** A mod's liquid holds no fluid of the modern game: how deep the mob is in it, by which it swims up, bobs and sinks as in the game's own. NaN: in none. */
+    private void stands(net.neoforged.neoforge.fluids.FluidType type, double deep) {
+        if (living() != null && deep > getFluidTypeHeight(type)) setFluidTypeHeight(type, deep);
+    }
+
+    /** {@code isOffsetPositionInLiquid}, by which a swimmer climbs out at a wall: a mod's liquid counts. */
+    @Override
+    public boolean isFree(double x, double y, double z) {
+        return super.isFree(x, y, z) && (living() == null || !ModWater1710.anyLiquid(level(), getBoundingBox().move(x, y, z)));
     }
 
     /** The flow of lava carried nobody in the old games. */
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
         if (living() != null && type == net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE.value()) return false;
-        return (!waterAnswered || type != net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value()) && super.isPushedByFluid(type);
+        boolean water = type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
+        return !(water ? waterAnswered : waterAsked) && super.isPushedByFluid(type);
     }
 
     @Override

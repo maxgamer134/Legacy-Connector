@@ -1324,7 +1324,7 @@ public abstract class Entity implements ICommandSender {
     public static boolean mcc$get$inWater(Entity e) {
         if (e.mcc$waterCall != null) return e.mcc$waterCall.inWater;
         var m = e.mcc$entity;
-        return m != null ? m.isInWater() : e.mcc$local_inWater;
+        return m != null ? m.isInWater() || e.mcc$inModWater() : e.mcc$local_inWater;
     }
 
     public static void mcc$set$inWater(Entity e, boolean v) {
@@ -2131,8 +2131,19 @@ public abstract class Entity implements ICommandSender {
     public boolean isInWater() {
         // the field, as in 1.7.10: a handleWaterMovement of a mod asks this while the game asks it
         if (mcc$waterCall != null) return mcc$waterCall.inWater;
-        return mcc$entity != null && mcc$entity.isInWater();
+        return mcc$entity != null && (mcc$entity.isInWater() || mcc$inModWater());
     }
+
+    /** A player or an entity of the game in a mod's water, which the game does not see; a mod's own entity has its host's answer. */
+    private boolean mcc$inModWater() {
+        return !mcc$hosted() && !org.kylebeep.legacyconnector.v1_7_10.entity.ModWater1710.onlyPushed(this)
+                && org.kylebeep.legacyconnector.v1_7_10.entity.ModWater1710.touches(this);
+    }
+
+    /** The last look for a mod's lava: where, in which tick, and the answer ({@code ModLava1710}). */
+    public net.minecraft.world.phys.Vec3 mcc$lavaAt;
+    public long mcc$lavaTick;
+    public boolean mcc$inLava;
 
     /** Set while the game asks {@link #handleWaterMovement} ({@link org.kylebeep.legacyconnector.core.WaterCall}). */
     private org.kylebeep.legacyconnector.core.WaterCall mcc$waterCall;
@@ -2178,7 +2189,7 @@ public abstract class Entity implements ICommandSender {
     }
 
     public boolean handleLavaMovement() {
-        return mcc$entity != null && mcc$entity.isInLava();
+        return mcc$entity != null && (mcc$entity.isInLava() || org.kylebeep.legacyconnector.v1_7_10.entity.ModLava1710.touches(this));
     }
 
     public boolean isRiding() {

@@ -23,7 +23,8 @@ import org.kylebeep.legacyconnector.util.Declared;
  * light, sound, opacity and collision come from the legacy block when it is registered, its bounds (set in its constructor) are the shape,
  * and its drops are asked from the legacy block ({@code getDroppedItemId/Count/Meta}), as b1.7.3's {@code dropStacks} did.
  */
-public class LegacyB173Block extends net.minecraft.world.level.block.Block implements net.minecraft.world.level.block.BucketPickup {
+public class LegacyB173Block extends net.minecraft.world.level.block.Block implements net.minecraft.world.level.block.BucketPickup,
+        org.kylebeep.legacyconnector.core.DrawnWhole {
     public static final IntegerProperty META = IntegerProperty.create("meta", 0, 15);
     private static final Random RANDOM = new Random();
 
@@ -119,7 +120,7 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (ownRaycast() && context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext entityContext
                 && entityContext.getEntity() instanceof net.minecraft.world.entity.player.Player player && level instanceof net.minecraft.world.level.Level l) {
-            VoxelShape part = targetedPart(l, pos, player);
+            VoxelShape part = targetedPart(l, pos, player, false);
             if (part != null) return targeted(part, l, pos, context);
         }
         // Beta's empty bucket traced with liquids on (canCollideCheck(meta, true)): a mod fluid's source is hit, its flowing parts are not
@@ -162,6 +163,12 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
         return own;
     }
 
+    @Override
+    public VoxelShape mcc$drawnWhole(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player) {
+        if (legacy == null || !ownRaycast() || selectedBoxOverridden()) return null;
+        return org.kylebeep.legacyconnector.core.DrawnWhole.differing(targetedPart(level, pos, player, true), targetedPart(level, pos, player, false));
+    }
+
     private Boolean ownRaycast;
     /** A block with its own {@code collisionRayTrace} (a multipart block picks the part a ray meets and sets its bounds to it). */
     private boolean ownRaycast() {
@@ -173,9 +180,10 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
 
     /**
      * Beta outlined and targeted what the block's own raytrace hit along the player's look, with the bounds it left: the part looked at.
-     * Empty when the ray meets no part (the native pick then goes on to what is behind), null when it cannot be asked.
+     * Empty when the ray meets no part (the native pick then goes on to what is behind), null when it cannot be asked. Where the bounds it left are not those
+     * of the hit, the click goes by the hit; {@code drawn}: the outline, which went by the bounds all the same.
      */
-    private VoxelShape targetedPart(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player) {
+    private VoxelShape targetedPart(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, boolean drawn) {
         var eye = player.getEyePosition();
         var look = player.getViewVector(1.0F);
         double reach = player.blockInteractionRange() + 1.0;
@@ -194,7 +202,11 @@ public class LegacyB173Block extends net.minecraft.world.level.block.Block imple
                 }
                 double minX = legacy.minX, minY = legacy.minY, minZ = legacy.minZ, maxX = legacy.maxX, maxY = legacy.maxY, maxZ = legacy.maxZ;
                 if (maxX <= minX || maxY <= minY || maxZ <= minZ) return null;
-                return Shapes.box(Math.max(0, minX), Math.max(0, minY), Math.max(0, minZ), Math.min(1, maxX), Math.min(1, maxY), Math.min(1, maxZ));
+                VoxelShape left = Shapes.box(Math.max(0, minX), Math.max(0, minY), Math.max(0, minZ), Math.min(1, maxX), Math.min(1, maxY), Math.min(1, maxZ));
+                if (drawn) return left;
+                VoxelShape part = org.kylebeep.legacyconnector.core.TraceContext.hitPart(pos, left, eye, eye.add(look.scale(reach)),
+                        hit.pos == null ? null : new net.minecraft.world.phys.Vec3(hit.pos.x, hit.pos.y, hit.pos.z), hit.side);
+                return part == null ? left : part;
             } catch (RuntimeException | LinkageError e) {
                 return null;
             } finally {

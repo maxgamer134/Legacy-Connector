@@ -646,6 +646,7 @@
     "ContainerClickResult1165Mixin",
     "BowItemLegacyLooseMixin",
     "ItemEntityPartPickup1122Mixin",
+    "ShotInOldWaterMixin",
     "ProjectileWeaponLegacyArrow1122Mixin",
     "ItemStackShareTag1122Mixin",
     "ItemStackOwnWear1122Mixin",

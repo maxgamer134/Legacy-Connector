@@ -97,7 +97,7 @@ class OwnTrace1710Test {
 
     @BeforeAll
     static void boot() {
-        GameForTests.boot();
+        GameForTests.living();
         if (net.minecraft.core.registries.BuiltInRegistries.BLOCK instanceof net.minecraft.core.MappedRegistry<?> r) r.unfreeze();
         posts = hosted(new Posts());
         plate = hosted(new Plate());
@@ -234,6 +234,41 @@ class OwnTrace1710Test {
             assertEquals(HitResult.Type.MISS, shot(level, 0.5, net.minecraft.world.entity.projectile.Snowball.class).getType());
         } finally {
             posts.box = true;
+        }
+    }
+
+    /** A player two blocks north of the cell, looking south at its middle or beside it. */
+    private static net.minecraft.world.entity.player.Player looker(BlocksLevel level, double x) {
+        var player = org.kylebeep.legacyconnector.AServerPlayer.source(level);
+        player.setPos(3 + x, Y + 0.5 - player.getEyeHeight(), 3);
+        player.setYHeadRot(0); // which a player is made with at random, and looks by
+        player.setXRot(0);
+        return player;
+    }
+
+    /** The click is where the block said the look meets it; the outline is drawn by the bounds, the whole cube when they were put back. */
+    @Test
+    void theLookEndsAtTheHit() throws ReflectiveOperationException {
+        var at = new BlockPos(3, Y, 5);
+        for (boolean resets : new boolean[] {false, true}) {
+            var level = level(post).withWorldData();
+            post.resets = resets;
+            try {
+                var player = looker(level, 0.5);
+                var shape = level.getBlockState(at).getShape(level, at, net.minecraft.world.phys.shapes.CollisionContext.of(player));
+                var eye = player.getEyePosition();
+                var hit = shape.clip(eye, eye.add(0, 0, 5), at);
+                assertNotNull(hit);
+                assertEquals(5.375, hit.getLocation().z, 1e-5, "resets: " + resets);
+                assertEquals(net.minecraft.core.Direction.NORTH, hit.getDirection());
+                var drawn = ((org.kylebeep.legacyconnector.core.DrawnWhole) post.mcc$modern).mcc$drawnWhole(level, at, player);
+                if (resets) assertEquals(new net.minecraft.world.phys.AABB(0, 0, 0, 1, 1, 1), drawn.bounds());
+                else assertNull(drawn, "the outline is the shape that is clicked");
+                var beside = looker(level, 0.2);
+                assertEquals(true, level.getBlockState(at).getShape(level, at, net.minecraft.world.phys.shapes.CollisionContext.of(beside)).isEmpty(), "it looks past the post");
+            } finally {
+                post.resets = false;
+            }
         }
     }
 }
