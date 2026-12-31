@@ -163,6 +163,11 @@ block entities' own NBT with what the original server saved. A server saves no p
 sky light, heightmap), the game's blocks that keep their state in metadata or a tile entity are checked (stairs, door, bed, rail, wire, sign, skull,
 flower pot, torch, banner, water, lava), and chunks are generated beyond the saved world's edge. No village or other structure is looked for.
 
+`original-items-forge1165` and `-forge1201` check what the item stacks of a 1.16.5 and a 1.20.1 server carried (count, tag, capabilities, fluid) in a
+chest, a shulker box, a mob's hands and a mod's machine, and the fluid in a placed barrel, on the first load, after a save, and after the things were
+taken out. The player in them has a file that is **assembled, not written by the original server**: the stacks are the bytes that server saved in the
+chest, the other keys are written as its game's code writes them (`tools/dev/verify/original_player_file.py`).
+
 ### Items and tile entities, key by key
 
 `original-nbt-forge1710` and `-forge1122` let the original server put tool, energy, book, head and custom-tag stacks into a chest and set mods' tiles,

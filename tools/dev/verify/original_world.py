@@ -27,6 +27,7 @@ import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import original_player  # noqa: E402
+import original_player_file  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPECS = os.path.join(HERE, "original")
@@ -702,6 +703,10 @@ def build(spec, destination, jars):
         if os.path.isfile(worn):
             with gzip.open(worn) as f:
                 print("original_world: worn in Baubles slots %s" % read_nbt(f.read()))
+    if "player file" in plan:
+        x, _, z = plan["player file"]["chest"]
+        keys = original_player_file.assemble(chunk_bytes(world, x >> 4, z >> 4), plan["player file"], os.path.join(destination, "original-player.dat"))
+        print("original_world: a player's file, assembled around the stacks the original server saved in a chest (not written by the server): %s" % keys)
     with open(os.path.join(destination, "expected.json"), "w", encoding="utf-8") as f:
         json.dump(dict(extra, tiles=tiles, ids={str(v): k for k, v in ids.items()}), f)
     print("original_world: %s written, the original server's tile entities: %s" % (destination, json.dumps(tiles)[:3000]))

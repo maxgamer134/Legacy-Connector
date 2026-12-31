@@ -6,13 +6,21 @@
  "commands": [
   "forceload add 0 0 31 31",
   "fill 0 99 0 12 99 8 minecraft:stone",
-  "setblock 1 100 1 minecraft:chest{Items:[{Slot:0b,id:\"immersiveengineering:toolbox\",Count:1b,ForgeCaps:{Parent:{Size:23,Items:[{Slot:0,id:\"minecraft:cobblestone\",Count:5b,tag:{lc:7}},{Slot:4,id:\"minecraft:diamond\",Count:2b,tag:{lc:8}}]}}},{Slot:1b,id:\"immersiveengineering:jerrycan\",Count:1b,tag:{lc:9,Fluid:{FluidName:\"minecraft:water\",Amount:750}}},{Slot:2b,id:\"minecraft:cobblestone\",Count:64b,tag:{lc:4}}]}",
+  "setblock 1 100 1 minecraft:chest{Items:[{Slot:0b,id:\"immersiveengineering:toolbox\",Count:1b,ForgeCaps:{Parent:{Size:23,Items:[{Slot:0,id:\"minecraft:cobblestone\",Count:5b,tag:{lc:7}},{Slot:4,id:\"minecraft:diamond\",Count:2b,tag:{lc:8}}]}}},{Slot:1b,id:\"immersiveengineering:jerrycan\",Count:1b,tag:{lc:9,Fluid:{FluidName:\"minecraft:water\",Amount:750}}},{Slot:2b,id:\"minecraft:cobblestone\",Count:64b,tag:{lc:4}},{Slot:3b,id:\"immersiveengineering:powerpack\",Count:1b,tag:{lc:10}},{Slot:4b,id:\"minecraft:diamond_boots\",Count:1b,tag:{Damage:17,lc:11}}]}",
+  "setblock 9 100 1 immersiveengineering:metal_barrel{sideConfig:[I;0,0],tank:{FluidName:\"minecraft:water\",Amount:7000}}",
   "setblock 5 100 1 farmersdelight:cooking_pot{Inventory:{Size:9,Items:[{Slot:0,id:\"minecraft:cobblestone\",Count:5b,tag:{lc:7}},{Slot:4,id:\"minecraft:diamond\",Count:2b,tag:{lc:8}}]}}",
   "setblock 3 100 1 minecraft:chest{Items:[{Slot:0b,id:\"minecraft:shulker_box\",Count:1b,tag:{BlockEntityTag:{Items:[{Slot:0b,id:\"immersiveengineering:toolbox\",Count:1b,ForgeCaps:{Parent:{Size:23,Items:[{Slot:0,id:\"minecraft:cobblestone\",Count:5b,tag:{lc:7}},{Slot:4,id:\"minecraft:diamond\",Count:2b,tag:{lc:8}}]}}}]}}}]}",
   "summon minecraft:husk 6 100 3 {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"lc_mob\"],HandItems:[{id:\"immersiveengineering:toolbox\",Count:1b,ForgeCaps:{Parent:{Size:23,Items:[{Slot:0,id:\"minecraft:cobblestone\",Count:5b,tag:{lc:7}},{Slot:4,id:\"minecraft:diamond\",Count:2b,tag:{lc:8}}]}}},{id:\"minecraft:cobblestone\",Count:3b,tag:{lc:6}}],Attributes:[{Name:\"minecraft:generic.max_health\",Base:20.0d,Modifiers:[{UUID:[I;253635900,1264207480,-1698898192,305419896],Name:\"A bonus\",Amount:4.0d,Operation:0}]}],Health:20.0f}",
   "data get block 1 100 1",
   "data get block 3 100 1",
   "data get block 5 100 1",
+  "data get block 9 100 1",
   "data get entity @e[tag=lc_mob,limit=1]"
- ]
+ ],
+ "player file": {
+  "chest": [1, 100, 1],
+  "inventory": [[0, 18], [2, 19], [1, 20], [4, 100], [3, 102], [0, -106]],
+  "ender": [[0, 0], [2, 1], [1, 2]],
+  "pos": [8.5, 100.0, 6.5]
+ }
 }
