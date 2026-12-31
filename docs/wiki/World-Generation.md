@@ -254,6 +254,11 @@ modern feature:
   A name no block has (`UNKNOWN_NAME`, or a block the mod dropped) is air that is placed, as in 1.12.2; it no longer stops the whole file.
   Not read: the upper halves of vanilla doors (their old state lies in the lower half) and formats of a 1.7.10 mod's own.
   Files under `assets/minecraft/structures/` stay where they are: as mod data they would replace the game's own templates, which 1.12.2 found first.
+- **The game's own templates by their old names.** A 1.9 to 1.12.2 mod that asks the template manager for `fossils/fossil_spine_01`, `igloo/igloo_top`, `endcity/ship`
+  or `mansion/entrance` gets today's file (`fossil/spine_1`, `igloo/top`, `end_city/ship`, `woodland_mansion/entrance`) with the blocks in the order 1.12.2 saved them,
+  which decides what a placement with less than full integrity leaves out. 112 of the 113 are there; `endcity/third_floor_b`, which 1.12.2 never built, is gone.
+  Today's files differ in a few places: no mushrooms in `mansion/1x2_a7`, two older wheat plants in `mansion/1x2_a2`, pumpkins without a face and grown stems in `mansion/1x2_a8`,
+  no air around the stairs of `endcity/tower_base`. The contents of chests and brewing stands and the data of banners, skulls and pots are in today's format.
 - **Falling marker blocks** (1.7.10 to 1.12.2): a falling block stays where it is until its entity's first tick, which takes it, or ends the entity when
   another block stands there by then (`core/FallingStart`). Mods use such blocks as markers that place a structure or move themselves in the same update.
   1.12.2's own `BlockFalling` takes the block at once instead, and ends the entity when legacy code writes to its place in the same update tick.
