@@ -466,6 +466,12 @@ class JarTest(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(client.find_jar("alltheores-1.20.1", [d], "1.20.1"), real)
 
+    def test_the_number_a_name_calls_minecrafts(self):
+        self.assertEqual(client.file_version("vulcanite-1.5.2-mc1.12.x.jar"), "1.12")
+        self.assertEqual(client.file_version("mod-1.5.2-MC1.7.10.jar"), "1.7.10")
+        self.assertEqual(client.file_version("mod-1.12.2-1.5.2.jar"), "1.12.2")
+        self.assertTrue(client.jar_serves("vulcanite-1.5.2-mc1.12.x.jar", "1.12", "1.12.2"))
+
     def test_find_jar(self):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "sub"))

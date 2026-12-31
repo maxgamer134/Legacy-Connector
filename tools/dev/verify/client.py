@@ -394,6 +394,7 @@ MC_VERSIONS = ("b1.7.3", "1.2.5", "1.3.1", "1.3.2", "1.4.7", "1.5.2", "1.6.4", "
                "1.21", "1.21.1")
 _FILE_VERSIONS = set(MC_VERSIONS) - {"1.3.1", "1.3.2", "1.8", "1.9", "1.17"}  # those are as often a mod's own version
 _DOTTED = re.compile(r"(?<![\d.])b?\d+(?:\.\d+)+")
+_SAID = re.compile(r"(?i)(?<![a-z])mc[-_]?(1\.\d+(?:\.\d+)?)(?![\d]|\.\d)")   # "mc1.12.2", "mc1.12.x"
 
 
 def folder_version(path, root=None):
@@ -410,7 +411,11 @@ def folder_version(path, root=None):
 def file_version(path):
     """The Minecraft version a jar's file name names: its first whole dotted number that is one (see MC_VERSIONS), or None. A name may hold the
     mod's own version first (advancednetherite-1.10.2-1.18.1): when the range the jar declares rules that one out and holds another number of the
-    name, the other is Minecraft's (also a release MC_VERSIONS does not list, such as 1.18.1)."""
+    name, the other is Minecraft's (also a release MC_VERSIONS does not list, such as 1.18.1). A number the name itself calls Minecraft's comes before
+    all of them (vulcanite-1.5.2-mc1.12.x is for 1.12)."""
+    said = _SAID.search(os.path.basename(path)[:-4])
+    if said and said[1] in MC_VERSIONS:
+        return said[1]
     numbers = _DOTTED.findall(os.path.basename(path)[:-4])
     first = next((v for v in numbers if v in _FILE_VERSIONS), None)
     if first and len(numbers) > 1:
