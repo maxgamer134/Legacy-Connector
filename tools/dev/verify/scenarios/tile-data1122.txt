@@ -1,0 +1,49 @@
+# What a client is told about tile entities: a block update sends the tile's own update packet or nothing, a chunk being sent carries its update tag, which is
+# only id and position when the mod overrides nothing, and a 1.8.9 tile's description packet follows the chunk. Ten tiles whose mods override neither, only one or
+# both; the values are changed on the server without the mod's own code, while the game stands still. The rows and what each must show: tile-data1122.js.
+# judge: every block has its model in all four pictures. The bin shows cobblestone on its front from the third on; the item pedestal, the pool and the drawer show their
+# contents from the second on (cobblestone, mana, cobblestone); the chest looks gold only in the second; the arc lamp is turned from the third on.
+mods: 1.12.2 OceanicExpanse
+mods: 1.12.2 Galacticraft-1.12.2-4.0
+mods: 1.12.2 Mekanism-1.12.2-9.8.3.390
+mods: 1.12.2 lycanitesmobs-1.12.2-2.0.8.10
+mods: 1.12.2 aether-1.12.2
+mods: 1.12.2 ExtendedCrafting-1.12.2-1.5.6
+mods: 1.12.2 Cucumber-1.12.2
+mods: 1.12.2 Botania+r1.10-364.4
+mods: 1.8.9 StorageDrawers-1.8.9
+mods: 1.8.9 Chameleon-1.8.9
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/tile-data1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^object$ :: typeof TD
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -6 148 -4 6 148 6 minecraft:stone
+cmd /fill -6 149 6 6 150 6 minecraft:stone
+cmd /tick freeze
+cmd /tp @s 0.5 150 -2.5 0 12
+wait 40
+expect ^PLACED 10 OF 10 $ :: TD.place()
+wait 60
+expect ^BEFORE :: TD.before()
+shot tile-data1122-placed
+expect ^CHANGED 10 OF 10 :: TD.change()
+wait 60
+expect ^RIGHT 10 OF 10$ :: TD.check('update')
+shot tile-data1122-changed
+cmd /tp @s 3000.5 150 3000.5
+wait 100
+expect ^gone true$ :: TD.gone()
+cmd /tp @s 0.5 150 -2.5 0 12
+wait 100
+expect ^RIGHT 10 OF 10$ :: TD.check('chunk')
+shot tile-data1122-chunk-again
+reload
+wait 100
+cmd /tp @s 0.5 150 -2.5 0 12
+wait 40
+expect ^RIGHT 7 OF 7$ :: TD.check('chunk', true)
+shot tile-data1122-reloaded
+logabsent failed to build its update
