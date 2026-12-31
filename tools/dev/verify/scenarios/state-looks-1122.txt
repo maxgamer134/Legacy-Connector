@@ -1,7 +1,9 @@
 # 1.12.2 blocks with more state combinations than are baked with the resources (Cyclic's pumps: 6 facings x 3 ways for each of six sides, 4374), and walls whose post and arms are submodels (Traverse).
 # the mod's own files: the pump has 12 faces, each side without a cable 6 (the side below none), each side with one 4: alone 12+5*6=42, three cables 12+2*6+3*4=36, energy with one beside and one below 12+4*6+2*4=44.
 # judge: -pumps and -item-pump and -energy-pump: the pump next to pipes has an arm to each pipe, the lone pump has none; -walls: post alone, wall in a row with arms, corner; no purple and black.
+# walls: a post has 6 faces, an arm 5: alone 6, in a row two arms 10; the stored state without neighbours, which the file has no model for, stands for a state with one part (an arm), not for a full cube.
 # control: the same scene on the commit before the repair: the pumps have no arms, so the connected pump has the lone one's number of faces.
+failures: all
 mods: 1.12.2 Cyclic-1.12.2-1.20.3
 mods: 1.12.2 Traverse-1.12.2-1.6.0-69
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
@@ -38,8 +40,9 @@ expect ^QUADS 42 \S+ \S+$ :: QUADS(-6,150,0,true)
 expect ^QUADS 36 \S+ \S+$ :: QUADS(-2,150,0,true)
 expect ^QUADS 44 \S+ \S+$ :: QUADS(3,150,0,true)
 expect ^QUADS 42 \S+ \S+$ :: QUADS(7,150,0,true)
-expect ^QUADS [1-9]\d* traverse:\S+$ :: QUADS(-5,149,6,false)
-expect ^QUADS [1-9]\d* traverse:\S+$ :: QUADS(-1,149,6,true)
+expect ^QUADS 5 traverse:\S+$ :: QUADS(-5,149,6,false)
+expect ^QUADS 6 traverse:\S+$ :: QUADS(-5,149,6,true)
+expect ^QUADS 10 traverse:\S+$ :: QUADS(-1,149,6,true)
 cmd /tp @s -3.5 150 -4 0 12
 wait 60
 shot state-looks-1122-pumps
