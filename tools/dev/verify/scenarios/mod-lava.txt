@@ -1,0 +1,38 @@
+# A 1.7.10 mod's block of the lava material is lava to whoever asks: Tinkers' Construct's molten iron.
+# Expected values are the original's, worked out from 1.7.10's Entity, EntityLivingBase and EntityItem. Every line ticks its entity by hand on the server
+# thread, one game tick each, so the numbers do not depend on the speed of the computer.
+mods: 1.7.10 TConstruct-1.7.10-1.8.8
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule sendCommandFeedback false
+cmd /weather clear
+cmd /time set 6000
+cmd /gamemode creative
+cmd /tp @s 0.5 100 -0.5 0 30
+wait 60
+js lcP=Java.type("net.minecraft.core.BlockPos"); lcT=Java.type("net.minecraft.world.entity.EntityType"); lcI=Java.type("net.minecraft.world.item.Items"); lcS=Java.type("net.minecraft.world.item.ItemStack"); lcB=Java.type("net.minecraft.core.registries.BuiltInRegistries"); lcOI=Java.type("legacyconnector.v1_7_10.net.minecraft.item.Item"); lcOS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcOB=Java.type("legacyconnector.v1_7_10.net.minecraft.init.Blocks"); lcOW=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"); lcOn=function(f){var out=[""];server.executeBlocking(function(){try{out[0]=""+f(server.overworld());}catch(x){out[0]="error "+x;}});log.info(out[0]);return out[0];}; lcMc=function(f){var out=[""];mc.executeBlocking(function(){try{out[0]=""+f();}catch(x){out[0]="error "+x;}});log.info(out[0]);return out[0];}; lcMe=function(){return server.getPlayerList().getPlayers().get(0);}; lcHold=function(s){var i=lcMe().getInventory();i.clearContent();i.selected=0;i.setItem(0,s);lcMe().inventoryMenu.broadcastChanges();}; lcC=3.5; lcBasin=function(l,full,n){n=n||7;lcC=n/2;var w=lcOW.mcc$wrap(l);for(var x=0;x<n;x++)for(var y=0;y<5;y++)for(var z=0;z<n;z++){var i=x>0&&x<n-1&&y>0&&z>0&&z<n-1;w.setBlock(x,120+y,z,i?full:lcOB.stone,0,2);}}; lcRun=function(l,e,y,v,n){e.setPos(lcC,y,lcC);e.setDeltaMovement(0,v,0);var t=[y];for(var i=0;i<n;i++){server.getWorldData().overworldData().setGameTime(l.getGameTime()+1);l.tickNonPassenger(e);t.push(e.getY());}return t;}; lcSteps=function(t){var r=[];for(var i=1;i<t.length;i++)r.push((t[i]-t[i-1]).toFixed(3).replace("-0.000","0.000"));return r.join(" ");}; lcRest=function(t,lo,hi){var a=t.slice(-100),m=Math.min.apply(null,a),M=Math.max.apply(null,a);return (m>=lo-0.01&&M<=hi+0.01?"floats":"NOT")+" "+m.toFixed(3)+".."+M.toFixed(3);}; lcMelt=Java.type("tconstruct.smeltery.TinkerSmeltery").moltenIron; lcCow=function(l){var e=lcT.COW.create(l);e.goalSelector.removeAllGoals(function(g){return true;});return e;}; lcItem=function(l,y){return new (Java.type("net.minecraft.world.entity.item.ItemEntity"))(l,3.5,y,3.5,new lcS(lcI.NETHERITE_INGOT));}; lcPT=function(l){return ""+l.getBlockState(new lcP(3,122,3)).getBlockPathType(l,new lcP(3,122,3),null);}; "defined"
+expect ^READY lava=true fluid=false$ :: lcOn(function(l){lcBasin(l,lcMelt);return "READY lava="+(lcMelt.getMaterial()==Java.type("legacyconnector.v1_7_10.net.minecraft.block.material.Material").lava)+" fluid="+!l.getBlockState(new lcP(3,122,3)).getFluidState().isEmpty();})
+# Entity.onEntityUpdate: 4 damage, 15 seconds of fire, half of the fall a tick (the game asks from the second tick on)
+expect ^ASKS cow lava=true health=6 fire=true fall=true air=300$ :: lcOn(function(l){lcBasin(l,lcMelt);var e=lcCow(l);e.fallDistance=30;lcRun(l,e,121.3,0,3);return "ASKS cow lava="+e.isInLava()+" health="+e.getHealth().toFixed(0)+" fire="+(e.getRemainingFireTicks()>200)+" fall="+(e.fallDistance>7&&e.fallDistance<8.5)+" air="+e.getAirSupply();})
+# EntityLivingBase.moveEntityWithHeading: 0.5 of the motion and a fall of 0.02
+expect ^MOB -0\.200 -0\.120 -0\.080 -0\.060 -0\.050 -0\.045$ :: lcOn(function(l){lcBasin(l,lcMelt);var e=lcCow(l);e.setInvulnerable(true);return "MOB "+lcSteps(lcRun(l,e,122.5,-0.2,6));})
+# a push of 0.02, half of it left; at the wall 0.3 up once the place above is free
+expect ^WALKS 0\.010 HOPS 0\.300 deep NOT$ :: lcOn(function(l){lcBasin(l,lcMelt);var V=Java.type("net.minecraft.world.phys.Vec3"),C=function(){var c=lcCow(l);c.setInvulnerable(true);return c;};var e=C();lcRun(l,e,121,0,5);e.setDeltaMovement(V.ZERO);e.setYRot(0);e.travel(new V(0,0,1));var w=e.getDeltaMovement().z.toFixed(3);var H=function(y){var c=C();lcRun(l,c,y,0,1);c.setPos(lcC,y,5.5);c.setDeltaMovement(0,0,0.4);c.travel(V.ZERO);return c.getDeltaMovement().y;};return "WALKS "+w+" HOPS "+H(124.5).toFixed(3)+" deep "+(H(122)>0.2?"HOPS":"NOT");})
+# the swimming task asks isInLava: 0.04 up a tick, from the ground to the surface
+expect ^SWIMS pig=up .*$ :: lcOn(function(l){lcBasin(l,lcMelt);var p=lcT.PIG.create(l);p.setInvulnerable(true);p.setPersistenceRequired();var y=lcRun(l,p,121,0,250).slice(-40),m=Math.max.apply(null,y);return "SWIMS pig="+(m>124?"up ":"NOT ")+m.toFixed(3);})
+# EntityItem.onUpdate: it falls as in air and is thrown up by 0.2 when its middle comes into another cell; an orb every tick
+expect ^ITEM -0\.200 -0\.236 -0\.271 0\.156 0\.156 0\.113 orb -0\.130 0\.200 0\.200 0\.200$ :: lcOn(function(l){lcBasin(l,lcMelt);return "ITEM "+lcSteps(lcRun(l,lcItem(l,123.5),123.5,-0.16,6))+" orb "+lcSteps(lcRun(l,lcT.EXPERIENCE_ORB.create(l),122.5,-0.1,4));})
+# EntityTNTPrimed, EntityMinecart: they never looked for lava
+expect ^NOT tnt=false,false cart=false,false$ :: lcOn(function(l){lcBasin(l,lcMelt);var t=lcT.TNT.create(l),c=lcT.MINECART.create(l);t.setFuse(1000);lcRun(l,t,122,0,5);lcRun(l,c,122,0,5);var F=function(e){return e.isInLava()+","+(e.getRemainingFireTicks()>0);};return "NOT tnt="+F(t)+" cart="+F(c);})
+# PathFinder.func_82565_a: no way through; SpawnerAnimals: nothing spawns in a liquid
+expect ^PATH LAVA spawns=false air=true$ :: lcOn(function(l){lcBasin(l,lcMelt);var N=Java.type("net.minecraft.world.level.NaturalSpawner"),S=function(p){var s=l.getBlockState(p);return N.isValidEmptySpawnBlock(l,p,s,s.getFluidState(),lcT.PIG);};return "PATH "+lcPT(l)+" spawns="+S(new lcP(3,122,3))+" air="+S(new lcP(3,130,3));})
+# the game's own lava keeps the game's rules
+expect ^GAME lava=true item=floats$ :: lcOn(function(l){lcBasin(l,lcOB.lava);var i=lcItem(l,122.5),y=lcRun(l,i,122.5,0,100);return "GAME lava="+i.isInLava()+" item="+(y[100]>124?"floats":"NOT "+y[100].toFixed(3));})
+js lcOn(function(l){lcBasin(l,lcMelt);var p=lcT.PIG.create(l);p.setInvulnerable(true);p.setPersistenceRequired();p.setPos(3.5,121,3.5);l.addFreshEntity(p);[2.2,4.8].forEach(function(x){var i=lcItem(l,123);i.setPos(x,123,2.5);i.setUnlimitedLifetime();l.addFreshEntity(i);});return "real ones";})
+cmd /tp @s 3.5 127 -1.5 0 40
+wait 160
+expect ^REAL pig up burning$ :: lcOn(function(l){var r="none";l.getEntitiesOfClass(Java.type("net.minecraft.world.entity.animal.Pig").class,new (Java.type("net.minecraft.world.phys.AABB"))(0,119,0,7,130,7)).forEach(function(p){r=(p.getY()>123.8?"up":"down "+p.getY())+(p.getRemainingFireTicks()>0?" burning":" cold");});return "REAL pig "+r;})
+shot mod-lava-pig

@@ -1,0 +1,39 @@
+# The liquids of 1.12.2 mods are to the game's own entities what the material of their block says: Tinkers' Construct's milk is water, its molten iron lava.
+# Expected values are the original's, worked out from 1.12.2's Entity, EntityLivingBase, EntityArrow, EntityThrowable and EntityItem. Every line ticks its
+# entity by hand on the server thread, one game tick each, so the numbers do not depend on the speed of the computer.
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183
+mods: 1.12.2 Mantle-1.12-1.3.3.55
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule sendCommandFeedback false
+cmd /weather clear
+cmd /time set 6000
+cmd /gamemode creative
+cmd /tp @s 0.5 100 -0.5 0 30
+wait 60
+js lcP=Java.type("net.minecraft.core.BlockPos"); lcT=Java.type("net.minecraft.world.entity.EntityType"); lcI=Java.type("net.minecraft.world.item.Items"); lcS=Java.type("net.minecraft.world.item.ItemStack"); lcB=Java.type("net.minecraft.core.registries.BuiltInRegistries"); lcOI=Java.type("legacyconnector.v1_7_10.net.minecraft.item.Item"); lcOS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcOB=Java.type("legacyconnector.v1_7_10.net.minecraft.init.Blocks"); lcOW=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"); lcOn=function(f){var out=[""];server.executeBlocking(function(){try{out[0]=""+f(server.overworld());}catch(x){out[0]="error "+x;}});log.info(out[0]);return out[0];}; lcMc=function(f){var out=[""];mc.executeBlocking(function(){try{out[0]=""+f();}catch(x){out[0]="error "+x;}});log.info(out[0]);return out[0];}; lcMe=function(){return server.getPlayerList().getPlayers().get(0);}; lcHold=function(s){var i=lcMe().getInventory();i.clearContent();i.selected=0;i.setItem(0,s);lcMe().inventoryMenu.broadcastChanges();}; lcC=3.5; lcBasin=function(l,full){lcC=3.5;for(var x=0;x<7;x++)for(var y=0;y<5;y++)for(var z=0;z<7;z++){var i=x>0&&x<6&&y>0&&z>0&&z<6;l.setBlock(new lcP(x,120+y,z),(i?full:lcMB.STONE).defaultBlockState(),2);}}; lcMB=Java.type("net.minecraft.world.level.block.Blocks"); lcRun=function(l,e,y,v,n){e.setPos(lcC,y,lcC);e.setDeltaMovement(0,v,0);var t=[y];for(var i=0;i<n;i++){server.getWorldData().overworldData().setGameTime(l.getGameTime()+1);l.tickNonPassenger(e);t.push(e.getY());}return t;}; lcSteps=function(t){var r=[];for(var i=1;i<t.length;i++)r.push((t[i]-t[i-1]).toFixed(3).replace("-0.000","0.000"));return r.join(" ");}; lcRest=function(t,lo,hi){var a=t.slice(-100),m=Math.min.apply(null,a),M=Math.max.apply(null,a);return (m>=lo-0.01&&M<=hi+0.01?"floats":"NOT")+" "+m.toFixed(3)+".."+M.toFixed(3);}; lcFl=Java.type("slimeknights.tconstruct.shared.TinkerFluids"); lcMilk=lcFl.milk.getBlock().mcc$modern; lcMelt=lcFl.iron.getBlock().mcc$modern; lcCow=function(l){var e=lcT.COW.create(l);e.goalSelector.removeAllGoals(function(g){return true;});return e;}; lcItem=function(l,y){return new (Java.type("net.minecraft.world.entity.item.ItemEntity"))(l,3.5,y,3.5,new lcS(lcI.NETHERITE_INGOT));}; lcPT=function(l){return ""+l.getBlockState(new lcP(3,122,3)).getBlockPathType(l,new lcP(3,122,3),null);}; "defined"
+expect ^READY milk=true iron=true fluids=true$ :: lcOn(function(l){var M=Java.type("legacyconnector.v1_12_2.net.minecraft.block.material.Material");return "READY milk="+(lcFl.milk.getBlock().getMaterialLegacy()==M.WATER)+" iron="+(lcFl.iron.getBlock().getMaterialLegacy()==M.LAVA)+" fluids="+(!lcMilk.defaultBlockState().getFluidState().isEmpty()&&!lcMelt.defaultBlockState().getFluidState().isEmpty());})
+# in water, eyes in it, fire out, the fall forgotten, 100 ticks take 100 of its breath
+expect ^MILK cow water=true eyes=true fire=0 fall=0 health=10 air=(199|200|201)$ :: lcOn(function(l){lcBasin(l,lcMilk);var e=lcCow(l);e.setRemainingFireTicks(200);e.fallDistance=30;lcRun(l,e,121.3,-0.3,100);return "MILK cow water="+e.isInWater()+" eyes="+e.isUnderWater()+" fire="+Math.max(0,e.getRemainingFireTicks())+" fall="+e.fallDistance+" health="+e.getHealth().toFixed(0)+" air="+e.getAirSupply();})
+# an arrow keeps 0.6 less its fall of 0.05, a snowball 0.8 less 0.03
+expect ^SHOT arrow -1\.000 -0\.650 -0\.440 ball -1\.000 -0\.830 -0\.694$ :: lcOn(function(l){lcBasin(l,lcMilk);var a=lcT.ARROW.create(l),b=lcT.SNOWBALL.create(l);return "SHOT arrow "+lcSteps(lcRun(l,a,124.3,-1,3))+" ball "+lcSteps(lcRun(l,b,124.3,-1,3));})
+# a mob moves in it as in the game's water, and a fish breathes
+expect ^SAME true cod air=300$ :: lcOn(function(l){var S=[lcMilk,lcMB.WATER].map(function(b){lcBasin(l,b);return lcSteps(lcRun(l,lcCow(l),122.5,-0.2,8));});lcBasin(l,lcMilk);var c=lcT.COD.create(l);lcRun(l,c,122.5,0,100);return "SAME "+(S[0]==S[1]?"true":S.join(" / "))+" cod air="+c.getAirSupply();})
+# 4 damage, fire, half of the fall a tick; nobody drowns in lava
+expect ^IRON cow lava=true water=false health=6 fire=true fall=true$ :: lcOn(function(l){lcBasin(l,lcMelt);var e=lcCow(l);e.fallDistance=30;lcRun(l,e,121.3,0,3);return "IRON cow lava="+e.isInLava()+" water="+e.isInWater()+" health="+e.getHealth().toFixed(0)+" fire="+(e.getRemainingFireTicks()>200)+" fall="+(e.fallDistance>7&&e.fallDistance<8.5);})
+expect ^AIR iron=300$ :: lcOn(function(l){lcBasin(l,lcMelt);var e=lcCow(l);e.setInvulnerable(true);lcRun(l,e,121.3,0,100);return "AIR iron="+e.getAirSupply();})
+# 0.5 of the motion and a fall of 0.02
+expect ^MOB iron -0\.200 -0\.120 -0\.080 -0\.060 -0\.050 -0\.045$ :: lcOn(function(l){lcBasin(l,lcMelt);var e=lcCow(l);e.setInvulnerable(true);return "MOB iron "+lcSteps(lcRun(l,e,122.5,-0.2,6));})
+expect ^SWIMS milk=up iron=up .*$ :: lcOn(function(l){var r=[lcMilk,lcMelt].map(function(b){lcBasin(l,b);var p=lcT.PIG.create(l);p.setInvulnerable(true);p.setPersistenceRequired();return Math.max.apply(null,lcRun(l,p,121,0,250).slice(-40));});return "SWIMS milk="+(r[0]>124?"up":"NOT")+" iron="+(r[1]>124?"up":"NOT")+" "+r[0].toFixed(3)+" "+r[1].toFixed(3);})
+# an item falls as in air in both; in lava it is thrown up by 0.2 when its feet come into another cell
+expect ^ITEM milk -0\.200 -0\.236 -0\.271 -0\.306 -0\.340 -0\.373 iron -0\.200 -0\.236 -0\.271 0\.156 0\.113 0\.156$ :: lcOn(function(l){lcBasin(l,lcMilk);var a=lcSteps(lcRun(l,lcItem(l,124),124,-0.16,6));lcBasin(l,lcMelt);return "ITEM milk "+a+" iron "+lcSteps(lcRun(l,lcItem(l,123.5),123.5,-0.16,6));})
+# carts were pushed and no more, and neither they nor lit TNT looked for lava
+expect ^NOT cart=false,false,false tnt=true,false,false$ :: lcOn(function(l){var F=function(t){var r=[];lcBasin(l,lcMilk);var e=t.create(l);if(e.setFuse)e.setFuse(1000);lcRun(l,e,122,0,5);r.push(e.isInWater());lcBasin(l,lcMelt);e=t.create(l);if(e.setFuse)e.setFuse(1000);lcRun(l,e,122,0,5);return r.concat([e.isInLava(),e.getRemainingFireTicks()>0]).join(",");};return "NOT cart="+F(lcT.MINECART)+" tnt="+F(lcT.TNT);})
+expect ^PATH milk=WATER iron=LAVA$ :: lcOn(function(l){var W=Java.type("net.minecraft.world.level.pathfinder.WalkNodeEvaluator"),T=function(b){lcBasin(l,b);var p=lcT.PIG.create(l);p.setPos(3.5,130,3.5);return ""+W.getPathTypeStatic(p,new lcP(3,122,3));};return "PATH milk="+T(lcMilk)+" iron="+T(lcMelt);})
+js lcOn(function(l){lcBasin(l,lcMilk);var p=lcT.PIG.create(l);p.setPersistenceRequired();p.setPos(3.5,121,3.5);l.addFreshEntity(p);return "a real one";})
+cmd /tp @s 3.5 127 -1.5 0 40
+wait 160
+expect ^REAL pig up wet$ :: lcOn(function(l){var r="none";l.getEntitiesOfClass(Java.type("net.minecraft.world.entity.animal.Pig").class,new (Java.type("net.minecraft.world.phys.AABB"))(0,119,0,7,130,7)).forEach(function(p){r=(p.getY()>123.8?"up":"down "+p.getY())+(p.isInWater()?" wet":" dry");});return "REAL pig "+r;})
+shot liquids1122-milk
