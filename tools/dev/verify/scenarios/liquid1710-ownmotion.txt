@@ -18,22 +18,10 @@ js ONE=function(type,y){return ON(function(l){var e=type.create(l); e.removeAllG
 expect ^PIG 0\.080 -0\.180$ :: 'PIG '+ONE(ET.PIG,-57.5)
 expect ^GHAST 0\.080 -0\.160$ :: 'GHAST '+ONE(ET.GHAST,-59.3)
 js ON(function(l){var b=ET.BOAT.create(l); b.setPos(15.5,-57.5,5.5); l.addFreshEntity(b); U.b=b; return 'boat';})
-wait 100
-js B=ON(function(l){return 'BOAT up='+(U.b.getY()>-55.0)+' still='+(Math.abs(U.b.getDeltaMovement().y)<0.05)+' in='+(U.b.getY()<-54.0)+' y='+U.b.getY().toFixed(2);}); log.info(B); B
-expect ^BOAT up=true still=true in=true :: B
+# as in 1.7.10 the boat comes up, bobs less and less, and lies with about a fifth of its height in the liquid (surface: y -54)
+wait 300
+js YS=new (Java.type('java.util.concurrent.CopyOnWriteArrayList'))(); Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.event.tick.ServerTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(YS.size()<40)YS.add(U.b.getY());}})); 'listening'
+wait 60
+expect ^BOAT floats=true calm=true :: (function(){var lo=99,hi=-99; for(var i=0;i<YS.size();i++){lo=Math.min(lo,YS.get(i)); hi=Math.max(hi,YS.get(i));} return 'BOAT floats='+(lo>-54.3&&hi<-53.9)+' calm='+(hi-lo<0.1)+' ticks='+YS.size()+' y '+lo.toFixed(3)+' to '+hi.toFixed(3);})()
 # judge: a boat swims at the surface of a dark green liquid in a glass pool. Wrong: it lies under the surface or hangs in the air above it.
 shot liquid-boat
-# no verdict, only the answer in the log: a player who swims up at the pool's east and west wall (out: stands on the rim)
-js ON(function(l){U.b.discard(); return 'gone';})
-cmd /gamemode survival @s
-cmd /tp @s 18.5 -56.5 5.5 -90 0
-wait 5
-js mc.options.keyJump.setDown(true); 'jump'
-walk forward 60
-js mc.options.keyJump.setDown(false); E1='x='+mc.player.getX().toFixed(1)+' y='+mc.player.getY().toFixed(1); 'east '+E1
-cmd /tp @s 12.5 -56.5 5.5 90 0
-wait 5
-js mc.options.keyJump.setDown(true); 'jump'
-walk forward 60
-js mc.options.keyJump.setDown(false); W1='x='+mc.player.getX().toFixed(1)+' y='+mc.player.getY().toFixed(1); log.info('CLIMB east '+E1+' west '+W1); 'CLIMB east '+E1+' west '+W1
-cmd /gamemode creative @s
