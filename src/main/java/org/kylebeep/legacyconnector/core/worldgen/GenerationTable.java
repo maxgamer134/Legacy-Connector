@@ -171,6 +171,11 @@ public final class GenerationTable {
             for (Set<String> scratch : List.of(v.own(), v.statics(), v.copies())) for (String at : scratch) {
                 if (foreign(at, code)) shared.putIfAbsent(at.substring(at.lastIndexOf('>') + 1), "scratch in a field of another mod");
             }
+            // the game's fields of a biome (its top block): whoever asks the world for the biome reads what the last call left there
+            for (String field : v.own()) {
+                String owner = field.substring(0, Math.max(0, field.lastIndexOf('.')));
+                if (owner.startsWith("legacyconnector/") && (owner.endsWith("/BiomeGenBase") || owner.endsWith("/Biome"))) shared.putIfAbsent(field, "a biome's, which everybody may read");
+            }
             for (String field : v.own()) if (ownRead.containsKey(type + field)) shared.putIfAbsent(field, "own, read by " + ownRead.get(type + field));
             if (shared.size() > v.shared().size()) out.set(i, v.with(shared));
         }

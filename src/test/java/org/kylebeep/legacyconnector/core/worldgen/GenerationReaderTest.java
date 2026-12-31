@@ -218,6 +218,54 @@ class GenerationReaderTest {
         }
     }
 
+    /** A coremod's or a library's code counts like a mod's: as the one that empties a mod's table, and as the one whose table a generator sets up. */
+    @Test
+    void aLibraryTakesPartWithoutAModOfItsOwn() throws IOException {
+        Map<String, String> names = Map.of(name(IWorldGenerator.class), "legacyconnector/v1_7_10/cpw/mods/fml/common/IWorldGenerator", name(SetsUp.class), "main/SetsUp", name(Empties.class), "library/Empties",
+                name(Tables.class), "library/Tables", name(CallsTables.class), "main/CallsTables");
+        var sets = jar("sets.jar", names, SetsUp.class);
+        GenerationReader.read(set(sets, GenerationReader.plain(jar("empties.jar", names, Empties.class).path())), sets, dir.resolve("emptied"));
+        assertTrue(line(dir.resolve("emptied")).contains("\tturn\t") && line(dir.resolve("emptied")).contains("written by the code of another mod"), line(dir.resolve("emptied")));
+        var calls = jar("calls.jar", names, CallsTables.class);
+        GenerationReader.read(set(calls, GenerationReader.plain(jar("tables.jar", names, Tables.class).path())), calls, dir.resolve("called"));
+        assertTrue(line(dir.resolve("called")).contains("\tturn\t") && line(dir.resolve("called")).contains("in a field of another mod"), line(dir.resolve("called")));
+    }
+
+    static class BiomeGenBase {
+        public int topBlock;
+    }
+
+    static class Swamp extends BiomeGenBase {
+        private int mine;
+
+        void genTerrainBlocks(java.util.Random random, int x) {
+            topBlock = random.nextInt(2);
+            mine = topBlock + x;
+            mine++;
+        }
+    }
+
+    static class Meadow extends BiomeGenBase {
+        private int mine;
+
+        void genTerrainBlocks(java.util.Random random, int x) {
+            mine = topBlock + x;
+            mine++;
+        }
+    }
+
+    /** A biome's top block is read by everybody who asks the world for the biome: a call with a copy of the biome would leave another value there. */
+    @Test
+    void whatABiomeShowsTheWorldIsNoScratch() throws IOException {
+        Map<String, String> names = Map.of(name(BiomeGenBase.class), "legacyconnector/v1_7_10/net/minecraft/world/biome/BiomeGenBase", name(Swamp.class), "main/Swamp", name(Meadow.class), "main/Meadow");
+        var swamp = jar("swamp.jar", names, Swamp.class);
+        GenerationReader.read(set(swamp), swamp, dir.resolve("swamp"));
+        assertTrue(line(dir.resolve("swamp")).contains("\tturn\t") && line(dir.resolve("swamp")).contains("BiomeGenBase.topBlock (a biome's"), line(dir.resolve("swamp")));
+        var meadow = jar("meadow.jar", names, Meadow.class);
+        GenerationReader.read(set(meadow), meadow, dir.resolve("meadow"));
+        assertTrue(line(dir.resolve("meadow")).contains("\tfree\t"), line(dir.resolve("meadow")));
+    }
+
     /** A library or a coremod: no mod of the game's list, found by the loader's own. */
     @Test
     void aJarWithoutAModIsReadToo() throws IOException {
