@@ -2,6 +2,7 @@
 # there. The code names data generation classes; Silk Touch and Fortune need the enchantments of the world being loaded. The expected values: gtceu1201-drops.js.
 # judge: the first picture shows three ores and a surface rock; the second what lies there after a plain, a Silk Touch and a Fortune pickaxe and the rock (raw ore,
 # the ore block, raw ore, tiny dust); the third a crafting table with an item filter's recipe laid out and its result.
+failures: all
 mods: 1.20.1 gtceu-1.20.1-7.2.0
 mods: 1.20.1 ldlib-forge-1.20.1-1.0.45
 mods: 1.20.1 configuration-forge-1.20.1-3.1.0
