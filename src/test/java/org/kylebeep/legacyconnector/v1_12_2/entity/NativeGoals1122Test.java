@@ -68,7 +68,7 @@ class NativeGoals1122Test {
     void theGoalRunsUntilAModChangesTheClassThenTheLegacyTaskDoes() {
         Probe nativeGoal = new Probe();
         View view = new View();
-        var s = new NativeGoals1122.Switch(nativeGoal, view, "ocelot", () -> view.cls, false);
+        var s = new NativeGoals1122.Switch(nativeGoal, view, "ocelot", () -> view.cls, false, null);
         assertEquals(EnumSet.of(Goal.Flag.MOVE), s.getFlags());
         nativeGoal.use = true;
         assertTrue(s.canUse());
