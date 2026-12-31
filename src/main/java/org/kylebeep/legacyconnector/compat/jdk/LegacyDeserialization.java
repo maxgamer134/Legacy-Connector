@@ -287,8 +287,6 @@ public final class LegacyDeserialization {
         private final ObjectInputFilter previous;
         private final boolean logOnly;
         volatile ObjectInputFilter modFilter;
-        /** Set while the mod's filter runs on this thread: that filter may hold this guard, read from the stream and merged with its own. */
-        private final ThreadLocal<Boolean> askingMod = new ThreadLocal<>();
 
         Guard(Class<?> caller, ObjectInputFilter previous, boolean logOnly) {
             this.caller = caller;
@@ -298,9 +296,6 @@ public final class LegacyDeserialization {
 
         @Override
         public Status checkInput(FilterInfo info) {
-            // Asked again from inside the mod's filter, this is the filter the stream had before the mod's: answer as that one. Without
-            // the guard the mod would have read it (or null) from the stream; going through the mod's filter again never ends.
-            if (askingMod.get() != null) return previous == null ? Status.UNDECIDED : previous.checkInput(info);
             Status status = Status.UNDECIDED;
             if (previous != null) {
                 status = previous.checkInput(info);
@@ -308,13 +303,7 @@ public final class LegacyDeserialization {
             }
             ObjectInputFilter mod = modFilter;
             if (mod != null) {
-                Status s;
-                askingMod.set(Boolean.TRUE);
-                try {
-                    s = mod.checkInput(info);
-                } finally {
-                    askingMod.remove();
-                }
+                Status s = mod.checkInput(info);
                 if (s == Status.REJECTED) return s;
                 if (s == Status.ALLOWED) status = s;
             }
