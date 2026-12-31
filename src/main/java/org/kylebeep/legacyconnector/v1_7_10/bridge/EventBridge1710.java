@@ -393,7 +393,7 @@ public final class EventBridge1710 {
             boolean handlers = wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.FillBucketEvent.class);
             if (!handlers && !empty) return;
             var from = player.getEyePosition();
-            var to = from.add(player.getViewVector(1.0F).scale(player.blockInteractionRange()));
+            var to = from.add(player.getViewVector(1.0F).scale(legacyconnector.v1_7_10.net.minecraft.item.Item.mcc$reach(player(player))));
             // 1.7.10's trace (World.rayTraceBlocks with stopOnLiquid for an empty bucket): mod fluid blocks have no modern fluid state, so the
             // modern fluid clip went through them and the handlers were asked about the block below the oil or fuel
             World world = World.mcc$wrap(level);

@@ -45,14 +45,18 @@ public class ItemInWorldManager {
     }
 
     public double getBlockReachDistance() {
-        return mcc$player != null ? mcc$player.blockInteractionRange() : 5.0D;
+        var attribute = mcc$player == null ? null : mcc$player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
+        return attribute != null ? attribute.getBaseValue() + MCC_REACH_AHEAD : 5.0D;
     }
 
-    /** The player's block reach: the host's block-interaction-range attribute, which also bounds what the server accepts. */
+    /** 1.7.10's server began at 5.0 for every player, the game's attribute at 4.5 (and a modifier of 0.5 for a creative one, which is not a mod's to see). */
+    private static final double MCC_REACH_AHEAD = 0.5D;
+
+    /** The player's block reach: the base of the host's block-interaction-range attribute, which also bounds what the server accepts. */
     public void setBlockReachDistance(double distance) {
         if (mcc$player == null) return;
         var attribute = mcc$player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
-        if (attribute != null) attribute.setBaseValue(Math.max(0.0D, Math.min(distance, 1024.0D)));
+        if (attribute != null) attribute.setBaseValue(Math.max(0.0D, Math.min(distance - MCC_REACH_AHEAD, 1024.0D)));
     }
 
     /** Phantom: redirected to {@link #mcc$get$blockReachDistance} / {@link #mcc$set$blockReachDistance} (Forge made the field public). */
