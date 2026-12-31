@@ -222,6 +222,7 @@ public final class GenerationReader {
 
         /** What every other jar of the set does with a field of this one. When one of them cannot be read nobody knows, and the generators take turns. */
         String touched(String field) {
+            if (field.lastIndexOf('.') < 0) return "";
             Jar at = places.get(field.substring(0, field.lastIndexOf('.')));
             return others.computeIfAbsent(at, a -> {
                 FieldUse.Index index = new FieldUse.Index();
@@ -447,7 +448,7 @@ public final class GenerationReader {
 
         @Override
         public String touched(String field) {
-            if (set.places.get(field.substring(0, field.lastIndexOf('.'))) != of) return "";
+            if (field.lastIndexOf('.') < 0 || set.places.get(field.substring(0, field.lastIndexOf('.'))) != of) return "";
             questions.add("f " + field);
             return set.touched(field);
         }

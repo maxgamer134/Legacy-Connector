@@ -289,6 +289,17 @@ class GenerationReaderTest {
         }
     }
 
+    /** What is in an argument has no field's name; the question must not end the reading of the jar. */
+    @Test
+    void whatIsNoFieldNobodyElseTouches() throws IOException {
+        var one = set(jar("one.jar", Map.of(), Asks.class), jar("two.jar", Map.of(), Helper.class));
+        for (String field : List.of("[]", "[]{}", "{}")) {
+            assertEquals("", one.touched(field));
+            assertEquals("", one.writtenBy(one.jars.get(0), field, false));
+            assertEquals("", new FieldUse.Index().of(field, n -> null));
+        }
+    }
+
     /** The same with both generators in one jar: the one that sets it takes turns as well, a copy of its own would keep the value from the reader. */
     @Test
     void aGeneratorsOwnFieldThatAnotherReadsIsShared() throws IOException {

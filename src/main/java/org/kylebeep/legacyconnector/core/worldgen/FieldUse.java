@@ -97,6 +97,7 @@ final class FieldUse extends ClassVisitor {
         /** What is done with a field, also in the name of a class that inherits it. */
         String of(String field, java.util.function.Function<String, List<String>> parents) {
             int dot = field.lastIndexOf('.');
+            if (dot < 0) return ""; // what is in an argument: no field, nobody else can name it
             String declaring = field.substring(0, dot), out = "";
             for (var e : byName.getOrDefault(field.substring(dot + 1), Map.of()).entrySet()) {
                 List<String> up = new ArrayList<>(List.of(e.getKey()));
