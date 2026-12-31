@@ -1,0 +1,5 @@
+{"suite": "limitlessvehicle1201-weapons",
+ "jars": [
+  {"line": ["1.20.1", "ywzj_vehicle-1.20.1-forge-1.0.0"], "file": "ywzj_vehicle-1.20.1-forge-1.0.0.jar", "project": "iNLY53RY", "version": "z83nka98", "size": 16329623, "sha1": "2cd0b52a64dcbfb5655bb5ab65c896426fbc7790", "sha512": "6b600452d1931c80d49255c6956f9acde8e0b501c3f302e3afac3ad0f8b4319cd4f476e07eda4caa0c2fb45e6784351c08d44b3a7bfce49e1d50faa002f2fa45", "url": "https://cdn.modrinth.com/data/iNLY53RY/versions/z83nka98/ywzj_vehicle-1.20.1-forge-1.0.0.jar"}
+ ],
+ "missing": []}

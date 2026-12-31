@@ -1,0 +1,20 @@
+# A horse's armour is slot 401 for a 1.20.1 mod that asks the horse for it (Entity.getSlot), to read and to set.
+mods: 1.20.1 tameablebeasts-1.20.1-7.1.3
+mods: . geckolib-neoforge-1.21.1-4.9.6
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 20
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+expect ^spawned$ :: SV(function(){var L=server.overworld(),h=B.ENTITY_TYPE.get(RL.parse('minecraft:horse')).create(L);h.moveTo(0.5,-60,4.5,90,0);h.setNoAi(true);h.setTamed(true);L.addFreshEntity(h);HORSE=h;return 'spawned';})
+expect ^SLOT minecraft:air$ :: SV(function(){return 'SLOT '+ID(HORSE.getSlot(401).get());})
+expect ^SET true minecraft:diamond_horse_armor$ :: SV(function(){var r=HORSE.getSlot(401).set(new IS(B.ITEM.get(RL.parse('minecraft:diamond_horse_armor'))));return 'SET '+r+' '+ID(HORSE.getBodyArmorItem());})
+expect ^SLOT minecraft:diamond_horse_armor$ :: SV(function(){return 'SLOT '+ID(HORSE.getSlot(401).get());})
+wait 20
+# judge: a horse in diamond armour
+shot horsearmour

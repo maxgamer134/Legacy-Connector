@@ -1,0 +1,25 @@
+# Ad Astra 1.20.1: a flag shows the face of its owner. The owner is known by a player's name only (a wrong id), the skin is looked up by the name (needs the
+# network).
+# judge: a creeper's face on the flag, not the default player.
+mods: 1.20.1 ad_astra-forge-1.20.1
+mods: 1.20.1 botarium-forge-1.20.1
+mods: 1.20.1 resourcefulconfig-forge-1.20.1
+mods: 1.20.1 resourcefullib-forge-1.20.1
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 5
+wait 20
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+cmd /setblock 0 -60 3 ad_astra:white_flag[half=lower]
+cmd /setblock 0 -59 3 ad_astra:white_flag[half=upper]
+wait 10
+expect ^asked$ :: SV(function(){var L=server.overworld(),b=L.getBlockEntity(new BP(0,-59,3));b.setOwner(new (T('com.mojang.authlib.GameProfile'))(T('java.util.UUID').fromString('00000000-0000-4000-8000-000000000001'),'MHF_Creeper'));return 'asked';})
+expect within 30 ^OWNER MHF_Creeper true$ :: SV(function(){var o=server.overworld().getBlockEntity(new BP(0,-59,3)).getOwner();return 'OWNER '+(o==null?'none':o.getName()+' '+o.getProperties().containsKey('textures'));})
+js SV(function(){var L=server.overworld(),p=new BP(0,-59,3),s=L.getBlockState(p);L.sendBlockUpdated(p,s,s,3);return 'sent';})
+wait 100
+shot flag

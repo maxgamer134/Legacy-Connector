@@ -1,0 +1,6 @@
+{"suite": "ticks1152-grassandcrops",
+ "jars": [
+  {"line": ["1.15.2", "AoA3-3.4.9-1.15.2"], "file": "AoA3-3.4.9-1.15.2.jar", "project": "9qn2AQBc", "version": "P4j9QpDJ", "size": 80975528, "sha1": "5e80c4d64a576b1e16da8e10dd034c4f93ca9319", "sha512": "ad3afd53163f59a0667893d435e0f8d19b64a9f9f34d88d95fc45a4b2ed4973113d51410abf4e99fef982adf9ec03cec450edb179e0174363f4df2c763a28882", "url": "https://cdn.modrinth.com/data/9qn2AQBc/versions/1.15.2-3.4.9/AoA3-3.4.9-1.15.2.jar"},
+  {"line": ["1.15.2", "xercamod-1.15.2-2.6"], "file": "xercamod-1.15.2-2.6.jar", "project": "Z110yRfL", "version": "hSu5UmNv", "size": 1756140, "sha1": "6ff5c446d13af1b48ee42d54c3586814d8e1d0f9", "sha512": "4c4ac6a6a9e6a3b9f5dada1edaac24f7e2c6b6ea4c359e431aa41a6d4c5aa0f33486965145bbc921bedaed096779c20a6a929cb3b39542cfb383725c119c1423", "url": "https://cdn.modrinth.com/data/Z110yRfL/versions/hSu5UmNv/xercamod-1.15.2-2.6.jar"}
+ ],
+ "missing": []}

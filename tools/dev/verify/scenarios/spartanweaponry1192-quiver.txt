@@ -1,0 +1,10 @@
+# Spartan Weaponry 1.19.2 on a dedicated server: its recipe that makes a quiver larger in the smithing table reaches the player who joins.
+mods: 1.19.2 SpartanWeaponry-1.19.2-3.0.7-all
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 100
+js T=Java.type;RL=T('net.minecraft.resources.ResourceLocation');B=T('net.minecraft.core.registries.BuiltInRegistries');BP=T('net.minecraft.core.BlockPos');IS=T('net.minecraft.world.item.ItemStack');ID=function(i){return String(B.ITEM.getKey(i.getItem()));};BLK=function(l,x,y,z){return String(B.BLOCK.getKey(l.getBlockState(new BP(x,y,z)).getBlock()));};SP=function(){return server.getPlayerList().getPlayers().get(0);};SV=function(f){var r='';server.executeBlocking(function(){try{r=String(f());}catch(x){r='failed '+x;}});return r;};'ready'
+expect within 20 ^RECIPE true$ :: 'RECIPE '+mc.level.getRecipeManager().byKey(RL.parse('spartanweaponry:medium_arrow_quiver_smithing')).isPresent()
+logabsent Failed to read a Quiver Upgrade Smithing Recipe
