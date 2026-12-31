@@ -341,8 +341,7 @@ public final class GameRecipes1122 {
 
     private static boolean holds(RecipeManager manager, Game game) {
         var was = game.recipe();
-        // one the game has no recipe for any more (banner patterns are the loom's) cannot have been taken out of the data packs
-        if (was == null) return game.ids().isEmpty() || game.ids().stream().anyMatch(id -> manager.byKey(id).filter(h -> h.value().isSpecial()).isPresent());
+        if (was == null) return game.ids().stream().anyMatch(id -> manager.byKey(id).filter(h -> h.value().isSpecial()).isPresent());
         var holder = manager.byKey(game.ids().get(0)).orElse(null);
         if (holder == null) return false;
         List<net.minecraft.world.item.crafting.Ingredient> cells;

@@ -127,7 +127,9 @@ public class RenderItem extends Render {
                 : legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient.getItemRenderer(stack, type);
         try {
             if (own != null) return !own.shouldUseRenderHelper(type, stack, legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer.ItemRendererHelper.INVENTORY_BLOCK);
-            return mcc$flat(stack);
+            var block = legacyconnector.v1_7_10.net.minecraft.block.Block.getBlockFromItem(item);
+            return stack.getItemSpriteNumber() != 0 || block == null
+                    || !legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.renderItemIn3d(block.getRenderType());
         } catch (RuntimeException | LinkageError e) {
             return false; // the drawing itself has reported a renderer or block that fails
         }
@@ -212,7 +214,8 @@ public class RenderItem extends Render {
     }
 
     public void renderItemOverlayIntoGUI(FontRenderer font, TextureManager tm, ItemStack stack, int x, int y) {
-        renderItemOverlayIntoGUI(font, tm, stack, x, y, null);
+        var gui = RenderContext.gui();
+        if (gui != null && stack != null) raised(() -> gui.renderItemDecorations(mcc$font(font), stack.mcc$modern(), x, y));
     }
 
     public void renderItemOverlayIntoGUI(FontRenderer font, TextureManager tm, ItemStack stack, int x, int y, String text) {
@@ -283,22 +286,7 @@ public class RenderItem extends Render {
         vc.addVertex(last, x0, y0, zLevel).setUv(0.0F, 0.0F);
     }
 
-    private static final ClassValue<Boolean> OWN_EFFECT = legacyconnector.v1_7_10.net.minecraft.client.gui.Gui.mcc$overrides(RenderItem.class, "renderEffect",
-            TextureManager.class, int.class, int.class);
-
-    /** Whether 1.7.10 drew the stack as an icon, not as a block in 3D. */
-    static boolean mcc$flat(ItemStack stack) {
-        var block = stack.getItem() == null ? null : legacyconnector.v1_7_10.net.minecraft.block.Block.getBlockFromItem(stack.getItem());
-        return stack.getItemSpriteNumber() != 0 || block == null
-                || !legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.renderItemIn3d(block.getRenderType());
-    }
-
     public void renderItemIntoGUI(FontRenderer font, TextureManager tm, ItemStack stack, int x, int y, boolean renderEffect) {
-        // a subclass with a shimmer of its own draws that one, on flat icons as 1.7.10 did
-        boolean own = renderEffect && stack != null && OWN_EFFECT.get(getClass()) && stack.mcc$displayStack().hasFoil() && mcc$flat(stack);
-        raised(() -> {
-            drawInGui(stack, x, y, renderWithColor, zLevel, renderEffect && !own);
-            if (own) this.renderEffect(tm, x, y);
-        });
+        raised(() -> drawInGui(stack, x, y, renderWithColor, zLevel, renderEffect));
     }
 }

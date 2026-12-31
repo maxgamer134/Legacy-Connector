@@ -31,8 +31,8 @@ public class NEIServerUtils {
         int ida = Item.getIdFromItem(a.getItem());
         int idb = Item.getIdFromItem(b.getItem());
         if (ida != idb) return ida - idb;
-        int sizes = ItemStack.mcc$get$stackSize(a) - ItemStack.mcc$get$stackSize(b);
-        return sizes != 0 ? sizes : a.getItemDamage() - b.getItemDamage();
+        if (a.getItemDamage() != b.getItemDamage()) return a.getItemDamage() - b.getItemDamage();
+        return ItemStack.mcc$get$stackSize(a) - ItemStack.mcc$get$stackSize(b);
     }
 
     public static boolean areStacksSameType(ItemStack a, ItemStack b) {
@@ -69,26 +69,8 @@ public class NEIServerUtils {
         return stack == null ? null : stack.copy();
     }
 
-    /** The stacks of a slot: one, several or a list of them; later builds took fluids too. NEI refuses everything else. */
+    /** Ingredient object (stack, item, block, ore name, array or list of those) -> the stacks it stands for. */
     public static ItemStack[] extractRecipeItems(Object in) {
-        if (in instanceof ItemStack stack) return new ItemStack[] {stack};
-        if (in instanceof ItemStack[] stacks) return stacks;
-        if (in instanceof legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack) return new ItemStack[] {mcc$stack(in)};
-        if (in instanceof legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack[] fluids) in = java.util.Arrays.asList(fluids);
-        if (!(in instanceof List<?> list)) throw new ClassCastException(in + " not an ItemStack, ItemStack[] or List<ItemStack?");
-        ItemStack[] out = new ItemStack[list.size()];
-        for (int i = 0; i < out.length; i++) out[i] = mcc$stack(list.get(i));
-        return out;
-    }
-
-    private static ItemStack mcc$stack(Object in) {
-        if (in == null || in instanceof ItemStack) return (ItemStack) in;
-        if (in instanceof legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack fluid) return legacyconnector.v1_7_10.codechicken.nei.item.ItemFluidDisplay.createStack(fluid);
-        throw new ClassCastException(in + " not an ItemStack");
-    }
-
-    /** For the layer's own handlers: an ingredient as recipes hold it (stack, item, block, ore name, array or list of those) -> the stacks it stands for. */
-    public static ItemStack[] mcc$stacks(Object in) {
         List<ItemStack> out = new ArrayList<>();
         add(in, out);
         return out.toArray(new ItemStack[0]);

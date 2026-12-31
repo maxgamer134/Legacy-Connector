@@ -8,15 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 /** Forge's fake player: a server player no connection belongs to (machines use it to act for a player). */
 public class FakePlayer extends EntityPlayerMP {
     public FakePlayer(WorldServer world, GameProfile profile) {
-        super(org.kylebeep.legacyconnector.core.LegacyFakePlayers.made((ServerLevel) world.mcc$fullLevel(), profile));
+        super(org.kylebeep.legacyconnector.core.LegacyFakePlayers.get((ServerLevel) world.mcc$fullLevel(), profile));
         mcc$madeByMod();
-    }
-
-    /** The view of the player {@link FakePlayerFactory} keeps, where another object of a mod stood for it. */
-    static FakePlayer mcc$kept(net.minecraft.server.level.ServerPlayer modern) {
-        var view = new FakePlayer(modern);
-        view.mcc$madeByMod();
-        return view;
     }
 
     /** The view of an existing modern fake player. */

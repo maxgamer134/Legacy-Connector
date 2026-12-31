@@ -18,7 +18,6 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Argument and result converters the generated bridge methods call ({@code mc-bridges.tsv}): they turn the 1.21.1 parameters of an overridden method
@@ -53,7 +52,7 @@ public final class BridgeHelpers {
     /** Catnip's {@code PlacementOffset.placeInWorld} returned an {@code InteractionResult} in 1.20.1 and returns an {@code ItemInteractionResult} now (Create 6). */
     public static InteractionResult placeInWorld(Object offset, Level level, net.minecraft.world.item.BlockItem item, Player player, InteractionHand hand, BlockHitResult hit) {
         try {
-            java.lang.reflect.Method m = Declared.publicMethod(offset.getClass(), "placeInWorld", Level.class, net.minecraft.world.item.BlockItem.class, Player.class, InteractionHand.class, BlockHitResult.class);
+            java.lang.reflect.Method m = offset.getClass().getMethod("placeInWorld", Level.class, net.minecraft.world.item.BlockItem.class, Player.class, InteractionHand.class, BlockHitResult.class);
             ItemInteractionResult r = (ItemInteractionResult) m.invoke(offset, level, item, player, hand, hit);
             return switch (r) {
                 case SUCCESS -> InteractionResult.SUCCESS;
@@ -344,7 +343,7 @@ public final class BridgeHelpers {
 
     /** {@code BlockEntity.saveWithFullMetadata()}: the provider is the one of the running game. */
     public static net.minecraft.nbt.CompoundTag saveWithFullMetadata(net.minecraft.world.level.block.entity.BlockEntity be) {
-        return OldItemKeys1201.shown(be.saveWithFullMetadata(MigrateContext.provider()));
+        return be.saveWithFullMetadata(MigrateContext.provider());
     }
 
     /** {@code LootContext.getResolver().getLootTable(id)}. */

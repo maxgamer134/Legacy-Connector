@@ -24,12 +24,6 @@ public final class ScreenBackgrounds1201 {
         add(bus, priority, receiveCanceled, type, listener, bus, owner);
     }
 
-    /** The same, without the census, from outside the package. */
-    public static void addUncounted(IEventBus bus, EventPriority priority, boolean receiveCanceled, Class<? extends Event> type, Consumer<?> listener, IEventBus named,
-            Object target) {
-        add(bus, priority, receiveCanceled, type, listener, named, target);
-    }
-
     /** The same, without the census, for {@code target} as the mod gave it to {@code named} (the bus it would unregister it from). */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static void add(IEventBus bus, EventPriority priority, boolean receiveCanceled, Class<? extends Event> type, Consumer<?> listener, IEventBus named, Object target) {

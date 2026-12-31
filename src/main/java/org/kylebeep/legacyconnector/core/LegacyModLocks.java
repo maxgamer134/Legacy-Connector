@@ -427,14 +427,12 @@ public final class LegacyModLocks {
     }
 
     private static void generating(ReentrantLock lock, Runnable body) {
-        org.kylebeep.legacyconnector.core.worldgen.GenerationHolds.during(() -> {
-            Turn turn = turn((OwnedLock) lock, Long.MAX_VALUE);
-            try {
-                body.run();
-            } finally {
-                if (turn != null) turn.unlock();
-            }
-        });
+        Turn turn = turn((OwnedLock) lock, Long.MAX_VALUE);
+        try {
+            body.run();
+        } finally {
+            if (turn != null) turn.unlock();
+        }
     }
 
     /** Whether this thread is in the middle of a lent turn, of any mod. */

@@ -30,7 +30,6 @@ import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.LegacyMods;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
-import org.kylebeep.legacyconnector.core.pack.PictureLibrary;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,6 +53,9 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
             "purple", "blue", "brown", "green", "red", "black"};
     /** b1.7.3 terrain.png sprite index -> modern block texture, for the sprites mods reuse. */
     private static final Map<Integer, String> VANILLA_TERRAIN = new HashMap<>();
+
+    // ImageIO otherwise buffers every PNG it writes through a temporary file: thousands of generated sprites spent seconds on disk I/O
+    static { javax.imageio.ImageIO.setUseCache(false); }
 
     static {
         String[] row = {"grass_block_top", "stone", "dirt", "grass_block_side", "oak_planks", "smooth_stone_slab_side", "smooth_stone", "bricks",
@@ -270,7 +272,6 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
 
     private void generate(Map<String, Supplier<byte[]>> out) {
         this.out = out;
-        PictureLibrary.keepInMemory();
         AnimationsB173.registerHooks();
         ProjectileTexturesB173.contribute(out);
         sprites.clear();
@@ -786,9 +787,6 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
             ImageIO.write(img, "png", bytes);
             byte[] data = bytes.toByteArray();
             out.put("assets/" + ns + "/textures/block/" + path + ".png", () -> data);
-        } catch (LinkageError e) {
-            PictureLibrary.failed(e);
-            return null;
         } catch (IOException e) {
             return null;
         }
@@ -813,9 +811,6 @@ public final class AssetsB173 implements GeneratedPack.Contributor {
         if (data == null) return null;
         try {
             return ImageIO.read(new ByteArrayInputStream(data));
-        } catch (LinkageError e) {
-            PictureLibrary.failed(e);
-            return null;
         } catch (IOException e) {
             return null;
         }

@@ -7,6 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.command.ICommandSender;
 import legacyconnector.v1_7_10.net.minecraftforge.client.ClientCommandHandler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 
 /**
  * The commands mods registered with Forge's {@link ClientCommandHandler} become the game's client commands: run by the local player,
@@ -35,14 +36,14 @@ public final class ClientCommands1710 {
                 continue;
             }
             for (String name : names) {
-                // the handler looks the name up itself; one with a space cannot be a literal
+                // the first of equal names wins, as in 1.7.10's handler; a name with a space cannot be a literal
                 if (name == null || name.isEmpty() || name.indexOf(' ') >= 0 || e.getDispatcher().getRoot().getChild(name) != null) continue;
                 e.getDispatcher().register(Commands.literal(name)
-                        .executes(ClientCommands1710::run)
+                        .executes(ctx -> run(ctx, command, new String[0]))
                         .then(Commands.argument("args", StringArgumentType.greedyString())
                                 .suggests((ctx, builder) -> org.kylebeep.legacyconnector.v1_7_10.bridge.CommandBridge1710.suggestions(builder, command,
                                         ClientCommands1710::sender))
-                                .executes(ClientCommands1710::run)));
+                                .executes(ctx -> run(ctx, command, StringArgumentType.getString(ctx, "args").trim().split(" +")))));
             }
         }
     }
@@ -51,11 +52,20 @@ public final class ClientCommands1710 {
         return legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$thePlayer(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft());
     }
 
-    /** Through Forge's handler, which asks the command, the listeners of {@code CommandEvent}, and tells the player what went wrong. */
-    private static int run(CommandContext<CommandSourceStack> ctx) {
+    private static int run(CommandContext<CommandSourceStack> ctx, ICommand command, String[] args) {
         ICommandSender sender = sender();
         if (sender == null) return 0;
-        String line = ctx.getInput();
-        return Math.max(0, ClientCommandHandler.instance.executeCommand(sender, line.startsWith("/") ? line : "/" + line));
+        try {
+            // 1.7.10's ClientCommandHandler asked the command first and answered with the permission message
+            if (!command.canCommandSenderUseCommand(sender)) {
+                ctx.getSource().sendFailure(Component.translatable("commands.generic.permission"));
+                return 0;
+            }
+            command.processCommand(sender, args);
+            return 1;
+        } catch (RuntimeException | LinkageError ex) { // a CommandException too: told as the server's commands are, a wrong usage introduced as such
+            ctx.getSource().sendFailure(org.kylebeep.legacyconnector.v1_7_10.bridge.CommandBridge1710.failure(command, ex));
+            return 0;
+        }
     }
 }

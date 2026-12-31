@@ -23,8 +23,6 @@ public final class HandlerStorage {
     private static final String COUNTS = "idcounts";
 
     private final Function<String, File> files;
-    /** The data whose last write failed. */
-    private final java.util.Set<String> failing = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private Map<String, Short> counts;
     /** The file of the counters is there and is none of the old game's: it is another's, and stays as it is. */
     private boolean foreignCounts;
@@ -85,12 +83,6 @@ public final class HandlerStorage {
             }
         }
         IOUtilities.writeNbtCompressed(root, file.toPath().toAbsolutePath());
-        failing.remove(String.valueOf(name));
-    }
-
-    /** Whether this failed write is the first of {@code name} since one worked: a mod may save each tick. */
-    public boolean firstFailure(String name) {
-        return failing.add(String.valueOf(name));
     }
 
     private static CompoundTag root(File file) throws IOException {

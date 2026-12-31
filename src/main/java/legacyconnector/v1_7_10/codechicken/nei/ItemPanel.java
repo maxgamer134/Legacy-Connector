@@ -6,7 +6,7 @@ import org.kylebeep.legacyconnector.compat.nei.NeiBridge;
 
 /**
  * NEI's item list panel. The recipe viewer's list is shown instead: a position is over the panel when it is over that list. The viewers do not say
- * where their cells are, only which item is under the mouse.
+ * where their cells are, so the panel has no slots of its own.
  */
 public class ItemPanel extends Widget {
     public static class ItemPanelSlot {
@@ -34,18 +34,8 @@ public class ItemPanel extends Widget {
         return viewer == null ? super.contains(px, py) : viewer.overList(px, py);
     }
 
-    /** The viewer's item at the position; its number is the place in {@link #items}, -1 for one that is not in it. */
     public ItemPanelSlot getSlotMouseOver(int mousex, int mousey) {
-        var viewer = NeiBridge.viewer;
-        if (viewer == null || !contains(mousex, mousey)) return null;
-        var shown = viewer.listItem(mousex, mousey);
-        if (shown == null || shown.isEmpty()) return null;
-        ItemStack stack = ItemStack.mcc$wrap(shown.copy());
-        for (int i = 0; i < items.size(); i++) {
-            ItemStack listed = items.get(i);
-            if (listed != null && net.minecraft.world.item.ItemStack.isSameItemSameComponents(listed.mcc$modern(), shown)) return new ItemPanelSlot(stack, i);
-        }
-        return new ItemPanelSlot(stack, -1);
+        return null;
     }
 
     /** An empty rectangle for every index: there are {@link #itemsPerPage} = 0 slots (NEI divided by its zero columns then). */

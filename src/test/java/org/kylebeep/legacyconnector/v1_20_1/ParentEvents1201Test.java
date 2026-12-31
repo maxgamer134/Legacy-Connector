@@ -63,29 +63,6 @@ class ParentEvents1201Test {
         assertEquals(List.of(pickup), heard(PlayerEvent.class, hurt, tick, pickup));
     }
 
-    public abstract static class AbstractBelowConcrete extends ModEvent {}
-
-    public static class Refused extends AbstractBelowConcrete {}
-
-    @Test
-    void aListenerForEveryEventHearsThem() throws Exception {
-        Event hurt = blank(LivingHurtEvent.class);
-        assertEquals(List.of(hurt), heard(Event.class, hurt));
-        // the type read from the lambda, where the mod names none
-        IEventBus bus = BusBuilder.builder().build();
-        List<Event> got = new ArrayList<>();
-        ForgeApi1201.addListenerSafe(bus, EventPriority.LOWEST, true, (Event e) -> got.add(e));
-        bus.post(hurt);
-        assertEquals(List.of(hurt), got);
-    }
-
-    /** The bus throws for such a class, which would take the listener's other events with it. */
-    @Test
-    void aClassTheBusRefusesIsLeftOut() {
-        assertEquals(List.of(ModEvent.class), ParentEvents1201.registered(LivingEvent.class, List.of(ModEvent.class, Refused.class)));
-        assertEquals(List.of(), ParentEvents1201.registered(LivingEvent.class, List.of(Refused.class)));
-    }
-
     @Test
     void theNeoForgeEventBehindALayerEventIsNotDeliveredToo() throws Exception {
         assertEquals(List.of(), heard(LivingEvent.class, blank(LivingIncomingDamageEvent.class), blank(PlayerTickEvent.Pre.class)));

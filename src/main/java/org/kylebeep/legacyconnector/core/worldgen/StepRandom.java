@@ -16,23 +16,7 @@ public final class StepRandom extends Random {
         private Random random;
     }
 
-    /**
-     * The world's switches, as the generator of this step has them. Each step had a world of its own; one that several threads use must not show a switch a
-     * generator turned on to the others, nor keep it when the generator failed.
-     */
-    public static final class Switches {
-        public boolean immediateUpdates, capturingSnapshots, restoringSnapshots;
-
-        /** Off, or, for a step inside another of the same region, as they are there. */
-        private Switches(Switches outer) {
-            if (outer == null) return;
-            immediateUpdates = outer.immediateUpdates;
-            capturingSnapshots = outer.capturingSnapshots;
-            restoringSnapshots = outer.restoringSnapshots;
-        }
-    }
-
-    private record Step(Object region, Numbers numbers, Switches switches, Step outer) {}
+    private record Step(Object region, Numbers numbers, Step outer) {}
 
     private static final ThreadLocal<Step> STEPS = new ThreadLocal<>();
     /** Steps open on any thread: while there are none, nobody looks into the thread's own variable. */
@@ -41,9 +25,8 @@ public final class StepRandom extends Random {
     /** A step in {@code region} begins on this thread; null: terrain made in the middle of a step, which draws from the world's random. */
     public static void enter(Object region) {
         Step outer = STEPS.get();
-        boolean same = region != null && outer != null && outer.region == region;
-        Numbers numbers = region == null ? null : same ? outer.numbers : new Numbers();
-        STEPS.set(new Step(region, numbers, new Switches(same ? outer.switches : null), outer));
+        Numbers numbers = region == null ? null : outer != null && outer.region == region ? outer.numbers : new Numbers();
+        STEPS.set(new Step(region, numbers, outer));
         OPEN.incrementAndGet();
     }
 
@@ -54,13 +37,6 @@ public final class StepRandom extends Random {
         OPEN.decrementAndGet();
         if (step.outer == null) STEPS.remove();
         else STEPS.set(step.outer);
-    }
-
-    /** The switches of the step this thread is in, or null outside of one. */
-    public static Switches switches() {
-        if (OPEN.get() == 0) return null;
-        Step step = STEPS.get();
-        return step == null ? null : step.switches;
     }
 
     /** Whether this thread has numbers of its own now. */

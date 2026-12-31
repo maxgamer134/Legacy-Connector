@@ -10,7 +10,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import org.kylebeep.legacyconnector.v1_7_10.compat.dragonapi.DragonApiEvents.LegacyEvent;
 
@@ -96,7 +95,7 @@ public final class DragonApiClientEvents {
         if (ev == null) return;
         FOG_DISTANCE.send(ev);
         try {
-            if (fogDistance == null) fogDistance = Declared.publicField(ev.getClass(), "fogDistance");
+            if (fogDistance == null) fogDistance = ev.getClass().getField("fogDistance");
             float d = fogDistance.getFloat(ev);
             if (!(d >= 0.0F) || d == far) return;
             float ratio = d / far;
@@ -123,7 +122,7 @@ public final class DragonApiClientEvents {
         if (ev == null) return color;
         SKY_COLOR.send(ev);
         try {
-            if (skyColor == null) skyColor = Declared.publicField(ev.getClass(), "color");
+            if (skyColor == null) skyColor = ev.getClass().getField("color");
             int out = skyColor.getInt(ev) & 0xFFFFFF;
             if (out == rgb) return color;
             return new Vec3(((out >> 16) & 255) / 255.0D, ((out >> 8) & 255) / 255.0D, (out & 255) / 255.0D);

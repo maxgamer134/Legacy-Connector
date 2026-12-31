@@ -98,7 +98,7 @@ public final class ProjectileTexturesB173 {
         try {
             Class<?> owner=Class.forName(field.owner.replace('/','.'),false,mod.instance.getClass().getClassLoader());
             if(owner.getModule()!=mod.instance.getClass().getModule())return;
-            Object value=org.kylebeep.legacyconnector.util.Declared.publicField(owner,field.name).get(null);
+            Object value=owner.getField(field.name).get(null);
             if(value instanceof legacyconnector.vb1_7_3.net.minecraft.item.Item item)
                 SPRITES.put(entity.replace('/','.'),StacksB173.toModern(item.id,1,0));
         } catch(ReflectiveOperationException | LinkageError e) {

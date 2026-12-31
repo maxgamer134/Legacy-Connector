@@ -27,8 +27,6 @@ public final class AccessoryModifiers {
                 // not one of ours
             }
         }
-        UUID old = org.kylebeep.legacyconnector.core.OldModifierIds.uuid(id);
-        if (old != null) return old;
         return UUID.nameUUIDFromBytes(id.toString().getBytes(StandardCharsets.UTF_8));
     }
 

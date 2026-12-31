@@ -25,34 +25,23 @@ public class RenderManager {
     public final java.util.Map<Class<?>, Render> entityRenderMap = new RenderMap();
 
     /**
-     * The renderer map. Mods read 1.7.10's vanilla renderers straight out of it (ChromatiCraft swaps the slime's model): a vanilla entity class absent from it
-     * answers a legacy renderer built on first read, and one that goes through the map, or takes something out, finds them all. Lookups for drawing
-     * ({@link #mcc$drawing}) only see what mods registered, so vanilla entities keep their modern rendering until a mod puts a renderer of its own in the
-     * place of one ({@link #mcc$replacement}), in whichever way it changes the map.
+     * The renderer map. Mods read 1.7.10's vanilla renderers straight out of it (ChromatiCraft swaps the slime's model): a
+     * vanilla entity class absent from it answers a legacy renderer built on first read. Lookups for drawing
+     * ({@link #getEntityClassRenderObject}) only see what mods registered, so vanilla entities keep their modern rendering.
      */
     private static final class RenderMap extends java.util.concurrent.ConcurrentHashMap<Class<?>, Render> {
-        private static final Class<?> PLAYER = legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.class;
-        /** The layer's own renderers of the vanilla classes, as far as they were asked for. */
         private final java.util.Map<Class<?>, Render> vanilla = new java.util.concurrent.ConcurrentHashMap<>();
-        /** Every vanilla class is in the map itself: one missing from now on was taken out. */
-        private volatile boolean filled;
-        private boolean filling;
 
-        /** What a mod put there; the layer's own renderer of a vanilla class counts as none. */
         Render registered(Class<?> cls) {
-            Render r = super.get(cls);
-            return r == null || r == vanilla.get(cls) ? null : r;
+            return super.get(cls);
         }
 
-        /** Whether 1.7.10's class walk ended at this class, with the game's renderer. */
-        boolean ofGame(Class<?> cls) {
-            return VANILLA.containsKey(cls) && (!filled || super.get(cls) != null);
-        }
-
-        /** The renderer 1.7.10's constructor put into the map for a class, or null. */
-        private Render made(Class<?> cls) {
+        @Override
+        public Render get(Object key) {
+            Render r = super.get(key);
+            if (r != null || !(key instanceof Class<?> cls)) return r;
             // 1.7.10's map held RenderPlayer for EntityPlayer; OpenBlocks swaps it for its own renderer at init
-            if (cls == PLAYER) return vanilla.computeIfAbsent(cls, c -> RenderManager.instance.mcc$playerRenderer());
+            if (cls == legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.class) return RenderManager.instance.mcc$playerRenderer();
             java.util.function.Supplier<Render> factory = VANILLA.get(cls);
             return factory == null ? null : vanilla.computeIfAbsent(cls, c -> {
                 Render made = factory.get();
@@ -60,120 +49,6 @@ public class RenderManager {
                 return made;
             });
         }
-
-        /** Every renderer 1.7.10's constructor put into the map, before a mod goes through it; what a mod put there already stays. */
-        private synchronized void fill() {
-            if (filled || filling) return;
-            filling = true;
-            for (Class<?> cls : VANILLA.keySet()) fill(cls);
-            fill(PLAYER);
-            filled = true;
-        }
-
-        private void fill(Class<?> cls) {
-            try {
-                super.putIfAbsent(cls, made(cls));
-            } catch (RuntimeException | LinkageError e) {
-                com.mojang.logging.LogUtils.getLogger().warn("No 1.7.10 renderer for {}", cls.getName(), e);
-            }
-        }
-
-        /** The renderers mods registered, for the layer's own rounds. */
-        java.util.Collection<Render> own() {
-            java.util.List<Render> out = new java.util.ArrayList<>();
-            super.forEach((cls, render) -> {
-                if (render != vanilla.get(cls)) out.add(render);
-            });
-            return out;
-        }
-
-        /** The renderer of a class changed: for one of the game's own, its entities are drawn by the map's from now on. */
-        private static void stored(Class<?> cls) {
-            if (VANILLA.containsKey(cls) && net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) org.kylebeep.legacyconnector.v1_7_10.client.VanillaOverrides1710.registered(cls);
-        }
-
-        @Override
-        public Render get(Object key) {
-            Render r = super.get(key);
-            return r != null || filled || !(key instanceof Class<?> cls) ? r : made(cls);
-        }
-
-        @Override
-        public Render put(Class<?> cls, Render renderer) {
-            if (renderer == null) return remove(cls); // a HashMap took it, and the class walk went past it
-            Render before = get(cls);
-            super.put(cls, renderer);
-            if (before != renderer) stored(cls);
-            return before;
-        }
-
-        @Override
-        public Render remove(Object key) {
-            fill();
-            Render before = super.remove(key);
-            if (before != null) stored((Class<?>) key);
-            return before;
-        }
-
-        @Override public boolean remove(Object key, Object value) {
-            boolean there = value != null && value.equals(get(key));
-            if (there) remove(key);
-            return there;
-        }
-
-        @Override public Render putIfAbsent(Class<?> cls, Render renderer) {
-            Render before = get(cls);
-            if (before == null) put(cls, renderer);
-            return before;
-        }
-
-        @Override public void putAll(java.util.Map<? extends Class<?>, ? extends Render> all) { all.forEach(this::put); }
-        @Override public Render replace(Class<?> cls, Render renderer) { return get(cls) == null ? null : put(cls, renderer); }
-
-        @Override public boolean replace(Class<?> cls, Render before, Render renderer) {
-            boolean there = before != null && before.equals(get(cls));
-            if (there) put(cls, renderer);
-            return there;
-        }
-
-        @Override public void replaceAll(java.util.function.BiFunction<? super Class<?>, ? super Render, ? extends Render> by) {
-            fill();
-            super.forEach((cls, renderer) -> put(cls, by.apply(cls, renderer)));
-        }
-
-        @Override public Render compute(Class<?> cls, java.util.function.BiFunction<? super Class<?>, ? super Render, ? extends Render> by) {
-            Render renderer = by.apply(cls, get(cls));
-            put(cls, renderer);
-            return renderer;
-        }
-
-        @Override public Render computeIfPresent(Class<?> cls, java.util.function.BiFunction<? super Class<?>, ? super Render, ? extends Render> by) {
-            return get(cls) == null ? null : compute(cls, by);
-        }
-
-        @Override public Render computeIfAbsent(Class<?> cls, java.util.function.Function<? super Class<?>, ? extends Render> by) {
-            Render before = get(cls);
-            return before != null ? before : compute(cls, (c, none) -> by.apply(c));
-        }
-
-        @Override public Render merge(Class<?> cls, Render renderer, java.util.function.BiFunction<? super Render, ? super Render, ? extends Render> by) {
-            return compute(cls, (c, before) -> before == null ? renderer : by.apply(before, renderer));
-        }
-
-        @Override public void clear() {
-            fill();
-            for (Class<?> cls : java.util.List.copyOf(super.keySet())) remove(cls);
-        }
-
-        // an entry's setValue goes through put, and what an iterator takes out is missing from the filled map
-        @Override public java.util.Set<java.util.Map.Entry<Class<?>, Render>> entrySet() { fill(); return super.entrySet(); }
-        @Override public KeySetView<Class<?>, Render> keySet() { fill(); return super.keySet(); }
-        @Override public java.util.Collection<Render> values() { fill(); return super.values(); }
-        @Override public void forEach(java.util.function.BiConsumer<? super Class<?>, ? super Render> with) { fill(); super.forEach(with); }
-        @Override public boolean containsKey(Object key) { return get(key) != null; }
-        @Override public boolean containsValue(Object value) { fill(); return super.containsValue(value); }
-        @Override public int size() { fill(); return super.size(); }
-        @Override public boolean isEmpty() { fill(); return super.isEmpty(); }
     }
 
     private static final java.util.Map<Class<?>, java.util.function.Supplier<Render>> VANILLA = java.util.Map.ofEntries(
@@ -254,7 +129,7 @@ public class RenderManager {
 
     /** The block atlas asks every renderer for its icons, after the blocks' and before the items'. */
     public void updateIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister register) {
-        for (Render render : ((RenderMap) entityRenderMap).own()) {
+        for (Render render : entityRenderMap.values()) {
             try {
                 render.updateIcons(register);
             } catch (RuntimeException | LinkageError e) {
@@ -308,39 +183,14 @@ public class RenderManager {
         return ((RenderMap) entityRenderMap).registered(cls);
     }
 
-    /**
-     * The renderer a mod put in the place of the game's own for entities of this class (1.7.10's class walk: the closest superclass in the map, where each
-     * vanilla class stands with its own). Null when the walk ends at the game's, or at a stock renderer, which shows what the game's shows.
-     */
-    public Render mcc$replacement(Class<?> cls) {
-        for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
-            Render r = registeredRenderer(c);
-            if (r != null) return r.mcc$stock() ? null : r;
-            if (((RenderMap) entityRenderMap).ofGame(c)) return null;
-        }
-        return null;
-    }
-
-    /** What 1.7.10 mapped the class to, for mods that take its model or texture; for a mob of the game that is not how the layer draws it ({@link #mcc$drawing}). */
-    public Render getEntityClassRenderObject(Class<?> cls) {
-        Render r = mcc$classRenderer(cls);
-        return r == RenderModernEntity.INSTANCE ? mcc$orLiving(cls, r) : r;
-    }
-
-    private Render mcc$orLiving(Class<?> cls, Render otherwise) {
-        Class<?> vanilla = mcc$vanillaClass(cls);
-        return vanilla != null && entityRenderMap.get(vanilla) instanceof RendererLivingEntity living ? living : otherwise;
-    }
-
     /** The renderer of a legacy entity class (the closest registered superclass). */
-    private Render mcc$classRenderer(Class<?> cls) {
+    public Render getEntityClassRenderObject(Class<?> cls) {
         for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
             Render r = ((RenderMap) entityRenderMap).registered(c);
             if (r != null) {
                 if (c != cls) entityRenderMap.put(cls, r);
                 return r;
             }
-            if (((RenderMap) entityRenderMap).ofGame(c)) break; // it had a renderer of its own in the map, whatever a mod registered for a class above it
         }
         // 1.7.10 mapped EntityPlayer to RenderPlayer: mods fetch it to draw the first-person arm (Thaumcraft's Thaumometer)
         if (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer.class.isAssignableFrom(cls)) return mcc$playerRenderer();
@@ -359,14 +209,8 @@ public class RenderManager {
     }
 
     public Render getEntityRenderObject(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
-        Render r = mcc$drawing(entity);
-        return r == RenderModernEntity.INSTANCE ? mcc$orLiving(entity.getClass(), r) : r;
-    }
-
-    /** The renderer an entity is drawn with: the modern one for an entity of the game no mod registered a renderer for. */
-    public Render mcc$drawing(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
         if (entity == null) return null;
-        Render r = mcc$classRenderer(entity.getClass());
+        Render r = getEntityClassRenderObject(entity.getClass());
         // a painting with no modern one behind it (made without a world only to draw it): the port of 1.7.10's renderer draws it
         if (r == RenderModernEntity.INSTANCE && entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.item.EntityPainting && RenderPainting.mcc$drawsItself(entity)) {
             return entityRenderMap.get(legacyconnector.v1_7_10.net.minecraft.entity.item.EntityPainting.class);
@@ -381,8 +225,7 @@ public class RenderManager {
             if (mcc$plainThrowable(entity.getClass()) && !org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.isFallback(entity.mcc$entity.getType())) return mcc$box();
             // so does a mod's mob that extends a vanilla one: the class walk found the vanilla renderer, which draws the skin the mob names
             Class<?> vanilla = mcc$vanillaClass(entity.getClass());
-            Render own = vanilla == null ? null : entityRenderMap.get(vanilla);
-            if (own != null) return own;
+            if (vanilla != null) return entityRenderMap.get(vanilla);
         }
         return r;
     }
@@ -450,7 +293,7 @@ public class RenderManager {
     }
 
     public boolean renderEntityWithPosYaw(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, double x, double y, double z, float yaw, float partialTicks) {
-        Render r = mcc$drawing(entity);
+        Render r = getEntityRenderObject(entity);
         if (r == null) return false;
         r.doRender(entity, x, y, z, yaw, partialTicks);
         return true;

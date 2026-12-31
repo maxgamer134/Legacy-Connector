@@ -170,7 +170,6 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
     }
 
     private boolean transferItemsOut() {
-        if (legacyconnector.v1_12_2.net.minecraftforge.items.VanillaInventoryCodeHooks.insertHook(this)) return true;
         IInventory target = getInventoryForHopperTransfer();
         if (target == null) return false;
         EnumFacing side = facing().getOpposite();
@@ -215,8 +214,6 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
 
     /** Pulls one item from the inventory above the hopper (dropped items above are left to the game's hoppers). */
     public static boolean pullItems(IHopper hopper) {
-        Boolean moved = legacyconnector.v1_12_2.net.minecraftforge.items.VanillaInventoryCodeHooks.extractHook(hopper);
-        if (moved != null) return moved;
         IInventory source = getSourceInventory(hopper);
         if (source == null) return false;
         EnumFacing side = EnumFacing.DOWN;

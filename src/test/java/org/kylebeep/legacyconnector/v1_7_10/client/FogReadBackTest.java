@@ -31,7 +31,6 @@ class FogReadBackTest {
         LegacyFog.end();
         LegacyFog.begin();
         LegacyFog.end();
-        LegacyFog.settle();
         LegacyFog.resetWorld();
         renderThread().set(null, threadBefore);
     }
@@ -48,37 +47,6 @@ class FogReadBackTest {
         LegacyFog.end();
         assertEquals(0.25F, LegacyFog.current(LegacyFog.GL_FOG_DENSITY));
         assertEquals(0x2601, LegacyFog.current(LegacyFog.GL_FOG_MODE));
-    }
-
-    /** setupFog inside a mod's fluid: GL kept the density after the world was drawn, when the frame's own range is gone. */
-    @Test
-    void theDensityInsideAFluidStays() {
-        LegacyFog.inFluid(0.1F);
-        LegacyFog.settle();
-        assertEquals(0.1F, LegacyFog.current(LegacyFog.GL_FOG_DENSITY));
-        assertEquals(LegacyFog.GL_EXP, LegacyFog.current(LegacyFog.GL_FOG_MODE));
-        LegacyFog.inFluid(0.01F); // water breathing; a mod's handler was there and set nothing
-        LegacyFog.begin();
-        LegacyFog.end();
-        LegacyFog.settle();
-        assertEquals(0.01F, LegacyFog.current(LegacyFog.GL_FOG_DENSITY));
-        assertEquals(LegacyFog.GL_EXP, LegacyFog.current(LegacyFog.GL_FOG_MODE));
-        LegacyFog.settle(); // out of it: linear fog, which leaves the density
-        assertEquals(0.01F, LegacyFog.current(LegacyFog.GL_FOG_DENSITY));
-        assertEquals(0x2601, LegacyFog.current(LegacyFog.GL_FOG_MODE));
-    }
-
-    /** ForgeHooksClient.getFogDensity came before the fluids. */
-    @Test
-    void aDensityOfAnEventComesBeforeTheFluids() {
-        LegacyFog.inFluid(0.1F);
-        LegacyFog.begin();
-        LegacyFog.fog(LegacyFog.GL_FOG_MODE, LegacyFog.GL_EXP2);
-        LegacyFog.fog(LegacyFog.GL_FOG_DENSITY, 0.25F);
-        LegacyFog.end();
-        LegacyFog.settle();
-        assertEquals(0.25F, LegacyFog.current(LegacyFog.GL_FOG_DENSITY));
-        assertEquals(LegacyFog.GL_EXP2, LegacyFog.current(LegacyFog.GL_FOG_MODE));
     }
 
     @Test

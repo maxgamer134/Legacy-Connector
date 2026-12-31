@@ -6,7 +6,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -47,7 +46,7 @@ public final class TwilightForestNative1122 {
         Object made = config;
         if (made == null) return;
         try {
-            Declared.publicField(made.getClass(), "dimensionID").setInt(made, world ? dimensionId() : formerId());
+            made.getClass().getField("dimensionID").setInt(made, world ? dimensionId() : formerId());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             LoggerFactory.getLogger("LegacyConnector/1.12.2").warn("The Twilight Forest config's dimension id could not be set", e);
         }

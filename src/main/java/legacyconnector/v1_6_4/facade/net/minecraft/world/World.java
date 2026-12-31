@@ -155,7 +155,7 @@ public final class World {
 
     /** 1.6.4 {@code scheduleBlockUpdateFromLoad(x, y, z, blockId, delay, priority)}: a tick restored from the save. */
     public static void scheduleBlockUpdateFromLoad(legacyconnector.v1_7_10.net.minecraft.world.World self, int x, int y, int z, int id, int delay, int priority) {
-        self.mcc$schedule(x, y, z, blockOf(id), delay, priority);
+        self.scheduleBlockUpdateWithPriority(x, y, z, blockOf(id), delay, priority);
     }
 
     /** 1.6.4 {@code scheduleBlockUpdateWithPriority(x, y, z, blockId, delay, priority)}. */

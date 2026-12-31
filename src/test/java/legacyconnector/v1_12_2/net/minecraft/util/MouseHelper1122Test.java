@@ -10,7 +10,6 @@ class MouseHelper1122Test {
     @Test
     void countsWholePixels() {
         MouseHelper helper = new MouseHelper();
-        org.kylebeep.legacyconnector.core.client.MouseMotion.HELPER_1122.forget();
         helper.mcc$moved(100.0D, 200.0D);
         assertEquals(0, helper.deltaX);
         helper.mcc$moved(110.4D, 194.4D);

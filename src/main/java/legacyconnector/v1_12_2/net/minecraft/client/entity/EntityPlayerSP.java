@@ -131,26 +131,7 @@ public class EntityPlayerSP extends AbstractClientPlayer {
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.util.MovementInput mcc$get$movementInput(EntityPlayerSP p) {
-        return p.mcc$ownInput != null ? p.mcc$ownInput : p.mcc$gamesInput(p.mcc$local().input);
-    }
-
-    private legacyconnector.v1_12_2.net.minecraft.util.MovementInput mcc$ownInput;
-    private legacyconnector.v1_12_2.net.minecraft.util.MovementInput mcc$gamesInput;
-
-    /** The view of the game's input: one object for as long as the game keeps that input, as mods remember it to put it back or compare it. */
-    public legacyconnector.v1_12_2.net.minecraft.util.MovementInput mcc$gamesInput(net.minecraft.client.player.Input now) {
-        if (mcc$gamesInput == null || !mcc$gamesInput.mcc$views(now)) mcc$gamesInput = legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$of(now);
-        return mcc$gamesInput;
-    }
-
-    /** A mod's own input steers the player from now on ({@link #mcc$steered}); the game's, or one that reads the keys as the game does, gives it back. */
-    public static void mcc$set$movementInput(EntityPlayerSP p, legacyconnector.v1_12_2.net.minecraft.util.MovementInput v) {
-        p.mcc$ownInput = v == null || v.mcc$isView() || v.getClass() == legacyconnector.v1_12_2.net.minecraft.util.MovementInputFromOptions.class ? null : v;
-    }
-
-    /** The input a mod put in the place of the game's, or null. */
-    public legacyconnector.v1_12_2.net.minecraft.util.MovementInput mcc$steered() {
-        return mcc$ownInput;
+        return legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$of(p.mcc$local().input);
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.client.Minecraft mcc$get$mc(EntityPlayerSP p) {

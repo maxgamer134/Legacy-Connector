@@ -215,10 +215,7 @@ public final class WorldEvents1122 {
             var sides = java.util.EnumSet.noneOf(legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.class);
             for (var d : e.getNotifiedSides()) sides.add(legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.mcc$of(d));
             var legacy = new BlockEvent.NeighborNotifyEvent(world(l), pos(e.getPos()), state(e.getState()), sides, e.getForceRedstoneUpdate());
-            if (post(legacy)) {
-                e.setCanceled(true);
-                org.kylebeep.legacyconnector.core.NeighborRefusals.refuse(e);
-            }
+            if (post(legacy)) e.setCanceled(true);
         });
         b.addListener((net.neoforged.neoforge.event.level.BlockEvent.FarmlandTrampleEvent e) -> {
             if (!listens(BlockEvent.FarmlandTrampleEvent.class) || !(e.getLevel() instanceof Level l)) return;

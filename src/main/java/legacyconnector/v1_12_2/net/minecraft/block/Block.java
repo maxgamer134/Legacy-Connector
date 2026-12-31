@@ -224,7 +224,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
 
     /** Forge: whether the state has a tile entity (BlockContainer says yes). */
     public boolean hasTileEntity(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        if (hasTileEntity || this instanceof ITileEntityProvider) return true; // Forge: an ITileEntityProvider (mcjtylib's GenericBlock is one without being a BlockContainer) has one
+        if (hasTileEntity()) return true; // Forge: an ITileEntityProvider (mcjtylib's GenericBlock is one without being a BlockContainer) has one
         // a game block or a modern mod's block with a block entity (a barrel, a chest): legacy code asks before it looks for the tile entity
         return mcc$modern instanceof net.minecraft.world.level.block.EntityBlock
                 && !(mcc$modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block);
@@ -321,10 +321,10 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         this.slipperiness = slipperiness;
     }
 
-    /** Vanilla's form, which Forge hands on: what the block answers for its default state. */
+    /** Vanilla's form: whether the block is a tile entity provider (Forge asks {@link #hasTileEntity(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState)}). */
     @Deprecated
     public boolean hasTileEntity() {
-        return hasTileEntity(getDefaultState());
+        return hasTileEntity || this instanceof ITileEntityProvider;
     }
 
     /** Set by BlockContainer (vanilla's tile entity blocks). */
@@ -558,13 +558,6 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         boolean[] told = {false};
         org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.plain(this, "neighborChanged", () -> told[0] = world.mcc$tellGame(pos, this, neighbor, from));
         return told[0];
-    }
-
-    /** Whether this block's updates are code of its own: a mod's block, also one that took the place of a block of the game. */
-    public final boolean mcc$ownCode() {
-        if (!(mcc$modern instanceof net.minecraft.world.level.block.Block modern) || modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) return true;
-        var swap = org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.swapOf(modern);
-        return swap != null && swap.replacement() == this;
     }
 
     /**

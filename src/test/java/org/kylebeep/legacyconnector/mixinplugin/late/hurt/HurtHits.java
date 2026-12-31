@@ -189,39 +189,6 @@ public final class HurtHits {
         }
     }
 
-    /** Dies like any mob and notes what it was asked. */
-    public static class Mortal extends Mob {
-        List<String> asked;
-
-        @Override
-        public boolean isDeadOrDying() {
-            return health <= 0;
-        }
-
-        @Override
-        protected SoundEvent getDeathSound() {
-            asked.add("sound");
-            return null;
-        }
-
-        @Override
-        public void makeSound(SoundEvent sound) {
-            asked.add("played");
-        }
-
-        @Override
-        public void die(DamageSource by) {
-            asked.add("die");
-        }
-    }
-
-    /** A mod's mob whose {@code canBreatheUnderwater()} the loader has renamed; the layer's mixin asks it. */
-    public static class Diver extends Mob {
-        public boolean lc$breathesUnderwater() {
-            return true;
-        }
-    }
-
     public static class Someone extends Player {
         float health, hearts;
 
@@ -372,60 +339,6 @@ public final class HurtHits {
         }
     }
 
-    /** The death of a mob by one hit, or by a second one in the pause after it. */
-    private static List<String> death(boolean second, boolean old) throws ReflectiveOperationException {
-        var field = org.kylebeep.legacyconnector.v1_20_1.migrate.MobTypes1201.class.getDeclaredField("oldMob");
-        field.setAccessible(true);
-        java.util.function.Predicate<LivingEntity> is = mob -> old;
-        field.set(null, is);
-        Mortal mob = made(Mortal.class);
-        mob.asked = new java.util.ArrayList<>();
-        mob.health = second ? 3 : 1;
-        mob.hurt(source, 4);
-        if (second) {
-            mob.invulnerableTime = 20;
-            mob.hurt(source, 10);
-        }
-        return mob.asked;
-    }
-
-    /** What the game finds of a 1.20.1 data pack in the world's folder: today's name of the item tags, and the pack's own. */
-    private static String packs(java.nio.file.Path dir, boolean oldMods) throws Exception {
-        var active = org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.class.getDeclaredField("active");
-        active.setAccessible(true);
-        active.set(null, oldMods);
-        var found = new java.util.TreeMap<String, net.minecraft.server.packs.repository.Pack>();
-        new net.minecraft.server.packs.repository.FolderRepositorySource(dir, net.minecraft.server.packs.PackType.SERVER_DATA, net.minecraft.server.packs.repository.PackSource.WORLD,
-                new net.minecraft.world.level.validation.DirectoryValidator(path -> true)).loadPacks(pack -> found.put(pack.getId(), pack));
-        List<String> out = new java.util.ArrayList<>();
-        for (var pack : found.values()) {
-            try (var files = pack.open()) {
-                for (String name : List.of("item", "items")) {
-                    var at = net.minecraft.resources.ResourceLocation.parse("mod:tags/" + name + "/gems.json");
-                    boolean there = files.getResource(net.minecraft.server.packs.PackType.SERVER_DATA, at) != null;
-                    out.add(oldMods ? pack.getId().replaceAll("file/|\\.zip", "") + "." + name + "=" + there : "" + there);
-                }
-            }
-        }
-        return String.join(" ", out);
-    }
-
-    private static java.nio.file.Path oldPacks() throws java.io.IOException {
-        var dir = java.nio.file.Files.createTempDirectory("packs");
-        var files = java.util.Map.of("pack.mcmeta", "{\"pack\":{\"description\":\"x\",\"pack_format\":15}}", "data/mod/tags/items/gems.json", "{\"values\":[]}");
-        try (var zip = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(dir.resolve("zip.zip")))) {
-            for (var file : files.entrySet()) {
-                var at = dir.resolve("folder").resolve(file.getKey());
-                java.nio.file.Files.createDirectories(at.getParent());
-                java.nio.file.Files.writeString(at, file.getValue());
-                zip.putNextEntry(new java.util.zip.ZipEntry(file.getKey()));
-                zip.write(file.getValue().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                zip.closeEntry();
-            }
-        }
-        return dir;
-    }
-
     public static void run() throws Exception {
         GameForTests.boot();
         NeoForge.EVENT_BUS.start();
@@ -492,10 +405,5 @@ public final class HurtHits {
             player.direct(10);
             print("player" + head, (100 - player.health) + " read " + HurtModes.read);
         }
-        print("deathSound", death(false, true) + " " + death(true, true) + " " + death(true, false));
-        print("breath", made(Mob.class).canBreatheUnderwater() + " " + made(Diver.class).canBreatheUnderwater() + " " + made(Halving.class).canBreatheUnderwater());
-        var packs = oldPacks();
-        print("packs", packs(packs, true) + ", before " + packs(packs, false));
-        org.apache.commons.io.FileUtils.deleteDirectory(packs.toFile());
     }
 }

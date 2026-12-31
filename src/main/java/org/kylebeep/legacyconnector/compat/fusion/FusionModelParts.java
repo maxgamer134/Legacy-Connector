@@ -13,7 +13,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 import org.kylebeep.legacyconnector.api.internal.InPlaceMods;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -55,8 +54,8 @@ public final class FusionModelParts {
         try {
             BlockAndTintGetter level = (BlockAndTintGetter) find(renderer.getClass(), "slice").get(renderer);
             // the block entity's data; Sodium gives ModelData an interface of its own
-            ModelData data = (ModelData) Declared.publicMethod(level.getClass(), "getPlatformModelData", BlockPos.class).invoke(level, pos);
-            Method whole = Declared.publicMethod(renderer.getClass(), "renderModel", BakedModel.class, BlockState.class, BlockPos.class, BlockPos.class);
+            ModelData data = (ModelData) level.getClass().getMethod("getPlatformModelData", BlockPos.class).invoke(level, pos);
+            Method whole = renderer.getClass().getMethod("renderModel", BakedModel.class, BlockState.class, BlockPos.class, BlockPos.class);
             draw(mod, model, level, state, pos, state.getOffset(level, pos), model.getModelData(level, pos, state, data),
                     part -> whole.invoke(renderer, part, state, pos, origin));
             return true;

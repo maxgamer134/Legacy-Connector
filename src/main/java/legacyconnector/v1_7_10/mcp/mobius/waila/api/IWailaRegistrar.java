@@ -1,6 +1,6 @@
 package legacyconnector.v1_7_10.mcp.mobius.waila.api;
 
-/** Waila registration (multipart providers and decorators are accepted through the synthesized API and ignored). */
+/** Waila registration (FMP decorators/renderers are accepted through the synthesized API and ignored). */
 public interface IWailaRegistrar {
     void addConfig(String modName, String key, String configtext);
 
@@ -39,8 +39,4 @@ public interface IWailaRegistrar {
     void registerNBTProvider(IWailaEntityProvider provider, Class<?> entity);
 
     void registerSyncedNBTKey(String key, Class<?> target);
-
-    void registerDecorator(IWailaBlockDecorator decorator, Class<?> block);
-
-    void registerTooltipRenderer(String name, IWailaTooltipRenderer renderer);
 }

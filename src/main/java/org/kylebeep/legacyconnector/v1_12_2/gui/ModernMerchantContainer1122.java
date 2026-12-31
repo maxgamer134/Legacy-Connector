@@ -16,7 +16,6 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.trading.Merchant;
-import org.kylebeep.legacyconnector.core.OldTradingWindow;
 import org.kylebeep.legacyconnector.mixin.MerchantMenuAccess1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.entity.PlayerGuis1122;
@@ -88,15 +87,6 @@ public class ModernMerchantContainer1122 extends ContainerMerchant implements Mo
     @Override
     public void mcc$tickListeners() {
         if (!listeners.isEmpty()) detectAndSendChanges();
-    }
-
-    @Override
-    public void mcc$oldScreen(boolean open) {
-        for (int i = 0; i < Math.min(OldTradingWindow.SLOTS, inventorySlots.size()); i++) {
-            var slot = inventorySlots.get(i);
-            slot.xPos = open ? OldTradingWindow.x(i) : modern.slots.get(i).x;
-            slot.yPos = open ? OldTradingWindow.y(i) : modern.slots.get(i).y;
-        }
     }
 
     /** The modern menu gives back what lies in it. */

@@ -118,29 +118,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     protected void handleComponentHover(legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent component, int x, int y) {
         var gui = RenderContext.gui();
         if (gui == null || component == null) return;
-        var hover = component.getStyle().getHoverEvent();
-        if (hover != null && hover.getAction() == legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent.Action.SHOW_ENTITY) {
-            if (!net.minecraft.client.Minecraft.getInstance().options.advancedItemTooltips) return;
-            List<String> lines = mcc$entityLines(hover.getValue().getUnformattedText());
-            if (lines == null) drawHoveringText(legacyconnector.v1_12_2.net.minecraft.util.text.TextFormatting.RED + "Invalid Entity!", x, y);
-            else drawHoveringText(lines, x, y);
-            return;
-        }
         gui.renderComponentHoverEffect(net.minecraft.client.Minecraft.getInstance().font, component.mcc$modern().getStyle(), x, y);
-    }
-
-    /** An entity's lines by its data (name, type when it is told, id), or null when that cannot be read. */
-    static List<String> mcc$entityLines(String data) {
-        try {
-            var tag = legacyconnector.v1_12_2.net.minecraft.nbt.JsonToNBT.getTagFromJson(data);
-            List<String> lines = new ArrayList<>();
-            lines.add(tag.getString("name"));
-            if (tag.hasKey("type", 8)) lines.add("Type: " + tag.getString("type"));
-            lines.add(tag.getString("id"));
-            return lines;
-        } catch (legacyconnector.v1_12_2.net.minecraft.nbt.NBTException e) {
-            return null;
-        }
     }
 
     /** Runs the click action of a chat component (open a link, run a command, suggest text) as a modern screen does. */

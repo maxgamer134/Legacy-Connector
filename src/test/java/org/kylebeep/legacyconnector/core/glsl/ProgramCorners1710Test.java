@@ -98,20 +98,8 @@ class ProgramCorners1710Test {
     }
 
     @Test
-    void aLitDrawWithoutAProgramTakesAWhiteTexture() throws ReflectiveOperationException {
-        assertEquals(COORDS, written(null, "setUv", () -> {
-            RenderContext.setLighting(true);
-            tessellated();
-        }));
-    }
-
-    @Test
     void otherDrawsStayUntextured() throws ReflectiveOperationException {
-        assertEquals(List.of(), written(null, "setUv", () -> {
-            RenderContext.setLighting(false); // a lit one is drawn with a white texture
-            tessellated();
-        }));
-        // a program does its own lighting: GL_LIGHTING, on here, changes nothing of its draw
+        assertEquals(List.of(), written(null, "setUv", ProgramCorners1710Test::tessellated));
         assertEquals(List.of(), written(PLAIN, "setUv", ProgramCorners1710Test::tessellated), "nothing in it reads coordinates");
     }
 

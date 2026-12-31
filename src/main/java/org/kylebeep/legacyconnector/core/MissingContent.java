@@ -451,7 +451,7 @@ public final class MissingContent {
                 java.util.Set<String> present = new java.util.HashSet<>(); // only a subtype is gone: the mod still has the item
                 for (int i = 0; i < list.size(); i++) {
                     ResourceLocation key = ResourceLocation.tryParse(list.getCompound(i).getString("K"));
-                    if (key != null && !forms.contains(i) && org.kylebeep.legacyconnector.core.host.HostRegistries.has(registry, key)) present.add(nameOf(list.getCompound(i)));
+                    if (key != null && !forms.contains(i) && registry.containsKey(key)) present.add(nameOf(list.getCompound(i)));
                 }
                 for (int i = 0; i < list.size(); i++) {
                     CompoundTag e = list.getCompound(i);

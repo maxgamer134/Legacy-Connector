@@ -89,22 +89,6 @@ public class SurfaceBuilder1165 {
         return vanilla(builder.name) == builder ? net.minecraft.resources.ResourceLocation.withDefaultNamespace(builder.name) : null;
     }
 
-    private volatile Long lc$seeded;
-
-    /**
-     * {@link #initNoise} once for each seed, by one thread at a time. 1.16 called it for every column, on the one thread that laid surfaces; builders make
-     * their noises anew when the seed is another and keep them in fields. Several threads lay surfaces here, and none may read half made noises.
-     */
-    final void lc$seed(long seed) {
-        Long seeded = lc$seeded;
-        if (seeded != null && seeded == seed) return;
-        synchronized (this) {
-            if (lc$seeded != null && lc$seeded == seed) return;
-            initNoise(seed);
-            lc$seeded = seed;
-        }
-    }
-
     /** 1.16 {@code initNoise(seed)}: called before every {@link #apply}; builders with their own noise (badlands bands) seed it here. */
     public void initNoise(long seed) {
     }

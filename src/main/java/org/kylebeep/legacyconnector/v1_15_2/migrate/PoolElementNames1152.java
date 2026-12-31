@@ -29,13 +29,4 @@ public final class PoolElementNames1152 {
     public static String stringOf(Object object) {
         return object == null ? "null" : objectName(object);
     }
-
-    /** {@code builder.append(object)}, which is what Java 8's string concatenation is. */
-    public static StringBuilder append(StringBuilder builder, Object object) {
-        return builder.append(stringOf(object));
-    }
-
-    public static StringBuffer append(StringBuffer buffer, Object object) {
-        return buffer.append(stringOf(object));
-    }
 }

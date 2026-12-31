@@ -120,7 +120,7 @@ The heading under each mod says what kind of thing degraded; the numbers are how
 
 | Heading | Meaning | What to do |
 |---|---|---|
-| asset generation cap hit | Only in logs of older versions: a 1.12.2 block had more states or variants than were given models of their own and kept the models of its metadata, so connected or rotated variants looked wrong. Such a block's looks are now built when they are first drawn (log line `1.12.2 state models: ... each is built when it is first drawn`) | Update |
+| asset generation cap hit | A block has more states or variants than the 1.12.2 model generator keeps (`MAX_STATE_MODELS`, `STATE_MODEL_BUDGET`, `MAX_STATE_MODEL_STATES`); the block keeps the models of its metadata, so connected or rotated variants look wrong | Report it with the block id |
 | asset fell back to a default | A blockstate or metadata value could not be translated and draws a plain cube or default model | Report it with the block id and the reason shown |
 | block render type without a handler | A 1.7.10 block uses a vanilla render type (for example 26, the end portal frame, or 10, stairs) that the layer neither models nor draws with a handler, and the mod has no renderer of its own: it shows as a cube | Report it; the type number says which renderer to port next |
 | GL call not emulated | The mod asked the old fixed-function GL for state the layer does not track. "reads the real GL context" means the answer is the modern renderer's, not what the mod set; "answers ... with zero" means a fixed-function value with no equivalent; "has no effect" means the call does nothing | Usually harmless; it matters when a mod's effect (glow, overlay, fog, lighting) looks wrong, then include the line |

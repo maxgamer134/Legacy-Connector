@@ -14,7 +14,6 @@ public class OverlayChatListener implements IChatListener {
 
     @Override
     public void say(ChatType chatTypeIn, ITextComponent message) {
-        if (legacyconnector.v1_12_2.net.minecraft.client.gui.GuiIngame.mcc$hearing) return;
         mc.ingameGUI.setOverlayMessage(message, false);
     }
 }

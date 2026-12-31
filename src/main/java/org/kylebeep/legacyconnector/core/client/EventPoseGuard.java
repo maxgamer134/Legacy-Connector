@@ -10,7 +10,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.StageModelView1201;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -137,7 +136,7 @@ public final class EventPoseGuard {
     private static Method accessor(Class<?> type) {
         for (String name : new String[] {"getPoseStack", "getGuiGraphics"}) {
             try {
-                Method m = Declared.publicMethod(type, name);
+                Method m = type.getMethod(name);
                 Class<?> r = m.getReturnType();
                 if (PoseStack.class.isAssignableFrom(r) || net.minecraft.client.gui.GuiGraphics.class.isAssignableFrom(r)) return m;
             } catch (NoSuchMethodException ignored) {

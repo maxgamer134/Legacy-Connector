@@ -62,7 +62,7 @@ final class PageTank extends TankWidget {
 
     @Override
     protected void addSlotTooltip(List<ClientTooltipComponent> list) {
-        PageSlot.addLines(page, slot, null, list);
+        PageSlot.addLines(page, slot, list);
         super.addSlotTooltip(list);
     }
 }

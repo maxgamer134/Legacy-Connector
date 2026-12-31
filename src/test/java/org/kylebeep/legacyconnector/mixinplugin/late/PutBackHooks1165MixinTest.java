@@ -157,14 +157,6 @@ class PutBackHooks1165MixinTest {
         assertTrue(wait >= 0 && wait < tick.indexOf("hasChunkAt"), tick.toString());
     }
 
-    /** The keys are copied where the game asks whether it looks from the player, and nothing else is asked there. */
-    @Test
-    void aRidersKeysAreAskedForWithTheCamera(@TempDir Path dir) throws Exception {
-        List<String> step = method(applied(dir, "LocalPlayerRiderKeys1710Mixin", "net.minecraft.client.player.LocalPlayer"), "serverAiStep");
-        int own = step.indexOf("isControlledCamera");
-        assertTrue(own >= 0 && own + 1 < step.size() && step.get(own + 1).contains("legacyconnector$ridersKeys"), step.toString());
-    }
-
     static ClassNode applied(Path dir, String mixin, String target) throws Exception {
         Path root = dir.resolve("root"), out = dir.resolve("out.class"), log = dir.resolve("log.txt"), argFile = dir.resolve("args");
         Path services = root.resolve("META-INF/services/org.spongepowered.asm.service.IGlobalPropertyService");

@@ -67,7 +67,7 @@ public final class ItemExpiry {
     private static void settle(ItemExpireEvent event, Said said) {
         event.addExtraLife(-said.given); // what other mods' handlers gave stays
         int others = event.getExtraLife();
-        if (said.canceled && said.extraLife >= 0) keep(event, said.extraLife, said.before); // Forge's hook answered the life, and one below 0 is "gone"
+        if (said.canceled) keep(event, said.extraLife, said.before);
         said.given = event.getExtraLife() - others;
     }
 

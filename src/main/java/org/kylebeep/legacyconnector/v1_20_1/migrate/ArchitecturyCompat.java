@@ -2,7 +2,6 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.lang.reflect.Method;
 import net.minecraft.world.level.storage.loot.LootPool;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Architectury 9 (1.20.1) calls that changed in Architectury 13 (1.21.1). Architectury is not a compile dependency of the layer: its types arrive
@@ -15,7 +14,7 @@ public final class ArchitecturyCompat {
     /** {@code LootTableModificationContext.addPool(LootPool)}: 13 takes the builder. */
     public static void addPool(Object context, LootPool pool) {
         try {
-            Method m = Declared.publicMethod(context.getClass(), "addPool", LootPool.Builder.class);
+            Method m = context.getClass().getMethod("addPool", LootPool.Builder.class);
             m.setAccessible(true);
             m.invoke(context, new PrebuiltPool(pool));
         } catch (ReflectiveOperationException e) {

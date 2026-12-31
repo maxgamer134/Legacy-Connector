@@ -1958,7 +1958,7 @@ public class Block {
     }
 
     public void dropBlockAsItemWithChance(World world, int x, int y, int z, int meta, float chance, int fortune) {
-        if (world.isRemote || World.mcc$get$restoringBlockSnapshots(world)) return;
+        if (world.isRemote || world.restoringBlockSnapshots) return;
         // the drops event sees iron and gold ore as the ore, as it does when a player breaks it; what is still that is spawned as raw metal
         ArrayList<ItemStack> drops = mcc$modernDrops(world, x, y, z, meta, fortune, true);
         if (drops == null) drops = getDrops(world, x, y, z, meta, fortune);
@@ -2022,7 +2022,7 @@ public class Block {
     }
 
     protected void dropBlockAsItem(World world, int x, int y, int z, ItemStack stack) {
-        if (world.isRemote || World.mcc$get$restoringBlockSnapshots(world) || stack == null || stack.mcc$count() <= 0) return;
+        if (world.isRemote || world.restoringBlockSnapshots || stack == null || stack.mcc$count() <= 0) return;
         // 1.7.10 checked doTileDrops here, so mods' own drops (custom explosions, harvest code) obey the rule
         if (world.mcc$levelObject() instanceof net.minecraft.world.level.Level level
                 && !level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS)) return;

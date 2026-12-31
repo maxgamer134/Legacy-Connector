@@ -14,8 +14,7 @@ public final class SpawnSet {
 
     /** Whether the event takes away a spawn point the player does not have: nothing an older version told its mods. */
     public static boolean changesNothing(PlayerSetSpawnEvent event) {
-        return org.kylebeep.legacyconnector.core.SpawnPoints.moves(event)
-                || event.getEntity() instanceof ServerPlayer player && changesNothing(event.getNewSpawn(), player.getRespawnPosition());
+        return event.getEntity() instanceof ServerPlayer player && changesNothing(event.getNewSpawn(), player.getRespawnPosition());
     }
 
     static boolean changesNothing(BlockPos set, BlockPos has) {

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Restores KubeJS 6 BlockBuilder methods used by Forge 1.20.1 addon-pack scripts
@@ -53,14 +52,15 @@ public final class KubeJSBlockBuilderCompat {
             } else {
                 Consumer<Object> customModel = generatedModel -> {
                     try {
-                        Method parentSetter = Declared.publicMethod(generatedModel.getClass(), "parent", parent.getClass());
+                        Method parentSetter = generatedModel.getClass()
+                                .getMethod("parent", parent.getClass());
                         parentSetter.invoke(generatedModel, parent);
 
                         Object rawTextures = publicField(builder, "textures").get(builder);
                         if (!(rawTextures instanceof Map<?, ?> textures)) {
                             throw new IllegalStateException("KubeJS BlockBuilder.textures is not a Map");
                         }
-                        Method textureSetter = Declared.publicMethod(generatedModel.getClass(), "textures", Map.class);
+                        Method textureSetter = generatedModel.getClass().getMethod("textures", Map.class);
                         textureSetter.invoke(generatedModel, textures);
                     } catch (ReflectiveOperationException error) {
                         throw compatibilityFailure("model(String) model generator", error);
@@ -156,7 +156,7 @@ public final class KubeJSBlockBuilderCompat {
     }
 
     private static Field publicField(Object owner, String name) throws NoSuchFieldException {
-        return Declared.publicField(owner.getClass(), name);
+        return owner.getClass().getField(name);
     }
 
     private static IllegalStateException compatibilityFailure(String operation, Throwable cause) {

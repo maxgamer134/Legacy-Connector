@@ -19,31 +19,33 @@ public final class MineTweakerMC {
     public static ItemStack getItemStack(IItemStack value) {
         if (value == null) return null;
         Object internal = value.getInternal();
-        if (internal instanceof ItemStack stack) return stack;
+        if (internal instanceof ItemStack stack) return stack.copy();
         throw new IllegalArgumentException("Not a valid item stack: " + value);
     }
 
     public static ItemStack getItemStack(IIngredient value) {
         if (value == null) return null;
         List<IItemStack> alternatives = value.getItems();
-        if (alternatives.size() != 1) legacyconnector.v1_7_10.minetweaker.MineTweakerAPI.logError("Not an ingredient with a single item: " + value);
         return alternatives.isEmpty() ? null : getItemStack(alternatives.get(0));
     }
 
     public static IItemStack getIItemStack(ItemStack stack) {
-        return stack == null ? null : new MCItemStack(stack);
+        return stack == null ? null : new MCItemStack(stack.copy());
     }
 
     public static IItemStack getIItemStackWildcardSize(ItemStack stack) {
-        return stack == null ? null : new MCItemStack(stack, true);
+        if (stack == null) return null;
+        ItemStack copy = stack.copy();
+        copy.mcc$setCount(1);
+        return new MCItemStack(copy);
     }
 
     public static IItemStack getIItemStackWildcardSize(Item item, int meta) {
-        return item == null ? null : new MCItemStack(new ItemStack(item, 1, meta), true);
+        return item == null ? null : new MCItemStack(new ItemStack(item, 1, meta));
     }
 
     public static IItemStack getIItemStackWildcard(Item item, int meta) {
-        return item == null ? null : new MCItemStack(new ItemStack(item, 1, OreDictionary.WILDCARD_VALUE));
+        return getIItemStackWildcardSize(item, meta);
     }
 
     public static IItemStack getItemStack(Item item, int amount, int damage) {
@@ -77,15 +79,13 @@ public final class MineTweakerMC {
     }
 
     public static IOreDictEntry getOreDict(String name) {
-        return new legacyconnector.v1_7_10.minetweaker.mc1710.oredict.MCOreDictEntry(name);
+        return () -> name;
     }
 
     public static IIngredient getIIngredient(Object value) {
         if (value == null) return null;
         if (value instanceof IIngredient ingredient) return ingredient;
         if (value instanceof ItemStack stack) return getIItemStack(stack);
-        if (value instanceof Item item) return getIItemStack(new ItemStack(item, 1, 0));
-        if (value instanceof List<?> list && OreDictionary.oreNameOf(list) != null) return getOreDict(OreDictionary.oreNameOf(list));
         if (value instanceof String name) return getOreDict(name);
         if (value instanceof FluidStack fluid) return new MCLiquidStack(fluid);
         throw new IllegalArgumentException("Not a valid ingredient: " + value);
@@ -94,7 +94,7 @@ public final class MineTweakerMC {
     public static FluidStack getLiquidStack(ILiquidStack value) {
         if (value == null) return null;
         Object internal = value.getInternal();
-        if (internal instanceof FluidStack stack) return stack;
+        if (internal instanceof FluidStack stack) return stack.copy();
         throw new IllegalArgumentException("Not a valid liquid stack: " + value);
     }
 
@@ -135,7 +135,7 @@ public final class MineTweakerMC {
     /** Supplies a Minecraft stack for native CraftTweaker's {@code IItemStack.of(stack)}. */
     public static net.minecraft.world.item.ItemStack toModern(IItemStack value) {
         ItemStack legacy = getItemStack(value);
-        return legacy == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(legacy).copy();
+        return legacy == null ? net.minecraft.world.item.ItemStack.EMPTY : ItemStack.mcc$toModern(legacy);
     }
 
     /** Accepts the stack exposed by native CraftTweaker's {@code IItemStack.getInternal()}. */

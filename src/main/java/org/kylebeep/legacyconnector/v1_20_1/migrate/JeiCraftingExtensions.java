@@ -24,7 +24,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapedRecipe;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * JEI 15's crafting category extensions on JEI 19. A 1.20.1 plugin called {@code getCraftingCategory().addCategoryExtension(RecipeClass, recipe -> new
@@ -154,7 +153,7 @@ public final class JeiCraftingExtensions {
         if (target == null) return false;
         Method m;
         try {
-            m = Declared.publicMethod(target.getClass(), name, types);
+            m = target.getClass().getMethod(name, types);
         } catch (NoSuchMethodException e) {
             return false;
         }

@@ -103,7 +103,7 @@ public class InventoryCrafting implements IInventory {
         java.util.List<net.minecraft.world.item.ItemStack> items = new java.util.ArrayList<>(w * h);
         boolean any = false;
         for (int i = 0; i < w * h; i++) {
-            net.minecraft.world.item.ItemStack s = ItemStack.mcc$toModern(getStackInRowAndColumn(i % w, i / w)); // as 1.7.10's recipes ask: a grid may answer by place
+            net.minecraft.world.item.ItemStack s = ItemStack.mcc$toModern(getStackInSlot(i));
             any |= !s.isEmpty();
             items.add(s);
         }

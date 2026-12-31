@@ -34,14 +34,6 @@ class SoundNames1710Test {
         assertEquals(List.of(), List.copyOf(missing));
     }
 
-    /** The strings of 1.2.5's to 1.5.2's own code. */
-    @Test void villagersOf125To152() {
-        assertEquals("entity.villager.ambient", SoundBridge.sound("mob.villager.default").getLocation().getPath());
-        assertEquals("entity.villager.hurt", SoundBridge.sound("mob.villager.defaulthurt").getLocation().getPath());
-        assertEquals("entity.villager.death", SoundBridge.sound("mob.villager.defaultdeath").getLocation().getPath());
-        assertEquals("entity.player.hurt", SoundBridge.sound("damage.hurtflesh").getLocation().getPath());
-    }
-
     /** A mob whose step sound is "none" plays nothing; the server's sound call once got no event and ended the mob's tick. */
     @Test void noSoundPlaysNothing() {
         for (String name : new String[] {"none", "", null}) {

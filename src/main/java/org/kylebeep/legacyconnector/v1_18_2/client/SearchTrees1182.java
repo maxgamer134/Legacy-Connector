@@ -2,7 +2,6 @@ package org.kylebeep.legacyconnector.v1_18_2.client;
 
 import java.lang.reflect.Method;
 import net.minecraft.client.searchtree.SearchTree;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * {@code MutableSearchTree} of Minecraft 1.16 to 1.18.2 (mc-classes.tsv renames it {@code SearchTree}, the interface 1.19 kept): {@code add} is gone from
@@ -21,7 +20,7 @@ public final class SearchTrees1182 {
         if (tree == null) return;
         Method clear;
         try {
-            clear = Declared.publicMethod(tree.getClass(), "clear");
+            clear = tree.getClass().getMethod("clear");
         } catch (NoSuchMethodException e) {
             return; // a tree of the game
         }
@@ -46,7 +45,7 @@ public final class SearchTrees1182 {
         if (tree == null) return;
         Method add;
         try {
-            add = Declared.publicMethod(tree.getClass(), "add", Object.class);
+            add = tree.getClass().getMethod("add", Object.class);
         } catch (NoSuchMethodException e) {
             return; // a tree of the game
         }

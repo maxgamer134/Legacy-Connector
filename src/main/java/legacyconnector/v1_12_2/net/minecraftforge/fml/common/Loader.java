@@ -117,16 +117,13 @@ public class Loader {
     /** The state's event to what listens on FML's bus and to the coremods' containers, whatever state the loader is in. */
     public static void mcc$distributeEvent(LoaderState state, Object... eventData) {
         try {
-            mcc$withLand("a listener on FML's bus", state, () -> INSTANCE.modController.distributeStateMessage(state, eventData));
+            INSTANCE.modController.distributeStateMessage(state, eventData);
         } catch (Throwable e) {
             if (e instanceof VirtualMachineError fatal) throw fatal;
             if (e instanceof ThreadDeath death) throw death;
             org.slf4j.LoggerFactory.getLogger(LoadController.class).error("Legacy lifecycle hook failed at {}", state, e);
         }
-        if (!state.hasEvent() || MCC$CORE_BUSES.isEmpty()) return;
-        var event = state.getEvent(eventData);
-        if (event == null) return;
-        for (var bus : MCC$CORE_BUSES) mcc$withLand(MCC$BUS_IDS.getOrDefault(bus, "a coremod"), state, () -> bus.post(event));
+        if (state.hasEvent() && !MCC$CORE_BUSES.isEmpty()) mcc$postToCoreModBuses(state.getEvent(eventData));
     }
 
     /**
@@ -136,16 +133,9 @@ public class Loader {
     public static void mcc$serverStep(LoaderState state, Runnable mods, Object... eventData) {
         mcc$distributeEvent(state, eventData);
         mods.run();
-        mcc$withLand("a listener on FML's bus", state, Loader::mcc$afterMods);
+        mcc$afterMods();
         // the stopped state is left at once
         mcc$state = state == LoaderState.SERVER_STOPPED ? LoaderState.AVAILABLE : state;
-    }
-
-    /** The same with the mods one by one: {@code send} gives one mod the event, and each has its own share of land to load ({@link #mcc$withLand}). */
-    public static void mcc$serverStep(LoaderState state, Iterable<LegacyModRecord> mods, java.util.function.Consumer<LegacyModRecord> send, Object... eventData) {
-        mcc$serverStep(state, () -> {
-            for (LegacyModRecord mod : mods) mcc$withLand(mod.legacyId, state, () -> send.accept(mod));
-        }, eventData);
     }
 
     /** FML's one IMCEvent: what listens on its bus and the coremods' containers have it before the mods, each container with its own messages. */
@@ -458,15 +448,4 @@ public class Loader {
         return mcc$state;
     }
 
-    /**
-     * Runs one mod's handler of a loader state's event. In the server's start events 1.12.2 loaded or made every chunk that was read or written
-     * ({@code ChunkProviderServer.provideChunk}; about-to-start comes before the worlds, there and here). In the others a read finds what is loaded.
-     */
-    public static void mcc$withLand(String mod, LoaderState state, Runnable handler) {
-        if (state == LoaderState.SERVER_ABOUT_TO_START || state == LoaderState.SERVER_STARTING || state == LoaderState.SERVER_STARTED) {
-            org.kylebeep.legacyconnector.core.worldgen.LegacySearches.starting(mod, handler);
-        } else {
-            handler.run();
-        }
-    }
 }

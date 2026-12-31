@@ -5,15 +5,15 @@ import legacyconnector.v1_12_2.mcjty.theoneprobe.api.NumberFormat;
 
 public class ProgressStyle implements IProgressStyle {
     private int borderColor = 0xffffffff;
-    private int filledColor = 0xffaaaaaa;
-    private int alternatefilledColor = 0xffaaaaaa;
-    private int backgroundColor = 0xff000000;
+    private int filledColor = 0xff000099;
+    private int alternatefilledColor = 0xff000077;
+    private int backgroundColor = 0xff444444;
     private boolean showText = true;
     private NumberFormat numberFormat = NumberFormat.FULL;
     private String prefix = "";
     private String suffix = "";
-    private int width = 100;
-    private int height = 12;
+    private int width = -1;
+    private int height = 13;
     private boolean lifeBar = false;
     private boolean armorBar = false;
 

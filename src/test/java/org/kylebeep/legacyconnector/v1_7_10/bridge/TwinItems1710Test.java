@@ -51,25 +51,6 @@ class TwinItems1710Test {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"BLOCK", "ITEM"})
-    void anItemThatPlacesAnotherBlockIsNotThisOnes(First first) {
-        var id = ResourceLocation.fromNamespaceAndPath("twinitems1710", "other_" + first.name().toLowerCase(Locale.ROOT));
-        var modernBlock = Registry.register(BuiltInRegistries.BLOCK, id, new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()));
-        var placed = Registry.register(BuiltInRegistries.BLOCK, id.withSuffix("_placed"), new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()));
-        var modern = Registry.register(BuiltInRegistries.ITEM, id,
-                new net.minecraft.world.item.BlockItem(placed, new net.minecraft.world.item.Item.Properties()));
-        Block block = BlockBridge.legacyBlock(modernBlock.defaultBlockState());
-        if (first == First.BLOCK) ItemBridge.fromBlock(block);
-        Item item = wrapper(modern), ofBlock = ItemBridge.fromBlock(block);
-        assertNotSame(item, ofBlock);
-        assertSame(block, assertInstanceOf(ItemBlock.class, ofBlock).mcc$block());
-        assertSame(BlockBridge.legacyBlock(placed.defaultBlockState()), assertInstanceOf(ItemBlock.class, item).mcc$block());
-        assertSame(item, ItemBridge.byName(id.toString()));
-        assertSame(item, Item.getItemById(Item.getIdFromItem(item)));
-        assertSame(ofBlock, Item.getItemById(Item.getIdFromItem(ofBlock)));
-    }
-
-    @ParameterizedTest
     @EnumSource
     void eachIsItself(First first) {
         var id = ResourceLocation.fromNamespaceAndPath("twinitems1710", first.name().toLowerCase(Locale.ROOT));

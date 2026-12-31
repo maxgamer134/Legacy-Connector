@@ -72,7 +72,6 @@ public final class Achievements1112 {
             var bus = legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
             if (!bus.mcc$hasListeners(AchievementEvent.class)) return;
             for (Achievement a : vanillaOf(e.getAdvancement().id())) {
-                if (Achievements1710.recorded(e.getEntity(), a.statId)) continue; // legacy code gave it, and addStat asked the handlers then
                 if (org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(e.getEntity())
                         instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer p) bus.post(new AchievementEvent(p, a));
             }
@@ -110,7 +109,7 @@ public final class Achievements1112 {
             return;
         }
         Achievements1710.record(player, a.statId);
-        if (!(vanilla().contains(a) ? Achievements1710.awardStep(sp, a.statId) : Achievements1710.award(sp, a.statId))) {
+        if (!Achievements1710.award(sp, a.statId) && !vanilla().contains(a)) {
             sp.sendSystemMessage(net.minecraft.network.chat.Component.translatableWithFallback("legacyconnector.chat.achievement",
                     "%s has just earned the achievement %s", sp.getDisplayName(), net.minecraft.network.chat.Component.literal(a.getStatName().getUnformattedText())));
         }

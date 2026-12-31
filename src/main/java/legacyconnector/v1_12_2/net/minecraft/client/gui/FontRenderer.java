@@ -233,13 +233,6 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
                 continue;
             }
             int index = ASCII.indexOf(c);
-            if (randomStyle && index != -1) { // scrambled: another character as wide, each time it is drawn
-                int width = getCharWidth(c);
-                do {
-                    index = fontRandom.nextInt(ASCII.length());
-                    c = ASCII.charAt(index);
-                } while (width != getCharWidth(c));
-            }
             float offset = index == -1 || unicodeFlag ? 0.5F : 1.0F;
             boolean shift = (c == 0 || index == -1 || unicodeFlag) && shadow;
             if (shift) {

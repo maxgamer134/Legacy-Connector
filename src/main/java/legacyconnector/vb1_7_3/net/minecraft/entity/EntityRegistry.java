@@ -1,7 +1,6 @@
 package legacyconnector.vb1_7_3.net.minecraft.entity;
 
 import java.util.*;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.vb1_7_3.ContentB173;
 
 /** Beta's reflective entity-name registry, including registrations made after the map was obtained. */
@@ -62,8 +61,8 @@ public final class EntityRegistry {
     public static Entity create(String name,legacyconnector.vb1_7_3.net.minecraft.world.World world){
         Class<?> type=stringToClassMapping.get(name);
         if(type==null)return null;
-        try{return (Entity)Declared.publicConstructor(type,legacyconnector.vb1_7_3.net.minecraft.world.World.class).newInstance(world);}
-        catch(ReflectiveOperationException|RuntimeException | LinkageError error){org.kylebeep.legacyconnector.core.degraded.FailedCalls.report(type,"the entity could not be made",error);return null;}
+        try{return (Entity)type.getConstructor(legacyconnector.vb1_7_3.net.minecraft.world.World.class).newInstance(world);}
+        catch(ReflectiveOperationException|RuntimeException error){return null;}
     }
     /** Original class-to-name query: exact registered class, original case, null for unknown classes. */
     public static String getId(Entity entity){

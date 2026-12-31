@@ -19,7 +19,7 @@ import legacyconnector.v1_7_10.net.minecraft.potion.PotionHelper;
 
 /**
  * NEI's brewing recipes, found by brewing: every ingredient tried on every potion reached so far. The recipe viewer shows the game's own brewing,
- * so this handler gets no category; mods read {@link #apotions}, extend it, or search again after adding ingredients.
+ * so the layer does not register this handler; mods read {@link #apotions}, extend it, or search again after adding ingredients.
  */
 public class BrewingRecipeHandler extends TemplateRecipeHandler {
     public static final ItemStackSet ingredients = new ItemStackSet();

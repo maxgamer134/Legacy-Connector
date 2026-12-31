@@ -80,7 +80,6 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
         super.init();
         if (legacy != null && !initGuard.running()) {
             failed = false;
-            oldPlaces(true);
             initGuard.run(() -> guard(() -> {
                 if (resizing) legacy.onResize(Minecraft.getMinecraft(), width, height);
                 else legacy.setWorldAndResolution(Minecraft.getMinecraft(), width, height);
@@ -165,32 +164,6 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     @Override
     public void mcc$renderTooltip(int mouseX, int mouseY) {
         if (graphics != null) renderTooltip(graphics, mouseX, mouseY);
-    }
-
-    /** Whether the GUI has gradients of its own; found out at the first question. */
-    private Boolean ownGradient;
-
-    private boolean ownGradient() {
-        if (ownGradient == null) ownGradient = LegacyMenu1122.overrides(legacy, "drawGradientRect", int.class, int.class, int.class, int.class, int.class, int.class);
-        return ownGradient;
-    }
-
-    /** 1.12's drawScreen drew the light over the slot under the pointer with its own {@code drawGradientRect}. */
-    @Override
-    protected void renderSlotHighlight(GuiGraphics graphics, net.minecraft.world.inventory.Slot slot, int mouseX, int mouseY, float partialTick) {
-        if (legacy == null || failed || !ownGradient() || !(slot instanceof LegacySlot1122 own)) {
-            super.renderSlotHighlight(graphics, slot, mouseX, mouseY, partialTick);
-            return;
-        }
-        RenderContext.beginGui(graphics);
-        boolean depth = !RenderContext.mcc$guiDepthOff();
-        RenderContext.setDepthTest(false); // over the slot's stack
-        try {
-            guard(() -> legacy.mcc$highlight(own.legacy()));
-        } finally {
-            if (depth) RenderContext.setDepthTest(true);
-            RenderContext.end();
-        }
     }
 
     /** The legacy screen's answer whether the mouse is over the slot; null when it has no say and the game's 16x16 test applies. */
@@ -323,7 +296,7 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
                 }
                 legacy.mcc$mouseClicked((int) x, (int) y, button);
             });
-            boolean hostClicks = legacy.mcc$clicks.pressed(failed);
+            boolean hostClicks = failed || legacy.mcc$clicks.pressed(false);
             if (!onButton[0] && !hostClicks) org.kylebeep.legacyconnector.core.client.WindowClicks.pressOthers(this, x, y, button);
             if (onButton[0] || !hostClicks) return true;
         }
@@ -441,14 +414,6 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     @Override
     public void removed() {
         if (legacy != null && !failed) ScreenGuard.runQuiet(this, legacy::onGuiClosed);
-        oldPlaces(false);
         super.removed();
-    }
-
-    /** Over a window of the game (a mod's own trading screen): its slots lie where the old window had them as long as this screen is open. */
-    private void oldPlaces(boolean open) {
-        if (legacy == null || !(legacy.inventorySlots instanceof org.kylebeep.legacyconnector.v1_12_2.gui.ModernMenuView1122 view)) return;
-        view.mcc$oldScreen(open);
-        syncSlots();
     }
 }

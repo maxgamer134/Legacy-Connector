@@ -38,89 +38,6 @@ public final class ModAssetIndex {
     /** The {@code assets} folder of a mod file (null when it has none). */
     record Root(String file, Path assets) {}
 
-    /**
-     * The mod files in the order an old mod's lookup finds a file two of them have. Up to 1.12.2 every mod was a resource pack over the game's own, a mod
-     * loaded later over one loaded before it, so an old mod's file in the game's namespace stood in place of the game's. The mods of today follow in the order
-     * of the mod list, as before, and the game comes last. Only what old mods read goes by this: the game's packs keep their own order.
-     */
-    static <T> java.util.List<T> order(java.util.List<T> files, java.util.function.Predicate<T> old, java.util.function.Predicate<T> game) {
-        java.util.List<T> first = new java.util.ArrayList<>(), others = new java.util.ArrayList<>(), last = new java.util.ArrayList<>();
-        for (T file : files) (old.test(file) ? first : game.test(file) ? last : others).add(file);
-        java.util.Collections.reverse(first);
-        first.addAll(others);
-        first.addAll(last);
-        return java.util.List.copyOf(first);
-    }
-
-    /** The order for one mod list, and which of its files are of 1.12.2 or older. */
-    private record Ordered(java.util.List<net.neoforged.neoforgespi.language.IModFileInfo> of, java.util.List<net.neoforged.neoforgespi.language.IModFileInfo> files,
-            Map<net.neoforged.neoforgespi.language.IModFileInfo, String> old) {}
-
-    private static final Ordered NONE = new Ordered(java.util.List.of(), java.util.List.of(), Map.of());
-    private static volatile Ordered ordered;
-
-    private static Ordered ordered() {
-        var list = net.neoforged.fml.ModList.get();
-        if (list == null) return NONE; // asked before the mods are known: not kept
-        var files = list.getModFiles();
-        Ordered known = ordered;
-        if (known != null && known.of() == files) return known;
-        Map<net.neoforged.neoforgespi.language.IModFileInfo, String> old = new java.util.IdentityHashMap<>();
-        for (var info : files) {
-            String version = hostedAs(info);
-            if (version != null) old.put(info, version);
-        }
-        known = new Ordered(files, order(files, old::containsKey, ModAssetIndex::isGame), old);
-        ordered = known;
-        return known;
-    }
-
-    private static String hostedAs(net.neoforged.neoforgespi.language.IModFileInfo info) {
-        try {
-            return OldModPacks.hostedAs(info.getFile().getSecureJar().getRootPath());
-        } catch (RuntimeException e) {
-            return null; // a file without a jar of its own
-        }
-    }
-
-    /** The loaded mod files as old mods' lookups go through them ({@link #order}). */
-    public static java.util.List<net.neoforged.neoforgespi.language.IModFileInfo> inOldOrder() {
-        return ordered().files();
-    }
-
-    /** Whether this is the game's own file. */
-    public static boolean isGame(net.neoforged.neoforgespi.language.IModFileInfo info) {
-        return info.getMods().stream().anyMatch(m -> m.getModId().equals("minecraft"));
-    }
-
-    /** The files {@code assets/<namespace>/<path>} of the jars hosted as {@code version}, in the order they were loaded: the last one stood in 1.12.2. */
-    public static java.util.List<Path> ofOldMods(String version, String namespace, String path) {
-        java.util.List<Path> out = new java.util.ArrayList<>();
-        Ordered o = ordered();
-        for (var info : o.of()) {
-            if (!version.equals(o.old().get(info))) continue;
-            Path p = info.getFile().findResource("assets", namespace, path);
-            if (p != null && Files.isRegularFile(p)) out.add(p);
-        }
-        return out;
-    }
-
-    /** The files mods of 1.12.2 or older have in the game's namespace, by their path below {@code assets/minecraft/}. */
-    public static Set<String> ofOldModsInTheGamesNamespace() {
-        Index i = index();
-        if (i == null || ordered().old().isEmpty()) return Set.of();
-        return oldFiles(i, ordered().old().size());
-    }
-
-    static Set<String> oldFiles(Index i, int oldMods) {
-        Set<String> out = new java.util.HashSet<>();
-        String prefix = "assets/minecraft/";
-        i.files().forEach((path, entry) -> {
-            if (entry.rank() < oldMods && path.startsWith(prefix)) out.add(path.substring(prefix.length()));
-        });
-        return out;
-    }
-
     private static volatile Index index;
     private static volatile boolean failed;
 
@@ -132,7 +49,7 @@ public final class ModAssetIndex {
             try {
                 var list = net.neoforged.fml.ModList.get();
                 if (list == null) return null;
-                index = build(inOldOrder().stream().map(info -> new Root(info.getFile().getFileName(), info.getFile().findResource("assets"))).toList());
+                index = build(list.getModFiles().stream().map(info -> new Root(info.getFile().getFileName(), info.getFile().findResource("assets"))).toList());
                 return index;
             } catch (RuntimeException | LinkageError e) {
                 failed = true;
@@ -141,7 +58,7 @@ public final class ModAssetIndex {
         }
     }
 
-    /** Lists the roots, given in the order they are asked. */
+    /** Lists the roots, given in the order of the mod list. */
     static Index build(java.util.List<Root> roots) {
         Map<String, Entry> files = new ConcurrentHashMap<>(1 << 17);
         Set<String> namespaces = ConcurrentHashMap.newKeySet();
@@ -223,7 +140,7 @@ public final class ModAssetIndex {
     public record Held(Path path, Path meta, String file) {}
 
     /**
-     * The asset {@code assets/<namespace>/<path>} of the first mod file, in the order of {@link #inOldOrder}, that has it under {@code path} or, in the same
+     * The asset {@code assets/<namespace>/<path>} of the first mod file, in the order of the mod list, that has it under {@code path} or, in the same
      * file, under {@code normalized} (old names are case sensitive, translated ones are lower case); null when no mod file has either.
      */
     public static Held first(String namespace, String path, String normalized) {
@@ -232,23 +149,17 @@ public final class ModAssetIndex {
     }
 
     /**
-     * The file {@code assets/<namespace>/<path>} as its mod wrote it, when the first mod file that has it kept one: the loader rewrites the models and block
-     * states of a legacy jar for the game and puts the originals under {@code legacyconnector_raw/} or {@code legacyconnector_written/}. Null for anything else.
+     * The file {@code assets/<namespace>/<path>} as its mod wrote it, of the first mod file that kept one: the loader rewrites the models and block states
+     * of a legacy jar for the game and puts the originals under {@code legacyconnector_raw/}. Null for anything else.
      */
     public static Held original(String namespace, String path) {
         if (!path.endsWith(".json") || !path.startsWith("models/") && !path.startsWith("blockstates/") || !plain(namespace) || !plain(path)) return null;
-        for (var info : inOldOrder()) {
-            for (String root : KEPT) {
-                Path p = info.getFile().findResource(root, "assets", namespace, path);
-                if (p != null && Files.isRegularFile(p)) return new Held(p, metaOf(p), info.getFile().getFileName());
-            }
-            Path unchanged = info.getFile().findResource("assets", namespace, path);
-            if (unchanged != null && Files.isRegularFile(unchanged)) return null;
+        for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
+            Path p = info.getFile().findResource("legacyconnector_raw", "assets", namespace, path);
+            if (p != null && Files.isRegularFile(p)) return new Held(p, metaOf(p), info.getFile().getFileName());
         }
         return null;
     }
-
-    private static final String[] KEPT = {"legacyconnector_raw", "legacyconnector_written"};
 
     static Held first(Index i, String namespace, String path, String normalized) {
         String prefix = "assets/" + namespace + "/";
@@ -286,7 +197,7 @@ public final class ModAssetIndex {
     }
 
     private static Held walk(String namespace, String path, String normalized) {
-        for (var info : inOldOrder()) {
+        for (var info : net.neoforged.fml.ModList.get().getModFiles()) {
             Path p = info.getFile().findResource("assets", namespace, path);
             if (p == null || !Files.isRegularFile(p)) p = info.getFile().findResource("assets", namespace, normalized);
             if (p != null && Files.isRegularFile(p)) return new Held(p, metaOf(p), info.getFile().getFileName());

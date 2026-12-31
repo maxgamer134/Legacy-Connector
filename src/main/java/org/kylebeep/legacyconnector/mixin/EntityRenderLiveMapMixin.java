@@ -8,9 +8,7 @@ import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager;
 import org.kylebeep.legacyconnector.client.LiveRenderers;
-import org.kylebeep.legacyconnector.v1_12_2.client.VanillaOverrideRenderer1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,9 +28,7 @@ public abstract class EntityRenderLiveMapMixin {
             if (!LiveRenderers.players()) return;
             now = playerRenderers.get(player.getSkin().model());
         } else {
-            // a 1.12.2 mod's own renderer in the place of a vanilla mob's
-            now = RenderManager.mcc$mayReplace() ? VanillaOverrideRenderer1122.replaced(entity, renderers) : null;
-            if (now == null) now = LiveRenderers.of(renderers, entity.getType());
+            now = LiveRenderers.of(renderers, entity.getType());
         }
         if (now != null) cir.setReturnValue(now);
     }

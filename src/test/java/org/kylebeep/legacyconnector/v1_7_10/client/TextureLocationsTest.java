@@ -20,15 +20,6 @@ class TextureLocationsTest {
         assertEquals("textures/desc/item_0.png", rl.getPath());
     }
 
-    /** Only pictures today's game has elsewhere or in another layout need the exception; the block atlas and the screens have their own ways. */
-    @Test
-    void picturesAModBringsUnderTheirOldName() {
-        var files = java.util.Set.of("textures/entity/illager/illusionist.png", "textures/entity/bat.png", "textures/entity/wolf/own.png",
-                "textures/blocks/stone.png", "textures/gui/icons.png", "models/block/stone.json", "textures/entity/bat.png.mcmeta");
-        var moved = TextureLocations.moved(files);
-        assertEquals(java.util.Set.of("textures/entity/illager/illusionist.png", "textures/entity/bat.png"), moved);
-    }
-
     @Test
     void defaultSteveAndAlexMapToLegacy32PxSheets() {
         assertEquals(LegacyEntityTextures.STEVE_32, TextureLocations.modern("minecraft", "textures/entity/steve.png"));

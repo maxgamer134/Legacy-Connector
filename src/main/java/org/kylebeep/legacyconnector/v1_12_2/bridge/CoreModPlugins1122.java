@@ -89,7 +89,6 @@ public final class CoreModPlugins1122 {
         }
         containers.forEach(CoreModPlugins1122::registerContainer);
         runQueuedTweakers(loader, gameDir);
-        org.kylebeep.legacyconnector.core.CoremodStaticState.apply("1.12.2"::equals, name -> load(name, loader, null));
     }
 
     /**

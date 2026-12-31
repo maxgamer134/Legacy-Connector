@@ -8,7 +8,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_7_10.codechicken.lib.config.ConfigFile;
 import legacyconnector.v1_7_10.codechicken.lib.config.ConfigTag;
 import legacyconnector.v1_7_10.codechicken.lib.config.ConfigTagParent;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * A value of a library type of the shim as the same type of the library's own jar. When a pack holds the real library, its mods name the real
@@ -63,7 +62,7 @@ public final class LibraryTwins {
         for (Field to : wanted.getFields()) {
             if (Modifier.isStatic(to.getModifiers()) || Modifier.isFinal(to.getModifiers())) continue;
             if (!to.getType().isPrimitive()) return null;
-            to.set(out, Declared.publicField(value.getClass(), to.getName()).get(value));
+            to.set(out, value.getClass().getField(to.getName()).get(value));
         }
         return out;
     }

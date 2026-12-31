@@ -95,26 +95,9 @@ public final class FieldAccessRows1201 {
     /** The helper package of {@code mc-fields.tsv} rows of every stage: the last stage's ({@code Mc1201Tables.HELPER_PACKAGE}). */
     static final String FIELD_HELPERS = "org.kylebeep.legacyconnector.v1_20_1.migrate.";
 
-    /** Fields that kept their erased type while their elements changed: the type says nothing, the caller's version decides (the loader's {@code Mixin1201.REKEYED_FIELDS}).
-     * Also fields 1.21.1 kept but no longer reads ({@code DimensionSpecialEffects.EFFECTS}): what a mod puts there must reach what the game asks now. */
+    /** Fields that kept their erased type while their elements changed: the type says nothing, the caller's version decides (the loader's {@code Mixin1201.REKEYED_FIELDS}). */
     static final java.util.Set<String> REKEYED = java.util.Set.of("net/minecraft/server/level/ChunkMap$TrackedEntity.seenBy",
-            "net/minecraft/client/renderer/MultiBufferSource$BufferSource.fixedBuffers",
-            "net/minecraft/client/renderer/DimensionSpecialEffects.EFFECTS",
-            "net/minecraft/client/color/block/BlockColors.blockColors",
-            "net/minecraft/client/color/item/ItemColors.itemColors",
-            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.recipes",
-            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.craftable",
-            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.fitsDimensions",
-            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.known",
-            "net/minecraft/client/renderer/entity/EntityRenderDispatcher.renderers",
-            "net/minecraft/client/renderer/entity/EntityRenderDispatcher.playerRenderers",
-            "net/minecraft/client/renderer/texture/TextureAtlas.animatedTextures",
-            "net/minecraft/client/gui/components/ChatComponent.trimmedMessages",
-            "net/minecraft/client/resources/model/ModelManager.bakedRegistry",
-            "net/minecraft/client/resources/model/ModelBakery.topLevelModels",
-            "net/minecraft/world/entity/LivingEntity.activeEffects",
-            "net/minecraft/world/entity/ai/attributes/AttributeSupplier.instances",
-            "net/minecraft/world/level/biome/BiomeGenerationSettings.features");
+            "net/minecraft/client/renderer/MultiBufferSource$BufferSource.fixedBuffers");
 
     private static volatile Map<String, Row[]> rows;
     private static final Map<String, java.util.Optional<Accessor>> ACCESSORS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -172,10 +155,9 @@ public final class FieldAccessRows1201 {
         for (int stage = fromStage; stage < staged.length; stage++) {
             Row row = staged[stage];
             if (row == null) continue;
-            // a REKEYED field's type says nothing (and the row of a static field, from mc-fields.tsv, carries none)
-            if (row.getter == null || !REKEYED.contains(key) && (row.oldType == null || row.oldType.length() == 1 || fits(real.getType(), row.oldType))) return null;
+            if (row.getter == null || row.oldType == null || row.oldType.length() == 1 || !REKEYED.contains(key) && fits(real.getType(), row.oldType)) return null;
             // loot lists that were arrays: Early1201.fieldGet/fieldSet convert those on the real field, by what the calling mod's Forge had there
-            if (row.oldType != null && row.oldType.startsWith("[") && real.getType() == List.class && row.owner.startsWith("net/minecraft/world/level/storage/loot/")) return null;
+            if (row.oldType.startsWith("[") && real.getType() == List.class && row.owner.startsWith("net/minecraft/world/level/storage/loot/")) return null;
             Accessor a = ACCESSORS.computeIfAbsent(key + "#" + stage, k -> java.util.Optional.ofNullable(accessor(key, row))).orElse(null);
             return a == null || a.getter() == null ? null : a;
         }

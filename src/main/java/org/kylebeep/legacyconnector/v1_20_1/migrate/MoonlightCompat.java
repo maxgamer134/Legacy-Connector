@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -92,8 +91,8 @@ public final class MoonlightCompat {
     public static void woodItemBurnTime(Object item, Object woodType, int burnTime) {
         if (!(item instanceof Item it) || burnTime <= 0) return;
         try {
-            if ((boolean) Declared.publicMethod(woodType.getClass(), "canBurn").invoke(woodType)) LegacyFuel1201.set(it, burnTime);
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            if ((boolean) woodType.getClass().getMethod("canBurn").invoke(woodType)) LegacyFuel1201.set(it, burnTime);
+        } catch (ReflectiveOperationException | RuntimeException e) {
             LOG.warn("Could not read whether wood type {} burns; {} keeps its burn time ({})", woodType, item, e.toString());
             LegacyFuel1201.set(it, burnTime);
         }

@@ -194,7 +194,7 @@ public final class Redirects189 {
         SoundEvent event = sound(name);
         if (event == null) return;
         World world = (World) receiver;
-        world.mcc$playSound(null, null, x, y, z, event, SoundCategory.BLOCKS, volume, pitch); // on a client too, unlike 1.12.2's
+        world.playSound((EntityPlayer) null, x, y, z, event, SoundCategory.BLOCKS, volume, pitch);
     }
 
     /** {@code ItemRecord.recordName} (a field in 1.8): {@code "records." + recordName} is the disc's sound. */

@@ -13,7 +13,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
 import org.kylebeep.legacyconnector.compat.nei.PageFit;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /** {@link PageFit} in JEI, which draws the slots itself: each gets a renderer of the smaller size. */
 final class JeiFit {
@@ -39,10 +38,10 @@ final class JeiFit {
                 Field h = gui.getClass().getDeclaredField("headerHeight");
                 h.setAccessible(true);
                 head = h;
-                area = Declared.publicMethod(gui.getClass(), "getArea");
+                area = gui.getClass().getMethod("getArea");
             }
             Object rect = area.invoke(gui);
-            int height = (int) Declared.publicMethod(rect.getClass(), "getHeight").invoke(rect);
+            int height = (int) rect.getClass().getMethod("getHeight").invoke(rect);
             return height <= 0 ? 0 : Math.max(1, height - head.getInt(gui) - EDGES - BORDER);
         } catch (ReflectiveOperationException | RuntimeException e) {
             unknown = true;

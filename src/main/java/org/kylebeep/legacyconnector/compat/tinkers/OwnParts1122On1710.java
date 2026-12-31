@@ -27,7 +27,6 @@ import legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -105,9 +104,9 @@ public final class OwnParts1122On1710 {
         Class<?> tc = Class.forName("tconstruct.library.TConstructRegistry", true, loader);
         Object builder = Class.forName("tconstruct.library.crafting.PatternBuilder", true, loader).getField("instance").get(null);
         Class<?> stencils = Class.forName("tconstruct.library.crafting.StencilBuilder", true, loader);
-        Method addPattern = Declared.publicMethod(builder.getClass(), "addToolPattern", Class.forName("tconstruct.library.util.IPattern", true, loader));
+        Method addPattern = builder.getClass().getMethod("addToolPattern", Class.forName("tconstruct.library.util.IPattern", true, loader));
         Object table = tc.getMethod("getTableCasting").invoke(null);
-        Method addCast = Declared.publicMethod(table.getClass(), "addCastingRecipe", ItemStack.class, FluidStack.class, ItemStack.class, boolean.class, int.class);
+        Method addCast = table.getClass().getMethod("addCastingRecipe", ItemStack.class, FluidStack.class, ItemStack.class, boolean.class, int.class);
         Map<Integer, Set<Fluid>> fluids = rodFluids(loader, table);
         partOnlyMaterials(loader, tc, builder, fluids);
         Map<?, ?> stencilIds = (Map<?, ?>) stencils.getField("stencils").get(stencils.getField("instance").get(null));
@@ -148,7 +147,7 @@ public final class OwnParts1122On1710 {
         Object cast = Class.forName("tconstruct.smeltery.TinkerSmeltery", true, loader).getField("metalPattern").get(null);
         Object rod = Class.forName("tconstruct.tools.TinkerTools", true, loader).getField("toolRod").get(null);
         Map<Integer, Set<Fluid>> fluids = new LinkedHashMap<>();
-        for (Object recipe : (Collection<?>) Declared.publicMethod(table.getClass(), "getCastingRecipes").invoke(table)) {
+        for (Object recipe : (Collection<?>) table.getClass().getMethod("getCastingRecipes").invoke(table)) {
             if (Tinkers1122On1710.field(recipe, "cast") instanceof ItemStack c && c.getItem() == cast && c.getItemDamage() == ROD
                     && Tinkers1122On1710.field(recipe, "output") instanceof ItemStack out && out.getItem() == rod
                     && Tinkers1122On1710.field(recipe, "castingMetal") instanceof FluidStack metal)
@@ -164,12 +163,12 @@ public final class OwnParts1122On1710 {
         for (Object id : ((Map<?, ?>) tc.getField("toolMaterials").get(null)).keySet()) used.add(((Number) id).intValue());
         Set<Object> known = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
         known.addAll(Materials1122On1710.all().values());
-        Method key = Declared.publicMethod(builder.getClass(), "getItemKey", ItemStack.class);
+        Method key = builder.getClass().getMethod("getItemKey", ItemStack.class);
         // registerMaterialSet wants a shard and a rod, which these materials do not have
         var set = Class.forName(builder.getClass().getName() + "$MaterialSet", true, loader)
                 .getConstructor(builder.getClass(), ItemStack.class, ItemStack.class, int.class);
-        @SuppressWarnings("unchecked") Map<String, Object> sets = (Map<String, Object>) Declared.publicField(builder.getClass(), "materialSets").get(builder);
-        Method item = Declared.publicMethod(builder.getClass(), "registerMaterial", ItemStack.class, int.class, String.class);
+        @SuppressWarnings("unchecked") Map<String, Object> sets = (Map<String, Object>) builder.getClass().getField("materialSets").get(builder);
+        Method item = builder.getClass().getMethod("registerMaterial", ItemStack.class, int.class, String.class);
         for (Object material : Materials1122On1710.known(loader)) {
             if (known.contains(material)) continue;
             boolean usable = false;
@@ -189,9 +188,9 @@ public final class OwnParts1122On1710 {
             String name = "1122:" + identifier;
             sets.put(name, set.newInstance(builder, null, null, id));
             for (Object match : (Collection<?>) Tinkers1122On1710.field(material, "items")) {
-                int value = Declared.publicField(match.getClass(), "amountMatched").getInt(match) / UNIT;
+                int value = match.getClass().getField("amountMatched").getInt(match) / UNIT;
                 if (value < 1) continue;
-                for (Object input : (List<?>) Declared.publicMethod(match.getClass(), "getInputs").invoke(match)) {
+                for (Object input : (List<?>) match.getClass().getMethod("getInputs").invoke(match)) {
                     ItemStack stack = Tinkers1122On1710.item1710(input);
                     if (stack != null && key.invoke(builder, stack) == null) item.invoke(builder, stack, value, name);
                 }

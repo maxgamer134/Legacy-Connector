@@ -147,46 +147,4 @@ public final class ConfigSpecs1201 {
             throw new IllegalStateException("Could not hand a config to " + spec, e);
         }
     }
-
-    /** {@code Builder.build()}: the comments of the spec's ranges are the ones Forge wrote ({@link #forgeRangeComment}). */
-    public static net.neoforged.neoforge.common.ModConfigSpec builderBuild(net.neoforged.neoforge.common.ModConfigSpec.Builder builder) {
-        net.neoforged.neoforge.common.ModConfigSpec spec = builder.build();
-        forgeComments(spec.getSpec());
-        return spec;
-    }
-
-    /** {@code Builder.configure(consumer)}, which builds the spec itself. */
-    public static <T> org.apache.commons.lang3.tuple.Pair<T, net.neoforged.neoforge.common.ModConfigSpec> builderConfigure(
-            net.neoforged.neoforge.common.ModConfigSpec.Builder builder,
-            java.util.function.Function<net.neoforged.neoforge.common.ModConfigSpec.Builder, T> consumer) {
-        T made = consumer.apply(builder);
-        return org.apache.commons.lang3.tuple.Pair.of(made, builderBuild(builder));
-    }
-
-    private static void forgeComments(com.electronwill.nightconfig.core.UnmodifiableConfig entries) {
-        for (Object entry : entries.valueMap().values()) {
-            if (entry instanceof com.electronwill.nightconfig.core.UnmodifiableConfig inner) forgeComments(inner);
-            else if (entry instanceof net.neoforged.neoforge.common.ModConfigSpec.ValueSpec value && value.getRange() != null) {
-                String forge = forgeRangeComment(value.getComment(), String.valueOf(value.getDefault()), value.getRange().toString());
-                if (forge.equals(value.getComment())) continue;
-                try {
-                    java.lang.reflect.Field f = net.neoforged.neoforge.common.ModConfigSpec.ValueSpec.class.getDeclaredField("comment");
-                    org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat.setAccessible(f, true);
-                    f.set(value, forge);
-                } catch (ReflectiveOperationException | RuntimeException e) {
-                    org.slf4j.LoggerFactory.getLogger("LegacyConnector").debug("The comments of a config spec keep NeoForge's form", e);
-                    return;
-                }
-            }
-        }
-    }
-
-    /**
-     * Forge (36 to 47) ended the comment of a value with a range by {@code "Range: 1 ~ 20"}; NeoForge ends it by {@code " Default: 7"} and
-     * {@code " Range: 1 ~ 20"}. Any other comment stays as it is.
-     */
-    static String forgeRangeComment(String comment, String defaultValue, String range) {
-        String tail = " Default: " + defaultValue + "\n Range: " + range;
-        return comment == null || !comment.endsWith(tail) ? String.valueOf(comment) : comment.substring(0, comment.length() - tail.length()) + "Range: " + range;
-    }
 }

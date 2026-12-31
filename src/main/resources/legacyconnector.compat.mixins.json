@@ -65,7 +65,6 @@
     "SodiumMeshingDrawnAirMixin",
     "SodiumMeshingHeldFluidMixin",
     "SodiumMeshingLegacyBlockEntityMixin",
-    "SodiumReplacedMesherMixin",
     "SodiumOwnLightMixin",
     "SodiumSliceHeldFluidMixin",
     "SodiumSliceSkyLightMixin",

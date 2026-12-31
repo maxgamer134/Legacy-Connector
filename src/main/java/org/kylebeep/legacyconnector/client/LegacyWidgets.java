@@ -25,9 +25,6 @@ public final class LegacyWidgets {
 
         /** The legacy view of the screen whose button list holds it. */
         Object mcc$view();
-
-        /** From now on the button is where its row of an option list puts the widget, no longer the other way round ({@link OptionRows}). */
-        void mcc$inRow();
     }
 
     /**
@@ -37,12 +34,11 @@ public final class LegacyWidgets {
      * @param widgetOf the widget for a legacy button that has none, or null for one that needs none (the screen's own)
      */
     public static void follow(Screen screen, Object view, List<?> buttons, java.util.function.Function<Object, AbstractWidget> widgetOf) {
-        follow(screen.children, screen.renderables, screen.narratables, OptionRows.grid(screen), view, buttons, widgetOf);
+        follow(screen.children, screen.renderables, screen.narratables, view, buttons, widgetOf);
     }
 
     static void follow(List<GuiEventListener> children, List<net.minecraft.client.gui.components.Renderable> renderables,
-            List<net.minecraft.client.gui.narration.NarratableEntry> narratables, net.minecraft.client.gui.components.OptionsList grid, Object view, List<?> buttons,
-            java.util.function.Function<Object, AbstractWidget> widgetOf) {
+            List<net.minecraft.client.gui.narration.NarratableEntry> narratables, Object view, List<?> buttons, java.util.function.Function<Object, AbstractWidget> widgetOf) {
         for (int i = children.size() - 1; i >= 0; i--) {
             GuiEventListener child = children.get(i);
             if (!(child instanceof Added a) || a.mcc$view() != view || holds(buttons, a.mcc$button())) continue;
@@ -50,26 +46,15 @@ public final class LegacyWidgets {
             renderables.remove(child);
             narratables.remove(child);
         }
-        List<Added> rows = OptionRows.added(OptionRows.list(children));
-        for (Added a : rows) {
-            // a row stays in its list, empty while its button is out of the view's
-            if (a.mcc$view() == view && a instanceof AbstractWidget w) w.visible = holds(buttons, a.mcc$button());
-        }
-        List<AbstractWidget> late = null;
         for (int i = 0; i < buttons.size(); i++) {
             Object button = buttons.get(i);
-            if (button == null || hasWidget(children, view, button) || hasWidget(rows, view, button)) continue;
+            if (button == null || hasWidget(children, view, button)) continue;
             AbstractWidget made = widgetOf.apply(button);
             if (made == null) continue;
-            if (late == null) late = new ArrayList<>();
-            late.add(made);
-        }
-        if (late == null) return;
-        OptionRows.place(grid, late, made -> {
             children.add(made);
             renderables.add(made);
             narratables.add(made);
-        });
+        }
     }
 
     private static boolean holds(List<?> buttons, Object button) {
@@ -79,7 +64,7 @@ public final class LegacyWidgets {
         return false;
     }
 
-    private static boolean hasWidget(List<?> children, Object view, Object button) {
+    private static boolean hasWidget(List<GuiEventListener> children, Object view, Object button) {
         for (int i = 0; i < children.size(); i++) {
             if (children.get(i) instanceof Added a && a.mcc$view() == view && a.mcc$button() == button) return true;
         }

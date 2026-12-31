@@ -118,16 +118,6 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         return true;
     }
 
-    /** The particles sent from it, by their text. */
-    public java.util.List<String> particles;
-
-    @Override
-    public <T extends net.minecraft.core.particles.ParticleOptions> int sendParticles(T type, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
-        if (particles == null) particles = new java.util.ArrayList<>();
-        particles.add((type instanceof net.minecraft.core.particles.ItemParticleOption item ? item.getItem().toString() : type.toString()) + " x" + count + " " + speed);
-        return 0;
-    }
-
     /** Time stands still. */
     @Override
     public long getGameTime() {
@@ -136,13 +126,6 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
 
     private net.minecraft.server.MinecraftServer server;
     private net.minecraft.server.level.ServerChunkCache chunks;
-    /** The chunks are loaded but nothing in them runs, as at the edge of what a player sees. */
-    public boolean still;
-
-    @Override
-    public boolean shouldTickBlocksAt(long chunkPos) {
-        return !still;
-    }
 
     /** Also has a server, whose thread the test's is, and chunks that are all there. */
     public BlocksLevel withServer() throws ReflectiveOperationException {
@@ -320,7 +303,7 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     public BlocksLevel withWorldData() throws ReflectiveOperationException {
         var data = (net.minecraft.world.level.storage.WritableLevelData) java.lang.reflect.Proxy.newProxyInstance(BlocksLevel.class.getClassLoader(),
                 new Class<?>[] {net.minecraft.world.level.storage.ServerLevelData.class}, (p, m, a) -> m.getReturnType() == long.class ? (Object) 0L
-                        : m.getReturnType() == int.class ? (Object) 0 : m.getReturnType() == float.class ? (Object) 0.0F : m.getReturnType() == boolean.class ? (Object) false
+                        : m.getReturnType() == int.class ? (Object) 0 : m.getReturnType() == boolean.class ? (Object) false
                         : m.getReturnType() == net.minecraft.world.level.GameRules.class ? new net.minecraft.world.level.GameRules()
                         : m.getReturnType() == net.minecraft.world.Difficulty.class ? net.minecraft.world.Difficulty.NORMAL : null);
         Allocated.set(this, net.minecraft.world.level.Level.class, "levelData", data);

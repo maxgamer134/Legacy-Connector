@@ -877,10 +877,7 @@ public abstract class EntityLivingBase extends Entity {
             return;
         }
         var h = mcc$livingHost();
-        if (h != null) {
-            h.mcc$walkToOwnTarget();
-            h.mcc$superAiStep();
-        }
+        if (h != null) h.mcc$superAiStep();
     }
 
     /**
@@ -1385,7 +1382,7 @@ public abstract class EntityLivingBase extends Entity {
     @Override
     public boolean isEntityAlive() {
         var l = mcc$living();
-        return l != null ? !(l instanceof net.minecraft.world.entity.player.Player && mcc$get$isDead(this)) && l.isAlive() : super.isEntityAlive();
+        return l != null ? l.isAlive() : super.isEntityAlive();
     }
 
     public boolean canBreatheUnderwater() {
@@ -1601,15 +1598,12 @@ public abstract class EntityLivingBase extends Entity {
         mcc$modernStep("updateSwingTime");
     }
 
-    /** 1.12.2 played the sound for everybody, which only the server's world does (the holder's client hears it from there), and threw the particles on both sides: Forge's server sends them. */
+    /** 1.12.2 played the sound for everybody, which only the server's world does (the holder's client hears it from there), and threw the particles, which only a client's does. */
     public void renderBrokenItemStack(ItemStack stack) {
         var l = mcc$living();
         if (l == null || stack == null || stack.isEmpty()) return;
         if (l.level().isClientSide) org.kylebeep.legacyconnector.core.BrokenOnClient.particles(l, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(stack));
-        else {
-            l.level().playSound(null, l.getX(), l.getY(), l.getZ(), net.minecraft.sounds.SoundEvents.ITEM_BREAK, l.getSoundSource(), 0.8F, 0.8F + l.level().random.nextFloat() * 0.4F);
-            org.kylebeep.legacyconnector.core.BrokenOnClient.send(l, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(stack));
-        }
+        else l.level().playSound(null, l.getX(), l.getY(), l.getZ(), net.minecraft.sounds.SoundEvents.ITEM_BREAK, l.getSoundSource(), 0.8F, 0.8F + l.level().random.nextFloat() * 0.4F);
     }
 
     public void setJumping(boolean jumping) {
@@ -2027,21 +2021,7 @@ public abstract class EntityLivingBase extends Entity {
         var l = mcc$living();
         if (l == null || effect == null) return;
         var modern = effect.mcc$toModern();
-        if (modern != null && (mcc$hosted() || mcc$takes(effect))) l.addEffect(modern);
-    }
-
-    /** {@link #isPotionApplicable} is being asked for an effect the game is about to add. */
-    private boolean mcc$adding;
-
-    /** A mod's own class behind one of the game's entities (a machine's player) may refuse the effect; a host asks its mob by itself. */
-    private boolean mcc$takes(PotionEffect effect) {
-        if (!org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(getClass(), "isPotionApplicable", PotionEffect.class)) return true;
-        mcc$adding = true;
-        try {
-            return isPotionApplicable(effect);
-        } finally {
-            mcc$adding = false;
-        }
+        if (modern != null) l.addEffect(modern);
     }
 
     public boolean isPotionActive(Potion potion) {
@@ -2109,7 +2089,6 @@ public abstract class EntityLivingBase extends Entity {
 
     public boolean isPotionApplicable(PotionEffect effect) {
         if (effect == null) return false;
-        if (mcc$adding) return true; // the game asks, and posts the event, when the effect is added
         var l = mcc$living();
         if (l != null && !mcc$hosted()) {
             var modern = effect.mcc$toModern();

@@ -124,10 +124,8 @@ public class Loader {
      */
     public static void mcc$postToMasterBus(Object event, boolean afterMods) {
         try {
-            mcc$withLand("a listener on FML's bus", event, () -> {
-                if (afterMods) LoadController.mcc$master().afterMods(event);
-                else LoadController.mcc$master().beforeMods(event);
-            });
+            if (afterMods) LoadController.mcc$master().afterMods(event);
+            else LoadController.mcc$master().beforeMods(event);
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/CoreMods").warn("A listener on FML's bus failed handling {}: {}", event.getClass().getSimpleName(), e.toString());
         }
@@ -137,9 +135,8 @@ public class Loader {
         try {
             ModContainer container = MCC$BUS_CONTAINERS.get(bus);
             // this one says whose it is
-            Object own = container != null && event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLPreInitializationEvent
-                    ? new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLPreInitializationEvent(container) : event;
-            mcc$withLand(container == null ? "a coremod" : container.getModId(), own, () -> bus.post(own));
+            bus.post(container != null && event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLPreInitializationEvent
+                    ? new legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLPreInitializationEvent(container) : event);
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/CoreMods").warn("A coremod container failed handling {}: {}", event.getClass().getSimpleName(), e.toString());
         }
@@ -491,19 +488,5 @@ public class Loader {
      */
     public LoaderState.ModState getModState(ModContainer mod) {
         return new LoadController().getModState(mod);
-    }
-
-    /**
-     * Runs one mod's handler of a lifecycle event. In the server's start events 1.7.10 loaded or made every chunk that was read or written
-     * ({@code ChunkProviderServer.provideChunk}; about-to-start comes before the worlds, there and here). In the others a read finds what is loaded.
-     */
-    public static void mcc$withLand(String mod, Object event, Runnable handler) {
-        if (event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLServerAboutToStartEvent
-                || event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLServerStartingEvent
-                || event instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.event.FMLServerStartedEvent) {
-            org.kylebeep.legacyconnector.core.worldgen.LegacySearches.starting(mod, () -> legacyconnector.v1_7_10.net.minecraft.world.World.mcc$loadingReads(handler));
-        } else {
-            handler.run();
-        }
     }
 }

@@ -29,8 +29,6 @@ public class TagsUpdated1165 extends Event {
         if (installed) return;
         installed = true;
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (TagsUpdatedEvent e) -> {
-            // a server's first tags come before the server is there: its registries, for the tags of data pack registries
-            org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.remember(e.getRegistryAccess());
             NeoForge.EVENT_BUS.post(new VanillaTagTypes());
             NeoForge.EVENT_BUS.post(new CustomTagTypes());
         });

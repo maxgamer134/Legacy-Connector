@@ -189,24 +189,12 @@ public final class Structures1171 {
     private static final Map<ChunkGenerator, StructureSettings1171> OWN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /**
-     * The settings of the generators of one noise settings object. In 1.16.5 and 1.17.1 such a generator answered {@code noiseSettings.structureSettings()},
-     * so a mod that took its structure out of the map (or wrote another map into the settings) while a level loaded changed the dimensions with these noise
-     * settings and no other. By identity, weak: a server reads its noise settings anew.
-     */
-    private static final Map<net.minecraft.world.level.levelgen.NoiseGeneratorSettings, StructureSettings1171> BY_NOISE =
-            new com.google.common.collect.MapMaker().weakKeys().makeMap();
-
-    /**
-     * {@code generator.getSettings()}: the settings a mod gave this generator ({@link #setSettings}); a noise generator's, one for each noise settings
-     * object, made from the shared ones when first asked for; else the shared instance (see {@link StructureSettings1171}).
+     * {@code generator.getSettings()}: the settings a mod gave this generator ({@link #setSettings}), else one shared instance (see
+     * {@link StructureSettings1171}).
      */
     public static StructureSettings1171 settings(ChunkGenerator generator) {
         StructureSettings1171 own = generator == null ? null : OWN.get(generator);
         if (own != null) return own;
-        if (generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise) {
-            StructureSettings1171 from = settings((ChunkGenerator) null);
-            return BY_NOISE.computeIfAbsent(noise.generatorSettings().value(), k -> new StructureSettings1171(Optional.ofNullable(from.stronghold()), from.structureConfig));
-        }
         StructureSettings1171 s = shared;
         if (s == null) {
             synchronized (Structures1171.class) {
@@ -230,13 +218,11 @@ public final class Structures1171 {
 
     /**
      * 1.16's and 1.17's {@code ChunkGenerator.createStructures}: a structure feature starts only where the generator's settings give it a grid. A
-     * generator a mod gave its own settings ({@link #setSettings}), or a noise generator whose settings a mod asked for, places the 1.16/1.17 structures
-     * its map has; every other generator places all of them
+     * generator a mod gave its own settings ({@link #setSettings}) places the 1.16/1.17 structures its map has; every other generator places all of them
      * (the shared settings are every generator's, and the layer writes a structure set only for a feature with a grid).
      */
     public static boolean places(ChunkGenerator generator, StructureFeature1171<?> feature) {
         StructureSettings1171 own = generator == null ? null : OWN.get(generator);
-        if (own == null && generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise) own = BY_NOISE.get(noise.generatorSettings().value());
         return own == null || own.structureConfig == null || own.structureConfig.get(feature) != null;
     }
 

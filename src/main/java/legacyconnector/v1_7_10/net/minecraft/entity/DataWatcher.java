@@ -257,7 +257,6 @@ public class DataWatcher {
                 m.setCustomNameVisible(n.byteValue() != 0);
                 return;
             }
-            if (field_151511_a.mcc$holdValue(id, value)) return;
         }
         WatchableObject o = watched.get(id);
         if (o == null) {
@@ -329,8 +328,6 @@ public class DataWatcher {
     // ------------------------------------------------------------------ sync with the host
 
     private Object value(int id) {
-        Object held = field_151511_a == null ? null : field_151511_a.mcc$heldValue(id);
-        if (held != null) return held;
         WatchableObject o = watched.get(id);
         return o == null ? null : o.object;
     }

@@ -52,17 +52,16 @@ public final class AskedRespawn {
         Asked asked = ASKED.get();
         if (asked == null || e.getEntity() != asked.player || asked.level == null) return;
         var player = asked.player;
-        if (SpawnPoints.place(e, asked.level, asked.spot)) return;
         DimensionTransition found = e.getOriginalDimensionTransition();
         boolean stored = player.getRespawnPosition() != null && player.getRespawnDimension() == asked.level.dimension();
         boolean bed = stored && !found.missingRespawnBlock();
         if (bed) {
-            SpawnPoints.send(e, found);
+            e.setDimensionTransition(found);
             return;
         }
         BlockPos spot = asked.spot.apply(asked.level, player);
         if (spot == null) spot = player.adjustSpawnLocation(asked.level, asked.level.getSharedSpawnPos());
-        SpawnPoints.send(e, new DimensionTransition(asked.level, Vec3.atBottomCenterOf(spot), Vec3.ZERO, asked.level.getSharedSpawnAngle(), 0.0F,
+        e.setDimensionTransition(new DimensionTransition(asked.level, Vec3.atBottomCenterOf(spot), Vec3.ZERO, asked.level.getSharedSpawnAngle(), 0.0F,
                 stored && found.missingRespawnBlock(), found.postDimensionTransition()));
     }
 }

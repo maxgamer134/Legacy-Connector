@@ -43,8 +43,6 @@ public class ForgeModContainer extends legacyconnector.v1_12_2.net.minecraftforg
         if (mcc$universalBucket == null) {
             // Its stacks become the modern bucket of the fluid in their tag (FluidBridge1122).
             mcc$universalBucket = new legacyconnector.v1_12_2.net.minecraftforge.fluids.UniversalBucket();
-            mcc$universalBucket.setUnlocalizedName("forge.bucketFilled");
-            org.kylebeep.legacyconnector.core.pack.GeneratedTranslations.put("en_us", "item.forge.bucketFilled.name", "%s Bucket"); // Forge's own words
             mcc$universalBucket.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("forge", "bucketfilled"));
         }
         return mcc$universalBucket;

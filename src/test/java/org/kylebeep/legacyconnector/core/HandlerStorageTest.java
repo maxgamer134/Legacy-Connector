@@ -88,57 +88,6 @@ class HandlerStorageTest {
         assertFalse(second.isDirty());
     }
 
-    /** Data without a name goes into null.dat, as in the original. */
-    @Test
-    void dataWithoutANameIsSaved() throws Exception {
-        var data = new LayerSavedDataTest.New(null);
-        data.day = 6;
-        data.markDirty();
-        var storage = later();
-        storage.setData("seasons", data);
-        storage.saveAllData();
-        assertEquals(6, data("null").getInt("day"));
-        assertFalse(data.isDirty());
-        var second = new LayerSavedDataTest.Old(null);
-        second.day = 7;
-        second.markDirty();
-        var before = old();
-        before.setData("weather", second);
-        before.saveAllData();
-        assertFalse(second.isDirty());
-    }
-
-    /** The original took the mark away although nothing was written. */
-    @Test
-    void aFailedWriteIsTriedAgain() throws Exception {
-        for (String name : new String[] {"seasons.dat", "weather.dat"}) Files.createDirectories(dir.resolve(name).resolve("in the way"));
-        var storage = later();
-        var data = new LayerSavedDataTest.New("seasons");
-        data.day = 3;
-        data.markDirty();
-        storage.setData("seasons", data);
-        storage.saveAllData();
-        assertTrue(data.isDirty());
-        var before = old();
-        var second = new LayerSavedDataTest.Old("weather");
-        second.day = 8;
-        second.markDirty();
-        before.setData("weather", second);
-        before.saveAllData();
-        assertTrue(second.isDirty());
-
-        for (String name : new String[] {"seasons.dat", "weather.dat"}) {
-            Files.delete(dir.resolve(name).resolve("in the way"));
-            Files.delete(dir.resolve(name));
-        }
-        storage.saveAllData();
-        before.saveAllData();
-        assertEquals(3, data("seasons").getInt("day"));
-        assertEquals(8, data("weather").getInt("day"));
-        assertFalse(data.isDirty());
-        assertFalse(second.isDirty());
-    }
-
     @Test
     void theCountersGoOn() throws Exception {
         CompoundTag counts = new CompoundTag();

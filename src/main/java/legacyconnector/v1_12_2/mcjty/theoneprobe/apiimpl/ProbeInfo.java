@@ -2,6 +2,7 @@ package legacyconnector.v1_12_2.mcjty.theoneprobe.apiimpl;
 
 import java.util.ArrayList;
 import java.util.List;
+import legacyconnector.v1_12_2.mcjty.theoneprobe.api.ElementAlignment;
 import legacyconnector.v1_12_2.mcjty.theoneprobe.api.IElement;
 import legacyconnector.v1_12_2.mcjty.theoneprobe.api.IEntityStyle;
 import legacyconnector.v1_12_2.mcjty.theoneprobe.api.IIconStyle;
@@ -37,7 +38,7 @@ public class ProbeInfo implements IProbeInfo, IElement {
     private final ILayoutStyle style;
 
     public ProbeInfo() {
-        this(true, new LayoutStyle().spacing(2));
+        this(true, new LayoutStyle());
     }
 
     public ProbeInfo(boolean vertical, ILayoutStyle style) {
@@ -185,7 +186,7 @@ public class ProbeInfo implements IProbeInfo, IElement {
 
     @Override
     public IProbeInfo horizontal() {
-        return horizontal(new LayoutStyle().spacing(style.getSpacing()));
+        return horizontal(new LayoutStyle().alignment(ElementAlignment.ALIGN_TOPLEFT));
     }
 
     @Override
@@ -197,7 +198,7 @@ public class ProbeInfo implements IProbeInfo, IElement {
 
     @Override
     public IProbeInfo vertical() {
-        return vertical(new LayoutStyle().spacing(2));
+        return vertical(new LayoutStyle().borderColor(null).spacing(0));
     }
 
     @Override

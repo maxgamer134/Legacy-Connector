@@ -23,7 +23,6 @@ import legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraftforge.common.model.TRSRTransformation;
 import org.apache.commons.lang3.tuple.Pair;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /** Forge's client hooks that rendering code calls directly. */
 public class ForgeHooksClient {
@@ -484,7 +483,7 @@ public class ForgeHooksClient {
         if (item == null) return _default;
         var hook = ARMOR_MODEL_HOOKS.computeIfAbsent(item.getClass(), c -> {
             try {
-                return java.util.Optional.of(Declared.publicMethod(c, "getArmorModel", legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.class,
+                return java.util.Optional.of(c.getMethod("getArmorModel", legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.class,
                         legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class, legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot.class,
                         legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped.class));
             } catch (NoSuchMethodException | LinkageError e) {

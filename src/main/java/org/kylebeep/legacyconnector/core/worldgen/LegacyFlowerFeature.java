@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
  * own instead ({@code BiomeGenBase.plantFlower}), and its land's flowers come from its decorator. So such a biome lists one flower feature that places nothing
  * in the land and asks the mod's biome for one flower at each spot of the bone meal. For the game's biomes see {@link #withAdded}.
  */
-public final class LegacyFlowerFeature extends OwnTurnFeature<NoneFeatureConfiguration> {
+public final class LegacyFlowerFeature extends Feature<NoneFeatureConfiguration> {
     /** The placed feature, last in a mod biome's last step: there it moves no other feature's place in the order, which their random numbers come from. */
     public static final String ID = "legacyconnector:legacy_flowers";
     public static final int STEP = 10;

@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Narrow KubeJS 6 to KubeJS 7 adapter for the old BasicItemJS.Builder glow
@@ -164,7 +163,7 @@ public final class KubeJSItemBuilderCompat {
     }
 
     private static Field publicField(Object owner, String name) throws NoSuchFieldException {
-        return Declared.publicField(owner.getClass(), name);
+        return owner.getClass().getField(name);
     }
 
     private static IllegalStateException compatibilityFailure(String operation, Throwable cause) {

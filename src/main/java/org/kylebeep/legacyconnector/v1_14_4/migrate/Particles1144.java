@@ -51,20 +51,13 @@ public final class Particles1144 {
     /** The engine's builder in 1.14's shape; a consumer that is no builder (another mod's) stays out of reach: the particle gets the tesselator's builder. */
     public static CompatBufferBuilder wrap(VertexConsumer consumer) {
         if (consumer instanceof CompatBufferBuilder already) return already;
-        CompatBufferBuilder engines = org.kylebeep.legacyconnector.v1_20_1.ParticleBatches.handed();
-        if (engines != null) return engines;
         if (!(consumer instanceof BufferBuilder builder)) return CompatBufferBuilder.of(com.mojang.blaze3d.vertex.Tesselator.getInstance());
         CompatBufferBuilder wrapper = CompatBufferBuilder.over(null);
         wrapper.adopt(builder);
         return wrapper;
     }
 
-    /** Where the parent's {@code render} writes: the builder the mod hands it, which may be a batch of its own, or the engine's when that one is not open. */
-    public static VertexConsumer target(CompatBufferBuilder builder, VertexConsumer engines) {
-        return builder != null && builder.isBuilding() ? builder : engines;
-    }
-
-    /** {@code super.render(...)} of a 1.14.4 particle: the parent's 1.21.1 {@code render} into the builder the mod hands on. */
+    /** {@code super.render(...)} of a 1.14.4 particle: the parent's 1.21.1 {@code render} into the consumer the engine gave. */
     public static void superRender(Object particle, CompatBufferBuilder builder, Camera camera, float partialTicks, float rotationX, float rotationZ,
             float rotationYZ, float rotationXY, float rotationXZ) {
         Pass pass = PASS.get();
@@ -74,7 +67,7 @@ public final class Particles1144 {
         try {
             MethodHandle h = SuperCalls.superMethod(particle, caller.getName().replace('.', '/'), "render",
                     MethodType.methodType(void.class, VertexConsumer.class, Camera.class, float.class));
-            if (h != null) h.invoke(target(builder, pass.consumer()), camera, partialTicks);
+            if (h != null) h.invoke(pass.consumer(), camera, partialTicks);
         } catch (Throwable t) {
             if (FAILED.add(caller.getName() + ".super")) LOG.error("1.14.4 particle {}: super.render failed (logged once)", caller.getName(), t);
         }

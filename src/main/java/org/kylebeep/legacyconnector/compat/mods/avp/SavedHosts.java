@@ -11,7 +11,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -84,7 +83,7 @@ public final class SavedHosts {
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
         Class<?> config = Class.forName("org.avp.common.config.ModelConfig", true, loader);
         Object embryos = config.getMethod("getEmbryos").invoke(config.getMethod("getInstance").invoke(null));
-        Collection<?> saved = (Collection<?>) Declared.publicField(embryos.getClass(), "embryoEntries").get(embryos);
+        Collection<?> saved = (Collection<?>) embryos.getClass().getField("embryoEntries").get(embryos);
         List<Object> own = new ArrayList<>();
         if (saved == null) return new Lists(null, own);
         Class<?> entry = Class.forName("org.alien.common.api.emybro.EmbryoEntry", true, loader);
@@ -120,11 +119,11 @@ public final class SavedHosts {
     }
 
     private static String adult(Object entry) throws ReflectiveOperationException {
-        return (String) Declared.publicMethod(entry.getClass(), "getAdult").invoke(entry);
+        return (String) entry.getClass().getMethod("getAdult").invoke(entry);
     }
 
     @SuppressWarnings("unchecked")
     private static Set<String> hosts(Object entry) throws ReflectiveOperationException {
-        return (Set<String>) Declared.publicMethod(entry.getClass(), "getHosts").invoke(entry);
+        return (Set<String>) entry.getClass().getMethod("getHosts").invoke(entry);
     }
 }

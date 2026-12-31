@@ -52,14 +52,6 @@ public final class CoremodAsked1122 {
             return CoremodSites.withSwapped(methods.stream().flatMap(m -> java.util.Arrays.stream(places).map(p -> m + p)).toArray(String[]::new));
         }
 
-        /** {@link Site#besideShim} for all of it. */
-        Method besideShim() {
-            start.besideShim();
-            done.besideShim();
-            if (changed != null) changed.besideShim();
-            return this;
-        }
-
         public boolean listed() {
             return start.listed() || done.listed() || changed != null && changed.listed();
         }
@@ -142,22 +134,16 @@ public final class CoremodAsked1122 {
 
     /** {@link #TEMPERATURE} for a biome of a running world. */
     public static float temperature(Biome biome, BlockPos pos, float own) {
-        ResourceLocation key = biomeKey(biome);
-        if (key == null) return own;
-        return TEMPERATURE.answer(own, BiomeBridge1122.legacy(key), legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos.immutable())) instanceof Float f
-                && Float.isFinite(f) ? f : own;
-    }
-
-    /** The name of a biome of a running world, or null. */
-    static ResourceLocation biomeKey(Biome biome) {
         ResourceLocation key = BIOME_KEYS.get(biome);
         if (key == null) {
             var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             key = server == null ? null : server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getKey(biome);
             if (key == null && net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) key = Client.biomeKey(biome);
-            if (key != null) BIOME_KEYS.put(biome, key);
+            if (key == null) return own;
+            BIOME_KEYS.put(biome, key);
         }
-        return key;
+        return TEMPERATURE.answer(own, BiomeBridge1122.legacy(key), legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos.immutable())) instanceof Float f
+                && Float.isFinite(f) ? f : own;
     }
 
     // ---- containers: canInteractWith(player)

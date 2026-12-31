@@ -74,7 +74,7 @@ public abstract class NetherCappedSurfaceBuilder1165 extends SurfaceBuilder1165 
     }
 
     @Override
-    public synchronized void initNoise(long seed) {
+    public void initNoise(long seed) {
         if (this.seed != seed || patchNoise == null || floorNoises.isEmpty() || ceilingNoises.isEmpty()) {
             floorNoises = noises(getFloorBlockStates(), seed);
             ceilingNoises = noises(getCeilingBlockStates(), seed + floorNoises.size());

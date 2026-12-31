@@ -80,7 +80,7 @@ public class DefaultArtifactVersion implements ArtifactVersion {
 
     @Override
     public String toString() {
-        return label == null ? getVersionString() : unbounded ? label : label + "@" + (range == null && comparableVersion != null ? getVersionString() : range);
+        return label == null ? getVersionString() : label + "@" + (comparableVersion != null ? getVersionString() : getRangeString());
     }
 
     public VersionRange getRange() {

@@ -742,7 +742,6 @@ public final class CoremodSitesMore1122 {
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             Client.touch();
             CoremodAsked1122.Client.touch();
-            CoremodEnds1122.Client.touch();
             // the other client site classes of 1.12.2 (initialised here so the start report sees their keys)
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.touch();
@@ -755,8 +754,6 @@ public final class CoremodSitesMore1122 {
         }
         org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.touch(); // shared with 1.7.10
         CoremodAsked1122.touch();
-        CoremodSitesClicks.touch();
-        CoremodEnds1122.touch();
         CoremodSitesModern1122.touch();
         CoremodSitesGame1122.touch();
         CoremodSitesGame1122b.touch();

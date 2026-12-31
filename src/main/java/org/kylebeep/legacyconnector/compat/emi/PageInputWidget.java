@@ -11,7 +11,6 @@ import org.kylebeep.legacyconnector.compat.nei.PageFit;
 import org.kylebeep.legacyconnector.compat.nei.PageInput;
 import org.kylebeep.legacyconnector.compat.nei.PageSize;
 import org.kylebeep.legacyconnector.compat.nei.SlotExtras;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /** A legacy recipe page's tooltips, and the keys and clicks on it that no slot takes, for the handler that drew it ({@link PageInput}). Draws nothing. */
 final class PageInputWidget extends Widget {
@@ -121,7 +120,7 @@ final class PageInputWidget extends Widget {
                 Class<?> config = Class.forName("dev.emi.emi.config.EmiConfig");
                 viewRecipes = config.getField("viewRecipes").get(null);
                 viewUses = config.getField("viewUses").get(null);
-                matchesKey = Declared.publicMethod(viewRecipes.getClass(), "matchesKey", int.class, int.class);
+                matchesKey = viewRecipes.getClass().getMethod("matchesKey", int.class, int.class);
             }
             return matchesKey != null && (Boolean) matchesKey.invoke(recipes ? viewRecipes : viewUses, keyCode, scanCode);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {

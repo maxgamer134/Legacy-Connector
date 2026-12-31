@@ -159,11 +159,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         return legacyconnector.v1_12_2.net.minecraft.profiler.PlayerUsageSnooper.mcc$CLIENT;
     }
 
-    /** The sections of .mcmeta files mods register; the resource manager reads the files with this very one, so it is made first. */
-    public final legacyconnector.v1_12_2.net.minecraft.client.resources.data.MetadataSerializer metadataSerializer =
-            new legacyconnector.v1_12_2.net.minecraft.client.resources.data.MetadataSerializer();
-
-    private final IReloadableResourceManager resourceManager = new legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager(metadataSerializer);
+    private final IReloadableResourceManager resourceManager = new legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager();
 
     public static Minecraft getMinecraft() {
         // 1.12 had the session from the start: mods read the field by reflection and never call getSession (MDXLib's item renderers)
@@ -392,7 +388,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
 
     /** Mods assign the field to show a screen without the open/close callbacks; showing it properly is the closest. */
     public static void mcc$set$currentScreen(Minecraft m, GuiScreen screen) {
-        org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.assigned(screen);
+        org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.display(screen);
     }
 
     public static int mcc$get$displayWidth(Minecraft m) {
@@ -541,7 +537,6 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
 
     public static synchronized void mcc$set$entityRenderer(Minecraft m, legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer value) {
         m.entityRendererObject = value;
-        org.kylebeep.legacyconnector.v1_12_2.client.RendererOverrides1122.replaced(value);
     }
 
     /** Phantom: the world renderer; made on first use, mods may replace it. */
@@ -581,9 +576,7 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
     }
 
     public static void mcc$set$objectMouseOver(Minecraft m, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult value) {
-        if (!client()) return;
-        org.kylebeep.legacyconnector.v1_12_2.client.RendererOverrides1122.targeted();
-        org.kylebeep.legacyconnector.v1_12_2.client.Minecraft1122.setObjectMouseOver(value);
+        if (client()) org.kylebeep.legacyconnector.v1_12_2.client.Minecraft1122.setObjectMouseOver(value);
     }
 
     private final legacyconnector.v1_12_2.net.minecraft.client.util.SearchTreeManager searchTreeManager = new legacyconnector.v1_12_2.net.minecraft.client.util.SearchTreeManager();
@@ -711,6 +704,8 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         this.connectedToRealms = value;
     }
 
+    public final legacyconnector.v1_12_2.net.minecraft.client.resources.data.MetadataSerializer metadataSerializer =
+            new legacyconnector.v1_12_2.net.minecraft.client.resources.data.MetadataSerializer();
     public final java.io.File mcDataDir = gameDir;
     public final java.io.File fileResourcepacks = new java.io.File(gameDir, "resourcepacks");
     public final legacyconnector.v1_12_2.net.minecraft.client.resources.LanguageManager languageManager = !CLIENT ? null :
@@ -935,16 +930,16 @@ public class Minecraft implements legacyconnector.v1_12_2.net.minecraft.util.ITh
         return report;
     }
 
-    private legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker musicTicker;
+    private legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker mcMusicTicker;
 
     public synchronized legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker getMusicTicker() {
-        if (musicTicker == null) musicTicker = new legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker(this);
-        return musicTicker;
+        if (mcMusicTicker == null) mcMusicTicker = new legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker(this);
+        return mcMusicTicker;
     }
 
     /** The music ticker if a mod replaced it with its own (by reflection), else null (not a 1.12 method). */
     public synchronized legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker mcc$replacedMusicTicker() {
-        var t = musicTicker;
+        var t = mcMusicTicker;
         return t == null || t.getClass() == legacyconnector.v1_12_2.net.minecraft.client.audio.MusicTicker.class ? null : t;
     }
 

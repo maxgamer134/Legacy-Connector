@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 /** A structure template's block entities get the mods' fixes when it is read; a current one of the world's folder does not. */
 class TemplateDataFix1122Test {
     private static CompoundDataFixer fixer() {
-        var fixer = CompoundDataFixer.mcc$withWalkers();
+        var fixer = new CompoundDataFixer();
         fixer.init("lc_test", 1).registerFix(FixTypes.BLOCK_ENTITY, new IFixableData() {
             @Override
             public int getFixVersion() {

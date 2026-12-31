@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import org.slf4j.Logger;
@@ -15,7 +16,7 @@ import org.slf4j.LoggerFactory;
  * The placed y is where legacy y=0 lands (default: the dimension's bottom, {@code above_bottom 0}); a y at or above 0 (the Nether, the
  * End) runs nothing. Never throws.
  */
-public class LegacyGeneratorDeepFeature extends OwnTurnFeature<LegacyGeneratorDeepFeature.Config> {
+public class LegacyGeneratorDeepFeature extends Feature<LegacyGeneratorDeepFeature.Config> {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/WorldGen");
     private static final Set<ResourceLocation> UNKNOWN = ConcurrentHashMap.newKeySet();
 

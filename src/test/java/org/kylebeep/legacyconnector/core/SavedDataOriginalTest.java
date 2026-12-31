@@ -9,7 +9,6 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.world.level.storage.DimensionDataStorage;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -17,12 +16,6 @@ import org.junit.jupiter.api.io.TempDir;
 class SavedDataOriginalTest {
     @TempDir
     Path dir;
-
-    /** Reading a file queues a clean-up of the folder too: it fails once the folder is gone, in whichever test waits for the IO worker next. */
-    @AfterEach
-    void finishFileWork() {
-        net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
-    }
 
     private void write(String name, boolean modern) throws Exception {
         CompoundTag root = new CompoundTag();

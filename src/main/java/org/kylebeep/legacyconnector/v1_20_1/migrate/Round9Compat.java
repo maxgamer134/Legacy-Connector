@@ -85,27 +85,21 @@ public final class Round9Compat {
 
     /** The pattern of an old code, or of the id {@link #code} gives one the old list never had; null when there is none (any more). */
     static Holder<BannerPattern> pattern(String code) {
-        String path = PATTERN_CODES.get(code);
-        ResourceLocation id = path != null ? ResourceLocation.withDefaultNamespace(path) : BannerCodes1201.id(code);
-        if (id == null) id = ResourceLocation.tryParse(code);
+        String path = PATTERN_CODES.getOrDefault(code, code);
+        ResourceLocation id = ResourceLocation.tryParse(path);
         var patterns = id == null ? null : MigrateContext.registries().lookup(Registries.BANNER_PATTERN).orElse(null);
         return patterns == null ? null : patterns.get(ResourceKey.create(Registries.BANNER_PATTERN, id)).orElse(null);
     }
 
     private static String code(Holder<BannerPattern> pattern) {
         ResourceLocation id = pattern.unwrapKey().map(ResourceKey::location).orElse(ResourceLocation.withDefaultNamespace("base"));
-        if (!id.getNamespace().equals("minecraft")) {
-            String hash = BannerCodes1201.hash(id);
-            return hash != null ? hash : id.toString(); // a data pack's or a 1.21.1 mod's pattern: found again by its whole id
-        }
+        if (!id.getNamespace().equals("minecraft")) return id.toString(); // a mod's or data pack's pattern: found again by its whole id
         for (Map.Entry<String, String> e : PATTERN_CODES.entrySet()) if (e.getValue().equals(id.getPath())) return e.getKey();
         return id.getPath();
     }
 
-    /** {@code BannerPattern.getHashname()}: the short code of the pattern ({@code "bs"}) or what its mod named it; the asset's path for any other. */
+    /** {@code BannerPattern.getHashname()}: the short code of the pattern ({@code "bs"}); the asset's path for a pattern the old list never had. */
     public static String hashname(BannerPattern pattern) {
-        String own = BannerCodes1201.hash(pattern);
-        if (own != null) return own;
         String path = pattern.assetId().getPath();
         for (Map.Entry<String, String> e : PATTERN_CODES.entrySet()) if (e.getValue().equals(path)) return e.getKey();
         return path;

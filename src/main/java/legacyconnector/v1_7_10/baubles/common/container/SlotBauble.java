@@ -28,7 +28,7 @@ public class SlotBauble extends Slot {
     public SlotBauble(IInventory inventory, BaubleType type, int slot, int x, int y) {
         super(inventory, slot, x, y);
         this.baubleSlot = slot;
-        this.mcc$type = BaubleExpandedSlots.getTypeFromBaubleType(type);
+        this.mcc$type = BaubleExpandedSlots.typeName(type);
     }
 
     /** Baubles Expanded: no name is its "unknown" kind, which no bauble has. */
@@ -44,9 +44,7 @@ public class SlotBauble extends Slot {
         // the kind first: a bauble of another kind is not asked whether it may be put on
         if (!isOfKind(bauble, stack)) return false;
         // Baubles cast the inventory to its own class for the player; a mod's other inventory knows none, so there only the kind decides
-        if (!(inventory instanceof InventoryBaubles own)) return true;
-        var player = own.player == null ? null : own.player.get();
-        return player == null || bauble.canEquip(stack, player);
+        return !(inventory instanceof InventoryBaubles own) || own.player == null || bauble.canEquip(stack, own.player);
     }
 
     private boolean isOfKind(IBauble bauble, ItemStack stack) {
@@ -56,7 +54,7 @@ public class SlotBauble extends Slot {
             if (types != null) for (String t : types) if (mcc$type.equals(t)) return true;
             return false;
         }
-        return mcc$type.equals(BaubleExpandedSlots.getTypeFromBaubleType(bauble.getBaubleType(stack)));
+        return mcc$type.equals(BaubleExpandedSlots.typeName(bauble.getBaubleType(stack)));
     }
 
     @Override
@@ -65,15 +63,6 @@ public class SlotBauble extends Slot {
         if (stack == null) return false;
         // Baubles cast the item unchecked; a slot of the Curios view can hold a modern curio, which has no say here
         return !(stack.getItem() instanceof IBauble bauble) || bauble.canUnequip(stack, player);
-    }
-
-    @Override
-    public void onSlotChanged() {
-        super.onSlotChanged();
-        ItemStack stack = getStack();
-        if (stack == null || !(stack.getItem() instanceof IBaubleExpanded bauble) || !(inventory instanceof InventoryBaubles own)) return;
-        var player = own.player == null ? null : own.player.get();
-        if (player != null) bauble.onSlotContentsChanged(stack, player);
     }
 
     @Override

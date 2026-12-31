@@ -3,7 +3,6 @@ package org.kylebeep.legacyconnector.v1_13_2.migrate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /** The client members of {@link Members1132}, apart so that a dedicated server never loads their types. */
 public final class ClientMembers1132 {
@@ -23,7 +22,7 @@ public final class ClientMembers1132 {
         if (target instanceof ConfirmCallback1132 own) return result -> own.confirmResult(result, id);
         return result -> {
             try {
-                var method = Declared.publicMethod(target.getClass(), "confirmResult", boolean.class, int.class);
+                var method = target.getClass().getMethod("confirmResult", boolean.class, int.class);
                 method.setAccessible(true);
                 method.invoke(target, result, id);
             } catch (ReflectiveOperationException e) {

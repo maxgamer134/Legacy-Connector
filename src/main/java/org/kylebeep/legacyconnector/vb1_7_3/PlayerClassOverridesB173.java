@@ -10,7 +10,6 @@ import legacyconnector.vb1_7_3.net.minecraft.world.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * A mod's own subclass of the Beta client player ({@code class EntityPlayerMoon extends EntityPlayerSP}), handed over through
@@ -184,7 +183,7 @@ public final class PlayerClassOverridesB173 {
                     LOG.warn("{} is not a mod's player class; it is not used", org.kylebeep.legacyconnector.core.network.PeerNames.shown(className));
                     return;
                 }
-                var ctor = Declared.publicConstructor(type, legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.class, World.class,
+                var ctor = type.getConstructor(legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.class, World.class,
                         legacyconnector.vb1_7_3.net.minecraft.client.util.Session.class, int.class);
                 var donor = (ClientPlayerEntity) ctor.newInstance(legacyconnector.vb1_7_3.net.minecraft.client.Minecraft.mcc$instance(), World.mcc$wrap(local.level()), null, 0);
                 DONORS.put(local.getUUID(), donor);

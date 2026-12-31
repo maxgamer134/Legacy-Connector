@@ -75,7 +75,8 @@ public interface TagCollection1171<T> {
     static <T> TagCollection1171<T> of(ResourceKey<? extends Registry<T>> registry) {
         return () -> {
             Map<ResourceLocation, Tag1171<T>> out = new LinkedHashMap<>();
-            Registry<T> r = NamedTag1171.registry(registry);
+            @SuppressWarnings("unchecked")
+            Registry<T> r = (Registry<T>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(registry.location());
             if (r != null) r.getTagNames().forEach(k -> out.put(k.location(), NamedTag1171.of(k)));
             // tags this reload loaded that the registry does not hold bound yet (a recipe serializer looking one up while recipes parse)
             for (ResourceLocation name : PendingTags1171.of(registry).keySet())

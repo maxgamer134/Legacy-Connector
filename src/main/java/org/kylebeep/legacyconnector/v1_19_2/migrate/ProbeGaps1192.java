@@ -67,11 +67,8 @@ public final class ProbeGaps1192 {
         protected MethodHandle computeValue(Class<?> type) {
             try {
                 return MethodHandles.publicLookup().findVirtual(type, "getConnection", MethodType.methodType(Connection.class));
-            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                // a listener class that is not public: its own method, opened
-                org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201.Own own =
-                        org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201.nearest(type, c -> true, "getConnection", Connection.class);
-                return own != null ? own.handle() : field(type);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return field(type);
             }
         }
 

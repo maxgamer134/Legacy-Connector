@@ -6,7 +6,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * GeckoLib 4.8 (1.20.1) code against GeckoLib 4.9 (1.21.1), rows of {@code forward/1.20.1/lib-*.tsv}: the render methods take the colour as one packed
@@ -52,7 +51,7 @@ public final class GeckoCompat {
     }
 
     private static String molangName(Object variable) {
-        return (String) library("Variable.name", () -> Declared.publicMethod(variable.getClass(), "name").invoke(variable));
+        return (String) library("Variable.name", () -> variable.getClass().getMethod("name").invoke(variable));
     }
 
     /** {@code MolangParser.getVariable(name)} of 4.8: GeckoLib 4.9 keeps the variables in {@code MathParser}. */
@@ -80,7 +79,7 @@ public final class GeckoCompat {
     static boolean setServerMolangValue(String name, java.util.function.DoubleSupplier value) {
         if (!onServer()) return false;
         Object variable = molangVariable(null, name);
-        library("Variable.set", () -> Declared.publicMethod(variable.getClass(), "set", java.util.function.DoubleSupplier.class).invoke(variable, value));
+        library("Variable.set", () -> variable.getClass().getMethod("set", java.util.function.DoubleSupplier.class).invoke(variable, value));
         return true;
     }
 

@@ -56,23 +56,6 @@ class OldModPacksTest {
         assertTrue(Files.exists(root.resolve("data/minecraft/tags/item/logs.json")), "the mod still finds its file");
     }
 
-    /** {@code "normal"} is no state of today's oak planks: the game would draw the missing model. What the file says comes from the generated pack. */
-    @Test
-    void theGameDoesNotReadOldBlockStatesOfItsOwnBlocks(@TempDir Path root) throws Exception {
-        org.kylebeep.legacyconnector.GameForTests.boot();
-        for (String path : List.of("minecraft/blockstates/stone.json", "minecraft/blockstates/oldblock.json", "old/blockstates/stone.json", "minecraft/models/block/stone.json"))
-            write(root.resolve("assets").resolve(path), "{}");
-        var where = new PackLocationInfo("mod/old", Component.literal("old"), PackSource.BUILT_IN, Optional.empty());
-        try (var pack = new OldModPacks.WithoutData(where, root)) {
-            assertNull(pack.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.withDefaultNamespace("blockstates/stone.json")));
-            assertNotNull(pack.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.withDefaultNamespace("models/block/stone.json")));
-            assertNotNull(pack.getResource(PackType.CLIENT_RESOURCES, ResourceLocation.fromNamespaceAndPath("old", "blockstates/stone.json")));
-            List<ResourceLocation> listed = new ArrayList<>();
-            pack.listResources(PackType.CLIENT_RESOURCES, "minecraft", "blockstates", (id, in) -> listed.add(id));
-            assertEquals(List.of(ResourceLocation.withDefaultNamespace("blockstates/oldblock.json")), listed, "a block of that name is no block of the game");
-        }
-    }
-
     @Test
     void theGameFindsTheCopiedStructureFiles(@TempDir Path root) throws Exception {
         write(root.resolve("data/old/structure/ruins/well.nbt"), "x");

@@ -161,7 +161,7 @@ public class SearchField extends TextField implements ItemFilter.ItemFilterProvi
             }
         }
         try {
-            return search.isEmpty() ? null : Pattern.compile(search, Pattern.CASE_INSENSITIVE | Pattern.MULTILINE | Pattern.UNICODE_CASE);
+            return search.isEmpty() ? null : Pattern.compile(search);
         } catch (PatternSyntaxException e) {
             return null;
         }

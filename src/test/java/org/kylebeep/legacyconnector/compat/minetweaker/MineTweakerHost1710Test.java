@@ -109,8 +109,7 @@ class MineTweakerHost1710Test {
         assertTrue(IngredientAny.INSTANCE.matches((IItemStack) null));
         assertTrue(IngredientAny.INSTANCE.contains(IngredientAny.INSTANCE));
         IIngredient either = new IngredientOr(IngredientAny.INSTANCE, IngredientAny.INSTANCE);
-        assertEquals(-1, either.getAmount(), "MineTweaker 3 asks the first of them, and <*> says -1");
-        assertEquals(3, new IngredientOr(IngredientAny.INSTANCE.amount(3), IngredientAny.INSTANCE).getAmount());
+        assertEquals(1, either.getAmount());
         assertTrue(either.getItems().isEmpty());
         assertFalse(either.hasTransformers());
         assertNull(either.getMark());

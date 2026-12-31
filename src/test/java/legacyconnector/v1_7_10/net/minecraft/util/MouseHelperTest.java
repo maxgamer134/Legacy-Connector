@@ -11,7 +11,6 @@ class MouseHelperTest {
     @Test
     void updatesDeltasWithSubPixelRemaindersAndResets() {
         MouseHelper helper = new MouseHelper();
-        helper.mcc$resetCursor();
 
         helper.mcc$updateDelta(100.0D, 200.0D);
         assertEquals(0, helper.deltaX);

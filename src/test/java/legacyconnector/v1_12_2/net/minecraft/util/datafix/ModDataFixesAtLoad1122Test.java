@@ -27,7 +27,7 @@ class ModDataFixesAtLoad1122Test {
     }
 
     private static CompoundDataFixer items() {
-        var fixer = CompoundDataFixer.mcc$withWalkers();
+        var fixer = new CompoundDataFixer();
         fixer.init("lc_test", 1).registerFix(FixTypes.ITEM_INSTANCE, rename("lc_test:old", "lc_test:new"));
         return fixer;
     }
@@ -68,7 +68,7 @@ class ModDataFixesAtLoad1122Test {
 
     @Test
     void aChunksTileEntitiesGetTheModsFixesUnlessSavedByThisVersion() {
-        var fixer = CompoundDataFixer.mcc$withWalkers();
+        var fixer = new CompoundDataFixer();
         fixer.init("lc_test", 1).registerFix(FixTypes.BLOCK_ENTITY, rename("minecraft:oldtile", "lc_test:tile"));
         assertEquals("lc_test:tile", tileAfter(fixer, -1));
         assertEquals("minecraft:oldtile", tileAfter(fixer, 1));
@@ -131,7 +131,7 @@ class ModDataFixesAtLoad1122Test {
 
     @Test
     void aFixNewerThanItsModIsLeftOutAsForgeDid() {
-        var fixer = CompoundDataFixer.mcc$withWalkers();
+        var fixer = new CompoundDataFixer();
         fixer.init("lc_test", 0).registerFix(FixTypes.ITEM_INSTANCE, rename("lc_test:old", "lc_test:new"));
         var item = item("lc_test:old");
         item.setInteger("DataVersion", 1343);
@@ -141,7 +141,7 @@ class ModDataFixesAtLoad1122Test {
     @Test
     void withoutModFixesTheDataItselfIsHandedBack() {
         var player = player();
-        assertSame(player, CompoundDataFixer.mcc$withWalkers().process(FixTypes.PLAYER, player));
+        assertSame(player, new CompoundDataFixer().process(FixTypes.PLAYER, player));
     }
 
     /** Up to 1.10.2 the game's entities were ItemFrame and Zombie, a mod's was modid.Name: only the game's own have the game's keys. */

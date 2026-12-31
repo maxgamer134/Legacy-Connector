@@ -69,7 +69,7 @@ public final class Achievements1710 {
         return ResourceLocation.fromNamespaceAndPath("legacyconnector", "achievements/page_" + Ids.normalizePath(page).replace('/', '_'));
     }
 
-    static Set<Achievement> vanilla() {
+    private static Set<Achievement> vanilla() {
         Set<Achievement> out = new HashSet<>();
         for (var f : AchievementList.class.getFields()) {
             if (!Modifier.isStatic(f.getModifiers()) || f.getType() != Achievement.class) continue;
@@ -296,11 +296,6 @@ public final class Achievements1710 {
             case "achievement.theEnd" -> "story/enter_the_end";
             case "achievement.theEnd2" -> "end/kill_dragon";
             case "achievement.killEnemy" -> "adventure/kill_a_mob";
-            case "achievement.snipeSkeleton" -> "adventure/sniper_duel";
-            case "achievement.exploreAllBiomes" -> "adventure/adventuring_time";
-            case "achievement.ghast" -> "nether/return_to_sender";
-            case "achievement.spawnWither" -> "nether/summon_wither";
-            case "achievement.fullBeacon" -> "nether/create_full_beacon";
             default -> null;
         };
     }
@@ -319,7 +314,6 @@ public final class Achievements1710 {
         var bus = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
         if (!bus.mcc$hasListeners(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.AchievementEvent.class)) return;
         for (Achievement a : vanillaOf(advancement)) {
-            if (recorded(player, a.statId)) continue; // legacy code gave it, and addStat asked the handlers then
             if (EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer p) {
                 bus.post(new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.AchievementEvent(p, a));
             }
@@ -426,20 +420,6 @@ public final class Achievements1710 {
             LOG.debug("Cannot award the advancement of {}: {}", statId, e.toString());
             return false;
         }
-    }
-
-    /**
-     * Legacy code gave one of the game's own achievements (a mod's beacon with a full pyramid): the player gets the advancement of that step, which
-     * announces it. False when no advancement was given. One that pays experience (Sniper Duel, Return to Sender, Adventuring Time) stays open: the
-     * achievement paid none, and the player still earns the advancement, with its experience, in the game itself.
-     */
-    public static boolean awardStep(ServerPlayer sp, String statId) {
-        String modern = modernStep(statId);
-        var server = sp.getServer();
-        var holder = modern == null || server == null ? null : server.getAdvancements().get(ResourceLocation.withDefaultNamespace(modern));
-        if (holder == null || holder.value().rewards().experience() != 0) return false;
-        for (String criterion : sp.getAdvancements().getOrStartProgress(holder).getRemainingCriteria()) sp.getAdvancements().award(holder, criterion);
-        return true;
     }
 
     /** Whether an advancement is one generated from a legacy achievement (not a tab root). */

@@ -124,10 +124,9 @@ class PlaceholderBehaviour1710Test {
         }
         all[2].skipRenderPass[0] = true; // nothing to draw in either pass
         RenderGlobal global = new RenderGlobal();
-        RenderGlobal.mcc$set$worldRenderers(global, all);
-        RenderGlobal.mcc$set$sortedWorldRenderers(global, all);
-        assertSame(all, RenderGlobal.mcc$get$worldRenderers(global), "an array a mod assigned stays, whatever its length");
-        assertSame(all, RenderGlobal.mcc$get$sortedWorldRenderers(global));
+        var field = RenderGlobal.class.getDeclaredField("worldRenderers");
+        field.setAccessible(true);
+        field.set(global, all);
         EastCamera camera = new EastCamera();
         global.clipRenderersByFrustum(camera, 1);
         assertTrue(all[0].isInFrustum);

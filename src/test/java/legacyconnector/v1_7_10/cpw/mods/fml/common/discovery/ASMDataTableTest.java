@@ -61,23 +61,4 @@ class ASMDataTableTest {
         assertEquals(1, found.size());
         assertEquals(className, found.get(CONFIG).iterator().next().getClassName());
     }
-
-    /** The packages the layer stands in for are told as the library's own jar told them; one a jar brings keeps that jar's. */
-    @Test
-    void theLayersApisAreInTheTable() {
-        String api = "cpw.mods.fml.common.API";
-        ASMDataTable table = new ASMDataTable();
-        table.addASMData(new ModCandidate(new File("mods/lib.jar")), api, "cofh.api.item.package-info", "cofh.api.item.package-info",
-                Map.of("apiVersion", "1.7.10R1.3.1", "owner", "CoFHAPI", "provides", "CoFHAPI|item"));
-        table.mcc$ownApis();
-        Map<Object, Object> versions = new java.util.HashMap<>();
-        for (var data : table.getAll(api)) {
-            Map<String, Object> info = data.getAnnotationInfo();
-            assertEquals(null, versions.put(info.get("provides"), info.get("owner") + " " + info.get("apiVersion")));
-        }
-        assertEquals("CoFHAPI 1.7.10R1.0.13B2", versions.get("CoFHAPI|energy"));
-        assertEquals("CoFHLib 1.7.10R1.0.13B2", versions.get("CoFHAPI"));
-        assertEquals("CoFHAPI 1.7.10R1.3.1", versions.get("CoFHAPI|item"));
-        assertEquals(10, versions.size());
-    }
 }

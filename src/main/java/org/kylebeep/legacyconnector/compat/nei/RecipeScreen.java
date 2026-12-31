@@ -39,9 +39,7 @@ public final class RecipeScreen extends GuiRecipe {
         this.recipe = recipe;
         Point origin = getRecipePosition(recipe);
         this.mcc$manager = GuiContainerManager.withMouse(this, new Point(recipeX + origin.x, recipeY + origin.y));
-        // the mod's own handler: it may look for itself there
-        if (!(handler instanceof PlainHandler plain)) this.currenthandlers.add(handler);
-        else if (plain.shown() instanceof legacyconnector.v1_7_10.codechicken.nei.recipe.ICraftingHandler own) this.currenthandlers.add(own);
+        this.currenthandlers.add(handler);
     }
 
     private static int perPage(TemplateRecipeHandler handler) {
@@ -96,32 +94,6 @@ public final class RecipeScreen extends GuiRecipe {
     public List<String> getTooltip(TemplateRecipeHandler handler, int recipe) {
         return during(() -> handler.handleTooltip(this, new ArrayList<>(), recipe));
     }
-
-    /**
-     * NEI's recipe screen passed the tooltip of the item under the mouse through the handler of each recipe shown; without an item, and with nothing
-     * said by {@link #getTooltip}, it asked with a null stack and no lines.
-     */
-    public List<String> getItemTooltip(TemplateRecipeHandler handler, legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack, List<String> lines, int recipe) {
-        List<String> out = during(() -> handler.handleItemTooltip(this, stack, new ArrayList<>(lines), recipe));
-        return out == null ? List.of() : out;
-    }
-
-    /** Whether the handler has something to say there: most have NEI's own method, which hands the lines back. */
-    static boolean tellsOfItems(TemplateRecipeHandler handler) {
-        return TELLS.get(handler.getClass());
-    }
-
-    private static final ClassValue<Boolean> TELLS = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(Class<?> type) {
-            try {
-                return type.getMethod("handleItemTooltip", GuiRecipe.class, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.class, List.class, int.class)
-                        .getDeclaringClass() != TemplateRecipeHandler.class;
-            } catch (NoSuchMethodException | LinkageError e) {
-                return true;
-            }
-        }
-    };
 
     /** NEI's recipe screen passed a key to the handler of the recipe under the mouse ({@code keyTyped(gui, char, key, recipe)}). */
     public boolean keyTyped(TemplateRecipeHandler handler, char c, int key, int recipe) {

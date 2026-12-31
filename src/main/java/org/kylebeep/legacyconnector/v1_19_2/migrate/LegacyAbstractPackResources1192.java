@@ -10,7 +10,6 @@ import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat;
-import org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -75,11 +74,8 @@ public abstract class LegacyAbstractPackResources1192 extends AbstractPackResour
 
     @Override
     public IoSupplier<InputStream> getResource(PackType type, ResourceLocation id) {
-        // the pack knows data by the old folder names (recipes/, tags/items/)
-        return PackPaths1201.get((t, asked) -> {
-            String path = path(t, asked);
-            return hasResource(path) ? () -> getResource(path) : null;
-        }, type, id);
+        String path = path(type, id);
+        return hasResource(path) ? () -> getResource(path) : null;
     }
 
     /**
@@ -99,13 +95,11 @@ public abstract class LegacyAbstractPackResources1192 extends AbstractPackResour
 
     @Override
     public void listResources(PackType type, String namespace, String path, ResourceOutput output) {
-        PackPaths1201.list((t, ns, folder, out) -> {
-            Collection<ResourceLocation> ids = getResources(t, ns, folder, id -> true);
-            if (ids == null) return;
-            for (ResourceLocation id : ids) {
-                String file = path(t, id);
-                out.accept(id, () -> getResource(file));
-            }
-        }, type, namespace, path, output);
+        Collection<ResourceLocation> ids = getResources(type, namespace, path, id -> true);
+        if (ids == null) return;
+        for (ResourceLocation id : ids) {
+            String file = path(type, id);
+            output.accept(id, () -> getResource(file));
+        }
     }
 }

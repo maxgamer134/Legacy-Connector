@@ -633,7 +633,7 @@ public class BiomeGenBase {
     }
 
     protected static final legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant genTallFlowers =
-            legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant.mcc$shared();
+            new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDoublePlant();
     protected legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenTrees worldGeneratorTrees =
             new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenTrees(false);
     protected legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenBigTree worldGeneratorBigTree =

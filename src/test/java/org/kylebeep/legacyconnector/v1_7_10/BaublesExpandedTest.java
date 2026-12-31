@@ -22,23 +22,20 @@ class BaublesExpandedTest {
     void typesAndSlotsAgree() {
         assertArrayEquals(new int[] {1, 2}, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("ring"));
         assertArrayEquals(new int[] {7}, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("trinket"));
-        assertEquals(0, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("universal").length); // no pack has a universal slot from the start
-        assertEquals(8, BaubleType.UNIVERSAL.getValidSlots().length);
+        assertEquals(8, BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType("universal").length);
         for (BaubleType t : BaubleType.values()) {
             for (int slot : t.getValidSlots()) {
                 if (t != BaubleType.UNIVERSAL) assertEquals(t.getTypeName(), BaubleExpandedSlots.getSlotType(slot));
             }
         }
-        assertEquals("unknown", BaubleExpandedSlots.getSlotType(99));
+        assertEquals("invalid", BaubleExpandedSlots.getSlotType(99));
     }
 
-    /** The names are fixed once the mods have pre-initialized. */
     @Test
-    void afterThePreInitializationNothingIsAdded() {
+    void ownTypesAreNotRegistered() {
         assertTrue(BaubleExpandedSlots.tryRegisterType("charm"));
-        assertTrue(BaubleExpandedSlots.tryRegisterType("quiver"));
-        assertFalse(BaubleExpandedSlots.tryRegisterType("notAKindTest"));
+        assertFalse(BaubleExpandedSlots.tryRegisterType("quiver"));
+        assertTrue(BaubleExpandedSlots.tryAssignSlotsUpToMinimum("ring", 2));
         assertFalse(BaubleExpandedSlots.tryAssignSlotsUpToMinimum("ring", 3));
-        assertFalse(BaubleExpandedSlots.tryAssignSlotOfType("quiver"));
     }
 }

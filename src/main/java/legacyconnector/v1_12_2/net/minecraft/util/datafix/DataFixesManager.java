@@ -1,9 +1,8 @@
 package legacyconnector.v1_12_2.net.minecraft.util.datafix;
 
 public class DataFixesManager {
-    /** A new fixer with the game's fixes; what is registered with it stays its own. */
     public static DataFixer createFixer() {
-        return legacyconnector.v1_12_2.net.minecraftforge.common.util.CompoundDataFixer.mcc$ofGame();
+        return legacyconnector.v1_12_2.net.minecraftforge.common.util.CompoundDataFixer.INSTANCE;
     }
 
     public static DataFixer getDataFixer() {

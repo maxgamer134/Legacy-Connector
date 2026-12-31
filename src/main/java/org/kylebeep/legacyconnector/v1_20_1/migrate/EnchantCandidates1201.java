@@ -8,10 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
@@ -56,17 +53,6 @@ public final class EnchantCandidates1201 {
                 : server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements().map(h -> h));
         if (CANDIDATES.get() != null) CANDIDATES.set(now);
         return now.stream();
-    }
-
-    /** 1.20.1's {@code EnchantmentHelper.getAvailableEnchantmentResults(power, stack, allowTreasure)}, on either side. */
-    public static List<EnchantmentInstance> results(int power, ItemStack stack, boolean allowTreasure) {
-        var registry = MigrateContext.registries().registry(Registries.ENCHANTMENT);
-        return registry.isEmpty() ? new ArrayList<>() : results(power, stack, rollable(registry.get().holders(), allowTreasure));
-    }
-
-    /** A list of its own: a mod takes out what it does not want. */
-    static List<EnchantmentInstance> results(int power, ItemStack stack, Stream<Holder<Enchantment>> candidates) {
-        return new ArrayList<>(EnchantmentHelper.getAvailableEnchantmentResults(power, stack, candidates));
     }
 
     /**

@@ -68,7 +68,7 @@ public final class Models1122 {
 
     private record LocationIndex(Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> modern,
             Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> states,
-            Map<String, ModelResourceLocation> originals, Map<String, IBlockState> built) {}
+            Map<String, ModelResourceLocation> originals) {}
     private static volatile LocationIndex locations;
     private static long locationGeneration;
 
@@ -386,17 +386,8 @@ public final class Models1122 {
         List<net.minecraft.client.resources.model.ModelResourceLocation> viaMapper = viaCurrentMapper(location);
         if (viaMapper != null) return viaMapper;
         if (variant.equals("normal") && namedFiles.contains(id)) return List.of(net.minecraft.client.resources.model.ModelResourceLocation.standalone(id));
-        if (id.getNamespace().equals("minecraft") && !"inventory".equals(variant)) {
-            List<net.minecraft.client.resources.model.ModelResourceLocation> old = VANILLA.computeIfAbsent(location.toString(),
-                    name -> org.kylebeep.legacyconnector.v1_12_2.VanillaLooks1122.named(id.getPath(), variant).stream()
-                            .map(net.minecraft.client.renderer.block.BlockModelShaper::stateToModelLocation).toList());
-            if (!old.isEmpty()) return old;
-        }
         return List.of(new net.minecraft.client.resources.model.ModelResourceLocation(id, variant.equals("normal") ? "" : variant));
     }
-
-    /** The places of the game's own blocks by 1.12.2's names, as they were asked for; the same for every bake. */
-    private static final Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> VANILLA = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The metadata value each value of a block is drawn as, or null when all of them have states of their own (see Assets1122.metaAliases). */
     private static int[] metaAliases(Block block) {
@@ -409,15 +400,12 @@ public final class Models1122 {
         Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> map = new HashMap<>();
         Map<IBlockState, net.minecraft.client.resources.model.ModelResourceLocation> byState = new java.util.IdentityHashMap<>();
         Map<String, ModelResourceLocation> originals = new HashMap<>();
-        Map<String, IBlockState> built = new HashMap<>();
         for (Block block : Registries1122.BLOCKS.getValues()) {
             if (!(block.mcc$modern instanceof Legacy1122Block modern)) continue;
             try {
                 var mapper = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$stateMapper(block);
                 if (mapper == null) mapper = new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.DefaultStateMapper();
                 int[] aliases = metaAliases(block);
-                java.util.Set<String> stored = new java.util.HashSet<>();
-                boolean later = org.kylebeep.legacyconnector.v1_12_2.Assets1122.stateLooks().containsKey(block);
                 Map<String, Integer> held = new java.util.LinkedHashMap<>();
                 for (var e : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$ownStateModels(mapper, block).entrySet()) {
                     String name = e.getValue().toString();
@@ -430,10 +418,6 @@ public final class Models1122 {
                         byState.put(e.getKey(), target);
                         continue;
                     }
-                    if (later) {
-                        if (StatesBridge1122.metaHolds(e.getKey())) stored.add(name);
-                        else built.putIfAbsent(name, e.getKey());
-                    }
                     int meta = block.getMetaFromState(e.getKey()) & 15;
                     BlockState state = org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122.canonical(modern.stateForMeta(meta));
                     var target = BlockModelShaper.stateToModelLocation(state);
@@ -442,7 +426,6 @@ public final class Models1122 {
                     if (!named.contains(target)) named.add(target);
                     if (aliases != null && StatesBridge1122.metaHolds(e.getKey())) held.put(name, meta);
                 }
-                built.keySet().removeAll(stored); // the name of a stored state is that state's model
                 // the metadata values that only read as one of these states draw its model too (the default state, metadata 0, of a block saved as 2 to 5);
                 // after the state's own, which answers for the name
                 for (var e : held.entrySet()) {
@@ -490,7 +473,7 @@ public final class Models1122 {
         for (var e : legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.mcc$allItemVariantModels().entrySet()) {
             map.putIfAbsent(e.getKey().contains("#") ? e.getKey() : e.getKey() + "#inventory", new ArrayList<>(List.of(net.minecraft.client.resources.model.ModelResourceLocation.standalone(e.getValue()))));
         }
-        return new LocationIndex(map, byState, originals, built);
+        return new LocationIndex(map, byState, originals);
     }
 
     /** The standalone model location of each block state beyond its metadata that has a model of its own. */
@@ -507,11 +490,7 @@ public final class Models1122 {
         BakedModel put = bakedLooks.get(own);
         if (put != null) return legacy(put);
         var target = locationIndex().states().get(own);
-        if (target == null) {
-            var looks = StateLooks1122.of(own.getBlock());
-            BakedModel look = looks == null ? null : looks.look(own);
-            return look == null ? null : legacy(look);
-        }
+        if (target == null) return null;
         var manager = Minecraft.getInstance().getModelManager();
         BakedModel model = manager.getModel(target);
         return model == null || model == manager.getMissingModel() ? null : legacy(model);
@@ -525,11 +504,6 @@ public final class Models1122 {
         Map<IBlockState, BakedModel> all = new HashMap<>(kept);
         all.putAll(put);
         bakedLooks = all;
-    }
-
-    /** The state a legacy name stands for whose look is built when it is asked for (see StateLooks1122), or null. */
-    static IBlockState builtState(String name) {
-        return locationIndex().built().get(name);
     }
 
     /** Legacy names of the modern models of legacy mods (the keys ModelBakeEvent's registry shows). */
@@ -591,10 +565,9 @@ public final class Models1122 {
          */
         private List<net.minecraft.client.renderer.block.model.BakedQuad> ofLayer(BlockState state, net.minecraft.core.Direction side, long rand) {
             var layer = legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getRenderLayer();
-            // a layer a mod added has no render type here: the model gives all it has, as 1.12's own models did whatever the layer
-            var type = legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$type(layer);
-            if (type != null && state != null) {
+            if (layer != null && state != null) {
                 var none = net.neoforged.neoforge.client.model.data.ModelData.EMPTY;
+                var type = type(layer);
                 var quads = modern.getQuads(state, side, RandomSource.create(rand), none, type);
                 if (!quads.isEmpty()) return quads;
                 var types = modern.getRenderTypes(state, RandomSource.create(rand), none);
@@ -674,11 +647,24 @@ public final class Models1122 {
         return legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.SOLID;
     }
 
+    private static net.minecraft.client.renderer.RenderType type(legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer layer) {
+        return switch (layer) {
+            case SOLID -> net.minecraft.client.renderer.RenderType.solid();
+            case CUTOUT_MIPPED -> net.minecraft.client.renderer.RenderType.cutoutMipped();
+            case CUTOUT -> net.minecraft.client.renderer.RenderType.cutout();
+            case TRANSLUCENT -> net.minecraft.client.renderer.RenderType.translucent();
+        };
+    }
+
     /** The layers a block asks to be drawn in; null for none or only the solid one, the default: the layer the model's own json gave stays. */
     private static net.neoforged.neoforge.client.ChunkRenderTypeSet askedLayers(IBlockState state) {
         if (state == null) return null;
+        List<net.minecraft.client.renderer.RenderType> types = new ArrayList<>(4);
         var block = state.getBlock();
-        List<net.minecraft.client.renderer.RenderType> types = legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$types(layer -> block.canRenderInLayer(state, layer));
+        for (var layer : legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer.values()) {
+            if (!block.canRenderInLayer(state, layer)) continue;
+            types.add(type(layer));
+        }
         if (types.isEmpty() || types.size() == 1 && types.get(0) == net.minecraft.client.renderer.RenderType.solid()) return null;
         return net.neoforged.neoforge.client.ChunkRenderTypeSet.of(types.toArray(new net.minecraft.client.renderer.RenderType[0]));
     }

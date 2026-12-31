@@ -56,8 +56,8 @@ public class PacketSyncBauble implements IMessage, IMessageHandler<PacketSyncBau
     @Override
     public IMessage onMessage(PacketSyncBauble message, MessageContext ctx) {
         EntityPlayer player = Client.player(message.playerId);
-        IInventory baubles = player == null ? null : BaublesApi.mcc$slots(player);
-        // the slot is written without equip or unequip calls, as Baubles wrote its array
+        IInventory baubles = player == null ? null : BaublesApi.getBaubles(player);
+        // the slot is written without equip or unequip calls, as Baubles wrote its array (Curios makes those on the server only)
         if (baubles != null && message.slot >= 0 && message.slot < baubles.getSizeInventory()) baubles.setInventorySlotContents(message.slot, message.bauble);
         return null;
     }

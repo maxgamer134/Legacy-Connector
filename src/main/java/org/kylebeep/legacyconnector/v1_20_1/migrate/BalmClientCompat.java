@@ -14,7 +14,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Client side of Balm 7 (1.20.1) API that Balm 21 (1.21.1) changed (kept apart from {@link BalmCompat}: these types do not exist on a dedicated server).
@@ -116,7 +115,7 @@ public final class BalmClientCompat {
 
     private static Object invoke(Object target, String name, Class<?>[] types, Object... args) {
         try {
-            var m = Declared.publicMethod(target.getClass(), name, types);
+            var m = target.getClass().getMethod(name, types);
             m.setAccessible(true);
             return m.invoke(target, args);
         } catch (InvocationTargetException e) {

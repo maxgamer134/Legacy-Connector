@@ -423,9 +423,7 @@ public final class RoundCompat {
      */
     public static net.minecraft.world.level.block.entity.BannerPattern newBannerPattern(String hashName) {
         String path = hashName == null ? "pattern" : hashName.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
-        ResourceLocation asset = ResourceLocation.fromNamespaceAndPath("legacyconnector", path);
-        if (hashName != null) BannerCodes1201.made(asset, hashName);
-        return new net.minecraft.world.level.block.entity.BannerPattern(asset,
+        return new net.minecraft.world.level.block.entity.BannerPattern(ResourceLocation.fromNamespaceAndPath("legacyconnector", path),
                 "block.legacyconnector.banner." + path);
     }
 
@@ -1284,17 +1282,19 @@ public final class RoundCompat {
      * {@code LegacyModConfig} (no {@code ModConfig}); its data is that of the FML config behind it.
      */
     public static com.electronwill.nightconfig.core.CommentedConfig getConfigData(Object config) {
-        Object own = legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig.wrapperOf(config);
-        // the mod's own class answers first (a config that hands out its data before the file is loaded)
-        if (own instanceof legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig l) return l.getConfigData();
-        return config instanceof net.neoforged.fml.config.ModConfig m ? ForgeConfigInternals1201.dataOf(m) : null;
+        var loaded = loadedConfigOf(config);
+        return loaded == null ? null : loaded.config();
     }
 
     /** {@code config.save()} (receiver: see {@link #getConfigData}). */
     public static void saveConfig(Object config) {
-        Object own = legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig.wrapperOf(config);
-        if (own instanceof legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig l) l.save();
-        else if (config instanceof net.neoforged.fml.config.ModConfig m) ForgeConfigInternals1201.save(m.getLoadedConfig());
+        ForgeConfigInternals1201.save(loadedConfigOf(config));
+    }
+
+    private static net.neoforged.fml.config.IConfigSpec.ILoadedConfig loadedConfigOf(Object config) {
+        if (config instanceof net.neoforged.fml.config.ModConfig m) return m.getLoadedConfig();
+        if (config instanceof legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig l) return l.getLoadedConfig();
+        return null;
     }
 
     // ------------------------------------------------------------------ packs

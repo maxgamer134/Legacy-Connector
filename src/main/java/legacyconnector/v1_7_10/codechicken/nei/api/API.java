@@ -20,11 +20,11 @@ public class API {
     }
 
     public static void registerRecipeHandler(ICraftingHandler handler) {
-        legacyconnector.v1_7_10.codechicken.nei.recipe.GuiCraftingRecipe.registerRecipeHandler(handler);
+        NeiBridge.registerCraftingHandler(handler);
     }
 
     public static void registerUsageHandler(IUsageHandler handler) {
-        legacyconnector.v1_7_10.codechicken.nei.recipe.GuiUsageRecipe.registerUsageHandler(handler);
+        NeiBridge.registerUsageHandler(handler);
     }
 
     /** Draws the fluid by a renderer of its own in tanks; null takes it away. */
@@ -55,12 +55,12 @@ public class API {
 
     /** NEI 1.6: lists exactly these stacks of the item with this legacy id. */
     public static void setItemDamageVariants(int id, java.util.Collection<ItemStack> variants) {
-        NeiBridge.setVariants(Item.getItemById(id), variants);
+        NeiBridge.setListed(Item.getItemById(id), variants);
     }
 
-    /** Lists the stack. The item's own subtypes are only listed while no mod gives stacks for it. */
+    /** Adds a stack to the item list. */
     public static void addItemListEntry(ItemStack stack) {
-        ItemInfo.itemOverrides.put(stack.getItem(), stack);
+        NeiBridge.list(stack);
     }
 
     /** A further stack of the item in the item list, beside those its creative tabs list. */
@@ -68,9 +68,9 @@ public class API {
         ItemInfo.itemVariants.put(item, variant);
     }
 
-    /** Lists exactly these stacks of the item; none or null lists its own subtypes again. */
+    /** Lists exactly these stacks of the item (none: the item is not listed); null lists its own subtypes again. */
     public static void setItemListEntries(Item item, Iterable<ItemStack> entries) {
-        ItemInfo.itemOverrides.replaceValues(item, entries == null ? java.util.List.of() : entries);
+        NeiBridge.setListed(item, entries);
     }
 
     /** Further names the search finds the stack by; none: it has none any more. */
@@ -90,9 +90,9 @@ public class API {
         ItemInfo.fastTransferExemptions.add(slot);
     }
 
-    /** The name shown for the stack, found as {@link legacyconnector.v1_7_10.codechicken.nei.ItemStackMap} finds its keys. */
+    /** The name shown for the stack (damage 32767: for every damage of the item). */
     public static void setOverrideName(ItemStack stack, String name) {
-        ItemInfo.nameOverrides.put(stack, name);
+        NeiBridge.setName(stack, name);
     }
 
     public static void setMaxDamageException(int id, int maxDamage) {

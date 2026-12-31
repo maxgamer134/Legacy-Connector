@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -138,7 +137,7 @@ final class Materials1122On1710 {
             Object items = f.get(null) == null ? null : Tinkers1122On1710.field(f.get(null), "items");
             if (!(items instanceof Collection<?> matches)) continue;
             for (Object match : new ArrayList<>(matches)) {
-                List<?> inputs = (List<?>) Declared.publicMethod(match.getClass(), "getInputs").invoke(match);
+                List<?> inputs = (List<?>) match.getClass().getMethod("getInputs").invoke(match);
                 boolean real = false;
                 for (Object s : inputs) real |= s instanceof ItemStack stack && !stack.isEmpty();
                 if (!real && match.getClass().getSimpleName().equals("Item")) matches.remove(match);
@@ -158,8 +157,8 @@ final class Materials1122On1710 {
             if (!(tools.getField(field).get(null) instanceof legacyconnector.v1_7_10.net.minecraft.item.Item item) || f.get(null) == null) return;
             var stack = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(
                     new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, meta).mcc$modern());
-            if (!stack.isEmpty()) Declared.publicMethod(f.get(null).getClass(), "addItem", ItemStack.class, int.class, int.class).invoke(f.get(null), stack, 1, 1);
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            if (!stack.isEmpty()) f.get(null).getClass().getMethod("addItem", ItemStack.class, int.class, int.class).invoke(f.get(null), stack, 1, 1);
+        } catch (ReflectiveOperationException | RuntimeException e) {
             LOG.warn("The 1.12.2 modifier {} has no item on Tinkers 1.7.10", modifier, e.getCause() == null ? e : e.getCause());
         }
     }

@@ -14,7 +14,7 @@ final class HeldPose1710 {
 
     static void apply(ModelBiped model, LivingEntity holder) {
         var held = holder.getMainHandItem();
-        boolean used = !held.isEmpty() && org.kylebeep.legacyconnector.client.ItemUseFrame.using(holder) && holder.getUsedItemHand() == InteractionHand.MAIN_HAND;
+        boolean used = !held.isEmpty() && holder.isUsingItem() && holder.getUsedItemHand() == InteractionHand.MAIN_HAND;
         apply(model, !held.isEmpty(), used ? held.getUseAnimation() : UseAnim.NONE);
     }
 

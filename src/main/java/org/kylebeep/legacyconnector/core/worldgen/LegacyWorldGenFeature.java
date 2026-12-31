@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import org.slf4j.LoggerFactory;
@@ -15,7 +16,7 @@ import org.slf4j.LoggerFactory;
  * the 2x2 chunk area offset by +8; a modern WorldGenRegion allows writes into all neighbours of the decorated chunk, so those writes
  * are legal.
  */
-public class LegacyWorldGenFeature extends OwnTurnFeature<NoneFeatureConfiguration> {
+public class LegacyWorldGenFeature extends Feature<NoneFeatureConfiguration> {
     static final net.minecraft.resources.ResourceLocation ID = net.minecraft.resources.ResourceLocation.parse(LegacyGenerators.MODIFIER);
 
     /** Implemented by each legacy family's world generator bridge. */

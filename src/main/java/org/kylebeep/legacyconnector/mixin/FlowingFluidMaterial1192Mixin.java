@@ -20,6 +20,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class FlowingFluidMaterial1192Mixin {
     @ModifyReturnValue(method = "canHoldFluid", at = @At("RETURN"))
     private boolean legacyconnector$materialRefuses(boolean original, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
-        return original && (state.getBlock() instanceof LiquidBlockContainer || !FluidProof.refuses(state, fluid) && !Materials1192.refusesFluid(state));
+        return original && !FluidProof.refuses(state) && (state.getBlock() instanceof LiquidBlockContainer || !Materials1192.refusesFluid(state));
     }
 }

@@ -111,11 +111,6 @@ public class SmallLevel extends ServerLevel {
     }
 
     @Override
-    public net.minecraft.world.flag.FeatureFlagSet enabledFeatures() {
-        return net.minecraft.world.flag.FeatureFlags.VANILLA_SET;
-    }
-
-    @Override
     public boolean isAreaLoaded(BlockPos center, int range) {
         return true;
     }

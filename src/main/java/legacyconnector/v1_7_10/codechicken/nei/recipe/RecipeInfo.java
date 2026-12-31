@@ -1,9 +1,7 @@
 package legacyconnector.v1_7_10.codechicken.nei.recipe;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 import legacyconnector.v1_7_10.codechicken.nei.api.IOverlayHandler;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
 
@@ -53,21 +51,5 @@ public class RecipeInfo {
     public static int[] getGuiOffset(GuiContainer gui) {
         int[] offset = gui == null ? null : offsets.get(gui.getClass());
         return offset == null ? new int[] {5, 11} : offset.clone();
-    }
-
-    /** NEI's own handlers, first in both lists as in NEI. They are there for mods to find; the recipe viewer shows the game's recipes itself. */
-    public static void mcc$load() {
-        List<Supplier<? extends IRecipeHandler>> own = List.of(ShapedRecipeHandler::new, ShapelessRecipeHandler::new, FireworkRecipeHandler::new,
-                FurnaceRecipeHandler::new, BrewingRecipeHandler::new, FuelRecipeHandler::new);
-        for (Supplier<? extends IRecipeHandler> handler : own) {
-            try {
-                GuiCraftingRecipe.registerRecipeHandler((ICraftingHandler) handler.get());
-                GuiUsageRecipe.registerUsageHandler((IUsageHandler) handler.get());
-            } catch (RuntimeException | LinkageError e) {
-                org.apache.logging.log4j.LogManager.getLogger("NotEnoughItems").warn("One of NEI's own recipe handlers could not be made: {}", e.toString());
-            }
-        }
-        GuiCraftingRecipe.registerRecipeHandler(new ProfilerRecipeHandler(true));
-        GuiUsageRecipe.registerUsageHandler(new ProfilerRecipeHandler(false));
     }
 }

@@ -90,6 +90,7 @@ class ThingsInLiquid1710Test {
         var level = level(water);
         var item = in(water, level, new ItemEntity(EntityType.ITEM, level));
         moves(0.1, -0.2, 0.3, item);
+        assertEquals(0, item.fallDistance);
         moves(0.1, -0.2, 0.3, in(water, level, new ExperienceOrb(EntityType.EXPERIENCE_ORB, level)));
         moves(0.1, -0.2, 0.3, in(water, level, new PrimedTnt(EntityType.TNT, level)));
     }
@@ -107,22 +108,21 @@ class ThingsInLiquid1710Test {
         var level = level(water);
         water.pushes = true;
         try {
-            var item = in(water, level, new ItemEntity(EntityType.ITEM, level));
-            moves(0.1, -0.2, 0.3, item); // the look for water at the start of its tick pushes, not the touch
-            org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710.depth(item, true);
-            moves(0.114, -0.2, 0.3, item);
+            moves(0.114, -0.2, 0.3, in(water, level, new ItemEntity(EntityType.ITEM, level)));
         } finally {
             water.pushes = false;
         }
     }
 
-    /** They lose their motion in their own update, which finds the water by itself: here it would be lost twice. */
+    /** 0.8 of the motion in water where it is 0.99 in air; the arrow has done its 0.99 and its fall of 0.05 by then. */
     @Test
-    void theTouchLeavesArrowsAndThrownThingsAlone() throws ReflectiveOperationException {
+    void arrowsAndThrownThingsKeepLessOfTheirMotion() throws ReflectiveOperationException {
         var level = level(water);
-        moves(0.1, -0.2, 0.3, in(water, level, new net.minecraft.world.entity.projectile.Arrow(EntityType.ARROW, level)));
-        moves(0.1, -0.2, 0.3, in(water, level, new net.minecraft.world.entity.projectile.Snowball(EntityType.SNOWBALL, level)));
-        moves(0.1, -0.2, 0.3, in(water, level, new net.minecraft.world.entity.animal.Pig(EntityType.PIG, level)));
+        var arrow = in(water, level, new net.minecraft.world.entity.projectile.Arrow(EntityType.ARROW, level));
+        moves(0.1 / 0.99 * 0.8, (-0.2 + 0.05) / 0.99 * 0.8 - 0.05, 0.3 / 0.99 * 0.8, arrow);
+        var ball = in(water, level, new net.minecraft.world.entity.projectile.Snowball(EntityType.SNOWBALL, level));
+        ball.setDeltaMovement(ball.getDeltaMovement().scale(0.99));
+        moves(0.08, -0.16, 0.24, ball);
     }
 
     /** Tells every block the entity's box touches, in the game's order. */
@@ -199,49 +199,26 @@ class ThingsInLiquid1710Test {
         moves(0.1, -0.2 * 0.95 + 0.04 * (0.6 * 2 - 1) + 0.04, 0.3, at(level, 70.85, new net.minecraft.world.entity.vehicle.Boat(EntityType.BOAT, level)));
     }
 
-    /** Beside a wall the current goes down: Entity.onEntityUpdate takes it up before EntityBoat.onUpdate halves the fall, and once a tick. */
+    /** moveEntityWithHeading: 0.8 (lava 0.5) of the motion and a fall of 0.02; what the game's air does to it next (LivingEntity.travel) comes on top of nothing. */
     @Test
-    void theCurrentPushesABoatBeforeTheWaterLifts() throws ReflectiveOperationException {
-        var down = hosted(new Pool("thingsdown", Material.water) {
-            @Override
-            public void velocityToAddToEntity(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z,
-                    legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, legacyconnector.v1_7_10.net.minecraft.util.Vec3 vec) {
-                vec.yCoord -= 6;
-            }
-        });
-        var level = level(down);
-        double y = (-0.2 * 0.95 - 0.014) / 2 + 0.007 + 0.04;
-        var boat = at(level, 70.3, new net.minecraft.world.entity.vehicle.Boat(EntityType.BOAT, level));
-        moves(0.1, y, 0.3, boat);
-        assertTrue(org.kylebeep.legacyconnector.v1_7_10.bridge.MaterialWater1710.depth(boat, true) > 0);
-        moves(0.1, y, 0.3, boat);
-    }
-
-    private static <E extends net.minecraft.world.entity.LivingEntity> E unhurt(E entity) {
-        entity.setInvulnerable(true);
-        return entity;
-    }
-
-    /** moveEntityWithHeading in lava: 0.5 of the motion and a fall of 0.02; what the game's air does to it next (LivingEntity.travel) comes on top of nothing. */
-    @Test
-    void aLivingThingHasTheLavasMotionOnly() throws ReflectiveOperationException {
-        var level = level(lava);
-        var pig = at(level, 70.3, unhurt(new net.minecraft.world.entity.animal.Pig(EntityType.PIG, level)));
-        assertEquals(-0.2 * 0.5 - 0.02, (pig.getDeltaMovement().y - pig.getGravity()) * 0.98, 1e-6);
-        assertEquals(0.1 * 0.5, pig.getDeltaMovement().x * 0.91, 1e-6);
-        assertEquals(0.3 * 0.5, pig.getDeltaMovement().z * 0.91, 1e-6);
-        var swims = unhurt(new net.minecraft.world.entity.animal.Pig(EntityType.PIG, level));
+    void aLivingThingHasTheLiquidsMotionOnly() throws ReflectiveOperationException {
+        var level = level(water);
+        var pig = at(level, 70.3, new net.minecraft.world.entity.animal.Pig(EntityType.PIG, level));
+        assertEquals(-0.2 * 0.8 - 0.02, (pig.getDeltaMovement().y - pig.getGravity()) * 0.98, 1e-6);
+        assertEquals(0.1 * 0.8, pig.getDeltaMovement().x * 0.91, 1e-6);
+        assertEquals(0.3 * 0.8, pig.getDeltaMovement().z * 0.91, 1e-6);
+        var swims = new net.minecraft.world.entity.animal.Pig(EntityType.PIG, level);
         swims.setJumping(true);
-        assertEquals(-0.2 * 0.5 - 0.02 + 0.04, (at(level, 70.3, swims).getDeltaMovement().y - swims.getGravity()) * 0.98, 1e-6);
+        assertEquals(-0.2 * 0.8 - 0.02 + 0.04, (at(level, 70.3, swims).getDeltaMovement().y - swims.getGravity()) * 0.98, 1e-6);
     }
 
-    /** EntityFlying.moveEntityWithHeading: half of the motion in lava and no fall, so no lift against one either. */
+    /** EntityFlying.moveEntityWithHeading: 0.8 of the motion and no fall, so no lift against one either (it rose out of every mod's water). */
     @Test
     void aFlyingMobIsSlowedAndNotLifted() throws ReflectiveOperationException {
-        var level = level(lava);
-        var ghast = at(level, 70.3, unhurt(new net.minecraft.world.entity.monster.Ghast(EntityType.GHAST, level)));
-        assertEquals(-0.2 * 0.5, ghast.getDeltaMovement().y * 0.91, 1e-6);
-        assertEquals(0.1 * 0.5, ghast.getDeltaMovement().x * 0.91, 1e-6);
+        var level = level(water);
+        var ghast = at(level, 70.3, new net.minecraft.world.entity.monster.Ghast(EntityType.GHAST, level));
+        assertEquals(-0.2 * 0.8, ghast.getDeltaMovement().y * 0.91, 1e-6);
+        assertEquals(0.1 * 0.8, ghast.getDeltaMovement().x * 0.91, 1e-6);
     }
 
     /** The old lift leaves room for the game's fall only, so the game's own lift has to stay out wherever the old one works, and nowhere else. */

@@ -77,12 +77,6 @@ public final class AClientLevel extends ClientLevel implements BrokenOnClient.Of
         if (player != null) heard.add(sound.value().getLocation().getPath());
     }
 
-    /** A sound the client plays by itself. */
-    @Override
-    public void playLocalSound(double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay) {
-        heard.add(sound.getLocation().getPath());
-    }
-
     @Override
     public void addParticle(ParticleOptions particle, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
         thrown.add(particle instanceof ItemParticleOption item ? item.getItem().getItem().getClass().getSimpleName() : "?");

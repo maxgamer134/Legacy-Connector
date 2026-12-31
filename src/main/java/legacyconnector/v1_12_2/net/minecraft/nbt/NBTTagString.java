@@ -49,6 +49,6 @@ public class NBTTagString extends NBTBase {
 
     @Override
     public String getString() {
-        return org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.saved(data);
+        return data;
     }
 }

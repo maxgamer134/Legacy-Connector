@@ -13,23 +13,10 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.LightLayer;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockAccessView;
 
-/**
- * The {@link ChunkCache} a section is rebuilt from, over the modern copy of the blocks: a mesh thread must not read the live chunks. 1.7.10 gave it to
- * every block drawn into a chunk, and mods tell that apart from a drawing in the hand or in the world by the class.
- */
-final class RegionChunkCache extends ChunkCache implements BlockAccessView.Over {
+/** The {@link ChunkCache} a section is rebuilt from, over the modern copy of the blocks: a mesh thread must not read the live chunks. */
+final class RegionChunkCache extends ChunkCache {
     private final BlockAndTintGetter region;
     private final IBlockAccess view;
-
-    /** The view a block of a chunk is drawn from. A level stays a World, and a view with moved coordinates itself: they are not those of the cache's world. */
-    static IBlockAccess drawing(IBlockAccess view, World world, BlockAndTintGetter region, BlockPos pos) {
-        return world == null || !(view instanceof BlockAccessView) ? view : new RegionChunkCache(world, region, pos.getX() & ~15, pos.getY() & ~15, pos.getZ() & ~15);
-    }
-
-    @Override
-    public IBlockAccess mcc$view() {
-        return view;
-    }
 
     RegionChunkCache(World world, BlockAndTintGetter region, int x, int y, int z) {
         super(null, x - 1, y - 1, z - 1, x + 16, y + 16, z + 16, 1);
@@ -67,11 +54,6 @@ final class RegionChunkCache extends ChunkCache implements BlockAccessView.Over 
     @Override
     public int isBlockProvidingPowerTo(int x, int y, int z, int side) {
         return view.isBlockProvidingPowerTo(x, y, z, side);
-    }
-
-    @Override
-    public int mcc$weakSignal(int x, int y, int z, int side) {
-        return view.mcc$weakSignal(x, y, z, side);
     }
 
     @Override

@@ -65,9 +65,7 @@ final class FluidFog1710 {
                 || living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS)) return false;
         Material material = at(e.getCamera());
         if (material == null) return false;
-        float density = density(material, living.hasEffect(MobEffects.WATER_BREATHING), EnchantmentHelper.getRespiration(viewer));
-        LegacyFog.inFluid(density);
-        LegacyFog.setExp(e, density);
+        LegacyFog.setExp(e, density(material, living.hasEffect(MobEffects.WATER_BREATHING), EnchantmentHelper.getRespiration(viewer)));
         e.setCanceled(true);
         return true;
     }

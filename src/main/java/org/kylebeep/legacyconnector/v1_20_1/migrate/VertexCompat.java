@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * The 1.20.1 {@link VertexConsumer} calls ({@code vertex(..).color(..).uv(..).endVertex()}) on a 1.21.1 consumer ({@code addVertex}/{@code setColor}/...,
@@ -92,13 +91,12 @@ public final class VertexCompat {
         protected java.util.Optional<java.lang.invoke.MethodHandle> computeValue(Class<?> type) {
             if (MOD_END_VERTEX.get(type).isEmpty()) return java.util.Optional.empty();
             try {
-                java.lang.reflect.Method m = Declared.publicMethod(type, "normal", float.class, float.class, float.class);
+                java.lang.reflect.Method m = type.getMethod("normal", float.class, float.class, float.class);
                 String n = m.getDeclaringClass().getName();
                 if (!VertexConsumer.class.isAssignableFrom(m.getReturnType()) || n.startsWith("net.minecraft.") || n.startsWith("com.mojang.")
                         || n.startsWith("net.neoforged.") || n.startsWith("org.kylebeep.")) return java.util.Optional.empty();
                 return java.util.Optional.of(java.lang.invoke.MethodHandles.publicLookup().unreflect(m));
-            } catch (NoSuchMethodException | IllegalAccessException | RuntimeException | LinkageError e) {
-                org.kylebeep.legacyconnector.core.degraded.FailedCalls.reportUnlessMissing(type, "its own normal(float, float, float) is not called", e);
+            } catch (NoSuchMethodException | IllegalAccessException | RuntimeException e) {
                 return java.util.Optional.empty();
             }
         }
@@ -199,14 +197,13 @@ public final class VertexCompat {
         @Override
         protected java.util.Optional<java.lang.invoke.MethodHandle> computeValue(Class<?> type) {
             try {
-                java.lang.reflect.Method m = Declared.publicMethod(type, "endVertex");
+                java.lang.reflect.Method m = type.getMethod("endVertex");
                 Class<?> owner = m.getDeclaringClass();
                 String n = owner.getName();
                 if (m.getReturnType() != void.class || n.startsWith("net.minecraft.") || n.startsWith("com.mojang.") || n.startsWith("net.neoforged.")
                         || n.startsWith("org.kylebeep.")) return java.util.Optional.empty();
                 return java.util.Optional.of(java.lang.invoke.MethodHandles.publicLookup().unreflect(m));
-            } catch (NoSuchMethodException | IllegalAccessException | RuntimeException | LinkageError e) {
-                org.kylebeep.legacyconnector.core.degraded.FailedCalls.reportUnlessMissing(type, "its own endVertex() is not called", e);
+            } catch (NoSuchMethodException | IllegalAccessException | RuntimeException e) {
                 return java.util.Optional.empty();
             }
         }

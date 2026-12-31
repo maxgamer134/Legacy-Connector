@@ -255,7 +255,6 @@ public class RenderPlayer extends RendererLivingEntity {
         super.renderEquippedItems(player, partialTicks);
         renderArrowsStuckInEntity(player, partialTicks); // 1.7.10 drew the arrows stuck in a player here
         if (pre.renderHelmet) RenderBiped.mcc$renderHeadItem(modelBipedMain, player);
-        if ("deadmau5".equals(player.getCommandSenderName()) && player.hasSkin()) mcc$renderEars(player, partialTicks);
         boolean cape = pre.renderCape;
         var capeFlag = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.CAPE_FLAG;
         if (capeFlag.active() && capeFlag.modify(0, cape, this, player, partialTicks) instanceof Boolean answer) cape = answer;
@@ -267,57 +266,23 @@ public class RenderPlayer extends RendererLivingEntity {
         }
     }
 
-    /** The ears of the player deadmau5, turned with the head: two copies of the model's ear. */
-    void mcc$renderEars(legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer player, float partialTicks) {
-        if (modelBipedMain == null || org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.pose() == null) return;
-        bindTexture(player.getLocationSkin());
-        float yaw = EntityPlayer.mcc$get$prevRotationYaw(player) + (EntityPlayer.mcc$get$rotationYaw(player) - EntityPlayer.mcc$get$prevRotationYaw(player)) * partialTicks
-                - (EntityPlayer.mcc$get$prevRenderYawOffset(player)
-                + (EntityPlayer.mcc$get$renderYawOffset(player) - EntityPlayer.mcc$get$prevRenderYawOffset(player)) * partialTicks);
-        float pitch = EntityPlayer.mcc$get$prevRotationPitch(player)
-                + (EntityPlayer.mcc$get$rotationPitch(player) - EntityPlayer.mcc$get$prevRotationPitch(player)) * partialTicks;
-        for (int side = -1; side <= 1; side += 2) {
-            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.push();
-            try {
-                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.rotate(yaw, 0.0F, 1.0F, 0.0F);
-                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.rotate(pitch, 1.0F, 0.0F, 0.0F);
-                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.translate(0.375F * side, 0.0F, 0.0F);
-                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.translate(0.0F, -0.375F, 0.0F);
-                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.rotate(-pitch, 1.0F, 0.0F, 0.0F);
-                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.rotate(-yaw, 0.0F, 1.0F, 0.0F);
-                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.scale(1.3333334F, 1.3333334F, 1.3333334F);
-                modelBipedMain.renderEars(0.0625F);
-            } finally {
-                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.pop();
-            }
-        }
-    }
-
-    /** How far the cloak lags behind in height: both heights are the player's, whatever 1.7.10 counted them from. */
-    private static double mcc$cloakFall(EntityPlayer player, float pt) {
-        if (player.mcc$entity instanceof net.minecraft.world.entity.player.Player p) return p.yCloakO + (p.yCloak - p.yCloakO) * pt - (p.yo + (p.getY() - p.yo) * pt);
-        double from = EntityPlayer.mcc$get$field_71096_bN(player), before = EntityPlayer.mcc$get$prevPosY(player);
-        return from + (EntityPlayer.mcc$get$field_71095_bQ(player) - from) * pt - (before + (EntityPlayer.mcc$get$posY(player) - before) * pt);
-    }
-
     /**
      * 1.7.10's cape: the player's cape texture on the model's cloak, lifted by how far the cloak lags behind the player (its chasing position,
      * the modern xCloak/yCloak/zCloak), swung by walking (camera bob) and by sneaking. Not drawn for an invisible player or one who hides it.
      */
-    void mcc$renderCape(legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer player, float partialTicks) {
+    private void mcc$renderCape(legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer player, float partialTicks) {
         if (modelBipedMain == null || org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.pose() == null) return;
         if (!player.hasCape() || player.isInvisible() || player.getHideCape()) return;
+        if (!(player.mcc$entity instanceof net.minecraft.world.entity.player.Player p)) return;
         bindTexture(player.getLocationCape());
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.push();
         try {
             float pt = partialTicks;
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.translate(0.0F, 0.0F, 0.125F);
-            double dx = EntityPlayer.mcc$get$field_71091_bM(player) + (EntityPlayer.mcc$get$field_71094_bP(player) - EntityPlayer.mcc$get$field_71091_bM(player)) * pt
-                    - (EntityPlayer.mcc$get$prevPosX(player) + (EntityPlayer.mcc$get$posX(player) - EntityPlayer.mcc$get$prevPosX(player)) * pt);
-            double dy = mcc$cloakFall(player, pt);
-            double dz = EntityPlayer.mcc$get$field_71097_bO(player) + (EntityPlayer.mcc$get$field_71085_bR(player) - EntityPlayer.mcc$get$field_71097_bO(player)) * pt
-                    - (EntityPlayer.mcc$get$prevPosZ(player) + (EntityPlayer.mcc$get$posZ(player) - EntityPlayer.mcc$get$prevPosZ(player)) * pt);
-            float yaw = EntityPlayer.mcc$get$prevRenderYawOffset(player) + (EntityPlayer.mcc$get$renderYawOffset(player) - EntityPlayer.mcc$get$prevRenderYawOffset(player)) * pt;
+            double dx = p.xCloakO + (p.xCloak - p.xCloakO) * pt - (p.xo + (p.getX() - p.xo) * pt);
+            double dy = p.yCloakO + (p.yCloak - p.yCloakO) * pt - (p.yo + (p.getY() - p.yo) * pt);
+            double dz = p.zCloakO + (p.zCloak - p.zCloakO) * pt - (p.zo + (p.getZ() - p.zo) * pt);
+            float yaw = p.yBodyRotO + (p.yBodyRot - p.yBodyRotO) * pt;
             double sin = net.minecraft.util.Mth.sin(yaw * (float) Math.PI / 180.0F);
             double cos = -net.minecraft.util.Mth.cos(yaw * (float) Math.PI / 180.0F);
             float lift = (float) dy * 10.0F;
@@ -326,10 +291,9 @@ public class RenderPlayer extends RendererLivingEntity {
             float swing = (float) (dx * sin + dz * cos) * 100.0F;
             float side = (float) (dx * cos - dz * sin) * 100.0F;
             if (swing < 0.0F) swing = 0.0F;
-            float bob = EntityPlayer.mcc$get$prevCameraYaw(player) + (EntityPlayer.mcc$get$cameraYaw(player) - EntityPlayer.mcc$get$prevCameraYaw(player)) * pt;
-            lift += net.minecraft.util.Mth.sin((EntityPlayer.mcc$get$prevDistanceWalkedModified(player)
-                    + (EntityPlayer.mcc$get$distanceWalkedModified(player) - EntityPlayer.mcc$get$prevDistanceWalkedModified(player)) * pt) * 6.0F) * 32.0F * bob;
-            if (player.mcc$entity instanceof net.minecraft.world.entity.player.Player p ? p.isCrouching() : player.isSneaking()) lift += 25.0F;
+            float bob = p.oBob + (p.bob - p.oBob) * pt;
+            lift += net.minecraft.util.Mth.sin((p.walkDistO + (p.walkDist - p.walkDistO) * pt) * 6.0F) * 32.0F * bob;
+            if (p.isCrouching()) lift += 25.0F;
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.rotate(6.0F + swing / 2.0F + lift, 1.0F, 0.0F, 0.0F);
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.rotate(side / 2.0F, 0.0F, 0.0F, 1.0F);
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.rotate(-side / 2.0F, 0.0F, 1.0F, 0.0F);
@@ -495,20 +459,16 @@ public class RenderPlayer extends RendererLivingEntity {
     }
 
     /**
-     * The game's modern renderer draws the name over a player it draws, this one over a player it draws instead: as for every living entity, or with
-     * {@link #renderName} for the hook API's add-ons and a mod's subclass that has a {@code renderName} of its own.
+     * The game's modern renderer draws the name over a player it draws. This renderer does it, with {@link #renderName}, when it draws the player instead of the
+     * game for the hook API's add-ons, or when a mod's subclass has a {@code renderName} of its own.
      */
     @Override
     protected void passSpecialRender(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity, double x, double y, double z) {
         super.passSpecialRender(entity, x, y, z);
-        if (mcc$namesHere(entity) || mcc$isTagHidden(entity)) return;
+        if (!(entity instanceof EntityPlayer player) || mcc$isTagHidden(entity)) return;
+        if (!OWN_NAME.get(getClass()) && !org.kylebeep.legacyconnector.v1_6_4.bridge.RenderPlayerHooks.drawsPlayers(this)) return;
         if (!mcc$additionsOnly) mcc$ownTag(entity);
-        renderName((EntityPlayer) entity, x, y, z);
-    }
-
-    @Override
-    protected boolean mcc$namesHere(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity) {
-        return !(entity instanceof EntityPlayer) || !OWN_NAME.get(getClass()) && !org.kylebeep.legacyconnector.v1_6_4.bridge.RenderPlayerHooks.drawsPlayers(this);
+        renderName(player, x, y, z);
     }
 
     /** Subclasses with a {@code renderName(player, x, y, z)} of their own. */

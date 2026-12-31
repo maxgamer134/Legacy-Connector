@@ -17,7 +17,6 @@ import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.api.runtime.config.IJeiConfigManager;
 import net.minecraft.resources.ResourceLocation;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * A translated mod's recipe viewer plugin, built when the viewer first uses it. The viewer builds every plugin it finds by its annotation in its own mod
@@ -152,7 +151,7 @@ public abstract class LazyJeiPlugin implements IModPlugin {
     public void onRuntimeRefreshed() {
         try {
             IModPlugin t = target();
-            Declared.publicMethod(t.getClass(), "onRuntimeRefreshed").invoke(t);
+            t.getClass().getMethod("onRuntimeRefreshed").invoke(t);
         } catch (NoSuchMethodException e) {
             // an older viewer's plugin: nothing to call
         } catch (java.lang.reflect.InvocationTargetException e) {

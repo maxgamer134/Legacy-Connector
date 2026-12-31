@@ -1,6 +1,5 @@
 package org.kylebeep.legacyconnector.v1_12_2.client;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -47,27 +46,6 @@ class ContainerScreenAsks1122Test {
         assertFalse(screen.isPauseScreen());
         gui.pauses = true;
         assertTrue(screen.isPauseScreen());
-    }
-
-    static final java.util.List<String> LIGHTS = new java.util.ArrayList<>();
-
-    static class Lit extends HoverGui1122 {
-        @Override
-        public void drawGradientRect(int left, int top, int right, int bottom, int startColor, int endColor) {
-            LIGHTS.add(left + " " + top + " " + right + " " + bottom + " " + Integer.toHexString(startColor));
-        }
-    }
-
-    @Test
-    void theLightOverASlotIsTheScreensOwnGradient() throws ReflectiveOperationException {
-        LIGHTS.clear();
-        var gui = Allocated.of(Lit.class);
-        gui.mcc$highlight(new legacyconnector.v1_12_2.net.minecraft.inventory.Slot(null, 0, 26, 18));
-        assertEquals(java.util.List.of("26 18 42 34 80ffffff"), LIGHTS);
-        var own = LegacyContainerScreen1122.class.getDeclaredMethod("ownGradient");
-        own.setAccessible(true);
-        assertTrue((boolean) own.invoke(hosting(gui)));
-        assertFalse((boolean) own.invoke(hosting(Allocated.of(HoverGui1122.class))));
     }
 
     @Test

@@ -195,11 +195,13 @@ public abstract class FluidRegistry {
         return (owner == null ? "minecraft" : owner) + ":" + fluid.getName();
     }
 
-    /** The mod that registered the fluid of a stack (minecraft for water, lava and one registered outside of any mod), or null without a fluid. */
+    /** The mod that registered the fluid of a stack (minecraft for water and lava). */
     public static synchronized String getModId(FluidStack stack) {
         if (stack == null || stack.getFluid() == null) return null;
-        String name = getDefaultFluidName(stack.getFluid());
-        return name.substring(0, name.indexOf(':'));
+        Fluid f = stack.getFluid();
+        if (f == WATER || f == LAVA) return "minecraft";
+        var block = f.getBlock();
+        return block != null && block.getRegistryName() != null ? block.getRegistryName().getNamespace() : null;
     }
 
     /** The highest numeric fluid id handed out so far (mods size per-fluid arrays with it). */

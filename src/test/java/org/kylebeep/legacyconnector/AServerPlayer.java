@@ -42,15 +42,6 @@ public final class AServerPlayer extends ServerPlayer implements org.kylebeep.le
         return ((Source) source).statistics.getOrDefault(net.minecraft.stats.Stats.CUSTOM.get(statistic), 0);
     }
 
-    /** The lines the player was told, null when none. */
-    public java.util.List<net.minecraft.network.chat.Component> told;
-
-    @Override
-    public void sendSystemMessage(net.minecraft.network.chat.Component line) {
-        if (told == null) told = new java.util.ArrayList<>(); // no constructor ran
-        told.add(line);
-    }
-
     /** The mode alone: the game also tells every client. */
     @Override
     public boolean setGameMode(GameType mode) {

@@ -91,21 +91,6 @@ class ReplacedNetherLand1710Test {
         }
     }
 
-    /** The mod's own entry of a mob stays as it is, and the newer ones stand beside it. */
-    @Test
-    void theModsEntriesStayAndTheNewerMobsJoin() throws Exception {
-        var asked = OwnLandForTests.blazes(OwnLandForTests.nether(empty()));
-        var enderman = new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 33, 1, 2);
-        asked.addSpawnerData(enderman);
-        var mods = List.copyOf(asked.getSpawnerDataList());
-        var biome = OwnLandForTests.netherMobs(new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(EntityType.HOGLIN, 7, 1, 1));
-        ProviderSpawns1710.added(asked, OwnLandForTests.additions(biome), net.minecraft.world.entity.MobCategory.MONSTER);
-        assertEquals(mods, asked.getSpawnerDataList().subList(0, mods.size()));
-        assertEquals(List.of(EntityType.BLAZE, EntityType.ENDERMAN, EntityType.PIGLIN), asked.getSpawnerDataList().stream().map(d -> d.type).toList());
-        ProviderSpawns1710.added(asked, null, net.minecraft.world.entity.MobCategory.MONSTER);
-        assertEquals(3, asked.getSpawnerDataList().size(), "nothing without the additions");
-    }
-
     /** A modern structure on the mod's land that names its mobs has them, as in the game. */
     @Test
     void aModernStructureOnTheModsLandHasItsMobs() throws Exception {

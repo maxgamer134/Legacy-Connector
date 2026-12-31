@@ -64,22 +64,6 @@ class OreLists1122Test {
         assertTrue(ingredient.apply(new ItemStack(Items.STICK)));
     }
 
-    /** The ore blocks of a tag are registered when the tags are bound; that must not bring back what a mod or script took out before. */
-    @Test
-    void aTakenOutOreIsNotPublishedAgain() {
-        String name = "oreTakenOutTest1122", other = "oreTakenOutTestOther1122";
-        var ore = List.of(net.minecraft.world.item.Items.IRON_ORE);
-        var tags = java.util.Map.of(org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.tagFor(name), ore, org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.tagFor(other), ore);
-        try (var bound = new org.kylebeep.legacyconnector.BoundItemTags(tags)) {
-            var list = OreDictionary.getOres(name);
-            assertEquals(1, list.size());
-            list.remove(0);
-            assertEquals(0, ModernOres1122.publish(name));
-            assertTrue(list.isEmpty());
-            assertEquals(1, ModernOres1122.publish(other));
-        }
-    }
-
     @Test
     void writesReachTheDictionary() {
         var list = OreDictionary.getOres("testWrites");

@@ -7,7 +7,6 @@ import java.util.ArrayList;
  * recipe viewer (false when no viewer is up or nothing could be shown).
  */
 public class GuiCraftingRecipe extends GuiRecipe {
-    /** The registered handlers. Mods read and change the list: the recipe viewer shows the handlers that are in it. */
     public static ArrayList<ICraftingHandler> craftinghandlers = new ArrayList<>();
     public static ArrayList<ICraftingHandler> serialCraftingHandlers = new ArrayList<>();
 
@@ -27,8 +26,8 @@ public class GuiCraftingRecipe extends GuiRecipe {
         return org.kylebeep.legacyconnector.compat.nei.NeiBridge.openLookup(false, outputId, results);
     }
 
-    /** Adds the handler, unless there is one of its kind. */
     public static void registerRecipeHandler(ICraftingHandler handler) {
+        craftinghandlers.add(handler);
         org.kylebeep.legacyconnector.compat.nei.NeiBridge.registerCraftingHandler(handler);
     }
 }

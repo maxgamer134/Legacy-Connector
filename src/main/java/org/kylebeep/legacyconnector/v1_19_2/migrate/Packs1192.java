@@ -18,13 +18,13 @@ public final class Packs1192 {
      */
     public static java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.server.packs.resources.Resource> listResources(
             net.minecraft.server.packs.resources.ResourceManager manager, String path, java.util.function.Predicate<net.minecraft.resources.ResourceLocation> filter) {
-        return org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.listResources(manager, directory(path), filter);
+        return manager.listResources(directory(path), filter);
     }
 
     /** {@code manager.listResourceStacks(path, filter)}, the same. */
     public static java.util.Map<net.minecraft.resources.ResourceLocation, java.util.List<net.minecraft.server.packs.resources.Resource>> listResourceStacks(
             net.minecraft.server.packs.resources.ResourceManager manager, String path, java.util.function.Predicate<net.minecraft.resources.ResourceLocation> filter) {
-        return org.kylebeep.legacyconnector.v1_20_1.migrate.PackPaths1201.listResourceStacks(manager, directory(path), filter);
+        return manager.listResourceStacks(directory(path), filter);
     }
 
     /** A resource directory as 1.19.3+ takes it: without trailing slashes. */

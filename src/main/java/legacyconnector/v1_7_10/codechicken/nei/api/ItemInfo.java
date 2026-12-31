@@ -58,21 +58,6 @@ public class ItemInfo {
         }
     };
 
-    /** Names mods gave to stacks ({@code API.setOverrideName}). */
-    public static final legacyconnector.v1_7_10.codechicken.nei.ItemStackMap<String> nameOverrides = new legacyconnector.v1_7_10.codechicken.nei.ItemStackMap<>();
-
-    /** The name a mod gave to the stack, null for none. */
-    public static String getNameOverride(ItemStack stack) {
-        return nameOverrides.get(stack);
-    }
-
-    /** The stacks mods list for an item in place of its own subtypes ({@code API.addItemListEntry, setItemListEntries}). */
-    public static final ArrayListMultimap<Item, ItemStack> itemOverrides = ArrayListMultimap.create();
-
-    public static List<ItemStack> getItemOverrides(Item item) {
-        return itemOverrides.get(item);
-    }
-
     /** Further names of a stack for the search ({@code API.setAliases}). */
     public static final legacyconnector.v1_7_10.codechicken.nei.ItemStackMap<List<String>> itemAliases = new legacyconnector.v1_7_10.codechicken.nei.ItemStackMap<>();
 
@@ -85,11 +70,6 @@ public class ItemInfo {
     /** Whether the stack is left out of the item list ({@code API.hideItem}). */
     public static boolean isHidden(ItemStack stack) {
         return hiddenItems.contains(stack);
-    }
-
-    /** Whether every stack of the item is. */
-    public static boolean isHidden(Item item) {
-        return hiddenItems.containsAll(item);
     }
 
     /** The stacks that identify the target, from the highlight handlers: those of every block (the null key) first, then those of its block. */

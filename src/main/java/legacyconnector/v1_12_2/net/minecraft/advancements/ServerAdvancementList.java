@@ -39,17 +39,10 @@ final class ServerAdvancementList extends AdvancementList {
 
     /** Builders of everything the game has read from its data, as they were read. */
     static void read(Map<ResourceLocation, ? super Advancement.Builder> into) {
-        read(into, namespace -> true);
-    }
-
-    /** The same for the namespaces asked for. */
-    static void read(Map<ResourceLocation, ? super Advancement.Builder> into, java.util.function.Predicate<String> namespaces) {
         var manager = manager();
         if (manager == null) return;
         var read = manager.advancements instanceof Changed changed ? changed.read : manager.advancements;
-        read.forEach((id, holder) -> {
-            if (namespaces.test(id.getNamespace())) into.putIfAbsent(new ResourceLocation(id.getNamespace(), id.getPath()), Advancement.mcc$of(holder).copy());
-        });
+        read.forEach((id, holder) -> into.putIfAbsent(new ResourceLocation(id.getNamespace(), id.getPath()), Advancement.mcc$of(holder).copy()));
     }
 
     @Override

@@ -214,11 +214,6 @@ public class EntityRenderer implements legacyconnector.v1_7_10.net.minecraft.cli
         rendererUpdateCount++;
     }
 
-    /** What {@code updateRenderer} counted up each tick, for mods that draw rain or snow themselves; the fog's and the boss's values are read where a mod asks. */
-    public void mcc$tick(net.minecraft.client.renderer.GameRenderer game) {
-        rendererUpdateCount = org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.getInt(net.minecraft.client.renderer.GameRenderer.class, game, "confusionAnimationTick");
-    }
-
     /** The first person hand (private in 1.7.10; mods open it to draw the hand from their RenderHandEvent handler). The render pass only mattered to anaglyph. */
     public void renderHand(float partialTicks, int pass) {
         org.kylebeep.legacyconnector.v1_7_10.client.ClientEvents1710.renderHand(partialTicks);
@@ -335,38 +330,6 @@ public class EntityRenderer implements legacyconnector.v1_7_10.net.minecraft.cli
         return legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$pointedEntity(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft());
     }
 
-    /** Phantom: the eased zoom of the view (sprinting, a drawn bow) of this tick and of the one before. */
-    @Deprecated
-    public float fovModifierHand;
-    @Deprecated
-    public float fovModifierHandPrev;
-
-    public static float mcc$get$fovModifierHand(EntityRenderer e) {
-        return mcc$zoom("fov");
-    }
-
-    public static void mcc$set$fovModifierHand(EntityRenderer e, float value) {
-        mcc$zoom("fov", value);
-    }
-
-    public static float mcc$get$fovModifierHandPrev(EntityRenderer e) {
-        return mcc$zoom("oldFov");
-    }
-
-    public static void mcc$set$fovModifierHandPrev(EntityRenderer e, float value) {
-        mcc$zoom("oldFov", value);
-    }
-
-    private static float mcc$zoom(String field) {
-        return org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.get(net.minecraft.client.renderer.GameRenderer.class,
-                net.minecraft.client.Minecraft.getInstance().gameRenderer, field) instanceof Float f ? f : 1.0F;
-    }
-
-    private static void mcc$zoom(String field, float value) {
-        org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(net.minecraft.client.renderer.GameRenderer.class,
-                net.minecraft.client.Minecraft.getInstance().gameRenderer, field, value);
-    }
-
     /** Phantom: the colour of the fog of the last frame. */
     @Deprecated
     public float fogColorRed;
@@ -389,68 +352,6 @@ public class EntityRenderer implements legacyconnector.v1_7_10.net.minecraft.cli
 
     public static float mcc$get$fogColorBlue(EntityRenderer e) {
         return net.minecraft.client.renderer.FogRenderer.fogBlue;
-    }
-
-    public static void mcc$set$fogColorRed(EntityRenderer e, float value) {
-        net.minecraft.client.renderer.FogRenderer.fogRed = value;
-    }
-
-    public static void mcc$set$fogColorGreen(EntityRenderer e, float value) {
-        net.minecraft.client.renderer.FogRenderer.fogGreen = value;
-    }
-
-    public static void mcc$set$fogColorBlue(EntityRenderer e, float value) {
-        net.minecraft.client.renderer.FogRenderer.fogBlue = value;
-    }
-
-    /** Phantom: the light at the viewer as the fog follows it, washed out by the view distance. */
-    @Deprecated
-    public float fogColor1;
-
-    public static float mcc$get$fogColor1(EntityRenderer e) {
-        return org.kylebeep.legacyconnector.client.OldFogColor.followed(1.0F);
-    }
-
-    public static void mcc$set$fogColor1(EntityRenderer e, float value) {
-        org.kylebeep.legacyconnector.client.OldFogColor.follow(true, value);
-    }
-
-    /** Phantom: {@link #fogColor1} a tick ago. */
-    @Deprecated
-    public float fogColor2;
-
-    public static float mcc$get$fogColor2(EntityRenderer e) {
-        return org.kylebeep.legacyconnector.client.OldFogColor.followed(0.0F);
-    }
-
-    public static void mcc$set$fogColor2(EntityRenderer e, float value) {
-        org.kylebeep.legacyconnector.client.OldFogColor.follow(false, value);
-    }
-
-    /** Phantom: how far a boss darkens the sky, 0 to 1. */
-    @Deprecated
-    public float bossColorModifier;
-
-    public static float mcc$get$bossColorModifier(EntityRenderer e) {
-        return net.minecraft.client.Minecraft.getInstance().gameRenderer.getDarkenWorldAmount(1.0F);
-    }
-
-    public static void mcc$set$bossColorModifier(EntityRenderer e, float value) {
-        org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(net.minecraft.client.renderer.GameRenderer.class,
-                net.minecraft.client.Minecraft.getInstance().gameRenderer, "darkenWorldAmount", value);
-    }
-
-    /** Phantom: {@link #bossColorModifier} a tick ago. */
-    @Deprecated
-    public float bossColorModifierPrev;
-
-    public static float mcc$get$bossColorModifierPrev(EntityRenderer e) {
-        return net.minecraft.client.Minecraft.getInstance().gameRenderer.getDarkenWorldAmount(0.0F);
-    }
-
-    public static void mcc$set$bossColorModifierPrev(EntityRenderer e, float value) {
-        org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.set(net.minecraft.client.renderer.GameRenderer.class,
-                net.minecraft.client.Minecraft.getInstance().gameRenderer, "darkenWorldAmountO", value);
     }
 
     private legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.DynamicTexture mcc$lightmapTexture;

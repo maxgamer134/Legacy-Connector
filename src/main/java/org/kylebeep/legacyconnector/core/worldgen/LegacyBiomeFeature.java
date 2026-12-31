@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.core.worldgen;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import org.slf4j.LoggerFactory;
@@ -12,7 +13,7 @@ import org.slf4j.LoggerFactory;
  * biome's surface blocks and run its own decorator for the chunk. A second one ({@code legacy_vanilla_biome}) is added to the vanilla biomes a mod put
  * its own biome in the place of; a feature of its own, since a chunk can hold both kinds.
  */
-public class LegacyBiomeFeature extends OwnTurnFeature<NoneFeatureConfiguration> {
+public class LegacyBiomeFeature extends Feature<NoneFeatureConfiguration> {
     public interface Hook {
         boolean decorate(FeaturePlaceContext<NoneFeatureConfiguration> ctx);
     }

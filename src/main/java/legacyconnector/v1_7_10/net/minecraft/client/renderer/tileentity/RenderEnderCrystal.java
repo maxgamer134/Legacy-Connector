@@ -14,7 +14,6 @@ public class RenderEnderCrystal extends Render {
     }
 
     public void doRender(legacyconnector.v1_7_10.net.minecraft.entity.item.EntityEnderCrystal crystal, double x, double y, double z, float yaw, float partialTicks) {
-        bindTexture(enderCrystalTextures);
         if (legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.HostedVanillaDraw.applies(crystal)) {
             legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.HostedVanillaDraw.enderCrystal(
                     legacyconnector.v1_7_10.net.minecraft.entity.item.EntityEnderCrystal.mcc$get$innerRotation(crystal), x, y - crystal.mcc$yShift(), z, partialTicks);

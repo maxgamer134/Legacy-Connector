@@ -10,8 +10,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Data components of the layer for legacy items: the fluid a 1.20.1 {@code FluidHandlerItemStack} keeps in the stack's NBT is a component in 1.21.1, and the
- * handler needs a type to store it under. It marks the handlers of hosted mods, which go on using the stack's tag ({@link ItemFluidTag1201}); only stacks
- * saved by earlier builds of the layer have the component itself.
+ * handler needs a type to store it under.
  */
 public final class LegacyComponents {
     public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, "legacyconnector");

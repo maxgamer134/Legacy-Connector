@@ -800,19 +800,18 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         // a preview has no neighbours of the level to be populated with
         if (!(level instanceof WorldGenRegion region) || org.kylebeep.legacyconnector.core.worldgen.RegionChunks.inPreview()) {
             decorate(level, chunk);
-        } else {
-            org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.populate(this,
-                    org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.Game.V1_12_2, region, chunk, this::decorate, () -> {
-                        // populated with a neighbour already; what other chunks have put into it since goes in now
-                        WorldGenLevel previous = World.mcc$enterRegion(level);
-                        try {
-                            org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
-                        } finally {
-                            World.mcc$leaveRegion(previous);
-                        }
-                    }, populated -> {
-                        if (additions != null) additions.step(region, this, structures, chunk, populated);
-                    });
+        } else if (!org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.populate(this,
+                org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.Game.V1_12_2, region, chunk, this::decorate,
+                populated -> {
+                    if (additions != null) additions.step(region, this, structures, chunk, populated);
+                })) {
+            // populated with a neighbour already; what other chunks have put into it since goes in now
+            WorldGenLevel previous = World.mcc$enterRegion(level);
+            try {
+                org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
+            } finally {
+                World.mcc$leaveRegion(previous);
+            }
         }
     }
 

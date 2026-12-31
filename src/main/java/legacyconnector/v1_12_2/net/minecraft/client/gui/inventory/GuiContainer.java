@@ -196,11 +196,6 @@ public abstract class GuiContainer extends GuiScreen implements org.kylebeep.leg
         return pointX >= rectX - 1 && pointX < rectX + rectWidth + 1 && pointY >= rectY - 1 && pointY < rectY + rectHeight + 1;
     }
 
-    /** The light over the slot under the pointer, for the hosting screen: a GUI with its own {@code drawGradientRect} draws it. */
-    public final void mcc$highlight(Slot slot) {
-        drawGradientRect(slot.xPos, slot.yPos, slot.xPos + 16, slot.yPos + 16, -2130706433, -2130706433);
-    }
-
     /** {@link #isMouseOverSlot} for the hosting screen. */
     public final boolean mcc$overSlot(Slot slot, int mouseX, int mouseY) {
         return isMouseOverSlot(slot, mouseX, mouseY);

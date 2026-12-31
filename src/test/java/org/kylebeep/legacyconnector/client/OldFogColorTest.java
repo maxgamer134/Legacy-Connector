@@ -7,16 +7,6 @@ import org.junit.jupiter.api.Test;
 
 /** Values worked out from the bytecode of EntityRenderer.updateFogColor and updateRenderer (1.7.10, 1.12.2). */
 class OldFogColorTest {
-    /** {@code fogColor1 += (light * (1 - far) + far - fogColor1) * 0.1F}, a tick after a mod wrote 0.5 to it. */
-    @Test
-    void theLightIsFollowedOnFromWhatAModWrote() {
-        OldFogColor.follow(1, true, 0.5F, 0.25F);
-        assertEquals(0.5F, OldFogColor.brightness(1, 1.0F, 0.25F), 1.0E-5F);
-        OldFogColor.tick(1.0F, 1.0F);
-        assertEquals(0.5F, OldFogColor.brightness(1, 0.0F, 0.25F), 1.0E-5F);
-        assertEquals(0.55F, OldFogColor.brightness(1, 1.0F, 0.25F), 1.0E-5F);
-    }
-
     private static final float[] COLOR = {128 / 255.0F, 64 / 255.0F, 32 / 255.0F};
 
     @Test

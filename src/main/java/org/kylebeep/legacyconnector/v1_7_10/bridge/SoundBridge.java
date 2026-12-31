@@ -110,10 +110,6 @@ public final class SoundBridge {
             {"minecart.inside", "entity.minecart.inside"},
             {"note.bass", "block.note_block.bass"},
             {"random.hurt", "entity.player.hurt"},
-            {"damage.hurtflesh", "entity.player.hurt"}, // 1.2.5
-            {"mob.villager.default", "entity.villager.ambient"}, // 1.2.5 to 1.5.2
-            {"mob.villager.defaulthurt", "entity.villager.hurt"},
-            {"mob.villager.defaultdeath", "entity.villager.death"},
             {"game.potion.smash", "entity.splash_potion.break"},
             {"fireworks.blast", "entity.firework_rocket.blast"},
             {"fireworks.blast_far", "entity.firework_rocket.blast_far"},

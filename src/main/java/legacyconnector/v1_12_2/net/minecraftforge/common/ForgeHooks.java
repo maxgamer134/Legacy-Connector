@@ -72,10 +72,8 @@ public class ForgeHooks {
     }
 
     /** What is left in the crafting grid of an item used up in a recipe (a bucket of a milk bucket, nothing for most). */
-    /** Forge's loader of the advancements in the mods' jars, without those in the map already; true means an error (the game logged its own). */
-    public static boolean loadAdvancements(java.util.Map<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation,
-            legacyconnector.v1_12_2.net.minecraft.advancements.Advancement.Builder> map) {
-        legacyconnector.v1_12_2.net.minecraft.advancements.AdvancementManager.mcc$readMods(map);
+    /** Forge's advancement loader of the mod-jar advancements; true means an error. The game's advancements are data-driven: nothing to load. */
+    public static boolean loadAdvancements(java.util.Map<?, ?> map) {
         return false;
     }
 

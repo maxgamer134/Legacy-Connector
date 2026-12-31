@@ -68,15 +68,6 @@ class MobTypes1201Test {
     }
 
     @Test
-    void aMobsOwnAnswerAboutItsBreathCountsBothWays() {
-        assertTrue(MobTypes1201.breathes(false, false, true));
-        assertFalse(MobTypes1201.breathes(true, true, false), "an undead mob that drowns");
-        assertTrue(MobTypes1201.breathes(false, true, true));
-        assertTrue(MobTypes1201.breathes(true, false, false), "another mod's hook");
-        assertFalse(MobTypes1201.breathes(false, false, false));
-    }
-
-    @Test
     void theClassesThatBreathedUnderWater() throws Exception {
         assertTrue(MobTypes1201.breathingClass(Allocated.of(Turtle.class)));
         assertTrue(MobTypes1201.breathingClass(Allocated.of(Frog.class)));

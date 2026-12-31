@@ -1698,7 +1698,6 @@ public final class CoremodSites {
             return new int[] {cancelAsked, cancelAnswered};
         }
         private Class<?> result;
-        private boolean besideShim;
         private boolean plain;
         private boolean ofModel;
         private String constant;
@@ -1714,12 +1713,6 @@ public final class CoremodSites {
         /** Only hooks returning this type answer here (a place can be listed by hooks of other shapes, which stand for other changes). */
         public Site returns(Class<?> type) {
             this.result = type;
-            return this;
-        }
-
-        /** A place where the modern game does what the legacy method did without the shim's method being called: that one runs the hook as well when it is ({@link #taken}). */
-        public Site besideShim() {
-            this.besideShim = true;
             return this;
         }
 
@@ -2061,16 +2054,6 @@ public final class CoremodSites {
         return java.util.Collections.unmodifiableSet(LISTED.keySet());
     }
 
-    /** Whether the loader listed a hook anywhere in this method ({@code owner.name(}); a look through the whole list: for a constant or a registration. */
-    public static boolean lists(String method) {
-        return lists(LISTED.keySet(), method);
-    }
-
-    static boolean lists(java.util.Set<String> keys, String method) {
-        for (String key : keys) if (key.startsWith(method) || key.startsWith(SWAPPED) && key.startsWith(method, SWAPPED.length())) return true;
-        return false;
-    }
-
     /** Whether the loader listed any hook at all (cheap; false in a pack without coremods that patch Minecraft). */
     public static boolean any() {
         return !LISTED.isEmpty();
@@ -2178,8 +2161,10 @@ public final class CoremodSites {
         gameBus.addListener((net.neoforged.neoforge.event.server.ServerStartingEvent e) -> report());
     }
 
-    /** Makes every place there is (their classes make them when they are first used). */
-    private static void makeAll() {
+    /** One line: how many of the listed hooks have a place here. */
+    private static void report() {
+        if (!ready()) return;
+        CoremodSitesMobs.damageCurves();
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             Client.RENDER_PRE.listed();
             CoremodSitesClient.touch();
@@ -2203,43 +2188,6 @@ public final class CoremodSites {
         // every place exists now: a place that resolved its hooks earlier may hold one by its earlier key that a place made since asks for by its
         // real key; it resolves again so the hook runs at one place only
         for (Site s : SITES) if (!s.viaFallback.isEmpty()) s.hooks = null;
-    }
-
-    private static final java.util.concurrent.locks.ReentrantLock MAKING = new java.util.concurrent.locks.ReentrantLock();
-    private static volatile boolean allMade;
-
-    /**
-     * Whether a place, or the modern game itself, has this hook, so that the shim's method must not call it too; null while that is not known (the mods are
-     * not constructed yet, or the places are being made: another thread must not wait for them, it may hold a class they need).
-     */
-    static Boolean taken(String site, String owner, String name, String desc) {
-        if (!ready()) return null;
-        if (!allMade) {
-            if (MAKING.isHeldByCurrentThread() || !MAKING.tryLock()) return null;
-            try {
-                if (!allMade) makeAll();
-                allMade = true;
-            } finally {
-                MAKING.unlock();
-            }
-        }
-        if (CoremodSitesWorld.handledNatively(site)) return true;
-        String method = owner.replace('/', '.') + "." + name + desc;
-        for (Site s : List.copyOf(SITES)) {
-            if (s.besideShim) continue;
-            boolean here = false;
-            for (Listed l : s.listed) here |= l.site.equals(site) && l.owner.equals(owner) && l.name.equals(name) && l.desc.equals(desc);
-            if (!here || !s.active()) continue;
-            for (Bound b : s.bound()) if (b.name.equals(method)) return true;
-        }
-        return false;
-    }
-
-    /** One line: how many of the listed hooks have a place here. */
-    private static void report() {
-        if (!ready()) return;
-        CoremodSitesMobs.damageCurves();
-        makeAll();
         Map<String, Boolean> replayed = new HashMap<>();
         int sites = 0;
         for (Site s : SITES) {
@@ -2263,7 +2211,6 @@ public final class CoremodSites {
                     total--;
                     continue;
                 }
-                if (CoremodShimPlaces.has(l.site, l.owner, l.name, l.desc)) continue; // runs in the shim's method
                 if (CoremodSitesWorld.handledNatively(l.site)) handled.merge(l.site, 1, Integer::sum);
                 else missing.merge(l.site, 1, Integer::sum);
             }

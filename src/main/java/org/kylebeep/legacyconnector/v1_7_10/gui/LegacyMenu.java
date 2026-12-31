@@ -11,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge;
 
@@ -80,15 +79,6 @@ public class LegacyMenu extends AbstractContainerMenu {
     private boolean inClick;
 
     /** 1.7.10's click mode of a modern click type. */
-    public static int mcc$mode(ClickType type) {
-        return legacyMode(type);
-    }
-
-    /** Whether a click runs in it now. */
-    public boolean mcc$clicking() {
-        return inClick;
-    }
-
     private static int legacyMode(ClickType type) {
         return switch (type) {
             case PICKUP -> 0;
@@ -169,13 +159,6 @@ public class LegacyMenu extends AbstractContainerMenu {
         return PRE_1_5.get(cls);
     }
 
-    /** 1.2.5 and older {@code GuiContainer.drawScreen} called {@code super.drawScreen} last: their buttons lie over the foreground and the tooltip. */
-    public static boolean buttonsOnTop(Class<?> cls) {
-        var version = versionOf(cls);
-        return version == org.kylebeep.legacyconnector.api.LegacyVersion.V1_2_5 || version == org.kylebeep.legacyconnector.api.LegacyVersion.V1_1
-                || version == org.kylebeep.legacyconnector.api.LegacyVersion.V1_0;
-    }
-
     /** 1.4.7 and older containers have no click modes 4 (throw), 5 (drag split, arrived in 1.5) and 6 (collect). */
     static boolean isPreDragEra(org.kylebeep.legacyconnector.api.LegacyVersion version) {
         return version == org.kylebeep.legacyconnector.api.LegacyVersion.V1_4_7 || version == org.kylebeep.legacyconnector.api.LegacyVersion.V1_2_5 || version == org.kylebeep.legacyconnector.api.LegacyVersion.V1_3_2
@@ -231,10 +214,9 @@ public class LegacyMenu extends AbstractContainerMenu {
      */
     private static boolean isPhantom(legacyconnector.v1_7_10.net.minecraft.inventory.Slot slot) {
         try {
-            var method = Declared.publicMethod(slot.getClass(), "isPhantom");
+            var method = slot.getClass().getMethod("isPhantom");
             return method.getReturnType() == boolean.class && (boolean) method.invoke(slot);
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            org.kylebeep.legacyconnector.core.degraded.FailedCalls.reportUnlessMissing(slot.getClass(), "isPhantom() failed, the slot counts as a real one", e);
+        } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
     }

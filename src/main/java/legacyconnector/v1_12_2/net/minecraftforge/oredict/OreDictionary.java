@@ -187,7 +187,7 @@ public class OreDictionary {
     }
 
     /** Whether a mod took a stack that another version or a modern tag gives the name out of the name's list. */
-    public static synchronized boolean mcc$tookOut(String name, ItemStack stack) {
+    private static synchronized boolean mcc$tookOut(String name, ItemStack stack) {
         Integer id = NAME_TO_ID.get(name);
         return id != null && idToStack.get(id) instanceof OreList1122 list && list.tookOut(stack);
     }

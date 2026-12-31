@@ -71,8 +71,12 @@ public final class EventBridge1122 {
         WrittenBookRepairCommand1122.register(bus);
         org.kylebeep.legacyconnector.core.LegacyArrowKnockback.register(bus);
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.dropWaitingTicks());
-        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) -> serverTick(TickEvent.Phase.START));
-        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> serverTick(TickEvent.Phase.END));
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) -> {
+            if (wants(TickEvent.ServerTickEvent.class)) MinecraftForge.EVENT_BUS.mcc$postTick(new TickEvent.ServerTickEvent(TickEvent.Phase.START));
+        });
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+            if (wants(TickEvent.ServerTickEvent.class)) MinecraftForge.EVENT_BUS.mcc$postTick(new TickEvent.ServerTickEvent(TickEvent.Phase.END));
+        });
         bus.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Pre e) -> worldTick(e.getLevel(), TickEvent.Phase.START));
         bus.addListener((net.neoforged.neoforge.event.tick.LevelTickEvent.Post e) -> worldTick(e.getLevel(), TickEvent.Phase.END));
         bus.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre e) -> playerTick(e.getEntity(), TickEvent.Phase.START));
@@ -633,10 +637,6 @@ public final class EventBridge1122 {
 
     private static final org.kylebeep.legacyconnector.core.worldgen.ReloadWindow RELOAD = new org.kylebeep.legacyconnector.core.worldgen.ReloadWindow();
 
-    private static void serverTick(TickEvent.Phase phase) {
-        if (wants(TickEvent.ServerTickEvent.class)) org.kylebeep.legacyconnector.core.ExplicitLoads.inHandlers(() -> MinecraftForge.EVENT_BUS.mcc$postTick(new TickEvent.ServerTickEvent(phase)));
-    }
-
     /** 1.12.2 posted WorldTickEvent for server worlds (the client had ClientTickEvent). */
     private static void worldTick(net.minecraft.world.level.Level level, TickEvent.Phase phase) {
         if (!level.isClientSide() && phase == TickEvent.Phase.END && level instanceof net.minecraft.server.level.ServerLevel && org.kylebeep.legacyconnector.core.WorldRuns.now(level)) {
@@ -660,7 +660,7 @@ public final class EventBridge1122 {
         if (level.getServer() != null && RELOAD.open(level.getServer().getTickCount())) {
             org.kylebeep.legacyconnector.core.worldgen.LegacySearches.action(org.kylebeep.legacyconnector.core.worldgen.LegacySearches.Action.RELOAD,
                     () -> MinecraftForge.EVENT_BUS.mcc$postTick(event));
-        } else org.kylebeep.legacyconnector.core.ExplicitLoads.inHandlers(() -> MinecraftForge.EVENT_BUS.mcc$postTick(event));
+        } else MinecraftForge.EVENT_BUS.mcc$postTick(event);
     }
 
     private static void playerTick(net.minecraft.world.entity.player.Player p, TickEvent.Phase phase) {

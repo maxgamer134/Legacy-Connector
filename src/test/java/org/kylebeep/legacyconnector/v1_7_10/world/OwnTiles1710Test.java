@@ -154,18 +154,6 @@ class OwnTiles1710Test {
         assertEquals(crate, world.block);
     }
 
-    /** The view of a block the game is moving has no progress of its own: it saved 0, whatever the game's was. */
-    @Test
-    void aMovingBlockOfTheGameIsSavedWithItsProgress() throws ReflectiveOperationException {
-        var moving = new net.minecraft.world.level.block.piston.PistonMovingBlockEntity(net.minecraft.core.BlockPos.ZERO,
-                net.minecraft.world.level.block.Blocks.MOVING_PISTON.defaultBlockState(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),
-                net.minecraft.core.Direction.UP, true, false);
-        Allocated.set(moving, net.minecraft.world.level.block.piston.PistonMovingBlockEntity.class, "progressO", 0.5F);
-        var tag = new NBTTagCompound();
-        new TileEntityPiston(moving).writeToNBT(tag);
-        assertEquals(0.5F, tag.getFloat("progress"));
-    }
-
     public static class OwnChest extends BlockChest {
         IInventory inside;
 

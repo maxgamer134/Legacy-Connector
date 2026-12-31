@@ -99,8 +99,7 @@ public enum LegacyEnchantmentCategory {
     VANISHABLE {
         @Override
         public boolean canEnchant(Item i) {
-            return i instanceof LegacyVanishable || i instanceof BlockItem b && b.getBlock() instanceof LegacyVanishable
-                    || wearable(i) || BREAKABLE.canEnchant(i);
+            return wearable(i) || BREAKABLE.canEnchant(i);
         }
     };
 

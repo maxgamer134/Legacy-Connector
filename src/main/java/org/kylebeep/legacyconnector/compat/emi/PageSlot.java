@@ -62,18 +62,12 @@ class PageSlot extends SlotWidget {
 
     @Override
     protected void addSlotTooltip(List<ClientTooltipComponent> list) {
-        addLines(page, slot, shown(), list);
+        addLines(page, slot, list);
         super.addSlotTooltip(list);
     }
 
-    /** The item the slot shows now: EMI steps through a list by the second. */
-    protected net.minecraft.world.item.ItemStack shown() {
-        var stacks = slot.stacks();
-        return stacks.isEmpty() ? null : stacks.get(EmiSteps.now(stacks.size()));
-    }
-
-    static void addLines(NeiBridge.Recipe page, NeiBridge.Slot slot, net.minecraft.world.item.ItemStack shown, List<ClientTooltipComponent> list) {
-        for (var line : org.kylebeep.legacyconnector.core.PrivateUseColors.components(SlotExtras.tooltip(page, slot, shown))) {
+    static void addLines(NeiBridge.Recipe page, NeiBridge.Slot slot, List<ClientTooltipComponent> list) {
+        for (var line : org.kylebeep.legacyconnector.core.PrivateUseColors.components(SlotExtras.tooltip(page, slot))) {
             list.add(ClientTooltipComponent.create(line.getVisualOrderText()));
         }
     }

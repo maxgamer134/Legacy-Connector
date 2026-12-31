@@ -183,13 +183,15 @@ public final class Misc1165 {
 
     // ------------------------------------------------------------------ menus
 
-    /** 1.16's {@code clicked} answered a stack ({@link ClickResult1165}); 1.17's is void. */
+    /** 1.16 {@code clicked} answered the clicked slot's stack as it was before the click; 1.17's is void. */
     public static ItemStack clicked(net.minecraft.world.inventory.AbstractContainerMenu menu, int slotId, int button,
             net.minecraft.world.inventory.ClickType type, Player player) {
-        return ClickResult1165.around(menu, slotId, button, type, () -> menu.clicked(slotId, button, type, player));
+        ItemStack before = slotId >= 0 && slotId < menu.slots.size() ? menu.slots.get(slotId).getItem().copy() : ItemStack.EMPTY;
+        menu.clicked(slotId, button, type, player);
+        return before;
     }
 
-    /** The stack of a new item entity that is given its stack later. */
+    /** The value a {@code super.clicked(...)} answers in a legacy override (the caller rarely uses it). */
     public static ItemStack emptyStack() {
         return ItemStack.EMPTY;
     }

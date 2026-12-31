@@ -35,7 +35,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.kylebeep.legacyconnector.core.degraded.Degraded;
 import org.kylebeep.legacyconnector.core.degraded.DegradedOwners;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * {@code /legacyconnector probe}: writes {@code logs/legacyconnector-probe-<n>.txt} about what the player looks at (block, tile entity,
@@ -273,7 +272,7 @@ public final class ProbeCommand {
     private static void legacy(StringBuilder b, String label, Object modern) {
         Object legacy = null;
         try {
-            Method m = Declared.publicMethod(modern.getClass(), "legacy");
+            Method m = modern.getClass().getMethod("legacy");
             legacy = m.invoke(modern);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             // not an adapter

@@ -43,15 +43,14 @@ public final class ForgeTagHandler1165 {
     }
 
     /**
-     * Forge 36's {@code getCustomTagTypeNames()}: the registries besides blocks, items, fluids and entity types that have tags. Of the game's own Forge
-     * opted three in ({@code GameData}: potions, enchantments and block entity types), listed whether a data pack has a tag for them or not. A mod's
-     * registry named a tag folder when it was made; every registry has tags now, so a mod's is listed when it holds at least one.
+     * Forge 36's {@code getCustomTagTypeNames()}: the registries besides blocks, items, fluids and entity types whose tags are loaded (1.16 Forge
+     * opted registries in; every host registry has tags now, so these are the registries that hold at least one tag).
      */
     public static Set<ResourceLocation> getCustomTagTypeNames() {
-        Set<ResourceLocation> out = new java.util.LinkedHashSet<>(FORGE_TAG_TYPES);
+        Set<ResourceLocation> out = new java.util.LinkedHashSet<>();
         net.minecraft.core.registries.BuiltInRegistries.REGISTRY.forEach(r -> {
             ResourceLocation id = r.key().location();
-            if (!id.getNamespace().equals("minecraft") && !id.getNamespace().equals("neoforge") && r.getTagNames().findAny().isPresent()) out.add(id);
+            if (!VANILLA_TAG_TYPES.contains(id) && r.getTagNames().findAny().isPresent()) out.add(id);
         });
         return out;
     }
@@ -66,6 +65,6 @@ public final class ForgeTagHandler1165 {
         return out;
     }
 
-    private static final java.util.List<ResourceLocation> FORGE_TAG_TYPES = java.util.List.of(ResourceLocation.withDefaultNamespace("potion"),
-            ResourceLocation.withDefaultNamespace("enchantment"), ResourceLocation.withDefaultNamespace("block_entity_type"));
+    private static final Set<ResourceLocation> VANILLA_TAG_TYPES = Set.of(ResourceLocation.withDefaultNamespace("block"),
+            ResourceLocation.withDefaultNamespace("item"), ResourceLocation.withDefaultNamespace("fluid"), ResourceLocation.withDefaultNamespace("entity_type"));
 }

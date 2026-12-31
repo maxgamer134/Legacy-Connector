@@ -179,18 +179,8 @@ public final class LegacySlot extends Slot {
         legacy().onSlotChanged();
     }
 
-    /**
-     * 1.7.10 drew every slot and let it be clicked, one that cannot be hovered too: that one only had no light and no tooltip ({@link #isHighlightable}).
-     * A view of one of the game's own slots stands for what that one says.
-     */
     @Override
     public boolean isActive() {
-        var slot = legacy();
-        return !(slot instanceof MenuParts1710.ViewSlot || slot instanceof MenuParts1710.ResultView) || slot.canBeHovered();
-    }
-
-    @Override
-    public boolean isHighlightable() {
         return legacy().canBeHovered();
     }
 

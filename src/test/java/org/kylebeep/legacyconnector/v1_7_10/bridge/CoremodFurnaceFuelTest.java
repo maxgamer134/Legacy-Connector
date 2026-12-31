@@ -72,28 +72,6 @@ class CoremodFurnaceFuelTest {
         }
     }
 
-    /** What a shift-click on {@code stack} in the player's inventory leaves in the fuel slot. */
-    private static legacyconnector.v1_12_2.net.minecraft.item.Item shiftClicked(legacyconnector.v1_12_2.net.minecraft.item.Item item) {
-        var player = new legacyconnector.v1_12_2.net.minecraft.entity.player.InventoryPlayer(null);
-        player.setInventorySlotContents(9, new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(item));
-        var furnace = new legacyconnector.v1_12_2.net.minecraft.inventory.InventoryBasic("Furnace", false, 3);
-        new legacyconnector.v1_12_2.net.minecraft.inventory.ContainerFurnace(player, furnace).transferStackInSlot(null, 3);
-        var fuel = furnace.getStackInSlot(1);
-        return fuel.isEmpty() ? null : fuel.getItem();
-    }
-
-    /** 1.12.2's ContainerFurnace.transferStackInSlot asks TileEntityFurnace.isItemFuel. */
-    @Test
-    void aShiftClickOf1122AsksToo() throws Exception {
-        var diamond = legacyconnector.v1_12_2.net.minecraft.init.Items.DIAMOND;
-        assertNull(shiftClicked(diamond));
-        try (var hooked = BiomeAmounts1710.hook(CoremodSitesHeads.FUEL_1122,
-                CoremodFurnaceFuelTest.class.getMethod("isDiamond1122", legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class),
-                "(Lnet/minecraft/item/ItemStack;)Z", CoremodSites.ANSWERS + "true:1")) {
-            assertEquals(diamond, shiftClicked(diamond));
-        }
-    }
-
     @Test
     void of1122() throws Exception {
         var diamond = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.DIAMOND);

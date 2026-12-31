@@ -33,7 +33,7 @@ public class ChestGenHooks {
     private int countMax;
     private final ArrayList<WeightedRandomChestContent> contents = new ArrayList<>();
     /** Those of {@link #contents} that are the game's own. */
-    private final java.util.Set<WeightedRandomChestContent> mcc$ofTheGame = new it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet<>(); // by identity, in the order of the list
+    private final java.util.Set<WeightedRandomChestContent> mcc$ofTheGame = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     /** Weight of the game's own items in the list an entry was written for, where that is not 1.7.10's ({@code OldDungeons}). */
     private final Map<WeightedRandomChestContent, Integer> mcc$totals = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());

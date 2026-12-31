@@ -12,7 +12,6 @@ import net.minecraft.commands.functions.InstantiatedFunction;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerFunctionManager;
-import org.kylebeep.legacyconnector.core.commands.CommandRuns;
 
 /**
  * 1.20.1 command-function calls whose signatures changed in 1.21.1.
@@ -40,14 +39,14 @@ public final class CommandFunctionCompat {
      * way down. Recursion needs no guard of its own: the run stops at the game's command chain limit, and the answer is capped at that limit, where
      * 1.20.1's loop returned.
      * Called while a function is already running, 1.20.1 queued the call behind it and answered 0; so does this (the call runs after the current
-     * command, in the same run). Inside a command that no function runs, it has run when this returns. A function that cannot be instantiated runs nothing and answers 0.
+     * command, in the same run). A function that cannot be instantiated runs nothing and answers 0.
      */
     public static int executeForResult(
             ServerFunctionManager manager,
             CommandFunction<CommandSourceStack> function,
             CommandSourceStack source) {
-        if (CommandRuns.inFunction()) {
-            CommandRuns.behind(() -> manager.execute(function, source));
+        if (running()) {
+            manager.execute(function, source);
             return 0;
         }
         InstantiatedFunction<CommandSourceStack> instance;
@@ -58,7 +57,7 @@ public final class CommandFunctionCompat {
             return 0;
         }
         Count count = new Count(chainLimit(source));
-        CommandRuns.atOnce(() -> Commands.executeCommandInContext(source, context -> queue(context, instance, source, count)));
+        Commands.executeCommandInContext(source, context -> queue(context, instance, source, count));
         return count.result();
     }
 
@@ -111,14 +110,39 @@ public final class CommandFunctionCompat {
         return server == null ? 65536 : Math.max(1, server.getGameRules().getInt(net.minecraft.world.level.GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
     }
 
+    private static volatile java.lang.reflect.Field currentContext;
+
+    /** A function run is in progress on this thread (1.21.1's {@code Commands.CURRENT_EXECUTION_CONTEXT}). */
+    static boolean running() {
+        try {
+            return context().get() != null;
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ThreadLocal<Object> context() throws ReflectiveOperationException {
+        java.lang.reflect.Field f = currentContext;
+        if (f == null) {
+            f = Commands.class.getDeclaredField("CURRENT_EXECUTION_CONTEXT");
+            f.setAccessible(true);
+            currentContext = f;
+        }
+        return (ThreadLocal<Object>) f.get(null);
+    }
+
     /**
-     * {@link #executeForResult} for a caller that drops the number.
+     * 1.20.1 executed functions synchronously and returned a command count.
+     * 1.21.1 queues the work and returns void. Legacy callers that use the old
+     * integer result are not rewritten; the transformer only selects this helper
+     * when that result is immediately discarded.
      */
     public static void execute(
             ServerFunctionManager manager,
             CommandFunction<CommandSourceStack> function,
             CommandSourceStack source) {
-        executeForResult(manager, function, source);
+        manager.execute(function, source);
     }
 
     /** {@code new CommandFunction(id, entries)}: each entry is one action of the function; the queue of further steps is the game's own now. */

@@ -48,15 +48,9 @@ public final class NamedTag1171<T> implements Tag1171.Named<T> {
         return key.location();
     }
 
-    Registry<T> registry() {
-        return registry(key.registry());
-    }
-
-    /** The built-in registry of the name, else the current world's (enchantments come from data packs since 1.21); null when there is neither. */
     @SuppressWarnings("unchecked")
-    static <T> Registry<T> registry(ResourceKey<? extends Registry<T>> name) {
-        Registry<T> builtIn = (Registry<T>) BuiltInRegistries.REGISTRY.get(name.location());
-        return builtIn != null ? builtIn : (Registry<T>) org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries().registry(name).orElse(null);
+    Registry<T> registry() {
+        return (Registry<T>) BuiltInRegistries.REGISTRY.get(key.registry().location());
     }
 
     @Override

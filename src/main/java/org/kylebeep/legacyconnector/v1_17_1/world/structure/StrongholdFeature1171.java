@@ -96,10 +96,6 @@ public class StrongholdFeature1171 extends VanillaStructureFeature1171 {
 
         public void generatePieces(RegistryAccess registries, ChunkGenerator generator, StructureTemplateManager templates, int chunkX, int chunkZ, Biome biome,
                 NoneFeatureConfiguration config) {
-            org.kylebeep.legacyconnector.core.worldgen.PieceLayouts.alone(() -> layOut(generator, chunkX, chunkZ));
-        }
-
-        private void layOut(ChunkGenerator generator, int chunkX, int chunkZ) {
             int attempt = 0;
             StrongholdPieces.StartPiece start;
             do {

@@ -149,14 +149,12 @@ public final class ClientEvents1122 {
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> postPushOut());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal.mcc$countClouds());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickRenderer());
-        bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> MeshReplaced1122.look());
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog::keepFogColor);
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> ClientGui1122.tickManual());
         bus.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> ClientGui1122.leaveAssigned(e.getNewScreen()));
         bus.addListener((net.neoforged.neoforge.client.event.SelectMusicEvent e) -> {
-            var ticker = replacedMusic();
-            if (ticker != null) {
-                if (!ticker.mcc$leavesToGame() || !Minecraft1122.inGamesDimension()) e.setMusic(null);
+            if (replacedMusic() != null) {
+                e.setMusic(null);
                 return;
             }
             try {
@@ -828,11 +826,11 @@ public final class ClientEvents1122 {
 
     static net.minecraft.client.model.HumanoidModel.ArmPose modernPose(legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped.ArmPose pose) {
         if (pose == null) return net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
-        return switch (pose.name()) { // by name: a pose a mod added is none of these
-            case "ITEM" -> net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
-            case "BLOCK" -> net.minecraft.client.model.HumanoidModel.ArmPose.BLOCK;
-            case "BOW_AND_ARROW" -> net.minecraft.client.model.HumanoidModel.ArmPose.BOW_AND_ARROW;
-            default -> net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
+        return switch (pose) {
+            case EMPTY -> net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
+            case ITEM -> net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
+            case BLOCK -> net.minecraft.client.model.HumanoidModel.ArmPose.BLOCK;
+            case BOW_AND_ARROW -> net.minecraft.client.model.HumanoidModel.ArmPose.BOW_AND_ARROW;
         };
     }
 
@@ -898,69 +896,7 @@ public final class ClientEvents1122 {
         }
     }
 
-    /**
-     * Whether 1.12.2's own code draws this player: a mod put its renderer into {@code skinMap}, or another model into the renderer there. Until then the
-     * modern renderer draws it, with the mods' layers and what their event handlers leave.
-     */
-    static boolean drawnByMod(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager manager,
-            legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer renderer) {
-        return manager != null && renderer != null && (!manager.mcc$ownPlayerRenderer(renderer) || renderer.mcc$modelReplaced());
-    }
-
-    /**
-     * A player whose renderer a mod replaced: its {@code doRender} runs as 1.12.2 called it, and posts the events itself.
-     *
-     * @return false when it failed; the modern renderer goes on then
-     */
-    private static boolean drawByMod(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e,
-            legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager manager,
-            legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer renderer, boolean preDone, double[] at) {
-        if (!(EntityBridge1122.wrap(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer player)) return false;
-        float partial = e.getPartialTick();
-        LegacyEntityRenderer1122.updateView(manager, partial);
-        float yaw = net.minecraft.util.Mth.lerp(partial, e.getEntity().yRotO, e.getEntity().getYRot());
-        try {
-            legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
-            legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(0);
-            if (preDone) renderer.mcc$drawAfterPre(player, at[0], at[1], at[2], yaw, partial);
-            else renderer.doRender(player, at[0], at[1], at[2], yaw, partial);
-            return true;
-        } catch (RuntimeException | LinkageError ex) {
-            RenderErrors1122.report("running the player renderer " + renderer.getClass().getName(), ex);
-            return false;
-        } finally {
-            legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(-1);
-            legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
-        }
-    }
-
-    /** A replaced renderer has the whole player, before any legacy handler is asked. */
-    private static boolean drawnWhole(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e) {
-        var manager = legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager.mcc$made();
-        if (manager == null) return false; // no mod has seen it
-        var renderer = playerRenderer(e.getEntity());
-        if (renderer == null || manager.mcc$ownPlayerRenderer(renderer)) {
-            // the model was replaced and no handler has to be asked first
-            if (!drawnByMod(manager, renderer) || wants(RenderPlayerEvent.Pre.class) || wants(RenderPlayerEvent.Specials.Pre.class)) return false;
-        }
-        float partial = e.getPartialTick();
-        var frame = EntityFrame.open(e.getPoseStack(), e.getEntity(), partial, moved(e.getRenderer(), e.getEntity(), partial));
-        RenderContext.beginWorld(frame.pose(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
-        RenderContext.setCull(true);
-        try (frame) {
-            boolean drawn = drawByMod(e, manager, renderer, false, frame.at());
-            if (drawn) {
-                org.kylebeep.legacyconnector.core.client.LegacyShadows.forward(e.getRenderer(), renderer, renderer.mcc$shadowSize());
-                e.setCanceled(true);
-            }
-            return drawn;
-        } finally {
-            RenderContext.end();
-        }
-    }
-
     private static void onPlayerPre(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e) {
-        if (drawnWhole(e)) return;
         if (!wants(RenderPlayerEvent.Pre.class) && !wants(RenderPlayerEvent.Specials.Pre.class)) {
             // the legacy model keeps what a Post handler hid for the next player drawn (a mask that covers the head)
             if ((wants(RenderPlayerEvent.Post.class) || wants(RenderPlayerEvent.Specials.Post.class)) && playerRenderer(e.getEntity()) instanceof
@@ -981,12 +917,6 @@ public final class ClientEvents1122 {
             boolean canceled = post(new RenderPlayerEvent.Pre(player, renderer, partial, at[0], at[1], at[2]), "player render");
             if (renderer != null) org.kylebeep.legacyconnector.core.client.LegacyShadows.forward(e.getRenderer(), renderer, renderer.mcc$shadowSize());
             if (canceled) {
-                e.setCanceled(true);
-                return;
-            }
-            // 1.12.2 drew the model the renderer had after this event: a handler that puts its own there sees it drawn
-            if (drawnByMod(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager.mcc$made(), renderer)
-                    && drawByMod(e, legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager.mcc$made(), renderer, true, at)) {
                 e.setCanceled(true);
                 return;
             }
@@ -1271,9 +1201,8 @@ public final class ClientEvents1122 {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (!Client1122.present() || mc.level == null || mc.isPaused() || mc.getCameraEntity() == null) return;
         var eyes = net.minecraft.core.BlockPos.containing(mc.getCameraEntity().getEyePosition());
-        var renderer = legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.mcc$instance();
-        renderer.mcc$tick(mc.level.getLightLevelDependentMagicValue(eyes), mc.options.renderDistance().get(), mc.gameRenderer);
-        renderer.mcc$smooth(mc.options.smoothCamera, mc.options.sensitivity().get().floatValue());
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.EntityRenderer.mcc$instance()
+                .mcc$tick(mc.level.getLightLevelDependentMagicValue(eyes), mc.options.renderDistance().get(), mc.gameRenderer);
     }
 
     private static void onCamera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
@@ -1394,25 +1323,9 @@ public final class ClientEvents1122 {
     }
 
     private static void onInput(net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) {
+        if (!wants(InputUpdateEvent.class)) return;
         if (!(EntityBridge1122.wrap(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
-        var own = player instanceof legacyconnector.v1_12_2.net.minecraft.client.entity.EntityPlayerSP self ? self.mcc$steered() : null;
-        if (own != null) {
-            try {
-                own.updatePlayerMoveState();
-            } catch (RuntimeException | LinkageError ex) {
-                RenderErrors1122.report("a legacy movement input", ex);
-                own = null;
-            }
-        }
-        if (wants(InputUpdateEvent.class)) {
-            var games = player instanceof legacyconnector.v1_12_2.net.minecraft.client.entity.EntityPlayerSP self ? self.mcc$gamesInput(e.getInput())
-                    : legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$of(e.getInput());
-            post(new InputUpdateEvent(player, own != null ? own : games), "input update");
-        }
-        if (own != null) {
-            boolean slow = e.getEntity() instanceof net.minecraft.client.player.LocalPlayer local && local.isMovingSlowly();
-            own.mcc$steer(e.getInput(), slow, (float) e.getEntity().getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SNEAKING_SPEED));
-        }
+        post(new InputUpdateEvent(player, legacyconnector.v1_12_2.net.minecraft.util.MovementInput.mcc$of(e.getInput())), "input update");
     }
 
     private static void onScreenshot(net.neoforged.neoforge.client.event.ScreenshotEvent e) {

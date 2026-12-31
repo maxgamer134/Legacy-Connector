@@ -42,9 +42,6 @@ public class GuiButton extends Gui {
         if (gui != null) gui.blitSprite(SPRITES.get(hoverState != 0, hoverState == 2), x, y, width, height);
     }
 
-    /** Buttons that draw the rectangles of their face in a way of their own. */
-    private static final ClassValue<Boolean> OWN_RECT = Gui.mcc$overrides(Gui.class, "drawTexturedModalRect", int.class, int.class, int.class, int.class, int.class, int.class);
-
     public int getHoverState(boolean hovered) {
         return !enabled ? 0 : hovered ? 2 : 1;
     }
@@ -54,18 +51,10 @@ public class GuiButton extends Gui {
         var gui = RenderContext.gui();
         if (gui == null) return;
         hovered = mouseX >= xPosition && mouseY >= yPosition && mouseX < xPosition + width && mouseY < yPosition + height;
-        int state = getHoverState(hovered);
+        mcc$drawBackground(getHoverState(hovered), xPosition, yPosition, width, height);
         // 1.7.10 drew the background from widgets.png and left it bound (white): slider buttons draw their knob from it in mouseDragged
         mc.getTextureManager().bindTexture(buttonTextures);
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        if (height == 20 && width <= 200 && width % 2 == 0 || OWN_RECT.get(getClass())) {
-            drawTexturedModalRect(xPosition, yPosition, 0, 46 + state * 20, width / 2, height);
-            drawTexturedModalRect(xPosition + width / 2, yPosition, 200 - width / 2, 46 + state * 20, width / 2, height);
-        } else {
-            // the two halves of the sheet's 200x20 button do not make one of this size: today's does
-            mcc$drawBackground(state, xPosition, yPosition, width, height);
-            mc.getTextureManager().bindTexture(buttonTextures);
-        }
         mouseDragged(mc, mouseX, mouseY);
         int color = packedFGColour != 0 ? packedFGColour : !enabled ? 10526880 : hovered ? 16777120 : 14737632;
         drawCenteredString(mc.fontRenderer, displayString, xPosition + width / 2, yPosition + (height - 8) / 2, color);

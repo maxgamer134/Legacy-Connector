@@ -24,9 +24,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -74,49 +72,6 @@ class NetherAdditionsTest {
         List<HolderSet<PlacedFeature>> steps = List.of(HolderSet.direct(List.of()), HolderSet.direct(all));
         assertEquals(List.of(List.of(), List.of(4, 5, 6, 7, 8)), numbers(NetherAdditions.select(steps, false)), "1.7.10");
         assertEquals(List.of(List.of(), List.of(5, 6, 7, 8)), numbers(NetherAdditions.select(steps, true)), "1.12.2 makes the magma itself");
-    }
-
-    /** The mobs of the old game's own Nether are the mod's to decide; those that came later walk in its land with the weights they have in the game. */
-    @Test
-    void theMobsTheOldNetherDidNotHaveCome() throws Exception {
-        var biome = OwnLandForTests.netherMobs(new SpawnerData(EntityType.HOGLIN, 7, 1, 1));
-        var monsters = net.minecraft.world.entity.MobCategory.MONSTER;
-        assertEquals(List.of("enderman 1 4-4", "piglin 15 4-4"), said(new NetherAdditions(biome, false).mobs(monsters)), "1.7.10");
-        assertEquals(List.of("piglin 15 4-4"), said(new NetherAdditions(biome, true).mobs(monsters)), "1.12.2");
-        for (boolean magma : new boolean[] {false, true}) {
-            assertEquals(List.of("strider 60 1-2"), said(new NetherAdditions(biome, magma).mobs(net.minecraft.world.entity.MobCategory.CREATURE)));
-        }
-        // the spawner looks the chosen entry up again, by identity
-        assertSame(new NetherAdditions(biome, true).mobs(monsters).get(0), new NetherAdditions(biome, true).mobs(monsters).get(0));
-    }
-
-    private static List<String> said(List<SpawnerData> mobs) {
-        return mobs.stream().map(d -> EntityType.getKey(d.type).getPath() + " " + d.getWeight().asInt() + " " + d.minCount + "-" + d.maxCount).toList();
-    }
-
-    /** Both versions' generators take what they add from here; without the line in the file it is what the file says by itself. */
-    @Test
-    void theSettingDecidesWhetherAnythingIsAdded() throws Exception {
-        var biomes = new MappedRegistry<Biome>(Registries.BIOME, Lifecycle.stable());
-        biomes.register(net.minecraft.world.level.biome.Biomes.NETHER_WASTES, OwnLandForTests.biome().value(), RegistrationInfo.BUILT_IN);
-        var values = org.kylebeep.legacyconnector.core.LegacyConfig.class.getDeclaredField("values");
-        values.setAccessible(true);
-        Object before = values.get(null);
-        try {
-            for (boolean magma : new boolean[] {false, true}) {
-                var file = new java.util.Properties();
-                values.set(null, file);
-                String written = org.kylebeep.legacyconnector.core.LegacyConfig.entries().stream().filter(e -> e.key().equals("dimensions.replacedNetherAdditions"))
-                        .findFirst().orElseThrow().defaultValue();
-                assertEquals(Boolean.parseBoolean(written), NetherAdditions.of(biomes, magma) != null, "no line, magma " + magma);
-                file.setProperty("dimensions.replacedNetherAdditions", "false");
-                org.junit.jupiter.api.Assertions.assertNull(NetherAdditions.of(biomes, magma), "off, magma " + magma);
-                file.setProperty("dimensions.replacedNetherAdditions", "true");
-                assertSame(biomes.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.NETHER_WASTES), NetherAdditions.of(biomes, magma).biome());
-            }
-        } finally {
-            values.set(null, before);
-        }
     }
 
     /** Two modifiers may add one feature to the biome. Another of the same kind is a feature of its own. */

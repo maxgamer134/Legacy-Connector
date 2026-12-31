@@ -93,7 +93,7 @@ class VanillaOreForms1710Test {
         assertTrue(flint.getInput().stream().anyMatch(c -> c instanceof ItemStack s && s.getItem() == Items.flint));
     }
 
-    /** Stairs, glass panes... are excluded; planks from logs, bread and paper have no such ingredient. */
+    /** Stairs, stone slabs, glass panes... are excluded; planks from logs, bread and paper have no such ingredient. */
     @Test
     void whatForgeLeftAloneStaysPlain() {
         for (var block : List.of(Blocks.oak_stairs, Blocks.dark_oak_stairs, Blocks.stone_stairs, Blocks.cobblestone_wall, Blocks.glass_pane, Blocks.lapis_block)) {
@@ -101,33 +101,6 @@ class VanillaOreForms1710Test {
         }
         for (Item item : List.of(Items.bread, Items.paper, Items.cookie)) assertTrue(one(item) instanceof ShapedRecipes || one(item) instanceof ShapelessRecipes);
         for (IRecipe r : making(Item.getItemFromBlock(Blocks.planks))) assertFalse(r instanceof ShapedOreRecipe || r instanceof ShapelessOreRecipe);
-    }
-
-    /** The exclusion of the stone slabs has any metadata, which Forge's question took for a number: their recipes were replaced like the others. */
-    @Test
-    void stoneSlabsWereReplaced() {
-        var cobble = making(Item.getItemFromBlock(Blocks.stone_slab)).stream().filter(r -> r.getRecipeOutput().getItemDamage() == 3).toList();
-        assertFalse(cobble.isEmpty());
-        ShapedOreRecipe slab = assertInstanceOf(ShapedOreRecipe.class, cobble.get(0));
-        for (Object cell : slab.getInput()) assertTrue(lists(cell, Item.getItemFromBlock(Blocks.cobblestone), 0));
-    }
-
-    private static long any(Object[] cells, net.minecraft.world.level.block.Block block) {
-        var item = ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(block)).getItem();
-        return java.util.Arrays.stream(cells).filter(c -> c instanceof ItemStack s && s.getItem() == item && s.getItemDamage() == 32767).count();
-    }
-
-    /** The game's recipes named glass and glowstone as blocks, a stack of any metadata, which is not the one in Forge's table. */
-    @Test
-    void glassNamedAsABlockStayed() {
-        ShapedRecipes beacon = assertInstanceOf(ShapedRecipes.class, one(Item.getItemFromBlock(Blocks.beacon)));
-        assertEquals(5, any(beacon.recipeItems, net.minecraft.world.level.block.Blocks.GLASS));
-        ShapedRecipes bottle = assertInstanceOf(ShapedRecipes.class, one(Items.glass_bottle));
-        assertEquals(3, any(bottle.recipeItems, net.minecraft.world.level.block.Blocks.GLASS));
-        ShapedOreRecipe lamp = assertInstanceOf(ShapedOreRecipe.class, one(Item.getItemFromBlock(Blocks.redstone_lamp)));
-        assertEquals(1, any(lamp.getInput(), net.minecraft.world.level.block.Blocks.GLOWSTONE));
-        ShapedOreRecipe stained = assertInstanceOf(ShapedOreRecipe.class, one(Item.getItemFromBlock(Blocks.stained_glass)));
-        assertEquals(8, java.util.Arrays.stream(stained.getInput()).filter(c -> lists(c, Item.getItemFromBlock(Blocks.glass), 0)).count());
     }
 
     /** Forge took the replaced recipes out and added the ore recipes at the end: a walk meets the slab of spruce planks before the oak one, which takes any planks. */

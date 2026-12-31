@@ -75,26 +75,6 @@ class SpawnerEntities1710Test {
                 0.5, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), read);
     }
 
-    private static String mob(SpawnerBlockEntity block) {
-        return block.getSpawner().save(new CompoundTag()).getCompound("SpawnData").getCompound("entity").getString("id");
-    }
-
-    /** getEntityNameToSpawn: the entry goes before the name, and the name counts again once the entry is taken away. */
-    @Test
-    void theEntryGoesBeforeTheName() {
-        SpawnerBlockEntity block = new SpawnerBlockEntity(BlockPos.ZERO, Blocks.SPAWNER.defaultBlockState());
-        MobSpawnerBaseLogic logic = new MobSpawnerBaseLogic(block);
-        logic.setRandomEntity(logic.new WeightedRandomMinecart(armed(), "Skeleton"));
-        logic.setEntityName("Zombie");
-        assertEquals("Skeleton", logic.getEntityNameToSpawn());
-        assertEquals("minecraft:skeleton", mob(block));
-        logic.setRandomEntity(null);
-        assertEquals("Zombie", logic.getEntityNameToSpawn());
-        assertEquals("minecraft:zombie", mob(block));
-        logic.setEntityName("Spider");
-        assertEquals("minecraft:spider", mob(block));
-    }
-
     @Test
     void theGamesSpawnerIsGivenTheWholeMob() {
         SpawnerBlockEntity block = new SpawnerBlockEntity(BlockPos.ZERO, Blocks.SPAWNER.defaultBlockState());

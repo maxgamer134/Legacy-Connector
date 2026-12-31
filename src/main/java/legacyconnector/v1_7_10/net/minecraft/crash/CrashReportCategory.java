@@ -15,25 +15,19 @@ public class CrashReportCategory {
         this.name = name;
     }
 
-    /** The original's {@code CrashReportCategory.Entry}. */
-    private static String mcc$text(Object value) {
-        if (value == null) return "~~NULL~~";
-        return value instanceof Throwable t ? "~~ERROR~~ " + t.getClass().getSimpleName() + ": " + t.getMessage() : value.toString();
-    }
-
     Map<String, String> mcc$sections() {
         return sections;
     }
 
     public void addCrashSection(String key, Object value) {
-        sections.put(key, mcc$text(value));
+        sections.put(key, String.valueOf(value));
     }
 
     public void addCrashSectionCallable(String key, Callable<?> callable) {
         try {
             addCrashSection(key, callable.call());
-        } catch (Throwable e) {
-            addCrashSectionThrowable(key, e);
+        } catch (Exception e) {
+            sections.put(key, "~~ERROR~~ " + e);
         }
     }
 

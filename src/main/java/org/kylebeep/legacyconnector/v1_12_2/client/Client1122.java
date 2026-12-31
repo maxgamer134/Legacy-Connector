@@ -239,7 +239,6 @@ public final class Client1122 {
         CustomModels1122.setBaking(event.getModels());
         var textureGetter = event.getTextureGetter();
         Sprites1122.setBaking(id -> textureGetter.apply(new net.minecraft.client.resources.model.Material(TextureAtlas.LOCATION_BLOCKS, id)));
-        StateLooks1122.begin(textureGetter);
         STITCH_POST.beforeBake(() -> TextureMap.mcc$blocks().mcc$place(Sprites1122::sprite));
         try {
             CustomModels1122.bakeInto(event.getModels());

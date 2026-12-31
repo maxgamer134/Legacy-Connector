@@ -7,7 +7,6 @@ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.resources.ResourceLocation;
-import org.kylebeep.legacyconnector.compat.waila.ProviderCalls;
 import org.kylebeep.legacyconnector.compat.waila.WailaBridge;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
@@ -27,7 +26,8 @@ final class LegacyWailaData1710 implements IServerDataProvider<BlockAccessor> {
 
     @Override
     public void appendServerData(net.minecraft.nbt.CompoundTag data, BlockAccessor accessor) {
-        TileEntity te = tile(accessor);
+        if (!(accessor.getBlockEntity() instanceof LegacyBlockEntity be)) return;
+        TileEntity te = be.legacy();
         if (te == null) return;
         Block block = BlockBridge.legacyBlock(accessor.getBlockState());
         try {
@@ -38,8 +38,7 @@ final class LegacyWailaData1710 implements IServerDataProvider<BlockAccessor> {
             var pos = accessor.getPosition();
             for (var r : WailaBridge.INSTANCE.nbt) {
                 if (!matches(r, block, te)) continue;
-                NBTTagCompound before = tag;
-                NBTTagCompound out = ProviderCalls.ask(r.provider(), null, () -> r.provider().getNBTData(player, te, before, world, pos.getX(), pos.getY(), pos.getZ()));
+                NBTTagCompound out = r.provider().getNBTData(player, te, tag, world, pos.getX(), pos.getY(), pos.getZ());
                 if (out != null) tag = out;
             }
             data.put(DATA_KEY, tag.mcc$modern());
@@ -50,9 +49,8 @@ final class LegacyWailaData1710 implements IServerDataProvider<BlockAccessor> {
 
     @Override
     public boolean shouldRequestData(BlockAccessor accessor) {
-        if (WailaBridge.INSTANCE.nbt.isEmpty()) return false;
-        TileEntity te = tile(accessor);
-        if (te == null) return false;
+        if (WailaBridge.INSTANCE.nbt.isEmpty() || !(accessor.getBlockEntity() instanceof LegacyBlockEntity be)) return false;
+        TileEntity te = be.legacy();
         Block block = BlockBridge.legacyBlock(accessor.getBlockState());
         for (var r : WailaBridge.INSTANCE.nbt) if (matches(r, block, te)) return true;
         return false;
@@ -78,7 +76,7 @@ final class LegacyWailaData1710 implements IServerDataProvider<BlockAccessor> {
                 EntityPlayerMP player = EntityBridge.wrap(accessor.getPlayer()) instanceof EntityPlayerMP p ? p : null;
                 for (var r : WailaBridge.INSTANCE.entityNbt) {
                     if (!r.target().isInstance(entity)) continue;
-                    NBTTagCompound before = tag, out = ProviderCalls.ask(r.provider(), null, () -> r.provider().getNBTData(player, entity, before, world));
+                    NBTTagCompound out = r.provider().getNBTData(player, entity, tag, world);
                     if (out != null) tag = out;
                 }
                 data.put(DATA_KEY, tag.mcc$modern());
@@ -98,19 +96,6 @@ final class LegacyWailaData1710 implements IServerDataProvider<BlockAccessor> {
         @Override
         public ResourceLocation getUid() {
             return ENTITY_DATA;
-        }
-    }
-
-    /** The tile entity a 1.7.10 world names at the block: a mod's own, or the 1.7.10 view of one of the game's, for which mods register as well. */
-    static TileEntity tile(BlockAccessor accessor) {
-        if (accessor.getBlockEntity() instanceof LegacyBlockEntity be) return be.legacy();
-        if (accessor.getBlockEntity() == null) return null;
-        try {
-            var pos = accessor.getPosition();
-            World world = World.mcc$wrap(accessor.getLevel());
-            return world == null ? null : world.getTileEntity(pos.getX(), pos.getY(), pos.getZ());
-        } catch (RuntimeException | LinkageError e) {
-            return null;
         }
     }
 

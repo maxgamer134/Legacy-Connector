@@ -20,12 +20,6 @@ class SavedDataSharedNameTest {
     private static final String NAME = "TwoMagics-Networks";
     @TempDir
     Path world;
-
-    /** Reading a file queues a clean-up of the folder too: it fails once the folder is gone, in whichever test waits for the IO worker next. */
-    @AfterEach
-    void finishFileWork() {
-        net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
-    }
     private java.util.function.Predicate<String> before;
 
     @BeforeEach

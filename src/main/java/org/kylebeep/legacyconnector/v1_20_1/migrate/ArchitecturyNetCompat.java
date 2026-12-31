@@ -14,7 +14,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.kylebeep.legacyconnector.core.network.LegacyNetwork;
 import org.kylebeep.legacyconnector.core.network.LegacyPayload;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -127,7 +126,7 @@ public final class ArchitecturyNetCompat {
         }
         try {
             Object adaptor = ((java.util.function.Supplier<?>) a.adaptor().get(null)).get();
-            Method contextOf = Declared.publicMethod(adaptor.getClass(), "context", Player.class, IPayloadContext.class, boolean.class);
+            Method contextOf = adaptor.getClass().getMethod("context", Player.class, IPayloadContext.class, boolean.class);
             contextOf.setAccessible(true);
             Object packetContext = contextOf.invoke(adaptor, context.player(), context, true);
             Object buf = a.payload().newInstance(new CustomPacketPayload.Type<>(id), payload.data());

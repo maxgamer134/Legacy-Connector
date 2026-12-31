@@ -89,4 +89,8 @@ public class ShapelessRecipeHandler extends TemplateRecipeHandler {
     public Class<? extends GuiContainer> getGuiClass() {
         return null;
     }
+
+    @Override
+    public void loadCraftingRecipes(String outputId, Object... results) {
+    }
 }

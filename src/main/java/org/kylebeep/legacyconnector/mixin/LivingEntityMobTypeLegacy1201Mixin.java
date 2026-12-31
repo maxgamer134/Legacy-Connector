@@ -35,18 +35,9 @@ public abstract class LivingEntityMobTypeLegacy1201Mixin {
                 && LegacyQueries1201.legacyUndead((LivingEntity) (Object) this)) cir.setReturnValue(false);
     }
 
-    /** 1.20.1's {@code canBreatheUnderwater()}, which mods override (mc-overrides.tsv; 1.21.1's is final). */
-    public boolean lc$breathesUnderwater() {
-        return MobTypes1201.breathes((LivingEntity) (Object) this);
-    }
-
-    /**
-     * Undead breathed under water, and so did the classes of the game that said so ({@code canBreatheUnderwater()} of 1.20.1); 1.21.1 asks a type tag. A mod's
-     * mob with an answer of its own is asked, and its no counts too.
-     */
+    /** Undead breathed under water, and so did the classes of the game that said so ({@code canBreatheUnderwater()} of 1.20.1); 1.21.1 asks a type tag. */
     @Inject(method = "canBreatheUnderwater", at = @At("RETURN"), cancellable = true)
     private void legacyconnector$legacyBreathing(CallbackInfoReturnable<Boolean> cir) {
-        boolean now = cir.getReturnValueZ(), answer = MobTypes1201.breathes(now, MobTypes1201.breathes((LivingEntity) (Object) this), this.lc$breathesUnderwater());
-        if (answer != now) cir.setReturnValue(answer);
+        if (!cir.getReturnValueZ() && MobTypes1201.breathesUnderwater((LivingEntity) (Object) this)) cir.setReturnValue(true);
     }
 }

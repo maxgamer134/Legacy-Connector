@@ -21,10 +21,7 @@ public class WeightedSpawnerEntity extends WeightedRandom.Item {
         this.nbt = nbtIn;
     }
 
-    /** An entity without an id is a pig, and an id without a namespace is the game's: both are written into the entry's own data. */
     public NBTTagCompound toCompoundTag() {
-        if (!nbt.hasKey("id", 8)) nbt.setString("id", "minecraft:pig");
-        else if (!nbt.getString("id").contains(":")) nbt.setString("id", new ResourceLocation(nbt.getString("id")).toString());
         NBTTagCompound tag = new NBTTagCompound();
         tag.setTag("Entity", nbt);
         tag.setInteger("Weight", itemWeight);

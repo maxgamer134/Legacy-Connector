@@ -11,7 +11,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
 import org.kylebeep.legacyconnector.core.LegacyMods;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 import org.slf4j.Logger;
@@ -92,7 +91,7 @@ public final class DragonApiEvents {
         if (ev == null) return planned;
         SHORE.send(ev);
         try {
-            return Declared.publicField(ev.getClass(), "beachIDToPlace").getInt(ev);
+            return ev.getClass().getField("beachIDToPlace").getInt(ev);
         } catch (ReflectiveOperationException e) {
             return planned;
         }

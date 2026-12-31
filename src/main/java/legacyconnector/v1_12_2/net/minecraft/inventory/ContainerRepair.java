@@ -128,8 +128,8 @@ public class ContainerRepair extends Container {
         ItemStack first = inputSlots.getStackInSlot(0);
         if (p == null || first.isEmpty()) {
             outputSlot.setInventorySlotContents(0, ItemStack.EMPTY);
-            // materialCost stays, as in 1.12.2: taking the result empties the first place, and this runs, before the material is counted out
             maximumCost = 0;
+            materialCost = 0;
             detectAndSendChanges();
             return;
         }

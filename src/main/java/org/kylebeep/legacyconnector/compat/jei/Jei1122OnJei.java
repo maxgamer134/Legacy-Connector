@@ -22,7 +22,6 @@ import net.minecraft.client.gui.components.EditBox;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Host.Helpers;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Host.Page;
 import org.kylebeep.legacyconnector.compat.jei.Jei1122Host.Recipe;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 
@@ -372,7 +371,7 @@ final class Jei1122OnJei implements Jei1122Viewer {
     /** The API only tells the ingredient under the real mouse, without its place; JEI's own class takes a position. */
     private static ClickedIngredient<?> at(Object overlay, int mouseX, int mouseY, ITypedIngredient<?> underMouse) {
         try {
-            var found = (Stream<?>) Declared.publicMethod(overlay.getClass(), "getIngredientUnderMouse", double.class, double.class).invoke(overlay, (double) mouseX, (double) mouseY);
+            var found = (Stream<?>) overlay.getClass().getMethod("getIngredientUnderMouse", double.class, double.class).invoke(overlay, (double) mouseX, (double) mouseY);
             Object clickable = found.findFirst().orElse(null);
             if (clickable == null) return null;
             Class<?> type = Class.forName("mezz.jei.gui.input.IClickableIngredientInternal", false, overlay.getClass().getClassLoader());

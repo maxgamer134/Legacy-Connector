@@ -25,12 +25,11 @@ public final class VanillaMenus1710 {
         if (level == null) level = sp.level();
         BlockPos pos = new BlockPos(x, y, z);
         ContainerLevelAccess access = ContainerLevelAccess.create(level, pos);
-        var window = new SimpleMenuProvider((id, inv, p) -> new CraftingMenu(id, inv, access) {
+        sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new CraftingMenu(id, inv, access) {
             @Override
             public boolean stillValid(Player who) {
                 return who.distanceToSqr(x + 0.5D, y + 0.5D, z + 0.5D) <= 64.0D;
             }
-        }, Component.translatable("container.crafting"));
-        org.kylebeep.legacyconnector.core.PlayerCalls.Asked.clicking(new org.kylebeep.legacyconnector.core.PlayerCalls.Asked.Table(pos), () -> sp.openMenu(window));
+        }, Component.translatable("container.crafting")));
     }
 }

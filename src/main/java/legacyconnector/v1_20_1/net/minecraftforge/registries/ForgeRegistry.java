@@ -199,7 +199,7 @@ public abstract class ForgeRegistry<V> implements IForgeRegistryInternal<V>, IFo
     public V getRaw(ResourceLocation k) {
         if (k == null) return null;
         Registry<V> r = mcc$registryOrNull();
-        if (r != null && org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultKey(r) != null && !org.kylebeep.legacyconnector.core.host.HostRegistries.has(r, k)) return null;
+        if (r != null && org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.defaultKey(r) != null && !r.containsKey(k)) return null;
         if (r == null && org.kylebeep.legacyconnector.v1_20_1.migrate.RoundCompat.droppedDefault(mcc$key()) != null && !containsKey(k)) return null;
         return getValue(k);
     }

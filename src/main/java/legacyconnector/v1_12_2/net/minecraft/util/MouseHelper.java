@@ -8,11 +8,11 @@ package legacyconnector.v1_12_2.net.minecraft.util;
 public class MouseHelper {
     public int deltaX;
     public int deltaY;
+    private double mcc$lastX = Double.NaN;
+    private double mcc$lastY = Double.NaN;
 
     public void grabMouseCursor() {
         if (client()) ClientAccess.grab();
-        deltaX = 0;
-        deltaY = 0;
     }
 
     public void ungrabMouseCursor() {
@@ -31,8 +31,16 @@ public class MouseHelper {
 
     /** Whole pixels since the last call; the rest is kept for the next. */
     void mcc$moved(double x, double y) {
-        deltaX = mcc$readX = org.kylebeep.legacyconnector.core.client.MouseMotion.HELPER_1122.askX(x);
-        deltaY = mcc$readY = org.kylebeep.legacyconnector.core.client.MouseMotion.HELPER_1122.askY(y);
+        if (Double.isNaN(mcc$lastX)) {
+            mcc$lastX = x;
+            mcc$lastY = y;
+        }
+        deltaX = (int) (x - mcc$lastX);
+        deltaY = (int) (mcc$lastY - y);
+        mcc$lastX += deltaX;
+        mcc$lastY -= deltaY;
+        mcc$readX = deltaX;
+        mcc$readY = deltaY;
     }
 
     private int mcc$readX = Integer.MIN_VALUE;

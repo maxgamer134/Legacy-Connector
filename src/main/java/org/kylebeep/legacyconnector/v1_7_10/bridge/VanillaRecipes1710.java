@@ -188,7 +188,6 @@ public final class VanillaRecipes1710 {
 
     /** One of Minecraft's own recipes: an ore recipe where Forge had made it one, whose cells take what the game's take besides the ore's stacks. */
     private static IRecipe vanillaShaped(Form form, int w, int h, Object[] cells, ItemStack output) {
-        for (int i = 0; i < cells.length; i++) cells[i] = bareBlock(cells[i], output);
         String[] ores = ores(form, java.util.Arrays.asList(cells), output, true);
         if (ores == null) return shaped(w, h, cells, output);
         List<Object> args = new ArrayList<>();
@@ -215,20 +214,6 @@ public final class VanillaRecipes1710 {
         ShapelessOreRecipe recipe = new ShapelessOreRecipe(output, args);
         recipe.mcc$alsoTakes(alsoTaken(cells));
         return recipe;
-    }
-
-    /**
-     * Glass and glowstone as the shaped recipes named them: the block alone, which {@code CraftingManager} made a stack of any metadata. Forge's table has
-     * these two with metadata 0 only, so they stayed as they were (the beacon, the bottle, the lamp); stained glass named a stack.
-     */
-    private static Object bareBlock(Object cell, ItemStack output) {
-        if (!(cell instanceof ItemStack s) || s.getItemDamage() != 0) return cell;
-        var block = legacyconnector.v1_7_10.net.minecraft.block.Block.getBlockFromItem(s.getItem());
-        if (block != legacyconnector.v1_7_10.net.minecraft.init.Blocks.glass && block != legacyconnector.v1_7_10.net.minecraft.init.Blocks.glowstone) return cell;
-        if (legacyconnector.v1_7_10.net.minecraft.block.Block.getBlockFromItem(output.getItem()) == legacyconnector.v1_7_10.net.minecraft.init.Blocks.stained_glass) return cell;
-        ItemStack any = s.copy();
-        any.setItemDamage(legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE);
-        return any;
     }
 
     private static String[] ores(Form form, List<Object> cells, ItemStack output, boolean shaped) {

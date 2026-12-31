@@ -80,7 +80,7 @@ public final class RegistryViews1152 {
 
         @Override
         public boolean containsKey(Object key) {
-            return key instanceof ResourceLocation id && org.kylebeep.legacyconnector.core.host.HostRegistries.has(registry, id);
+            return key instanceof ResourceLocation id && registry.containsKey(id);
         }
 
         @Override

@@ -253,7 +253,7 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public String getString(String key) {
-        return org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.saved(mcc$tag.getString(key));
+        return mcc$tag.getString(key);
     }
 
     public byte[] getByteArray(String key) {

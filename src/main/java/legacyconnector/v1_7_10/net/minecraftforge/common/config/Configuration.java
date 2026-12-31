@@ -597,7 +597,7 @@ public class Configuration {
         if (lines.isEmpty()) loadedConfigVersion = definedConfigVersion;
         for (String raw : lines) {
             lineNum++;
-            String line = org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.savedLine(raw);
+            String line = raw;
             if (line.startsWith("﻿")) line = line.substring(1);
             String trimmed = line.trim();
             if (list != null) {

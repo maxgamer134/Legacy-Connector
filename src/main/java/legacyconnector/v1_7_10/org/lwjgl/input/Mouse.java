@@ -102,6 +102,8 @@ public class Mouse {
         }
     }
 
+    private static double lastX = Double.NaN;
+    private static double lastY = Double.NaN;
     private static volatile int wheel;
 
     /** Scroll steps (one notch is 120, as in LWJGL 2) the game has seen since the last {@link #getDWheel()}. */
@@ -115,7 +117,8 @@ public class Mouse {
      */
     public static void mcc$resetMotion() {
         wheel = 0;
-        org.kylebeep.legacyconnector.core.client.MouseMotion.LIBRARY.forget();
+        lastX = Double.NaN;
+        lastY = Double.NaN;
         MOTION.reset();
     }
 
@@ -133,7 +136,10 @@ public class Mouse {
     /** Movement since the last call, in window pixels (up is positive in LWJGL 2's y axis). */
     public static int getDX() {
         try {
-            return org.kylebeep.legacyconnector.core.client.MouseMotion.LIBRARY.askX(net.minecraft.client.Minecraft.getInstance().mouseHandler.xpos());
+            double x = net.minecraft.client.Minecraft.getInstance().mouseHandler.xpos();
+            int d = Double.isNaN(lastX) ? 0 : (int) (x - lastX);
+            lastX = x;
+            return d;
         } catch (RuntimeException | LinkageError e) {
             return 0;
         }
@@ -141,7 +147,10 @@ public class Mouse {
 
     public static int getDY() {
         try {
-            return org.kylebeep.legacyconnector.core.client.MouseMotion.LIBRARY.askY(net.minecraft.client.Minecraft.getInstance().mouseHandler.ypos());
+            double y = net.minecraft.client.Minecraft.getInstance().mouseHandler.ypos();
+            int d = Double.isNaN(lastY) ? 0 : (int) (lastY - y);
+            lastY = y;
+            return d;
         } catch (RuntimeException | LinkageError e) {
             return 0;
         }

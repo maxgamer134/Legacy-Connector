@@ -88,7 +88,6 @@ public abstract class Render {
         boolean outerTag = mcc$ownTag;
         mcc$drawn = entity;
         mcc$ownTag = false;
-        mcc$ownLead = false;
         try {
             draw.run();
             return mcc$ownTag;
@@ -96,25 +95,6 @@ public abstract class Render {
             mcc$drawn = outer;
             mcc$ownTag = outerTag;
         }
-    }
-
-    /** Whether the renderer of a mob drew the lead itself instead of leaving it to the game (render thread only). */
-    private static boolean mcc$ownLead;
-
-    static void mcc$ownLead(Entity entity) {
-        if (entity == mcc$drawn) mcc$ownLead = true;
-    }
-
-    /** Asked once after {@link #mcc$drawsOwnTag}. */
-    public static boolean mcc$takeOwnLead() {
-        boolean own = mcc$ownLead;
-        mcc$ownLead = false;
-        return own;
-    }
-
-    /** One of 1.7.10's own renderers, not a mod's. */
-    public boolean mcc$stock() {
-        return getClass().getName().startsWith("legacyconnector.");
     }
 
     /** Draws a text over the entity, turned to the viewer: dark plate, faint through walls, solid in sight. Nothing beyond {@code maxDistance} blocks. */

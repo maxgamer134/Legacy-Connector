@@ -79,30 +79,23 @@ public final class ModernOres1122 {
         for (String name : legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.getOreNames()) {
             if (name.length() < 4 || !name.startsWith("ore") || !Character.isUpperCase(name.charAt(3))) continue;
             try {
-                added += publish(name);
+                var registered = legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.mcc$registrations().get(name);
+                for (var m : tagged(name)) {
+                    if (!(m.getItem() instanceof net.minecraft.world.item.BlockItem)) continue;
+                    var s = Stacks1122.fromModern(m.copy());
+                    // legacy mods register their own items themselves
+                    if (s == null || s.isEmpty() || s.getItem().mcc$vanillaModern == null) continue;
+                    boolean have = false;
+                    if (registered != null) for (var r : registered) have |= legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.itemMatches(r, s, false);
+                    if (have) continue;
+                    legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.registerOre(name, s);
+                    added++;
+                }
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("Modern ores could not be registered as {}", name, e);
             }
         }
         if (added > 0) LOG.info("Registered {} modern ore block(s) in the 1.12.2 ore dictionary", added);
-    }
-
-    /** Registers the ore blocks of one name's tag; one a mod or script took out of the name's list stays out. */
-    static int publish(String name) {
-        var registered = legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.mcc$registrations().get(name);
-        int added = 0;
-        for (var m : tagged(name)) {
-            if (!(m.getItem() instanceof net.minecraft.world.item.BlockItem)) continue;
-            var s = Stacks1122.fromModern(m.copy());
-            // legacy mods register their own items themselves
-            if (s == null || s.isEmpty() || s.getItem().mcc$vanillaModern == null) continue;
-            boolean have = legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.mcc$tookOut(name, s);
-            if (registered != null) for (var r : registered) have |= legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.itemMatches(r, s, false);
-            if (have) continue;
-            legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary.registerOre(name, s);
-            added++;
-        }
-        return added;
     }
 
     private record Legacy(List<net.minecraft.world.item.ItemStack> of, List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> stacks) {}

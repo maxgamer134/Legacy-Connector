@@ -24,16 +24,14 @@ public class BlockWorkbench extends Block {
         if (player == null || level == null) return true;
         var mp = org.kylebeep.legacyconnector.v1_12_2.bridge.Inventories1122.pos(pos);
         var table = level.getBlockState(mp).getBlock();
-        var window = new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new net.minecraft.world.inventory.CraftingMenu(id, inventory,
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new net.minecraft.world.inventory.CraftingMenu(id, inventory,
                 net.minecraft.world.inventory.ContainerLevelAccess.create(level, mp)) {
             /** Vanilla's check wants a vanilla crafting table; this one is the mod's block. */
             @Override
             public boolean stillValid(net.minecraft.world.entity.player.Player who) {
                 return level.getBlockState(mp).is(table) && who.distanceToSqr(mp.getX() + 0.5D, mp.getY() + 0.5D, mp.getZ() + 0.5D) <= 64.0D;
             }
-        }, net.minecraft.network.chat.Component.translatable("container.crafting"));
-        org.kylebeep.legacyconnector.core.PlayerCalls.Asked.clicking(new org.kylebeep.legacyconnector.core.PlayerCalls.Asked.Table(mp), () -> player.openMenu(window));
-        playerIn.addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatList.CRAFTING_TABLE_INTERACTION);
+        }, net.minecraft.network.chat.Component.translatable("container.crafting")));
         return true;
     }
 

@@ -11,7 +11,6 @@ public class RenderTNTPrimed extends Render {
     }
 
     public void doRender(EntityTNTPrimed tnt, double x, double y, double z, float yaw, float partialTicks) {
-        bindEntityTexture(tnt);
         if (HostedVanillaDraw.applies(tnt)) HostedVanillaDraw.primedTnt(EntityTNTPrimed.mcc$get$fuse(tnt), x, y - tnt.mcc$yShift(), z, partialTicks);
         else RenderModernEntity.INSTANCE.doRender(tnt, x, y, z, yaw, partialTicks);
     }

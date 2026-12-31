@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
  * 1.16's eroded badlands and frozen ocean surface builders raised terracotta pillars and packed ice icebergs in any biome that used them; 1.18 kept
  * that code as {@code SurfaceSystem}'s eroded badlands and frozen ocean extensions but runs them only for the vanilla biome keys. A biome in the
  * layer's tags for those 1.16 builders ({@link SurfaceExtensions1165}) gets them too. One tag lookup per column for biomes that are not vanilla's.
- * Only applied with a mod from before 1.18 ({@code LegacyMixinPlugin.ONLY_WITH_SOURCE}): nothing else has such a surface builder.
  */
 @Mixin(SurfaceSystem.class)
 public abstract class SurfaceExtensions1165Mixin {

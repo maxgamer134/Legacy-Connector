@@ -52,9 +52,6 @@ public class LaunchClassLoader extends URLClassLoader {
     public Class<?> findClass(String name) throws ClassNotFoundException {
         Class<?> cached = cachedClasses.get(name);
         if (cached != null) return cached;
-        // the old name of a game class first: the running game may have another class of that name
-        Class<?> old = org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat.gameClass1710(name);
-        if (old != null) return old;
         try {
             return Class.forName(name, false, game);
         } catch (ClassNotFoundException e) {
@@ -71,7 +68,7 @@ public class LaunchClassLoader extends URLClassLoader {
         // classes are read (CodeChickenLib builds multipart pass-through traits from ISidedInventory, IFluidHandler...).
         String plain = name.startsWith("legacyconnector.v1_7_10.") ? name.substring("legacyconnector.v1_7_10.".length()) : name;
         if (DEV_PROBES.contains(plain)) return null;
-        for (String n : new String[] {relocate(name), name}) {
+        for (String n : new String[] {name, relocate(name)}) {
             if (n == null) continue;
             try (InputStream in = game.getResourceAsStream(n.replace('.', '/') + ".class")) {
                 if (in != null) return in.readAllBytes();

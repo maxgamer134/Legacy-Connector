@@ -65,15 +65,6 @@ public class WorldClient extends World {
         return allowEmpty || mcc$level().hasChunk(x, z);
     }
 
-    /** Heard when it is the client's own player, who does not get it from the server. 1.12.2 posted no event here and told no listener. */
-    @Override
-    public void playSound(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, double x, double y, double z,
-            legacyconnector.v1_12_2.net.minecraft.util.SoundEvent sound, legacyconnector.v1_12_2.net.minecraft.util.SoundCategory category, float volume, float pitch) {
-        var mc = net.minecraft.client.Minecraft.getInstance();
-        if (player == null || mc == null || mc.player == null || player.mcc$modern() != mc.player) return;
-        playSound(x, y, z, sound, category, volume, pitch, false);
-    }
-
     /** Plays a sound at the block's centre on this client only (delayed by distance when asked, as thunder is). */
     public void playSound(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.SoundEvent sound,
             legacyconnector.v1_12_2.net.minecraft.util.SoundCategory category, float volume, float pitch, boolean distanceDelay) {

@@ -2,8 +2,6 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import java.util.function.Function;
 import legacyconnector.v1_20_1.net.minecraftforge.common.util.ITeleporter;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -35,7 +33,7 @@ public final class DimensionTravel1201 {
         if (!(entity.level() instanceof ServerLevel from)) return null;
         LegacyPortalInfo asked = teleporter.getPortalInfo(entity, level, destination -> entryPoint(entity, from, destination));
         if (asked == null) return null; // Forge: "return null to abort teleporting"
-        return travel(entity, from, level, teleporter, spawnPortal -> transition(level, asked), true);
+        return travel(entity, from, level, teleporter, spawnPortal -> transition(level, asked));
     }
 
     /** {@code entity.changeDimension(level)}: the journey through the game's own teleporter; null when it knows no place there for the entity. */
@@ -59,11 +57,6 @@ public final class DimensionTravel1201 {
      * @param arrival where {@code repositionEntity.apply(spawnPortal)} puts the traveller, null when it stays; asked once, and only when the teleporter calls it
      */
     public static Entity travel(Entity entity, ServerLevel from, ServerLevel level, ITeleporter teleporter, Function<Boolean, DimensionTransition> arrival) {
-        return travel(entity, from, level, teleporter, arrival, false);
-    }
-
-    /** {@code asksSound}: the teleporter decides about the portal's sound; before Forge 36 it was not asked, and the arrival plays it. */
-    private static Entity travel(Entity entity, ServerLevel from, ServerLevel level, ITeleporter teleporter, Function<Boolean, DimensionTransition> arrival, boolean asksSound) {
         java.util.List<Runnable> events;
         Entity placed;
         boolean[] portal = new boolean[1];
@@ -78,10 +71,6 @@ public final class DimensionTravel1201 {
             }));
         } finally {
             events = EVENTS.end();
-        }
-        // between the placing and the event, as Forge's ServerPlayer.changeDimension did
-        if (asksSound && placed instanceof ServerPlayer player && teleporter.playTeleportSound(player, from, level)) {
-            player.connection.send(new ClientboundLevelEventPacket(1032, BlockPos.ZERO, 0, false));
         }
         events.forEach(Runnable::run);
         return placed;

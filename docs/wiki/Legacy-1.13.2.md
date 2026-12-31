@@ -91,9 +91,3 @@ No Forge was ever released for 1.13, 1.13.1, 1.14 or 1.14.1: jars listed for 1.1
 
 `tools/compat/probe.py <dir> --mc 1.13.2`; `./gradlew gap1132` (as `gap1144`); suite `tools/dev/verify.sh mc1132` (first run 2026-12-25, baseline of 2026-12-27: server starts, four of the six jars load, 162 blocks placed); jars: `tools/compat/fetch_probe_mods.py 1.13.2 test-mods-1132`
 (gitignored; more than half are multi-loader wrappers without 1.13.2 code). `Mc1132CorpusNeighboursTest` with `LC_NEIGHBOUR_CORPORA=<dir;dir>` checks that jars of other versions keep theirs.
-
-## Particles that draw themselves
-
-Up to 1.20.1 the particle engine drew with the tesselator's one builder. A particle on 1.13.2's layer 3 (later `ParticleRenderType.CUSTOM`) got it without a batch and began its own; one on a sheet could end the
-engine's batch, draw something else and begin it again. Today's engine keeps the builder it began. `ParticleBatches` (mixin `ParticleEngineBatchLegacyMixin`) hands the particles of 1.13.2 to 1.20.1 mods the
-tesselator's builder in that state and goes on with the batch they leave. A batch that is finished and never drawn is gone with the next `begin` up to 1.14.4, as in those versions. Unit tests only, not seen in a game yet.

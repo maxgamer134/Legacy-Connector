@@ -56,11 +56,6 @@ public final class RecipeCompat {
             int slot = (cut.top() + i / columns) * grid.getWidth() + cut.left() + i % columns;
             if (slot < size) whole.set(slot, left.get(i));
         }
-        // slots a mod's grid has beyond its width and height are in no input; every slot of the container was asked
-        for (int slot = grid.getWidth() * grid.getHeight(); slot < size; slot++) {
-            ItemStack in = container.getItem(slot);
-            if (in.hasCraftingRemainingItem()) whole.set(slot, in.getCraftingRemainingItem());
-        }
         return whole;
     }
 
@@ -806,9 +801,7 @@ public final class RecipeCompat {
             if (!hosted.computeIfAbsent(type.getAsString(), hostedType::test)) continue;
             com.google.gson.JsonObject original = legacyView(recipe);
             com.google.gson.JsonElement conditions = recipe.get("neoforge:conditions");
-            for (String k : new java.util.ArrayList<>(recipe.keySet())) {
-                if (!k.equals(ConditionalChoices1201.CHOICES) && !k.equals(ConditionalChoices1201.CHOICE_OF)) recipe.remove(k);
-            }
+            for (String k : new java.util.ArrayList<>(recipe.keySet())) recipe.remove(k);
             for (var e : original.entrySet()) recipe.add(e.getKey(), e.getValue());
             if (conditions != null) recipe.add("neoforge:conditions", conditions);
         }

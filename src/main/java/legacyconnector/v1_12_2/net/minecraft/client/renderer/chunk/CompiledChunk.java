@@ -69,33 +69,15 @@ public class CompiledChunk {
         return this;
     }
 
-    /**
-     * The 1.21 chunk render type drawn as this legacy layer, or null: none, or one a mod added to the enum, which 1.12 drew only where the mod did so
-     * itself. No switch: the table Java makes for one is as long as the enum was then, and a constant added later is outside it.
-     */
+    /** The 1.21 chunk render type drawn as this legacy layer, or null. */
     public static RenderType mcc$type(BlockRenderLayer layer) {
-        if (layer == BlockRenderLayer.SOLID) return RenderType.solid();
-        if (layer == BlockRenderLayer.CUTOUT_MIPPED) return RenderType.cutoutMipped();
-        if (layer == BlockRenderLayer.CUTOUT) return RenderType.cutout();
-        if (layer == BlockRenderLayer.TRANSLUCENT) return RenderType.translucent();
-        return null;
-    }
-
-    /**
-     * The 1.21 chunk render types of the layers a block accepts. A layer a mod added counts only when the block accepts no other: its mod drew such a block
-     * in a pass of its own, which this game does not have, so the block is cut out here instead of missing.
-     */
-    public static List<RenderType> mcc$types(java.util.function.Predicate<BlockRenderLayer> accepts) {
-        List<RenderType> types = new ArrayList<>(4);
-        boolean added = false;
-        for (BlockRenderLayer layer : BlockRenderLayer.values()) {
-            if (!accepts.test(layer)) continue;
-            RenderType type = mcc$type(layer);
-            if (type == null) added = true;
-            else types.add(type);
-        }
-        if (types.isEmpty() && added) types.add(RenderType.cutout());
-        return types;
+        if (layer == null) return null;
+        return switch (layer) {
+            case SOLID -> RenderType.solid();
+            case CUTOUT_MIPPED -> RenderType.cutoutMipped();
+            case CUTOUT -> RenderType.cutout();
+            case TRANSLUCENT -> RenderType.translucent();
+        };
     }
 
     /**

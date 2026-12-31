@@ -90,7 +90,6 @@ public final class CoreModPlugins {
                 setUp(name, o[1], loader, gameDir, plugins);
             });
         }
-        org.kylebeep.legacyconnector.core.CoremodStaticState.apply(mc -> !mc.equals("1.12.2"), name -> Class.forName(name, true, loader));
     }
 
     /** What the coremods listed: {@code <config> <mixin>}. */

@@ -36,7 +36,7 @@ public final class PageInput {
             Supplier<Boolean> send = mouse
                     ? () -> gui.mouseClicked(target, mouseButton, recipe.index())
                     : () -> gui.keyTyped(target, showRecipe ? 'r' : 'u', code, recipe.index());
-            boolean taken = mouse ? PressedOnce.send(handler, mouseButton, simulate, send) : simulate ? NeiBridge.probing(send) : send.get();
+            boolean taken = simulate ? NeiBridge.probing(send) : send.get();
             if (!simulate) logInput(recipe, x, y, keyName, taken);
             if (taken) return true;
             // the handler drew the tank without a lookup of its own for it (Thermal's tabs answered nothing): the fluid it drew there is looked up
@@ -130,7 +130,7 @@ public final class PageInput {
         int perPage, count;
         try {
             perPage = Math.max(1, h.recipiesPerPage());
-            count = h.numRecipes();
+            count = h.arecipes.size();
         } catch (RuntimeException | LinkageError e) {
             return;
         }

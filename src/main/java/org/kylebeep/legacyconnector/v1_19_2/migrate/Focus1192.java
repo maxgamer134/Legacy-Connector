@@ -141,34 +141,6 @@ public final class Focus1192 {
         }
     };
 
-    /** Whether a class is a mod's of 1.13.2 to 1.19.2, before focus paths: a click did not focus a widget. A test sets another rule. */
-    static java.util.function.Predicate<Class<?>> beforeFocusPaths = type -> beforeFocusPaths(org.kylebeep.legacyconnector.util.LegacyCallers.writtenFor(type));
-
-    static boolean beforeFocusPaths(String version) {
-        return version.matches("1\\.(1[3-8](\\..*)?|19(\\.[012])?)");
-    }
-
-    /**
-     * Whether a container that makes {@code next} its focused child leaves the widget's own focused flag alone. Up to 1.19.2 that only noted the child (a click
-     * on a button did not leave it highlighted); the flag was set by {@code changeFocus}, and by the text field itself when it was clicked. 1.21.1 sets
-     * it here, for the keyboard too, where the focus path then sets it again ({@code ComponentPath.Leaf}). For screens and widgets of such mods.
-     */
-    public static boolean focusWithoutFlag(ContainerEventHandler container, GuiEventListener next) {
-        if (!(next instanceof AbstractWidget) || next instanceof EditBox || next instanceof net.minecraft.client.gui.components.MultiLineEditBox
-                || next instanceof ContainerEventHandler) return false;
-        return beforeFocusPaths.test(container.getClass()) || beforeFocusPaths.test(next.getClass());
-    }
-
-    /**
-     * The row of the button texture a mod's own {@code getYImage} asks for when the game draws the button: 0 inactive, 1 plain, 2 highlighted; -1 when the
-     * widget has none of its own (or asks for a row the game's buttons never had).
-     */
-    public static int ownButtonRow(AbstractWidget widget, boolean hovered) {
-        if (OWN_Y_IMAGE.get(widget.getClass()).isEmpty() || !beforeFocusPaths.test(widget.getClass())) return -1;
-        int row = getYImage(widget, hovered);
-        return row < 0 || row > 2 ? -1 : row;
-    }
-
     /** {@code super.getYImage(hovered)}. */
     public static int yImageBody(AbstractWidget widget, boolean hovered) {
         if (!widget.active) return 0;

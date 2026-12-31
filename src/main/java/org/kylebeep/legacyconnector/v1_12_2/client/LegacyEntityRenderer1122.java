@@ -254,11 +254,6 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
         }
     }
 
-    /** Whether the modern renderer was asked for this very entity ({@link #drawModern}); a mod's renderer that wraps it then has its turn behind it. */
-    protected static boolean drawingModern(Entity modern) {
-        return DRAWING.get() == modern;
-    }
-
     /**
      * Draws a modern entity with its modern renderer at (x, y, z) of the legacy matrix (a vanilla entity, or an item a mod draws as an
      * EntityItem), with the light and buffers of the render context.

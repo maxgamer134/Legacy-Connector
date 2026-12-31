@@ -17,7 +17,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.component.CustomData;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -90,7 +89,7 @@ public final class Modifiers1122On1710 {
                         if (before == null) return null;
                         view = Stacks1122.fromModern(work);
                     }
-                    for (int n = Declared.publicField(match.getClass(), "amount").getInt(match); n > 0; n--) {
+                    for (int n = match.getClass().getField("amount").getInt(match); n > 0; n--) {
                         if (!(boolean) canApply.invoke(mod, view.copy(), view)) return null;
                         apply.invoke(mod, view);
                     }

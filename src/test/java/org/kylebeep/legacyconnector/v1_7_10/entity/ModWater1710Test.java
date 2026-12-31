@@ -243,32 +243,4 @@ class ModWater1710Test {
         level.getBlockState(AT).entityInside(level, AT, dart.mcc$entity);
         moves(0.1, -0.2, 0.3, dart);
     }
-
-    /** The same method in the game's water, which the modern game would let it splash in and put its fire out. */
-    @Test
-    void anItemIsOnlyPushedByTheGamesWater() throws ReflectiveOperationException {
-        var loot = hosted(Drifters1710.Loot.class, LegacyItemHost.class, new ItemHost(level(Blocks.WATER.defaultBlockState())));
-        loot.mcc$entity.baseTick();
-        assertFalse(loot.isInWater());
-        assertEquals(6, loot.mcc$entity.fallDistance);
-        assertTrue(loot.mcc$entity.getRemainingFireTicks() > 0);
-    }
-
-    /** The old look for water and the game's look for fluids both run then: another fluid carries the entity along in one of them only. */
-    @Test
-    void theFlowOfAnotherFluidCarriesOnce() throws ReflectiveOperationException {
-        var lava = Blocks.LAVA.defaultBlockState();
-        var level = BlocksLevel.of(Map.of(AT, mods, AT.east(), lava, AT.east(2), lava.setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 4)))
-                .withWorldData().withDamage().withServer();
-        var dart = hosted(Drifters1710.Dart.class, LegacyProjectileHost.class, new ArrowHost(level));
-        var plain = new net.minecraft.world.entity.projectile.Arrow(EntityType.ARROW, level);
-        for (var arrow : new net.minecraft.world.entity.Entity[] {dart.mcc$entity, plain}) {
-            arrow.setPos(4.0, 70.5, 5.5);
-            arrow.setDeltaMovement(MOVES);
-            arrow.baseTick();
-        }
-        assertTrue(plain.getDeltaMovement().x > MOVES.x, "the lava flows");
-        assertTrue(dart.isInWater());
-        assertEquals(0, plain.getDeltaMovement().distanceTo(dart.mcc$entity.getDeltaMovement()), 1e-6);
-    }
 }

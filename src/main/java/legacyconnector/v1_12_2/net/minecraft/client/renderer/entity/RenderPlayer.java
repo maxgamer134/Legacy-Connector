@@ -40,7 +40,6 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
             Object model = modelSite.modify(1, this, mainModel, useSmallArms);
             if (model instanceof ModelPlayer player) mainModel = player;
         }
-        this.mcc$ownModel = mainModel;
         this.smallArms = useSmallArms;
         addLayer(new LayerBipedArmor(this));
         addLayer(new LayerHeldItem(this));
@@ -54,14 +53,6 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
         // after the built-in layers are noted: layers the hooks add are mod layers, drawn over modern players too
         var layersSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.PLAYER_LAYERS; // coremod hook site (no-op unless listed)
         if (layersSite.listed() && layersSite.active()) layersSite.fire(this);
-    }
-
-    /** The model this renderer was made with, which the modern player model stands for. */
-    private final legacyconnector.v1_12_2.net.minecraft.client.model.ModelBase mcc$ownModel;
-
-    /** Whether a mod put another model in its place, which 1.12.2 then drew. */
-    public boolean mcc$modelReplaced() {
-        return mainModel != mcc$ownModel;
     }
 
     @Override
@@ -115,11 +106,6 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
     public void doRender(AbstractClientPlayer entity, double x, double y, double z, float entityYaw, float partialTicks) {
         var bus = legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
         if (bus.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderPlayerEvent.Pre(entity, this, partialTicks, x, y, z))) return;
-        mcc$drawAfterPre(entity, x, y, z, entityYaw, partialTicks);
-    }
-
-    /** What {@link #doRender} did once {@code RenderPlayerEvent.Pre} had been posted and not cancelled. */
-    public void mcc$drawAfterPre(AbstractClientPlayer entity, double x, double y, double z, float entityYaw, float partialTicks) {
         if (!entity.isUser() || renderManager.renderViewEntity == entity) {
             double yOffset = y;
             if (entity.isSneaking()) yOffset = y - 0.125D;
@@ -128,8 +114,7 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
             super.doRender(entity, x, yOffset, z, entityYaw, partialTicks);
             GlStateManager.disableBlendProfile(GlStateManager.Profile.PLAYER_SKIN);
         }
-        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
-                new legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderPlayerEvent.Post(entity, this, partialTicks, x, y, z));
+        bus.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.RenderPlayerEvent.Post(entity, this, partialTicks, x, y, z));
     }
 
     /** As 1.12.2 (with Forge, for either hand): an item in use that blocks or is drawn like a bow poses its arm so. */

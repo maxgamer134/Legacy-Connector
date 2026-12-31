@@ -27,7 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import org.kylebeep.legacyconnector.core.LegacyConfig;
 import org.kylebeep.legacyconnector.core.pack.GeneratedPack;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge;
@@ -200,7 +199,7 @@ public final class FoundryTinkers1122 {
     private static boolean writeMaterial(FoundryOut w, Mat mat, Set<String> nativeModifiers, String standIn, Set<String> standInTraits)
             throws ReflectiveOperationException {
         Object m = mat.material();
-        Method getStats = Declared.publicMethod(m.getClass(), "getStats", String.class);
+        Method getStats = m.getClass().getMethod("getStats", String.class);
         Object head = getStats.invoke(m, "head");
         Object handle = getStats.invoke(m, "handle");
         Object extra = getStats.invoke(m, "extra");
@@ -217,7 +216,7 @@ public final class FoundryTinkers1122 {
         }
         ResourceLocation id = ResourceLocation.parse(mat.id());
         String base = "data/" + id.getNamespace() + "/tinkering/materials/";
-        boolean craftable = (boolean) Declared.publicMethod(m.getClass(), "isCraftable").invoke(m);
+        boolean craftable = (boolean) m.getClass().getMethod("isCraftable").invoke(m);
         w.put(base + "definition/" + id.getPath() + ".json", FoundryData1122.definition(h == null ? 0 : h.harvestLevel(), craftable), "materials");
         w.put(base + "stats/" + id.getPath() + ".json", stats, "material stats");
         // traits: the material's map holds the default list and one list per stat type
@@ -254,9 +253,9 @@ public final class FoundryTinkers1122 {
         Object levels = field(trait, "levels");
         if (name instanceof String n && levels instanceof Integer l) return new FoundryData1122.Trait(n, l);
         try {
-            String identifier = (String) Declared.publicMethod(trait.getClass(), "getIdentifier").invoke(trait);
+            String identifier = (String) trait.getClass().getMethod("getIdentifier").invoke(trait);
             return identifier == null ? null : new FoundryData1122.Trait(identifier, 1);
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+        } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }
     }
@@ -281,8 +280,8 @@ public final class FoundryTinkers1122 {
     /** A castable material's parts cast from and melt back into its fluid, one ingot (90 mB) per material unit. */
     private static void materialFluid(FoundryOut w, Mat mat) throws ReflectiveOperationException {
         Object m = mat.material();
-        if (!(boolean) Declared.publicMethod(m.getClass(), "isCastable").invoke(m)) return;
-        Fluid fluid = (Fluid) Declared.publicMethod(m.getClass(), "getFluid").invoke(m);
+        if (!(boolean) m.getClass().getMethod("isCastable").invoke(m)) return;
+        Fluid fluid = (Fluid) m.getClass().getMethod("getFluid").invoke(m);
         String fluidId = fluidId(fluid);
         if (fluidId == null) {
             w.skipped("material fluid casting (no fluid)");
@@ -397,10 +396,10 @@ public final class FoundryTinkers1122 {
     /** Whether a melting input (a {@code RecipeMatch}) matches tool parts: the 1.12.2 smeltery melts every part of every castable material. */
     private static boolean toolPartInput(Object match) {
         try {
-            if (Declared.publicMethod(match.getClass(), "getInputs").invoke(match) instanceof List<?> inputs) {
+            if (match.getClass().getMethod("getInputs").invoke(match) instanceof List<?> inputs) {
                 for (Object stack : inputs) if (stack instanceof ItemStack s && toolPart(s)) return true;
             }
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+        } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
         return false;
@@ -421,8 +420,8 @@ public final class FoundryTinkers1122 {
         String kind = basin ? "casting_basin" : "casting_table";
         for (Object recipe : (Collection<?>) registry.getMethod(basin ? "getAllBasinCastingRecipes" : "getAllTableCastingRecipes").invoke(null)) {
             try {
-                ItemStack result = (ItemStack) Declared.publicMethod(recipe.getClass(), "getResult").invoke(recipe);
-                FluidStack fluid = (FluidStack) Declared.publicMethod(recipe.getClass(), "getFluid").invoke(recipe);
+                ItemStack result = (ItemStack) recipe.getClass().getMethod("getResult").invoke(recipe);
+                FluidStack fluid = (FluidStack) recipe.getClass().getMethod("getFluid").invoke(recipe);
                 String outputId = itemId(result);
                 String fluidId = fluid == null ? null : fluidId(fluid.getFluid());
                 if (FoundryData1710.coveredNatively(outputId)) {
@@ -444,8 +443,8 @@ public final class FoundryTinkers1122 {
                     w.skipped(kind);
                     continue;
                 }
-                boolean consumes = (boolean) Declared.publicMethod(recipe.getClass(), "consumesCast").invoke(recipe);
-                int time = (int) Declared.publicMethod(recipe.getClass(), "getTime").invoke(recipe);
+                boolean consumes = (boolean) recipe.getClass().getMethod("consumesCast").invoke(recipe);
+                int time = (int) recipe.getClass().getMethod("getTime").invoke(recipe);
                 JsonObject made = Tinkers1122On1710.castShape(result) != null ? FoundryData1122.item(outputId) : FoundryOut.output(Stacks1122.toModern(result));
                 if (shape != null) { // the original's ingot, nugget or gem cast: the native casts of the shape
                     for (String use : new String[] {"multi_use", "single_use"}) {
@@ -463,14 +462,14 @@ public final class FoundryTinkers1122 {
 
     /** The shape of a casting recipe's cast when it is one of the original's ({@code TinkerSmeltery.castIngot}...), or null. */
     private static String castShape(Object match) throws ReflectiveOperationException {
-        List<?> inputs = (List<?>) Declared.publicMethod(match.getClass(), "getInputs").invoke(match);
+        List<?> inputs = (List<?>) match.getClass().getMethod("getInputs").invoke(match);
         return inputs == null || inputs.isEmpty() ? null : Tinkers1122On1710.castShape(inputs.get(0));
     }
 
     private static void alloys(FoundryOut w, Class<?> registry, Set<String> nativeAlloys) throws ReflectiveOperationException {
         for (Object alloy : (Collection<?>) registry.getMethod("getAlloys").invoke(null)) {
-            FluidStack result = (FluidStack) Declared.publicMethod(alloy.getClass(), "getResult").invoke(alloy);
-            List<?> parts = (List<?>) Declared.publicMethod(alloy.getClass(), "getFluids").invoke(alloy);
+            FluidStack result = (FluidStack) alloy.getClass().getMethod("getResult").invoke(alloy);
+            List<?> parts = (List<?>) alloy.getClass().getMethod("getFluids").invoke(alloy);
             String resultId = result == null ? null : fluidId(result.getFluid());
             List<String> inputs = new ArrayList<>();
             List<Integer> amounts = new ArrayList<>();
@@ -605,12 +604,12 @@ public final class FoundryTinkers1122 {
                 String key = "modifier." + NativeTinkers.STANDIN_1122 + "." + FoundryData1122.path(t.name());
                 if (!lang.has(key)) lang.addProperty(key, localized(e.getValue(), t.name()));
                 try {
-                    Object desc = Declared.publicMethod(e.getValue().getClass(), "getLocalizedDesc").invoke(e.getValue());
+                    Object desc = e.getValue().getClass().getMethod("getLocalizedDesc").invoke(e.getValue());
                     if (desc instanceof String d && !d.isBlank() && !lang.has(key + ".description")) {
                         lang.addProperty(key + ".description", d);
                         lang.addProperty(key + ".flavor", d);
                     }
-                } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
                     // no description
                 }
             }
@@ -623,7 +622,7 @@ public final class FoundryTinkers1122 {
 
     private static String localized(Object owner, String fallback) {
         try {
-            Object n = Declared.publicMethod(owner.getClass(), "getLocalizedName").invoke(owner);
+            Object n = owner.getClass().getMethod("getLocalizedName").invoke(owner);
             if (n instanceof String s && !s.isBlank() && !s.contains(".name")) return s;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
             // the translation is not there

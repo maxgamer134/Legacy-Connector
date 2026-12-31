@@ -177,7 +177,7 @@ class Harvest1710Test {
 
     @Test
     void nothingDropsWhileForgePutsBlocksBack() {
-        World.mcc$set$restoringBlockSnapshots(world, true);
+        world.restoringBlockSnapshots = true;
         assertTrue(ore.harvested(world, digger).isEmpty());
         assertTrue(ore.fortunes.isEmpty());
     }

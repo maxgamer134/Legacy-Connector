@@ -77,27 +77,6 @@ class WorldPassParts1122Test {
         assertArrayEquals(new float[] {100.0F, 128.0F}, new float[] {RenderSystem.getShaderFogStart(), RenderSystem.getShaderFogEnd()});
     }
 
-    /** {@code setupFogColor(true)}: glFog(GL_FOG_COLOR, 0 0 0 1), whatever the mod had set; {@code false} takes the three fields as they are. */
-    @Test
-    void theFogColourSetUpIsBlackOrThatOfTheFields() throws Exception {
-        var renderer = org.kylebeep.legacyconnector.Allocated.of(EntityRenderer.class);
-        GlStateManager.glFog(2918, java.nio.FloatBuffer.wrap(new float[] {0.9F, 0.1F, 0.1F, 1.0F}));
-        renderer.setupFogColor(true);
-        assertArrayEquals(new float[] {0.0F, 0.0F, 0.0F, 1.0F}, fogColour());
-        EntityRenderer.mcc$set$fogColorRed(renderer, 0.25F);
-        EntityRenderer.mcc$set$fogColorGreen(renderer, 0.75F);
-        EntityRenderer.mcc$set$fogColorBlue(renderer, 1.0F);
-        assertEquals(0.75F, EntityRenderer.mcc$get$fogColorGreen(renderer));
-        renderer.setupFogColor(false);
-        assertArrayEquals(new float[] {0.25F, 0.75F, 1.0F, 1.0F}, fogColour());
-    }
-
-    private static float[] fogColour() {
-        var out = java.nio.FloatBuffer.allocate(4);
-        LegacyFog.currentColor(out);
-        return out.array();
-    }
-
     private static float get(int name) {
         return legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glGetFloat(name);
     }

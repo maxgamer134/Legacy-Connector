@@ -141,13 +141,6 @@ public class CompatBufferBuilder implements VertexConsumer {
         this.real = started;
     }
 
-    /** The builder {@link #adopt} took over, or the one begun since, goes back to who draws it; null when it was ended. */
-    public BufferBuilder letGo() {
-        BufferBuilder left = real;
-        real = null;
-        return left;
-    }
-
     /**
      * The builder holds a mesh 1.21.1 code built for it (1.16's {@code drawClouds} began and filled the caller's builder; 1.21.1's {@code buildClouds}
      * answers the mesh): the next {@link #end()} answers it, as the end of the builder that wrote it.

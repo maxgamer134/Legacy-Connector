@@ -56,8 +56,6 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         LambdaSelector.register();
         org.spongepowered.asm.mixin.Mixins.registerErrorHandlerClass(SugarRepair.class.getName());
         install();
-        // once: the main config's instance (the compat configs share this class)
-        if (mixinPackage != null && mixinPackage.endsWith(".mixin")) org.kylebeep.legacyconnector.compat.generatoraccelerator.AcceleratorHooks.knownMixins();
         if (!System.getProperty(IN_PLACE_MODS_PROPERTY, "").isEmpty()) {
             org.kylebeep.legacyconnector.compat.kotlin.KotlinPackages.show(LegacyMixinPlugin.class);
         }
@@ -117,13 +115,8 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"BlockFaceCoremodHookMixin", "net/minecraft/block/Block.func_149646_a("},
         {"SodiumOcclusionSideMixin", "net/minecraft/block/Block.func_149646_a("},
         {"BiomeTemperatureHook1122Mixin", "net/minecraft/world/biome/Biome.func_180626_a("},
-        {"BiomeRainHook1122Mixin", "net/minecraft/world/biome/Biome.func_76738_d()Z"},
-        {"KeyMappingDownHook1122Mixin", "net/minecraft/client/settings/KeyBinding.func_151470_d()Z"},
-        {"FunctionManagerTickHook1122Mixin", "net/minecraft/advancements/FunctionManager.func_73660_a()V"},
         {"EntityTextureHook1122Mixin", ".func_110775_a("},
         {"EntityEyeHeightHook1122Mixin", "net/minecraft/entity/player/EntityPlayer.func_70047_e()F"},
-        {"MenuClickCoremodHookMixin", "net/minecraft/inventory/Container.func_184996_a(", "net/minecraft/inventory/Container.func_75144_a("},
-        {"DropHeldCoremodHookMixin", "net/minecraft/entity/player/EntityPlayer.func_71040_bB("},
     };
 
     /** The ids of the translated Forge mods ({@code Flags.FORGE1201_MODS}; a plain property for the same reason as the next one). */
@@ -135,9 +128,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
     /** Whether the mixin is one of {@link #ONLY_WITH_HOOK} and no coremod hooks its site. */
     static boolean hookMissing(String simpleMixinName) {
         for (String[] r : ONLY_WITH_HOOK) {
-            if (!r[0].equals(simpleMixinName)) continue;
-            for (int i = 1; i < r.length; i++) if (hooked(System.getProperty(COREMOD_HOOKS_PROPERTY), r[i])) return false;
-            return true;
+            if (r[0].equals(simpleMixinName)) return !hooked(System.getProperty(COREMOD_HOOKS_PROPERTY), r[1]);
         }
         return false;
     }
@@ -185,8 +176,6 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"PlateSounds1192Mixin", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.16.1", "1.15.2", "1.14.4", "1.13.2"},
         {"BlockEntityCache1165Mixin", "1.16.5", "1.16.1", "1.15.2", "1.14.4", "1.13.2"},
         {"LootModifierOldOreDropsMixin", "1.16.5", "1.16.1", "1.15.2", "1.14.4", "1.13.2"},
-        // the biomes it asks for come from old surface builders, which 1.18 dropped; a changed buildSurface keeps other mods from building surfaces at once
-        {"SurfaceExtensions1165Mixin", "1.17.1", "1.16.5", "1.16.1", "1.15.2", "1.14.4", "1.13.2"},
         // Don't rewrite the ServerLevel constructor arguments under native NEW wrappers without a possible withSeed override.
         {"MinecraftServerReseedLevels1165Mixin", "1.18.2", "1.17.1", "1.16.5", "1.16.1", "1.15.2", "1.14.4", "1.13.2"},
     };
@@ -335,8 +324,6 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"ServerConfigDefaultsDropMixin", "net.neoforged.neoforge.server.ServerLifecycleHooks"},
         {"FakePlayers1201Mixin", "net.neoforged.neoforge.common.util.FakePlayer"},
         {"BonemealEventAsksLater1201Mixin", "net.neoforged.neoforge.event.entity.player.BonemealEvent"},
-        {"FluidHandlerItemTag1201Mixin", "net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack"},
-        {"FluidHandlerItemTagSimple1201Mixin", "net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStackSimple"},
     };
 
     static boolean isLoaded(String className) {
@@ -511,16 +498,6 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
                     ids == null || ids.isEmpty() ? hook[1] : new java.util.TreeSet<>(ids).first(), hook[1] + ": " + hook[2],
                     "the lambda cannot be told from the others in this NeoForge build");
         }
-        for (String[] hook; (hook = UnappliedHooks.LOST.poll()) != null; ) {
-            URL url = contextClassLoader().getResource(hook[0]);
-            Set<String> ids = url == null ? null : Extension.modIdsByRoot.get(root(url.toString(), hook[0]));
-            String owner = ids == null || ids.isEmpty() ? hook[1] : new java.util.TreeSet<>(ids).first();
-            String subject = hook[1] + "." + UnappliedHooks.plain(hook[3]) + " into " + hook[2].replace('/', '.');
-            org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.MIXIN_DROPPED,
-                    owner, subject, "the hook finds no place in the 1.21.1 method, which no longer makes the call (or read) it names");
-            org.kylebeep.legacyconnector.core.degraded.Degraded.note(org.kylebeep.legacyconnector.core.degraded.Degraded.Category.MIXIN, owner,
-                    "mixin hooks without a place in 1.21.1's methods", subject);
-        }
         for (String[] drop; (drop = PENDING_DROPS.poll()) != null; ) {
             String owner = drop[0];
             String text = drop[1];
@@ -562,8 +539,6 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
     private static final class Extension implements IExtension {
         private final ConcurrentHashMap<String, Boolean> legacyRoots = new ConcurrentHashMap<>();
         private final ConcurrentHashMap<String, List<String>> pendingChecks = new ConcurrentHashMap<>();
-        /** Per class being transformed, the translated mixins on it and their configs ({@link UnappliedHooks}). */
-        private final ConcurrentHashMap<String, Map<String, String>> pendingHooks = new ConcurrentHashMap<>();
         /** Shim classes a legacy mod's mixin changed, whose frames {@link #export} computes again. */
         private final Set<String> pendingFrames = ConcurrentHashMap.newKeySet();
         private static final ConcurrentHashMap<String, Set<String>> modIdsByRoot = new ConcurrentHashMap<>();
@@ -625,13 +600,11 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
                     return false;
                 });
                 Set<String> capturing = new HashSet<>();
-                Map<String, String> translatedMixins = new HashMap<>();
                 for (Object entry : mixins) {
                     IMixinInfo mixin = (IMixinInfo) entry;
                     String config = mixin.getConfig().getName();
                     if (config.startsWith(LEGACY_PREFIX)) AsmMixinMetadata.prepare(mixin);
                     boolean translated = config.startsWith(LEGACY_PREFIX) || fromTranslatedJar(config);
-                    if (translated) translatedMixins.put(mixin.getClassName(), config);
                     if (translated) capturing.addAll(LocalCaptureFrames.capturing(mixin.getClassNode(0)));
                     // a method the class only inherits in 1.21.1, hooked inside its body: the class gets a copy of the inherited body before any mixin applies
                     if (translated) InheritedBodies.apply(context.getClassNode(), mixin.getClassNode(0), InheritedBodies::readClass);
@@ -640,7 +613,6 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
                     // a mod changes a hit by changing the amount in actuallyHurt, which 1.21.1 reads for such classes only (HurtAmount1201)
                     if (translated) LegacyHookTargets.recordHit(name, mixin.getClassNode(0));
                 }
-                if (!translatedMixins.isEmpty()) pendingHooks.put(name, translatedMixins);
                 // a put-back on another mod's class (JEI's fluid helper) is applied only when a translated mixin hooks what it puts back: without
                 // one the class stays as its mod built it (the put-back's own code once failed verification on a JEI build and JEI did not load)
                 if (LegacyHookTargets.watched(name)) {
@@ -898,8 +870,6 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
             try {
                 List<String> ours = pendingChecks.remove(classNode.name);
                 if (ours != null) MixinSelfCheck.record(classNode, ours);
-                Map<String, String> translated = pendingHooks.remove(classNode.name);
-                if (translated != null) UnappliedHooks.look(classNode, translated);
             } catch (Throwable t) {
                 // the self check must never disturb class loading
             }

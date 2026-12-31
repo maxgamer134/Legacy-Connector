@@ -27,14 +27,6 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 public final class ModProbes {
     private ModProbes() {}
 
-    /** A listener that keeps neighbours from being told. */
-    public static class Quiet implements java.util.function.Consumer<net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent> {
-        @Override
-        public void accept(net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent event) {
-            legacyconnector.v1_20_1.ForgeApi1201.eventSetCanceled(event, true);
-        }
-    }
-
     public static class OldSlot extends Slot {
         public int told;
 

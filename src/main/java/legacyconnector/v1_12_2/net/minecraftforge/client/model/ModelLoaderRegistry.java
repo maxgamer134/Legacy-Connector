@@ -81,13 +81,8 @@ public class ModelLoaderRegistry {
         } else if (loader != null) {
             // Forge made its model loader before it loaded any model; mods read VanillaLoader's private field for it (AE2's light-mapped models)
             if (net.minecraft.client.Minecraft.getInstance() != null) ModelLoader.VanillaLoader.INSTANCE.getLoader();
-            try {
-                model = loader.loadModel(actual);
-            } catch (Exception e) {
-                throw new LoaderException(String.format("Exception loading model %s with loader %s, skipping", location, loader), e);
-            }
-            if (model == getMissingModel()) throw new LoaderException(String.format("Loader %s returned missing model while loading model %s", loader, location));
-            if (model == null) throw new LoaderException(String.format("Loader %s returned null while loading model %s", loader, location));
+            model = loader.loadModel(actual);
+            if (model == null) throw new LoaderException("Loader " + loader + " returned null for " + location);
         } else if (location instanceof ModelResourceLocation variant
                 && (model = org.kylebeep.legacyconnector.v1_12_2.client.OrphanVariants1122.loaderModel(variant)) != null) {
             // a blockstate variant whose model is one of a mod's loader
@@ -299,7 +294,7 @@ public class ModelLoaderRegistry {
 
         private static boolean exists(ResourceLocation file) {
             try {
-                legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(file).getInputStream().close();
+                legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager().getResource(file).getInputStream().close();
                 return true;
             } catch (java.io.IOException | RuntimeException e) {
                 return false;
@@ -312,7 +307,8 @@ public class ModelLoaderRegistry {
             if (!path.startsWith("models/")) path = "models/" + path;
             if (!path.endsWith(".json")) path = path + ".json";
             try {
-                var resource = legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(new ResourceLocation(location.getNamespace(), path));
+                var resource = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
+                        .getResource(new ResourceLocation(location.getNamespace(), path));
                 try (java.io.Reader reader = new java.io.InputStreamReader(resource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
                     var model = legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelBlock.deserialize(reader);
                     model.name = location.toString();
@@ -392,7 +388,8 @@ public class ModelLoaderRegistry {
             if (!path.startsWith("models/")) path = "models/" + path;
             java.util.Set<ResourceLocation> out = new java.util.LinkedHashSet<>();
             try {
-                var resource = legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(new ResourceLocation(location.getNamespace(), path.endsWith(".json") ? path : path + ".json"));
+                var resource = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
+                        .getResource(new ResourceLocation(location.getNamespace(), path.endsWith(".json") ? path : path + ".json"));
                 try (java.io.Reader reader = new java.io.InputStreamReader(resource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
                     var json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
                     if (json.has("overrides") && json.get("overrides").isJsonArray()) {
@@ -416,7 +413,8 @@ public class ModelLoaderRegistry {
         private static void readTextures(String namespace, String path, java.util.Set<ResourceLocation> out, int depth) {
             if (depth > 12) return;
             try {
-                var resource = legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(new ResourceLocation(namespace, path.endsWith(".json") ? path : path + ".json"));
+                var resource = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
+                        .getResource(new ResourceLocation(namespace, path.endsWith(".json") ? path : path + ".json"));
                 try (java.io.Reader reader = new java.io.InputStreamReader(resource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
                     var json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
                     if (json.has("textures") && json.get("textures").isJsonObject()) {

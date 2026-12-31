@@ -114,7 +114,7 @@ public class ChestGenHooks {
     private int countMax;
     private final ArrayList<WeightedRandomChestContent> contents = new ArrayList<>();
     /** Those of {@link #contents} that are the game's own. */
-    private final java.util.Set<WeightedRandomChestContent> mcc$ofTheGame = new it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet<>(); // by identity, in the order of the list
+    private final java.util.Set<WeightedRandomChestContent> mcc$ofTheGame = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     public ChestGenHooks(String category) {
         this.category = category;

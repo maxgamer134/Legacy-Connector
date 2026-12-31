@@ -50,15 +50,9 @@ public interface Legacy1122Block extends Legacy1122BlockHostBase, net.minecraft.
     }
 
     @Override
-    default boolean mcc$fluidProof(BlockState state, net.minecraft.world.level.material.Fluid fluid) {
+    default boolean mcc$fluidProof(BlockState state) {
         Legacy1122BlockCore core = mcc$core();
-        return core != null && core.mcc$fluidProof(state, fluid);
-    }
-
-    @Override
-    default boolean mcc$waterMaterial(BlockState state) {
-        Legacy1122BlockCore core = mcc$core();
-        return core != null && core.mcc$waterMaterial(state);
+        return core != null && core.mcc$fluidProof(state);
     }
 
     @Override

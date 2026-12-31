@@ -42,11 +42,6 @@ final class GroupSlot extends PageSlot {
     }
 
     @Override
-    protected net.minecraft.world.item.ItemStack shown() {
-        return stacks.get(shown.getAsInt()).getItemStack();
-    }
-
-    @Override
     public List<ClientTooltipComponent> getTooltip(int mouseX, int mouseY) {
         List<ClientTooltipComponent> out = new ArrayList<>();
         out.add(EmiTooltipComponents.of(name.title()));

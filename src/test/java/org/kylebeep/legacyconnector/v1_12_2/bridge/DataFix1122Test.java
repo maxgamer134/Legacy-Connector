@@ -38,7 +38,7 @@ class DataFix1122Test {
      */
     private static CompoundDataFixer fixer() {
         OriginalIds.onServerStopped(); // another test may have left a world read
-        var fixer = CompoundDataFixer.mcc$withWalkers();
+        var fixer = new CompoundDataFixer();
         var mod = fixer.init("lc_test", 2);
         mod.registerFix(FixTypes.BLOCK_ENTITY, fix(2, c -> {
             if (c.getString("id").equals("minecraft:old")) c.setString("id", "lc_test:new");
@@ -190,7 +190,7 @@ class DataFix1122Test {
 
     @Test
     void withoutModFixesNothingIsDone() {
-        var fixer = CompoundDataFixer.mcc$withWalkers();
+        var fixer = new CompoundDataFixer();
         var saved = tile("minecraft:old");
         assertSame(saved, DataFix1122.tile(fixer, saved, new CompoundTag(), REGISTERED));
         assertSame(saved, DataFix1122.original(fixer, FixTypes.CHUNK, saved));
@@ -201,7 +201,7 @@ class DataFix1122Test {
 
     /** A fix that changes what it is given and then throws, for one tile only. */
     private static CompoundDataFixer throwing() {
-        var fixer = CompoundDataFixer.mcc$withWalkers();
+        var fixer = new CompoundDataFixer();
         fixer.init("lc_bad", 1).registerFix(FixTypes.BLOCK_ENTITY, fix(1, c -> {
             c.setString("half", "done");
             c.removeTag("Items");
@@ -348,7 +348,7 @@ class DataFix1122Test {
     /** {@code lc_mod} in version 2: its first fix counts, on the tile and on what it holds, the second one throws while {@code broken}. */
     private static CompoundDataFixer twoSteps(boolean[] broken) {
         OriginalIds.onServerStopped();
-        var fixer = CompoundDataFixer.mcc$withWalkers();
+        var fixer = new CompoundDataFixer();
         var mod = fixer.init("lc_mod", 2);
         for (FixTypes type : new FixTypes[] {FixTypes.BLOCK_ENTITY, FixTypes.ENTITY, FixTypes.ITEM_INSTANCE}) {
             mod.registerFix(type, fix(1, c -> c.setInteger("one", c.getInteger("one") + 1)));
@@ -413,7 +413,7 @@ class DataFix1122Test {
     @Test
     void anEntityOfAFixThatThrewKeepsItsVersionToo() {
         OriginalIds.onServerStopped();
-        var fixer = CompoundDataFixer.mcc$withWalkers();
+        var fixer = new CompoundDataFixer();
         fixer.init("lc_mod", 3).registerFix(FixTypes.ENTITY, fix(3, c -> {
             throw new IllegalStateException("test");
         }));
@@ -477,7 +477,7 @@ class DataFix1122Test {
     @Test
     void whoRidesAnEntityIsMarkedWithIt() {
         OriginalIds.onServerStopped();
-        var fixer = CompoundDataFixer.mcc$withWalkers();
+        var fixer = new CompoundDataFixer();
         fixer.init("lc_mod", 1).registerFix(FixTypes.ENTITY, fix(1, c -> {
             throw new IllegalStateException("test");
         }));
@@ -500,7 +500,7 @@ class DataFix1122Test {
     void aMissingModsDataKeepsTheVersionOfItsChunk() {
         for (boolean anotherFixer : new boolean[] {false, true}) {
             OriginalIds.onServerStopped();
-            var then = CompoundDataFixer.mcc$withWalkers();
+            var then = new CompoundDataFixer();
             if (anotherFixer) then.init("lc_other", 5).registerFix(FixTypes.BLOCK_ENTITY, fix(5, c -> c.setInteger("other", c.getInteger("other") + 1)));
             var chunk = originalChunk(versions("lc_missing", 3, "lc_other", 4), tile("lc_missing:tile"));
             var kept = DataFix1122.original(then, FixTypes.CHUNK, chunk).getCompound("Level").getList("TileEntities", 10).getCompound(0).copy();
@@ -509,7 +509,7 @@ class DataFix1122Test {
             assertEquals(anotherFixer ? 5 : 4, kept.getCompound("ForgeDataVersion").getInt("lc_other"));
 
             for (int version : new int[] {3, 4}) {
-                var now = CompoundDataFixer.mcc$withWalkers();
+                var now = new CompoundDataFixer();
                 var back = now.init("lc_missing", version);
                 for (int i = 1; i <= version; i++) {
                     int step = i;
@@ -530,9 +530,9 @@ class DataFix1122Test {
         OriginalIds.onServerStopped();
         var host = new Object();
         var saved = new CompoundTag();
-        DataFix1122.stamp(CompoundDataFixer.mcc$withWalkers(), saved, host);
+        DataFix1122.stamp(new CompoundDataFixer(), saved, host);
         assertEquals(1343, saved.getCompound("ForgeDataVersion").getInt("minecraft"));
-        var updated = CompoundDataFixer.mcc$withWalkers();
+        var updated = new CompoundDataFixer();
         updated.init("lc_test", 1).registerFix(FixTypes.BLOCK_ENTITY, fix(1, c -> c.setString("fixed", "yes")));
         assertEquals("yes", DataFix1122.tile(updated, tile("lc_test:new"), saved, REGISTERED, host).getString("fixed"));
     }

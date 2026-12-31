@@ -59,17 +59,6 @@ public class Gui {
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
     }
 
-    /** Whether a class has a method of {@code base} (with these parameters, returning nothing) of its own. */
-    public static ClassValue<Boolean> mcc$overrides(Class<?> base, String name, Class<?>... parameters) {
-        return new ClassValue<>() {
-            @Override
-            protected Boolean computeValue(Class<?> type) {
-                var found = org.kylebeep.legacyconnector.util.OwnMethods.find(type, name, java.lang.invoke.MethodType.methodType(void.class, parameters));
-                return found != null && found.declaredBy() != base;
-            }
-        };
-    }
-
     /** The same behind a gradient, whose drawing also had the alpha test off and smooth shading. */
     public static void mcc$gradientDone() {
         legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glShadeModel(7424);

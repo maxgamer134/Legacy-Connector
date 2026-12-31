@@ -24,11 +24,6 @@ public final class CapabilityInject1165 {
 
     private CapabilityInject1165() {}
 
-    /** Forge 36's {@code capability.getName()}: the class name of its type, with dots; {@link Capability#getName} answers Forge 38's internal name. */
-    public static String name(Capability<?> capability) {
-        return capability.getName().replace('/', '.');
-    }
-
     /** The value for the annotated static field {@code field} of {@code lookup}'s class now: the capability, or null (then it is set at registration). */
     public static Capability<?> injectField(String type, MethodHandles.Lookup lookup, String field) {
         Class<?> iface = load(type, lookup.lookupClass());

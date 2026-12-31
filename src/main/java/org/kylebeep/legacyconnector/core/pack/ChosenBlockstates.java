@@ -72,8 +72,7 @@ public final class ChosenBlockstates extends AbstractPackResources {
         return state != null && old(file, state);
     }
 
-    /** Two files of one block as 1.12.2 read them, the upper pack's over the lower one's. */
-    public static JsonObject merged(JsonObject lower, JsonObject upper) {
+    private static JsonObject merged(JsonObject lower, JsonObject upper) {
         JsonObject out = lower.deepCopy();
         if (upper.has("multipart")) {
             out.remove("variants");

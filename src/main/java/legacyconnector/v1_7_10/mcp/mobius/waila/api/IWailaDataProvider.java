@@ -23,13 +23,4 @@ public interface IWailaDataProvider {
     default NBTTagCompound getNBTData(EntityPlayerMP player, TileEntity te, NBTTagCompound tag, World world, int x, int y, int z) {
         return tag;
     }
-
-    /** Whether the provider has more lines for a player who holds the details key (a later Waila's addition, so older providers have none). */
-    default boolean hasWailaAdvancedBody(ItemStack stack, IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        return false;
-    }
-
-    default List<String> getWailaAdvancedBody(ItemStack stack, List<String> tip, IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        return tip;
-    }
 }

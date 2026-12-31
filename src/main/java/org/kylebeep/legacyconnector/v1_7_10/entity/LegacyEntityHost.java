@@ -595,17 +595,6 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
 
     /** Set while the game looks at the fluids around an entity whose {@code handleWaterMovement} the mod has: water's push and splash are then the mod's. */
     private boolean waterAnswered;
-    /** Set while the old method runs: only water carries the entity along then, the other fluids do when the game looks at them. */
-    private boolean waterAsked;
-
-    private Boolean askWater() {
-        waterAsked = true;
-        try {
-            return HostForwards1710.inWater(legacy, this::splash);
-        } finally {
-            waterAsked = false;
-        }
-    }
 
     private void splash() {
         if (!firstTick) doWaterSplashEffect();
@@ -621,7 +610,7 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
     /** A mod's {@code handleWaterMovement}: whether the entity is in water (a fish or ghost that never is, a boat that floats); it does its own pushing. */
     @Override
     protected boolean updateInWaterStateAndDoFluidPushing() {
-        Boolean water = askWater();
+        Boolean water = HostForwards1710.inWater(legacy, this::splash);
         if (water == null) return super.updateInWaterStateAndDoFluidPushing();
         float fall = fallDistance;
         int fire = getRemainingFireTicks();
@@ -642,8 +631,7 @@ public class LegacyEntityHost extends net.minecraft.world.entity.Entity implemen
 
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
-        boolean water = type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
-        return !(water ? waterAnswered : waterAsked) && super.isPushedByFluid(type);
+        return (!waterAnswered || type != net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value()) && super.isPushedByFluid(type);
     }
 
     @Override

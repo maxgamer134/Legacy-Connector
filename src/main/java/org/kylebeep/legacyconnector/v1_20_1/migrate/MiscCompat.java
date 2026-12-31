@@ -1287,7 +1287,6 @@ public final class MiscCompat {
     @SuppressWarnings("unchecked")
     public static net.minecraft.world.level.block.state.BlockBehaviour.Properties copyProperties(net.minecraft.world.level.block.state.BlockBehaviour source) {
         net.minecraft.world.level.block.state.BlockBehaviour.Properties props = net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofLegacyCopy(source);
-        org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165.copied(source.properties(), props);
         java.util.function.Function<net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.material.MapColor> copied;
         try {
             java.lang.reflect.Field field = propertiesMapColor;
@@ -1744,11 +1743,9 @@ public final class MiscCompat {
         try {
             ResourceLocation id = Round5Compat.triggerId(trigger);
             if (id != null) return id;
-            log.warn("Advancement trigger {} of mod {} has no id of its own: it is registered under its class name", trigger.getClass().getName(),
-                    org.kylebeep.legacyconnector.core.degraded.FailedCalls.modOf(trigger.getClass()));
+            log.warn("Advancement trigger {} has no id of its own: it is registered under its class name", trigger.getClass().getName());
         } catch (RuntimeException | LinkageError e) {
-            log.warn("Advancement trigger {} of mod {} could not tell its id: it is registered under its class name", trigger.getClass().getName(),
-                    org.kylebeep.legacyconnector.core.degraded.FailedCalls.modOf(trigger.getClass()), e);
+            log.warn("Advancement trigger {} could not tell its id: it is registered under its class name", trigger.getClass().getName(), e);
         }
         return null;
     }
@@ -1937,7 +1934,7 @@ public final class MiscCompat {
                 return get(key);
             }
             @Override public boolean containsKey(Object key) {
-                return key instanceof ResourceLocation id && org.kylebeep.legacyconnector.core.host.HostRegistries.has(registry, id);
+                return key instanceof ResourceLocation id && registry.containsKey(id);
             }
             @Override public int size() {
                 return registry.size();

@@ -1,6 +1,5 @@
 package org.kylebeep.legacyconnector.mixin.compat;
 
-import org.kylebeep.legacyconnector.util.Declared;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,8 +20,8 @@ public abstract class ZenNativeShimUpcastMixin {
         Object source = this;
         if (!legacyconnector$isZenNative(source) && !legacyconnector$isZenNative(target)) return;
         try {
-            String fromDesc = String.valueOf(Declared.publicMethod(source.getClass(), "toASMType").invoke(source));
-            String toDesc = String.valueOf(Declared.publicMethod(target.getClass(), "toASMType").invoke(target));
+            String fromDesc = String.valueOf(source.getClass().getMethod("toASMType").invoke(source));
+            String toDesc = String.valueOf(target.getClass().getMethod("toASMType").invoke(target));
             if (!fromDesc.startsWith("L") || !fromDesc.endsWith(";") || !toDesc.startsWith("L") || !toDesc.endsWith(";")) return;
             String fromName = fromDesc.substring(1, fromDesc.length() - 1).replace('/', '.');
             String toName = toDesc.substring(1, toDesc.length() - 1).replace('/', '.');

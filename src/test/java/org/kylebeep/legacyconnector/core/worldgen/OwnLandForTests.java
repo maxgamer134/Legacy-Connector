@@ -63,23 +63,6 @@ public final class OwnLandForTests {
                 TerrainAdjustment.NONE), ConstantHeight.of(VerticalAnchor.absolute(40)));
     }
 
-    /** The game's Nether biome with the mobs 1.21.1 gives it, and one that a modifier added to it. */
-    public static Holder<net.minecraft.world.level.biome.Biome> netherMobs(SpawnerData added) throws ReflectiveOperationException {
-        var made = new net.minecraft.world.level.biome.MobSpawnSettings.Builder[] {new net.minecraft.world.level.biome.MobSpawnSettings.Builder(), new net.minecraft.world.level.biome.MobSpawnSettings.Builder()};
-        for (var b : made) {
-            b.addSpawn(MobCategory.MONSTER, new SpawnerData(EntityType.GHAST, 50, 4, 4)).addSpawn(MobCategory.MONSTER, new SpawnerData(EntityType.ZOMBIFIED_PIGLIN, 100, 4, 4))
-                    .addSpawn(MobCategory.MONSTER, new SpawnerData(EntityType.MAGMA_CUBE, 2, 4, 4)).addSpawn(MobCategory.MONSTER, new SpawnerData(EntityType.ENDERMAN, 1, 4, 4))
-                    .addSpawn(MobCategory.MONSTER, new SpawnerData(EntityType.PIGLIN, 15, 4, 4)).addSpawn(MobCategory.CREATURE, new SpawnerData(EntityType.STRIDER, 60, 1, 2));
-        }
-        made[1].addSpawn(MobCategory.MONSTER, added);
-        var info = new net.neoforged.neoforge.common.world.ModifiableBiomeInfo(new net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo(null, null, null, made[0].build()));
-        Allocated.set(info, net.neoforged.neoforge.common.world.ModifiableBiomeInfo.class, "modifiedBiomeInfo",
-                new net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo(null, null, null, made[1].build()));
-        var biome = Allocated.of(net.minecraft.world.level.biome.Biome.class);
-        Allocated.set(biome, net.minecraft.world.level.biome.Biome.class, "modifiableBiomeInfo", info);
-        return Holder.direct(biome);
-    }
-
     public static NetherAdditions additions(Holder<net.minecraft.world.level.biome.Biome> biome) {
         return new NetherAdditions(biome, false);
     }

@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
-import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -377,8 +376,8 @@ public final class CrossVersion {
     private static boolean enumShaped(Class<?> c) {
         if (c.isEnum()) return true;
         try {
-            var values = Declared.publicMethod(c, "values");
-            return java.lang.reflect.Modifier.isStatic(values.getModifiers()) && values.getReturnType().getComponentType() == c && Declared.publicMethod(c, "name") != null;
+            var values = c.getMethod("values");
+            return java.lang.reflect.Modifier.isStatic(values.getModifiers()) && values.getReturnType().getComponentType() == c && c.getMethod("name") != null;
         } catch (NoSuchMethodException e) {
             return false;
         }
@@ -387,9 +386,8 @@ public final class CrossVersion {
     private static String enumName(Object value) {
         if (value instanceof Enum<?> e) return e.name();
         try {
-            return String.valueOf(Declared.publicMethod(value.getClass(), "name").invoke(value));
+            return String.valueOf(value.getClass().getMethod("name").invoke(value));
         } catch (ReflectiveOperationException e) {
-            org.kylebeep.legacyconnector.core.degraded.FailedCalls.report(value.getClass(), "the constant could not tell its name, its text is used", e);
             return String.valueOf(value);
         }
     }
@@ -397,10 +395,9 @@ public final class CrossVersion {
     /** {@code target}'s constant of the same name as {@code value} (case and the versions' vanilla renames folded), or null. */
     private static Object enumConstant(Object value, Class<?> target) {
         try {
-            Object[] values = (Object[]) Declared.publicMethod(target, "values").invoke(null);
+            Object[] values = (Object[]) target.getMethod("values").invoke(null);
             return CrossMaterials.byName(values, CrossVersion::enumName, enumName(value));
         } catch (ReflectiveOperationException e) {
-            org.kylebeep.legacyconnector.core.degraded.FailedCalls.report(target, "the enum could not list its constants, no constant is taken over", e);
             return null;
         }
     }

@@ -63,40 +63,6 @@ class EnchantmentWireId1201Test {
         return new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
     }
 
-    /** {@code BuiltInRegistries.ENCHANTMENT.wrapAsHolder(e).is(tag)}: the registry's holder knows its tags, one made for the wrapper has none. */
-    @Test
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    void theHolderOfAnEnchantmentIsTheRegistrysOwn() {
-        MigrateContext.remember(world);
-        var tag = net.minecraft.tags.TagKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath("test", "sharp"));
-        var real = world.registryOrThrow(Registries.ENCHANTMENT);
-        real.bindTags(Map.of(tag, List.of(real.getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace("fortune"))))));
-        try {
-            net.minecraft.core.Registry registry = HolderCompat.enchantmentRegistry();
-            net.minecraft.core.Holder fortune = registry.wrapAsHolder(named("fortune"));
-            assertTrue(fortune.is(tag));
-            assertEquals(named("fortune"), fortune.value());
-            net.minecraft.core.Holder again = registry.wrapAsHolder(named("fortune"));
-            assertEquals(fortune, again, "the registry has one holder for it");
-            assertEquals(1, new java.util.HashSet<>(List.of(fortune, again)).size(), "also as a key");
-            org.junit.jupiter.api.Assertions.assertNotEquals(fortune, registry.wrapAsHolder(named("protection")));
-            org.junit.jupiter.api.Assertions.assertFalse(registry.wrapAsHolder(named("protection")).is(tag));
-        } finally {
-            real.resetTags();
-        }
-    }
-
-    /** 1.20.1's {@code getAvailableEnchantmentResults(power, stack, treasure)} has the world's enchantments to choose from, on a client too. */
-    @Test
-    void whatABookMayGetAtAPower() {
-        assertTrue(EnchantCandidates1201.results(20, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK), true).isEmpty(), "no world yet");
-        MigrateContext.remember(world);
-        var found = EnchantCandidates1201.results(20, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK), true);
-        assertEquals(List.of("fortune 1"), found.stream().filter(e -> e.enchantment.unwrapKey().orElseThrow().location().getPath().equals("fortune"))
-                .map(e -> "fortune " + e.level).toList());
-        found.clear(); // the caller's own list
-    }
-
     @Test
     void everyFormReadsBackTheEnchantmentItWrote() {
         MigrateContext.remember(world);

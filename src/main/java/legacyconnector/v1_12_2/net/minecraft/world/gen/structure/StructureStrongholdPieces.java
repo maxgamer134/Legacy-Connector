@@ -73,8 +73,9 @@ public class StructureStrongholdPieces {
         /** A whole stronghold behind these stairs, laid out as the modern game does until it has a portal room. */
         private StructureComponent mcc$layOut(List<StructureComponent> listIn, Random rand) {
             RandomSource random = RandomSource.create(rand.nextLong());
-            // the pieces still to place are one list of the game: one layout at a time, of ours and of the game's
-            return org.kylebeep.legacyconnector.core.worldgen.PieceLayouts.alone(() -> mcc$attempts(listIn, random));
+            synchronized (StrongholdPieces.class) { // the pieces still to place are one list of the game: one layout of ours at a time
+                return mcc$attempts(listIn, random);
+            }
         }
 
         private StructureComponent mcc$attempts(List<StructureComponent> listIn, RandomSource random) {

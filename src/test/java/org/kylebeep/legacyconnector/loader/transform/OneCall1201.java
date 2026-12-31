@@ -24,16 +24,7 @@ public final class OneCall1201 implements Opcodes {
         return run(version, INVOKESTATIC, owner, name, desc, args);
     }
 
-    /** A call of Forge's own classes, by the names they have after the loader's renames: the rows of {@code forge-call-rewrites.tsv} apply first. */
-    public static Object forge(String version, String owner, String name, String desc, Object... args) {
-        return run(version, true, INVOKEVIRTUAL, owner, name, desc, args);
-    }
-
     private static Object run(String version, int opcode, String owner, String name, String desc, Object... args) {
-        return run(version, false, opcode, owner, name, desc, args);
-    }
-
-    private static Object run(String version, boolean forge, int opcode, String owner, String name, String desc, Object... args) {
         ClassNode node = new ClassNode();
         node.version = V17;
         node.access = ACC_PUBLIC;
@@ -50,7 +41,6 @@ public final class OneCall1201 implements Opcodes {
         m.instructions.add(new InsnNode(Type.getReturnType(desc).getOpcode(IRETURN)));
         m.maxStack = m.maxLocals = slot + 2;
         node.methods.add(m);
-        if (forge) ForgeApiRewrites1201.apply(node, ForgeApiRewrites1201.table(version));
         Class<?> c = define(version, node);
         try {
             for (var r : c.getDeclaredMethods()) if (r.getName().equals("run")) return r.invoke(null, args);

@@ -30,7 +30,6 @@ import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * PuzzlesLib 8 (1.20.1) APIs that its 1.21.1 build (21.1) no longer has: the v2 registry ({@code init.v2.RegistryManager}, {@code RegistryReference}),
@@ -264,7 +263,7 @@ public final class PuzzlesLibCompat {
     public static Object modLoader(Object environment) {
         Object actual;
         try {
-            actual = Declared.publicMethod(environment.getClass(), "getModLoader").invoke(environment);
+            actual = environment.getClass().getMethod("getModLoader").invoke(environment);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("PuzzlesLib's mod loader environment has no getModLoader()", e);
         }

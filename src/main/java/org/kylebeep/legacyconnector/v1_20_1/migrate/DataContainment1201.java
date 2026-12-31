@@ -258,7 +258,7 @@ public final class DataContainment1201 {
                     }
                     for (String id : optionalElementIds(text)) {
                         ResourceLocation loc = ResourceLocation.tryParse(id);
-                        if (loc == null || org.kylebeep.legacyconnector.core.host.HostRegistries.has(registry, loc)) continue;
+                        if (loc == null || registry.containsKey(loc)) continue;
                         String subject = "tags/" + rd.key().location().getPath() + "/" + tag + " -> " + id;
                         if (!COUNTED_OPTIONAL.add(subject)) continue;
                         LegacyProblems.record(LegacyProblems.Kind.DROPPED_DATA, tag.getNamespace(), subject,

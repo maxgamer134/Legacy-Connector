@@ -12,7 +12,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * 1.19-1.20.4's {@code LoomScreen.resultBannerPatterns}: the result's layers as {@code Pair<Holder<BannerPattern>, DyeColor>}, the base layer first (in
@@ -43,8 +42,8 @@ public final class LegacyLoomScreen1201 {
     private static DyeColor baseColor(ItemStack stack) {
         if (stack.getItem() instanceof BannerItem banner) return banner.getColor();
         try {
-            if (Declared.publicMethod(stack.getItem().getClass(), "getColor").invoke(stack.getItem()) instanceof DyeColor color) return color;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+            if (stack.getItem().getClass().getMethod("getColor").invoke(stack.getItem()) instanceof DyeColor color) return color;
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
             // no colour method: white, the banner default
         }
         return DyeColor.WHITE;

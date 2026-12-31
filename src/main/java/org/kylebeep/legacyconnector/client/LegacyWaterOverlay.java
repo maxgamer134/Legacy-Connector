@@ -28,7 +28,7 @@ public final class LegacyWaterOverlay {
 
     /** Never for a spectator. {@code afterFire}: 1.7.10 drew the fire first and the water over it, 1.12.2 the water first. */
     public static void draw(Player player, PoseStack pose, boolean afterFire) {
-        if (player.isSpectator() || player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER) && !org.kylebeep.legacyconnector.core.ModsWater.eyes(player)) return;
+        if (player.isSpectator() || player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)) return;
         var block = player.level().getBlockState(eyes(player)).getBlock();
         if (afterFire ? !(block instanceof LegacyBlockAdapter) : !(block instanceof Legacy1122Block)) return;
         if (!insideLegacyWater(player, block)) return;

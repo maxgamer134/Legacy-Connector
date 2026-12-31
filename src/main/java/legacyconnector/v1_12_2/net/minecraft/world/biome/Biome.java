@@ -1045,7 +1045,7 @@ public class Biome extends IForgeRegistryEntry.Impl<Biome> {
     /** The swamp oak (vines hanging, roots in water) swamp biomes grow. */
     protected static final legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenSwamp SWAMP_FEATURE = new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenSwamp();
     protected static final legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenBigTree BIG_TREE_FEATURE = new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenBigTree(false);
-    protected static final legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDoublePlant DOUBLE_PLANT_GENERATOR = legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDoublePlant.mcc$shared();
+    protected static final legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDoublePlant DOUBLE_PLANT_GENERATOR = new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDoublePlant();
 
     /** A random tree generator: big oaks one time in ten, else small oaks (vanilla's default). */
     public legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenAbstractTree getRandomTreeFeature(java.util.Random rand) {

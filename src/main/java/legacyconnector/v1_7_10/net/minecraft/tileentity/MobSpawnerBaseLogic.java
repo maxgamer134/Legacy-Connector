@@ -188,9 +188,9 @@ public class MobSpawnerBaseLogic {
     public void setEntityName(String name) {
         this.entityTypeName = name == null ? "" : name;
         EntityType<?> type = typeFor(entityTypeName);
-        if (host == null || getRandomEntity() != null) return; // an entry goes before the name
+        if (host == null) return;
         if (type != null) host.setEntityId(type, RandomSource.create());
-        else mcc$nobody();
+        else if (getRandomEntity() == null) mcc$nobody(); // an entry goes before the name
     }
 
     private void mcc$nobody() {
@@ -270,9 +270,7 @@ public class MobSpawnerBaseLogic {
     }
 
     public void setRandomEntity(WeightedRandomMinecart entity) {
-        boolean hadOne = randomEntity != null;
         this.randomEntity = entity;
-        if (entity == null && hadOne) setEntityName(entityTypeName);
         // the modern spawner holds the mob in its own spawn data; a legacy spawn entry (Roguelike Dungeons sets one right after the name) must leave it with an id
         if (entity != null && host != null) {
             EntityType<?> type = typeFor(entity.entityTypeName);

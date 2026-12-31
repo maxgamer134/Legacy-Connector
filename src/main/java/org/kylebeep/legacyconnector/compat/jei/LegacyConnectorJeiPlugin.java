@@ -127,13 +127,11 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
         }
         NeiBridge.loadConfigs();
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
-        java.util.Set<String> paths = new java.util.HashSet<>();
         for (TemplateRecipeHandler handler : NeiBridge.templateHandlers()) {
             if (emi && !NeiBridge.routedToJei(handler)) continue;
             try {
                 List<NeiBridge.Recipe> recipes = NeiBridge.recipes(handler);
                 String path = "nei_" + NeiBridge.keyName(handler).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
-                while (!paths.add(path)) path += "_"; // names that only differ in signs
                 // under the mod's namespace (JEI names a category's mod after it), with the mod's machine as icon and catalyst
                 NeiBridge.Presentation shown = NeiBridge.present(handler, recipes);
                 if (!shown.listed()) continue;
@@ -382,7 +380,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
         }
         List<net.minecraft.world.item.ItemStack> listed = NeiBridge.listedItems();
         if (!listed.isEmpty()) runtime.getIngredientManager().addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, listed);
-        JeiViewer viewer = new JeiViewer(runtime, this::shownCategory, this::handlerCategories, TechnicalItems.unnamed());
+        JeiViewer viewer = new JeiViewer(runtime, this::shownCategory, TechnicalItems.unnamed());
         viewer.refreshHidden();
         NeiBridge.viewer = viewer;
     }
@@ -395,12 +393,6 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
         Jei1122Overlay.ended();
     }
 
-    private java.util.Map<String, RecipeType<?>> handlerCategories() {
-        java.util.Map<String, RecipeType<?>> out = new java.util.HashMap<>();
-        for (Category c : categories) out.put(NeiBridge.keyName(c.handler), c.type);
-        return out;
-    }
-
     /** The JEI category that lists the handler's recipes, null when it has none to list. */
     private RecipeType<?> shownCategory(TemplateRecipeHandler handler) {
         String key = NeiBridge.keyName(handler);
@@ -408,37 +400,37 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
         return null;
     }
 
-    /** NEI's {@code openRecipeGui}: JEI's recipes (output focus) or uses (input focus) of an item or fluid stack; false when there are none. */
+    /** NEI's {@code openRecipeGui}: JEI's recipes (output focus) or uses (input focus) of an item or fluid stack. */
     private static boolean show(IJeiRuntime runtime, boolean usage, Object ingredient) {
         RecipeIngredientRole role = usage ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT;
         var focuses = runtime.getJeiHelpers().getFocusFactory();
-        mezz.jei.api.recipe.IFocus<?> focus;
-        if (ingredient instanceof net.minecraft.world.item.ItemStack s) focus = focuses.createFocus(role, VanillaTypes.ITEM_STACK, s);
-        else if (ingredient instanceof net.neoforged.neoforge.fluids.FluidStack f) focus = focuses.createFocus(role, mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK, f);
+        if (ingredient instanceof net.minecraft.world.item.ItemStack s) runtime.getRecipesGui().show(focuses.createFocus(role, VanillaTypes.ITEM_STACK, s));
+        else if (ingredient instanceof net.neoforged.neoforge.fluids.FluidStack f) {
+            var focus = focuses.createFocus(role, mezz.jei.api.neoforge.NeoForgeTypes.FLUID_STACK, f);
+            logEmptyFluidLookup(runtime, role, f, focus);
+            runtime.getRecipesGui().show(focus);
+        }
         else return false;
-        if (!answered(runtime, focus)) {
-            if (ingredient instanceof net.neoforged.neoforge.fluids.FluidStack f) logEmptyFluidLookup(role, f);
-            return false;
-        }
-        if (!NeiBridge.asking()) runtime.getRecipesGui().show(focus);
         return true;
-    }
-
-    /** Whether any category has a recipe for it. */
-    private static boolean answered(IJeiRuntime runtime, mezz.jei.api.recipe.IFocus<?> focus) {
-        try (var found = runtime.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(focus)).get()) {
-            return found.findAny().isPresent();
-        } catch (RuntimeException | LinkageError e) {
-            return true; // JEI then finds out itself
-        }
     }
 
     private static final java.util.Set<String> EMPTY_FLUID_LOOKUPS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** A fluid a legacy handler asked JEI about that no recipe category answers (JEI then shows nothing): said once per fluid and role, with the stack that was asked. */
-    private static void logEmptyFluidLookup(RecipeIngredientRole role, net.neoforged.neoforge.fluids.FluidStack stack) {
-        String key = role + ":" + net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(stack.getFluid());
-        if (EMPTY_FLUID_LOOKUPS.add(key)) LOG.info("NEI lookup of {} (amount {}, components {}) as {}: JEI has no recipe category for it", key, stack.getAmount(), stack.getComponentsPatch(), role);
+    private static void logEmptyFluidLookup(IJeiRuntime runtime, RecipeIngredientRole role, net.neoforged.neoforge.fluids.FluidStack stack, mezz.jei.api.recipe.IFocus<?> focus) {
+        try {
+            String key = role + ":" + net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(stack.getFluid());
+            if (EMPTY_FLUID_LOOKUPS.contains(key)) return;
+            long categories;
+            try (var found = runtime.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(focus)).get()) {
+                categories = found.count();
+            }
+            if (categories == 0 && EMPTY_FLUID_LOOKUPS.add(key)) {
+                LOG.info("NEI lookup of {} (amount {}, components {}) as {}: JEI has no recipe category for it", key, stack.getAmount(), stack.getComponentsPatch(), role);
+            }
+        } catch (RuntimeException | LinkageError e) {
+            // diagnostics only
+        }
     }
 
     /**
@@ -446,7 +438,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
      * {@code mouseClicked(gui, button, recipe)}); handlers answered with their own lookups (Thermal Expansion: the fluid of a tank it drew, through
      * {@code GuiCraftingRecipe.openRecipeGui("liquid", fluid)}). JEI's show-recipe / show-uses keys arrive as NEI's {@code gui.recipe} /
      * {@code gui.usage} keys, mouse buttons as themselves. JEI asks first whether a click would be taken (simulate) and only then sends it: the
-     * handler hears it the first time, with its lookups only probed ({@link NeiBridge#probing}), and what it wanted opens the second time.
+     * handler is asked with its lookups only probed ({@link NeiBridge#probing}), so it answers as it would without anything opening.
      */
     private record NeiInput(java.util.function.Supplier<NeiBridge.Recipe> page, NeiBridge.Recipe whole, Category category) implements mezz.jei.api.gui.inputs.IJeiInputHandler {
         @Override
@@ -634,7 +626,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
             if (s.from() >= 0) slot.setSlotName(SLOT + s.from()); // a group's first slot is renamed after this: its pages do not move
             slot.setOverlay(JeiFit.of(new SlotTexts(recipe, s), fit), 0, 0);
             slot.addRichTooltipCallback((view, tooltip) -> {
-                List<String> lines = SlotExtras.tooltip(recipe, s, view.getDisplayedItemStack().orElse(null));
+                List<String> lines = SlotExtras.tooltip(recipe, s);
                 if (!lines.isEmpty()) org.kylebeep.legacyconnector.core.PrivateUseColors.components(lines).forEach(tooltip::add);
             });
             return slot;
@@ -653,7 +645,8 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
             try {
                 PageFit fit = PageFit.shown(page);
                 int mx = fit.x(mouseX) + PageSize.x(recipe), my = fit.y(mouseY) + PageSize.y(recipe);
-                List<String> tips = SlotExtras.pageTooltip(recipe, mx, my);
+                List<String> tips = new RecipeScreen(h, recipe.index(), mx, my).getTooltip(h, recipe.index());
+                if (tips == null || tips.isEmpty()) tips = NeiBridge.fluidTooltip(recipe, mx, my);
                 if (tips.isEmpty()) return List.of();
                 return org.kylebeep.legacyconnector.core.PrivateUseColors.components(tips);
             } catch (RuntimeException | LinkageError e) {

@@ -37,8 +37,6 @@ public class FileResourcePack extends AbstractResourcePack implements java.io.Cl
         // the loader rewrites a mod's models and block states for the game and keeps what the mod wrote beside them
         String kept = org.kylebeep.legacyconnector.compat.jdk.ResourceCompat.original(name);
         ZipEntry entry = kept == null ? null : zip.getEntry(kept);
-        String written = entry == null ? org.kylebeep.legacyconnector.compat.jdk.ResourceCompat.written(name) : null;
-        if (written != null) entry = zip.getEntry(written);
         if (entry == null) entry = zip.getEntry(name);
         if (entry == null) throw new FileNotFoundException(resourcePackFile + ":" + name);
         return zip.getInputStream(entry);

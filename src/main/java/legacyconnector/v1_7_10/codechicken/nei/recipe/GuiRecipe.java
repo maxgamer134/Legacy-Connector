@@ -51,12 +51,9 @@ public abstract class GuiRecipe extends GuiContainer implements IContainerClient
         return new java.awt.Point(5, 16 + 65 * Math.max(0, recipe));
     }
 
-    /** Whether the mouse is over the slot of the stack: NEI asked for the slot under the mouse, and the game counts a pixel around a slot to it. */
+    /** True when the mouse is over the given recipe slot (never: there is no NEI recipe screen under JEI). */
     public boolean isMouseOver(legacyconnector.v1_7_10.codechicken.nei.PositionedStack stack, int recipe) {
-        if (stack == null) return false;
-        java.awt.Point mouse = getRecipeMousePosition(recipe);
-        int x = mouse.x - stack.relx, y = mouse.y - stack.rely;
-        return x >= -1 && x < 17 && y >= -1 && y < 17;
+        return false;
     }
 
     /** The mouse from the origin of the given recipe. */

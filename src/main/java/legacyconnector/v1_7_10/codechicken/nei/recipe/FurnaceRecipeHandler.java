@@ -22,8 +22,8 @@ import legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer;
 
 /**
  * NEI's smelting handler. Mods subclass it for furnace-like machines (Traincraft's distillation tower and open hearth furnace) and
- * fill {@link #arecipes} themselves; one that leaves the item lookups to this class shows the furnace's recipes, as in NEI. This handler itself
- * gets no category: smelting is the recipe viewer's own.
+ * fill {@link #arecipes} themselves; one that leaves the item lookups to this class shows the furnace's recipes, as in NEI. The layer does not
+ * register this handler: the vanilla smelting category is the recipe viewer's own.
  */
 public class FurnaceRecipeHandler extends TemplateRecipeHandler {
     /** A fuel of the furnace: its stack (at the fuel slot of the furnace recipe) and the ticks it burns. */

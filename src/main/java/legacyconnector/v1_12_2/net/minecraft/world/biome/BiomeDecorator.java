@@ -1,7 +1,7 @@
 package legacyconnector.v1_12_2.net.minecraft.world.biome;
 
 /** What a biome adds to a chunk when it is decorated: the counts mods tune per biome. */
-public class BiomeDecorator implements Cloneable {
+public class BiomeDecorator {
     public boolean decorating;
     public int sandPerChunk = 1;
     public int sandPerChunk2 = 3;
@@ -223,44 +223,8 @@ public class BiomeDecorator implements Cloneable {
     /** Decorates a chunk (called by a legacy chunk generator's populate): {@link #genDecorations} with the chunk recorded. */
     public void decorate(legacyconnector.v1_12_2.net.minecraft.world.World worldIn, java.util.Random random, Biome biome,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
-        if (mcc$decorates == Thread.currentThread()) return; // its own decoration asks again
-        boolean mine = false;
-        try {
-            mine = mcc$turn.tryLock(mcc$patience, java.util.concurrent.TimeUnit.MILLISECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        // the one before us may wait for something we hold: a copy decorates then, with fields of its own
-        BiomeDecorator decorator = mine ? this : mcc$copy();
-        try {
-            decorator.mcc$decorateAlone(worldIn, random, biome, pos);
-        } finally {
-            if (mine) mcc$turn.unlock();
-        }
-    }
-
-    /** Whose turn it is: the chunk, the world and the random of a decoration are fields mods read, and two dimensions may hold the same biome. */
-    private final java.util.concurrent.locks.ReentrantLock mcc$turn = new java.util.concurrent.locks.ReentrantLock(true);
-    private volatile Thread mcc$decorates;
-    /** How long a decoration waits for its turn, in milliseconds. */
-    static long mcc$patience = 5000;
-
-    private BiomeDecorator mcc$copy() {
-        try {
-            BiomeDecorator copy = (BiomeDecorator) clone();
-            copy.decorating = false;
-            copy.mcc$decorates = null;
-            return copy;
-        } catch (CloneNotSupportedException e) {
-            throw new AssertionError(e);
-        }
-    }
-
-    private void mcc$decorateAlone(legacyconnector.v1_12_2.net.minecraft.world.World worldIn, java.util.Random random, Biome biome,
-            legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
         if (decorating) return;
         decorating = true;
-        mcc$decorates = Thread.currentThread();
         try {
             chunkPos = pos;
             decorationRandom = random;
@@ -269,7 +233,6 @@ public class BiomeDecorator implements Cloneable {
             mcc$prepare(worldIn);
             genDecorations(biome, worldIn, random);
         } finally {
-            mcc$decorates = null;
             decorating = false;
             currentWorld = null;
             randomGenerator = null;

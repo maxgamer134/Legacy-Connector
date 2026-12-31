@@ -10,7 +10,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.kylebeep.legacyconnector.core.ServerWork;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -92,17 +91,14 @@ public final class LegacyGeneratorSteps {
         return UNNAMED.equals(mod) && !ADDING.contains(step) ? null : mod;
     }
 
-    /** Runs a step that changes the chunk in place. It is the server's work ({@link ServerWork#step}), on whichever thread the generator is called. */
+    /** Runs a step that changes the chunk in place. */
     public static void run(Object generator, String step, Runnable call) {
         run(generator, step, call, e -> contained(step, legacyMod(generator, e)));
     }
 
     static void run(Object generator, String step, Runnable call, Function<Throwable, String> mods) {
         try {
-            ServerWork.step(() -> {
-                call.run();
-                return null;
-            });
+            call.run();
         } catch (RuntimeException | Error e) {
             if (fatal(e)) throw e;
             String mod = mods.apply(e);
@@ -119,7 +115,7 @@ public final class LegacyGeneratorSteps {
     static <T> CompletableFuture<T> future(Object generator, String step, T chunk, Supplier<CompletableFuture<T>> call, Function<Throwable, String> mods) {
         CompletableFuture<T> started;
         try {
-            started = ServerWork.step(call);
+            started = call.get();
         } catch (RuntimeException | Error e) {
             if (fatal(e)) throw e;
             String mod = mods.apply(e);

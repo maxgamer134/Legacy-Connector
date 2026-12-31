@@ -91,20 +91,6 @@ class OldMobViewTest {
         assertEquals(20, look(monster).getYaw(), 1.0E-4F);
     }
 
-    /** 1.7.10's updateEntityActionState copied the keys whatever the view entity was; 1.12.2's asked for it, as the game does. */
-    @Test
-    void aRiderSteersWhileA1710ModLooksFromElsewhere() throws ReflectiveOperationException {
-        var rider = mob(Zombie.class);
-        Allocated.set(rider, Entity.class, "vehicle", mob(Cow.class));
-        var camera = mob(Cow.class);
-        OldMobView.from1710(camera, OldMobView.EYES_1710);
-        assertEquals(true, OldMobView.ridersKeysCount(rider, camera));
-        assertEquals(false, OldMobView.ridersKeysCount(mob(Zombie.class), camera), "on foot");
-        assertEquals(false, OldMobView.ridersKeysCount(rider, mob(Cow.class)), "a view the game chose");
-        OldMobView.from1122(camera);
-        assertEquals(false, OldMobView.ridersKeysCount(rider, camera));
-    }
-
     @Test
     void aViewTheGameChoseStaysAsItIs() throws ReflectiveOperationException {
         OldMobView.from1710(mob(Cow.class), OldMobView.EYES_1710);

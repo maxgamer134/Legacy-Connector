@@ -6,8 +6,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import java.util.ArrayList;
 import java.util.List;
 import legacyconnector.v1_7_10.mcp.mobius.waila.api.IWailaDataAccessor;
+import legacyconnector.v1_7_10.mcp.mobius.waila.api.IWailaDataProvider;
 import legacyconnector.v1_7_10.mcp.mobius.waila.api.IWailaEntityAccessor;
-import legacyconnector.v1_7_10.mcp.mobius.waila.api.SpecialChars;
+import legacyconnector.v1_7_10.mcp.mobius.waila.api.IWailaEntityProvider;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
@@ -18,9 +19,8 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 import legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import org.kylebeep.legacyconnector.compat.jade.WailaParts.Part;
-import org.kylebeep.legacyconnector.compat.waila.ProviderCalls;
 import org.kylebeep.legacyconnector.compat.waila.WailaBridge;
+import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 import snownee.jade.api.BlockAccessor;
@@ -40,15 +40,8 @@ final class LegacyConnectorJadeClient {
     private static final ResourceLocation ENTITIES = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_waila_entities");
 
     static void registerClient(IWailaClientRegistration registration) {
-        for (Part part : Part.values()) {
-            registration.registerBlockComponent(new Blocks(part), net.minecraft.world.level.block.Block.class);
-            registration.registerEntityComponent(new Entities(part), net.minecraft.world.entity.Entity.class);
-        }
-        registration.registerBlockIcon(new Blocks(Part.HEAD), net.minecraft.world.level.block.Block.class);
-        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
-            look = null;
-            parts = null;
-        });
+        registration.registerBlockComponent(new Blocks(), net.minecraft.world.level.block.Block.class);
+        registration.registerEntityComponent(new Entities(), net.minecraft.world.entity.Entity.class);
         // an entity hosted by a shared fallback type: name the legacy mod of its class, not the layer that registers the shared type
         registration.addTooltipCollectedCallback((box, accessor) -> {
             if (!(accessor instanceof EntityAccessor entity)) return;
@@ -68,10 +61,6 @@ final class LegacyConnectorJadeClient {
             if (!(accessor instanceof BlockAccessor block)
                     || !(block.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter)) return;
             net.minecraft.world.item.ItemStack picked = block.getPickedResult();
-            String shown = box.getTooltip().getMessage(snownee.jade.api.JadeIds.CORE_OBJECT_NAME);
-            if (givenStack(block) != null) return; // named by it already
-            if (!shown.equals(block.getBlock().getName().getString()) && (picked == null || picked.isEmpty() || !shown.equals(picked.getHoverName().getString())))
-                return; // a head provider named it, or the player did
             Component name;
             if (picked == null || picked.isEmpty()) {
                 // a block that gives no item was named by its plain stack, with its metadata
@@ -119,9 +108,6 @@ final class LegacyConnectorJadeClient {
                     .serverConnected(registration.isServerConnected()).showDetails(registration.isShowDetailsPressed()).build();
         });
         LegacyJade1122.registerClient(registration);
-        WailaBridge.INSTANCE.whenDecorated(() -> legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
-                new LegacyDecorators1710(hit -> blockAt(registration, hit, look != null && look.of().getPosition().equals(hit.getBlockPos()) ? look.of().getServerData() : null))));
-        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> WailaBridge.INSTANCE.looking = null);
         HwylaJade.register(registration);
         // Waila's "show the tooltip" setting, which mods switch off while something of theirs is on the screen
         registration.addBeforeRenderCallback((box, rect, graphics, accessor) ->
@@ -268,367 +254,105 @@ final class LegacyConnectorJadeClient {
 
     /** Appends one line to Jade's tooltip. */
     static void addLine(ITooltip tooltip, String line) {
-        addPart(tooltip, line, true);
+        // Waila layout markers (tabs, alignment, icons) have no Jade equivalent; drop them, keep the text.
+        String text = line.replaceAll("¤¤[a-e]", " ").replaceAll("¤¥[a-c]", "").replaceAll("¤¤\\{[^}]*}", "");
+        if (!text.isBlank()) tooltip.add(Component.literal(text));
     }
 
-    /** One line in Waila's columns. */
-    private static void addLine(ITooltip tooltip, String line, WailaColumns columns) {
-        boolean first = true;
-        for (var piece : columns.of(line)) {
-            if (piece.gap() > 0) {
-                if (first) tooltip.add(new WailaColumns.Gap(piece.gap()));
-                else tooltip.append(new WailaColumns.Gap(piece.gap()));
-                first = false;
-            }
-            first = addPart(tooltip, piece.text(), first);
-        }
-    }
-
-    /** What a mod's renderer or an icon of Waila's draws, by its mark in a line. */
-    private static final java.util.regex.Pattern DRAWN = java.util.regex.Pattern.compile(SpecialChars.patternRender.pattern() + "|" + SpecialChars.patternIcon.pattern());
-
-    private static boolean addPart(ITooltip tooltip, String line, boolean first) {
-        int from = 0;
-        var drawn = DRAWN.matcher(line);
-        while (drawn.find()) {
-            first = addText(tooltip, line.substring(from, drawn.start()), first);
-            from = drawn.end();
-            String icon = drawn.group("type");
-            var renderer = icon != null ? new legacyconnector.v1_7_10.mcp.mobius.waila.overlay.tooltiprenderers.TTRenderIcon(icon)
-                    : WailaBridge.INSTANCE.tooltipRenderer(drawn.group("name"));
-            if (renderer == null) continue; // Waila drew nothing for a name nobody registered
-            var element = new LegacyElement1710(renderer, icon != null ? new String[0] : SpecialChars.mcc$values(drawn), WailaBridge.INSTANCE.looking);
-            if (first) tooltip.add(element);
-            else tooltip.append(element);
-            first = false;
-        }
-        return addText(tooltip, line.substring(from), first);
-    }
-
-    /** The text without the marks that are left in it. */
-    private static boolean addText(ITooltip tooltip, String part, boolean first) {
-        String text = SpecialChars.patternWaila.matcher(SpecialChars.patternTab.matcher(part).replaceAll(" ")).replaceAll("");
-        if (text.isBlank()) return first;
-        if (first) tooltip.add(Component.literal(text));
-        else tooltip.append(Component.literal(text));
-        return false;
-    }
-
-    /** What the providers gave for the thing Jade looks at, asked once for the three parts. */
-    private record Parts(snownee.jade.api.Accessor<?> of, WailaParts given) {}
-
-    private static Parts parts;
-
-    /** The head comes first in every tooltip, so it always asks anew. */
-    private static WailaParts parts(Part part, snownee.jade.api.Accessor<?> accessor, java.util.function.Function<Part, WailaParts.Given> ask,
-            java.util.function.Function<Part, List<String>> own) {
-        Parts last = parts;
-        if (part == Part.HEAD || last == null || last.of() != accessor)
-            parts = last = new Parts(accessor, new WailaParts(ask, own, legacyconnector.v1_7_10.mcp.mobius.waila.overlay.DisplayUtil::getDisplayWidth));
-        return last.given();
-    }
-
-    /** The block Jade looks at as Waila had it, made once for the three parts. */
-    private record Look(BlockAccessor of, Accessor legacy, ItemStack stack, boolean given) {}
-
-    private static Look look;
-
-    private static Look look(BlockAccessor accessor) {
-        Look last = look;
-        if (last == null || last.of() != accessor) {
-            Block block = BlockBridge.legacyBlock(accessor.getBlockState());
-            TileEntity te = LegacyWailaData1710.tile(accessor);
-            Accessor legacy = block == null && te == null ? null : new Accessor(accessor, block, te);
-            if (legacy != null) WailaBridge.INSTANCE.looking = new LookedAt1710(legacy, null); // the providers may ask for it
-            ItemStack given = legacy == null ? null : given(legacy), picked = given == null ? null : legacy.picked();
-            boolean other = given != null && !(picked != null && given.isItemEqual(picked) && ItemStack.areItemStackTagsEqual(given, picked));
-            look = last = new Look(accessor, legacy, given != null || legacy == null ? given : ownStack(legacy), other);
-        }
-        if (last.legacy() != null) WailaBridge.INSTANCE.looking = new LookedAt1710(last.legacy(), null);
-        return last;
-    }
-
-    /** The stack a mod's provider took the block for, when that is another than the one Jade shows; null otherwise. */
-    static net.minecraft.world.item.ItemStack givenStack(BlockAccessor accessor) {
-        if (WailaBridge.INSTANCE.stack.isEmpty()) return null;
-        try {
-            Look at = look(accessor);
-            var shown = at.given() ? ItemStack.mcc$toModern(at.stack()) : null;
-            return shown == null || shown.isEmpty() ? null : shown;
-        } catch (RuntimeException | LinkageError e) {
-            return null; // what is looked at has no legacy form
-        }
-    }
-
-    /** The stack Waila took the block for ({@code RayTracing.getIdentifierStack}). */
-    private static ItemStack identify(Accessor legacy) {
-        ItemStack given = given(legacy);
-        return given != null ? given : ownStack(legacy);
-    }
-
-    /** What the mods' stack providers say, the highest damage first; null when none has an answer. */
-    private static ItemStack given(Accessor legacy) {
-        var reg = WailaBridge.INSTANCE;
-        List<ItemStack> found = new ArrayList<>();
-        for (var r : reg.stack) {
-            if (!LegacyWailaData1710.matches(r, legacy.block(), legacy.te())) continue;
-            ItemStack own = ProviderCalls.ask(r.provider(), null, () -> r.provider().getWailaStack(legacy, reg));
-            if (own != null && own.getItem() != null) found.add(own);
-        }
-        found.sort((a, b) -> b.getItemDamage() - a.getItemDamage());
-        return found.isEmpty() ? null : found.get(0);
-    }
-
-    /** Without a provider's word: a block that has no tile entity was its plain stack, one that has was what picking it gives. */
-    private static ItemStack ownStack(Accessor legacy) {
-        ItemStack plain = legacy.getStack();
-        if (legacy.te() == null && plain != null && plain.getItem() != null) return plain;
-        ItemStack picked = legacy.picked();
-        return picked != null ? picked : plain;
-    }
-
-    /** Waila's own head: the name in the colour of its rarity, and the ids. */
-    private static List<String> ownHead(Accessor legacy, ItemStack stack) {
-        String name = null;
-        try {
-            var mc = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();
-            var lines = stack == null ? null : stack.getTooltip(legacy.getPlayer(),
-                    legacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings.mcc$get$advancedItemTooltips(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$gameSettings(mc)));
-            if (lines != null && !lines.isEmpty() && lines.get(0) != null && !lines.get(0).isEmpty()) name = stack.getRarity().rarityColor + lines.get(0);
-        } catch (RuntimeException | LinkageError e) {
-            // an item that can not say its name
-        }
-        if (name == null || name.endsWith("Unnamed")) return List.of("< Unnamed >");
-        if (!WailaBridge.INSTANCE.getConfig(legacyconnector.v1_7_10.mcp.mobius.waila.utils.Constants.CFG_WAILA_METADATA, true)) return List.of(name);
-        return List.of(name, String.format(SpecialChars.ITALIC + "[%d:%d] | %s", legacy.getBlockID(), legacy.getMetadata(), legacy.getBlockQualifiedName()));
-    }
-
-    private static List<String> modLine(String mod) {
-        return mod == null || mod.isEmpty() ? List.of() : List.of(SpecialChars.BLUE + SpecialChars.ITALIC + mod);
-    }
-
-    private static List<String> ownTail(ItemStack stack) {
-        String mod = "";
-        try {
-            var owner = stack == null ? null : legacyconnector.v1_7_10.cpw.mods.fml.common.registry.GameData.findModOwner(
-                    String.valueOf(legacyconnector.v1_7_10.net.minecraft.item.Item.itemRegistry.getNameForObject(stack.getItem())));
-            mod = owner == null ? "Minecraft" : owner.getName();
-        } catch (RuntimeException | LinkageError e) {
-            // Waila then had no such line
-        }
-        return modLine(mod);
-    }
-
-    private static List<String> ownTail(Entity entity) {
-        String mod = "Minecraft";
-        try {
-            var of = legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry.instance().lookupModSpawn(entity.getClass(), true);
-            if (of != null && of.getContainer() != null) mod = of.getContainer().getName();
-        } catch (RuntimeException | LinkageError e) {
-            mod = "Unknown";
-        }
-        return modLine(mod);
-    }
-
-    private static ResourceLocation uid(ResourceLocation body, Part part) {
-        return part == Part.BODY ? body : body.withSuffix(part == Part.HEAD ? "_head" : "_tail");
-    }
-
-    private static int priority(Part part) {
-        return part == Part.HEAD ? WailaLines.HEAD : part == Part.TAIL ? WailaLines.TAIL : 0;
-    }
-
-    /** {@code other}: Jade's own line speaks of another thing than Waila's, which then takes its place. */
-    private static void show(ITooltip tooltip, Part part, WailaParts all, boolean other) {
-        WailaParts.Given given = all.of(part);
-        if (given.lines() == null) return;
-        WailaColumns columns = all.columns();
-        WailaLines.put(tooltip, part == Part.HEAD ? snownee.jade.api.JadeIds.CORE_OBJECT_NAME : snownee.jade.api.JadeIds.CORE_MOD_NAME, part == Part.HEAD,
-                WailaLines.plan(given.lines(), given.own(), other), (to, line) -> {
-                    if (columns == null) addLine(to, line);
-                    else addLine(to, line, columns);
-                });
-    }
-
-    /** Jade's accessor for the block a decorator is asked about, which needs no tooltip on the screen; {@code data}: what the server last sent about it. */
-    static BlockAccessor blockAt(IWailaClientRegistration registration, BlockHitResult hit, net.minecraft.nbt.CompoundTag data) {
-        var mc = net.minecraft.client.Minecraft.getInstance();
-        var pos = hit.getBlockPos();
-        var builder = registration.blockAccessor().level(mc.level).player(mc.player).hit(hit).blockState(mc.level.getBlockState(pos))
-                .blockEntity(mc.level.getBlockEntity(pos)).serverConnected(registration.isServerConnected()).showDetails(registration.isShowDetailsPressed());
-        if (data != null) builder.serverData(data);
-        return builder.build();
-    }
-
-    /** The decorators of the block the player looks at draw in the world, with the stack Waila took the block for. */
-    static void decorate(BlockAccessor accessor) {
-        var reg = WailaBridge.INSTANCE;
-        try {
-            Block block = BlockBridge.legacyBlock(accessor.getBlockState());
-            List<legacyconnector.v1_7_10.mcp.mobius.waila.api.IWailaBlockDecorator> decorators = new ArrayList<>();
-            reg.decorators.of(block).values().forEach(decorators::addAll);
-            if (decorators.isEmpty()) return;
-            Accessor legacy = new Accessor(accessor, block, LegacyWailaData1710.tile(accessor));
-            ItemStack stack = identify(legacy);
-            if (stack == null) return;
-            reg.looking = new LookedAt1710(legacy, null);
-            legacyconnector.v1_7_10.mcp.mobius.waila.overlay.DecoratorState.draw(decorators, d -> d.decorateBlock(stack, legacy, reg), (d, e) -> {
-                legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance().mcc$reset();
-                ProviderCalls.failed(d, e);
-            });
-        } catch (RuntimeException | LinkageError e) {
-            // a broken legacy provider must not break the frame
+    private static void addLines(ITooltip tooltip, List<String> lines) {
+        for (String line : lines) {
+            if (line == null || line.isEmpty()) continue;
+            addLine(tooltip, line);
         }
     }
 
     private static final class Blocks implements IBlockComponentProvider {
-        private final Part part;
-
-        Blocks(Part part) {
-            this.part = part;
-        }
-
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (WailaBridge.INSTANCE.isEmpty()) return;
+            Block block = BlockBridge.legacyBlock(accessor.getBlockState());
+            TileEntity te = accessor.getBlockEntity() instanceof LegacyBlockEntity be ? be.legacy() : null;
+            if (block == null && te == null) return;
+            Accessor legacy = new Accessor(accessor, block, te);
+            ItemStack stack = legacy.getStack();
             var reg = WailaBridge.INSTANCE;
-            if (reg.isEmpty() || part != Part.BODY && !config.get(BLOCKS)) return;
+            List<String> lines = new ArrayList<>();
             try {
-                Look at = look(accessor);
-                if (at.legacy() == null) return;
-                show(tooltip, part, parts(part, accessor, of -> asked(of, at, accessor, config), of -> own(of, at)), at.given());
-            } catch (RuntimeException | LinkageError e) {
-                // what is looked at has no legacy form: Jade's own lines stay
-            }
-        }
-
-        private static List<String> own(Part part, Look at) {
-            return part == Part.BODY ? List.of() : part == Part.HEAD ? ownHead(at.legacy(), at.stack()) : ownTail(at.stack());
-        }
-
-        private static WailaParts.Given asked(Part part, Look at, BlockAccessor accessor, IPluginConfig config) {
-            var reg = WailaBridge.INSTANCE;
-            Accessor legacy = at.legacy();
-            List<String> own = List.of(), lines = null;
-            if (part != Part.BODY && at.given()) {
-                own = own(part, at);
-                lines = new legacyconnector.v1_7_10.mcp.mobius.waila.api.impl.TipList<>();
-                lines.addAll(own);
-            }
-            boolean more = false;
-            for (var r : part == Part.HEAD ? reg.head : part == Part.BODY ? reg.body : reg.tail) {
-                if (!LegacyWailaData1710.matches(r, legacy.block(), legacy.te())) continue;
-                if (lines == null) {
-                    own = own(part, at);
-                    lines = new legacyconnector.v1_7_10.mcp.mobius.waila.api.impl.TipList<>();
-                    lines.addAll(own);
+                for (var r : reg.stack) {
+                    if (!LegacyWailaData1710.matches(r, block, te)) continue;
+                    ItemStack override = r.provider().getWailaStack(legacy, reg);
+                    if (override != null) stack = override;
                 }
-                lines = ProviderCalls.ask(lines, r.provider(), tip -> switch (part) {
-                    case HEAD -> r.provider().getWailaHead(at.stack(), tip, legacy, reg);
-                    case BODY -> r.provider().getWailaBody(at.stack(), tip, legacy, reg);
-                    case TAIL -> r.provider().getWailaTail(at.stack(), tip, legacy, reg);
-                });
-                if (part != Part.BODY || !ProviderCalls.ask(r.provider(), false, () -> r.provider().hasWailaAdvancedBody(at.stack(), legacy, reg))) continue;
-                if (accessor.showDetails()) lines = ProviderCalls.ask(lines, r.provider(), tip -> r.provider().getWailaAdvancedBody(at.stack(), tip, legacy, reg));
-                else more = true;
+                String name = stack == null ? "" : stack.getDisplayName();
+                // Waila's head already holds the block's name; Jade shows its own, so an unchanged first line is dropped
+                List<String> head = new legacyconnector.v1_7_10.mcp.mobius.waila.api.impl.TipList<>();
+                head.add(name);
+                for (var r : reg.head) if (LegacyWailaData1710.matches(r, block, te)) head = nonNull(r.provider().getWailaHead(stack, head, legacy, reg));
+                if (!head.isEmpty() && name.equals(head.get(0))) head = new ArrayList<>(head.subList(1, head.size()));
+                List<String> body = new legacyconnector.v1_7_10.mcp.mobius.waila.api.impl.TipList<>();
+                for (var r : reg.body) if (LegacyWailaData1710.matches(r, block, te)) body = nonNull(call(r.provider(), stack, body, legacy));
+                List<String> tail = new legacyconnector.v1_7_10.mcp.mobius.waila.api.impl.TipList<>();
+                for (var r : reg.tail) if (LegacyWailaData1710.matches(r, block, te)) tail = nonNull(r.provider().getWailaTail(stack, tail, legacy, reg));
+                lines.addAll(head);
+                lines.addAll(body);
+                lines.addAll(tail);
+            } catch (RuntimeException | LinkageError e) {
+                return; // a broken legacy provider must not break Jade
             }
-            if (more) {
-                lines = new ArrayList<>(lines);
-                lines.add(net.minecraft.client.resources.language.I18n.get("legacyconnector.waila.hold_for_more",
-                        snownee.jade.JadeClient.showDetails.getTranslatedKeyMessage().getString()));
-            }
-            return lines == null ? WailaParts.Given.NOTHING : new WailaParts.Given(withoutShownTanks(lines, accessor, config), own);
+            addLines(tooltip, withoutShownTanks(lines, accessor, config));
         }
 
-        @Override
-        public snownee.jade.api.ui.IElement getIcon(BlockAccessor accessor, IPluginConfig config, snownee.jade.api.ui.IElement current) {
-            if (!config.get(BLOCKS)) return null;
-            var given = givenStack(accessor);
-            return given == null ? null : snownee.jade.api.ui.IElementHelper.get().item(given);
+        private static List<String> call(IWailaDataProvider p, ItemStack stack, List<String> tip, Accessor a) {
+            return p.getWailaBody(stack, tip, a, WailaBridge.INSTANCE);
         }
 
         @Override
         public ResourceLocation getUid() {
-            return uid(BLOCKS, part);
-        }
-
-        @Override
-        public boolean isRequired() {
-            return part != Part.BODY; // one switch for the three
-        }
-
-        @Override
-        public int getDefaultPriority() {
-            return priority(part);
+            return BLOCKS;
         }
     }
 
     private static final class Entities implements IEntityComponentProvider {
-        private final Part part;
-
-        Entities(Part part) {
-            this.part = part;
-        }
-
         @Override
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
             var reg = WailaBridge.INSTANCE;
-            if (reg.entityHead.isEmpty() && reg.entityBody.isEmpty() && reg.entityTail.isEmpty() || part != Part.BODY && !config.get(ENTITIES)) return;
+            if (reg.entityHead.isEmpty() && reg.entityBody.isEmpty() && reg.entityTail.isEmpty()) return;
+            Entity entity = EntityBridge.wrap(accessor.getEntity());
+            if (entity == null) return;
+            IWailaEntityAccessor legacy = new EntityAccessorView(accessor, entity);
+            List<String> lines = new ArrayList<>();
             try {
-                Entity entity = EntityBridge.wrap(accessor.getEntity());
-                if (entity == null) return;
-                IWailaEntityAccessor legacy = new EntityAccessorView(accessor, entity);
-                reg.looking = new LookedAt1710(null, legacy);
-                show(tooltip, part, parts(part, accessor, of -> asked(of, entity, legacy), of -> own(of, entity)), false);
+                String name = entity.getCommandSenderName();
+                List<String> head = new legacyconnector.v1_7_10.mcp.mobius.waila.api.impl.TipList<>();
+                head.add(name);
+                for (var r : reg.entityHead) if (r.target().isInstance(entity)) head = nonNull(r.provider().getWailaHead(entity, head, legacy, reg));
+                // Jade shows the name itself
+                if (!head.isEmpty() && name != null && name.equals(head.get(0))) head = new ArrayList<>(head.subList(1, head.size()));
+                List<String> body = new legacyconnector.v1_7_10.mcp.mobius.waila.api.impl.TipList<>();
+                for (var r : reg.entityBody) if (r.target().isInstance(entity)) body = nonNull(r.provider().getWailaBody(entity, body, legacy, reg));
+                List<String> tail = new legacyconnector.v1_7_10.mcp.mobius.waila.api.impl.TipList<>();
+                for (var r : reg.entityTail) if (r.target().isInstance(entity)) tail = nonNull(r.provider().getWailaTail(entity, tail, legacy, reg));
+                lines.addAll(head);
+                lines.addAll(body);
+                lines.addAll(tail);
             } catch (RuntimeException | LinkageError e) {
-                // what is looked at has no legacy form: Jade's own lines stay
+                return;
             }
-        }
-
-        private static List<String> own(Part part, Entity entity) {
-            return part == Part.BODY ? List.of() : part == Part.HEAD ? List.of(SpecialChars.WHITE + entity.getCommandSenderName()) : ownTail(entity);
-        }
-
-        private static WailaParts.Given asked(Part part, Entity entity, IWailaEntityAccessor legacy) {
-            var reg = WailaBridge.INSTANCE;
-            List<String> own = List.of(), lines = null;
-            for (var r : part == Part.HEAD ? reg.entityHead : part == Part.BODY ? reg.entityBody : reg.entityTail) {
-                if (!r.target().isInstance(entity)) continue;
-                if (lines == null) {
-                    own = own(part, entity);
-                    lines = new legacyconnector.v1_7_10.mcp.mobius.waila.api.impl.TipList<>();
-                    lines.addAll(own);
-                }
-                lines = ProviderCalls.ask(lines, r.provider(), tip -> switch (part) {
-                    case HEAD -> r.provider().getWailaHead(entity, tip, legacy, reg);
-                    case BODY -> r.provider().getWailaBody(entity, tip, legacy, reg);
-                    case TAIL -> r.provider().getWailaTail(entity, tip, legacy, reg);
-                });
-            }
-            return lines == null ? WailaParts.Given.NOTHING : new WailaParts.Given(lines, own);
+            addLines(tooltip, lines);
         }
 
         @Override
         public ResourceLocation getUid() {
-            return uid(ENTITIES, part);
-        }
-
-        @Override
-        public boolean isRequired() {
-            return part != Part.BODY;
-        }
-
-        @Override
-        public int getDefaultPriority() {
-            return priority(part);
+            return ENTITIES;
         }
     }
 
-    private static float partialTick() {
-        return net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+    private static boolean matches(Class<?> target, Block block, TileEntity te) {
+        return target != null && (target.isInstance(block) || target.isInstance(te));
     }
 
-    private static Vec3 drawnFrom() {
-        return org.kylebeep.legacyconnector.v1_7_10.client.RenderEvents1710.legacyOrigin(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera(), partialTick());
+    private static List<String> nonNull(List<String> l) {
+        return l == null ? new ArrayList<>() : l;
     }
 
     /** Legacy view of a Jade block accessor. */
@@ -672,9 +396,8 @@ final class LegacyConnectorJadeClient {
         public NBTTagCompound getNBTData() {
             var data = jade.getServerData();
             if (data != null && data.contains(LegacyWailaData1710.DATA_KEY)) return new NBTTagCompound(data.getCompound(LegacyWailaData1710.DATA_KEY));
-            if (te == null) return null;
             NBTTagCompound tag = new NBTTagCompound();
-            te.writeToNBT(tag);
+            if (te != null) te.writeToNBT(tag);
             return tag;
         }
 
@@ -688,10 +411,13 @@ final class LegacyConnectorJadeClient {
 
         @Override
         public legacyconnector.v1_7_10.net.minecraft.util.Vec3 getRenderingPosition() {
-            // the hit block from where 1.7.10 drew the world: the view entity's place, which was the eye for the client's player
-            var c = drawnFrom();
+            // Waila: the hit block minus the view entity's interpolated position (its feet; the camera of 1.7.10 stood there)
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            var view = mc.getCameraEntity();
+            if (view == null) view = jade.getPlayer();
+            var at = view.getPosition(mc.getTimer().getGameTimeDeltaPartialTick(false));
             var p = jade.getPosition();
-            return legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(p.getX() - c.x, p.getY() - c.y, p.getZ() - c.z);
+            return legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(p.getX() - at.x, p.getY() - at.y, p.getZ() - at.z);
         }
 
         @Override
@@ -701,7 +427,7 @@ final class LegacyConnectorJadeClient {
 
         @Override
         public double getPartialFrame() {
-            return partialTick();
+            return 0;
         }
 
         @Override
@@ -711,18 +437,13 @@ final class LegacyConnectorJadeClient {
 
         @Override
         public ItemStack getStack() {
-            return block == null ? null : new ItemStack(block, 1, getMetadata());
-        }
-
-        /** What picking the block gives; a block that gives nothing is its plain stack. */
-        ItemStack picked() {
             ItemStack picked = ItemStack.mcc$wrap(jade.getPickedResult());
             return picked != null ? picked : org.kylebeep.legacyconnector.v1_7_10.bridge.ShownNames1710.unpicked(BlockBridge.legacyBlock(jade.getBlockState()),
                     org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.metaOf(jade.getBlockState()));
         }
     }
 
-    record EntityAccessorView(EntityAccessor jade, Entity entity) implements IWailaEntityAccessor {
+    private record EntityAccessorView(EntityAccessor jade, Entity entity) implements IWailaEntityAccessor {
         @Override
         public World getWorld() {
             return World.mcc$wrap(jade.getLevel());
@@ -748,29 +469,13 @@ final class LegacyConnectorJadeClient {
         }
 
         @Override
-        public legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition getPosition() {
-            var hit = jade.getHitResult();
-            if (hit == null) return new legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition(entity);
-            var at = hit.getLocation();
-            return new legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition(entity, legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(at.x, at.y, at.z));
-        }
-
-        /** Waila gave the place of the last block here, as it had one accessor for both; the entity's own place is what a mod can use. */
-        @Override
-        public legacyconnector.v1_7_10.net.minecraft.util.Vec3 getRenderingPosition() {
-            var c = drawnFrom();
-            var e = jade.getEntity();
-            return legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(e.getX() - c.x, e.getY() - c.y, e.getZ() - c.z);
-        }
-
-        @Override
         public int getNBTInteger(NBTTagCompound tag, String key) {
             return tag == null ? 0 : tag.getInteger(key);
         }
 
         @Override
         public double getPartialFrame() {
-            return partialTick();
+            return 0;
         }
     }
 }

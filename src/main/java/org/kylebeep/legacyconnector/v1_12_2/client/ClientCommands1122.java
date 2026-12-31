@@ -30,7 +30,7 @@ public final class ClientCommands1122 {
             for (String name : names) {
                 if (name == null || name.isEmpty() || name.indexOf(' ') >= 0 || e.getDispatcher().getRoot().getChild(name) != null) continue;
                 e.getDispatcher().register(Commands.literal(name)
-                        .executes(ClientCommands1122::run)
+                        .executes(ctx -> run(ctx, command, new String[0]))
                         .then(Commands.argument("args", StringArgumentType.greedyString())
                                 .suggests((ctx, builder) -> {
                                     String remaining = builder.getRemaining();
@@ -48,7 +48,7 @@ public final class ClientCommands1122 {
                                     }
                                     return sub.buildFuture();
                                 })
-                                .executes(ClientCommands1122::run)));
+                                .executes(ctx -> run(ctx, command, StringArgumentType.getString(ctx, "args").trim().split(" +")))));
             }
         }
     }
@@ -76,11 +76,16 @@ public final class ClientCommands1122 {
         return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$player(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft());
     }
 
-    /** Through Forge's handler, which asks the command, the listeners of {@code CommandEvent}, and tells the player what went wrong. */
-    private static int run(CommandContext<CommandSourceStack> ctx) {
+    private static int run(CommandContext<CommandSourceStack> ctx, ICommand command, String[] args) {
         var sender = sender();
         if (sender == null) return 0;
-        String line = ctx.getInput();
-        return Math.max(0, ClientCommandHandler.instance.executeCommand(sender, line.startsWith("/") ? line : "/" + line));
+        try {
+            command.execute(legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer.mcc$instance(), sender, args);
+            return 1;
+        } catch (Exception | LinkageError e) {
+            if (e instanceof RuntimeException || e instanceof LinkageError) LOG.error("Legacy client command /{} failed", ctx.getInput(), e);
+            ctx.getSource().sendFailure(org.kylebeep.legacyconnector.v1_12_2.bridge.CommandBridge1122.errorText(e).mcc$modern());
+            return 0;
+        }
     }
 }

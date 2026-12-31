@@ -14,9 +14,7 @@ public class CrashReport {
         this.cause = cause;
     }
 
-    /** A failure that brings its report keeps it, with every category added on the way. */
     public static CrashReport makeCrashReport(Throwable cause, String description) {
-        if (cause instanceof legacyconnector.v1_7_10.net.minecraft.util.ReportedException reported) return reported.getCrashReport();
         return new CrashReport(description, cause);
     }
 

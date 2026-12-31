@@ -145,19 +145,7 @@ public final class DataDrivenEntries1201 {
         return RECORDED.values().stream().filter(r -> r.registry().equals(registry)).map(Recorded::id).toList();
     }
 
-    /** Each entry recorded for a registry, with its value; one that cannot be made is passed over ({@link #data} reports it). */
-    static void each(ResourceKey<? extends Registry<?>> registry, java.util.function.BiConsumer<ResourceLocation, Object> entry) {
-        for (Recorded r : RECORDED.values()) {
-            if (!r.registry().equals(registry)) continue;
-            try {
-                entry.accept(r.id(), r.value().get());
-            } catch (RuntimeException | LinkageError notMade) {
-                // reported when it is written as data
-            }
-        }
-    }
-
-    /** The entries recorded so far. */
+    /** The entries recorded so far (tests). */
     static int count() {
         return RECORDED.size();
     }

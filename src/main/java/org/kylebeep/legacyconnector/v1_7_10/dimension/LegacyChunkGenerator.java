@@ -406,19 +406,18 @@ public class LegacyChunkGenerator extends ChunkGenerator
         // a preview has no neighbours of the level to be populated with
         if (!(level instanceof net.minecraft.server.level.WorldGenRegion region) || org.kylebeep.legacyconnector.core.worldgen.RegionChunks.inPreview()) {
             populate(level, chunk, true);
-        } else {
-            org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.populate(this,
-                    org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.Game.V1_7_10, region, chunk, (own, c) -> populate(own, c, true), () -> {
-                        // populated with a neighbour already; what other chunks have put into it since goes in now
-                        LevelAccessor previous = World.mcc$enterRegion(level);
-                        try {
-                            org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
-                        } finally {
-                            World.mcc$leaveRegion(previous);
-                        }
-                    }, populated -> {
-                        if (additions != null) additions.step(region, this, structures, chunk, populated);
-                    });
+        } else if (!org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.populate(this,
+                org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.Game.V1_7_10, region, chunk, (own, c) -> populate(own, c, true),
+                populated -> {
+                    if (additions != null) additions.step(region, this, structures, chunk, populated);
+                })) {
+            // populated with a neighbour already; what other chunks have put into it since goes in now
+            LevelAccessor previous = World.mcc$enterRegion(level);
+            try {
+                org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
+            } finally {
+                World.mcc$leaveRegion(previous);
+            }
         }
     }
 

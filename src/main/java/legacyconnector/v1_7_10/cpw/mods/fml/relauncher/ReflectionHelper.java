@@ -147,8 +147,6 @@ public class ReflectionHelper {
     public static Class<?> getClass(ClassLoader loader, String... names) {
         for (String n : names) {
             try {
-                Class<?> game = org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat.gameClass1710(n);
-                if (game != null) return game;
                 return Class.forName(n, false, loader);
             } catch (Exception ignored) {
             }

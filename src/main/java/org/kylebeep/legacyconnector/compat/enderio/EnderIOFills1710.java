@@ -5,7 +5,6 @@ import java.lang.reflect.Method;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumHand;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import org.kylebeep.legacyconnector.core.crossversion.CrossVersion;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * Compat label, keyed by mod id {@code EnderIO}; remove it with its rows in {@code compat/enderio/cross-fills.tsv}. Members of EnderIO's 1.12.2 API
@@ -26,7 +25,7 @@ public final class EnderIOFills1710 {
     }
 
     private static Object call(Object tool, String name, Object player, int x, int y, int z) {
-        for (Method m : Declared.publicMethods(tool.getClass())) {
+        for (Method m : tool.getClass().getMethods()) {
             Class<?>[] p = m.getParameterTypes();
             if (!m.getName().equals(name) || p.length != 3 || p[0] != EnumHand.class || p[2] != BlockPos.class) continue;
             try {

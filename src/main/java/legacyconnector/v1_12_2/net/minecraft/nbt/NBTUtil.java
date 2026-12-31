@@ -57,7 +57,7 @@ public final class NBTUtil {
 
     public static NBTTagCompound writeGameProfile(NBTTagCompound tagCompound, com.mojang.authlib.GameProfile profile) {
         if (profile.getName() != null && !profile.getName().isEmpty()) tagCompound.setString("Name", profile.getName());
-        if (profile.getId() != null && !net.minecraft.Util.NIL_UUID.equals(profile.getId())) tagCompound.setString("Id", profile.getId().toString());
+        if (profile.getId() != null) tagCompound.setString("Id", profile.getId().toString());
         if (!profile.getProperties().isEmpty()) {
             NBTTagCompound props = new NBTTagCompound();
             for (String key : profile.getProperties().keySet()) {

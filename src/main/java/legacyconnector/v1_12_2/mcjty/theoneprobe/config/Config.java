@@ -54,18 +54,13 @@ public class Config {
     }
 
     private static final ProbeConfig DEFAULT = new ProbeConfig();
-    private static IProbeConfig real = DEFAULT;
+    private static final ProbeConfig REAL = new ProbeConfig();
 
     public static ProbeConfig getDefaultConfig() {
         return DEFAULT;
     }
 
     public static IProbeConfig getRealConfig() {
-        return real;
-    }
-
-    /** The settings of the look that is being answered, after the mods' config providers. */
-    public static void setRealConfig(IProbeConfig config) {
-        real = config;
+        return REAL;
     }
 }

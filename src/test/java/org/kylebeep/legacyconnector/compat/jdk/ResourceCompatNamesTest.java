@@ -23,9 +23,6 @@ class ResourceCompatNamesTest {
         assertNull(ResourceCompat.original("/assets/mod/models/Pack/2017_Full.pack"));
         assertNull(ResourceCompat.original("assets/mod/lang/models.json"));
         assertNull(ResourceCompat.original("com/example/models/a.json"));
-        assertEquals("legacyconnector_written/assets/mod/blockstates/frame.json", ResourceCompat.written("/assets/mod/blockstates/frame.json"));
-        assertNull(ResourceCompat.written("assets/mod/lang/models.json"));
-        assertNull(ResourceCompat.written("pack.mcmeta"));
     }
 
     /** The jar's own pack files; by class path the client's own pack.png came first. */

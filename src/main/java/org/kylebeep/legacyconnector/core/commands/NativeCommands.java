@@ -69,14 +69,11 @@ public final class NativeCommands {
             return 0;
         }
         int[] done = {0};
-        // also from inside a command: the old handler had run the line when it answered, but for a function that another one calls
-        Runnable run = () -> server.getCommands().performPrefixedCommand(source.withCallback((success, result) -> {
+        server.getCommands().performPrefixedCommand(source.withCallback((success, result) -> {
             if (!success) return;
             done[0]++;
             results.accept(result);
         }), "/" + line);
-        if (CommandRuns.inFunction() && CommandRuns.callsFunction(server.getCommands().getDispatcher().parse(line, source))) CommandRuns.behind(run);
-        else CommandRuns.atOnce(run);
         return done[0];
     }
 

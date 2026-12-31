@@ -6,7 +6,6 @@ import java.lang.reflect.Proxy;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeModifier;
-import org.kylebeep.legacyconnector.util.Declared;
 
 /**
  * The bee modifier of a hive frame built against Forestry 3.x: there {@code IHiveFrame} extended {@code IBeeModifier}, so the frame has the modifier's
@@ -26,7 +25,7 @@ public final class OldFrameModifier {
         Map<Method, Method> own = new ConcurrentHashMap<>();
         for (Method m : IBeeModifier.class.getMethods()) {
             try {
-                Method theirs = Declared.publicMethod(frame.getClass(), m.getName(), m.getParameterTypes());
+                Method theirs = frame.getClass().getMethod(m.getName(), m.getParameterTypes());
                 theirs.trySetAccessible();
                 own.put(m, theirs);
             } catch (NoSuchMethodException | LinkageError e) {

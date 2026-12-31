@@ -72,8 +72,8 @@ public class ModelRenderer implements LegacyArmorPose.Part {
 
     public ModelRenderer addBox(String name, float x, float y, float z, int w, int h, int d) {
         name = boxName + "." + name;
-        TextureOffset off = baseModel.getTextureOffset(name); // a model may answer with places of its own
-        if (off != null) setTextureOffset(off.textureOffsetX, off.textureOffsetY);
+        int[] off = baseModel.mcc$textureOffset(name);
+        if (off != null) setTextureOffset(off[0], off[1]);
         cubeList.add(new ModelBox(this, textureOffsetX, textureOffsetY, x, y, z, w, h, d, 0.0F).func_78244_a(name));
         return this;
     }

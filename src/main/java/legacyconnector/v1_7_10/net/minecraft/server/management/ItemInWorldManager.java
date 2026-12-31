@@ -340,7 +340,6 @@ public class ItemInWorldManager {
         if (level == null) return false;
         BlockPos pos = new BlockPos(x, y, z);
         BlockHitResult hit = new BlockHitResult(new Vec3(x + hitX, y + hitY, z + hitZ), Direction.from3DDataValue(side), pos, false);
-        return mcc$withHeld(sp, stack, () -> org.kylebeep.legacyconnector.core.PlayerCalls.Asked.clicking(pos,
-                () -> sp.gameMode.useItemOn(sp, level, sp.getMainHandItem(), InteractionHand.MAIN_HAND, hit).consumesAction()));
+        return mcc$withHeld(sp, stack, () -> sp.gameMode.useItemOn(sp, level, sp.getMainHandItem(), InteractionHand.MAIN_HAND, hit).consumesAction());
     }
 }

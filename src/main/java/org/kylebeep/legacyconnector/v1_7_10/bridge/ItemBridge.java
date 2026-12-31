@@ -316,12 +316,7 @@ public final class ItemBridge {
     private static final java.util.Set<String> WITHOUT_WRAPPER = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     @SuppressWarnings("unchecked")
-    public static <T extends Item> T vanilla(String legacyName, Class<T> type) {
-        BlockBridge.ensureVanilla(); // an item may ask for its block: not under this lock, which another thread's blocks may wait for
-        return vanillaLocked(legacyName, type);
-    }
-
-    private static synchronized <T extends Item> T vanillaLocked(String legacyName, Class<T> type) {
+    public static synchronized <T extends Item> T vanilla(String legacyName, Class<T> type) {
         String full = legacyName.indexOf(':') < 0 ? "minecraft:" + legacyName : legacyName;
         Item existing = BY_NAME.get(full);
         if (existing != null) return (T) existing;
@@ -1861,7 +1856,6 @@ public final class ItemBridge {
         if (!org.kylebeep.legacyconnector.core.perf.Perf.ITEM_LOOKUP_CACHE || !(modern instanceof org.kylebeep.legacyconnector.core.perf.LegacySlot slot)) {
             Item known = LEGACY_OF_MODERN.get(modern);
             if (known != null) return known;
-            ensureVanilla(); // before the lock: each constant takes it
             return legacyOfModernLocked(modern);
         }
         // perf.itemLookupCache: the answer kept on the modern item (asked for every equipment slot of every living entity each tick
@@ -1869,10 +1863,7 @@ public final class ItemBridge {
         int generation = cacheGeneration;
         if (slot.legacyconnector$slot1710() instanceof KnownLegacy k && k.generation == generation) return k.item;
         Item known = LEGACY_OF_MODERN.get(modern);
-        if (known == null) {
-            ensureVanilla();
-            known = legacyOfModernLocked(modern);
-        }
+        if (known == null) known = legacyOfModernLocked(modern);
         if (known != null) slot.legacyconnector$setSlot1710(new KnownLegacy(generation, known));
         return known;
     }
@@ -2243,8 +2234,8 @@ public final class ItemBridge {
             if (known != null && !onlyTheBlocks(known)) return known;
             if (ABSENT.has(full)) return null;
         }
-        ensureVanilla(); // before the lock: each constant takes it
         synchronized (ItemBridge.class) {
+            ensureVanilla();
             Object asked = ABSENT.asking();
             Item found = search(full);
             if (found == null) ABSENT.add(full, asked);
@@ -2318,11 +2309,9 @@ public final class ItemBridge {
         int gen = IdCache.generation();
         int cached = IdCache.read(item.mcc$modernIdCache, gen);
         if (cached != Integer.MIN_VALUE) return cached;
-        boolean modernOnly = item.mcc$vanilla != null && item.mcc$vanilla.legacyId() < 0;
-        if (modernOnly) ensureVanilla(); // before the lock: its block may be asked for
         int id = idOfLocked(item);
         // only a modern wrapper's answer depends on nothing but the registries and the name tables (IdCache's generation)
-        if (modernOnly) item.mcc$modernIdCache = IdCache.pack(gen, id);
+        if (item.mcc$vanilla != null && item.mcc$vanilla.legacyId() < 0) item.mcc$modernIdCache = IdCache.pack(gen, id);
         return id;
     }
 
@@ -2383,12 +2372,7 @@ public final class ItemBridge {
      * beds whose item is the legacy bed, bubble columns) get {@link BlockBridge#MODERN_BLOCK_ID_BASE} plus the modern block
      * registry id, so Block.getBlockById returns the same block.
      */
-    static int modernOnlyBlockId(Block block) {
-        ensureVanilla(); // before the lock: each constant takes it
-        return modernOnlyBlockIdLocked(block);
-    }
-
-    private static synchronized int modernOnlyBlockIdLocked(Block block) {
+    static synchronized int modernOnlyBlockId(Block block) {
         if (!(block.mcc$vanilla.modern() instanceof net.minecraft.world.level.block.Block modern)) return -1;
         int id = sharesNumber(modern) ? modernOnlyId(fromBlock(block)) : -1;
         if (id >= 0 && blockOf(byId(id)) == block) return id;
@@ -2396,12 +2380,8 @@ public final class ItemBridge {
         return raw < 0 ? -1 : BlockBridge.modernNumber(raw);
     }
 
-    public static Item byId(int id) {
-        ensureVanilla(); // before the lock: each constant takes it
-        return byIdLocked(id);
-    }
-
-    private static synchronized Item byIdLocked(int id) {
+    public static synchronized Item byId(int id) {
+        ensureVanilla();
         if (id < -1 && id >= Short.MIN_VALUE) id += 65536; // a number above 32767 that went through a short; -1 is no item
         var world = Numbers1710.now;
         if (world != null) {
@@ -2431,16 +2411,7 @@ public final class ItemBridge {
     public static Item fromBlock(Block block) {
         if (block == null) return null;
         Item known = AbsentNames.closed() ? BLOCK_ITEMS.published(block) : null;
-        if (known != null) return known;
-        // before the lock. Only what the modern game alone has asks for the items: an old block may ask for its own while the blocks are made
-        if (block.mcc$vanilla != null && block.mcc$vanilla.legacyId() < 0) ensureVanilla();
-        return fromBlockLocked(block);
-    }
-
-    /** An item of today that has a block's name and places another one. */
-    private static boolean placesAnother(Item item, Block block) {
-        return block.mcc$vanilla.legacyId() < 0 && block.mcc$vanilla.modern() instanceof net.minecraft.world.level.block.Block own
-                && item.mcc$vanilla != null && item.mcc$vanilla.modern() instanceof net.minecraft.world.item.BlockItem placing && placing.getBlock() != own;
+        return known != null ? known : fromBlockLocked(block);
     }
 
     private static synchronized Item fromBlockLocked(Block block) {
@@ -2452,7 +2423,7 @@ public final class ItemBridge {
         }
         String name = block.mcc$vanilla.legacyName();
         Item existing = BY_NAME.get(name);
-        if (existing instanceof ItemBlock && !placesAnother(existing, block)) {
+        if (existing instanceof ItemBlock) {
             BLOCK_ITEMS.put(block, existing);
             return existing;
         }

@@ -226,8 +226,6 @@ public final class Forge1201Runtime {
         // a Forge 36 tool whose harvest level depends on the stack, or a block whose tool depends on the state: their own answers decide
         if (modIds.stream().anyMatch(id -> before1165(sourceVersion(id)) || sourceVersion(id).startsWith("1.16"))) org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165.contribute();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165::onHarvestCheck);
-        // soils mods of 1.16.5 and older put into the hoe's table
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_16_5.migrate.Harvest1165::onTill);
         // Forge 1.19.2/1.20.1 code that rewrote every item's enchantment level answers (IForgeItem defaults): NeoForge's level event runs it
         NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantLevelHooks::onGetLevel);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> org.kylebeep.legacyconnector.v1_20_1.compat.ForgeItemDelegates1201.install());

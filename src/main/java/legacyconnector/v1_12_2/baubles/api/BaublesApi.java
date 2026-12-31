@@ -16,17 +16,15 @@ public class BaublesApi {
 
     public static IBaublesItemHandler getBaublesHandler(EntityPlayer player) {
         if (player == null) return null;
-        if (!curios()) return legacyconnector.v1_12_2.baubles.api.cap.EmptyBaublesHandler.INSTANCE;
-        IBaublesItemHandler handler = player.mcc$baubleSlots(CuriosBaubles1122::handler);
-        handler.setPlayer(player);
-        return handler;
+        return curios() ? CuriosBaubles1122.handler(player) : legacyconnector.v1_12_2.baubles.api.cap.EmptyBaublesHandler.INSTANCE;
     }
 
     /** Never null for a player, as in Baubles (mods read its size unchecked): without Curios an inventory with no slots. */
     @Deprecated
     public static IInventory getBaubles(EntityPlayer player) {
         if (player == null) return null;
-        return new legacyconnector.v1_12_2.baubles.api.inv.BaublesInventoryWrapper(getBaublesHandler(player), player);
+        return curios() ? CuriosBaubles1122.inventory(player)
+                : new legacyconnector.v1_12_2.baubles.api.inv.BaublesInventoryWrapper(legacyconnector.v1_12_2.baubles.api.cap.EmptyBaublesHandler.INSTANCE, player);
     }
 
     /** The first Baubles slot holding the item, or -1. */

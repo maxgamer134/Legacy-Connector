@@ -58,26 +58,14 @@ public class TheOneProbeImp implements ITheOneProbe {
         }
     }
 
-    /** A provider takes the place of the one that has its id. */
-    private static <T> void add(List<Entry<T>> list, T provider, Function<T, String> id) {
-        String own = id.apply(provider);
-        Entry<T> entry = new Entry<>(provider, owner());
-        for (int i = 0; own != null && i < list.size(); i++) {
-            if (!own.equals(id.apply(list.get(i).value()))) continue;
-            list.set(i, entry);
-            return;
-        }
-        list.add(entry);
-    }
-
     @Override
     public void registerProvider(IProbeInfoProvider provider) {
-        if (provider != null) add(providers, provider, IProbeInfoProvider::getID);
+        if (provider != null) providers.add(new Entry<>(provider, owner()));
     }
 
     @Override
     public void registerEntityProvider(IProbeInfoEntityProvider provider) {
-        if (provider != null) add(entityProviders, provider, IProbeInfoEntityProvider::getID);
+        if (provider != null) entityProviders.add(new Entry<>(provider, owner()));
     }
 
     @Override
@@ -114,7 +102,7 @@ public class TheOneProbeImp implements ITheOneProbe {
 
     @Override
     public IProbeConfig createProbeConfig() {
-        return legacyconnector.v1_12_2.mcjty.theoneprobe.config.Config.getDefaultConfig().copy();
+        return new ProbeConfig();
     }
 
     @Override

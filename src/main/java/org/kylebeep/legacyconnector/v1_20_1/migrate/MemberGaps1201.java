@@ -96,9 +96,8 @@ public final class MemberGaps1201 {
     /** {@code BannerPattern.byHash(code)} of 1.19 to 1.20.1: the pattern of a short code ({@code "bs"}), null for an unknown one. */
     public static Holder<BannerPattern> bannerByHash(String code) {
         String path = code == null ? null : Round9Compat.patternPath(code);
-        ResourceLocation id = path != null ? ResourceLocation.withDefaultNamespace(path) : BannerCodes1201.id(code);
-        if (id == null) return null;
-        ResourceKey<BannerPattern> key = ResourceKey.create(Registries.BANNER_PATTERN, id);
+        if (path == null) return null;
+        ResourceKey<BannerPattern> key = ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.withDefaultNamespace(path));
         return MigrateContext.registries().lookupOrThrow(Registries.BANNER_PATTERN).get(key).orElse(null);
     }
 
@@ -146,15 +145,6 @@ public final class MemberGaps1201 {
     /** {@code LivingEntity.onSoulSpeedBlock()}: whether the block it stands on is one Soul Speed works on. */
     public static boolean onSoulSpeedBlock(net.minecraft.world.entity.LivingEntity entity) {
         return entity.level().getBlockState(entity.getBlockPosBelowThatAffectsMyMovement()).is(net.minecraft.tags.BlockTags.SOUL_SPEED_BLOCKS);
-    }
-
-    /** {@code data.getBlockForcedChunks()} and {@code getEntityForcedChunks()} with Forge's tracker. */
-    public static legacyconnector.v1_20_1.net.minecraftforge.common.world.ForgeChunkManager.TicketTracker<net.minecraft.core.BlockPos> blockForcedChunks(net.minecraft.world.level.ForcedChunksSavedData data) {
-        return legacyconnector.v1_20_1.net.minecraftforge.common.world.ForgeChunkManager.TicketTracker.mcc$of(data.getBlockForcedChunks());
-    }
-
-    public static legacyconnector.v1_20_1.net.minecraftforge.common.world.ForgeChunkManager.TicketTracker<java.util.UUID> entityForcedChunks(net.minecraft.world.level.ForcedChunksSavedData data) {
-        return legacyconnector.v1_20_1.net.minecraftforge.common.world.ForgeChunkManager.TicketTracker.mcc$of(data.getEntityForcedChunks());
     }
 
     /** {@code ForcedChunksSavedData.load(tag)}: 1.20.5 hands the registries along, which forced chunks do not use. */

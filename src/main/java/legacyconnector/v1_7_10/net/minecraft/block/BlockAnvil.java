@@ -75,14 +75,13 @@ public class BlockAnvil extends BlockFalling {
             var level = world.mcc$liveLevel();
             var pos = new net.minecraft.core.BlockPos(x, y, z);
             var modern = level.getBlockState(pos).getBlock();
-            var window = new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new net.minecraft.world.inventory.AnvilMenu(id, inventory,
+            sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new net.minecraft.world.inventory.AnvilMenu(id, inventory,
                     net.minecraft.world.inventory.ContainerLevelAccess.create(level, pos)) {
                 @Override
                 protected boolean isValidBlock(net.minecraft.world.level.block.state.BlockState state) {
                     return state.getBlock() == modern;
                 }
-            }, net.minecraft.network.chat.Component.translatable("container.repair"));
-            org.kylebeep.legacyconnector.core.PlayerCalls.Asked.clicking(new org.kylebeep.legacyconnector.core.PlayerCalls.Asked.Table(pos), () -> sp.openMenu(window));
+            }, net.minecraft.network.chat.Component.translatable("container.repair")));
         }
         return true;
     }

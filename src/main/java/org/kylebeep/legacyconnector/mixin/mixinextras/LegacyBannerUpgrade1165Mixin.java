@@ -10,8 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * A banner saved by 1.16 names each layer's pattern by its short code ({@code "Pattern": "cre"}); the world upgrade to 1.20.5's ids
  * ({@code BannerPatternFormatFix}) maps vanilla's codes and leaves any other code as it was, which names no pattern, so the layer is dropped. A
- * code a 1.16 mod gave its pattern with {@code BannerPattern.create} ({@link BannerData1165}), or a 1.19 to 1.20.1 one with the constructor
- * ({@code BannerCodes1201}), is mapped to that pattern's id as well.
+ * code a 1.16 mod gave its pattern with {@code BannerPattern.create} ({@link BannerData1165}) is mapped to that pattern's id as well.
  */
 @Mixin(targets = "net.minecraft.util.datafix.fixes.BannerPatternFormatFix")
 public abstract class LegacyBannerUpgrade1165Mixin {
@@ -21,8 +20,6 @@ public abstract class LegacyBannerUpgrade1165Mixin {
         if (!vanilla.containsKey(code) && code instanceof String hash) {
             String id = BannerData1165.idOfHash(hash);
             if (id != null) return id;
-            var named = org.kylebeep.legacyconnector.v1_20_1.migrate.BannerCodes1201.id(hash);
-            if (named != null) return named.toString();
         }
         return original.call(vanilla, code, fallback);
     }
