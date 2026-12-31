@@ -1041,6 +1041,7 @@ def wait_for_world(cl, shots):
     """None once the player is in the world, else why not."""
     end = time.time() + WORLD_TIMEOUT
     late = "player not in the world after %ds" % WORLD_TIMEOUT
+    greeted = 0
     while True:
         left = end - time.time()
         if left <= 0:
@@ -1048,6 +1049,11 @@ def wait_for_world(cl, shots):
         try:
             cl.check_broken()  # the error screen may still answer the question below
             if cl.send("js mc.player != null && mc.level != null && mc.screen == null", left) == "true":
+                break
+            # a mod's own screen that comes back until it is answered: after a minute the scenario starts behind it and answers it
+            foreign = cl.send("js mc.player != null && mc.level != null && mc.screen != null && mc.screen.getClass().getName().indexOf('net.minecraft.') != 0", left)
+            greeted = greeted + 1 if foreign == "true" else 0
+            if greeted >= 30:
                 break
         except TimeoutError:
             return late
