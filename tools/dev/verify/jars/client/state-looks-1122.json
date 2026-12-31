@@ -1,0 +1,6 @@
+{"suite": "state-looks-1122",
+ "jars": [
+  {"line": ["1.12.2", "Cyclic-1.12.2-1.20.3"], "file": "Cyclic-1.12.2-1.20.3.jar", "project": "curseforge", "version": "2983081", "size": 3992727, "sha1": "c44ec9531bffff6cda95c3927813411e9fb3076d", "sha512": "0f6038b3bae8b010b9f01aa8c4526c3571a6beb036a6380c22ebdc0b2b008fc9b6253ed29a7ba04497be29622103348fc3c3e138de838788960f6ec319728635", "url": "https://mediafilez.forgecdn.net/files/2983/81/Cyclic-1.12.2-1.20.3.jar"},
+  {"line": ["1.12.2", "Traverse-1.12.2-1.6.0-69"], "file": "Traverse-1.12.2-1.6.0-69.jar", "project": "Kgt52DeK", "version": "r2bXEJiV", "size": 270133, "sha1": "b16aaff09a6e77ba193e42f88f5d5bb8a85e063a", "sha512": "ddefff2c4f4cf1985cfccf9119aae3c4a16f94ed5b97e6e97b004a40034f87d441c27475efa49a09db0527a9741069f8450ad5f4324d25bee5dff39fa5d2c0e6", "url": "https://cdn.modrinth.com/data/Kgt52DeK/versions/1.6.0%2Bbuild.69/Traverse-1.12.2-1.6.0-69.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,67 @@
+# 1.12.2 blocks with more state combinations than are baked with the resources (Cyclic's pumps: 6 facings x 3 ways for each of six sides, 4374), and walls whose post and arms are submodels (Traverse).
+# judge: -pumps and -item-pump and -energy-pump: the pump next to pipes has an arm to each pipe, the lone pump has none; -walls: post alone, wall in a row with arms, corner; no purple and black.
+# control: the same scene on the commit before the repair: the pumps have no arms, QUADS of the connected pump equals the lone one's, BARE names missingno.
+mods: 1.12.2 Cyclic-1.12.2-1.20.3
+mods: 1.12.2 Traverse-1.12.2-1.6.0-69
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 2 OF 2$ :: L751.loaded(["cyclicmagic", "traverse"])
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 156 12 minecraft:air
+cmd /tp @s 0.5 149 -4.5 0 20
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); mc.options.hideGui = true; "ok"
+cmd /setblock -6 150 0 cyclicmagic:item_pump[meta=1]
+cmd /setblock -2 150 0 cyclicmagic:item_pump[meta=1]
+cmd /setblock -3 150 0 cyclicmagic:item_pipe
+cmd /setblock -1 150 0 cyclicmagic:item_pipe
+cmd /setblock -2 150 1 cyclicmagic:item_pipe
+cmd /setblock 3 150 0 cyclicmagic:energy_pump[meta=1]
+cmd /setblock 4 150 0 cyclicmagic:energy_pipe
+cmd /setblock 3 149 0 cyclicmagic:energy_pipe
+cmd /setblock 7 150 0 cyclicmagic:energy_pump[meta=1]
+cmd /setblock -5 149 6 traverse:blue_rock_cobblestone_wall
+cmd /setblock -2 149 6 traverse:blue_rock_cobblestone_wall
+cmd /setblock -1 149 6 traverse:blue_rock_cobblestone_wall
+cmd /setblock 0 149 6 traverse:blue_rock_cobblestone_wall
+cmd /setblock 0 149 7 traverse:blue_rock_cobblestone_wall
+cmd /setblock 4 149 6 traverse:red_rock_cobblestone_wall
+cmd /setblock 5 149 6 traverse:red_rock_cobblestone_wall
+wait 100
+js QUADS=function(x,y,z,world){var out='none';mc.executeBlocking(function(){try{var MD=Java.type('net.neoforged.neoforge.client.model.data.ModelData'),D=Java.type('net.minecraft.core.Direction'),RS=Java.type('net.minecraft.util.RandomSource'),BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(x|0,y|0,z|0),st=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(st),d=world?m.getModelData(mc.level,p,st,mc.level.getModelData(p)):MD.EMPTY,n=0,s=[];for(var i=-1;i<6;i++){var q=m.getQuads(st,i<0?null:D.from3DDataValue(i|0),RS.create(1),d,null);for(var k=0;k<q.size();k++){n++;var t=String(q.get(k).getSprite().contents().name());if(s.indexOf(t)<0)s.push(t);}}out='QUADS '+n+' '+s.sort().join(' ');}catch(e){out='error '+e;}});return out;}; "ok"
+js "lone item pump " + QUADS(-6,150,0,true) + " | connected " + QUADS(-2,150,0,true) + " | energy connected " + QUADS(3,150,0,true) + " | energy lone " + QUADS(7,150,0,true)
+expect ^MORE$ :: (function(){var n=function(s){return parseInt(s.split(' ')[1]);};var a=n(QUADS(-6,150,0,true)),b=n(QUADS(-2,150,0,true));return b>a?'MORE':'SAME '+a+' '+b;})()
+expect ^MORE$ :: (function(){var n=function(s){return parseInt(s.split(' ')[1]);};var a=n(QUADS(7,150,0,true)),b=n(QUADS(3,150,0,true));return b>a?'MORE':'SAME '+a+' '+b;})()
+expect ^QUADS [1-9]\d* traverse:\S+$ :: QUADS(-5,149,6,false)
+expect ^QUADS [1-9]\d* traverse:\S+$ :: QUADS(-1,149,6,true)
+cmd /tp @s -3.5 150 -4 0 12
+wait 60
+shot state-looks-1122-pumps
+cmd /tp @s -1.5 149.4 -2.2 0 22
+wait 60
+shot state-looks-1122-item-pump
+cmd /tp @s 3.9 149.2 -2.4 5 15
+wait 60
+shot state-looks-1122-energy-pump
+cmd /tp @s 7.5 149.4 -2.2 0 22
+wait 60
+shot state-looks-1122-energy-pump-lone
+cmd /tp @s -1 150 3 0 40
+wait 60
+shot state-looks-1122-walls
+cmd /tp @s 4.9 149.5 3.6 0 40
+wait 60
+shot state-looks-1122-walls-red
+js L751.mark()
+js (function(){mc.execute(function(){mc.reloadResourcePacks();});return "reloading";})()
+wait 60
+expect within 180 ^RELOADED$ :: L751.reloaded()
+wait 60
+expect ^MORE$ :: (function(){var n=function(s){return parseInt(s.split(' ')[1]);};var a=n(QUADS(-6,150,0,true)),b=n(QUADS(-2,150,0,true));return b>a?'MORE':'SAME '+a+' '+b;})()
+cmd /tp @s -1.5 149.4 -2.2 0 22
+wait 60
+shot state-looks-1122-item-pump-again
+logabsent NoSuchMethodError|AbstractMethodError
