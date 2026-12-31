@@ -1155,6 +1155,15 @@ tasks.register('copySurvey', JavaExec) {
                              project.findProperty('surveyLimit') ?: '40']*.toString() } as CommandLineArgumentProvider)
 }
 
+// What the generation code of translated jars keeps between two calls (offline, docs/wiki/Performance.md): -PgenerationJars=<list: name, tab, path> -PgenerationOut=<tsv>
+tasks.register('generationSurvey', JavaExec) {
+    dependsOn classes
+    classpath = configurations.loaderTools + sourceSets.main.runtimeClasspath
+    mainClass = 'org.kylebeep.legacyconnector.loader.tools.GenerationSurvey'
+    maxHeapSize = '3g'
+    argumentProviders.add({ [project.property('generationJars'), project.property('generationOut')]*.toString() } as CommandLineArgumentProvider)
+}
+
 // Platform list of tools/dev/LinkAudit.java (docs/wiki/Development.md, "Link audit"): ./gradlew linkAuditPlatform [-PauditExtra=a.jar,dir]
 // writes build/link-audit-platform.txt, one entry per line: the layer's widened classes, the game (NeoForge merged jar) and the run class path's
 // libraries, then the -PauditExtra entries (native mods installed beside the set, a synthesized API kept by checkLegacyMod -PkeepDir=<dir>: <dir>/synth/*.jar).

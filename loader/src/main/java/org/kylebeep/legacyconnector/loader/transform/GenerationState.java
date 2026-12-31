@@ -1,0 +1,1134 @@
+package org.kylebeep.legacyconnector.loader.transform;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import org.objectweb.asm.Handle;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.InvokeDynamicInsnNode;
+import org.objectweb.asm.tree.LdcInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+import org.objectweb.asm.tree.analysis.Analyzer;
+import org.objectweb.asm.tree.analysis.AnalyzerException;
+import org.objectweb.asm.tree.analysis.Frame;
+import org.objectweb.asm.tree.analysis.Interpreter;
+import org.objectweb.asm.tree.analysis.Value;
+
+/**
+ * What a mod's generation code keeps between two calls, read from its bytecode: the old game made one chunk at a time, so generators keep coordinates, buffers
+ * and random numbers in fields, and two calls at once mix them up. From an entry point (a generator's {@code generate}, a provider's {@code populate}) all code
+ * of the jar that can be reached is followed, and every write is sorted by where the written object comes from:
+ *
+ * <ul>
+ * <li>an object made in the call, or the call's own random: nothing to do;</li>
+ * <li>a field of the generator, or a static field, that every path of the call assigns before it reads it: scratch, a value of the call;</li>
+ * <li>set up by the first call behind a test of the field ({@code if (x == null)}, {@code if (!ready)}): nothing to do once it is there, {@link Verdict#once};</li>
+ * <li>a random number generator the call does not seed: {@link Verdict#running};</li>
+ * <li>anything else: {@link Verdict#shared}, named by class and field.</li>
+ * </ul>
+ *
+ * What cannot be told (reflection, another mod's code, an object of unknown origin) is shared: that costs time, the other mistake costs land. Code of the
+ * layer and of the game is not followed unless {@link Code} hands it out; what the game calls back in the jar when a block is placed is.
+ */
+public final class GenerationState {
+    /** The classes outside the jar. */
+    public interface Code {
+        /** A class whose code is followed too, or null. */
+        ClassNode get(String name);
+
+        /** The superclass and the interfaces of a class that is not followed, or null when nothing is known of it. */
+        List<String> parents(String name);
+    }
+
+    /** Where a value may come from. {@code path}: the fields it was read through, outermost first. */
+    record Src(Kind kind, int param, String path) {
+        Src then(String step) {
+            if (kind == Kind.FRESH || kind == Kind.WORLD) return this;
+            if (path.isEmpty()) return new Src(kind, param, step);
+            if (path.endsWith(DEEP) || step.equals(ELEMENT) && path.endsWith(ELEMENT)) return this;
+            int steps = 1;
+            for (int i = 0; i < path.length(); i++) if (path.charAt(i) == '>') steps++;
+            return new Src(kind, param, steps >= DEPTH ? path + DEEP : path + ">" + step);
+        }
+
+        /** The field itself, with what is meant of it. */
+        String last() {
+            String p = path.endsWith(DEEP) ? path.substring(0, path.length() - DEEP.length()) : path;
+            int at = p.lastIndexOf('>');
+            String step = p.substring(at + 1);
+            return at >= 0 && INNER.contains(step) ? new Src(kind, param, p.substring(0, at)).last() + step : step;
+        }
+    }
+
+    enum Kind {
+        /** Made in this call. */ FRESH,
+        /** An argument (0: the object itself), or reached from one. */ PARAM,
+        /** A static field, or reached from one. */ STATIC,
+        /** Handed out by the game: the world, a registered block, a tile entity. */ WORLD,
+        /** Named by what hides it. */ OTHER
+    }
+
+    private static final int DEPTH = 4, WIDEST = 24, LONGEST = 20_000, MOST = 40_000, ROUNDS = 40;
+    /** Inside an array, inside a collection, the state of a random; further down than is followed. */
+    private static final String ELEMENT = "[]", INSIDE = "{}", SEED = "#seed", DEEP = ">...";
+    private static final Set<String> INNER = Set.of(ELEMENT, INSIDE, SEED);
+    private static final int READ = 1, WRITE = 2, /** Written where only the first call comes. */ ONCE = 4;
+
+    /** What a method does to what it did not make itself. */
+    private static final class Summary {
+        final Map<Src, Integer> effects = new HashMap<>();
+        final Set<Src> returns = new HashSet<>();
+        /** What ends up inside an argument's object. */
+        final Map<Integer, Set<Src>> kept = new HashMap<>();
+        /** Read before the method assigned it. */
+        final Set<Src> exposed = new HashSet<>();
+        /** Assigned on every way out; null while no way out is known. */
+        Set<Src> assigned;
+        /** Fields whose being set tells that {@link #ONCE} is over. */
+        final Set<Src> guards = new HashSet<>();
+        boolean writesWorld;
+        final Set<Key> callers = new LinkedHashSet<>();
+        int rounds;
+    }
+
+    private record Key(String owner, String name, String desc) {
+        @Override
+        public String toString() {
+            return simple(owner) + "." + name;
+        }
+    }
+
+    /**
+     * What one entry point keeps.
+     *
+     * @param own scratch in the generator's own fields; @param statics scratch in static fields; @param running randoms that run on over calls
+     * @param copies the places of {@code own} as seen from the generator, field by field: what a call needs a copy of
+     * @param once the fields that are set when the first call's setting up is over, from a static field ("static ") or the generator ("own ")
+     * @param shared everything else that is written, with the reason
+     * @param reads state it reads and does not write: harmless only while no other generation code writes it
+     * @param ownReads the same for the generator's own fields
+     */
+    public record Verdict(String root, Set<String> own, Set<String> copies, Set<String> statics, Set<String> once, Set<String> running, Map<String, String> shared,
+            Set<String> reads, Set<String> ownReads) {
+        static Verdict not(String root, String what, String why) {
+            return new Verdict(root, Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Map.of(what, why), Set.of(), Set.of());
+        }
+
+        Verdict with(Map<String, String> more) {
+            return new Verdict(root, own, copies, statics, once, running, more, reads, ownReads);
+        }
+
+        /** Several calls may run at once, each with its own scratch values. */
+        public boolean free() {
+            return shared.isEmpty();
+        }
+    }
+
+    private final Code code;
+    private final Map<String, ClassNode> own = new LinkedHashMap<>();
+    private final Map<String, Set<String>> subclasses = new HashMap<>();
+    private final Map<Key, Summary> summaries = new HashMap<>();
+    private final ArrayDeque<Key> queue = new ArrayDeque<>();
+    private final Set<Key> queued = new HashSet<>();
+
+    /** @param jar the classes of the jar, as they are written */
+    public GenerationState(Collection<ClassNode> jar, Code code) {
+        this.code = code;
+        for (ClassNode c : jar) own.put(c.name, c);
+        for (ClassNode c : jar) {
+            for (String up : above(c.name)) if (!up.equals(c.name)) subclasses.computeIfAbsent(up, k -> new TreeSet<>()).add(c.name);
+        }
+    }
+
+    // ------------------------------------------------------------------ classes
+
+    private ClassNode node(String name) {
+        ClassNode c = own.get(name);
+        return c != null ? c : code.get(name);
+    }
+
+    private List<String> parents(String name) {
+        ClassNode c = node(name);
+        if (c == null) {
+            List<String> known = code.parents(name);
+            return known == null ? List.of() : known;
+        }
+        List<String> out = new ArrayList<>();
+        if (c.superName != null) out.add(c.superName);
+        out.addAll(c.interfaces);
+        return out;
+    }
+
+    private final Map<String, Set<String>> above = new HashMap<>();
+
+    /** The class and everything it extends or implements, nearest first. */
+    private Set<String> above(String name) {
+        Set<String> known = above.get(name);
+        if (known != null) return known;
+        Set<String> seen = new LinkedHashSet<>(List.of(name));
+        ArrayDeque<String> up = new ArrayDeque<>(seen);
+        while (!up.isEmpty()) for (String p : parents(up.poll())) if (seen.add(p)) up.add(p);
+        above.put(name, seen);
+        return seen;
+    }
+
+    private boolean extendsAny(String name, Set<String> simpleNames) {
+        for (String n : above(name)) if (game(n) && simpleNames.contains(simple(n))) return true;
+        return false;
+    }
+
+    private static String simple(String name) {
+        return name.substring(Math.max(name.lastIndexOf('/'), name.lastIndexOf('$')) + 1);
+    }
+
+    /** The layer's and the game's own classes. */
+    private static boolean game(String name) {
+        return name.startsWith("legacyconnector/") || name.startsWith("net/minecraft/") || name.startsWith("net/minecraftforge/") || name.startsWith("net/neoforged/")
+                || name.startsWith("cpw/mods/") || name.startsWith("com/mojang/") || name.startsWith("org/kylebeep/legacyconnector/");
+    }
+
+    private static final String[] LIBRARIES = {"java/", "javax/", "jdk/", "com/google/", "org/apache/", "org/slf4j/", "gnu/trove/", "it/unimi/", "scala/", "kotlin/", "org/lwjgl/",
+            "org/joml/", "com/typesafe/"};
+
+    private static boolean library(String name) {
+        if (name.startsWith("[")) return true;
+        for (String p : LIBRARIES) if (name.startsWith(p)) return true;
+        return false;
+    }
+
+    private MethodNode declared(String owner, String name, String desc) {
+        ClassNode c = node(owner);
+        if (c != null) for (MethodNode m : c.methods) if (m.name.equals(name) && m.desc.equals(desc)) return m;
+        return null;
+    }
+
+    /** The followed method a call on {@code owner} runs when nothing overrides it, or null. */
+    private Key find(String owner, String name, String desc) {
+        for (String n : above(owner)) {
+            MethodNode m = declared(n, name, desc);
+            if (m != null && (m.access & Opcodes.ACC_ABSTRACT) == 0) return new Key(n, name, desc);
+        }
+        return null;
+    }
+
+    /** Who answers a call that nobody in followed code does: the nearest class above that is not followed. An unknown mod's class before the game's. */
+    private String outside(String owner) {
+        String game = null, library = null;
+        for (String n : above(owner)) {
+            if (node(n) != null) continue;
+            if (library(n)) {
+                if (library == null || library.equals("java/lang/Object")) library = n;
+            } else if (!game(n)) return n;
+            else if (game == null) game = n;
+        }
+        return game != null ? game : library != null ? library : "java/lang/Object";
+    }
+
+    private record Field(String owner, boolean isFinal) {
+    }
+
+    private Field field(String owner, String name) {
+        for (String n = owner; n != null;) {
+            ClassNode c = node(n);
+            if (c == null) return new Field(n, false);
+            for (FieldNode f : c.fields) if (f.name.equals(name)) return new Field(n, (f.access & Opcodes.ACC_FINAL) != 0);
+            n = c.superName;
+        }
+        return new Field(owner, false);
+    }
+
+    private String step(String owner, String name) {
+        return field(owner, name).owner + "." + name;
+    }
+
+    // ------------------------------------------------------------------ values
+
+    private static final class Val implements Value {
+        final int size;
+        final Set<Src> from;
+
+        Val(int size, Set<Src> from) {
+            this.size = size;
+            this.from = from;
+        }
+
+        @Override
+        public int getSize() {
+            return size;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Val v && v.size == size && v.from.equals(from);
+        }
+
+        @Override
+        public int hashCode() {
+            return from.hashCode() * 31 + size;
+        }
+    }
+
+    private static final Val ONE = new Val(1, Set.of()), TWO = new Val(2, Set.of());
+    private static final Src FRESH = new Src(Kind.FRESH, 0, ""), WORLD = new Src(Kind.WORLD, 0, "");
+    private static final Src MANY = new Src(Kind.OTHER, 0, "an object of many origins");
+
+    private static final Set<String> CONSTANT = Set.of("java/lang/String", "java/lang/Integer", "java/lang/Long", "java/lang/Double", "java/lang/Float", "java/lang/Boolean",
+            "java/lang/Byte", "java/lang/Short", "java/lang/Character", "java/lang/Number", "java/lang/Class", "java/lang/Enum", "java/util/UUID", "java/util/regex/Pattern",
+            "java/util/Locale", "java/math/BigInteger", "java/math/BigDecimal");
+
+    private static Val plain(Type t) {
+        return t.getSize() == 2 ? TWO : ONE;
+    }
+
+    /** Whether nobody can change a value of the type. */
+    private static boolean constant(Type t) {
+        return t.getSort() != Type.ARRAY && (t.getSort() != Type.OBJECT || CONSTANT.contains(t.getInternalName()));
+    }
+
+    private static Set<Src> limited(Set<Src> all) {
+        return all.size() > WIDEST ? Set.of(MANY) : Set.copyOf(all);
+    }
+
+    private static Val of(Set<Src> from) {
+        return from.isEmpty() ? ONE : new Val(1, limited(from));
+    }
+
+    private static Set<Src> through(Set<Src> from, String step, Set<Src> inside) {
+        Set<Src> out = new HashSet<>();
+        for (Src s : from) {
+            out.add(s.then(step));
+            if (s.kind == Kind.FRESH) out.addAll(inside);
+        }
+        return out;
+    }
+
+    private static Set<Src> outer(Set<Src> from) {
+        Set<Src> out = new HashSet<>(from);
+        out.remove(FRESH);
+        return out;
+    }
+
+    // ------------------------------------------------------------------ one method
+
+    private final class Reader extends Interpreter<Val> {
+        final Map<Integer, Integer> params = new HashMap<>();
+        /** What objects made in this method may hold of others. */
+        final Set<Src> inside = new HashSet<>();
+        final Key self;
+
+        Reader(Key self, MethodNode m) {
+            super(Opcodes.ASM9);
+            this.self = self;
+            int local = 0, index = 0;
+            if ((m.access & Opcodes.ACC_STATIC) == 0) params.put(local++, index++);
+            for (Type t : Type.getArgumentTypes(m.desc)) {
+                params.put(local, index++);
+                local += t.getSize();
+            }
+        }
+
+        @Override
+        public Val newValue(Type type) {
+            return type == null ? ONE : type == Type.VOID_TYPE ? null : plain(type);
+        }
+
+        @Override
+        public Val newParameterValue(boolean instance, int local, Type type) {
+            return constant(type) ? plain(type) : of(Set.of(new Src(Kind.PARAM, params.get(local), "")));
+        }
+
+        @Override
+        public Val newOperation(AbstractInsnNode insn) {
+            switch (insn.getOpcode()) {
+                case Opcodes.NEW:
+                    return of(Set.of(FRESH));
+                case Opcodes.GETSTATIC: {
+                    FieldInsnNode f = (FieldInsnNode) insn;
+                    Type t = Type.getType(f.desc);
+                    return constant(t) ? plain(t) : of(Set.of(new Src(Kind.STATIC, 0, step(f.owner, f.name))));
+                }
+                case Opcodes.LCONST_0, Opcodes.LCONST_1, Opcodes.DCONST_0, Opcodes.DCONST_1:
+                    return TWO;
+                case Opcodes.LDC:
+                    return ((LdcInsnNode) insn).cst instanceof Long || ((LdcInsnNode) insn).cst instanceof Double ? TWO : ONE;
+                default:
+                    return ONE;
+            }
+        }
+
+        @Override
+        public Val copyOperation(AbstractInsnNode insn, Val v) {
+            return v;
+        }
+
+        @Override
+        public Val unaryOperation(AbstractInsnNode insn, Val v) {
+            switch (insn.getOpcode()) {
+                case Opcodes.GETFIELD: {
+                    FieldInsnNode f = (FieldInsnNode) insn;
+                    Type t = Type.getType(f.desc);
+                    return constant(t) ? plain(t) : of(through(v.from, step(f.owner, f.name), inside));
+                }
+                case Opcodes.NEWARRAY, Opcodes.ANEWARRAY:
+                    return of(Set.of(FRESH));
+                case Opcodes.CHECKCAST:
+                    return constant(Type.getObjectType(((TypeInsnNode) insn).desc)) ? ONE : v;
+                case Opcodes.LNEG, Opcodes.DNEG, Opcodes.I2L, Opcodes.I2D, Opcodes.L2D, Opcodes.F2L, Opcodes.F2D, Opcodes.D2L:
+                    return TWO;
+                default:
+                    return ONE;
+            }
+        }
+
+        @Override
+        public Val binaryOperation(AbstractInsnNode insn, Val a, Val b) {
+            switch (insn.getOpcode()) {
+                case Opcodes.AALOAD:
+                    return of(through(a.from, ELEMENT, inside));
+                case Opcodes.LALOAD, Opcodes.DALOAD, Opcodes.LADD, Opcodes.LSUB, Opcodes.LMUL, Opcodes.LDIV, Opcodes.LREM, Opcodes.LSHL, Opcodes.LSHR, Opcodes.LUSHR,
+                        Opcodes.LAND, Opcodes.LOR, Opcodes.LXOR, Opcodes.DADD, Opcodes.DSUB, Opcodes.DMUL, Opcodes.DDIV, Opcodes.DREM:
+                    return TWO;
+                default:
+                    return ONE;
+            }
+        }
+
+        @Override
+        public Val ternaryOperation(AbstractInsnNode insn, Val a, Val b, Val c) {
+            return ONE;
+        }
+
+        @Override
+        public Val naryOperation(AbstractInsnNode insn, List<? extends Val> args) {
+            if (insn.getOpcode() == Opcodes.MULTIANEWARRAY) return of(Set.of(FRESH));
+            Type t = Type.getReturnType(insn instanceof MethodInsnNode m ? m.desc : ((InvokeDynamicInsnNode) insn).desc);
+            return constant(t) ? plain(t) : of(call(self, insn, args, inside).returns);
+        }
+
+        @Override
+        public void returnOperation(AbstractInsnNode insn, Val v, Val expected) {
+        }
+
+        @Override
+        public Val merge(Val a, Val b) {
+            if (a.equals(b)) return a;
+            if (a.size != b.size) return ONE;
+            if (a.from.containsAll(b.from)) return a;
+            Set<Src> all = new HashSet<>(a.from);
+            all.addAll(b.from);
+            if (a.from.contains(MANY)) return a;
+            return new Val(a.size, limited(all));
+        }
+    }
+
+    /** What one instruction does. */
+    private static final class Deed {
+        final Map<Src, Integer> effects = new HashMap<>();
+        final Set<Src> exposed = new HashSet<>();
+        final Set<Src> assigned = new HashSet<>();
+        final Set<Src> returns = new HashSet<>(), guards = new HashSet<>();
+        boolean writesWorld;
+
+        void read(Src s) {
+            effects.merge(s, READ, (a, b) -> a | b);
+            exposed.add(s);
+        }
+
+        void write(Src s) {
+            effects.merge(s, WRITE, (a, b) -> a | b);
+        }
+    }
+
+    /** Objects that belong to one place of the world, or to one stack: who changes them is at that place. */
+    private static final Set<String> PLACED = Set.of("TileEntity", "Entity", "ItemStack", "NBTBase", "Chunk", "BlockEntity", "ChunkAccess", "Tag", "CompoundTag");
+
+    private void write(Deed d, Src at, String step, String owner) {
+        if (at.kind == Kind.FRESH) return;
+        if (at.kind != Kind.WORLD) d.write(at.then(step));
+        else if (owner != null && !extendsAny(owner, PLACED)) d.write(new Src(Kind.OTHER, 0, step));
+    }
+
+    private void read(Deed d, Src at, String step, String owner) {
+        if (at.kind == Kind.FRESH) return;
+        if (at.kind != Kind.WORLD) d.read(at.then(step));
+        else if (owner != null && !game(owner) && !extendsAny(owner, PLACED)) d.read(new Src(Kind.OTHER, 0, step));
+    }
+
+    /** {@code holder.step} has a value of this call from here on, whatever it had. */
+    private static void assign(Deed d, Val holder, String step) {
+        if (holder.from.size() != 1) return;
+        Src only = holder.from.iterator().next();
+        if (one(only)) {
+            Src at = only.then(step);
+            if (!at.path.endsWith(DEEP)) d.assigned.add(at);
+        }
+    }
+
+    /** Whether the place names one object only. */
+    private static boolean one(Src s) {
+        return (s.kind == Kind.PARAM || s.kind == Kind.STATIC) && !s.path.contains(ELEMENT) && !s.path.contains(INSIDE) && !s.path.endsWith(DEEP);
+    }
+
+    private static final Set<String> CHANGES = Set.of("add", "addAll", "addFirst", "addLast", "put", "putAll", "putIfAbsent", "remove", "removeAll", "removeFirst", "removeLast", "removeIf",
+            "retainAll", "clear", "set", "push", "pop", "poll", "pollFirst", "pollLast", "offer", "offerFirst", "offerLast", "compute", "computeIfAbsent", "computeIfPresent", "merge",
+            "replace", "replaceAll", "sort", "insert", "append", "delete", "deleteCharAt", "setLength", "reverse", "flip", "increment", "adjustValue", "adjustOrPutValue", "enqueue",
+            "dequeue", "or", "and", "xor", "andNot", "setElementAt", "addElement", "removeElement", "removeAllElements", "trimToSize", "ensureCapacity", "reset", "write", "setSize",
+            "invalidate", "invalidateAll", "setTime", "setTimeInMillis", "getAndIncrement", "incrementAndGet", "getAndAdd", "addAndGet", "decrementAndGet", "getAndSet", "compareAndSet",
+            "lazySet");
+    private static final Set<String> VIEWS = Set.of("java/util/Iterator", "java/util/ListIterator", "java/util/Enumeration", "java/util/Map$Entry");
+
+    private static boolean random(String owner) {
+        return owner.equals("java/util/Random") || owner.endsWith("/MersenneTwister") || owner.equals("java/util/SplittableRandom");
+    }
+
+    private Deed library(String owner, MethodInsnNode m, List<? extends Val> args, Set<Src> inside) {
+        Deed d = new Deed();
+        String name = m.name;
+        boolean instance = m.getOpcode() != Opcodes.INVOKESTATIC;
+        if (name.equals("<init>")) {
+            for (int i = 1; i < args.size(); i++) inside.addAll(outer(args.get(i).from));
+            return d;
+        }
+        if (owner.startsWith("java/lang/reflect/") && (name.equals("invoke") || name.startsWith("set") && !name.equals("setAccessible") || name.equals("newInstance"))
+                || owner.equals("java/lang/Class") && name.equals("newInstance") || owner.startsWith("java/lang/invoke/") && name.startsWith("invoke")) {
+            Src s = new Src(Kind.OTHER, 0, "reflection");
+            d.read(s);
+            d.write(s);
+            d.returns.add(s);
+            return d;
+        }
+        if (owner.equals("java/lang/System") && name.equals("arraycopy")) {
+            for (Src s : args.get(0).from) read(d, s, ELEMENT, null);
+            for (Src s : args.get(2).from) write(d, s, ELEMENT, null);
+            return d;
+        }
+        if (owner.equals("java/util/Arrays") && (name.equals("fill") || name.startsWith("sort") || name.startsWith("parallel"))) {
+            for (Src s : args.get(0).from) write(d, s, ELEMENT, null);
+            if (name.equals("fill") && args.size() == 2) assign(d, args.get(0), ELEMENT);
+            return d;
+        }
+        if (random(owner) && instance) {
+            for (Src s : args.get(0).from) {
+                if (!name.equals("setSeed")) read(d, s, SEED, null);
+                write(d, s, SEED, null);
+            }
+            if (name.equals("setSeed")) assign(d, args.get(0), SEED);
+            return d;
+        }
+        if (owner.startsWith("java/lang/") && !owner.startsWith("java/lang/StringBu") && !owner.equals("java/lang/Iterable") && !owner.equals("java/lang/ThreadLocal")
+                && !owner.equals("java/lang/Object") || owner.startsWith("java/io/PrintStream") || owner.contains("/logging/") || owner.startsWith("org/slf4j/")) return d;
+        if (name.equals("clone")) {
+            d.returns.add(FRESH);
+            for (Src s : args.get(0).from) read(d, s, ELEMENT, null);
+            inside.addAll(outer(through(args.get(0).from, ELEMENT, inside)));
+            return d;
+        }
+        if (owner.equals("java/lang/Object")) return d;
+        if (instance) {
+            boolean view = VIEWS.contains(owner);
+            boolean changes = view ? name.equals("remove") || name.equals("setValue") || name.equals("set") || name.equals("add") : CHANGES.contains(name);
+            for (Src s : args.get(0).from) {
+                if (changes) write(d, s, INSIDE, null);
+                if (!name.equals("clear")) read(d, s, INSIDE, null);
+            }
+            if (name.equals("clear")) assign(d, args.get(0), INSIDE);
+            if (changes && args.get(0).from.contains(FRESH)) for (int i = 1; i < args.size(); i++) inside.addAll(outer(args.get(i).from));
+        } else if (owner.equals("java/util/Collections") && Set.of("sort", "shuffle", "reverse", "swap", "addAll").contains(name)) {
+            for (Src s : args.get(0).from) {
+                read(d, s, INSIDE, null);
+                write(d, s, INSIDE, null);
+            }
+        }
+        if (!constant(Type.getReturnType(m.desc))) {
+            d.returns.add(FRESH);
+            for (Val a : args) d.returns.addAll(through(a.from, INSIDE, inside));
+        }
+        return d;
+    }
+
+    /** The game's classes whose objects change when their methods are called. */
+    private static final Set<String> HOLDERS = Set.of("ItemStack", "NBTTagCompound", "NBTTagList", "TileEntity", "Entity", "StructureBoundingBox", "ChunkCoordinates", "MutableBlockPos",
+            "WorldSavedData", "SavedData", "InventoryBasic", "MapGenBase", "WorldGenerator", "StructureStart", "StructureComponent", "Vec3", "AxisAlignedBB", "BiomeDecorator");
+    private static final List<String> ASKS = List.of("get", "is", "has", "copy", "intersects", "can", "mcc$write", "setBlockAndNotifyAdequately", "func_150515_a");
+    private static final List<String> BUILDS = List.of("setBlock", "spawnEntity", "setTileEntity", "notify", "generate", "mcc$write", "func_", "place", "addFreshEntity", "removeBlock",
+            "destroyBlock", "decorate");
+
+    private static boolean starts(String name, List<String> with) {
+        for (String w : with) if (name.startsWith(w)) return true;
+        return false;
+    }
+
+    /** Static fields of the old game that the layer keeps for each thread. */
+    private static final Set<String> PER_THREAD = Set.of("BlockFalling.mcc$get$fallInstantly", "BlockFalling.mcc$set$fallInstantly");
+
+    /** A call that leaves the jar for the layer or the game. */
+    private Deed game(String owner, MethodInsnNode m, List<? extends Val> args, Set<Src> inside) {
+        Deed d = new Deed();
+        boolean instance = m.getOpcode() != Opcodes.INVOKESTATIC;
+        Type returned = Type.getReturnType(m.desc);
+        if (!instance && PER_THREAD.contains(simple(m.owner) + "." + m.name)) return d;
+        // a field of the old game that the layer keeps behind two methods
+        if (!instance && m.name.startsWith("mcc$get$")) {
+            String step = m.owner + "." + m.name.substring(8);
+            if (args.isEmpty()) d.read(new Src(Kind.STATIC, 0, step));
+            else for (Src s : args.get(0).from) read(d, s, step, m.owner);
+            if (!constant(returned)) d.returns.addAll(args.isEmpty() ? Set.of(new Src(Kind.STATIC, 0, step)) : through(args.get(0).from, step, inside));
+            return d;
+        }
+        if (!instance && m.name.startsWith("mcc$set$")) {
+            String step = m.owner + "." + m.name.substring(8);
+            if (args.size() < 2) {
+                Src s = new Src(Kind.STATIC, 0, step);
+                d.write(s);
+                d.assigned.add(s);
+            } else {
+                for (Src s : args.get(0).from) write(d, s, step, m.owner);
+                assign(d, args.get(0), step);
+                if (args.get(0).from.contains(FRESH)) inside.addAll(outer(args.get(1).from));
+            }
+            return d;
+        }
+        if (m.name.equals("<init>")) {
+            for (int i = 1; i < args.size(); i++) inside.addAll(outer(args.get(i).from));
+            return d;
+        }
+        if (starts(m.name, BUILDS)) d.writesWorld = true;
+        if (instance) {
+            // a game generator whose code is not followed keeps nothing between calls, but for the ones that look for structures
+            boolean asks = starts(m.name, ASKS) || m.name.equals("generate") && !extendsAny(owner, Set.of("MapGenBase"));
+            if (!asks && extendsAny(owner, HOLDERS)) for (Src s : args.get(0).from) if (s.kind != Kind.WORLD) {
+                read(d, s, owner + ".*", owner);
+                write(d, s, owner + ".*", owner);
+            }
+            if (args.get(0).from.contains(FRESH)) for (int i = 1; i < args.size(); i++) inside.addAll(outer(args.get(i).from));
+        }
+        if (constant(returned)) return d;
+        if (returned.getSort() == Type.OBJECT && extendsAny(returned.getInternalName(), Set.of("WorldSavedData", "SavedData"))) d.returns.add(new Src(Kind.OTHER, 0, "saved data"));
+        else {
+            d.returns.add(WORLD);
+            if (instance) d.returns.addAll(args.get(0).from);
+        }
+        return d;
+    }
+
+    private static Deed foreign(Deed d, String owner) {
+        Src s = new Src(Kind.OTHER, 0, "code of another mod: " + owner.replace('/', '.'));
+        d.read(s);
+        d.write(s);
+        d.returns.add(s);
+        return d;
+    }
+
+    /** Everything a call may do, in the terms of the method that calls. */
+    private Deed call(Key from, AbstractInsnNode insn, List<? extends Val> args, Set<Src> inside) {
+        if (insn instanceof InvokeDynamicInsnNode dyn) {
+            Deed d = new Deed();
+            d.returns.add(FRESH);
+            for (Val a : args) inside.addAll(outer(a.from));
+            // the function's body counts as run here
+            for (Object o : dyn.bsmArgs) {
+                if (!(o instanceof Handle h) || h.getTag() < Opcodes.H_INVOKEVIRTUAL) continue;
+                Key k = find(h.getOwner(), h.getName(), h.getDesc());
+                if (k != null) apply(d, summary(k, from), args, inside, true);
+                else if (!library(h.getOwner()) && !game(h.getOwner()) && node(h.getOwner()) == null) foreign(d, h.getOwner());
+            }
+            return d;
+        }
+        MethodInsnNode m = (MethodInsnNode) insn;
+        Set<Key> targets = new LinkedHashSet<>();
+        Key exact = m.owner.startsWith("[") ? null : find(m.owner, m.name, m.desc);
+        if (exact != null) targets.add(exact);
+        boolean open = m.getOpcode() == Opcodes.INVOKEVIRTUAL || m.getOpcode() == Opcodes.INVOKEINTERFACE;
+        if (open && !m.owner.equals("java/lang/Object") && !m.owner.startsWith("[")) {
+            for (String sub : subclasses.getOrDefault(m.owner, Set.of())) {
+                MethodNode o = declared(sub, m.name, m.desc);
+                if (o != null && (o.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_STATIC)) == 0) targets.add(new Key(sub, m.name, m.desc));
+            }
+        }
+        List<Deed> all = new ArrayList<>();
+        if (exact == null) {
+            String out = m.owner.startsWith("[") ? "java/util/Arrays" : outside(m.owner);
+            if (library(out)) {
+                // an abstract method of the jar's own that only the jar's classes answer
+                if (!out.equals("java/lang/Object") || targets.isEmpty()) all.add(library(out, m, args, inside));
+            } else if (game(out)) all.add(game(out, m, args, inside));
+            else all.add(foreign(new Deed(), out));
+        }
+        for (Key k : targets) all.add(apply(new Deed(), summary(k, from), args, inside, false));
+        if (all.size() == 1) return all.get(0);
+        Deed d = new Deed();
+        Set<Src> assigned = null;
+        for (Deed one : all) {
+            one.effects.forEach((s, e) -> d.effects.merge(s, e, (a, b) -> a | b));
+            d.exposed.addAll(one.exposed);
+            d.returns.addAll(one.returns);
+            d.guards.addAll(one.guards);
+            d.writesWorld |= one.writesWorld;
+            if (assigned == null) assigned = new HashSet<>(one.assigned);
+            else assigned.retainAll(one.assigned);
+        }
+        if (assigned != null) d.assigned.addAll(assigned);
+        return d;
+    }
+
+    /** What is known of a called method; its caller is read again when that grows. */
+    private Summary summary(Key k, Key caller) {
+        Summary s = summaries.get(k);
+        if (s == null) {
+            summaries.put(k, s = new Summary());
+            enqueue(k);
+        }
+        if (caller != null) s.callers.add(caller);
+        return s;
+    }
+
+    private void enqueue(Key k) {
+        if (queued.add(k)) queue.add(k);
+    }
+
+    /** A place in the callee's terms, in the caller's. */
+    private Set<Src> translate(Src s, List<? extends Val> args, Set<Src> inside) {
+        if (s.kind != Kind.PARAM) return Set.of(s);
+        if (s.param >= args.size()) return Set.of(); // a function's own arguments
+        Set<Src> out = new HashSet<>();
+        for (Src a : args.get(s.param).from) {
+            if (a.kind == Kind.FRESH) {
+                out.add(FRESH);
+                int cut = s.path.indexOf('>');
+                if (s.path.isEmpty()) out.addAll(inside);
+                else if (cut >= 0) for (Src held : inside) out.add(join(held, s.path.substring(cut + 1)));
+            } else out.add(join(a, s.path));
+        }
+        return out;
+    }
+
+    private Src join(Src base, String path) {
+        if (path.isEmpty()) return base;
+        if (base.kind == Kind.WORLD) {
+            String last = new Src(Kind.PARAM, 0, path).last();
+            int dot = last.lastIndexOf('.');
+            String owner = dot < 0 ? null : last.substring(0, dot);
+            return owner == null || game(owner) || extendsAny(owner, PLACED) ? WORLD : new Src(Kind.OTHER, 0, last);
+        }
+        Src out = base;
+        for (String step : path.split(">")) {
+            if (!step.equals("...")) out = out.then(step);
+            else if (!out.path.endsWith(DEEP)) out = new Src(out.kind, out.param, out.path + DEEP);
+        }
+        return out;
+    }
+
+    private Deed apply(Deed d, Summary s, List<? extends Val> args, Set<Src> inside, boolean function) {
+        s.effects.forEach((x, e) -> {
+            for (Src at : translate(x, args, inside)) if (at.kind != Kind.FRESH && at.kind != Kind.WORLD) d.effects.merge(at, e, (a, b) -> a | b);
+        });
+        for (Src x : s.exposed) for (Src at : translate(x, args, inside)) if (at.kind != Kind.FRESH && at.kind != Kind.WORLD) d.exposed.add(at);
+        for (Src x : s.guards) for (Src at : translate(x, args, inside)) if (at.kind != Kind.FRESH) d.guards.add(at);
+        if (!function) for (Src r : s.returns) d.returns.addAll(translate(r, args, inside));
+        s.kept.forEach((param, held) -> {
+            if (param < args.size() && args.get(param).from.contains(FRESH)) for (Src h : held) inside.addAll(outer(translate(h, args, inside)));
+        });
+        d.writesWorld |= s.writesWorld;
+        if (function || s.assigned == null) return d;
+        for (Src a : s.assigned) {
+            if (a.kind == Kind.STATIC) d.assigned.add(a);
+            else if (a.kind == Kind.PARAM && a.param < args.size() && args.get(a.param).from.size() == 1) {
+                Src base = args.get(a.param).from.iterator().next();
+                Src at = one(base) ? join(base, a.path) : null;
+                if (at != null && !at.path.endsWith(DEEP)) d.assigned.add(at);
+            }
+        }
+        return d;
+    }
+
+    /** What one instruction does, given what is on the stack before it. */
+    private Deed deed(Key self, AbstractInsnNode insn, Frame<Val> f, Set<Src> inside, Summary into) {
+        int top = f.getStackSize() - 1;
+        Deed d = new Deed();
+        switch (insn.getOpcode()) {
+            case Opcodes.GETFIELD: {
+                FieldInsnNode g = (FieldInsnNode) insn;
+                if (field(g.owner, g.name).isFinal) return null;
+                for (Src s : f.getStack(top).from) read(d, s, step(g.owner, g.name), g.owner);
+                return d;
+            }
+            case Opcodes.GETSTATIC: {
+                FieldInsnNode g = (FieldInsnNode) insn;
+                if (game(g.owner) && node(g.owner) == null || field(g.owner, g.name).isFinal) return null;
+                d.read(new Src(Kind.STATIC, 0, step(g.owner, g.name)));
+                return d;
+            }
+            case Opcodes.PUTFIELD: {
+                FieldInsnNode g = (FieldInsnNode) insn;
+                Val holder = f.getStack(top - 1);
+                for (Src s : holder.from) write(d, s, step(g.owner, g.name), g.owner);
+                assign(d, holder, step(g.owner, g.name));
+                keep(holder, f.getStack(top), inside, into);
+                return d;
+            }
+            case Opcodes.PUTSTATIC: {
+                FieldInsnNode g = (FieldInsnNode) insn;
+                Src at = new Src(Kind.STATIC, 0, step(g.owner, g.name));
+                d.write(at);
+                d.assigned.add(at);
+                return d;
+            }
+            case Opcodes.IALOAD, Opcodes.LALOAD, Opcodes.FALOAD, Opcodes.DALOAD, Opcodes.AALOAD, Opcodes.BALOAD, Opcodes.CALOAD, Opcodes.SALOAD: {
+                for (Src s : f.getStack(top - 1).from) read(d, s, ELEMENT, null);
+                return d;
+            }
+            case Opcodes.IASTORE, Opcodes.LASTORE, Opcodes.FASTORE, Opcodes.DASTORE, Opcodes.AASTORE, Opcodes.BASTORE, Opcodes.CASTORE, Opcodes.SASTORE: {
+                for (Src s : f.getStack(top - 2).from) write(d, s, ELEMENT, null);
+                if (insn.getOpcode() == Opcodes.AASTORE) keep(f.getStack(top - 2), f.getStack(top), inside, into);
+                return d;
+            }
+            case Opcodes.INVOKEVIRTUAL, Opcodes.INVOKESPECIAL, Opcodes.INVOKESTATIC, Opcodes.INVOKEINTERFACE, Opcodes.INVOKEDYNAMIC: {
+                String desc = insn instanceof MethodInsnNode m ? m.desc : ((InvokeDynamicInsnNode) insn).desc;
+                int n = Type.getArgumentTypes(desc).length + (insn.getOpcode() == Opcodes.INVOKESTATIC || insn.getOpcode() == Opcodes.INVOKEDYNAMIC ? 0 : 1);
+                List<Val> args = new ArrayList<>(n);
+                for (int i = n - 1; i >= 0; i--) args.add(f.getStack(top - i));
+                return call(self, insn, args, inside);
+            }
+            case Opcodes.ARETURN:
+                into.returns.addAll(f.getStack(top).from);
+                if (f.getStack(top).from.contains(FRESH)) into.returns.addAll(inside);
+                return null;
+            default:
+                return null;
+        }
+    }
+
+    private static void keep(Val holder, Val held, Set<Src> inside, Summary into) {
+        for (Src s : holder.from) {
+            if (s.kind == Kind.FRESH) inside.addAll(outer(held.from));
+            else if (s.kind == Kind.PARAM) into.kept.computeIfAbsent(s.param, k -> new HashSet<>()).addAll(outer(held.from));
+        }
+    }
+
+    private void unreadable(Key k, Summary old, String why) {
+        Summary now = new Summary();
+        Src s = new Src(Kind.OTHER, 0, why + ": " + k);
+        now.effects.put(s, READ | WRITE);
+        now.exposed.add(s);
+        now.assigned = Set.of();
+        publish(old, now);
+    }
+
+    private void read(Key k) {
+        Summary old = summaries.get(k), now = new Summary();
+        MethodNode m = declared(k.owner, k.name, k.desc);
+        if (m == null || (m.access & Opcodes.ACC_NATIVE) != 0) {
+            unreadable(k, old, "native code");
+            return;
+        }
+        if (m.instructions.size() > LONGEST || ++old.rounds > ROUNDS) {
+            unreadable(k, old, "code too long to follow");
+            return;
+        }
+        Reader reader = new Reader(k, m);
+        List<int[]> edges = new ArrayList<>();
+        Frame<Val>[] frames;
+        int before;
+        do {
+            before = reader.inside.size();
+            edges.clear();
+            Analyzer<Val> analyzer = new Analyzer<>(reader) {
+                @Override
+                protected void newControlFlowEdge(int a, int b) {
+                    edges.add(new int[] {a, b, 0});
+                }
+
+                @Override
+                protected boolean newControlFlowExceptionEdge(int a, int b) {
+                    edges.add(new int[] {a, b, 1});
+                    return true;
+                }
+            };
+            try {
+                frames = analyzer.analyze(k.owner, m);
+            } catch (AnalyzerException | RuntimeException e) {
+                unreadable(k, old, "code that cannot be read");
+                return;
+            }
+            if (reader.inside.size() > WIDEST) {
+                reader.inside.clear();
+                reader.inside.add(MANY);
+                break;
+            }
+        } while (reader.inside.size() != before);
+        int n = m.instructions.size();
+        Deed[] deeds = new Deed[n];
+        for (int i = 0; i < n; i++) {
+            if (frames[i] == null) continue;
+            Deed d = deeds[i] = deed(k, m.instructions.get(i), frames[i], reader.inside, now);
+        }
+        List<Set<Src>> in = assigned(m, frames, deeds, edges, now);
+        Src[] setUp = setUp(m, frames, deeds, edges, in);
+        for (int i = 0; i < n; i++) {
+            Deed d = deeds[i];
+            if (d == null) continue;
+            Src guard = setUp[i];
+            if (guard != null) now.guards.add(guard);
+            d.effects.forEach((s, e) -> {
+                boolean first = guard != null && (guard.kind == Kind.STATIC || s.kind == Kind.PARAM && s.param == guard.param);
+                now.effects.merge(s, first && (e & WRITE) != 0 ? e & ~WRITE | ONCE : e, (a, b) -> a | b);
+            });
+            now.guards.addAll(d.guards);
+            now.writesWorld |= d.writesWorld;
+        }
+        if (now.returns.size() > WIDEST) {
+            now.returns.clear();
+            now.returns.add(MANY);
+        }
+        publish(old, now);
+    }
+
+    /** Which places have a value of this call at each instruction, and which are read before they have. */
+    private static List<Set<Src>> assigned(MethodNode m, Frame<Val>[] frames, Deed[] deeds, List<int[]> edges, Summary now) {
+        int n = deeds.length;
+        if (n == 0) return List.of();
+        List<List<int[]>> next = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) next.add(new ArrayList<>(2));
+        for (int[] e : edges) next.get(e[0]).add(e);
+        List<Set<Src>> in = new ArrayList<>(java.util.Collections.nCopies(n, null));
+        in.set(0, Set.of());
+        ArrayDeque<Integer> work = new ArrayDeque<>(List.of(0));
+        while (!work.isEmpty()) {
+            int i = work.poll();
+            Set<Src> after = after(in.get(i), deeds[i]);
+            for (int[] e : next.get(i)) {
+                Set<Src> give = e[2] == 1 ? in.get(i) : after, had = in.get(e[1]);
+                if (had == null) in.set(e[1], give);
+                else if (give.containsAll(had)) continue;
+                else {
+                    Set<Src> both = new HashSet<>(had);
+                    both.retainAll(give);
+                    in.set(e[1], both);
+                }
+                work.add(e[1]);
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            if (in.get(i) == null || frames[i] == null) continue;
+            if (deeds[i] != null) for (Src x : deeds[i].exposed) if (!covered(in.get(i), x)) now.exposed.add(x);
+            int op = m.instructions.get(i).getOpcode();
+            if (op >= Opcodes.IRETURN && op <= Opcodes.RETURN) {
+                if (now.assigned == null) now.assigned = new HashSet<>(in.get(i));
+                else now.assigned.retainAll(in.get(i));
+            }
+        }
+        return in;
+    }
+
+    /**
+     * The instructions only the first call reaches, each with the field that says so: behind a test of the field for null or false, where the field is set on
+     * every way out (but an exception's) and no block is placed.
+     */
+    private static Src[] setUp(MethodNode m, Frame<Val>[] frames, Deed[] deeds, List<int[]> edges, List<Set<Src>> in) {
+        int n = deeds.length;
+        Src[] out = new Src[n];
+        for (int i = 0; i < n; i++) {
+            AbstractInsnNode get = m.instructions.get(i);
+            if (deeds[i] == null || get.getOpcode() != Opcodes.GETFIELD && get.getOpcode() != Opcodes.GETSTATIC || deeds[i].effects.size() != 1) continue;
+            Src field = deeds[i].effects.keySet().iterator().next();
+            if (!one(field) || out[i] != null) continue;
+            AbstractInsnNode test = get.getNext();
+            while (test != null && test.getOpcode() < 0) test = test.getNext();
+            if (!(test instanceof org.objectweb.asm.tree.JumpInsnNode jump)) continue;
+            int at = m.instructions.indexOf(test), jumps = m.instructions.indexOf(jump.label), op = test.getOpcode();
+            int to = op == Opcodes.IFNONNULL || op == Opcodes.IFNE ? at + 1 : op == Opcodes.IFNULL || op == Opcodes.IFEQ ? jumps : -1;
+            if (to < 0 || jumps == at + 1) continue;
+            boolean[] others = new boolean[n]; // who is reached without that edge
+            others[0] = true;
+            for (boolean more = true; more;) {
+                more = false;
+                for (int[] e : edges) if (others[e[0]] && !others[e[1]] && !(e[0] == at && e[1] == to)) more = others[e[1]] = true;
+            }
+            boolean sets = !others[to];
+            for (int j = 0; j < n && sets; j++) {
+                if (others[j] || frames[j] == null) continue;
+                Deed d = deeds[j];
+                if (d != null && d.writesWorld || unsets(m.instructions.get(j), field, d)) sets = false;
+                int o = m.instructions.get(j).getOpcode();
+                boolean over = o >= Opcodes.IRETURN && o <= Opcodes.RETURN;
+                if (over && !in.get(j).contains(field)) sets = false;
+            }
+            for (int[] e : edges) if (sets && e[2] == 0 && !others[e[0]] && others[e[1]] && !after(in.get(e[0]), deeds[e[0]]).contains(field)) sets = false;
+            if (sets) for (int j = 0; j < n; j++) if (!others[j] && frames[j] != null) out[j] = field;
+        }
+        return out;
+    }
+
+    /** Whether the instruction puts null or zero into the field. */
+    private static boolean unsets(AbstractInsnNode insn, Src field, Deed d) {
+        if (d == null || insn.getOpcode() != Opcodes.PUTFIELD && insn.getOpcode() != Opcodes.PUTSTATIC || !d.effects.containsKey(field)) return false;
+        AbstractInsnNode value = insn.getPrevious();
+        while (value != null && value.getOpcode() < 0) value = value.getPrevious();
+        return value == null || value.getOpcode() == Opcodes.ACONST_NULL || value.getOpcode() == Opcodes.ICONST_0;
+    }
+
+    private static Set<Src> after(Set<Src> in, Deed d) {
+        if (d == null || d.assigned.isEmpty() && d.effects.isEmpty()) return in;
+        Set<Src> out = new HashSet<>(in);
+        // another object in a field: what was assigned inside the one before says nothing about it
+        for (var e : d.effects.entrySet()) if ((e.getValue() & (WRITE | ONCE)) != 0) out.removeIf(s -> s.kind == e.getKey().kind && s.param == e.getKey().param && s.path.startsWith(e.getKey().path + ">"));
+        out.addAll(d.assigned);
+        return out.equals(in) ? in : out;
+    }
+
+    private static boolean covered(Set<Src> assigned, Src s) {
+        if (assigned.isEmpty()) return false;
+        if (assigned.contains(s)) return true;
+        for (int at = s.path.lastIndexOf('>'); at > 0; at = s.path.lastIndexOf('>', at - 1)) if (assigned.contains(new Src(s.kind, s.param, s.path.substring(0, at)))) return true;
+        return false;
+    }
+
+    private void publish(Summary old, Summary now) {
+        boolean grown = false;
+        for (var e : now.effects.entrySet()) {
+            int had = old.effects.getOrDefault(e.getKey(), 0), both = e.getValue() | had;
+            if (both == had) continue;
+            old.effects.put(e.getKey(), both);
+            grown = true;
+        }
+        grown |= old.returns.addAll(now.returns);
+        grown |= old.exposed.addAll(now.exposed);
+        grown |= old.guards.addAll(now.guards);
+        for (var e : now.kept.entrySet()) grown |= old.kept.computeIfAbsent(e.getKey(), x -> new HashSet<>()).addAll(e.getValue());
+        if (now.writesWorld && !old.writesWorld) grown = old.writesWorld = true;
+        if (now.assigned != null) {
+            if (old.assigned == null) {
+                old.assigned = new HashSet<>(now.assigned);
+                grown = true;
+            } else grown |= old.assigned.retainAll(now.assigned);
+        }
+        if (grown) for (Key c : old.callers) enqueue(c);
+    }
+
+    private void settle() {
+        while (!queue.isEmpty()) {
+            Key k = queue.poll();
+            queued.remove(k);
+            read(k);
+            if (summaries.size() > MOST) throw new IllegalStateException("more than " + MOST + " methods");
+        }
+    }
+
+    // ------------------------------------------------------------------ entry points
+
+    /** What the game calls in a jar's blocks and tile entities when a generator places one. */
+    private static final Set<String> CALLED_BACK = Set.of("onBlockAdded", "breakBlock", "onNeighborBlockChange", "neighborChanged", "canBlockStay", "canPlaceBlockAt", "createNewTileEntity",
+            "createTileEntity", "hasTileEntity", "getLightValue", "getLightOpacity", "getStateFromMeta", "getMetaFromState", "onBlockPreDestroy", "validate", "setWorldObj", "setWorld", "setPos",
+            "readFromNBT", "markDirty", "updateContainingBlockInfo", "onLoad", "onPlace", "onRemove", "newBlockEntity", "load", "setLevel");
+
+    /** What a call of {@code method} keeps. Its random is the call's own; every other object it is handed belongs to the world. */
+    public Verdict verdict(String owner, String method, String desc) {
+        Key root = find(owner, method, desc);
+        String name = owner + "." + method;
+        if (root == null) return Verdict.not(name, "no code of its own", "another class of the game or of a mod runs");
+        Map<Src, Integer> effects = new HashMap<>();
+        Set<Src> exposed = new HashSet<>(), guards = new HashSet<>();
+        try {
+            if (run(root, new Src(Kind.PARAM, 0, ""), effects, exposed, guards)) {
+                for (ClassNode c : own.values()) {
+                    boolean tile = extendsAny(c.name, Set.of("TileEntity", "BlockEntity"));
+                    if (!tile && !extendsAny(c.name, Set.of("Block"))) continue;
+                    for (MethodNode m : c.methods) {
+                        if ((m.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_STATIC)) != 0) continue;
+                        if (CALLED_BACK.contains(m.name)) run(new Key(c.name, m.name, m.desc), WORLD, effects, exposed, guards);
+                        else if (tile && m.name.equals("<init>")) run(new Key(c.name, m.name, m.desc), FRESH, effects, exposed, guards);
+                    }
+                }
+            }
+        } catch (IllegalStateException e) {
+            queue.clear();
+            queued.clear();
+            return Verdict.not(name, "too much code to follow", e.getMessage());
+        }
+        return sorted(name, effects, exposed, guards);
+    }
+
+    private static Verdict sorted(String name, Map<Src, Integer> effects, Set<Src> exposed, Set<Src> guards) {
+        Map<String, String> shared = new TreeMap<>();
+        Set<String> scratch = new TreeSet<>(), statics = new TreeSet<>(), running = new TreeSet<>(), reads = new TreeSet<>(), once = new TreeSet<>(), copies = new TreeSet<>(), ownReads = new TreeSet<>();
+        Map<String, Set<Kind>> kinds = new HashMap<>();
+        Map<String, Set<String>> ways = new HashMap<>();
+        for (Src s : effects.keySet()) {
+            kinds.computeIfAbsent(s.last(), k -> new HashSet<>()).add(s.kind);
+            ways.computeIfAbsent(s.last(), k -> new HashSet<>()).add(s.path);
+        }
+        for (Src g : guards) {
+            if (one(g)) once.add((g.kind == Kind.STATIC ? "static " : "own ") + g.path);
+            else shared.put(g.last(), "set up by the first call, in an object that cannot be named");
+        }
+        for (var e : effects.entrySet()) {
+            Src s = e.getKey();
+            String at = s.last();
+            if ((e.getValue() & WRITE) == 0) {
+                if ((e.getValue() & ONCE) == 0) (s.kind == Kind.PARAM ? ownReads : reads).add(at);
+                continue;
+            }
+            boolean seen = exposed.contains(s) || s.path.endsWith(DEEP);
+            boolean isStatic = s.kind == Kind.STATIC;
+            if (at.endsWith(SEED) && seen) running.add(at);
+            else if (s.kind == Kind.OTHER) shared.put(at, at.indexOf('.') < 0 || at.contains(": ") ? "cannot be followed" : "a field of a registered object");
+            else if (kinds.get(at).size() > 1) shared.put(at, "reached both from the generator and from elsewhere");
+            else if (seen) shared.put(at, (isStatic ? "static, " : "own, ") + (at.endsWith(ELEMENT) ? "array read before it is filled" : at.endsWith(INSIDE) ? "collection" : "read before it is set"));
+            else if (isStatic && s.path.indexOf('>') >= 0 && !INNER.contains(s.path.substring(s.path.indexOf('>') + 1))) shared.put(at, "a field of an object in a static field");
+            else if (!isStatic && ways.get(at).size() > 1) shared.put(at, "own, reached in two ways");
+            else {
+                (isStatic ? statics : scratch).add(at);
+                if (!isStatic) copies.add(s.path);
+            }
+        }
+        scratch.removeAll(shared.keySet());
+        statics.removeAll(shared.keySet());
+        reads.removeAll(shared.keySet());
+        ownReads.removeAll(shared.keySet());
+        ownReads.removeAll(scratch);
+        return new Verdict(name, scratch, copies, statics, once, running, shared, reads, ownReads);
+    }
+
+    /** The fields (as in {@link Verdict#own}) that code of the jar reads which none of the entry points asked for so far reaches. */
+    Set<String> readElsewhere() {
+        Set<String> out = new HashSet<>();
+        for (ClassNode c : own.values()) for (MethodNode m : c.methods) {
+            if (m.name.startsWith("<") || summaries.containsKey(new Key(c.name, m.name, m.desc))) continue;
+            for (AbstractInsnNode i : m.instructions) if (i.getOpcode() == Opcodes.GETFIELD || i.getOpcode() == Opcodes.GETSTATIC) out.add(step(((FieldInsnNode) i).owner, ((FieldInsnNode) i).name));
+        }
+        return out;
+    }
+
+    /** Follows a method the game calls. True when the code reached writes blocks. */
+    private boolean run(Key k, Src self, Map<Src, Integer> effects, Set<Src> exposed, Set<Src> guards) {
+        List<Val> args = new ArrayList<>();
+        args.add(of(Set.of(self)));
+        for (Type t : Type.getArgumentTypes(k.desc)) {
+            boolean callsOwn = t.getSort() == Type.ARRAY || t.getSort() == Type.OBJECT && (random(t.getInternalName()) || t.getInternalName().endsWith("RandomSource"));
+            args.add(constant(t) ? plain(t) : of(Set.of(callsOwn ? FRESH : WORLD)));
+        }
+        summary(k, null);
+        settle();
+        Deed d = apply(new Deed(), summaries.get(k), args, new HashSet<>(), false);
+        d.effects.forEach((s, e) -> effects.merge(s, e, (a, b) -> a | b));
+        exposed.addAll(d.exposed);
+        guards.addAll(d.guards);
+        return d.writesWorld;
+    }
+}

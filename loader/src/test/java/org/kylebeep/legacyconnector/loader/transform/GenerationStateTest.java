@@ -1,0 +1,428 @@
+package org.kylebeep.legacyconnector.loader.transform;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodNode;
+
+/** Which state of a generator is told to be one call's own, and which is named as shared. Each kind has the case beside it that must not pass. */
+class GenerationStateTest {
+    static int out;
+
+    static class Nothing {
+        void generate(Random random, int x, int z) {
+            int[] heights = new int[16];
+            for (int i = 0; i < 16; i++) heights[i] = random.nextInt(8);
+            out(heights[x & 15]);
+        }
+    }
+
+    static void out(int value) {
+    }
+
+    static class OwnFields {
+        int x, z;
+        Random rand = new Random();
+        int[] buffer;
+
+        void generate(Random random, int x, int z) {
+            this.x = x;
+            this.z = z;
+            rand.setSeed(x * 31L + z);
+            buffer = new int[4];
+            fill();
+        }
+
+        void fill() {
+            buffer[x & 3] = rand.nextInt() + z;
+            out(buffer[0]);
+        }
+    }
+
+    static class OneWayOnly {
+        int depth;
+
+        void generate(Random random, int x, int z) {
+            if (x > 0) depth = z;
+            out(depth);
+        }
+    }
+
+    static class Counts {
+        int chunks;
+
+        void generate(Random random, int x, int z) {
+            chunks++;
+        }
+    }
+
+    static class RunningRandom {
+        final Random rand = new Random();
+
+        void generate(Random random, int x, int z) {
+            out(rand.nextInt());
+        }
+    }
+
+    static class StaticScratch {
+        static int height;
+
+        void generate(Random random, int x, int z) {
+            height = random.nextInt();
+            Helper.use();
+        }
+    }
+
+    static class Helper {
+        static void use() {
+            out(StaticScratch.height);
+        }
+    }
+
+    static class StaticCache {
+        static final Map<Long, int[]> CACHE = new HashMap<>();
+
+        void generate(Random random, int x, int z) {
+            int[] at = CACHE.computeIfAbsent((long) x << 32 | z & 0xffffffffL, k -> new int[4]);
+            out(at[0]);
+        }
+    }
+
+    static class Cleared {
+        final List<int[]> found = new ArrayList<>();
+
+        void generate(Random random, int x, int z) {
+            found.clear();
+            found.add(new int[] {x, z});
+            for (int[] f : found) out(f[0]);
+        }
+    }
+
+    static class NotCleared {
+        final List<int[]> found = new ArrayList<>();
+
+        void generate(Random random, int x, int z) {
+            found.add(new int[] {x, z});
+        }
+    }
+
+    static class Tree {
+        int size;
+
+        void grow() {
+            out(size);
+        }
+    }
+
+    static class SetsUpTree {
+        final Tree tree = new Tree();
+
+        void generate(Random random, int x, int z) {
+            tree.size = x;
+            tree.grow();
+        }
+    }
+
+    static class TreeAsItIs {
+        final Tree tree = new Tree();
+
+        void generate(Random random, int x, int z) {
+            tree.grow();
+            tree.size = x;
+        }
+    }
+
+    static class TreeOfAll {
+        static final Tree TREE = new Tree();
+
+        void generate(Random random, int x, int z) {
+            TREE.size = x;
+            TREE.grow();
+        }
+    }
+
+    static class NewTree {
+        void generate(Random random, int x, int z) {
+            Tree tree = new Tree();
+            tree.size = x;
+            tree.grow();
+        }
+    }
+
+    static class HalfFilled {
+        final int[] map = new int[256];
+
+        void generate(Random random, int x, int z) {
+            map[x & 255] = z;
+            out(map[z & 255]);
+        }
+    }
+
+    static class Filled {
+        final int[] map = new int[256];
+
+        void generate(Random random, int x, int z) {
+            Arrays.fill(map, 0);
+            map[x & 255] = z;
+            out(map[z & 255]);
+        }
+    }
+
+    static class ThroughAnother {
+        void generate(Random random, int x, int z) {
+            Base b = x > 0 ? new Quiet() : new Loud();
+            b.act(x);
+        }
+    }
+
+    abstract static class Base {
+        abstract void act(int x);
+    }
+
+    static class Quiet extends Base {
+        @Override
+        void act(int x) {
+            out(x);
+        }
+    }
+
+    static class Loud extends Base {
+        static int last;
+
+        @Override
+        void act(int x) {
+            out(last);
+            last = x;
+        }
+    }
+
+    static class Reflects {
+        void generate(Random random, int x, int z) throws Exception {
+            Tree.class.getDeclaredField("size").setInt(new Tree(), x);
+        }
+    }
+
+    static class HandsOut {
+        static List<int[]> last = new ArrayList<>();
+
+        List<int[]> list() {
+            return last;
+        }
+
+        void generate(Random random, int x, int z) {
+            List<int[]> l = list();
+            l.add(new int[] {x});
+        }
+    }
+
+    static class Loops {
+        int step;
+
+        void generate(Random random, int x, int z) {
+            for (step = 0; step < 4; step++) deeper(x);
+        }
+
+        void deeper(int n) {
+            if (n > 0) deeper(n - 1);
+            out(step);
+        }
+    }
+
+    static class SetUpLater {
+        int[] table;
+        boolean ready;
+        static List<String> names;
+
+        void generate(Random random, int x, int z) {
+            if (table == null) table = new int[] {1, 2, 3};
+            prepare();
+            if (names == null) {
+                List<String> all = new ArrayList<>();
+                all.add("a");
+                names = all;
+                names.add("b");
+            }
+            out(table[x & 1] + names.size());
+        }
+
+        void prepare() {
+            if (ready) return;
+            table[0] = 7;
+            ready = true;
+        }
+    }
+
+    static class SetUpAtTimes {
+        int[] table;
+
+        void generate(Random random, int x, int z) {
+            if (table == null) {
+                if (x < 0) return;
+                table = new int[4];
+            }
+            out(table.length);
+        }
+    }
+
+    static class SetUpAgain {
+        int[] table;
+
+        void generate(Random random, int x, int z) {
+            if (table == null) table = new int[4];
+            out(table.length);
+            if (x == 0) table = null;
+        }
+    }
+
+    static class OwnTestForAll {
+        boolean ready;
+        static int seen;
+
+        void generate(Random random, int x, int z) {
+            if (!ready) {
+                seen++;
+                ready = true;
+            }
+        }
+    }
+
+    static class TwoWays {
+        final Tree tree = new Tree(), same = tree;
+
+        void generate(Random random, int x, int z) {
+            tree.size = x;
+            same.size = z;
+            tree.grow();
+        }
+    }
+
+    private static final GenerationState.Code OUTSIDE = new GenerationState.Code() {
+        @Override
+        public ClassNode get(String name) {
+            return null;
+        }
+
+        @Override
+        public List<String> parents(String name) {
+            return null;
+        }
+    };
+
+    private static ClassNode node(Class<?> type) {
+        String name = type.getName().replace('.', '/');
+        try (InputStream in = type.getClassLoader().getResourceAsStream(name + ".class")) {
+            ClassNode c = new ClassNode();
+            new ClassReader(in).accept(c, 0);
+            return c;
+        } catch (IOException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static GenerationState.Verdict of(Class<?> type) {
+        List<ClassNode> jar = new ArrayList<>(List.of(node(GenerationStateTest.class)));
+        for (Class<?> c : GenerationStateTest.class.getDeclaredClasses()) jar.add(node(c));
+        for (MethodNode m : node(type).methods) {
+            if (m.name.equals("generate")) return new GenerationState(jar, OUTSIDE).verdict(type.getName().replace('.', '/'), m.name, m.desc);
+        }
+        throw new AssertionError(type);
+    }
+
+    /** The names without the test's own class. */
+    private static Set<String> names(java.util.Collection<String> all) {
+        Set<String> out = new java.util.TreeSet<>();
+        for (String s : all) out.add(s.substring(s.lastIndexOf('$') + 1));
+        return out;
+    }
+
+    private static void shared(Class<?> type, String... fields) {
+        var v = of(type);
+        assertFalse(v.free(), v.toString());
+        assertEquals(new java.util.TreeSet<>(List.of(fields)), names(v.shared().keySet()), v.toString());
+    }
+
+    @Test
+    void aGeneratorThatKeepsNothingIsFree() {
+        var v = of(Nothing.class);
+        assertTrue(v.free() && v.own().isEmpty() && v.statics().isEmpty() && v.running().isEmpty(), v.toString());
+        v = of(NewTree.class);
+        assertTrue(v.free() && v.own().isEmpty() && v.statics().isEmpty(), v.toString());
+    }
+
+    @Test
+    void ownFieldsSetBeforeTheyAreReadAreScratch() {
+        var v = of(OwnFields.class);
+        assertTrue(v.free(), v.toString());
+        assertTrue(names(v.own()).containsAll(Set.of("OwnFields.x", "OwnFields.z", "OwnFields.buffer", "OwnFields.rand#seed")), v.toString());
+        assertTrue(v.running().isEmpty(), v.toString());
+        assertTrue(of(Cleared.class).free(), "a list that is cleared first");
+        assertTrue(of(Filled.class).free(), "an array that is filled first");
+        assertTrue(of(SetsUpTree.class).free(), "a field of an own object");
+        assertTrue(of(Loops.class).free(), "a loop counter in a field, read further down");
+    }
+
+    @Test
+    void whatOneWayLeavesUnsetIsShared() {
+        shared(OneWayOnly.class, "OneWayOnly.depth");
+        shared(Counts.class, "Counts.chunks");
+        shared(NotCleared.class, "NotCleared.found{}");
+        shared(HalfFilled.class, "HalfFilled.map[]");
+        shared(TreeAsItIs.class, "Tree.size");
+    }
+
+    @Test
+    void whatTheFirstCallSetsUpIsNamedByItsField() {
+        var v = of(SetUpLater.class);
+        assertTrue(v.free(), v.toString());
+        assertEquals(Set.of("SetUpLater.table", "SetUpLater.ready", "SetUpLater.names"), names(v.once()));
+        assertTrue(v.own().isEmpty() && v.statics().isEmpty(), v.toString());
+        shared(SetUpAtTimes.class, "SetUpAtTimes.table");
+        shared(SetUpAgain.class, "SetUpAgain.table");
+        shared(OwnTestForAll.class, "OwnTestForAll.seen");
+    }
+
+    @Test
+    void anObjectReachedInTwoWaysIsNoScratch() {
+        shared(TwoWays.class, "Tree.size");
+    }
+
+    @Test
+    void aStaticFieldSetFirstIsScratchAndACacheIsNot() {
+        var v = of(StaticScratch.class);
+        assertTrue(v.free(), v.toString());
+        assertEquals(Set.of("StaticScratch.height"), names(v.statics()));
+        shared(StaticCache.class, "StaticCache.CACHE{}");
+        shared(TreeOfAll.class, "Tree.size");
+        shared(HandsOut.class, "HandsOut.last{}");
+    }
+
+    @Test
+    void aRandomNobodySeedsRunsOn() {
+        var v = of(RunningRandom.class);
+        assertTrue(v.free(), v.toString());
+        assertEquals(Set.of("RunningRandom.rand#seed"), names(v.running()));
+    }
+
+    @Test
+    void everyClassThatMayAnswerCounts() {
+        shared(ThroughAnother.class, "Loud.last");
+    }
+
+    @Test
+    void reflectionCannotBeFollowed() {
+        assertEquals(Set.of("reflection"), of(Reflects.class).shared().keySet());
+    }
+}
