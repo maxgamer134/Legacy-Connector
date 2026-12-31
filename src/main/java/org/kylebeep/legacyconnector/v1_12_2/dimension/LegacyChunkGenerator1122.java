@@ -738,7 +738,7 @@ public class LegacyChunkGenerator1122 extends ChunkGenerator implements org.kyle
         try {
             population.run();
         } finally {
-            legacyconnector.v1_12_2.net.minecraft.block.BlockFalling.fallInstantly = false;
+            legacyconnector.v1_12_2.net.minecraft.block.BlockFalling.mcc$set$fallInstantly(false);
         }
     }
 

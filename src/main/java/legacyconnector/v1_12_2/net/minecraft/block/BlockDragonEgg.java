@@ -46,7 +46,7 @@ public class BlockDragonEgg extends Block {
     private void checkFall(World worldIn, BlockPos pos) {
         int bottom = worldIn.mcc$access().getMinBuildHeight(); // 0 in 1.12.2
         if (!falls(worldIn, pos.down()) || pos.getY() < bottom) return;
-        if (!BlockFalling.fallInstantly && worldIn.isAreaLoaded(pos.add(-32, -32, -32), pos.add(32, 32, 32))) {
+        if (!BlockFalling.mcc$get$fallInstantly() && worldIn.isAreaLoaded(pos.add(-32, -32, -32), pos.add(32, 32, 32))) {
             worldIn.spawnEntity(new EntityFallingBlock(worldIn, pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F, getDefaultState()));
             return;
         }

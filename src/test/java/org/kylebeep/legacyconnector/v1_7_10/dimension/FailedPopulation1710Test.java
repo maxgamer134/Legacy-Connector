@@ -22,10 +22,10 @@ class FailedPopulation1710Test {
     @Test
     void sandFallsAsBeforeAfterAPopulationThatThrew() {
         assertThrows(IllegalStateException.class, () -> LegacyChunkGenerator.falling(() -> {
-            BlockFalling.fallInstantly = true;
-            assertTrue(BlockFalling.fallInstantly);
+            BlockFalling.mcc$set$fallInstantly(true);
+            assertTrue(BlockFalling.mcc$get$fallInstantly());
             throw new IllegalStateException("half way");
         }));
-        assertFalse(BlockFalling.fallInstantly);
+        assertFalse(BlockFalling.mcc$get$fallInstantly());
     }
 }

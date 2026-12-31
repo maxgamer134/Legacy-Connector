@@ -9,7 +9,18 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 /** A block that falls when nothing is under it (sand, gravel): a modern falling block entity carries its state. */
 public class BlockFalling extends Block {
     /** World generation sets this so falling blocks drop at once instead of becoming entities. */
-    public static boolean fallInstantly;
+    public static boolean fallInstantly; // for mods to link against: reads and writes go through the two methods below
+    private static final ThreadLocal<Boolean> FALL_INSTANTLY = new ThreadLocal<>();
+
+    /** The old game's {@code fallInstantly}: each thread has its own, as several chunks are populated at once and sand elsewhere falls as ever. */
+    public static boolean mcc$get$fallInstantly() {
+        return FALL_INSTANTLY.get() != null;
+    }
+
+    public static void mcc$set$fallInstantly(boolean value) {
+        if (value) FALL_INSTANTLY.set(Boolean.TRUE);
+        else FALL_INSTANTLY.remove();
+    }
 
     public BlockFalling() {
         super(Material.SAND);
@@ -51,7 +62,7 @@ public class BlockFalling extends Block {
         var belowState = level.getBlockState(below);
         if (!(belowState.isAir() || net.minecraft.world.level.block.FallingBlock.isFree(belowState))) return;
         var state = level.getBlockState(mp);
-        if (fallInstantly || !level.isAreaLoaded(mp, 32)) {
+        if (mcc$get$fallInstantly() || !level.isAreaLoaded(mp, 32)) {
             level.removeBlock(mp, false);
             var p = below;
             while ((level.getBlockState(p).isAir() || net.minecraft.world.level.block.FallingBlock.isFree(level.getBlockState(p))) && p.getY() > level.getMinBuildHeight()) {

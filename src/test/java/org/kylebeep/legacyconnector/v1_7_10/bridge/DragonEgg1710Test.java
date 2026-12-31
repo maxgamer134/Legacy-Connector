@@ -67,8 +67,8 @@ class DragonEgg1710Test {
 
     @Test
     void itFallsToTheGround() {
-        boolean before = BlockFalling.fallInstantly;
-        BlockFalling.fallInstantly = true;
+        boolean before = BlockFalling.mcc$get$fallInstantly();
+        BlockFalling.mcc$set$fallInstantly(true);
         try {
             world.setBlock(0, 60, 0, Blocks.stone, 0, 3);
             world.setBlock(0, 64, 0, egg, 0, 3);
@@ -78,7 +78,7 @@ class DragonEgg1710Test {
             egg.updateTick(world, 0, 61, 0, world.rand);
             assertSame(egg, world.getBlock(0, 61, 0), "it rests on the stone");
         } finally {
-            BlockFalling.fallInstantly = before;
+            BlockFalling.mcc$set$fallInstantly(before);
         }
     }
 

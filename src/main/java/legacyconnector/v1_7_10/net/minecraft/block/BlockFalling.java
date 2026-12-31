@@ -11,7 +11,18 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaOps;
  */
 public class BlockFalling extends Block {
     /** Set while chunks generate: blocks drop to the ground at once instead of becoming falling entities. */
-    public static boolean fallInstantly;
+    public static boolean fallInstantly; // for mods to link against: reads and writes go through the two methods below
+    private static final ThreadLocal<Boolean> FALL_INSTANTLY = new ThreadLocal<>();
+
+    /** The old game's {@code fallInstantly}: each thread has its own, as several chunks are populated at once and sand elsewhere falls as ever. */
+    public static boolean mcc$get$fallInstantly() {
+        return FALL_INSTANTLY.get() != null;
+    }
+
+    public static void mcc$set$fallInstantly(boolean value) {
+        if (value) FALL_INSTANTLY.set(Boolean.TRUE);
+        else FALL_INSTANTLY.remove();
+    }
 
     public BlockFalling(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         super(info);
@@ -51,7 +62,7 @@ public class BlockFalling extends Block {
     static void mcc$tryToFall(Block self, World world, int x, int y, int z) {
         if (!canFallBelow(world, x, y - 1, z) || y < world.mcc$buildBottom()) return;
         var level = VanillaOps.server(world);
-        if (!fallInstantly && level != null) {
+        if (!mcc$get$fallInstantly() && level != null) {
             var pos = VanillaOps.pos(x, y, z);
             var state = level.getBlockState(pos);
             if (org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.sameFamily(state.getBlock(), org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.modernBlock(self))) {

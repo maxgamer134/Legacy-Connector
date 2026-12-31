@@ -653,7 +653,7 @@ public class LegacyChunkGenerator extends ChunkGenerator
         try {
             population.run();
         } finally {
-            legacyconnector.v1_7_10.net.minecraft.block.BlockFalling.fallInstantly = false;
+            legacyconnector.v1_7_10.net.minecraft.block.BlockFalling.mcc$set$fallInstantly(false);
         }
     }
 
