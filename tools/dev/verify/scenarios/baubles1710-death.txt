@@ -3,6 +3,7 @@
 mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
 mods: 1.7.10 gtnhlib-0.11.60
 mods: 1.7.10 endercore-0.5.16
+mods: 1.7.10 CoFHCore-
 mods: 1.7.10 EnderIO-2.10.56
 mods: 1.7.10 BaublesExpanded-2.2.30-GTNH
 mods: 1.7.10 Botania+r1.8-249
