@@ -1,0 +1,13 @@
+# A pack's LootJS script (1.19.2) that gives a block's new drop Fortune, in the first world after the game's start, with no /reload: the script runs before there
+# is a server, so the enchantment it takes is no world's, and the bonus has to find this world's. The script: scenarios/kubejs/lootjs1192.
+kubejs: lootjs1192
+mods: 1.19.2 lootjs-forge-1.19.2
+mods: 1.19.2 kubejs-forge-1902
+mods: 1.19.2 rhino-forge-1902
+mods: 1.19.2 architectury-6
+world: minecraft:flat
+js globalThis.LF=function(by){var o='';server.executeBlocking(function(){try{var T=Java.type,L=server.overworld(),R=T('net.minecraft.core.registries.Registries'),E=T('net.minecraft.world.item.enchantment.Enchantments');var s=new (T('net.minecraft.world.item.ItemStack'))(T('net.minecraft.world.item.Items').NETHERITE_SHOVEL);if(by)s.enchant(L.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(E.FORTUNE),by);var lo=1e9,hi=0,names={};for(var i=0;i<60;i++){var n=0;T('net.minecraft.world.level.block.Block').getDrops(T('net.minecraft.world.level.block.Blocks').SAND.defaultBlockState(),L,new (T('net.minecraft.core.BlockPos'))(0,149,4),null,server.getPlayerList().getPlayers().get(0),s).forEach(function(d){n+=d.getCount();names[String(d.getItem())]=1;});lo=Math.min(lo,n);hi=Math.max(hi,n);}o='DROPS '+Object.keys(names).sort().join('+')+' '+lo+'..'+hi;}catch(x){o='failed '+x;}});return o;}; "ready"
+wait 40
+expect ^DROPS minecraft:diamond 1\.\.1$ :: LF(0)
+expect ^DROPS minecraft:diamond [0-9]+\.\.([5-9][0-9]|10[0-1])$ :: LF(100)
+shot lootjs1192-fortune
