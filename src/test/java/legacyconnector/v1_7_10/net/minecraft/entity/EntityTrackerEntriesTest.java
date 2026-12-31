@@ -43,7 +43,7 @@ class EntityTrackerEntriesTest {
         int id;
 
         private Numbered() {
-            super(null);
+            super((legacyconnector.v1_7_10.net.minecraft.world.World) null);
         }
 
         static EntityTrackerEntry entry(int id) throws ReflectiveOperationException {
