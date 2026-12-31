@@ -1,0 +1,23 @@
+# Animania 2.0.3.28 (1.12.2) loads every advancement again when a world loads (AddonHandler.onWorldLoad), through the fields and methods of the server's
+# AdvancementManager by reflection: it empties AdvancementList, asks loadCustomAdvancements and loadBuiltInAdvancements for the builders, adds the mods'
+# (ForgeHooks.loadAdvancements) and its add-ons' own, and fills the list. Checks: the mod found all five members, the load says nothing failed, the game still
+# has its own advancements and the mod's, and one can be earned after it.
+# judge: the advancement screen shows Minecraft's tabs and one of Animania with a picture on it.
+mods: 1.12.2 animania-1.12.2-base-2.0.3.28
+mods: 1.12.2 CraftStudioAPI-universal-1.0.1.95
+world: minecraft:flat
+cmd /gamemode creative @s
+wait 40
+expect ^MEMBERS 5 of 5$ :: (function(){var r='not run';server.executeBlocking(function(){try{var c=Java.type('com.animania.common.handler.AddonHandler').class,n=0;['advancementManager','ADVANCEMENT_LIST','hasErrored','loadCustomAdvancements','loadBuildtInAdvancements'].forEach(function(k){var f=c.getDeclaredField(k);f.setAccessible(true);if(f.get(null)!==null)n++;});r='MEMBERS '+n+' of 5';}catch(e){r='ERR '+e;}});log.info('PLACES '+r);return r;})()
+expect ^LIST before (\d+) after \1 root true own true errors false$ :: (function(){var r='not run';server.executeBlocking(function(){try{var RL=Java.type('net.minecraft.resources.ResourceLocation'),A=server.getAdvancements(),n=function(){return A.getAllAdvancements().size();},b=n();var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'),E=Java.type('legacyconnector.v1_12_2.net.minecraftforge.event.world.WorldEvent$Load'),w=W.wrap(server.overworld());Java.type('com.animania.common.handler.AddonHandler').onWorldLoad(new E(w));var c=Java.type('com.animania.common.handler.AddonHandler').class,f=function(k){var x=c.getDeclaredField(k);x.setAccessible(true);return x.get(null);};r='LIST before '+b+' after '+n()+' root '+(A.get(RL.parse('minecraft:story/root'))!==null)+' own '+(A.get(RL.parse('animania:animania/root'))!==null)+' errors '+f('hasErrored').get(f('advancementManager').get(w));}catch(e){r='ERR '+e;}});log.info('PLACES '+r);return r;})()
+cmd /advancement grant @s only animania:animania/root
+cmd /advancement grant @s only minecraft:story/root
+wait 20
+expect ^EARNED true true$ :: (function(){var r='not run';server.executeBlocking(function(){try{var RL=Java.type('net.minecraft.resources.ResourceLocation'),p=server.getPlayerList().getPlayers().get(0),A=server.getAdvancements(),d=function(i){return p.getAdvancements().getOrStartProgress(A.get(RL.parse(i))).isDone();};r='EARNED '+d('animania:animania/root')+' '+d('minecraft:story/root');}catch(e){r='ERR '+e;}});log.info('PLACES '+r);return r;})()
+js mc.execute(function(){mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.advancements.AdvancementsScreen'))(mc.player.connection.getAdvancements()));}); 'open'
+wait 20
+expect ^TABS .*[Aa]nimania :: (function(){var r='not run';mc.executeBlocking(function(){try{var L=Java.type('net.minecraft.client.gui.screens.advancements.AdvancementsScreen').class,f=L.getDeclaredField('tabs');f.setAccessible(true);r='TABS';f.get(mc.screen).values().forEach(function(t){r+=' '+t.getTitle().getString();});var g=L.getDeclaredField('selectedTab');g.setAccessible(true);f.get(mc.screen).values().forEach(function(t){if((''+t.getTitle().getString()).toLowerCase().indexOf('animania')>=0)mc.player.connection.getAdvancements().setSelectedTab(t.getRootNode().holder(),true);});}catch(e){r='ERR '+e;}});log.info('PLACES '+r);return r;})()
+wait 10
+shot animania1122-advancement-list
+close
+logabsent A coremod hook failed
