@@ -338,11 +338,15 @@ public class RenderItem implements legacyconnector.v1_12_2.net.minecraft.client.
         if (pose == null) return;
         var displaySite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.ITEM_DISPLAY_MODEL; // coremod hook site (no-op unless listed)
         if (displaySite.listed() && displaySite.active()) displaySite.fire(stack, bakedmodel, transform, leftHanded);
+        boolean rescaled = RenderContext.rescaleNormal();
         try {
+            RenderContext.setRescaleNormal(true); // as 1.12.2 had it for every item model
             modernRenderer().render(Stacks1122.toModern(stack), transform == null ? ItemDisplayContext.NONE : transform.mcc$modern(), leftHanded, pose,
                     RenderContext.buffers(), RenderContext.vertexLight(), RenderContext.overlay(), Models1122.modern(bakedmodel));
         } catch (RuntimeException e) {
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("drawing an item model", e);
+        } finally {
+            RenderContext.setRescaleNormal(rescaled);
         }
     }
 

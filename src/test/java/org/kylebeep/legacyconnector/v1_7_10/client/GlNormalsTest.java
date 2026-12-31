@@ -1,8 +1,9 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -17,14 +18,15 @@ class GlNormalsTest {
     private static final float[][] FACES = {{0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}};
 
     private static void check(float[] measured, PoseStack.Pose pose, SlotLight.Lights lights, boolean rescale) {
-        GlNormals gl = GlNormals.of(pose, lights, rescale);
-        assertNotNull(gl);
+        assertTrue(GlNormals.stretched(pose));
+        GlNormals gl = GlNormals.of(pose, lights, rescale, false);
         for (int i = 0; i < 6; i++) {
             float[] f = FACES[i];
             Vector3f n = pose.normal().transform(new Vector3f(f[0], f[1], f[2]));
             assertEquals(measured[i], gl.brightness(n.x, n.y, n.z), 0.008F, "face " + i + " by the normal as long as the matrix makes it");
             n.normalize();
             assertEquals(measured[i], gl.brightness(n.x, n.y, n.z), 0.008F, "face " + i + " by the normal of length one");
+            assertEquals(measured[i], gl.ofModel(f[0], f[1], f[2]), 0.008F, "face " + i + " by the model's own normal");
         }
     }
 
@@ -125,6 +127,6 @@ class GlNormalsTest {
         p.scale(16, -16, 16);
         p.mulPose(Axis.XP.rotationDegrees(30));
         p.mulPose(Axis.YP.rotationDegrees(225));
-        assertNull(GlNormals.of(p.last(), SlotLight.WORLD, true));
+        assertFalse(GlNormals.stretched(p.last()));
     }
 }
