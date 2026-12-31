@@ -47,8 +47,9 @@ shot ic2-1122-sounds
 expect ^BOTTOM$ :: (function(){var L=Java.type('net.minecraft.client.gui.components.OptionsList');mc.screen.children().forEach(function(c){if(c instanceof L)c.setScrollAmount(10000);});return 'BOTTOM';})()
 wait 10
 shot ic2-1122-sounds-bottom
+# (the button's class is not public: its place is read through GuiButton)
 # the bar follows its row: the old button has the widget's place, and a click in its middle sets it
-expect ^PLACE same=true inside=true$ :: (function(){var A=Java.type('org.kylebeep.legacyconnector.client.LegacyWidgets$Added').class;var L=Java.type('net.minecraft.client.gui.components.OptionsList');var r='PLACE none';mc.screen.children().forEach(function(c){if(c instanceof L)c.children().forEach(function(e){e.children().forEach(function(w){if(A.isInstance(w)){var b=w.mcc$button();r='PLACE same='+(b.x==w.getX()&&b.y==w.getY())+' inside='+(w.getY()>=c.getY()&&w.getY()+w.getHeight()<=c.getBottom());}});});});return r;})()
+expect ^PLACE same=true inside=true$ :: (function(){var A=Java.type('org.kylebeep.legacyconnector.client.LegacyWidgets$Added').class;var L=Java.type('net.minecraft.client.gui.components.OptionsList');var r='PLACE none';mc.screen.children().forEach(function(c){if(c instanceof L)c.children().forEach(function(e){e.children().forEach(function(w){if(A.isInstance(w)){var b=w.mcc$button();G=Java.type('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton').class,x=G.getField('x').getInt(b),y=G.getField('y').getInt(b);r='PLACE same='+(x==w.getX()&&y==w.getY())+' inside='+(w.getY()>=c.getY()&&w.getY()+w.getHeight()<=c.getBottom());}});});});return r;})()
 expect ^CLICKED true$ :: (function(){var A=Java.type('org.kylebeep.legacyconnector.client.LegacyWidgets$Added').class;var L=Java.type('net.minecraft.client.gui.components.OptionsList');var r='CLICKED none';mc.screen.children().forEach(function(c){if(c instanceof L)c.children().forEach(function(e){e.children().forEach(function(w){if(A.isInstance(w))r='CLICKED '+mc.screen.mouseClicked(w.getX()+30,w.getY()+10,0);});});});mc.screen.mouseReleased(0,0,0);return r;})()
 wait 10
 shot ic2-1122-sounds-clicked
