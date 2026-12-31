@@ -3,13 +3,14 @@
 (jars/client/<scenario>.json), runs tools/dev/verify/client.py for them under the X display it is started in (xvfb-run) and judges each by its own steps.
 
 usage: xvfb-run ... python3 tools/dev/verify/ci_client.py <scenario> ...    exit 0 only when client.py says PASS for each and every expect line got its
-                                                                       answer. Several scenarios need the same jars and world type: they share a
-                                                                       client, each in a new world (client.py, "One client per group")
+                                                                       answer. Scenarios with the same jars and world type share a client, each in a
+                                                                       new world (client.py, "One client per group"); the others get clients of their
+                                                                       own, one after the other, in game folders of their own
        python3 tools/dev/verify/ci_client.py --check [<scenario> ...]        offline: are they pinned, and can they be judged here (default: all)
        python3 tools/dev/verify/ci_client.py --matrix                       reads $SCENARIOS (names, `default`, `more`, `new` = jars/client/<group>.txt, a
                                                                        Minecraft version = every pinned scenario with a jar of it, `all`), prints
-                                                                       matrix=<json>, one entry per client, count=<clients> and left_out=<each word
-                                                                       or scenario that cannot run, and why>; exit 2 for too many
+                                                                       matrix=<json>, one entry per job (up to PER_JOB clients, see pack), count=<jobs>
+                                                                       and left_out=<each word or scenario that cannot run, and why>; exit 2 for too many
 
 SKIP, a timeout, no result, a crash report, a missing game log or an expect line without an answer is a failure. No performance mods (NOPERF=1),
 no sound (quick-shots.sh sets OpenAL's null driver). Published in build/ci-client/: result.json, report.md, a trimmed log, and in shots/ the
@@ -23,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -40,7 +42,9 @@ LIVE_SERVER = "net.minecraft.client.Minecraft.instance.singleplayerServer"
 HEAP_TIMEOUT = 600
 STALL_DUMPS = (900, 1200)  # seconds after which a run still going has its threads written out (the upload takes heap-*.txt)
 PER_CLIENT, MAX_JOBS = 6, 200  # GitHub takes at most 256 jobs in one matrix
-RUN_TIMEOUT = 3600  # seconds for all scenarios of the call, the client's start included; the workflow's own limit lies above it
+PER_JOB = 3  # clients one job plays one after the other: a job's setup and build (about 2.7 minutes) took longer than a client (about 2)
+RUN_TIMEOUT = 3600  # seconds for the scenarios of one client, its start included
+JOB_TIMEOUT = 4200  # seconds for all clients of the call; the workflow's own limit lies above it
 SEEN = re.compile(r"^  (?:server)?expect line (\d+) -> (.*)$", re.M)
 EXPECTS = ("expect", "serverexpect")
 SECTION = re.compile(r"^--- steps of (\S+)$", re.M)
@@ -139,6 +143,34 @@ def jobs(names):
     return out
 
 
+def job_kind(names):
+    """Clients of one kind can follow each other in a job: they are built with the same options. None: a job of its own (an original world, a server)."""
+    scs = [load(n) for n in names]
+    if any(sc.original or sc.server is not None for sc in scs):
+        return None
+    return str(name_tables(manifest(names[0]))), any(m[0].startswith("fabric-") for sc in scs for m in sc.mods)
+
+
+def pack(plan):
+    """The clients of jobs() as jobs: lists of at most PER_JOB clients of one kind, as few and as even as that allows."""
+    out, kinds = [], {}
+    for names in plan:
+        kind = job_kind(names)
+        if kind is None:
+            out.append([names])
+        else:
+            kinds.setdefault(kind, []).append(names)
+    for clients in kinds.values():
+        count = -(-len(clients) // PER_JOB)
+        out += [clients[i * len(clients) // count:(i + 1) * len(clients) // count] for i in range(count)]
+    return out
+
+
+def matrix(packed):
+    return {"include": [{"first": job[0][0], "name": job[0][0] + (" and %d more" % (sum(map(len, job)) - 1) if sum(map(len, job)) > 1 else ""),
+                         "scenarios": " ".join(n for names in job for n in names)} for job in packed]}
+
+
 def sections(output):
     """{scenario: what client.py printed during its steps}; the last run of a scenario counts (after a failure the others start again alone)."""
     parts = SECTION.split(output)
@@ -162,12 +194,12 @@ def dump_threads(path, after):
         print("no thread dump: %s" % e)
 
 
-def judge(name, sc, code, output, results, log):
+def judge(name, sc, code, output, results, log, limit=RUN_TIMEOUT):
     """(problems, rows) of one scenario: code is client.py's exit code or None for a timeout, results the text of its report.txt."""
     out = []
     line = next((l for l in results.splitlines() if l.split()[:1] == [name]), "")
     if code is None:
-        out.append("timed out after %ds" % RUN_TIMEOUT)
+        out.append("timed out after %ds" % limit)
     if line.split()[1:] != ["PASS"]:
         out.append("result: " + (line or "none"))
     if not log.strip():
@@ -270,13 +302,13 @@ def main(argv):
     if argv[1:] == ["--matrix"]:
         try:
             names, left = chosen(os.environ.get("SCENARIOS", ""))
-            plan = jobs(names)
+            plan = pack(jobs(names))
             if len(plan) > MAX_JOBS:
-                raise ValueError("%d clients, at most %d in one run: choose a group or a Minecraft version" % (len(plan), MAX_JOBS))
+                raise ValueError("%d jobs, at most %d in one run: choose a group or a Minecraft version" % (len(plan), MAX_JOBS))
         except ValueError as e:
             print(e, file=sys.stderr)
             return 2
-        suite_jars.print_plan({"include": [{"first": names[0], "scenarios": " ".join(names)} for names in plan]}, len(plan), left)
+        suite_jars.print_plan(matrix(plan), len(plan), left)
         if left:
             print("known: " + " ".join(known()), file=sys.stderr)
         return 0
@@ -292,15 +324,64 @@ def main(argv):
         bad += ["%s.txt: %s" % (g, n) for g in GROUPS for n in group(g) if n not in known()]
         print("\n".join(bad) or "%d scenario(s) ok" % len(names))
         return 1 if bad else 0
-    if bad or len(jobs(names)) != 1:
-        raise SystemExit("; ".join(bad) or "these scenarios cannot share a client: " + " ".join(names))
+    plan = jobs(names)
+    if bad or len(pack(plan)) != 1:
+        raise SystemExit("; ".join(bad) or "these scenarios cannot share a job: " + " ".join(names))
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
         print("no DISPLAY: start this under xvfb-run", file=sys.stderr)
         return 2
     if any(sc.server is not None or sc.original for sc in scs.values()) and os.environ.get("MINECRAFT_EULA") != "true":  # client.py writes eula.txt
         print("Read https://aka.ms/MinecraftEULA and set MINECRAFT_EULA=true if you accept it.", file=sys.stderr)
         return 2
-    return run(names, scs)
+    return run_all(plan, scs)
+
+
+def run_all(plan, scs, play=None, clock=time.monotonic):
+    """One client after the other. result.json names every scenario from the start: one that was not reached is a failure."""
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(OUT)
+    end = clock() + JOB_TIMEOUT
+    general, rows = [], {n: {"scenario": n, "status": "FAIL", "problems": ["not played"], "expects": []} for names in plan for n in names}
+
+    def write():
+        failed = general or any(r["problems"] for r in rows.values())
+        with open(os.path.join(OUT, "result.json"), "w", encoding="utf-8") as f:
+            json.dump({"status": "FAIL" if failed else "PASS", "client": general, "scenarios": list(rows.values())}, f, indent=1)
+        return 1 if failed else 0
+
+    write()
+    for names in plan:
+        left = int(min(RUN_TIMEOUT, end - clock()))
+        try:
+            if left <= 0:
+                raise SystemExit("not played: the job's time was used up by the clients before it")
+            wrong, done = (play or run)(names, {n: scs[n] for n in names}, left)
+            general += [w if len(plan) == 1 else names[0] + ": " + w for w in wrong]
+            rows.update((r["scenario"], r) for r in done)
+        except (Exception, SystemExit) as e:  # the clients after it still play
+            if len(plan) == 1:
+                raise
+            for n in names:
+                rows[n]["problems"] = [str(e) or type(e).__name__]
+                publish(report(n, rows[n]["problems"], [], []) + "\n")
+        if len(plan) > 1:  # room for the next client, and none of its mods can come from here
+            for path in [jar_folder(names)] + [os.path.join(ROOT, "run-verify-client", n) for n in names]:
+                shutil.rmtree(path, ignore_errors=True)
+        write()
+    return write()
+
+
+def publish(summary):
+    with open(os.path.join(OUT, "report.md"), "a", encoding="utf-8") as f:
+        f.write(summary)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(summary)
+    print(summary.replace("::", ": :"), flush=True)
+
+
+def jar_folder(names):
+    return os.path.join(ROOT, "test-mods-ci", "client-" + names[0])  # gitignored
 
 
 def heap_paths(name, sc, folder, dest):
@@ -328,8 +409,9 @@ def name_tables(doc):
     return {"VERIFY_EXTRA": "-Pmappings125"} if {e["line"][0] for e in doc["jars"]} & ({"1.0", "1.1", "1.2.5", "1.3.2"} | set(suite_jars.picker.NEIGHBOURS)) else {}
 
 
-def run(names, scs):
-    jars = os.path.join(ROOT, "test-mods-ci", "client-" + names[0])  # gitignored
+def run(names, scs, limit=RUN_TIMEOUT):
+    """(what went wrong with the client itself, one row of result.json per scenario) of the scenarios that share a client."""
+    jars = jar_folder(names)
     settings = dict(NOPERF="1", JAR_ROOT=ROOT, SEARCH_EXTRA=jars, ALSOFT_DRIVERS="null", PYTHONUNBUFFERED="1", VERIFY_HEAP_DUMP="1")
     if os.path.isdir(ORIGINALS):
         settings["ORIGINAL_WORLDS"] = ORIGINALS
@@ -337,8 +419,6 @@ def run(names, scs):
         os.environ.pop(key, None)
     settings.update(name_tables(manifest(names[0])))
     env = dict(os.environ, **settings)
-    shutil.rmtree(OUT, ignore_errors=True)
-    os.makedirs(OUT)
     suite_jars.download(manifest(names[0]), jars)
     client.JAR_ROOT, client.SEARCH = ROOT, [jars]
     for n in names:
@@ -363,7 +443,7 @@ def run(names, scs):
     with open(printed, "w", encoding="utf-8") as f:
         try:
             code = subprocess.run([sys.executable, os.path.join(HERE, "client.py"), "run"] + names, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT,
-                                  timeout=RUN_TIMEOUT).returncode
+                                  timeout=limit).returncode
         except subprocess.TimeoutExpired:
             code = None
             for g in games:
@@ -384,7 +464,7 @@ def run(names, scs):
             logs.setdefault(server_log, []).append(n + ", its server")
             if not server_log.strip():
                 answers = "\n".join(l for l in answers.splitlines() if l.split()[:1] != [n])  # no log of its server: no result
-        bad, rows = judge(n, scs[n], code, output, answers, log)
+        bad, rows = judge(n, scs[n], code, output, answers, log, limit)
         notes = ["%d screenshot(s), uploaded only on request (input screenshots)" % publish_shots(n, os.path.join(work, n), os.path.join(OUT, "shots"))]
         notes += [m.group(0) for m in re.finditer(r"=== \d+ legacy mod\(s\) failed to load[^\n]*", log)][:1]
         notes += [note for note in [heap_paths(n, scs[n], os.path.join(work, n), OUT)] if note]
@@ -393,22 +473,14 @@ def run(names, scs):
         rows_out.append({"scenario": n, "status": "FAIL" if bad else "PASS", "problems": bad, "expects": [[no, a] for no, _, a in rows]})
     general = client_problems(code, [r["problems"] for r in rows_out], [client.crash_summary(c) or os.path.basename(c) for c in crashes])
     summary += "".join("- FAILED: the client: %s\n" % ci_suite.cell(p) for p in general)
-    failed = general or any(r["problems"] for r in rows_out)
-    with open(os.path.join(OUT, "result.json"), "w", encoding="utf-8") as f:
-        json.dump({"status": "FAIL" if failed else "PASS", "client": general, "scenarios": rows_out}, f, indent=1)
-    with open(os.path.join(OUT, "report.md"), "w", encoding="utf-8") as f:
-        f.write(summary)
     start = "" if any(logs) else read(os.path.join(work, "launch", "gradle.log"))[-10000:] + read(os.path.join(work, names[0], "gradle.log"))[-10000:]
-    with open(os.path.join(OUT, "log.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT, "log.txt"), "a", encoding="utf-8") as f:
         f.write("client.py:\n" + "\n".join(l[:ci_suite.LINE_CHARS] for l in output.splitlines()[-600:]) + "\n")
         f.write("".join("\ngame (%s):\n%s" % (", ".join(of), ci_suite.trim(log)) for log, of in logs.items()))
         f.write("".join(ci_suite.script_logs(g) for g in games + servers))
         f.write("".join("\ncrash report:\n" + ci_suite.trim(read(c)) for c in crashes[:3]) + start)
-    if os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-            f.write(summary)
-    print(summary.replace("::", ": :"))
-    return 1 if failed else 0
+    publish(summary)
+    return general, rows_out
 
 
 if __name__ == "__main__":
