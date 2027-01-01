@@ -1,0 +1,50 @@
+# Block items whose model is picked for each stack. A framed drawer names its materials in its tag and shows half see-through shading over them; Botania's
+# flowers have a model that needs a block state and picks the item's own. 1.12.2 blended every item model: cut out, the shading is solid black.
+# judge: -framed: oak planks with a birch trim and a light shadow, no solid black parts. -daisy, -floating: the flower, and the island under it, no missing texture.
+mods: 1.12.2 StorageDrawers-1.12.2-5.4.2
+mods: 1.12.2 Chameleon-1.12-4.1.3
+mods: 1.12.2 Botania+r1.10-364.4
+world: minecraft:flat
+failures: all
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 40
+expect ^framed blended$ :: (function(){var P=Java.type('net.minecraft.commands.arguments.item.ItemParser'),R=new P(mc.level.registryAccess()).parse(new (Java.type('com.mojang.brigadier.StringReader'))('storagedrawers:customdrawers[minecraft:custom_data={MatS:{id:"minecraft:planks",Count:1b,Damage:0s},MatT:{id:"minecraft:planks",Count:1b,Damage:2s}}]')),s=new (Java.type('net.minecraft.world.item.ItemStack'))(R.item(),1);s.applyComponents(R.components());var m=mc.getItemRenderer().getModel(s,mc.level,null,0);return 'framed '+(String(m.getRenderPasses(s,false).get(0).getRenderTypes(s,false)).indexOf('cutout')<0?'blended':'cut out')})()
+cmd /summon minecraft:item_display 0.5 -58.4 3.5 {item:{id:"storagedrawers:customdrawers",count:1,components:{"minecraft:custom_data":{MatS:{id:"minecraft:planks",Count:1b,Damage:0s},MatT:{id:"minecraft:planks",Count:1b,Damage:2s}}}},item_display:"gui",transformation:{left_rotation:[0f,1f,0f,0f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]},brightness:{sky:15,block:15}}
+expect ^plain (blended|cut out)$ :: (function(){var P=Java.type('net.minecraft.commands.arguments.item.ItemParser'),R=new P(mc.level.registryAccess()).parse(new (Java.type('com.mojang.brigadier.StringReader'))('storagedrawers:customdrawers')),s=new (Java.type('net.minecraft.world.item.ItemStack'))(R.item(),1);s.applyComponents(R.components());var m=mc.getItemRenderer().getModel(s,mc.level,null,0);return 'plain '+(String(m.getRenderPasses(s,false).get(0).getRenderTypes(s,false)).indexOf('cutout')<0?'blended':'cut out')})()
+cmd /summon minecraft:item_display 4.5 -58.4 3.5 {item:{id:"storagedrawers:customdrawers",count:1},item_display:"gui",transformation:{left_rotation:[0f,1f,0f,0f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]},brightness:{sky:15,block:15}}
+expect ^daisy (blended|cut out)$ :: (function(){var P=Java.type('net.minecraft.commands.arguments.item.ItemParser'),R=new P(mc.level.registryAccess()).parse(new (Java.type('com.mojang.brigadier.StringReader'))('botania:specialflower[minecraft:custom_data={type:"puredaisy"}]')),s=new (Java.type('net.minecraft.world.item.ItemStack'))(R.item(),1);s.applyComponents(R.components());var m=mc.getItemRenderer().getModel(s,mc.level,null,0);return 'daisy '+(String(m.getRenderPasses(s,false).get(0).getRenderTypes(s,false)).indexOf('cutout')<0?'blended':'cut out')})()
+cmd /summon minecraft:item_display 8.5 -58.4 3.5 {item:{id:"botania:specialflower",count:1,components:{"minecraft:custom_data":{type:"puredaisy"}}},item_display:"gui",transformation:{left_rotation:[0f,1f,0f,0f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]},brightness:{sky:15,block:15}}
+expect ^floating (blended|cut out)$ :: (function(){var P=Java.type('net.minecraft.commands.arguments.item.ItemParser'),R=new P(mc.level.registryAccess()).parse(new (Java.type('com.mojang.brigadier.StringReader'))('botania:floatingspecialflower[minecraft:custom_data={type:"puredaisy"}]')),s=new (Java.type('net.minecraft.world.item.ItemStack'))(R.item(),1);s.applyComponents(R.components());var m=mc.getItemRenderer().getModel(s,mc.level,null,0);return 'floating '+(String(m.getRenderPasses(s,false).get(0).getRenderTypes(s,false)).indexOf('cutout')<0?'blended':'cut out')})()
+cmd /summon minecraft:item_display 12.5 -58.4 3.5 {item:{id:"botania:floatingspecialflower",count:1,components:{"minecraft:custom_data":{type:"puredaisy"}}},item_display:"gui",transformation:{left_rotation:[0f,1f,0f,0f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]},brightness:{sky:15,block:15}}
+cmd /tp @s 0.5 -60 1.6 0 0
+wait 25
+shot drawers1122-framed-items-framed
+cmd /tp @s 4.5 -60 1.6 0 0
+wait 25
+shot drawers1122-framed-items-plain
+cmd /tp @s 8.5 -60 1.6 0 0
+wait 25
+shot drawers1122-framed-items-daisy
+cmd /tp @s 12.5 -60 1.6 0 0
+wait 25
+shot drawers1122-framed-items-floating
+cmd /tp @s 30.5 -60 0.5 0 30
+cmd /item replace entity @s hotbar.0 with storagedrawers:customdrawers[minecraft:custom_data={MatS:{id:"minecraft:planks",Count:1b,Damage:0s},MatT:{id:"minecraft:planks",Count:1b,Damage:2s}}]
+cmd /item replace entity @s hotbar.1 with storagedrawers:customdrawers
+cmd /item replace entity @s hotbar.2 with botania:specialflower[minecraft:custom_data={type:"puredaisy"}]
+cmd /item replace entity @s hotbar.3 with botania:floatingspecialflower[minecraft:custom_data={type:"puredaisy"}]
+slot 0
+wait 25
+shot drawers1122-framed-items-hand-framed
+slot 2
+wait 25
+shot drawers1122-framed-items-hand-daisy
+slot 3
+wait 25
+shot drawers1122-framed-items-hand-floating
+inv
+wait 20
+shot drawers1122-framed-items-bag
