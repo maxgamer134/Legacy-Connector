@@ -774,7 +774,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     }
                 }
             }
-            fabric.run(cacheDir, index, nativeModArchives, loaderBuildId());
+            fabric.run(cacheDir, index, CarriedMods.real(nativeModArchives, CarriedMods.store(modsDir)), loaderBuildId());
             fabricNotes = List.copyOf(fabric.loaded);
             notSupportedNotes.addAll(fabric.notLoaded);
             for (String line : fabric.notices) pipeline.addIssue(ModLoadingIssue.warning("{0}", line));
@@ -2208,9 +2208,10 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
         return out;
     }
 
+    /** The jars of the mods folder; for one that only wraps its mod, the jar with the mod's classes. */
     private static List<Path> nativeJars(Path modsDir) {
         try (java.util.stream.Stream<Path> files = Files.list(modsDir)) {
-            return files.filter(f -> f.toString().endsWith(".jar")).toList();
+            return CarriedMods.real(files.filter(f -> f.toString().endsWith(".jar")).toList(), CarriedMods.store(modsDir));
         } catch (IOException e) {
             return List.of();
         }
