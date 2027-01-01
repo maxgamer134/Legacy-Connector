@@ -85,7 +85,7 @@ class SavedNames1710Test {
     @AfterEach
     void putBack() throws Exception {
         type.set(null, before);
-        for (String id : new String[] {"names_test_many", "savedMultipart", "names_test_store", "names_test_gone", "names_test_older"}) byName.remove(id);
+        for (String id : new String[] {"names_test_many", "savedMultipart", "names_test_store", "names_test_gone", "names_test_older", "names_test_lent"}) byName.remove(id);
         for (Class<?> cls : new Class<?>[] {Holder.class, Made.class, Store.class, OldStore.class}) byClass.remove(cls);
     }
 
@@ -222,5 +222,34 @@ class SavedNames1710Test {
         CompoundTag both = saved(host);
         assertEquals("mine", both.getCompound("legacy").getString("Command"));
         assertEquals(41, both.getCompound("mcc$unknown").getInt("stored"), "and nothing is thrown away");
+    }
+
+    /** The mod is away for a while: the game's own tile entity has what it held, which goes back to the mod only as long as nobody has taken anything of it. */
+    @Test
+    void whatTheGamesTileTookOver() throws Exception {
+        CompoundTag old = data("names_test_lent");
+        old.putString("Command", "lent");
+        var host = read(Blocks.COMMAND_BLOCK, hosted(old));
+        host.legacy(World.mcc$wrap(BlocksLevel.of(Map.of()).withServer().withWorldData()));
+        CompoundTag away = saved(host);
+        assertEquals("lent", away.getCompound("legacy").getString("Command"));
+        assertEquals("lent", saved(read(Blocks.COMMAND_BLOCK, away)).getCompound("legacy").getString("Command"), "nor does a second start change it");
+
+        CompoundTag taken = away.copy();
+        taken.getCompound("legacy").putString("Command", "");
+        CompoundTag run = away.copy();
+        run.getCompound("legacy").putInt("SuccessCount", 7); // it ran meanwhile, which takes nothing out of it
+        host = read(Blocks.COMMAND_BLOCK, away);
+        host.legacy();
+        host.replaceLegacy(new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityCommandBlock());
+        assertFalse(saved(host).contains("mcc$unknown"), "another tile entity stands there now");
+
+        TileEntity.addMapping(Store.class, "names_test_lent");
+        assertEquals(41, assertInstanceOf(Store.class, read(Blocks.COMMAND_BLOCK, away).legacy()).stored);
+        assertEquals(41, assertInstanceOf(Store.class, read(Blocks.COMMAND_BLOCK, run).legacy()).stored);
+
+        host = read(Blocks.COMMAND_BLOCK, taken);
+        assertInstanceOf(legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityCommandBlock.class, host.legacy(), "it would be there twice");
+        assertEquals("", saved(host).getCompound("legacy").getString("Command"));
     }
 }

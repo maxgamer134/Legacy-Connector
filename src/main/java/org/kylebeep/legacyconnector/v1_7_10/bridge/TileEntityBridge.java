@@ -248,6 +248,17 @@ public final class TileEntityBridge {
         return made.equals(saved);
     }
 
+    /** What the tile entity would save now; empty, which is like no other, when it cannot. */
+    public static net.minecraft.nbt.CompoundTag saved(TileEntity tile) {
+        try {
+            NBTTagCompound out = new NBTTagCompound();
+            tile.writeToNBT(out);
+            return out.mcc$modern().copy();
+        } catch (RuntimeException | LinkageError e) {
+            return new net.minecraft.nbt.CompoundTag();
+        }
+    }
+
     /** {@code TileEntity.createAndLoadEntity}. */
     public static TileEntity createAndLoad(NBTTagCompound tag) {
         // coremod place at its head

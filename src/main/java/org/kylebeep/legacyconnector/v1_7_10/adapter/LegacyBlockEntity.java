@@ -82,12 +82,16 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
                         createFailed = true;
                         return null;
                     }
-                    if (legacy == null) { // the mod is gone: the game's furnace it was has what it held
+                    boolean nobody = legacy == null;
+                    if (nobody) { // the mod is gone: the game's furnace it was has what it held
                         legacy = org.kylebeep.legacyconnector.v1_7_10.bridge.GuestTiles1710.without(this);
-                        if (legacy != null) legacy.readFromNBT(new NBTTagCompound(pending));
+                        if (legacy != null) {
+                            legacy.readFromNBT(new NBTTagCompound(pending));
+                            lent = TileEntityBridge.saved(legacy);
+                        }
                     }
                     // nobody here knows its id: the old game dropped it. It is saved as it was, for the day its mod or a repair of ours knows it again
-                    if (legacy == null && !pending.getString("id").isEmpty()) unknown = pending;
+                    if (nobody && !pending.getString("id").isEmpty()) unknown = pending;
                     pending = null;
                 }
                 if (legacy == null && (level != null || fallback != null)) {
@@ -144,6 +148,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         if (!refresh) return;
         invalidateLegacy(legacy);
         legacy = null;
+        unknown = lent = null;
         describedFirst = true;
         HOSTS.changed(level);
         pending = null;
@@ -214,6 +219,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
 
     public void replaceLegacy(TileEntity te) {
         if (legacy != null) invalidateLegacy(legacy);
+        if (te != legacy) unknown = lent = null; // those of the tile entity that goes now
         legacy = te;
         HOSTS.changed(level);
         if (te != null) attach(te);
@@ -249,6 +255,7 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
 
     /** What a mod put in the place of this tile entity into the table of a chunk that is being read: the old games kept the object and told neither of the two. */
     public void arriveWith(TileEntity te) {
+        if (te != legacy) unknown = lent = null;
         legacy = te;
         pending = null;
         createFailed = false;
@@ -546,14 +553,16 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         unknown = tag.contains(UNKNOWN) ? tag.getCompound(UNKNOWN) : null;
+        lent = tag.contains(LENT) ? tag.getCompound(LENT) : null;
         // the game's own block entity stood here (a furnace of a world from before the mod): 1.7.10 saved both in one shape
         CompoundTag game = tag.contains("legacy") ? null : org.kylebeep.legacyconnector.core.GameTileData.read(this, tag, registries,
                 stack -> legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack).writeToNBT(new NBTTagCompound()).mcc$modern());
         CompoundTag saved = game != null ? game : org.kylebeep.legacyconnector.core.data.TileFields.of(tag, legacy != null);
         if (saved != null) {
-            if (unknown != null && TileEntityBridge.knows(unknown.getString("id")) && TileEntityBridge.untouched(saved)) {
+            if (unknown != null && TileEntityBridge.knows(unknown.getString("id")) && (lent == null ? TileEntityBridge.untouched(saved) : org.kylebeep.legacyconnector.core.data.LentTile.untouched(saved, lent))) {
                 saved = unknown;
                 unknown = null;
+                lent = null;
             }
             CompoundTag data = atThisPosition(saved);
             lastGood = data;
@@ -611,7 +620,10 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
             if (lastGood != null) tag.put("legacy", lastGood);
             // saved from a chunk still generating (no level yet): the object keeps what its NBT does not carry (GenerationTiles)
             if (level == null) GenerationTiles.keep(worldPosition, te);
-            if (unknown != null) tag.put(UNKNOWN, unknown);
+            if (unknown != null) {
+                tag.put(UNKNOWN, unknown);
+                if (lent != null) tag.put(LENT, lent);
+            }
         } else if (pending != null) {
             tag.put("legacy", pending);
         } else if (unknown != null) {
@@ -622,6 +634,12 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
     /** Beside the data of a tile entity the block made anew: those it had before, whose id nobody knew. */
     private static final String UNKNOWN = "mcc$unknown";
     private CompoundTag unknown;
+    /**
+     * What the game's own tile entity took over of those data. They go back to their mod only while it still has just that: what a player has taken out of the
+     * furnace since would be there twice.
+     */
+    private static final String LENT = "mcc$lent";
+    private CompoundTag lent;
 
     private CompoundTag written(TileEntity te) {
         if (lastGood != null && TileEntityBridge.holdsDataOnly(te, lastGood.getString("id"))) return lastGood;
