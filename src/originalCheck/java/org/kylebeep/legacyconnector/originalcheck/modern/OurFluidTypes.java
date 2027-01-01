@@ -1,0 +1,23 @@
+package org.kylebeep.legacyconnector.originalcheck.modern;
+
+import java.lang.reflect.Field;
+
+/** Apart from {@link Start}: that class is also read beside the original, where 1.16.5 has none of these names and Java refuses a class that needs them. */
+final class OurFluidTypes {
+    private OurFluidTypes() {}
+
+    /** The types of water, lava and no fluid: NeoForge registers them as a mod does, the original had them as attributes of the fluids. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static void register() throws ReflectiveOperationException {
+        var types = net.neoforged.neoforge.registries.NeoForgeRegistries.FLUID_TYPES;
+        var all = (net.minecraft.core.WritableRegistry) net.minecraft.core.registries.BuiltInRegistries.REGISTRY;
+        if (!all.containsKey(types.key().location())) net.minecraft.core.Registry.register(all, types.key().location(), types);
+        Field register = net.neoforged.neoforge.common.NeoForgeMod.class.getDeclaredField("VANILLA_FLUID_TYPES");
+        register.setAccessible(true);
+        Field entries = net.neoforged.neoforge.registries.DeferredRegister.class.getDeclaredField("entries");
+        entries.setAccessible(true);
+        for (var e : ((java.util.Map<net.neoforged.neoforge.registries.DeferredHolder<?, ?>, java.util.function.Supplier<?>>) entries.get(register.get(null))).entrySet()) {
+            net.minecraft.core.Registry.register((net.minecraft.core.Registry) types, e.getKey().getId(), e.getValue().get());
+        }
+    }
+}

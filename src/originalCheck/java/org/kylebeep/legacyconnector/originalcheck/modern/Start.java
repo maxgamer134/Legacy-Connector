@@ -19,7 +19,7 @@ final class Start {
             org.kylebeep.legacyconnector.originalcheck.Boot.today();
             // the original makes blocks and items at any time
             net.neoforged.neoforge.registries.GameData.unfreezeData();
-            step("fluid types", Start::fluidTypes);
+            step("fluid types", OurFluidTypes::register);
             return;
         }
         Path here = Path.of("").toAbsolutePath();
@@ -42,21 +42,6 @@ final class Start {
             type("net.minecraft.server.Bootstrap").getMethod("m_135870_").invoke(null);
         } else {
             type("net.minecraft.util.registry.Bootstrap").getMethod("func_151354_b").invoke(null);
-        }
-    }
-
-    /** The types of water, lava and no fluid: NeoForge registers them as a mod does, the original had them as attributes of the fluids. */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void fluidTypes() throws ReflectiveOperationException {
-        var types = net.neoforged.neoforge.registries.NeoForgeRegistries.FLUID_TYPES;
-        var all = (net.minecraft.core.WritableRegistry) net.minecraft.core.registries.BuiltInRegistries.REGISTRY;
-        if (!all.containsKey(types.key().location())) net.minecraft.core.Registry.register(all, types.key().location(), types);
-        Field register = net.neoforged.neoforge.common.NeoForgeMod.class.getDeclaredField("VANILLA_FLUID_TYPES");
-        register.setAccessible(true);
-        Field entries = net.neoforged.neoforge.registries.DeferredRegister.class.getDeclaredField("entries");
-        entries.setAccessible(true);
-        for (var e : ((java.util.Map<net.neoforged.neoforge.registries.DeferredHolder<?, ?>, java.util.function.Supplier<?>>) entries.get(register.get(null))).entrySet()) {
-            net.minecraft.core.Registry.register((net.minecraft.core.Registry) types, e.getKey().getId(), e.getValue().get());
         }
     }
 
