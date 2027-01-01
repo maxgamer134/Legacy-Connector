@@ -1,0 +1,19 @@
+# Immersive Engineering's 1.7.10 ores are of a class with tile entities and have none: veins of them belong to the deep layer as those of any other mod.
+# judge: one of the mod's ores in the wall of a small lit room deep below, next to deepslate.
+mods: 1.7.10 ImmersiveEngineering-0.7.7
+world: minecraft:normal
+failures: all
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+expect ^VIEW 8 :: (function(){mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(8));mc.options.broadcastOptions();mc.options.hideGui=true;return 'VIEW '+mc.options.renderDistance().get();})()
+js COUNT=function(){var J=Java.type,l=server.overworld(),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,CC=J('net.minecraft.world.level.chunk.PalettedContainer$CountConsumer'),o=[0,0,0],kinds={};server.executeBlocking(function(){for(var x=-8;x<=8;x++)for(var z=-8;z<=8;z++){var c=l.getChunkSource().getChunkNow(x,z);if(c==null)continue;o[0]++;var s=c.getSections();for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir())continue;var low=c.getSectionYFromSectionIndex(i)<0;s[i].getStates().count(new CC({accept:function(st,n){var k=String(R.getKey(st.getBlock()));if(k.indexOf('immersiveengineering:')==0&&/ore/i.test(k)){o[low?2:1]+=n;kinds[k+(low?' below':' above')]=1;}}}));}}});return 'IE chunks '+o[0]+' above '+o[1]+' below '+o[2]+' '+Object.keys(kinds).sort().join(',');}; 'ready'
+wait 400
+expect within 90 ^IE chunks [1-9]\d\d above [1-9]\d\d+ below \d+ :: COUNT()
+expect ^IE chunks \d+ above \d+ below [1-9]\d\d+ :: COUNT()
+js ROOM=(function(){var J=Java.type,l=server.overworld(),P=J('net.minecraft.core.BlockPos'),B=J('net.minecraft.world.level.block.Blocks'),R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,at=null;server.executeBlocking(function(){for(var x=-3;x<=3&&!at;x++)for(var z=-3;z<=3&&!at;z++){var c=l.getChunkSource().getChunkNow(x,z);if(c==null)continue;for(var y=-40;y<-8&&!at;y++)for(var a=0;a<9&&!at;a++)for(var b=3;b<13&&!at;b++){var p=new P(x*16+a,y,z*16+b),k=String(R.getKey(l.getBlockState(p).getBlock()));if(k.indexOf('immersiveengineering:')==0&&/ore/i.test(k))at=p;}}if(at){for(var i=1;i<6;i++)for(var j=-1;j<2;j++)for(var k=-1;k<2;k++)l.setBlock(at.offset(i,j,k),B.AIR.defaultBlockState(),2);for(var i=1;i<6;i++)for(var k=-1;k<2;k++)l.setBlock(at.offset(i,-2,k),B.STONE.defaultBlockState(),2);l.setBlock(at.offset(5,0,0),B.GLOWSTONE.defaultBlockState(),3);server.getPlayerList().getPlayers().get(0).teleportTo(l,at.getX()+3.8,at.getY()-1,at.getZ()+0.5,90,0);}});return at?'ROOM '+at.getX()+' '+at.getY()+' '+at.getZ():'ROOM none';})()
+expect ^ROOM -?\d+ -\d+ -?\d+$ :: ROOM
+wait 60
+shot low-ore
