@@ -130,7 +130,7 @@ class AskedPerMesh1122Test {
                     var block = new Legacy1122PlainBlock(leaves, BlockBehaviour.Properties.of());
                     leaves.mcc$modern = block;
                     var state = block.defaultBlockState();
-                    var model = AskedPerMesh1122.of(new Plain(ChunkRenderTypeSet.of(RenderType.cutout())), leaves, state, AskedPerMesh1122.layers(leaves), false, false);
+                    var model = AskedPerMesh1122.of(new Plain(ChunkRenderTypeSet.of(RenderType.cutoutMipped())), leaves, state, AskedPerMesh1122.layers(leaves), false, false);
                     for (boolean fancy : new boolean[] {fancyFirst, !fancyFirst, fancyFirst}) {
                         tell.accept(fancy);
                         assertEquals(List.of(fancy ? RenderType.cutoutMipped() : RenderType.solid()),
