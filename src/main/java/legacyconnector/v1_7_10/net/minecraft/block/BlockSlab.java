@@ -76,11 +76,11 @@ public class BlockSlab extends legacyconnector.v1_7_10.net.minecraft.block.Block
     /** The box: the whole block for the double slab, else the lower or (metadata bit 8) the upper half. */
     @Override
     public void setBlockBoundsBasedOnState(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
-        if (!mcc$slab) {
+        if (!mcc$slab && mcc$gamesOutline(world)) {
             super.setBlockBoundsBasedOnState(world, x, y, z);
             return;
         }
-        if (isFullBlock) {
+        if (mcc$slab ? isFullBlock : isOpaqueCube()) {
             setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         } else if ((world.getBlockMetadata(x, y, z) & 8) != 0) {
             setBlockBounds(0.0F, 0.5F, 0.0F, 1.0F, 1.0F, 1.0F);

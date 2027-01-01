@@ -147,7 +147,7 @@ public class BlockPistonBase extends legacyconnector.v1_7_10.net.minecraft.block
     /** An extended piston is a quarter shorter on its face. */
     @Override
     public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
-        if (mcc$vanilla != null) {
+        if (mcc$gamesOutline(world)) {
             super.setBlockBoundsBasedOnState(world, x, y, z);
             return;
         }

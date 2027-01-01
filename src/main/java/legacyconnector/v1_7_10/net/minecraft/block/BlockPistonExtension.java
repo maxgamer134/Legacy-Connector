@@ -66,7 +66,7 @@ public class BlockPistonExtension extends legacyconnector.v1_7_10.net.minecraft.
 
     @Override
     public void setBlockBoundsBasedOnState(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
-        if (mcc$vanilla != null) {
+        if (mcc$gamesOutline(world)) {
             super.setBlockBoundsBasedOnState(world, x, y, z);
             return;
         }
