@@ -312,7 +312,7 @@ public final class OriginalChunks {
         ListTag blockEntities = upgraded.getList("block_entities", Tag.TAG_COMPOUND);
         for (CompoundTag tile : parts.blockEntities) {
             BlockState state = placed.get(pos(tile));
-            CompoundTag hosted = state == null ? null : blockEntity(state, pos(tile), tile);
+            CompoundTag hosted = state == null ? null : blockEntity(state, pos(tile), tile, registries);
             if (hosted != null) {
                 for (OriginalLane lane : lanes()) lane.fixed(hosted);
                 blockEntities.add(hosted);
@@ -355,16 +355,16 @@ public final class OriginalChunks {
         return out;
     }
 
-    static CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tile) {
-        CompoundTag hosted = hostedBlockEntity(state, pos, tile);
+    static CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tile, HolderLookup.Provider registries) {
+        CompoundTag hosted = hostedBlockEntity(state, pos, tile, registries);
         if (hosted == null) LOG.warn("The block entity {} at {} of the original world has no host here; its data is kept", tile.getString("id"), pos.toShortString());
         return hosted;
     }
 
-    static CompoundTag hostedBlockEntity(BlockState state, BlockPos pos, CompoundTag tile) {
+    static CompoundTag hostedBlockEntity(BlockState state, BlockPos pos, CompoundTag tile, HolderLookup.Provider registries) {
         for (OriginalLane lane : lanes()) {
             try {
-                CompoundTag hosted = lane.blockEntity(state, pos, tile.copy());
+                CompoundTag hosted = lane.blockEntity(state, pos, tile.copy(), registries);
                 if (hosted != null) return hosted;
             } catch (RuntimeException | LinkageError e) {
                 LOG.warn("The block entity {} at {} of the original world cannot be made", tile.getString("id"), pos.toShortString(), e);

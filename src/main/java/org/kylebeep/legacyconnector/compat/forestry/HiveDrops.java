@@ -27,8 +27,8 @@ public final class HiveDrops {
             "tropical_hive", IHiveRegistry.jungle, "ender_hive", IHiveRegistry.end, "wintry_hive", IHiveRegistry.snow, "marshy_hive", IHiveRegistry.swamp);
 
     /**
-     * The drops of one hive, drawn as Forestry CE does from its own and the added ones together: one princess, then a drone and further items, again for each
-     * level of fortune. Null when no mod added any, and CE goes on alone.
+     * The drops of one hive, drawn as Forestry CE does from its own and the added ones together: one princess, then drones and further items. CE
+     * draws those again for each level of fortune; Forestry 4 did not, so that is among CE's own alone. Null when no mod added any, and CE goes on alone.
      */
     public static List<ItemStack> of(BlockBeeHive hive, ServerLevel level, BlockPos pos, int fortune) {
         String name = NAMES.get(BuiltInRegistries.BLOCK.getKey(hive).getPath());
@@ -50,14 +50,15 @@ public final class HiveDrops {
             if (level.random.nextFloat() < own.getIgnobleChance(level, pos, fortune)) bee.setPristine(false);
             out.add(hive.adjustForDimension(level, pos, bee).createStack(BeeLifeStage.PRINCESS));
         }
+        List<Object> own = all.stream().filter(drop -> !(drop instanceof IHiveDrop)).toList();
         for (int i = 0; i <= fortune; i++) {
-            Object drop = draw(all, level, world, pos, fortune);
+            Object drop = draw(i == 0 ? all : own, level, world, pos, fortune);
             if (drop instanceof IHiveDrop old) addAll(out, old.getDrones(world, x, y, z, fortune));
-            else if (drop instanceof forestry.api.apiculture.hives.IHiveDrop own)
-                out.add(hive.adjustForDimension(level, pos, own.createIndividual(level, pos)).createStack(BeeLifeStage.DRONE));
-            drop = draw(all, level, world, pos, fortune);
+            else if (drop instanceof forestry.api.apiculture.hives.IHiveDrop modern)
+                out.add(hive.adjustForDimension(level, pos, modern.createIndividual(level, pos)).createStack(BeeLifeStage.DRONE));
+            drop = draw(i == 0 ? all : own, level, world, pos, fortune);
             if (drop instanceof IHiveDrop old) addAll(out, old.getAdditional(world, x, y, z, fortune));
-            else if (drop instanceof forestry.api.apiculture.hives.IHiveDrop own) out.addAll(own.getExtraItems(level, pos, fortune));
+            else if (drop instanceof forestry.api.apiculture.hives.IHiveDrop modern) out.addAll(modern.getExtraItems(level, pos, fortune));
         }
         return out;
     }

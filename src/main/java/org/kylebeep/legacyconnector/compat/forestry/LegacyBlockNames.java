@@ -34,7 +34,7 @@ final class LegacyBlockNames {
     /** Machines Forestry CE dropped, which this mod has ({@link ForestryMachines}). */
     private static final String OWN = "legacyconnector:";
 
-    /** The blocks without a tile entity of their own data (a hive's is made again by Forestry CE); an original world's become the CE ones. */
+    /** The blocks without a tile entity, and the hives ({@link OldHives}); an original world's become the CE ones. */
     private static final java.util.Set<String> PLAIN = java.util.Set.of("soil", "resources", "resourceStorage", "beehives");
 
     private static void name(String legacy, String... modernByMeta) {
@@ -83,6 +83,7 @@ final class LegacyBlockNames {
             install("Forestry:" + e.getKey(), first, places, reads);
             done++;
         }
+        OriginalBlocks1710.originalTile(OldHives.TILE, new OldHives());
         return done;
     }
 

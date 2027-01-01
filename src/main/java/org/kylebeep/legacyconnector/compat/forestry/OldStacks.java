@@ -97,7 +97,7 @@ final class OldStacks {
         return out;
     }
 
-    private static boolean put(List<ItemStack> contents, int slot, CompoundTag saved, HolderLookup.Provider registries) {
+    static boolean put(List<ItemStack> contents, int slot, CompoundTag saved, HolderLookup.Provider registries) {
         if (slot < 0 || slot >= NATURALIST) return false;
         ItemStack stack;
         CompoundTag mods = OriginalStacks.inside(saved, registries);

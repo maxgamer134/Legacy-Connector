@@ -61,6 +61,11 @@ public interface OriginalLane {
      */
     CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tileEntity);
 
+    /** The same, for a block of another mod that takes over the old one's data in its own form: the stacks in it are read with the registries. */
+    default CompoundTag blockEntity(BlockState state, BlockPos pos, CompoundTag tileEntity, HolderLookup.Provider registries) {
+        return blockEntity(state, pos, tileEntity);
+    }
+
     /** Whether the saved host block entity is of the same kind as the old tile entity and holds nothing but what a newly made one saves. */
     default boolean untouched(CompoundTag hosted, CompoundTag tileEntity) {
         return false;

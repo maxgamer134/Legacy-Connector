@@ -55,7 +55,7 @@ final class OriginalKept {
             CompoundTag out = chunk.copy();
             ListTag restored = kept.getList("restored", Tag.TAG_COMPOUND);
             int before = restored.size();
-            blocks(out, ids, kept, chunkX, chunkZ, restored);
+            blocks(out, ids, kept, chunkX, chunkZ, restored, registries);
             entities(out, kept, restored);
             if (restored.size() == before) return chunk;
             kept.put("restored", restored);
@@ -68,7 +68,8 @@ final class OriginalKept {
         }
     }
 
-    private static void blocks(CompoundTag out, OriginalIds ids, CompoundTag kept, int chunkX, int chunkZ, ListTag restored) {
+    private static void blocks(CompoundTag out, OriginalIds ids, CompoundTag kept, int chunkX, int chunkZ, ListTag restored,
+            HolderLookup.Provider registries) {
         ListTag blocks = kept.getList("blocks", Tag.TAG_COMPOUND), tiles = kept.getList("blockEntities", Tag.TAG_COMPOUND);
         if (blocks.isEmpty() && tiles.isEmpty()) return;
         Map<BlockPos, BlockState> placed = blocks.isEmpty() ? Map.of() : OriginalChunks.placeInAir(out, ids, blocks, chunkX, chunkZ);
@@ -79,7 +80,8 @@ final class OriginalKept {
         for (int i = tiles.size() - 1; i >= 0; i--) {
             CompoundTag tile = tiles.getCompound(i);
             BlockState state = placed.get(OriginalChunks.pos(tile));
-            CompoundTag hosted = state == null ? late(out, blockEntities, tile) : OriginalChunks.blockEntity(state, OriginalChunks.pos(tile), tile);
+            CompoundTag hosted = state == null ? late(out, blockEntities, tile, registries)
+                    : OriginalChunks.blockEntity(state, OriginalChunks.pos(tile), tile, registries);
             if (hosted == null) continue;
             for (OriginalLane lane : OriginalChunks.lanes()) lane.restored(hosted, tile);
             blockEntities.add(hosted);
@@ -93,7 +95,7 @@ final class OriginalKept {
      * id): it has stood there without its data since. The host for it, when the same kind of block entity is there and nothing has been put into it.
      * What it held instead is dropped: a new one's start values.
      */
-    private static CompoundTag late(CompoundTag chunk, ListTag blockEntities, CompoundTag tile) {
+    private static CompoundTag late(CompoundTag chunk, ListTag blockEntities, CompoundTag tile, HolderLookup.Provider registries) {
         BlockPos pos = OriginalChunks.pos(tile);
         int at = -1;
         for (int i = 0; i < blockEntities.size() && at < 0; i++) if (OriginalChunks.pos(blockEntities.getCompound(i)).equals(pos)) at = i;
@@ -107,7 +109,7 @@ final class OriginalKept {
             }
         }
         BlockState state = OriginalChunks.stateAt(chunk, pos);
-        CompoundTag hosted = state == null || state.isAir() ? null : OriginalChunks.hostedBlockEntity(state, pos, tile);
+        CompoundTag hosted = state == null || state.isAir() ? null : OriginalChunks.hostedBlockEntity(state, pos, tile, registries);
         if (hosted != null && at >= 0) blockEntities.remove(at);
         return hosted;
     }
