@@ -61,11 +61,12 @@ expect ^hopper: 1 compass to 222$ :: HOPPER()
 js CELLLEFT=FILLCELL(); CELLLEFT
 expect ^left over 0$ :: CELLLEFT
 expect ^cell: 1 compass to 222, 1 goat_horn ponder_goat_horn, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 iron_chestplate trimmed sentry, 2 compass to 111, 64 stone$ :: CELL()
-# Thermal Expansion's induction smelter melts an iron chestplate with sand: one with a trim is still an iron chestplate to its recipe
-js SMELT=function(){return R.onServer(function(p){var M=R.type("cofh.thermalexpansion.util.managers.machine.SmelterManager"),S=Java.type("net.minecraft.world.item.ItemStack"),I=Java.type("net.minecraft.world.item.Items"),sand=NewStacks.fromModern(new S(I.SAND)),worn=p.getInventory().getItem(7),ask=function(s){var r=M.getRecipe(NewStacks.fromModern(s),sand);return r==null?"nothing":r.getPrimaryOutput().getCount()+" "+SAY(NewStacks.toModern(r.getPrimaryOutput()));};return "smelter: "+SAY(new S(I.IRON_CHESTPLATE))+" gives "+ask(new S(I.IRON_CHESTPLATE))+", "+SAY(worn)+" gives "+ask(worn);});}; "ready"
+# Thermal Expansion's induction smelter melts an iron chestplate with sand, but none with a tag: its recipe key (CoFH Core's ComparableItemStackValidatedNBT) holds the whole
+# tag, so it always refused a named or an enchanted one. One with a trim is refused like those, not melted with its trim
+js SMELT=function(){return R.onServer(function(p){var M=R.type("cofh.thermalexpansion.util.managers.machine.SmelterManager"),S=Java.type("net.minecraft.world.item.ItemStack"),I=Java.type("net.minecraft.world.item.Items"),sand=NewStacks.fromModern(new S(I.SAND)),worn=p.getInventory().getItem(7),ask=function(s){var r=M.getRecipe(NewStacks.fromModern(s),sand);return r==null?"nothing":r.getPrimaryOutput().getCount()+" "+SAY(NewStacks.toModern(r.getPrimaryOutput()));};var named=new S(I.IRON_CHESTPLATE);named.set(DC.CUSTOM_NAME,Java.type("net.minecraft.network.chat.Component").literal("Edge"));return "smelter: "+SAY(new S(I.IRON_CHESTPLATE))+" gives "+ask(new S(I.IRON_CHESTPLATE))+", "+SAY(named)+" gives "+ask(named)+", "+SAY(worn)+" gives "+ask(worn);});}; "ready"
 cmd /item replace entity @s hotbar.7 with minecraft:iron_chestplate[minecraft:trim={material:"minecraft:redstone",pattern:"minecraft:sentry"}]
 wait 20
-expect ^smelter: iron_chestplate gives ([0-9]+ iron_ingot), iron_chestplate trimmed sentry gives \1$ :: SMELT()
+expect ^smelter: iron_chestplate gives 4 iron_ingot, iron_chestplate named Edge gives nothing, iron_chestplate trimmed sentry gives nothing$ :: SMELT()
 cmd /clear @s
 wait 10
 slot 0
